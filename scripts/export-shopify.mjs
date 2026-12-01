@@ -1,5 +1,5 @@
 // Export a Shopify store's catalog to JSON for scripts/import-shopify.ts: products (options, variants with
-// prices/stock/SKU, images, HTML description, SEO), collections (with their product handles), blog articles,
+// prices/stock/SKU, images, HTML description, SEO, the bioharmony.landing and bioharmony.faq metafields), collections (with their product handles), blog articles,
 // pages and menus (when the app may read them). Uses the Admin GraphQL API with plain fetch; no secrets are printed or saved.
 //
 //   node --env-file=../bioharmony/api/.env.local scripts/export-shopify.mjs [out.json]
@@ -66,6 +66,10 @@ const products = await all(
   `query($after: String) { products(first: 50, after: $after) { ${PAGE} nodes {
     id handle title status vendor productType tags descriptionHtml
     seo { title description }
+    landing: metafield(namespace: "bioharmony", key: "landing") { value }
+    faq: metafield(namespace: "bioharmony", key: "faq") {
+      references(first: 30) { nodes { ... on Metaobject { fields { key value } } } }
+    }
     options { name position values }
     media(first: 50) { nodes { ... on MediaImage { id alt image { url altText width height } } } }
     variants(first: 100) { nodes {
@@ -113,11 +117,29 @@ const menus = await gql(
   .then((d) => d.menus.nodes)
   .catch((e) => (console.warn(`menus skipped: ${e.message.slice(0, 120)}`), []))
 
+// Shopify rich text field JSON ({type:"root",children:[…]}) → plain text with paragraphs.
+function richTextToPlain(value) {
+  try {
+    const walk = (n) =>
+      n.type === 'text'
+        ? (n.value ?? '')
+        : (n.children ?? []).map(walk).join(n.type === 'root' ? '\n\n' : '')
+    return walk(JSON.parse(value)).trim()
+  } catch {
+    return value
+  }
+}
+
 const data = {
   exportedAt: new Date().toISOString(),
   shop,
-  products: products.map((p) => ({
+  products: products.map(({ landing, faq, ...p }) => ({
     ...p,
+    landing: landing?.value ? JSON.parse(landing.value) : null,
+    faq: (faq?.references?.nodes ?? []).map((n) => {
+      const field = (k) => n.fields?.find((x) => x.key === k)?.value ?? ''
+      return { question: field('question'), answer: richTextToPlain(field('answer')) }
+    }),
     media: p.media.nodes.filter((m) => m.image),
     variants: p.variants.nodes.map(({ media, inventoryItem, ...v }) => ({
       ...v,

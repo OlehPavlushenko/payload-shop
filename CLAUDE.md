@@ -80,7 +80,8 @@ Read this first; it is the hand-off.
 - Step 3 (design) done for home, shop, product, cart drawer: BioHarmony tokens/fonts in `globals.css` + layout;
   header/footer from the Header/Footer globals; home = Pages `home` built from blocks in `src/blocks/*`; all filled by
   `pnpm theme:import` (Loyalty theme files + export; menus fallback `scripts/data/<store>-menus.json`).
-  Order after a fresh DB: `pnpm shopify:export` → `pnpm shopify:import` → `pnpm theme:import`.
+  Order after a fresh DB: `pnpm shopify:export` → `pnpm import:all` (= shopify:import, then theme:import:
+  the home page refers to categories by id, so re-run both after a catalog import).
   Still template-looking: checkout, account pages, login/register; info pages (about, delivery, contacts, FAQ) not built.
 
 ## Dev schema pitfalls (SQLite + drizzle push in `pnpm dev`)

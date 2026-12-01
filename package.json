@@ -23,7 +23,8 @@
     "shopify:export": "node --env-file=../bioharmony/api/.env.local scripts/export-shopify.mjs",
     "shopify:import": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/import-shopify.ts",
     "shots": "node scripts/shots.mjs",
-    "theme:import": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/import-loyalty-theme.ts"
+    "theme:import": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/import-loyalty-theme.ts",
+    "import:all": "pnpm shopify:import && pnpm theme:import"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.94.2",

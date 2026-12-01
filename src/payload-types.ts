@@ -304,7 +304,86 @@ export interface Product {
   };
   priceInUAHEnabled?: boolean | null;
   priceInUAH?: number | null;
+  /**
+   * Якщо вища за ціну — показується закресленою, з бейджем знижки.
+   */
+  compareAtPriceInUAH?: number | null;
+  sku?: string | null;
   relatedProducts?: (number | Product)[] | null;
+  /**
+   * Блоки під товаром: «Чому обирають», «Як приймати», «Що всередині», склад тощо. Порожні — не показуються.
+   */
+  landing?: {
+    subtitle?: string | null;
+    volume?: string | null;
+    purpose?: string | null;
+    benefits?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Кожен рядок — окремий крок.
+     */
+    usage?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    actives?:
+      | {
+          name: string;
+          text?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    composition?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    results?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    freeFrom?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    cautions?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    tips?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    storage?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    source?: string | null;
+  };
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
   meta?: {
     title?: string | null;
     /**
@@ -603,6 +682,25 @@ export interface Category {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * Для плиток і списків категорій.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Під заголовком на сторінці категорії.
+   */
+  description?: string | null;
+  /**
+   * Довший текст під товарами, згорнутий до кількох рядків.
+   */
+  seoText?: string | null;
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1083,6 +1181,11 @@ export interface Variant {
   inventory?: number | null;
   priceInUAHEnabled?: boolean | null;
   priceInUAH?: number | null;
+  /**
+   * Якщо вища за ціну — показується закресленою, з бейджем знижки.
+   */
+  compareAtPriceInUAH?: number | null;
+  sku?: string | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -1210,6 +1313,10 @@ export interface Post {
     description?: string | null;
   };
   publishedAt?: string | null;
+  /**
+   * Фільтри в блозі, напр. «Здоровʼя», «Краса».
+   */
+  tags?: string[] | null;
   authorName?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -1767,6 +1874,7 @@ export interface PostsSelect<T extends boolean = true> {
         description?: T;
       };
   publishedAt?: T;
+  tags?: T;
   authorName?: T;
   generateSlug?: T;
   slug?: T;
@@ -1782,6 +1890,16 @@ export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
   generateSlug?: T;
   slug?: T;
+  image?: T;
+  description?: T;
+  seoText?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1993,6 +2111,8 @@ export interface VariantsSelect<T extends boolean = true> {
   inventory?: T;
   priceInUAHEnabled?: T;
   priceInUAH?: T;
+  compareAtPriceInUAH?: T;
+  sku?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -2050,7 +2170,79 @@ export interface ProductsSelect<T extends boolean = true> {
   variants?: T;
   priceInUAHEnabled?: T;
   priceInUAH?: T;
+  compareAtPriceInUAH?: T;
+  sku?: T;
   relatedProducts?: T;
+  landing?:
+    | T
+    | {
+        subtitle?: T;
+        volume?: T;
+        purpose?: T;
+        benefits?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        usage?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        actives?:
+          | T
+          | {
+              name?: T;
+              text?: T;
+              id?: T;
+            };
+        composition?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        results?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        freeFrom?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        cautions?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        tips?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        storage?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        source?: T;
+      };
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
   meta?:
     | T
     | {

@@ -145,6 +145,13 @@ export const Posts: CollectionConfig = {
       },
     },
     {
+      name: 'tags',
+      type: 'text',
+      hasMany: true,
+      label: 'Теми (теги)',
+      admin: { position: 'sidebar', description: 'Фільтри в блозі, напр. «Здоровʼя», «Краса».' },
+    },
+    {
       name: 'authorName',
       type: 'text',
       label: 'Автор',

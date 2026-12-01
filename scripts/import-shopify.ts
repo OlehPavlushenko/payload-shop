@@ -1,6 +1,7 @@
 // Import a Shopify store (the JSON from scripts/export-shopify.mjs) into Payload via the Local API:
 // collections → categories, product options → variant types/options, products with variants, prices (UAH),
-// stock, images (downloaded once into Media, reused on re-runs), HTML descriptions → Lexical, SEO meta;
+// stock, old prices, SKUs, images (downloaded once into Media, reused on re-runs), HTML descriptions → Lexical,
+// SEO meta, the landing (bioharmony.landing) and FAQ (bioharmony.faq) metafields, category images/descriptions;
 // blog articles → posts; pages that have text → pages (empty ones are built from theme sections in Shopify
 // and have nothing to import); Shopify links (/collections, /blogs, /pages) are rewritten to ours;
 // a «Блог» item is added to the header menu.
@@ -54,8 +55,31 @@ type ShopifyProduct = {
   options: { name: string; values: string[] }[]
   media: ShopifyImage[]
   variants: ShopifyVariant[]
+  landing?: Landing | null
+  faq?: { question: string; answer: string }[]
 }
-type ShopifyCollection = { handle: string; title: string; products: string[] }
+type Landing = {
+  subtitle?: string
+  volume?: string
+  purpose?: string
+  benefits?: string[]
+  usage?: string[]
+  actives?: { name: string; text?: string[] | string }[]
+  composition?: string[]
+  results?: string[]
+  free_from?: string[]
+  cautions?: string[]
+  tips?: string[]
+  storage?: string[]
+  source?: string
+}
+type ShopifyCollection = {
+  handle: string
+  title: string
+  products: string[]
+  descriptionHtml?: string
+  image?: { url: string; altText: string | null } | null
+}
 type ShopifyArticle = {
   handle: string
   title: string
@@ -64,6 +88,7 @@ type ShopifyArticle = {
   publishedAt: string | null
   isPublished: boolean
   author: { name: string } | null
+  tags?: string[]
   image: { url: string; altText: string | null } | null
 }
 type ShopifyPage = { handle: string; title: string; body: string; isPublished: boolean }
@@ -111,6 +136,34 @@ const metaDescription = (html: string) => {
   const text = plainText(html)
   return text.length <= 160 ? text : text.slice(0, 157).replace(/\s+\S*$/, '') + '…'
 }
+/** The old price in kopecks when it is above the price (a real sale), else null. */
+const compareAt = (v: ShopifyVariant) =>
+  v.compareAtPrice && Number(v.compareAtPrice) > Number(v.price) ? toKopecks(v.compareAtPrice) : null
+// bioharmony.landing (JSON) → the products' `landing` group; arrays of strings become rows of { text }.
+const rows = (list?: string[]) => (list ?? []).filter(Boolean).map((text) => ({ text }))
+const landingOf = (l?: Landing | null) =>
+  l
+    ? {
+        subtitle: l.subtitle || null,
+        volume: l.volume || null,
+        purpose: l.purpose || null,
+        benefits: rows(l.benefits),
+        usage: rows(l.usage),
+        actives: (l.actives ?? [])
+          .filter((a) => a.name)
+          .map((a) => ({
+            name: a.name,
+            text: Array.isArray(a.text) ? a.text.join('\n\n') : a.text || null,
+          })),
+        composition: rows(l.composition),
+        results: rows(l.results),
+        freeFrom: rows(l.free_from),
+        cautions: rows(l.cautions),
+        tips: rows(l.tips),
+        storage: rows(l.storage),
+        source: l.source || null,
+      }
+    : undefined
 const stock = (v: ShopifyVariant) => (v.tracked ? Math.max(0, v.inventoryQuantity) : UNTRACKED_STOCK)
 
 const UA: Record<string, string> = {
@@ -140,7 +193,18 @@ for (const collection of clear) {
 const categoryIdByHandle = new Map<string, number>()
 for (const c of data.collections) {
   if (SKIP_COLLECTIONS.has(c.handle) || c.products.length === 0) continue
-  const doc = await payload.create({ collection: 'categories', data: { title: c.title, slug: c.handle } })
+  const image = c.image
+    ? await mediaFor({ id: '', alt: c.image.altText, image: { url: c.image.url, altText: c.image.altText } }, c.title)
+    : null
+  const doc = await payload.create({
+    collection: 'categories',
+    data: {
+      title: c.title,
+      slug: c.handle,
+      image,
+      description: c.descriptionHtml ? plainText(c.descriptionHtml) || null : null,
+    },
+  })
   categoryIdByHandle.set(c.handle, doc.id)
 }
 log(`categories: ${categoryIdByHandle.size}`)
@@ -243,6 +307,10 @@ for (const p of data.products) {
       priceInUAHEnabled: true,
       priceInUAH: Math.min(...prices),
       inventory: hasVariants ? 0 : stock(p.variants[0]),
+      compareAtPriceInUAH: hasVariants ? null : compareAt(p.variants[0]),
+      sku: hasVariants ? null : p.variants[0].sku || null,
+      landing: landingOf(p.landing),
+      faq: (p.faq ?? []).filter((q) => q.question && q.answer),
       meta: {
         title: p.seo.title || p.title,
         description: p.seo.description || metaDescription(p.descriptionHtml),
@@ -263,6 +331,8 @@ for (const p of data.products) {
           priceInUAHEnabled: true,
           priceInUAH: toKopecks(v.price),
           inventory: stock(v),
+          compareAtPriceInUAH: compareAt(v),
+          sku: v.sku || null,
           _status: p.status === 'ACTIVE' ? 'published' : 'draft',
         },
       })
@@ -291,6 +361,7 @@ for (const a of data.articles ?? []) {
       _status: a.isPublished ? 'published' : 'draft',
       publishedAt: a.publishedAt ?? undefined,
       authorName: a.author?.name ?? undefined,
+      tags: a.tags?.length ? a.tags : undefined,
       heroImage,
       excerpt,
       content: convertHTMLToLexical({ editorConfig: postEditorConfig, html: rewriteLinks(a.body), JSDOM }),
