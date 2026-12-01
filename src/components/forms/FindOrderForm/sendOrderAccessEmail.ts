@@ -1,3 +1,4 @@
+// Server action: finds a guest order by id + email and emails a link with its access token (Payload Local API).
 'use server'
 
 import configPromise from '@payload-config'
@@ -40,19 +41,19 @@ export async function sendOrderAccessEmail({
     const orderURL = `${serverURL}/orders/${order.id}?email=${encodeURIComponent(email)}&accessToken=${order.accessToken}`
 
     const emailBody = `
-        <h1>View Your Order</h1>
-        <p>Click the link below to view your order details:</p>
-        <p><a href="${orderURL}">View Order #${order.id}</a></p>
-        <p>Or copy and paste this URL into your browser:</p>
+        <h1>Ваше замовлення</h1>
+        <p>Перейдіть за посиланням, щоб переглянути деталі замовлення:</p>
+        <p><a href="${orderURL}">Переглянути замовлення №${order.id}</a></p>
+        <p>Або скопіюйте це посилання в адресний рядок браузера:</p>
         <p>${orderURL}</p>
-        <p>This link will give you access to view your order details.</p>
+        <p>За цим посиланням ви зможете переглянути деталі свого замовлення.</p>
       `
 
     console.log('[sendOrderAccessEmail] Email body:', emailBody)
 
     await payload.sendEmail({
       to: email,
-      subject: `Access your order #${order.id}`,
+      subject: `Ваше замовлення №${order.id}`,
       html: emailBody,
     })
 

@@ -1,3 +1,4 @@
+// Carousel block config: products by category or hand-picked, shown as a slider (admin labels in Ukrainian).
 import type { Block } from 'payload'
 
 export const Carousel: Block = {
@@ -6,14 +7,15 @@ export const Carousel: Block = {
     {
       name: 'populateBy',
       type: 'select',
+      label: 'Що показувати',
       defaultValue: 'collection',
       options: [
         {
-          label: 'Collection',
+          label: 'За колекцією',
           value: 'collection',
         },
         {
-          label: 'Individual Selection',
+          label: 'Вибрати вручну',
           value: 'selection',
         },
       ],
@@ -25,10 +27,10 @@ export const Carousel: Block = {
         condition: (_, siblingData) => siblingData.populateBy === 'collection',
       },
       defaultValue: 'products',
-      label: 'Collections To Show',
+      label: 'Колекція',
       options: [
         {
-          label: 'Products',
+          label: 'Товари',
           value: 'products',
         },
       ],
@@ -40,7 +42,7 @@ export const Carousel: Block = {
         condition: (_, siblingData) => siblingData.populateBy === 'collection',
       },
       hasMany: true,
-      label: 'Categories To Show',
+      label: 'Категорії',
       relationTo: 'categories',
     },
     {
@@ -51,7 +53,7 @@ export const Carousel: Block = {
         step: 1,
       },
       defaultValue: 10,
-      label: 'Limit',
+      label: 'Кількість',
     },
     {
       name: 'selectedDocs',
@@ -60,7 +62,7 @@ export const Carousel: Block = {
         condition: (_, siblingData) => siblingData.populateBy === 'selection',
       },
       hasMany: true,
-      label: 'Selection',
+      label: 'Вибрані товари',
       relationTo: ['products'],
     },
     {
@@ -68,11 +70,11 @@ export const Carousel: Block = {
       type: 'relationship',
       admin: {
         condition: (_, siblingData) => siblingData.populateBy === 'collection',
-        description: 'This field is auto-populated after-read',
+        description: 'Заповнюється автоматично під час читання',
         disabled: true,
       },
       hasMany: true,
-      label: 'Populated Docs',
+      label: 'Знайдені товари',
       relationTo: ['products'],
     },
     {
@@ -80,16 +82,16 @@ export const Carousel: Block = {
       type: 'number',
       admin: {
         condition: (_, siblingData) => siblingData.populateBy === 'collection',
-        description: 'This field is auto-populated after-read',
+        description: 'Заповнюється автоматично під час читання',
         disabled: true,
         step: 1,
       },
-      label: 'Populated Docs Total',
+      label: 'Усього знайдено',
     },
   ],
   interfaceName: 'CarouselBlock',
   labels: {
-    plural: 'Carousels',
-    singular: 'Carousel',
+    plural: 'Каруселі',
+    singular: 'Карусель',
   },
 }

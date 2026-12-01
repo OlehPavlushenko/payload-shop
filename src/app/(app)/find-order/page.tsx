@@ -1,3 +1,4 @@
+// Find-order page: guest order lookup form, prefilled with the logged-in user's email.
 import type { Metadata } from 'next'
 
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -20,10 +21,10 @@ export default async function FindOrderPage() {
 }
 
 export const metadata: Metadata = {
-  description: 'Find your order using your email and order ID.',
+  description: 'Знайдіть замовлення за електронною поштою та номером.',
   openGraph: mergeOpenGraph({
-    title: 'Find order',
+    title: 'Знайти замовлення',
     url: '/find-order',
   }),
-  title: 'Find order',
+  title: 'Знайти замовлення',
 }

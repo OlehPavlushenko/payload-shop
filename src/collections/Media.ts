@@ -1,3 +1,4 @@
+// Media collection: uploaded images with alt text and caption, stored in public/media (admin labels in Ukrainian).
 import type { CollectionConfig } from 'payload'
 
 import {
@@ -15,9 +16,13 @@ const dirname = path.dirname(filename)
 
 export const Media: CollectionConfig = {
   admin: {
-    group: 'Content',
+    group: 'Контент',
   },
   slug: 'media',
+  labels: {
+    singular: 'Медіафайл',
+    plural: 'Медіа',
+  },
   access: {
     create: adminOnly,
     delete: adminOnly,
@@ -28,11 +33,13 @@ export const Media: CollectionConfig = {
     {
       name: 'alt',
       type: 'text',
+      label: 'Альтернативний текст',
       required: true,
     },
     {
       name: 'caption',
       type: 'richText',
+      label: 'Підпис',
       editor: lexicalEditor({
         features: ({ rootFeatures }) => {
           return [...rootFeatures, FixedToolbarFeature(), InlineToolbarFeature()]

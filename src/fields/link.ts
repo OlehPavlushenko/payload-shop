@@ -1,3 +1,4 @@
+// Reusable link field: internal page or custom URL, new tab, label, appearance (admin labels in Ukrainian).
 import type { Field } from 'payload'
 
 import { deepMerge } from '@/utilities/deepMerge'
@@ -6,11 +7,11 @@ export type LinkAppearances = 'default' | 'outline'
 
 export const appearanceOptions: Record<LinkAppearances, { label: string; value: string }> = {
   default: {
-    label: 'Default',
+    label: 'Звичайна',
     value: 'default',
   },
   outline: {
-    label: 'Outline',
+    label: 'Контурна',
     value: 'outline',
   },
 }
@@ -35,6 +36,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
           {
             name: 'type',
             type: 'radio',
+            label: 'Тип посилання',
             admin: {
               layout: 'horizontal',
               width: '50%',
@@ -42,11 +44,11 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
             defaultValue: 'reference',
             options: [
               {
-                label: 'Internal link',
+                label: 'Сторінка сайту',
                 value: 'reference',
               },
               {
-                label: 'Custom URL',
+                label: 'Власна URL-адреса',
                 value: 'custom',
               },
             ],
@@ -60,7 +62,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
               },
               width: '50%',
             },
-            label: 'Open in new tab',
+            label: 'Відкривати в новій вкладці',
           },
         ],
       },
@@ -74,7 +76,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'reference',
       },
-      label: 'Document to link to',
+      label: 'Сторінка',
       maxDepth: 1,
       relationTo: ['pages'],
       required: true,
@@ -85,7 +87,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'custom',
       },
-      label: 'Custom URL',
+      label: 'URL-адреса',
       required: true,
     },
   ]
@@ -109,7 +111,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
           admin: {
             width: '50%',
           },
-          label: 'Label',
+          label: 'Текст посилання',
           required: true,
         },
       ],
@@ -128,8 +130,9 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
     linkResult.fields.push({
       name: 'appearance',
       type: 'select',
+      label: 'Вигляд',
       admin: {
-        description: 'Choose how the link should be rendered.',
+        description: 'Оберіть, як виглядатиме посилання.',
       },
       defaultValue: 'default',
       options: appearanceOptionsToUse,

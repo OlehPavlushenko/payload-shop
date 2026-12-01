@@ -1,3 +1,4 @@
+// Shop layout: search box, category list and sort options beside the product grid; uses Payload-backed Categories.
 import { Categories } from '@/components/layout/search/Categories'
 import { FilterList } from '@/components/layout/search/filter'
 import { sorting } from '@/lib/constants'
@@ -13,7 +14,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
         <div className="flex flex-col md:flex-row items-start justify-between gap-16 md:gap-4">
           <div className="w-full flex-none flex flex-col gap-4 md:gap-8 basis-1/5">
             <Categories />
-            <FilterList list={sorting} title="Sort by" />
+            <FilterList list={sorting} title="Сортування" />
           </div>
           <div className="min-h-screen w-full">{children}</div>
         </div>

@@ -1,3 +1,4 @@
+// Builds Next metadata (title, description, Open Graph image) for a page or product from its SEO fields.
 import type { Metadata } from 'next'
 
 import type { Page, Product } from '../payload-types'
@@ -28,9 +29,9 @@ export const generateMeta = async (args: { doc: Page | Product }): Promise<Metad
             },
           ]
         : undefined,
-      title: doc?.meta?.title || doc?.title || 'Payload Ecommerce Template',
+      title: doc?.meta?.title || doc?.title || 'Інтернет-магазин',
       url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
     }),
-    title: doc?.meta?.title || doc?.title || 'Payload Ecommerce Template',
+    title: doc?.meta?.title || doc?.title || 'Інтернет-магазин',
   }
 }

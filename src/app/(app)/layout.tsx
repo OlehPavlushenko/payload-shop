@@ -1,3 +1,4 @@
+// Root storefront layout: html shell (lang uk), fonts, theme init, providers, admin bar, header and footer.
 import type { ReactNode } from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -43,7 +44,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html
       className={[GeistSans.variable, GeistMono.variable].filter(Boolean).join(' ')}
-      lang="en"
+      lang="uk"
       suppressHydrationWarning
     >
       <head>

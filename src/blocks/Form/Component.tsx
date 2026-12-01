@@ -1,3 +1,4 @@
+// Form block: renders a form-builder form, posts the submission, shows confirmation or redirects (react-hook-form, RichText).
 'use client'
 import type { Form as FormType } from '@payloadcms/plugin-form-builder/types'
 
@@ -94,7 +95,7 @@ export const FormBlock: React.FC<
             setIsLoading(false)
 
             setError({
-              message: res.errors?.[0]?.message || 'Internal Server Error',
+              message: res.errors?.[0]?.message || 'Помилка сервера',
               status: res.status,
             })
 
@@ -115,7 +116,7 @@ export const FormBlock: React.FC<
           console.warn(err)
           setIsLoading(false)
           setError({
-            message: 'Something went wrong.',
+            message: 'Щось пішло не так.',
           })
         }
       }
@@ -135,7 +136,7 @@ export const FormBlock: React.FC<
           {!isLoading && hasSubmitted && confirmationType === 'message' && (
             <RichText data={confirmationMessage} />
           )}
-          {isLoading && !hasSubmitted && <p>Loading, please wait...</p>}
+          {isLoading && !hasSubmitted && <p>Надсилаємо, зачекайте…</p>}
           {error && <div>{`${error.status || '500'}: ${error.message || ''}`}</div>}
           {!hasSubmitted && (
             <form id={formID} onSubmit={handleSubmit(onSubmit)}>

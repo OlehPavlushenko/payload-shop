@@ -1,12 +1,14 @@
+// Shop page: product grid filtered by search, category and sort; uses the Payload Local API.
 import { Grid } from '@/components/Grid'
 import { ProductGridItem } from '@/components/ProductGridItem'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
+import { pluralUk } from '@/lib/plural'
 
 export const metadata = {
-  description: 'Search for products in the store.',
-  title: 'Shop',
+  description: 'Пошук товарів у магазині.',
+  title: 'Магазин',
 }
 
 type SearchParams = { [key: string]: string | string[] | undefined }
@@ -28,7 +30,7 @@ export default async function ShopPage({ searchParams }: Props) {
       slug: true,
       gallery: true,
       categories: true,
-      priceInUSD: true,
+      priceInUAH: true,
     },
     ...(sort ? { sort } : { sort: 'title' }),
     ...(searchValue || category
@@ -73,21 +75,21 @@ export default async function ShopPage({ searchParams }: Props) {
       : {}),
   })
 
-  const resultsText = products.docs.length > 1 ? 'results' : 'result'
+  const resultsText = pluralUk(products.docs.length, ['товар', 'товари', 'товарів'])
 
   return (
     <div>
       {searchValue ? (
         <p className="mb-4">
           {products.docs?.length === 0
-            ? 'There are no products that match '
-            : `Showing ${products.docs.length} ${resultsText} for `}
-          <span className="font-bold">&quot;{searchValue}&quot;</span>
+            ? 'Немає товарів за запитом '
+            : `Знайдено ${products.docs.length} ${resultsText} за запитом `}
+          <span className="font-bold">«{searchValue}»</span>
         </p>
       ) : null}
 
       {!searchValue && products.docs?.length === 0 && (
-        <p className="mb-4">No products found. Please try different filters.</p>
+        <p className="mb-4">Товарів не знайдено. Спробуйте інші фільтри.</p>
       )}
 
       {products?.docs.length > 0 ? (

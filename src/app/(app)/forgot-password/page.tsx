@@ -1,3 +1,4 @@
+// Forgot-password page: wraps the forgot-password form.
 import type { Metadata } from 'next'
 
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -14,10 +15,10 @@ export default async function ForgotPasswordPage() {
 }
 
 export const metadata: Metadata = {
-  description: 'Enter your email address to recover your password.',
+  description: 'Вкажіть електронну пошту, щоб відновити пароль.',
   openGraph: mergeOpenGraph({
-    title: 'Forgot Password',
+    title: 'Відновлення пароля',
     url: '/forgot-password',
   }),
-  title: 'Forgot Password',
+  title: 'Відновлення пароля',
 }

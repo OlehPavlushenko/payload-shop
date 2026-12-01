@@ -1,3 +1,4 @@
+// Side navigation of the customer account: details, addresses, orders, log out.
 'use client'
 
 import { Button } from '@/components/ui/button'
@@ -23,7 +24,7 @@ export const AccountNav: React.FC<Props> = ({ className }) => {
                 'text-primary': pathname === '/account',
               })}
             >
-              Account settings
+              Особисті дані
             </Link>
           </Button>
         </li>
@@ -36,7 +37,7 @@ export const AccountNav: React.FC<Props> = ({ className }) => {
                 'text-primary': pathname === '/account/addresses',
               })}
             >
-              Addresses
+              Адреси
             </Link>
           </Button>
         </li>
@@ -49,7 +50,7 @@ export const AccountNav: React.FC<Props> = ({ className }) => {
               'text-primary': pathname === '/orders' || pathname.includes('/orders'),
             })}
           >
-            <Link href="/orders">Orders</Link>
+            <Link href="/orders">Замовлення</Link>
           </Button>
         </li>
       </ul>
@@ -63,7 +64,7 @@ export const AccountNav: React.FC<Props> = ({ className }) => {
           'text-primary': pathname === '/logout',
         })}
       >
-        <Link href="/logout">Log out</Link>
+        <Link href="/logout">Вийти</Link>
       </Button>
     </div>
   )

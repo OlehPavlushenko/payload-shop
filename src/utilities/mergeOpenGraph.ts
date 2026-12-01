@@ -1,15 +1,16 @@
+// Default Open Graph metadata for the storefront, merged with page-specific values (Next Metadata).
 import type { Metadata } from 'next'
 
 const defaultOpenGraph: Metadata['openGraph'] = {
   type: 'website',
-  description: 'An open-source website built with Payload and Next.js.',
+  description: 'Інтернет-магазин на Payload CMS і Next.js.',
   images: [
     {
       url: 'https://payloadcms.com/images/og-image.jpg',
     },
   ],
-  siteName: 'Payload Website Template',
-  title: 'Payload Website Template',
+  siteName: 'Інтернет-магазин',
+  title: 'Інтернет-магазин',
 }
 
 export const mergeOpenGraph = (og?: Partial<Metadata['openGraph']>): Metadata['openGraph'] => {

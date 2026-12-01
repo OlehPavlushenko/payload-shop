@@ -1,13 +1,14 @@
+// Note above the admin login form: this login is for site admins, customers log in on the storefront.
 import React from 'react'
 
 export const BeforeLogin: React.FC = () => {
   return (
     <div>
       <p>
-        <b>Welcome to your dashboard!</b>
-        {' This is where site admins will log in to manage your store. Customers will need to '}
-        <a href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/login`}>log in to the site instead</a>
-        {' to access their user account, order history, and more.'}
+        <b>Вітаємо в панелі керування!</b>
+        {' Тут адміністратори входять, щоб керувати магазином. Покупцям потрібно '}
+        <a href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/login`}>увійти на сайті</a>
+        {', щоб відкрити свій кабінет, історію замовлень тощо.'}
       </p>
     </div>
   )

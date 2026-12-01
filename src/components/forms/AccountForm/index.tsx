@@ -1,3 +1,4 @@
+// Account details form: edit name/email or change password via the Payload users API (react-hook-form, Auth provider).
 'use client'
 
 import { FormError } from '@/components/forms/FormError'
@@ -53,7 +54,7 @@ export const AccountForm: React.FC = () => {
         if (response.ok) {
           const json = await response.json()
           setUser(json.doc)
-          toast.success('Successfully updated account.')
+          toast.success('Дані акаунта оновлено.')
           setChangePassword(false)
           reset({
             name: json.doc.name,
@@ -62,7 +63,7 @@ export const AccountForm: React.FC = () => {
             passwordConfirm: '',
           })
         } else {
-          toast.error('There was a problem updating your account.')
+          toast.error('Не вдалося оновити дані акаунта.')
         }
       }
     },
@@ -73,7 +74,7 @@ export const AccountForm: React.FC = () => {
     if (user === null) {
       router.push(
         `/login?error=${encodeURIComponent(
-          'You must be logged in to view this page.',
+          'Увійдіть, щоб переглянути цю сторінку.',
         )}&redirect=${encodeURIComponent('/account')}`,
       )
     }
@@ -95,27 +96,27 @@ export const AccountForm: React.FC = () => {
         <Fragment>
           <div className="prose dark:prose-invert mb-8">
             <p className="">
-              {'Change your account details below, or '}
+              {'Змініть дані акаунта нижче або '}
               <Button
                 className="px-0 text-inherit underline hover:cursor-pointer"
                 onClick={() => setChangePassword(!changePassword)}
                 type="button"
                 variant="link"
               >
-                click here
+                натисніть тут
               </Button>
-              {' to change your password.'}
+              {', щоб змінити пароль.'}
             </p>
           </div>
 
           <div className="flex flex-col gap-8 mb-8">
             <FormItem>
               <Label htmlFor="email" className="mb-2">
-                Email Address
+                Електронна пошта
               </Label>
               <Input
                 id="email"
-                {...register('email', { required: 'Please provide an email.' })}
+                {...register('email', { required: 'Вкажіть електронну пошту.' })}
                 type="email"
               />
               {errors.email && <FormError message={errors.email.message} />}
@@ -123,11 +124,11 @@ export const AccountForm: React.FC = () => {
 
             <FormItem>
               <Label htmlFor="name" className="mb-2">
-                Name
+                {"Ім'я"}
               </Label>
               <Input
                 id="name"
-                {...register('name', { required: 'Please provide a name.' })}
+                {...register('name', { required: "Вкажіть ім'я." })}
                 type="text"
               />
               {errors.name && <FormError message={errors.name.message} />}
@@ -138,14 +139,14 @@ export const AccountForm: React.FC = () => {
         <Fragment>
           <div className="prose dark:prose-invert mb-8">
             <p>
-              {'Change your password below, or '}
+              {'Введіть новий пароль нижче або '}
               <Button
                 className="px-0 text-inherit underline hover:cursor-pointer"
                 onClick={() => setChangePassword(!changePassword)}
                 type="button"
                 variant="link"
               >
-                cancel
+                скасуйте
               </Button>
               .
             </p>
@@ -154,11 +155,11 @@ export const AccountForm: React.FC = () => {
           <div className="flex flex-col gap-8 mb-8">
             <FormItem>
               <Label htmlFor="password" className="mb-2">
-                New password
+                Новий пароль
               </Label>
               <Input
                 id="password"
-                {...register('password', { required: 'Please provide a new password.' })}
+                {...register('password', { required: 'Введіть новий пароль.' })}
                 type="password"
               />
               {errors.password && <FormError message={errors.password.message} />}
@@ -166,13 +167,13 @@ export const AccountForm: React.FC = () => {
 
             <FormItem>
               <Label htmlFor="passwordConfirm" className="mb-2">
-                Confirm password
+                Підтвердіть пароль
               </Label>
               <Input
                 id="passwordConfirm"
                 {...register('passwordConfirm', {
-                  required: 'Please confirm your new password.',
-                  validate: (value) => value === password.current || 'The passwords do not match',
+                  required: 'Підтвердіть новий пароль.',
+                  validate: (value) => value === password.current || 'Паролі не збігаються',
                 })}
                 type="password"
               />
@@ -183,10 +184,10 @@ export const AccountForm: React.FC = () => {
       )}
       <Button disabled={isLoading || isSubmitting || !isDirty} type="submit" variant="default">
         {isLoading || isSubmitting
-          ? 'Processing'
+          ? 'Зачекайте…'
           : changePassword
-            ? 'Change Password'
-            : 'Update Account'}
+            ? 'Змінити пароль'
+            : 'Зберегти зміни'}
       </Button>
     </form>
   )

@@ -1,3 +1,4 @@
+// Payload plugins: SEO, form builder and ecommerce (products, carts, orders; prices in UAH, see src/lib/currency).
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { Plugin } from 'payload'
@@ -15,9 +16,13 @@ import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
 import { isAdmin } from '@/access/isAdmin'
 import { isDocumentOwner } from '@/access/isDocumentOwner'
+import { supportedCountries } from '@/lib/countries'
+import { currenciesConfig } from '@/lib/currency'
+
+const siteName = process.env.SITE_NAME || 'Магазин'
 
 const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Payload Ecommerce Template` : 'Payload Ecommerce Template'
+  return doc?.title ? `${doc.title} | ${siteName}` : siteName
 }
 
 const generateURL: GenerateURL<Product | Page> = ({ doc }) => {
@@ -42,7 +47,7 @@ export const plugins: Plugin[] = [
         update: isAdmin,
       },
       admin: {
-        group: 'Content',
+        group: 'Контент',
       },
     },
     formOverrides: {
@@ -53,7 +58,7 @@ export const plugins: Plugin[] = [
         create: isAdmin,
       },
       admin: {
-        group: 'Content',
+        group: 'Контент',
       },
       fields: ({ defaultFields }) => {
         return defaultFields.map((field) => {
@@ -84,6 +89,10 @@ export const plugins: Plugin[] = [
       isAdmin,
       isDocumentOwner,
     },
+    addresses: {
+      supportedCountries,
+    },
+    currencies: currenciesConfig,
     customers: {
       slug: 'users',
     },

@@ -1,3 +1,4 @@
+// Archive block config: list of products by category or hand-picked (admin labels in Ukrainian).
 import type { Block } from 'payload'
 
 import {
@@ -24,19 +25,20 @@ export const Archive: Block = {
           ]
         },
       }),
-      label: 'Intro Content',
+      label: 'Вступний текст',
     },
     {
       name: 'populateBy',
       type: 'select',
+      label: 'Що показувати',
       defaultValue: 'collection',
       options: [
         {
-          label: 'Collection',
+          label: 'За колекцією',
           value: 'collection',
         },
         {
-          label: 'Individual Selection',
+          label: 'Вибрати вручну',
           value: 'selection',
         },
       ],
@@ -48,10 +50,10 @@ export const Archive: Block = {
         condition: (_, siblingData) => siblingData.populateBy === 'collection',
       },
       defaultValue: 'products',
-      label: 'Collections To Show',
+      label: 'Колекція',
       options: [
         {
-          label: 'Products',
+          label: 'Товари',
           value: 'products',
         },
       ],
@@ -63,7 +65,7 @@ export const Archive: Block = {
         condition: (_, siblingData) => siblingData.populateBy === 'collection',
       },
       hasMany: true,
-      label: 'Categories To Show',
+      label: 'Категорії',
       relationTo: 'categories',
     },
     {
@@ -74,7 +76,7 @@ export const Archive: Block = {
         step: 1,
       },
       defaultValue: 10,
-      label: 'Limit',
+      label: 'Кількість',
     },
     {
       name: 'selectedDocs',
@@ -83,12 +85,12 @@ export const Archive: Block = {
         condition: (_, siblingData) => siblingData.populateBy === 'selection',
       },
       hasMany: true,
-      label: 'Selection',
+      label: 'Вибрані товари',
       relationTo: ['products'],
     },
   ],
   labels: {
-    plural: 'Archives',
-    singular: 'Archive',
+    plural: 'Списки товарів',
+    singular: 'Список товарів',
   },
 }

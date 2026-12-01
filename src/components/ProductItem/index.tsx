@@ -1,3 +1,4 @@
+// Product line in an order: image, title, variant, quantity and line subtotal; uses Media and Price.
 import { Media } from '@/components/Media'
 import { OrderStatus } from '@/components/OrderStatus'
 import { Price } from '@/components/Price'
@@ -55,7 +56,7 @@ export const ProductItem: React.FC<Props> = ({
     }
   }
 
-  const itemPrice = variant?.priceInUSD || product.priceInUSD
+  const itemPrice = variant?.priceInUAH || product.priceInUAH
   const itemURL = `/products/${product.slug}${variant ? `?variant=${variant.id}` : ''}`
 
   return (
@@ -90,7 +91,7 @@ export const ProductItem: React.FC<Props> = ({
 
         {itemPrice && quantity && (
           <div className="text-right">
-            <p className="font-medium text-lg">Subtotal</p>
+            <p className="font-medium text-lg">Сума</p>
             <Price
               className="font-mono text-primary/50 text-sm"
               amount={itemPrice * quantity}

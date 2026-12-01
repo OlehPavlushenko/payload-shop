@@ -1,3 +1,4 @@
+// Banner block config: styled notice with rich text (admin labels in Ukrainian).
 import type { Block } from 'payload'
 
 import {
@@ -12,12 +13,13 @@ export const Banner: Block = {
     {
       name: 'style',
       type: 'select',
+      label: 'Стиль',
       defaultValue: 'info',
       options: [
-        { label: 'Info', value: 'info' },
-        { label: 'Warning', value: 'warning' },
-        { label: 'Error', value: 'error' },
-        { label: 'Success', value: 'success' },
+        { label: 'Інформація', value: 'info' },
+        { label: 'Попередження', value: 'warning' },
+        { label: 'Помилка', value: 'error' },
+        { label: 'Успіх', value: 'success' },
       ],
       required: true,
     },
@@ -34,4 +36,8 @@ export const Banner: Block = {
     },
   ],
   interfaceName: 'BannerBlock',
+  labels: {
+    plural: 'Банери',
+    singular: 'Банер',
+  },
 }

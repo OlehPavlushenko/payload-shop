@@ -1,3 +1,4 @@
+// Category tabs: "All" plus every category as a link to its shop page; uses the Payload Local API.
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import clsx from 'clsx'
@@ -27,7 +28,7 @@ async function List() {
     <React.Fragment>
       <nav>
         <ul className="flex gap-3">
-          <Item title="All" href="/shop" />
+          <Item title="Усі" href="/shop" />
           <Suspense fallback={null}>
             {categories.map((category) => {
               return <Item {...category} key={category.href} />

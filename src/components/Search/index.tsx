@@ -1,3 +1,4 @@
+// Product search box that sends the query to /shop?q=; uses next/navigation.
 'use client'
 
 import { cn } from '@/utilities/cn'
@@ -38,7 +39,8 @@ export const Search: React.FC<Props> = ({ className }) => {
         defaultValue={searchParams?.get('q') || ''}
         key={searchParams?.get('q')}
         name="search"
-        placeholder="Search for products..."
+        aria-label="Пошук товарів"
+        placeholder="Пошук товарів…"
         type="text"
       />
       <div className="absolute right-0 top-0 mr-3 flex h-full items-center">

@@ -1,3 +1,4 @@
+// Users collection: admins and customers with roles, plus joins to their orders, carts and addresses (admin labels in Ukrainian).
 import type { CollectionConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
@@ -10,6 +11,10 @@ import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: {
+    singular: 'Користувач',
+    plural: 'Користувачі',
+  },
   access: {
     admin: ({ req: { user } }) => checkRole(['admin'], user),
     create: publicAccess,
@@ -19,7 +24,7 @@ export const Users: CollectionConfig = {
     update: adminOrSelf,
   },
   admin: {
-    group: 'Users',
+    group: 'Користувачі',
     defaultColumns: ['name', 'email', 'roles'],
     useAsTitle: 'name',
   },
@@ -30,10 +35,12 @@ export const Users: CollectionConfig = {
     {
       name: 'name',
       type: 'text',
+      label: 'Ім’я',
     },
     {
       name: 'roles',
       type: 'select',
+      label: 'Ролі',
       access: {
         create: adminOnlyFieldAccess,
         read: adminOnlyFieldAccess,
@@ -46,11 +53,11 @@ export const Users: CollectionConfig = {
       },
       options: [
         {
-          label: 'admin',
+          label: 'Адміністратор',
           value: 'admin',
         },
         {
-          label: 'customer',
+          label: 'Покупець',
           value: 'customer',
         },
       ],
@@ -58,6 +65,7 @@ export const Users: CollectionConfig = {
     {
       name: 'orders',
       type: 'join',
+      label: 'Замовлення',
       collection: 'orders',
       on: 'customer',
       admin: {
@@ -68,6 +76,7 @@ export const Users: CollectionConfig = {
     {
       name: 'cart',
       type: 'join',
+      label: 'Кошики',
       collection: 'carts',
       on: 'customer',
       admin: {
@@ -78,6 +87,7 @@ export const Users: CollectionConfig = {
     {
       name: 'addresses',
       type: 'join',
+      label: 'Адреси',
       collection: 'addresses',
       on: 'customer',
       admin: {

@@ -1,3 +1,4 @@
+// Forgot-password form: asks the Payload users API to email a password reset link.
 'use client'
 
 import { FormError } from '@/components/forms/FormError'
@@ -41,7 +42,7 @@ export const ForgotPasswordForm: React.FC = () => {
       setError('')
     } else {
       setError(
-        'There was a problem while attempting to send you a password reset email. Please try again.',
+        'Не вдалося надіслати лист для відновлення пароля. Спробуйте ще раз.',
       )
     }
   }, [])
@@ -50,12 +51,12 @@ export const ForgotPasswordForm: React.FC = () => {
     <Fragment>
       {!success && (
         <React.Fragment>
-          <h1 className="text-xl mb-4">Forgot Password</h1>
+          <h1 className="text-xl mb-4">Відновлення пароля</h1>
           <div className="prose dark:prose-invert mb-8">
             <p>
-              {`Please enter your email below. You will receive an email message with instructions on
-              how to reset your password. To manage your all users, `}
-              <Link href="/admin/collections/users">login to the admin dashboard</Link>.
+              {`Вкажіть електронну пошту — ми надішлемо лист з інструкцією, як змінити пароль. Щоб
+              керувати всіма користувачами, `}
+              <Link href="/admin/collections/users">увійдіть в адмін-панель</Link>.
             </p>
           </div>
           <form className="max-w-lg" onSubmit={handleSubmit(onSubmit)}>
@@ -63,27 +64,27 @@ export const ForgotPasswordForm: React.FC = () => {
 
             <FormItem className="mb-8">
               <Label htmlFor="email" className="mb-2">
-                Email address
+                Електронна пошта
               </Label>
               <Input
                 id="email"
-                {...register('email', { required: 'Please provide your email.' })}
+                {...register('email', { required: 'Вкажіть електронну пошту.' })}
                 type="email"
               />
               {errors.email && <FormError message={errors.email.message} />}
             </FormItem>
 
             <Button type="submit" variant="default">
-              Forgot Password
+              Надіслати лист
             </Button>
           </form>
         </React.Fragment>
       )}
       {success && (
         <React.Fragment>
-          <h1 className="text-xl mb-4">Request submitted</h1>
+          <h1 className="text-xl mb-4">Лист надіслано</h1>
           <div className="prose dark:prose-invert">
-            <p>Check your email for a link that will allow you to securely reset your password.</p>
+            <p>Перевірте пошту: у листі є посилання, за яким можна безпечно змінити пароль.</p>
           </div>
         </React.Fragment>
       )}

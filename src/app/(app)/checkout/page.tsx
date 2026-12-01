@@ -1,3 +1,4 @@
+// Checkout page: wraps CheckoutPage and warns when the Stripe key is missing; uses Next metadata.
 import type { Metadata } from 'next'
 
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -11,15 +12,15 @@ export default function Checkout() {
       {!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY && (
         <div>
           <Fragment>
-            {'To enable checkout, you must '}
+            {'Щоб увімкнути оформлення замовлення, '}
             <a
               href="https://dashboard.stripe.com/test/apikeys"
               rel="noopener noreferrer"
               target="_blank"
             >
-              obtain your Stripe API Keys
+              отримайте ключі Stripe API
             </a>
-            {' then set them as environment variables. See the '}
+            {' і додайте їх у змінні середовища. Подробиці — у '}
             <a
               href="https://github.com/payloadcms/payload/blob/3.x/templates/ecommerce/README.md#stripe"
               rel="noopener noreferrer"
@@ -27,12 +28,12 @@ export default function Checkout() {
             >
               README
             </a>
-            {' for more details.'}
+            {'.'}
           </Fragment>
         </div>
       )}
 
-      <h1 className="sr-only">Checkout</h1>
+      <h1 className="sr-only">Оформлення замовлення</h1>
 
       <CheckoutPage />
     </div>
@@ -40,10 +41,10 @@ export default function Checkout() {
 }
 
 export const metadata: Metadata = {
-  description: 'Checkout.',
+  description: 'Оформлення замовлення.',
   openGraph: mergeOpenGraph({
-    title: 'Checkout',
+    title: 'Оформлення замовлення',
     url: '/checkout',
   }),
-  title: 'Checkout',
+  title: 'Оформлення замовлення',
 }

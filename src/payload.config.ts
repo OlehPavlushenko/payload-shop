@@ -1,4 +1,7 @@
+// Payload config: SQLite, Lexical editor, collections and globals, admin in Ukrainian (English as fallback).
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { en } from '@payloadcms/translations/languages/en'
+import { uk } from '@payloadcms/translations/languages/uk'
 import {
   BoldFeature,
   EXPERIMENTAL_TableFeature,
@@ -81,6 +84,10 @@ export default buildConfig({
   //email: nodemailerAdapter(),
   endpoints: [],
   globals: [Header, Footer],
+  i18n: {
+    fallbackLanguage: 'uk',
+    supportedLanguages: { uk, en },
+  },
   plugins,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

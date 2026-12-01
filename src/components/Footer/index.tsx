@@ -1,3 +1,4 @@
+// Site footer: nav links from the Footer global, theme selector, copyright.
 import type { Footer } from '@/payload-types'
 
 import { FooterMenu } from '@/components/Footer/menu'
@@ -51,13 +52,13 @@ export async function Footer() {
         <div className="container mx-auto flex w-full flex-col items-center gap-1 md:flex-row md:gap-0">
           <p>
             &copy; {copyrightDate} {copyrightName}
-            {copyrightName.length && !copyrightName.endsWith('.') ? '.' : ''} All rights reserved.
+            {copyrightName.length > 0 && !copyrightName.endsWith('.') ? '.' : ''} Усі права захищені.
           </p>
           <hr className="mx-4 hidden h-4 w-px border-l border-neutral-400 md:inline-block" />
-          <p>Designed in Michigan</p>
+          <p>Зроблено в Україні</p>
           <p className="md:ml-auto">
             <a className="text-black dark:text-white" href="https://payloadcms.com">
-              Crafted by Payload
+              Працює на Payload
             </a>
           </p>
         </div>

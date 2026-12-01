@@ -1,3 +1,4 @@
+// Admin dashboard button that fills the database with demo data via POST /next/seed (Payload UI toast).
 'use client'
 
 import React, { Fragment, useCallback, useState, MouseEvent } from 'react'
@@ -7,9 +8,9 @@ import './index.scss'
 
 const SuccessMessage: React.FC = () => (
   <div>
-    Database seeded! You can now{' '}
+    Базу заповнено! Тепер можна{' '}
     <a target="_blank" href="/">
-      visit your website
+      відкрити сайт
     </a>
   </div>
 )
@@ -24,15 +25,15 @@ export const SeedButton: React.FC = () => {
       e.preventDefault()
 
       if (seeded) {
-        toast.info('Database already seeded.')
+        toast.info('Базу вже заповнено.')
         return
       }
       if (loading) {
-        toast.info('Seeding already in progress.')
+        toast.info('Заповнення вже триває.')
         return
       }
       if (error) {
-        toast.error(`An error occurred, please refresh and try again.`)
+        toast.error(`Сталася помилка. Оновіть сторінку й спробуйте ще раз.`)
         return
       }
 
@@ -48,7 +49,7 @@ export const SeedButton: React.FC = () => {
                     resolve(true)
                     setSeeded(true)
                   } else {
-                    reject('An error occurred while seeding.')
+                    reject('Під час заповнення сталася помилка.')
                   }
                 })
                 .catch((error) => {
@@ -59,9 +60,9 @@ export const SeedButton: React.FC = () => {
             }
           }),
           {
-            loading: 'Seeding with data....',
+            loading: 'Заповнюємо демо-даними…',
             success: <SuccessMessage />,
-            error: 'An error occurred while seeding.',
+            error: 'Під час заповнення сталася помилка.',
           },
         )
       } catch (err) {
@@ -72,14 +73,14 @@ export const SeedButton: React.FC = () => {
   )
 
   let message = ''
-  if (loading) message = ' (seeding...)'
-  if (seeded) message = ' (done!)'
-  if (error) message = ` (error: ${error})`
+  if (loading) message = ' (заповнюємо…)'
+  if (seeded) message = ' (готово!)'
+  if (error) message = ` (помилка: ${error})`
 
   return (
     <Fragment>
       <button className="seedButton" onClick={handleClick}>
-        Seed your database
+        Заповнити базу демо-даними
       </button>
       {message}
     </Fragment>

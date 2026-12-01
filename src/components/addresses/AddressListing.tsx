@@ -1,3 +1,4 @@
+// List of the customer's saved addresses (ecommerce plugin useAddresses).
 'use client'
 
 import React from 'react'
@@ -8,7 +9,7 @@ export const AddressListing: React.FC = () => {
   const { addresses } = useAddresses()
 
   if (!addresses || addresses.length === 0) {
-    return <p>No addresses found.</p>
+    return <p>Збережених адрес поки немає.</p>
   }
 
   return (

@@ -1,3 +1,4 @@
+// Sign-up page: redirects logged-in users to the account, otherwise shows the create-account form.
 import type { Metadata } from 'next'
 
 import { RenderParams } from '@/components/RenderParams'
@@ -16,12 +17,12 @@ export default async function CreateAccount() {
   const { user } = await payload.auth({ headers })
 
   if (user) {
-    redirect(`/account?warning=${encodeURIComponent('You are already logged in.')}`)
+    redirect(`/account?warning=${encodeURIComponent('Ви вже увійшли.')}`)
   }
 
   return (
     <div className="container py-16">
-      <h1 className="text-xl mb-4">Create Account</h1>
+      <h1 className="text-xl mb-4">Реєстрація</h1>
       <RenderParams />
       <CreateAccountForm />
     </div>
@@ -29,10 +30,10 @@ export default async function CreateAccount() {
 }
 
 export const metadata: Metadata = {
-  description: 'Create an account or log in to your existing account.',
+  description: 'Створіть акаунт або увійдіть до наявного.',
   openGraph: mergeOpenGraph({
-    title: 'Account',
+    title: 'Реєстрація',
     url: '/account',
   }),
-  title: 'Account',
+  title: 'Реєстрація',
 }

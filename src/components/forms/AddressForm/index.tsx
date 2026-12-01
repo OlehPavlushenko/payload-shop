@@ -1,10 +1,11 @@
+// Address form: create/update a customer address via the ecommerce plugin (react-hook-form, shadcn Select).
 'use client'
 import React, { useCallback } from 'react'
 import { useForm } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAddresses } from '@payloadcms/plugin-ecommerce/client/react'
-import { defaultCountries as supportedCountries } from '@payloadcms/plugin-ecommerce/client/react'
+import { DEFAULT_COUNTRY, supportedCountries } from '@/lib/countries'
 import { Address, Config } from '@/payload-types'
 import {
   Select,
@@ -19,6 +20,9 @@ import { Button } from '@/components/ui/button'
 import { deepMergeSimple } from 'payload/shared'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
+
+// Country names in Ukrainian from the ISO code (falls back to the plugin's English label).
+const countryNames = new Intl.DisplayNames(['uk'], { type: 'region' })
 
 type AddressFormValues = {
   title?: string | null
@@ -56,7 +60,7 @@ export const AddressForm: React.FC<Props> = ({
     formState: { errors },
     setValue,
   } = useForm<AddressFormValues>({
-    defaultValues: initialData,
+    defaultValues: { country: DEFAULT_COUNTRY, ...initialData },
   })
 
   const { createAddress, updateAddress } = useAddresses()
@@ -85,7 +89,7 @@ export const AddressForm: React.FC<Props> = ({
       <div className="flex flex-col gap-4 mb-8">
         <div className="flex flex-col md:flex-row gap-4">
           <FormItem className="shrink">
-            <Label htmlFor="title">Title</Label>
+            <Label htmlFor="title">Звернення</Label>
 
             <Select
               {...register('title')}
@@ -95,7 +99,7 @@ export const AddressForm: React.FC<Props> = ({
               defaultValue={initialData?.title || ''}
             >
               <SelectTrigger id="title">
-                <SelectValue placeholder="Title" />
+                <SelectValue placeholder="Звернення" />
               </SelectTrigger>
               <SelectContent>
                 {titles.map((title) => (
@@ -109,104 +113,105 @@ export const AddressForm: React.FC<Props> = ({
           </FormItem>
 
           <FormItem>
-            <Label htmlFor="firstName">First name*</Label>
+            <Label htmlFor="firstName">{"Ім'я*"}</Label>
             <Input
               id="firstName"
               autoComplete="given-name"
-              {...register('firstName', { required: 'First name is required.' })}
+              {...register('firstName', { required: "Вкажіть ім'я." })}
             />
             {errors.firstName && <FormError message={errors.firstName.message} />}
           </FormItem>
 
           <FormItem>
-            <Label htmlFor="lastName">Last name*</Label>
+            <Label htmlFor="lastName">Прізвище*</Label>
             <Input
               autoComplete="family-name"
               id="lastName"
-              {...register('lastName', { required: 'Last name is required.' })}
+              {...register('lastName', { required: 'Вкажіть прізвище.' })}
             />
             {errors.lastName && <FormError message={errors.lastName.message} />}
           </FormItem>
         </div>
 
         <FormItem>
-          <Label htmlFor="phone">Phone</Label>
+          <Label htmlFor="phone">Телефон</Label>
           <Input type="tel" id="phone" autoComplete="mobile tel" {...register('phone')} />
           {errors.phone && <FormError message={errors.phone.message} />}
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="company">Company</Label>
+          <Label htmlFor="company">Компанія</Label>
           <Input id="company" autoComplete="organization" {...register('company')} />
           {errors.company && <FormError message={errors.company.message} />}
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="addressLine1">Address line 1*</Label>
+          <Label htmlFor="addressLine1">Адреса*</Label>
           <Input
             id="addressLine1"
             autoComplete="address-line1"
-            {...register('addressLine1', { required: 'Address line 1 is required.' })}
+            {...register('addressLine1', { required: 'Вкажіть адресу.' })}
           />
           {errors.addressLine1 && <FormError message={errors.addressLine1.message} />}
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="addressLine2">Address line 2</Label>
+          <Label htmlFor="addressLine2">{"Квартира, під'їзд тощо"}</Label>
           <Input id="addressLine2" autoComplete="address-line2" {...register('addressLine2')} />
           {errors.addressLine2 && <FormError message={errors.addressLine2.message} />}
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="city">City*</Label>
+          <Label htmlFor="city">Місто*</Label>
           <Input
             id="city"
             autoComplete="address-level2"
-            {...register('city', { required: 'City is required.' })}
+            {...register('city', { required: 'Вкажіть місто.' })}
           />
           {errors.city && <FormError message={errors.city.message} />}
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="state">State</Label>
+          <Label htmlFor="state">Область</Label>
           <Input id="state" autoComplete="address-level1" {...register('state')} />
           {errors.state && <FormError message={errors.state.message} />}
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="postalCode">Zip Code*</Label>
+          <Label htmlFor="postalCode">Поштовий індекс*</Label>
           <Input
             id="postalCode"
-            {...register('postalCode', { required: 'Postal code is required.' })}
+            {...register('postalCode', { required: 'Вкажіть поштовий індекс.' })}
           />
           {errors.postalCode && <FormError message={errors.postalCode.message} />}
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="country">Country*</Label>
+          <Label htmlFor="country">Країна*</Label>
 
           <Select
             {...register('country', {
-              required: 'Country is required.',
+              required: 'Оберіть країну.',
             })}
             onValueChange={(value) => {
               setValue('country', value, { shouldValidate: true })
             }}
             required
-            defaultValue={initialData?.country || ''}
+            defaultValue={initialData?.country || DEFAULT_COUNTRY}
           >
             <SelectTrigger id="country" className="w-full">
-              <SelectValue placeholder="Country" />
+              <SelectValue placeholder="Країна" />
             </SelectTrigger>
             <SelectContent>
               {supportedCountries.map((country) => {
                 const value = typeof country === 'string' ? country : country.value
-                const label =
+                const fallbackLabel =
                   typeof country === 'string'
                     ? country
                     : typeof country.label === 'string'
                       ? country.label
                       : value
+                const label = countryNames.of(value) ?? fallbackLabel
 
                 return (
                   <SelectItem key={value} value={value}>
@@ -220,7 +225,7 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
       </div>
 
-      <Button type="submit">Submit</Button>
+      <Button type="submit">Зберегти</Button>
     </form>
   )
 }

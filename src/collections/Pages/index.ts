@@ -1,3 +1,4 @@
+// Pages collection: CMS pages with hero, layout blocks, SEO, drafts and live preview (admin labels in Ukrainian).
 import type { CollectionConfig } from 'payload'
 
 import { Banner } from '@/blocks/Banner/config'
@@ -24,6 +25,10 @@ import { revalidatePage, revalidateDelete } from './hooks/revalidatePage'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
+  labels: {
+    singular: 'Сторінка',
+    plural: 'Сторінки',
+  },
   access: {
     create: adminOnly,
     delete: adminOnly,
@@ -31,7 +36,7 @@ export const Pages: CollectionConfig = {
     update: adminOnly,
   },
   admin: {
-    group: 'Content',
+    group: 'Контент',
     defaultColumns: ['title', 'slug', 'updatedAt'],
     livePreview: {
       url: ({ data, req }) =>
@@ -53,11 +58,13 @@ export const Pages: CollectionConfig = {
     {
       name: 'title',
       type: 'text',
+      label: 'Заголовок',
       required: true,
     },
     {
       name: 'publishedOn',
       type: 'date',
+      label: 'Дата публікації',
       admin: {
         date: {
           pickerAppearance: 'dayAndTime',
@@ -80,13 +87,14 @@ export const Pages: CollectionConfig = {
       tabs: [
         {
           fields: [hero],
-          label: 'Hero',
+          label: 'Банер',
         },
         {
           fields: [
             {
               name: 'layout',
               type: 'blocks',
+              label: 'Блоки',
               blocks: [
                 CallToAction,
                 Content,
@@ -100,7 +108,7 @@ export const Pages: CollectionConfig = {
               required: true,
             },
           ],
-          label: 'Content',
+          label: 'Вміст',
         },
         {
           name: 'meta',

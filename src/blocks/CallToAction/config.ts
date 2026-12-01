@@ -1,3 +1,4 @@
+// Call-to-action block config: rich text plus up to two buttons (admin labels in Ukrainian).
 import type { Block } from 'payload'
 
 import {
@@ -36,7 +37,7 @@ export const CallToAction: Block = {
     }),
   ],
   labels: {
-    plural: 'Calls to Action',
-    singular: 'Call to Action',
+    plural: 'Заклики до дії',
+    singular: 'Заклик до дії',
   },
 }

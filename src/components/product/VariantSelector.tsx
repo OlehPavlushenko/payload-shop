@@ -1,3 +1,4 @@
+// Variant option buttons (size, color, …) that set the variant in the URL; uses next/navigation.
 'use client'
 
 import { Button } from '@/components/ui/button'
@@ -108,7 +109,7 @@ export function VariantSelector({ product }: { product: Product }) {
                       scroll: false,
                     })
                   }}
-                  title={`${option.label} ${!isAvailableForSale ? ' (Out of Stock)' : ''}`}
+                  title={`${option.label} ${!isAvailableForSale ? ' (немає в наявності)' : ''}`}
                 >
                   {option.label}
                 </Button>

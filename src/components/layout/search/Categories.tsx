@@ -1,3 +1,4 @@
+// Shop sidebar list of categories as filters; uses the Payload Local API and CategoryItem.
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import clsx from 'clsx'
@@ -16,7 +17,7 @@ async function CategoryList() {
 
   return (
     <div>
-      <h3 className="text-xs mb-2 text-neutral-500 dark:text-neutral-400">Category</h3>
+      <h3 className="text-xs mb-2 text-neutral-500 dark:text-neutral-400">Категорія</h3>
 
       <ul>
         {categories.docs.map((category) => {

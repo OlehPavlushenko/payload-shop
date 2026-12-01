@@ -1,3 +1,4 @@
+// Admin bar on the storefront for logged-in admins (@payloadcms/admin-bar): edit/preview links for the current page.
 'use client'
 
 import type { PayloadAdminBarProps } from '@payloadcms/admin-bar'
@@ -10,20 +11,20 @@ import { User } from '@/payload-types'
 
 const collectionLabels = {
   pages: {
-    plural: 'Pages',
-    singular: 'Page',
+    plural: 'Сторінки',
+    singular: 'Сторінка',
   },
   posts: {
-    plural: 'Posts',
-    singular: 'Post',
+    plural: 'Публікації',
+    singular: 'Публікація',
   },
   projects: {
-    plural: 'Projects',
-    singular: 'Project',
+    plural: 'Проєкти',
+    singular: 'Проєкт',
   },
 }
 
-const Title: React.FC = () => <span>Dashboard</span>
+const Title: React.FC = () => <span>Панель керування</span>
 
 export const AdminBar: React.FC<{
   adminBarProps?: PayloadAdminBarProps
@@ -61,10 +62,10 @@ export const AdminBar: React.FC<{
           collectionLabels={{
             // eslint-disable-next-line @typescript-eslint/ban-ts-comment
             // @ts-ignore - todo fix, not sure why this is erroring
-            plural: collectionLabels[collection]?.plural || 'Pages',
+            plural: collectionLabels[collection]?.plural || 'Сторінки',
             // eslint-disable-next-line @typescript-eslint/ban-ts-comment
             // @ts-ignore - todo fix, not sure why this is erroring
-            singular: collectionLabels[collection]?.singular || 'Page',
+            singular: collectionLabels[collection]?.singular || 'Сторінка',
           }}
           logo={<Title />}
           // eslint-disable-next-line @typescript-eslint/ban-ts-comment

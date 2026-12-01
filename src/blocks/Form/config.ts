@@ -1,3 +1,4 @@
+// Form block config: a form-builder form with optional intro text (admin labels in Ukrainian).
 import type { Block } from 'payload'
 
 import {
@@ -15,12 +16,13 @@ export const FormBlock: Block = {
       name: 'form',
       type: 'relationship',
       relationTo: 'forms',
+      label: 'Форма',
       required: true,
     },
     {
       name: 'enableIntro',
       type: 'checkbox',
-      label: 'Enable Intro Content',
+      label: 'Показати вступний текст',
     },
     {
       name: 'introContent',
@@ -38,14 +40,14 @@ export const FormBlock: Block = {
           ]
         },
       }),
-      label: 'Intro Content',
+      label: 'Вступний текст',
     },
   ],
   graphQL: {
     singularName: 'FormBlock',
   },
   labels: {
-    plural: 'Form Blocks',
-    singular: 'Form Block',
+    plural: 'Форми',
+    singular: 'Форма',
   },
 }

@@ -1,3 +1,4 @@
+// Dialog with the address form, used to add or edit an address (shadcn Dialog).
 'use client'
 import { Button } from '@/components/ui/button'
 import React, { useState } from 'react'
@@ -26,8 +27,8 @@ type Props = {
 export const CreateAddressModal: React.FC<Props> = ({
   addressID,
   initialData,
-  buttonText = 'Add a new address',
-  modalTitle = 'Add a new address',
+  buttonText = 'Додати адресу',
+  modalTitle = 'Нова адреса',
   callback,
   skipSubmission,
   disabled,
@@ -57,7 +58,7 @@ export const CreateAddressModal: React.FC<Props> = ({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{modalTitle}</DialogTitle>
-          <DialogDescription>This address will be connected to your account.</DialogDescription>
+          <DialogDescription>Адресу буде збережено у вашому акаунті.</DialogDescription>
         </DialogHeader>
 
         <AddressForm

@@ -1,3 +1,4 @@
+// Stripe payment form: confirms the payment, then the order, clears the cart and opens the order page.
 'use client'
 
 import { Message } from '@/components/Message'
@@ -97,8 +98,8 @@ export const CheckoutForm: React.FC<Props> = ({
               }
             } catch (err) {
               console.log({ err })
-              const msg = err instanceof Error ? err.message : 'Something went wrong.'
-              setError(`Error while confirming order: ${msg}`)
+              const msg = err instanceof Error ? err.message : 'Щось пішло не так.'
+              setError(`Помилка під час підтвердження замовлення: ${msg}`)
               setIsLoading(false)
             }
           }
@@ -107,8 +108,8 @@ export const CheckoutForm: React.FC<Props> = ({
             setIsLoading(false)
           }
         } catch (err) {
-          const msg = err instanceof Error ? err.message : 'Something went wrong.'
-          setError(`Error while submitting payment: ${msg}`)
+          const msg = err instanceof Error ? err.message : 'Щось пішло не так.'
+          setError(`Помилка під час оплати: ${msg}`)
           setIsLoading(false)
           setProcessingPayment(false)
         }
@@ -138,7 +139,7 @@ export const CheckoutForm: React.FC<Props> = ({
       <PaymentElement />
       <div className="mt-8 flex gap-4">
         <Button disabled={!stripe || isLoading} type="submit" variant="default">
-          {isLoading ? 'Loading...' : 'Pay now'}
+          {isLoading ? 'Завантаження…' : 'Оплатити'}
         </Button>
       </div>
     </form>

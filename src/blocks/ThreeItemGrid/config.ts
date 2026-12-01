@@ -1,3 +1,4 @@
+// Three-item grid block config: three hand-picked products (admin labels in Ukrainian).
 import type { Block } from 'payload'
 
 export const ThreeItemGrid: Block = {
@@ -10,7 +11,7 @@ export const ThreeItemGrid: Block = {
         isSortable: true,
       },
       hasMany: true,
-      label: 'Products to show',
+      label: 'Товари для показу',
       maxRows: 3,
       minRows: 3,
       relationTo: 'products',
@@ -18,7 +19,7 @@ export const ThreeItemGrid: Block = {
   ],
   interfaceName: 'ThreeItemGridBlock',
   labels: {
-    plural: 'Three Item Grids',
-    singular: 'Three Item Grid',
+    plural: 'Сітки з трьох товарів',
+    singular: 'Сітка з трьох товарів',
   },
 }

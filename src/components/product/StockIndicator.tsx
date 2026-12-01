@@ -1,3 +1,4 @@
+// Low-stock and out-of-stock notice for a product or the selected variant; uses URL search params.
 'use client'
 import { Product, Variant } from '@/payload-types'
 import { useSearchParams } from 'next/navigation'
@@ -45,8 +46,8 @@ export const StockIndicator: React.FC<Props> = ({ product }) => {
 
   return (
     <div className="uppercase font-mono text-sm font-medium text-gray-500">
-      {stockQuantity < 10 && stockQuantity > 0 && <p>Only {stockQuantity} left in stock</p>}
-      {(stockQuantity === 0 || !stockQuantity) && <p>Out of stock</p>}
+      {stockQuantity < 10 && stockQuantity > 0 && <p>Залишилось {stockQuantity} шт.</p>}
+      {(stockQuantity === 0 || !stockQuantity) && <p>Немає в наявності</p>}
     </div>
   )
 }

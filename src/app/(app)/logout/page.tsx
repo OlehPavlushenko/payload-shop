@@ -1,3 +1,4 @@
+// Logout page: wraps the client logout view.
 import type { Metadata } from 'next'
 
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -14,10 +15,10 @@ export default async function Logout() {
 }
 
 export const metadata: Metadata = {
-  description: 'You have been logged out.',
+  description: 'Ви вийшли з акаунта.',
   openGraph: mergeOpenGraph({
-    title: 'Logout',
+    title: 'Вихід',
     url: '/logout',
   }),
-  title: 'Logout',
+  title: 'Вихід',
 }

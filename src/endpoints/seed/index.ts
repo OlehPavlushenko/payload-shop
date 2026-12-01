@@ -1,3 +1,4 @@
+// Demo seed: clears the database and fills it with sample products, pages, orders and the header/footer menus (labels in Ukrainian).
 import type { CollectionSlug, GlobalSlug, Payload, PayloadRequest, File } from 'payload'
 
 import { contactFormData } from './contact-form'
@@ -30,15 +31,15 @@ const collections: CollectionSlug[] = [
 const categories = ['Accessories', 'T-Shirts', 'Hats']
 
 const sizeVariantOptions = [
-  { label: 'Small', value: 'small' },
-  { label: 'Medium', value: 'medium' },
-  { label: 'Large', value: 'large' },
-  { label: 'X Large', value: 'xlarge' },
+  { label: 'S', value: 'small' },
+  { label: 'M', value: 'medium' },
+  { label: 'L', value: 'large' },
+  { label: 'XL', value: 'xlarge' },
 ]
 
 const colorVariantOptions = [
-  { label: 'Black', value: 'black' },
-  { label: 'White', value: 'white' },
+  { label: 'Чорний', value: 'black' },
+  { label: 'Білий', value: 'white' },
 ]
 
 const globals: GlobalSlug[] = ['header', 'footer']
@@ -196,7 +197,7 @@ export const seed = async ({
     collection: 'variantTypes',
     data: {
       name: 'size',
-      label: 'Size',
+      label: 'Розмір',
     },
   })
 
@@ -219,7 +220,7 @@ export const seed = async ({
     collection: 'variantTypes',
     data: {
       name: 'color',
-      label: 'Color',
+      label: 'Колір',
     },
   })
 
@@ -356,7 +357,7 @@ export const seed = async ({
   const pendingTransaction = await payload.create({
     collection: 'transactions',
     data: {
-      currency: 'USD',
+      currency: 'UAH',
       customer: customer.id,
       paymentMethod: 'stripe',
       stripe: {
@@ -371,7 +372,7 @@ export const seed = async ({
   const succeededTransaction = await payload.create({
     collection: 'transactions',
     data: {
-      currency: 'USD',
+      currency: 'UAH',
       customer: customer.id,
       paymentMethod: 'stripe',
       stripe: {
@@ -396,7 +397,7 @@ export const seed = async ({
     collection: 'carts',
     data: {
       customer: customer.id,
-      currency: 'USD',
+      currency: 'UAH',
       items: [
         {
           product: productTshirt.id,
@@ -413,7 +414,7 @@ export const seed = async ({
   const abandonedCart = await payload.create({
     collection: 'carts',
     data: {
-      currency: 'USD',
+      currency: 'UAH',
       createdAt: oldTimestamp,
       items: [
         {
@@ -429,7 +430,7 @@ export const seed = async ({
     collection: 'carts',
     data: {
       customer: customer.id,
-      currency: 'USD',
+      currency: 'UAH',
       purchasedAt: new Date().toISOString(),
       subtotal: 7499,
       items: [
@@ -459,7 +460,7 @@ export const seed = async ({
     collection: 'orders',
     data: {
       amount: 7499,
-      currency: 'USD',
+      currency: 'UAH',
       customer: customer.id,
       shippingAddress: baseAddressUSData,
       items: [
@@ -483,7 +484,7 @@ export const seed = async ({
     collection: 'orders',
     data: {
       amount: 7499,
-      currency: 'USD',
+      currency: 'UAH',
       customer: customer.id,
       shippingAddress: baseAddressUSData,
       items: [
@@ -513,21 +514,21 @@ export const seed = async ({
           {
             link: {
               type: 'custom',
-              label: 'Home',
+              label: 'Головна',
               url: '/',
             },
           },
           {
             link: {
               type: 'custom',
-              label: 'Shop',
+              label: 'Магазин',
               url: '/shop',
             },
           },
           {
             link: {
               type: 'custom',
-              label: 'Account',
+              label: 'Кабінет',
               url: '/account',
             },
           },
@@ -541,21 +542,21 @@ export const seed = async ({
           {
             link: {
               type: 'custom',
-              label: 'Admin',
+              label: 'Адмінка',
               url: '/admin',
             },
           },
           {
             link: {
               type: 'custom',
-              label: 'Find my order',
+              label: 'Знайти замовлення',
               url: '/find-order',
             },
           },
           {
             link: {
               type: 'custom',
-              label: 'Source Code',
+              label: 'Код',
               newTab: true,
               url: 'https://github.com/payloadcms/payload/tree/3.x/templates/website',
             },

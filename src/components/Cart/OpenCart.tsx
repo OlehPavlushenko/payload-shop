@@ -1,3 +1,4 @@
+// Header button that opens the cart drawer and shows the item count; uses the ui Button.
 import { Button } from '@/components/ui/button'
 import clsx from 'clsx'
 import { ShoppingCart } from 'lucide-react'
@@ -18,7 +19,7 @@ export function OpenCartButton({
       className="navLink relative items-end hover:cursor-pointer"
       {...rest}
     >
-      <span>Cart</span>
+      <span>Кошик</span>
 
       {quantity ? (
         <>

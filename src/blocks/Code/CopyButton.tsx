@@ -1,16 +1,17 @@
+// Code block: button that copies the code to the clipboard.
 'use client'
 import { Button } from '@/components/ui/button'
 import { CopyIcon } from '@payloadcms/ui/icons/Copy'
 import { useState } from 'react'
 
 export function CopyButton({ code }: { code: string }) {
-  const [text, setText] = useState('Copy')
+  const [text, setText] = useState('Копіювати')
 
   function updateCopyStatus() {
-    if (text === 'Copy') {
-      setText(() => 'Copied!')
+    if (text === 'Копіювати') {
+      setText(() => 'Скопійовано!')
       setTimeout(() => {
-        setText(() => 'Copy')
+        setText(() => 'Копіювати')
       }, 1000)
     }
   }

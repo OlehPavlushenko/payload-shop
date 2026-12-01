@@ -1,3 +1,4 @@
+// Content block config: columns of rich text with an optional link (admin labels in Ukrainian).
 import type { Block, Field } from 'payload'
 
 import {
@@ -13,22 +14,23 @@ const columnFields: Field[] = [
   {
     name: 'size',
     type: 'select',
+    label: 'Ширина',
     defaultValue: 'oneThird',
     options: [
       {
-        label: 'One Third',
+        label: 'Третина',
         value: 'oneThird',
       },
       {
-        label: 'Half',
+        label: 'Половина',
         value: 'half',
       },
       {
-        label: 'Two Thirds',
+        label: 'Дві третини',
         value: 'twoThirds',
       },
       {
-        label: 'Full',
+        label: 'На всю ширину',
         value: 'full',
       },
     ],
@@ -51,6 +53,7 @@ const columnFields: Field[] = [
   {
     name: 'enableLink',
     type: 'checkbox',
+    label: 'Додати посилання',
   },
   link({
     overrides: {
@@ -64,10 +67,15 @@ const columnFields: Field[] = [
 export const Content: Block = {
   slug: 'content',
   interfaceName: 'ContentBlock',
+  labels: {
+    plural: 'Текстові блоки',
+    singular: 'Текстовий блок',
+  },
   fields: [
     {
       name: 'columns',
       type: 'array',
+      label: 'Колонки',
       admin: {
         initCollapsed: true,
       },

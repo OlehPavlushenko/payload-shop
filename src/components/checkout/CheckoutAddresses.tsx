@@ -1,3 +1,4 @@
+// Address picker for checkout: lists saved addresses in a dialog and lets you add one; uses the ecommerce plugin's useAddresses.
 'use client'
 
 import { AddressItem } from '@/components/addresses/AddressItem'
@@ -24,15 +25,15 @@ type Props = {
 
 export const CheckoutAddresses: React.FC<Props> = ({
   setAddress,
-  heading = 'Addresses',
-  description = 'Please select or add your shipping and billing addresses.',
+  heading = 'Адреси',
+  description = 'Оберіть або додайте адресу доставки та платіжну адресу.',
 }) => {
   const { addresses } = useAddresses()
 
   if (!addresses || addresses.length === 0) {
     return (
       <div>
-        <p>No addresses found. Please add an address.</p>
+        <p>Збережених адрес немає. Додайте адресу.</p>
 
         <CreateAddressModal />
       </div>
@@ -62,17 +63,17 @@ const AddressesModal: React.FC<Props> = ({ setAddress }) => {
   const { addresses } = useAddresses()
 
   if (!addresses || addresses.length === 0) {
-    return <p>No addresses found. Please add an address.</p>
+    return <p>Збережених адрес немає. Додайте адресу.</p>
   }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant={'outline'}>{'Select an address'}</Button>
+        <Button variant={'outline'}>{'Обрати адресу'}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{'Select an address'}</DialogTitle>
+          <DialogTitle>{'Оберіть адресу'}</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-12">
@@ -89,7 +90,7 @@ const AddressesModal: React.FC<Props> = ({ setAddress }) => {
                         closeModal()
                       }}
                     >
-                      Select
+                      Обрати
                     </Button>
                   }
                 />

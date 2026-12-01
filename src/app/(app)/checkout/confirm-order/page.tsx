@@ -1,3 +1,4 @@
+// Order confirmation page: shows the confirming state after Stripe redirects back; uses ConfirmOrder.
 import type { Metadata } from 'next'
 
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -23,10 +24,10 @@ export default async function ConfirmOrderPage({
 }
 
 export const metadata: Metadata = {
-  description: 'Confirm order.',
+  description: 'Підтвердження замовлення.',
   openGraph: mergeOpenGraph({
-    title: 'Confirming order',
+    title: 'Підтвердження замовлення',
     url: '/checkout/confirm-order',
   }),
-  title: 'Confirming order',
+  title: 'Підтвердження замовлення',
 }

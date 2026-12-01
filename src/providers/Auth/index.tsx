@@ -1,3 +1,4 @@
+// Auth context: current user plus login/logout/create/forgot/reset helpers over the Payload users REST API.
 'use client'
 
 import type { User } from '@/payload-types'
@@ -59,10 +60,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(data?.loginUser?.user)
         setStatus('loggedIn')
       } else {
-        throw new Error('Invalid login')
+        throw new Error('Невірні дані для входу.')
       }
     } catch (e) {
-      throw new Error('An error occurred while attempting to login.')
+      throw new Error('Не вдалося увійти.')
     }
   }, [])
 
@@ -88,9 +89,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return user
       }
 
-      throw new Error('Invalid login')
+      throw new Error('Невірні дані для входу.')
     } catch (e) {
-      throw new Error('An error occurred while attempting to login.')
+      throw new Error('Не вдалося увійти.')
     }
   }, [])
 
@@ -108,10 +109,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(null)
         setStatus('loggedOut')
       } else {
-        throw new Error('An error occurred while attempting to logout.')
+        throw new Error('Не вдалося вийти з акаунта.')
       }
     } catch (e) {
-      throw new Error('An error occurred while attempting to logout.')
+      throw new Error('Не вдалося вийти з акаунта.')
     }
   }, [])
 
@@ -131,11 +132,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUser(meUser || null)
           setStatus(meUser ? 'loggedIn' : undefined)
         } else {
-          throw new Error('An error occurred while fetching your account.')
+          throw new Error('Не вдалося завантажити дані акаунта.')
         }
       } catch (e) {
         setUser(null)
-        throw new Error('An error occurred while fetching your account.')
+        throw new Error('Не вдалося завантажити дані акаунта.')
       }
     }
 
@@ -160,10 +161,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (errors) throw new Error(errors[0].message)
         setUser(data?.loginUser?.user)
       } else {
-        throw new Error('Invalid login')
+        throw new Error('Невірні дані для входу.')
       }
     } catch (e) {
-      throw new Error('An error occurred while attempting to login.')
+      throw new Error('Не вдалося увійти.')
     }
   }, [])
 
@@ -188,10 +189,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(data?.loginUser?.user)
         setStatus(data?.loginUser?.user ? 'loggedIn' : undefined)
       } else {
-        throw new Error('Invalid login')
+        throw new Error('Невірні дані для входу.')
       }
     } catch (e) {
-      throw new Error('An error occurred while attempting to login.')
+      throw new Error('Не вдалося увійти.')
     }
   }, [])
 

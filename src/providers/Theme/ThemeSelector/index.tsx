@@ -1,3 +1,4 @@
+// Theme selector in the footer: auto / light / dark, saved in localStorage (ui/select, Theme provider).
 'use client'
 
 import {
@@ -36,12 +37,12 @@ export const ThemeSelector: React.FC = () => {
   return (
     <Select onValueChange={onThemeChange} value={value}>
       <SelectTrigger className="w-auto bg-transparent gap-2 md:pl-3 border-none">
-        <SelectValue placeholder="Theme" />
+        <SelectValue placeholder="Тема" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="auto">Auto</SelectItem>
-        <SelectItem value="light">Light</SelectItem>
-        <SelectItem value="dark">Dark</SelectItem>
+        <SelectItem value="auto">Авто</SelectItem>
+        <SelectItem value="light">Світла</SelectItem>
+        <SelectItem value="dark">Темна</SelectItem>
       </SelectContent>
     </Select>
   )

@@ -1,3 +1,4 @@
+// Seed route: lets an admin fill the database with demo data via the seed endpoint (Payload Local API).
 import { createLocalReq, getPayload } from 'payload'
 import { seed } from '@/endpoints/seed'
 import config from '@payload-config'
@@ -15,7 +16,7 @@ export async function POST(): Promise<Response> {
   const { user } = await payload.auth({ headers: requestHeaders })
 
   if (!user || !checkRole(['admin'], user)) {
-    return new Response('Action forbidden.', { status: 403 })
+    return new Response('Дію заборонено.', { status: 403 })
   }
 
   try {
@@ -28,6 +29,6 @@ export async function POST(): Promise<Response> {
     return Response.json({ success: true })
   } catch (e) {
     payload.logger.error({ err: e, message: 'Error seeding data' })
-    return new Response('Error seeding data.', { status: 500 })
+    return new Response('Не вдалося заповнити базу демо-даними.', { status: 500 })
   }
 }

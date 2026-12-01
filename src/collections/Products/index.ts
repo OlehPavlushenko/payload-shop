@@ -1,3 +1,4 @@
+// Products collection override for plugin-ecommerce: gallery, description, layout blocks, variants, SEO (admin labels in Ukrainian).
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
@@ -22,6 +23,10 @@ import { DefaultDocumentIDType, Where } from 'payload'
 
 export const ProductsCollection: CollectionOverride = ({ defaultCollection }) => ({
   ...defaultCollection,
+  labels: {
+    singular: 'Товар',
+    plural: 'Товари',
+  },
   admin: {
     ...defaultCollection?.admin,
     defaultColumns: ['title', 'enableVariants', '_status', 'variants.variants'],
@@ -49,12 +54,12 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     variants: true,
     enableVariants: true,
     gallery: true,
-    priceInUSD: true,
+    priceInUAH: true,
     inventory: true,
     meta: true,
   },
   fields: [
-    { name: 'title', type: 'text', required: true },
+    { name: 'title', type: 'text', label: 'Назва', required: true },
     {
       type: 'tabs',
       tabs: [
@@ -80,17 +85,20 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             {
               name: 'gallery',
               type: 'array',
+              label: 'Галерея',
               minRows: 1,
               fields: [
                 {
                   name: 'image',
                   type: 'upload',
+                  label: 'Зображення',
                   relationTo: 'media',
                   required: true,
                 },
                 {
                   name: 'variantOption',
                   type: 'relationship',
+                  label: 'Варіант',
                   relationTo: 'variantOptions',
                   admin: {
                     condition: (data) => {
@@ -135,10 +143,11 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             {
               name: 'layout',
               type: 'blocks',
+              label: 'Блоки',
               blocks: [CallToAction, Content, MediaBlock],
             },
           ],
-          label: 'Content',
+          label: 'Вміст',
         },
         {
           fields: [
@@ -146,6 +155,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             {
               name: 'relatedProducts',
               type: 'relationship',
+              label: 'Схожі товари',
               filterOptions: ({ id }) => {
                 if (id) {
                   return {
@@ -166,7 +176,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               relationTo: 'products',
             },
           ],
-          label: 'Product Details',
+          label: 'Деталі товару',
         },
         {
           name: 'meta',
@@ -200,6 +210,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     {
       name: 'categories',
       type: 'relationship',
+      label: 'Категорії',
       admin: {
         position: 'sidebar',
         sortOptions: 'title',

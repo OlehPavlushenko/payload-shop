@@ -1,6 +1,8 @@
-'use client'
-import { useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
-import React, { useMemo } from 'react'
+// Price label for the storefront: one amount or a range, formatted the Ukrainian way ("1 250 ₴").
+// Amounts are in kopecks; the formatter is formatUAH from src/lib/currency.
+import React from 'react'
+
+import { formatUAH } from '@/lib/currency'
 
 type BaseProps = {
   className?: string
@@ -29,42 +31,24 @@ export const Price = ({
   className,
   highestAmount,
   lowestAmount,
-  currencyCode: currencyCodeFromProps,
   as = 'p',
 }: Props & React.ComponentProps<'p'>) => {
-  const { formatCurrency, supportedCurrencies } = useCurrency()
-
   const Element = as
 
-  const currencyToUse = useMemo(() => {
-    if (currencyCodeFromProps) {
-      return supportedCurrencies.find((currency) => currency.code === currencyCodeFromProps)
-    }
-    return undefined
-  }, [currencyCodeFromProps, supportedCurrencies])
-
   if (typeof amount === 'number') {
-    return (
-      <Element className={className} suppressHydrationWarning>
-        {formatCurrency(amount, { currency: currencyToUse })}
-      </Element>
-    )
+    return <Element className={className}>{formatUAH(amount)}</Element>
   }
 
   if (highestAmount && highestAmount !== lowestAmount) {
     return (
-      <Element className={className} suppressHydrationWarning>
-        {`${formatCurrency(lowestAmount, { currency: currencyToUse })} - ${formatCurrency(highestAmount, { currency: currencyToUse })}`}
+      <Element className={className}>
+        {`${formatUAH(lowestAmount)} – ${formatUAH(highestAmount)}`}
       </Element>
     )
   }
 
   if (lowestAmount) {
-    return (
-      <Element className={className} suppressHydrationWarning>
-        {`${formatCurrency(lowestAmount, { currency: currencyToUse })}`}
-      </Element>
-    )
+    return <Element className={className}>{formatUAH(lowestAmount)}</Element>
   }
 
   return null

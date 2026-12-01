@@ -1,3 +1,4 @@
+// Login form: email + password, logs in via the Auth provider and follows the safe redirect.
 'use client'
 
 import { FormError } from '@/components/forms/FormError'
@@ -43,7 +44,7 @@ export const LoginForm: React.FC = () => {
         await login(data)
         router.push(redirect.current)
       } catch (_) {
-        setError('There was an error with the credentials provided. Please try again.')
+        setError('Невірна пошта або пароль. Спробуйте ще раз.')
       }
     },
     [login, router],
@@ -54,29 +55,29 @@ export const LoginForm: React.FC = () => {
       <Message className="classes.message" error={error} />
       <div className="flex flex-col gap-8">
         <FormItem>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">Електронна пошта</Label>
           <Input
             id="email"
             type="email"
-            {...register('email', { required: 'Email is required.' })}
+            {...register('email', { required: 'Вкажіть електронну пошту.' })}
           />
           {errors.email && <FormError message={errors.email.message} />}
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">Пароль</Label>
           <Input
             id="password"
             type="password"
-            {...register('password', { required: 'Please provide a password.' })}
+            {...register('password', { required: 'Введіть пароль.' })}
           />
           {errors.password && <FormError message={errors.password.message} />}
         </FormItem>
 
         <div className="text-primary/70 mb-6 prose prose-a:hover:text-primary dark:prose-invert">
           <p>
-            Forgot your password?{' '}
-            <Link href={`/forgot-password${allParams}`}>Click here to reset it</Link>
+            Забули пароль?{' '}
+            <Link href={`/forgot-password${allParams}`}>Відновити</Link>
           </p>
         </div>
       </div>
@@ -84,11 +85,11 @@ export const LoginForm: React.FC = () => {
       <div className="flex gap-4 justify-between">
         <Button asChild variant="outline" size="lg">
           <Link href={`/create-account${allParams}`} className="grow max-w-[50%]">
-            Create an account
+            Створити акаунт
           </Link>
         </Button>
         <Button className="grow" disabled={isLoading} size="lg" type="submit" variant="default">
-          {isLoading ? 'Processing' : 'Continue'}
+          {isLoading ? 'Зачекайте…' : 'Увійти'}
         </Button>
       </div>
     </form>

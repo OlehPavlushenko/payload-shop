@@ -1,3 +1,4 @@
+// Welcome block above the admin dashboard: seed button and first steps (Payload UI Banner, SeedButton).
 import { Banner } from '@payloadcms/ui'
 import React from 'react'
 
@@ -10,28 +11,28 @@ export const BeforeDashboard: React.FC = () => {
   return (
     <div className={baseClass}>
       <Banner className={`${baseClass}__banner`} type="success">
-        <h4>Welcome to your dashboard!</h4>
+        <h4>Вітаємо в панелі керування!</h4>
       </Banner>
-      Here&apos;s what to do next:
+      Що робити далі:
       <ul className={`${baseClass}__instructions`}>
         <li>
           <SeedButton />
-          {' with a few products and pages to jump-start your new project, then '}
+          {' (кілька товарів і сторінок для швидкого старту), потім '}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/">visit your website</a>
-          {' to see the results.'}
+          <a href="/">відкрийте сайт</a>
+          {', щоб побачити результат.'}
         </li>
         <li>
-          {'Head over to '}
+          {'Перейдіть у '}
           <a
             href="https://dashboard.stripe.com/test/apikeys"
             rel="noopener noreferrer"
             target="_blank"
           >
-            Stripe to obtain your API Keys
+            Stripe, щоб отримати API-ключі
           </a>
           {
-            '. Create a new account if needed, then copy them into your environment variables and restart your server. See the '
+            '. За потреби створіть акаунт, скопіюйте ключі у змінні середовища й перезапустіть сервер. Докладніше в '
           }
           <a
             href="https://github.com/payloadcms/payload/blob/3.x/templates/ecommerce/README.md#stripe"
@@ -40,26 +41,26 @@ export const BeforeDashboard: React.FC = () => {
           >
             README
           </a>
-          {' for more details.'}
+          {'.'}
         </li>
         <li>
-          {'Modify your '}
+          {'Змініть '}
           <a
             href="https://payloadcms.com/docs/configuration/collections"
             rel="noopener noreferrer"
             target="_blank"
           >
-            collections
+            колекції
           </a>
-          {' and add more '}
+          {' та додайте '}
           <a
             href="https://payloadcms.com/docs/fields/overview"
             rel="noopener noreferrer"
             target="_blank"
           >
-            fields
+            поля
           </a>
-          {' as needed. If you are new to Payload, we also recommend you check out the '}
+          {' за потреби. Якщо ви вперше працюєте з Payload, перегляньте розділ '}
           <a
             href="https://payloadcms.com/docs/getting-started/what-is-payload"
             rel="noopener noreferrer"
@@ -67,18 +68,18 @@ export const BeforeDashboard: React.FC = () => {
           >
             Getting Started
           </a>
-          {' docs.'}
+          {' у документації.'}
         </li>
       </ul>
-      {'Pro Tip: This block is a '}
+      {'Порада: цей блок є '}
       <a
         href="https://payloadcms.com/docs/admin/components#base-component-overrides"
         rel="noopener noreferrer"
         target="_blank"
       >
-        custom component
+        власним компонентом
       </a>
-      , you can remove it at any time by updating your <strong>payload.config</strong>.
+      , його можна прибрати будь-коли в <strong>payload.config</strong>.
     </div>
   )
 }

@@ -1,3 +1,4 @@
+// Add-to-cart button for a product or the selected variant; uses the ecommerce plugin's useCart and sonner toasts.
 'use client'
 
 import { Button } from '@/components/ui/button'
@@ -45,7 +46,7 @@ export function AddToCart({ product }: Props) {
         product: product.id,
         variant: selectedVariant?.id ?? undefined,
       }).then(() => {
-        toast.success('Item added to cart.')
+        toast.success('Товар додано в кошик.')
       })
     },
     [addItem, product, selectedVariant],
@@ -96,7 +97,7 @@ export function AddToCart({ product }: Props) {
 
   return (
     <Button
-      aria-label="Add to cart"
+      aria-label="Додати в кошик"
       variant={'outline'}
       className={clsx({
         'hover:opacity-90': true,
@@ -105,7 +106,7 @@ export function AddToCart({ product }: Props) {
       onClick={addToCart}
       type="submit"
     >
-      Add To Cart
+      Додати в кошик
     </Button>
   )
 }

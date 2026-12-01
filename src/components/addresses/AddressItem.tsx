@@ -1,8 +1,12 @@
+// One saved address for display, with an edit button that opens the address modal.
 'use client'
 
 import React from 'react'
 import type { Address } from '@/payload-types'
 import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
+
+// Country names in Ukrainian from the stored ISO code.
+const countryNames = new Intl.DisplayNames(['uk'], { type: 'region' })
 
 type Props = {
   address: Partial<Omit<Address, 'country'>> & { country?: string } // Allow address to be partial and entirely optional as this is entirely for display purposes
@@ -51,7 +55,7 @@ export const AddressItem: React.FC<Props> = ({
         <p>
           {address.city}, {address.state} {address.postalCode}
         </p>
-        <p>{address.country}</p>
+        <p>{address.country ? (countryNames.of(address.country) ?? address.country) : null}</p>
       </div>
 
       {!hideActions && address.id && (
@@ -65,8 +69,8 @@ export const AddressItem: React.FC<Props> = ({
                 <CreateAddressModal
                   addressID={address.id}
                   initialData={address}
-                  buttonText={'Edit'}
-                  modalTitle={'Edit address'}
+                  buttonText={'Редагувати'}
+                  modalTitle={'Редагувати адресу'}
                 />
               )}
               {afterActions}

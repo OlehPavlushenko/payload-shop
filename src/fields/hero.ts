@@ -1,3 +1,4 @@
+// Hero field for Pages: hero type, rich text, up to two links, media (admin labels in Ukrainian).
 import type { Field } from 'payload'
 
 import {
@@ -17,22 +18,22 @@ export const hero: Field = {
       name: 'type',
       type: 'select',
       defaultValue: 'lowImpact',
-      label: 'Type',
+      label: 'Тип',
       options: [
         {
-          label: 'None',
+          label: 'Без банера',
           value: 'none',
         },
         {
-          label: 'High Impact',
+          label: 'Великий',
           value: 'highImpact',
         },
         {
-          label: 'Medium Impact',
+          label: 'Середній',
           value: 'mediumImpact',
         },
         {
-          label: 'Low Impact',
+          label: 'Малий',
           value: 'lowImpact',
         },
       ],
@@ -61,6 +62,7 @@ export const hero: Field = {
     {
       name: 'media',
       type: 'upload',
+      label: 'Зображення',
       admin: {
         condition: (_, { type } = {}) => ['highImpact', 'mediumImpact'].includes(type),
       },

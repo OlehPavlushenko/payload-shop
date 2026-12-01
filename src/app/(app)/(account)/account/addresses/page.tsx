@@ -1,3 +1,4 @@
+// Account addresses page: lists saved addresses and lets the customer add one (login required).
 import type { Metadata } from 'next'
 
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -18,7 +19,7 @@ export default async function AddressesPage() {
 
   if (!user) {
     redirect(
-      `/login?warning=${encodeURIComponent('Please login to access your account settings.')}`,
+      `/login?warning=${encodeURIComponent('Увійдіть, щоб відкрити особистий кабінет.')}`,
     )
   }
 
@@ -47,7 +48,7 @@ export default async function AddressesPage() {
   return (
     <>
       <div className="border p-8 rounded-lg bg-primary-foreground">
-        <h1 className="text-3xl font-medium mb-8">Addresses</h1>
+        <h1 className="text-3xl font-medium mb-8">Адреси</h1>
 
         <div className="mb-8">
           <AddressListing />
@@ -60,10 +61,10 @@ export default async function AddressesPage() {
 }
 
 export const metadata: Metadata = {
-  description: 'Manage your addresses.',
+  description: 'Ваші адреси доставки.',
   openGraph: mergeOpenGraph({
-    title: 'Addresses',
+    title: 'Адреси',
     url: '/account/addresses',
   }),
-  title: 'Addresses',
+  title: 'Адреси',
 }

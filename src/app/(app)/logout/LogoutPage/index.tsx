@@ -1,3 +1,4 @@
+// Logout view: logs out via the Auth provider and offers links to the shop or to log in again.
 'use client'
 
 import { useAuth } from '@/providers/Auth'
@@ -13,9 +14,9 @@ export const LogoutPage: React.FC = (props) => {
     const performLogout = async () => {
       try {
         await logout()
-        setSuccess('Logged out successfully.')
+        setSuccess('Ви вийшли з акаунта.')
       } catch (_) {
-        setError('You are already logged out.')
+        setError('Ви вже вийшли з акаунта.')
       }
     }
 
@@ -28,14 +29,13 @@ export const LogoutPage: React.FC = (props) => {
         <div className="prose dark:prose-invert">
           <h1>{error || success}</h1>
           <p>
-            What would you like to do next?
+            Що далі?
             <Fragment>
               {' '}
-              <Link href="/search">Click here</Link>
-              {` to shop.`}
+              <Link href="/search">Перейти до покупок</Link>
             </Fragment>
-            {` To log back in, `}
-            <Link href="/login">click here</Link>.
+            {` або `}
+            <Link href="/login">увійти знову</Link>.
           </p>
         </div>
       )}

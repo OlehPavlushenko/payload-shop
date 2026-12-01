@@ -1,3 +1,4 @@
+// Orders page: all orders of the logged-in customer (Payload Local API).
 import type { Order } from '@/payload-types'
 import type { Metadata } from 'next'
 
@@ -17,7 +18,7 @@ export default async function Orders() {
   let orders: Order[] | null = null
 
   if (!user) {
-    redirect(`/login?warning=${encodeURIComponent('Please login to access your orders.')}`)
+    redirect(`/login?warning=${encodeURIComponent('Увійдіть, щоб переглянути замовлення.')}`)
   }
 
   try {
@@ -40,9 +41,9 @@ export default async function Orders() {
   return (
     <>
       <div className="border p-8 rounded-lg bg-primary-foreground w-full">
-        <h1 className="text-3xl font-medium mb-8">Orders</h1>
+        <h1 className="text-3xl font-medium mb-8">Замовлення</h1>
         {(!orders || !Array.isArray(orders) || orders?.length === 0) && (
-          <p className="">You have no orders.</p>
+          <p className="">У вас ще немає замовлень.</p>
         )}
 
         {orders && orders.length > 0 && (
@@ -60,10 +61,10 @@ export default async function Orders() {
 }
 
 export const metadata: Metadata = {
-  description: 'Your orders.',
+  description: 'Ваші замовлення.',
   openGraph: mergeOpenGraph({
-    title: 'Orders',
+    title: 'Замовлення',
     url: '/orders',
   }),
-  title: 'Orders',
+  title: 'Замовлення',
 }

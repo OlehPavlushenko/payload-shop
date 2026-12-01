@@ -1,3 +1,4 @@
+// Button that removes an item from the cart; uses the ecommerce plugin's useCart.
 'use client'
 
 import type { CartItem } from '@/components/Cart'
@@ -13,7 +14,7 @@ export function DeleteItemButton({ item }: { item: CartItem }) {
   return (
     <form>
       <button
-        aria-label="Remove cart item"
+        aria-label="Видалити товар з кошика"
         className={clsx(
           'ease hover:cursor-pointer flex h-[17px] w-[17px] items-center justify-center rounded-full bg-neutral-500 transition-all duration-200',
           {

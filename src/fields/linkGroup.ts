@@ -1,3 +1,4 @@
+// Reusable array of links built from the link field (admin labels in Ukrainian).
 import type { ArrayField, Field } from 'payload'
 
 import type { LinkAppearances } from './link'
@@ -14,6 +15,7 @@ export const linkGroup: LinkGroupType = ({ appearances, overrides = {} } = {}) =
   const generatedLinkGroup: Field = {
     name: 'links',
     type: 'array',
+    label: 'Посилання',
     fields: [
       link({
         appearances,

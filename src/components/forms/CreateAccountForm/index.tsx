@@ -1,3 +1,4 @@
+// Sign-up form: creates a customer via the Payload users API, then logs in (react-hook-form, Auth provider).
 'use client'
 
 import { FormError } from '@/components/forms/FormError'
@@ -48,13 +49,13 @@ export const CreateAccountForm: React.FC = () => {
       })
 
       if (!response.ok) {
-        const message = response.statusText || 'There was an error creating the account.'
+        const message = 'Не вдалося створити акаунт. Можливо, ця пошта вже зареєстрована.'
         setError(message)
         return
       }
 
       const redirect = getSafeRedirect({
-        fallbackTo: `/account?success=${encodeURIComponent('Account created successfully')}`,
+        fallbackTo: `/account?success=${encodeURIComponent('Акаунт створено')}`,
         redirectTo: searchParams.get('redirect') ?? '',
       })
 
@@ -68,7 +69,7 @@ export const CreateAccountForm: React.FC = () => {
         router.push(redirect)
       } catch (_) {
         clearTimeout(timer)
-        setError('There was an error with the credentials provided. Please try again.')
+        setError('Невірна пошта або пароль. Спробуйте ще раз.')
       }
     },
     [login, router, searchParams],
@@ -78,8 +79,8 @@ export const CreateAccountForm: React.FC = () => {
     <form className="max-w-lg py-4" onSubmit={handleSubmit(onSubmit)}>
       <div className="prose dark:prose-invert mb-6">
         <p>
-          {`This is where new customers can signup and create a new account. To manage all users, `}
-          <Link href="/admin/collections/users">login to the admin dashboard</Link>.
+          {`Створіть акаунт, щоб стежити за замовленнями та зберігати адреси доставки. Щоб керувати всіма користувачами, `}
+          <Link href="/admin/collections/users">увійдіть в адмін-панель</Link>.
         </p>
       </div>
 
@@ -88,11 +89,11 @@ export const CreateAccountForm: React.FC = () => {
       <div className="flex flex-col gap-8 mb-8">
         <FormItem>
           <Label htmlFor="email" className="mb-2">
-            Email Address
+            Електронна пошта
           </Label>
           <Input
             id="email"
-            {...register('email', { required: 'Email is required.' })}
+            {...register('email', { required: 'Вкажіть електронну пошту.' })}
             type="email"
           />
           {errors.email && <FormError message={errors.email.message} />}
@@ -100,11 +101,11 @@ export const CreateAccountForm: React.FC = () => {
 
         <FormItem>
           <Label htmlFor="password" className="mb-2">
-            New password
+            Пароль
           </Label>
           <Input
             id="password"
-            {...register('password', { required: 'Password is required.' })}
+            {...register('password', { required: 'Введіть пароль.' })}
             type="password"
           />
           {errors.password && <FormError message={errors.password.message} />}
@@ -112,13 +113,13 @@ export const CreateAccountForm: React.FC = () => {
 
         <FormItem>
           <Label htmlFor="passwordConfirm" className="mb-2">
-            Confirm Password
+            Підтвердіть пароль
           </Label>
           <Input
             id="passwordConfirm"
             {...register('passwordConfirm', {
-              required: 'Please confirm your password.',
-              validate: (value) => value === password.current || 'The passwords do not match',
+              required: 'Підтвердіть пароль.',
+              validate: (value) => value === password.current || 'Паролі не збігаються',
             })}
             type="password"
           />
@@ -126,13 +127,13 @@ export const CreateAccountForm: React.FC = () => {
         </FormItem>
       </div>
       <Button disabled={loading} type="submit" variant="default">
-        {loading ? 'Processing' : 'Create Account'}
+        {loading ? 'Зачекайте…' : 'Створити акаунт'}
       </Button>
 
       <div className="prose dark:prose-invert mt-8">
         <p>
-          {'Already have an account? '}
-          <Link href={`/login${allParams}`}>Login</Link>
+          {'Вже маєте акаунт? '}
+          <Link href={`/login${allParams}`}>Увійти</Link>
         </p>
       </div>
     </form>

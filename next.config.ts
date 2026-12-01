@@ -1,3 +1,4 @@
+// Next.js config: Payload integration, image sources (Payload media), redirects.
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 import path from 'path'
@@ -16,6 +17,9 @@ const nextConfig: NextConfig = {
     loadPaths: ['./node_modules/@payloadcms/ui/dist/scss/'],
   },
   images: {
+    // In dev the media URL is http://localhost:3000/..., a private IP that Next 16 refuses to optimize.
+    // On a client's VPS the URL is the shop's public domain, so this stays off in production.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
     localPatterns: [
       {
         pathname: '/api/media/file/**',

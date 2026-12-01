@@ -1,4 +1,6 @@
+// Storefront providers: theme, auth, cart/checkout (ecommerce plugin, UAH from src/lib/currency), toasts.
 import { AuthProvider } from '@/providers/Auth'
+import { currenciesConfig } from '@/lib/currency'
 import { EcommerceProvider } from '@payloadcms/plugin-ecommerce/client/react'
 import { stripeAdapterClient } from '@payloadcms/plugin-ecommerce/payments/stripe'
 import React from 'react'
@@ -17,6 +19,7 @@ export const Providers: React.FC<{
           <SonnerProvider />
           <EcommerceProvider
             enableVariants={true}
+            currenciesConfig={currenciesConfig}
             api={{
               cartsFetchQuery: {
                 depth: 2,
