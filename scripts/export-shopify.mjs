@@ -1,0 +1,130 @@
+// Export a Shopify store's catalog to JSON for scripts/import-shopify.ts: products (options, variants with
+// prices/stock/SKU, images, HTML description, SEO), collections (with their product handles), blog articles
+// and pages. Uses the Admin GraphQL API with plain fetch; no secrets are printed or saved.
+//
+//   node --env-file=../bioharmony/api/.env.local scripts/export-shopify.mjs [out.json]
+//
+// Env: SHOPIFY_STORE_NAME (xxx.myshopify.com), SHOPIFY_API_VERSION (default 2026-01), and either
+// SHOPIFY_CLIENT_ID + SHOPIFY_CLIENT_SECRET (Dev Dashboard app, client credentials grant)
+// or SHOPIFY_ADMIN_API_PASSWORD (legacy custom app token).
+// Output: data/shopify-export.json by default (data/ is git-ignored).
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+
+const store = process.env.SHOPIFY_STORE_NAME
+const version = process.env.SHOPIFY_API_VERSION || '2026-01'
+if (!store) throw new Error('SHOPIFY_STORE_NAME is not set')
+const out = resolve(process.argv[2] || 'data/shopify-export.json')
+
+async function getToken() {
+  const { SHOPIFY_CLIENT_ID: id, SHOPIFY_CLIENT_SECRET: secret, SHOPIFY_ADMIN_API_PASSWORD: legacy } =
+    process.env
+  if (id && secret) {
+    const res = await fetch(`https://${store}/admin/oauth/access_token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'client_credentials', client_id: id, client_secret: secret }),
+    })
+    const body = await res.json().catch(() => ({}))
+    if (!res.ok || !body.access_token) throw new Error(`Token grant failed (${res.status})`)
+    return body.access_token
+  }
+  if (legacy) return legacy
+  throw new Error('No Shopify credentials in env')
+}
+
+const token = await getToken()
+
+async function gql(query, variables = {}) {
+  const res = await fetch(`https://${store}/admin/api/${version}/graphql.json`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
+    body: JSON.stringify({ query, variables }),
+  })
+  const body = await res.json()
+  if (!res.ok || body.errors) throw new Error(`GraphQL ${res.status}: ${JSON.stringify(body.errors)}`)
+  return body.data
+}
+
+// Walk a connection page by page; `pick(data)` returns the connection.
+async function all(query, pick) {
+  const nodes = []
+  let after = null
+  do {
+    const conn = pick(await gql(query, { after }))
+    nodes.push(...conn.nodes)
+    after = conn.pageInfo.hasNextPage ? conn.pageInfo.endCursor : null
+  } while (after)
+  return nodes
+}
+
+const PAGE = 'pageInfo { hasNextPage endCursor }'
+
+const shop = (await gql(`{ shop { name currencyCode primaryDomain { url } } }`)).shop
+
+const products = await all(
+  `query($after: String) { products(first: 50, after: $after) { ${PAGE} nodes {
+    id handle title status vendor productType tags descriptionHtml
+    seo { title description }
+    options { name position values }
+    media(first: 50) { nodes { ... on MediaImage { id alt image { url altText width height } } } }
+    variants(first: 100) { nodes {
+      id title sku price compareAtPrice inventoryQuantity position inventoryPolicy
+      inventoryItem { tracked }
+      selectedOptions { name value }
+      media(first: 1) { nodes { ... on MediaImage { id } } }
+    } }
+  } } }`,
+  (d) => d.products,
+)
+
+const collections = await all(
+  `query($after: String) { collections(first: 50, after: $after) { ${PAGE} nodes {
+    id handle title descriptionHtml sortOrder
+    seo { title description }
+    image { url altText }
+    products(first: 250) { nodes { handle } }
+  } } }`,
+  (d) => d.collections,
+)
+
+const articles = await all(
+  `query($after: String) { articles(first: 50, after: $after) { ${PAGE} nodes {
+    id handle title body summary publishedAt isPublished tags
+    author { name }
+    blog { handle title }
+    image { url altText }
+  } } }`,
+  (d) => d.articles,
+).catch((e) => (console.warn(`articles skipped: ${e.message}`), []))
+
+const pages = await all(
+  `query($after: String) { pages(first: 50, after: $after) { ${PAGE} nodes {
+    id handle title body isPublished
+  } } }`,
+  (d) => d.pages,
+).catch((e) => (console.warn(`pages skipped: ${e.message}`), []))
+
+const data = {
+  exportedAt: new Date().toISOString(),
+  shop,
+  products: products.map((p) => ({
+    ...p,
+    media: p.media.nodes.filter((m) => m.image),
+    variants: p.variants.nodes.map(({ media, inventoryItem, ...v }) => ({
+      ...v,
+      tracked: inventoryItem?.tracked ?? false,
+      mediaId: media.nodes[0]?.id ?? null,
+    })),
+  })),
+  collections: collections.map((c) => ({ ...c, products: c.products.nodes.map((p) => p.handle) })),
+  articles,
+  pages,
+}
+
+mkdirSync(dirname(out), { recursive: true })
+writeFileSync(out, JSON.stringify(data, null, 2))
+console.log(
+  `${shop.name} (${shop.currencyCode}): ${data.products.length} products, ${data.collections.length} collections, ` +
+    `${articles.length} articles, ${pages.length} pages → ${out}`,
+)

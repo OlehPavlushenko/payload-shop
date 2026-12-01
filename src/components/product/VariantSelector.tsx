@@ -21,12 +21,24 @@ export function VariantSelector({ product }: { product: Product }) {
     return null
   }
 
+  // Variant types are shared across the store (e.g. «Розмір»), so show only the values this product's
+  // variants actually use.
+  const usedOptionIDs = new Set(
+    (variants ?? []).flatMap((variant) =>
+      typeof variant === 'object'
+        ? (variant.options ?? []).map((o) => String(typeof o === 'object' ? o.id : o))
+        : [],
+    ),
+  )
+
   return variantTypes?.map((type) => {
     if (!type || typeof type !== 'object') {
       return <></>
     }
 
-    const options = type.options?.docs
+    const options = type.options?.docs?.filter(
+      (option) => typeof option === 'object' && usedOptionIDs.has(String(option.id)),
+    )
 
     if (!options || !Array.isArray(options) || !options.length) {
       return <></>
