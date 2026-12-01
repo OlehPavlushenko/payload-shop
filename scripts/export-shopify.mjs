@@ -1,6 +1,6 @@
 // Export a Shopify store's catalog to JSON for scripts/import-shopify.ts: products (options, variants with
-// prices/stock/SKU, images, HTML description, SEO), collections (with their product handles), blog articles
-// and pages. Uses the Admin GraphQL API with plain fetch; no secrets are printed or saved.
+// prices/stock/SKU, images, HTML description, SEO), collections (with their product handles), blog articles,
+// pages and menus (when the app may read them). Uses the Admin GraphQL API with plain fetch; no secrets are printed or saved.
 //
 //   node --env-file=../bioharmony/api/.env.local scripts/export-shopify.mjs [out.json]
 //
@@ -60,7 +60,7 @@ async function all(query, pick) {
 
 const PAGE = 'pageInfo { hasNextPage endCursor }'
 
-const shop = (await gql(`{ shop { name currencyCode primaryDomain { url } } }`)).shop
+const shop = (await gql(`{ shop { name currencyCode contactEmail primaryDomain { url } } }`)).shop
 
 const products = await all(
   `query($after: String) { products(first: 50, after: $after) { ${PAGE} nodes {
@@ -105,6 +105,14 @@ const pages = await all(
   (d) => d.pages,
 ).catch((e) => (console.warn(`pages skipped: ${e.message}`), []))
 
+// Navigation menus need the read_online_store_navigation scope; without it the theme import falls back
+// to scripts/data/<store>-menus.json.
+const menus = await gql(
+  `{ menus(first: 30) { nodes { handle title items { title url items { title url } } } } }`,
+)
+  .then((d) => d.menus.nodes)
+  .catch((e) => (console.warn(`menus skipped: ${e.message.slice(0, 120)}`), []))
+
 const data = {
   exportedAt: new Date().toISOString(),
   shop,
@@ -120,6 +128,7 @@ const data = {
   collections: collections.map((c) => ({ ...c, products: c.products.nodes.map((p) => p.handle) })),
   articles,
   pages,
+  menus,
 }
 
 mkdirSync(dirname(out), { recursive: true })

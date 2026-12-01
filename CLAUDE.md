@@ -77,6 +77,17 @@ Read this first; it is the hand-off.
   - Not imported yet: compare-at prices and SKU (Payload has no fields for them).
   - The import refreshes the running storefront via `POST /next/revalidate` (secret: PAYLOAD_SECRET).
 - Screenshots: `pnpm shots [--dark] [--full] /shop /products/<slug>`.
+- Step 3 (design) in progress: BioHarmony tokens/fonts in `globals.css` + layout, header/footer from the Header/Footer
+  globals, filled by `pnpm theme:import` (Loyalty theme files + export; menus fallback `scripts/data/<store>-menus.json`).
+
+## Dev schema pitfalls (SQLite + drizzle push in `pnpm dev`)
+
+- Dropping a table and adding one in the same change → drizzle asks "created or renamed?" in the dev server's
+  terminal and every request hangs. Empty/drop the old table first (node:sqlite), then let the server push.
+- Adding a relationship/upload column to an existing table → drizzle recreates the table and fails with
+  "index … already exists"; requests then wait on the lock. Fix: stop the server, drop that table if its data is
+  re-importable (or add the column + index by hand), restart, re-run the import.
+- Scripts run with `PAYLOAD_PUSH=false`; only the dev server syncs the schema.
 
 ## How to work with this user
 

@@ -1,4 +1,4 @@
-// Root storefront layout: html shell (lang uk), fonts, theme init, providers, admin bar, header and footer.
+// Root storefront layout: html shell (lang uk), fonts (Inter, Inter Tight via next/font), theme init, providers, admin bar, header and footer.
 import type { ReactNode } from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -8,10 +8,18 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { ensureStartsWith } from '@/utilities/ensureStartsWith'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
-import { GeistSans } from 'geist/font/sans'
-import { GeistMono } from 'geist/font/mono'
+import { Inter, Inter_Tight } from 'next/font/google'
 import React from 'react'
 import './globals.css'
+
+// Body text: Inter; headings: Inter Tight (the BioHarmony theme uses Archivo, which has no Cyrillic).
+const sans = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-sans-family', display: 'swap' })
+const heading = Inter_Tight({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['600', '700'],
+  variable: '--font-heading-family',
+  display: 'swap',
+})
 
 /* const { SITE_NAME, TWITTER_CREATOR, TWITTER_SITE } = process.env
 const baseUrl = process.env.NEXT_PUBLIC_VERCEL_URL
@@ -43,7 +51,7 @@ const twitterSite = TWITTER_SITE ? ensureStartsWith(TWITTER_SITE, 'https://') : 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
-      className={[GeistSans.variable, GeistMono.variable].filter(Boolean).join(' ')}
+      className={[sans.variable, heading.variable].join(' ')}
       lang="uk"
       suppressHydrationWarning
     >

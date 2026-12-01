@@ -1,9 +1,13 @@
-// Mobile menu: slide-out sheet with nav items from the Header global and account links (ui/sheet, Auth provider).
+// Mobile menu: slide-out sheet with the Header global menu (items with children open as an accordion)
+// and account links (login/register, or orders/addresses/settings/logout). Uses ui/sheet and the Auth provider.
 'use client'
 
-import type { Header } from '@/payload-types'
+import { ChevronDown, MenuIcon } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname, useSearchParams } from 'next/navigation'
+import React, { useEffect, useState } from 'react'
 
-import { CMSLink } from '@/components/Link'
+import { cmsLinkHref } from '@/components/Link'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -13,11 +17,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import type { Header } from '@/payload-types'
 import { useAuth } from '@/providers/Auth'
-import { MenuIcon } from 'lucide-react'
-import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import { cn } from '@/utilities/cn'
 
 interface Props {
   menu: Header['navItems']
@@ -25,87 +27,127 @@ interface Props {
 
 export function MobileMenu({ menu }: Props) {
   const { user } = useAuth()
-
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [isOpen, setIsOpen] = useState(false)
-
-  const closeMobileMenu = () => setIsOpen(false)
+  const [expanded, setExpanded] = useState<string | null>(null)
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 768) {
-        setIsOpen(false)
-      }
+      if (window.innerWidth >= 768) setIsOpen(false)
     }
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
-  }, [isOpen])
+  }, [])
 
   useEffect(() => {
     setIsOpen(false)
   }, [pathname, searchParams])
 
+  const linkClass = 'flex min-h-12 items-center text-base font-semibold text-heading'
+
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
-      <SheetTrigger aria-label="Меню" className="relative flex h-11 w-11 items-center justify-center rounded-md border border-neutral-200 text-black transition-colors dark:border-neutral-700 dark:bg-black dark:text-white">
-        <MenuIcon className="h-4" />
+      <SheetTrigger
+        aria-label="Меню"
+        className="flex size-11 items-center justify-center rounded-[var(--radius)] text-heading transition-colors hover:bg-muted"
+      >
+        <MenuIcon className="size-6" strokeWidth={1.75} />
       </SheetTrigger>
 
-      <SheetContent side="left" className="px-4">
-        <SheetHeader className="px-0 pt-4 pb-0">
-          <SheetTitle>Мій магазин</SheetTitle>
-
-          <SheetDescription />
+      <SheetContent side="left" className="w-[88vw] max-w-sm gap-0 overflow-y-auto bg-background px-5">
+        <SheetHeader className="px-0 pt-5 pb-2">
+          <SheetTitle className="text-lg">Меню</SheetTitle>
+          <SheetDescription className="sr-only">Розділи магазину та особистий кабінет</SheetDescription>
         </SheetHeader>
 
-        <div className="py-4">
-          {menu?.length ? (
-            <ul className="flex w-full flex-col">
-              {menu.map((item) => (
-                <li className="py-2" key={item.id}>
-                  <CMSLink {...item.link} appearance="link" />
+        <ul className="divide-y border-y">
+          {(menu ?? []).map((item, i) => {
+            const id = item.id ?? String(i)
+            const href = cmsLinkHref(item.link) || '#'
+            const children = item.children ?? []
+            const open = expanded === id
+            if (!children.length) {
+              return (
+                <li key={id}>
+                  <Link className={linkClass} href={href}>
+                    {item.link.label}
+                  </Link>
                 </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+              )
+            }
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  className={cn(linkClass, 'w-full justify-between')}
+                  onClick={() => setExpanded(open ? null : id)}
+                >
+                  {item.link.label}
+                  <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />
+                </button>
+                <div className={cn('grid transition-[grid-template-rows] duration-200', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+                  <ul className="overflow-hidden">
+                    <li>
+                      <Link className="flex min-h-10 items-center pl-3 text-sm text-primary" href={href}>
+                        Усе в розділі «{item.link.label}»
+                      </Link>
+                    </li>
+                    {children.map((child, j) => (
+                      <li key={child.id ?? j}>
+                        <Link
+                          className="flex min-h-10 items-center pl-3 text-sm text-foreground"
+                          href={cmsLinkHref(child.link) || '#'}
+                        >
+                          {child.link.label}
+                        </Link>
+                      </li>
+                    ))}
+                    <li className="h-2" />
+                  </ul>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
 
-        {user ? (
-          <div className="mt-4">
-            <h2 className="text-xl mb-4">Мій кабінет</h2>
-            <hr className="my-2" />
-            <ul className="flex flex-col gap-2">
+        <div className="mt-6 pb-8">
+          <p className="mb-3 text-sm font-semibold text-muted-foreground">Мій кабінет</p>
+          {user ? (
+            <ul className="flex flex-col gap-1">
               <li>
-                <Link href="/orders">Замовлення</Link>
+                <Link className="flex min-h-10 items-center" href="/orders">
+                  Замовлення
+                </Link>
               </li>
               <li>
-                <Link href="/account/addresses">Адреси</Link>
+                <Link className="flex min-h-10 items-center" href="/account/addresses">
+                  Адреси
+                </Link>
               </li>
               <li>
-                <Link href="/account">Налаштування кабінету</Link>
+                <Link className="flex min-h-10 items-center" href="/account">
+                  Налаштування кабінету
+                </Link>
               </li>
-              <li className="mt-6">
-                <Button asChild variant="outline">
+              <li className="mt-4">
+                <Button asChild className="w-full" variant="outline">
                   <Link href="/logout">Вийти</Link>
                 </Button>
               </li>
             </ul>
-          </div>
-        ) : (
-          <div>
-            <h2 className="text-xl mb-4">Мій кабінет</h2>
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Button asChild className="w-full sm:flex-1" variant="outline">
+          ) : (
+            <div className="flex flex-col gap-2">
+              <Button asChild className="w-full">
                 <Link href="/login">Увійти</Link>
               </Button>
-              <span className="text-center text-sm text-muted-foreground sm:text-base">або</span>
-              <Button asChild className="w-full sm:flex-1">
+              <Button asChild className="w-full" variant="outline">
                 <Link href="/create-account">Створити акаунт</Link>
               </Button>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </SheetContent>
     </Sheet>
   )

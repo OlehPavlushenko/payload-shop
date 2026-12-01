@@ -1,4 +1,6 @@
-import type { Page, Product } from '@/payload-types'
+// CMS link: renders a link field (custom URL or a reference to a page/post/product) as a link or a Button.
+// cmsLinkHref gives the URL alone (menus use it for the active state).
+import type { Page, Post, Product } from '@/payload-types'
 
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { cn } from '@/utilities/cn'
@@ -12,12 +14,28 @@ type CMSLinkType = {
   label?: string | null
   newTab?: boolean | null
   reference?: {
-    relationTo: 'pages' | 'posts'
-    value: Page | Product | string | number
+    relationTo: 'pages' | 'posts' | 'products'
+    value: Page | Post | Product | string | number
   } | null
   size?: ButtonProps['size'] | null
   type?: 'custom' | 'reference' | null
   url?: string | null
+}
+
+const prefixes: Record<string, string> = { pages: '', posts: '/blog', products: '/products' }
+
+/** The URL a link field points to: its custom URL, or the referenced document's storefront path. */
+export function cmsLinkHref({
+  type,
+  reference,
+  url,
+}: Pick<CMSLinkType, 'type' | 'reference' | 'url'>): string | null | undefined {
+  if (type === 'reference' && typeof reference?.value === 'object' && reference.value.slug) {
+    const { slug } = reference.value
+    if (reference.relationTo === 'pages' && slug === 'home') return '/'
+    return `${prefixes[reference.relationTo] ?? `/${reference.relationTo}`}/${slug}`
+  }
+  return url
 }
 
 export const CMSLink: React.FC<CMSLinkType> = (props) => {
@@ -33,12 +51,7 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
     url,
   } = props
 
-  const href =
-    type === 'reference' && typeof reference?.value === 'object' && reference.value.slug
-      ? `${reference?.relationTo !== 'pages' ? `/${reference?.relationTo}` : ''}/${
-          reference.value.slug
-        }`
-      : url
+  const href = cmsLinkHref({ type, reference, url })
 
   if (!href) return null
 

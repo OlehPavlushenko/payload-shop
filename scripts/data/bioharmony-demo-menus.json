@@ -1,0 +1,92 @@
+{
+  "_comment": "BioHarmony demo menus in the Shopify Admin API shape. Used by scripts/import-loyalty-theme.ts when the export has no menus (the app lacks read_online_store_navigation). Main menu read from the storefront header HTML, footer menus from the storefront footer.",
+  "menus": [
+    {
+      "handle": "main-menu",
+      "title": "Main menu",
+      "items": [
+        {
+          "title": "Здоров’я",
+          "url": "/collections/zdorov-ya",
+          "items": [
+            { "title": "Фітокомплекси", "url": "/collections/fitokompleksy" },
+            { "title": "Нутрієнти", "url": "/collections/nutriienti" },
+            { "title": "Детокс і очищення", "url": "/collections/detoks" },
+            { "title": "Протеїнові коктейлі", "url": "/collections/proteyin" },
+            { "title": "Суперфуди", "url": "/collections/superfudi" },
+            { "title": "Здоров’я зубів", "url": "/collections/zdorov-ya-zubiv" }
+          ]
+        },
+        {
+          "title": "Краса",
+          "url": "/collections/krasa",
+          "items": [
+            { "title": "Догляд за обличчям", "url": "/collections/dohliad-oblychchia" },
+            { "title": "Догляд за тілом", "url": "/collections/dohliad-tila" },
+            { "title": "Колаген та Anti-Age", "url": "/collections/kolagen-anti-age" },
+            { "title": "White Mandarin", "url": "/collections/white-mandarin" }
+          ]
+        },
+        {
+          "title": "Для дому",
+          "url": "/collections/dlya-domu",
+          "items": [
+            { "title": "Прання та плями", "url": "/collections/prannia" },
+            { "title": "Для кухні", "url": "/collections/kukhnia" },
+            { "title": "Ванна та прибирання", "url": "/collections/vanna" },
+            { "title": "Green Max", "url": "/collections/green-max" }
+          ]
+        },
+        { "title": "Набори та програми", "url": "/collections/nabori-ta-programi", "items": [] },
+        {
+          "title": "Бренди",
+          "url": "/collections/brands",
+          "items": [
+            { "title": "Choice Phyto", "url": "/collections/choice-phyto" },
+            { "title": "Green Max", "url": "/collections/green-max" },
+            { "title": "Добра Їжа", "url": "/collections/dobra-izha" },
+            { "title": "Pro Healthy", "url": "/collections/pro-healthy" },
+            { "title": "White Mandarin", "url": "/collections/white-mandarin" },
+            { "title": "Biox", "url": "/collections/biox" }
+          ]
+        },
+        { "title": "Блог", "url": "/blogs/bioharmony-blog", "items": [] }
+      ]
+    },
+    {
+      "handle": "link-list-2",
+      "title": "Про магазин",
+      "items": [
+        { "title": "Про нас", "url": "/pages/about-us", "items": [] },
+        { "title": "Про CHOICE", "url": "/pages/choice", "items": [] },
+        { "title": "Виробництво", "url": "/pages/production", "items": [] },
+        { "title": "Унікальність", "url": "/pages/uniq", "items": [] },
+        { "title": "Сертифікати якості", "url": "/pages/certificates", "items": [] },
+        { "title": "Відгуки про нас", "url": "/pages/reviews-about-us", "items": [] },
+        { "title": "Контакти", "url": "/pages/contact", "items": [] }
+      ]
+    },
+    {
+      "handle": "link-list-3",
+      "title": "Буде цікаво",
+      "items": [
+        { "title": "Хіти продажів", "url": "/collections/hit-products", "items": [] },
+        { "title": "Турбота в наборі", "url": "/collections/turbota-v-nabori", "items": [] },
+        { "title": "Start Box", "url": "/collections/start-box", "items": [] },
+        { "title": "Бренди", "url": "/collections/brands", "items": [] },
+        { "title": "Блог", "url": "/blogs/bioharmony-blog", "items": [] }
+      ]
+    },
+    {
+      "handle": "link-list-4",
+      "title": "Інформація",
+      "items": [
+        { "title": "Доставка та оплата", "url": "/pages/delivery-and-payment", "items": [] },
+        { "title": "Повернення товару", "url": "/pages/return-policy", "items": [] },
+        { "title": "Публічна оферта", "url": "/pages/terms-and-conditions", "items": [] },
+        { "title": "Політика конфіденційності", "url": "/pages/privacy-policy", "items": [] },
+        { "title": "Питання та відповіді", "url": "/pages/faqs", "items": [] }
+      ]
+    }
+  ]
+}

@@ -22,7 +22,8 @@
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "shopify:export": "node --env-file=../bioharmony/api/.env.local scripts/export-shopify.mjs",
     "shopify:import": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/import-shopify.ts",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "theme:import": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/import-loyalty-theme.ts"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.94.2",

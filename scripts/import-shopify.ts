@@ -24,6 +24,7 @@ import { JSDOM } from 'jsdom'
 import { getPayload, type CollectionSlug } from 'payload'
 
 import { postContentFeatures } from '../src/collections/Posts/features'
+import { rewriteShopifyLinks } from './lib/shopify-links'
 
 // Shopify collections that are not real categories: the home page pick and "all products by brand".
 const SKIP_COLLECTIONS = new Set(['frontpage', 'brands'])
@@ -94,21 +95,11 @@ const heroEditorConfig = await editorConfigFactory.fromFeatures({
 })
 const noRevalidate = { disableRevalidate: true }
 
-// Shopify storefront links → ours: /collections/x → /shop?category=x (or /shop when x isn't a category),
-// /blogs/<blog>/<article> → /blog/<article>, /blogs/<blog> → /blog, /pages/x → /x. /products/x stays.
+// Shopify storefront links → ours (see scripts/lib/shopify-links.ts).
 const categoryHandles = new Set(
   data.collections.filter((c) => !SKIP_COLLECTIONS.has(c.handle) && c.products.length).map((c) => c.handle),
 )
-const rewriteLinks = (html: string) =>
-  html.replace(/href="(?:https?:\/\/[^/"]+\.myshopify\.com)?\/(collections|blogs|pages)(\/[^"?#]*)?([^"]*)"/g, (_m, kind, rest = '', tail) => {
-    const parts = rest.split('/').filter(Boolean)
-    if (kind === 'collections') {
-      const handle = parts[0]
-      return `href="${handle && categoryHandles.has(handle) ? `/shop?category=${handle}` : '/shop'}"`
-    }
-    if (kind === 'blogs') return `href="/blog${parts[1] ? `/${parts[1]}` : ''}${tail}"`
-    return `href="/${parts[0] ?? ''}${tail}"`
-  })
+const rewriteLinks = (html: string) => rewriteShopifyLinks(html, categoryHandles)
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const toKopecks = (price: string) => Math.round(Number(price) * 100)

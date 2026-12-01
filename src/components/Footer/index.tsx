@@ -1,66 +1,170 @@
-// Site footer: nav links from the Footer global, theme selector, copyright.
-import type { Footer } from '@/payload-types'
+// Site footer: newsletter band, then the shop's logo (Header global), description and social links,
+// up to three link columns and contacts (Footer global); bottom bar with copyright, theme selector,
+// payment methods and «Нагору». Uses cached globals and lucide icons.
+import { Clock, Facebook, Instagram, Mail, MapPin, MessageCircle, Music2, Phone, Send, Youtube } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
+import React from 'react'
 
-import { FooterMenu } from '@/components/Footer/menu'
+import { CMSLink } from '@/components/Link'
+import type { Footer as FooterType, Header, Media } from '@/payload-types'
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { getCachedGlobal } from '@/utilities/getGlobals'
-import Link from 'next/link'
-import React, { Suspense } from 'react'
-import { LogoIcon } from '@/components/icons/logo'
+
+import { BackToTop } from './BackToTop'
+import { Newsletter } from './Newsletter'
 
 const { COMPANY_NAME, SITE_NAME } = process.env
 
-export async function Footer() {
-  const footer: Footer = await getCachedGlobal('footer', 1)()
-  const menu = footer.navItems || []
-  const currentYear = new Date().getFullYear()
-  const copyrightDate = 2023 + (currentYear > 2023 ? `-${currentYear}` : '')
-  const skeleton = 'w-full h-6 animate-pulse rounded bg-neutral-200 dark:bg-neutral-700'
+const socialIcons = {
+  facebook: Facebook,
+  instagram: Instagram,
+  telegram: Send,
+  tiktok: Music2,
+  viber: MessageCircle,
+  youtube: Youtube,
+} as const
 
-  const copyrightName = COMPANY_NAME || SITE_NAME || ''
+const socialNames: Record<keyof typeof socialIcons, string> = {
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  telegram: 'Telegram',
+  tiktok: 'TikTok',
+  viber: 'Viber',
+  youtube: 'YouTube',
+}
+
+const payments = ['Visa', 'Mastercard', 'Google Pay', 'Apple Pay']
+
+export async function Footer() {
+  const [footer, header] = await Promise.all([
+    getCachedGlobal('footer', 1)() as Promise<FooterType>,
+    getCachedGlobal('header', 1)() as Promise<Header>,
+  ])
+  const siteName = SITE_NAME || 'Магазин'
+  const logo = header.logo && typeof header.logo === 'object' ? (header.logo as Media) : null
+  const contacts = footer.contacts ?? {}
+  const columns = footer.columns ?? []
+  const year = new Date().getFullYear()
+
+  const heading = 'mb-4 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase'
 
   return (
-    <footer className="text-sm text-neutral-500 dark:text-neutral-400">
-      <div className="container">
-        <div className="flex w-full flex-col gap-6 border-t border-neutral-200 py-12 text-sm md:flex-row md:gap-12 dark:border-neutral-700">
-          <div>
-            <Link className="flex items-center gap-2 text-black md:pt-1 dark:text-white" href="/">
-              <LogoIcon className="w-6" />
-              <span className="sr-only">{SITE_NAME}</span>
-            </Link>
-          </div>
-          <Suspense
-            fallback={
-              <div className="flex h-[188px] w-[200px] flex-col gap-2">
-                <div className={skeleton} />
-                <div className={skeleton} />
-                <div className={skeleton} />
-                <div className={skeleton} />
-                <div className={skeleton} />
-                <div className={skeleton} />
-              </div>
-            }
-          >
-            <FooterMenu menu={menu} />
-          </Suspense>
-          <div className="md:ml-auto flex flex-col gap-4 items-end">
-            <ThemeSelector />
-          </div>
+    <footer className="mt-auto">
+      {footer.newsletter?.heading && (
+        <Newsletter heading={footer.newsletter.heading} text={footer.newsletter.text} />
+      )}
+
+      <div className="container grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-3 lg:grid-cols-[1.4fr_repeat(4,1fr)] lg:gap-8">
+        <div className="col-span-2 md:col-span-3 lg:col-span-1 lg:pr-8">
+          <Link aria-label={`${siteName} — на головну`} className="inline-block" href="/">
+            {logo?.url && logo.width && logo.height ? (
+              <Image
+                alt={logo.alt || siteName}
+                className="h-12 w-auto"
+                height={logo.height}
+                src={logo.url}
+                width={logo.width}
+              />
+            ) : (
+              <span className="font-heading text-2xl font-bold text-heading">{siteName}</span>
+            )}
+          </Link>
+          {footer.about && <p className="mt-4 max-w-sm text-sm leading-relaxed">{footer.about}</p>}
+          {footer.socials && footer.socials.length > 0 && (
+            <ul className="mt-5 flex gap-2">
+              {footer.socials.map((s) => {
+                const Icon = socialIcons[s.platform]
+                return (
+                  <li key={s.id ?? s.platform}>
+                    <a
+                      aria-label={socialNames[s.platform]}
+                      className="flex size-10 items-center justify-center rounded-full border text-heading transition-colors hover:border-primary hover:text-primary"
+                      href={s.url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      <Icon className="size-4" />
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </div>
+
+        {columns.map((col) => (
+          <nav aria-label={col.heading} key={col.id ?? col.heading}>
+            <h2 className={heading}>{col.heading}</h2>
+            <ul className="flex flex-col gap-2.5 text-[15px]">
+              {(col.links ?? []).map((l, i) => (
+                <li key={l.id ?? i}>
+                  <CMSLink {...l.link} className="text-foreground transition-colors hover:text-primary" />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        {(contacts.address || contacts.phone || contacts.email || contacts.hours) && (
+          <div className="col-span-2 md:col-span-1">
+            <h2 className={heading}>Контакти</h2>
+            <ul className="flex flex-col gap-2.5 text-[15px]">
+              {contacts.address && (
+                <li className="flex gap-2.5">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  {contacts.address}
+                </li>
+              )}
+              {contacts.phone && (
+                <li className="flex gap-2.5">
+                  <Phone className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  <a className="hover:text-primary" href={`tel:${contacts.phone.replace(/[^\d+]/g, '')}`}>
+                    {contacts.phone}
+                  </a>
+                </li>
+              )}
+              {contacts.email && (
+                <li className="flex gap-2.5">
+                  <Mail className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  <a className="break-all hover:text-primary" href={`mailto:${contacts.email}`}>
+                    {contacts.email}
+                  </a>
+                </li>
+              )}
+              {contacts.hours && (
+                <li className="flex gap-2.5">
+                  <Clock className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  {contacts.hours}
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
       </div>
-      <div className="border-t border-neutral-200 py-6 text-sm dark:border-neutral-700">
-        <div className="container mx-auto flex w-full flex-col items-center gap-1 md:flex-row md:gap-0">
+
+      <div className="border-t">
+        <div className="container flex flex-col gap-4 py-6 text-sm text-muted-foreground md:flex-row md:items-center">
           <p>
-            &copy; {copyrightDate} {copyrightName}
-            {copyrightName.length > 0 && !copyrightName.endsWith('.') ? '.' : ''} Усі права захищені.
+            © {year} {COMPANY_NAME || siteName}
           </p>
-          <hr className="mx-4 hidden h-4 w-px border-l border-neutral-400 md:inline-block" />
-          <p>Зроблено в Україні</p>
-          <p className="md:ml-auto">
-            <a className="text-black dark:text-white" href="https://payloadcms.com">
-              Працює на Payload
-            </a>
-          </p>
+          <Link className="hover:text-heading" href="/privacy-policy">
+            Політика конфіденційності
+          </Link>
+          <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+            <ul aria-label="Способи оплати" className="flex flex-wrap gap-1.5">
+              {payments.map((p) => (
+                <li
+                  className="flex h-7 items-center rounded-md border bg-card px-2 text-[11px] font-semibold text-heading"
+                  key={p}
+                >
+                  {p}
+                </li>
+              ))}
+            </ul>
+            <ThemeSelector />
+            <BackToTop />
+          </div>
         </div>
       </div>
     </footer>
