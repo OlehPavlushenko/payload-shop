@@ -26,6 +26,9 @@ import { JSDOM } from 'jsdom'
 import { getPayload, type CollectionSlug } from 'payload'
 
 import { postContentFeatures } from '../src/collections/Posts/features'
+import { guessFilters } from '../src/lib/productFilters'
+import type { Product } from '../src/payload-types'
+import { acquireImportLock } from './lib/importLock'
 import { rewriteShopifyLinks } from './lib/shopify-links'
 
 // Shopify collections that are not real categories: the home page pick and "all products by brand".
@@ -51,6 +54,7 @@ type ShopifyProduct = {
   handle: string
   title: string
   status: 'ACTIVE' | 'DRAFT' | 'ARCHIVED'
+  productType?: string
   descriptionHtml: string
   seo: { title: string | null; description: string | null }
   options: { name: string; values: string[] }[]
@@ -120,6 +124,7 @@ if (data.shop.currencyCode !== 'UAH') {
   throw new Error(`Store currency is ${data.shop.currencyCode}; this import expects UAH`)
 }
 
+acquireImportLock('shopify:import')
 const payload = await getPayload({ config })
 const log = (msg: string) => payload.logger.info(msg)
 const editorConfig = await editorConfigFactory.default({ config: payload.config })
@@ -325,6 +330,15 @@ for (const p of data.products) {
       compareAtPriceInUAH: hasVariants ? null : compareAt(p.variants[0]),
       sku: hasVariants ? null : p.variants[0].sku || null,
       landing: landingOf(p.landing),
+      // Catalogue filters guessed from the texts (src/lib/productFilters); editable in the admin.
+      ...(guessFilters(
+        [
+          p.title,
+          p.productType,
+          ...data.collections.filter((c) => c.products.includes(p.handle)).map((c) => c.title),
+        ].join(' · '),
+        [plainText(p.descriptionHtml), p.landing?.purpose].join(' · '),
+      ) as Pick<Product, 'form' | 'purpose' | 'features'>),
       faq: (p.faq ?? []).filter((q) => q.question && q.answer),
       meta: {
         title: p.seo.title || p.title,

@@ -1,11 +1,13 @@
 // Extra product/variant fields beyond the ecommerce plugin's: old (compare-at) price and SKU, the product
 // «landing» (the long structured description BioHarmony keeps in the Shopify metafield bioharmony.landing:
-// subtitle, purpose, benefits, how to use, actives, composition…) and the product's own FAQ.
+// subtitle, purpose, benefits, how to use, actives, composition…), the product's own FAQ and the catalogue
+// filter fields (form, purpose, features).
 // Used by src/collections/Products (product fields) and src/plugins (variant fields).
 import { amountField } from '@payloadcms/plugin-ecommerce'
 import type { ArrayField, Field, GroupField } from 'payload'
 
 import { currenciesConfig, UAH } from '@/lib/currency'
+import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
 
 /** Old price shown crossed out next to the price (kopecks). Empty = no sale. */
 export const compareAtPriceField = (): Field =>
@@ -87,5 +89,17 @@ export const productFaqField: ArrayField = {
   fields: [
     { name: 'question', type: 'text', label: 'Питання', required: true },
     { name: 'answer', type: 'textarea', label: 'Відповідь', required: true },
+  ],
+}
+
+/** Filter fields for the shop and search pages (options in src/lib/productFilters). */
+export const filterFields: Field = {
+  type: 'collapsible',
+  label: 'Фільтри в каталозі',
+  admin: { initCollapsed: false, description: 'За цими полями покупці фільтрують товари. Імпорт заповнює їх автоматично.' },
+  fields: [
+    { name: 'form', type: 'select', label: 'Форма випуску', options: FORM_OPTIONS, index: true },
+    { name: 'purpose', type: 'select', hasMany: true, label: 'Для чого', options: PURPOSE_OPTIONS },
+    { name: 'features', type: 'select', hasMany: true, label: 'Особливості', options: FEATURE_OPTIONS },
   ],
 }

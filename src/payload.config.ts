@@ -52,6 +52,10 @@ export default buildConfig({
     // The dev server syncs the schema; scripts (pnpm shopify:import) run with PAYLOAD_PUSH=false so a second
     // process doesn't race it on the same SQLite file.
     push: process.env.PAYLOAD_PUSH !== 'false',
+    // Several processes share the SQLite file (the server, imports, scripts): WAL lets reads run during a
+    // write, and a writer waits up to 10 s for a lock instead of failing with SQLITE_BUSY.
+    wal: true,
+    busyTimeout: 10_000,
   }),
   editor: lexicalEditor({
     features: () => {

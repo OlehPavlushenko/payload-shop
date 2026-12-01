@@ -18,8 +18,11 @@ import { resolve } from 'node:path'
 import { getPayload } from 'payload'
 
 import type { Footer, Header, Page } from '../src/payload-types'
+import { acquireImportLock } from './lib/importLock'
 import { mediaFromUrl } from './lib/media'
 import { shopifyPath } from './lib/shopify-links'
+import { importThemeOverlays } from './lib/theme-overlay'
+import { importThemePages } from './lib/theme-pages'
 import {
   blocksOf,
   cdnFilesBase,
@@ -52,6 +55,7 @@ const settings = readThemeJson<{ current: Record<string, unknown> }>(themeDir, '
 const headerGroup = readThemeJson<ThemeTemplate>(themeDir, 'sections/header-group.json')
 const footerGroup = readThemeJson<ThemeTemplate>(themeDir, 'sections/footer-group.json')
 
+acquireImportLock('theme:import')
 const payload = await getPayload({ config })
 const log = (msg: string) => payload.logger.info(msg)
 const noRevalidate = { disableRevalidate: true }
@@ -336,13 +340,31 @@ log(
   `home page: ${layout.map((b) => b.blockType).join(', ')}` + (skipped.length ? `; skipped: ${skipped.join(', ')}` : ''),
 )
 
+// ── Overlays + search panel (Promo global) ──────────────────────────────────────────────────────────
+await importThemeOverlays(payload, {
+  themeDir,
+  headerGroup,
+  spinPrizes: (data as { spinPrizes?: Parameters<typeof importThemeOverlays>[1]['spinPrizes'] }).spinPrizes,
+  context: noRevalidate,
+})
+
+// ── Info pages, brand category layouts, /brands and /categories (scripts/lib/theme-pages) ──────────
+await importThemePages({
+  payload,
+  themeDir,
+  cdn,
+  storeKey,
+  pages: (data as { pages?: { handle: string; title: string }[] }).pages ?? [],
+  context: noRevalidate,
+})
+
 // Ask the running storefront to drop its caches (this script runs outside Next).
 const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 try {
   const res = await fetch(`${serverUrl}/next/revalidate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
-    body: JSON.stringify({ tags: ['global_header', 'global_footer'], paths: ['/'] }),
+    body: JSON.stringify({ tags: ['global_header', 'global_footer', 'global_promo'], paths: ['/'] }),
   })
   log(res.ok ? 'storefront caches cleared' : `storefront revalidate: HTTP ${res.status}`)
 } catch {
