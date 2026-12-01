@@ -77,8 +77,11 @@ Read this first; it is the hand-off.
   - Not imported yet: compare-at prices and SKU (Payload has no fields for them).
   - The import refreshes the running storefront via `POST /next/revalidate` (secret: PAYLOAD_SECRET).
 - Screenshots: `pnpm shots [--dark] [--full] /shop /products/<slug>`.
-- Step 3 (design) in progress: BioHarmony tokens/fonts in `globals.css` + layout, header/footer from the Header/Footer
-  globals, filled by `pnpm theme:import` (Loyalty theme files + export; menus fallback `scripts/data/<store>-menus.json`).
+- Step 3 (design) done for home, shop, product, cart drawer: BioHarmony tokens/fonts in `globals.css` + layout;
+  header/footer from the Header/Footer globals; home = Pages `home` built from blocks in `src/blocks/*`; all filled by
+  `pnpm theme:import` (Loyalty theme files + export; menus fallback `scripts/data/<store>-menus.json`).
+  Order after a fresh DB: `pnpm shopify:export` → `pnpm shopify:import` → `pnpm theme:import`.
+  Still template-looking: checkout, account pages, login/register; info pages (about, delivery, contacts, FAQ) not built.
 
 ## Dev schema pitfalls (SQLite + drizzle push in `pnpm dev`)
 
