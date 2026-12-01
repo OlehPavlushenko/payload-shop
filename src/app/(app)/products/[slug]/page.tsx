@@ -1,14 +1,21 @@
-// Product page in the BioHarmony look: breadcrumbs, title, gallery (right on desktop), buy box with option
-// pills, stock, quantity and «У кошик», delivery info, description and «Вам також сподобається». Selection lives in
-// the URL (?variant=…). Uses the Payload Local API (draft-aware), product/* components and JSON-LD.
-import type { Category, Media, Product } from '@/payload-types'
+// Product page in the BioHarmony look (the theme's templates/product.json order): breadcrumbs, title with
+// the subtitle and volume chip, gallery (right on desktop; sale badge, zoom lightbox), buy box (sale price,
+// option pills, stock, quantity, «У кошик», delivery info, floating pill bar) with «Часто купують разом»;
+// then the product landing (or the plain «Опис»), «Вам також сподобається», «Ви переглядали» and the
+// product FAQ. Selection lives in the URL (?variant=…). Uses the Payload Local API (draft-aware),
+// product/* components and Product + FAQPage JSON-LD.
+import type { Category, Media, Product, Variant } from '@/payload-types'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import type { ProductCardData } from '@/components/ProductCard'
+import { BoughtTogether, type BoughtItem } from '@/components/product/BoughtTogether'
 import { Gallery } from '@/components/product/Gallery'
 import { ProductBuyBox } from '@/components/product/ProductBuyBox'
+import { ProductFaq } from '@/components/product/ProductFaq'
+import { ProductLanding } from '@/components/product/ProductLanding'
+import { RecentlyViewed } from '@/components/product/RecentlyViewed'
 import { RelatedProducts } from '@/components/product/RelatedProducts'
-import { RichText } from '@/components/RichText'
+import { SaleBadge } from '@/components/product/SaleBadge'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
@@ -84,39 +91,41 @@ export default async function ProductPage({ params }: Args) {
       })
     : product.inventory! > 0
 
-  let price = product.priceInUAH
-
-  if (product.enableVariants && product?.variants?.docs?.length) {
-    price = product?.variants?.docs?.reduce((acc, variant) => {
-      if (typeof variant === 'object' && variant?.priceInUAH && acc && variant?.priceInUAH > acc) {
-        return variant.priceInUAH
-      }
-      return acc
-    }, price)
-  }
+  // Real (current) prices in hryvnias; the old sale price stays out of the structured data.
+  const prices = (
+    product.enableVariants && product.variants?.docs?.length
+      ? product.variants.docs.map((v) => (typeof v === 'object' ? v.priceInUAH : null))
+      : [product.priceInUAH]
+  ).filter((p): p is number => typeof p === 'number')
 
   const productJsonLd = {
     name: product.title,
     '@context': 'https://schema.org',
     '@type': 'Product',
-    description: product.description,
-    image: metaImage?.url,
+    description: product.meta?.description || product.landing?.purpose || undefined,
+    image: metaImage?.url ?? gallery[0]?.image?.url,
+    ...(product.sku ? { sku: product.sku } : {}),
     offers: {
       '@type': 'AggregateOffer',
       availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      price: price,
+      lowPrice: prices.length ? Math.min(...prices) / 100 : undefined,
+      highPrice: prices.length ? Math.max(...prices) / 100 : undefined,
+      offerCount: Math.max(1, prices.length),
       priceCurrency: 'UAH',
     },
   }
 
   const category = product.categories?.find((c): c is Category => typeof c === 'object')
   const related = await queryRelatedProducts(product)
+  const boughtTogether = await queryBoughtTogether(related)
+  const subtitle = product.landing?.subtitle
+  const volume = product.landing?.volume
 
   return (
     <React.Fragment>
       <script
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productJsonLd),
+          __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c'),
         }}
         type="application/ld+json"
       />
@@ -152,38 +161,44 @@ export default async function ProductPage({ params }: Args) {
 
           <div className="mb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">
             <div className="lg:sticky lg:top-6">
-              <Gallery gallery={gallery} title={product.title} />
+              <Gallery
+                badge={<SaleBadge product={product} />}
+                gallery={gallery}
+                title={product.title}
+              />
             </div>
           </div>
 
           <div className="lg:col-start-1 lg:row-start-2">
+            {/* The theme's bh_sub block: the subtitle and the volume chip (under the photos on phones). */}
+            {(subtitle || volume) && (
+              <p className="-mt-1 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-base leading-snug md:text-[17px] text-muted-foreground lg:-mt-3 lg:mb-5">
+                {subtitle && <span>{subtitle}</span>}
+                {volume && (
+                  <span className="rounded-full bg-muted px-3 py-0.5 text-sm text-heading">{volume}</span>
+                )}
+              </p>
+            )}
             <ProductBuyBox product={product} />
+            {boughtTogether.length > 0 && (
+              <div className="mt-8">
+                <BoughtTogether items={boughtTogether} product={product} />
+              </div>
+            )}
           </div>
         </div>
-
-        {product.description ? (
-          <section
-            aria-labelledby="description-title"
-            className="mx-auto mt-12 max-w-[760px] md:mt-16"
-          >
-            <h2 className="mb-4 text-2xl md:text-[28px]" id="description-title">
-              Опис
-            </h2>
-            <RichText
-              className="mx-0 max-w-none text-[15px] leading-relaxed text-foreground"
-              data={product.description}
-              enableGutter={false}
-            />
-          </section>
-        ) : null}
       </div>
+
+      <ProductLanding product={product} />
 
       {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : <></>}
 
       <RelatedProducts products={related} />
+      <RecentlyViewed productID={product.id} />
+      <ProductFaq faq={product.faq} />
 
-      {/* Room for the phone's sticky buy bar, so it never covers the last lines. */}
-      <div aria-hidden className="h-20 lg:hidden" />
+      {/* Room for the floating buy bar, so it never covers the last lines. */}
+      <div aria-hidden className="h-20" />
     </React.Fragment>
   )
 }
@@ -196,6 +211,7 @@ async function queryRelatedProducts(product: Product): Promise<ProductCardData[]
     slug: p.slug,
     gallery: p.gallery,
     priceInUAH: p.priceInUAH,
+    compareAtPriceInUAH: p.compareAtPriceInUAH,
     enableVariants: p.enableVariants,
     inventory: p.inventory,
     categories: p.categories,
@@ -219,6 +235,7 @@ async function queryRelatedProducts(product: Product): Promise<ProductCardData[]
       slug: true,
       gallery: true,
       priceInUAH: true,
+      compareAtPriceInUAH: true,
       enableVariants: true,
       inventory: true,
       categories: true,
@@ -232,6 +249,72 @@ async function queryRelatedProducts(product: Product): Promise<ProductCardData[]
     },
   })
   return result.docs.map((p) => pick(p as Product))
+}
+
+/**
+ * «Часто купують разом»: the first 2 in-stock products of the related list (chosen related products, else
+ * the same categories), with their in-stock variants, cheapest first.
+ */
+async function queryBoughtTogether(related: ProductCardData[]): Promise<BoughtItem[]> {
+  const ids = related.slice(0, 8).map((p) => p.id)
+  if (!ids.length) return []
+  const payload = await getPayload({ config: configPromise })
+  const { docs } = await payload.find({
+    collection: 'products',
+    depth: 1,
+    limit: ids.length,
+    pagination: false,
+    where: { and: [{ id: { in: ids } }, { _status: { equals: 'published' } }] },
+    select: {
+      title: true,
+      slug: true,
+      gallery: true,
+      priceInUAH: true,
+      compareAtPriceInUAH: true,
+      enableVariants: true,
+      inventory: true,
+      variants: true,
+    },
+    populate: {
+      variants: { title: true, priceInUAH: true, compareAtPriceInUAH: true, inventory: true },
+    },
+  })
+  const byID = new Map(docs.map((d) => [d.id, d as Product]))
+
+  const items: BoughtItem[] = []
+  for (const id of ids) {
+    const p = byID.get(id)
+    if (!p) continue
+    const variants = p.enableVariants
+      ? (p.variants?.docs ?? [])
+          .filter((v): v is Variant => typeof v === 'object' && (v.inventory ?? 0) > 0)
+          .filter((v) => typeof v.priceInUAH === 'number')
+          .sort((a, b) => (a.priceInUAH ?? 0) - (b.priceInUAH ?? 0))
+          .map((v) => ({
+            id: v.id,
+            // «Product — 1 місяць — Міні» → «1 місяць / Міні»
+            label: (v.title ?? '').replace(`${p.title} — `, '').split(' — ').join(' / '),
+            price: v.priceInUAH!,
+            compareAt: v.compareAtPriceInUAH,
+            inventory: v.inventory ?? 0,
+          }))
+      : []
+    const inStock = p.enableVariants ? variants.length > 0 : (p.inventory ?? 0) > 0
+    if (!inStock) continue
+    const image = p.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
+    items.push({
+      id: p.id,
+      title: p.title,
+      slug: p.slug,
+      image: typeof image === 'object' ? image?.url : null,
+      price: p.priceInUAH,
+      compareAt: p.compareAtPriceInUAH,
+      inventory: p.inventory ?? 0,
+      variants,
+    })
+    if (items.length === 2) break
+  }
+  return items
 }
 
 const queryProductBySlug = async ({ slug }: { slug: string }) => {
@@ -260,6 +343,7 @@ const queryProductBySlug = async ({ slug }: { slug: string }) => {
       variants: {
         title: true,
         priceInUAH: true,
+        compareAtPriceInUAH: true,
         inventory: true,
         options: true,
       },

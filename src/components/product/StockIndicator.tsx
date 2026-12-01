@@ -1,5 +1,5 @@
-// Stock line under the options: a green dot «В наявності, відправимо швидко», «Залишилось N шт.» when few
-// are left, or a grey «Немає в наявності». One fixed-height line, so switching variants doesn't move the
+// Stock line under the options: a green dot «В наявності, відправимо швидко», an amber «Лише N шт.» when
+// LOW_STOCK or fewer are left (the theme's low_stock setting: 5), or a grey «Немає в наявності». One fixed-height line, so switching variants doesn't move the
 // page. Uses useProductSelection (selected variant from the URL).
 'use client'
 
@@ -9,9 +9,13 @@ import { cn } from '@/utilities/cn'
 
 import { useProductSelection } from './useProductSelection'
 
+/** From this many left the line says «Лише N шт.» (theme setting low_stock). */
+export const LOW_STOCK = 5
+
 export const StockIndicator: React.FC<{ product: Product }> = ({ product }) => {
   const { inventory } = useProductSelection(product)
   const inStock = inventory > 0
+  const low = inStock && inventory <= LOW_STOCK
 
   return (
     <p aria-live="polite" className="flex h-6 items-center gap-2 text-sm text-foreground">
@@ -19,13 +23,17 @@ export const StockIndicator: React.FC<{ product: Product }> = ({ product }) => {
         aria-hidden
         className={cn(
           'size-2 shrink-0 rounded-full',
-          inStock ? 'bg-primary ring-4 ring-primary/15' : 'bg-muted-foreground/60',
+          !inStock
+            ? 'bg-muted-foreground/60'
+            : low
+              ? 'bg-chart-3 ring-4 ring-chart-3/20'
+              : 'bg-primary ring-4 ring-primary/15',
         )}
       />
       {!inStock
         ? 'Немає в наявності'
-        : inventory < 10
-          ? `Залишилось ${inventory} шт., відправимо швидко`
+        : low
+          ? `Лише ${inventory} шт. — встигніть замовити`
           : 'В наявності, відправимо швидко'}
     </p>
   )

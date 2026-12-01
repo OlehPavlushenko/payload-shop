@@ -1,6 +1,7 @@
 // Product card for grids and sliders (shop, home product lists, related products): square photo on a soft
-// background with the second photo on hover, a «Хіт продажу» badge (category `hit-products`), title, price
-// («від …» when variants differ) and a round «+» button. Without variants «+» adds to the cart right away
+// background with the second photo on hover, a top-left badge — «−N%» on sale (then the price is red with
+// the old one crossed out), else «Хіт продажу» (category `hit-products`) — title, price («від …» when
+// variants differ) and a round «+» button. The top-right corner stays free (for a wishlist heart). Without variants «+» adds to the cart right away
 // (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
 'use client'
 
@@ -11,7 +12,8 @@ import Link from 'next/link'
 import React, { useState } from 'react'
 import { toast } from 'sonner'
 
-import { formatUAH } from '@/lib/currency'
+import { PriceTag } from '@/components/product/PriceTag'
+import { discountPercent } from '@/lib/sale'
 import type { Category, Media, Product } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 
@@ -20,7 +22,9 @@ export const BESTSELLER_CATEGORY = 'hit-products'
 export type ProductCardData = Pick<
   Product,
   'id' | 'title' | 'slug' | 'gallery' | 'priceInUAH' | 'enableVariants' | 'inventory' | 'categories'
->
+> &
+  // Optional so callers that don't select it still type-check; select it to show sales.
+  Partial<Pick<Product, 'compareAtPriceInUAH'>>
 
 type Props = {
   product: ProductCardData
@@ -46,6 +50,8 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   )
   const soldOut = !product.enableVariants && (product.inventory ?? 0) <= 0
   const price = product.priceInUAH
+  const compareAt = product.enableVariants ? null : product.compareAtPriceInUAH
+  const percent = discountPercent(price, compareAt)
 
   async function quickAdd(e: React.MouseEvent) {
     e.preventDefault()
@@ -91,10 +97,16 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
               src={second.url!}
             />
           )}
-          {bestseller && (
-            <span className="absolute top-3 left-3 rounded-[8px] bg-card px-2 py-1 text-xs font-semibold text-heading shadow-sm">
-              Хіт продажу
+          {percent > 0 ? (
+            <span className="absolute top-3 left-3 rounded-[8px] bg-primary px-2 py-1 text-xs font-bold text-primary-foreground shadow-sm">
+              −{percent}%
             </span>
+          ) : (
+            bestseller && (
+              <span className="absolute top-3 left-3 rounded-[8px] bg-card px-2 py-1 text-xs font-semibold text-heading shadow-sm">
+                Хіт продажу
+              </span>
+            )
           )}
           {soldOut && (
             <span className="absolute bottom-3 left-3 rounded-[8px] bg-card/90 px-2 py-1 text-xs font-semibold text-muted-foreground">
@@ -131,14 +143,12 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
             {product.title}
           </Link>
         </h3>
-        {typeof price === 'number' && (
-          <p className="text-[15px] leading-6 font-semibold text-heading">
-            {product.enableVariants && (
-              <span className="font-normal text-muted-foreground">від </span>
-            )}
-            {formatUAH(price)}
-          </p>
-        )}
+        <PriceTag
+          compareAt={compareAt}
+          prefix={product.enableVariants ? 'від' : undefined}
+          price={price}
+          size="md"
+        />
       </div>
     </article>
   )

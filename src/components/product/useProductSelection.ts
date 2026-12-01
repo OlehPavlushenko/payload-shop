@@ -1,5 +1,5 @@
 // The product page's current choice: which variant is selected (from ?variant=<id> in the URL, or by
-// default the cheapest one in stock), its options per variant type, price and stock, plus the URL a
+// default the cheapest one in stock), its options per variant type, price (and old sale price) and stock, plus the URL a
 // click on another option leads to. Shared by the variant pills, price, stock line, buy buttons and the
 // phone's sticky bar so they always agree. Uses next/navigation search params and Payload product types.
 'use client'
@@ -95,12 +95,16 @@ export function useProductSelection(product: Product) {
     })
 
     const price = selectedVariant ? selectedVariant.priceInUAH : product.priceInUAH
+    // Old (compare-at) price of the same choice; null/undefined when not on sale.
+    const compareAt = selectedVariant
+      ? selectedVariant.compareAtPriceInUAH
+      : product.compareAtPriceInUAH
     const inventory = hasVariants ? (selectedVariant?.inventory ?? 0) : (product.inventory ?? 0)
     const optionsLabel = groups
       .map((g) => g.chosen?.label)
       .filter(Boolean)
       .join(' / ')
 
-    return { hasVariants, selectedVariant, groups, price, inventory, optionsLabel }
+    return { hasVariants, selectedVariant, groups, price, compareAt, inventory, optionsLabel }
   }, [product, searchParams, pathname])
 }

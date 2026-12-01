@@ -1,8 +1,11 @@
-// Cart drawer (BioHarmony look): «Кошик» with the item count, a free-shipping progress bar, lines (photo,
-// title linking to the product, chosen options, quantity stepper, line price, remove), the total «Разом»
-// with «Оформити замовлення» and «Продовжити покупки»; an empty state with «До каталогу». Opens from the
-// header button or the CART_OPEN_EVENT (after «У кошик»). Uses the ecommerce plugin's useCart, ui/sheet,
-// next/image, formatUAH and FREE_SHIPPING_THRESHOLD.
+// Cart drawer in the theme's «floating» style (sections/cart-drawer.liquid + cart-drawer/floating.scss): a
+// rounded panel standing off the screen edges. Header: «Кошик (N)» and the free-shipping progress. Body
+// (scrolls): lines (photo with «−N%» on sale, title, options, remove, quantity stepper, line price with the
+// old price crossed out) and the upsell slider «Вам також сподобається». Footer on the tinted surface:
+// the promo code (components/Discount: field, «Знижка за кодом», total after it), «Ви економите …» (sale savings), the delivery note, «Оформити — <total>» and «Продовжити покупки».
+// Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). No promo code field yet.
+// Opens from the header button or CART_OPEN_EVENT (after «У кошик»). Uses the ecommerce plugin's useCart,
+// ui/sheet, next/image, formatUAH, lib/sale, FREE_SHIPPING_THRESHOLD, useCompareAtPrices and CartUpsell.
 'use client'
 
 import type { Cart, Media, Product, Variant } from '@/payload-types'
@@ -18,6 +21,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { formatUAH } from '@/lib/currency'
+import { discountPercent, saleCompareAt } from '@/lib/sale'
 import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { ShoppingBag, Truck } from 'lucide-react'
@@ -28,9 +32,16 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import type { CartItem } from './index'
 import { CART_OPEN_EVENT } from './cartDrawer'
+import { CartUpsell } from './CartUpsell'
 import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
+import { useCompareAtPrices } from './useCartExtras'
+import { PromoCodeField } from '@/components/Discount/PromoCodeField'
+import { useDiscount } from '@/components/Discount/useDiscount'
+
+const idOf = (v: unknown) =>
+  v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : undefined
 
 export function CartModal() {
   const cart = useCart().cart as Cart | undefined
@@ -49,8 +60,33 @@ export function CartModal() {
     () => (cart?.items ?? []).filter((item) => item.product && typeof item.product === 'object'),
     [cart],
   )
+  const productIDs = useMemo(
+    () => [...new Set(items.map((i) => idOf(i.product)).filter((x): x is number => !!x))].sort(),
+    [items],
+  )
+  const variantIDs = useMemo(
+    () => [...new Set(items.map((i) => idOf(i.variant)).filter((x): x is number => !!x))].sort(),
+    [items],
+  )
+  const compareAt = useCompareAtPrices(productIDs, variantIDs)
+
+  const lines = items.map((item) => {
+    const product = item.product as Product
+    const variant =
+      item.variant && typeof item.variant === 'object' ? (item.variant as Variant) : null
+    const price = (variant ? variant.priceInUAH : product.priceInUAH) ?? 0
+    const old = saleCompareAt(price, variant ? compareAt[`v${variant.id}`] : compareAt[`p${product.id}`])
+    return { item, product, variant, price, old }
+  })
+
   const totalQuantity = items.reduce((sum, item) => sum + (item.quantity || 0), 0)
   const subtotal = cart?.subtotal ?? 0
+  const promo = useDiscount(subtotal)
+  const total = Math.max(0, subtotal - promo.discount)
+  const savings = lines.reduce(
+    (sum, l) => sum + (l.old ? (l.old - l.price) * (l.item.quantity || 0) : 0),
+    0,
+  )
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
@@ -58,9 +94,9 @@ export function CartModal() {
         <OpenCartButton quantity={totalQuantity || undefined} />
       </SheetTrigger>
 
-      <SheetContent className="w-full gap-0 bg-background sm:max-w-[440px]">
-        <SheetHeader className="border-b border-border px-5 py-5 pr-14">
-          <SheetTitle className="flex items-baseline gap-2 font-heading text-2xl font-bold text-heading">
+      <SheetContent className="top-2 right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-hidden rounded-2xl border-0 bg-background sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5">
+        <SheetHeader className="gap-3 px-5 pt-5 pb-4">
+          <SheetTitle className="flex h-9 items-center gap-2 pr-10 font-heading text-2xl font-bold text-heading">
             Кошик
             {totalQuantity > 0 && (
               <span className="text-base font-medium text-muted-foreground tabular-nums">
@@ -71,74 +107,83 @@ export function CartModal() {
           <SheetDescription className="sr-only">
             Товари в кошику: кількість, ціна і перехід до оформлення замовлення.
           </SheetDescription>
+          {items.length > 0 && <FreeShipping freeByCode={promo.freeShipping} subtotal={subtotal} />}
         </SheetHeader>
 
-        {!items.length ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 pb-16 text-center">
-            <span className="flex size-20 items-center justify-center rounded-full bg-secondary text-primary">
-              <ShoppingBag className="size-9" strokeWidth={1.5} />
-            </span>
-            <div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5">
+          {!items.length ? (
+            <div className="my-auto flex flex-col items-center gap-4 py-12 text-center">
+              <ShoppingBag className="size-12 text-muted-foreground" strokeWidth={1.25} />
               <p className="font-heading text-xl font-bold text-heading">Ваш кошик порожній</p>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                Додайте товари з каталогу — відправимо за 1 робочий день.
-              </p>
+              <Button asChild className="px-8" size="lg">
+                <Link href="/shop">Продовжити покупки</Link>
+              </Button>
             </div>
-            <Button asChild className="mt-2 px-8" size="lg">
-              <Link href="/shop">До каталогу</Link>
-            </Button>
-          </div>
-        ) : (
-          <>
-            <FreeShipping subtotal={subtotal} />
-
-            <ul aria-label="Товари в кошику" className="flex-1 overflow-y-auto px-5">
-              {items.map((item, i) => (
-                <CartLine item={item} key={item.id ?? i} />
+          ) : (
+            <ul aria-label="Товари в кошику" className="border-t border-border">
+              {lines.map((line, i) => (
+                <CartLine key={line.item.id ?? i} {...line} />
               ))}
             </ul>
+          )}
+          <div className="border-t border-border">
+            <CartUpsell inCartIDs={productIDs} />
+          </div>
+        </div>
 
-            <div className="border-t border-border bg-card px-5 pt-4 pb-5">
-              <div className="mb-1 flex items-baseline justify-between">
-                <span className="text-base font-semibold text-heading">Разом</span>
-                <span className="font-heading text-xl font-bold text-heading tabular-nums">
-                  {formatUAH(subtotal)}
-                </span>
+        {items.length > 0 && (
+          <div className="bg-muted px-5 pt-3 pb-5">
+            <PromoCodeField className="mb-2" state={promo} />
+            {promo.discount > 0 && promo.result?.valid && (
+              <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+                <span className="text-muted-foreground">Знижка за кодом {promo.result.code}</span>
+                <span className="font-semibold text-sale tabular-nums">−{formatUAH(promo.discount)}</span>
               </div>
-              <p className="mb-4 text-xs text-muted-foreground">
-                Доставку і оплату оберете під час оформлення.
-              </p>
-              <Button asChild className="w-full text-base" size="lg">
-                <Link href="/checkout">Оформити замовлення</Link>
-              </Button>
-              <SheetClose asChild>
-                <Button className="mt-2 w-full" variant="ghost">
-                  Продовжити покупки
-                </Button>
-              </SheetClose>
+            )}
+            <div className="mb-3 flex min-h-5 flex-wrap items-baseline justify-between gap-x-3 text-sm">
+              <span className="text-muted-foreground">Доставку розраховуємо під час оформлення</span>
+              {savings > 0 && (
+                <span className="font-semibold text-sale tabular-nums">
+                  Ви економите {formatUAH(savings)}
+                </span>
+              )}
             </div>
-          </>
+            <Button asChild className="w-full text-base tabular-nums" size="lg">
+              <Link href="/checkout">Оформити — {formatUAH(total)}</Link>
+            </Button>
+            <SheetClose asChild>
+              <button
+                className="mx-auto mt-3 block rounded-sm text-sm text-heading underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                type="button"
+              >
+                Продовжити покупки
+              </button>
+            </SheetClose>
+          </div>
         )}
       </SheetContent>
     </Sheet>
   )
 }
 
-function FreeShipping({ subtotal }: { subtotal: number }) {
-  const left = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
-  const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)
+function FreeShipping({ subtotal, freeByCode = false }: { subtotal: number; freeByCode?: boolean }) {
+  // A free-shipping code (SPINSHIP) fills the bar like reaching the threshold.
+  const left = freeByCode ? 0 : Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
+  const progress = freeByCode ? 100 : Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)
 
   return (
-    <div className="border-b border-border px-5 py-4">
-      <p className="mb-2.5 flex items-center gap-2 text-sm text-foreground" aria-live="polite">
+    <div>
+      <p aria-live="polite" className="mb-2 flex h-5 items-center gap-2 text-sm text-foreground">
         <Truck className="size-4 shrink-0 text-primary" strokeWidth={1.75} />
         {left > 0 ? (
           <span>
-            До безкоштовної доставки залишилось{' '}
-            <b className="font-semibold text-heading tabular-nums">{formatUAH(left)}</b>
+            Ще <b className="font-semibold text-heading tabular-nums">{formatUAH(left)}</b> до
+            безкоштовної доставки
           </span>
         ) : (
-          <span className="font-semibold text-primary">Доставка безкоштовна</span>
+          <span>
+            У вас <b className="font-semibold text-primary">безкоштовна доставка</b>!
+          </span>
         )}
       </p>
       <div
@@ -158,44 +203,53 @@ function FreeShipping({ subtotal }: { subtotal: number }) {
   )
 }
 
-function CartLine({ item }: { item: CartItem }) {
-  const product = item.product as Product
-  const variant = item.variant && typeof item.variant === 'object' ? (item.variant as Variant) : null
+type LineProps = {
+  item: CartItem
+  product: Product
+  variant: Variant | null
+  price: number
+  old: number | null
+}
+
+function CartLine({ item, product, variant, price, old }: LineProps) {
   const media = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : undefined)
 
   // The variant's own photo (gallery item tied to one of its options), else the first photo.
   const variantOptionIDs = (variant?.options ?? []).map((o) => (typeof o === 'object' ? o.id : o))
   const variantImage = product.gallery?.find((g) => {
-    const id = g.variantOption && typeof g.variantOption === 'object' ? g.variantOption.id : g.variantOption
+    const id =
+      g.variantOption && typeof g.variantOption === 'object' ? g.variantOption.id : g.variantOption
     return id != null && variantOptionIDs.includes(id)
   })
   const image =
     media(variantImage?.image) ?? media(product.gallery?.[0]?.image) ?? media(product.meta?.image)
 
-  const price = (variant ? variant.priceInUAH : product.priceInUAH) ?? 0
   const options = (variant?.options ?? [])
     .map((o) => (typeof o === 'object' ? o.label : null))
     .filter(Boolean)
     .join(' / ')
   const href = `/products/${product.slug}${variant ? `?variant=${variant.id}` : ''}`
+  const percent = discountPercent(price, old)
 
   return (
     <li className="flex gap-4 border-b border-border py-4 last:border-b-0">
-      <Link
-        className="relative size-20 shrink-0 overflow-hidden rounded-[10px] bg-secondary"
-        href={href}
-        tabIndex={-1}
-      >
-        {image?.url && (
-          <Image
-            alt={image.alt || product.title}
-            className="object-cover"
-            fill
-            sizes="80px"
-            src={image.url}
-          />
+      <div className="relative shrink-0">
+        <Link
+          aria-hidden
+          className="relative block size-20 overflow-hidden rounded-[10px] bg-secondary"
+          href={href}
+          tabIndex={-1}
+        >
+          {image?.url && (
+            <Image alt="" className="object-cover" fill sizes="80px" src={image.url} />
+          )}
+        </Link>
+        {percent > 0 && (
+          <span className="absolute top-1.5 left-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[11px] leading-none font-bold text-primary-foreground">
+            −{percent}%
+          </span>
         )}
-      </Link>
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start gap-2">
@@ -221,8 +275,16 @@ function CartLine({ item }: { item: CartItem }) {
             <span className="w-7 text-center text-sm text-heading tabular-nums">{item.quantity}</span>
             <EditItemQuantityButton item={item} type="plus" />
           </div>
-          <span className="text-[15px] font-semibold text-heading tabular-nums">
-            {formatUAH(price * item.quantity)}
+          <span className="flex flex-col items-end leading-tight tabular-nums">
+            <span className={old ? 'text-[15px] font-semibold text-sale' : 'text-[15px] font-semibold text-heading'}>
+              {formatUAH(price * item.quantity)}
+            </span>
+            {old && (
+              <s className="text-xs text-muted-foreground">
+                <span className="sr-only">Звичайна ціна </span>
+                {formatUAH(old * item.quantity)}
+              </s>
+            )}
           </span>
         </div>
       </div>

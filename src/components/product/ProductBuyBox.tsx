@@ -1,7 +1,9 @@
-// Product page buy box: price, option pills, stock line, quantity stepper + «У кошик», and the delivery
-// info card; on phones also a sticky bottom bar (name, chosen options, price, «У кошик») that slides in
-// while the main button is out of view. Price, stock and button text swap in place, so a variant change
-// doesn't move the page. Uses useProductSelection, AddToCart, QuantityStepper, lucide icons, formatUAH.
+// Product page buy box: price (with the old price and «−N%» on sale), option pills, stock line, quantity
+// stepper + «У кошик», and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
+// pill: back-up arrow, photo, name, chosen options, price, «У кошик») that slides in at the bottom while
+// the main button is out of view, on phones and desktop. Price, stock and button text swap in place, so a
+// variant change doesn't move the page. Uses useProductSelection, AddToCart, QuantityStepper, PriceTag,
+// next/image, lucide icons, formatUAH.
 'use client'
 
 import type { Product } from '@/payload-types'
@@ -11,16 +13,20 @@ import { formatUAH } from '@/lib/currency'
 import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
 import { cn } from '@/utilities/cn'
 import { ArrowUp, Gift, ShieldCheck, Truck } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 
+import { PriceTag } from './PriceTag'
 import { QuantityStepper } from './QuantityStepper'
 import { StockIndicator } from './StockIndicator'
 import { useProductSelection } from './useProductSelection'
 import { VariantSelector } from './VariantSelector'
 
 export function ProductBuyBox({ product }: { product: Product }) {
-  const { price, optionsLabel, selectedVariant } = useProductSelection(product)
+  const { price, compareAt, optionsLabel, selectedVariant } = useProductSelection(product)
+  const firstImage = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
+  const thumb = typeof firstImage === 'object' ? firstImage : undefined
   const { room } = useCartRoom(product)
   const [quantity, setQuantity] = useState(1)
   const buyRef = useRef<HTMLDivElement>(null)
@@ -40,9 +46,9 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="h-9 font-heading text-[28px] leading-9 font-semibold tracking-tight text-heading tabular-nums">
-        {typeof price === 'number' ? formatUAH(price) : null}
-      </p>
+      <div className="min-h-9">
+        <PriceTag badge compareAt={compareAt} price={price} size="lg" />
+      </div>
 
       <VariantSelector product={product} />
 
@@ -75,32 +81,45 @@ export function ProductBuyBox({ product }: { product: Product }) {
         </InfoRow>
       </ul>
 
-      {/* Phone: sticky bar while the main button is off screen. */}
+      {/* Floating pill bar while the main button is off screen (phones: full width; desktop: centred). */}
       <div
         aria-hidden={buyVisible}
+        aria-label="Швидка покупка"
         className={cn(
-          'fixed inset-x-3 bottom-3 z-40 flex items-center gap-3 rounded-full border border-border bg-card py-2 pr-2 pl-2 shadow-[0_8px_30px_rgb(0_0_0/0.14)] transition-[translate,opacity] duration-300 lg:hidden',
+          'fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-[760px] items-center gap-3 rounded-full border border-border bg-card py-2 pr-2 pl-2 shadow-[0_8px_30px_rgb(0_0_0/0.14)] transition-[translate,opacity] duration-300 md:bottom-5',
           buyVisible ? 'pointer-events-none translate-y-[140%] opacity-0' : 'translate-y-0 opacity-100',
         )}
         inert={buyVisible}
+        role="region"
       >
         <button
-          aria-label="Нагору"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-heading outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Назад до варіантів товару"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-heading outline-none hover:border-heading focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          onClick={() => {
+            buyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }}
           type="button"
         >
           <ArrowUp className="size-4" />
         </button>
+        {thumb?.url && (
+          <span className="relative hidden size-11 shrink-0 overflow-hidden rounded-full bg-secondary sm:block">
+            <Image alt="" className="object-cover" fill sizes="44px" src={thumb.url} />
+          </span>
+        )}
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-sm font-medium text-heading">{product.title}</p>
           {optionsLabel && (
             <p className="truncate text-xs text-muted-foreground">{optionsLabel}</p>
           )}
-          <p className="text-sm font-semibold text-heading tabular-nums">
-            {typeof price === 'number' ? formatUAH(price) : null}
-          </p>
+          <PriceTag className="sm:hidden" compareAt={compareAt} price={price} size="sm" />
         </div>
+        <PriceTag
+          className="hidden shrink-0 sm:flex"
+          compareAt={compareAt}
+          price={price}
+          size="sm"
+        />
         <AddToCart
           className="h-11 shrink-0 rounded-full px-6"
           product={product}

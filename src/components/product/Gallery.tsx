@@ -1,7 +1,8 @@
 // Product photo gallery. Desktop: a column of thumbnails left of a large rounded square photo; phone: an
 // edge-to-edge swipeable slider with a «1 / 3» counter. Choosing a variant whose option has its own photo
-// scrolls to it. Square boxes, so nothing jumps while photos load. Uses the embla carousel (ui/carousel),
-// next/image and next/navigation search params.
+// scrolls to it. Square boxes, so nothing jumps while photos load. A click (or Enter) on the photo opens
+// the full-screen GalleryLightbox; `badge` (e.g. the sale «−N%») sits over the photo's top-left corner.
+// Uses the embla carousel (ui/carousel), GalleryLightbox, next/image and next/navigation search params.
 'use client'
 
 import type { Media, Product } from '@/payload-types'
@@ -12,15 +13,20 @@ import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
 
+import { GalleryLightbox } from './GalleryLightbox'
+
 type Props = {
   gallery: NonNullable<Product['gallery']>
   title: string
+  /** Shown over the main photo's top-left corner. */
+  badge?: React.ReactNode
 }
 
-export const Gallery: React.FC<Props> = ({ gallery, title }) => {
+export const Gallery: React.FC<Props> = ({ gallery, title, badge }) => {
   const searchParams = useSearchParams()
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
+  const [zoomed, setZoomed] = useState<number | null>(null)
 
   const items = useMemo(
     () =>
@@ -96,20 +102,27 @@ export const Gallery: React.FC<Props> = ({ gallery, title }) => {
           <CarouselContent className="ml-0">
             {items.map((item, i) => (
               <CarouselItem className="pl-0" key={`${item.image.id}-${i}`}>
-                <div className="relative aspect-square">
+                <button
+                  aria-label={`Збільшити фото ${i + 1}`}
+                  className="relative block aspect-square w-full cursor-zoom-in outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+                  onClick={() => setZoomed(i)}
+                  type="button"
+                >
                   <Image
                     alt={item.image.alt || (i === 0 ? title : '')}
                     className="object-cover"
                     fill
-                    priority={i === 0}
+                    fetchPriority={i === 0 ? 'high' : undefined}
+                    loading={i === 0 ? 'eager' : undefined}
                     sizes="(min-width: 1024px) 55vw, 100vw"
                     src={item.image.url!}
                   />
-                </div>
+                </button>
               </CarouselItem>
             ))}
           </CarouselContent>
         </Carousel>
+        {badge && <div className="pointer-events-none absolute top-4 left-4">{badge}</div>}
         {items.length > 1 && (
           <span
             aria-hidden
@@ -119,6 +132,16 @@ export const Gallery: React.FC<Props> = ({ gallery, title }) => {
           </span>
         )}
       </div>
+
+      <GalleryLightbox
+        images={items.map((item) => item.image)}
+        index={zoomed}
+        onClose={(last) => {
+          setZoomed(null)
+          api?.scrollTo(last, true)
+        }}
+        title={title}
+      />
     </div>
   )
 }
