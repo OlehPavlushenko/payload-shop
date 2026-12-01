@@ -18,6 +18,7 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from '@/collections/Categories'
+import { Discounts } from '@/collections/Discounts'
 import { Media } from '@/collections/Media'
 import { Pages } from '@/collections/Pages'
 import { Posts } from '@/collections/Posts'
@@ -25,6 +26,7 @@ import { Subscribers } from '@/collections/Subscribers'
 import { Users } from '@/collections/Users'
 import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
+import { Promo } from '@/globals/Promo'
 import { plugins } from './plugins'
 
 const filename = fileURLToPath(import.meta.url)
@@ -42,7 +44,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts],
   db: sqliteAdapter({
     client: {
       url: process.env.DATABASE_URL || '',
@@ -88,7 +90,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer],
+  globals: [Header, Footer, Promo],
   i18n: {
     fallbackLanguage: 'uk',
     supportedLanguages: { uk, en },

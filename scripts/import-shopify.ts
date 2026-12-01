@@ -1,7 +1,8 @@
 // Import a Shopify store (the JSON from scripts/export-shopify.mjs) into Payload via the Local API:
 // collections → categories, product options → variant types/options, products with variants, prices (UAH),
 // stock, old prices, SKUs, images (downloaded once into Media, reused on re-runs), HTML descriptions → Lexical,
-// SEO meta, the landing (bioharmony.landing) and FAQ (bioharmony.faq) metafields, category images/descriptions;
+// SEO meta, the landing (bioharmony.landing) and FAQ (bioharmony.faq) metafields, category images/descriptions,
+// discount codes;
 // blog articles → posts; pages that have text → pages (empty ones are built from theme sections in Shopify
 // and have nothing to import); Shopify links (/collections, /blogs, /pages) are rewritten to ours;
 // a «Блог» item is added to the header menu.
@@ -97,6 +98,19 @@ type Export = {
   products: ShopifyProduct[]
   collections: ShopifyCollection[]
   articles?: ShopifyArticle[]
+  discounts?: {
+    code: string
+    title: string
+    active: boolean
+    type: 'percentage' | 'fixed' | 'freeShipping'
+    percent: number | null
+    amount: string | null
+    minSubtotal: string | null
+    startsAt: string | null
+    endsAt: string | null
+    usageLimit: number | null
+    oncePerCustomer: boolean
+  }[]
   pages?: ShopifyPage[]
 }
 
@@ -178,6 +192,7 @@ const slugify = (s: string) =>
 const clear: CollectionSlug[] = [
   'transactions', 'orders', 'carts', 'variants', 'products', 'variantOptions', 'variantTypes', 'categories',
   'posts',
+  'discounts',
 ]
 for (const collection of clear) {
   const { docs } = await payload.delete({
@@ -343,6 +358,29 @@ for (const p of data.products) {
 }
 
 log(`products: ${created}, variants: ${variantsCreated}`)
+
+// 5b. Discount codes (DEMO10, PRIVIT10, the spin-wheel codes…).
+let discountsCreated = 0
+for (const d of data.discounts ?? []) {
+  await payload.create({
+    collection: 'discounts',
+    data: {
+      code: d.code,
+      title: d.title,
+      active: d.active,
+      type: d.type,
+      percent: d.percent,
+      amount: d.amount ? toKopecks(d.amount) : null,
+      minSubtotal: d.minSubtotal ? toKopecks(d.minSubtotal) : null,
+      startsAt: d.startsAt,
+      endsAt: d.endsAt,
+      usageLimit: d.usageLimit,
+      oncePerCustomer: d.oncePerCustomer,
+    },
+  })
+  discountsCreated++
+}
+log(`discounts: ${discountsCreated}`)
 
 // 6. Blog articles → posts.
 let postsCreated = 0

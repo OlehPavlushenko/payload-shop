@@ -1,6 +1,6 @@
 // Export a Shopify store's catalog to JSON for scripts/import-shopify.ts: products (options, variants with
 // prices/stock/SKU, images, HTML description, SEO, the bioharmony.landing and bioharmony.faq metafields), collections (with their product handles), blog articles,
-// pages and menus (when the app may read them). Uses the Admin GraphQL API with plain fetch; no secrets are printed or saved.
+// pages, menus (when the app may read them), discount codes and the spin-wheel prizes (metaobjects). Uses the Admin GraphQL API with plain fetch; no secrets are printed or saved.
 //
 //   node --env-file=../bioharmony/api/.env.local scripts/export-shopify.mjs [out.json]
 //
@@ -117,6 +117,61 @@ const menus = await gql(
   .then((d) => d.menus.nodes)
   .catch((e) => (console.warn(`menus skipped: ${e.message.slice(0, 120)}`), []))
 
+// Discount codes (read_discounts): percentage / fixed amount / free shipping, minimum subtotal, dates, limits.
+const minSubtotal = (r) => r?.greaterThanOrEqualToSubtotal?.amount ?? null
+const discounts = await all(
+  `query($after: String) { codeDiscountNodes(first: 50, after: $after) { ${PAGE} nodes { codeDiscount {
+    __typename
+    ... on DiscountCodeBasic { title status startsAt endsAt usageLimit appliesOncePerCustomer
+      codes(first: 5) { nodes { code } }
+      minimumRequirement { ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount } } }
+      customerGets { value { __typename ... on DiscountPercentage { percentage } ... on DiscountAmount { amount { amount } } } } }
+    ... on DiscountCodeFreeShipping { title status startsAt endsAt usageLimit appliesOncePerCustomer
+      codes(first: 5) { nodes { code } }
+      minimumRequirement { ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount } } } }
+  } } } }`,
+  (d) => d.codeDiscountNodes,
+)
+  .then((nodes) =>
+    nodes
+      .map((n) => n.codeDiscount)
+      .filter((d) => d?.codes)
+      .flatMap((d) =>
+        d.codes.nodes.map(({ code }) => {
+          const value = d.customerGets?.value
+          return {
+            code,
+            title: d.title,
+            active: d.status === 'ACTIVE',
+            type:
+              d.__typename === 'DiscountCodeFreeShipping'
+                ? 'freeShipping'
+                : value?.__typename === 'DiscountAmount'
+                  ? 'fixed'
+                  : 'percentage',
+            percent: value?.percentage != null ? Math.round(value.percentage * 100) : null,
+            amount: value?.amount?.amount ?? null,
+            minSubtotal: minSubtotal(d.minimumRequirement),
+            startsAt: d.startsAt ?? null,
+            endsAt: d.endsAt ?? null,
+            usageLimit: d.usageLimit ?? null,
+            oncePerCustomer: !!d.appliesOncePerCustomer,
+          }
+        }),
+      ),
+  )
+  .catch((e) => (console.warn(`discounts skipped: ${e.message.slice(0, 120)}`), []))
+
+// Spin-wheel segments (metaobjects bh_spin_prize, read_metaobjects), in wheel order.
+const spinPrizes = await gql(`{ metaobjects(type: "bh_spin_prize", first: 50) { nodes { fields { key value } } } }`)
+  .then((d) =>
+    d.metaobjects.nodes
+      .map((n) => Object.fromEntries(n.fields.map((f) => [f.key, f.value])))
+      .map((p) => ({ ...p, weight: Number(p.weight), position: Number(p.position), empty: p.empty === 'true' }))
+      .sort((a, b) => a.position - b.position),
+  )
+  .catch((e) => (console.warn(`spin prizes skipped: ${e.message.slice(0, 120)}`), []))
+
 // Shopify rich text field JSON ({type:"root",children:[…]}) → plain text with paragraphs.
 function richTextToPlain(value) {
   try {
@@ -151,6 +206,8 @@ const data = {
   articles,
   pages,
   menus,
+  discounts,
+  spinPrizes,
 }
 
 mkdirSync(dirname(out), { recursive: true })
