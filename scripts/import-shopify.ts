@@ -1,18 +1,29 @@
-// Import a Shopify catalog (the JSON from scripts/export-shopify.mjs) into Payload via the Local API:
+// Import a Shopify store (the JSON from scripts/export-shopify.mjs) into Payload via the Local API:
 // collections → categories, product options → variant types/options, products with variants, prices (UAH),
-// stock, images (downloaded once into Media, reused on re-runs), HTML descriptions → Lexical, SEO meta.
+// stock, images (downloaded once into Media, reused on re-runs), HTML descriptions → Lexical, SEO meta;
+// blog articles → posts; pages that have text → pages (empty ones are built from theme sections in Shopify
+// and have nothing to import); Shopify links (/collections, /blogs, /pages) are rewritten to ours;
+// a «Блог» item is added to the header menu.
 // Re-runnable: it first clears the catalog (products, variants, variant types/options, categories, and the
-// carts/orders/transactions that point at them); users, pages, menus and other media stay.
+// carts/orders/transactions that point at them) and the posts; imported pages are replaced by slug;
+// users, other pages, menus and other media stay.
 //
 //   pnpm payload run scripts/import-shopify.ts [data/shopify-export.json]
 //
 // Uses @payloadcms/richtext-lexical (convertHTMLToLexical, editorConfigFactory) and jsdom.
 import config from '@payload-config'
-import { convertHTMLToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
+import {
+  convertHTMLToLexical,
+  editorConfigFactory,
+  HeadingFeature,
+} from '@payloadcms/richtext-lexical'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { JSDOM } from 'jsdom'
 import { getPayload, type CollectionSlug } from 'payload'
+
+import { postContentFeatures } from '../src/collections/Posts/features'
 
 // Shopify collections that are not real categories: the home page pick and "all products by brand".
 const SKIP_COLLECTIONS = new Set(['frontpage', 'brands'])
@@ -44,7 +55,24 @@ type ShopifyProduct = {
   variants: ShopifyVariant[]
 }
 type ShopifyCollection = { handle: string; title: string; products: string[] }
-type Export = { shop: { name: string; currencyCode: string }; products: ShopifyProduct[]; collections: ShopifyCollection[] }
+type ShopifyArticle = {
+  handle: string
+  title: string
+  body: string
+  summary: string | null
+  publishedAt: string | null
+  isPublished: boolean
+  author: { name: string } | null
+  image: { url: string; altText: string | null } | null
+}
+type ShopifyPage = { handle: string; title: string; body: string; isPublished: boolean }
+type Export = {
+  shop: { name: string; currencyCode: string }
+  products: ShopifyProduct[]
+  collections: ShopifyCollection[]
+  articles?: ShopifyArticle[]
+  pages?: ShopifyPage[]
+}
 
 const file = resolve(process.argv.find((a) => a.endsWith('.json')) ?? 'data/shopify-export.json')
 const data: Export = JSON.parse(readFileSync(file, 'utf8'))
@@ -55,6 +83,33 @@ if (data.shop.currencyCode !== 'UAH') {
 const payload = await getPayload({ config })
 const log = (msg: string) => payload.logger.info(msg)
 const editorConfig = await editorConfigFactory.default({ config: payload.config })
+// Posts, the pages' Content block and the hero all allow headings on top of the root features.
+const postEditorConfig = await editorConfigFactory.fromFeatures({
+  config: payload.config,
+  features: ({ rootFeatures }) => postContentFeatures(rootFeatures),
+})
+const heroEditorConfig = await editorConfigFactory.fromFeatures({
+  config: payload.config,
+  features: ({ rootFeatures }) => [...rootFeatures, HeadingFeature({ enabledHeadingSizes: ['h1'] })],
+})
+const noRevalidate = { disableRevalidate: true }
+
+// Shopify storefront links → ours: /collections/x → /shop?category=x (or /shop when x isn't a category),
+// /blogs/<blog>/<article> → /blog/<article>, /blogs/<blog> → /blog, /pages/x → /x. /products/x stays.
+const categoryHandles = new Set(
+  data.collections.filter((c) => !SKIP_COLLECTIONS.has(c.handle) && c.products.length).map((c) => c.handle),
+)
+const rewriteLinks = (html: string) =>
+  html.replace(/href="(?:https?:\/\/[^/"]+\.myshopify\.com)?\/(collections|blogs|pages)(\/[^"?#]*)?([^"]*)"/g, (_m, kind, rest = '', tail) => {
+    const parts = rest.split('/').filter(Boolean)
+    if (kind === 'collections') {
+      const handle = parts[0]
+      return `href="${handle && categoryHandles.has(handle) ? `/shop?category=${handle}` : '/shop'}"`
+    }
+    if (kind === 'blogs') return `href="/blog${parts[1] ? `/${parts[1]}` : ''}${tail}"`
+    return `href="/${parts[0] ?? ''}${tail}"`
+  })
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const toKopecks = (price: string) => Math.round(Number(price) * 100)
 const isDefaultOption = (p: ShopifyProduct) =>
@@ -75,12 +130,18 @@ const UA: Record<string, string> = {
 const slugify = (s: string) =>
   [...s.toLowerCase()].map((c) => UA[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-// 1. Clear the catalog (children first).
+// 1. Clear the catalog (children first) and the posts.
 const clear: CollectionSlug[] = [
   'transactions', 'orders', 'carts', 'variants', 'products', 'variantOptions', 'variantTypes', 'categories',
+  'posts',
 ]
 for (const collection of clear) {
-  const { docs } = await payload.delete({ collection, where: { id: { exists: true } }, overrideAccess: true })
+  const { docs } = await payload.delete({
+    collection,
+    where: { id: { exists: true } },
+    overrideAccess: true,
+    context: noRevalidate,
+  })
   log(`cleared ${collection}: ${docs.length}`)
 }
 
@@ -119,10 +180,13 @@ for (const p of data.products) {
 }
 log(`variant types: ${typeIdByName.size}, options: ${optionId.size}`)
 
-// 4. Images: one Media doc per Shopify image, named after its id so re-runs reuse the file.
+// 4. Images: one Media doc per Shopify image, named after its id (or its URL path when it has no id)
+// so re-runs reuse the file.
 async function mediaFor(img: ShopifyImage, fallbackAlt: string): Promise<number | null> {
-  const id = img.id.split('/').pop()
   const url = new URL(img.image.url)
+  const id = img.id
+    ? img.id.split('/').pop()
+    : createHash('sha1').update(url.pathname).digest('hex').slice(0, 12)
   const ext = (url.pathname.match(/\.(\w+)$/)?.[1] ?? 'jpg').toLowerCase()
   const filename = `shopify-${id}.${ext}`
   const found = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1 })
@@ -167,7 +231,7 @@ for (const p of data.products) {
     .map((m) => ({ image: mediaIds.get(m.id)!, variantOption: imageOption.get(m.id) ?? null }))
 
   const description = p.descriptionHtml
-    ? convertHTMLToLexical({ editorConfig, html: p.descriptionHtml, JSDOM })
+    ? convertHTMLToLexical({ editorConfig, html: rewriteLinks(p.descriptionHtml), JSDOM })
     : undefined
   const prices = p.variants.map((v) => toKopecks(v.price))
   const firstImage = gallery[0]?.image
@@ -217,5 +281,107 @@ for (const p of data.products) {
   log(`${created}/${data.products.length} ${p.handle}${hasVariants ? ` (${p.variants.length} variants)` : ''}`)
 }
 
-log(`done: ${created} products, ${variantsCreated} variants, ${categoryIdByHandle.size} categories from ${data.shop.name}`)
+log(`products: ${created}, variants: ${variantsCreated}`)
+
+// 6. Blog articles → posts.
+let postsCreated = 0
+for (const a of data.articles ?? []) {
+  const heroImage = a.image
+    ? await mediaFor({ id: '', alt: a.image.altText, image: { url: a.image.url, altText: a.image.altText } }, a.title)
+    : null
+  const excerpt = a.summary ? plainText(a.summary) : metaDescription(a.body)
+  await payload.create({
+    collection: 'posts',
+    depth: 0,
+    context: noRevalidate,
+    data: {
+      title: a.title,
+      slug: a.handle,
+      _status: a.isPublished ? 'published' : 'draft',
+      publishedAt: a.publishedAt ?? undefined,
+      authorName: a.author?.name ?? undefined,
+      heroImage,
+      excerpt,
+      content: convertHTMLToLexical({ editorConfig: postEditorConfig, html: rewriteLinks(a.body), JSDOM }),
+      meta: { title: a.title, description: excerpt.slice(0, 160), image: heroImage },
+    },
+  })
+  postsCreated++
+}
+log(`posts: ${postsCreated}`)
+
+// 7. Pages that have text → pages (title in a low-impact hero, the body in one full-width Content block).
+let pagesImported = 0
+for (const pg of data.pages ?? []) {
+  if (!plainText(pg.body)) continue
+  await payload.delete({
+    collection: 'pages',
+    where: { slug: { equals: pg.handle } },
+    overrideAccess: true,
+    context: noRevalidate,
+  })
+  await payload.create({
+    collection: 'pages',
+    depth: 0,
+    context: noRevalidate,
+    data: {
+      title: pg.title,
+      slug: pg.handle,
+      _status: pg.isPublished ? 'published' : 'draft',
+      hero: {
+        type: 'lowImpact',
+        richText: convertHTMLToLexical({
+          editorConfig: heroEditorConfig,
+          html: `<h1>${escapeHtml(pg.title)}</h1>`,
+          JSDOM,
+        }),
+      },
+      layout: [
+        {
+          blockType: 'content',
+          columns: [
+            {
+              size: 'full',
+              richText: convertHTMLToLexical({ editorConfig: postEditorConfig, html: rewriteLinks(pg.body), JSDOM }),
+            },
+          ],
+        },
+      ],
+      meta: { title: pg.title, description: metaDescription(pg.body) },
+    },
+  })
+  pagesImported++
+}
+const emptyPages = (data.pages ?? []).filter((pg) => !plainText(pg.body)).map((pg) => pg.handle)
+log(`pages: ${pagesImported}${emptyPages.length ? ` (no text, skipped: ${emptyPages.join(', ')})` : ''}`)
+
+// 8. «Блог» in the header menu, once.
+if (postsCreated) {
+  const header = await payload.findGlobal({ slug: 'header', depth: 0 })
+  const navItems = header.navItems ?? []
+  if (!navItems.some((item) => item.link?.url === '/blog')) {
+    await payload.updateGlobal({
+      slug: 'header',
+      context: noRevalidate,
+      data: { navItems: [...navItems, { link: { type: 'custom', url: '/blog', label: 'Блог' } }] },
+    })
+    log('header menu: added «Блог»')
+  }
+}
+
+// 9. Ask the running storefront to drop its caches (menu, catalog, blog, pages). Writes above skip
+// Next's revalidation because this script runs outside Next.
+const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+try {
+  const res = await fetch(`${serverUrl}/next/revalidate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
+    body: JSON.stringify({ tags: ['global_header', 'global_footer'], paths: ['/'] }),
+  })
+  log(res.ok ? 'storefront caches cleared' : `storefront revalidate: HTTP ${res.status}`)
+} catch {
+  payload.logger.warn(`storefront at ${serverUrl} not reachable; its caches refresh on restart`)
+}
+
+log(`done: ${data.shop.name} →${categoryIdByHandle.size} categories, ${created} products, ${postsCreated} posts, ${pagesImported} pages`)
 process.exit(0)

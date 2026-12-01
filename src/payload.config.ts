@@ -20,6 +20,7 @@ import { fileURLToPath } from 'url'
 import { Categories } from '@/collections/Categories'
 import { Media } from '@/collections/Media'
 import { Pages } from '@/collections/Pages'
+import { Posts } from '@/collections/Posts'
 import { Users } from '@/collections/Users'
 import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
@@ -40,11 +41,14 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media],
+  collections: [Users, Pages, Posts, Categories, Media],
   db: sqliteAdapter({
     client: {
       url: process.env.DATABASE_URL || '',
     },
+    // The dev server syncs the schema; scripts (pnpm shopify:import) run with PAYLOAD_PUSH=false so a second
+    // process doesn't race it on the same SQLite file.
+    push: process.env.PAYLOAD_PUSH !== 'false',
   }),
   editor: lexicalEditor({
     features: () => {

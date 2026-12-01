@@ -18,8 +18,21 @@ type Props = {
 }
 
 export default async function ShopPage({ searchParams }: Props) {
-  const { q: searchValue, sort, category } = await searchParams
+  const { q: searchValue, sort, category: categorySlug } = await searchParams
   const payload = await getPayload({ config: configPromise })
+
+  // ?category=<slug> (stable across re-imports) → the category's id for the products query.
+  const category =
+    typeof categorySlug === 'string'
+      ? ((
+          await payload.find({
+            collection: 'categories',
+            where: { slug: { equals: categorySlug } },
+            limit: 1,
+            select: { title: true },
+          })
+        ).docs[0]?.id ?? -1)
+      : undefined
 
   const products = await payload.find({
     collection: 'products',

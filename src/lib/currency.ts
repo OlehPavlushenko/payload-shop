@@ -28,5 +28,6 @@ const withKopecks = new Intl.NumberFormat('uk-UA', {
 export function formatUAH(amountInKopecks: number): string {
   const value = amountInKopecks / 100
   const text = Number.isInteger(value) ? whole.format(value) : withKopecks.format(value)
-  return `${text} ₴`
+  // A no-break space keeps the sign on the same line as the amount.
+  return `${text} ₴`
 }

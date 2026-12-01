@@ -12,6 +12,7 @@ async function CategoryList() {
 
   const categories = await payload.find({
     collection: 'categories',
+    pagination: false,
     sort: 'title',
   })
 

@@ -1,10 +1,12 @@
-import { PreviewSearchParams } from '@/app/(frontend)/next/preview/route'
-import { PayloadRequest, CollectionSlug } from 'payload'
+// Admin preview links: /next/preview?path=<storefront path>&previewSecret=… for pages, products and posts.
+import type { PreviewSearchParams } from '@/app/(app)/next/preview/route'
+import type { CollectionSlug, PayloadRequest } from 'payload'
 
-const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
-  posts: '/posts',
+const collectionPrefixMap = {
   pages: '',
-}
+  posts: '/blog',
+  products: '/products',
+} satisfies Partial<Record<CollectionSlug, string>>
 
 type Props = {
   collection: keyof typeof collectionPrefixMap
@@ -25,7 +27,5 @@ export const generatePreviewPath = ({ collection, slug }: Props) => {
     previewSecret: process.env.PREVIEW_SECRET || '',
   } satisfies PreviewSearchParams)
 
-  const url = `/next/preview?${encodedParams.toString()}`
-
-  return url
+  return `/next/preview?${encodedParams.toString()}`
 }

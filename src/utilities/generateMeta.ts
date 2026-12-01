@@ -1,11 +1,11 @@
-// Builds Next metadata (title, description, Open Graph image) for a page or product from its SEO fields.
+// Builds Next metadata (title, description, Open Graph image) for a page, post or product from its SEO fields.
 import type { Metadata } from 'next'
 
-import type { Page, Product } from '../payload-types'
+import type { Page, Post, Product } from '../payload-types'
 
 import { mergeOpenGraph } from './mergeOpenGraph'
 
-export const generateMeta = async (args: { doc: Page | Product }): Promise<Metadata> => {
+export const generateMeta = async (args: { doc: Page | Post | Product | null }): Promise<Metadata> => {
   const { doc } = args || {}
 
   const ogImage =
