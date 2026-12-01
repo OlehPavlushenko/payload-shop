@@ -1,0 +1,81 @@
+# payload-shop: a Ukrainian shop on Payload CMS (prototype)
+
+Started 2026-12-01 from a long session in `d:\MyNewWork\shopify-theme` (Loyalty theme + BioHarmony demo).
+Read this first; it is the hand-off.
+
+## Why this project
+
+- The user (Ukrainian developer, works with Shopify daily) wants to offer Ukrainian small businesses a cheap,
+  good-looking shop with a ready admin (products, collections, blog, pages) that can be extended and integrated.
+- Shopify was ruled out for selling to UA clients:
+  - its Terms forbid processing orders outside Shopify Checkout (our BioHarmony custom checkout does that);
+  - Nova Poshta branch choice inside Shopify Checkout needs Plus;
+  - Shopify is ~0.03% of UA e-commerce (AfterShip). Prom, WooCommerce, OpenCart and Horoshop dominate.
+  - BioHarmony on Shopify stays a portfolio demo only.
+- Chosen: **Payload CMS + Next.js**:
+  - one admin for shop + blog + pages, fully extendable (custom fields, views, buttons, hooks, endpoints);
+  - MIT, free; own checkout is legal;
+  - each client later runs it on **their own VPS** (the user pays nothing for hosting);
+  - it is also React/Next portfolio for the user's AI/React job goal.
+- Medusa was compared: stronger commerce, but no CMS/blog and heavier hosting (server + worker + Postgres + Redis).
+
+## What exists
+
+- `create-payload-app -t ecommerce` with Payload 3.94.2, Next.js 16 (Turbopack), pnpm, **SQLite** (`file:./payload-shop.db`, ignored).
+- Template parts:
+  - `@payloadcms/plugin-ecommerce` (beta): products, variants (variantTypes/variantOptions/variants), carts, orders, transactions, addresses, Stripe adapter;
+  - plugin-seo, plugin-form-builder;
+  - Categories, Pages (blocks), Media, Users;
+  - a seed endpoint (`src/endpoints/seed`);
+  - the storefront in `src/app/(app)`.
+- Local git (separate repo, as the user asked). No GitHub remote yet; create one (private) only when the user says.
+- `pnpm dev` runs it on http://localhost:3000 (`/admin` for the admin). The user may run it themselves.
+
+## The plan (user's words: "только главное", check it works and how it looks; all local)
+
+1. **Ukrainian shop basics.**
+   - Currency UAH: `ecommercePlugin({ currencies: { supportedCurrencies: [...], defaultCurrency: 'UAH' } })`.
+     See the `Currency` type in `node_modules/@payloadcms/plugin-ecommerce/dist/types/index.d.ts` and `dist/currencies`.
+     The template hard-codes `priceInUSD` in:
+     - `src/app/(app)/products/[slug]/page.tsx`, `src/app/(app)/shop/page.tsx`;
+     - `src/blocks/Carousel/Component.client.tsx`, `src/blocks/ThreeItemGrid/Component.tsx`;
+     - `src/components/Cart/CartModal.tsx`, `src/components/checkout/CheckoutPage.tsx`;
+     - `src/components/ProductGridItem/index.tsx`, `src/components/ProductItem/index.tsx`;
+     - `src/collections/Products/index.ts` (defaultPopulate).
+   - Admin in Ukrainian: `i18n.supportedLanguages` with `uk` from `@payloadcms/translations`.
+   - Storefront texts in Ukrainian.
+2. **Import from BioHarmony (Shopify) = the import/export check.** Products with variants, images, descriptions
+   (HTML → Lexical: `convertHTMLToLexical` from `@payloadcms/richtext-lexical`), collections → categories,
+   SEO title/description, maybe blog articles.
+   - Source: Shopify Admin API of `bioharmony-demo.myshopify.com`. The client and auth are in
+     `d:\MyNewWork\bioharmony\api\services\shopify.js` (client credentials; secrets in that folder's `.env.local`;
+     run with `node --env-file=.env.local`).
+   - Way: export to JSON there, import here with a Payload Local API script (`pnpm payload run <script>`).
+3. **Design: look of Loyalty / BioHarmony** for the main pages first (home, collection/shop, product, cart).
+   - Loyalty theme: `d:\MyNewWork\shopify-theme` (SCSS in `packages/ui`).
+   - BioHarmony store copy: `d:\MyNewWork\bioharmony\loyalty-theme` (colors and fonts in `config/settings_data.json`).
+   - BioHarmony palette (from its dashboard): bg #f5f4ef, surface #fff, line #e5e2d8, text #1c2a1d,
+     muted #5c685a, accent #4a8a42, accent-ink #2f6a2a.
+   - Screenshot desktop + phone (Playwright via `playwright-core` + system Chrome, as `shopify-theme/scripts/shots.mjs` does).
+4. **Later, after the user sees it:**
+   - port from `d:\MyNewWork\bioharmony\api`:
+     - Nova Poshta: `routes/delivery.js` (cities and branches) and `services/novaposhta.js` (waybills, tracking, label);
+     - WayForPay: `services/wayforpay.js`;
+     - cash on delivery;
+     - checkout recovery: `routes/draft.js`, `services/notify.js` (Telegram);
+   - the React dashboard in `bioharmony/api/dashboard` → Payload custom admin views (Recovery, Orders with «Створити ТТН», Analytics);
+   - fiscalization later (Checkbox).
+
+## How to work with this user
+
+- Answer in **Russian** (they write Russian/Ukrainian).
+- Their remarks are design ideas, not literal specs: design a fitting composition, then look at every variant
+  (desktop and phone, light and dark where relevant) before reporting.
+- No layout jumps: states swap into reserved space.
+- Commit when a step is done (message says what the user gets).
+  - End the message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+  - `git push` only when asked.
+- Never commit `.env` or keys, never print secrets, never put an API key in browser code.
+- Keep the user's email and personal data out of anything sent outside.
+- Every file starts with a comment saying what it does and what it uses.
+- Do the obvious next step; don't ask what the code or sensible defaults can answer.

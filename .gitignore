@@ -41,3 +41,9 @@ next-env.d.ts
 
 public/media
 
+
+# Local database and uploads
+*.db
+*.db-*
+/media
+/public/media
