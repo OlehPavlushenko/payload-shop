@@ -2,6 +2,15 @@
 import type { CollectionConfig } from 'payload'
 
 import { Banner } from '@/blocks/Banner/config'
+import { Brands } from '@/blocks/Brands/config'
+import { CategoryList } from '@/blocks/CategoryList/config'
+import { CategoryTiles } from '@/blocks/CategoryTiles/config'
+import { Faq } from '@/blocks/Faq/config'
+import { HeroSlider } from '@/blocks/HeroSlider/config'
+import { ImageFeatures } from '@/blocks/ImageFeatures/config'
+import { PostsList } from '@/blocks/PostsList/config'
+import { ProductList } from '@/blocks/ProductList/config'
+import { TrustBar } from '@/blocks/TrustBar/config'
 import { Carousel } from '@/blocks/Carousel/config'
 import { ThreeItemGrid } from '@/blocks/ThreeItemGrid/config'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
@@ -96,6 +105,15 @@ export const Pages: CollectionConfig = {
               type: 'blocks',
               label: 'Блоки',
               blocks: [
+                HeroSlider,
+                TrustBar,
+                CategoryTiles,
+                ProductList,
+                Brands,
+                ImageFeatures,
+                CategoryList,
+                PostsList,
+                Faq,
                 CallToAction,
                 Content,
                 MediaBlock,

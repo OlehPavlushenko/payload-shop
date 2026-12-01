@@ -1,53 +1,32 @@
-// Low-stock and out-of-stock notice for a product or the selected variant; uses URL search params.
+// Stock line under the options: a green dot «В наявності, відправимо швидко», «Залишилось N шт.» when few
+// are left, or a grey «Немає в наявності». One fixed-height line, so switching variants doesn't move the
+// page. Uses useProductSelection (selected variant from the URL).
 'use client'
-import { Product, Variant } from '@/payload-types'
-import { useSearchParams } from 'next/navigation'
-import { useMemo } from 'react'
 
-type Props = {
-  product: Product
-}
+import type { Product } from '@/payload-types'
 
-export const StockIndicator: React.FC<Props> = ({ product }) => {
-  const searchParams = useSearchParams()
+import { cn } from '@/utilities/cn'
 
-  const variants = product.variants?.docs || []
+import { useProductSelection } from './useProductSelection'
 
-  const selectedVariant = useMemo<Variant | undefined>(() => {
-    if (product.enableVariants && variants.length) {
-      const variantId = searchParams.get('variant')
-      const validVariant = variants.find((variant) => {
-        if (typeof variant === 'object') {
-          return String(variant.id) === variantId
-        }
-        return String(variant) === variantId
-      })
-
-      if (validVariant && typeof validVariant === 'object') {
-        return validVariant
-      }
-    }
-
-    return undefined
-  }, [product.enableVariants, searchParams, variants])
-
-  const stockQuantity = useMemo(() => {
-    if (product.enableVariants) {
-      if (selectedVariant) {
-        return selectedVariant.inventory || 0
-      }
-    }
-    return product.inventory || 0
-  }, [product.enableVariants, selectedVariant, product.inventory])
-
-  if (product.enableVariants && !selectedVariant) {
-    return null
-  }
+export const StockIndicator: React.FC<{ product: Product }> = ({ product }) => {
+  const { inventory } = useProductSelection(product)
+  const inStock = inventory > 0
 
   return (
-    <div className="uppercase font-mono text-sm font-medium text-gray-500">
-      {stockQuantity < 10 && stockQuantity > 0 && <p>Залишилось {stockQuantity} шт.</p>}
-      {(stockQuantity === 0 || !stockQuantity) && <p>Немає в наявності</p>}
-    </div>
+    <p aria-live="polite" className="flex h-6 items-center gap-2 text-sm text-foreground">
+      <span
+        aria-hidden
+        className={cn(
+          'size-2 shrink-0 rounded-full',
+          inStock ? 'bg-primary ring-4 ring-primary/15' : 'bg-muted-foreground/60',
+        )}
+      />
+      {!inStock
+        ? 'Немає в наявності'
+        : inventory < 10
+          ? `Залишилось ${inventory} шт., відправимо швидко`
+          : 'В наявності, відправимо швидко'}
+    </p>
   )
 }

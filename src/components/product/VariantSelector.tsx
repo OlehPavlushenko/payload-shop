@@ -1,135 +1,57 @@
-// Variant option buttons (size, color, …) that set the variant in the URL; uses next/navigation.
+// Variant option pills grouped by type («Тривалість: 1 місяць»): the chosen one filled green, combinations
+// that don't exist or are out of stock crossed out (still clickable: they jump to the closest variant).
+// The choice lives in the URL (?variant=…); uses useProductSelection and next/navigation's router.
 'use client'
 
-import { Button } from '@/components/ui/button'
 import type { Product } from '@/payload-types'
 
-import { createUrl } from '@/utilities/createUrl'
-import clsx from 'clsx'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { cn } from '@/utilities/cn'
+import { useRouter } from 'next/navigation'
 import React from 'react'
+
+import { useProductSelection } from './useProductSelection'
 
 export function VariantSelector({ product }: { product: Product }) {
   const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const variants = product.variants?.docs
-  const variantTypes = product.variantTypes
-  const hasVariants = Boolean(product.enableVariants && variants?.length && variantTypes?.length)
+  const { hasVariants, groups } = useProductSelection(product)
 
-  if (!hasVariants) {
-    return null
-  }
+  if (!hasVariants) return null
 
-  // Variant types are shared across the store (e.g. «Розмір»), so show only the values this product's
-  // variants actually use.
-  const usedOptionIDs = new Set(
-    (variants ?? []).flatMap((variant) =>
-      typeof variant === 'object'
-        ? (variant.options ?? []).map((o) => String(typeof o === 'object' ? o.id : o))
-        : [],
-    ),
-  )
-
-  return variantTypes?.map((type) => {
-    if (!type || typeof type !== 'object') {
-      return <></>
-    }
-
-    const options = type.options?.docs?.filter(
-      (option) => typeof option === 'object' && usedOptionIDs.has(String(option.id)),
-    )
-
-    if (!options || !Array.isArray(options) || !options.length) {
-      return <></>
-    }
-
-    return (
-      <dl className="" key={type.id}>
-        <dt className="mb-4 text-sm">{type.label}</dt>
-        <dd className="flex flex-wrap gap-3">
-          <React.Fragment>
-            {options?.map((option) => {
-              if (!option || typeof option !== 'object') {
-                return <></>
-              }
-
-              const optionID = option.id
-              const optionKeyLowerCase = type.name
-
-              // Base option params on current params so we can preserve any other param state in the url.
-              const optionSearchParams = new URLSearchParams(searchParams.toString())
-
-              // Remove image and variant ID from this search params so we can loop over it safely.
-              optionSearchParams.delete('variant')
-              optionSearchParams.delete('image')
-
-              // Update the option params using the current option to reflect how the url *would* change,
-              // if the option was clicked.
-              optionSearchParams.set(optionKeyLowerCase, String(optionID))
-
-              const currentOptions = Array.from(optionSearchParams.values())
-
-              let isAvailableForSale = true
-
-              // Find a matching variant
-              if (variants) {
-                const matchingVariant = variants
-                  .filter((variant) => typeof variant === 'object')
-                  .find((variant) => {
-                    if (!variant.options || !Array.isArray(variant.options)) return false
-
-                    // Check if all variant options match the current options in the URL
-                    return variant.options.every((variantOption) => {
-                      if (typeof variantOption !== 'object')
-                        return currentOptions.includes(String(variantOption))
-
-                      return currentOptions.includes(String(variantOption.id))
-                    })
-                  })
-
-                if (matchingVariant) {
-                  // If we found a matching variant, set the variant ID in the search params.
-                  optionSearchParams.set('variant', String(matchingVariant.id))
-
-                  if (matchingVariant.inventory && matchingVariant.inventory > 0) {
-                    isAvailableForSale = true
-                  } else {
-                    isAvailableForSale = false
-                  }
-                }
-              }
-
-              const optionUrl = createUrl(pathname, optionSearchParams)
-
-              // The option is active if it's in the url params.
-              const isActive =
-                Boolean(isAvailableForSale) &&
-                searchParams.get(optionKeyLowerCase) === String(optionID)
-
-              return (
-                <Button
-                  variant={'ghost'}
-                  aria-disabled={!isAvailableForSale}
-                  className={clsx('px-2', {
-                    'bg-primary/5 text-primary': isActive,
-                  })}
-                  disabled={!isAvailableForSale}
+  return (
+    <div className="flex flex-col gap-5">
+      {groups.map(({ type, options, chosen }) => {
+        const labelID = `variant-type-${type.id}`
+        return (
+          <div key={type.id}>
+            <p className="mb-2.5 text-sm text-foreground" id={labelID}>
+              <span className="font-semibold text-heading">{type.label}:</span>{' '}
+              {chosen?.label}
+            </p>
+            <div aria-labelledby={labelID} className="flex flex-wrap gap-2" role="group">
+              {options.map(({ option, active, available, href }) => (
+                <button
+                  aria-pressed={active}
+                  className={cn(
+                    'h-10 rounded-[10px] border px-4 text-sm transition-colors outline-none',
+                    'focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                    active
+                      ? 'border-primary bg-primary font-medium text-primary-foreground'
+                      : 'border-border bg-card text-heading hover:border-primary',
+                    !available && 'line-through decoration-1',
+                    !available && !active && 'text-muted-foreground opacity-70',
+                  )}
                   key={option.id}
-                  onClick={() => {
-                    router.replace(`${optionUrl}`, {
-                      scroll: false,
-                    })
-                  }}
-                  title={`${option.label} ${!isAvailableForSale ? ' (немає в наявності)' : ''}`}
+                  onClick={() => router.replace(href, { scroll: false })}
+                  title={available ? undefined : `${option.label} — немає в наявності`}
+                  type="button"
                 >
                   {option.label}
-                </Button>
-              )
-            })}
-          </React.Fragment>
-        </dd>
-      </dl>
-    )
-  })
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
 }

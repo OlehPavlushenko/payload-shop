@@ -1,0 +1,66 @@
+// Category tiles block config («Що вам потрібно сьогодні?»): tinted tiles that link to a category and show
+// its live product count. Admin labels in Ukrainian; rendered by ./Component.tsx; icon names from ../shared/iconOptions.
+import type { Block } from 'payload'
+
+import { iconOptions } from '../shared/iconOptions'
+
+export const CategoryTiles: Block = {
+  slug: 'categoryTiles',
+  interfaceName: 'CategoryTilesBlock',
+  labels: { singular: 'Плитки категорій', plural: 'Плитки категорій' },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '40%' } },
+        { name: 'linkLabel', type: 'text', label: 'Текст посилання', admin: { width: '30%' } },
+        { name: 'linkUrl', type: 'text', label: 'Посилання', defaultValue: '/shop', admin: { width: '30%' } },
+      ],
+    },
+    {
+      name: 'tiles',
+      type: 'array',
+      label: 'Плитки',
+      labels: { singular: 'Плитка', plural: 'Плитки' },
+      maxRows: 8,
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'title', type: 'text', label: 'Назва', required: true, admin: { width: '50%' } },
+            {
+              name: 'category',
+              type: 'relationship',
+              relationTo: 'categories',
+              label: 'Категорія',
+              required: true,
+              admin: { width: '50%' },
+            },
+          ],
+        },
+        { name: 'text', type: 'text', label: 'Опис' },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'icon',
+              type: 'select',
+              label: 'Іконка',
+              options: iconOptions,
+              defaultValue: 'leaf',
+              admin: { width: '50%' },
+            },
+            {
+              name: 'tint',
+              type: 'text',
+              label: 'Колір фону',
+              admin: { description: 'HEX, напр. #e9efe4', width: '50%' },
+              validate: (v: unknown) =>
+                !v || /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(v)) || 'Вкажіть колір у форматі #rrggbb',
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}

@@ -482,6 +482,15 @@ export interface Page {
     media?: (number | null) | Media;
   };
   layout: (
+    | HeroSliderBlock
+    | TrustBarBlock
+    | CategoryTilesBlock
+    | ProductListBlock
+    | BrandsBlock
+    | ImageFeaturesBlock
+    | CategoryListBlock
+    | PostsListBlock
+    | FaqBlock
     | CallToActionBlock
     | ContentBlock
     | MediaBlock
@@ -507,6 +516,210 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSliderBlock".
+ */
+export interface HeroSliderBlock {
+  slides: {
+    /**
+     * Широке, близько 2.5 : 1.
+     */
+    image: number | Media;
+    /**
+     * Необов’язково; близько 4 : 3.
+     */
+    mobileImage?: (number | null) | Media;
+    eyebrow?: string | null;
+    heading: string;
+    text?: string | null;
+    buttonLabel?: string | null;
+    /**
+     * Напр. /shop?category=krasa
+     */
+    buttonUrl?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * 0 — без автопрокрутки.
+   */
+  autoplay?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'heroSlider';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TrustBarBlock".
+ */
+export interface TrustBarBlock {
+  items?:
+    | {
+        icon?: ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag') | null;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'trustBar';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CategoryTilesBlock".
+ */
+export interface CategoryTilesBlock {
+  heading?: string | null;
+  linkLabel?: string | null;
+  linkUrl?: string | null;
+  tiles?:
+    | {
+        title: string;
+        category: number | Category;
+        text?: string | null;
+        icon?: ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag') | null;
+        /**
+         * HEX, напр. #e9efe4
+         */
+        tint?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'categoryTiles';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProductListBlock".
+ */
+export interface ProductListBlock {
+  heading?: string | null;
+  linkLabel?: string | null;
+  category: number | Category;
+  layout?: ('slider' | 'grid' | 'banner') | null;
+  limit?: number | null;
+  text?: string | null;
+  image?: (number | null) | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'productList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BrandsBlock".
+ */
+export interface BrandsBlock {
+  heading?: string | null;
+  linkLabel?: string | null;
+  linkUrl?: string | null;
+  items?:
+    | {
+        logo?: (number | null) | Media;
+        name: string;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'brands';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageFeaturesBlock".
+ */
+export interface ImageFeaturesBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  image?: (number | null) | Media;
+  imagePosition?: ('right' | 'left') | null;
+  features?:
+    | {
+        icon?: ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag') | null;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageFeatures';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CategoryListBlock".
+ */
+export interface CategoryListBlock {
+  heading?: string | null;
+  linkLabel?: string | null;
+  linkUrl?: string | null;
+  items?:
+    | {
+        category: number | Category;
+        /**
+         * Якщо порожньо — фото першого товару категорії.
+         */
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'categoryList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PostsListBlock".
+ */
+export interface PostsListBlock {
+  heading?: string | null;
+  linkLabel?: string | null;
+  limit?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'postsList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock".
+ */
+export interface FaqBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  questions?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faq';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -596,21 +809,6 @@ export interface ArchiveBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'archive';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  title: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1239,6 +1437,15 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        heroSlider?: T | HeroSliderBlockSelect<T>;
+        trustBar?: T | TrustBarBlockSelect<T>;
+        categoryTiles?: T | CategoryTilesBlockSelect<T>;
+        productList?: T | ProductListBlockSelect<T>;
+        brands?: T | BrandsBlockSelect<T>;
+        imageFeatures?: T | ImageFeaturesBlockSelect<T>;
+        categoryList?: T | CategoryListBlockSelect<T>;
+        postsList?: T | PostsListBlockSelect<T>;
+        faq?: T | FaqBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
@@ -1260,6 +1467,170 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSliderBlock_select".
+ */
+export interface HeroSliderBlockSelect<T extends boolean = true> {
+  slides?:
+    | T
+    | {
+        image?: T;
+        mobileImage?: T;
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        buttonLabel?: T;
+        buttonUrl?: T;
+        id?: T;
+      };
+  autoplay?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TrustBarBlock_select".
+ */
+export interface TrustBarBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CategoryTilesBlock_select".
+ */
+export interface CategoryTilesBlockSelect<T extends boolean = true> {
+  heading?: T;
+  linkLabel?: T;
+  linkUrl?: T;
+  tiles?:
+    | T
+    | {
+        title?: T;
+        category?: T;
+        text?: T;
+        icon?: T;
+        tint?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProductListBlock_select".
+ */
+export interface ProductListBlockSelect<T extends boolean = true> {
+  heading?: T;
+  linkLabel?: T;
+  category?: T;
+  layout?: T;
+  limit?: T;
+  text?: T;
+  image?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BrandsBlock_select".
+ */
+export interface BrandsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  linkLabel?: T;
+  linkUrl?: T;
+  items?:
+    | T
+    | {
+        logo?: T;
+        name?: T;
+        url?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageFeaturesBlock_select".
+ */
+export interface ImageFeaturesBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  image?: T;
+  imagePosition?: T;
+  features?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  buttonLabel?: T;
+  buttonUrl?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CategoryListBlock_select".
+ */
+export interface CategoryListBlockSelect<T extends boolean = true> {
+  heading?: T;
+  linkLabel?: T;
+  linkUrl?: T;
+  items?:
+    | T
+    | {
+        category?: T;
+        image?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PostsListBlock_select".
+ */
+export interface PostsListBlockSelect<T extends boolean = true> {
+  heading?: T;
+  linkLabel?: T;
+  limit?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock_select".
+ */
+export interface FaqBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  buttonLabel?: T;
+  buttonUrl?: T;
+  questions?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

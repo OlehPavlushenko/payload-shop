@@ -1,0 +1,190 @@
+// Hero slider (client): full-width slides with a caption card over the photo on desktop and the caption under
+// the photo on phones; autoplay with a pause button (off for prefers-reduced-motion, paused on hover/focus),
+// dots and arrows, ←/→ keys. Fixed aspect boxes per breakpoint so nothing jumps; a desktop and an optional
+// phone image via <picture> (next/image getImageProps). Uses embla-carousel-react and lucide-react.
+'use client'
+
+import useEmblaCarousel from 'embla-carousel-react'
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import { getImageProps } from 'next/image'
+import Link from 'next/link'
+import React from 'react'
+
+import { Button } from '@/components/ui/button'
+import { cn } from '@/utilities/cn'
+
+export type Slide = {
+  id: string
+  image: { url: string; alt: string }
+  mobileImage: { url: string; alt: string } | null
+  eyebrow: string | null
+  heading: string
+  text: string | null
+  buttonLabel: string | null
+  buttonUrl: string | null
+}
+
+function SlidePicture({ slide, first }: { slide: Slide; first: boolean }) {
+  const common = { alt: slide.image.alt || slide.heading, fill: true as const }
+  const {
+    props: { srcSet: desktop },
+  } = getImageProps({ ...common, src: slide.image.url, sizes: '(min-width: 1376px) 1312px, 100vw' })
+  const {
+    props: { srcSet: mobile, ...rest },
+  } = getImageProps({
+    ...common,
+    src: (slide.mobileImage ?? slide.image).url,
+    sizes: '100vw',
+    ...(first ? { fetchPriority: 'high' as const, loading: 'eager' as const } : {}),
+  })
+  return (
+    <picture>
+      <source media="(min-width: 1024px)" srcSet={desktop} sizes="(min-width: 1376px) 1312px, 100vw" />
+      {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from rest */}
+      <img {...rest} className="object-cover" srcSet={mobile} />
+    </picture>
+  )
+}
+
+export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autoplay: number }) {
+  const many = slides.length > 1
+  const [emblaRef, api] = useEmblaCarousel({ loop: many, duration: 30 })
+  const [selected, setSelected] = React.useState(0)
+  const [playing, setPlaying] = React.useState(autoplay > 0)
+  const [hovered, setHovered] = React.useState(false)
+  const [focused, setFocused] = React.useState(false)
+
+  React.useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false)
+  }, [])
+
+  React.useEffect(() => {
+    if (!api) return
+    const onSelect = () => setSelected(api.selectedScrollSnap())
+    onSelect()
+    api.on('select', onSelect).on('reInit', onSelect)
+    return () => {
+      api.off('select', onSelect).off('reInit', onSelect)
+    }
+  }, [api])
+
+  // Restart the timer after every slide change so a manual click gets the full interval.
+  React.useEffect(() => {
+    if (!api || !many || !playing || hovered || focused || autoplay <= 0) return
+    const t = window.setTimeout(() => api.scrollNext(), autoplay * 1000)
+    return () => window.clearTimeout(t)
+  }, [api, many, playing, hovered, focused, autoplay, selected])
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      api?.scrollPrev()
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      api?.scrollNext()
+    }
+  }
+
+  const round =
+    'flex size-9 items-center justify-center rounded-full text-heading transition-colors hover:text-primary lg:bg-card/85 lg:backdrop-blur lg:hover:bg-card'
+
+  return (
+    <div
+      aria-label="Головні пропозиції"
+      aria-roledescription="carousel"
+      className="relative"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false)
+      }}
+      onFocus={() => setFocused(true)}
+      onKeyDown={onKeyDown}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      role="region"
+    >
+      <div className="overflow-hidden rounded-[var(--radius)]" ref={emblaRef}>
+        <div className="flex">
+          {slides.map((slide, i) => (
+            <div
+              aria-label={`${i + 1} з ${slides.length}`}
+              aria-roledescription="slide"
+              className="relative min-w-0 shrink-0 grow-0 basis-full"
+              inert={i !== selected}
+              key={slide.id}
+              role="group"
+            >
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-secondary sm:aspect-[2/1] lg:aspect-[5/2]">
+                <SlidePicture first={i === 0} slide={slide} />
+              </div>
+
+              <div className="pt-5 lg:absolute lg:inset-y-0 lg:left-10 lg:flex lg:items-center lg:pt-0 lg:pb-8">
+                <div className="lg:max-w-[440px] lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]">
+                  {slide.eyebrow && (
+                    <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+                      {slide.eyebrow}
+                    </p>
+                  )}
+                  <h2 className="text-[28px] leading-[1.1] text-heading sm:text-3xl xl:text-[36px]">
+                    {slide.heading}
+                  </h2>
+                  {slide.text && (
+                    <p className="mt-3 text-base text-muted-foreground lg:mt-4 lg:text-[17px]">{slide.text}</p>
+                  )}
+                  {slide.buttonLabel && slide.buttonUrl && (
+                    <Button asChild className="mt-5 lg:mt-6">
+                      <Link href={slide.buttonUrl}>{slide.buttonLabel}</Link>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {many && (
+        <div className="mt-4 flex items-center justify-between lg:pointer-events-none lg:absolute lg:inset-x-5 lg:bottom-5 lg:mt-0">
+          <div className="flex items-center gap-1 lg:pointer-events-auto lg:rounded-full lg:bg-card/85 lg:p-1 lg:backdrop-blur">
+            {autoplay > 0 && (
+              <button
+                aria-label={playing ? 'Зупинити автопрокрутку' : 'Увімкнути автопрокрутку'}
+                className={cn(round, 'size-8 lg:bg-transparent lg:backdrop-blur-none')}
+                onClick={() => setPlaying((p) => !p)}
+                type="button"
+              >
+                {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+              </button>
+            )}
+            <div className="flex items-center">
+              {slides.map((s, i) => (
+                <button
+                  aria-current={i === selected ? 'true' : undefined}
+                  aria-label={`Слайд ${i + 1}`}
+                  className="group flex h-8 items-center px-1"
+                  key={s.id}
+                  onClick={() => api?.scrollTo(i)}
+                  type="button"
+                >
+                  <span
+                    className={cn(
+                      'block h-2 rounded-full transition-all duration-300',
+                      i === selected ? 'w-6 bg-heading' : 'w-2 bg-heading/25 group-hover:bg-heading/50',
+                    )}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex gap-2 lg:pointer-events-auto">
+            <button aria-label="Попередній слайд" className={round} onClick={() => api?.scrollPrev()} type="button">
+              <ArrowLeft className="size-4" />
+            </button>
+            <button aria-label="Наступний слайд" className={round} onClick={() => api?.scrollNext()} type="button">
+              <ArrowRight className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,3 +1,4 @@
+// CMS page route (/ and /<slug>): loads a published page (drafts in preview) and renders its hero and layout blocks; uses the Payload Local API.
 import type { Metadata } from 'next'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
@@ -60,9 +61,13 @@ export default async function Page({ params }: Args) {
   }
 
   const { hero, layout } = page
+  // The home page opens with the hero slider, which sets its own top spacing.
+  const startsWithSlider = (!hero?.type || hero.type === 'none') && layout?.[0]?.blockType === 'heroSlider'
 
   return (
-    <article className="pt-16 pb-24">
+    <article className={startsWithSlider ? 'pb-12' : 'pt-16 pb-24'}>
+      {/* The home page's slides use h2; give the page one h1 (the shop name) for screen readers and SEO. */}
+      {slug === 'home' && <h1 className="sr-only">{process.env.SITE_NAME || page.title}</h1>}
       <RenderHero {...hero} />
       <RenderBlocks blocks={layout} />
     </article>

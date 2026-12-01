@@ -1,18 +1,20 @@
-// Product page: gallery, description, variants, add to cart and related products; uses the Payload Local API.
-import type { Media, Product } from '@/payload-types'
+// Product page in the BioHarmony look: breadcrumbs, title, gallery (right on desktop), buy box with option
+// pills, stock, quantity and «У кошик», delivery info, description and «Схожі товари». Selection lives in
+// the URL (?variant=…). Uses the Payload Local API (draft-aware), product/* components and JSON-LD.
+import type { Category, Media, Product } from '@/payload-types'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { GridTileImage } from '@/components/Grid/tile'
+import type { ProductCardData } from '@/components/ProductCard'
 import { Gallery } from '@/components/product/Gallery'
-import { ProductDescription } from '@/components/product/ProductDescription'
+import { ProductBuyBox } from '@/components/product/ProductBuyBox'
+import { RelatedProducts } from '@/components/product/RelatedProducts'
+import { RichText } from '@/components/RichText'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import React, { Suspense } from 'react'
-import { Button } from '@/components/ui/button'
-import { ChevronLeftIcon } from 'lucide-react'
+import React from 'react'
 import { Metadata } from 'next'
 
 type Args = {
@@ -107,8 +109,8 @@ export default async function ProductPage({ params }: Args) {
     },
   }
 
-  const relatedProducts =
-    product.relatedProducts?.filter((relatedProduct) => typeof relatedProduct === 'object') ?? []
+  const category = product.categories?.find((c): c is Category => typeof c === 'object')
+  const related = await queryRelatedProducts(product)
 
   return (
     <React.Fragment>
@@ -118,69 +120,118 @@ export default async function ProductPage({ params }: Args) {
         }}
         type="application/ld+json"
       />
-      <div className="container pt-8 pb-8">
-        <Button asChild variant="ghost" className="mb-4">
-          <Link href="/shop">
-            <ChevronLeftIcon />
-            Усі товари
-          </Link>
-        </Button>
-        <div className="flex flex-col gap-12 rounded-lg border p-8 md:py-12 lg:flex-row lg:gap-8 bg-primary-foreground">
-          <div className="h-full w-full basis-full lg:basis-1/2">
-            <Suspense
-              fallback={
-                <div className="relative aspect-square h-full max-h-[550px] w-full overflow-hidden" />
-              }
-            >
-              {Boolean(gallery?.length) && <Gallery gallery={gallery} />}
-            </Suspense>
+      <div className="container pt-6 pb-4 md:pt-8">
+        {/* Phone: crumbs, title, photos, buy box. Desktop: crumbs + title + buy box left, photos right. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] xl:gap-x-16">
+          <div className="lg:col-start-1 lg:row-start-1">
+            <nav aria-label="Навігаційний ланцюжок" className="mb-3 text-sm text-muted-foreground">
+              <ol className="flex items-center gap-x-1.5 whitespace-nowrap">
+                <li>
+                  <Link className="hover:text-primary" href="/">
+                    Головна
+                  </Link>
+                </li>
+                {category?.slug && (
+                  <li className="flex shrink-0 items-center gap-x-1.5">
+                    <span aria-hidden>/</span>
+                    <Link className="hover:text-primary" href={`/shop?category=${category.slug}`}>
+                      {category.title}
+                    </Link>
+                  </li>
+                )}
+                <li className="flex min-w-0 items-center gap-x-1.5">
+                  <span aria-hidden>/</span>
+                  <span aria-current="page" className="truncate text-foreground">
+                    {product.title}
+                  </span>
+                </li>
+              </ol>
+            </nav>
+            <h1 className="mb-5 text-[28px] leading-tight md:text-4xl lg:mb-6">{product.title}</h1>
           </div>
 
-          <div className="basis-full lg:basis-1/2">
-            <ProductDescription product={product} />
+          <div className="mb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">
+            <div className="lg:sticky lg:top-6">
+              <Gallery gallery={gallery} title={product.title} />
+            </div>
+          </div>
+
+          <div className="lg:col-start-1 lg:row-start-2">
+            <ProductBuyBox product={product} />
           </div>
         </div>
+
+        {product.description ? (
+          <section
+            aria-labelledby="description-title"
+            className="mt-12 rounded-[var(--radius)] border border-border bg-card p-5 md:mt-16 md:p-8 lg:p-10"
+          >
+            <h2 className="mb-4 text-xl md:text-2xl" id="description-title">
+              Опис
+            </h2>
+            <RichText
+              className="mx-0 max-w-3xl text-[15px] leading-relaxed text-foreground"
+              data={product.description}
+              enableGutter={false}
+            />
+          </section>
+        ) : null}
       </div>
 
       {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : <></>}
 
-      {relatedProducts.length ? (
-        <div className="container">
-          <RelatedProducts products={relatedProducts as Product[]} />
-        </div>
-      ) : (
-        <></>
-      )}
+      <RelatedProducts products={related} />
+
+      {/* Room for the phone's sticky buy bar, so it never covers the last lines. */}
+      <div aria-hidden className="h-20 lg:hidden" />
     </React.Fragment>
   )
 }
 
-function RelatedProducts({ products }: { products: Product[] }) {
-  if (!products.length) return null
-
-  return (
-    <div className="py-8">
-      <h2 className="mb-4 text-2xl font-bold">Схожі товари</h2>
-      <ul className="flex w-full gap-4 overflow-x-auto pt-1">
-        {products.map((product) => (
-          <li
-            className="aspect-square w-full flex-none min-[475px]:w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/5"
-            key={product.id}
-          >
-            <Link className="relative h-full w-full" href={`/products/${product.slug}`}>
-              <GridTileImage
-                label={{
-                  amount: product.priceInUAH!,
-                  title: product.title,
-                }}
-                media={product.meta?.image as Media}
-              />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+/** product.relatedProducts, or else other products from the same categories (up to 10). */
+async function queryRelatedProducts(product: Product): Promise<ProductCardData[]> {
+  const pick = (p: Product): ProductCardData => ({
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    gallery: p.gallery,
+    priceInUAH: p.priceInUAH,
+    enableVariants: p.enableVariants,
+    inventory: p.inventory,
+    categories: p.categories,
+  })
+  const chosen = (product.relatedProducts ?? []).filter(
+    (p): p is Product => typeof p === 'object' && p._status === 'published',
   )
+  if (chosen.length) return chosen.map(pick)
+
+  const categoryIDs = (product.categories ?? []).map((c) => (typeof c === 'object' ? c.id : c))
+  if (!categoryIDs.length) return []
+
+  const payload = await getPayload({ config: configPromise })
+  const result = await payload.find({
+    collection: 'products',
+    depth: 1,
+    limit: 10,
+    pagination: false,
+    select: {
+      title: true,
+      slug: true,
+      gallery: true,
+      priceInUAH: true,
+      enableVariants: true,
+      inventory: true,
+      categories: true,
+    },
+    where: {
+      and: [
+        { id: { not_equals: product.id } },
+        { categories: { in: categoryIDs } },
+        { _status: { equals: 'published' } },
+      ],
+    },
+  })
+  return result.docs.map((p) => pick(p as Product))
 }
 
 const queryProductBySlug = async ({ slug }: { slug: string }) => {

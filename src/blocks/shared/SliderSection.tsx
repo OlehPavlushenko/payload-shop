@@ -1,0 +1,83 @@
+// A section with a heading row and a horizontal slider of cards (product lists, popular categories):
+// embla carousel from components/ui/carousel, prev/next buttons in the heading row on tablet and desktop,
+// swipe on phones with the next card peeking. Children are the cards; itemClassName sets their width.
+'use client'
+
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import React from 'react'
+
+import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel'
+import { cn } from '@/utilities/cn'
+
+import { SectionHeading } from './SectionHeading'
+
+type Props = {
+  heading?: string | null
+  linkLabel?: string | null
+  href?: string | null
+  /** Accessible name of the slider region. */
+  label: string
+  itemClassName?: string
+  children: React.ReactNode[]
+}
+
+export function SliderSection({ heading, linkLabel, href, label, itemClassName, children }: Props) {
+  const [api, setApi] = React.useState<CarouselApi>()
+  const [canPrev, setCanPrev] = React.useState(false)
+  const [canNext, setCanNext] = React.useState(false)
+
+  React.useEffect(() => {
+    if (!api) return
+    const update = () => {
+      setCanPrev(api.canScrollPrev())
+      setCanNext(api.canScrollNext())
+    }
+    update()
+    api.on('select', update).on('reInit', update)
+    return () => {
+      api.off('select', update).off('reInit', update)
+    }
+  }, [api])
+
+  const arrow =
+    'flex size-10 items-center justify-center rounded-full border border-border bg-card text-heading transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-40'
+
+  return (
+    <Carousel aria-label={label} opts={{ align: 'start', slidesToScroll: 'auto' }} setApi={setApi}>
+      <SectionHeading
+        aside={
+          <div className="hidden shrink-0 gap-2 md:flex">
+            <button
+              aria-label="Попередні"
+              className={arrow}
+              disabled={!canPrev}
+              onClick={() => api?.scrollPrev()}
+              type="button"
+            >
+              <ArrowLeft className="size-4" />
+            </button>
+            <button
+              aria-label="Наступні"
+              className={arrow}
+              disabled={!canNext}
+              onClick={() => api?.scrollNext()}
+              type="button"
+            >
+              <ArrowRight className="size-4" />
+            </button>
+          </div>
+        }
+        heading={heading}
+        href={href}
+        linkLabel={linkLabel}
+      />
+      <CarouselContent>
+        {React.Children.map(children, (child, i) => (
+          <CarouselItem className={cn('basis-[44%] sm:basis-1/3 lg:basis-1/4', itemClassName)} key={i}>
+            {child}
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+    </Carousel>
+  )
+}

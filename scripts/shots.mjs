@@ -8,7 +8,7 @@
 //
 //   --base <url>      default http://localhost:3000
 //   --widths 1440,390 viewport widths (heights 900 and 844)
-//   --full            the whole page, not the first screen
+//   --full            the whole page, not the first screen (scrolls through first so lazy images load)
 //   --dark            also shoot the dark theme
 //   --click <css>     click it before shooting (repeatable)
 //   --out <dir>       where the PNGs go (default: <tmp>/payload-shop-shots)
@@ -60,6 +60,18 @@ for (const theme of themes) {
         await page.waitForTimeout(600)
       }
       await page.waitForTimeout(400)
+      if (full) {
+        // Scroll through so lazy images load, then back to the top.
+        await page.evaluate(async () => {
+          for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.8) {
+            scrollTo(0, y)
+            await new Promise((r) => setTimeout(r, 120))
+          }
+          scrollTo(0, 0)
+        })
+        await page.waitForLoadState('networkidle')
+        await page.waitForTimeout(300)
+      }
       const notes = await page.evaluate(() => {
         const n = []
         const sw = document.documentElement.scrollWidth

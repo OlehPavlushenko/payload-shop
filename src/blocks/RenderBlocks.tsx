@@ -1,11 +1,23 @@
+// Renders a page's `layout` blocks by blockType. The storefront section blocks (hero slider, trust bar,
+// category tiles, product lists, brands, features, category list, posts, FAQ) set their own spacing and
+// full-width bands; the template's older blocks get the usual vertical margin.
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { BannerBlock } from '@/blocks/Banner/Component'
+import { BrandsBlock } from '@/blocks/Brands/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { CarouselBlock } from '@/blocks/Carousel/Component'
+import { CategoryListBlock } from '@/blocks/CategoryList/Component'
+import { CategoryTilesBlock } from '@/blocks/CategoryTiles/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
+import { FaqBlock } from '@/blocks/Faq/Component'
 import { FormBlock } from '@/blocks/Form/Component'
+import { HeroSliderBlock } from '@/blocks/HeroSlider/Component'
+import { ImageFeaturesBlock } from '@/blocks/ImageFeatures/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
+import { PostsListBlock } from '@/blocks/PostsList/Component'
+import { ProductListBlock } from '@/blocks/ProductList/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
+import { TrustBarBlock } from '@/blocks/TrustBar/Component'
 import { toKebabCase } from '@/utilities/toKebabCase'
 import React, { Fragment } from 'react'
 
@@ -22,6 +34,18 @@ const blockComponents = {
   threeItemGrid: ThreeItemGridBlock,
 }
 
+const sectionComponents = {
+  heroSlider: HeroSliderBlock,
+  trustBar: TrustBarBlock,
+  categoryTiles: CategoryTilesBlock,
+  productList: ProductListBlock,
+  brands: BrandsBlock,
+  imageFeatures: ImageFeaturesBlock,
+  categoryList: CategoryListBlock,
+  postsList: PostsListBlock,
+  faq: FaqBlock,
+}
+
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
 }> = (props) => {
@@ -35,8 +59,19 @@ export const RenderBlocks: React.FC<{
         {blocks.map((block, index) => {
           const { blockName, blockType } = block
 
+          if (blockType && blockType in sectionComponents) {
+            const Section = sectionComponents[blockType as keyof typeof sectionComponents]
+            return (
+              <div id={blockName ? toKebabCase(blockName) : undefined} key={block.id ?? index}>
+                {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+                {/* @ts-ignore - each component takes its own block type */}
+                <Section {...block} />
+              </div>
+            )
+          }
+
           if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType]
+            const Block = blockComponents[blockType as keyof typeof blockComponents]
 
             if (Block) {
               return (

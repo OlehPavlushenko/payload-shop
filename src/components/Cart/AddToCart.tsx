@@ -1,112 +1,74 @@
-// Add-to-cart button for a product or the selected variant; uses the ecommerce plugin's useCart and sonner toasts.
+// «У кошик» button for the product or the variant chosen in the URL: adds the given quantity, then opens
+// the cart drawer. Disabled (same size, text swaps) when out of stock or the cart already holds all of it.
+// Uses the ecommerce plugin's useCart, useProductSelection and sonner for errors.
 'use client'
 
-import { Button } from '@/components/ui/button'
-import type { Product, Variant } from '@/payload-types'
+import type { Product } from '@/payload-types'
 
+import { useProductSelection } from '@/components/product/useProductSelection'
+import { Button, type ButtonProps } from '@/components/ui/button'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import clsx from 'clsx'
-import { useSearchParams } from 'next/navigation'
-import React, { useCallback, useMemo } from 'react'
+import { cn } from '@/utilities/cn'
+import React, { useState } from 'react'
 import { toast } from 'sonner'
-type Props = {
-  product: Product
+
+import { openCartDrawer } from './cartDrawer'
+
+/** How many of the product (or the chosen variant) the cart already holds, and how many more fit in stock. */
+export function useCartRoom(product: Product) {
+  const { cart } = useCart()
+  const { selectedVariant, inventory, hasVariants } = useProductSelection(product)
+  const inCart =
+    cart?.items?.find((item) => {
+      const productID = typeof item.product === 'object' ? item.product?.id : item.product
+      if (productID !== product.id) return false
+      if (!hasVariants) return true
+      const variantID = typeof item.variant === 'object' ? item.variant?.id : item.variant
+      return variantID === selectedVariant?.id
+    })?.quantity ?? 0
+  return { inCart, room: Math.max(0, inventory - inCart), inventory }
 }
 
-export function AddToCart({ product }: Props) {
-  const { addItem, cart, isLoading } = useCart()
-  const searchParams = useSearchParams()
+type Props = {
+  product: Product
+  quantity?: number
+  className?: string
+  size?: ButtonProps['size']
+}
 
-  const variants = product.variants?.docs || []
+export function AddToCart({ product, quantity = 1, className, size = 'lg' }: Props) {
+  const { addItem, isLoading } = useCart()
+  const { selectedVariant, hasVariants } = useProductSelection(product)
+  const { room, inventory } = useCartRoom(product)
+  const [adding, setAdding] = useState(false)
 
-  const selectedVariant = useMemo<Variant | undefined>(() => {
-    if (product.enableVariants && variants.length) {
-      const variantId = searchParams.get('variant')
+  const soldOut = inventory <= 0 || (hasVariants && !selectedVariant)
+  const disabled = soldOut || room <= 0 || isLoading || adding
 
-      const validVariant = variants.find((variant) => {
-        if (typeof variant === 'object') {
-          return String(variant.id) === variantId
-        }
-        return String(variant) === variantId
-      })
-
-      if (validVariant && typeof validVariant === 'object') {
-        return validVariant
-      }
+  async function add() {
+    setAdding(true)
+    try {
+      await addItem(
+        { product: product.id, variant: selectedVariant?.id ?? undefined },
+        Math.min(quantity, room),
+      )
+      openCartDrawer()
+    } catch {
+      toast.error('Не вдалося додати товар. Спробуйте ще раз.')
+    } finally {
+      setAdding(false)
     }
-
-    return undefined
-  }, [product.enableVariants, searchParams, variants])
-
-  const addToCart = useCallback(
-    (e: React.FormEvent<HTMLButtonElement>) => {
-      e.preventDefault()
-
-      addItem({
-        product: product.id,
-        variant: selectedVariant?.id ?? undefined,
-      }).then(() => {
-        toast.success('Товар додано в кошик.')
-      })
-    },
-    [addItem, product, selectedVariant],
-  )
-
-  const disabled = useMemo<boolean>(() => {
-    const existingItem = cart?.items?.find((item) => {
-      const productID = typeof item.product === 'object' ? item.product?.id : item.product
-      const variantID = item.variant
-        ? typeof item.variant === 'object'
-          ? item.variant?.id
-          : item.variant
-        : undefined
-
-      if (productID === product.id) {
-        if (product.enableVariants) {
-          return variantID === selectedVariant?.id
-        }
-        return true
-      }
-    })
-
-    if (existingItem) {
-      const existingQuantity = existingItem.quantity
-
-      if (product.enableVariants) {
-        return existingQuantity >= (selectedVariant?.inventory || 0)
-      }
-      return existingQuantity >= (product.inventory || 0)
-    }
-
-    if (product.enableVariants) {
-      if (!selectedVariant) {
-        return true
-      }
-
-      if (selectedVariant.inventory === 0) {
-        return true
-      }
-    } else {
-      if (product.inventory === 0) {
-        return true
-      }
-    }
-
-    return false
-  }, [selectedVariant, cart?.items, product])
+  }
 
   return (
     <Button
-      aria-label="Додати в кошик"
-      variant={'outline'}
-      className={clsx({
-        'hover:opacity-90': true,
-      })}
-      disabled={disabled || isLoading}
-      onClick={addToCart}
-      type="submit"
+      className={cn('text-base', className)}
+      disabled={disabled}
+      onClick={add}
+      size={size}
+      type="button"
     >
-      Додати в кошик
+      {soldOut ? 'Немає в наявності' : room <= 0 ? 'Усе вже в кошику' : 'У кошик'}
     </Button>
   )
 }

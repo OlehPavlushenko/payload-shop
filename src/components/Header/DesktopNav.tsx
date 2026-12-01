@@ -15,7 +15,8 @@ import { cn } from '@/utilities/cn'
 type Props = { items: NonNullable<Header['navItems']> }
 
 function isActive(href: string | null | undefined, pathname: string, query: string) {
-  if (!href || href === '/') return false
+  // The home page and the bare catalogue link (/shop) are entry points, not sections: never highlighted.
+  if (!href || href === '/' || href === '/shop') return false
   const [path, search] = href.split('?')
   if (search) return pathname === path && query.includes(search)
   return pathname === path || pathname.startsWith(`${path}/`)

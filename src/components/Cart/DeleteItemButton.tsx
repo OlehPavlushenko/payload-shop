@@ -1,35 +1,31 @@
-// Button that removes an item from the cart; uses the ecommerce plugin's useCart.
+// Button that removes a line from the cart (a small bin icon). Uses the ecommerce plugin's useCart.
 'use client'
 
 import type { CartItem } from '@/components/Cart'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import clsx from 'clsx'
-import { XIcon } from 'lucide-react'
+import { cn } from '@/utilities/cn'
+import { Trash2 } from 'lucide-react'
 import React from 'react'
 
-export function DeleteItemButton({ item }: { item: CartItem }) {
+export function DeleteItemButton({ item, className }: { item: CartItem; className?: string }) {
   const { isLoading, removeItem } = useCart()
   const itemId = item.id
 
   return (
-    <form>
-      <button
-        aria-label="Видалити товар з кошика"
-        className={clsx(
-          'ease hover:cursor-pointer flex h-[17px] w-[17px] items-center justify-center rounded-full bg-neutral-500 transition-all duration-200',
-          {
-            'cursor-not-allowed px-0': !itemId || isLoading,
-          },
-        )}
-        disabled={!itemId || isLoading}
-        onClick={(e: React.FormEvent<HTMLButtonElement>) => {
-          e.preventDefault()
-          if (itemId) removeItem(itemId)
-        }}
-        type="button"
-      >
-        <XIcon className="hover:text-accent-3 mx-px h-4 w-4 text-white dark:text-black" />
-      </button>
-    </form>
+    <button
+      aria-label="Видалити товар з кошика"
+      className={cn(
+        'flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none',
+        'hover:bg-muted hover:text-heading focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-40',
+        className,
+      )}
+      disabled={!itemId || isLoading}
+      onClick={() => {
+        if (itemId) removeItem(itemId)
+      }}
+      type="button"
+    >
+      <Trash2 className="size-4" strokeWidth={1.75} />
+    </button>
   )
 }

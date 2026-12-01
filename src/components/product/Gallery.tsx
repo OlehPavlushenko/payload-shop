@@ -1,79 +1,124 @@
+// Product photo gallery. Desktop: a column of thumbnails left of a large rounded square photo; phone: an
+// edge-to-edge swipeable slider with a «1 / 3» counter. Choosing a variant whose option has its own photo
+// scrolls to it. Square boxes, so nothing jumps while photos load. Uses the embla carousel (ui/carousel),
+// next/image and next/navigation search params.
 'use client'
 
-import type { Media as MediaType, Product } from '@/payload-types'
+import type { Media, Product } from '@/payload-types'
 
-import { Media } from '@/components/Media'
-import { GridTileImage } from '@/components/Grid/tile'
+import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/components/ui/carousel'
+import { cn } from '@/utilities/cn'
+import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
-import React, { useEffect } from 'react'
-
-import { Carousel, CarouselApi, CarouselContent, CarouselItem } from '@/components/ui/carousel'
-import { DefaultDocumentIDType } from 'payload'
+import React, { useEffect, useMemo, useState } from 'react'
 
 type Props = {
   gallery: NonNullable<Product['gallery']>
+  title: string
 }
 
-export const Gallery: React.FC<Props> = ({ gallery }) => {
+export const Gallery: React.FC<Props> = ({ gallery, title }) => {
   const searchParams = useSearchParams()
-  const [current, setCurrent] = React.useState(0)
-  const [api, setApi] = React.useState<CarouselApi>()
+  const [api, setApi] = useState<CarouselApi>()
+  const [current, setCurrent] = useState(0)
+
+  const items = useMemo(
+    () =>
+      gallery.filter(
+        (item): item is typeof item & { image: Media } =>
+          typeof item.image === 'object' && !!item.image?.url,
+      ),
+    [gallery],
+  )
 
   useEffect(() => {
-    if (!api) {
-      return
+    if (!api) return
+    const onSelect = () => setCurrent(api.selectedScrollSnap())
+    onSelect()
+    api.on('select', onSelect)
+    return () => {
+      api.off('select', onSelect)
     }
   }, [api])
 
+  // A chosen variant option with its own photo → show that photo.
   useEffect(() => {
+    if (!api) return
     const values = Array.from(searchParams.values())
+    const index = items.findIndex((item) => {
+      if (!item.variantOption) return false
+      const id = typeof item.variantOption === 'object' ? item.variantOption.id : item.variantOption
+      return values.includes(String(id))
+    })
+    if (index !== -1) api.scrollTo(index)
+  }, [searchParams, api, items])
 
-    if (values && api) {
-      const index = gallery.findIndex((item) => {
-        if (!item.variantOption) return false
-
-        let variantID: DefaultDocumentIDType
-
-        if (typeof item.variantOption === 'object') {
-          variantID = item.variantOption.id
-        } else variantID = item.variantOption
-
-        return Boolean(values.find((value) => value === String(variantID)))
-      })
-      if (index !== -1) {
-        setCurrent(index)
-        api.scrollTo(index, true)
-      }
-    }
-  }, [searchParams, api, gallery])
+  if (!items.length) {
+    return <div className="-mx-4 aspect-square bg-secondary md:mx-0 md:rounded-[var(--radius)]" />
+  }
 
   return (
-    <div>
-      <div className="relative w-full overflow-hidden mb-8">
-        <Media
-          resource={gallery[current].image}
-          className="w-full"
-          imgClassName="w-full rounded-lg"
-        />
-      </div>
-
-      <Carousel setApi={setApi} className="w-full" opts={{ align: 'start', loop: false }}>
-        <CarouselContent>
-          {gallery.map((item, i) => {
-            if (typeof item.image !== 'object') return null
-
-            return (
-              <CarouselItem
-                className="basis-1/5"
-                key={`${item.image.id}-${i}`}
-                onClick={() => setCurrent(i)}
+    <div className="flex gap-4">
+      {items.length > 1 && (
+        <ul aria-label="Фото товару" className="hidden w-20 shrink-0 flex-col gap-3 lg:flex">
+          {items.map((item, i) => (
+            <li key={`${item.image.id}-${i}`}>
+              <button
+                aria-current={i === current}
+                aria-label={`Фото ${i + 1} з ${items.length}`}
+                className={cn(
+                  'relative block aspect-square w-full overflow-hidden rounded-[10px] border-2 bg-secondary outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                  i === current ? 'border-primary' : 'border-transparent hover:border-border',
+                )}
+                onClick={() => api?.scrollTo(i)}
+                type="button"
               >
-                <GridTileImage active={i === current} media={item.image} />
+                <Image
+                  alt=""
+                  className="object-cover"
+                  fill
+                  sizes="80px"
+                  src={item.image.url!}
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="relative -mx-4 min-w-0 flex-1 md:mx-0">
+        <Carousel
+          aria-label={`Фото: ${title}`}
+          className="overflow-hidden bg-secondary md:rounded-[var(--radius)]"
+          opts={{ loop: false }}
+          setApi={setApi}
+        >
+          <CarouselContent className="ml-0">
+            {items.map((item, i) => (
+              <CarouselItem className="pl-0" key={`${item.image.id}-${i}`}>
+                <div className="relative aspect-square">
+                  <Image
+                    alt={item.image.alt || (i === 0 ? title : '')}
+                    className="object-cover"
+                    fill
+                    priority={i === 0}
+                    sizes="(min-width: 1024px) 55vw, 100vw"
+                    src={item.image.url!}
+                  />
+                </div>
               </CarouselItem>
-            )
-          })}
-        </CarouselContent>
-      </Carousel>
+            ))}
+          </CarouselContent>
+        </Carousel>
+        {items.length > 1 && (
+          <span
+            aria-hidden
+            className="absolute top-4 right-4 rounded-full bg-card/85 px-2.5 py-1 text-xs font-medium text-heading tabular-nums backdrop-blur lg:hidden"
+          >
+            {current + 1} / {items.length}
+          </span>
+        )}
+      </div>
     </div>
   )
 }
