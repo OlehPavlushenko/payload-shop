@@ -72,8 +72,10 @@ Read this first; it is the hand-off.
 - Step 2 done (catalog): `pnpm shopify:export` → `data/shopify-export.json` (git-ignored), `pnpm shopify:import` (re-runnable,
   clears the catalog, reuses downloaded images). BioHarmony: 63 products, 16 variants, 25 categories.
   - Shopify doesn't track stock there → imported as 100 (`UNTRACKED_STOCK`).
-  - Not imported yet: compare-at prices and SKU (Payload has no fields for them), blog articles and pages
-    (the Shopify app lacks `read_content`; the template has no blog collection).
+  - Blog: Posts collection + `/blog`; 4 articles imported. Pages with text imported (4); the other Shopify pages
+    are built from theme sections (empty body) → to design here (about, delivery & payment, contacts, FAQ).
+  - Not imported yet: compare-at prices and SKU (Payload has no fields for them).
+  - The import refreshes the running storefront via `POST /next/revalidate` (secret: PAYLOAD_SECRET).
 - Screenshots: `pnpm shots [--dark] [--full] /shop /products/<slug>`.
 
 ## How to work with this user
