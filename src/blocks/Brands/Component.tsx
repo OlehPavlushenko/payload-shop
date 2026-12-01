@@ -12,7 +12,7 @@ import { SectionHeading } from '../shared/SectionHeading'
 export const BrandsBlock: React.FC<Props> = ({ heading, linkLabel, linkUrl, items }) => {
   if (!items?.length) return null
   return (
-    <section className="container py-10 md:py-14">
+    <section className="container">
       <SectionHeading heading={heading} href={linkUrl} linkLabel={linkLabel} />
       <ul className="grid grid-cols-3 gap-3 md:gap-4 lg:grid-cols-6">
         {items.map((item, i) => {

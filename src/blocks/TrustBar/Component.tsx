@@ -9,7 +9,7 @@ import { BlockIcon } from '../shared/icons'
 export const TrustBarBlock: React.FC<Props> = ({ items }) => {
   if (!items?.length) return null
   return (
-    <section className="mt-6 bg-secondary md:mt-4">
+    <section className="bg-secondary">
       <ul className="container grid grid-cols-2 gap-x-4 gap-y-5 py-6 md:py-8 lg:grid-cols-4 lg:gap-8">
         {items.map((item) => (
           <li className="flex items-start gap-3" key={item.id ?? item.title}>

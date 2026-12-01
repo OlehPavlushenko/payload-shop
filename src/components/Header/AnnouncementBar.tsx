@@ -30,6 +30,7 @@ export function AnnouncementBar({ items }: Props) {
   return (
     <div
       className="bg-primary text-primary-foreground"
+      data-section="announcements"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >

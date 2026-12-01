@@ -33,14 +33,14 @@ export const CategoryTilesBlock: React.FC<Props> = async ({ heading, linkLabel, 
   )
 
   return (
-    <section className="container py-10 md:py-14">
+    <section className="container">
       <SectionHeading heading={heading} href={linkUrl || '/shop'} linkLabel={linkLabel} />
       <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {tiles.map((tile, i) => (
           <li key={tile.id ?? i}>
             <Link
               className={cn(
-                'group flex h-full min-h-[200px] flex-col rounded-[var(--radius)] p-4 transition-shadow hover:shadow-[0_8px_30px_rgb(0_0_0/0.07)] sm:p-6 md:min-h-[260px] lg:p-8',
+                'group flex h-full min-h-[260px] flex-col rounded-[var(--radius)] p-4 transition-shadow hover:shadow-[0_8px_30px_rgb(0_0_0/0.07)] sm:p-6 md:min-h-[260px] lg:min-h-[300px] lg:p-8',
                 tile.tint
                   ? 'bg-[var(--tint)] dark:bg-[color-mix(in_oklab,var(--tint)_20%,var(--card))]'
                   : 'bg-secondary',
@@ -51,13 +51,13 @@ export const CategoryTilesBlock: React.FC<Props> = async ({ heading, linkLabel, 
               <span className="flex size-10 items-center justify-center rounded-full bg-card text-heading md:size-11">
                 <BlockIcon className="size-[18px]" name={tile.icon} />
               </span>
-              <h3 className="mt-6 text-xl text-heading md:mt-8 md:text-2xl">{tile.title}</h3>
+              <h3 className="mt-auto pt-8 text-2xl text-heading">{tile.title}</h3>
               {tile.text && (
                 <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-muted-foreground md:text-sm">
                   {tile.text}
                 </p>
               )}
-              <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+              <div className="flex items-center justify-between gap-2 pt-5">
                 <span className="text-xs font-semibold tracking-[0.04em] text-heading uppercase md:text-[13px]">
                   {counts[i]} {pluralUk(counts[i], ['товар', 'товари', 'товарів'])}
                 </span>

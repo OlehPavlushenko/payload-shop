@@ -31,9 +31,9 @@ export function Newsletter({ heading, text }: Props) {
   }
 
   return (
-    <section className="bg-primary text-primary-foreground">
+    <section className="bg-primary text-primary-foreground" data-section="newsletter">
       <div className="container flex flex-col items-center py-14 text-center md:py-16">
-        <h2 className="text-2xl text-primary-foreground md:text-3xl">{heading}</h2>
+        <h2 className="text-2xl leading-8 text-primary-foreground">{heading}</h2>
         {text && <p className="mt-3 max-w-xl text-primary-foreground/85">{text}</p>}
         <div className="mt-7 flex min-h-[5.5rem] w-full max-w-lg flex-col items-center sm:min-h-12">
           {state === 'done' ? (

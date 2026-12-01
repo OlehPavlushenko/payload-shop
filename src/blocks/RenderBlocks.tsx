@@ -46,6 +46,15 @@ const sectionComponents = {
   faq: FaqBlock,
 }
 
+// Spacing like the Loyalty theme (globals.css .sec): flush blocks sit edge to edge (hero slider, trust bar),
+// bands have their own background and padding on both sides, the rest get the section gap below.
+function sectionClass(block: Page['layout'][0]): string {
+  if (block.blockType === 'heroSlider' || block.blockType === 'trustBar') return 'sec sec--flush'
+  if (block.blockType === 'productList' && 'layout' in block && block.layout === 'banner')
+    return 'sec sec--band bg-secondary'
+  return 'sec'
+}
+
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
 }> = (props) => {
@@ -62,7 +71,12 @@ export const RenderBlocks: React.FC<{
           if (blockType && blockType in sectionComponents) {
             const Section = sectionComponents[blockType as keyof typeof sectionComponents]
             return (
-              <div id={blockName ? toKebabCase(blockName) : undefined} key={block.id ?? index}>
+              <div
+                className={sectionClass(block)}
+                data-section={blockType}
+                id={blockName ? toKebabCase(blockName) : undefined}
+                key={block.id ?? index}
+              >
                 {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                 {/* @ts-ignore - each component takes its own block type */}
                 <Section {...block} />
@@ -75,7 +89,7 @@ export const RenderBlocks: React.FC<{
 
             if (Block) {
               return (
-                <div className="my-16" key={index}>
+                <div className="my-16" data-section={blockType} key={index}>
                   {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                   {/* @ts-ignore - weird type mismatch here */}
                   <Block id={toKebabCase(blockName!)} {...block} />

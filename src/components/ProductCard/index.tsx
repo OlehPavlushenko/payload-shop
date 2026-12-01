@@ -125,14 +125,14 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
           ))}
       </div>
 
-      <div className="flex min-h-[4.5rem] flex-1 flex-col pt-3">
-        <h3 className="line-clamp-2 font-sans text-[15px] leading-snug font-medium tracking-normal text-heading">
+      <div className="flex flex-col gap-1 pt-3">
+        <h3 className="line-clamp-2 font-sans text-[15px] leading-5 font-semibold tracking-normal text-heading">
           <Link className="hover:text-primary" href={href}>
             {product.title}
           </Link>
         </h3>
         {typeof price === 'number' && (
-          <p className="mt-auto text-[15px] font-semibold text-heading">
+          <p className="text-[15px] leading-6 font-semibold text-heading">
             {product.enableVariants && (
               <span className="font-normal text-muted-foreground">від </span>
             )}

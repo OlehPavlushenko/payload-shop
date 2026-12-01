@@ -41,7 +41,7 @@ export const CategoryListBlock: React.FC<Props> = async ({ heading, linkLabel, l
   )
 
   return (
-    <section className="container py-10 md:py-14">
+    <section className="container">
       <SliderSection
         heading={heading}
         href={linkUrl || '/shop'}

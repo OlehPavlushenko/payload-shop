@@ -28,7 +28,7 @@ export const HeroSliderBlock: React.FC<Props> = ({ slides, autoplay }) => {
   if (!ready.length) return null
 
   return (
-    <section className="container pt-4 pb-2 md:pt-5">
+    <section className="container lg:py-4">
       <HeroSliderClient autoplay={autoplay ?? 6} slides={ready} />
     </section>
   )

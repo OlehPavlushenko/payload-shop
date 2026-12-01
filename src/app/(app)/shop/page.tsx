@@ -142,7 +142,7 @@ export default async function ShopPage({ searchParams }: Props) {
               )}
             </ol>
           </nav>
-          <h1 className="mt-4 text-3xl md:text-5xl">{title}</h1>
+          <h1 className="mt-4 text-3xl leading-[1.1] md:text-5xl md:leading-[1.1]">{title}</h1>
 
           <nav
             aria-label="Категорії"

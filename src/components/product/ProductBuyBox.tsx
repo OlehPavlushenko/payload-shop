@@ -10,7 +10,8 @@ import { AddToCart, useCartRoom } from '@/components/Cart/AddToCart'
 import { formatUAH } from '@/lib/currency'
 import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
 import { cn } from '@/utilities/cn'
-import { ArrowUp, Gift, Truck } from 'lucide-react'
+import { ArrowUp, Gift, ShieldCheck, Truck } from 'lucide-react'
+import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { QuantityStepper } from './QuantityStepper'
@@ -55,13 +56,22 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
       <ul className="rounded-[var(--radius)] border border-border bg-card px-5">
         <InfoRow icon={<Truck className="size-[18px]" strokeWidth={1.75} />} title="Відправимо за 1 робочий день">
-          Нова Пошта, Укрпошта, Meest · 1–3 дні
+          Нова Пошта, Укрпошта, Meest · 1–3 дні ·{' '}
+          <Link className="underline underline-offset-2 hover:text-heading" href="/delivery-and-payment">
+            умови
+          </Link>
         </InfoRow>
         <InfoRow
           icon={<Gift className="size-[18px]" strokeWidth={1.75} />}
           title={`Безкоштовна доставка від ${formatUAH(FREE_SHIPPING_THRESHOLD)}`}
         >
           Оплата при отриманні або карткою онлайн
+        </InfoRow>
+        <InfoRow icon={<ShieldCheck className="size-[18px]" strokeWidth={1.75} />} title="Оригінал від CHOICE">
+          Офіційний представник ·{' '}
+          <Link className="underline underline-offset-2 hover:text-heading" href="/certificates">
+            сертифікати якості
+          </Link>
         </InfoRow>
       </ul>
 

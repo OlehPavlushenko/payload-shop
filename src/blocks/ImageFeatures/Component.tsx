@@ -17,14 +17,14 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
   const hasImage = image && typeof image === 'object'
 
   return (
-    <section className="container py-10 md:py-16">
+    <section className="container">
       <div className={cn('grid items-center gap-8 lg:gap-14', hasImage && 'lg:grid-cols-2')}>
         <div className={cn(imagePosition === 'left' && 'lg:order-2')}>
           {eyebrow && (
             <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">{eyebrow}</p>
           )}
-          {heading && <h2 className="text-3xl leading-tight text-heading md:text-[36px]">{heading}</h2>}
-          {text && <p className="mt-4 text-foreground md:text-[17px]">{text}</p>}
+          {heading && <h2 className="text-3xl leading-[1.1] text-heading md:text-[36px]">{heading}</h2>}
+          {text && <p className="mt-4 text-foreground">{text}</p>}
 
           {!!features?.length && (
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-7">

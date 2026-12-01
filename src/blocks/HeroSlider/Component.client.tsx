@@ -102,7 +102,7 @@ export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autopl
       onMouseLeave={() => setHovered(false)}
       role="region"
     >
-      <div className="overflow-hidden rounded-[var(--radius)]" ref={emblaRef}>
+      <div className="overflow-hidden lg:rounded-[var(--radius)]" ref={emblaRef}>
         <div className="flex">
           {slides.map((slide, i) => (
             <div
@@ -113,25 +113,25 @@ export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autopl
               key={slide.id}
               role="group"
             >
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-secondary sm:aspect-[2/1] lg:aspect-[5/2]">
+              <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-[2/1] lg:aspect-[5/2] lg:rounded-[var(--radius)]">
                 <SlidePicture first={i === 0} slide={slide} />
               </div>
 
-              <div className="pt-5 lg:absolute lg:inset-y-0 lg:left-10 lg:flex lg:items-center lg:pt-0 lg:pb-8">
+              <div className="px-4 pt-6 lg:absolute lg:px-0 lg:inset-y-0 lg:left-10 lg:flex lg:items-center lg:pt-14 lg:pb-0">
                 <div className="lg:max-w-[440px] lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]">
                   {slide.eyebrow && (
                     <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                       {slide.eyebrow}
                     </p>
                   )}
-                  <h2 className="text-[28px] leading-[1.1] text-heading sm:text-3xl xl:text-[36px]">
+                  <h2 className="text-[36px] leading-[1.1] text-heading">
                     {slide.heading}
                   </h2>
                   {slide.text && (
-                    <p className="mt-3 text-base text-muted-foreground lg:mt-4 lg:text-[17px]">{slide.text}</p>
+                    <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-base">{slide.text}</p>
                   )}
                   {slide.buttonLabel && slide.buttonUrl && (
-                    <Button asChild className="mt-5 lg:mt-6">
+                    <Button asChild className="mt-6 max-lg:h-12 max-lg:px-8 max-lg:text-base">
                       <Link href={slide.buttonUrl}>{slide.buttonLabel}</Link>
                     </Button>
                   )}
@@ -143,7 +143,7 @@ export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autopl
       </div>
 
       {many && (
-        <div className="mt-4 flex items-center justify-between lg:pointer-events-none lg:absolute lg:inset-x-5 lg:bottom-5 lg:mt-0">
+        <div className="mt-6 flex items-center justify-between px-4 pb-2 lg:pointer-events-none lg:px-0 lg:pb-0 lg:absolute lg:inset-x-5 lg:bottom-5 lg:mt-0">
           <div className="flex items-center gap-1 lg:pointer-events-auto lg:rounded-full lg:bg-card/85 lg:p-1 lg:backdrop-blur">
             {autoplay > 0 && (
               <button

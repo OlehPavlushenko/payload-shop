@@ -1,4 +1,4 @@
-// «Схожі товари» on the product page: a swipeable row of ProductCard with arrow buttons on wider screens.
+// «Вам також сподобається» (related products) on the product page: a swipeable row of ProductCard with arrow buttons on wider screens.
 // Uses the embla carousel (ui/carousel) and ProductCard.
 'use client'
 
@@ -20,7 +20,7 @@ export function RelatedProducts({ products }: { products: ProductCardData[] }) {
       <Carousel opts={{ align: 'start', slidesToScroll: 'auto' }}>
         <div className="mb-6 flex items-end justify-between gap-4">
           <h2 className="text-2xl md:text-3xl" id="related-title">
-            Схожі товари
+            Вам також сподобається
           </h2>
           <div className="hidden gap-2 md:flex">
             <CarouselPrevious className="static size-10 translate-y-0" />

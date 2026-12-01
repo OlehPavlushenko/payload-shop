@@ -1,5 +1,5 @@
 // Product page in the BioHarmony look: breadcrumbs, title, gallery (right on desktop), buy box with option
-// pills, stock, quantity and «У кошик», delivery info, description and «Схожі товари». Selection lives in
+// pills, stock, quantity and «У кошик», delivery info, description and «Вам також сподобається». Selection lives in
 // the URL (?variant=…). Uses the Payload Local API (draft-aware), product/* components and JSON-LD.
 import type { Category, Media, Product } from '@/payload-types'
 
@@ -164,13 +164,13 @@ export default async function ProductPage({ params }: Args) {
         {product.description ? (
           <section
             aria-labelledby="description-title"
-            className="mt-12 rounded-[var(--radius)] border border-border bg-card p-5 md:mt-16 md:p-8 lg:p-10"
+            className="mx-auto mt-12 max-w-[760px] md:mt-16"
           >
-            <h2 className="mb-4 text-xl md:text-2xl" id="description-title">
+            <h2 className="mb-4 text-2xl md:text-[28px]" id="description-title">
               Опис
             </h2>
             <RichText
-              className="mx-0 max-w-3xl text-[15px] leading-relaxed text-foreground"
+              className="mx-0 max-w-none text-[15px] leading-relaxed text-foreground"
               data={product.description}
               enableGutter={false}
             />

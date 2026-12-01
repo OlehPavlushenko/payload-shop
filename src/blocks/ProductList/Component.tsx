@@ -46,33 +46,33 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
 
   if (layout === 'banner') {
     return (
-      <section className="my-6 bg-secondary py-10 md:my-10 md:py-16">
-        <div className="container grid gap-6 lg:grid-cols-2 lg:gap-8">
-          {/* Phones: photo on top, text below in one card. Desktop: the photo fills the column and the
-              text sits in a card over its bottom-left corner. */}
+      <section>
+        <div className="container grid gap-6 lg:grid-cols-[3fr_2fr] lg:gap-8">
+          {/* Like the theme's banner product list: the photo fills its column, a dark gradient at the bottom
+              carries the white heading, text and a white button. */}
           <Link
-            className="group flex flex-col overflow-hidden rounded-[var(--radius)] bg-card lg:relative lg:min-h-[480px] lg:justify-end lg:bg-muted"
+            className="group relative flex min-h-[360px] flex-col justify-end overflow-hidden rounded-[var(--radius)] bg-muted sm:min-h-[420px] lg:min-h-0"
             href={href}
           >
-            <span className="relative block aspect-[4/3] overflow-hidden bg-muted lg:absolute lg:inset-0 lg:aspect-auto">
-              {image && typeof image === 'object' && (
-                <Media
-                  fill
-                  imgClassName="object-cover transition duration-700 group-hover:scale-[1.03]"
-                  resource={image}
-                  size="(min-width: 1024px) 45vw, 100vw"
-                />
-              )}
-            </span>
-            <span className="relative block p-5 sm:p-6 lg:m-6 lg:max-w-md lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]">
+            {image && typeof image === 'object' && (
+              <Media
+                fill
+                imgClassName="object-cover transition duration-700 group-hover:scale-[1.03]"
+                resource={image}
+                size="(min-width: 1024px) 55vw, 100vw"
+              />
+            )}
+            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+            <span className="relative block p-6 text-white md:p-8">
               {heading && (
-                <span className="block font-heading text-2xl leading-tight text-heading md:text-3xl">{heading}</span>
+                <span className="block font-heading text-[28px] leading-[1.1] font-bold tracking-[-0.025em] md:text-[32px]">
+                  {heading}
+                </span>
               )}
-              {text && <span className="mt-3 block text-muted-foreground">{text}</span>}
+              {text && <span className="mt-3 block max-w-md text-white/85">{text}</span>}
               {linkLabel && (
-                <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-[var(--radius)] bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors group-hover:bg-primary-hover">
+                <span className="mt-5 inline-flex h-11 items-center rounded-[var(--radius)] bg-white px-5 text-sm font-medium text-heading transition-colors group-hover:bg-secondary">
                   {linkLabel}
-                  <ArrowRight aria-hidden className="size-4" />
                 </span>
               )}
             </span>
@@ -80,7 +80,7 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
           <ul className="grid grid-cols-2 gap-x-3 gap-y-6 md:gap-x-4">
             {products.map((p) => (
               <li key={p.id}>
-                <ProductCard product={p} sizes="(min-width: 1024px) 22vw, 50vw" />
+                <ProductCard product={p} sizes="(min-width: 1024px) 18vw, 50vw" />
               </li>
             ))}
           </ul>
@@ -91,7 +91,7 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
 
   if (layout === 'grid') {
     return (
-      <section className="container py-10 md:py-14">
+      <section className="container">
         <SectionHeading heading={heading} href={href} linkLabel={linkLabel} />
         <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 lg:grid-cols-4">
           {products.map((p) => (
@@ -105,7 +105,7 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
   }
 
   return (
-    <section className="container py-10 md:py-14">
+    <section className="container">
       <SliderSection heading={heading} href={href} label={heading || 'Товари'} linkLabel={linkLabel}>
         {products.map((p) => (
           <ProductCard key={p.id} product={p} sizes={CARD_SIZES} />

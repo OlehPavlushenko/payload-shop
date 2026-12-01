@@ -23,8 +23,8 @@ export function Marquee({ items }: Props) {
   ))
 
   return (
-    <div className="marquee overflow-hidden border-b bg-muted text-sm text-heading">
-      <div className="marquee__track flex w-max py-2.5">
+    <div data-section="marquee" className="marquee overflow-hidden border-b bg-muted text-sm text-heading">
+      <div className="marquee__track flex w-max py-2 leading-5">
         <ul className="flex">{phrases}</ul>
         <ul className="flex" aria-hidden>
           {phrases}
