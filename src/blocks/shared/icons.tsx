@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Star,
+  Tag,
   Truck,
   type LucideIcon,
 } from 'lucide-react'
@@ -26,6 +27,7 @@ const icons: Record<string, LucideIcon> = {
   check: Check,
   return: RotateCcw,
   bag: ShoppingBag,
+  tag: Tag,
 }
 
 export function BlockIcon({ name, className }: { name?: string | null; className?: string }) {

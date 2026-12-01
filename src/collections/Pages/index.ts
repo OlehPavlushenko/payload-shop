@@ -3,7 +3,16 @@ import type { CollectionConfig } from 'payload'
 
 import { Banner } from '@/blocks/Banner/config'
 import { Brands } from '@/blocks/Brands/config'
+import { CategoryIndex } from '@/blocks/CategoryIndex/config'
 import { CategoryList } from '@/blocks/CategoryList/config'
+import { Contact } from '@/blocks/Contact/config'
+import { ImageText } from '@/blocks/ImageText/config'
+import { PageHeader } from '@/blocks/PageHeader/config'
+import { PromoGrid } from '@/blocks/PromoGrid/config'
+import { ReviewsWall } from '@/blocks/ReviewsWall/config'
+import { RichTextBlock } from '@/blocks/RichTextBlock/config'
+import { Stats } from '@/blocks/Stats/config'
+import { Timeline } from '@/blocks/Timeline/config'
 import { CategoryTiles } from '@/blocks/CategoryTiles/config'
 import { Faq } from '@/blocks/Faq/config'
 import { HeroSlider } from '@/blocks/HeroSlider/config'
@@ -105,6 +114,7 @@ export const Pages: CollectionConfig = {
               type: 'blocks',
               label: 'Блоки',
               blocks: [
+                PageHeader,
                 HeroSlider,
                 TrustBar,
                 CategoryTiles,
@@ -114,6 +124,14 @@ export const Pages: CollectionConfig = {
                 CategoryList,
                 PostsList,
                 Faq,
+                ImageText,
+                Stats,
+                Timeline,
+                PromoGrid,
+                RichTextBlock,
+                ReviewsWall,
+                Contact,
+                CategoryIndex,
                 CallToAction,
                 Content,
                 MediaBlock,

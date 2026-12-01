@@ -105,7 +105,8 @@
   --chart-4: #456b3f;
   --chart-5: #7fdcb2;
   --radius: 0.75rem;
-  --section-gap: clamp(3.5rem, 6.2vw, 5.6rem);
+  /* The theme keeps ~88-90px between sections on every screen width. */
+  --section-gap: 5.6rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #33403f;
   --sidebar-primary: #507b49;

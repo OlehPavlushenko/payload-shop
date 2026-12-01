@@ -25,7 +25,7 @@ const VALUED = ['--ref', '--base', '--widths', '--out', '--password', '--only']
 const pairs = args
   .filter((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1]))
   .map((a) => a.replace(/[A-Za-z]:\/.*?\/Git(?=\/|$)/g, ''))
-  .map((a) => a.split('='))
+  .map((a) => a.split(/=(.*)/s).slice(0, 2))
 if (!pairs.length) pairs.push(['/', '/'])
 
 const ref = opt('--ref', 'https://bioharmony-demo.myshopify.com')

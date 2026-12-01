@@ -1,0 +1,29 @@
+{
+  "_comment": "BioHarmony demo theme videos (shopify://files/videos/<file> in the theme JSON) → their MP4 (720p) and poster on the store CDN. Shopify serves uploaded videos under hashed URLs the Admin API export doesn't include; read from the storefront's <video> tags. Used by scripts/lib/theme-pages.ts.",
+  "videos": {
+    "brand-choicephyto.mp4": {
+      "mp4": "https://bioharmony-demo.myshopify.com/cdn/shop/videos/c/vp/7a06524be28e4cc6ba03ab9dd683c89a/7a06524be28e4cc6ba03ab9dd683c89a.HD-720p-1.6Mbps-103134193.mp4",
+      "poster": "https://bioharmony-demo.myshopify.com/cdn/shop/files/preview_images/7a06524be28e4cc6ba03ab9dd683c89a.thumbnail.0000000000.jpg"
+    },
+    "brand-greenmax.mp4": {
+      "mp4": "https://bioharmony-demo.myshopify.com/cdn/shop/videos/c/vp/97a06b4a85f34390918002bd8390214c/97a06b4a85f34390918002bd8390214c.HD-720p-1.6Mbps-103134205.mp4",
+      "poster": "https://bioharmony-demo.myshopify.com/cdn/shop/files/preview_images/97a06b4a85f34390918002bd8390214c.thumbnail.0000000000.jpg"
+    },
+    "brand-izha.mp4": {
+      "mp4": "https://bioharmony-demo.myshopify.com/cdn/shop/videos/c/vp/c34ee604e3a34969994e56cb8c1c9a73/c34ee604e3a34969994e56cb8c1c9a73.HD-720p-1.6Mbps-103134237.mp4",
+      "poster": "https://bioharmony-demo.myshopify.com/cdn/shop/files/preview_images/c34ee604e3a34969994e56cb8c1c9a73.thumbnail.0000000000.jpg"
+    },
+    "brand-prohealthy.mp4": {
+      "mp4": "https://bioharmony-demo.myshopify.com/cdn/shop/videos/c/vp/825dddc471094708a002a15ce754c5d4/825dddc471094708a002a15ce754c5d4.HD-720p-1.6Mbps-103134231.mp4",
+      "poster": "https://bioharmony-demo.myshopify.com/cdn/shop/files/preview_images/825dddc471094708a002a15ce754c5d4.thumbnail.0000000000.jpg"
+    },
+    "brand-wm.mp4": {
+      "mp4": "https://bioharmony-demo.myshopify.com/cdn/shop/videos/c/vp/57269c5b48d14f6ca8ef924b5c2e8fda/57269c5b48d14f6ca8ef924b5c2e8fda.HD-720p-1.6Mbps-103134217.mp4",
+      "poster": "https://bioharmony-demo.myshopify.com/cdn/shop/files/preview_images/57269c5b48d14f6ca8ef924b5c2e8fda.thumbnail.0000000000.jpg"
+    },
+    "brand-biox.mp4": {
+      "mp4": "https://bioharmony-demo.myshopify.com/cdn/shop/videos/c/vp/fee6465d22024dd5987ac111136343de/fee6465d22024dd5987ac111136343de.HD-720p-1.6Mbps-103134175.mp4",
+      "poster": "https://bioharmony-demo.myshopify.com/cdn/shop/files/preview_images/fee6465d22024dd5987ac111136343de.thumbnail.0000000000.jpg"
+    }
+  }
+}

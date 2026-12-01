@@ -34,6 +34,7 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
       slug: true,
       gallery: true,
       priceInUAH: true,
+      compareAtPriceInUAH: true,
       enableVariants: true,
       inventory: true,
       categories: true,

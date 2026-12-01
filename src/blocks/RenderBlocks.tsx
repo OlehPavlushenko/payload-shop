@@ -1,27 +1,39 @@
-// Renders a page's `layout` blocks by blockType. The storefront section blocks (hero slider, trust bar,
-// category tiles, product lists, brands, features, category list, posts, FAQ) set their own spacing and
-// full-width bands; the template's older blocks get the usual vertical margin.
+// Renders a page's (or a category's) `layout` blocks by blockType. The storefront section blocks (page
+// header, hero slider, trust bar, category tiles, product lists, brands, features, image + text, stats,
+// timeline, promo grid, text, reviews, contact, category list/index, posts, FAQ) get the theme's section
+// rhythm (.sec, or a band with the block's `background`); the template's older blocks get a plain margin.
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { BrandsBlock } from '@/blocks/Brands/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { CarouselBlock } from '@/blocks/Carousel/Component'
 import { CategoryListBlock } from '@/blocks/CategoryList/Component'
+import { CategoryIndexBlock } from '@/blocks/CategoryIndex/Component'
 import { CategoryTilesBlock } from '@/blocks/CategoryTiles/Component'
+import { ContactBlock } from '@/blocks/Contact/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
 import { FaqBlock } from '@/blocks/Faq/Component'
 import { FormBlock } from '@/blocks/Form/Component'
 import { HeroSliderBlock } from '@/blocks/HeroSlider/Component'
 import { ImageFeaturesBlock } from '@/blocks/ImageFeatures/Component'
+import { ImageTextBlock } from '@/blocks/ImageText/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
+import { PageHeaderBlock } from '@/blocks/PageHeader/Component'
 import { PostsListBlock } from '@/blocks/PostsList/Component'
 import { ProductListBlock } from '@/blocks/ProductList/Component'
+import { PromoGridBlock } from '@/blocks/PromoGrid/Component'
+import { ReviewsWallBlock } from '@/blocks/ReviewsWall/Component'
+import { RichTextSection } from '@/blocks/RichTextBlock/Component'
+import { StatsBlock } from '@/blocks/Stats/Component'
+import { TimelineBlock } from '@/blocks/Timeline/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
 import { TrustBarBlock } from '@/blocks/TrustBar/Component'
 import { toKebabCase } from '@/utilities/toKebabCase'
+
+import { sectionBackgroundClass } from './shared/background'
 import React, { Fragment } from 'react'
 
-import type { Page } from '../payload-types'
+import type { Category, Page } from '../payload-types'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -44,21 +56,40 @@ const sectionComponents = {
   categoryList: CategoryListBlock,
   postsList: PostsListBlock,
   faq: FaqBlock,
+  pageHeader: PageHeaderBlock,
+  stats: StatsBlock,
+  timeline: TimelineBlock,
+  promoGrid: PromoGridBlock,
+  richTextBlock: RichTextSection,
+  reviewsWall: ReviewsWallBlock,
+  imageText: ImageTextBlock,
+  contact: ContactBlock,
+  categoryIndex: CategoryIndexBlock,
 }
+
+type AnyBlock = Page['layout'][0] | NonNullable<Category['layout']>[0]
 
 // Spacing like the Loyalty theme (globals.css .sec): flush blocks sit edge to edge (hero slider, trust bar),
 // bands have their own background and padding on both sides, the rest get the section gap below.
-function sectionClass(block: Page['layout'][0]): string {
-  if (block.blockType === 'heroSlider' || block.blockType === 'trustBar') return 'sec sec--flush'
+function sectionClass(block: AnyBlock): string {
+  if (block.blockType === 'heroSlider' || block.blockType === 'trustBar' || block.blockType === 'pageHeader')
+    return 'sec sec--flush'
+  // Image + text on phones: the media sits edge to edge at the top of its section (no gap above).
+  const phoneFlush = block.blockType === 'imageText' ? ' max-md:pt-0!' : ''
+  const band = 'background' in block ? sectionBackgroundClass(block.background) : null
+  if (band) return band + phoneFlush
+  if (phoneFlush) return 'sec' + phoneFlush
   if (block.blockType === 'productList' && 'layout' in block && block.layout === 'banner')
     return 'sec sec--band bg-secondary'
   return 'sec'
 }
 
 export const RenderBlocks: React.FC<{
-  blocks: Page['layout'][0][]
+  blocks: AnyBlock[]
+  /** The page's title: the page header block's h1 when its own heading is empty. */
+  pageTitle?: string
 }> = (props) => {
-  const { blocks } = props
+  const { blocks, pageTitle } = props
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
@@ -79,7 +110,7 @@ export const RenderBlocks: React.FC<{
               >
                 {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                 {/* @ts-ignore - each component takes its own block type */}
-                <Section {...block} />
+                <Section {...block} pageTitle={pageTitle} />
               </div>
             )
           }

@@ -1,0 +1,55 @@
+// Rich text block config (the theme's rich-text section): a heading and paragraphs (blank line between
+// them, **bold**), left or centered, regular or small, optionally collapsed to a few lines with
+// «Читати далі». Admin labels in Ukrainian; rendered by ./Component.tsx.
+import type { Block } from 'payload'
+
+import { backgroundField } from '../shared/background'
+
+export const RichTextBlock: Block = {
+  slug: 'richTextBlock',
+  interfaceName: 'RichTextSectionBlock',
+  labels: { singular: 'Текст', plural: 'Тексти' },
+  fields: [
+    { name: 'heading', type: 'text', label: 'Заголовок' },
+    {
+      name: 'text',
+      type: 'textarea',
+      label: 'Текст',
+      admin: { description: 'Абзаци розділяйте порожнім рядком; **жирний**.' },
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'alignment',
+          type: 'select',
+          label: 'Вирівнювання',
+          defaultValue: 'left',
+          options: [
+            { label: 'Ліворуч', value: 'left' },
+            { label: 'По центру', value: 'center' },
+          ],
+          admin: { width: '33%' },
+        },
+        {
+          name: 'size',
+          type: 'select',
+          label: 'Розмір тексту',
+          defaultValue: 'regular',
+          options: [
+            { label: 'Звичайний', value: 'regular' },
+            { label: 'Дрібний', value: 'small' },
+          ],
+          admin: { width: '33%' },
+        },
+        {
+          name: 'collapse',
+          type: 'checkbox',
+          label: 'Згорнути («Читати далі»)',
+          admin: { width: '34%' },
+        },
+      ],
+    },
+    backgroundField,
+  ],
+}

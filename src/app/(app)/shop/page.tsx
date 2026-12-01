@@ -1,34 +1,66 @@
-// Shop page (all products, a category via ?category=<slug>, or search via ?q=): light-green title band with
-// breadcrumbs and category chips, a toolbar with the product count and sort, a grid of ProductCards
-// (2/3/4 columns) and page links (24 per page). Uses the Payload Local API; published products only.
+// Shop / category page like the theme's templates/collection.json: all products, a category via
+// ?category=<slug>, or search via ?q=.
+// - Page header band: breadcrumbs (Головна / Категорії / title), h1, the category's short description.
+// - A category's own layout (Categories.layout, e.g. brand pages): its blocks above the «Товари категорії»
+//   marker show above the grid, the rest below; the marker sets the page size and the density toggle.
+// - The grid: «N товарів», sort, density toggle, ProductCards (4 / 3 / 2 columns), «Завантажити ще» (16 at a
+//   time: ?page=N shows pages 1..N).
+// - Filters (components/layout/search/CatalogFilters, lib/productFilters): a drawer with price, stock, brand
+//   (not on a brand's own page), form, purpose and features; counts come from the category's products.
+// - Under it (categories without their own layout): the SEO text collapsed with «Читати далі» and «Варто
+//   знати» (the category's FAQ, else the theme's default questions) on a green band.
+// Uses the Payload Local API (published products only), blocks/RenderBlocks and components/layout/search.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getPayload, type Where } from 'payload'
 import React from 'react'
 
-import { SortSelect } from '@/components/layout/search/SortSelect'
+import { FaqBlock } from '@/blocks/Faq/Component'
+import { PageHeaderBand } from '@/blocks/PageHeader/Component'
+import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { Paragraphs } from '@/blocks/shared/Paragraphs'
+import { ReadMore } from '@/blocks/shared/ReadMore'
+import { CatalogResults } from '@/components/layout/search/CatalogResults'
+import { LoadMore } from '@/components/layout/search/LoadMore'
+import { CatalogFilters, type FacetProduct } from '@/components/layout/search/CatalogFilters'
+import { findSort } from '@/components/layout/search/sortOptions'
 import { ProductCard } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
-import { sorting } from '@/lib/constants'
 import { pluralUk } from '@/lib/plural'
-import { cn } from '@/utilities/cn'
+import { activeFilterCount, BRAND_CATEGORIES, filtersWhere, readFilters } from '@/lib/productFilters'
+import type { Category } from '@/payload-types'
 
-const PER_PAGE = 24
+const PER_PAGE = 16
+const CARD_SIZES = '(min-width: 1024px) calc((100vw - 10rem) / 4), (min-width: 768px) 33vw, calc((100vw - 4rem) / 2)'
+
+// The theme's collection FAQ (templates/collection.json), for categories without questions of their own.
+const DEFAULT_FAQ = [
+  {
+    question: 'Як обрати програму?',
+    answer: 'Напишіть нам: консультант підбере продукти під вашу мету — детокс, імунітет, вага чи догляд.',
+  },
+  {
+    question: 'Скільки триває доставка?',
+    answer: 'Зазвичай 1–3 робочі дні по Україні. Після відправлення надішлемо SMS з номером ТТН.',
+  },
+  { question: 'Чи можна повернути товар?', answer: 'Так, протягом 14 днів, якщо товар не використовувався.' },
+]
 
 type SearchParams = { [key: string]: string | string[] | undefined }
 type Props = { searchParams: Promise<SearchParams> }
+type Block = NonNullable<Category['layout']>[number]
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined)
 
-async function findCategory(slug: string | undefined) {
+async function findCategory(slug: string | undefined): Promise<Category | null> {
   if (!slug) return null
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
     collection: 'categories',
     where: { slug: { equals: slug } },
     limit: 1,
-    select: { title: true, slug: true },
+    depth: 1,
   })
   return docs[0] ?? null
 }
@@ -38,47 +70,86 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const category = await findCategory(one(params.category))
   const q = one(params.q)
   return {
-    title: category?.title ?? (q ? `Пошук: ${q}` : 'Усі товари'),
-    description: category
-      ? `${category.title}: натуральні продукти з доставкою по Україні.`
-      : 'Каталог натуральних продуктів для здоров’я, краси й дому.',
+    title: category?.title ?? (q ? `Пошук: ${q}` : 'Товари'),
+    description:
+      category?.description ||
+      (category
+        ? `${category.title}: натуральні продукти з доставкою по Україні.`
+        : 'Каталог натуральних продуктів для здоров’я, краси й дому.'),
   }
 }
 
 export default async function ShopPage({ searchParams }: Props) {
   const params = await searchParams
   const q = one(params.q)?.trim()
-  const sort = sorting.some((s) => s.slug === one(params.sort)) ? one(params.sort)! : 'title'
-  const page = Math.max(1, Number(one(params.page)) || 1)
+  const sort = findSort(one(params.sort))
+  const page = Math.max(1, Math.min(50, Number(one(params.page)) || 1))
   const categorySlug = one(params.category)
+  const category = await findCategory(categorySlug)
+
+  // The category's own layout split around the grid marker (no marker: all blocks above the grid).
+  const layout = (category?.layout ?? []) as Block[]
+  const markerAt = layout.findIndex((b) => b.blockType === 'catalogGrid')
+  const marker = markerAt > -1 ? (layout[markerAt] as Extract<Block, { blockType: 'catalogGrid' }>) : null
+  const above = markerAt > -1 ? layout.slice(0, markerAt) : layout
+  const below = markerAt > -1 ? layout.slice(markerAt + 1) : []
+  const perPage = marker?.perPage || PER_PAGE
+  const showDensity = marker ? marker.density !== false : true
+
+  const base: Where[] = [
+    { _status: { equals: 'published' } },
+    ...(q ? [{ or: [{ title: { like: q } }, { description: { like: q } }] }] : []),
+    ...(categorySlug ? [{ categories: { contains: category?.id ?? -1 } }] : []),
+  ]
 
   const payload = await getPayload({ config: configPromise })
-  const [category, { docs: categories }] = await Promise.all([
-    findCategory(categorySlug),
+  const selection = readFilters(params)
+  const isBrandPage = !!categorySlug && BRAND_CATEGORIES.includes(categorySlug)
+  const [{ docs: brandDocs }, { docs: scope }] = await Promise.all([
     payload.find({
       collection: 'categories',
+      where: { slug: { in: BRAND_CATEGORIES } },
       pagination: false,
-      sort: 'title',
       select: { title: true, slug: true },
     }),
+    // Every product of this category / search, for the filter counts and the price range.
+    payload.find({
+      collection: 'products',
+      draft: false,
+      overrideAccess: false,
+      depth: 0,
+      pagination: false,
+      where: { and: base },
+      select: { form: true, purpose: true, features: true, categories: true, priceInUAH: true, enableVariants: true, inventory: true },
+    }),
   ])
-
-  const where: Where = {
-    and: [
-      { _status: { equals: 'published' } },
-      ...(q ? [{ or: [{ title: { like: q } }, { description: { like: q } }] }] : []),
-      ...(categorySlug ? [{ categories: { contains: category?.id ?? -1 } }] : []),
-    ],
-  }
+  const brandIds = Object.fromEntries(brandDocs.map((b) => [b.slug, b.id]))
+  const brandSlugById = new Map(brandDocs.map((b) => [b.id, b.slug ?? '']))
+  const facetProducts: FacetProduct[] = scope.map((p) => ({
+    form: p.form ?? null,
+    purpose: (p.purpose ?? []) as string[],
+    features: (p.features ?? []) as string[],
+    brands: (p.categories ?? [])
+      .map((c) => brandSlugById.get(typeof c === 'object' ? c.id : c))
+      .filter((b): b is string => !!b),
+    price: p.priceInUAH != null ? Math.round(p.priceInUAH / 100) : null,
+    available: !!p.enableVariants || (p.inventory ?? 0) > 0,
+  }))
+  const brandOptions = BRAND_CATEGORIES.flatMap((slug) => {
+    const b = brandDocs.find((d) => d.slug === slug)
+    return b ? [{ value: slug, label: b.title }] : []
+  })
+  const filtering = activeFilterCount(selection) > 0
+  const where: Where = { and: [...base, ...filtersWhere(selection, brandIds)] }
 
   const products = await payload.find({
     collection: 'products',
     draft: false,
     overrideAccess: false,
     depth: 1,
-    limit: PER_PAGE,
-    page,
-    sort,
+    limit: perPage * page,
+    page: 1,
+    sort: [sort.sort, 'id'],
     where,
     select: {
       title: true,
@@ -86,15 +157,19 @@ export default async function ShopPage({ searchParams }: Props) {
       gallery: true,
       categories: true,
       priceInUAH: true,
+      compareAtPriceInUAH: true,
       enableVariants: true,
       inventory: true,
     },
   })
 
-  const title = category?.title ?? (q ? `Пошук: «${q}»` : 'Усі товари')
+  const title = category?.title ?? (q ? `Пошук: «${q}»` : 'Товари')
   const linkWith = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams()
-    for (const [k, v] of Object.entries(params)) if (typeof v === 'string') next.set(k, v)
+    for (const [k, v] of Object.entries(params)) {
+      if (typeof v === 'string') next.set(k, v)
+      else if (Array.isArray(v)) for (const x of v) next.append(k, x)
+    }
     for (const [k, v] of Object.entries(changes)) {
       if (v === null) next.delete(k)
       else next.set(k, v)
@@ -103,134 +178,94 @@ export default async function ShopPage({ searchParams }: Props) {
     return qs ? `/shop?${qs}` : '/shop'
   }
 
-  const chip = (active: boolean) =>
-    cn(
-      'inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-sm whitespace-nowrap transition-colors',
-      active
-        ? 'border-primary bg-primary text-primary-foreground'
-        : 'border-border bg-card text-heading hover:border-primary hover:text-primary',
-    )
+  const total = products.totalDocs
+  const shown = products.docs.length
+  const ownLayout = layout.length > 0
+  const faq = category?.faq?.length ? category.faq : ownLayout ? [] : DEFAULT_FAQ
 
   return (
     <>
-      <section className="bg-secondary">
-        <div className="container pt-8 pb-6 md:pt-12 md:pb-8">
-          <nav aria-label="Хлібні крихти" className="text-sm text-muted-foreground">
-            <ol className="flex flex-wrap items-center gap-1.5">
-              <li>
-                <Link className="hover:text-heading" href="/">
-                  Головна
-                </Link>
-              </li>
-              <li aria-hidden>/</li>
-              {category || q ? (
-                <>
-                  <li>
-                    <Link className="hover:text-heading" href="/shop">
-                      Магазин
-                    </Link>
-                  </li>
-                  <li aria-hidden>/</li>
-                  <li aria-current="page" className="text-heading">
-                    {category?.title ?? 'Пошук'}
-                  </li>
-                </>
-              ) : (
-                <li aria-current="page" className="text-heading">
-                  Магазин
+      <div className="sec sec--flush" data-section="page-header">
+        <PageHeaderBand
+          crumbs={q && !category ? [{ label: 'Товари', href: '/shop' }] : [{ label: 'Категорії', href: '/categories' }]}
+          heading={title}
+          text={category?.description}
+        />
+      </div>
+
+      {above.length > 0 && <RenderBlocks blocks={above} />}
+
+      <div className="sec" data-section="catalog">
+        <div className="container">
+          {scope.length > 0 ? (
+            <CatalogResults
+              filters={<CatalogFilters brands={brandOptions} hideBrand={isBrandPage} products={facetProducts} />}
+              countLabel={`${total} ${pluralUk(total, ['товар', 'товари', 'товарів'])}`}
+              more={
+                shown < total ? (
+                  <LoadMore href={linkWith({ page: String(page + 1) })} shown={shown} total={total} />
+                ) : null
+              }
+              showDensity={showDensity}
+            >
+              {products.docs.map((product, i) => (
+                <li key={product.id}>
+                  <ProductCard priority={i < 4} product={product} sizes={CARD_SIZES} />
+                </li>
+              ))}
+              {shown === 0 && filtering && (
+                <li className="col-span-full flex flex-col items-center rounded-[var(--radius)] border border-dashed px-6 py-16 text-center">
+                  <p className="text-lg font-semibold text-heading">За цими фільтрами товарів немає</p>
+                  <p className="mt-2 text-muted-foreground">Приберіть частину фільтрів або почніть спочатку.</p>
+                  <Button asChild className="mt-6" variant="outline">
+                    <Link href={categorySlug ? `/shop?category=${categorySlug}` : '/shop'}>Очистити фільтри</Link>
+                  </Button>
                 </li>
               )}
-            </ol>
-          </nav>
-          <h1 className="mt-4 text-3xl leading-[1.1] md:text-5xl md:leading-[1.1]">{title}</h1>
-
-          <nav
-            aria-label="Категорії"
-            className="-mx-4 mt-6 overflow-x-auto px-4 [scrollbar-width:thin] md:-mx-8 md:px-8"
-          >
-            <ul className="flex gap-2 pb-1">
-              <li>
-                <Link
-                  className={chip(!categorySlug)}
-                  href={linkWith({ category: null, page: null })}
-                >
-                  Усі
-                </Link>
-              </li>
-              {/* The chosen category goes first so it is always in view; the rest keep alphabetical order. */}
-              {[
-                ...categories.filter((c) => c.slug === categorySlug),
-                ...categories.filter((c) => c.slug !== categorySlug),
-              ].map((c) => (
-                <li key={c.id}>
-                  <Link
-                    aria-current={c.slug === categorySlug ? 'page' : undefined}
-                    className={chip(c.slug === categorySlug)}
-                    href={linkWith({ category: c.slug, page: null })}
-                  >
-                    {c.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+            </CatalogResults>
+          ) : (
+            <div className="flex flex-col items-center rounded-[var(--radius)] border border-dashed px-6 py-16 text-center">
+              <p className="text-lg font-semibold text-heading">
+                {q ? `За запитом «${q}» нічого не знайдено` : 'У цій категорії поки немає товарів'}
+              </p>
+              <p className="mt-2 text-muted-foreground">Спробуйте інший запит або перегляньте весь каталог.</p>
+              <Button asChild className="mt-6">
+                <Link href="/shop">Усі товари</Link>
+              </Button>
+            </div>
+          )}
         </div>
-      </section>
-
-      <div className="container py-8 md:py-10">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground">
-            {products.totalDocs} {pluralUk(products.totalDocs, ['товар', 'товари', 'товарів'])}
-          </p>
-          <SortSelect />
-        </div>
-
-        {products.docs.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
-            {products.docs.map((product, i) => (
-              <li key={product.id}>
-                <ProductCard priority={i < 4} product={product} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="flex flex-col items-center rounded-[var(--radius)] border bg-card px-6 py-16 text-center">
-            <p className="text-lg font-semibold text-heading">
-              {q ? `За запитом «${q}» нічого не знайдено` : 'У цій категорії поки немає товарів'}
-            </p>
-            <p className="mt-2 text-muted-foreground">
-              Спробуйте інший запит або перегляньте весь каталог.
-            </p>
-            <Button asChild className="mt-6">
-              <Link href="/shop">Усі товари</Link>
-            </Button>
-          </div>
-        )}
-
-        {products.totalPages > 1 && (
-          <nav aria-label="Сторінки" className="mt-12 flex justify-center">
-            <ul className="flex flex-wrap items-center gap-2">
-              {Array.from({ length: products.totalPages }, (_, i) => i + 1).map((n) => (
-                <li key={n}>
-                  <Link
-                    aria-current={n === products.page ? 'page' : undefined}
-                    aria-label={`Сторінка ${n}`}
-                    className={cn(
-                      'flex size-10 items-center justify-center rounded-[var(--radius)] border text-sm font-semibold transition-colors',
-                      n === products.page
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'bg-card text-heading hover:border-primary hover:text-primary',
-                    )}
-                    href={linkWith({ page: n === 1 ? null : String(n) })}
-                  >
-                    {n}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
       </div>
+
+      {below.length > 0 && <RenderBlocks blocks={below} />}
+
+      {category?.seoText && (
+        <div className="sec" data-section="seo">
+          <div className="container">
+            <div className="mx-auto max-w-[72ch] text-center">
+              <ReadMore center>
+                <Paragraphs className="space-y-3 text-sm leading-5 text-muted-foreground" text={category.seoText} />
+              </ReadMore>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {faq.length > 0 && (
+        <div className="sec sec--band bg-secondary" data-section="faq">
+          <FaqBlock
+            blockType="faq"
+            buttonLabel="Контакти"
+            buttonUrl="/contact"
+            eyebrow="FAQ"
+            heading="Варто знати"
+            layout="split"
+            openFirst
+            questions={faq.map((f, i) => ({ id: String(i), question: f.question, answer: f.answer }))}
+            text="Відповіді на запитання, які ставлять найчастіше."
+          />
+        </div>
+      )}
     </>
   )
 }

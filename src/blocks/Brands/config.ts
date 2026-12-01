@@ -1,4 +1,5 @@
-// Brands block config: a row of brand logos with links. Admin labels in Ukrainian; rendered by ./Component.tsx.
+// Brands block config: a row of brand logos with links (6 or 3 per row; muted = grey until hovered).
+// Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
 
 export const Brands: Block = {
@@ -12,6 +13,23 @@ export const Brands: Block = {
         { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '40%' } },
         { name: 'linkLabel', type: 'text', label: 'Текст посилання', admin: { width: '30%' } },
         { name: 'linkUrl', type: 'text', label: 'Посилання', admin: { width: '30%' } },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'columns',
+          type: 'select',
+          label: 'У ряд',
+          defaultValue: '6',
+          options: [
+            { label: '6 логотипів', value: '6' },
+            { label: '3 логотипи (великі)', value: '3' },
+          ],
+          admin: { width: '50%' },
+        },
+        { name: 'muted', type: 'checkbox', label: 'Сірі логотипи (кольорові при наведенні)', admin: { width: '50%' } },
       ],
     },
     {

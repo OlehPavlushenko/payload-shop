@@ -1,58 +1,30 @@
 <!-- What the BioHarmony Shopify store (Loyalty theme, d:\MyNewWork\bioharmony\loyalty-theme) has that this
-     shop doesn't yet, from a section-by-section inventory of the theme (2026-12-01). Tick items off as they land. -->
+     shop doesn't yet. First inventory 2026-12-01; updated 2026-12-02 after the parity round. -->
 
-# BioHarmony parity: what is still missing
+# BioHarmony parity: status
 
 Check visually with `node scripts/compare.mjs "<shopify path>=<our path>"` (desktop + phone, pairs of section shots).
 
-## Data (all readable with the current Shopify app scopes)
+## Done (2026-12-02)
 
-- [ ] Export + import product metafields `bioharmony.landing` (JSON: subtitle, volume, purpose, benefits, usage,
-      actives, composition, results, free_from, cautions, tips, storage, source) — 55 products.
-- [ ] Export + import `bioharmony.faq` (list of `bh_faq` metaobjects: question, answer) — 60 products.
-- [ ] Compare-at prices (sale price + «−35%» badge), SKU.
-- [ ] Category image/description; brand categories (choice-phyto, green-max, dobra-izha, pro-healthy, white-mandarin, biox).
+- Data: product landing + FAQ (metafields), compare-at prices, SKU, category images, discount codes, spin prizes.
+- Product page: landing, FAQ, sale prices, «Часто купують разом», «Ви переглядали», zoom, pill buy bar, low stock.
+- Shop/collections: page header, toolbar (sort, density), 16 + «Завантажити ще», SEO text, «Варто знати»,
+  brand pages (story video, promo grid, other brands), /brands, /categories; filters (price, stock, brand,
+  form, purpose, features — fields of our own, filled by the import).
+- Cart drawer: free-shipping bar, upsell, savings, promo code (Discounts collection, /api/discounts/validate).
+- Global: search panel + /search with filters, sticky header, promo popup, spin wheel, cookie banner,
+  wishlist, 404.
+- Blog: header with search, topics, featured post, «Завантажити ще»; article with TOC, share, «Читайте також».
+- Info pages: about-us, delivery-and-payment, contact (form), faqs, certificates, choice, production, uniq,
+  reviews-about-us.
 
-## Product page
+## Still different / not done
 
-- [ ] `bh-product-landing`: subtitle + volume chip under the title; «Чому обирають» (purpose, benefits beside photo 2),
-      «Як приймати / Як використовувати» numbered steps, «Що всередині» ingredient cards (6 + «Показати всі»),
-      cards Склад / Важливо знати / Результат / Не містить / Поради, source note.
-- [ ] Product FAQ «Питання та відповіді» (split layout) + FAQPage JSON-LD.
-- [ ] «Часто купують разом» (checkboxes, running total, add all).
-- [ ] «Більше — вигідніше» quantity breaks (1 / 2 −10% / 3 −15%) for bundle products.
-- [ ] «Ви переглядали» (recently viewed, localStorage).
-- [ ] Zoom lightbox; desktop floating sticky bar; low stock «Лише N» at 5; notify-me when sold out.
-
-## Shop / collections
-
-- [ ] Brand pages (story with video, grid, 3-photo promo grid, «Інші бренди»), /brands page.
-- [ ] Collection SEO text (collapsed, «Читати далі») and «Варто знати» FAQ under the grid.
-- [ ] Search results page (query h1, chips before search, filters sidebar, «Популярне зараз» when empty).
-- [ ] «Load more» + 16 per page, grid density toggle.
-
-## Cart
-
-- [ ] Drawer: upsell slider (5 fixed products), promo code field, «after add» notification popup.
-- [ ] One-page checkout (Nova Poshta / Ukrposhta / Meest, WayForPay / cash on delivery / transfer, draft autosave) — step 4.
-- [ ] Thank-you / order status page.
-
-## Global UI
-
-- [ ] Search panel (full-width top sheet: popular terms, quick links, «Часто купують», categories; live results while typing).
-- [ ] Promo popup (−10%, code PRIVIT10) and spin wheel (alternating, 7-day frequency, not on cart).
-- [ ] Cookie banner (accept / decline / preferences) + «Налаштування cookie» footer link.
-- [ ] Sticky header on scroll up; wishlist (heart on cards, /wishlist); quick view.
-- [ ] 404 with search, two buttons and «Популярне зараз».
-
-## Blog
-
-- [ ] Blog: page header with search, tag chips, large newest post, «load more».
-- [ ] Article: breadcrumbs, tags, reading time, table of contents, share links, related articles.
-
-## Info pages (Shopify bodies are empty; content is in the page.* templates)
-
-New blocks needed: page header band, stats, timeline, promo grid, rich text, reviews wall, image + text split
-(image or video), FAQ stacked, contact (contacts + form).
-- [ ] about-us, delivery-and-payment, contact, faqs, certificates, choice, production, uniq, reviews-about-us.
-- Note: the theme says free shipping from 2 500 ₴ in most places but 1000 ₴ on about-us/delivery/contact/faqs — use 2 500.
+- [ ] Checkout (Nova Poshta / Ukrposhta / Meest, WayForPay / cash on delivery / transfer, draft autosave,
+      discount applied to the payment, usage counted) and the thank-you page — step 4.
+- [ ] «Більше — вигідніше» quantity breaks (no product has `bundle_offer` in Shopify; needs checkout pricing).
+- [ ] Collection «Найвідповідніші» order = Shopify's manual collection order (not exported yet; we use import order).
+- [ ] Products in articles (`theme.products` metafield — no data), quick view, compare (off in the theme).
+- [ ] Blog topics: Shopify articles have no tags.
+- [ ] Reviews (Judge.me) — the store has none.

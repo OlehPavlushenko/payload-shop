@@ -1,6 +1,10 @@
-// CMS page route (/ and /<slug>): loads a published page (drafts in preview) and renders its hero and layout blocks; uses the Payload Local API.
+// CMS page route (/ and /<slug>): loads a published page (drafts in preview) and renders its hero and layout
+// blocks. Info pages open with the theme's page header band: their own pageHeader block, or — for pages with a
+// low-impact hero (imported Shopify pages with text) — a band with the page title in place of the hero.
+// Uses the Payload Local API.
 import type { Metadata } from 'next'
 
+import { PageHeaderBand } from '@/blocks/PageHeader/Component'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -63,13 +67,28 @@ export default async function Page({ params }: Args) {
   const { hero, layout } = page
   // The home page opens with the hero slider, which sets its own top spacing.
   const startsWithSlider = (!hero?.type || hero.type === 'none') && layout?.[0]?.blockType === 'heroSlider'
+  const startsWithHeader = (!hero?.type || hero.type === 'none') && layout?.[0]?.blockType === 'pageHeader'
+  const titleBand = hero?.type === 'lowImpact'
+
+  if (startsWithHeader || titleBand) {
+    return (
+      <article>
+        {titleBand && (
+          <div className="sec sec--flush" data-section="page-header">
+            <PageHeaderBand heading={page.title} />
+          </div>
+        )}
+        <RenderBlocks blocks={layout} pageTitle={page.title} />
+      </article>
+    )
+  }
 
   return (
     <article className={startsWithSlider ? 'pb-12' : 'pt-16 pb-24'}>
       {/* The home page's slides use h2; give the page one h1 (the shop name) for screen readers and SEO. */}
       {slug === 'home' && <h1 className="sr-only">{process.env.SITE_NAME || page.title}</h1>}
       <RenderHero {...hero} />
-      <RenderBlocks blocks={layout} />
+      <RenderBlocks blocks={layout} pageTitle={page.title} />
     </article>
   )
 }

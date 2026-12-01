@@ -1,0 +1,72 @@
+// Image + text block (the theme's image-text, split): a rounded photo or muted looping video (the photo is
+// its poster) on one side — narrow, half or wide — eyebrow, heading, paragraphs and an outline button on the
+// other, vertically centered. Phones: the media edge to edge above the text. Uses components/Media,
+// components/ui/button and ../shared (BackgroundVideo, Paragraphs, SectionIntro).
+import { ArrowRight } from 'lucide-react'
+import Link from 'next/link'
+import React from 'react'
+
+import { Media } from '@/components/Media'
+import { Button } from '@/components/ui/button'
+import type { ImageTextBlock as Props, Media as MediaDoc } from '@/payload-types'
+import { cn } from '@/utilities/cn'
+
+import { BackgroundVideo } from '../shared/BackgroundVideo'
+import { Paragraphs } from '../shared/Paragraphs'
+import { Eyebrow } from '../shared/SectionIntro'
+
+const ratios: Record<string, string> = { '1': 'aspect-square', '4/3': 'aspect-[4/3]', '4/5': 'aspect-[4/5]' }
+const columns = {
+  small: { left: 'md:grid-cols-[2fr_3fr]', right: 'md:grid-cols-[3fr_2fr]', sizes: '40vw' },
+  medium: { left: 'md:grid-cols-2', right: 'md:grid-cols-2', sizes: '50vw' },
+  large: { left: 'md:grid-cols-[3fr_2fr]', right: 'md:grid-cols-[2fr_3fr]', sizes: '60vw' },
+}
+
+const doc = (m: unknown): MediaDoc | null => (m && typeof m === 'object' ? (m as MediaDoc) : null)
+
+export const ImageTextBlock: React.FC<Props> = (props) => {
+  const { image, video, imagePosition, imageWidth, ratio, eyebrow, heading, text, buttonLabel, buttonUrl } = props
+  const img = doc(image)
+  const vid = doc(video)
+  const right = imagePosition === 'right'
+  const col = columns[imageWidth ?? 'medium'] ?? columns.medium
+
+  return (
+    <section className="container">
+      <div className={cn('grid items-center gap-8 md:gap-12', right ? col.right : col.left)}>
+        {(img || vid) && (
+          <div
+            className={cn(
+              'relative -mx-[clamp(1rem,4vw,3rem)] max-h-[max(400px,82svh)] overflow-hidden bg-muted md:mx-0 md:rounded-[var(--radius)]',
+              ratios[ratio ?? '1'] ?? 'aspect-square',
+              right && 'md:order-2',
+            )}
+          >
+            {vid?.url ? (
+              <BackgroundVideo poster={img?.url ?? undefined} src={vid.url}>
+                {img && (
+                  <Media fill imgClassName="object-cover" resource={img} size={`(min-width: 768px) ${col.sizes}, 100vw`} />
+                )}
+              </BackgroundVideo>
+            ) : (
+              img && <Media fill imgClassName="object-cover" resource={img} size={`(min-width: 768px) ${col.sizes}, 100vw`} />
+            )}
+          </div>
+        )}
+        <div className="grid max-w-[520px] justify-items-start gap-4">
+          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+          {heading && <h2 className="text-[30px] leading-[1.1] text-heading md:text-[36px]">{heading}</h2>}
+          <Paragraphs className="space-y-4 text-base leading-6 text-foreground" text={text} />
+          {buttonLabel && buttonUrl && (
+            <Button asChild className="bg-transparent" variant="outline">
+              <Link href={buttonUrl}>
+                {buttonLabel}
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}

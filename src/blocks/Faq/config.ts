@@ -1,12 +1,37 @@
-// FAQ block config: eyebrow, heading, text and a button on one side, questions with answers (accordion) on
-// the other. Admin labels in Ukrainian; rendered by ./Component.tsx.
+// FAQ block config: eyebrow, heading, text and a button beside (split) or above (stacked, centered) the
+// questions with answers (accordion); the first may start open; optional band background. Admin labels in
+// Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
+
+import { backgroundField } from '../shared/background'
 
 export const Faq: Block = {
   slug: 'faq',
   interfaceName: 'FaqBlock',
   labels: { singular: 'Часті запитання', plural: 'Часті запитання' },
   fields: [
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'layout',
+          type: 'select',
+          label: 'Розкладка',
+          defaultValue: 'split',
+          options: [
+            { label: 'Поруч (текст ліворуч)', value: 'split' },
+            { label: 'Одна колонка по центру', value: 'stacked' },
+          ],
+          admin: { width: '50%' },
+        },
+        {
+          name: 'openFirst',
+          type: 'checkbox',
+          label: 'Перше питання відкрите',
+          admin: { width: '50%' },
+        },
+      ],
+    },
     { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
     { name: 'heading', type: 'text', label: 'Заголовок' },
     { name: 'text', type: 'textarea', label: 'Текст' },
@@ -27,5 +52,6 @@ export const Faq: Block = {
         { name: 'answer', type: 'textarea', label: 'Відповідь', required: true },
       ],
     },
+    backgroundField,
   ],
 }

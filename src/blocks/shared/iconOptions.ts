@@ -11,4 +11,5 @@ export const iconOptions = [
   { label: 'Галочка', value: 'check' },
   { label: 'Повернення', value: 'return' },
   { label: 'Сумка', value: 'bag' },
+  { label: 'Цінник', value: 'tag' },
 ]
