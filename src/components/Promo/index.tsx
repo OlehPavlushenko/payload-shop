@@ -1,0 +1,52 @@
+// Storefront overlays (mounted once in the root layout): the promo popup, the spin wheel and the cookie banner,
+// configured in the Promo global («Попапи, cookie, пошук»). Server component: reads the cached global and the
+// popup's products (card fields, cached with the global's tag), then hands them to the client components.
+// Uses the Payload Local API, next/cache and getCachedGlobal.
+import configPromise from '@payload-config'
+import { unstable_cache } from 'next/cache'
+import { getPayload } from 'payload'
+import React from 'react'
+
+import { CookieBanner } from '@/components/CookieBanner'
+import type { ProductCardData } from '@/components/ProductCard'
+import { cardSelect } from '@/components/SearchPanel/query'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+
+import { PromoPopup } from './PromoPopup'
+import { SpinWheel } from './SpinWheel'
+
+const popupProducts = (ids: number[]) =>
+  unstable_cache(
+    async () => {
+      if (!ids.length) return []
+      const payload = await getPayload({ config: configPromise })
+      const { docs } = await payload.find({
+        collection: 'products',
+        depth: 1,
+        pagination: false,
+        overrideAccess: false,
+        where: { and: [{ id: { in: ids } }, { _status: { equals: 'published' } }] },
+        select: cardSelect,
+      })
+      // Keep the order chosen in the admin.
+      return ids.map((id) => docs.find((d) => d.id === id)).filter(Boolean) as ProductCardData[]
+    },
+    ['promo-popup-products', ids.join(',')],
+    { tags: ['global_promo'], revalidate: 600 },
+  )()
+
+export async function Overlays() {
+  const promo = await getCachedGlobal('promo', 0)()
+  const ids = (promo.popup?.products ?? []).map((p) => (typeof p === 'object' ? p.id : p))
+  const products = promo.popup?.enabled ? await popupProducts(ids) : []
+
+  return (
+    <>
+      {promo.popup?.enabled && <PromoPopup products={products} settings={promo.popup} />}
+      {promo.wheel?.enabled && <SpinWheel settings={promo.wheel} />}
+      {promo.cookies?.enabled && (
+        <CookieBanner heading={promo.cookies.heading} text={promo.cookies.text} />
+      )}
+    </>
+  )
+}

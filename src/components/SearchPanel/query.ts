@@ -1,0 +1,50 @@
+// Server-side product search shared by the search panel's live results (/next/search) and the /search page:
+// builds the Payload `where` for a query (title in several letter cases, because SQLite LIKE ignores case
+// only for Latin letters, plus products of categories whose title matches), and the card fields to select.
+// Uses the Payload Local API types only.
+import type { Payload, Where } from 'payload'
+
+/** The fields components/ProductCard needs. */
+export const cardSelect = {
+  title: true,
+  slug: true,
+  gallery: true,
+  categories: true,
+  priceInUAH: true,
+  enableVariants: true,
+  inventory: true,
+} as const
+
+/** «колаген» → колаген, Колаген, КОЛАГЕН (and the text as typed). */
+export function caseVariants(q: string): string[] {
+  const lower = q.toLocaleLowerCase('uk')
+  const cap = lower.charAt(0).toLocaleUpperCase('uk') + lower.slice(1)
+  return [...new Set([q, lower, cap, q.toLocaleUpperCase('uk')])]
+}
+
+/** Categories whose title contains the query (any case). */
+export async function matchingCategories(payload: Payload, q: string, limit = 5) {
+  const { docs } = await payload.find({
+    collection: 'categories',
+    limit,
+    pagination: false,
+    where: { or: caseVariants(q).map((v) => ({ title: { like: v } })) },
+    select: { title: true, slug: true },
+  })
+  return docs
+}
+
+/** Published products whose title matches, or that are in one of `categoryIds`. */
+export function productWhere(q: string, categoryIds: (number | string)[]): Where {
+  return {
+    and: [
+      { _status: { equals: 'published' } },
+      {
+        or: [
+          ...caseVariants(q).map((v) => ({ title: { like: v } })),
+          ...(categoryIds.length ? [{ categories: { in: categoryIds } }] : []),
+        ],
+      },
+    ],
+  }
+}

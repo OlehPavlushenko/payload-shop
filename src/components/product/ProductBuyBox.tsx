@@ -1,5 +1,5 @@
-// Product page buy box: price (with the old price and «−N%» on sale), option pills, stock line, quantity
-// stepper + «У кошик», and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
+// Product page buy box: price (with the old price and «−N%» on sale), option pills, stock line, quantity +
+// «У кошик» + the wishlist heart, and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
 // pill: back-up arrow, photo, name, chosen options, price, «У кошик») that slides in at the bottom while
 // the main button is out of view, on phones and desktop. Price, stock and button text swap in place, so a
 // variant change doesn't move the page. Uses useProductSelection, AddToCart, QuantityStepper, PriceTag,
@@ -9,6 +9,7 @@
 import type { Product } from '@/payload-types'
 
 import { AddToCart, useCartRoom } from '@/components/Cart/AddToCart'
+import { WishlistButton } from '@/components/Wishlist'
 import { formatUAH } from '@/lib/currency'
 import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
 import { cn } from '@/utilities/cn'
@@ -57,6 +58,11 @@ export function ProductBuyBox({ product }: { product: Product }) {
         <div className="flex gap-3">
           <QuantityStepper max={max} onChange={setQuantity} value={Math.min(quantity, max)} />
           <AddToCart className="h-12 flex-1" product={product} quantity={quantity} />
+          <WishlistButton
+            className="size-12 shrink-0"
+            product={{ id: product.id, slug: product.slug, title: product.title, image: thumb?.url ?? undefined }}
+            variant="outline"
+          />
         </div>
       </div>
 

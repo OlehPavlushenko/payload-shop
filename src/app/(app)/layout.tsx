@@ -1,10 +1,12 @@
-// Root storefront layout: html shell (lang uk), fonts (Inter, Archivo via next/font), theme init, providers, admin bar, header and footer.
+// Root storefront layout: html shell (lang uk), fonts (Inter, Archivo via next/font), theme init, providers, admin bar, header, footer
+// and the overlays (promo popup, spin wheel, cookie banner: components/Promo).
 import type { ReactNode } from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { Overlays } from '@/components/Promo'
 import { ensureStartsWith } from '@/utilities/ensureStartsWith'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
@@ -72,6 +74,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <Header />
           <main>{children}</main>
           <Footer />
+          <Overlays />
         </Providers>
       </body>
     </html>

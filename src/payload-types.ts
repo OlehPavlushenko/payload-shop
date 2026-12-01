@@ -78,6 +78,7 @@ export interface Config {
     categories: Category;
     media: Media;
     subscribers: Subscriber;
+    discounts: Discount;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -113,6 +114,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    discounts: DiscountsSelect<false> | DiscountsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -135,10 +137,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    promo: Promo;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    promo: PromoSelect<false> | PromoSelect<true>;
   };
   locale: null;
   widgets: {
@@ -309,6 +313,43 @@ export interface Product {
    */
   compareAtPriceInUAH?: number | null;
   sku?: string | null;
+  form?:
+    | (
+        | 'capsules'
+        | 'powder'
+        | 'sachets'
+        | 'liquid'
+        | 'cream'
+        | 'gel'
+        | 'scrub'
+        | 'spray'
+        | 'paste'
+        | 'grains'
+        | 'set'
+        | 'other'
+      )
+    | null;
+  purpose?:
+    | (
+        | 'immunity'
+        | 'detox'
+        | 'energy'
+        | 'digestion'
+        | 'weight'
+        | 'calm'
+        | 'brain'
+        | 'heart'
+        | 'men'
+        | 'skin'
+        | 'antiage'
+        | 'body'
+        | 'teeth'
+        | 'cleaning'
+        | 'laundry'
+        | 'kitchen'
+      )[]
+    | null;
+  features?: ('sugar-free' | 'vegan' | 'gluten-free' | 'no-sls' | 'eco' | 'kids' | 'gift')[] | null;
   relatedProducts?: (number | Product)[] | null;
   /**
    * Блоки під товаром: «Чому обирають», «Як приймати», «Що всередині», склад тощо. Порожні — не показуються.
@@ -561,6 +602,7 @@ export interface Page {
     media?: (number | null) | Media;
   };
   layout: (
+    | PageHeaderBlock
     | HeroSliderBlock
     | TrustBarBlock
     | CategoryTilesBlock
@@ -570,6 +612,14 @@ export interface Page {
     | CategoryListBlock
     | PostsListBlock
     | FaqBlock
+    | ImageTextBlock
+    | StatsBlock
+    | TimelineBlock
+    | PromoGridBlock
+    | RichTextSectionBlock
+    | ReviewsWallBlock
+    | ContactBlock
+    | CategoryIndexBlock
     | CallToActionBlock
     | ContentBlock
     | MediaBlock
@@ -595,6 +645,28 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageHeaderBlock".
+ */
+export interface PageHeaderBlock {
+  /**
+   * Порожньо — назва сторінки.
+   */
+  heading?: string | null;
+  text?: string | null;
+  breadcrumbs?: boolean | null;
+  chips?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pageHeader';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -635,7 +707,9 @@ export interface HeroSliderBlock {
 export interface TrustBarBlock {
   items?:
     | {
-        icon?: ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag') | null;
+        icon?:
+          | ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag' | 'tag')
+          | null;
         title: string;
         text?: string | null;
         id?: string | null;
@@ -658,7 +732,9 @@ export interface CategoryTilesBlock {
         title: string;
         category: number | Category;
         text?: string | null;
-        icon?: ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag') | null;
+        icon?:
+          | ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag' | 'tag')
+          | null;
         /**
          * HEX, напр. #e9efe4
          */
@@ -701,8 +777,162 @@ export interface Category {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Необовʼязково. Блоки над «Товари категорії» показуються над сіткою товарів, решта — під нею. Без блоків сторінка має стандартний вигляд (SEO-текст і «Варто знати» під товарами).
+   */
+  layout?:
+    | (
+        | ImageTextBlock
+        | CatalogGridBlock
+        | PromoGridBlock
+        | BrandsBlock
+        | RichTextSectionBlock
+        | StatsBlock
+        | TimelineBlock
+        | ProductListBlock
+      )[]
+    | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock".
+ */
+export interface ImageTextBlock {
+  image?: (number | null) | Media;
+  video?: (number | null) | Media;
+  imagePosition?: ('left' | 'right') | null;
+  imageWidth?: ('small' | 'medium' | 'large') | null;
+  ratio?: ('1' | '4/3' | '4/5') | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  /**
+   * Абзаци розділяйте порожнім рядком; **жирний**.
+   */
+  text?: string | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CatalogGridBlock".
+ */
+export interface CatalogGridBlock {
+  perPage?: number | null;
+  density?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'catalogGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PromoGridBlock".
+ */
+export interface PromoGridBlock {
+  heading?: string | null;
+  cardLayout?: ('stacked' | 'overlay') | null;
+  ratio?: ('1' | '4/3' | '4/5' | '16/9') | null;
+  items?:
+    | {
+        image: number | Media;
+        eyebrow?: string | null;
+        heading?: string | null;
+        text?: string | null;
+        buttonLabel?: string | null;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'promoGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BrandsBlock".
+ */
+export interface BrandsBlock {
+  heading?: string | null;
+  linkLabel?: string | null;
+  linkUrl?: string | null;
+  columns?: ('6' | '3') | null;
+  muted?: boolean | null;
+  items?:
+    | {
+        logo?: (number | null) | Media;
+        name: string;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'brands';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextSectionBlock".
+ */
+export interface RichTextSectionBlock {
+  heading?: string | null;
+  /**
+   * Абзаци розділяйте порожнім рядком; **жирний**.
+   */
+  text?: string | null;
+  alignment?: ('left' | 'center') | null;
+  size?: ('regular' | 'small') | null;
+  collapse?: boolean | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'richTextBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock".
+ */
+export interface StatsBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  items?:
+    | {
+        value: string;
+        label: string;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'stats';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TimelineBlock".
+ */
+export interface TimelineBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  steps?:
+    | {
+        year?: string | null;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'timeline';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -722,26 +952,6 @@ export interface ProductListBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BrandsBlock".
- */
-export interface BrandsBlock {
-  heading?: string | null;
-  linkLabel?: string | null;
-  linkUrl?: string | null;
-  items?:
-    | {
-        logo?: (number | null) | Media;
-        name: string;
-        url?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'brands';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ImageFeaturesBlock".
  */
 export interface ImageFeaturesBlock {
@@ -752,7 +962,9 @@ export interface ImageFeaturesBlock {
   imagePosition?: ('right' | 'left') | null;
   features?:
     | {
-        icon?: ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag') | null;
+        icon?:
+          | ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag' | 'tag')
+          | null;
         title: string;
         text?: string | null;
         id?: string | null;
@@ -803,6 +1015,8 @@ export interface PostsListBlock {
  * via the `definition` "FaqBlock".
  */
 export interface FaqBlock {
+  layout?: ('split' | 'stacked') | null;
+  openFirst?: boolean | null;
   eyebrow?: string | null;
   heading?: string | null;
   text?: string | null;
@@ -815,9 +1029,229 @@ export interface FaqBlock {
         id?: string | null;
       }[]
     | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'faq';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ReviewsWallBlock".
+ */
+export interface ReviewsWallBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  rating?: string | null;
+  count?: string | null;
+  reviews?:
+    | {
+        stars?: number | null;
+        title?: string | null;
+        text: string;
+        author: string;
+        detail?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'reviewsWall';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock".
+ */
+export interface ContactBlock {
+  /**
+   * Контакти й соцмережі беруться з «Підвалу».
+   */
+  text?: string | null;
+  image?: (number | null) | Media;
+  formHeading?: string | null;
+  form: number | Form;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contact';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "forms".
+ */
+export interface Form {
+  id: number;
+  title: string;
+  fields?:
+    | (
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            defaultValue?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'checkbox';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'country';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'email';
+          }
+        | {
+            message?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'message';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'number';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            placeholder?: string | null;
+            options?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'select';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'state';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'text';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'textarea';
+          }
+      )[]
+    | null;
+  submitButtonLabel?: string | null;
+  confirmationType?: ('message' | 'redirect') | null;
+  confirmationMessage?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  redirect?: {
+    url: string;
+  };
+  emails?:
+    | {
+        emailTo?: string | null;
+        cc?: string | null;
+        bcc?: string | null;
+        replyTo?: string | null;
+        emailFrom?: string | null;
+        subject: string;
+        message?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CategoryIndexBlock".
+ */
+export interface CategoryIndexBlock {
+  /**
+   * Напр. службові добірки.
+   */
+  hidden?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'categoryIndex';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1003,171 +1437,6 @@ export interface FormBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "forms".
- */
-export interface Form {
-  id: number;
-  title: string;
-  fields?:
-    | (
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            defaultValue?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'checkbox';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'country';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'email';
-          }
-        | {
-            message?: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            } | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'message';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'number';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: string | null;
-            placeholder?: string | null;
-            options?:
-              | {
-                  label: string;
-                  value: string;
-                  id?: string | null;
-                }[]
-              | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'select';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'state';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: string | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'text';
-          }
-        | {
-            name: string;
-            label?: string | null;
-            width?: number | null;
-            defaultValue?: string | null;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'textarea';
-          }
-      )[]
-    | null;
-  submitButtonLabel?: string | null;
-  confirmationType?: ('message' | 'redirect') | null;
-  confirmationMessage?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  redirect?: {
-    url: string;
-  };
-  emails?:
-    | {
-        emailTo?: string | null;
-        cc?: string | null;
-        bcc?: string | null;
-        replyTo?: string | null;
-        emailFrom?: string | null;
-        subject: string;
-        message?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "variants".
  */
 export interface Variant {
@@ -1339,6 +1608,30 @@ export interface Subscriber {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discounts".
+ */
+export interface Discount {
+  id: number;
+  /**
+   * Великими літерами, без пробілів.
+   */
+  code: string;
+  title?: string | null;
+  type: 'percentage' | 'fixed' | 'freeShipping';
+  percent?: number | null;
+  amount?: number | null;
+  minSubtotal?: number | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  usageLimit?: number | null;
+  timesUsed?: number | null;
+  oncePerCustomer?: boolean | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1401,6 +1694,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'discounts';
+        value: number | Discount;
       } | null)
     | ({
         relationTo: 'forms';
@@ -1544,6 +1841,7 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        pageHeader?: T | PageHeaderBlockSelect<T>;
         heroSlider?: T | HeroSliderBlockSelect<T>;
         trustBar?: T | TrustBarBlockSelect<T>;
         categoryTiles?: T | CategoryTilesBlockSelect<T>;
@@ -1553,6 +1851,14 @@ export interface PagesSelect<T extends boolean = true> {
         categoryList?: T | CategoryListBlockSelect<T>;
         postsList?: T | PostsListBlockSelect<T>;
         faq?: T | FaqBlockSelect<T>;
+        imageText?: T | ImageTextBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        promoGrid?: T | PromoGridBlockSelect<T>;
+        richTextBlock?: T | RichTextSectionBlockSelect<T>;
+        reviewsWall?: T | ReviewsWallBlockSelect<T>;
+        contact?: T | ContactBlockSelect<T>;
+        categoryIndex?: T | CategoryIndexBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
@@ -1574,6 +1880,24 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageHeaderBlock_select".
+ */
+export interface PageHeaderBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  breadcrumbs?: T;
+  chips?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1656,6 +1980,8 @@ export interface BrandsBlockSelect<T extends boolean = true> {
   heading?: T;
   linkLabel?: T;
   linkUrl?: T;
+  columns?: T;
+  muted?: T;
   items?:
     | T
     | {
@@ -1724,6 +2050,8 @@ export interface PostsListBlockSelect<T extends boolean = true> {
  * via the `definition` "FaqBlock_select".
  */
 export interface FaqBlockSelect<T extends boolean = true> {
+  layout?: T;
+  openFirst?: T;
   eyebrow?: T;
   heading?: T;
   text?: T;
@@ -1736,6 +2064,147 @@ export interface FaqBlockSelect<T extends boolean = true> {
         answer?: T;
         id?: T;
       };
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock_select".
+ */
+export interface ImageTextBlockSelect<T extends boolean = true> {
+  image?: T;
+  video?: T;
+  imagePosition?: T;
+  imageWidth?: T;
+  ratio?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  buttonLabel?: T;
+  buttonUrl?: T;
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock_select".
+ */
+export interface StatsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  items?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        note?: T;
+        id?: T;
+      };
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TimelineBlock_select".
+ */
+export interface TimelineBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  steps?:
+    | T
+    | {
+        year?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PromoGridBlock_select".
+ */
+export interface PromoGridBlockSelect<T extends boolean = true> {
+  heading?: T;
+  cardLayout?: T;
+  ratio?: T;
+  items?:
+    | T
+    | {
+        image?: T;
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        buttonLabel?: T;
+        url?: T;
+        id?: T;
+      };
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextSectionBlock_select".
+ */
+export interface RichTextSectionBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  alignment?: T;
+  size?: T;
+  collapse?: T;
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ReviewsWallBlock_select".
+ */
+export interface ReviewsWallBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  rating?: T;
+  count?: T;
+  reviews?:
+    | T
+    | {
+        stars?: T;
+        title?: T;
+        text?: T;
+        author?: T;
+        detail?: T;
+        id?: T;
+      };
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock_select".
+ */
+export interface ContactBlockSelect<T extends boolean = true> {
+  text?: T;
+  image?: T;
+  formHeading?: T;
+  form?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CategoryIndexBlock_select".
+ */
+export interface CategoryIndexBlockSelect<T extends boolean = true> {
+  hidden?: T;
   id?: T;
   blockName?: T;
 }
@@ -1900,8 +2369,30 @@ export interface CategoriesSelect<T extends boolean = true> {
         answer?: T;
         id?: T;
       };
+  layout?:
+    | T
+    | {
+        imageText?: T | ImageTextBlockSelect<T>;
+        catalogGrid?: T | CatalogGridBlockSelect<T>;
+        promoGrid?: T | PromoGridBlockSelect<T>;
+        brands?: T | BrandsBlockSelect<T>;
+        richTextBlock?: T | RichTextSectionBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        productList?: T | ProductListBlockSelect<T>;
+      };
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CatalogGridBlock_select".
+ */
+export interface CatalogGridBlockSelect<T extends boolean = true> {
+  perPage?: T;
+  density?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1928,6 +2419,26 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface SubscribersSelect<T extends boolean = true> {
   email?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discounts_select".
+ */
+export interface DiscountsSelect<T extends boolean = true> {
+  code?: T;
+  title?: T;
+  type?: T;
+  percent?: T;
+  amount?: T;
+  minSubtotal?: T;
+  startsAt?: T;
+  endsAt?: T;
+  usageLimit?: T;
+  timesUsed?: T;
+  oncePerCustomer?: T;
+  active?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2172,6 +2683,9 @@ export interface ProductsSelect<T extends boolean = true> {
   priceInUAH?: T;
   compareAtPriceInUAH?: T;
   sku?: T;
+  form?: T;
+  purpose?: T;
+  features?: T;
   relatedProducts?: T;
   landing?:
     | T
@@ -2530,6 +3044,95 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promo".
+ */
+export interface Promo {
+  id: number;
+  popup?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    text?: string | null;
+    placeholder?: string | null;
+    buttonLabel?: string | null;
+    /**
+     * Код з «Знижок»; після підписки застосовується до кошика.
+     */
+    discountCode?: string | null;
+    note?: string | null;
+    /**
+     * Можна **жирним**.
+     */
+    successText?: string | null;
+    alreadyText?: string | null;
+    productsHeading?: string | null;
+    products?: (number | Product)[] | null;
+    /**
+     * Спрацьовує те, що настане першим. За один візит показується лише один попап.
+     */
+    triggers?: {
+      delay?: number | null;
+      scroll?: number | null;
+      days?: number | null;
+      exitIntent?: boolean | null;
+    };
+  };
+  wheel?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    text?: string | null;
+    buttonLabel?: string | null;
+    note?: string | null;
+    missText?: string | null;
+    /**
+     * Спрацьовує те, що настане першим. За один візит показується лише один попап.
+     */
+    triggers?: {
+      delay?: number | null;
+      scroll?: number | null;
+      days?: number | null;
+      exitIntent?: boolean | null;
+    };
+    /**
+     * За годинниковою стрілкою від верху. Шанс = вага / сума ваг. Код має бути в «Знижках»; для сектора без призу — будь-яке слово.
+     */
+    segments?:
+      | {
+          label: string;
+          code: string;
+          weight: number;
+          empty?: boolean | null;
+          color?: string | null;
+          textColor?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  cookies?: {
+    enabled?: boolean | null;
+    heading?: string | null;
+    text?: string | null;
+  };
+  search?: {
+    quickLinks?:
+      | {
+          label: string;
+          url: string;
+          id?: string | null;
+        }[]
+      | null;
+    productsHeading?: string | null;
+    productsLimit?: number | null;
+    productsCategory?: (number | null) | Category;
+    categoriesHeading?: string | null;
+    categories?: (number | Category)[] | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -2631,6 +3234,92 @@ export interface FooterSelect<T extends boolean = true> {
         platform?: T;
         url?: T;
         id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promo_select".
+ */
+export interface PromoSelect<T extends boolean = true> {
+  popup?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        placeholder?: T;
+        buttonLabel?: T;
+        discountCode?: T;
+        note?: T;
+        successText?: T;
+        alreadyText?: T;
+        productsHeading?: T;
+        products?: T;
+        triggers?:
+          | T
+          | {
+              delay?: T;
+              scroll?: T;
+              days?: T;
+              exitIntent?: T;
+            };
+      };
+  wheel?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        buttonLabel?: T;
+        note?: T;
+        missText?: T;
+        triggers?:
+          | T
+          | {
+              delay?: T;
+              scroll?: T;
+              days?: T;
+              exitIntent?: T;
+            };
+        segments?:
+          | T
+          | {
+              label?: T;
+              code?: T;
+              weight?: T;
+              empty?: T;
+              color?: T;
+              textColor?: T;
+              id?: T;
+            };
+      };
+  cookies?:
+    | T
+    | {
+        enabled?: T;
+        heading?: T;
+        text?: T;
+      };
+  search?:
+    | T
+    | {
+        quickLinks?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              id?: T;
+            };
+        productsHeading?: T;
+        productsLimit?: T;
+        productsCategory?: T;
+        categoriesHeading?: T;
+        categories?: T;
       };
   updatedAt?: T;
   createdAt?: T;

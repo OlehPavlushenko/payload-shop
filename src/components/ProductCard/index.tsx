@@ -13,6 +13,7 @@ import React, { useState } from 'react'
 import { toast } from 'sonner'
 
 import { PriceTag } from '@/components/product/PriceTag'
+import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
 import type { Category, Media, Product } from '@/payload-types'
 import { cn } from '@/utilities/cn'
@@ -69,6 +70,10 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   return (
     <article className={cn('group flex flex-col', className)}>
       <div className="relative">
+        <WishlistButton
+          className="absolute top-3 right-3 z-10"
+          product={{ id: product.id, slug: product.slug, title: product.title, image: first?.url ?? undefined }}
+        />
         <Link
           aria-label={product.title}
           className="relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-secondary"

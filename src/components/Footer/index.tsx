@@ -17,6 +17,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
+import { CookieSettingsLink } from '@/components/CookieBanner'
 import { CMSLink } from '@/components/Link'
 import type { Footer as FooterType, Header, Media } from '@/payload-types'
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
@@ -171,6 +172,7 @@ export async function Footer() {
             <Link className="hover:text-heading" href="/privacy-policy">
               Політика конфіденційності
             </Link>
+            <CookieSettingsLink className="text-left hover:text-heading" />
             <div className="flex flex-wrap items-center gap-2 md:ml-auto">
               <PaymentIcons />
               <ThemeSelector />

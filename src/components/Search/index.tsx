@@ -1,72 +1,270 @@
-// Product search box: sends the query to /shop?q=. With `terms` (Header global → popular searches) it shows
-// them as chips under the field while it has focus. Uses next/navigation.
+// Header product search, two forms of one search panel (components/SearchPanel):
+// - mode "dropdown" (desktop): the header field itself; focusing it opens a card under it with popular terms,
+//   quick links, categories and «Часто купують»; typing shows live results. Esc / click outside closes it.
+// - mode "sheet" (phones): a field-looking button that opens a full-width top sheet (modal <dialog>, so focus
+//   stays inside and Esc closes) with its own input and the same contents.
+// Enter goes to the results page /search?q=. While open, <html data-search-open> keeps the sticky header shown.
+// Uses next/navigation, useSearchData (GET /next/search) and PanelBody.
 'use client'
 
-import { SearchIcon } from 'lucide-react'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import React from 'react'
+import { SearchIcon, X } from 'lucide-react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 
+import { PanelBody, searchHref } from '@/components/SearchPanel/PanelBody'
+import { useSearchData } from '@/components/SearchPanel/useSearchData'
 import { cn } from '@/utilities/cn'
-import { createUrl } from '@/utilities/createUrl'
 
 type Props = {
   className?: string
   terms?: string[]
+  mode?: 'dropdown' | 'sheet'
 }
 
-export const Search: React.FC<Props> = ({ className, terms = [] }) => {
-  const router = useRouter()
-  const searchParams = useSearchParams()
+const PLACEHOLDER = 'Знайти продукт'
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const search = (e.currentTarget.elements.namedItem('search') as HTMLInputElement).value.trim()
-    const newParams = new URLSearchParams(searchParams.toString())
-    if (search) newParams.set('q', search)
-    else newParams.delete('q')
-    ;(document.activeElement as HTMLElement | null)?.blur()
-    router.push(createUrl('/shop', newParams))
-  }
+function useOpenFlag(open: boolean) {
+  useEffect(() => {
+    if (!open) return
+    document.documentElement.dataset.searchOpen = ''
+    return () => {
+      delete document.documentElement.dataset.searchOpen
+    }
+  }, [open])
+}
+
+export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdown' }) => {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const initial = pathname === '/search' ? (searchParams.get('q') ?? '') : ''
+  const [query, setQuery] = useState(initial)
+  const [open, setOpen] = useState(false)
+  const { start, live, loading } = useSearchData(query, open)
+  const panelId = useId()
+  useOpenFlag(open)
+
+  // A new page (a link in the panel was followed): close, and show that page's query in the field.
+  useEffect(() => {
+    setOpen(false)
+    setQuery(pathname === '/search' ? (searchParams.get('q') ?? '') : '')
+  }, [pathname, searchParams])
+
+  const submit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault()
+      const q = query.trim()
+      setOpen(false)
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      router.push(q ? searchHref(q) : '/search')
+    },
+    [query, router],
+  )
+
+  const body = (
+    <PanelBody
+      compact={mode === 'sheet'}
+      live={live}
+      loading={loading}
+      query={query}
+      start={start}
+      terms={terms}
+    />
+  )
+
+  return mode === 'sheet' ? (
+    <SheetSearch
+      body={body}
+      className={className}
+      open={open}
+      panelId={panelId}
+      query={query}
+      setOpen={setOpen}
+      setQuery={setQuery}
+      submit={submit}
+    />
+  ) : (
+    <DropdownSearch
+      body={body}
+      className={className}
+      open={open}
+      panelId={panelId}
+      query={query}
+      setOpen={setOpen}
+      setQuery={setQuery}
+      submit={submit}
+    />
+  )
+}
+
+type PartProps = {
+  body: React.ReactNode
+  className?: string
+  open: boolean
+  panelId: string
+  query: string
+  setOpen: (v: boolean) => void
+  setQuery: (v: string) => void
+  submit: (e: React.FormEvent) => void
+}
+
+const fieldClass =
+  'h-11 w-full rounded-[var(--radius)] border border-input bg-card pr-4 pl-10 text-sm text-heading transition-colors placeholder:text-muted-foreground hover:border-muted-foreground/40 focus:border-primary focus:outline-none'
+
+function DropdownSearch({
+  body,
+  className,
+  open,
+  panelId,
+  query,
+  setOpen,
+  setQuery,
+  submit,
+}: PartProps) {
+  const wrap = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [open, setOpen])
 
   return (
-    <form role="search" className={cn('group relative w-full', className)} onSubmit={onSubmit}>
-      <SearchIcon
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-      />
-      <input
-        autoComplete="off"
-        className="h-11 w-full rounded-[var(--radius)] border border-input bg-card pr-4 pl-10 text-sm text-heading transition-colors placeholder:text-muted-foreground hover:border-muted-foreground/40 focus:border-primary focus:outline-none"
-        defaultValue={searchParams?.get('q') || ''}
-        key={searchParams?.get('q')}
-        name="search"
-        aria-label="Пошук товарів"
-        placeholder="Знайти продукт"
-        type="search"
-      />
-      {terms.length > 0 && (
-        <div className="invisible absolute top-full right-0 left-0 z-30 pt-2 opacity-0 transition-[opacity,visibility] duration-150 group-focus-within:visible group-focus-within:opacity-100">
-          <div className="rounded-[var(--radius)] border bg-card p-4 shadow-lg">
-            <p className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Популярні запити
-            </p>
-            <ul className="flex flex-wrap gap-2">
-              {terms.map((term) => (
-                <li key={term}>
-                  <Link
-                    href={createUrl('/shop', new URLSearchParams({ q: term }))}
-                    className="inline-flex h-8 items-center rounded-full bg-secondary px-3 text-sm text-heading transition-colors hover:bg-primary hover:text-primary-foreground"
-                    onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
-                  >
-                    {term}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+    <div
+      ref={wrap}
+      className={cn('relative w-full', className)}
+      onBlur={(e) => {
+        if (!wrap.current?.contains(e.relatedTarget as Node)) setOpen(false)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          setOpen(false)
+          wrap.current?.querySelector('input')?.focus()
+        }
+      }}
+    >
+      <form role="search" action="/search" onSubmit={submit}>
+        <SearchIcon
+          aria-hidden
+          className="pointer-events-none absolute top-[22px] left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <input
+          aria-autocomplete="list"
+          aria-controls={panelId}
+          aria-expanded={open}
+          aria-label="Пошук товарів"
+          autoComplete="off"
+          className={fieldClass}
+          name="q"
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setOpen(true)
+          }}
+          onClick={() => setOpen(true)}
+          onFocus={() => setOpen(true)}
+          placeholder={PLACEHOLDER}
+          role="combobox"
+          type="search"
+          value={query}
+        />
+      </form>
+      <div
+        id={panelId}
+        role="region"
+        aria-label="Пошук"
+        aria-live="polite"
+        hidden={!open}
+        className="absolute top-full left-0 z-40 mt-2 max-h-[calc(100dvh-140px)] w-[min(800px,calc(100vw-4rem))] overflow-y-auto overscroll-contain rounded-[var(--radius)] border bg-card p-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-150 motion-reduce:animate-none"
+      >
+        {open && body}
+      </div>
+    </div>
+  )
+}
+
+function SheetSearch({
+  body,
+  className,
+  open,
+  panelId,
+  query,
+  setOpen,
+  setQuery,
+  submit,
+}: PartProps) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const d = dialog.current
+    if (!d) return
+    if (open && !d.open) {
+      d.showModal()
+      document.documentElement.style.overflow = 'hidden'
+      input.current?.focus()
+    } else if (!open && d.open) d.close()
+    if (!open) document.documentElement.style.overflow = ''
+  }, [open])
+
+  return (
+    <div className={className}>
+      <button
+        aria-haspopup="dialog"
+        className={cn(fieldClass, 'relative flex items-center text-left text-muted-foreground')}
+        onClick={() => setOpen(true)}
+        type="button"
+      >
+        <SearchIcon aria-hidden className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
+        <span className={cn('truncate', query && 'text-heading')}>{query || PLACEHOLDER}</span>
+      </button>
+
+      <dialog
+        ref={dialog}
+        aria-label="Пошук"
+        className="m-0 h-auto max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain bg-background p-0 text-foreground backdrop:bg-black/40 open:animate-in open:fade-in open:slide-in-from-top-4 open:duration-200 motion-reduce:open:animate-none"
+        onCancel={() => setOpen(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setOpen(false)
+        }}
+      >
+        <div className="px-4 pt-3 pb-8">
+          <form
+            role="search"
+            action="/search"
+            className="flex items-center gap-3 border-b-2 border-heading pb-3 transition-colors focus-within:border-primary"
+            onSubmit={submit}
+          >
+            <SearchIcon aria-hidden className="size-6 shrink-0 text-heading" />
+            <input
+              ref={input}
+              aria-controls={panelId}
+              aria-label="Пошук товарів"
+              autoComplete="off"
+              className="h-12 min-w-0 flex-1 bg-transparent text-xl text-heading placeholder:text-muted-foreground focus:outline-none focus-visible:ring-0! focus-visible:ring-offset-0!"
+              enterKeyHint="search"
+              name="q"
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={PLACEHOLDER}
+              type="search"
+              value={query}
+            />
+            <button
+              aria-label="Закрити"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full text-heading hover:bg-muted"
+              onClick={() => setOpen(false)}
+              type="button"
+            >
+              <X className="size-6" strokeWidth={1.75} />
+            </button>
+          </form>
+          <div id={panelId} aria-live="polite" className="pt-8">
+            {open && body}
           </div>
         </div>
-      )}
-    </form>
+      </dialog>
+    </div>
   )
 }
