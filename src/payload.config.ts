@@ -32,6 +32,7 @@ import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
 import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -55,6 +56,22 @@ export default buildConfig({
     user: Users.slug,
   },
   collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, CheckoutDrafts, ProductStats],
+  // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
+  // inbox — each email's preview link is printed in the server log (lib/emails.server).
+  email: nodemailerAdapter({
+    defaultFromAddress: process.env.SMTP_FROM || process.env.SMTP_USER || 'shop@example.com',
+    defaultFromName: process.env.SITE_NAME || 'Магазин',
+    ...(process.env.SMTP_HOST
+      ? {
+          transportOptions: {
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT || 465),
+            secure: Number(process.env.SMTP_PORT || 465) === 465,
+            auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+          },
+        }
+      : {}),
+  }),
   db: sqliteAdapter({
     client: {
       url: process.env.DATABASE_URL || '',

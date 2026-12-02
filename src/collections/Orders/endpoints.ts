@@ -29,6 +29,7 @@ import {
 } from '@/lib/checkout/novaposhta.server'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
+import { orderShipped } from '@/lib/emails.server'
 
 const isAdmin = (req: PayloadRequest) => !!req.user && checkRole(['admin'], req.user as never)
 const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
@@ -124,6 +125,7 @@ const managePost: Endpoint = {
             delivery: { ...order.delivery, waybill: w.number, waybillRef: w.ref },
             status: order.status === 'processing' || order.status === 'confirmed' ? 'shipped' : order.status,
           })
+          void orderShipped(req.payload, next)
           return Response.json({ ok: true, order: next, waybill: w })
         }
         case 'deleteWaybill': {
@@ -142,6 +144,7 @@ const managePost: Endpoint = {
             delivery: { ...order.delivery, waybill: number, waybillRef: '' },
             status: number && (order.status === 'processing' || order.status === 'confirmed') ? 'shipped' : order.status,
           })
+          if (number) void orderShipped(req.payload, next)
           return Response.json({ ok: true, order: next })
         }
         default:
@@ -203,7 +206,7 @@ const bulk: Endpoint = {
         } else if (b.action === 'waybill') {
           if (order.delivery?.waybill || order.status === 'cancelled') continue
           const w = await createWaybill(req.payload, order, { weight: sender?.weight ?? 0.5, seats: 1, cod: order.payment?.type === 'cod' })
-          await req.payload.update({
+          const shipped = await req.payload.update({
             collection: 'orders',
             id,
             overrideAccess: true,
@@ -212,6 +215,7 @@ const bulk: Endpoint = {
               status: order.status === 'processing' || order.status === 'confirmed' ? 'shipped' : order.status,
             },
           })
+          void orderShipped(req.payload, shipped)
         } else return fail('Невідома дія')
         done++
       } catch (e) {

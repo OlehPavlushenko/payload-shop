@@ -10,6 +10,7 @@ import type { Order } from '@/payload-types'
 
 import { formatUAH } from '@/lib/currency'
 import { notify } from '@/lib/notify.server'
+import { orderPlaced } from '@/lib/emails.server'
 
 import { siteUrl } from './drafts.server'
 import { thankYouPath } from './placeOrder.server'
@@ -66,6 +67,8 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
       payment: { ...order.payment, type: 'card', reference: ref, log: log.slice(-4000) },
     },
   })
+  // Paid now (the first time): the buyer's confirmation email
+  if (status === 'ok' && !paid) void orderPlaced(payload, updated)
   // The first decline of this order: the managers hear of it (they can call and offer cash on delivery)
   if (status === 'fail' && !paid && order.paymentStatus !== 'failed') {
     void notify(payload, 'cardDeclined', {

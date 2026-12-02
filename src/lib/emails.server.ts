@@ -1,0 +1,153 @@
+// The shop's emails (server only), sent through Payload's email adapter (payload.config: SMTP_* env vars; without
+// them a test Ethereal inbox, and each email is also saved to data/emails/*.html to open in a browser):
+// - orderPlaced: to the buyer — «Замовлення №… прийнято»: the lines, totals, delivery, payment (bank details for a
+//   transfer), a button to the order page; sent when the order is made (a card order: once it is paid);
+// - orderShipped: to the buyer — «Замовлення №… відправлено» with the ТТН and a tracking link;
+// - managerNewOrder: to the managers' addresses (CheckoutSettings notify.emails).
+// Inline-styled HTML tables (email clients ignore stylesheets), the shop's green, Ukrainian. Never throws.
+import { mkdir, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import type { Payload } from 'payload'
+
+import type { Order } from '@/payload-types'
+import { formatUAH } from '@/lib/currency'
+
+import { PAYMENTS, type PaymentType } from './checkout/options'
+import { siteUrl } from './checkout/drafts.server'
+import { thankYouPath, type OrderLine } from './checkout/placeOrder.server'
+
+const GREEN = '#507b49'
+const INK = '#1f3320'
+const MUTED = '#6b7468'
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
+async function shop(payload: Payload) {
+  const footer = await payload.findGlobal({ slug: 'footer', depth: 0, overrideAccess: true }).catch(() => null)
+  const contacts = (footer as { contacts?: { phone?: string | null; email?: string | null } } | null)?.contacts
+  return { name: process.env.SITE_NAME || 'Магазин', phone: contacts?.phone ?? '', email: contacts?.email ?? '' }
+}
+
+function layout(s: Awaited<ReturnType<typeof shop>>, title: string, body: string) {
+  return `<!doctype html><html lang="uk"><body style="margin:0;background:#f4f2ec;font-family:Arial,Helvetica,sans-serif;color:${INK}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2ec;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden">
+<tr><td style="background:${GREEN};padding:18px 28px;color:#fff;font-size:20px;font-weight:bold">${esc(s.name)}</td></tr>
+<tr><td style="padding:28px">
+<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:${INK}">${esc(title)}</h1>
+${body}
+</td></tr>
+<tr><td style="padding:18px 28px;background:#f8f7f3;color:${MUTED};font-size:12px;line-height:1.6">
+${esc(s.name)}${s.phone ? ` · ${esc(s.phone)}` : ''}${s.email ? ` · ${esc(s.email)}` : ''}<br>${esc(siteUrl())}
+</td></tr></table></td></tr></table></body></html>`
+}
+
+const p = (html: string, muted = false) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:${muted ? MUTED : INK}">${html}</p>`
+const button = (href: string, label: string) =>
+  `<p style="margin:20px 0 4px"><a href="${esc(href)}" style="display:inline-block;background:${GREEN};color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold;font-size:15px">${esc(label)}</a></p>`
+
+function linesTable(order: Order) {
+  const rows = ((order.lines ?? []) as OrderLine[])
+    .map(
+      (l) => `<tr>
+<td style="padding:10px 0;border-bottom:1px solid #eee;width:56px">${l.image ? `<img src="${esc(l.image.startsWith('http') ? l.image : siteUrl() + l.image)}" width="48" height="48" alt="" style="border-radius:8px;display:block;object-fit:cover">` : ''}</td>
+<td style="padding:10px 8px;border-bottom:1px solid #eee;font-size:14px">${esc(l.title)}${l.options ? `<br><span style="color:${MUTED};font-size:12px">${esc(l.options)}</span>` : ''}<br><span style="color:${MUTED};font-size:12px">${l.quantity} × ${esc(formatUAH(l.price))}</span></td>
+<td align="right" style="padding:10px 0;border-bottom:1px solid #eee;font-size:14px;white-space:nowrap">${esc(formatUAH(l.price * l.quantity))}</td></tr>`,
+    )
+    .join('')
+  const row = (k: string, v: string, bold = false) =>
+    `<tr><td colspan="2" style="padding:6px 0;font-size:${bold ? 16 : 14}px;${bold ? 'font-weight:bold' : `color:${MUTED}`}">${k}</td><td align="right" style="padding:6px 0;font-size:${bold ? 18 : 14}px;${bold ? 'font-weight:bold' : ''};white-space:nowrap">${v}</td></tr>`
+  const t = order.totals
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px">${rows}
+${row('Товари', esc(formatUAH(t?.subtotal ?? 0)))}
+${(t?.discount ?? 0) > 0 ? row(`Знижка за кодом ${esc(t?.discountCode)}`, `−${esc(formatUAH(t!.discount!))}`) : ''}
+${row('Доставка', order.delivery?.free ? 'Безкоштовно' : 'За тарифами перевізника')}
+${row('Разом', esc(formatUAH(order.amount ?? 0)), true)}</table>`
+}
+
+function infoBlock(order: Order) {
+  const type = (order.payment?.type ?? 'cod') as PaymentType
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8f7f3;border-radius:10px;margin:0 0 8px"><tr><td style="padding:14px 16px;font-size:14px;line-height:1.6">
+<b>Доставка:</b> ${esc(order.delivery?.summary)}<br>
+<b>Отримувач:</b> ${esc(order.contact?.fullName)}, ${esc(order.contact?.phone)}<br>
+<b>Оплата:</b> ${esc(PAYMENTS[type]?.label)}
+</td></tr></table>`
+}
+
+async function send(payload: Payload, to: string | string[], subject: string, html: string) {
+  try {
+    const list = (Array.isArray(to) ? to : [to]).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))
+    if (!list.length) return
+    await payload.sendEmail({ to: list.join(', '), subject, html })
+    // No SMTP yet: a copy in data/emails/ (git-ignored) to open in a browser
+    if (!process.env.SMTP_HOST) {
+      const dir = path.resolve('data/emails')
+      await mkdir(dir, { recursive: true })
+      const file = path.join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}.html`)
+      await writeFile(file, html)
+      payload.logger.info(`Email «${subject}» to ${list.join(', ')} → ${file}`)
+    }
+  } catch (e) {
+    payload.logger.error(`email «${subject}»: ${(e as Error).message}`)
+  }
+}
+
+/** «Замовлення №… прийнято» to the buyer (needs an email on the order). */
+export async function orderPlaced(payload: Payload, order: Order) {
+  if (!order.customerEmail) return
+  const s = await shop(payload)
+  const type = order.payment?.type
+  let extra = ''
+  if (type === 'bank') {
+    const cs = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+    extra = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e2d8;border-radius:10px;margin:0 0 16px"><tr><td style="padding:14px 16px;font-size:14px;line-height:1.7">
+<b>Реквізити для оплати</b><br>Отримувач: ${esc(cs.bank?.receiver)}<br>IBAN: ${esc(cs.bank?.iban)}<br>ЄДРПОУ / ІПН: ${esc(cs.bank?.code)}<br>
+Сума: <b>${esc(formatUAH(order.amount ?? 0))}</b><br>Призначення: Оплата замовлення №${order.orderNumber}
+${cs.bank?.note ? `<br><span style="color:#bc4749">${esc(cs.bank.note)}</span>` : ''}</td></tr></table>`
+  }
+  const intro =
+    type === 'card'
+      ? 'Оплату отримали — готуємо посилку до відправлення.'
+      : type === 'bank'
+        ? 'Залишилось оплатити за реквізитами нижче — відправимо, щойно надійдуть кошти.'
+        : 'Оплата — при отриманні у відділенні.'
+  const call = order.contact?.dontCall ? 'Не телефонуватимемо — надішлемо номер ТТН, коли відправимо.' : 'Менеджер зателефонує, щоб підтвердити замовлення.'
+  const html = layout(
+    s,
+    `Дякуємо! Замовлення №${order.orderNumber} прийнято`,
+    p(`${esc(intro)} ${esc(call)}`) + extra + linesTable(order) + infoBlock(order) + button(`${siteUrl()}${thankYouPath(order)}`, 'Переглянути замовлення'),
+  )
+  await send(payload, order.customerEmail, `Замовлення №${order.orderNumber} прийнято — ${s.name}`, html)
+}
+
+/** «Замовлення №… відправлено» with the ТТН (needs an email and a waybill). */
+export async function orderShipped(payload: Payload, order: Order) {
+  const ttn = order.delivery?.waybill
+  if (!order.customerEmail || !ttn) return
+  const s = await shop(payload)
+  const track = order.delivery?.carrier === 'np' ? `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(ttn)}` : null
+  const html = layout(
+    s,
+    `Замовлення №${order.orderNumber} відправлено`,
+    p(`Посилка вже в дорозі. Номер ТТН: <b style="font-size:17px">${esc(ttn)}</b>`) +
+      p(esc(order.delivery?.summary ?? ''), true) +
+      (order.payment?.type === 'cod' ? p(`При отриманні сплатіть <b>${esc(formatUAH(order.amount ?? 0))}</b> (накладений платіж).`) : '') +
+      (track ? button(track, 'Відстежити посилку') : ''),
+  )
+  await send(payload, order.customerEmail, `Замовлення №${order.orderNumber} відправлено — ТТН ${ttn}`, html)
+}
+
+/** «Нове замовлення» to the managers' addresses. */
+export async function managerNewOrder(payload: Payload, order: Order) {
+  const cs = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+  const to = String(cs.notify?.emails ?? '')
+    .split(/[,\s]+/)
+    .filter(Boolean)
+  if (!to.length) return
+  const s = await shop(payload)
+  const html = layout(
+    s,
+    `Нове замовлення №${order.orderNumber} · ${formatUAH(order.amount ?? 0)}`,
+    linesTable(order) + infoBlock(order) + (order.contact?.comment ? p(`💬 ${esc(order.contact.comment)}`) : '') + button(`${siteUrl()}/admin/collections/orders/${order.id}`, 'Відкрити в адмінці'),
+  )
+  await send(payload, to, `Нове замовлення №${order.orderNumber} — ${formatUAH(order.amount ?? 0)}`, html)
+}

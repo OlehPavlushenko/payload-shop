@@ -17,6 +17,7 @@ import { cardPayment, placeOrder, thankYouPath } from '@/lib/checkout/placeOrder
 import { markOrdered, siteUrl } from '@/lib/checkout/drafts.server'
 import { formatUAH } from '@/lib/currency'
 import { notify } from '@/lib/notify.server'
+import { managerNewOrder, orderPlaced } from '@/lib/emails.server'
 
 type Answer = { status: number; body: Record<string, unknown> }
 const answers = new Map<string, { at: number; promise: Promise<Answer> }>()
@@ -56,6 +57,9 @@ export async function POST(req: NextRequest): Promise<Response> {
       const { order } = r
       // The unfinished checkout closes; a buyer the shop brought back marks the order recovered; managers hear of it
       await markOrdered(payload, body.draftKey, order).catch((e) => console.error('draft close:', e.message))
+      // Emails: the buyer's confirmation (a card order: once it's paid) and the managers' copy
+      if (order.payment?.type !== 'card') void orderPlaced(payload, order)
+      void managerNewOrder(payload, order)
       void notify(payload, 'newOrder', {
         title: `🛒 Нове замовлення №${order.orderNumber}`,
         lines: [

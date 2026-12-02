@@ -105,6 +105,12 @@ export const CheckoutSettings: GlobalConfig = {
         { name: 'connect', type: 'ui', admin: { components: { Field: '@/components/admin/NotifySettings#NotifySettings' } } },
         { name: 'telegram', type: 'json', admin: { hidden: true } },
         {
+          name: 'emails',
+          type: 'text',
+          label: 'Email менеджерів для нових замовлень (через кому)',
+          admin: { description: 'Лист про кожне нове замовлення. Порожньо — лише Telegram.' },
+        },
+        {
           type: 'row',
           fields: [
             { name: 'callback', type: 'checkbox', label: 'Просять передзвонити', defaultValue: true, admin: { width: '33%' } },
