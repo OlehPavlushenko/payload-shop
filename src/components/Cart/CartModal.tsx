@@ -6,7 +6,7 @@
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
 // FreeShipping for the checkout page's order summary.
 // Opens from the header button or CART_OPEN_EVENT (after «У кошик»). Uses the ecommerce plugin's useCart,
-// ui/sheet, next/image, formatUAH, lib/sale, FREE_SHIPPING_THRESHOLD, useCompareAtPrices and CartUpsell.
+// ui/sheet, next/image, formatUAH, lib/sale, the shop's free-delivery threshold (useFreeShipping), useCompareAtPrices and CartUpsell.
 'use client'
 
 import type { Cart, Media, Product, Variant } from '@/payload-types'
@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/sheet'
 import { formatUAH } from '@/lib/currency'
 import { discountPercent, saleCompareAt } from '@/lib/sale'
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
+import { useFreeShipping } from '@/providers/ShopSettings'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { ShoppingBag, Truck } from 'lucide-react'
 import Image from 'next/image'
@@ -174,9 +174,12 @@ export function useCartLines(cart: Cart | undefined) {
 }
 
 export function FreeShipping({ subtotal, freeByCode = false }: { subtotal: number; freeByCode?: boolean }) {
+  const threshold = useFreeShipping()
+  // No free delivery in the shop (0) and no free-shipping code: no bar
+  if (!threshold && !freeByCode) return null
   // A free-shipping code (SPINSHIP) fills the bar like reaching the threshold.
-  const left = freeByCode ? 0 : Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
-  const progress = freeByCode ? 100 : Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)
+  const left = freeByCode ? 0 : Math.max(0, threshold - subtotal)
+  const progress = freeByCode ? 100 : Math.min(100, (subtotal / threshold) * 100)
 
   return (
     <div>

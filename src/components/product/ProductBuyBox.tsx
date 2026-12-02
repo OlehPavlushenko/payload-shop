@@ -11,7 +11,7 @@ import type { Product } from '@/payload-types'
 import { AddToCart, useCartRoom } from '@/components/Cart/AddToCart'
 import { WishlistButton } from '@/components/Wishlist'
 import { formatUAH } from '@/lib/currency'
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
+import { useFreeShipping } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { ArrowUp, Gift, ShieldCheck, Truck } from 'lucide-react'
 import Image from 'next/image'
@@ -29,6 +29,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
   const firstImage = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
   const thumb = typeof firstImage === 'object' ? firstImage : undefined
   const { room } = useCartRoom(product)
+  const freeFrom = useFreeShipping()
   const [quantity, setQuantity] = useState(1)
   const buyRef = useRef<HTMLDivElement>(null)
   const [buyVisible, setBuyVisible] = useState(true)
@@ -75,7 +76,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
         </InfoRow>
         <InfoRow
           icon={<Gift className="size-[18px]" strokeWidth={1.75} />}
-          title={`Безкоштовна доставка від ${formatUAH(FREE_SHIPPING_THRESHOLD)}`}
+          title={freeFrom ? `Безкоштовна доставка від ${formatUAH(freeFrom)}` : 'Доставка за тарифами перевізника'}
         >
           Оплата при отриманні або карткою онлайн
         </InfoRow>

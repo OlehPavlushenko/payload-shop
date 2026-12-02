@@ -1,5 +1,5 @@
 // CheckoutSettings global («Оформлення замовлення»): what the shop owner sets for the checkout and the thank-you
-// page — the note above the form (e.g. «демо-магазин»), the public offer link, the quick city buttons, which
+// page — the free-delivery threshold (read by the whole storefront), the note above the form (e.g. «демо-магазин»), the public offer link, the quick city buttons, which
 // carriers and payment types are offered, and the bank details shown after a «Переказ на рахунок» order. Read by
 // the checkout page (app/(app)/checkout) and the thank-you page through getCachedGlobal; admin-only edits, cache
 // dropped on save (revalidateGlobal).
@@ -23,6 +23,17 @@ export const CheckoutSettings: GlobalConfig = {
       label: 'Примітка над формою',
       defaultValue: 'Демо-магазин: замовлення тестові, оплата карткою — у тестовому режимі WayForPay.',
       admin: { description: 'Порожньо — не показувати.' },
+    },
+    {
+      name: 'freeShippingFrom',
+      type: 'number',
+      label: 'Безкоштовна доставка від, ₴',
+      defaultValue: 2500,
+      min: 0,
+      admin: {
+        description:
+          'Відділення й поштомат; кур’єр завжди платний. 0 — без безкоштовної доставки. Діє в кошику, на сторінці товару, в оформленні й нових замовленнях. Написи «Безкоштовна доставка від …» у верхньому рядку й бігучому рядку — це текст у «Шапка».',
+      },
     },
     { name: 'termsLink', type: 'text', label: 'Сторінка оферти', defaultValue: '/terms-and-conditions' },
     {

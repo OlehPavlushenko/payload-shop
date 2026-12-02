@@ -4,7 +4,7 @@
 //   confirmed orders without a waybill, parcels waiting at the branch, products running out; each opens the list;
 // - the period (сьогодні / 7 / 30 / 90 днів, ?period=): revenue, orders, average order, paid share, each against
 //   the period before, and revenue by day (bars; the period before as a faint line);
-// - the latest orders, best sellers, payment types and cities for the period.
+// - the latest orders, best sellers, payment types and cities, and channels (where buyers came from, lib/attribution).
 // Cancelled orders don't count. Uses the Payload Local API and lib/checkout/options; styles in ./index.scss.
 import type { Payload } from 'payload'
 import React from 'react'
@@ -13,6 +13,7 @@ import { CARRIERS, ORDER_STAGES, PAYMENTS, type Carrier, type PaymentType } from
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
 
+import { CHANNELS, type Channel } from '@/lib/attribution'
 import { pluralUk } from '@/lib/plural'
 
 import './index.scss'
@@ -54,7 +55,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
       pagination: false,
       depth: 0,
       overrideAccess: true,
-      select: { amount: true, status: true, paymentStatus: true, payment: true, delivery: true, lines: true, createdAt: true },
+      select: { amount: true, status: true, paymentStatus: true, payment: true, delivery: true, lines: true, source: true, createdAt: true },
     }),
     Promise.all([
       payload.count({ collection: 'orders', overrideAccess: true, where: { status: { equals: 'processing' } } }),
@@ -124,6 +125,15 @@ export async function Dashboard({ payload, searchParams }: Props) {
     const c = (o.delivery?.city ?? '').replace(/^(м\.|с\.|смт\.?)\s*/i, '').split(',')[0].trim()
     if (c) cities.set(c, (cities.get(c) ?? 0) + 1)
   }
+  const channels = new Map<string, { key: string; n: number; sum: number }>()
+  for (const o of inCur) {
+    const k = o.source?.channel ?? 'direct'
+    const c = channels.get(k) ?? { key: k, n: 0, sum: 0 }
+    c.n++
+    c.sum += o.amount ?? 0
+    channels.set(k, c)
+  }
+  const channelList = [...channels.values()].sort((a, b) => b.sum - a.sum)
   const topList = [...top.values()].sort((a, b) => b.qty - a.qty).slice(0, 6)
   const cityList = [...cities.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
 
@@ -288,6 +298,31 @@ export async function Dashboard({ payload, searchParams }: Props) {
           {!inCur.length && <p className="shop-dash__empty">Немає даних за період.</p>}
         </section>
       </div>
+
+      <section className="shop-dash__card">
+        <h2>
+          Канали <span>· звідки приходять покупці (UTM, реклама, переходи)</span>
+        </h2>
+        {channelList.length ? (
+          <ul className="shop-dash__channels">
+            {channelList.map((c) => (
+              <li key={c.key}>
+                <div>
+                  <b>{CHANNELS[c.key as Channel] ?? c.key}</b>
+                  <b>{uah(c.sum)}</b>
+                </div>
+                <i style={{ width: `${(c.sum / Math.max(1, channelList[0].sum)) * 100}%` }} />
+                <small>
+                  {c.n} {pluralUk(c.n, ['замовлення', 'замовлення', 'замовлень'])} · {revenue ? Math.round((c.sum / revenue) * 100) : 0}% виручки · сер. чек{' '}
+                  {uah(c.sum / c.n)}
+                </small>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="shop-dash__empty">Немає замовлень за період.</p>
+        )}
+      </section>
     </div>
   )
 }

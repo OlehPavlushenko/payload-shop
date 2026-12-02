@@ -69,6 +69,14 @@
     b { text-align: right; }
   }
 
+  &__channels {
+    margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    li { display: grid; gap: 5px; font-size: 13px; }
+    div { display: flex; justify-content: space-between; gap: 8px; }
+    i { height: 6px; border-radius: 3px; background: var(--theme-success-500); min-width: 4px; }
+    small { color: var(--theme-elevation-500); }
+  }
+
   &__recent table {
     width: 100%; border-collapse: collapse; font-size: 13px;
     td { padding: 8px 6px; border-top: 1px solid var(--theme-elevation-100); white-space: nowrap; }

@@ -26,7 +26,9 @@ import { Input } from '@/components/ui/input'
 import { formatUAH } from '@/lib/currency'
 import { saveDiscountCode } from '@/lib/discount'
 import { postToPayment } from '@/lib/checkout/postToPayment'
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
+import { isFreeDelivery } from '@/lib/shipping'
+import { readAttribution } from '@/lib/attribution'
+import { useFreeShipping } from '@/providers/ShopSettings'
 import {
   CARRIERS,
   checkForm,
@@ -194,7 +196,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   // ── Totals ──
   const discount = promo.discount
   const total = Math.max(0, subtotal - discount)
-  const free = form.method !== 'courier' && (promo.freeShipping || subtotal >= FREE_SHIPPING_THRESHOLD)
+  const freeFrom = useFreeShipping()
+  const free = form.method !== 'courier' && (promo.freeShipping || isFreeDelivery(subtotal, freeFrom, false))
   const codeToSend = promo.result?.valid ? promo.result.code : null
 
   // ── Submit ──
@@ -225,6 +228,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           company: honeypot.current?.value ?? '',
           form,
           code: codeToSend,
+          attribution: readAttribution(),
           items: items.map((i) => ({ product: idOf(i.product), variant: idOf(i.variant), quantity: i.quantity })),
         }),
       })

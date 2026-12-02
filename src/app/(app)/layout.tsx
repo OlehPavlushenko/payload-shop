@@ -1,4 +1,5 @@
-// Root storefront layout: html shell (lang uk), fonts (Inter, Archivo via next/font), theme init, providers, admin bar, header, footer
+// Root storefront layout: html shell (lang uk), fonts (Inter, Archivo via next/font), theme init, providers (and the
+// shop settings from the CheckoutSettings global: free-delivery threshold), admin bar, header, footer
 // and the overlays (promo popup, spin wheel, cookie banner: components/Promo).
 import type { ReactNode } from 'react'
 
@@ -9,6 +10,9 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Overlays } from '@/components/Promo'
 import { ensureStartsWith } from '@/utilities/ensureStartsWith'
 import { Providers } from '@/providers'
+import { ShopSettingsProvider } from '@/providers/ShopSettings'
+import { freeShippingKop } from '@/lib/shipping'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { Archivo, Inter } from 'next/font/google'
 import React from 'react'
@@ -55,6 +59,7 @@ const twitterSite = TWITTER_SITE ? ensureStartsWith(TWITTER_SITE, 'https://') : 
 } */
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  const settings = await getCachedGlobal('checkout-settings', 0)()
   return (
     <html
       className={[sans.variable, heading.variable].join(' ')}
@@ -68,6 +73,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <Providers>
+          <ShopSettingsProvider freeShipping={freeShippingKop(settings.freeShippingFrom)}>
           <AdminBar />
           <LivePreviewListener />
 
@@ -75,6 +81,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <main>{children}</main>
           <Footer />
           <Overlays />
+          </ShopSettingsProvider>
         </Providers>
       </body>
     </html>

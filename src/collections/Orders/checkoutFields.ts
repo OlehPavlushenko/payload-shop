@@ -8,6 +8,7 @@
 // fields, Ukrainian labels and list columns. Uses Payload field types and lib/checkout/options.
 import type { CollectionConfig, Field, Tab } from 'payload'
 
+import { CHANNELS } from '@/lib/attribution'
 import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENTS } from '@/lib/checkout/options'
 
 import { orderEndpoints } from './endpoints'
@@ -141,6 +142,37 @@ const deliveryTab: Tab = {
       ],
     },
     {
+      name: 'source',
+      type: 'group',
+      label: 'Звідки прийшов покупець',
+      admin: { description: 'Останній візит із мітками (UTM, реклама, інший сайт) за 30 днів до замовлення.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'channel', type: 'select', label: 'Канал', options: options(CHANNELS), index: true, admin: { width: '50%' } },
+            { name: 'firstChannel', type: 'select', label: 'Перший візит — канал', options: options(CHANNELS), admin: { width: '50%' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'utmSource', type: 'text', label: 'utm_source', admin: { width: '33%' } },
+            { name: 'utmMedium', type: 'text', label: 'utm_medium', admin: { width: '33%' } },
+            { name: 'utmCampaign', type: 'text', label: 'utm_campaign', admin: { width: '33%' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'referrer', type: 'text', label: 'Звідки перейшов', admin: { width: '50%' } },
+            { name: 'landing', type: 'text', label: 'Сторінка входу', admin: { width: '50%' } },
+          ],
+        },
+        { name: 'firstVisit', type: 'text', label: 'Перший візит', admin: { readOnly: true } },
+      ],
+    },
+    {
       name: 'lines',
       type: 'json',
       label: 'Рядки замовлення (знімок)',
@@ -169,7 +201,7 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
       description: 'Замовлення з сайту. Відкрийте замовлення: етап, дзвінок покупцю, оплата й ТТН — у панелі зверху.',
       group: 'Магазин',
       useAsTitle: 'orderNumber',
-      defaultColumns: ['orderNumber', 'createdAt', 'contact.fullName', 'amount', 'status', 'paymentStatus', 'delivery.waybill'],
+      defaultColumns: ['orderNumber', 'createdAt', 'contact.fullName', 'amount', 'status', 'paymentStatus', 'delivery.waybill', 'source.channel'],
     },
     endpoints: [...(Array.isArray(c.endpoints) ? c.endpoints : []), ...orderEndpoints],
     fields: [panel, ...fields, ...sidebar],

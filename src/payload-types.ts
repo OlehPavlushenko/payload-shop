@@ -298,6 +298,49 @@ export interface Order {
     discount?: number | null;
   };
   /**
+   * Останній візит із мітками (UTM, реклама, інший сайт) за 30 днів до замовлення.
+   */
+  source?: {
+    channel?:
+      | (
+          | 'google_ads'
+          | 'meta_ads'
+          | 'tiktok_ads'
+          | 'email'
+          | 'telegram'
+          | 'viber'
+          | 'social'
+          | 'organic_search'
+          | 'campaign'
+          | 'referral'
+          | 'direct'
+          | 'phone'
+        )
+      | null;
+    firstChannel?:
+      | (
+          | 'google_ads'
+          | 'meta_ads'
+          | 'tiktok_ads'
+          | 'email'
+          | 'telegram'
+          | 'viber'
+          | 'social'
+          | 'organic_search'
+          | 'campaign'
+          | 'referral'
+          | 'direct'
+          | 'phone'
+        )
+      | null;
+    utmSource?: string | null;
+    utmMedium?: string | null;
+    utmCampaign?: string | null;
+    referrer?: string | null;
+    landing?: string | null;
+    firstVisit?: string | null;
+  };
+  /**
    * Назва, варіант, ціна й кількість на момент замовлення.
    */
   lines?:
@@ -2932,6 +2975,18 @@ export interface OrdersSelect<T extends boolean = true> {
         discountCode?: T;
         discount?: T;
       };
+  source?:
+    | T
+    | {
+        channel?: T;
+        firstChannel?: T;
+        utmSource?: T;
+        utmMedium?: T;
+        utmCampaign?: T;
+        referrer?: T;
+        landing?: T;
+        firstVisit?: T;
+      };
   lines?: T;
   customer?: T;
   customerEmail?: T;
@@ -3256,6 +3311,10 @@ export interface CheckoutSetting {
    * Порожньо — не показувати.
    */
   notice?: string | null;
+  /**
+   * Відділення й поштомат; кур’єр завжди платний. 0 — без безкоштовної доставки. Діє в кошику, на сторінці товару, в оформленні й нових замовленнях. Написи «Безкоштовна доставка від …» у верхньому рядку й бігучому рядку — це текст у «Шапка».
+   */
+  freeShippingFrom?: number | null;
   termsLink?: string | null;
   quickCities?: string | null;
   carriers?: ('np' | 'ukrposhta' | 'meest' | 'delivery')[] | null;
@@ -3479,6 +3538,7 @@ export interface PromoSelect<T extends boolean = true> {
  */
 export interface CheckoutSettingsSelect<T extends boolean = true> {
   notice?: T;
+  freeShippingFrom?: T;
   termsLink?: T;
   quickCities?: T;
   carriers?: T;

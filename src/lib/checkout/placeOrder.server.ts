@@ -1,8 +1,8 @@
 // The order from the checkout page, made on the server (POST /next/checkout): checks the form (lib/checkout/
 // options), prices every line again from the database (the browser's prices are never trusted), checks stock,
 // applies the promo code (lib/discount.server: active, dates, limit, once per customer), decides free delivery
-// (a branch or postomat from FREE_SHIPPING_THRESHOLD, or a free-shipping code; a courier is always paid), then
-// creates the order with the next number (from 1001), takes the quantities off stock and counts the code's use.
+// (a branch or postomat from the CheckoutSettings threshold, or a free-shipping code; a courier is always paid), then
+// creates the order with the next number (from 1001) and where the buyer came from (lib/attribution), takes the quantities off stock and counts the code's use.
 // Also: orderByToken() for the thank-you page and payment routes, cardPayment() — the WayForPay form for an order.
 // Uses the Payload Local API, lib/discount, lib/shipping, lib/checkout/wayforpay.server.
 import type { Payload } from 'payload'
@@ -10,7 +10,8 @@ import type { Payload } from 'payload'
 import type { Media, Order, Product, Variant } from '@/payload-types'
 import { applyDiscount, normalizeCode } from '@/lib/discount'
 import { findActiveDiscount, ruleOf, usedBy } from '@/lib/discount.server'
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
+import { sourceOf } from '@/lib/attribution'
+import { freeShippingKop, isFreeDelivery } from '@/lib/shipping'
 
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
 import { paymentFields, WAYFORPAY_URL } from './wayforpay.server'
@@ -76,7 +77,7 @@ async function nextNumber(payload: Payload) {
 
 export async function placeOrder(
   payload: Payload,
-  body: { form?: Partial<CheckoutForm>; items?: OrderItemInput[]; code?: string | null },
+  body: { form?: Partial<CheckoutForm>; items?: OrderItemInput[]; code?: string | null; attribution?: unknown },
   userId?: number | null,
 ): Promise<PlaceResult> {
   const form = cleanForm(body.form)
@@ -157,7 +158,8 @@ export async function placeOrder(
     codeUsed = { id: d.id, code: d.code, timesUsed: d.timesUsed ?? 0 }
   }
   const total = Math.max(0, subtotal - discount)
-  const free = form.method !== 'courier' && (freeByCode || subtotal >= FREE_SHIPPING_THRESHOLD)
+  const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
+  const free = form.method !== 'courier' && (freeByCode || isFreeDelivery(subtotal, freeShippingKop(settings.freeShippingFrom), false))
 
   // ── The order (a unique number: on a clash with a parallel order, the next one) ──
   let order: Order | null = null
@@ -193,6 +195,7 @@ export async function placeOrder(
           },
           payment: { type: form.payment },
           totals: { subtotal, discountCode: codeUsed?.code ?? '', discount },
+          source: sourceOf(body.attribution),
           lines,
         },
       })
