@@ -56,7 +56,7 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
       href: '/admin/globals/promo',
     },
     {
-      ok: !!process.env.CHECKBOX_LICENSE_KEY && !!process.env.CHECKBOX_LOGIN && !!process.env.CHECKBOX_PASSWORD,
+      ok: !!process.env.CHECKBOX_LICENSE_KEY && (!!process.env.CHECKBOX_PIN || (!!process.env.CHECKBOX_LOGIN && !!process.env.CHECKBOX_PASSWORD)),
       label: 'Фіскальні чеки (Checkbox)',
       hint: 'Для оплати карткою потрібен чек ПРРО. Додайте CHECKBOX_LICENSE_KEY, CHECKBOX_LOGIN, CHECKBOX_PASSWORD (каса й касир з кабінету Checkbox).',
       href: '/admin/globals/checkout-settings',

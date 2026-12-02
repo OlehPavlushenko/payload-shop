@@ -1,5 +1,5 @@
 // Fiscal receipts through Checkbox (ПРРО, server only; API https://api.checkbox.ua/api/openapi.json): the cashier
-// signs in (CHECKBOX_LOGIN / CHECKBOX_PASSWORD; the token is kept until refused), a shift is opened when none is open
+// signs in (CHECKBOX_PIN with the licence key, or CHECKBOX_LOGIN / CHECKBOX_PASSWORD; the token is kept until refused), a shift is opened when none is open
 // (X-License-Key: CHECKBOX_LICENSE_KEY), and a sell receipt is made from the order — its lines (price in kopecks per
 // 1 pc, quantity ×1000), the quantity-break and promo discounts spread over the lines as per-line discounts so the
 // lines add up to what was paid, one cashless payment of the total, the buyer's email to receive the receipt.
@@ -14,7 +14,7 @@ import type { OrderLine } from './checkout/placeOrder.server'
 
 const API = () => (process.env.CHECKBOX_API_URL || 'https://api.checkbox.ua').replace(/\/$/, '')
 export const checkboxConfigured = () =>
-  !!(process.env.CHECKBOX_LICENSE_KEY && process.env.CHECKBOX_LOGIN && process.env.CHECKBOX_PASSWORD)
+  !!(process.env.CHECKBOX_LICENSE_KEY && (process.env.CHECKBOX_PIN || (process.env.CHECKBOX_LOGIN && process.env.CHECKBOX_PASSWORD)))
 
 let token: string | null = null
 
@@ -37,15 +37,17 @@ async function call<T>(method: string, path: string, body?: unknown, retry = tru
     return call(method, path, body, false)
   }
   const d = (await r.json().catch(() => ({}))) as T & { message?: string; detail?: unknown }
-  if (!r.ok) throw new Error(`Checkbox ${r.status}: ${d.message ?? JSON.stringify(d.detail ?? d).slice(0, 200)}`)
+  if (!r.ok) throw new Error(`Checkbox ${r.status}: ${d.message ?? ''} ${d.detail ? JSON.stringify(d.detail).slice(0, 300) : ''}`.trim())
   return d
 }
 
 async function signIn() {
-  const r = await fetch(`${API()}/api/v1/cashier/signin`, {
+  // The cashier's PIN with the cash register's licence key, or the cashier's login and password
+  const pin = process.env.CHECKBOX_PIN
+  const r = await fetch(`${API()}/api/v1/cashier/${pin ? 'signinPinCode' : 'signin'}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ login: process.env.CHECKBOX_LOGIN, password: process.env.CHECKBOX_PASSWORD }),
+    headers: { 'Content-Type': 'application/json', ...(pin ? { 'X-License-Key': process.env.CHECKBOX_LICENSE_KEY ?? '' } : {}) },
+    body: JSON.stringify(pin ? { pin_code: pin } : { login: process.env.CHECKBOX_LOGIN, password: process.env.CHECKBOX_PASSWORD }),
     cache: 'no-store',
   })
   const d = (await r.json().catch(() => ({}))) as { access_token?: string; message?: string }
@@ -89,7 +91,7 @@ export function receiptPayload(order: Order) {
   })
   return {
     id: randomUUID(),
-    order_id: String(order.orderNumber),
+    header: `Замовлення №${order.orderNumber}`,
     goods,
     payments: [{ type: 'CASHLESS', value: total, label: order.payment?.type === 'card' ? 'Картка (WayForPay)' : 'Безготівкова оплата' }],
     ...(order.customerEmail ? { delivery: { emails: [order.customerEmail] } } : {}),

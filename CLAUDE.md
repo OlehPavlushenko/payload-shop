@@ -129,7 +129,8 @@ Read this first; it is the hand-off.
   components/reviews (Stars, ProductReviews #reviews, ReviewForm); stars on ProductCard and under the product title.
 - Fiscal receipts: lib/checkbox.server (Checkbox API: cashier signin, shift, /receipts/sell; discounts spread per line so
   lines = payment). Auto on card paid (settle.server, CheckoutSettings.fiscal.cardAuto), «Видати фіскальний чек» in
-  OrderPanel (manage action receipt). Needs CHECKBOX_LICENSE_KEY/LOGIN/PASSWORD (empty; not tested against Checkbox yet).
+  OrderPanel (manage action receipt). Test cash register connected (CHECKBOX_LICENSE_KEY + CHECKBOX_PIN, signinPinCode); a test receipt for №1014 worked.
+  order_id must be a UUID, so the order number goes into the receipt header.
 - Product form: tabs Основне (description, photos with GalleryRowLabel, price, old price, SKU, VariantsEditor) · Опис для
   сторінки · Питання · SEO · Додатково; the plugin's enableVariants/variantTypes/variants are hidden — variants are
   edited as options + a table via /api/products/:id/variant-matrix (collections/Products/variantsEndpoint.ts).
