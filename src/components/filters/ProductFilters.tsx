@@ -11,11 +11,14 @@
 // - FilterButton (phones and tablets): «Фільтри (N)» opens a bottom sheet with the same groups on a draft, a
 //   sticky footer «Скинути» + «Показати N товарів».
 // - ActiveChips: the applied filters above the grid on phones (on desktop they are in the sidebar).
-// Groups: Ціна (./PriceRange), Наявність, Зі знижкою, Рейтинг (when rated products exist), Бренд, Категорія
-// (search), Форма випуску, Для чого, Особливості. Uses next/navigation, components/ui/sheet, lib/productFilters.
+// - QuickChips: the popular values of the groups marked «у швидких чіпах» (price ranges, «Зі знижкою», top
+//   «Для чого»…) as one row above the grid, a one-tap filter on every screen.
+// Which groups show, in what order and how (checkboxes, chips, tiles, switches, stars, the price slider with a
+// histogram) comes from the manager's setup (lib/filterConfig; drawn by ./FilterGroups). Uses next/navigation,
+// components/ui/sheet, lib/productFilters.
 'use client'
 
-import { ChevronDown, SlidersHorizontal, X } from 'lucide-react'
+import { SlidersHorizontal, X } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import React, { createContext, useContext, useEffect, useMemo, useState, useTransition } from 'react'
 
@@ -32,7 +35,10 @@ import {
 } from '@/lib/productFilters'
 import { cn } from '@/utilities/cn'
 
-import { PriceRange } from './PriceRange'
+import { DEFAULT_FILTERS, type FilterConfig } from '@/lib/filterConfig'
+
+import { CheckRow, Group, ListGroupView, PriceGroup, shownOptions, StarsGroup, SwitchRow, type ListGroup } from './FilterGroups'
+import { pricePresets } from './PriceRange'
 
 /** One product as the filters see it (price in UAH). */
 export type FacetProduct = {
@@ -57,9 +63,10 @@ export type FiltersData = {
   categories?: Option[]
   /** «товар» words for the counts (search says «результат»). */
   noun?: [string, string, string]
+  /** The manager's setup (Налаштування → Фільтри каталогу); defaults without it. */
+  config?: FilterConfig
 }
 
-type ListGroup = 'brand' | 'category' | 'form' | 'purpose' | 'features'
 type Sel = FilterSelection
 const EMPTY: Sel = { form: [], purpose: [], features: [], brand: [], category: [], inStock: false, sale: false }
 const KEYS = ['form', 'purpose', 'features', 'brand', 'category', 'min', 'max', 'stock', 'sale', 'rating', 'page']
@@ -144,6 +151,12 @@ function useCounts(products: FacetProduct[], s: Sel) {
       for (const p of products) if (matches(p, s, skip)) for (const v of pick(p)) m.set(v, (m.get(v) ?? 0) + 1)
       return m
     }
+    // Every option that exists in this catalogue at all (no choice applied): the rest never show
+    const baseTally = (pick: (p: FacetProduct) => string[]) => {
+      const m = new Map<string, number>()
+      for (const p of products) for (const v of pick(p)) m.set(v, (m.get(v) ?? 0) + 1)
+      return m
+    }
     const priced = products.filter((p) => matches(p, s, 'price') && p.price != null).map((p) => p.price!)
     const all = priced.length ? priced : products.map((p) => p.price).filter((v): v is number => v != null)
     return {
@@ -155,6 +168,16 @@ function useCounts(products: FacetProduct[], s: Sel) {
       stock: products.filter((p) => matches(p, s, 'stock') && p.available).length,
       sale: products.filter((p) => matches(p, s, 'sale') && p.sale).length,
       rating4: products.filter((p) => matches(p, s, 'rating') && p.rating >= 4).length,
+      rating3: products.filter((p) => matches(p, s, 'rating') && p.rating >= 3).length,
+      base: {
+        brand: baseTally((p) => p.brands),
+        category: baseTally((p) => p.cats),
+        form: baseTally((p) => (p.form ? [p.form] : [])),
+        purpose: baseTally((p) => p.purpose),
+        features: baseTally((p) => p.features),
+      },
+      prices: priced,
+      allPrices: products.map((p) => p.price).filter((v): v is number => v != null),
       anyRated: products.some((p) => p.rating > 0),
       floor: all.length ? Math.floor(Math.min(...all)) : 0,
       ceil: all.length ? Math.ceil(Math.max(...all)) : 0,
@@ -208,52 +231,127 @@ function ChipList({ chips, onPick, onReset, className }: { chips: Chip[]; onPick
 }
 
 // ── The groups (shared by the sidebar and the sheet) ────────────────────────────────────────────────
+const OPTIONS: Record<ListGroup, (d: FiltersData) => Option[] | undefined> = {
+  brand: (d) => (d.hideBrand ? undefined : d.brands),
+  category: (d) => d.categories,
+  form: () => FORM_OPTIONS,
+  purpose: () => PURPOSE_OPTIONS,
+  features: () => FEATURE_OPTIONS,
+}
+const isList = (src: string): src is ListGroup => src in OPTIONS
+
 function Panel({ s, set, data }: { s: Sel; set: (s: Sel) => void; data: FiltersData }) {
   const c = useCounts(data.products, s)
+  const config = data.config ?? DEFAULT_FILTERS
   const toggle = (g: ListGroup, v: string) => set({ ...s, [g]: s[g].includes(v) ? s[g].filter((x) => x !== v) : [...s[g], v] })
+  // A yes / no filter is worth showing when chosen or when it narrows the list
+  const useful = (count: number, chosen: boolean) => chosen || (count > 0 && count < c.total)
 
-  // Worth showing: chosen, or narrows the list (leaves some products, but not all of those shown now)
-  const useful = (count: number, chosen: boolean, groupEmpty = true) => chosen || (count > 0 && !(groupEmpty && count >= c.total))
-
-  const list = (g: ListGroup, title: string, options: Option[] | undefined) => {
-    if (!options) return null
-    const visible = options.filter((o) => useful(c[g].get(o.value) ?? 0, s[g].includes(o.value), !s[g].length))
-    if (!visible.length) return null
-    return (
-      <Group count={s[g].length} key={g} title={title}>
-        <Fold items={visible.map((o) => (
-          <CheckRow checked={s[g].includes(o.value)} count={c[g].get(o.value) ?? 0} key={o.value} label={o.label} onChange={() => toggle(g, o.value)} />
-        ))} />
-      </Group>
-    )
+  // Neighbouring switches share one block without a heading
+  const out: React.ReactNode[] = []
+  let switches: React.ReactNode[] = []
+  const flush = () => {
+    if (switches.length) {
+      out.push(
+        <div className="border-b py-2 last:border-b-0" key={'sw-' + out.length}>
+          {switches}
+        </div>,
+      )
+    }
+    switches = []
   }
+  for (const g of config.groups) {
+    if (g.source === 'stock' || g.source === 'sale') {
+      const on = g.source === 'stock' ? s.inStock : s.sale
+      const n = g.source === 'stock' ? c.stock : c.sale
+      if (!useful(n, on)) continue
+      const flip = () => set(g.source === 'stock' ? { ...s, inStock: !s.inStock } : { ...s, sale: !s.sale })
+      if (g.display === 'toggle') {
+        switches.push(<SwitchRow checked={on} count={n} key={g.source} label={g.label} onChange={flip} />)
+        continue
+      }
+      flush()
+      out.push(
+        <Group count={on ? 1 : 0} key={g.source} title={g.label}>
+          <CheckRow checked={on} count={n} label={g.label} onChange={flip} />
+        </Group>,
+      )
+      continue
+    }
+    flush()
+    if (g.source === 'price') {
+      out.push(<PriceGroup cfg={g} ceil={c.ceil} floor={c.floor} key="price" prices={c.prices} s={s} set={set} />)
+    } else if (g.source === 'rating') {
+      if (c.anyRated) out.push(<StarsGroup cfg={g} counts={{ r4: c.rating4, r3: c.rating3 }} key="rating" s={s} set={set} />)
+    } else if (isList(g.source)) {
+      const src = g.source
+      const options = OPTIONS[src](data)
+      if (!options) continue
+      const opts = shownOptions(options, c[src], c.base[src], s[src], c.total, config.zero)
+      out.push(<ListGroupView cfg={g} chosenCount={s[src].length} key={src} onToggle={(v) => toggle(src, v)} opts={opts} />)
+    }
+  }
+  flush()
+  return <>{out}</>
+}
 
-  const showStock = useful(c.stock, s.inStock)
-  const showSale = useful(c.sale, s.sale)
-  const showRating = c.anyRated && useful(c.rating4, s.rating === 4)
-
+/** One row of one-tap filters above the grid: the popular values of the groups marked «у швидких чіпах». */
+export function QuickChips({ className }: { className?: string }) {
+  const ctx = useFilters()
+  const s = ctx?.live ?? EMPTY
+  const c = useCounts(ctx?.data.products ?? [], s)
+  if (!ctx) return null
+  const { data, go } = ctx
+  const config = data.config ?? DEFAULT_FILTERS
+  type Q = { key: string; label: string; on: boolean; next: Sel }
+  const chips: Q[] = []
+  for (const g of config.groups) {
+    if (!g.quick) continue
+    if (g.source === 'price') {
+      for (const p of pricePresets(c.allPrices)) {
+        const on = s.min === p.min && s.max === p.max
+        chips.push({ key: 'p-' + p.label, label: p.label, on, next: on ? { ...s, min: undefined, max: undefined } : { ...s, min: p.min, max: p.max } })
+      }
+    } else if (g.source === 'stock' || g.source === 'sale') {
+      const on = g.source === 'stock' ? s.inStock : s.sale
+      const n = g.source === 'stock' ? c.stock : c.sale
+      if (on || (n > 0 && n < c.total)) chips.push({ key: g.source, label: g.label, on, next: g.source === 'stock' ? { ...s, inStock: !on } : { ...s, sale: !on } })
+    } else if (g.source === 'rating') {
+      if (c.anyRated) chips.push({ key: 'r', label: '4★ і вище', on: s.rating === 4, next: { ...s, rating: s.rating === 4 ? undefined : 4 } })
+    } else if (isList(g.source)) {
+      const src = g.source
+      const options = OPTIONS[src](data) ?? []
+      // The chosen ones and the three most common that still narrow the list
+      const top = options
+        .map((o) => ({ ...o, n: c[src].get(o.value) ?? 0, on: s[src].includes(o.value) }))
+        .filter((o) => o.on || (o.n > 0 && o.n < c.total))
+        .sort((a, b) => Number(b.on) - Number(a.on) || b.n - a.n)
+        .slice(0, Math.max(3, s[src].length))
+      for (const o of top) {
+        chips.push({ key: src + '-' + o.value, label: o.label, on: o.on, next: { ...s, [src]: o.on ? s[src].filter((x) => x !== o.value) : [...s[src], o.value] } })
+      }
+    }
+  }
+  if (!chips.length) return null
   return (
-    <>
-      {c.ceil > c.floor && (
-        <Group count={s.min != null || s.max != null ? 1 : 0} title="Ціна">
-          <PriceRange ceil={c.ceil} floor={c.floor} max={s.max} min={s.min} onCommit={(min, max) => set({ ...s, min, max })} />
-        </Group>
-      )}
-      {(showStock || showSale || showRating) && (
-        <Group count={(s.inStock ? 1 : 0) + (s.sale ? 1 : 0) + (s.rating ? 1 : 0)} title={showStock ? 'Наявність і знижки' : showSale ? 'Знижки' : 'Рейтинг'}>
-          {showStock && <CheckRow checked={s.inStock} count={c.stock} label="В наявності" onChange={() => set({ ...s, inStock: !s.inStock })} />}
-          {showSale && <CheckRow checked={s.sale} count={c.sale} label="Зі знижкою" onChange={() => set({ ...s, sale: !s.sale })} />}
-          {showRating && (
-            <CheckRow checked={s.rating === 4} count={c.rating4} label="Рейтинг 4★ і вище" onChange={() => set({ ...s, rating: s.rating ? undefined : 4 })} />
-          )}
-        </Group>
-      )}
-      {!data.hideBrand && list('brand', 'Бренд', data.brands)}
-      {list('category', 'Категорія', data.categories)}
-      {list('form', 'Форма випуску', FORM_OPTIONS)}
-      {list('purpose', 'Для чого', PURPOSE_OPTIONS)}
-      {list('features', 'Особливості', FEATURE_OPTIONS)}
-    </>
+    <ul aria-label="Швидкі фільтри" className={cn('-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]', className)}>
+      {chips.map((q) => (
+        <li className="shrink-0" key={q.key}>
+          <button
+            aria-pressed={q.on}
+            className={cn(
+              'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors',
+              q.on ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
+            )}
+            onClick={() => go(q.next)}
+            type="button"
+          >
+            {q.label}
+            {q.on && <X aria-hidden className="size-3.5" />}
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -365,62 +463,4 @@ export function useLiveTotal(fallback: number) {
   const live = ctx?.live
   const products = ctx?.data.products
   return useMemo(() => (live && products ? products.filter((p) => matches(p, live)).length : fallback), [live, products, fallback])
-}
-
-// ── Pieces ──────────────────────────────────────────────────────────────────────────────────────────
-function Group({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
-  return (
-    <details className="group/f border-b last:border-b-0" open>
-      <summary className="flex cursor-pointer list-none items-center gap-2 py-3.5 text-sm font-semibold text-heading select-none [&::-webkit-details-marker]:hidden">
-        {title}
-        {count > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-secondary px-1 text-[11px] text-heading">{count}</span>}
-        <ChevronDown aria-hidden className="ml-auto size-4 text-muted-foreground transition-transform group-open/f:rotate-180" />
-      </summary>
-      <div className="pb-4">{children}</div>
-    </details>
-  )
-}
-
-const FOLD = 6
-function Fold({ items }: { items: React.ReactNode[] }) {
-  const [all, setAll] = useState(false)
-  const extra = items.length - FOLD
-  return (
-    <>
-      <ul className="grid gap-0.5">
-        {(all || extra <= 1 ? items : items.slice(0, FOLD)).map((x, i) => (
-          <li key={i}>{x}</li>
-        ))}
-      </ul>
-      {extra > 1 && (
-        <button className="mt-1.5 text-[13px] font-medium text-primary underline-offset-4 hover:underline" onClick={() => setAll(!all)} type="button">
-          {all ? 'Згорнути' : `Показати ще ${extra}`}
-        </button>
-      )}
-    </>
-  )
-}
-
-function CheckRow({ checked, label, count, onChange }: { checked: boolean; label: string; count: number; onChange: () => void }) {
-  const off = count === 0 && !checked
-  return (
-    <label className={cn('flex cursor-pointer items-center gap-2.5 py-1.5 text-sm text-foreground hover:text-heading', off && 'pointer-events-none opacity-45')}>
-      <input checked={checked} className="peer sr-only" disabled={off} onChange={onChange} type="checkbox" />
-      <span
-        aria-hidden
-        className={cn(
-          'grid size-[18px] shrink-0 place-items-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
-          checked ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-background',
-        )}
-      >
-        {checked && (
-          <svg className="size-3" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
-            <path d="M5 12l5 5L20 7" />
-          </svg>
-        )}
-      </span>
-      <span className="flex-1 leading-snug">{label}</span>
-      <span className="text-xs text-muted-foreground tabular-nums">{count}</span>
-    </label>
-  )
 }

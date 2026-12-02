@@ -44,6 +44,7 @@ const GLOBALS: Record<string, Place> = {
   header: { group: 'Контент', label: 'Шапка й меню' },
   footer: { group: 'Контент', label: 'Підвал' },
   'checkout-settings': { group: 'Налаштування', label: 'Оформлення й доставка' },
+  'catalog-filters': { group: 'Налаштування', label: 'Фільтри каталогу' },
 }
 
 const ORDER = Object.keys(COLLECTIONS)

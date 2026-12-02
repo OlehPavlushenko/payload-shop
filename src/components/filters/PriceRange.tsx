@@ -1,11 +1,15 @@
 // Price filter: a two-thumb slider over the current products' price range and «від / до» fields (plain text
 // with a numeric keyboard — no number spinners; the placeholders are the real lowest and highest prices).
 // Dragging moves the numbers live; the filter applies on release (pointer up / key up), the fields on blur or
-// Enter. An empty end or an end at the range's edge means «no limit». Client component, styles in Tailwind
-// (the thumbs in ./filters.css).
+// Enter. An empty end or an end at the range's edge means «no limit». Above the slider a histogram of the
+// products' prices (bars inside the chosen range in the accent colour), under the fields ready ranges
+// (pricePresets, also the quick chips'). Client component, styles in Tailwind (the thumbs in ./filters.css).
 'use client'
 
 import React, { useEffect, useState } from 'react'
+
+import { cn } from '@/utilities/cn'
+
 
 import './filters.css'
 
@@ -15,14 +19,36 @@ type Props = {
   min?: number
   max?: number
   onCommit: (min: number | undefined, max: number | undefined) => void
+  /** The products' prices: the histogram and the ready ranges. */
+  prices?: number[]
+  /** Show the ready ranges under the fields. */
+  presets?: boolean
 }
+
+const BARS = 16
+
+// ── Price presets (quick chips): three ranges around the thirds of the prices, rounded nicely ──────────
+const nice = (v: number) => (v < 500 ? Math.round(v / 50) * 50 : Math.round(v / 100) * 100)
+export function pricePresets(prices: number[]): { label: string; min?: number; max?: number }[] {
+  const p = [...prices].sort((a, b) => a - b)
+  if (p.length < 6) return []
+  const a = nice(p[Math.floor(p.length / 3)])
+  const b = nice(p[Math.floor((p.length * 2) / 3)])
+  if (!a || b <= a) return []
+  return [
+    { label: `до ${a} ₴`, max: a },
+    { label: `${a}–${b} ₴`, min: a, max: b },
+    { label: `від ${b} ₴`, min: b },
+  ]
+}
+
 
 const digits = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 7)
   return d === '' ? undefined : Number(d)
 }
 
-export function PriceRange({ floor, ceil, min, max, onCommit }: Props) {
+export function PriceRange({ floor, ceil, min, max, onCommit, prices = [], presets: withPresets = true }: Props) {
   const [lo, setLo] = useState<number | undefined>(min)
   const [hi, setHi] = useState<number | undefined>(max)
   useEffect(() => {
@@ -94,8 +120,30 @@ export function PriceRange({ floor, ceil, min, max, onCommit }: Props) {
     />
   )
 
+  // Histogram: how many products fall into each of BARS equal steps between the lowest and highest price
+  const bins = Array.from({ length: BARS }, () => 0)
+  for (const p of prices) bins[Math.min(BARS - 1, Math.max(0, Math.floor(((p - floor) / span) * BARS)))]++
+  const tallest = Math.max(1, ...bins)
+  const presets = withPresets ? pricePresets(prices) : []
+
   return (
     <div className="grid gap-4">
+      {prices.length > 3 && (
+        <div aria-hidden className="-mb-3 flex h-10 items-end gap-[2px] px-[9px]">
+          {bins.map((n, i) => {
+            const from = floor + (span * i) / BARS
+            const to = floor + (span * (i + 1)) / BARS
+            const inside = to > loV && from < hiV
+            return (
+              <span
+                className={cn('flex-1 rounded-t-[2px] transition-colors', inside ? 'bg-primary/70' : 'bg-border')}
+                key={i}
+                style={{ height: n ? `${Math.max(12, (n / tallest) * 100)}%` : '3px' }}
+              />
+            )
+          })}
+        </div>
+      )}
       <div className="price-range relative h-5">
         <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-border" />
         <div
@@ -112,6 +160,27 @@ export function PriceRange({ floor, ceil, min, max, onCommit }: Props) {
         </span>
         {field('hi')}
       </div>
+      {presets.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {presets.map((p) => {
+            const on = p.min === min && p.max === max
+            return (
+              <button
+                aria-pressed={on}
+                className={cn(
+                  'h-7 rounded-full border px-2.5 text-[12px] transition-colors',
+                  on ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
+                )}
+                key={p.label}
+                onClick={() => (on ? onCommit(undefined, undefined) : onCommit(p.min, p.max))}
+                type="button"
+              >
+                {p.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

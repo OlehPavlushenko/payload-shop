@@ -20,6 +20,7 @@ import { PopularNow } from '@/components/Search/PopularNow'
 import { cardSelect, matchingCategories, productWhere } from '@/components/SearchPanel/query'
 import { Button } from '@/components/ui/button'
 import { sorting } from '@/lib/constants'
+import { resolveFilterConfig } from '@/lib/filterConfig'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import { getCategoryTree } from '@/lib/categoryTree'
 import { pluralUk } from '@/lib/plural'
@@ -154,6 +155,7 @@ export default async function SearchPage({ searchParams }: Props) {
       brands: [...counts.values()].filter((c) => isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title })),
       categories: [...counts.values()].filter((c) => !isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title })),
       noun: ['результат', 'результати', 'результатів'],
+      config: resolveFilterConfig(await getCachedGlobal('catalog-filters', 0)()),
     }
     const pageHref = (n: number) => {
       const next = new URLSearchParams()

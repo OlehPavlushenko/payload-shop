@@ -144,6 +144,10 @@ Read this first; it is the hand-off.
 - Product form: tabs Основне (description, photos with GalleryRowLabel, price, old price, SKU, VariantsEditor) · Опис для
   сторінки · Питання · SEO · Додатково; the plugin's enableVariants/variantTypes/variants are hidden — variants are
   edited as options + a table via /api/products/:id/variant-matrix (collections/Products/variantsEndpoint.ts).
+- Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
+  the group looks; PriceRange = slider + histogram + ranges). Groups, order and looks come from the global «Фільтри каталогу»
+  (lib/filterConfig, globals/CatalogFilters; Налаштування). Counts are linked (each group against the other choices); zero
+  options grey (or hidden by the setting), options that change nothing hide. Layout «рядок зверху» is planned (same groups).
 - A new collection adds a column to payload_locked_documents_rels: drop that (empty) table with the server stopped
   before restarting, or the dev server may hang after the push —
   restart it (the data is fine).

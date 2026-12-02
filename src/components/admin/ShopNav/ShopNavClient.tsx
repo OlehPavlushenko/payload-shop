@@ -76,7 +76,7 @@ const sections = (c: Counts): Section[] => [
 ]
 
 // Settings: its page and every place it links to (the technical tables included)
-const SETTINGS = ['/admin/settings', `${G}/checkout-settings`, `${C}/users`, `${C}/redirects`, `${C}/forms`, `${C}/checkout-drafts`, `${C}/exports`, `${C}/imports`, `${C}/product-stats`, `${C}/carts`, `${C}/transactions`, `${C}/addresses`, `${C}/variants`, `${C}/variantTypes`, `${C}/variantOptions`, '/admin/account']
+const SETTINGS = ['/admin/settings', `${G}/checkout-settings`, `${G}/catalog-filters`, `${C}/users`, `${C}/redirects`, `${C}/forms`, `${C}/checkout-drafts`, `${C}/exports`, `${C}/imports`, `${C}/product-stats`, `${C}/carts`, `${C}/transactions`, `${C}/addresses`, `${C}/variants`, `${C}/variantTypes`, `${C}/variantOptions`, '/admin/account']
 
 const under = (path: string, href: string) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`))
 

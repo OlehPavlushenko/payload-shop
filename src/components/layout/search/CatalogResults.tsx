@@ -4,12 +4,13 @@
 // grid; on phones and tablets a toolbar sticking under the header — «Фільтри (N)» (bottom sheet), the count,
 // the sort — and the applied filters as chips above the grid (2 columns on phones). `more` is the «Завантажити
 // ще» cell, `footer` goes under the grid (the search page's page links). While a filter change loads, the grid
-// dims in place. Client component; the cards come from the server as children.
+// dims in place. Above the grid the quick chips (one-tap popular filters, by the manager's setup). Client
+// component; the cards come from the server as children.
 'use client'
 
 import React, { useEffect, useState } from 'react'
 
-import { ActiveChips, FilterButton, FiltersProvider, FilterSidebar, useFiltersPending, useLiveTotal, type FiltersData } from '@/components/filters/ProductFilters'
+import { ActiveChips, FilterButton, FiltersProvider, FilterSidebar, QuickChips, useFiltersPending, useLiveTotal, type FiltersData } from '@/components/filters/ProductFilters'
 import { pluralUk } from '@/lib/plural'
 import { cn } from '@/utilities/cn'
 
@@ -97,6 +98,7 @@ function Results({ filters, total, showDensity, children, more, footer }: Props)
             )}
           </div>
         </div>
+        <QuickChips />
         <ActiveChips />
         <ul
           aria-busy={pending}

@@ -29,7 +29,9 @@ import { findSort } from '@/components/layout/search/sortOptions'
 import { ProductCard } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
 import { getCategoryTree } from '@/lib/categoryTree'
+import { resolveFilterConfig } from '@/lib/filterConfig'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { Category } from '@/payload-types'
 
 const PER_PAGE = 16
@@ -93,7 +95,7 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
   const tree = await getCategoryTree()
   const brandDocs = tree.brands
   const isBrandPage = !!categorySlug && tree.bySlug.get(categorySlug)?.kind === 'brand'
-  const [{ docs: scope }] = await Promise.all([
+  const [{ docs: scope }, filterSetup] = await Promise.all([
     // Every product of this category / search, for the filter counts and the price range.
     payload.find({
       collection: 'products',
@@ -104,6 +106,8 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
       where: { and: base },
       select: { form: true, purpose: true, features: true, categories: true, priceInUAH: true, compareAtPriceInUAH: true, ratingAvg: true, enableVariants: true, inventory: true },
     }),
+    // The manager's filter setup (Налаштування → Фільтри каталогу)
+    getCachedGlobal('catalog-filters', 0)(),
   ])
   const brandSlugById = new Map(brandDocs.map((b) => [b.id, b.slug]))
   const facetProducts: FacetProduct[] = scope.map((p) => ({
@@ -205,7 +209,7 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
         <div className="container">
           {scope.length > 0 ? (
             <CatalogResults
-              filters={{ products: facetProducts, brands: brandOptions, hideBrand: isBrandPage }}
+              filters={{ products: facetProducts, brands: brandOptions, hideBrand: isBrandPage, config: resolveFilterConfig(filterSetup) }}
               total={total}
               more={
                 shown < total ? (

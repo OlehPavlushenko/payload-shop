@@ -1,0 +1,76 @@
+// «Фільтри каталогу» global (Налаштування): the manager's setup of the catalogue and search filters — the groups
+// in order (drag rows), each with its look, how many options show first, folded, in the quick chips above the
+// grid, on/off; and what to do with options that have no products under the current choice (grey «0» or hide).
+// An empty list means the built-in defaults (lib/filterConfig). Admin-only edits; the storefront cache is dropped
+// on save (revalidateGlobal).
+import type { GlobalConfig } from 'payload'
+
+import { adminOnly } from '@/access/adminOnly'
+import { DEFAULT_FILTERS, DISPLAYS, SOURCES } from '@/lib/filterConfig'
+
+import { revalidateGlobal } from './revalidateGlobal'
+
+export const CatalogFilters: GlobalConfig = {
+  slug: 'catalog-filters',
+  label: 'Фільтри каталогу',
+  access: { read: () => true, update: adminOnly },
+  admin: {
+    description:
+      'Які фільтри бачать покупці в каталозі й пошуку, в якому порядку і як. Порожній список — стандартний набір. Значення без товарів у поточному каталозі не показуються взагалі.',
+  },
+  fields: [
+    {
+      name: 'groups',
+      type: 'array',
+      label: 'Групи фільтрів',
+      labels: { singular: 'групу', plural: 'Групи' },
+      // A new shop starts with the standard set, ready to reorder and change
+      defaultValue: DEFAULT_FILTERS.groups.map((g) => ({ source: g.source, display: g.display, initial: g.initial, collapsed: g.collapsed, quick: g.quick, enabled: true })),
+      admin: {
+        description: 'Перетягніть рядок, щоб змінити порядок. Групи, яких немає у списку, не показуються.',
+        initCollapsed: true,
+        components: { RowLabel: '@/components/admin/FilterGroupLabel#FilterGroupLabel' },
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'source', type: 'select', label: 'Параметр', required: true, options: SOURCES.map(({ value, label }) => ({ value, label })), admin: { width: '34%' } },
+            {
+              name: 'display',
+              type: 'select',
+              label: 'Вигляд',
+              options: DISPLAYS,
+              admin: {
+                width: '33%',
+                description: 'Ціна — завжди повзунок; наявність і знижки — перемикач або чекбокс; рейтинг — зірки. Невідповідний вигляд замінюється на перший можливий.',
+              },
+            },
+            { name: 'label', type: 'text', label: 'Назва на сайті', admin: { width: '33%', placeholder: 'Як у параметра' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'initial', type: 'number', label: 'Показати спершу', defaultValue: 6, min: 2, max: 30, admin: { width: '25%', description: 'Решта — під «Показати ще».' } },
+            { name: 'collapsed', type: 'checkbox', label: 'Згорнута', admin: { width: '25%' } },
+            { name: 'quick', type: 'checkbox', label: 'У швидких чіпах над товарами', admin: { width: '25%', description: 'Найпопулярніші значення (для ціни — готові діапазони).' } },
+            { name: 'enabled', type: 'checkbox', label: 'Увімкнена', defaultValue: true, admin: { width: '25%' } },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'zero',
+      type: 'radio',
+      label: 'Варіанти, яких немає при поточному виборі',
+      defaultValue: 'grey',
+      options: [
+        { value: 'grey', label: 'Показувати сірим з «0» (список не стрибає)' },
+        { value: 'hide', label: 'Ховати' },
+      ],
+      admin: { description: 'Те, що нічого не змінює (напр. «В наявності», коли в наявності все), ховається завжди.' },
+    },
+  ],
+  hooks: { afterChange: [revalidateGlobal] },
+}

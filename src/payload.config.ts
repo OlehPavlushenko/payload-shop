@@ -28,6 +28,7 @@ import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
 import { Promo } from '@/globals/Promo'
 import { CheckoutSettings } from '@/globals/CheckoutSettings'
+import { CatalogFilters } from '@/globals/CatalogFilters'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
 import { Reviews } from '@/collections/Reviews'
@@ -123,7 +124,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, Promo, CheckoutSettings],
+  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters],
   i18n: {
     fallbackLanguage: 'uk',
     supportedLanguages: { uk, en },

@@ -153,12 +153,14 @@ export interface Config {
     footer: Footer;
     promo: Promo;
     'checkout-settings': CheckoutSetting;
+    'catalog-filters': CatalogFilter;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     promo: PromoSelect<false> | PromoSelect<true>;
     'checkout-settings': CheckoutSettingsSelect<false> | CheckoutSettingsSelect<true>;
+    'catalog-filters': CatalogFiltersSelect<false> | CatalogFiltersSelect<true>;
   };
   locale: null;
   widgets: {
@@ -3999,6 +4001,45 @@ export interface CheckoutSetting {
   createdAt?: string | null;
 }
 /**
+ * Які фільтри бачать покупці в каталозі й пошуку, в якому порядку і як. Порожній список — стандартний набір. Значення без товарів у поточному каталозі не показуються взагалі.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "catalog-filters".
+ */
+export interface CatalogFilter {
+  id: number;
+  /**
+   * Перетягніть рядок, щоб змінити порядок. Групи, яких немає у списку, не показуються.
+   */
+  groups?:
+    | {
+        source: 'price' | 'stock' | 'sale' | 'rating' | 'brand' | 'category' | 'purpose' | 'form' | 'features';
+        /**
+         * Ціна — завжди повзунок; наявність і знижки — перемикач або чекбокс; рейтинг — зірки. Невідповідний вигляд замінюється на перший можливий.
+         */
+        display?: ('checkbox' | 'chips' | 'tiles' | 'toggle' | 'stars' | 'slider') | null;
+        label?: string | null;
+        /**
+         * Решта — під «Показати ще».
+         */
+        initial?: number | null;
+        collapsed?: boolean | null;
+        /**
+         * Найпопулярніші значення (для ціни — готові діапазони).
+         */
+        quick?: boolean | null;
+        enabled?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Те, що нічого не змінює (напр. «В наявності», коли в наявності все), ховається завжди.
+   */
+  zero?: ('grey' | 'hide') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -4254,6 +4295,28 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         code?: T;
         note?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "catalog-filters_select".
+ */
+export interface CatalogFiltersSelect<T extends boolean = true> {
+  groups?:
+    | T
+    | {
+        source?: T;
+        display?: T;
+        label?: T;
+        initial?: T;
+        collapsed?: T;
+        quick?: T;
+        enabled?: T;
+        id?: T;
+      };
+  zero?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
