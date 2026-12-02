@@ -1,7 +1,9 @@
 // Product filters shared by the shop/category page and the search page: the filter fields on Products
 // (form, purpose, features — admin-editable, auto-filled by the Shopify import from title/type/description),
-// plus brand (brand categories), price range and availability. One place defines the options and labels,
-// reads them from the URL (?form=capsules&purpose=immunity&purpose=detox&brand=biox&min=200&max=900&stock=1),
+// plus brand (brand categories), price range, availability, «зі знижкою» (an old price) and rating; the search
+// page adds its own «Категорія» (?category=, kept in the selection but filtered by the page itself). One place
+// defines the options and labels, reads them from the URL
+// (?form=capsules&purpose=immunity&purpose=detox&brand=biox&min=200&max=900&stock=1&sale=1&rating=4),
 // builds the Payload `where`, and counts how many products each option would show (facet counts).
 // Plain TypeScript; used by src/collections/Products (field options), scripts/import-shopify.ts (auto-fill)
 // and the storefront filter UI.
@@ -123,6 +125,12 @@ export type FilterSelection = {
   min?: number
   max?: number
   inStock: boolean
+  /** Only products with an old (crossed-out) price. */
+  sale: boolean
+  /** Minimum average rating (4 = «4★ і вище»). */
+  rating?: number
+  /** Search page only: non-brand category slugs (the catalog has the category in its path). */
+  category: string[]
 }
 
 type Params = Record<string, string | string[] | undefined>
@@ -138,32 +146,48 @@ export function readFilters(params: Params): FilterSelection {
     form: valid(many(params.form), FORM_OPTIONS),
     purpose: valid(many(params.purpose), PURPOSE_OPTIONS),
     features: valid(many(params.features), FEATURE_OPTIONS),
-    // Brand slugs as typed; unknown ones match nothing (filtersWhere maps known slugs to ids)
+    // Brand slugs as typed; unknown ones match nothing
     brand: many(params.brand).filter((b) => /^[a-z0-9-]{1,80}$/.test(b)),
     min: uah(params.min),
     max: uah(params.max),
     inStock: params.stock === '1',
+    sale: params.sale === '1',
+    rating: params.rating === '4' ? 4 : params.rating === '3' ? 3 : undefined,
+    category: [],
   }
 }
 
 export const activeFilterCount = (s: FilterSelection) =>
-  s.form.length + s.purpose.length + s.features.length + s.brand.length + (s.min != null || s.max != null ? 1 : 0) + (s.inStock ? 1 : 0)
+  s.form.length +
+  s.purpose.length +
+  s.features.length +
+  s.brand.length +
+  s.category.length +
+  (s.min != null || s.max != null ? 1 : 0) +
+  (s.inStock ? 1 : 0) +
+  (s.sale ? 1 : 0) +
+  (s.rating ? 1 : 0)
 
 /**
- * Payload conditions for a selection. Brands need their category ids (brandIds: slug → id).
- * Within a group the options combine with OR, groups combine with AND. Prices are UAH in the URL, kopecks in the DB.
- * «In stock» covers simple products (inventory > 0); products with variants are treated as available.
+ * Payload conditions for a selection. Within a group the options combine with OR, groups combine with AND.
+ * Prices are UAH in the URL, kopecks in the DB. «In stock» covers simple products (inventory > 0); products
+ * with variants are treated as available.
+ * Brands are categories too, and a second «categories contains» next to the page's own category shares one
+ * join in Payload's SQL (no row is both ids → nothing found), so the caller resolves the brand choice to
+ * product ids from its product list (brandProductIds: the products having any chosen brand).
  */
-export function filtersWhere(s: FilterSelection, brandIds: Record<string, number>): Where[] {
+export function filtersWhere(s: FilterSelection, brandProductIds: number[]): Where[] {
   const and: Where[] = []
   if (s.form.length) and.push({ form: { in: s.form } })
   if (s.purpose.length) and.push({ or: s.purpose.map((p) => ({ purpose: { contains: p } })) })
   if (s.features.length) and.push({ or: s.features.map((f) => ({ features: { contains: f } })) })
-  const brands = s.brand.map((b) => brandIds[b]).filter(Boolean)
-  if (s.brand.length) and.push({ or: (brands.length ? brands : [-1]).map((id) => ({ categories: { contains: id } })) })
+  if (s.brand.length) and.push({ id: { in: brandProductIds.length ? brandProductIds : [-1] } })
   if (s.min != null) and.push({ priceInUAH: { greater_than_equal: s.min * 100 } })
   if (s.max != null) and.push({ priceInUAH: { less_than_equal: s.max * 100 } })
   if (s.inStock) and.push({ or: [{ enableVariants: { equals: true } }, { inventory: { greater_than: 0 } }] })
+  // The old price is set only while a product is discounted (the card shows it crossed out when it is higher)
+  if (s.sale) and.push({ compareAtPriceInUAH: { greater_than: 0 } })
+  if (s.rating) and.push({ ratingAvg: { greater_than_equal: s.rating } })
   return and
 }
 

@@ -5,8 +5,9 @@
 //   marker show above the grid, the rest below; the marker sets the page size and the density toggle.
 // - The grid: «N товарів», sort («Найвідповідніші» = the category's own order, Categories.productOrder), density toggle, ProductCards (4 / 3 / 2 columns), «Завантажити ще» (16 at a
 //   time: ?page=N shows pages 1..N).
-// - Filters (components/layout/search/CatalogFilters, lib/productFilters): a drawer with price, stock, brand
-//   (not on a brand's own page), form, purpose and features; counts come from the category's products.
+// - Filters (components/filters/ProductFilters, lib/productFilters): a left column on desktop, a bottom sheet on
+//   phones — price slider, stock, on sale, rating, brand (not on a brand's own page), form, purpose and
+//   features; counts come from the category's products (a compact list passed to the browser).
 // - Under it (categories without their own layout): the SEO text collapsed with «Читати далі» and «Варто
 //   знати» (the category's FAQ, else the theme's default questions) on a green band.
 // Uses the Payload Local API (published products only), blocks/RenderBlocks and components/layout/search.
@@ -23,11 +24,10 @@ import { Paragraphs } from '@/blocks/shared/Paragraphs'
 import { ReadMore } from '@/blocks/shared/ReadMore'
 import { CatalogResults } from '@/components/layout/search/CatalogResults'
 import { LoadMore } from '@/components/layout/search/LoadMore'
-import { CatalogFilters, type FacetProduct } from '@/components/layout/search/CatalogFilters'
+import type { FacetProduct } from '@/components/filters/ProductFilters'
 import { findSort } from '@/components/layout/search/sortOptions'
 import { ProductCard } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
-import { pluralUk } from '@/lib/plural'
 import { getCategoryTree } from '@/lib/categoryTree'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import type { Category } from '@/payload-types'
@@ -102,10 +102,9 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
       depth: 0,
       pagination: false,
       where: { and: base },
-      select: { form: true, purpose: true, features: true, categories: true, priceInUAH: true, enableVariants: true, inventory: true },
+      select: { form: true, purpose: true, features: true, categories: true, priceInUAH: true, compareAtPriceInUAH: true, ratingAvg: true, enableVariants: true, inventory: true },
     }),
   ])
-  const brandIds = Object.fromEntries(brandDocs.map((b) => [b.slug, b.id]))
   const brandSlugById = new Map(brandDocs.map((b) => [b.id, b.slug]))
   const facetProducts: FacetProduct[] = scope.map((p) => ({
     form: p.form ?? null,
@@ -114,12 +113,16 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
     brands: (p.categories ?? [])
       .map((c) => brandSlugById.get(typeof c === 'object' ? c.id : c))
       .filter((b): b is string => !!b),
+    cats: [],
     price: p.priceInUAH != null ? Math.round(p.priceInUAH / 100) : null,
     available: !!p.enableVariants || (p.inventory ?? 0) > 0,
+    sale: (p.compareAtPriceInUAH ?? 0) > 0,
+    rating: p.ratingAvg ?? 0,
   }))
   const brandOptions = brandDocs.map((b) => ({ value: b.slug, label: b.title }))
   const filtering = activeFilterCount(selection) > 0
-  const where: Where = { and: [...base, ...filtersWhere(selection, brandIds)] }
+  const brandProductIds = scope.filter((_, i) => facetProducts[i].brands.some((b) => selection.brand.includes(b))).map((p) => p.id)
+  const where: Where = { and: [...base, ...filtersWhere(selection, brandProductIds)] }
 
   const cardSelect = {
       title: true,
@@ -202,8 +205,8 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
         <div className="container">
           {scope.length > 0 ? (
             <CatalogResults
-              filters={<CatalogFilters brands={brandOptions} hideBrand={isBrandPage} products={facetProducts} />}
-              countLabel={`${total} ${pluralUk(total, ['товар', 'товари', 'товарів'])}`}
+              filters={{ products: facetProducts, brands: brandOptions, hideBrand: isBrandPage }}
+              total={total}
               more={
                 shown < total ? (
                   <LoadMore href={linkWith({ page: String(page + 1) })} shown={shown} total={total} />

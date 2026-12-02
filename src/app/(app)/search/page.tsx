@@ -1,8 +1,9 @@
 // Search results page /search?q= (like the theme's templates/search.json): a light-green band with breadcrumbs,
 // h1 («Результати для «…»» or «Пошук»), the search field + «Шукати» and, before a search, chips of popular
-// categories; then a filters sidebar (./Filters; price, stock, brand, form, purpose, features from
-// lib/productFilters — the same URL format as the shop page — plus category), the result count, sort and a
-// grid of ProductCards with page links (24 per page). Nothing found / no query: a message box and
+// categories; then the catalogue's results layout (components/layout/search/CatalogResults with the shared
+// filters of components/filters — price, stock, sale, rating, brand, category, form, purpose, features; the
+// same URL format as the shop page plus ?category=), the result count, sort and a grid of ProductCards with
+// page links (24 per page). Nothing found / no query: a message box and
 // «Популярне зараз» (best sellers). Matching: components/SearchPanel/query. Uses the Payload Local API.
 import { categoryPath } from '@/lib/categoryPath'
 import configPromise from '@payload-config'
@@ -12,29 +13,20 @@ import Link from 'next/link'
 import { getPayload, type Where } from 'payload'
 import React, { Suspense } from 'react'
 
-import { SortSelect } from '@/components/layout/search/SortSelect'
+import type { FacetProduct, FiltersData } from '@/components/filters/ProductFilters'
+import { CatalogResults } from '@/components/layout/search/CatalogResults'
 import { ProductCard } from '@/components/ProductCard'
 import { PopularNow } from '@/components/Search/PopularNow'
 import { cardSelect, matchingCategories, productWhere } from '@/components/SearchPanel/query'
 import { Button } from '@/components/ui/button'
 import { sorting } from '@/lib/constants'
-import {
-  activeFilterCount,
-  facetCounts,
-  FEATURE_OPTIONS,
-  filtersWhere,
-  FORM_OPTIONS,
-  PURPOSE_OPTIONS,
-  readFilters,
-  type Option,
-} from '@/lib/productFilters'
+import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import { getCategoryTree } from '@/lib/categoryTree'
 import { pluralUk } from '@/lib/plural'
 import type { Category } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
-import { Filters, type FilterGroup } from './Filters'
 
 const PER_PAGE = 24
 
@@ -85,6 +77,8 @@ export default async function SearchPage({ searchParams }: Props) {
       select: {
         categories: true,
         priceInUAH: true,
+        compareAtPriceInUAH: true,
+        ratingAvg: true,
         enableVariants: true,
         inventory: true,
         form: true,
@@ -116,14 +110,16 @@ export default async function SearchPage({ searchParams }: Props) {
     }
     const tree = await getCategoryTree()
     const isBrand = (slug: string) => tree.bySlug.get(slug)?.kind === 'brand'
-    const brandIds: Record<string, number> = Object.fromEntries(tree.brands.map((b) => [b.slug, b.id]))
-    const chosenIds = chosen.map((s) => counts.get(s)?.id).filter((id): id is number => !!id)
+    // Brand and category choices as product ids (two conditions on «categories» would share one SQL join)
+    const slugsOf = (p: (typeof all)[number]) => (p.categories ?? []).map((c) => (c && typeof c === 'object' ? (c as Category).slug : ''))
+    const brandProductIds = all.filter((p) => slugsOf(p).some((x) => selection.brand.includes(x))).map((p) => p.id)
+    const categoryProductIds = all.filter((p) => slugsOf(p).some((x) => chosen.includes(x))).map((p) => p.id)
 
     const where: Where = {
       and: [
         baseWhere,
-        ...filtersWhere(selection, brandIds),
-        ...(chosen.length ? [{ categories: { in: chosenIds.length ? chosenIds : [-1] } }] : []),
+        ...filtersWhere(selection, brandProductIds),
+        ...(chosen.length ? [{ id: { in: categoryProductIds.length ? categoryProductIds : [-1] } }] : []),
       ],
     }
     const products = await payload.find({
@@ -137,44 +133,28 @@ export default async function SearchPage({ searchParams }: Props) {
       select: cardSelect,
     })
 
-    const maxPrice = Math.ceil(Math.max(0, ...all.map((p) => p.priceInUAH ?? 0)) / 100)
-    const inStockCount = all.filter((p) => p.enableVariants || (p.inventory ?? 0) > 0).length
     const filtered = activeFilterCount(selection) > 0 || chosen.length > 0
-    const facets = facetCounts(all)
-    const fromOptions = (
-      name: string,
-      title: string,
-      options: Option[],
-      m: Map<string, number>,
-    ): FilterGroup => ({
-      name,
-      title,
-      options: options
-        .map((o) => ({ ...o, count: m.get(o.value) ?? 0 }))
-        .filter((o) => o.count > 0 || many(params[name]).includes(o.value)),
+    // The filters' compact product list: counts and the price range are computed in the browser
+    const facetProducts: FacetProduct[] = all.map((p) => {
+      const cats = (p.categories ?? []).filter((c): c is Category => !!c && typeof c === 'object')
+      return {
+        form: p.form ?? null,
+        purpose: (p.purpose ?? []) as string[],
+        features: (p.features ?? []) as string[],
+        brands: cats.filter((c) => isBrand(c.slug)).map((c) => c.slug),
+        cats: cats.filter((c) => !isBrand(c.slug)).map((c) => c.slug),
+        price: p.priceInUAH != null ? Math.round(p.priceInUAH / 100) : null,
+        available: !!p.enableVariants || (p.inventory ?? 0) > 0,
+        sale: (p.compareAtPriceInUAH ?? 0) > 0,
+        rating: p.ratingAvg ?? 0,
+      }
     })
-    const groups: FilterGroup[] = [
-      {
-        name: 'brand',
-        title: 'Бренд',
-        options: [...counts.values()]
-          .filter((c) => isBrand(c.slug))
-          .map((c) => ({ value: c.slug, label: c.title, count: c.count })),
-      },
-      fromOptions('form', 'Форма випуску', FORM_OPTIONS, facets.form),
-      fromOptions('purpose', 'Для чого', PURPOSE_OPTIONS, facets.purpose),
-      fromOptions('features', 'Особливості', FEATURE_OPTIONS, facets.features),
-      {
-        name: 'category',
-        title: 'Категорія',
-        options: [...counts.values()]
-          .filter((c) => !isBrand(c.slug))
-          .sort((a, b) => b.count - a.count)
-          .slice(0, 12)
-          .map((c) => ({ value: c.slug, label: c.title, count: c.count })),
-      },
-    ].filter((g) => g.options.length > 0)
-
+    const filterData: FiltersData = {
+      products: facetProducts,
+      brands: [...counts.values()].filter((c) => isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title })),
+      categories: [...counts.values()].filter((c) => !isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title })),
+      noun: ['результат', 'результати', 'результатів'],
+    }
     const pageHref = (n: number) => {
       const next = new URLSearchParams()
       for (const [k, v] of Object.entries(params))
@@ -198,64 +178,51 @@ export default async function SearchPage({ searchParams }: Props) {
       )
     } else {
       body = (
-        <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
-          <aside aria-label="Фільтри">
-            <Suspense fallback={null}>
-              <Filters groups={groups} inStockCount={inStockCount} maxPrice={maxPrice} />
-            </Suspense>
-          </aside>
-          <div className="min-w-0">
-            <div className="mb-6 flex min-h-10 items-center justify-between gap-4">
-              <p className="text-sm text-muted-foreground" aria-live="polite">
-                {products.totalDocs}{' '}
-                {pluralUk(products.totalDocs, ['результат', 'результати', 'результатів'])}
-              </p>
-              <Suspense fallback={<div className="h-10" />}>
-                <SortSelect />
-              </Suspense>
-            </div>
-            {products.docs.length > 0 ? (
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
-                {products.docs.map((product, i) => (
-                  <li key={product.id}>
-                    <ProductCard priority={i < 4} product={product} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="rounded-[var(--radius)] bg-muted px-6 py-12 text-center">
+        <Suspense fallback={null}>
+          <CatalogResults
+            filters={filterData}
+            footer={
+              products.totalPages > 1 && (
+                <nav aria-label="Сторінки" className="mt-12 flex justify-center">
+                  <ul className="flex flex-wrap items-center gap-2">
+                    {Array.from({ length: products.totalPages }, (_, i) => i + 1).map((n) => (
+                      <li key={n}>
+                        <Link
+                          aria-current={n === products.page ? 'page' : undefined}
+                          aria-label={`Сторінка ${n}`}
+                          className={cn(
+                            'flex size-10 items-center justify-center rounded-[var(--radius)] border text-sm font-semibold transition-colors',
+                            n === products.page
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'bg-card text-heading hover:border-primary hover:text-primary',
+                          )}
+                          href={pageHref(n)}
+                        >
+                          {n}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )
+            }
+            showDensity={false}
+            total={products.totalDocs}
+          >
+            {products.docs.map((product, i) => (
+              <li key={product.id}>
+                <ProductCard priority={i < 4} product={product} />
+              </li>
+            ))}
+            {products.docs.length === 0 && (
+              <li className="col-span-full rounded-[var(--radius)] bg-muted px-6 py-12 text-center">
                 <p className="font-semibold text-heading">
-                  {filtered
-                    ? 'З такими фільтрами нічого немає. Спробуйте послабити їх.'
-                    : 'Нічого не знайдено.'}
+                  {filtered ? 'З такими фільтрами нічого немає. Спробуйте послабити їх.' : 'Нічого не знайдено.'}
                 </p>
-              </div>
+              </li>
             )}
-            {products.totalPages > 1 && (
-              <nav aria-label="Сторінки" className="mt-12 flex justify-center">
-                <ul className="flex flex-wrap items-center gap-2">
-                  {Array.from({ length: products.totalPages }, (_, i) => i + 1).map((n) => (
-                    <li key={n}>
-                      <Link
-                        aria-current={n === products.page ? 'page' : undefined}
-                        aria-label={`Сторінка ${n}`}
-                        className={cn(
-                          'flex size-10 items-center justify-center rounded-[var(--radius)] border text-sm font-semibold transition-colors',
-                          n === products.page
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'bg-card text-heading hover:border-primary hover:text-primary',
-                        )}
-                        href={pageHref(n)}
-                      >
-                        {n}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-          </div>
-        </div>
+          </CatalogResults>
+        </Suspense>
       )
     }
   }
