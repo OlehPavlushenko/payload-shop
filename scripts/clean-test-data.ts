@@ -1,0 +1,69 @@
+// Clears what testing leaves behind, before a shop goes live (`pnpm clean:test`): orders (numbers start again at
+// 1001), checkout drafts, carts, transactions, addresses, interest counters (analytics), site messages, buyer
+// accounts (admins stay), discount usage counters (the codes stay), stock back to the import's 100 for simple
+// products that tests sold down, and the e-mail copies in data/emails. Products, categories, pages, settings and
+// the admin accounts are kept. Payload Local API (hooks skipped: no Telegram or e-mails); run with the dev server
+// up or down. Uses node:fs.
+import { readdirSync, rmSync } from 'node:fs'
+import path from 'node:path'
+
+import config from '@payload-config'
+import { getPayload, type CollectionSlug } from 'payload'
+
+const payload = await getPayload({ config })
+const ctx = { disableRevalidate: true, buyerTelegramSkip: true, skipHooks: true }
+const log = (m: string) => payload.logger.info(m)
+
+async function wipe(collection: CollectionSlug, where: Record<string, unknown> = { id: { exists: true } }) {
+  const r = await payload.delete({ collection, where: where as never, overrideAccess: true, context: ctx })
+  log(`${collection}: ${r.docs.length} deleted`)
+}
+
+await wipe('orders')
+await wipe('checkout-drafts')
+await wipe('carts')
+await wipe('transactions')
+await wipe('addresses')
+await wipe('product-stats')
+await wipe('form-submissions')
+await wipe('users', { roles: { not_in: ['admin'] } })
+
+// Discount codes stay, their usage counters start again
+const { docs: codes } = await payload.find({ collection: 'discounts', pagination: false, depth: 0, overrideAccess: true })
+for (const c of codes) await payload.update({ collection: 'discounts', id: c.id, data: { timesUsed: 0 } as never, overrideAccess: true, context: ctx })
+log(`discounts: ${codes.length} counters reset`)
+
+// Stock that tests took off simple products (the import sets 100 when the shop doesn't track stock)
+const { docs: low } = await payload.find({
+  collection: 'products',
+  where: { and: [{ enableVariants: { not_equals: true } }, { inventory: { less_than: 100 } }] },
+  pagination: false,
+  depth: 0,
+  draft: true,
+  overrideAccess: true,
+  select: { inventory: true },
+})
+for (const p of low) await payload.update({ collection: 'products', id: p.id, data: { inventory: 100 }, overrideAccess: true, context: ctx })
+log(`products: stock back to 100 on ${low.length}`)
+
+// The e-mail copies written without SMTP
+const dir = path.resolve(process.cwd(), 'data/emails')
+let files = 0
+try {
+  for (const f of readdirSync(dir)) if (f.endsWith('.html')) (rmSync(path.join(dir, f)), files++)
+} catch {
+  // no folder: nothing to remove
+}
+log(`data/emails: ${files} removed`)
+
+// Drop the storefront caches of the running server (scripts run outside Next)
+try {
+  await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
+    body: JSON.stringify({ paths: ['/'] }),
+  })
+} catch {
+  // server not running
+}
+process.exit(0)
