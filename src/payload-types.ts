@@ -138,11 +138,13 @@ export interface Config {
     header: Header;
     footer: Footer;
     promo: Promo;
+    'checkout-settings': CheckoutSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     promo: PromoSelect<false> | PromoSelect<true>;
+    'checkout-settings': CheckoutSettingsSelect<false> | CheckoutSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -258,12 +260,60 @@ export interface Order {
     country?: string | null;
     phone?: string | null;
   };
+  contact?: {
+    fullName?: string | null;
+    phone?: string | null;
+    dontCall?: boolean | null;
+    comment?: string | null;
+  };
+  delivery?: {
+    carrier?: ('np' | 'ukrposhta' | 'meest' | 'delivery') | null;
+    method?: ('warehouse' | 'postomat' | 'courier') | null;
+    /**
+     * Рядок для накладної та листа.
+     */
+    summary?: string | null;
+    city?: string | null;
+    point?: string | null;
+    street?: string | null;
+    house?: string | null;
+    apartment?: string | null;
+    zip?: string | null;
+    cityRef?: string | null;
+    pointRef?: string | null;
+    free?: boolean | null;
+    waybill?: string | null;
+  };
+  payment?: {
+    type?: ('card' | 'cod' | 'bank') | null;
+    reference?: string | null;
+    log?: string | null;
+  };
+  totals?: {
+    subtotal?: number | null;
+    discountCode?: string | null;
+    discount?: number | null;
+  };
+  /**
+   * Назва, варіант, ціна й кількість на момент замовлення.
+   */
+  lines?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   customer?: (number | null) | User;
   customerEmail?: string | null;
   transactions?: (number | Transaction)[] | null;
   status?: OrderStatus;
   amount?: number | null;
   currency?: 'UAH' | null;
+  orderNumber?: number | null;
+  paymentStatus?: ('pending' | 'paid' | 'failed' | 'cod' | 'refunded') | null;
   accessToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2822,12 +2872,54 @@ export interface OrdersSelect<T extends boolean = true> {
         country?: T;
         phone?: T;
       };
+  contact?:
+    | T
+    | {
+        fullName?: T;
+        phone?: T;
+        dontCall?: T;
+        comment?: T;
+      };
+  delivery?:
+    | T
+    | {
+        carrier?: T;
+        method?: T;
+        summary?: T;
+        city?: T;
+        point?: T;
+        street?: T;
+        house?: T;
+        apartment?: T;
+        zip?: T;
+        cityRef?: T;
+        pointRef?: T;
+        free?: T;
+        waybill?: T;
+      };
+  payment?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        log?: T;
+      };
+  totals?:
+    | T
+    | {
+        subtotal?: T;
+        discountCode?: T;
+        discount?: T;
+      };
+  lines?: T;
   customer?: T;
   customerEmail?: T;
   transactions?: T;
   status?: T;
   amount?: T;
   currency?: T;
+  orderNumber?: T;
+  paymentStatus?: T;
   accessToken?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3133,6 +3225,29 @@ export interface Promo {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "checkout-settings".
+ */
+export interface CheckoutSetting {
+  id: number;
+  /**
+   * Порожньо — не показувати.
+   */
+  notice?: string | null;
+  termsLink?: string | null;
+  quickCities?: string | null;
+  carriers?: ('np' | 'ukrposhta' | 'meest' | 'delivery')[] | null;
+  payments?: ('card' | 'cod' | 'bank')[] | null;
+  bank?: {
+    receiver?: string | null;
+    iban?: string | null;
+    code?: string | null;
+    note?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -3320,6 +3435,28 @@ export interface PromoSelect<T extends boolean = true> {
         productsCategory?: T;
         categoriesHeading?: T;
         categories?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "checkout-settings_select".
+ */
+export interface CheckoutSettingsSelect<T extends boolean = true> {
+  notice?: T;
+  termsLink?: T;
+  quickCities?: T;
+  carriers?: T;
+  payments?: T;
+  bank?:
+    | T
+    | {
+        receiver?: T;
+        iban?: T;
+        code?: T;
+        note?: T;
       };
   updatedAt?: T;
   createdAt?: T;

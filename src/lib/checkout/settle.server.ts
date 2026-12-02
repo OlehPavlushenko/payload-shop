@@ -1,0 +1,65 @@
+// A WayForPay answer applied to its order (server only; logic of bioharmony/api/routes/callback.js). Both answers
+// for one payment — the buyer's browser coming back (/next/wayforpay) and WayForPay's server notification
+// (/next/wayforpay/service) — check the signature and run one after the other: Approved → paymentStatus paid;
+// Pending / InProcessing → stays pending; anything else → failed (the thank-you page then offers another try
+// or cash on delivery). A paid order is never turned back by a late «declined». Each answer is added to the
+// order's payment log. orderReference = <order number>_<attempt>. Uses the Payload Local API and wayforpay.server.
+import type { Payload } from 'payload'
+
+import type { Order } from '@/payload-types'
+
+import { answerSigned, PENDING, type WfpAnswer } from './wayforpay.server'
+
+export type Settled = { order: Order | null; status: 'ok' | 'pending' | 'fail' | 'invalid' }
+
+const queues = new Map<string, Promise<unknown>>()
+
+export function settle(payload: Payload, data: WfpAnswer): Promise<Settled> {
+  const ref = String(data.orderReference ?? '')
+  const run = (queues.get(ref) ?? Promise.resolve()).then(() => settleOnce(payload, data))
+  const tail = run.catch(() => {})
+  queues.set(ref, tail)
+  void tail.then(() => {
+    if (queues.get(ref) === tail) queues.delete(ref)
+  })
+  return run
+}
+
+async function findOrder(payload: Payload, ref: string) {
+  const m = ref.match(/^(\d+)_\d+$/)
+  if (!m) return null
+  const { docs } = await payload.find({
+    collection: 'orders',
+    where: { orderNumber: { equals: Number(m[1]) } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  return docs[0] ?? null
+}
+
+async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
+  const ref = String(data.orderReference ?? '')
+  const order = await findOrder(payload, ref)
+  if (!answerSigned(data)) return { order, status: 'invalid' }
+  if (!order) return { order: null, status: 'invalid' }
+
+  const tx = String(data.transactionStatus ?? '')
+  const status = tx === 'Approved' ? 'ok' : PENDING.includes(tx) ? 'pending' : 'fail'
+  const line = `[${new Date().toISOString()}] ${ref}: ${tx} ${data.reasonCode ?? ''} ${data.reason ?? ''}`.trim()
+  const paid = order.paymentStatus === 'paid'
+  // The same answer twice (browser + server) is logged once
+  const log = order.payment?.log?.includes(line.slice(27)) ? order.payment.log : [order.payment?.log, line].filter(Boolean).join('\n')
+
+  const paymentStatus = paid ? 'paid' : status === 'ok' ? 'paid' : status === 'pending' ? 'pending' : 'failed'
+  const updated = await payload.update({
+    collection: 'orders',
+    id: order.id,
+    overrideAccess: true,
+    data: {
+      paymentStatus,
+      payment: { ...order.payment, type: 'card', reference: ref, log: log.slice(-4000) },
+    },
+  })
+  return { order: updated, status }
+}

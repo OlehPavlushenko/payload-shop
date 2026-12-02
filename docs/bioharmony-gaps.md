@@ -19,10 +19,15 @@ Check visually with `node scripts/compare.mjs "<shopify path>=<our path>"` (desk
 - Info pages: about-us, delivery-and-payment, contact (form), faqs, certificates, choice, production, uniq,
   reviews-about-us.
 
+- Checkout (2026-12-02): /checkout like bh-checkout — Nova Poshta / Meest / Delivery directories (branch, postomat,
+  courier), Ukrposhta by index; WayForPay card (test merchant), cash on delivery, bank transfer; promo code applied
+  on the server and counted; stock taken off; /checkout/thank-you (paid, accepted, bank details, waiting, declined
+  → retry or cash on delivery). Settings: global «Оформлення замовлення».
+
 ## Still different / not done
 
-- [ ] Checkout (Nova Poshta / Ukrposhta / Meest, WayForPay / cash on delivery / transfer, draft autosave,
-      discount applied to the payment, usage counted) and the thank-you page — step 4.
+- [ ] Checkout recovery: draft autosave, «Передзвоніть мені», Telegram notice, manager's resume link (bioharmony/api routes/draft.js).
+- [ ] Nova Poshta waybills from the admin («Створити ТТН», label, tracking) and order e-mails.
 - [ ] «Більше — вигідніше» quantity breaks (no product has `bundle_offer` in Shopify; needs checkout pricing).
 - [ ] Collection «Найвідповідніші» order = Shopify's manual collection order (not exported yet; we use import order).
 - [ ] Products in articles (`theme.products` metafield — no data), quick view, compare (off in the theme).

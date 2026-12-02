@@ -1,50 +1,32 @@
-// Checkout page: wraps CheckoutPage and warns when the Stripe key is missing; uses Next metadata.
+// /checkout: the one-page checkout (components/checkout/CheckoutPage) with the shop's settings from the
+// CheckoutSettings global (notice, offer link, quick cities, carriers and payment types on offer). Not indexed.
 import type { Metadata } from 'next'
-
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import React, { Fragment } from 'react'
+import React from 'react'
 
 import { CheckoutPage } from '@/components/checkout/CheckoutPage'
+import type { Carrier, PaymentType } from '@/lib/checkout/options'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
-export default function Checkout() {
+export default async function Checkout() {
+  const s = await getCachedGlobal('checkout-settings', 0)()
   return (
-    <div className="container min-h-[90vh] flex">
-      {!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY && (
-        <div>
-          <Fragment>
-            {'Щоб увімкнути оформлення замовлення, '}
-            <a
-              href="https://dashboard.stripe.com/test/apikeys"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              отримайте ключі Stripe API
-            </a>
-            {' і додайте їх у змінні середовища. Подробиці — у '}
-            <a
-              href="https://github.com/payloadcms/payload/blob/3.x/templates/ecommerce/README.md#stripe"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              README
-            </a>
-            {'.'}
-          </Fragment>
-        </div>
-      )}
-
-      <h1 className="sr-only">Оформлення замовлення</h1>
-
-      <CheckoutPage />
-    </div>
+    <CheckoutPage
+      settings={{
+        notice: s.notice,
+        termsLink: s.termsLink,
+        quickCities: (s.quickCities ?? '')
+          .split(',')
+          .map((c) => c.trim())
+          .filter(Boolean),
+        carriers: (s.carriers?.length ? s.carriers : ['np']) as Carrier[],
+        payments: (s.payments?.length ? s.payments : ['cod']) as PaymentType[],
+      }}
+    />
   )
 }
 
 export const metadata: Metadata = {
-  description: 'Оформлення замовлення.',
-  openGraph: mergeOpenGraph({
-    title: 'Оформлення замовлення',
-    url: '/checkout',
-  }),
   title: 'Оформлення замовлення',
+  description: 'Оформлення замовлення: доставка Новою Поштою, Укрпоштою, Meest, оплата карткою або при отриманні.',
+  robots: { index: false },
 }

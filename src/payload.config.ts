@@ -27,6 +27,7 @@ import { Users } from '@/collections/Users'
 import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
 import { Promo } from '@/globals/Promo'
+import { CheckoutSettings } from '@/globals/CheckoutSettings'
 import { plugins } from './plugins'
 
 const filename = fileURLToPath(import.meta.url)
@@ -94,7 +95,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, Promo],
+  globals: [Header, Footer, Promo, CheckoutSettings],
   i18n: {
     fallbackLanguage: 'uk',
     supportedLanguages: { uk, en },

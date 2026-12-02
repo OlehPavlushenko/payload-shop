@@ -1,13 +1,14 @@
 // Discounts collection: promo codes (percentage, fixed amount or free shipping) with a minimum subtotal,
 // dates, a usage limit and «once per customer». Admins manage them; shoppers can't list them — they only
 // check a code through POST /api/discounts/validate ({ code, subtotal } → DiscountResult from src/lib/discount).
-// The checkout (step 4) re-validates and counts usage. Imported from Shopify (pnpm shopify:import).
+// The checkout (lib/checkout/placeOrder) re-validates and counts usage (timesUsed). Imported from Shopify (pnpm shopify:import).
 import { amountField } from '@payloadcms/plugin-ecommerce'
 import type { CollectionConfig, Endpoint } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { currenciesConfig, UAH } from '@/lib/currency'
 import { applyDiscount, normalizeCode, type DiscountResult } from '@/lib/discount'
+import { findActiveDiscount, ruleOf } from '@/lib/discount.server'
 
 const validate: Endpoint = {
   path: '/validate',
@@ -20,31 +21,11 @@ const validate: Endpoint = {
       return Response.json({ valid: false, code, message: 'Введіть промокод.' } satisfies DiscountResult)
     }
 
-    const { docs } = await req.payload.find({
-      collection: 'discounts',
-      where: { code: { equals: code } },
-      limit: 1,
-      overrideAccess: true,
-      depth: 0,
-    })
-    const d = docs[0]
-    const now = Date.now()
-    const notFound: DiscountResult = { valid: false, code, message: 'Такого промокоду немає або він уже не діє.' }
-    if (
-      !d ||
-      !d.active ||
-      (d.startsAt && Date.parse(d.startsAt) > now) ||
-      (d.endsAt && Date.parse(d.endsAt) < now) ||
-      (d.usageLimit && (d.timesUsed ?? 0) >= d.usageLimit)
-    ) {
-      return Response.json(notFound)
+    const d = await findActiveDiscount(req.payload, code)
+    if (!d) {
+      return Response.json({ valid: false, code, message: 'Такого промокоду немає або він уже не діє.' } satisfies DiscountResult)
     }
-    return Response.json(
-      applyDiscount(
-        { code: d.code, title: d.title, type: d.type, percent: d.percent, amount: d.amount, minSubtotal: d.minSubtotal },
-        subtotal,
-      ),
-    )
+    return Response.json(applyDiscount(ruleOf(d), subtotal))
   },
 }
 

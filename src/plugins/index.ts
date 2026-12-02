@@ -1,4 +1,5 @@
-// Payload plugins: SEO, form builder and ecommerce (products, carts, orders; prices in UAH, see src/lib/currency).
+// Payload plugins: SEO, form builder and ecommerce (products, carts, orders with the checkout's fields from
+// collections/Orders/checkoutFields; prices in UAH, see src/lib/currency).
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { Plugin } from 'payload'
@@ -17,6 +18,7 @@ import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
 import { isAdmin } from '@/access/isAdmin'
 import { isDocumentOwner } from '@/access/isDocumentOwner'
+import { ordersOverride } from '@/collections/Orders/checkoutFields'
 import { supportedCountries } from '@/lib/countries'
 import { currenciesConfig } from '@/lib/currency'
 
@@ -99,9 +101,9 @@ export const plugins: Plugin[] = [
     },
     orders: {
       ordersCollectionOverride: ({ defaultCollection }) => ({
-        ...defaultCollection,
+        ...ordersOverride(defaultCollection),
         fields: [
-          ...defaultCollection.fields,
+          ...ordersOverride(defaultCollection).fields,
           {
             name: 'accessToken',
             type: 'text',

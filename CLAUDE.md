@@ -82,7 +82,12 @@ Read this first; it is the hand-off.
   `pnpm theme:import` (Loyalty theme files + export; menus fallback `scripts/data/<store>-menus.json`).
   Order after a fresh DB: `pnpm shopify:export` → `pnpm import:all` (= shopify:import, then theme:import:
   the home page refers to categories by id, so re-run both after a catalog import).
-  Still template-looking: checkout, account pages, login/register; info pages (about, delivery, contacts, FAQ) not built.
+- Step 4 (checkout) done: /checkout + /checkout/thank-you, POST /next/checkout (lib/checkout/placeOrder.server: prices,
+  stock, promo code on the server), /next/delivery (carrier directories; NOVA_POSHTA_API_KEY in .env), WayForPay
+  (/next/wayforpay return + /service; test merchant unless WAYFORPAY_* set), order fields in collections/Orders/checkoutFields,
+  global «Оформлення замовлення». Test a card answer locally by POSTing a signed answer to /next/wayforpay.
+  Next: recovery (drafts, callback, Telegram), «Створити ТТН» in the admin, order e-mails.
+  Still template-looking: account pages, login/register; info pages (about, delivery, contacts, FAQ) not built.
 
 ## Dev schema pitfalls (SQLite + drizzle push in `pnpm dev`)
 

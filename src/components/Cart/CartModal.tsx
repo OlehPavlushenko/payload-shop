@@ -3,7 +3,8 @@
 // (scrolls): lines (photo with «−N%» on sale, title, options, remove, quantity stepper, line price with the
 // old price crossed out) and the upsell slider «Вам також сподобається». Footer on the tinted surface:
 // the promo code (components/Discount: field, «Знижка за кодом», total after it), «Ви економите …» (sale savings), the delivery note, «Оформити — <total>» and «Продовжити покупки».
-// Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). No promo code field yet.
+// Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
+// FreeShipping for the checkout page's order summary.
 // Opens from the header button or CART_OPEN_EVENT (after «У кошик»). Uses the ecommerce plugin's useCart,
 // ui/sheet, next/image, formatUAH, lib/sale, FREE_SHIPPING_THRESHOLD, useCompareAtPrices and CartUpsell.
 'use client'
@@ -56,37 +57,9 @@ export function CartModal() {
     return () => window.removeEventListener(CART_OPEN_EVENT, open)
   }, [])
 
-  const items = useMemo(
-    () => (cart?.items ?? []).filter((item) => item.product && typeof item.product === 'object'),
-    [cart],
-  )
-  const productIDs = useMemo(
-    () => [...new Set(items.map((i) => idOf(i.product)).filter((x): x is number => !!x))].sort(),
-    [items],
-  )
-  const variantIDs = useMemo(
-    () => [...new Set(items.map((i) => idOf(i.variant)).filter((x): x is number => !!x))].sort(),
-    [items],
-  )
-  const compareAt = useCompareAtPrices(productIDs, variantIDs)
-
-  const lines = items.map((item) => {
-    const product = item.product as Product
-    const variant =
-      item.variant && typeof item.variant === 'object' ? (item.variant as Variant) : null
-    const price = (variant ? variant.priceInUAH : product.priceInUAH) ?? 0
-    const old = saleCompareAt(price, variant ? compareAt[`v${variant.id}`] : compareAt[`p${product.id}`])
-    return { item, product, variant, price, old }
-  })
-
-  const totalQuantity = items.reduce((sum, item) => sum + (item.quantity || 0), 0)
-  const subtotal = cart?.subtotal ?? 0
+  const { items, lines, productIDs, totalQuantity, subtotal, savings } = useCartLines(cart)
   const promo = useDiscount(subtotal)
   const total = Math.max(0, subtotal - promo.discount)
-  const savings = lines.reduce(
-    (sum, l) => sum + (l.old ? (l.old - l.price) * (l.item.quantity || 0) : 0),
-    0,
-  )
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
@@ -166,7 +139,41 @@ export function CartModal() {
   )
 }
 
-function FreeShipping({ subtotal, freeByCode = false }: { subtotal: number; freeByCode?: boolean }) {
+/** Lines of the cart with their price and old (compare-at) price; shared by the drawer and the checkout. */
+export function useCartLines(cart: Cart | undefined) {
+  const items = useMemo(
+    () => (cart?.items ?? []).filter((item) => item.product && typeof item.product === 'object'),
+    [cart],
+  )
+  const productIDs = useMemo(
+    () => [...new Set(items.map((i) => idOf(i.product)).filter((x): x is number => !!x))].sort(),
+    [items],
+  )
+  const variantIDs = useMemo(
+    () => [...new Set(items.map((i) => idOf(i.variant)).filter((x): x is number => !!x))].sort(),
+    [items],
+  )
+  const compareAt = useCompareAtPrices(productIDs, variantIDs)
+
+  const lines = items.map((item) => {
+    const product = item.product as Product
+    const variant =
+      item.variant && typeof item.variant === 'object' ? (item.variant as Variant) : null
+    const price = (variant ? variant.priceInUAH : product.priceInUAH) ?? 0
+    const old = saleCompareAt(price, variant ? compareAt[`v${variant.id}`] : compareAt[`p${product.id}`])
+    return { item, product, variant, price, old }
+  })
+
+  const totalQuantity = items.reduce((sum, item) => sum + (item.quantity || 0), 0)
+  const subtotal = cart?.subtotal ?? 0
+  const savings = lines.reduce(
+    (sum, l) => sum + (l.old ? (l.old - l.price) * (l.item.quantity || 0) : 0),
+    0,
+  )
+  return { items, lines, productIDs, totalQuantity, subtotal, savings }
+}
+
+export function FreeShipping({ subtotal, freeByCode = false }: { subtotal: number; freeByCode?: boolean }) {
   // A free-shipping code (SPINSHIP) fills the bar like reaching the threshold.
   const left = freeByCode ? 0 : Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
   const progress = freeByCode ? 100 : Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)
@@ -203,7 +210,7 @@ function FreeShipping({ subtotal, freeByCode = false }: { subtotal: number; free
   )
 }
 
-type LineProps = {
+export type LineProps = {
   item: CartItem
   product: Product
   variant: Variant | null
@@ -211,7 +218,7 @@ type LineProps = {
   old: number | null
 }
 
-function CartLine({ item, product, variant, price, old }: LineProps) {
+export function CartLine({ item, product, variant, price, old }: LineProps) {
   const media = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : undefined)
 
   // The variant's own photo (gallery item tied to one of its options), else the first photo.

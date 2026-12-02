@@ -1,0 +1,40 @@
+// POST /next/checkout/retry { order, t, action }: the thank-you page's way out after a declined card.
+//   action 'card' → { ok, payment } — a new WayForPay attempt for the same order
+//   action 'cod'  → { ok } — the order switches to cash on delivery
+// The order is found by its number and secret token (lib/checkout/placeOrder.server); a paid order is left alone.
+import configPromise from '@payload-config'
+import type { NextRequest } from 'next/server'
+import { getPayload } from 'payload'
+
+import { originOf } from '@/lib/checkout/origin'
+import { cardPayment, orderByToken } from '@/lib/checkout/placeOrder.server'
+
+export async function POST(req: NextRequest): Promise<Response> {
+  const origin = originOf(req)
+  const from = req.headers.get('origin')
+  if (from && from !== origin) return Response.json({ ok: false }, { status: 403 })
+  const body = (await req.json().catch(() => ({}))) as { order?: unknown; t?: unknown; action?: unknown }
+
+  const payload = await getPayload({ config: configPromise })
+  const order = await orderByToken(payload, body.order, body.t)
+  if (!order) return Response.json({ ok: false, message: 'Замовлення не знайдено' }, { status: 404 })
+  if (order.paymentStatus === 'paid') return Response.json({ ok: false, message: 'Замовлення вже оплачено' }, { status: 409 })
+  if (order.status === 'cancelled') return Response.json({ ok: false, message: 'Замовлення скасовано' }, { status: 409 })
+
+  if (body.action === 'cod') {
+    await payload.update({
+      collection: 'orders',
+      id: order.id,
+      overrideAccess: true,
+      data: { paymentStatus: 'cod', payment: { ...order.payment, type: 'cod' } },
+    })
+    return Response.json({ ok: true })
+  }
+  if (body.action === 'card') {
+    if (order.payment?.type !== 'card') {
+      await payload.update({ collection: 'orders', id: order.id, overrideAccess: true, data: { paymentStatus: 'pending', payment: { ...order.payment, type: 'card' } } })
+    }
+    return Response.json({ ok: true, payment: cardPayment(order, origin) })
+  }
+  return Response.json({ ok: false }, { status: 400 })
+}
