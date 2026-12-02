@@ -153,8 +153,11 @@ export async function markOrdered(payload: Payload, key: unknown, order: Order) 
 /** How many buyers wait in «Незавершені»: open unfinished checkouts and unhandled declined cards (30 days). */
 export async function recoveryCount(payload: Payload) {
   const since = new Date(Date.now() - 30 * 86400_000).toISOString()
+  // Calls set for later («Заплановані») don't count until their time comes
+  const nowIso = new Date().toISOString()
+  const due = (field: string) => ({ or: [{ [field]: { exists: false } }, { [field]: { equals: null } }, { [field]: { less_than_equal: nowIso } }] })
   const [d, o] = await Promise.all([
-    payload.count({ collection: 'checkout-drafts', overrideAccess: true, where: { and: [{ state: { equals: 'open' } }, { updatedAt: { greater_than_equal: since } }] } }),
+    payload.count({ collection: 'checkout-drafts', overrideAccess: true, where: { and: [{ state: { equals: 'open' } }, { updatedAt: { greater_than_equal: since } }, due('callAgainAt')] } }),
     payload.count({
       collection: 'orders',
       overrideAccess: true,
@@ -164,6 +167,7 @@ export async function recoveryCount(payload: Payload) {
           { status: { not_in: ['cancelled', 'refunded'] } },
           { paymentStatus: { equals: 'failed' } },
           { or: [{ 'recovery.handled': { equals: false } }, { 'recovery.handled': { exists: false } }] },
+          due('recovery.callAgainAt'),
         ],
       },
     }),

@@ -2,9 +2,10 @@
 // buyers who started a checkout but didn't finish, to call or send a link —
 // - unfinished checkouts (CheckoutDrafts): «Просить передзвонити», «Не підтвердив замовлення»;
 // - orders whose card was declined («Картка не пройшла») or not paid for over 30 minutes («Не завершив оплату»).
-// Tabs: Потрібно опрацювати, Передзвонити, Картка не пройшла, Не підтвердили, Не оплатили, Опрацьовані; each row
-// has the buyer, the source, the goods, the sum and the actions (RecoveryActions: call with a ready message,
-// the link for the buyer, «Опрацьовано» with the outcome). Below: «Повернуто магазином» — orders the shop
+// Tabs: Потрібно опрацювати, Заплановані (calls set for later), Передзвонити, Картка не пройшла, Не підтвердили,
+// Не оплатили, Опрацьовані; each row has the buyer, the source, the goods, the sum, the last call and the actions
+// (RecoveryActions: the call window — QR to dial, messengers, a ready message, the call's result — the link
+// for the buyer, «Опрацьовано»). Below: «Повернуто магазином» — orders the shop
 // brought back in 30 days (after a call, by the link, cash on delivery instead of the card). Uses the Payload
 // Local API, DefaultTemplate, lib/attribution, lib/checkout (drafts.server, placeOrder.server); styles in ./index.scss.
 import { DefaultTemplate } from '@payloadcms/next/templates'
@@ -12,6 +13,7 @@ import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 
 import { OUTCOMES } from '@/collections/CheckoutDrafts'
+import { asLog, CONTACT_OUTCOMES, type ContactEntry } from '@/lib/checkout/contactLog'
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import { resumeUrl, siteUrl, type DraftLine } from '@/lib/checkout/drafts.server'
 import { thankYouPath, type OrderLine } from '@/lib/checkout/placeOrder.server'
@@ -37,6 +39,11 @@ type Entry = {
   link: string
   orderNumber?: number | null
   outcome?: string | null
+  /** The draft number (#D35) or the order number (№1014) shown in the call window. */
+  ref: string
+  log: ContactEntry[]
+  /** «Передзвонити пізніше»: hidden from the work list till then. */
+  until: string | null
 }
 
 const REASONS: Record<Entry['reason'], [string, string]> = {
@@ -45,8 +52,11 @@ const REASONS: Record<Entry['reason'], [string, string]> = {
   not_confirmed: ['Не підтвердив замовлення', 'warn'],
   not_paid: ['Не завершив оплату', 'warn'],
 }
+const now = () => Date.now()
+const later = (e: Entry) => !!e.until && Date.parse(e.until) > now()
 const TABS = [
-  { key: 'open', label: 'Потрібно опрацювати', test: (e: Entry) => e.open },
+  { key: 'open', label: 'Потрібно опрацювати', test: (e: Entry) => e.open && !later(e) },
+  { key: 'planned', label: 'Заплановані', test: (e: Entry) => e.open && later(e) },
   { key: 'callback', label: 'Передзвонити', test: (e: Entry) => e.open && e.reason === 'callback' },
   { key: 'card', label: 'Картка не пройшла', test: (e: Entry) => e.open && e.reason === 'card_failed' },
   { key: 'unconfirmed', label: 'Не підтвердили', test: (e: Entry) => e.open && e.reason === 'not_confirmed' },
@@ -121,6 +131,9 @@ export async function Recovery({ initPageResult, params, searchParams }: AdminVi
       sum: d.subtotal ?? 0,
       link: d.token ? resumeUrl(d.key, d.token) : '',
       outcome: OUTCOMES.find((o) => o.value === d.outcome)?.label ?? null,
+      ref: `#D${d.id}`,
+      log: asLog(d.contactLog),
+      until: d.callAgainAt ?? null,
     })),
     ...failed.docs.map((o) => ({
       id: `o${o.id}`,
@@ -138,6 +151,9 @@ export async function Recovery({ initPageResult, params, searchParams }: AdminVi
       sum: o.amount ?? 0,
       link: `${siteUrl()}${thankYouPath(o)}`,
       orderNumber: o.orderNumber,
+      ref: `№${o.orderNumber}`,
+      log: asLog(o.recovery?.log),
+      until: o.recovery?.callAgainAt ?? null,
     })),
   ].sort((a, b) => Number(b.reason === 'callback') - Number(a.reason === 'callback') || b.at.localeCompare(a.at))
 
@@ -195,7 +211,8 @@ export async function Recovery({ initPageResult, params, searchParams }: AdminVi
                           {when(e.at)}
                           {e.orderNumber ? ` · №${e.orderNumber}` : ''}
                         </small>
-                        {e.open && e.reason === 'callback' && <small className="recovery__wait">чекає на дзвінок {ago(e.at)}</small>}
+                        {e.open && e.reason === 'callback' && !e.log.length && <small className="recovery__wait">чекає на дзвінок {ago(e.at)}</small>}
+                        {e.log.length > 0 && <LastCall entry={e.log[e.log.length - 1]} />}
                         {!e.open && e.outcome && <small>Результат: {e.outcome}</small>}
                       </td>
                       <td>
@@ -212,7 +229,11 @@ export async function Recovery({ initPageResult, params, searchParams }: AdminVi
                       <td>
                         <RecoveryActions
                           docId={e.docId}
+                          email={e.email}
                           firstName={e.name.split(' ')[0]}
+                          log={e.log}
+                          name={e.name}
+                          refLabel={e.ref}
                           items={e.items}
                           kind={e.kind}
                           link={e.link}
@@ -266,5 +287,14 @@ export async function Recovery({ initPageResult, params, searchParams }: AdminVi
         </section>
       </div>
     </DefaultTemplate>
+  )
+}
+
+// The last call under the row's status: «Не відповів · 1 груд., 10:39» or «Передзвонити 3 груд., 10:00»
+function LastCall({ entry }: { entry: ContactEntry }) {
+  return (
+    <small className={entry.outcome === 'later' ? 'recovery__next' : undefined}>
+      {entry.outcome === 'later' && entry.until ? `Передзвонити ${when(entry.until)}` : `${CONTACT_OUTCOMES[entry.outcome]} · ${when(entry.at)}`}
+    </small>
   )
 }

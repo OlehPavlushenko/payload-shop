@@ -65,6 +65,9 @@ const sidebar: Field[] = [
         ],
       },
       { name: 'handled', type: 'checkbox', label: 'Невдалу оплату вже опрацювали' },
+      // Calls from «Незавершені» (lib/checkout/contactLog)
+      { name: 'callAgainAt', type: 'date', admin: { hidden: true } },
+      { name: 'log', type: 'json', admin: { hidden: true } },
     ],
   },
   {

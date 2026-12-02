@@ -10,6 +10,7 @@ import { checkRole } from '@/access/utilities'
 
 import { adminOnly } from '@/access/adminOnly'
 import { CHANNELS } from '@/lib/attribution'
+import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
 
 export const DRAFT_REASONS = [
   { value: 'callback', label: 'Просить передзвонити' },
@@ -29,14 +30,40 @@ export const OUTCOMES = [
   { value: 'other', label: 'Інше' },
 ]
 
-// POST /api/checkout-drafts/:id/handle { outcome, note, reopen? } — «Опрацьовано» in «Незавершені» (admins only)
+// POST /api/checkout-drafts/:id/handle { outcome, note, reopen? } — «Опрацьовано» in «Незавершені» (admins only);
+// { contact: { outcome, note, until } } — a call's result from the call window (lib/checkout/contactLog): logged;
+// «Передзвонити пізніше» hides the row till `until`; «Домовились» / «Відмовився» close it.
 const handle: Endpoint = {
   path: '/:id/handle',
   method: 'post',
   handler: async (req) => {
     if (!req.user || !checkRole(['admin'], req.user as never)) return Response.json({ ok: false }, { status: 403 })
-    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { outcome?: string; note?: string; reopen?: boolean }
+    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { outcome?: string; note?: string; reopen?: boolean; contact?: unknown }
     const id = Number(req.routeParams?.id)
+    const contact = b.contact ? readContact(b.contact) : null
+    if (b.contact) {
+      if (!contact) return Response.json({ ok: false, message: 'Оберіть результат розмови' }, { status: 400 })
+      const cur = await req.payload.findByID({ collection: 'checkout-drafts', id, depth: 0, overrideAccess: true })
+      const log = [...asLog(cur.contactLog), contact]
+      const doc = await req.payload.update({
+        collection: 'checkout-drafts',
+        id,
+        overrideAccess: true,
+        data: {
+          contactLog: log,
+          callAgainAt: contact.until ?? null,
+          ...(closes(contact.outcome)
+            ? {
+                state: 'handled' as const,
+                outcome: (contact.outcome === 'agreed' ? 'by_phone' : 'refused') as never,
+                handledAt: contact.at,
+                ...(contact.note ? { note: contact.note } : {}),
+              }
+            : {}),
+        },
+      })
+      return Response.json({ ok: true, doc })
+    }
     const outcome = OUTCOMES.some((o) => o.value === b.outcome) ? b.outcome : 'other'
     const doc = await req.payload.update({
       collection: 'checkout-drafts',
@@ -99,6 +126,9 @@ export const CheckoutDrafts: CollectionConfig = {
     },
     { name: 'outcome', type: 'select', label: 'Результат', options: OUTCOMES },
     { name: 'note', type: 'textarea', label: 'Нотатка менеджера' },
+    // Calls from «Незавершені» (lib/checkout/contactLog): the log and «передзвонити» time
+    { name: 'callAgainAt', type: 'date', label: 'Передзвонити', index: true, admin: { date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'contactLog', type: 'json', label: 'Дзвінки', admin: { readOnly: true } },
     { name: 'orderNumber', type: 'number', label: 'Замовлення №', admin: { readOnly: true } },
   ],
   timestamps: true,

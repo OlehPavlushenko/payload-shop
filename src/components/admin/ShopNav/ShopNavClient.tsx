@@ -86,6 +86,15 @@ function Badge({ n, quiet }: { n?: number; quiet?: boolean }) {
   return <b className={quiet ? 'shop-nav__count' : 'shop-nav__badge'}>{n}</b>
 }
 
+// Breadcrumbs of the shop's own views (custom admin views don't set any)
+const OWN_CRUMBS: Record<string, { label: string; url?: string }[]> = {
+  '/admin': [],
+  '/admin/recovery': [{ label: 'Замовлення', url: `${C}/orders` }, { label: 'Незавершені' }],
+  '/admin/customers': [{ label: 'Клієнти' }, { label: 'Покупці' }],
+  '/admin/analytics': [{ label: 'Аналітика' }],
+  '/admin/settings': [{ label: 'Налаштування' }],
+}
+
 // The page one step up from here: Settings for its places, else the section whose sub-link this is
 function parentOf(path: string, list: Section[], settingsOn: boolean) {
   if (settingsOn) return path === '/admin/settings' ? null : { label: 'Налаштування', url: '/admin/settings' }
@@ -101,13 +110,19 @@ export function ShopNavClient({ counts }: { counts: Counts }) {
   const list = sections(counts)
   const settingsOn = SETTINGS.some((h) => under(path, h))
 
-  // Each view sets its own breadcrumbs; put the parent in front of them (once)
+  // Each Payload view sets its own breadcrumbs; put the parent in front of them (once). The shop's own views set
+  // none, so they get theirs here (else the previous page's crumbs stay)
   const { stepNav, setStepNav } = useStepNav()
-  const parent = parentOf(path, list, settingsOn)
+  const own = OWN_CRUMBS[path]
+  const parent = own ? null : parentOf(path, list, settingsOn)
   useEffect(() => {
+    if (own) {
+      if (JSON.stringify(stepNav.map((x) => x.label)) !== JSON.stringify(own.map((x) => x.label))) setStepNav(own)
+      return
+    }
     if (!parent || !stepNav.length || stepNav[0]?.url === parent.url) return
     setStepNav([parent, ...stepNav])
-  }, [parent?.url, stepNav]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [path, parent?.url, stepNav]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="shop-nav__list">

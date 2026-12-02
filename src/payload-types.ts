@@ -358,6 +358,16 @@ export interface Order {
   recovery?: {
     recovered?: ('call' | 'link' | 'cod') | null;
     handled?: boolean | null;
+    callAgainAt?: string | null;
+    log?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
   };
   paymentStatus?: ('pending' | 'paid' | 'failed' | 'cod' | 'refunded') | null;
   accessToken?: string | null;
@@ -2035,6 +2045,16 @@ export interface CheckoutDraft {
   handledAt?: string | null;
   outcome?: ('no_answer' | 'later' | 'sent_link' | 'refused' | 'by_phone' | 'other') | null;
   note?: string | null;
+  callAgainAt?: string | null;
+  contactLog?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   orderNumber?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -2478,6 +2498,8 @@ export interface OrdersSelect<T extends boolean = true> {
     | {
         recovered?: T;
         handled?: T;
+        callAgainAt?: T;
+        log?: T;
       };
   paymentStatus?: T;
   accessToken?: T;
@@ -3537,6 +3559,8 @@ export interface CheckoutDraftsSelect<T extends boolean = true> {
   handledAt?: T;
   outcome?: T;
   note?: T;
+  callAgainAt?: T;
+  contactLog?: T;
   orderNumber?: T;
   updatedAt?: T;
   createdAt?: T;

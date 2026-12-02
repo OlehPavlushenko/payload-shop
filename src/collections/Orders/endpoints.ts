@@ -35,6 +35,7 @@ import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
 import { orderShipped } from '@/lib/emails.server'
 import { checkboxConfigured, issueReceipt } from '@/lib/checkbox.server'
+import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
 
 const isAdmin = (req: PayloadRequest) => !!req.user && checkRole(['admin'], req.user as never)
 const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
@@ -108,6 +109,16 @@ const managePost: Endpoint = {
           const r = await issueReceipt(req.payload, order)
           if (!r.ok) return fail(r.message, 502)
           return Response.json({ ok: true, order: await req.payload.findByID({ collection: 'orders', id: order.id, depth: 0, overrideAccess: true }) })
+        }
+        case 'recoveryContact': {
+          // A call's result from «Незавершені»: logged; «Домовились» / «Відмовився» close the row
+          const c = readContact((b as { contact?: unknown }).contact)
+          if (!c) return Response.json({ ok: false, message: 'Оберіть результат розмови' }, { status: 400 })
+          const r = order.recovery ?? {}
+          return Response.json({
+            ok: true,
+            order: await update({ recovery: { ...r, log: [...asLog(r.log), c], callAgainAt: c.until ?? null, handled: closes(c.outcome) ? true : r.handled } }),
+          })
         }
         case 'recoveryHandled':
           return Response.json({ ok: true, order: await update({ recovery: { ...order.recovery, handled: b.reopen ? false : true } }) })
