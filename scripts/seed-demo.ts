@@ -1,0 +1,137 @@
+// Demo content for showing the shop (`pnpm seed:demo`, re-runnable): published reviews on about twenty products
+// (mixed ratings, some with the shop's reply and «Підтверджена покупка», so stars, the rating filter and the
+// product reviews block have something to show) and «Характеристики» on products by their form (capsules,
+// creams, powders, liquids, pastes…) where a product has none. Demo reviews are marked by the e-mail domain
+// demo.local and replaced on every run; `pnpm clean:test` doesn't touch them. Payload Local API.
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
+const payload = await getPayload({ config })
+const ctx = { disableRevalidate: true }
+const DOMAIN = '@demo.local'
+
+const NAMES = ['Олена К.', 'Ірина П.', 'Андрій М.', 'Наталія В.', 'Оксана Д.', 'Сергій Т.', 'Тетяна Л.', 'Марія Г.', 'Віктор С.', 'Юлія Б.', 'Катерина Р.', 'Дмитро Ч.']
+const TEXTS: Record<string, string[]> = {
+  capsules: [
+    'Пʼю другий місяць, відчуваю різницю: менше втоми ввечері. Капсули невеликі, ковтати легко.',
+    'Замовила за порадою консультанта. Доставка за день, все добре запаковано.',
+    'Ефект є, але не одразу — десь через два тижні. Беру ще на курс.',
+    'Нормально, але очікувала більшого. Можливо, треба довше курс.',
+  ],
+  powder: [
+    'Смачний, добре розмішується навіть ложкою. Беру вже втретє.',
+    'Зручно брати з собою на роботу, вистачає надовго.',
+    'Смак специфічний, але звикаєш. Самопочуття краще.',
+  ],
+  cream: [
+    'Легкий, швидко вбирається, не залишає плівки. Шкіра зранку зволожена.',
+    'Приємний аромат, без різкого запаху. Підійшов до моєї чутливої шкіри.',
+    'Гарний крем, але для зими мені трохи легкуватий.',
+  ],
+  liquid: ['Справляється з усім, що обіцяли, і без хімічного запаху. Купую повторно.', 'Економний, вистачає надовго. Рекомендую.'],
+  spray: ['Пляма від вина зійшла з першого разу! Дуже задоволена.', 'Зручний розпилювач, працює добре.'],
+  paste: ['Дитина чистить зуби із задоволенням, смак не різкий.', 'Після місяця емаль менш чутлива. Буду брати ще.'],
+  set: ['Брала на подарунок — гарне пакування, мама в захваті.', 'Вигідніше, ніж окремо, і все потрібне в одній коробці.'],
+  default: ['Якісний продукт, все сподобалось.', 'Швидка доставка Новою Поштою, товар як на фото.'],
+}
+const REPLIES = ['Дякуємо за відгук! Раді, що підійшло 🌿', 'Дякуємо! Якщо будуть питання щодо курсу — пишіть, підкажемо.']
+const SPECS: Record<string, { name: string; value: string; unit?: string; group?: string }[]> = {
+  capsules: [
+    { name: 'Кількість', value: '30', unit: 'капсул', group: 'Загальне' },
+    { name: 'Курс прийому', value: '30', unit: 'днів', group: 'Загальне' },
+    { name: 'Країна виробництва', value: 'Україна', group: 'Загальне' },
+    { name: 'Термін придатності', value: '24', unit: 'міс.', group: 'Зберігання' },
+  ],
+  powder: [
+    { name: 'Вага', value: '300', unit: 'г', group: 'Загальне' },
+    { name: 'Порцій в упаковці', value: '15', group: 'Загальне' },
+    { name: 'Країна виробництва', value: 'Україна', group: 'Загальне' },
+  ],
+  cream: [
+    { name: 'Обʼєм', value: '50', unit: 'мл', group: 'Загальне' },
+    { name: 'Тип шкіри', value: 'Усі типи', group: 'Загальне' },
+    { name: 'Без', value: 'парабенів, SLS', group: 'Склад' },
+  ],
+  liquid: [
+    { name: 'Обʼєм', value: '500', unit: 'мл', group: 'Загальне' },
+    { name: 'Біорозкладність', value: '98', unit: '%', group: 'Склад' },
+  ],
+  spray: [
+    { name: 'Обʼєм', value: '500', unit: 'мл', group: 'Загальне' },
+    { name: 'Біорозкладність', value: '98', unit: '%', group: 'Склад' },
+  ],
+  paste: [
+    { name: 'Обʼєм', value: '75', unit: 'мл', group: 'Загальне' },
+    { name: 'Без', value: 'фтору, SLS', group: 'Склад' },
+  ],
+  gel: [{ name: 'Обʼєм', value: '250', unit: 'мл', group: 'Загальне' }],
+  scrub: [{ name: 'Вага', value: '250', unit: 'г', group: 'Загальне' }],
+}
+
+// Deterministic «random» so every run gives the same demo
+let seed = 7
+const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280
+const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)]
+
+// Reviews: replace the demo ones
+const old = await payload.delete({ collection: 'reviews', where: { email: { like: DOMAIN } }, overrideAccess: true, context: ctx })
+payload.logger.info(`demo reviews removed: ${old.docs.length}`)
+
+const { docs: products } = await payload.find({
+  collection: 'products',
+  pagination: false,
+  depth: 0,
+  overrideAccess: true,
+  where: { _status: { equals: 'published' } },
+  select: { title: true, form: true, specs: true },
+  sort: 'id',
+})
+
+let reviews = 0
+const rated = products.filter((_, i) => i % 3 !== 2).slice(0, 22)
+for (const p of rated) {
+  const n = 2 + Math.floor(rnd() * 5)
+  const texts = TEXTS[p.form ?? ''] ?? TEXTS.default
+  for (let i = 0; i < n; i++) {
+    const r = rnd()
+    const rating = r < 0.6 ? 5 : r < 0.88 ? 4 : r < 0.96 ? 3 : 2
+    await payload.create({
+      collection: 'reviews',
+      overrideAccess: true,
+      context: { ...ctx, skipNotify: true },
+      data: {
+        product: p.id,
+        status: 'approved',
+        rating,
+        name: pick(NAMES),
+        email: `buyer${reviews}${DOMAIN}`,
+        text: pick(texts),
+        verified: rnd() < 0.6,
+        ...(rnd() < 0.25 ? { reply: pick(REPLIES) } : {}),
+      } as never,
+    })
+    reviews++
+  }
+}
+payload.logger.info(`demo reviews: ${reviews} on ${rated.length} products`)
+
+// Specs where a product has none
+let specs = 0
+for (const p of products) {
+  const rows = SPECS[p.form ?? '']
+  if (!rows || (p.specs?.length ?? 0) > 0) continue
+  await payload.update({ collection: 'products', id: p.id, data: { specs: rows } as never, overrideAccess: true, context: ctx })
+  specs++
+}
+payload.logger.info(`specs filled on ${specs} products`)
+
+try {
+  await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
+    body: JSON.stringify({ paths: ['/'] }),
+  })
+} catch {
+  // server not running
+}
+process.exit(0)

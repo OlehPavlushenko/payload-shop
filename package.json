@@ -25,6 +25,7 @@
     "shots": "node scripts/shots.mjs",
     "theme:import": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/import-loyalty-theme.ts",
     "import:all": "pnpm shopify:import && pnpm theme:import",
+    "seed:demo": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/seed-demo.ts",
     "clean:test": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/clean-test-data.ts"
   },
   "dependencies": {
