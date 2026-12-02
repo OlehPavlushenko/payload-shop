@@ -12,6 +12,7 @@ import Link from 'next/link'
 import React, { useState } from 'react'
 import { toast } from 'sonner'
 
+import { announceCartAdd } from '@/components/Cart/cartDrawer'
 import { PriceTag } from '@/components/product/PriceTag'
 import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
@@ -59,7 +60,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
     setAdding(true)
     try {
       await addItem({ product: product.id })
-      toast.success(`«${product.title}» у кошику.`)
+      announceCartAdd({ title: product.title, image: first?.url ?? null, price: price ?? 0, quantity: 1 })
     } catch {
       toast.error('Не вдалося додати товар. Спробуйте ще раз.')
     } finally {

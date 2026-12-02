@@ -1,13 +1,14 @@
 // Heart toggle that saves a product to the wishlist (./store, localStorage) — for product cards and the product
-// page. aria-pressed shows the state; the heart fills in green when saved. A toast confirms: «Додано в обране»
-// with «Переглянути» (→ /wishlist), or «Прибрано з обраного» with «Скасувати». Same size in both states, so
-// nothing moves. Uses sonner (toasts), next/navigation and lucide-react.
+// page. aria-pressed shows the state; the heart fills in green when saved. A toast confirms, like BioHarmony's: a dark green pill at the bottom
+// centre with the photo — «Додано в обране · Переглянути» (→ /wishlist) or «Прибрано з обраного · Повернути». Same size in both states, so
+// nothing moves. Uses sonner (toasts), next/image, next/navigation and lucide-react.
 //
 //   <WishlistButton product={{ id: p.id, slug: p.slug, title: p.title, image: url }} />            // round, on a photo
 //   <WishlistButton product={…} variant="outline" showLabel className="h-12" />                    // beside «У кошик»
 'use client'
 
 import { Heart } from 'lucide-react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import React from 'react'
 import { toast } from 'sonner'
@@ -39,17 +40,29 @@ export function WishlistButton({
     e.preventDefault()
     e.stopPropagation()
     const added = toggleWishlist(product)
-    if (added) {
-      toast.success('Додано в обране', {
-        description: product.title,
-        action: { label: 'Переглянути', onClick: () => router.push('/wishlist') },
-      })
-    } else {
-      toast('Прибрано з обраного', {
-        description: product.title,
-        action: { label: 'Скасувати', onClick: () => toggleWishlist(product) },
-      })
-    }
+    // BioHarmony's «saved» toast: a dark green pill at the bottom centre with the photo and one link
+    toast.custom(
+      (id) => (
+        <div className="flex items-center gap-3 rounded-xl bg-[#3f6a3a] py-2 pr-4 pl-2 text-sm text-white shadow-[0_10px_30px_rgb(0_0_0/0.25)]">
+          <span className="relative size-9 shrink-0 overflow-hidden rounded-lg bg-white/90">
+            {product.image && <Image alt="" className="object-cover" fill sizes="36px" src={product.image} />}
+          </span>
+          <span>{added ? 'Додано в обране' : 'Прибрано з обраного'}</span>
+          <button
+            className="ml-3 font-semibold underline underline-offset-4 hover:no-underline"
+            onClick={() => {
+              toast.dismiss(id)
+              if (added) router.push('/wishlist')
+              else toggleWishlist(product)
+            }}
+            type="button"
+          >
+            {added ? 'Переглянути' : 'Повернути'}
+          </button>
+        </div>
+      ),
+      { position: 'bottom-center', duration: 3500 },
+    )
   }
 
   const label = saved ? 'Прибрати з обраного' : 'Додати в обране'

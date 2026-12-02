@@ -1,7 +1,15 @@
-// Opens the cart drawer from anywhere (e.g. after «У кошик» on the product page) without prop drilling:
-// a window event that CartModal listens to. Browser-only; uses no libraries.
+// Cart signals across the page without prop drilling (window events; browser-only, no libraries):
+// - openCartDrawer(): opens the cart drawer (CartModal listens), e.g. after a promo code is won;
+// - announceCartAdd(item): «Додано до кошика» with the product (CartAddedDialog listens), after «У кошик».
 export const CART_OPEN_EVENT = 'cart:open'
+export const CART_ADDED_EVENT = 'cart:added'
+
+export type CartAdded = { title: string; image?: string | null; options?: string; price: number; quantity: number }
 
 export function openCartDrawer() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(CART_OPEN_EVENT))
+}
+
+export function announceCartAdd(item: CartAdded) {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(CART_ADDED_EVENT, { detail: item }))
 }

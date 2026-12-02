@@ -1,5 +1,5 @@
-// «У кошик» button for the product or the variant chosen in the URL: adds the given quantity, then opens
-// the cart drawer. Disabled (same size, text swaps) when out of stock or the cart already holds all of it.
+// «У кошик» button for the product or the variant chosen in the URL: adds the given quantity, then shows
+// «Додано до кошика» (CartAddedDialog). Disabled (same size, text swaps) when out of stock or the cart already holds all of it.
 // Uses the ecommerce plugin's useCart, useProductSelection and sonner for errors.
 'use client'
 
@@ -12,7 +12,7 @@ import { cn } from '@/utilities/cn'
 import React, { useState } from 'react'
 import { toast } from 'sonner'
 
-import { openCartDrawer } from './cartDrawer'
+import { announceCartAdd } from './cartDrawer'
 
 /** How many of the product (or the chosen variant) the cart already holds, and how many more fit in stock. */
 export function useCartRoom(product: Product) {
@@ -38,7 +38,7 @@ type Props = {
 
 export function AddToCart({ product, quantity = 1, className, size = 'lg' }: Props) {
   const { addItem, isLoading } = useCart()
-  const { selectedVariant, hasVariants } = useProductSelection(product)
+  const { selectedVariant, hasVariants, price, optionsLabel } = useProductSelection(product)
   const { room, inventory } = useCartRoom(product)
   const [adding, setAdding] = useState(false)
 
@@ -48,11 +48,16 @@ export function AddToCart({ product, quantity = 1, className, size = 'lg' }: Pro
   async function add() {
     setAdding(true)
     try {
-      await addItem(
-        { product: product.id, variant: selectedVariant?.id ?? undefined },
-        Math.min(quantity, room),
-      )
-      openCartDrawer()
+      const count = Math.min(quantity, room)
+      await addItem({ product: product.id, variant: selectedVariant?.id ?? undefined }, count)
+      const photo = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
+      announceCartAdd({
+        title: product.title,
+        image: typeof photo === 'object' ? photo?.url : null,
+        options: optionsLabel || undefined,
+        price: price ?? 0,
+        quantity: count,
+      })
     } catch {
       toast.error('Не вдалося додати товар. Спробуйте ще раз.')
     } finally {
