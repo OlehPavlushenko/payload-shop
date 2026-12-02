@@ -3,7 +3,7 @@
 // - Page header band: breadcrumbs from lib/categoryTree (Головна / Здоров’я / title; brands under «Бренди»), h1, the category's short description.
 // - A category's own layout (Categories.layout, e.g. brand pages): its blocks above the «Товари категорії»
 //   marker show above the grid, the rest below; the marker sets the page size and the density toggle.
-// - The grid: «N товарів», sort, density toggle, ProductCards (4 / 3 / 2 columns), «Завантажити ще» (16 at a
+// - The grid: «N товарів», sort («Найвідповідніші» = the category's own order, Categories.productOrder), density toggle, ProductCards (4 / 3 / 2 columns), «Завантажити ще» (16 at a
 //   time: ?page=N shows pages 1..N).
 // - Filters (components/layout/search/CatalogFilters, lib/productFilters): a drawer with price, stock, brand
 //   (not on a brand's own page), form, purpose and features; counts come from the category's products.
@@ -121,16 +121,7 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
   const filtering = activeFilterCount(selection) > 0
   const where: Where = { and: [...base, ...filtersWhere(selection, brandIds)] }
 
-  const products = await payload.find({
-    collection: 'products',
-    draft: false,
-    overrideAccess: false,
-    depth: 1,
-    limit: perPage * page,
-    page: 1,
-    sort: [sort.sort, 'id'],
-    where,
-    select: {
+  const cardSelect = {
       title: true,
       slug: true,
       gallery: true,
@@ -139,8 +130,36 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
       compareAtPriceInUAH: true,
       enableVariants: true,
       inventory: true,
-    },
-  })
+    } as const
+  // «Найвідповідніші» in a category with its own order (Categories.productOrder): those products first, in that
+  // order, then the rest in the catalogue's order
+  const manual = !sort.value && category?.productOrder?.length
+    ? category.productOrder.map((p) => (typeof p === 'object' ? p.id : p))
+    : null
+  let products: { docs: Awaited<ReturnType<typeof findCards>>; totalDocs: number }
+  async function findCards(ids: number[]) {
+    const { docs } = await payload.find({ collection: 'products', draft: false, overrideAccess: false, depth: 1, pagination: false, where: { id: { in: ids } }, select: cardSelect })
+    return ids.map((id) => docs.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => !!d)
+  }
+  if (manual) {
+    const { docs: all } = await payload.find({ collection: 'products', draft: false, overrideAccess: false, depth: 0, pagination: false, where, sort: [sort.sort, 'id'], select: { title: true } })
+    const rank = new Map(manual.map((id, i) => [id, i]))
+    const ids = all.map((d) => d.id).sort((x, y) => (rank.get(x) ?? 1e6) - (rank.get(y) ?? 1e6))
+    products = { docs: await findCards(ids.slice(0, perPage * page)), totalDocs: ids.length }
+  } else {
+    const r = await payload.find({
+      collection: 'products',
+      draft: false,
+      overrideAccess: false,
+      depth: 1,
+      limit: perPage * page,
+      page: 1,
+      sort: [sort.sort, 'id'],
+      where,
+      select: cardSelect,
+    })
+    products = { docs: r.docs, totalDocs: r.totalDocs }
+  }
 
   const title = category?.title ?? (q ? `Пошук: «${q}»` : 'Товари')
   const linkWith = (changes: Record<string, string | null>) => {

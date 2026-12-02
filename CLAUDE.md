@@ -122,6 +122,8 @@ Read this first; it is the hand-off.
 - «Більше — вигідніше»: lib/quantityBreaks (tiers per product volume.mode default/own/off, shop default in
   CheckoutSettings.volumeDefault — demo on: 2 pcs −5%, 3 pcs −10%); tiles components/product/QuantityBreaks; drawer and
   checkout via useCartLines().volume; placeOrder applies it before the promo code (orders.totals.volumeDiscount).
+- Category product order: Categories.productOrder (sortable in the admin; filled from the export by
+  scripts/lib/collection-order.ts at the end of shopify:import); CatalogView uses it for «Найвідповідніші».
 - A new collection adds a column to payload_locked_documents_rels: the dev server may hang after the push —
   restart it (the data is fine).
   Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.

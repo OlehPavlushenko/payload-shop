@@ -30,7 +30,7 @@ Check visually with `node scripts/compare.mjs "<shopify path>=<our path>"` (desk
 - [x] Admin dashboard and order panel with Nova Poshta waybills (2026-12-02).
 - [ ] Order e-mails; bulk actions on the orders list (labels in one PDF).
 - [x] «Більше — вигідніше»: shop-wide and per-product tiers, priced on the server (2026-12-02).
-- [ ] Collection «Найвідповідніші» order = Shopify's manual collection order (not exported yet; we use import order).
+- [x] «Найвідповідніші» = the category's own product order (Categories.productOrder, from the Shopify collection order).
 - [ ] Products in articles (`theme.products` metafield — no data), quick view, compare (off in the theme).
 - [ ] Blog topics: Shopify articles have no tags.
 - [ ] Reviews (Judge.me) — the store has none.

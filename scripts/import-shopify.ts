@@ -29,6 +29,7 @@ import { postContentFeatures } from '../src/collections/Posts/features'
 import { guessFilters } from '../src/lib/productFilters'
 import type { Product } from '../src/payload-types'
 import { acquireImportLock } from './lib/importLock'
+import { applyCollectionOrder } from './lib/collection-order'
 import { rewriteShopifyLinks } from './lib/shopify-links'
 
 // Shopify collections that are not real categories: the home page pick and "all products by brand".
@@ -498,4 +499,5 @@ try {
 }
 
 log(`done: ${data.shop.name} →${categoryIdByHandle.size} categories, ${created} products, ${postsCreated} posts, ${pagesImported} pages`)
+await applyCollectionOrder(payload, data.collections ?? [], { disableRevalidate: true }).then((n) => log(`collection order: ${n} categories`))
 process.exit(0)

@@ -96,6 +96,18 @@ export const Categories: CollectionConfig = {
       label: 'SEO-текст',
       admin: { description: 'Довший текст під товарами, згорнутий до кількох рядків.' },
     },
+    {
+      name: 'productOrder',
+      type: 'relationship',
+      label: 'Порядок товарів («Найвідповідніші»)',
+      relationTo: 'products',
+      hasMany: true,
+      admin: {
+        isSortable: true,
+        description:
+          'Перетягніть, щоб задати, які товари показувати першими. Товари категорії, яких тут немає, йдуть після них.',
+      },
+    },
     { ...productFaqField, label: 'Варто знати (питання під товарами)' },
     {
       name: 'layout',
