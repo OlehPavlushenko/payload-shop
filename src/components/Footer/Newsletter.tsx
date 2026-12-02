@@ -19,7 +19,7 @@ export function Newsletter({ heading, text }: Props) {
       const res = await fetch('/api/subscribers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, source: 'footer' }),
       })
       if (res.ok) return setState('done')
       const body = await res.json().catch(() => null)

@@ -46,6 +46,7 @@ function cleanForm(raw: Partial<CheckoutForm> | undefined): CheckoutForm {
     email: str(r.email, 160).toLowerCase(),
     phone: formatPhone(str(r.phone, 40)),
     dontCall: !!r.dontCall,
+    subscribe: !!r.subscribe,
     carrier,
     method: methodFor(carrier, (r.method ?? 'warehouse') as CheckoutForm['method']),
     city: str(r.city, 160),

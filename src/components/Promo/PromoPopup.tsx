@@ -46,7 +46,7 @@ export function PromoPopup({ settings, products }: Props) {
       const res = await fetch('/api/subscribers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, source: 'popup' }),
       })
       // 400 for a valid email = the unique index: already subscribed.
       if (!res.ok && res.status !== 400) throw new Error()

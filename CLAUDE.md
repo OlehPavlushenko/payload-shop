@@ -113,6 +113,9 @@ Read this first; it is the hand-off.
   Shopify paths → ours in redirects.ts; admin «Переадресації» (plugin-redirects) applied by src/proxy.ts (Next 16
   middleware; matcher/config changes need a restart). Import/export CSV: plugin-import-export (last in plugins,
   sync, «⋮» menu on products, categories, subscribers, discounts); orders: «Експорт в Excel» (/api/orders/export.csv).
+- Newsletters: SendPulse (lib/sendpulse.server; SENDPULSE_CLIENT_ID/SECRET in .env, empty until the user gives them).
+  Subscribers (source: footer/popup/wheel/checkout, name, phone) go to one address book on create; Promo global tab
+  «Розсилка (SendPulse)» shows the state and «Надіслати всіх». Checkout has «Хочу отримувати знижки й новини».
 - A new collection adds a column to payload_locked_documents_rels: the dev server may hang after the push —
   restart it (the data is fine).
   Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.

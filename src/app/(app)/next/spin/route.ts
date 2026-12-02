@@ -50,7 +50,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       where: { email: { equals: email } },
     })
     already = totalDocs > 0
-    if (!already) await payload.create({ collection: 'subscribers', data: { email } })
+    if (!already) await payload.create({ collection: 'subscribers', data: { email, source: 'wheel' } })
   } catch (e) {
     payload.logger.warn(`spin: could not save the subscriber: ${(e as Error).message}`)
   }

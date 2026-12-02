@@ -182,6 +182,21 @@ export const Promo: GlobalConfig = {
           ],
         },
         {
+          name: 'newsletter',
+          label: 'Розсилка (SendPulse)',
+          description: 'Підписники з сайту автоматично потрапляють в адресну книгу SendPulse — там пишете й надсилаєте розсилки.',
+          fields: [
+            { name: 'status', type: 'ui', admin: { components: { Field: '@/components/admin/NewsletterStatus#NewsletterStatus' } } },
+            {
+              type: 'row',
+              fields: [
+                { name: 'bookName', type: 'text', label: 'Назва адресної книги', admin: { width: '60%', description: 'Створиться сама при першій синхронізації.' } },
+                { name: 'bookId', type: 'number', label: 'ID книги в SendPulse', admin: { width: '40%', readOnly: true } },
+              ],
+            },
+          ],
+        },
+        {
           name: 'search',
           label: 'Панель пошуку',
           description:

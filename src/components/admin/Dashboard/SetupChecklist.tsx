@@ -49,6 +49,12 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
       hint: 'Зараз зразок. Впишіть свій IBAN і отримувача — або вимкніть «Переказ на рахунок».',
       href: '/admin/globals/checkout-settings',
     },
+    {
+      ok: !!process.env.SENDPULSE_CLIENT_ID && !!process.env.SENDPULSE_CLIENT_SECRET,
+      label: 'Розсилки (SendPulse)',
+      hint: 'Підписники збираються, але ще не йдуть у SendPulse. Додайте SENDPULSE_CLIENT_ID і SENDPULSE_CLIENT_SECRET.',
+      href: '/admin/globals/promo',
+    },
     { ok: !!contacts?.phone && !!contacts?.email, label: 'Телефон і email магазину', hint: 'Показуються в підвалі й листах.', href: '/admin/globals/footer' },
     {
       ok: offer.docs.length > 0 || termsPath !== 'terms-and-conditions',

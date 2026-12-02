@@ -363,9 +363,14 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                   />
                 </Field>
               </div>
-              <CheckRow checked={form.dontCall} onChange={(v) => set('dontCall', v)}>
-                Не телефонуйте мені для підтвердження
-              </CheckRow>
+              <div className="flex flex-col gap-2">
+                <CheckRow checked={form.dontCall} onChange={(v) => set('dontCall', v)}>
+                  Не телефонуйте мені для підтвердження
+                </CheckRow>
+                <CheckRow checked={form.subscribe} onChange={(v) => set('subscribe', v)}>
+                  Хочу отримувати знижки й новини на email
+                </CheckRow>
+              </div>
               <p className="text-xs text-muted-foreground">Збережемо введені дані, щоб допомогти, якщо оформлення не вдасться завершити.</p>
               <input aria-hidden autoComplete="off" className="absolute -left-[9999px] size-px opacity-0" name="company" ref={honeypot} tabIndex={-1} />
             </Step>

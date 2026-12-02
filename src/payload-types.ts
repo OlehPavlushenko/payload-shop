@@ -1734,6 +1734,11 @@ export interface Discount {
 export interface Subscriber {
   id: number;
   email: string;
+  name?: string | null;
+  phone?: string | null;
+  source?: ('footer' | 'popup' | 'wheel' | 'checkout' | 'admin') | null;
+  syncedAt?: string | null;
+  syncError?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2705,6 +2710,11 @@ export interface DiscountsSelect<T extends boolean = true> {
  */
 export interface SubscribersSelect<T extends boolean = true> {
   email?: T;
+  name?: T;
+  phone?: T;
+  source?: T;
+  syncedAt?: T;
+  syncError?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3754,6 +3764,13 @@ export interface Promo {
     heading?: string | null;
     text?: string | null;
   };
+  newsletter?: {
+    /**
+     * Створиться сама при першій синхронізації.
+     */
+    bookName?: string | null;
+    bookId?: number | null;
+  };
   search?: {
     quickLinks?:
       | {
@@ -4002,6 +4019,12 @@ export interface PromoSelect<T extends boolean = true> {
         enabled?: T;
         heading?: T;
         text?: T;
+      };
+  newsletter?:
+    | T
+    | {
+        bookName?: T;
+        bookId?: T;
       };
   search?:
     | T

@@ -60,6 +60,15 @@ export async function POST(req: NextRequest): Promise<Response> {
       // Emails: the buyer's confirmation (a card order: once it's paid) and the managers' copy
       if (order.payment?.type !== 'card') void orderPlaced(payload, order)
       void managerNewOrder(payload, order)
+      // «Хочу отримувати знижки» with an email → the newsletter (Subscribers → SendPulse)
+      if (body.form?.subscribe && order.customerEmail) {
+        const { totalDocs } = await payload.count({ collection: 'subscribers', where: { email: { equals: order.customerEmail } }, overrideAccess: true })
+        if (!totalDocs) {
+          await payload
+            .create({ collection: 'subscribers', overrideAccess: true, data: { email: order.customerEmail, name: order.contact?.fullName, phone: order.contact?.phone, source: 'checkout' } })
+            .catch((e) => console.error('subscribe:', e.message))
+        }
+      }
       void notify(payload, 'newOrder', {
         title: `🛒 Нове замовлення №${order.orderNumber}`,
         lines: [

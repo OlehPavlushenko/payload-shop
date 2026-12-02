@@ -32,6 +32,8 @@ export type CheckoutForm = {
   email: string
   phone: string
   dontCall: boolean
+  /** «Хочу отримувати знижки й новини» — the email joins the newsletter (Subscribers → SendPulse) */
+  subscribe: boolean
   carrier: Carrier
   method: Method
   city: string
@@ -51,6 +53,7 @@ export const EMPTY_FORM: CheckoutForm = {
   email: '',
   phone: '',
   dontCall: false,
+  subscribe: false,
   carrier: 'np',
   method: 'warehouse',
   city: '',

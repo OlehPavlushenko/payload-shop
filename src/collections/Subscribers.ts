@@ -1,8 +1,42 @@
-// Subscribers collection: emails left in the footer newsletter form. Anyone can subscribe (create);
-// only admins can read, edit or delete. The email is unique, so subscribing twice is harmless.
-import type { CollectionConfig } from 'payload'
+// Subscribers collection: the newsletter list — emails from the footer form, the −10% popup, the spin wheel and
+// buyers who ticked «Хочу отримувати знижки» at checkout, with name, phone and where they came from. Each new one
+// is sent to SendPulse (lib/sendpulse.server; syncedAt / syncError show how it went); admin endpoints give the
+// SendPulse state and send everyone not yet there. Anyone can subscribe (create); only admins read, edit or
+// delete. The email is unique, so subscribing twice is harmless.
+import type { CollectionConfig, Endpoint } from 'payload'
+
+import { checkRole } from '@/access/utilities'
+import { addContacts, newsletterState, sendpulseConfigured } from '@/lib/sendpulse.server'
 
 import { adminOnly } from '@/access/adminOnly'
+
+const isAdmin = (u: unknown) => !!u && checkRole(['admin'], u as never)
+
+// GET /api/subscribers/newsletter — SendPulse: connected?, the book, how many contacts (admins)
+const state: Endpoint = {
+  path: '/newsletter',
+  method: 'get',
+  handler: async (req) => (isAdmin(req.user) ? Response.json(await newsletterState(req.payload)) : Response.json({}, { status: 403 })),
+}
+
+// POST /api/subscribers/newsletter/sync — every subscriber not yet in SendPulse is sent there (admins)
+const syncAll: Endpoint = {
+  path: '/newsletter/sync',
+  method: 'post',
+  handler: async (req) => {
+    if (!isAdmin(req.user)) return Response.json({}, { status: 403 })
+    const { docs } = await req.payload.find({ collection: 'subscribers', where: { syncedAt: { exists: false } }, pagination: false, depth: 0, overrideAccess: true })
+    if (!sendpulseConfigured()) return Response.json({ ok: false, message: 'Спершу додайте ключі SendPulse' }, { status: 400 })
+    try {
+      await addContacts(req.payload, docs.map((d) => ({ email: d.email, name: d.name, phone: d.phone, source: d.source })))
+      const now = new Date().toISOString()
+      for (const d of docs) await req.payload.update({ collection: 'subscribers', id: d.id, data: { syncedAt: now, syncError: '' }, overrideAccess: true })
+      return Response.json({ ok: true, sent: docs.length })
+    } catch (e) {
+      return Response.json({ ok: false, message: (e as Error).message }, { status: 502 })
+    }
+  },
+}
 
 export const Subscribers: CollectionConfig = {
   slug: 'subscribers',
@@ -19,7 +53,22 @@ export const Subscribers: CollectionConfig = {
   admin: {
     group: 'Користувачі',
     useAsTitle: 'email',
-    defaultColumns: ['email', 'createdAt'],
+    defaultColumns: ['email', 'name', 'source', 'syncedAt', 'createdAt'],
+  },
+  endpoints: [state, syncAll],
+  hooks: {
+    // A new subscriber goes to SendPulse at once (never blocks the visitor)
+    afterChange: [
+      ({ doc, operation, req }) => {
+        if (operation !== 'create') return doc
+        void addContacts(req.payload, [{ email: doc.email, name: doc.name, phone: doc.phone, source: doc.source }])
+          .then(async (sent) => {
+            if (sent) await req.payload.update({ collection: 'subscribers', id: doc.id, data: { syncedAt: new Date().toISOString(), syncError: '' }, overrideAccess: true })
+          })
+          .catch((e) => req.payload.update({ collection: 'subscribers', id: doc.id, data: { syncError: String(e.message).slice(0, 200) }, overrideAccess: true }).catch(() => {}))
+        return doc
+      },
+    ],
   },
   fields: [
     {
@@ -29,6 +78,33 @@ export const Subscribers: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'name', type: 'text', label: 'Ім’я', admin: { width: '50%' } },
+        { name: 'phone', type: 'text', label: 'Телефон', admin: { width: '50%' } },
+      ],
+    },
+    {
+      name: 'source',
+      type: 'select',
+      label: 'Звідки',
+      defaultValue: 'footer',
+      options: [
+        { value: 'footer', label: 'Підвал сайту' },
+        { value: 'popup', label: 'Попап −10%' },
+        { value: 'wheel', label: 'Колесо' },
+        { value: 'checkout', label: 'Оформлення замовлення' },
+        { value: 'admin', label: 'Додано вручну' },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'syncedAt', type: 'date', label: 'У SendPulse з', admin: { width: '50%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+        { name: 'syncError', type: 'text', label: 'Помилка SendPulse', admin: { width: '50%', readOnly: true } },
+      ],
     },
   ],
 }
