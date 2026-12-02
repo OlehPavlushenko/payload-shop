@@ -28,6 +28,7 @@ import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
 import { Promo } from '@/globals/Promo'
 import { CheckoutSettings } from '@/globals/CheckoutSettings'
+import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
 
@@ -42,15 +43,16 @@ export default buildConfig({
       beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
       // The shop's overview above the collection cards: what needs attention, numbers, latest orders (components/admin/Dashboard).
       beforeDashboard: ['@/components/admin/Dashboard#Dashboard'],
-      // Огляд · Замовлення (new count) · Клієнти above the grouped menu
+      // Огляд · Замовлення · Повернення (counts) · Клієнти above the grouped menu
       beforeNavLinks: ['@/components/admin/NavLinks#NavLinks'],
       views: {
         customers: { Component: '@/components/admin/Customers#Customers', path: '/customers' },
+        recovery: { Component: '@/components/admin/Recovery#Recovery', path: '/recovery' },
       },
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, CheckoutDrafts],
   db: sqliteAdapter({
     client: {
       url: process.env.DATABASE_URL || '',

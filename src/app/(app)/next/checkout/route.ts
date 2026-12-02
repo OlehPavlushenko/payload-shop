@@ -5,6 +5,7 @@
 //   card       → { ok, payment: { action, fields } } — the page posts them to WayForPay
 //   cod / bank → { ok, redirect } — the thank-you page (number + secret token)
 //   error      → { ok: false, message, errors? } with 400 / 409 / 5xx
+// Closes the page's unfinished checkout (draftKey, lib/checkout/drafts.server) and tells the managers (newOrder).
 // Uses lib/checkout/placeOrder.server and the Payload Local API (the signed-in user becomes the order's customer).
 import configPromise from '@payload-config'
 import { headers as getHeaders } from 'next/headers'
@@ -13,6 +14,9 @@ import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
 import { cardPayment, placeOrder, thankYouPath } from '@/lib/checkout/placeOrder.server'
+import { markOrdered, siteUrl } from '@/lib/checkout/drafts.server'
+import { formatUAH } from '@/lib/currency'
+import { notify } from '@/lib/notify.server'
 
 type Answer = { status: number; body: Record<string, unknown> }
 const answers = new Map<string, { at: number; promise: Promise<Answer> }>()
@@ -50,6 +54,19 @@ export async function POST(req: NextRequest): Promise<Response> {
       const r = await placeOrder(payload, body, user?.collection === 'users' ? user.id : null)
       if (!r.ok) return { status: r.status, body: { ok: false, message: r.message, errors: r.errors } }
       const { order } = r
+      // The unfinished checkout closes; a buyer the shop brought back marks the order recovered; managers hear of it
+      await markOrdered(payload, body.draftKey, order).catch((e) => console.error('draft close:', e.message))
+      void notify(payload, 'newOrder', {
+        title: `🛒 Нове замовлення №${order.orderNumber}`,
+        lines: [
+          ['Покупець', order.contact?.fullName],
+          ['Телефон', order.contact?.phone],
+          ['Доставка', order.delivery?.summary],
+          ['Оплата', order.payment?.type === 'card' ? 'картка' : order.payment?.type === 'bank' ? 'переказ' : 'при отриманні'],
+          ['Сума', formatUAH(order.amount ?? 0)],
+        ],
+        buttons: [['Відкрити замовлення', `${siteUrl()}/admin/collections/orders/${order.id}`]],
+      })
       if (order.payment?.type === 'card') {
         return { status: 200, body: { ok: true, order: order.orderNumber, payment: cardPayment(order, origin), redirect: thankYouPath(order) } }
       }

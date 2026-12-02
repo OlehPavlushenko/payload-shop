@@ -8,6 +8,11 @@ import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
 
+import { formatUAH } from '@/lib/currency'
+import { notify } from '@/lib/notify.server'
+
+import { siteUrl } from './drafts.server'
+import { thankYouPath } from './placeOrder.server'
 import { answerSigned, PENDING, type WfpAnswer } from './wayforpay.server'
 
 export type Settled = { order: Order | null; status: 'ok' | 'pending' | 'fail' | 'invalid' }
@@ -61,5 +66,19 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
       payment: { ...order.payment, type: 'card', reference: ref, log: log.slice(-4000) },
     },
   })
+  // The first decline of this order: the managers hear of it (they can call and offer cash on delivery)
+  if (status === 'fail' && !paid && order.paymentStatus !== 'failed') {
+    void notify(payload, 'cardDeclined', {
+      title: `💳 Картка не пройшла — №${order.orderNumber}`,
+      lines: [
+        ['Покупець', order.contact?.fullName],
+        ['Телефон', order.contact?.phone],
+        ['Сума', formatUAH(order.amount ?? 0)],
+        ['Причина', String(data.reason ?? data.reasonCode ?? '')],
+      ],
+      buttons: [['Відкрити «Повернення»', `${siteUrl()}/admin/recovery`]],
+      copy: ['Посилання для клієнта (оплатити ще раз або при отриманні)', `${siteUrl()}${thankYouPath(order)}`],
+    })
+  }
   return { order: updated, status }
 }

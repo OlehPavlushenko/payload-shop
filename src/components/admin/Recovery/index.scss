@@ -1,0 +1,29 @@
+// «Повернення» (Recovery, RecoveryActions) on top of the orders list styles (../OrdersList/index.scss).
+.recovery {
+  tbody tr.is-static { cursor: default; }
+  tbody tr.is-static:hover td { background: none; }
+  .op-badge { margin-top: 0 !important; margin-bottom: 4px; }
+
+  &__wait { color: var(--theme-error-600) !important; font-weight: 600; }
+  &__items { max-width: 340px; color: var(--theme-elevation-650); }
+  &__actions { display: grid; gap: 6px; justify-items: end; min-width: 180px; }
+  &__actions .op-btn { width: 100%; }
+  &__close { display: grid; gap: 6px; width: 100%; }
+  &__close select { height: 34px; border-radius: 6px; border: 1px solid var(--theme-elevation-200); background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); padding: 0 8px; }
+  &__card {
+    display: grid; gap: 8px; width: min(340px, 80vw); box-sizing: border-box; padding: 12px; border-radius: 8px; background: var(--theme-elevation-50);
+    border: 1px solid var(--theme-elevation-150); text-align: left; justify-self: end;
+    p { margin: 0; }
+    .op-note { overflow-wrap: anywhere; }
+    .op-btn { width: auto; }
+  }
+  &__phone { font-size: 20px; font-weight: 700; color: var(--theme-success-600); text-decoration: none; }
+
+  &__back {
+    header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 14px 16px; border-bottom: 1px solid var(--theme-elevation-100); }
+    h2 { margin: 0; font-size: 16px; }
+    header p { margin: 4px 0 0; color: var(--theme-elevation-500); font-size: 13px; }
+    table { min-width: 0; }
+  }
+  &__total { text-align: right; b { display: block; font-size: 24px; } small { color: var(--theme-elevation-500); } }
+}

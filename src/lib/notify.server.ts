@@ -1,0 +1,122 @@
+// The manager's alerts in Telegram (server only; ported from bioharmony/api/services/notify.js): «Передзвоніть
+// мені», a declined card and (if switched on) every new order reach the connected chats at once — the buyer, phone,
+// city, items, sum and buttons to the admin page and the buyer's resume link. TELEGRAM_BOT_TOKEN is a bot from
+// @BotFather; a manager connects themselves: the admin shows t.me/<bot>?start=<code>, they press Start, and
+// linkTelegram(code) finds that message (getUpdates; no webhook) and keeps the chat in the CheckoutSettings global
+// (notify.telegram). Which events are sent: notify.events. Failures are logged, never thrown at the buyer.
+import type { Payload } from 'payload'
+
+const BOT = () => process.env.TELEGRAM_BOT_TOKEN ?? ''
+const tg = async (method: string, body: object = {}) => {
+  const r = await fetch(`https://api.telegram.org/bot${BOT()}/${method}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+  })
+  return (await r.json()) as { ok: boolean; result?: any; description?: string }
+}
+
+export type Chat = { id: number; name: string }
+export type NotifyEvent = 'callback' | 'cardDeclined' | 'newOrder'
+export const EVENT_NAMES: Record<NotifyEvent, string> = {
+  callback: 'Просять передзвонити',
+  cardDeclined: 'Картка не пройшла',
+  newOrder: 'Нове замовлення',
+}
+
+async function settings(payload: Payload) {
+  const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+  const n = s.notify ?? {}
+  return {
+    chats: (Array.isArray(n.telegram) ? n.telegram : []) as Chat[],
+    events: { callback: n.callback !== false, cardDeclined: n.cardDeclined !== false, newOrder: !!n.newOrder },
+  }
+}
+
+async function saveChats(payload: Payload, chats: Chat[]) {
+  const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+  await payload.updateGlobal({
+    slug: 'checkout-settings',
+    overrideAccess: true,
+    data: { notify: { ...s.notify, telegram: chats } },
+    context: { disableRevalidate: true },
+  })
+}
+
+/** What the admin shows: the bot's name (null = no token), the connected chats, the events. */
+export async function notifyState(payload: Payload) {
+  const s = await settings(payload)
+  const bot = BOT() ? ((await tg('getMe').catch(() => null))?.result?.username ?? null) : null
+  return { bot, hasToken: !!BOT(), chats: s.chats, events: s.events }
+}
+
+/** The link a manager opens to connect: t.me/<bot>?start=<code>. */
+export async function telegramLink() {
+  const bot = BOT() ? (await tg('getMe')).result?.username : null
+  if (!bot) throw new Error('Бот не налаштований: додайте TELEGRAM_BOT_TOKEN у змінні середовища')
+  const code = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8)
+  return { url: `https://t.me/${bot}?start=${code}`, code }
+}
+
+/** After Start: the chat that sent «/start <code>» is kept; null until they press it. */
+export async function linkTelegram(payload: Payload, code: string): Promise<Chat | null> {
+  if (!BOT() || !/^[a-z0-9]{8,32}$/i.test(code)) return null
+  const r = await tg('getUpdates', { allowed_updates: ['message'], timeout: 0 })
+  const u = (r.result ?? []).find((x: any) => x.message?.text === `/start ${code}`)
+  if (!u) return null
+  const chat = u.message.chat
+  const who: Chat = {
+    id: chat.id,
+    name: [chat.first_name, chat.last_name].filter(Boolean).join(' ') || chat.title || chat.username || String(chat.id),
+  }
+  const s = await settings(payload)
+  if (!s.chats.some((c) => c.id === who.id)) await saveChats(payload, [...s.chats, who])
+  await tg('getUpdates', { offset: u.update_id + 1, timeout: 0 })
+  await tg('sendMessage', { chat_id: who.id, text: '✅ Готово: сюди приходитимуть «Передзвоніть мені», невдалі оплати й замовлення магазину.' })
+  return who
+}
+
+export async function unlinkTelegram(payload: Payload, id: number) {
+  const s = await settings(payload)
+  await saveChats(payload, s.chats.filter((c) => c.id !== id))
+}
+
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
+export type Alert = {
+  title: string
+  lines: [string, string | number | null | undefined][]
+  buttons?: [string, string][]
+  copy?: [string, string]
+}
+
+/** Sends an alert for an event to every connected chat (if that event is on). Never throws. */
+export async function notify(payload: Payload, event: NotifyEvent | null, a: Alert) {
+  try {
+    if (!BOT()) return
+    const s = await settings(payload)
+    if (event && !s.events[event]) return
+    const text = [
+      `<b>${esc(a.title)}</b>`,
+      '',
+      ...a.lines.filter(([, v]) => v != null && v !== '').map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`),
+      ...(a.copy ? ['', `${esc(a.copy[0])}:`, `<code>${esc(a.copy[1])}</code>`] : []),
+    ].join('\n')
+    // Telegram refuses buttons with localhost links
+    const buttons = (a.buttons ?? []).filter(([, url]) => /^https:\/\//.test(url) && !/localhost|127\.0\.0\.1/.test(url))
+    await Promise.all(
+      s.chats.map((c) =>
+        tg('sendMessage', {
+          chat_id: c.id,
+          text,
+          parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
+          ...(buttons.length ? { reply_markup: { inline_keyboard: [buttons.map(([t, url]) => ({ text: t, url }))] } } : {}),
+        }),
+      ),
+    )
+  } catch (e) {
+    payload.logger.error(`notify: ${(e as Error).message}`)
+  }
+}

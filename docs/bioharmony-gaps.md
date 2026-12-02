@@ -26,7 +26,7 @@ Check visually with `node scripts/compare.mjs "<shopify path>=<our path>"` (desk
 
 ## Still different / not done
 
-- [ ] Checkout recovery: draft autosave, «Передзвоніть мені», Telegram notice, manager's resume link (bioharmony/api routes/draft.js).
+- [x] Checkout recovery: autosave, «Передзвоніть мені», Telegram alerts, resume link, «Повернення» (2026-12-02).
 - [x] Admin dashboard and order panel with Nova Poshta waybills (2026-12-02).
 - [ ] Order e-mails; bulk actions on the orders list (labels in one PDF).
 - [ ] «Більше — вигідніше» quantity breaks (no product has `bundle_offer` in Shopify; needs checkout pricing).

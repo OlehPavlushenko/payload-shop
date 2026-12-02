@@ -26,7 +26,12 @@ export async function POST(req: NextRequest): Promise<Response> {
       collection: 'orders',
       id: order.id,
       overrideAccess: true,
-      data: { paymentStatus: 'cod', payment: { ...order.payment, type: 'cod' } },
+      // A declined card turned into cash on delivery: the shop kept the order («Повернуто магазином»)
+      data: {
+        paymentStatus: 'cod',
+        payment: { ...order.payment, type: 'cod' },
+        recovery: { ...order.recovery, recovered: order.paymentStatus === 'failed' ? 'cod' : order.recovery?.recovered, handled: true },
+      },
     })
     return Response.json({ ok: true })
   }

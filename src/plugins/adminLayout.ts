@@ -25,6 +25,7 @@ const COLLECTIONS: Record<string, Place> = {
   media: { group: 'Контент' },
   users: { group: 'Налаштування', label: { singular: 'Акаунт', plural: 'Акаунти' }, description: 'Адміністратори й покупці з кабінетом.' },
   forms: { group: 'Налаштування', label: { singular: 'Форма', plural: 'Форми сайту' } },
+  'checkout-drafts': { group: 'Службове' },
   carts: { group: 'Службове' },
   transactions: { group: 'Службове' },
   addresses: { group: 'Службове' },

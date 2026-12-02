@@ -42,6 +42,25 @@ const sidebar: Field[] = [
   },
   { name: 'managerNote', type: 'textarea', label: 'Нотатка менеджера', admin: { position: 'sidebar' } },
   {
+    name: 'recovery',
+    type: 'group',
+    label: 'Повернення',
+    admin: { position: 'sidebar', description: 'Як магазин повернув покупця (для звіту «Повернуто магазином»).' },
+    fields: [
+      {
+        name: 'recovered',
+        type: 'select',
+        label: 'Повернуто',
+        options: [
+          { value: 'call', label: 'Після дзвінка' },
+          { value: 'link', label: 'За посиланням' },
+          { value: 'cod', label: 'Накладений замість картки' },
+        ],
+      },
+      { name: 'handled', type: 'checkbox', label: 'Невдалу оплату опрацьовано' },
+    ],
+  },
+  {
     name: 'paymentStatus',
     type: 'select',
     label: 'Оплата',

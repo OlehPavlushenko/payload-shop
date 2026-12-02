@@ -97,6 +97,13 @@ Read this first; it is the hand-off.
   «Службове» (plugin tables); on top Огляд · Замовлення (new count) · Клієнти (components/admin/NavLinks).
   Orders list = components/admin/OrdersList (tabs, search, ТТН status, bulk confirm/ТТН/paid/labels via
   /api/orders/bulk and /api/orders/labels/pdf); /admin/customers = components/admin/Customers (buyers by phone).
+- Recovery: the checkout autosaves to CheckoutDrafts once a phone/email is valid (useCheckoutDraft →
+  /next/checkout/draft), «Передзвоніть мені» → /next/checkout/callback, resume link /checkout?resume=<key>.<token>;
+  /admin/recovery = components/admin/Recovery (drafts + declined/unpaid card orders, call card, «Повернуто
+  магазином» from orders.recovery.recovered). Telegram alerts: lib/notify.server, needs TELEGRAM_BOT_TOKEN; managers
+  connect in «Оформлення й доставка». New admin views (admin.components.views) need a dev server restart.
+- A new collection adds a column to payload_locked_documents_rels: the dev server may hang after the push —
+  restart it (the data is fine).
   Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.
   Still template-looking: account pages, login/register; info pages (about, delivery, contacts, FAQ) not built.
 

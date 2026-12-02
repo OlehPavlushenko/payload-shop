@@ -1,0 +1,98 @@
+// The checkout's unfinished-order keeping (client hook; the server side is lib/checkout/drafts.server):
+// - a key for this checkout kept on the device (localStorage «bh-checkout-draft»), new after an order;
+// - autosave: 1.5 s after the form or the cart changes, once a phone (+380…) or an email is valid, the form and
+//   the cart go to POST /next/checkout/draft — so a manager can call if the buyer leaves;
+// - the manager's resume link (/checkout?resume=<key>.<token>): the draft's items replace the cart, its form fills
+//   the page, then the address becomes /checkout. While that runs, `resuming` is true (the page shows a note).
+// Uses the ecommerce plugin's cart actions passed in, lib/attribution and lib/checkout/options.
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+import { readAttribution } from '@/lib/attribution'
+import { digits, formatPhone, type CheckoutForm } from '@/lib/checkout/options'
+
+const STORE = 'bh-checkout-draft'
+const newKey = () => crypto.randomUUID()
+
+export type DraftItem = { product: number | null; variant: number | null; quantity: number }
+
+type Args = {
+  form: CheckoutForm
+  items: DraftItem[]
+  ready: boolean
+  setForm: (f: (cur: CheckoutForm) => CheckoutForm) => void
+  addItem: (item: { product: number; variant?: number }, quantity?: number) => Promise<unknown>
+  clearCart: () => Promise<unknown>
+}
+
+export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCart }: Args) {
+  const key = useRef('')
+  const [resuming, setResuming] = useState(false)
+
+  useEffect(() => {
+    try {
+      key.current = JSON.parse(localStorage.getItem(STORE) || '{}').key || ''
+    } catch {
+      key.current = ''
+    }
+    if (!key.current) key.current = newKey()
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ key: key.current }))
+    } catch {
+      // not kept
+    }
+
+    const ref = new URLSearchParams(location.search).get('resume')
+    if (!ref || !/^[\w-]{8,64}\.[0-9a-f]{16,64}$/.test(ref)) return
+    setResuming(true)
+    ;(async () => {
+      try {
+        const d = await (await fetch(`/next/checkout/resume?ref=${encodeURIComponent(ref)}`, { cache: 'no-store' })).json()
+        if (d.ok && d.items?.length) {
+          await clearCart().catch(() => {})
+          for (const i of d.items) await addItem({ product: i.product, ...(i.variant ? { variant: i.variant } : {}) }, i.quantity)
+          setForm((f) => ({ ...f, ...d.form, comment: d.form?.comment ?? '' }))
+          key.current = d.key
+          localStorage.setItem(STORE, JSON.stringify({ key: d.key }))
+        }
+      } catch {
+        // the link didn't work: the page stays as it was
+      } finally {
+        history.replaceState(null, '', '/checkout')
+        setResuming(false)
+      }
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Autosave once there's a way to reach the buyer
+  const itemsSig = JSON.stringify(items)
+  useEffect(() => {
+    if (!ready || resuming || !items.length) return
+    const reachable = digits(formatPhone(form.phone)).length === 12 || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())
+    if (!reachable) return
+    const t = window.setTimeout(() => {
+      void fetch('/next/checkout/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: key.current, form, items, attribution: readAttribution() }),
+        keepalive: true,
+      }).catch(() => {})
+    }, 1500)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form, itemsSig, ready, resuming])
+
+  /** After the order: the next checkout is a new draft. */
+  const reset = useCallback(() => {
+    key.current = newKey()
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ key: key.current }))
+    } catch {
+      // not kept
+    }
+  }, [])
+
+  return { draftKey: key, resuming, reset }
+}

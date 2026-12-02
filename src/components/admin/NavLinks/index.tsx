@@ -1,14 +1,20 @@
-// The top of the admin menu (beforeNavLinks): «Огляд» (the admin home), «Замовлення» with how many are new,
+// The top of the admin menu (beforeNavLinks): «Огляд» (the admin home), «Замовлення» with how many are new, «Повернення» with how many buyers wait (lib/checkout/drafts.server),
 // «Клієнти» (/admin/customers) — the manager's everyday places, above the grouped collections. Server component
 // (counts new orders with the Payload Local API); styled with Payload's nav tokens.
 import type { Payload } from 'payload'
 import React from 'react'
 
+import { recoveryCount } from '@/lib/checkout/drafts.server'
+
 export async function NavLinks({ payload }: { payload: Payload }) {
-  const { totalDocs: fresh } = await payload.count({ collection: 'orders', overrideAccess: true, where: { status: { equals: 'processing' } } })
+  const [{ totalDocs: fresh }, waiting] = await Promise.all([
+    payload.count({ collection: 'orders', overrideAccess: true, where: { status: { equals: 'processing' } } }),
+    recoveryCount(payload),
+  ])
   const links = [
     { href: '/admin', label: 'Огляд' },
     { href: '/admin/collections/orders', label: 'Замовлення', badge: fresh },
+    { href: '/admin/recovery', label: 'Повернення', badge: waiting },
     { href: '/admin/customers', label: 'Клієнти' },
   ]
   return (

@@ -97,6 +97,8 @@ const managePost: Endpoint = {
           if (!ORDER_STAGES.some((s) => s.value === status) || status === 'cancelled') return fail('Невідомий етап')
           return Response.json({ ok: true, order: await update({ status: status as Order['status'] }) })
         }
+        case 'recoveryHandled':
+          return Response.json({ ok: true, order: await update({ recovery: { ...order.recovery, handled: b.reopen ? false : true } }) })
         case 'paid':
           return Response.json({ ok: true, order: await update({ paymentStatus: 'paid' }) })
         case 'cancel': {

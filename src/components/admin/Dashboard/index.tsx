@@ -15,6 +15,7 @@ import type { Order } from '@/payload-types'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import { pluralUk } from '@/lib/plural'
+import { recoveryCount } from '@/lib/checkout/drafts.server'
 
 import './index.scss'
 
@@ -83,6 +84,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
     }),
   ])
   const [isNew, failed, bank, noWaybill, shipped] = attention.map((c) => c.totalDocs)
+  const waiting = await recoveryCount(payload)
 
   const live = (o: Pick<Order, 'status'>) => o.status !== 'cancelled' && o.status !== 'refunded'
   const inCur = docs.filter((o) => new Date(o.createdAt) >= from && live(o))
@@ -138,6 +140,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
   const cityList = [...cities.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
 
   const tasks = [
+    { n: waiting, label: 'Повернення: не завершили оформлення', href: '/admin/recovery', tone: 'bad' },
     { n: isNew, label: 'Нові — подзвонити й підтвердити', href: ordersLink({ '[status][equals]': 'processing' }), tone: 'warn' },
     { n: failed, label: 'Оплата карткою не пройшла', href: ordersLink({ '[paymentStatus][equals]': 'failed' }), tone: 'bad' },
     { n: bank, label: 'Чекають переказу на рахунок', href: ordersLink({ '[payment.type][equals]': 'bank', '[paymentStatus][equals]': 'pending' }), tone: 'warn' },

@@ -83,6 +83,7 @@ export interface Config {
     media: Media;
     users: User;
     forms: Form;
+    'checkout-drafts': CheckoutDraft;
     carts: Cart;
     transactions: Transaction;
     addresses: Address;
@@ -119,6 +120,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
+    'checkout-drafts': CheckoutDraftsSelect<false> | CheckoutDraftsSelect<true>;
     carts: CartsSelect<false> | CartsSelect<true>;
     transactions: TransactionsSelect<false> | TransactionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -318,6 +320,13 @@ export interface Order {
   orderNumber?: number | null;
   cancelReason?: ('customer' | 'no-answer' | 'declined' | 'inventory' | 'refused' | 'other') | null;
   managerNote?: string | null;
+  /**
+   * Як магазин повернув покупця (для звіту «Повернуто магазином»).
+   */
+  recovery?: {
+    recovered?: ('call' | 'link' | 'cod') | null;
+    handled?: boolean | null;
+  };
   paymentStatus?: ('pending' | 'paid' | 'failed' | 'cod' | 'refunded') | null;
   accessToken?: string | null;
   updatedAt: string;
@@ -1762,6 +1771,67 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Працюйте з ними у «Повернення»: там дзвінок, посилання клієнту й позначка «Опрацьовано».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "checkout-drafts".
+ */
+export interface CheckoutDraft {
+  id: number;
+  key: string;
+  token?: string | null;
+  reason?: ('callback' | 'not_confirmed') | null;
+  state?: ('open' | 'handled' | 'ordered') | null;
+  fullName?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  city?: string | null;
+  subtotal?: number | null;
+  items?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  form?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  channel?:
+    | (
+        | 'google_ads'
+        | 'meta_ads'
+        | 'tiktok_ads'
+        | 'email'
+        | 'telegram'
+        | 'viber'
+        | 'social'
+        | 'organic_search'
+        | 'campaign'
+        | 'referral'
+        | 'direct'
+        | 'phone'
+      )
+    | null;
+  campaign?: string | null;
+  callbackAt?: string | null;
+  resumedAt?: string | null;
+  handledAt?: string | null;
+  outcome?: ('no_answer' | 'later' | 'sent_link' | 'refused' | 'by_phone' | 'other') | null;
+  note?: string | null;
+  orderNumber?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1828,6 +1898,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'forms';
         value: number | Form;
+      } | null)
+    | ({
+        relationTo: 'checkout-drafts';
+        value: number | CheckoutDraft;
       } | null)
     | ({
         relationTo: 'carts';
@@ -1985,6 +2059,12 @@ export interface OrdersSelect<T extends boolean = true> {
   orderNumber?: T;
   cancelReason?: T;
   managerNote?: T;
+  recovery?:
+    | T
+    | {
+        recovered?: T;
+        handled?: T;
+      };
   paymentStatus?: T;
   accessToken?: T;
   updatedAt?: T;
@@ -2923,6 +3003,33 @@ export interface FormsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "checkout-drafts_select".
+ */
+export interface CheckoutDraftsSelect<T extends boolean = true> {
+  key?: T;
+  token?: T;
+  reason?: T;
+  state?: T;
+  fullName?: T;
+  phone?: T;
+  email?: T;
+  city?: T;
+  subtotal?: T;
+  items?: T;
+  form?: T;
+  channel?: T;
+  campaign?: T;
+  callbackAt?: T;
+  resumedAt?: T;
+  handledAt?: T;
+  outcome?: T;
+  note?: T;
+  orderNumber?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "carts_select".
  */
 export interface CartsSelect<T extends boolean = true> {
@@ -3333,6 +3440,23 @@ export interface CheckoutSetting {
     pointRef?: string | null;
     weight?: number | null;
   };
+  /**
+   * Менеджер дізнається одразу: ім’я, телефон, товари, сума й посилання для клієнта.
+   */
+  notify?: {
+    telegram?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    callback?: boolean | null;
+    cardDeclined?: boolean | null;
+    newOrder?: boolean | null;
+  };
   bank?: {
     receiver?: string | null;
     iban?: string | null;
@@ -3555,6 +3679,14 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         cityRef?: T;
         pointRef?: T;
         weight?: T;
+      };
+  notify?:
+    | T
+    | {
+        telegram?: T;
+        callback?: T;
+        cardDeclined?: T;
+        newOrder?: T;
       };
   bank?:
     | T

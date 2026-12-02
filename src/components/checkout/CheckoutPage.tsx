@@ -6,7 +6,9 @@
 // The form is kept on this device (localStorage) so a reload or a later visit doesn't lose it; a signed-in buyer's
 // name and email fill in. Errors show beside each label (nothing moves). On «Підтвердити» the order goes to
 // POST /next/checkout; card → the page posts WayForPay's fields to its payment page; else → the thank-you page.
-// The cart and the used promo code are cleared once the order exists. Uses the ecommerce plugin's useCart,
+// The cart and the used promo code are cleared once the order exists. The form and cart are also kept as an
+// unfinished checkout for the manager (useCheckoutDraft: autosave, the resume link), and «Передзвоніть мені»
+// (CallbackDialog) sits under the button. Uses the ecommerce plugin's useCart,
 // Cart/CartModal (useCartLines, CartLine, FreeShipping), Discount (useDiscount, PromoCodeField), useAuth,
 // lib/checkout/options, Lookup, ui/input, ui/button, Footer/PaymentIcons, formatUAH.
 'use client'
@@ -47,7 +49,9 @@ import type { Cart } from '@/payload-types'
 import { useAuth } from '@/providers/Auth'
 import { cn } from '@/utilities/cn'
 
+import { CallbackDialog } from './CallbackDialog'
 import { Lookup, type Suggestion } from './Lookup'
+import { useCheckoutDraft } from './useCheckoutDraft'
 
 export type CheckoutSettingsProps = {
   notice?: string | null
@@ -76,7 +80,7 @@ const FIELD_ORDER: (keyof CheckoutForm)[] = ['fullName', 'email', 'phone', 'city
 export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) {
   const router = useRouter()
   const { user } = useAuth()
-  const { cart: rawCart, clearCart, isLoading } = useCart()
+  const { cart: rawCart, clearCart, isLoading, addItem } = useCart()
   const cart = rawCart as Cart | undefined
   const { items, lines, totalQuantity, subtotal, savings } = useCartLines(cart)
   const promo = useDiscount(subtotal)
@@ -94,6 +98,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const [restored, setRestored] = useState(false)
   const honeypot = useRef<HTMLInputElement>(null)
   const key = useRef<string>('')
+  const draftItems = items.map((i) => ({ product: idOf(i.product), variant: idOf(i.variant), quantity: i.quantity }))
+  const draft = useCheckoutDraft({ form, items: draftItems, ready: restored, setForm, addItem, clearCart })
 
   // The saved form (this device), then the signed-in buyer's name and email where empty
   useEffect(() => {
@@ -229,7 +235,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           form,
           code: codeToSend,
           attribution: readAttribution(),
-          items: items.map((i) => ({ product: idOf(i.product), variant: idOf(i.variant), quantity: i.quantity })),
+          items: draftItems,
+          draftKey: draft.draftKey.current,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -241,6 +248,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
       }
       // The order exists: a new key for any next order, the cart and the used code cleared
       key.current = crypto.randomUUID()
+      draft.reset()
       saveDiscountCode(null)
       await clearCart().catch(() => {})
       if (data.payment) {
@@ -260,6 +268,15 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const courier = form.method === 'courier'
   const pointLabel = form.method === 'postomat' ? 'Поштомат' : 'Відділення'
 
+  if (draft.resuming) {
+    return (
+      <section className="flex min-h-[70vh] items-center justify-center bg-muted">
+        <p className="flex items-center gap-3 text-heading">
+          <Loader2 className="size-5 animate-spin" /> Відновлюємо ваше замовлення…
+        </p>
+      </section>
+    )
+  }
   if (!sending && !isLoading && cart !== undefined && !items.length) {
     return <EmptyCart />
   }
@@ -345,6 +362,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
               <CheckRow checked={form.dontCall} onChange={(v) => set('dontCall', v)}>
                 Не телефонуйте мені для підтвердження
               </CheckRow>
+              <p className="text-xs text-muted-foreground">Збережемо введені дані, щоб допомогти, якщо оформлення не вдасться завершити.</p>
               <input aria-hidden autoComplete="off" className="absolute -left-[9999px] size-px opacity-0" name="company" ref={honeypot} tabIndex={-1} />
             </Step>
 
@@ -637,6 +655,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                 >
                   {message}
                 </p>
+                <CallbackDialog draftKey={draft.draftKey.current} form={form} highlight={!!message} items={draftItems} />
               </div>
             </div>
             <ul className="flex flex-col gap-1.5 px-2 text-xs text-muted-foreground">

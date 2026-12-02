@@ -1,6 +1,6 @@
 // CheckoutSettings global («Оформлення замовлення»): what the shop owner sets for the checkout and the thank-you
 // page — the free-delivery threshold (read by the whole storefront), the note above the form (e.g. «демо-магазин»), the public offer link, the quick city buttons, which
-// carriers and payment types are offered, and the bank details shown after a «Переказ на рахунок» order. Read by
+// carriers and payment types are offered, the Telegram alerts (notify, ./notifyEndpoints), and the bank details shown after a «Переказ на рахунок» order. Read by
 // the checkout page (app/(app)/checkout) and the thank-you page through getCachedGlobal; admin-only edits, cache
 // dropped on save (revalidateGlobal).
 import type { GlobalConfig } from 'payload'
@@ -8,6 +8,7 @@ import type { GlobalConfig } from 'payload'
 import { adminOnly } from '@/access/adminOnly'
 import { CARRIERS, PAYMENTS, QUICK_CITIES } from '@/lib/checkout/options'
 
+import { notifyEndpoints } from './notifyEndpoints'
 import { revalidateGlobal } from './revalidateGlobal'
 
 export const CheckoutSettings: GlobalConfig = {
@@ -16,6 +17,7 @@ export const CheckoutSettings: GlobalConfig = {
   access: { read: () => true, update: adminOnly },
   admin: { group: 'Магазин' },
   hooks: { afterChange: [revalidateGlobal] },
+  endpoints: notifyEndpoints,
   fields: [
     {
       name: 'notice',
@@ -91,6 +93,24 @@ export const CheckoutSettings: GlobalConfig = {
           defaultValue: 0.5,
           min: 0.1,
           admin: { step: 0.1 },
+        },
+      ],
+    },
+    {
+      name: 'notify',
+      type: 'group',
+      label: 'Сповіщення менеджерам (Telegram)',
+      admin: { description: 'Менеджер дізнається одразу: ім’я, телефон, товари, сума й посилання для клієнта.' },
+      fields: [
+        { name: 'connect', type: 'ui', admin: { components: { Field: '@/components/admin/NotifySettings#NotifySettings' } } },
+        { name: 'telegram', type: 'json', admin: { hidden: true } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'callback', type: 'checkbox', label: 'Просять передзвонити', defaultValue: true, admin: { width: '33%' } },
+            { name: 'cardDeclined', type: 'checkbox', label: 'Картка не пройшла', defaultValue: true, admin: { width: '33%' } },
+            { name: 'newOrder', type: 'checkbox', label: 'Кожне нове замовлення', defaultValue: false, admin: { width: '34%' } },
+          ],
         },
       ],
     },
