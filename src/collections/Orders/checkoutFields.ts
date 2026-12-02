@@ -5,11 +5,13 @@
 // discount, free delivery) and a snapshot of the lines (title, options, price) so the order reads the same after
 // products change; the manager's fields (stage, cancel reason, note, waybill) and panel (components/admin/OrderPanel,
 // endpoints ./endpoints). ordersOverride() adds them to the plugin's collection: a tab «Доставка і оплата», sidebar
-// fields, Ukrainian labels and list columns. Uses Payload field types and lib/checkout/options.
+// fields, Ukrainian labels, list columns and the buyer's Telegram updates (afterChange). Uses Payload field types and lib/checkout/options.
 import type { CollectionConfig, Field, Tab } from 'payload'
 
 import { CHANNELS } from '@/lib/attribution'
 import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENTS } from '@/lib/checkout/options'
+
+import { orderTelegramHook } from '@/lib/buyerTelegram.server'
 
 import { orderEndpoints } from './endpoints'
 
@@ -86,6 +88,16 @@ const deliveryTab: Tab = {
           ],
         },
         { name: 'dontCall', type: 'checkbox', label: 'Не телефонувати для підтвердження' },
+        {
+          name: 'telegramChat',
+          type: 'text',
+          label: 'Telegram покупця',
+          admin: {
+            readOnly: true,
+            condition: (_, sibling) => !!sibling?.telegramChat,
+            description: 'Покупець підписався на статус: підтвердження, оплата, ТТН і чек приходять йому в Telegram самі.',
+          },
+        },
         { name: 'comment', type: 'textarea', label: 'Коментар покупця' },
       ],
     },
@@ -235,6 +247,8 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
       defaultColumns: ['orderNumber', 'createdAt', 'contact.fullName', 'amount', 'status', 'paymentStatus', 'delivery.waybill', 'source.channel'],
     },
     endpoints: [...(Array.isArray(c.endpoints) ? c.endpoints : []), ...orderEndpoints],
+    // The subscribed buyer hears of each change in Telegram (lib/buyerTelegram.server)
+    hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), orderTelegramHook as never] },
     fields: [panel, ...fields, ...sidebar],
   }
 }

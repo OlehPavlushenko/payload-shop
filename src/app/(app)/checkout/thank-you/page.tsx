@@ -3,6 +3,7 @@
 // paid (card), accepted (cash on delivery), accepted + bank details to pay (bank transfer), waiting for the bank
 // (re-reads itself), or a declined card with «Спробувати ще раз» / «Оплачу при отриманні». Below: the order's
 // lines (as ordered), totals, delivery, recipient and payment, then «Вам також сподобається» (bestsellers).
+// Between them: «Статус у Telegram» and «Фіскальний чек» (components/checkout/OrderUpdates) — for buyers without email.
 // Uses the Payload Local API, lib/checkout, CheckoutSettings global, OrderActions, ProductList block, formatUAH.
 import configPromise from '@payload-config'
 import { Check, Clock, X } from 'lucide-react'
@@ -14,10 +15,13 @@ import React from 'react'
 
 import { ProductListBlock } from '@/blocks/ProductList/Component'
 import { PaymentRetry, WaitForPayment } from '@/components/checkout/OrderActions'
+import { OrderUpdates, type ReceiptState } from '@/components/checkout/OrderUpdates'
 import { OrderDetails } from '@/components/order/OrderDetails'
 import { Button } from '@/components/ui/button'
 import type { PaymentType } from '@/lib/checkout/options'
 import { orderByToken } from '@/lib/checkout/placeOrder.server'
+import { buyerTelegramLink } from '@/lib/buyerTelegram.server'
+import { checkboxConfigured } from '@/lib/checkbox.server'
 import { formatUAH } from '@/lib/currency'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { cn } from '@/utilities/cn'
@@ -63,6 +67,17 @@ export default async function ThankYou({ searchParams }: Props) {
     failed: { icon: 'fail', title: 'Оплата не пройшла', text: 'Замовлення збережене. Спробуйте оплатити ще раз або оберіть оплату при отриманні.' },
     cancelled: { icon: 'fail', title: 'Замовлення скасовано', text: 'Якщо це помилка — напишіть нам.' },
   }[state]
+
+  // The receipt: ready (Checkbox made it), being made (just paid by card), or the carrier's (cash on delivery)
+  const fiscal = checkboxConfigured()
+  const receipt: ReceiptState = order.payment?.receiptUrl
+    ? { kind: 'ready', url: order.payment.receiptUrl }
+    : fiscal && state === 'paid' && type === 'card' && settings.fiscal?.cardAuto !== false && !order.payment?.receiptError
+      ? { kind: 'pending' }
+      : fiscal && state === 'accepted' && type === 'cod' && settings.fiscal?.codByCarrier !== false
+        ? { kind: 'carrier' }
+        : null
+  const telegramUrl = state === 'cancelled' ? null : await buyerTelegramLink(order)
 
   const call = order.contact?.dontCall
     ? 'Не телефонуватимемо — надішлемо номер ТТН, коли відправимо.'
@@ -120,6 +135,17 @@ export default async function ThankYou({ searchParams }: Props) {
               <Link href="/shop">Продовжити покупки</Link>
             </Button>
           </div>
+
+          {order.accessToken && (
+            <OrderUpdates
+              email={order.customerEmail}
+              linked={!!order.contact?.telegramChat}
+              order={order.orderNumber!}
+              receipt={receipt}
+              telegramUrl={telegramUrl}
+              token={order.accessToken}
+            />
+          )}
 
           <OrderDetails order={order} />
         </div>

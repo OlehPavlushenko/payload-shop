@@ -56,8 +56,9 @@ for (const theme of themes) {
       errors.length = 0
       await page.goto(base + path, { waitUntil: 'networkidle', timeout: 180000 })
       for (const css of clicks) {
-        await page.locator(css).first().click()
-        await page.waitForTimeout(600)
+        // A thing already gone (a dismissed banner on the next page) is skipped
+        const ok = await page.locator(css).first().click({ timeout: 5000 }).then(() => true, () => false)
+        if (ok) await page.waitForTimeout(600)
       }
       await page.waitForTimeout(400)
       if (full) {

@@ -4,10 +4,11 @@
 // @BotFather; a manager connects themselves: the admin shows t.me/<bot>?start=<code>, they press Start, and
 // linkTelegram(code) finds that message (getUpdates; no webhook) and keeps the chat in the CheckoutSettings global
 // (notify.telegram). Which events are sent: notify.events. Failures are logged, never thrown at the buyer.
+// Buyers subscribe to their own order through the same bot: lib/buyerTelegram.server.
 import type { Payload } from 'payload'
 
-const BOT = () => process.env.TELEGRAM_BOT_TOKEN ?? ''
-const tg = async (method: string, body: object = {}) => {
+export const BOT = () => process.env.TELEGRAM_BOT_TOKEN ?? ''
+export const tg = async (method: string, body: object = {}) => {
   const r = await fetch(`https://api.telegram.org/bot${BOT()}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -63,6 +64,9 @@ export async function telegramLink() {
 export async function linkTelegram(payload: Payload, code: string): Promise<Chat | null> {
   if (!BOT() || !/^[a-z0-9]{8,32}$/i.test(code)) return null
   const r = await tg('getUpdates', { allowed_updates: ['message'], timeout: 0 })
+  // Buyers' «Start» in the same batch are linked first, then the old updates are let go
+  await (await import('./buyerTelegram.server')).linkBuyers(payload, r.result ?? []).catch(() => {})
+  void forgetOldUpdates(r.result ?? [])
   const u = (r.result ?? []).find((x: any) => x.message?.text === `/start ${code}`)
   if (!u) return null
   const chat = u.message.chat
@@ -72,9 +76,15 @@ export async function linkTelegram(payload: Payload, code: string): Promise<Chat
   }
   const s = await settings(payload)
   if (!s.chats.some((c) => c.id === who.id)) await saveChats(payload, [...s.chats, who])
-  await tg('getUpdates', { offset: u.update_id + 1, timeout: 0 })
   await tg('sendMessage', { chat_id: who.id, text: '✅ Готово: сюди приходитимуть «Передзвоніть мені», невдалі оплати й замовлення магазину.' })
   return who
+}
+
+/** Lets Telegram forget the updates older than 10 minutes (a newer «Start» may still wait to be picked up by a
+ * manager's or a buyer's link; confirming an offset drops everything before it, so the fresh ones stay). */
+export async function forgetOldUpdates(updates: { update_id: number; message?: { date?: number } }[]) {
+  const old = updates.filter((u) => (u.message?.date ?? 0) * 1000 < Date.now() - 10 * 60_000)
+  if (old.length) await tg('getUpdates', { offset: Math.max(...old.map((u) => u.update_id)) + 1, timeout: 0 })
 }
 
 export async function unlinkTelegram(payload: Payload, id: number) {

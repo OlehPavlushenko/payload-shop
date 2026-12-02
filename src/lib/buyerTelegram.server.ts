@@ -1,0 +1,156 @@
+// The buyer's order status in Telegram (server only; free, no email needed): the thank-you page shows
+// t.me/<bot>?start=o<number>_<sig> (sig = HMAC of the order's secret token with PAYLOAD_SECRET, so nobody can
+// subscribe to someone else's order). The bot has no webhook: linkBuyers() reads the waiting «/start …» messages
+// (getUpdates) when the page asks (/next/checkout/telegram), when a manager connects, and before any status
+// message — keeps the chat on the order (contact.telegramChat) and answers with the order's state now.
+// orderTelegramHook (orders afterChange) then sends what changed: paid, confirmed, shipped with the ТТН and
+// tracking, received, cancelled, the fiscal receipt. Uses notify.server (tg, BOT), the Payload Local API.
+import { createHmac } from 'node:crypto'
+import type { CollectionAfterChangeHook, Payload } from 'payload'
+
+import type { Order } from '@/payload-types'
+
+import { formatUAH } from './currency'
+import { siteUrl } from './checkout/drafts.server'
+import { PAYMENTS, stageLabel, type PaymentType } from './checkout/options'
+import { thankYouPath } from './checkout/placeOrder.server'
+import { BOT, forgetOldUpdates, tg } from './notify.server'
+
+const SKIP = 'buyerTelegramSkip'
+
+const sig = (o: Pick<Order, 'orderNumber' | 'accessToken'>) =>
+  createHmac('sha256', process.env.PAYLOAD_SECRET ?? '')
+    .update(`${o.orderNumber}:${o.accessToken}`)
+    .digest('base64url')
+    .slice(0, 16)
+
+let botName: string | null = null
+async function bot() {
+  if (!BOT()) return null
+  if (!botName) botName = ((await tg('getMe').catch(() => null))?.result?.username as string | undefined) ?? null
+  return botName
+}
+
+/** The link for the thank-you page; null when the shop has no bot. */
+export async function buyerTelegramLink(order: Order) {
+  const name = await bot()
+  return name && order.accessToken ? `https://t.me/${name}?start=o${order.orderNumber}_${sig(order)}` : null
+}
+
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+const httpsOnly = (url: string) => /^https:\/\//.test(url) && !/localhost|127\.0\.0\.1/.test(url)
+const trackOf = (o: Order) =>
+  o.delivery?.waybill && o.delivery?.carrier === 'np' && o.status === 'shipped' ? `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(o.delivery.waybill)}` : null
+
+/** One message to the buyer's chat: the lines, and buttons to the order page, tracking and the receipt. */
+async function send(order: Order, lines: string[]) {
+  const chat = order.contact?.telegramChat
+  if (!chat) return
+  const page = `${siteUrl()}${thankYouPath(order)}`
+  const all: [string, string | null | undefined][] = [
+    ['Замовлення', page],
+    ['Відстежити посилку', trackOf(order)],
+    ['Фіскальний чек', order.payment?.receiptUrl],
+  ]
+  const buttons = all.filter((b): b is [string, string] => !!b[1] && httpsOnly(b[1]))
+  const text = [...lines, ...(httpsOnly(page) ? [] : ['', `Замовлення: ${esc(page)}`])].join('\n')
+  await tg('sendMessage', {
+    chat_id: chat,
+    text,
+    parse_mode: 'HTML',
+    link_preview_options: { is_disabled: true },
+    ...(buttons.length ? { reply_markup: { inline_keyboard: buttons.map(([t, url]) => [{ text: t, url }]) } } : {}),
+  })
+}
+
+/** Where the order is now, for the first message after subscribing. */
+function stateLines(o: Order) {
+  const payLabel = PAYMENTS[(o.payment?.type ?? 'cod') as PaymentType]?.label
+  return [
+    `Етап: <b>${esc(stageLabel(o.status))}</b>`,
+    `Сума: <b>${esc(formatUAH(o.amount ?? 0))}</b>${payLabel ? ` · ${esc(payLabel)}` : ''}${o.paymentStatus === 'paid' ? ' · оплачено' : ''}`,
+    ...(o.delivery?.summary ? [`Доставка: ${esc(o.delivery.summary)}`] : []),
+    ...(o.delivery?.waybill ? [`ТТН: <code>${esc(o.delivery.waybill)}</code>`] : []),
+  ]
+}
+
+type Update = { update_id: number; message?: { date?: number; text?: string; chat?: { id: number } } }
+let running: Promise<number[]> | null = null
+
+/** Links the buyers who pressed Start (in these updates, or freshly read); returns the order numbers linked now. */
+export function linkBuyers(payload: Payload, updates?: Update[]): Promise<number[]> {
+  if (!BOT()) return Promise.resolve([])
+  // One reading at a time: a second caller waits for the same answer (no welcome sent twice)
+  if (!updates && running) return running
+  const job = (async () => {
+    let list = updates
+    if (!list) {
+      list = ((await tg('getUpdates', { allowed_updates: ['message'], timeout: 0 })).result ?? []) as Update[]
+      void forgetOldUpdates(list)
+    }
+    const linked: number[] = []
+    for (const u of list) {
+      const m = u.message?.text?.match(/^\/start o(\d+)_([\w-]{16})$/)
+      const chat = u.message?.chat?.id
+      if (!m || !chat) continue
+      const { docs } = await payload.find({ collection: 'orders', where: { orderNumber: { equals: Number(m[1]) } }, limit: 1, depth: 0, overrideAccess: true })
+      const order = docs[0]
+      if (!order || sig(order) !== m[2] || order.contact?.telegramChat === String(chat)) continue
+      const next = await payload.update({
+        collection: 'orders',
+        id: order.id,
+        overrideAccess: true,
+        depth: 0,
+        data: { contact: { ...order.contact, telegramChat: String(chat) } },
+        context: { [SKIP]: true },
+      })
+      await send(next, [
+        `✅ <b>Замовлення №${order.orderNumber}</b>`,
+        'Тут з’являтимуться підтвердження, фіскальний чек і номер ТТН.',
+        '',
+        ...stateLines(next),
+      ])
+      linked.push(order.orderNumber!)
+    }
+    return linked
+  })()
+  if (!updates) {
+    running = job
+    void job.finally(() => (running = null)).catch(() => {})
+  }
+  return job
+}
+
+/** What changed between two versions of an order, as lines for the buyer. */
+function changes(prev: Order, o: Order) {
+  const out: string[] = []
+  const ttn = o.delivery?.waybill
+  if (o.status === 'cancelled' && prev.status !== 'cancelled') return ['❌ Замовлення скасовано. Якщо це помилка — напишіть нам.']
+  if (o.paymentStatus === 'paid' && prev.paymentStatus !== 'paid') out.push(`💳 Оплату отримали: <b>${esc(formatUAH(o.amount ?? 0))}</b>.`)
+  if (o.status === 'confirmed' && prev.status === 'processing') out.push('✅ Замовлення підтверджене — збираємо посилку.')
+  if (ttn && ttn !== prev.delivery?.waybill) {
+    out.push(`🚚 Відправили! ТТН: <code>${esc(ttn)}</code>`)
+    if (o.payment?.type === 'cod' && o.paymentStatus !== 'paid') out.push(`При отриманні сплатіть <b>${esc(formatUAH(o.amount ?? 0))}</b>.`)
+  }
+  if (o.status === 'completed' && prev.status !== 'completed') out.push('📦 Посилку отримано. Дякуємо за покупку!')
+  if (o.payment?.receiptUrl && o.payment.receiptUrl !== prev.payment?.receiptUrl) out.push('🧾 Фіскальний чек готовий — кнопка нижче.')
+  return out
+}
+
+/** Orders afterChange: tells the subscribed buyer what changed. Never throws. */
+export const orderTelegramHook: CollectionAfterChangeHook<Order> = ({ doc, previousDoc, operation, req, context }) => {
+  if (operation !== 'update' || context?.[SKIP] || !BOT() || !previousDoc) return doc
+  const lines = changes(previousDoc, doc)
+  if (!lines.length) return doc
+  void (async () => {
+    let order = doc
+    if (!order.contact?.telegramChat) {
+      // Pressed Start but nobody read it yet: link now (the welcome then shows the new state)
+      if ((await linkBuyers(req.payload)).includes(order.orderNumber!)) return
+      order = await req.payload.findByID({ collection: 'orders', id: doc.id, depth: 0, overrideAccess: true })
+      if (!order.contact?.telegramChat) return
+    }
+    await send(order, [`<b>Замовлення №${order.orderNumber}</b>`, ...lines])
+  })().catch((e) => req.payload.logger.error(`buyer telegram №${doc.orderNumber}: ${(e as Error).message}`))
+  return doc
+}

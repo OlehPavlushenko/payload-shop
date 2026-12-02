@@ -131,6 +131,12 @@ Read this first; it is the hand-off.
   lines = payment). Auto on card paid (settle.server, CheckoutSettings.fiscal.cardAuto), «Видати фіскальний чек» in
   OrderPanel (manage action receipt). Test cash register connected (CHECKBOX_LICENSE_KEY + CHECKBOX_PIN, signinPinCode); a test receipt for №1014 worked.
   order_id must be a UUID, so the order number goes into the receipt header.
+- Buyer updates without email: thank-you page cards (components/checkout/OrderUpdates) — «Статус у Telegram»
+  (t.me/<bot>?start=o<number>_<hmac>, lib/buyerTelegram.server; /next/checkout/telegram?check=1 reads getUpdates and
+  keeps the chat in orders.contact.telegramChat) and «Фіскальний чек» (waits for receiptUrl). orderTelegramHook
+  (orders afterChange) sends paid / confirmed / ТТН / received / cancelled / receipt. getUpdates offsets are confirmed
+  only for updates older than 10 min (notify.forgetOldUpdates), so manager and buyer «Start» don't eat each other.
+  SMS for buyers without Telegram: later, via SendPulse SMS (paid package + alpha name).
 - Product form: tabs Основне (description, photos with GalleryRowLabel, price, old price, SKU, VariantsEditor) · Опис для
   сторінки · Питання · SEO · Додатково; the plugin's enableVariants/variantTypes/variants are hidden — variants are
   edited as options + a table via /api/products/:id/variant-matrix (collections/Products/variantsEndpoint.ts).

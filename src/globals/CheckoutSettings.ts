@@ -134,7 +134,7 @@ export const CheckoutSettings: GlobalConfig = {
       label: 'Фіскальні чеки (Checkbox)',
       admin: {
         description:
-          'ПРРО Checkbox: ключ ліцензії каси й логін/пароль касира — у змінних сервера CHECKBOX_LICENSE_KEY, CHECKBOX_LOGIN, CHECKBOX_PASSWORD (для тесту — тестова каса з кабінету Checkbox).',
+          'ПРРО Checkbox: ключ ліцензії каси й PIN касира — у змінних сервера CHECKBOX_LICENSE_KEY і CHECKBOX_PIN (або CHECKBOX_LOGIN / CHECKBOX_PASSWORD). Для тесту — тестова каса з кабінету Checkbox.',
       },
       fields: [
         { name: 'cardAuto', type: 'checkbox', label: 'Видавати чек автоматично при оплаті карткою', defaultValue: true },

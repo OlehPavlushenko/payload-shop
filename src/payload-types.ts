@@ -244,6 +244,10 @@ export interface Order {
     fullName?: string | null;
     phone?: string | null;
     dontCall?: boolean | null;
+    /**
+     * Покупець підписався на статус: підтвердження, оплата, ТТН і чек приходять йому в Telegram самі.
+     */
+    telegramChat?: string | null;
     comment?: string | null;
   };
   delivery?: {
@@ -2327,6 +2331,7 @@ export interface OrdersSelect<T extends boolean = true> {
         fullName?: T;
         phone?: T;
         dontCall?: T;
+        telegramChat?: T;
         comment?: T;
       };
   delivery?:
@@ -3975,7 +3980,7 @@ export interface CheckoutSetting {
     newOrder?: boolean | null;
   };
   /**
-   * ПРРО Checkbox: ключ ліцензії каси й логін/пароль касира — у змінних сервера CHECKBOX_LICENSE_KEY, CHECKBOX_LOGIN, CHECKBOX_PASSWORD (для тесту — тестова каса з кабінету Checkbox).
+   * ПРРО Checkbox: ключ ліцензії каси й PIN касира — у змінних сервера CHECKBOX_LICENSE_KEY і CHECKBOX_PIN (або CHECKBOX_LOGIN / CHECKBOX_PASSWORD). Для тесту — тестова каса з кабінету Checkbox.
    */
   fiscal?: {
     cardAuto?: boolean | null;
