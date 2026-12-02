@@ -6,6 +6,7 @@
   display: grid;
   gap: 14px;
 
+  &__head--row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
   &__head h1 { margin: 0; font-size: 28px; }
   &__head p { margin: 4px 0 0; color: var(--theme-elevation-500); }
 

@@ -109,6 +109,10 @@ Read this first; it is the hand-off.
   managers (notify.emails). SMTP_HOST/PORT/USER/PASS/FROM in .env; without them a test Ethereal inbox and a copy
   in data/emails/*.html. TELEGRAM_BOT_TOKEN is set (@bioharmony_alerts_bot, shared with the BioHarmony API: both
   read getUpdates when a manager connects).
+- SEO pack: /sitemap.xml (src/app/(app)/sitemap.ts), /robots.txt (src/app/robots.ts — must be at the app root),
+  Shopify paths → ours in redirects.ts; admin «Переадресації» (plugin-redirects) applied by src/proxy.ts (Next 16
+  middleware; matcher/config changes need a restart). Import/export CSV: plugin-import-export (last in plugins,
+  sync, «⋮» menu on products, categories, subscribers, discounts); orders: «Експорт в Excel» (/api/orders/export.csv).
 - A new collection adds a column to payload_locked_documents_rels: the dev server may hang after the push —
   restart it (the data is fine).
   Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.

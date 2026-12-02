@@ -3,58 +3,33 @@
 // Підтверджені, Відправлені, Отримані, Скасовані, plus Не оплачені and Без ТТН — a search by number, name, phone,
 // email or ТТН, 25 orders a page, each row with the buyer and phone, where they came from, delivery with the ТТН
 // and where the parcel is (Nova Poshta, kept 10 minutes), payment and its status, the sum and the stage. Rows
-// are ticked for one action on all (OrdersTable: confirm, ТТН, paid, labels in one PDF). Uses the Payload Local
+// are ticked for one action on all (OrdersTable: confirm, ТТН, paid, labels in one PDF); «Експорт в Excel» downloads
+// the tab and search as a CSV (collections/Orders/endpoints). Tabs and search: collections/Orders/listQuery. Uses the Payload Local
 // API, lib/checkout (options, novaposhta.server), lib/attribution; styles in ./index.scss.
 import type { ListViewServerProps } from 'payload'
-import type { Where } from 'payload'
 import React from 'react'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import { trackParcels } from '@/lib/checkout/novaposhta.server'
 import { CARRIERS, PAYMENTS, type Carrier, type PaymentType } from '@/lib/checkout/options'
 
+import { findTab, ORDER_TABS, orderWhere } from '@/collections/Orders/listQuery'
+
 import { OrdersTable, type Row } from './OrdersTable'
 import './index.scss'
 
 const PER_PAGE = 25
-const live: Where = { status: { not_in: ['cancelled', 'refunded'] } }
-const TABS: { key: string; label: string; where: Where | null }[] = [
-  { key: 'all', label: 'Усі', where: null },
-  { key: 'new', label: 'Нові', where: { status: { equals: 'processing' } } },
-  { key: 'confirmed', label: 'Підтверджені', where: { status: { equals: 'confirmed' } } },
-  { key: 'shipped', label: 'Відправлені', where: { status: { equals: 'shipped' } } },
-  { key: 'completed', label: 'Отримані', where: { status: { equals: 'completed' } } },
-  { key: 'cancelled', label: 'Скасовані', where: { status: { in: ['cancelled', 'refunded'] } } },
-  { key: 'unpaid', label: 'Не оплачені', where: { and: [live, { paymentStatus: { in: ['pending', 'failed'] } }] } },
-  {
-    key: 'nottn',
-    label: 'Без ТТН',
-    where: { and: [{ status: { in: ['processing', 'confirmed'] } }, { or: [{ 'delivery.waybill': { exists: false } }, { 'delivery.waybill': { equals: '' } }] }] },
-  },
-]
+const TABS = ORDER_TABS
 
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
 
 export async function OrdersList(props: ListViewServerProps) {
   const { payload, searchParams } = props
-  const tab = TABS.find((t) => t.key === one(searchParams?.tab)) ?? TABS[0]
+  const tab = findTab(one(searchParams?.tab))
   const q = (one(searchParams?.q) ?? '').trim().slice(0, 80)
   const page = Math.max(1, Number(one(searchParams?.page)) || 1)
 
-  const digits = q.replace(/\D/g, '')
-  const search: Where | null = q
-    ? {
-        or: [
-          ...(/^\d{1,7}$/.test(q) ? [{ orderNumber: { equals: Number(q) } }] : []),
-          { 'contact.fullName': { like: q } },
-          { customerEmail: { like: q } },
-          { 'delivery.waybill': { like: q } },
-          { 'delivery.city': { like: q } },
-          ...(digits.length >= 4 ? [{ 'contact.phone': { like: digits.slice(-7).replace(/(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3').trim() } }] : []),
-        ],
-      }
-    : null
-  const where = (t: (typeof TABS)[number]): Where => ({ and: [t.where, search].filter(Boolean) as Where[] })
+  const where = (t: (typeof TABS)[number]) => orderWhere(t, q)
 
   const [counts, result] = await Promise.all([
     Promise.all(TABS.map((t) => payload.count({ collection: 'orders', where: where(t), overrideAccess: true }))),
@@ -107,11 +82,14 @@ export async function OrdersList(props: ListViewServerProps) {
 
   return (
     <div className="orders-list">
-      <header className="orders-list__head">
+      <header className="orders-list__head orders-list__head--row">
         <div>
           <h1>Замовлення</h1>
           <p>Натисніть на номер, щоб відкрити замовлення: етап, дзвінок, оплата, ТТН.</p>
         </div>
+        <a className="op-btn" href={`/api/orders/export.csv?${new URLSearchParams({ tab: tab.key, q })}`}>
+          Експорт в Excel ({result.totalDocs})
+        </a>
       </header>
 
       <nav aria-label="Етапи" className="orders-list__tabs">

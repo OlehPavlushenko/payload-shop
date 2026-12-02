@@ -1,4 +1,4 @@
-// Payload plugins: SEO, form builder and ecommerce (products, carts, orders with the checkout's fields from
+// Payload plugins: redirects, import/export (CSV), SEO, form builder and ecommerce (products, carts, orders with the checkout's fields from
 // collections/Orders/checkoutFields; prices in UAH, see src/lib/currency).
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { seoPlugin } from '@payloadcms/plugin-seo'
@@ -6,6 +6,8 @@ import { Plugin } from 'payload'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
+import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 
 import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
 
@@ -35,6 +37,16 @@ const generateURL: GenerateURL<Product | Page> = ({ doc }) => {
 }
 
 export const plugins: Plugin[] = [
+  // Redirects a manager adds in the admin («Переадресації»: from an old address to a page, product, post or URL);
+  // applied by src/proxy.ts. Shopify's own paths are in redirects.ts.
+  redirectsPlugin({
+    collections: ['pages', 'products', 'posts'],
+    overrides: {
+      labels: { singular: 'Переадресація', plural: 'Переадресації' },
+      admin: { description: 'Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту).' },
+    },
+    redirectTypes: ['301', '302'],
+  }),
   seoPlugin({
     generateTitle,
     generateURL,
@@ -146,5 +158,14 @@ export const plugins: Plugin[] = [
         }),
       },
     },
+  }),
+  // CSV / JSON export and import from the list views (products, categories, orders, subscribers, discounts),
+  // run at once — no jobs queue on a small VPS. Last: products and orders exist only after the ecommerce plugin.
+  importExportPlugin({
+    collections: (['products', 'categories', 'orders', 'subscribers', 'discounts'] as const).map((slug) => ({
+      slug,
+      export: { slug, disableJobsQueue: true },
+      import: { slug, disableJobsQueue: true },
+    })),
   }),
 ]

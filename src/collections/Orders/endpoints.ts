@@ -12,11 +12,15 @@
 //   GET  /api/orders/:id/label    → the ТТН label (PDF, 100×100 mm)
 //   POST /api/orders/bulk         { ids, action: confirm | paid | waybill } for ticked rows of the orders list
 //   GET  /api/orders/labels/pdf?ids=… → their labels in one PDF
+//   GET  /api/orders/export.csv?tab=&q= → the list's tab and search for Excel (CSV)
 // Uses the Payload Local API, lib/checkout/novaposhta.server and the plugin's orders.
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { checkRole } from '@/access/utilities'
-import { ORDER_STAGES } from '@/lib/checkout/options'
+import { CHANNELS, type Channel } from '@/lib/attribution'
+import { ORDER_STAGES, PAYMENTS, stageLabel, type PaymentType } from '@/lib/checkout/options'
+
+import { findTab, orderWhere } from './listQuery'
 import {
   createWaybill,
   deleteWaybill,
@@ -254,4 +258,59 @@ const labels: Endpoint = {
   },
 }
 
-export const orderEndpoints: Endpoint[] = [bulk, labels, manageGet, managePost, label]
+/**
+ * GET /api/orders/export.csv?tab=&q= → the orders list's tab and search as a CSV for Excel: «;» between columns and
+ * a UTF-8 BOM (so Ukrainian Excel opens it right), one row per order with the manager's columns.
+ */
+const exportCsv: Endpoint = {
+  path: '/export.csv',
+  method: 'get',
+  handler: async (req) => {
+    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    const sp = new URL(req.url ?? '', 'http://x').searchParams
+    const { docs } = await req.payload.find({
+      collection: 'orders',
+      where: orderWhere(findTab(sp.get('tab')), (sp.get('q') ?? '').trim().slice(0, 80)),
+      sort: '-createdAt',
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+    })
+    const cell = (v: unknown) => {
+      const s = String(v ?? '')
+      return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+    }
+    const money = (k?: number | null) => ((k ?? 0) / 100).toFixed(2).replace('.', ',')
+    const head = ['№', 'Дата', 'Етап', 'Покупець', 'Телефон', 'Email', 'Місто', 'Доставка', 'ТТН', 'Оплата', 'Стан оплати', 'Товари', 'Сума товарів', 'Промокод', 'Знижка', 'До сплати', 'Канал', 'Кампанія', 'Коментар']
+    const rows = docs.map((o) => [
+      o.orderNumber,
+      new Date(o.createdAt).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }),
+      stageLabel(o.status),
+      o.contact?.fullName,
+      o.contact?.phone,
+      o.customerEmail,
+      o.delivery?.city,
+      o.delivery?.summary,
+      o.delivery?.waybill,
+      PAYMENTS[(o.payment?.type ?? 'cod') as PaymentType]?.label,
+      PAY_STATUS[o.paymentStatus ?? 'pending'],
+      ((o.lines ?? []) as OrderLine[]).map((l) => `${l.title}${l.options ? ` (${l.options})` : ''} × ${l.quantity}`).join(', '),
+      money(o.totals?.subtotal),
+      o.totals?.discountCode,
+      money(o.totals?.discount),
+      money(o.amount),
+      CHANNELS[(o.source?.channel ?? 'direct') as Channel],
+      o.source?.utmCampaign,
+      o.contact?.comment,
+    ])
+    const csv = '﻿' + [head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n')
+    const date = new Date().toISOString().slice(0, 10)
+    return new Response(csv, {
+      headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="orders-${date}.csv"` },
+    })
+  },
+}
+
+const PAY_STATUS: Record<string, string> = { paid: 'Оплачено', pending: 'Очікує оплати', failed: 'Не пройшла', cod: 'При отриманні', refunded: 'Повернено' }
+
+export const orderEndpoints: Endpoint[] = [exportCsv, bulk, labels, manageGet, managePost, label]
