@@ -19,7 +19,6 @@ import { Button } from '@/components/ui/button'
 import { sorting } from '@/lib/constants'
 import {
   activeFilterCount,
-  BRAND_CATEGORIES,
   facetCounts,
   FEATURE_OPTIONS,
   filtersWhere,
@@ -28,6 +27,7 @@ import {
   readFilters,
   type Option,
 } from '@/lib/productFilters'
+import { getCategoryTree } from '@/lib/categoryTree'
 import { pluralUk } from '@/lib/plural'
 import type { Category } from '@/payload-types'
 import { cn } from '@/utilities/cn'
@@ -113,17 +113,9 @@ export default async function SearchPage({ searchParams }: Props) {
         counts.set(cat.slug, entry)
       }
     }
-    const brandIds: Record<string, number> = {}
-    if (selection.brand.length) {
-      const { docs: brands } = await payload.find({
-        collection: 'categories',
-        where: { slug: { in: BRAND_CATEGORIES } },
-        pagination: false,
-        depth: 0,
-        select: { slug: true },
-      })
-      for (const b of brands) brandIds[b.slug] = b.id
-    }
+    const tree = await getCategoryTree()
+    const isBrand = (slug: string) => tree.bySlug.get(slug)?.kind === 'brand'
+    const brandIds: Record<string, number> = Object.fromEntries(tree.brands.map((b) => [b.slug, b.id]))
     const chosenIds = chosen.map((s) => counts.get(s)?.id).filter((id): id is number => !!id)
 
     const where: Where = {
@@ -165,7 +157,7 @@ export default async function SearchPage({ searchParams }: Props) {
         name: 'brand',
         title: 'Бренд',
         options: [...counts.values()]
-          .filter((c) => BRAND_CATEGORIES.includes(c.slug))
+          .filter((c) => isBrand(c.slug))
           .map((c) => ({ value: c.slug, label: c.title, count: c.count })),
       },
       fromOptions('form', 'Форма випуску', FORM_OPTIONS, facets.form),
@@ -175,7 +167,7 @@ export default async function SearchPage({ searchParams }: Props) {
         name: 'category',
         title: 'Категорія',
         options: [...counts.values()]
-          .filter((c) => !BRAND_CATEGORIES.includes(c.slug))
+          .filter((c) => !isBrand(c.slug))
           .sort((a, b) => b.count - a.count)
           .slice(0, 12)
           .map((c) => ({ value: c.slug, label: c.title, count: c.count })),

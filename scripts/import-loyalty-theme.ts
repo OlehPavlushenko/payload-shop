@@ -23,6 +23,7 @@ import { mediaFromUrl } from './lib/media'
 import { shopifyPath } from './lib/shopify-links'
 import { importThemeOverlays } from './lib/theme-overlay'
 import { importThemePages } from './lib/theme-pages'
+import { applyCategoryTree } from './lib/category-tree'
 import {
   blocksOf,
   cdnFilesBase,
@@ -347,6 +348,10 @@ await importThemeOverlays(payload, {
   spinPrizes: (data as { spinPrizes?: Parameters<typeof importThemeOverlays>[1]['spinPrizes'] }).spinPrizes,
   context: noRevalidate,
 })
+
+// ── Category kinds and parents from the main menu (breadcrumbs, brands) ──
+const treeCounts = await applyCategoryTree(payload, menu('main-menu')?.items, noRevalidate)
+log(`categories: ${JSON.stringify(treeCounts)}`)
 
 // ── Info pages, brand category layouts, /brands and /categories (scripts/lib/theme-pages) ──────────
 await importThemePages({

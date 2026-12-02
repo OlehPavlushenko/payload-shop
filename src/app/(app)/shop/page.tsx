@@ -1,6 +1,6 @@
 // Shop / category page like the theme's templates/collection.json: all products, a category via
 // ?category=<slug>, or search via ?q=.
-// - Page header band: breadcrumbs (Головна / Категорії / title), h1, the category's short description.
+// - Page header band: breadcrumbs from lib/categoryTree (Головна / Здоров’я / title; brands under «Бренди»), h1, the category's short description.
 // - A category's own layout (Categories.layout, e.g. brand pages): its blocks above the «Товари категорії»
 //   marker show above the grid, the rest below; the marker sets the page size and the density toggle.
 // - The grid: «N товарів», sort, density toggle, ProductCards (4 / 3 / 2 columns), «Завантажити ще» (16 at a
@@ -28,7 +28,8 @@ import { findSort } from '@/components/layout/search/sortOptions'
 import { ProductCard } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
 import { pluralUk } from '@/lib/plural'
-import { activeFilterCount, BRAND_CATEGORIES, filtersWhere, readFilters } from '@/lib/productFilters'
+import { getCategoryTree } from '@/lib/categoryTree'
+import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import type { Category } from '@/payload-types'
 
 const PER_PAGE = 16
@@ -104,14 +105,10 @@ export default async function ShopPage({ searchParams }: Props) {
 
   const payload = await getPayload({ config: configPromise })
   const selection = readFilters(params)
-  const isBrandPage = !!categorySlug && BRAND_CATEGORIES.includes(categorySlug)
-  const [{ docs: brandDocs }, { docs: scope }] = await Promise.all([
-    payload.find({
-      collection: 'categories',
-      where: { slug: { in: BRAND_CATEGORIES } },
-      pagination: false,
-      select: { title: true, slug: true },
-    }),
+  const tree = await getCategoryTree()
+  const brandDocs = tree.brands
+  const isBrandPage = !!categorySlug && tree.bySlug.get(categorySlug)?.kind === 'brand'
+  const [{ docs: scope }] = await Promise.all([
     // Every product of this category / search, for the filter counts and the price range.
     payload.find({
       collection: 'products',
@@ -124,7 +121,7 @@ export default async function ShopPage({ searchParams }: Props) {
     }),
   ])
   const brandIds = Object.fromEntries(brandDocs.map((b) => [b.slug, b.id]))
-  const brandSlugById = new Map(brandDocs.map((b) => [b.id, b.slug ?? '']))
+  const brandSlugById = new Map(brandDocs.map((b) => [b.id, b.slug]))
   const facetProducts: FacetProduct[] = scope.map((p) => ({
     form: p.form ?? null,
     purpose: (p.purpose ?? []) as string[],
@@ -135,10 +132,7 @@ export default async function ShopPage({ searchParams }: Props) {
     price: p.priceInUAH != null ? Math.round(p.priceInUAH / 100) : null,
     available: !!p.enableVariants || (p.inventory ?? 0) > 0,
   }))
-  const brandOptions = BRAND_CATEGORIES.flatMap((slug) => {
-    const b = brandDocs.find((d) => d.slug === slug)
-    return b ? [{ value: slug, label: b.title }] : []
-  })
+  const brandOptions = brandDocs.map((b) => ({ value: b.slug, label: b.title }))
   const filtering = activeFilterCount(selection) > 0
   const where: Where = { and: [...base, ...filtersWhere(selection, brandIds)] }
 
@@ -187,7 +181,8 @@ export default async function ShopPage({ searchParams }: Props) {
     <>
       <div className="sec sec--flush" data-section="page-header">
         <PageHeaderBand
-          crumbs={q && !category ? [{ label: 'Товари', href: '/shop' }] : [{ label: 'Категорії', href: '/categories' }]}
+          crumbs={q && !category ? [{ label: 'Товари', href: '/shop' }] : category ? tree.crumbs(category.slug ?? '') : [{ label: 'Категорії', href: '/categories' }]}
+          chips={category && !q ? tree.subnav(category.slug ?? '') : null}
           heading={title}
           text={category?.description}
         />

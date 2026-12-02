@@ -53,7 +53,7 @@ export const FEATURE_OPTIONS: Option[] = [
   { value: 'gift', label: 'Подарунковий набір' },
 ]
 
-/** Categories that are brands (Shopify collections of one CHOICE brand). */
+/** BioHarmony's brand collections: the import marks them kind «brand»; the storefront reads the kind (lib/categoryTree). */
 export const BRAND_CATEGORIES = ['choice-phyto', 'green-max', 'dobra-izha', 'pro-healthy', 'white-mandarin', 'biox']
 
 // ── Auto-fill for the import: rules over «title · product type · categories · description» ─────────────
@@ -138,7 +138,8 @@ export function readFilters(params: Params): FilterSelection {
     form: valid(many(params.form), FORM_OPTIONS),
     purpose: valid(many(params.purpose), PURPOSE_OPTIONS),
     features: valid(many(params.features), FEATURE_OPTIONS),
-    brand: many(params.brand).filter((b) => BRAND_CATEGORIES.includes(b)),
+    // Brand slugs as typed; unknown ones match nothing (filtersWhere maps known slugs to ids)
+    brand: many(params.brand).filter((b) => /^[a-z0-9-]{1,80}$/.test(b)),
     min: uah(params.min),
     max: uah(params.max),
     inStock: params.stock === '1',

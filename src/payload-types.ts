@@ -809,6 +809,18 @@ export interface Category {
   generateSlug?: boolean | null;
   slug: string;
   /**
+   * Бренд — у крихтах «Бренди» і у фільтрі «Бренд»; підбірка (хіти, новинки) — без розділу.
+   */
+  kind?: ('section' | 'category' | 'brand' | 'collection') | null;
+  /**
+   * Напр. «Фітокомплекси» → «Здоров’я». Від неї будуються хлібні крихти.
+   */
+  parent?: (number | null) | Category;
+  /**
+   * Менше — раніше серед сусідніх категорій.
+   */
+  sortOrder?: number | null;
+  /**
    * Для плиток і списків категорій.
    */
   image?: (number | null) | Media;
@@ -2409,6 +2421,9 @@ export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
   generateSlug?: T;
   slug?: T;
+  kind?: T;
+  parent?: T;
+  sortOrder?: T;
   image?: T;
   description?: T;
   seoText?: T;

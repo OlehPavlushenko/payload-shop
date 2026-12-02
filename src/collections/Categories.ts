@@ -1,4 +1,5 @@
-// Categories collection: product categories with title, slug, image, short description, SEO text, an FAQ
+// Categories collection: product categories with title, slug, a kind (section / category / brand / collection),
+// a parent category (breadcrumbs: Головна / Здоров’я / Фітокомплекси, brands under «Бренди»), image, short description, SEO text, an FAQ
 // shown on the category page and an optional own layout (blocks around the product grid, e.g. a brand
 // page: story with video, promo photos, other brands). Admin labels in Ukrainian.
 import { slugField } from 'payload'
@@ -14,6 +15,13 @@ import { RichTextBlock } from '@/blocks/RichTextBlock/config'
 import { Stats } from '@/blocks/Stats/config'
 import { Timeline } from '@/blocks/Timeline/config'
 import { productFaqField } from '@/collections/Products/extraFields'
+
+export const CATEGORY_KINDS = [
+  { value: 'section', label: 'Розділ (верхнє меню)' },
+  { value: 'category', label: 'Категорія' },
+  { value: 'brand', label: 'Бренд' },
+  { value: 'collection', label: 'Підбірка' },
+]
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -41,6 +49,34 @@ export const Categories: CollectionConfig = {
     slugField({
       position: undefined,
     }),
+    {
+      name: 'kind',
+      type: 'select',
+      label: 'Тип',
+      defaultValue: 'category',
+      options: CATEGORY_KINDS,
+      admin: {
+        position: 'sidebar',
+        description: 'Бренд — у крихтах «Бренди» і у фільтрі «Бренд»; підбірка (хіти, новинки) — без розділу.',
+      },
+    },
+    {
+      name: 'parent',
+      type: 'relationship',
+      label: 'Батьківська категорія',
+      relationTo: 'categories',
+      filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+      admin: {
+        position: 'sidebar',
+        description: 'Напр. «Фітокомплекси» → «Здоров’я». Від неї будуються хлібні крихти.',
+      },
+    },
+    {
+      name: 'sortOrder',
+      type: 'number',
+      label: 'Порядок',
+      admin: { position: 'sidebar', description: 'Менше — раніше серед сусідніх категорій.' },
+    },
     {
       name: 'image',
       type: 'upload',
