@@ -3,7 +3,9 @@
 // - FiltersProvider: the selection lives in the URL (shareable, «Назад» works; lib/productFilters format plus the
 //   search page's ?category=), changes go there with router.push({ scroll: false }) and back to page 1; a
 //   pending flag dims the grid meanwhile. Counts are computed in the browser over the page's products (a compact
-//   list from the server): each option shows how many products it would leave, options with 0 hide.
+//   list from the server), each group against all the other chosen filters (so the groups are linked): an option
+//   shows how many products it would leave; options that would leave nothing, or change nothing (every product
+//   shown already has it, e.g. «В наявності» when all are in stock), hide, and a group with nothing left hides.
 // - FilterSidebar (desktop, left column): every change applies at once; «Ви обрали» chips with × and «Скинути
 //   все» on top, so the grid never moves; groups fold, long lists show 6 + «Показати ще».
 // - FilterButton (phones and tablets): «Фільтри (N)» opens a bottom sheet with the same groups on a draft, a
@@ -210,9 +212,12 @@ function Panel({ s, set, data }: { s: Sel; set: (s: Sel) => void; data: FiltersD
   const c = useCounts(data.products, s)
   const toggle = (g: ListGroup, v: string) => set({ ...s, [g]: s[g].includes(v) ? s[g].filter((x) => x !== v) : [...s[g], v] })
 
+  // Worth showing: chosen, or narrows the list (leaves some products, but not all of those shown now)
+  const useful = (count: number, chosen: boolean, groupEmpty = true) => chosen || (count > 0 && !(groupEmpty && count >= c.total))
+
   const list = (g: ListGroup, title: string, options: Option[] | undefined) => {
     if (!options) return null
-    const visible = options.filter((o) => (c[g].get(o.value) ?? 0) > 0 || s[g].includes(o.value))
+    const visible = options.filter((o) => useful(c[g].get(o.value) ?? 0, s[g].includes(o.value), !s[g].length))
     if (!visible.length) return null
     return (
       <Group count={s[g].length} key={g} title={title}>
@@ -223,6 +228,10 @@ function Panel({ s, set, data }: { s: Sel; set: (s: Sel) => void; data: FiltersD
     )
   }
 
+  const showStock = useful(c.stock, s.inStock)
+  const showSale = useful(c.sale, s.sale)
+  const showRating = c.anyRated && useful(c.rating4, s.rating === 4)
+
   return (
     <>
       {c.ceil > c.floor && (
@@ -230,13 +239,15 @@ function Panel({ s, set, data }: { s: Sel; set: (s: Sel) => void; data: FiltersD
           <PriceRange ceil={c.ceil} floor={c.floor} max={s.max} min={s.min} onCommit={(min, max) => set({ ...s, min, max })} />
         </Group>
       )}
-      <Group count={(s.inStock ? 1 : 0) + (s.sale ? 1 : 0) + (s.rating ? 1 : 0)} title="Наявність і знижки">
-        <CheckRow checked={s.inStock} count={c.stock} label="В наявності" onChange={() => set({ ...s, inStock: !s.inStock })} />
-        {(c.sale > 0 || s.sale) && <CheckRow checked={s.sale} count={c.sale} label="Зі знижкою" onChange={() => set({ ...s, sale: !s.sale })} />}
-        {c.anyRated && (
-          <CheckRow checked={s.rating === 4} count={c.rating4} label="Рейтинг 4★ і вище" onChange={() => set({ ...s, rating: s.rating ? undefined : 4 })} />
-        )}
-      </Group>
+      {(showStock || showSale || showRating) && (
+        <Group count={(s.inStock ? 1 : 0) + (s.sale ? 1 : 0) + (s.rating ? 1 : 0)} title={showStock ? 'Наявність і знижки' : showSale ? 'Знижки' : 'Рейтинг'}>
+          {showStock && <CheckRow checked={s.inStock} count={c.stock} label="В наявності" onChange={() => set({ ...s, inStock: !s.inStock })} />}
+          {showSale && <CheckRow checked={s.sale} count={c.sale} label="Зі знижкою" onChange={() => set({ ...s, sale: !s.sale })} />}
+          {showRating && (
+            <CheckRow checked={s.rating === 4} count={c.rating4} label="Рейтинг 4★ і вище" onChange={() => set({ ...s, rating: s.rating ? undefined : 4 })} />
+          )}
+        </Group>
+      )}
       {!data.hideBrand && list('brand', 'Бренд', data.brands)}
       {list('category', 'Категорія', data.categories)}
       {list('form', 'Форма випуску', FORM_OPTIONS)}
