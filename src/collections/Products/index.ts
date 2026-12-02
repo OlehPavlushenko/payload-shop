@@ -62,6 +62,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     features: true,
     inventory: true,
     volume: true,
+    ratingAvg: true,
+    ratingCount: true,
     meta: true,
   },
   fields: [
@@ -160,6 +162,13 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             ...defaultCollection.fields,
             compareAtPriceField(),
             skuField,
+            {
+              type: 'row',
+              fields: [
+                { name: 'ratingAvg', type: 'number', label: 'Середня оцінка', admin: { readOnly: true, width: '50%', description: 'Рахується з опублікованих відгуків.' } },
+                { name: 'ratingCount', type: 'number', label: 'Відгуків', admin: { readOnly: true, width: '50%' } },
+              ],
+            },
             volumeField,
             filterFields,
             {

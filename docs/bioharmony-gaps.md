@@ -33,4 +33,4 @@ Check visually with `node scripts/compare.mjs "<shopify path>=<our path>"` (desk
 - [x] «Найвідповідніші» = the category's own product order (Categories.productOrder, from the Shopify collection order).
 - [ ] Products in articles (`theme.products` metafield — no data), quick view, compare (off in the theme).
 - [ ] Blog topics: Shopify articles have no tags.
-- [ ] Reviews (Judge.me) — the store has none.
+- [x] Reviews: our own (Reviews collection, moderation, shop replies, stars on cards, AggregateRating).

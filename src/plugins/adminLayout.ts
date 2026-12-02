@@ -17,6 +17,7 @@ const COLLECTIONS: Record<string, Place> = {
     description: 'Повідомлення з форми «Напишіть нам» та інших форм сайту.',
   },
   products: { group: 'Каталог' },
+  reviews: { group: 'Каталог' },
   categories: { group: 'Каталог', label: { singular: 'Категорія', plural: 'Категорії й бренди' } },
   discounts: { group: 'Маркетинг', label: { singular: 'Знижка', plural: 'Знижки й промокоди' } },
   subscribers: { group: 'Маркетинг' },

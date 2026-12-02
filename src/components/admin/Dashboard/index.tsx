@@ -86,6 +86,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
   ])
   const [isNew, failed, bank, noWaybill, shipped] = attention.map((c) => c.totalDocs)
   const waiting = await recoveryCount(payload)
+  const { totalDocs: pendingReviews } = await payload.count({ collection: 'reviews', overrideAccess: true, where: { status: { equals: 'pending' } } })
 
   const live = (o: Pick<Order, 'status'>) => o.status !== 'cancelled' && o.status !== 'refunded'
   const inCur = docs.filter((o) => new Date(o.createdAt) >= from && live(o))
@@ -146,6 +147,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
     { n: failed, label: 'Оплата карткою не пройшла', href: ordersLink({ '[paymentStatus][equals]': 'failed' }), tone: 'bad' },
     { n: bank, label: 'Чекають переказу на рахунок', href: ordersLink({ '[payment.type][equals]': 'bank', '[paymentStatus][equals]': 'pending' }), tone: 'warn' },
     { n: noWaybill, label: 'Підтверджені без ТТН — зібрати й відправити', href: ordersLink({ '[status][equals]': 'confirmed' }), tone: 'warn' },
+    { n: pendingReviews, label: 'Відгуки на перевірці', href: '/admin/collections/reviews?where[or][0][and][0][status][equals]=pending', tone: 'warn' },
     { n: shipped, label: 'У дорозі', href: ordersLink({ '[status][equals]': 'shipped' }), tone: 'muted' },
   ]
   const urgent = tasks.filter((t) => t.tone !== 'muted').reduce((s, t) => s + t.n, 0)

@@ -23,6 +23,9 @@ import { draftMode } from 'next/headers'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React from 'react'
+import { ProductReviews } from '@/components/reviews/ProductReviews'
+import { Stars } from '@/components/reviews/Stars'
+import { pluralUk } from '@/lib/plural'
 import { Metadata } from 'next'
 
 type Args = {
@@ -106,6 +109,9 @@ export default async function ProductPage({ params }: Args) {
     description: product.meta?.description || product.landing?.purpose || undefined,
     image: metaImage?.url ?? gallery[0]?.image?.url,
     ...(product.sku ? { sku: product.sku } : {}),
+    ...((product.ratingCount ?? 0) > 0
+      ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: product.ratingAvg, reviewCount: product.ratingCount, bestRating: 5, worstRating: 1 } }
+      : {}),
     offers: {
       '@type': 'AggregateOffer',
       availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
@@ -158,6 +164,15 @@ export default async function ProductPage({ params }: Args) {
               </ol>
             </nav>
             <h1 className="mb-5 text-[28px] leading-tight md:text-4xl lg:mb-6">{product.title}</h1>
+            {(product.ratingCount ?? 0) > 0 && (
+              <a className="-mt-3 mb-5 flex w-fit items-center gap-2 text-sm text-muted-foreground hover:text-heading lg:-mt-4" href="#reviews">
+                <Stars value={product.ratingAvg ?? 0} />
+                <span className="tabular-nums">
+                  {(product.ratingAvg ?? 0).toLocaleString('uk-UA', { maximumFractionDigits: 1 })} · {product.ratingCount}{' '}
+                  {pluralUk(product.ratingCount ?? 0, ['відгук', 'відгуки', 'відгуків'])}
+                </span>
+              </a>
+            )}
           </div>
 
           <div className="mb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">
@@ -196,6 +211,7 @@ export default async function ProductPage({ params }: Args) {
 
       <RelatedProducts products={related} />
       <RecentlyViewed productID={product.id} />
+      <ProductReviews productId={product.id} title={product.title} />
       <ProductFaq faq={product.faq} />
 
       {/* Room for the floating buy bar, so it never covers the last lines. */}

@@ -1,0 +1,68 @@
+// A buyer's review from the product page (server only): checks the form, keeps it «На перевірці» (Reviews), marks
+// «Підтверджена покупка» when the email placed an order with that product, and tells the managers in Telegram.
+// At most 5 reviews an hour from one address. Uses the Payload Local API and lib/notify.server.
+import type { Payload } from 'payload'
+
+import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import { notify } from '@/lib/notify.server'
+
+import { siteUrl } from './checkout/drafts.server'
+
+const recent = new Map<string, number[]>()
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+
+export type ReviewInput = { product?: unknown; rating?: unknown; name?: unknown; email?: unknown; text?: unknown; company?: unknown }
+
+export async function submitReview(payload: Payload, b: ReviewInput, ip: string) {
+  if (b.company) return { ok: false, message: 'Перевірте форму' }
+  const now = Date.now()
+  const times = (recent.get(ip) ?? []).filter((t) => now - t < 3600_000)
+  if (times.length >= 5) return { ok: false, message: 'Забагато відгуків поспіль. Спробуйте пізніше.' }
+
+  const productId = Number(b.product)
+  const rating = Math.round(Number(b.rating))
+  const name = String(b.name ?? '').trim().slice(0, 60)
+  const email = String(b.email ?? '').trim().toLowerCase().slice(0, 160)
+  const text = String(b.text ?? '').trim().slice(0, 2000)
+  if (!Number.isInteger(productId)) return { ok: false, message: 'Товар не знайдено' }
+  if (!(rating >= 1 && rating <= 5)) return { ok: false, message: 'Поставте оцінку від 1 до 5 зірок' }
+  if (name.length < 2) return { ok: false, message: 'Вкажіть ім’я' }
+  if (email && !EMAIL.test(email)) return { ok: false, message: 'Перевірте email' }
+  if (text.length < 10) return { ok: false, message: 'Напишіть хоча б кілька слів (від 10 символів)' }
+
+  const product = await payload.findByID({ collection: 'products', id: productId, depth: 0, overrideAccess: true }).catch(() => null)
+  if (!product) return { ok: false, message: 'Товар не знайдено' }
+
+  // Bought it? An order (not cancelled) with this email and this product
+  let verified = false
+  if (email) {
+    const { docs } = await payload.find({
+      collection: 'orders',
+      where: { and: [{ customerEmail: { equals: email } }, { status: { not_in: ['cancelled', 'refunded'] } }] },
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+      select: { lines: true },
+    })
+    verified = docs.some((o) => ((o.lines ?? []) as OrderLine[]).some((l) => l.product === productId))
+  }
+
+  const review = await payload.create({
+    collection: 'reviews',
+    overrideAccess: true,
+    data: { product: productId, rating, name, email: email || undefined, text, verified, status: 'pending' },
+  })
+  times.push(now)
+  recent.set(ip, times)
+  void notify(payload, null, {
+    title: `⭐ Новий відгук: ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`,
+    lines: [
+      ['Товар', product.title],
+      ['Ім’я', name],
+      ['Покупка', verified ? 'підтверджена' : ''],
+      ['Текст', text.slice(0, 300)],
+    ],
+    buttons: [['Перевірити й опублікувати', `${siteUrl()}/admin/collections/reviews/${review.id}`]],
+  })
+  return { ok: true }
+}

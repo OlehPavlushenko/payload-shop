@@ -124,7 +124,11 @@ Read this first; it is the hand-off.
   checkout via useCartLines().volume; placeOrder applies it before the promo code (orders.totals.volumeDiscount).
 - Category product order: Categories.productOrder (sortable in the admin; filled from the export by
   scripts/lib/collection-order.ts at the end of shopify:import); CatalogView uses it for «Найвідповідніші».
-- A new collection adds a column to payload_locked_documents_rels: the dev server may hang after the push —
+- Reviews: collection Reviews (pending → approved, reply, verified by an order with the email), POST /next/reviews
+  (lib/reviews.server, 5/hour per IP, Telegram alert); products.ratingAvg/ratingCount recounted by hooks;
+  components/reviews (Stars, ProductReviews #reviews, ReviewForm); stars on ProductCard and under the product title.
+- A new collection adds a column to payload_locked_documents_rels: drop that (empty) table with the server stopped
+  before restarting, or the dev server may hang after the push —
   restart it (the data is fine).
   Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.
   Still template-looking: account pages, login/register; info pages (about, delivery, contacts, FAQ) not built.

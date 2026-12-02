@@ -14,6 +14,7 @@ import { toast } from 'sonner'
 
 import { announceCartAdd } from '@/components/Cart/cartDrawer'
 import { PriceTag } from '@/components/product/PriceTag'
+import { Stars } from '@/components/reviews/Stars'
 import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
 import type { Category, Media, Product } from '@/payload-types'
@@ -26,7 +27,7 @@ export type ProductCardData = Pick<
   'id' | 'title' | 'slug' | 'gallery' | 'priceInUAH' | 'enableVariants' | 'inventory' | 'categories'
 > &
   // Optional so callers that don't select it still type-check; select it to show sales.
-  Partial<Pick<Product, 'compareAtPriceInUAH'>>
+  Partial<Pick<Product, 'compareAtPriceInUAH' | 'ratingAvg' | 'ratingCount'>>
 
 type Props = {
   product: ProductCardData

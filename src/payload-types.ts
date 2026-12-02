@@ -75,6 +75,7 @@ export interface Config {
     orders: Order;
     'form-submissions': FormSubmission;
     products: Product;
+    reviews: Review;
     categories: Category;
     discounts: Discount;
     subscribers: Subscriber;
@@ -117,6 +118,7 @@ export interface Config {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
+    reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     discounts: DiscountsSelect<false> | DiscountsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
@@ -395,6 +397,11 @@ export interface Product {
    */
   compareAtPriceInUAH?: number | null;
   sku?: string | null;
+  /**
+   * Рахується з опублікованих відгуків.
+   */
+  ratingAvg?: number | null;
+  ratingCount?: number | null;
   /**
    * Знижка за кількість одного товару: плитки «1 шт · 2 шт −10% · 3 шт −15%» на сторінці товару.
    */
@@ -1729,6 +1736,28 @@ export interface FormSubmission {
   createdAt: string;
 }
 /**
+ * Нові відгуки чекають на «Опубліковано» — до того їх не видно на сайті.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews".
+ */
+export interface Review {
+  id: number;
+  status?: ('pending' | 'approved' | 'rejected') | null;
+  verified?: boolean | null;
+  product: number | Product;
+  rating: number;
+  name: string;
+  email?: string | null;
+  text: string;
+  /**
+   * Показується під відгуком.
+   */
+  reply?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discounts".
  */
@@ -2129,6 +2158,10 @@ export interface PayloadLockedDocument {
         value: number | Product;
       } | null)
     | ({
+        relationTo: 'reviews';
+        value: number | Review;
+      } | null)
+    | ({
         relationTo: 'categories';
         value: number | Category;
       } | null)
@@ -2385,6 +2418,8 @@ export interface ProductsSelect<T extends boolean = true> {
   priceInUAH?: T;
   compareAtPriceInUAH?: T;
   sku?: T;
+  ratingAvg?: T;
+  ratingCount?: T;
   volume?:
     | T
     | {
@@ -2545,6 +2580,22 @@ export interface MediaBlockSelect<T extends boolean = true> {
   media?: T;
   id?: T;
   blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews_select".
+ */
+export interface ReviewsSelect<T extends boolean = true> {
+  status?: T;
+  verified?: T;
+  product?: T;
+  rating?: T;
+  name?: T;
+  email?: T;
+  text?: T;
+  reply?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4189,6 +4240,7 @@ export interface TaskCreateCollectionExport {
       | 'discounts'
       | 'checkout-drafts'
       | 'product-stats'
+      | 'reviews'
       | 'redirects'
       | 'forms'
       | 'form-submissions'

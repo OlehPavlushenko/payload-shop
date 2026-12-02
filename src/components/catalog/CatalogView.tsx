@@ -130,6 +130,8 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
       compareAtPriceInUAH: true,
       enableVariants: true,
       inventory: true,
+      ratingAvg: true,
+      ratingCount: true,
     } as const
   // «Найвідповідніші» in a category with its own order (Categories.productOrder): those products first, in that
   // order, then the rest in the catalogue's order
