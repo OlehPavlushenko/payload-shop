@@ -46,7 +46,10 @@ import { SenderPicker as SenderPicker_379d7a639e8ded7e977defb983d50ace } from '@
 import { NotifySettings as NotifySettings_87cb3c362681a08cf4f7e1e1af280292 } from '@/components/admin/NotifySettings'
 import { FilterGroupLabel as FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72 } from '@/components/admin/FilterGroupLabel'
 import { ShopNav as ShopNav_920dc77f4e0c3d1fa8179198e9044632 } from '@/components/admin/ShopNav'
+import { ShopIcon as ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/components/admin/Graphics'
+import { ShopLogo as ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/components/admin/Graphics'
 import { BeforeLogin as BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/components/BeforeLogin'
+import { AdminFont as AdminFont_8c2ae8316e2b1a15612c42f7db38a5a9 } from '@/components/admin/AdminFont'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Dashboard as Dashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/components/admin/Dashboard'
 import { Settings as Settings_ef6c48feef0568882d1e5bb58fd7e1e7 } from '@/components/admin/Settings'
@@ -105,7 +108,10 @@ export const importMap = {
   "@/components/admin/NotifySettings#NotifySettings": NotifySettings_87cb3c362681a08cf4f7e1e1af280292,
   "@/components/admin/FilterGroupLabel#FilterGroupLabel": FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72,
   "@/components/admin/ShopNav#ShopNav": ShopNav_920dc77f4e0c3d1fa8179198e9044632,
+  "@/components/admin/Graphics#ShopIcon": ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6,
+  "@/components/admin/Graphics#ShopLogo": ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6,
   "@/components/BeforeLogin#BeforeLogin": BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e,
+  "@/components/admin/AdminFont#AdminFont": AdminFont_8c2ae8316e2b1a15612c42f7db38a5a9,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
   "@/components/admin/Dashboard#Dashboard": Dashboard_0e7b23c75ea046975e1784ba01f82886,
   "@/components/admin/Settings#Settings": Settings_ef6c48feef0568882d1e5bb58fd7e1e7,

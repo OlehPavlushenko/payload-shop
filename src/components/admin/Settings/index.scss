@@ -13,7 +13,9 @@
     background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-150); color: var(--theme-text);
     b { font-size: 15px; }
     span { font-size: 13px; line-height: 1.5; color: var(--theme-elevation-600); }
-    &:hover { border-color: var(--theme-elevation-400); }
+    box-shadow: var(--shop-card-shadow, none);
+    transition: border-color 0.15s;
+    &:hover { border-color: var(--shop-green, var(--theme-elevation-400)); }
   }
 
   &__tech {

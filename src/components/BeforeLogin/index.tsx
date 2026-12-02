@@ -1,15 +1,12 @@
-// Note above the admin login form: this login is for site admins, customers log in on the storefront.
+// Note above the admin login form: this login is for the shop's staff; buyers log in on the storefront.
+// One short muted line (styles: .shop-before-login in src/app/(payload)/custom.scss).
 import React from 'react'
 
 export const BeforeLogin: React.FC = () => {
   return (
-    <div>
-      <p>
-        <b>Вітаємо в панелі керування!</b>
-        {' Тут адміністратори входять, щоб керувати магазином. Покупцям потрібно '}
-        <a href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL}/login`}>увійти на сайті</a>
-        {', щоб відкрити свій кабінет, історію замовлень тощо.'}
-      </p>
-    </div>
+    <p className="shop-before-login">
+      {'Вхід для працівників магазину. Покупці входять '}
+      <a href={`${process.env.PAYLOAD_PUBLIC_SERVER_URL ?? ''}/login`}>на сайті</a>.
+    </p>
   )
 }

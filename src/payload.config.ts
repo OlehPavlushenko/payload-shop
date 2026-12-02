@@ -46,6 +46,9 @@ export default buildConfig({
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below and the import `BeforeLogin` statement on line 15.
       beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
+      // The shop's look: its logo and leaf icon instead of Payload's, Inter for the whole admin (styles: (payload)/custom.scss)
+      graphics: { Logo: '@/components/admin/Graphics#ShopLogo', Icon: '@/components/admin/Graphics#ShopIcon' },
+      providers: ['@/components/admin/AdminFont#AdminFont'],
       // The shop's menu by jobs (Головна, Замовлення, Товари, Клієнти, Маркетинг, Контент, Аналітика, Налаштування)
       Nav: '@/components/admin/ShopNav#ShopNav',
       views: {
@@ -58,6 +61,7 @@ export default buildConfig({
       },
     },
     user: Users.slug,
+    meta: { titleSuffix: ' · Адмінка магазину' },
   },
   collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, CheckoutDrafts, ProductStats, Reviews, SharedContent],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal

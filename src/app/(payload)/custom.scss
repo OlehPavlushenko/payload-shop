@@ -1,3 +1,13 @@
+// The admin's look, one designed product in the shop's style (BioHarmony): imported by the Payload layout after
+// Payload's own CSS (which sits in @layer payload-default, so these unlayered rules win).
+// - Palette: Payload's grey scale becomes warm green-grey neutrals, its blue «success» becomes the shop green, so
+//   every Payload part and every custom view on the theme tokens (Головна, Замовлення, Аналітика…) turns green.
+//   Light: a paper page (like Shopify's grey) with white cards and fields; dark: its own deeper steps.
+// - Type: Inter (loaded by components/admin/AdminFont through next/font, no outside requests), tighter headings.
+// - Parts: rounded buttons (primary = green), fields with a green focus ring, list tables as one white card with
+//   a sticky-looking header and row hover, tabs with a green underline, array rows as soft cards, the breadcrumbs,
+//   the login page as a centred card with the shop logo (components/admin/Graphics).
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -8,3 +18,224 @@
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+// ── Palette ─────────────────────────────────────────────────────────────────────────────────────────
+:root {
+  --color-base-0: rgb(255, 255, 255);
+  --color-base-50: rgb(246, 245, 241);
+  --color-base-100: rgb(238, 237, 231);
+  --color-base-150: rgb(227, 225, 217);
+  --color-base-200: rgb(212, 210, 201);
+  --color-base-250: rgb(196, 196, 187);
+  --color-base-300: rgb(180, 182, 173);
+  --color-base-350: rgb(166, 169, 160);
+  --color-base-400: rgb(153, 156, 148);
+  --color-base-450: rgb(139, 143, 135);
+  --color-base-500: rgb(125, 130, 122);
+  --color-base-550: rgb(113, 118, 110);
+  --color-base-600: rgb(100, 106, 98);
+  --color-base-650: rgb(88, 93, 86);
+  --color-base-700: rgb(75, 81, 74);
+  --color-base-750: rgb(61, 67, 61);
+  --color-base-800: rgb(47, 53, 47);
+  --color-base-850: rgb(35, 40, 36);
+  --color-base-900: rgb(25, 29, 26);
+  --color-base-950: rgb(17, 20, 18);
+  --color-base-1000: rgb(10, 12, 11);
+  --color-success-50: rgb(238, 246, 236);
+  --color-success-100: rgb(221, 238, 217);
+  --color-success-150: rgb(205, 229, 199);
+  --color-success-200: rgb(188, 220, 180);
+  --color-success-250: rgb(168, 210, 159);
+  --color-success-300: rgb(148, 199, 138);
+  --color-success-350: rgb(127, 184, 117);
+  --color-success-400: rgb(106, 169, 96);
+  --color-success-450: rgb(90, 154, 81);
+  --color-success-500: rgb(74, 138, 66);
+  --color-success-550: rgb(67, 128, 60);
+  --color-success-600: rgb(60, 117, 53);
+  --color-success-650: rgb(54, 112, 48);
+  --color-success-700: rgb(47, 106, 42);
+  --color-success-750: rgb(42, 93, 38);
+  --color-success-800: rgb(36, 79, 33);
+  --color-success-850: rgb(31, 66, 29);
+  --color-success-900: rgb(26, 53, 24);
+  --color-success-950: rgb(20, 38, 19);
+  --style-radius-s: 8px;
+  --style-radius-m: 10px;
+  --style-radius-l: 14px;
+  --shop-green: #4a8a42;
+  --shop-green-ink: #2f6a2a;
+  --shop-card-shadow: 0 1px 2px rgb(30 40 30 / 0.05), 0 1px 1px rgb(30 40 30 / 0.03);
+  --font-body: var(--admin-font, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+// Light: a paper page, white cards and fields
+html:not([data-theme='dark']) {
+  --theme-bg: var(--color-base-50);
+  --theme-input-bg: var(--color-base-0);
+}
+// Dark: the page a step deeper than the cards
+html[data-theme='dark'] {
+  --theme-bg: var(--color-base-950);
+  --theme-input-bg: var(--theme-elevation-50);
+  --shop-green: #7cc271;
+  --shop-green-ink: #a6dc9c;
+  --shop-card-shadow: none;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  // Native checkboxes, radios and ranges in custom views: the shop green
+  accent-color: var(--shop-green);
+}
+
+h1, h2, h3, h4 { letter-spacing: -0.01em; }
+h1 { font-weight: 600; }
+
+// ── Navigation column: white (dark: the card step), so the page reads as paper next to it ──────────
+.nav {
+  background: var(--theme-elevation-0);
+  border-inline-end: 1px solid var(--theme-elevation-100);
+}
+
+// ── Buttons ─────────────────────────────────────────────────────────────────────────────────────────
+.btn {
+  border-radius: var(--style-radius-s);
+  font-weight: 500;
+}
+.btn--style-primary {
+  --bg-color: var(--shop-green);
+  --color: #fff;
+  --hover-bg: var(--shop-green-ink);
+  --hover-color: #fff;
+  background-color: var(--shop-green);
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(30 60 30 / 0.2);
+  &:hover:not(.btn--disabled), &:focus-visible:not(.btn--disabled) { background-color: var(--shop-green-ink); color: #fff; }
+  &.btn--disabled { background-color: var(--theme-elevation-200); color: var(--theme-elevation-500); box-shadow: none; }
+}
+html[data-theme='dark'] .btn--style-primary {
+  color: #10200e;
+  &:hover:not(.btn--disabled), &:focus-visible:not(.btn--disabled) { color: #10200e; }
+}
+.btn--style-secondary {
+  background-color: var(--theme-elevation-0);
+  box-shadow: inset 0 0 0 1px var(--theme-elevation-200);
+  &:hover:not(.btn--disabled) { box-shadow: inset 0 0 0 1px var(--theme-elevation-400); }
+}
+.btn--style-pill { border-radius: 999px; }
+
+// ── Fields ──────────────────────────────────────────────────────────────────────────────────────────
+.field-type input:not([type='checkbox']):not([type='radio']),
+.field-type textarea,
+.rs__control,
+.search-filter__input,
+.search-bar input {
+  border-radius: var(--style-radius-s) !important;
+}
+.field-type input:not([type='checkbox']):not([type='radio']):focus,
+.field-type textarea:focus,
+.rs__control--is-focused {
+  border-color: var(--shop-green) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop-green) 18%, transparent) !important;
+}
+.field-label { font-weight: 500; }
+
+// ── Breadcrumbs and page headers ────────────────────────────────────────────────────────────────────
+.step-nav {
+  font-size: 13px;
+  // The home link holds the shop's leaf badge (components/admin/Graphics ShopIcon): room for its full width
+  .step-nav__home { width: auto !important; min-width: 24px; overflow: visible; display: inline-flex; align-items: center; }
+  a { color: var(--theme-elevation-600); text-decoration: none; }
+  a:hover { color: var(--theme-text); }
+}
+.render-title, .collection-list__header h1, .doc-header__title { font-weight: 600; letter-spacing: -0.015em; }
+
+// ── List views: the search bar and the table as one white card ───────────────────────────────────────
+.list-controls__wrap, .search-bar {
+  border-radius: var(--style-radius-m);
+}
+.collection-list .table, .list-drawer .table, .relationship-table .table {
+  background: var(--theme-elevation-0);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-l);
+  box-shadow: var(--shop-card-shadow);
+  table { border-collapse: collapse; }
+  thead th {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--theme-elevation-500); background: var(--theme-elevation-0);
+    border-bottom: 1px solid var(--theme-elevation-150);
+    padding-top: 12px; padding-bottom: 12px;
+  }
+  tbody tr {
+    &:nth-child(odd) { background: transparent; }
+    td { border-bottom: 1px solid var(--theme-elevation-100); padding-top: 12px; padding-bottom: 12px; vertical-align: middle; }
+    &:last-child td { border-bottom: 0; }
+    &:hover td { background: var(--theme-elevation-50); }
+  }
+  td a { color: var(--theme-text); font-weight: 500; text-decoration: none; }
+  td a:hover { color: var(--shop-green-ink); text-decoration: underline; text-underline-offset: 3px; }
+}
+// The list search row as a white bar
+.list-controls__wrap {
+  background: var(--theme-elevation-0);
+  border: 1px solid var(--theme-elevation-150);
+  box-shadow: var(--shop-card-shadow);
+}
+.collection-list__no-results, .no-results {
+  padding: 40px 24px; border-radius: var(--style-radius-l); text-align: center;
+  background: var(--theme-elevation-0); border: 1px dashed var(--theme-elevation-200);
+}
+
+// Pills (filters, columns, statuses)
+.pill { border-radius: 999px; }
+
+// ── Tabs inside a document: a green underline under the current one ────────────────────────────────
+.tabs-field__tab-button {
+  font-weight: 500;
+  &.tabs-field__tab-button--active, &[aria-selected='true'] { color: var(--theme-text); }
+  &.tabs-field__tab-button--active::after, &[aria-selected='true']::after { background: var(--shop-green) !important; }
+}
+
+// ── Array and group rows: soft cards ────────────────────────────────────────────────────────────────
+.collapsible {
+  border-radius: var(--style-radius-m);
+  border-color: var(--theme-elevation-150);
+  background: var(--theme-elevation-0);
+  box-shadow: var(--shop-card-shadow);
+  .collapsible__toggle-wrap { border-radius: var(--style-radius-m) var(--style-radius-m) 0 0; background: var(--theme-elevation-0); }
+  &.collapsible--collapsed .collapsible__toggle-wrap { border-radius: var(--style-radius-m); }
+}
+html[data-theme='dark'] .collapsible { background: var(--theme-elevation-50); .collapsible__toggle-wrap { background: var(--theme-elevation-50); } }
+
+// Document sidebar: the same paper as the page, a soft divider
+.document-fields__sidebar-wrap, .document-fields__sidebar { border-color: var(--theme-elevation-100) !important; }
+
+// Popups and drawers: rounded
+.popup__content, .popup-button-list { border-radius: var(--style-radius-m); }
+.drawer__content { border-radius: var(--style-radius-l) 0 0 var(--style-radius-l); }
+
+// Toasts
+.payload-toast-container .payload-toast-item { border-radius: var(--style-radius-m); }
+
+// ── Login and the other minimal pages: a centred white card with the shop logo ──────────────────────
+.template-minimal {
+  background: var(--theme-bg);
+  &__wrap {
+    background: var(--theme-elevation-0);
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px -24px rgb(20 40 20 / 0.25);
+    padding: 36px 36px 30px !important;
+    max-width: 440px !important;
+  }
+}
+html[data-theme='dark'] .template-minimal__wrap { box-shadow: none; }
+.login__brand { display: flex; justify-content: center; margin-bottom: 20px !important; }
+@media (max-width: 520px) {
+  .template-minimal__wrap { padding: 26px 20px 22px !important; border-radius: 14px; }
+}
+
+// The «Before login» note under the logo: muted, not a wall of text
+.shop-before-login { font-size: 13px; line-height: 1.5; color: var(--theme-elevation-600); text-align: center; margin: 0 0 18px; }
