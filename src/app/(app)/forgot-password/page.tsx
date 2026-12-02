@@ -1,16 +1,17 @@
-// Forgot-password page: wraps the forgot-password form.
+// Forgot-password page: the form in AuthShell.
 import type { Metadata } from 'next'
 
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import React from 'react'
 
+import { AuthShell } from '@/components/AuthShell'
 import { ForgotPasswordForm } from '@/components/forms/ForgotPasswordForm'
 
 export default async function ForgotPasswordPage() {
   return (
-    <div className="container py-16">
+    <AuthShell text="Вкажіть email акаунта — надішлемо посилання для нового пароля." title="Відновлення пароля">
       <ForgotPasswordForm />
-    </div>
+    </AuthShell>
   )
 }
 

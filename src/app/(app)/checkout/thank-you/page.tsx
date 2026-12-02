@@ -7,7 +7,6 @@
 import configPromise from '@payload-config'
 import { Check, Clock, X } from 'lucide-react'
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
@@ -15,9 +14,10 @@ import React from 'react'
 
 import { ProductListBlock } from '@/blocks/ProductList/Component'
 import { PaymentRetry, WaitForPayment } from '@/components/checkout/OrderActions'
+import { OrderDetails } from '@/components/order/OrderDetails'
 import { Button } from '@/components/ui/button'
-import { PAYMENTS, type PaymentType } from '@/lib/checkout/options'
-import { orderByToken, type OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { PaymentType } from '@/lib/checkout/options'
+import { orderByToken } from '@/lib/checkout/placeOrder.server'
 import { formatUAH } from '@/lib/currency'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { cn } from '@/utilities/cn'
@@ -64,7 +64,6 @@ export default async function ThankYou({ searchParams }: Props) {
     cancelled: { icon: 'fail', title: 'Замовлення скасовано', text: 'Якщо це помилка — напишіть нам.' },
   }[state]
 
-  const lines = (order.lines ?? []) as OrderLine[]
   const call = order.contact?.dontCall
     ? 'Не телефонуватимемо — надішлемо номер ТТН, коли відправимо.'
     : 'Менеджер зателефонує, щоб підтвердити замовлення.'
@@ -122,60 +121,7 @@ export default async function ThankYou({ searchParams }: Props) {
             </Button>
           </div>
 
-          <div className="rounded-[var(--radius)] bg-card p-5 shadow-sm md:p-8">
-            <h2 className="mb-4 text-lg font-bold text-heading">Ваше замовлення</h2>
-            <ul className="divide-y divide-border border-y border-border">
-              {lines.map((l, i) => (
-                <li className="flex items-center gap-4 py-3" key={i}>
-                  <span className="relative size-16 shrink-0 overflow-hidden rounded-[10px] bg-secondary">
-                    {l.image && <Image alt="" className="object-cover" fill sizes="64px" src={l.image} />}
-                  </span>
-                  <span className="min-w-0 flex-1 text-sm">
-                    <Link className="line-clamp-2 font-medium text-heading hover:text-primary" href={`/products/${l.slug}`}>
-                      {l.title}
-                    </Link>
-                    {l.options && <span className="block text-xs text-muted-foreground">{l.options}</span>}
-                    <span className="block text-xs text-muted-foreground tabular-nums">
-                      {l.quantity} × {formatUAH(l.price)}
-                    </span>
-                  </span>
-                  <span className="text-sm font-semibold text-heading tabular-nums">{formatUAH(l.price * l.quantity)}</span>
-                </li>
-              ))}
-            </ul>
-            <dl className="mt-4 flex flex-col gap-2 text-sm">
-              <Row label="Товари">{formatUAH(order.totals?.subtotal ?? 0)}</Row>
-              {(order.totals?.discount ?? 0) > 0 && (
-                <Row label={`Знижка за кодом ${order.totals?.discountCode}`}>
-                  <span className="font-semibold text-sale">−{formatUAH(order.totals!.discount!)}</span>
-                </Row>
-              )}
-              <Row label="Доставка">{order.delivery?.free ? 'Безкоштовно' : 'За тарифами перевізника'}</Row>
-              <div className="mt-1 flex items-baseline justify-between border-t border-border pt-3">
-                <dt className="font-bold text-heading">Разом</dt>
-                <dd className="text-xl font-bold text-heading tabular-nums">{formatUAH(order.amount ?? 0)}</dd>
-              </div>
-            </dl>
-
-            <div className="mt-6 grid gap-5 border-t border-border pt-5 text-sm md:grid-cols-3">
-              <Info title="Доставка">{order.delivery?.summary}</Info>
-              <Info title="Отримувач">
-                {order.contact?.fullName}
-                <br />
-                <span className="tabular-nums">{order.contact?.phone}</span>
-              </Info>
-              <Info title="Оплата">
-                {PAYMENTS[type]?.label}
-                <br />
-                <span className="text-muted-foreground">
-                  {{ paid: 'Оплачено', pending: 'Очікує оплати', failed: 'Не пройшла', cod: 'При отриманні', refunded: 'Повернено' }[ps ?? 'pending']}
-                </span>
-              </Info>
-            </div>
-            {order.contact?.comment && (
-              <p className="mt-4 rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">💬 {order.contact.comment}</p>
-            )}
-          </div>
+          <OrderDetails order={order} />
         </div>
       </section>
 
@@ -185,24 +131,6 @@ export default async function ThankYou({ searchParams }: Props) {
         </div>
       )}
     </>
-  )
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right text-heading tabular-nums">{children}</dd>
-    </div>
-  )
-}
-
-function Info({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <h3 className="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</h3>
-      <p className="leading-relaxed text-heading">{children}</p>
-    </div>
   )
 }
 

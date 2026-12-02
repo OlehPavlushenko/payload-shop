@@ -1,215 +1,72 @@
-// Order details page: for the owner or a guest with email + access token (Payload Local API).
-import type { Order } from '@/payload-types'
+// /orders/<id>: one order for its buyer — the signed-in owner, or a guest with the order's secret token
+// (?accessToken=…, from the order link / find-order). The stage as a step line (Нове → Підтверджене → Відправлене
+// → Отримане, or «Скасоване»), then OrderDetails (lines, totals, delivery with the ТТН, payment). Anyone else → 404.
+// Uses the Payload Local API and lib/checkout/options.
+import configPromise from '@payload-config'
+import { Check, ChevronLeft } from 'lucide-react'
 import type { Metadata } from 'next'
-
-import { Price } from '@/components/Price'
-import { Button } from '@/components/ui/button'
-import { formatDateTime } from '@/utilities/formatDateTime'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { headers as getHeaders } from 'next/headers.js'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeftIcon } from 'lucide-react'
-import { ProductItem } from '@/components/ProductItem'
-import { headers as getHeaders } from 'next/headers.js'
-import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { OrderStatus } from '@/components/OrderStatus'
-import { AddressItem } from '@/components/addresses/AddressItem'
+import React from 'react'
+
+import { OrderDetails } from '@/components/order/OrderDetails'
+import { ORDER_STAGES } from '@/lib/checkout/options'
+import { cn } from '@/utilities/cn'
 
 export const dynamic = 'force-dynamic'
 
-type PageProps = {
-  params: Promise<{ id: string }>
-  searchParams: Promise<{ email?: string; accessToken?: string }>
-}
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ accessToken?: string }> }
 
-export default async function Order({ params, searchParams }: PageProps) {
-  const headers = await getHeaders()
-  const payload = await getPayload({ config: configPromise })
-  const { user } = await payload.auth({ headers })
-
+export default async function OrderPage({ params, searchParams }: Props) {
   const { id } = await params
-  const { email = '', accessToken = '' } = await searchParams
+  const { accessToken = '' } = await searchParams
+  const payload = await getPayload({ config: configPromise })
+  const { user } = await payload.auth({ headers: await getHeaders() })
 
-  let order: Order | null = null
+  const order = await payload.findByID({ collection: 'orders', id: Number(id), depth: 0, overrideAccess: true }).catch(() => null)
+  const owner = order && user && (typeof order.customer === 'object' ? order.customer?.id : order.customer) === user.id
+  const guest = order && accessToken && order.accessToken === accessToken
+  if (!order || !(owner || guest)) notFound()
 
-  try {
-    const {
-      docs: [orderResult],
-    } = await payload.find({
-      collection: 'orders',
-      user,
-      overrideAccess: !Boolean(user),
-      depth: 2,
-      where: {
-        and: [
-          {
-            id: {
-              equals: id,
-            },
-          },
-          ...(user
-            ? [
-                {
-                  customer: {
-                    equals: user.id,
-                  },
-                },
-              ]
-            : [
-                {
-                  accessToken: {
-                    equals: accessToken,
-                  },
-                },
-                ...(email
-                  ? [
-                      {
-                        customerEmail: {
-                          equals: email,
-                        },
-                      },
-                    ]
-                  : []),
-              ]),
-        ],
-      },
-      select: {
-        amount: true,
-        currency: true,
-        items: true,
-        customerEmail: true,
-        customer: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        shippingAddress: true,
-      },
-    })
-
-    const canAccessAsGuest =
-      !user &&
-      email &&
-      accessToken &&
-      orderResult &&
-      orderResult.customerEmail &&
-      orderResult.customerEmail === email
-    const canAccessAsUser =
-      user &&
-      orderResult &&
-      orderResult.customer &&
-      (typeof orderResult.customer === 'object'
-        ? orderResult.customer.id
-        : orderResult.customer) === user.id
-
-    if (orderResult && (canAccessAsGuest || canAccessAsUser)) {
-      order = orderResult
-    }
-  } catch (error) {
-    console.error(error)
-  }
-
-  if (!order) {
-    notFound()
-  }
+  const steps = ORDER_STAGES.filter((s) => ['processing', 'confirmed', 'shipped', 'completed'].includes(s.value))
+  const at = steps.findIndex((s) => s.value === order.status)
+  const cancelled = order.status === 'cancelled' || order.status === 'refunded'
 
   return (
-    <div className="">
-      <div className="flex gap-8 justify-between items-center mb-6">
-        {user ? (
-          <div className="flex gap-4">
-            <Button asChild variant="ghost">
-              <Link href="/orders">
-                <ChevronLeftIcon />
-                Усі замовлення
-              </Link>
-            </Button>
-          </div>
+    <>
+      {owner && (
+        <Link className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-heading" href="/orders">
+          <ChevronLeft className="size-4" /> Усі замовлення
+        </Link>
+      )}
+      <div className="rounded-[var(--radius)] bg-card p-5 shadow-sm md:p-8">
+        <h2 className="font-heading text-2xl font-bold text-heading">Замовлення №{order.orderNumber}</h2>
+        <p className="mb-6 text-sm text-muted-foreground">
+          від {new Date(order.createdAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })}
+        </p>
+        {cancelled ? (
+          <p className="w-fit rounded-full bg-destructive/10 px-4 py-1.5 text-sm font-semibold text-destructive">
+            {order.status === 'refunded' ? 'Повернене' : 'Скасоване'}
+          </p>
         ) : (
-          <div></div>
-        )}
-
-        <h1 className="text-sm uppercase font-mono px-2 bg-primary/10 rounded tracking-[0.07em]">
-          <span className="">{`Замовлення №${order.id}`}</span>
-        </h1>
-      </div>
-
-      <div className="bg-card border rounded-lg px-6 py-4 flex flex-col gap-12">
-        <div className="flex flex-col gap-6 lg:flex-row lg:justify-between">
-          <div className="">
-            <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Дата замовлення</p>
-            <p className="text-lg">
-              <time dateTime={order.createdAt}>
-                {formatDateTime({ date: order.createdAt, format: 'd MMMM yyyy' })}
-              </time>
-            </p>
-          </div>
-
-          <div className="">
-            <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Разом</p>
-            {order.amount && <Price className="text-lg" amount={order.amount} />}
-          </div>
-
-          {order.status && (
-            <div className="grow max-w-1/3">
-              <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Статус</p>
-              <OrderStatus className="text-sm" status={order.status} />
-            </div>
-          )}
-        </div>
-
-        {order.items && (
-          <div>
-            <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Товари</h2>
-            <ul className="flex flex-col gap-6">
-              {order.items?.map((item, index) => {
-                if (typeof item.product === 'string') {
-                  return null
-                }
-
-                if (!item.product || typeof item.product !== 'object') {
-                  return <div key={index}>Цей товар більше недоступний.</div>
-                }
-
-                const variant =
-                  item.variant && typeof item.variant === 'object' ? item.variant : undefined
-
-                return (
-                  <li key={item.id}>
-                    <ProductItem
-                      product={item.product}
-                      quantity={item.quantity}
-                      variant={variant}
-                    />
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        )}
-
-        {order.shippingAddress && (
-          <div>
-            <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Адреса доставки</h2>
-
-            {/* @ts-expect-error - some kind of type hell */}
-            <AddressItem address={order.shippingAddress} hideActions />
-          </div>
+          <ol className="grid grid-cols-4 gap-1.5 sm:gap-2">
+            {steps.map((s, i) => (
+              <li className="flex flex-col gap-2" key={s.value}>
+                <span className={cn('h-1.5 rounded-full', i <= at ? 'bg-primary' : 'bg-muted')} />
+                <span className={cn('flex min-w-0 items-start gap-1 text-[11px] leading-tight break-words sm:text-sm', i <= at ? 'font-semibold text-heading' : 'text-muted-foreground')}>
+                  {i <= at && <Check className="hidden size-3.5 shrink-0 text-primary sm:block" strokeWidth={3} />}
+                  {s.label}
+                </span>
+              </li>
+            ))}
+          </ol>
         )}
       </div>
-    </div>
+      <OrderDetails order={order} title="Склад замовлення" />
+    </>
   )
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { id } = await params
-
-  return {
-    description: `Деталі замовлення №${id}.`,
-    openGraph: mergeOpenGraph({
-      title: `Замовлення №${id}`,
-      url: `/orders/${id}`,
-    }),
-    title: `Замовлення №${id}`,
-  }
-}
+export const metadata: Metadata = { title: 'Замовлення', robots: { index: false } }

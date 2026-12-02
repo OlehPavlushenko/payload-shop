@@ -1,71 +1,45 @@
-// Side navigation of the customer account: details, addresses, orders, log out.
+// The account tabs under «Мій кабінет»: Замовлення (/orders), Особисті дані (/account), Обране (/wishlist) and
+// «Вийти» (/logout); the current one is underlined in green. Scrolls sideways on a phone. Client component
+// (usePathname).
 'use client'
 
-import { Button } from '@/components/ui/button'
-import clsx from 'clsx'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import React from 'react'
 
-type Props = {
-  className?: string
-}
+import { cn } from '@/utilities/cn'
 
-export const AccountNav: React.FC<Props> = ({ className }) => {
+const TABS = [
+  { href: '/orders', label: 'Замовлення', match: (p: string) => p.startsWith('/orders') },
+  { href: '/account', label: 'Особисті дані', match: (p: string) => p.startsWith('/account') },
+  { href: '/wishlist', label: 'Обране', match: (p: string) => p === '/wishlist' },
+]
+
+export const AccountNav: React.FC<{ className?: string }> = ({ className }) => {
   const pathname = usePathname()
-
   return (
-    <div className={clsx(className)}>
-      <ul className="flex flex-col gap-2">
-        <li>
-          <Button asChild variant="link">
+    <nav aria-label="Кабінет" className={cn('-mx-4 overflow-x-auto px-4', className)}>
+      <ul className="flex gap-6 text-[15px] whitespace-nowrap">
+        {TABS.map((t) => (
+          <li key={t.href}>
             <Link
-              href="/account"
-              className={clsx('text-primary/50 hover:text-primary hover:no-underline', {
-                'text-primary': pathname === '/account',
-              })}
+              aria-current={t.match(pathname) ? 'page' : undefined}
+              className={cn(
+                'inline-block border-b-2 pb-3 font-medium transition-colors',
+                t.match(pathname) ? 'border-primary text-heading' : 'border-transparent text-muted-foreground hover:text-heading',
+              )}
+              href={t.href}
             >
-              Особисті дані
+              {t.label}
             </Link>
-          </Button>
-        </li>
-
+          </li>
+        ))}
         <li>
-          <Button asChild variant="link">
-            <Link
-              href="/account/addresses"
-              className={clsx('text-primary/50 hover:text-primary hover:no-underline', {
-                'text-primary': pathname === '/account/addresses',
-              })}
-            >
-              Адреси
-            </Link>
-          </Button>
-        </li>
-
-        <li>
-          <Button
-            asChild
-            variant="link"
-            className={clsx('text-primary/50 hover:text-primary hover:no-underline', {
-              'text-primary': pathname === '/orders' || pathname.includes('/orders'),
-            })}
-          >
-            <Link href="/orders">Замовлення</Link>
-          </Button>
+          <Link className="inline-block border-b-2 border-transparent pb-3 text-muted-foreground hover:text-heading" href="/logout">
+            Вийти
+          </Link>
         </li>
       </ul>
-
-      <hr className="w-full border-white/5" />
-
-      <Button
-        asChild
-        variant="link"
-        className={clsx('text-primary/50 hover:text-primary hover:no-underline', {
-          'text-primary': pathname === '/logout',
-        })}
-      >
-        <Link href="/logout">Вийти</Link>
-      </Button>
-    </div>
+    </nav>
   )
 }

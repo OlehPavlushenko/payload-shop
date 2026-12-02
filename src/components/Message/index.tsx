@@ -1,3 +1,4 @@
+// A message box (success, warning, error or plain) in the shop's soft colours; used by forms and RenderParams.
 import clsx from 'clsx'
 import React from 'react'
 
@@ -25,11 +26,12 @@ export const Message: React.FC<{
     return (
       <div
         className={clsx(
-          'p-4 my-8 rounded-lg',
+          'p-4 my-8 rounded-[10px] text-sm',
           {
-            'bg-success ': Boolean(success),
-            ' bg-warning': Boolean(warning),
-            'bg-error': Boolean(error),
+            'bg-primary/10 text-primary': Boolean(success),
+            'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200': Boolean(warning),
+            'bg-destructive/10 text-destructive': Boolean(error),
+            'bg-muted text-heading': !success && !warning && !error,
           },
           className,
         )}

@@ -1,7 +1,7 @@
-// Sign-up page: redirects logged-in users to the account, otherwise shows the create-account form.
+// Sign-up page (AuthShell + CreateAccountForm); a signed-in buyer goes straight to their orders.
 import type { Metadata } from 'next'
 
-import { RenderParams } from '@/components/RenderParams'
+import { AuthShell } from '@/components/AuthShell'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import React from 'react'
 import { headers as getHeaders } from 'next/headers'
@@ -17,15 +17,13 @@ export default async function CreateAccount() {
   const { user } = await payload.auth({ headers })
 
   if (user) {
-    redirect(`/account?warning=${encodeURIComponent('Ви вже увійшли.')}`)
+    redirect('/orders')
   }
 
   return (
-    <div className="container py-16">
-      <h1 className="text-xl mb-4">Реєстрація</h1>
-      <RenderParams />
+    <AuthShell text="Займе хвилину. Замовлення, оформлені раніше на цей email, з’являться в кабінеті." title="Реєстрація">
       <CreateAccountForm />
-    </div>
+    </AuthShell>
   )
 }
 

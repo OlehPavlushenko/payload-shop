@@ -7,7 +7,6 @@ import { Message } from '@/components/Message'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import Link from 'next/link'
 import React, { Fragment, useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
@@ -51,14 +50,6 @@ export const ForgotPasswordForm: React.FC = () => {
     <Fragment>
       {!success && (
         <React.Fragment>
-          <h1 className="text-xl mb-4">Відновлення пароля</h1>
-          <div className="prose dark:prose-invert mb-8">
-            <p>
-              {`Вкажіть електронну пошту — ми надішлемо лист з інструкцією, як змінити пароль. Щоб
-              керувати всіма користувачами, `}
-              <Link href="/admin/collections/users">увійдіть в адмін-панель</Link>.
-            </p>
-          </div>
           <form className="max-w-lg" onSubmit={handleSubmit(onSubmit)}>
             <Message className="mb-8" error={error} />
 
@@ -74,7 +65,7 @@ export const ForgotPasswordForm: React.FC = () => {
               {errors.email && <FormError message={errors.email.message} />}
             </FormItem>
 
-            <Button type="submit" variant="default">
+            <Button className="w-full" size="lg" type="submit" variant="default">
               Надіслати лист
             </Button>
           </form>
@@ -82,7 +73,7 @@ export const ForgotPasswordForm: React.FC = () => {
       )}
       {success && (
         <React.Fragment>
-          <h1 className="text-xl mb-4">Лист надіслано</h1>
+          <h2 className="mb-2 text-lg font-semibold text-heading">Лист надіслано</h2>
           <div className="prose dark:prose-invert">
             <p>Перевірте пошту: у листі є посилання, за яким можна безпечно змінити пароль.</p>
           </div>

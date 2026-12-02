@@ -1,70 +1,33 @@
-// Orders page: all orders of the logged-in customer (Payload Local API).
-import type { Order } from '@/payload-types'
+// /orders: the signed-in buyer's orders, newest first (guest orders with the same email attached:
+// lib/account.server), each an OrderRow card; none yet → a way to the catalogue. Not signed in → /login.
 import type { Metadata } from 'next'
-
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-
-import { OrderItem } from '@/components/OrderItem'
-import { headers as getHeaders } from 'next/headers'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import React from 'react'
+
+import { OrderRow } from '@/components/order/OrderRow'
+import { Button } from '@/components/ui/button'
+import { accountOrders } from '@/lib/account.server'
 
 export default async function Orders() {
-  const headers = await getHeaders()
-  const payload = await getPayload({ config: configPromise })
-  const { user } = await payload.auth({ headers })
-
-  let orders: Order[] | null = null
-
-  if (!user) {
-    redirect(`/login?warning=${encodeURIComponent('Увійдіть, щоб переглянути замовлення.')}`)
-  }
-
-  try {
-    const ordersResult = await payload.find({
-      collection: 'orders',
-      limit: 0,
-      pagination: false,
-      user,
-      overrideAccess: false,
-      where: {
-        customer: {
-          equals: user?.id,
-        },
-      },
-    })
-
-    orders = ordersResult?.docs || []
-  } catch (error) {}
+  const { user, orders } = await accountOrders()
+  if (!user) redirect(`/login?redirect=/orders&warning=${encodeURIComponent('Увійдіть, щоб переглянути замовлення.')}`)
 
   return (
-    <>
-      <div className="border p-8 rounded-lg bg-primary-foreground w-full">
-        <h1 className="text-3xl font-medium mb-8">Замовлення</h1>
-        {(!orders || !Array.isArray(orders) || orders?.length === 0) && (
-          <p className="">У вас ще немає замовлень.</p>
-        )}
-
-        {orders && orders.length > 0 && (
-          <ul className="flex flex-col gap-6">
-            {orders?.map((order, index) => (
-              <li key={order.id}>
-                <OrderItem order={order} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </>
+    <section className="flex flex-col gap-3">
+      <h2 className="text-xl font-bold text-heading">Мої замовлення</h2>
+      {orders.length ? (
+        orders.map((o) => <OrderRow key={o.id} order={o} />)
+      ) : (
+        <div className="flex flex-col items-center gap-4 rounded-[var(--radius)] bg-card px-6 py-12 text-center">
+          <p className="text-heading">У вас ще немає замовлень.</p>
+          <Button asChild>
+            <Link href="/shop">До каталогу</Link>
+          </Button>
+        </div>
+      )}
+    </section>
   )
 }
 
-export const metadata: Metadata = {
-  description: 'Ваші замовлення.',
-  openGraph: mergeOpenGraph({
-    title: 'Замовлення',
-    url: '/orders',
-  }),
-  title: 'Замовлення',
-}
+export const metadata: Metadata = { title: 'Мої замовлення', robots: { index: false } }

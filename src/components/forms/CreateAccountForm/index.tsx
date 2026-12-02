@@ -76,14 +76,7 @@ export const CreateAccountForm: React.FC = () => {
   )
 
   return (
-    <form className="max-w-lg py-4" onSubmit={handleSubmit(onSubmit)}>
-      <div className="prose dark:prose-invert mb-6">
-        <p>
-          {`Створіть акаунт, щоб стежити за замовленнями та зберігати адреси доставки. Щоб керувати всіма користувачами, `}
-          <Link href="/admin/collections/users">увійдіть в адмін-панель</Link>.
-        </p>
-      </div>
-
+    <form className="" onSubmit={handleSubmit(onSubmit)}>
       <Message error={error} />
 
       <div className="flex flex-col gap-8 mb-8">

@@ -1,8 +1,7 @@
-// Login page: redirects logged-in users to the account, otherwise shows the login form.
+// Login page (AuthShell + LoginForm); a signed-in buyer goes straight to their orders.
 import type { Metadata } from 'next'
 
-import { RenderParams } from '@/components/RenderParams'
-import Link from 'next/link'
+import { AuthShell } from '@/components/AuthShell'
 import React from 'react'
 
 import { headers as getHeaders } from 'next/headers'
@@ -17,22 +16,13 @@ export default async function Login() {
   const { user } = await payload.auth({ headers })
 
   if (user) {
-    redirect(`/account?warning=${encodeURIComponent('Ви вже увійшли.')}`)
+    redirect('/orders')
   }
 
   return (
-    <div className="container">
-      <div className="max-w-xl mx-auto my-12">
-        <RenderParams />
-
-        <h1 className="mb-4 text-[1.8rem]">Вхід</h1>
-        <p className="mb-8">
-          {`Увійдіть, щоб керувати акаунтом, переглядати історію замовлень тощо. Щоб керувати всіма користувачами, `}
-          <Link href="/admin/collections/users">увійдіть в адмін-панель</Link>.
-        </p>
-        <LoginForm />
-      </div>
-    </div>
+    <AuthShell text="Щоб бачити замовлення, відстежувати посилки й оформлювати швидше." title="Вхід">
+      <LoginForm />
+    </AuthShell>
   )
 }
 
