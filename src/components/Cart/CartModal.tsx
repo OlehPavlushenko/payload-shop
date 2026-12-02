@@ -5,7 +5,8 @@
 // the promo code (components/Discount: field, «Знижка за кодом», total after it), «Ви економите …» (sale savings), the delivery note, «Оформити — <total>» and «Продовжити покупки».
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
 // FreeShipping for the checkout page's order summary.
-// Opens from the header button or CART_OPEN_EVENT (after «У кошик»). Uses the ecommerce plugin's useCart,
+// Opens from the header button or CART_OPEN_EVENT (after «У кошик»); on /checkout its button is «Продовжити
+// оформлення» (closes it). While open, «Додано до кошика» stays away (setDrawerOpen). Uses the ecommerce plugin's useCart,
 // ui/sheet, next/image, formatUAH, lib/sale, the shop's free-delivery threshold (useFreeShipping), useCompareAtPrices and CartUpsell.
 'use client'
 
@@ -33,7 +34,7 @@ import { usePathname } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import type { CartItem } from './index'
-import { CART_OPEN_EVENT } from './cartDrawer'
+import { CART_OPEN_EVENT, setDrawerOpen } from './cartDrawer'
 import { CartUpsell } from './CartUpsell'
 import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
@@ -52,6 +53,9 @@ export function CartModal() {
 
   // Close on navigation (e.g. a product link or «До каталогу»); open on «У кошик».
   useEffect(() => setIsOpen(false), [pathname])
+  useEffect(() => setDrawerOpen(isOpen), [isOpen])
+  // On the checkout page the drawer only edits the cart: its button goes back to the form
+  const onCheckout = pathname.startsWith('/checkout')
   useEffect(() => {
     const open = () => setIsOpen(true)
     window.addEventListener(CART_OPEN_EVENT, open)
@@ -128,9 +132,15 @@ export function CartModal() {
                 </span>
               )}
             </div>
-            <Button asChild className="w-full text-base tabular-nums" size="lg">
-              <Link href="/checkout">Оформити — {formatUAH(total)}</Link>
-            </Button>
+            {onCheckout ? (
+              <Button className="w-full text-base tabular-nums" onClick={() => setIsOpen(false)} size="lg" type="button">
+                Продовжити оформлення — {formatUAH(total)}
+              </Button>
+            ) : (
+              <Button asChild className="w-full text-base tabular-nums" size="lg">
+                <Link href="/checkout">Оформити — {formatUAH(total)}</Link>
+              </Button>
+            )}
             <SheetClose asChild>
               <button
                 className="mx-auto mt-3 block rounded-sm text-sm text-heading underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"

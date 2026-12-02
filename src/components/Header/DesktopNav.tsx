@@ -1,12 +1,13 @@
 // Desktop menu row: Header global nav items; an item with children opens a dropdown card on hover or
-// keyboard focus (CSS group-hover/focus-within, no JS state). The active item is underlined in green.
+// keyboard focus (CSS group-hover/focus-within). A click on a link closes it (the focus is dropped and the card
+// stays hidden until the pointer leaves), so it doesn't hang open on the next page. Active item underlined in green.
 // Uses CMSLink/cmsLinkHref for URLs and next/navigation for the current path.
 'use client'
 
 import { ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import React from 'react'
+import React, { useState } from 'react'
 
 import { cmsLinkHref } from '@/components/Link'
 import type { Header } from '@/payload-types'
@@ -25,6 +26,12 @@ function isActive(href: string | null | undefined, pathname: string, query: stri
 export function DesktopNav({ items }: Props) {
   const pathname = usePathname()
   const query = useSearchParams().toString()
+  // The item whose dropdown was just used: hidden until the pointer leaves it
+  const [closed, setClosed] = useState<number | null>(null)
+  const close = (i: number) => (e: React.MouseEvent<HTMLElement>) => {
+    setClosed(i)
+    e.currentTarget.blur()
+  }
 
   if (!items.length) return null
 
@@ -38,9 +45,10 @@ export function DesktopNav({ items }: Props) {
             isActive(href, pathname, query) ||
             children.some((c) => isActive(cmsLinkHref(c.link), pathname, query))
           return (
-            <li key={item.id ?? i} className="group relative h-full">
+            <li key={item.id ?? i} className="group relative h-full" onMouseLeave={() => setClosed((c) => (c === i ? null : c))}>
               <Link
                 href={href || '#'}
+                onClick={close(i)}
                 className={cn(
                   'flex h-full items-center gap-1 border-b-2 border-transparent pt-0.5 text-[15px] font-semibold text-heading transition-colors hover:text-primary',
                   active && 'border-primary text-primary',
@@ -53,7 +61,12 @@ export function DesktopNav({ items }: Props) {
                 )}
               </Link>
               {children.length > 0 && (
-                <div className="invisible absolute top-full left-0 z-30 pt-2 opacity-0 transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                <div
+                  className={cn(
+                    'invisible absolute top-full left-0 z-30 pt-2 opacity-0 transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100',
+                    closed === i && 'group-hover:invisible group-hover:opacity-0',
+                  )}
+                >
                   <ul className="min-w-56 rounded-[var(--radius)] border bg-card p-2 shadow-lg">
                     {children.map((child, j) => {
                       const childHref = cmsLinkHref(child.link)
@@ -61,6 +74,7 @@ export function DesktopNav({ items }: Props) {
                         <li key={child.id ?? j}>
                           <Link
                             href={childHref || '#'}
+                            onClick={close(i)}
                             className={cn(
                               'block rounded-md px-3 py-2 text-sm text-foreground transition-colors hover:bg-secondary hover:text-heading',
                               isActive(childHref, pathname, query) && 'bg-secondary text-heading',
