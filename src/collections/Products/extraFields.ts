@@ -103,6 +103,7 @@ export const specsField: ArrayField = {
   label: 'Характеристики',
   labels: { singular: 'Характеристику', plural: 'Характеристики' },
   admin: {
+    components: { RowLabel: '@/components/admin/SpecRowLabel#SpecRowLabel' },
     description:
       'Таблиця «Характеристики» на сторінці товару. Порожні значення не показуються. Для нового товару назви підставляються з «Типових характеристик» його категорії.',
   },
@@ -127,6 +128,7 @@ export const specTemplateField: ArrayField = {
   labels: { singular: 'Характеристику', plural: 'Характеристики' },
   admin: {
     initCollapsed: true,
+    components: { RowLabel: '@/components/admin/SpecRowLabel#SpecRowLabel' },
     description: 'Назви, які підставляються в «Характеристики» нового товару цієї категорії (значення менеджер вписує сам).',
   },
   fields: [
