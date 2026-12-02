@@ -16,7 +16,7 @@ export const PAY_LABEL: Record<string, string> = {
   pending: 'Очікує оплати',
   failed: 'Оплата не пройшла',
   cod: 'При отриманні',
-  refunded: 'Повернено',
+  refunded: 'Гроші повернуто',
 }
 
 export const trackLink = (o: Pick<Order, 'delivery'>) =>

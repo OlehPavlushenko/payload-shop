@@ -227,19 +227,6 @@ export interface Order {
         id?: string | null;
       }[]
     | null;
-  shippingAddress?: {
-    title?: string | null;
-    firstName?: string | null;
-    lastName?: string | null;
-    company?: string | null;
-    addressLine1?: string | null;
-    addressLine2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-    phone?: string | null;
-  };
   contact?: {
     fullName?: string | null;
     phone?: string | null;
@@ -339,6 +326,19 @@ export interface Order {
     | number
     | boolean
     | null;
+  shippingAddress?: {
+    title?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    company?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+    phone?: string | null;
+  };
   customer?: (number | null) | User;
   customerEmail?: string | null;
   transactions?: (number | Transaction)[] | null;
@@ -349,7 +349,7 @@ export interface Order {
   cancelReason?: ('customer' | 'no-answer' | 'declined' | 'inventory' | 'refused' | 'other') | null;
   managerNote?: string | null;
   /**
-   * Як магазин повернув покупця (для звіту «Повернуто магазином»).
+   * Позначка з розділу «Незавершені»: як менеджер допоміг покупцю оформити замовлення.
    */
   recovery?: {
     recovered?: ('call' | 'link' | 'cod') | null;
@@ -1743,7 +1743,7 @@ export interface Transaction {
   createdAt: string;
 }
 /**
- * Повідомлення з форми «Напишіть нам» та інших форм сайту.
+ * Що покупці пишуть через форму «Напишіть нам» на сторінці «Контакти» (та інші форми сайту). Нове повідомлення одразу приходить менеджерам у Telegram. Створювати їх вручну не потрібно.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
@@ -2310,21 +2310,6 @@ export interface OrdersSelect<T extends boolean = true> {
         quantity?: T;
         id?: T;
       };
-  shippingAddress?:
-    | T
-    | {
-        title?: T;
-        firstName?: T;
-        lastName?: T;
-        company?: T;
-        addressLine1?: T;
-        addressLine2?: T;
-        city?: T;
-        state?: T;
-        postalCode?: T;
-        country?: T;
-        phone?: T;
-      };
   contact?:
     | T
     | {
@@ -2384,6 +2369,21 @@ export interface OrdersSelect<T extends boolean = true> {
         firstVisit?: T;
       };
   lines?: T;
+  shippingAddress?:
+    | T
+    | {
+        title?: T;
+        firstName?: T;
+        lastName?: T;
+        company?: T;
+        addressLine1?: T;
+        addressLine2?: T;
+        city?: T;
+        state?: T;
+        postalCode?: T;
+        country?: T;
+        phone?: T;
+      };
   customer?: T;
   customerEmail?: T;
   transactions?: T;

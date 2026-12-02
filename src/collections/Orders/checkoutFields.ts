@@ -23,7 +23,7 @@ export const PAYMENT_STATUSES = [
   { value: 'paid', label: 'Оплачено' },
   { value: 'failed', label: 'Оплата не пройшла' },
   { value: 'cod', label: 'При отриманні' },
-  { value: 'refunded', label: 'Повернено' },
+  { value: 'refunded', label: 'Гроші повернуто' },
 ]
 
 const sidebar: Field[] = [
@@ -46,20 +46,25 @@ const sidebar: Field[] = [
   {
     name: 'recovery',
     type: 'group',
-    label: 'Повернення',
-    admin: { position: 'sidebar', description: 'Як магазин повернув покупця (для звіту «Повернуто магазином»).' },
+    label: 'Довели до замовлення',
+    // Filled from «Незавершені» (components/admin/Recovery); shown only on the orders it concerns
+    admin: {
+      position: 'sidebar',
+      condition: (data) => !!(data?.recovery?.recovered || data?.recovery?.handled),
+      description: 'Позначка з розділу «Незавершені»: як менеджер допоміг покупцю оформити замовлення.',
+    },
     fields: [
       {
         name: 'recovered',
         type: 'select',
-        label: 'Повернуто',
+        label: 'Як саме',
         options: [
           { value: 'call', label: 'Після дзвінка' },
           { value: 'link', label: 'За посиланням' },
           { value: 'cod', label: 'Накладений замість картки' },
         ],
       },
-      { name: 'handled', type: 'checkbox', label: 'Невдалу оплату опрацьовано' },
+      { name: 'handled', type: 'checkbox', label: 'Невдалу оплату вже опрацювали' },
     ],
   },
   {
@@ -225,7 +230,17 @@ const deliveryTab: Tab = {
 /** The plugin's orders collection with the checkout's fields. */
 export function ordersOverride(c: CollectionConfig): CollectionConfig {
   const fields = c.fields.map((f): Field => {
-    if (f.type === 'tabs') return { ...f, tabs: [...f.tabs, deliveryTab] }
+    // The plugin's «Доставка» tab (its shippingAddress, unused: the checkout fills «Доставка і оплата») goes away;
+    // its fields stay hidden in our tab, so the table keeps its columns
+    if (f.type === 'tabs') {
+      const [details, ...rest] = f.tabs
+      const hidden = rest.flatMap((t) => t.fields).map((x) => ({ ...x, admin: { ...x.admin, hidden: true } }) as Field)
+      return { ...f, tabs: [details, { ...deliveryTab, fields: [...deliveryTab.fields, ...hidden] }] }
+    }
+    // The plugin's payment records (Stripe): only on the orders that have them
+    if ('name' in f && f.name === 'transactions') {
+      return { ...f, admin: { ...f.admin, condition: (data) => Array.isArray(data?.transactions) && data.transactions.length > 0 } } as Field
+    }
     // The shop's stages instead of the plugin's four (its values kept)
     if ('name' in f && f.name === 'status' && f.type === 'select') {
       return { ...f, label: 'Етап', options: ORDER_STAGES.map(({ value, label }) => ({ value, label })) }

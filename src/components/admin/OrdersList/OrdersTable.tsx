@@ -43,7 +43,7 @@ const PAID: Record<string, [string, string]> = {
   pending: ['Очікує оплати', 'warn'],
   failed: ['Не пройшла', 'bad'],
   cod: ['При отриманні', 'muted'],
-  refunded: ['Повернено', 'muted'],
+  refunded: ['Гроші повернуто', 'muted'],
 }
 const TRACK: Record<string, string> = { good: 'good', ready: 'warn', bad: 'bad', way: 'muted', new: 'muted' }
 

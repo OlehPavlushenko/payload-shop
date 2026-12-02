@@ -41,7 +41,7 @@ const PAY_STATUS: Record<string, [string, string]> = {
   pending: ['Очікує оплати', 'warn'],
   failed: ['Оплата не пройшла', 'bad'],
   cod: ['При отриманні', 'muted'],
-  refunded: ['Повернено', 'muted'],
+  refunded: ['Гроші повернуто', 'muted'],
 }
 
 export const OrderPanel: React.FC = () => {

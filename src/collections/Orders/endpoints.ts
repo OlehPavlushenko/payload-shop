@@ -318,6 +318,6 @@ const exportCsv: Endpoint = {
   },
 }
 
-const PAY_STATUS: Record<string, string> = { paid: 'Оплачено', pending: 'Очікує оплати', failed: 'Не пройшла', cod: 'При отриманні', refunded: 'Повернено' }
+const PAY_STATUS: Record<string, string> = { paid: 'Оплачено', pending: 'Очікує оплати', failed: 'Не пройшла', cod: 'При отриманні', refunded: 'Гроші повернуто' }
 
 export const orderEndpoints: Endpoint[] = [exportCsv, bulk, labels, manageGet, managePost, label]

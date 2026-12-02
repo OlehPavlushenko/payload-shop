@@ -13,6 +13,7 @@ import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
 
 import { Page, Product } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
+import { formSubmissionNotify } from '@/lib/formNotify.server'
 import { ProductsCollection } from '@/collections/Products'
 import { compareAtPriceField, skuField } from '@/collections/Products/extraFields'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
@@ -64,6 +65,8 @@ export const plugins: Plugin[] = [
       admin: {
         group: 'Контент',
       },
+      // Managers hear of every message in Telegram (lib/formNotify.server)
+      hooks: { afterChange: [formSubmissionNotify] },
     },
     formOverrides: {
       access: {
@@ -121,9 +124,9 @@ export const plugins: Plugin[] = [
             type: 'text',
             unique: true,
             index: true,
+            // The buyer's secret for the order page and Telegram links: not for the manager's eyes
             admin: {
-              position: 'sidebar',
-              readOnly: true,
+              hidden: true,
             },
             hooks: {
               beforeValidate: [

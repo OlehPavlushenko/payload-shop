@@ -25,7 +25,6 @@ const sections = (c: Counts): Section[] => [
     subs: [
       { href: `${C}/orders`, label: 'Усі замовлення' },
       { href: '/admin/recovery', label: 'Незавершені', badge: c.waiting },
-      { href: `${C}/form-submissions`, label: 'Звернення з сайту' },
     ],
   },
   {
@@ -46,6 +45,7 @@ const sections = (c: Counts): Section[] => [
     subs: [
       { href: '/admin/customers', label: 'Покупці' },
       { href: `${C}/subscribers`, label: 'Підписники' },
+      { href: `${C}/form-submissions`, label: 'Повідомлення з сайту' },
     ],
   },
   {

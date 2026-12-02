@@ -12,9 +12,9 @@ type Place = { group: string; label?: { singular: string; plural: string } | str
 const COLLECTIONS: Record<string, Place> = {
   orders: { group: 'Продажі' },
   'form-submissions': {
-    group: 'Продажі',
-    label: { singular: 'Звернення', plural: 'Звернення з сайту' },
-    description: 'Повідомлення з форми «Напишіть нам» та інших форм сайту.',
+    group: 'Клієнти',
+    label: { singular: 'Повідомлення', plural: 'Повідомлення з сайту' },
+    description: 'Що покупці пишуть через форму «Напишіть нам» на сторінці «Контакти» (та інші форми сайту). Нове повідомлення одразу приходить менеджерам у Telegram. Створювати їх вручну не потрібно.',
   },
   products: { group: 'Каталог' },
   reviews: { group: 'Каталог' },

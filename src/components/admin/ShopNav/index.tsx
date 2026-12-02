@@ -1,6 +1,6 @@
 // The admin's menu (admin.components.Nav, server component), one list by the shop's jobs like Shopify's:
-// Головна · Замовлення (Усі, Незавершені, Звернення) · Товари (Категорії й бренди, Відгуки) · Клієнти
-// (Підписники) · Маркетинг (Промокоди, Попапи) · Контент (Сторінки, Блог, Медіа, Шапка, Підвал) · Аналітика, and
+// Головна · Замовлення (Усі, Незавершені) · Товари (Категорії й бренди, Відгуки) · Клієнти
+// (Підписники, Повідомлення з сайту) · Маркетинг (Промокоди, Попапи) · Контент (Сторінки, Блог, Медіа, Шапка, Підвал) · Аналітика, and
 // Налаштування at the bottom (/admin/settings, where the technical tables live too). Counts for the badges: new
 // orders, buyers waiting in «Незавершені» (lib/checkout/drafts.server), reviews to moderate. Payload's own
 // NavWrapper and hamburger keep the collapsing and the phone drawer; Logout from @payloadcms/ui.
