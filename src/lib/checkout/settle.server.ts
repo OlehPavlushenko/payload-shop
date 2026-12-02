@@ -86,7 +86,7 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
         ['Сума', formatUAH(order.amount ?? 0)],
         ['Причина', String(data.reason ?? data.reasonCode ?? '')],
       ],
-      buttons: [['Відкрити «Повернення»', `${siteUrl()}/admin/recovery`]],
+      buttons: [['Відкрити «Незавершені»', `${siteUrl()}/admin/recovery`]],
       copy: ['Посилання для клієнта (оплатити ще раз або при отриманні)', `${siteUrl()}${thankYouPath(order)}`],
     })
   }

@@ -1,7 +1,7 @@
 // CheckoutDrafts: unfinished checkouts, so a buyer who typed their contacts isn't lost (like BioHarmony's draft
 // orders). The checkout page saves its form here once a phone or email is valid (lib/checkout/drafts.server,
 // POST /next/checkout/draft); «Передзвоніть мені» marks one as a callback; the order marks it «ordered». The
-// manager works with them in «Повернення» (/admin/recovery): call, send the resume link (/checkout?resume=…,
+// manager works with them in «Незавершені» (/admin/recovery): call, send the resume link (/checkout?resume=…,
 // the same cart and form), mark handled with the outcome. key = the page's id for this checkout, token = the
 // secret of the resume link. Admins only. Uses lib/attribution channels.
 import type { CollectionConfig, Endpoint } from 'payload'
@@ -29,7 +29,7 @@ export const OUTCOMES = [
   { value: 'other', label: 'Інше' },
 ]
 
-// POST /api/checkout-drafts/:id/handle { outcome, note, reopen? } — «Опрацьовано» in «Повернення» (admins only)
+// POST /api/checkout-drafts/:id/handle { outcome, note, reopen? } — «Опрацьовано» in «Незавершені» (admins only)
 const handle: Endpoint = {
   path: '/:id/handle',
   method: 'post',
@@ -58,7 +58,7 @@ export const CheckoutDrafts: CollectionConfig = {
   admin: {
     useAsTitle: 'phone',
     defaultColumns: ['phone', 'fullName', 'reason', 'state', 'subtotal', 'updatedAt'],
-    description: 'Працюйте з ними у «Повернення»: там дзвінок, посилання клієнту й позначка «Опрацьовано».',
+    description: 'Працюйте з ними у «Незавершені»: там дзвінок, посилання клієнту й позначка «Опрацьовано».',
   },
   fields: [
     { name: 'key', type: 'text', required: true, unique: true, index: true, admin: { readOnly: true } },

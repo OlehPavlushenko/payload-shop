@@ -93,8 +93,12 @@ Read this first; it is the hand-off.
   cancel with stock back, Nova Poshta ТТН: price, create, label PDF, tracking, delete) via /api/orders/:id/manage
   (collections/Orders/endpoints.ts, lib/checkout/novaposhta.server.ts). Sender branch: global «Оформлення замовлення».
   After adding admin components run `pnpm payload generate:importmap`.
-- Admin menu by jobs (src/plugins/adminLayout.ts, runs last): Продажі, Каталог, Маркетинг, Контент, Налаштування,
-  «Службове» (plugin tables); on top Огляд · Замовлення (new count) · Клієнти (components/admin/NavLinks).
+- Admin menu (admin.components.Nav = components/admin/ShopNav, Shopify-like, chosen by the user as «variant A»):
+  Головна · Замовлення (Усі, Незавершені, Звернення) · Товари (Категорії й бренди, Відгуки) · Клієнти (Підписники) ·
+  Маркетинг · Контент · Аналітика, Налаштування at the bottom (/admin/settings = components/admin/Settings, also the
+  technical tables under «Для розробника»). Home = views.dashboard (components/admin/Dashboard, no collection cards).
+  «Повернення» was renamed «Незавершені» (/admin/recovery). adminLayout.ts still sets groups/labels (used by search
+  and breadcrumbs). Payload folds the menu at ≤1440 px wide — shoot the admin at 1680.
   Orders list = components/admin/OrdersList (tabs, search, ТТН status, bulk confirm/ТТН/paid/labels via
   /api/orders/bulk and /api/orders/labels/pdf); /admin/customers = components/admin/Customers (buyers by phone).
 - Recovery: the checkout autosaves to CheckoutDrafts once a phone/email is valid (useCheckoutDraft →

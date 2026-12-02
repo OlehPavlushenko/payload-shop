@@ -1903,7 +1903,7 @@ export interface Redirect {
   createdAt: string;
 }
 /**
- * Працюйте з ними у «Повернення»: там дзвінок, посилання клієнту й позначка «Опрацьовано».
+ * Працюйте з ними у «Незавершені»: там дзвінок, посилання клієнту й позначка «Опрацьовано».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "checkout-drafts".

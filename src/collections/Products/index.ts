@@ -47,7 +47,12 @@ function tidy(fields: Field[]): Field[] {
         return {
           ...f,
           label: 'Ціна, ₴',
-          admin: { ...admin, condition: undefined, description: 'З варіантами тут найменша ціна («від …») — ставиться сама, коли зберігаєте варіанти.' },
+          admin: {
+            ...admin,
+            condition: undefined,
+            description: 'З варіантами тут найменша ціна («від …») — ставиться сама, коли зберігаєте варіанти.',
+            components: { ...(admin.components as object), Cell: '@/components/admin/PriceCell#PriceCell' },
+          },
         } as Field
       case 'inventory':
         return { ...f, label: 'Залишок, шт.', admin: { ...admin, description: 'Для товару без варіантів (у варіантів — свій залишок у таблиці).' } } as Field

@@ -1,0 +1,73 @@
+// «Налаштування» in the admin (/admin/settings, a custom view; the menu's bottom item): the shop's settings as
+// cards — checkout and delivery (carriers, payments, notifications, receipts), accounts, redirects, site forms,
+// my profile — and, folded below, «Для розробника»: the plugin's and the shop's technical tables (carts,
+// transactions, addresses, variant tables, checkout drafts, product stats, CSV imports and exports). Server
+// component in DefaultTemplate (the admin's frame); styles in ./index.scss.
+import { DefaultTemplate } from '@payloadcms/next/templates'
+import type { AdminViewServerProps } from 'payload'
+import React from 'react'
+
+import './index.scss'
+
+const C = '/admin/collections'
+
+const MAIN = [
+  { href: '/admin/globals/checkout-settings', title: 'Оформлення й доставка', text: 'Перевізники, способи оплати, безкоштовна доставка, сповіщення в Telegram, фіскальні чеки, реквізити.' },
+  { href: `${C}/users`, title: 'Акаунти', text: 'Адміністратори магазину й покупці з особистим кабінетом.' },
+  { href: `${C}/redirects`, title: 'Переадресації', text: 'Старі адреси сторінок → нові, щоб не губити відвідувачів і позиції в Google.' },
+  { href: `${C}/forms`, title: 'Форми сайту', text: '«Напишіть нам» та інші форми: поля, лист після відправки.' },
+  { href: '/admin/account', title: 'Мій профіль', text: 'Ваше ім’я, пошта, пароль, мова й тема адмінки.' },
+]
+
+const TECH = [
+  { href: `${C}/checkout-drafts`, title: 'Чернетки оформлень' },
+  { href: `${C}/product-stats`, title: 'Статистика товарів (по днях)' },
+  { href: `${C}/carts`, title: 'Кошики' },
+  { href: `${C}/transactions`, title: 'Транзакції' },
+  { href: `${C}/addresses`, title: 'Адреси' },
+  { href: `${C}/variants`, title: 'Варіанти товарів' },
+  { href: `${C}/variantTypes`, title: 'Типи варіантів' },
+  { href: `${C}/variantOptions`, title: 'Значення варіантів' },
+  { href: `${C}/imports`, title: 'Імпорти (CSV)' },
+  { href: `${C}/exports`, title: 'Експорти (CSV)' },
+]
+
+export async function Settings({ initPageResult, params, searchParams }: AdminViewServerProps) {
+  const { req, permissions, visibleEntities, locale } = initPageResult
+  return (
+    <DefaultTemplate
+      i18n={req.i18n}
+      locale={locale}
+      params={params}
+      payload={req.payload}
+      permissions={permissions}
+      req={req}
+      searchParams={searchParams}
+      user={req.user ?? undefined}
+      visibleEntities={visibleEntities}
+    >
+      <div className="shop-settings">
+        <h1>Налаштування</h1>
+        <div className="shop-settings__grid">
+          {MAIN.map((c) => (
+            <a className="shop-settings__card" href={c.href} key={c.href}>
+              <b>{c.title}</b>
+              <span>{c.text}</span>
+            </a>
+          ))}
+        </div>
+        <details className="shop-settings__tech">
+          <summary>Для розробника</summary>
+          <p>Службові таблиці магазину. Звичайно їх не відкривають — дані тут заповнюються самі.</p>
+          <div className="shop-settings__links">
+            {TECH.map((t) => (
+              <a href={t.href} key={t.href}>
+                {t.title}
+              </a>
+            ))}
+          </div>
+        </details>
+      </div>
+    </DefaultTemplate>
+  )
+}

@@ -1,4 +1,4 @@
-// The admin home (beforeDashboard, server component): what a shop manager needs every morning, from the orders
+// The admin home («Головна», admin.components.views.dashboard, server component): what a shop manager needs every morning, from the orders
 // and products in the database — first, while anything is missing, «Готовність до продажів» (SetupChecklist);
 // - «Потребує уваги»: new orders to call and confirm, declined card payments, bank transfers not received,
 //   confirmed orders without a waybill, parcels waiting at the branch, products running out; each opens the list;
@@ -142,7 +142,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
   const cityList = [...cities.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
 
   const tasks = [
-    { n: waiting, label: 'Повернення: не завершили оформлення', href: '/admin/recovery', tone: 'bad' },
+    { n: waiting, label: 'Незавершені: почали оформлення й не закінчили', href: '/admin/recovery', tone: 'bad' },
     { n: isNew, label: 'Нові — подзвонити й підтвердити', href: ordersLink({ '[status][equals]': 'processing' }), tone: 'warn' },
     { n: failed, label: 'Оплата карткою не пройшла', href: ordersLink({ '[paymentStatus][equals]': 'failed' }), tone: 'bad' },
     { n: bank, label: 'Чекають переказу на рахунок', href: ordersLink({ '[payment.type][equals]': 'bank', '[paymentStatus][equals]': 'pending' }), tone: 'warn' },
@@ -156,7 +156,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
     <div className="shop-dash">
       <header className="shop-dash__head">
         <div>
-          <h1>Огляд магазину</h1>
+          <h1>Головна</h1>
           <p className="shop-dash__sub">{urgent ? `${urgent} ${pluralUk(urgent, ['справа чекає', 'справи чекають', 'справ чекають'])} на вас` : 'Усе оброблено — нових справ немає'}</p>
         </div>
         <nav aria-label="Період" className="shop-dash__periods">

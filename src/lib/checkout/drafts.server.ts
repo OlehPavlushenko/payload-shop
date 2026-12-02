@@ -122,7 +122,7 @@ export async function requestCallback(payload: Payload, b: Body) {
       ['Товари', items],
       ['Сума', d.subtotal ? formatUAH(d.subtotal) : ''],
     ],
-    buttons: [['Відкрити «Повернення»', `${siteUrl()}/admin/recovery`]],
+    buttons: [['Відкрити «Незавершені»', `${siteUrl()}/admin/recovery`]],
     copy: ['Посилання для клієнта', resumeUrl(d.key, r.token)],
   })
   return { ok: true, token: r.token }
@@ -150,7 +150,7 @@ export async function markOrdered(payload: Payload, key: unknown, order: Order) 
   }
 }
 
-/** How many buyers wait in «Повернення»: open unfinished checkouts and unhandled declined cards (30 days). */
+/** How many buyers wait in «Незавершені»: open unfinished checkouts and unhandled declined cards (30 days). */
 export async function recoveryCount(payload: Payload) {
   const since = new Date(Date.now() - 30 * 86400_000).toISOString()
   const [d, o] = await Promise.all([

@@ -1,4 +1,4 @@
-// «Повернення клієнтів» in the admin (/admin/recovery, a custom view; like the BioHarmony dashboard's tab): the
+// «Незавершені замовлення» in the admin (/admin/recovery, a custom view; like the BioHarmony dashboard's tab): the
 // buyers who started a checkout but didn't finish, to call or send a link —
 // - unfinished checkouts (CheckoutDrafts): «Просить передзвонити», «Не підтвердив замовлення»;
 // - orders whose card was declined («Картка не пройшла») or not paid for over 30 minutes («Не завершив оплату»).
@@ -160,7 +160,7 @@ export async function Recovery({ initPageResult, params, searchParams }: AdminVi
     >
       <div className="orders-list recovery">
         <header className="orders-list__head">
-          <h1>Повернення клієнтів</h1>
+          <h1>Незавершені замовлення</h1>
           <p>Ті, хто почав оформлення, але не завершив: подзвоніть або надішліть посилання. За останні 30 днів.</p>
         </header>
 

@@ -1,5 +1,5 @@
-// The actions on one «Повернення» row (client): «Подзвонити» opens the call card — the number as a tel: link, Viber
-// and Telegram chats, a ready message to copy (with the buyer's link) — «Посилання клієнту» copies the link (the
+// The actions on one «Незавершені» row (client): «Подзвонити» opens the call card — the number as a tel: link, Viber
+// and Telegram chats, a ready message to copy (with the buyer's link) — «Посилання» copies the link (the
 // resume link for a checkout: the same cart and form; the order page for a declined card: pay again or cash on
 // delivery), «Опрацьовано» asks for the outcome and marks the row (POST /api/checkout-drafts/:id/handle or the
 // order's recoveryHandled); «Повернути в роботу» undoes it. Uses @payloadcms/ui toast and next/navigation.
@@ -76,12 +76,12 @@ export function RecoveryActions({ kind, docId, open, phone, firstName, items, li
 
   return (
     <div className="recovery__actions">
-      <button className="op-btn" onClick={() => setCard((c) => !c)} type="button">
+      <button className="op-btn op-btn--primary" onClick={() => setCard((c) => !c)} type="button">
         Подзвонити
       </button>
       {link && (
-        <button className="op-btn" onClick={() => copy(link, 'Посилання')} type="button">
-          Посилання клієнту
+        <button className="op-btn op-btn--ghost" onClick={() => copy(link, 'Посилання')} title="Скопіювати посилання, за яким клієнт продовжить оформлення" type="button">
+          Посилання
         </button>
       )}
       {closing ? (
@@ -98,8 +98,8 @@ export function RecoveryActions({ kind, docId, open, phone, firstName, items, li
           </button>
         </span>
       ) : (
-        <button className="op-btn op-btn--primary" onClick={() => setClosing(true)} type="button">
-          Опрацьовано
+        <button className="op-btn op-btn--ghost" onClick={() => setClosing(true)} type="button">
+          ✓ Опрацьовано
         </button>
       )}
 

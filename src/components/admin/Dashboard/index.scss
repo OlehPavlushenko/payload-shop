@@ -5,7 +5,7 @@
 .shop-dash {
   display: grid;
   gap: 16px;
-  margin-bottom: 32px;
+  padding: 32px var(--gutter-h) 60px;
 
   &__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
   &__head h1 { margin: 0; font-size: 28px; }

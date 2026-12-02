@@ -1,4 +1,4 @@
-// «Повернення» (Recovery, RecoveryActions) on top of the orders list styles (../OrdersList/index.scss).
+// «Незавершені» (Recovery, RecoveryActions) on top of the orders list styles (../OrdersList/index.scss).
 .recovery {
   tbody tr.is-static { cursor: default; }
   tbody tr.is-static:hover td { background: none; }
@@ -6,8 +6,8 @@
 
   &__wait { color: var(--theme-error-600) !important; font-weight: 600; }
   &__items { max-width: 340px; color: var(--theme-elevation-650); }
-  &__actions { display: grid; gap: 6px; justify-items: end; min-width: 180px; }
-  &__actions .op-btn { width: 100%; }
+  &__actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; max-width: 360px; margin-left: auto; }
+  &__actions .recovery__card { flex-basis: 100%; }
   &__close { display: grid; gap: 6px; width: 100%; }
   &__close select { height: 34px; border-radius: 6px; border: 1px solid var(--theme-elevation-200); background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); padding: 0 8px; }
   &__card {

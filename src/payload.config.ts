@@ -44,11 +44,12 @@ export default buildConfig({
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below and the import `BeforeLogin` statement on line 15.
       beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
-      // The shop's overview above the collection cards: what needs attention, numbers, latest orders (components/admin/Dashboard).
-      beforeDashboard: ['@/components/admin/Dashboard#Dashboard'],
-      // Огляд · Замовлення · Повернення (counts) · Клієнти above the grouped menu
-      beforeNavLinks: ['@/components/admin/NavLinks#NavLinks'],
+      // The shop's menu by jobs (Головна, Замовлення, Товари, Клієнти, Маркетинг, Контент, Аналітика, Налаштування)
+      Nav: '@/components/admin/ShopNav#ShopNav',
       views: {
+        // «Головна»: what needs attention, numbers, latest orders (instead of Payload's collection cards)
+        dashboard: { Component: '@/components/admin/Dashboard#Dashboard' },
+        settings: { Component: '@/components/admin/Settings#Settings', path: '/settings' },
         customers: { Component: '@/components/admin/Customers#Customers', path: '/customers' },
         recovery: { Component: '@/components/admin/Recovery#Recovery', path: '/recovery' },
         analytics: { Component: '@/components/admin/Analytics#Analytics', path: '/analytics' },

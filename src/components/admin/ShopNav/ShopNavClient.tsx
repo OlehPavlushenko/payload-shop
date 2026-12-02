@@ -1,0 +1,125 @@
+// The admin menu's links (client part of ./index): each section with an icon and a badge; the open section (the
+// current page is one of its places) shows its sub-links under it, the current one highlighted. Settings sits at
+// the bottom. Uses next/navigation (usePathname), next/link and lucide-react icons.
+'use client'
+
+import { BarChart3, FileText, House, Megaphone, Settings, ShoppingBag, Tag, Users, type LucideIcon } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import React from 'react'
+
+type Counts = { fresh: number; waiting: number; reviews: number }
+type Sub = { href: string; label: string; badge?: number }
+type Section = { href: string; label: string; icon: LucideIcon; badge?: number; subs?: Sub[]; also?: string[] }
+
+const C = '/admin/collections'
+const G = '/admin/globals'
+
+const sections = (c: Counts): Section[] => [
+  { href: '/admin', label: 'Головна', icon: House },
+  {
+    href: `${C}/orders`,
+    label: 'Замовлення',
+    icon: ShoppingBag,
+    badge: c.fresh,
+    subs: [
+      { href: `${C}/orders`, label: 'Усі замовлення' },
+      { href: '/admin/recovery', label: 'Незавершені', badge: c.waiting },
+      { href: `${C}/form-submissions`, label: 'Звернення з сайту' },
+    ],
+  },
+  {
+    href: `${C}/products`,
+    label: 'Товари',
+    icon: Tag,
+    badge: c.reviews,
+    subs: [
+      { href: `${C}/products`, label: 'Усі товари' },
+      { href: `${C}/categories`, label: 'Категорії й бренди' },
+      { href: `${C}/reviews`, label: 'Відгуки', badge: c.reviews },
+    ],
+  },
+  {
+    href: '/admin/customers',
+    label: 'Клієнти',
+    icon: Users,
+    subs: [
+      { href: '/admin/customers', label: 'Покупці' },
+      { href: `${C}/subscribers`, label: 'Підписники' },
+    ],
+  },
+  {
+    href: `${C}/discounts`,
+    label: 'Маркетинг',
+    icon: Megaphone,
+    subs: [
+      { href: `${C}/discounts`, label: 'Знижки й промокоди' },
+      { href: `${G}/promo`, label: 'Попапи, колесо, пошук' },
+    ],
+  },
+  {
+    href: `${C}/pages`,
+    label: 'Контент',
+    icon: FileText,
+    subs: [
+      { href: `${C}/pages`, label: 'Сторінки' },
+      { href: `${C}/posts`, label: 'Блог' },
+      { href: `${C}/media`, label: 'Медіа' },
+      { href: `${G}/header`, label: 'Шапка й меню' },
+      { href: `${G}/footer`, label: 'Підвал' },
+    ],
+  },
+  { href: '/admin/analytics', label: 'Аналітика', icon: BarChart3 },
+]
+
+// Settings: its page and every place it links to (the technical tables included)
+const SETTINGS = ['/admin/settings', `${G}/checkout-settings`, `${C}/users`, `${C}/redirects`, `${C}/forms`, `${C}/checkout-drafts`, `${C}/exports`, `${C}/imports`, `${C}/product-stats`, `${C}/carts`, `${C}/transactions`, `${C}/addresses`, `${C}/variants`, `${C}/variantTypes`, `${C}/variantOptions`, '/admin/account']
+
+const under = (path: string, href: string) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`))
+
+function Badge({ n, quiet }: { n?: number; quiet?: boolean }) {
+  if (!n) return null
+  return <b className={quiet ? 'shop-nav__count' : 'shop-nav__badge'}>{n}</b>
+}
+
+export function ShopNavClient({ counts }: { counts: Counts }) {
+  const path = usePathname()
+  const list = sections(counts)
+  const settingsOn = SETTINGS.some((h) => under(path, h))
+
+  return (
+    <div className="shop-nav__list">
+      {list.map((s) => {
+        const places = [s.href, ...(s.subs ?? []).map((x) => x.href)]
+        const open = !settingsOn && places.some((h) => under(path, h))
+        const Icon = s.icon
+        // The deepest sub that matches is the current one
+        const current = open ? (s.subs ?? []).filter((x) => under(path, x.href)).sort((a, b) => b.href.length - a.href.length)[0] : undefined
+        return (
+          <div className="shop-nav__section" key={s.href}>
+            <Link aria-current={open && !s.subs ? 'page' : undefined} className={`shop-nav__item${open ? ' is-open' : ''}`} href={s.href}>
+              <Icon aria-hidden size={18} strokeWidth={1.8} />
+              <span>{s.label}</span>
+              <Badge n={s.badge} quiet={s.label === 'Товари'} />
+            </Link>
+            {open && s.subs && (
+              <div className="shop-nav__subs">
+                {s.subs.map((x) => (
+                  <Link aria-current={current === x ? 'page' : undefined} className={`shop-nav__sub${current === x ? ' is-current' : ''}`} href={x.href} key={x.href}>
+                    <span>{x.label}</span>
+                    <Badge n={x.badge} quiet={x.href !== '/admin/recovery'} />
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )
+      })}
+      <div className="shop-nav__spacer" />
+      <Link aria-current={settingsOn ? 'page' : undefined} className={`shop-nav__item${settingsOn ? ' is-open' : ''}`} href="/admin/settings">
+        <Settings aria-hidden size={18} strokeWidth={1.8} />
+        <span>Налаштування</span>
+      </Link>
+    </div>
+  )
+}
