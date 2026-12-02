@@ -1,0 +1,67 @@
+<!-- The plan after the prototype: weak spots to fix before selling the shop to clients, features promised to the
+     user for later, and how updates reach clients' shops. Started 2026-12-02; tick items off with a date. -->
+
+# Roadmap and weak spots
+
+## Before the first real client (must)
+
+- [ ] **Database migrations instead of the dev push.** Today the dev server syncs the SQLite schema itself
+  (`push`). On clients' servers that is unsafe. Switch to `payload migrate:create` / `payload migrate` (files in
+  `src/migrations`, committed), run migrations on deploy, push only on the developer's machine.
+- [ ] **Postgres option** (`@payloadcms/db-postgres`): SQLite is fine for a small shop (up to ~2–3 thousand
+  products, a few orders a minute); bigger shops get Postgres. Same code, another adapter + a data move script.
+- [ ] **Backups**: nightly DB dump + media to another place (S3 / Backblaze), restore tested.
+- [ ] **Media on S3 + CDN** (`@payloadcms/storage-s3`), not on the VPS disk.
+- [ ] **Deploy kit**: Docker image or a one-command VPS script (Node, pm2/systemd, Caddy with HTTPS), `.env`
+  template, health check.
+- [ ] **Real keys and data**: rotate the shared secrets (Telegram bot, SMTP, Checkbox), real WayForPay and Nova
+  Poshta keys, the shop's bank details, remove the «Демо-магазин» notice, clean test orders №1001–1014 and other
+  test data.
+- [ ] **Smoke tests** (Playwright): home → category → filter → product → cart → checkout (cash on delivery) →
+  thank-you → order in the admin → waybill. Run before every update.
+
+## Weak spots vs Horoshop / Prom / WooCommerce
+
+- [ ] **Marketplace feeds**: Rozetka (XML), Prom (YML/XML), Google Merchant (RSS), Facebook/Instagram catalog,
+  Hotline/Price.ua. One `/feeds/<name>.xml` route per format from products + categories mapping in the admin.
+- [ ] **Imports from suppliers**: XML/CSV/YML feed by schedule → prices and stock (and new products as drafts).
+- [ ] **Dropshipping**: (a) the shop sells a supplier's goods — orders marked for the supplier, the waybill with
+  the supplier as sender; (b) the shop is the supplier — partner accounts, drop prices, a feed for droppers,
+  their orders and payouts.
+- [ ] **Big catalogues**: filter counts on the server (SQL group by) instead of the compact list in the browser
+  when a category has thousands of products; a search engine (Meilisearch / Typesense) past ~10 thousand.
+- [ ] **SMS** for buyers without Telegram (SendPulse SMS: paid package + alpha name).
+- [ ] **Multi-language storefront** (uk + en/pl) if a client sells abroad: Payload localization.
+- [ ] **Roles**: manager (orders only), content editor, owner — today every admin can do everything.
+- [ ] **ecommerce plugin is beta**: watch its releases; our order fields and checkout are our own, the plugin
+  mainly gives products/variants/carts.
+
+## Promised features (the user's ideas)
+
+- [ ] Filters: horizontal layout («рядок зверху»), the same groups and setup; layout switch in «Фільтри каталогу».
+- [ ] Filters: colour swatches and size/volume chips from product variants (for clothes / cosmetics shops).
+- [ ] Blog: reading progress bar on articles.
+- [ ] Cart: progress «до безкоштовної доставки» exists in the drawer — check it on checkout and the product page.
+- [ ] Admin: shop logo on login and in the header (in progress 2026-12-02), CheckoutSettings split into tabs
+  (Доставка · Оплата · Сповіщення · Чеки), a tidier category form.
+- [ ] Account pages, login / register still look like the template.
+
+## How updates work (several clients, each on their own VPS)
+
+- The shop is **our product in one git repository**. Payload, Next and plugins are **npm dependencies** pinned to
+  exact versions in `package.json`; we never edit `node_modules`. Everything custom is our code (collections,
+  hooks, admin components, storefront), built on Payload's public extension points — so a Payload update doesn't
+  overwrite it.
+- **What can break on a Payload/Next update**: things we use that are close to Payload internals — the admin menu
+  (`NavWrapper`, `NavHamburger` from `@payloadcms/next/client`), CSS overrides of admin class names
+  (`custom.scss`), the beta ecommerce plugin's fields and hooks. These are few and listed here; check them first.
+- **Our update cycle**: bump versions on a branch → `pnpm install` → `payload generate:types` +
+  `generate:importmap` → `payload migrate:create` if the schema changed → typecheck → smoke tests → screenshots of
+  the main pages → merge → tag a release (e.g. `v1.4.0`) with notes.
+- **Rolling out to a client**: on their VPS `git pull` the tag (or pull the Docker image) → backup → `pnpm install
+  --frozen-lockfile` → `payload migrate` → build → restart. One script, so it is the same for every client.
+- **Client differences live in data, not code**: logo, colours, menus, texts, filters, delivery/payment settings,
+  keys — globals, collections and `.env`. A client that needs custom code gets it as a plugin/folder or a branch,
+  so the common code still updates cleanly.
+- **Versions**: patch updates monthly (security), Payload minor versions after a week of others using them,
+  majors (Payload 4, Next 17) planned as a project.

@@ -68,6 +68,8 @@ Read this first; it is the hand-off.
 
 ## Progress
 
+- Plan after the prototype, weak spots and how updates reach clients: docs/ROADMAP.md (keep it ticked).
+
 - Step 1 done: UAH (`src/lib/currency.ts`), admin + storefront in Ukrainian, countries with UA first (`src/lib/countries.ts`).
 - Step 2 done (catalog): `pnpm shopify:export` → `data/shopify-export.json` (git-ignored), `pnpm shopify:import` (re-runnable,
   clears the catalog, reuses downloaded images). BioHarmony: 63 products, 16 variants, 25 categories.
