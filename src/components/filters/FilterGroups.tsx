@@ -55,10 +55,10 @@ const ICONS: Record<string, LucideIcon> = {
 }
 
 /** One option as the UI sees it. */
-export type Opt = { value: string; label: string; count: number; chosen: boolean; image?: string }
+export type Opt = { value: string; label: string; count: number; chosen: boolean; image?: string; swatch?: string }
 
 /** Options worth listing: chosen, or with products now; zeros greyed (or hidden); options that change nothing hide. */
-export function shownOptions(options: Option[], counts: Map<string, number>, base: Map<string, number>, chosen: string[], total: number, zero: 'grey' | 'hide') {
+export function shownOptions(options: (Option & { swatch?: string })[], counts: Map<string, number>, base: Map<string, number>, chosen: string[], total: number, zero: 'grey' | 'hide') {
   const out: Opt[] = []
   for (const o of options) {
     const isChosen = chosen.includes(o.value)
@@ -66,7 +66,7 @@ export function shownOptions(options: Option[], counts: Map<string, number>, bas
     const count = counts.get(o.value) ?? 0
     if (!isChosen && count === 0 && zero === 'hide') continue
     if (!isChosen && !chosen.length && count >= total && total > 0) continue // would change nothing
-    out.push({ value: o.value, label: o.label, count, chosen: isChosen, image: o.image })
+    out.push({ value: o.value, label: o.label, count, chosen: isChosen, image: o.image, swatch: o.swatch })
   }
   // A group where nothing can be picked and nothing is picked: hide it
   return out.some((o) => o.chosen || o.count > 0) ? out : []
@@ -79,7 +79,9 @@ export function ListGroupView({ cfg, opts, onToggle, chosenCount }: { cfg: Filte
   const searchable = opts.length >= 10 && cfg.display !== 'tiles'
   const list = q ? opts.filter((o) => o.label.toLowerCase().includes(q.toLowerCase())) : opts
   const items = list.map((o) =>
-    cfg.display === 'chips' ? (
+    cfg.display === 'swatches' ? (
+      <SwatchOpt key={o.value} o={o} onToggle={onToggle} />
+    ) : cfg.display === 'chips' ? (
       <ChipOpt key={o.value} o={o} onToggle={onToggle} />
     ) : cfg.display === 'tiles' ? (
       <TileOpt key={o.value} o={o} onToggle={onToggle} source={cfg.source} />
@@ -106,7 +108,7 @@ export function ListGroupView({ cfg, opts, onToggle, chosenCount }: { cfg: Filte
         <Fold
           initial={q ? 99 : cfg.initial}
           items={items}
-          layout={cfg.display === 'chips' ? 'chips' : cfg.display === 'tiles' ? 'tiles' : 'rows'}
+          layout={cfg.display === 'chips' ? 'chips' : cfg.display === 'tiles' ? 'tiles' : cfg.display === 'swatches' ? 'swatches' : 'rows'}
         />
       ) : (
         <p className="py-1 text-sm text-muted-foreground">Нічого не знайшли</p>
@@ -131,6 +133,32 @@ function ChipOpt({ o, onToggle }: { o: Opt; onToggle: (v: string) => void }) {
     >
       {o.label}
       <span className={cn('text-[11px] tabular-nums', o.chosen ? 'opacity-70' : 'text-muted-foreground')}>{o.count}</span>
+    </button>
+  )
+}
+
+// A colour circle with its name and count under it; the chosen one gets an accent ring
+function SwatchOpt({ o, onToggle }: { o: Opt; onToggle: (v: string) => void }) {
+  const off = !o.chosen && o.count === 0
+  return (
+    <button
+      aria-label={`${o.label}, ${o.count}`}
+      aria-pressed={o.chosen}
+      className={cn('group flex flex-col items-center gap-1.5 text-center text-[12px] leading-tight text-foreground', off && 'pointer-events-none opacity-40')}
+      disabled={off}
+      onClick={() => onToggle(o.value)}
+      title={o.label}
+      type="button"
+    >
+      <span
+        className={cn(
+          'size-8 rounded-full border border-black/10 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.4)] transition-shadow',
+          o.chosen ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : 'group-hover:ring-2 group-hover:ring-border group-hover:ring-offset-2 group-hover:ring-offset-background',
+        )}
+        style={{ background: o.swatch ?? 'linear-gradient(135deg, #eee 50%, #bbb 50%)' }}
+      />
+      <span className={cn('max-w-full truncate', o.chosen && 'font-semibold text-heading')}>{o.label}</span>
+      <span className="text-[11px] text-muted-foreground tabular-nums">{o.count}</span>
     </button>
   )
 }
@@ -258,7 +286,7 @@ export function Group({ title, count, collapsed, children }: { title: string; co
   )
 }
 
-export function Fold({ items, initial = 6, layout = 'rows' }: { items: React.ReactNode[]; initial?: number; layout?: 'rows' | 'chips' | 'tiles' }) {
+export function Fold({ items, initial = 6, layout = 'rows' }: { items: React.ReactNode[]; initial?: number; layout?: 'rows' | 'chips' | 'tiles' | 'swatches' }) {
   const [all, setAll] = useState(false)
   const extra = items.length - initial
   const shown = all || extra <= 1 ? items : items.slice(0, initial)
@@ -271,7 +299,7 @@ export function Fold({ items, initial = 6, layout = 'rows' }: { items: React.Rea
           ))}
         </ul>
       ) : (
-        <div className={layout === 'tiles' ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-1.5'}>{shown}</div>
+        <div className={layout === 'tiles' ? 'grid grid-cols-2 gap-2' : layout === 'swatches' ? 'grid grid-cols-4 gap-x-1 gap-y-3' : 'flex flex-wrap gap-1.5'}>{shown}</div>
       )}
       {extra > 1 && (
         <button className="mt-2 text-[13px] font-medium text-primary underline-offset-4 hover:underline" onClick={() => setAll(!all)} type="button">

@@ -656,6 +656,10 @@ export interface VariantOption {
    * should be defaulted or dynamic based on label
    */
   value: string;
+  /**
+   * HEX-колір кружечка у фільтрах. Порожньо — за назвою (Чорний, Білий, Синій…).
+   */
+  swatch?: string | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -3763,6 +3767,7 @@ export interface VariantOptionsSelect<T extends boolean = true> {
   variantType?: T;
   label?: T;
   value?: T;
+  swatch?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -4160,12 +4165,17 @@ export interface CatalogFilter {
    */
   groups?:
     | {
-        source: 'price' | 'stock' | 'sale' | 'rating' | 'brand' | 'category' | 'purpose' | 'form' | 'features';
+        source:
+          'price' | 'stock' | 'sale' | 'rating' | 'brand' | 'category' | 'purpose' | 'form' | 'features' | 'variant';
         /**
          * Ціна — завжди повзунок; наявність і знижки — перемикач або чекбокс; рейтинг — зірки. Невідповідний вигляд замінюється на перший можливий.
          */
-        display?: ('checkbox' | 'chips' | 'tiles' | 'toggle' | 'stars' | 'slider') | null;
+        display?: ('checkbox' | 'chips' | 'tiles' | 'toggle' | 'stars' | 'slider' | 'swatches') | null;
         label?: string | null;
+        /**
+         * Колір, Розмір, Обʼєм… — з «Типів варіантів» товарів.
+         */
+        variantType?: string | null;
         /**
          * Решта — під «Показати ще».
          */
@@ -4457,6 +4467,7 @@ export interface CatalogFiltersSelect<T extends boolean = true> {
         source?: T;
         display?: T;
         label?: T;
+        variantType?: T;
         initial?: T;
         collapsed?: T;
         quick?: T;

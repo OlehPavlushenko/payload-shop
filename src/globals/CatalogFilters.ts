@@ -50,6 +50,16 @@ export const CatalogFilters: GlobalConfig = {
           ],
         },
         {
+          name: 'variantType',
+          type: 'text',
+          label: 'Тип варіанта',
+          admin: {
+            condition: (_, sibling) => sibling?.source === 'variant',
+            description: 'Колір, Розмір, Обʼєм… — з «Типів варіантів» товарів.',
+            components: { Field: '@/components/admin/VariantTypeSelect#VariantTypeSelect' },
+          },
+        },
+        {
           type: 'row',
           fields: [
             { name: 'initial', type: 'number', label: 'Показати спершу', defaultValue: 6, min: 2, max: 30, admin: { width: '25%', description: 'Решта — під «Показати ще».' } },

@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { sorting } from '@/lib/constants'
 import { brandLogos } from '@/lib/brandLogos.server'
 import { resolveFilterConfig } from '@/lib/filterConfig'
+import { productsWithOptions, variantFacets, variantTypesOf } from '@/lib/variantFacets.server'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import { getCategoryTree } from '@/lib/categoryTree'
 import { pluralUk } from '@/lib/plural'
@@ -115,12 +116,13 @@ export default async function SearchPage({ searchParams }: Props) {
     // Brand and category choices as product ids (two conditions on «categories» would share one SQL join)
     const slugsOf = (p: (typeof all)[number]) => (p.categories ?? []).map((c) => (c && typeof c === 'object' ? (c as Category).slug : ''))
     const brandProductIds = all.filter((p) => slugsOf(p).some((x) => selection.brand.includes(x))).map((p) => p.id)
+    const variants = await variantFacets(payload, all.filter((p) => p.enableVariants).map((p) => p.id))
     const categoryProductIds = all.filter((p) => slugsOf(p).some((x) => chosen.includes(x))).map((p) => p.id)
 
     const where: Where = {
       and: [
         baseWhere,
-        ...filtersWhere(selection, brandProductIds),
+        ...filtersWhere(selection, brandProductIds, productsWithOptions(variants.byProduct, selection.opt)),
         ...(chosen.length ? [{ id: { in: categoryProductIds.length ? categoryProductIds : [-1] } }] : []),
       ],
     }
@@ -140,6 +142,7 @@ export default async function SearchPage({ searchParams }: Props) {
     const facetProducts: FacetProduct[] = all.map((p) => {
       const cats = (p.categories ?? []).filter((c): c is Category => !!c && typeof c === 'object')
       return {
+        opts: variants.byProduct.get(p.id) ?? [],
         form: p.form ?? null,
         purpose: (p.purpose ?? []) as string[],
         features: (p.features ?? []) as string[],
@@ -157,7 +160,8 @@ export default async function SearchPage({ searchParams }: Props) {
       brands: [...counts.values()].filter((c) => isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title, image: logos.get(c.slug) })),
       categories: [...counts.values()].filter((c) => !isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title })),
       noun: ['результат', 'результати', 'результатів'],
-      config: resolveFilterConfig(await getCachedGlobal('catalog-filters', 0)()),
+      config: resolveFilterConfig(await getCachedGlobal('catalog-filters', 0)(), variantTypesOf(variants.options)),
+      variantOptions: variants.options,
     }
     const pageHref = (n: number) => {
       const next = new URLSearchParams()

@@ -3,7 +3,7 @@
 // plus brand (brand categories), price range, availability, «зі знижкою» (an old price) and rating; the search
 // page adds its own «Категорія» (?category=, kept in the selection but filtered by the page itself). One place
 // defines the options and labels, reads them from the URL
-// (?form=capsules&purpose=immunity&purpose=detox&brand=biox&min=200&max=900&stock=1&sale=1&rating=4),
+// (?form=capsules&purpose=immunity&purpose=detox&brand=biox&min=200&max=900&stock=1&sale=1&rating=4&opt=kolir:chornyi),
 // builds the Payload `where`, and counts how many products each option would show (facet counts).
 // Plain TypeScript; used by src/collections/Products (field options), scripts/import-shopify.ts (auto-fill)
 // and the storefront filter UI.
@@ -131,6 +131,8 @@ export type FilterSelection = {
   rating?: number
   /** Search page only: non-brand category slugs (the catalog has the category in its path). */
   category: string[]
+  /** Variant option values «type:value» (?opt=kolir:chornyi): OR within a type, AND across types. */
+  opt: string[]
 }
 
 type Params = Record<string, string | string[] | undefined>
@@ -154,6 +156,7 @@ export function readFilters(params: Params): FilterSelection {
     sale: params.sale === '1',
     rating: params.rating === '4' ? 4 : params.rating === '3' ? 3 : undefined,
     category: [],
+    opt: many(params.opt).filter((o) => /^[a-z0-9-]{1,60}:[a-z0-9-]{1,80}$/.test(o)),
   }
 }
 
@@ -163,6 +166,7 @@ export const activeFilterCount = (s: FilterSelection) =>
   s.features.length +
   s.brand.length +
   s.category.length +
+  s.opt.length +
   (s.min != null || s.max != null ? 1 : 0) +
   (s.inStock ? 1 : 0) +
   (s.sale ? 1 : 0) +
@@ -176,7 +180,7 @@ export const activeFilterCount = (s: FilterSelection) =>
  * join in Payload's SQL (no row is both ids → nothing found), so the caller resolves the brand choice to
  * product ids from its product list (brandProductIds: the products having any chosen brand).
  */
-export function filtersWhere(s: FilterSelection, brandProductIds: number[]): Where[] {
+export function filtersWhere(s: FilterSelection, brandProductIds: number[], optProductIds: number[] = []): Where[] {
   const and: Where[] = []
   if (s.form.length) and.push({ form: { in: s.form } })
   if (s.purpose.length) and.push({ or: s.purpose.map((p) => ({ purpose: { contains: p } })) })
@@ -188,6 +192,8 @@ export function filtersWhere(s: FilterSelection, brandProductIds: number[]): Whe
   // The old price is set only while a product is discounted (the card shows it crossed out when it is higher)
   if (s.sale) and.push({ compareAtPriceInUAH: { greater_than: 0 } })
   if (s.rating) and.push({ ratingAvg: { greater_than_equal: s.rating } })
+  // Variant choices are resolved by the page to product ids (lib/variantFacets), like brands
+  if (s.opt.length) and.push({ id: { in: optProductIds.length ? optProductIds : [-1] } })
   return and
 }
 

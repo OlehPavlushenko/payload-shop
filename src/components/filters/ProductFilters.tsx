@@ -36,6 +36,7 @@ import {
 import { cn } from '@/utilities/cn'
 
 import { DEFAULT_FILTERS, type FilterConfig } from '@/lib/filterConfig'
+import type { VariantOpt } from '@/lib/variantFacets.server'
 
 import { CheckRow, Group, ListGroupView, PriceGroup, shownOptions, StarsGroup, SwitchRow, type ListGroup } from './FilterGroups'
 import { pricePresets } from './PriceRange'
@@ -52,6 +53,8 @@ export type FacetProduct = {
   available: boolean
   sale: boolean
   rating: number
+  /** Variant option values «type:value» this product has in stock. */
+  opts: string[]
 }
 
 export type FiltersData = {
@@ -65,14 +68,17 @@ export type FiltersData = {
   noun?: [string, string, string]
   /** The manager's setup (Налаштування → Фільтри каталогу); defaults without it. */
   config?: FilterConfig
+  /** Variant option values found among these products (lib/variantFacets). */
+  variantOptions?: VariantOpt[]
 }
 
 type Sel = FilterSelection
-const EMPTY: Sel = { form: [], purpose: [], features: [], brand: [], category: [], inStock: false, sale: false }
-const KEYS = ['form', 'purpose', 'features', 'brand', 'category', 'min', 'max', 'stock', 'sale', 'rating', 'page']
+const EMPTY: Sel = { form: [], purpose: [], features: [], brand: [], category: [], opt: [], inStock: false, sale: false }
+const KEYS = ['form', 'purpose', 'features', 'brand', 'category', 'opt', 'min', 'max', 'stock', 'sale', 'rating', 'page']
 const NOUN: [string, string, string] = ['товар', 'товари', 'товарів']
 
-type Skip = ListGroup | 'price' | 'stock' | 'sale' | 'rating'
+type Skip = ListGroup | 'price' | 'stock' | 'sale' | 'rating' | `opt:${string}`
+const typeOf = (o: string) => o.slice(0, o.indexOf(':'))
 function matches(p: FacetProduct, s: Sel, skip?: Skip) {
   if (skip !== 'form' && s.form.length && !(p.form && s.form.includes(p.form))) return false
   if (skip !== 'purpose' && s.purpose.length && !s.purpose.some((v) => p.purpose.includes(v))) return false
@@ -84,6 +90,13 @@ function matches(p: FacetProduct, s: Sel, skip?: Skip) {
   if (skip !== 'stock' && s.inStock && !p.available) return false
   if (skip !== 'sale' && s.sale && !p.sale) return false
   if (skip !== 'rating' && s.rating && p.rating < s.rating) return false
+  // Variants: within a type any chosen value, every chosen type
+  if (s.opt.length) {
+    for (const t of new Set(s.opt.map(typeOf))) {
+      if (skip === `opt:${t}`) continue
+      if (!s.opt.some((o) => typeOf(o) === t && p.opts.includes(o))) return false
+    }
+  }
   return true
 }
 
@@ -99,7 +112,7 @@ function selectionFrom(params: URLSearchParams, withCategory: boolean): Sel {
 function toQuery(base: URLSearchParams, s: Sel) {
   const next = new URLSearchParams(base.toString())
   for (const k of KEYS) next.delete(k)
-  for (const g of ['brand', 'category', 'form', 'purpose', 'features'] as const) for (const v of s[g]) next.append(g, v)
+  for (const g of ['brand', 'category', 'form', 'purpose', 'features', 'opt'] as const) for (const v of s[g]) next.append(g, v)
   if (s.min != null) next.set('min', String(s.min))
   if (s.max != null) next.set('max', String(s.max))
   if (s.inStock) next.set('stock', '1')
@@ -177,6 +190,17 @@ function useCounts(products: FacetProduct[], s: Sel) {
         features: baseTally((p) => p.features),
       },
       prices: priced,
+      // Per variant type: how many products each value would leave (against every other choice)
+      variant: (type: string) => {
+        const m = new Map<string, number>()
+        for (const p of products) if (matches(p, s, `opt:${type}`)) for (const o of p.opts) if (typeOf(o) === type) m.set(o.slice(type.length + 1), (m.get(o.slice(type.length + 1)) ?? 0) + 1)
+        return m
+      },
+      variantBase: (type: string) => {
+        const m = new Map<string, number>()
+        for (const p of products) for (const o of p.opts) if (typeOf(o) === type) m.set(o.slice(type.length + 1), (m.get(o.slice(type.length + 1)) ?? 0) + 1)
+        return m
+      },
       allPrices: products.map((p) => p.price).filter((v): v is number => v != null),
       anyRated: products.some((p) => p.rating > 0),
       floor: all.length ? Math.floor(Math.min(...all)) : 0,
@@ -202,6 +226,7 @@ function chipsOf(s: Sel, data: FiltersData): Chip[] {
     ...s.form.map((v) => ({ key: `f-${v}`, label: name(FORM_OPTIONS, v), next: drop('form', v) })),
     ...s.purpose.map((v) => ({ key: `p-${v}`, label: name(PURPOSE_OPTIONS, v), next: drop('purpose', v) })),
     ...s.features.map((v) => ({ key: `x-${v}`, label: name(FEATURE_OPTIONS, v), next: drop('features', v) })),
+    ...s.opt.map((v) => ({ key: `o-${v}`, label: data.variantOptions?.find((o) => `${o.type}:${o.value}` === v)?.label ?? v.split(':')[1], next: { ...s, opt: s.opt.filter((x) => x !== v) } })),
   ]
 }
 
@@ -283,6 +308,16 @@ function Panel({ s, set, data }: { s: Sel; set: (s: Sel) => void; data: FiltersD
       out.push(<PriceGroup cfg={g} ceil={c.ceil} floor={c.floor} key="price" prices={c.prices} s={s} set={set} />)
     } else if (g.source === 'rating') {
       if (c.anyRated) out.push(<StarsGroup cfg={g} counts={{ r4: c.rating4, r3: c.rating3 }} key="rating" s={s} set={set} />)
+    } else if (g.source === 'variant' && g.variantType) {
+      const type = g.variantType
+      const options = (data.variantOptions ?? []).filter((o) => o.type === type).map((o) => ({ value: o.value, label: o.label, swatch: o.swatch }))
+      const chosen = s.opt.filter((o) => typeOf(o) === type).map((o) => o.slice(type.length + 1))
+      const opts = shownOptions(options, c.variant(type), c.variantBase(type), chosen, c.total, config.zero)
+      const flip = (v: string) => {
+        const key = `${type}:${v}`
+        set({ ...s, opt: s.opt.includes(key) ? s.opt.filter((x) => x !== key) : [...s.opt, key] })
+      }
+      out.push(<ListGroupView cfg={g} chosenCount={chosen.length} key={`variant:${type}`} onToggle={flip} opts={opts} />)
     } else if (isList(g.source)) {
       const src = g.source
       const options = OPTIONS[src](data)

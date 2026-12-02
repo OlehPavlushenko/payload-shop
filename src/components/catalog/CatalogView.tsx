@@ -31,6 +31,7 @@ import { ProductCard } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
 import { getCategoryTree } from '@/lib/categoryTree'
 import { brandLogos } from '@/lib/brandLogos.server'
+import { productsWithOptions, variantFacets, variantTypesOf } from '@/lib/variantFacets.server'
 import { resolveFilterConfig } from '@/lib/filterConfig'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -101,7 +102,10 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
     getCachedGlobal('catalog-filters', 0)(),
   ])
   const brandSlugById = new Map(brandDocs.map((b) => [b.id, b.slug]))
+  // Colours, sizes… of the products' variants in stock (lib/variantFacets)
+  const variants = await variantFacets(payload, scope.filter((p) => p.enableVariants).map((p) => p.id))
   const facetProducts: FacetProduct[] = scope.map((p) => ({
+    opts: variants.byProduct.get(p.id) ?? [],
     form: p.form ?? null,
     purpose: (p.purpose ?? []) as string[],
     features: (p.features ?? []) as string[],
@@ -118,7 +122,7 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
   const brandOptions = brandDocs.map((b) => ({ value: b.slug, label: b.title, image: logos.get(b.slug ?? '') }))
   const filtering = activeFilterCount(selection) > 0
   const brandProductIds = scope.filter((_, i) => facetProducts[i].brands.some((b) => selection.brand.includes(b))).map((p) => p.id)
-  const where: Where = { and: [...base, ...filtersWhere(selection, brandProductIds)] }
+  const where: Where = { and: [...base, ...filtersWhere(selection, brandProductIds, productsWithOptions(variants.byProduct, selection.opt))] }
 
   const cardSelect = {
       title: true,
@@ -218,7 +222,7 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
         <div className="container">
           {scope.length > 0 ? (
             <CatalogResults
-              filters={{ products: facetProducts, brands: brandOptions, hideBrand: isBrandPage, config: resolveFilterConfig(filterSetup) }}
+              filters={{ products: facetProducts, brands: brandOptions, hideBrand: isBrandPage, config: resolveFilterConfig(filterSetup, variantTypesOf(variants.options)), variantOptions: variants.options }}
               total={total}
               more={
                 shown < total ? (

@@ -154,6 +154,19 @@ export const plugins: Plugin[] = [
     products: {
       productsCollectionOverride: ProductsCollection,
       variants: {
+        // A colour for the filters' swatches on each option (lib/variantFacets guesses it from the label otherwise)
+        variantOptionsCollectionOverride: ({ defaultCollection }) => ({
+          ...defaultCollection,
+          fields: [
+            ...defaultCollection.fields,
+            {
+              name: 'swatch',
+              type: 'text',
+              label: 'Колір для фільтра',
+              admin: { placeholder: '#1d1d1b', description: 'HEX-колір кружечка у фільтрах. Порожньо — за назвою (Чорний, Білий, Синій…).' },
+            },
+          ],
+        }),
         // Old (compare-at) price and SKU on each variant, like Shopify.
         variantsCollectionOverride: ({ defaultCollection }) => ({
           ...defaultCollection,
