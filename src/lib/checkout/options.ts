@@ -123,3 +123,24 @@ export function deliveryLine(f: Pick<CheckoutForm, 'carrier' | 'method' | 'city'
   if (f.carrier === 'ukrposhta') return `${carrier}: ${f.city}, відділення ${f.zip}`
   return `${carrier}, ${METHODS[f.method].toLowerCase()}: ${f.city}, ${f.point}`
 }
+
+// ── The order's way through the shop (the order's status; the plugin's values kept) ──
+export const ORDER_STAGES = [
+  { value: 'processing', label: 'Нове', hint: 'Подзвонити й підтвердити' },
+  { value: 'confirmed', label: 'Підтверджене', hint: 'Зібрати й створити ТТН' },
+  { value: 'shipped', label: 'Відправлене', hint: 'Їде до покупця' },
+  { value: 'completed', label: 'Отримане', hint: 'Покупець забрав' },
+  { value: 'cancelled', label: 'Скасоване', hint: '' },
+  { value: 'refunded', label: 'Повернене', hint: '' },
+] as const
+export type OrderStage = (typeof ORDER_STAGES)[number]['value']
+export const stageLabel = (v?: string | null) => ORDER_STAGES.find((s) => s.value === v)?.label ?? v ?? ''
+
+export const CANCEL_REASONS = [
+  { value: 'customer', label: 'Покупець передумав' },
+  { value: 'no-answer', label: 'Не відповідає' },
+  { value: 'declined', label: 'Оплата не пройшла' },
+  { value: 'inventory', label: 'Немає в наявності' },
+  { value: 'refused', label: 'Не забрав посилку' },
+  { value: 'other', label: 'Інше' },
+]

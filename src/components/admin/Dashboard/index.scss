@@ -1,0 +1,83 @@
+// Admin home (Dashboard) styles on Payload's admin tokens, so light and dark themes both work. The badges come
+// from ../OrderPanel/index.scss.
+@import '../OrderPanel/index.scss';
+
+.shop-dash {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 32px;
+
+  &__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  &__head h1 { margin: 0; font-size: 28px; }
+  &__sub { margin: 4px 0 0; color: var(--theme-elevation-500); }
+
+  &__periods {
+    display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--theme-elevation-100);
+    a { padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--theme-elevation-650); text-decoration: none; }
+    a[aria-current] { background: var(--theme-elevation-0); color: var(--theme-text); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+  }
+
+  &__tasks { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  &__task {
+    display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 10px;
+    border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-0); color: var(--theme-text); text-decoration: none;
+    b { font-size: 26px; line-height: 1; min-width: 1.2em; }
+    span { font-size: 13px; line-height: 1.35; display: grid; gap: 4px; }
+    small { color: var(--theme-elevation-600); }
+    small a { color: inherit; }
+    &:is(a):hover { border-color: var(--theme-elevation-400); }
+    &.is-warn { border-color: var(--theme-warning-250); background: var(--theme-warning-50); b { color: var(--theme-warning-650); } }
+    &.is-bad { border-color: var(--theme-error-250); background: var(--theme-error-50); b { color: var(--theme-error-600); } }
+    &.is-zero { opacity: 0.6; }
+    &--stock { grid-column: span 2; @media (max-width: 700px) { grid-column: auto; } }
+  }
+
+  &__kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  &__kpi {
+    display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; background: var(--theme-elevation-50);
+    span { font-size: 13px; color: var(--theme-elevation-500); }
+    b { font-size: 24px; }
+    small { font-size: 12px; color: var(--theme-elevation-500); }
+    small.is-up { color: var(--theme-success-600); }
+    small.is-down { color: var(--theme-error-600); }
+  }
+
+  &__row { display: grid; gap: 16px; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); @media (max-width: 1000px) { grid-template-columns: 1fr; } }
+  &__card {
+    padding: 16px 18px; border-radius: 10px; border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-0); min-width: 0;
+    h2 { margin: 0 0 12px; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    h2 span { font-weight: 400; font-size: 12px; color: var(--theme-elevation-500); margin-right: auto; }
+    h2 a { font-size: 13px; font-weight: 400; color: var(--theme-success-600); }
+  }
+  &__chart svg {
+    width: 100%; height: 180px; display: block;
+    rect { fill: var(--theme-success-500); }
+    polyline { stroke: var(--theme-elevation-400); stroke-width: 1.5; }
+  }
+  &__axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--theme-elevation-500); margin-top: 6px; }
+
+  &__list {
+    margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13px;
+    li { display: flex; justify-content: space-between; gap: 12px; }
+    span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    b { white-space: nowrap; }
+  }
+  &__bars {
+    margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13px;
+    li { display: grid; grid-template-columns: 150px 1fr 28px; gap: 8px; align-items: center; }
+    i { height: 8px; border-radius: 4px; background: var(--theme-success-500); min-width: 4px; }
+    b { text-align: right; }
+  }
+
+  &__recent table {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+    td { padding: 8px 6px; border-top: 1px solid var(--theme-elevation-100); white-space: nowrap; }
+    tr:first-child td { border-top: 0; }
+    td:nth-child(2) { white-space: normal; }
+    a { color: var(--theme-success-600); font-weight: 600; }
+  }
+  &__recent { overflow-x: auto; }
+  &__num { text-align: right; font-weight: 600; }
+  &__muted { color: var(--theme-elevation-500); }
+  &__empty { margin: 0; color: var(--theme-elevation-500); font-size: 13px; }
+}

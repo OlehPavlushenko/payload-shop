@@ -1,0 +1,183 @@
+// Nova Poshta for the admin (server only; ported from bioharmony/api/services/novaposhta.js): the waybill (ТТН)
+// made from an order — the shop's sender (the API key's account: counterparty, contact, phone) and the branch it
+// sends from (CheckoutSettings global → novaPoshta), the recipient's city and branch straight from the order (the
+// checkout stored the directory refs), cash on delivery as a money return, who pays the delivery (the shop for a
+// free-delivery order); its price beforehand (quote), the label as a PDF, deleting a waybill not yet handed in,
+// and where parcels are (tracking, kept 10 minutes). Uses carriers.server np() and NOVA_POSHTA_API_KEY.
+import type { Payload } from 'payload'
+
+import type { Order } from '@/payload-types'
+
+import { np } from './carriers.server'
+import { digits } from './options'
+import type { OrderLine as Line } from './placeOrder.server'
+
+const kept = new Map<string, { at: number; value: Promise<unknown> }>()
+function keep<T>(key: string, ms: number, load: () => Promise<T>): Promise<T> {
+  const hit = kept.get(key)
+  if (hit && Date.now() - hit.at < ms) return hit.value as Promise<T>
+  const value = load().catch((e) => {
+    kept.delete(key)
+    throw e
+  })
+  kept.set(key, { at: Date.now(), value })
+  return value
+}
+
+export type Sender = { cityRef?: string | null; city?: string | null; pointRef?: string | null; point?: string | null; weight?: number | null }
+
+export async function readSender(payload: Payload): Promise<Sender> {
+  const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
+  return s.novaPoshta ?? {}
+}
+
+/** The API key's own sender: counterparty, contact person, phone (kept an hour). */
+export function account() {
+  return keep('account', 3600_000, async () => {
+    const [c] = await np('Counterparty', 'getCounterparties', { CounterpartyProperty: 'Sender', Page: '1' })
+    if (!c) throw new Error('У кабінеті Нової Пошти немає відправника')
+    const [p] = await np('Counterparty', 'getCounterpartyContactPersons', { Ref: c.Ref, Page: '1' })
+    return { ref: c.Ref as string, contact: p?.Ref as string, phone: p?.Phones as string, name: (p?.Description || c.Description) as string }
+  })
+}
+
+const today = () =>
+  new Date().toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', year: 'numeric' })
+
+export type Parcel = { weight: number; seats: number; cod: boolean }
+
+/** What the order needs from Nova Poshta, or why a waybill can't be made here. */
+function check(order: Order, sender: Sender) {
+  const d = order.delivery
+  if (d?.carrier !== 'np') return 'ТТН тут — лише для Нової Пошти'
+  if (d.method === 'courier') return 'Кур’єрську доставку оформіть у кабінеті Нової Пошти й впишіть номер ТТН'
+  if (!d.cityRef || !d.pointRef) return 'У замовленні немає відділення з довідника — оберіть його в кабінеті НП'
+  if (!sender.cityRef || !sender.pointRef) return 'Оберіть відділення відправлення: Магазин → Оформлення замовлення → Нова Пошта'
+  return null
+}
+
+const amountUAH = (order: Order) => Math.max(1, Math.round((order.amount ?? 0) / 100))
+
+/** Nova Poshta's price for this parcel: { cost, codFee } in hryvnias. */
+export async function quote(payload: Payload, order: Order, parcel: Parcel) {
+  const sender = await readSender(payload)
+  const problem = check(order, sender)
+  if (problem) throw new Error(problem)
+  const sum = amountUAH(order)
+  const [p] = await np('InternetDocument', 'getDocumentPrice', {
+    CitySender: sender.cityRef,
+    CityRecipient: order.delivery!.cityRef,
+    Weight: String(Math.max(0.1, parcel.weight)),
+    SeatsAmount: String(Math.max(1, Math.round(parcel.seats))),
+    ServiceType: order.delivery?.method === 'postomat' ? 'WarehousePostomat' : 'WarehouseWarehouse',
+    CargoType: 'Parcel',
+    Cost: String(sum),
+    ...(parcel.cod ? { RedeliveryCalculate: { CargoType: 'Money', Amount: String(sum) } } : {}),
+  })
+  return { cost: Number(p?.Cost) || 0, codFee: Number(p?.CostRedelivery) || 0 }
+}
+
+/** The waybill: { number, ref, cost, date }. The delivery is the recipient's unless the order ships free. */
+export async function createWaybill(payload: Payload, order: Order, parcel: Parcel) {
+  const sender = await readSender(payload)
+  const problem = check(order, sender)
+  if (problem) throw new Error(problem)
+  const acc = await account()
+  const [first, ...rest] = String(order.contact?.fullName ?? '').trim().split(/\s+/)
+  const tel = digits(order.contact?.phone ?? '')
+  if (!first || !rest.length) throw new Error('Потрібні ім’я та прізвище отримувача')
+  if (tel.length !== 12) throw new Error('Потрібен телефон отримувача')
+  const [person] = await np('Counterparty', 'save', {
+    CounterpartyType: 'PrivatePerson',
+    CounterpartyProperty: 'Recipient',
+    // The form asks «Ім’я та прізвище» (Олена Коваленко)
+    FirstName: first,
+    LastName: rest.join(' '),
+    MiddleName: '',
+    Phone: tel,
+    Email: '',
+  })
+  const contact = person.ContactPerson?.data?.[0]?.Ref
+  const sum = amountUAH(order)
+  const lines = (order.lines ?? []) as Line[]
+  const description = lines.map((l) => l.title).join(', ').slice(0, 100) || 'Товари'
+  const [doc] = await np('InternetDocument', 'save', {
+    PayerType: order.delivery?.free ? 'Sender' : 'Recipient',
+    PaymentMethod: order.delivery?.free ? 'NonCash' : 'Cash',
+    DateTime: today(),
+    CargoType: 'Parcel',
+    Weight: String(Math.max(0.1, parcel.weight)),
+    SeatsAmount: String(Math.max(1, Math.round(parcel.seats))),
+    ServiceType: order.delivery?.method === 'postomat' ? 'WarehousePostomat' : 'WarehouseWarehouse',
+    Description: description,
+    Cost: String(sum),
+    CitySender: sender.cityRef,
+    Sender: acc.ref,
+    SenderAddress: sender.pointRef,
+    ContactSender: acc.contact,
+    SendersPhone: acc.phone,
+    CityRecipient: order.delivery!.cityRef,
+    Recipient: person.Ref,
+    RecipientAddress: order.delivery!.pointRef,
+    ContactRecipient: contact,
+    RecipientsPhone: tel,
+    ...(parcel.cod ? { BackwardDeliveryData: [{ PayerType: 'Recipient', CargoType: 'Money', RedeliveryString: String(sum) }] } : {}),
+  })
+  return { number: String(doc.IntDocNumber), ref: String(doc.Ref), cost: Number(doc.CostOnSite) || 0, date: String(doc.EstimatedDeliveryDate ?? '') }
+}
+
+export async function deleteWaybill(ref: string) {
+  await np('InternetDocument', 'delete', { DocumentRefs: ref })
+}
+
+/** The 100×100 mm label as a PDF (the link holds the key, so the server fetches it). */
+export async function labelPdf(number: string) {
+  const key = process.env.NOVA_POSHTA_API_KEY ?? ''
+  const r = await fetch(
+    `https://my.novaposhta.ua/orders/printMarking100x100/orders[]/${encodeURIComponent(number)}/type/pdf/apiKey/${key}`,
+  )
+  if (!r.ok) throw new Error('Нова Пошта не віддала наклейку')
+  return Buffer.from(await r.arrayBuffer())
+}
+
+// ── Tracking ──
+export type Track = { status: string; stage: 'new' | 'way' | 'ready' | 'good' | 'bad'; until: string; place: string }
+const STAGE = (code: unknown): Track['stage'] => {
+  const c = Number(code)
+  if ([9, 10, 11, 106].includes(c)) return 'good'
+  if ([7, 8].includes(c)) return 'ready'
+  if ([102, 103, 108, 2, 3, 105, 111].includes(c)) return 'bad'
+  if (c === 1) return 'new'
+  return 'way'
+}
+const tracks = new Map<string, { at: number; value: Track }>()
+
+/** Where parcels are: { [number]: Track } (up to 100 a call, kept 10 minutes). */
+export async function trackParcels(list: { ttn: string; phone?: string | null }[]) {
+  const out: Record<string, Track> = {}
+  const todo = list.filter(({ ttn }) => {
+    const hit = tracks.get(ttn)
+    if (hit && Date.now() - hit.at < 600_000) {
+      out[ttn] = hit.value
+      return false
+    }
+    return true
+  })
+  if (!todo.length || !process.env.NOVA_POSHTA_API_KEY) return out
+  const data = await np('TrackingDocument', 'getStatusDocuments', {
+    Documents: todo.slice(0, 100).map(({ ttn, phone }) => ({ DocumentNumber: ttn, Phone: digits(phone ?? '') })),
+  }).catch(() => [])
+  for (const d of data) {
+    const value: Track = {
+      status: d.Status || '',
+      stage: STAGE(d.StatusCode),
+      until: d.DateReturnCargo || '',
+      place: d.WarehouseRecipient || '',
+    }
+    tracks.set(d.Number, { at: Date.now(), value })
+    out[d.Number] = value
+  }
+  return out
+}
+export const forgetTrack = (ttn: string) => tracks.delete(ttn)
+export const trackUrl = (ttn: string) => `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(ttn)}`

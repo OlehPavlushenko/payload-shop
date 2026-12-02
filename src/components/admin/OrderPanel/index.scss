@@ -1,0 +1,81 @@
+// Styles of the order's manager panel (OrderPanel) and the dashboard's shared bits, on Payload's admin tokens
+// (--theme-elevation-*, --theme-success/error/warning-*), so it follows the admin's light and dark themes.
+.order-panel {
+  margin-bottom: calc(var(--base) * 1.5);
+  padding: calc(var(--base) * 1);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m, 8px);
+  background: var(--theme-elevation-0);
+  display: grid;
+  gap: calc(var(--base) * 0.8);
+
+  &--loading { color: var(--theme-elevation-500); min-height: 120px; }
+
+  &__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; align-items: flex-start; }
+  &__title { margin: 0 0 10px; font-size: 20px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  &__date { font-size: 13px; font-weight: 400; color: var(--theme-elevation-500); }
+  &__cancelled { margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--theme-error-100); color: var(--theme-error-750); width: fit-content; font-weight: 600; }
+  &__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  &__cancel { display: inline-flex; gap: 6px; align-items: center; }
+  &__cancel select { height: 34px; border-radius: 6px; border: 1px solid var(--theme-elevation-200); background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); padding: 0 8px; }
+
+  &__steps {
+    list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px;
+    li button {
+      position: relative; border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-50);
+      color: var(--theme-elevation-600); padding: 6px 14px; font-size: 13px; cursor: pointer; border-radius: 999px;
+      &:hover:not(:disabled) { border-color: var(--theme-elevation-400); color: var(--theme-text); }
+      &:disabled { cursor: default; }
+    }
+    li.is-done button { background: var(--theme-success-100); border-color: var(--theme-success-250); color: var(--theme-success-750); }
+    li.is-current button { background: var(--theme-success-500); border-color: var(--theme-success-500); color: #fff; font-weight: 600; }
+  }
+
+  &__grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+
+.op-card {
+  padding: 14px 16px; border-radius: 8px; background: var(--theme-elevation-50); display: grid; gap: 6px; align-content: start;
+  h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--theme-elevation-500); display: flex; gap: 8px; align-items: center; }
+  p { margin: 0; line-height: 1.45; }
+  &--wide { grid-column: 1 / -1; }
+  ul { margin: 4px 0 0; padding-left: 18px; }
+}
+.op-strong { font-weight: 600; }
+.op-big { font-size: 22px; font-weight: 700; }
+.op-muted { color: var(--theme-elevation-500); font-size: 13px; }
+.op-note { padding: 8px 10px; border-radius: 6px; background: var(--theme-elevation-100); font-size: 13px; }
+.op-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.op-link { color: var(--theme-success-600); text-decoration: underline; text-underline-offset: 2px; }
+.op-mini { border: 0; background: none; padding: 0; font-size: 12px; color: var(--theme-elevation-500); cursor: pointer; text-decoration: underline; }
+.op-ttn { display: grid; gap: 10px; margin-top: 6px; }
+.op-fields {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--theme-elevation-600); }
+  input:not([type='checkbox']) { width: 90px; }
+}
+.op-fields input:not([type='checkbox']), .op-input {
+  height: 34px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--theme-elevation-200);
+  background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); font: inherit;
+}
+.op-check { display: flex !important; grid-auto-flow: column; align-items: center; gap: 6px !important; height: 34px; }
+
+.op-badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; width: fit-content;
+  text-transform: none; letter-spacing: 0;
+  &--good { background: var(--theme-success-100); color: var(--theme-success-750); }
+  &--warn { background: var(--theme-warning-100); color: var(--theme-warning-750); }
+  &--bad { background: var(--theme-error-100); color: var(--theme-error-750); }
+  &--muted { background: var(--theme-elevation-100); color: var(--theme-elevation-650); }
+}
+
+.op-btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 14px; border-radius: 6px;
+  border: 1px solid var(--theme-elevation-250); background: var(--theme-elevation-0); color: var(--theme-text);
+  font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; width: fit-content;
+  &:hover:not(:disabled) { border-color: var(--theme-elevation-500); }
+  &:disabled { opacity: 0.55; cursor: default; }
+  &--primary { background: var(--theme-success-500); border-color: var(--theme-success-500); color: #fff; &:hover:not(:disabled) { background: var(--theme-success-600); border-color: var(--theme-success-600); } }
+  &--danger { background: var(--theme-error-500); border-color: var(--theme-error-500); color: #fff; }
+  &--ghost { background: transparent; }
+}

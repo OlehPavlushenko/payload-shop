@@ -10,7 +10,7 @@
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "OrderStatus".
  */
-export type OrderStatus = ('processing' | 'completed' | 'cancelled' | 'refunded') | null;
+export type OrderStatus = ('processing' | 'confirmed' | 'shipped' | 'completed' | 'cancelled' | 'refunded') | null;
 /**
  * Supported timezones in IANA format.
  *
@@ -234,6 +234,8 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Замовлення з сайту. Відкрийте замовлення: етап, дзвінок покупцю, оплата й ТТН — у панелі зверху.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
  */
@@ -283,6 +285,7 @@ export interface Order {
     pointRef?: string | null;
     free?: boolean | null;
     waybill?: string | null;
+    waybillRef?: string | null;
   };
   payment?: {
     type?: ('card' | 'cod' | 'bank') | null;
@@ -313,6 +316,8 @@ export interface Order {
   amount?: number | null;
   currency?: 'UAH' | null;
   orderNumber?: number | null;
+  cancelReason?: ('customer' | 'no-answer' | 'declined' | 'inventory' | 'refused' | 'other') | null;
+  managerNote?: string | null;
   paymentStatus?: ('pending' | 'paid' | 'failed' | 'cod' | 'refunded') | null;
   accessToken?: string | null;
   updatedAt: string;
@@ -2911,6 +2916,7 @@ export interface OrdersSelect<T extends boolean = true> {
         pointRef?: T;
         free?: T;
         waybill?: T;
+        waybillRef?: T;
       };
   payment?:
     | T
@@ -2934,6 +2940,8 @@ export interface OrdersSelect<T extends boolean = true> {
   amount?: T;
   currency?: T;
   orderNumber?: T;
+  cancelReason?: T;
+  managerNote?: T;
   paymentStatus?: T;
   accessToken?: T;
   updatedAt?: T;
@@ -3252,6 +3260,16 @@ export interface CheckoutSetting {
   quickCities?: string | null;
   carriers?: ('np' | 'ukrposhta' | 'meest' | 'delivery')[] | null;
   payments?: ('card' | 'cod' | 'bank')[] | null;
+  /**
+   * Відправник — акаунт ключа API (ім’я й телефон змінюються в кабінеті НП). Тут — відділення, з якого везете посилки.
+   */
+  novaPoshta?: {
+    city?: string | null;
+    point?: string | null;
+    cityRef?: string | null;
+    pointRef?: string | null;
+    weight?: number | null;
+  };
   bank?: {
     receiver?: string | null;
     iban?: string | null;
@@ -3465,6 +3483,15 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
   quickCities?: T;
   carriers?: T;
   payments?: T;
+  novaPoshta?:
+    | T
+    | {
+        city?: T;
+        point?: T;
+        cityRef?: T;
+        pointRef?: T;
+        weight?: T;
+      };
   bank?:
     | T
     | {

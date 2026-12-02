@@ -3,11 +3,14 @@
 // contacts, delivery (carrier, method, city, branch or courier address, the carrier directory refs for waybills
 // later), payment (type, its own status, the WayForPay reference), totals in kopecks (goods, promo code and its
 // discount, free delivery) and a snapshot of the lines (title, options, price) so the order reads the same after
-// products change. ordersOverride() adds them to the plugin's collection: a tab «Доставка і оплата», sidebar
+// products change; the manager's fields (stage, cancel reason, note, waybill) and panel (components/admin/OrderPanel,
+// endpoints ./endpoints). ordersOverride() adds them to the plugin's collection: a tab «Доставка і оплата», sidebar
 // fields, Ukrainian labels and list columns. Uses Payload field types and lib/checkout/options.
 import type { CollectionConfig, Field, Tab } from 'payload'
 
-import { CARRIERS, METHODS, PAYMENTS } from '@/lib/checkout/options'
+import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENTS } from '@/lib/checkout/options'
+
+import { orderEndpoints } from './endpoints'
 
 const options = (o: Record<string, string | { label: string }>) =>
   Object.entries(o).map(([value, v]) => ({ value, label: typeof v === 'string' ? v : v.label }))
@@ -29,6 +32,14 @@ const sidebar: Field[] = [
     index: true,
     admin: { position: 'sidebar', readOnly: true },
   },
+  {
+    name: 'cancelReason',
+    type: 'select',
+    label: 'Причина скасування',
+    options: CANCEL_REASONS,
+    admin: { position: 'sidebar', condition: (data) => data?.status === 'cancelled' },
+  },
+  { name: 'managerNote', type: 'textarea', label: 'Нотатка менеджера', admin: { position: 'sidebar' } },
   {
     name: 'paymentStatus',
     type: 'select',
@@ -96,6 +107,7 @@ const deliveryTab: Tab = {
         },
         { name: 'free', type: 'checkbox', label: 'Безкоштовна доставка (платить магазин)' },
         { name: 'waybill', type: 'text', label: 'ТТН' },
+        { name: 'waybillRef', type: 'text', admin: { hidden: true } },
       ],
     },
     {
@@ -139,18 +151,27 @@ const deliveryTab: Tab = {
 
 /** The plugin's orders collection with the checkout's fields. */
 export function ordersOverride(c: CollectionConfig): CollectionConfig {
-  const fields = c.fields.map((f) =>
-    f.type === 'tabs' ? { ...f, tabs: [...f.tabs, deliveryTab] } : f,
-  )
+  const fields = c.fields.map((f): Field => {
+    if (f.type === 'tabs') return { ...f, tabs: [...f.tabs, deliveryTab] }
+    // The shop's stages instead of the plugin's four (its values kept)
+    if ('name' in f && f.name === 'status' && f.type === 'select') {
+      return { ...f, label: 'Етап', options: ORDER_STAGES.map(({ value, label }) => ({ value, label })) }
+    }
+    return f
+  })
+  // The manager's panel on top of the order: stage buttons, buyer, waybill (components/admin/OrderPanel)
+  const panel: Field = { name: 'panel', type: 'ui', admin: { components: { Field: '@/components/admin/OrderPanel#OrderPanel' } } }
   return {
     ...c,
     labels: { singular: 'Замовлення', plural: 'Замовлення' },
     admin: {
       ...c.admin,
+      description: 'Замовлення з сайту. Відкрийте замовлення: етап, дзвінок покупцю, оплата й ТТН — у панелі зверху.',
       group: 'Магазин',
       useAsTitle: 'orderNumber',
-      defaultColumns: ['orderNumber', 'contact.fullName', 'amount', 'paymentStatus', 'status', 'createdAt'],
+      defaultColumns: ['orderNumber', 'createdAt', 'contact.fullName', 'amount', 'status', 'paymentStatus', 'delivery.waybill'],
     },
-    fields: [...fields, ...sidebar],
+    endpoints: [...(Array.isArray(c.endpoints) ? c.endpoints : []), ...orderEndpoints],
+    fields: [panel, ...fields, ...sidebar],
   }
 }

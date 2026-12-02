@@ -8,10 +8,12 @@ type Props = {
 }
 
 const labels: Record<NonNullable<StatusOptions>, string> = {
-  processing: 'В обробці',
-  completed: 'Виконано',
-  cancelled: 'Скасовано',
-  refunded: 'Повернено',
+  processing: 'Нове',
+  confirmed: 'Підтверджене',
+  shipped: 'Відправлене',
+  completed: 'Отримане',
+  cancelled: 'Скасоване',
+  refunded: 'Повернене',
 }
 
 export const OrderStatus: React.FC<Props> = ({ status, className }) => {
@@ -23,6 +25,7 @@ export const OrderStatus: React.FC<Props> = ({ status, className }) => {
         {
           'bg-primary/10': status === 'processing',
           'bg-success': status === 'completed',
+          'bg-secondary': status === 'confirmed' || status === 'shipped',
         },
       )}
     >

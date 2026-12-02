@@ -55,6 +55,35 @@ export const CheckoutSettings: GlobalConfig = {
       ],
     },
     {
+      name: 'novaPoshta',
+      type: 'group',
+      label: 'Нова Пошта: звідки відправляємо',
+      admin: {
+        description:
+          'Відправник — акаунт ключа API (ім’я й телефон змінюються в кабінеті НП). Тут — відділення, з якого везете посилки.',
+      },
+      fields: [
+        { name: 'picker', type: 'ui', admin: { components: { Field: '@/components/admin/SenderPicker#SenderPicker' } } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'city', type: 'text', label: 'Місто', admin: { width: '40%', readOnly: true } },
+            { name: 'point', type: 'text', label: 'Відділення', admin: { width: '60%', readOnly: true } },
+          ],
+        },
+        { name: 'cityRef', type: 'text', admin: { hidden: true } },
+        { name: 'pointRef', type: 'text', admin: { hidden: true } },
+        {
+          name: 'weight',
+          type: 'number',
+          label: 'Вага посилки за замовчуванням, кг',
+          defaultValue: 0.5,
+          min: 0.1,
+          admin: { step: 0.1 },
+        },
+      ],
+    },
+    {
       name: 'bank',
       type: 'group',
       label: 'Реквізити для переказу',

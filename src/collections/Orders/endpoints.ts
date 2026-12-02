@@ -1,0 +1,171 @@
+// Admin endpoints behind the order's manager panel (components/admin/OrderPanel), admins only:
+//   GET  /api/orders/:id/manage   → { order, track, others, sender, trackUrl }: the order, where its parcel is
+//                                    (Nova Poshta), the buyer's other orders (same phone), the sender's branch
+//   POST /api/orders/:id/manage   { action, … } → { ok, order? , quote? , message? }:
+//        stage { status }            new → confirmed → shipped → completed (or back)
+//        paid                        payment received (cash, transfer)
+//        cancel { reason }           cancelled; the goods go back to stock
+//        quote { weight, seats, cod }   Nova Poshta's price for the parcel
+//        waybill { weight, seats, cod } the ТТН made at Nova Poshta → the order is «shipped»
+//        deleteWaybill               the ТТН deleted at Nova Poshta (before it's handed in) → «confirmed»
+//        setWaybill { number }       a number typed by hand (courier, other carriers)
+//   GET  /api/orders/:id/label    → the ТТН label (PDF, 100×100 mm)
+// Uses the Payload Local API, lib/checkout/novaposhta.server and the plugin's orders.
+import type { Endpoint, PayloadRequest } from 'payload'
+
+import { checkRole } from '@/access/utilities'
+import { ORDER_STAGES } from '@/lib/checkout/options'
+import {
+  createWaybill,
+  deleteWaybill,
+  forgetTrack,
+  labelPdf,
+  quote,
+  readSender,
+  trackParcels,
+  trackUrl,
+} from '@/lib/checkout/novaposhta.server'
+import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { Order } from '@/payload-types'
+
+const isAdmin = (req: PayloadRequest) => !!req.user && checkRole(['admin'], req.user as never)
+const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
+
+async function load(req: PayloadRequest) {
+  const id = Number(req.routeParams?.id)
+  if (!Number.isInteger(id)) return null
+  return req.payload.findByID({ collection: 'orders', id, depth: 0, overrideAccess: true }).catch(() => null)
+}
+
+const parcelOf = (b: Record<string, unknown>, order: Order) => ({
+  weight: Math.min(30, Math.max(0.1, Number(b.weight) || 0.5)),
+  seats: Math.min(10, Math.max(1, Math.round(Number(b.seats) || 1))),
+  cod: b.cod === undefined ? order.payment?.type === 'cod' : !!b.cod,
+})
+
+const manageGet: Endpoint = {
+  path: '/:id/manage',
+  method: 'get',
+  handler: async (req) => {
+    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    const order = await load(req)
+    if (!order) return fail('Замовлення не знайдено', 404)
+    const ttn = order.delivery?.waybill
+    const [tracks, sender, others] = await Promise.all([
+      ttn && order.delivery?.carrier === 'np' ? trackParcels([{ ttn, phone: order.contact?.phone }]) : Promise.resolve({} as Record<string, never>),
+      readSender(req.payload),
+      order.contact?.phone
+        ? req.payload.find({
+            collection: 'orders',
+            where: { and: [{ 'contact.phone': { equals: order.contact.phone } }, { id: { not_equals: order.id } }] },
+            sort: '-createdAt',
+            limit: 5,
+            depth: 0,
+            overrideAccess: true,
+            select: { orderNumber: true, amount: true, status: true, createdAt: true },
+          })
+        : Promise.resolve({ docs: [] }),
+    ])
+    return Response.json({
+      ok: true,
+      order,
+      track: ttn ? (tracks[ttn] ?? null) : null,
+      trackUrl: ttn ? trackUrl(ttn) : null,
+      others: others.docs,
+      sender: { ready: !!(sender.cityRef && sender.pointRef), place: [sender.city, sender.point].filter(Boolean).join(', '), weight: sender.weight ?? 0.5 },
+    })
+  },
+}
+
+const managePost: Endpoint = {
+  path: '/:id/manage',
+  method: 'post',
+  handler: async (req) => {
+    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    const order = await load(req)
+    if (!order) return fail('Замовлення не знайдено', 404)
+    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
+    const update = (data: Partial<Order>) =>
+      req.payload.update({ collection: 'orders', id: order.id, data, overrideAccess: true, depth: 0 })
+
+    try {
+      switch (b.action) {
+        case 'stage': {
+          const status = String(b.status)
+          if (!ORDER_STAGES.some((s) => s.value === status) || status === 'cancelled') return fail('Невідомий етап')
+          return Response.json({ ok: true, order: await update({ status: status as Order['status'] }) })
+        }
+        case 'paid':
+          return Response.json({ ok: true, order: await update({ paymentStatus: 'paid' }) })
+        case 'cancel': {
+          if (order.status === 'cancelled') return fail('Замовлення вже скасоване')
+          // The goods back to stock
+          for (const l of (order.lines ?? []) as OrderLine[]) {
+            const collection = l.variant ? 'variants' : 'products'
+            const id = l.variant ?? l.product
+            const doc = await req.payload.findByID({ collection, id, depth: 0, overrideAccess: true }).catch(() => null)
+            if (doc) {
+              await req.payload.update({ collection, id, data: { inventory: (doc.inventory ?? 0) + l.quantity }, overrideAccess: true })
+            }
+          }
+          const reason = typeof b.reason === 'string' ? b.reason : 'other'
+          return Response.json({ ok: true, order: await update({ status: 'cancelled', cancelReason: reason as Order['cancelReason'] }) })
+        }
+        case 'quote':
+          return Response.json({ ok: true, quote: await quote(req.payload, order, parcelOf(b, order)) })
+        case 'waybill': {
+          if (order.delivery?.waybill) return fail('ТТН уже є')
+          const w = await createWaybill(req.payload, order, parcelOf(b, order))
+          const next = await update({
+            delivery: { ...order.delivery, waybill: w.number, waybillRef: w.ref },
+            status: order.status === 'processing' || order.status === 'confirmed' ? 'shipped' : order.status,
+          })
+          return Response.json({ ok: true, order: next, waybill: w })
+        }
+        case 'deleteWaybill': {
+          const ref = order.delivery?.waybillRef
+          if (ref) await deleteWaybill(ref)
+          if (order.delivery?.waybill) forgetTrack(order.delivery.waybill)
+          const next = await update({
+            delivery: { ...order.delivery, waybill: '', waybillRef: '' },
+            status: order.status === 'shipped' ? 'confirmed' : order.status,
+          })
+          return Response.json({ ok: true, order: next })
+        }
+        case 'setWaybill': {
+          const number = String(b.number ?? '').replace(/\s/g, '').slice(0, 40)
+          const next = await update({
+            delivery: { ...order.delivery, waybill: number, waybillRef: '' },
+            status: number && (order.status === 'processing' || order.status === 'confirmed') ? 'shipped' : order.status,
+          })
+          return Response.json({ ok: true, order: next })
+        }
+        default:
+          return fail('Невідома дія')
+      }
+    } catch (e) {
+      return fail((e as Error).message || 'Помилка', 502)
+    }
+  },
+}
+
+const label: Endpoint = {
+  path: '/:id/label',
+  method: 'get',
+  handler: async (req) => {
+    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    const order = await load(req)
+    const ttn = order?.delivery?.waybill
+    if (!ttn) return fail('У замовлення немає ТТН', 404)
+    try {
+      const pdf = await labelPdf(ttn)
+      return new Response(new Uint8Array(pdf), {
+        headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="ttn-${ttn}.pdf"` },
+      })
+    } catch (e) {
+      return fail((e as Error).message, 502)
+    }
+  },
+}
+
+export const orderEndpoints: Endpoint[] = [manageGet, managePost, label]
