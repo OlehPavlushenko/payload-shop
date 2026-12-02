@@ -1,6 +1,6 @@
 // Site footer: newsletter band, then the shop's logo (Header global), description and social links,
-// up to three link columns and contacts (Footer global); bottom bar with copyright, theme selector,
-// payment methods and «Нагору». Uses cached globals and lucide icons.
+// up to three link columns and contacts (Footer global); bottom bar with copyright, payment methods and
+// «Нагору» (the storefront is always light, no theme selector). Uses cached globals and lucide icons.
 import {
   Clock,
   Facebook,
@@ -20,7 +20,6 @@ import React from 'react'
 import { CookieSettingsLink } from '@/components/CookieBanner'
 import { CMSLink } from '@/components/Link'
 import type { Footer as FooterType, Header, Media } from '@/payload-types'
-import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import { BackToTop } from './BackToTop'
@@ -175,7 +174,6 @@ export async function Footer() {
             <CookieSettingsLink className="text-left hover:text-heading" />
             <div className="flex flex-wrap items-center gap-2 md:ml-auto">
               <PaymentIcons />
-              <ThemeSelector />
               <BackToTop />
             </div>
           </div>

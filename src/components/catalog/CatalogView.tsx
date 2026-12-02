@@ -29,6 +29,7 @@ import { findSort } from '@/components/layout/search/sortOptions'
 import { ProductCard } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
 import { getCategoryTree } from '@/lib/categoryTree'
+import { brandLogos } from '@/lib/brandLogos.server'
 import { resolveFilterConfig } from '@/lib/filterConfig'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -123,7 +124,8 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
     sale: (p.compareAtPriceInUAH ?? 0) > 0,
     rating: p.ratingAvg ?? 0,
   }))
-  const brandOptions = brandDocs.map((b) => ({ value: b.slug, label: b.title }))
+  const logos = await brandLogos(payload)
+  const brandOptions = brandDocs.map((b) => ({ value: b.slug, label: b.title, image: logos.get(b.slug ?? '') }))
   const filtering = activeFilterCount(selection) > 0
   const brandProductIds = scope.filter((_, i) => facetProducts[i].brands.some((b) => selection.brand.includes(b))).map((p) => p.id)
   const where: Where = { and: [...base, ...filtersWhere(selection, brandProductIds)] }

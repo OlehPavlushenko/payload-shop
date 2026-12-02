@@ -34,6 +34,7 @@ import {
   str,
   type ThemeTemplate,
 } from './lib/theme'
+import { applyBrandLogos } from './lib/brand-logos'
 
 type MenuItem = { title: string; url: string; items?: MenuItem[] }
 type Menu = { handle: string; title: string; items: MenuItem[] }
@@ -362,6 +363,9 @@ await importThemePages({
   pages: (data as { pages?: { handle: string; title: string }[] }).pages ?? [],
   context: noRevalidate,
 })
+
+// Brand logos from the «Бренди» blocks into the brand categories (filters' brand tiles)
+log(`brand logos: ${await applyBrandLogos(payload, noRevalidate)}`)
 
 // Ask the running storefront to drop its caches (this script runs outside Next).
 const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'

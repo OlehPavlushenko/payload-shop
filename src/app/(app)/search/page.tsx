@@ -20,6 +20,7 @@ import { PopularNow } from '@/components/Search/PopularNow'
 import { cardSelect, matchingCategories, productWhere } from '@/components/SearchPanel/query'
 import { Button } from '@/components/ui/button'
 import { sorting } from '@/lib/constants'
+import { brandLogos } from '@/lib/brandLogos.server'
 import { resolveFilterConfig } from '@/lib/filterConfig'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import { getCategoryTree } from '@/lib/categoryTree'
@@ -150,9 +151,10 @@ export default async function SearchPage({ searchParams }: Props) {
         rating: p.ratingAvg ?? 0,
       }
     })
+    const logos = await brandLogos(payload)
     const filterData: FiltersData = {
       products: facetProducts,
-      brands: [...counts.values()].filter((c) => isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title })),
+      brands: [...counts.values()].filter((c) => isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title, image: logos.get(c.slug) })),
       categories: [...counts.values()].filter((c) => !isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title })),
       noun: ['результат', 'результати', 'результатів'],
       config: resolveFilterConfig(await getCachedGlobal('catalog-filters', 0)()),

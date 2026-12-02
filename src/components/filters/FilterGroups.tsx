@@ -55,7 +55,7 @@ const ICONS: Record<string, LucideIcon> = {
 }
 
 /** One option as the UI sees it. */
-export type Opt = { value: string; label: string; count: number; chosen: boolean }
+export type Opt = { value: string; label: string; count: number; chosen: boolean; image?: string }
 
 /** Options worth listing: chosen, or with products now; zeros greyed (or hidden); options that change nothing hide. */
 export function shownOptions(options: Option[], counts: Map<string, number>, base: Map<string, number>, chosen: string[], total: number, zero: 'grey' | 'hide') {
@@ -66,7 +66,7 @@ export function shownOptions(options: Option[], counts: Map<string, number>, bas
     const count = counts.get(o.value) ?? 0
     if (!isChosen && count === 0 && zero === 'hide') continue
     if (!isChosen && !chosen.length && count >= total && total > 0) continue // would change nothing
-    out.push({ value: o.value, label: o.label, count, chosen: isChosen })
+    out.push({ value: o.value, label: o.label, count, chosen: isChosen, image: o.image })
   }
   // A group where nothing can be picked and nothing is picked: hide it
   return out.some((o) => o.chosen || o.count > 0) ? out : []
@@ -150,7 +150,14 @@ function TileOpt({ o, onToggle, source }: { o: Opt; onToggle: (v: string) => voi
       onClick={() => onToggle(o.value)}
       type="button"
     >
-      {Icon ? (
+      {o.image ? (
+        // A brand logo, its name for screen readers
+        <>
+          <span className="self-end text-[11px] font-normal text-muted-foreground tabular-nums">{o.count}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt={o.label} className="h-7 w-full object-contain object-left dark:invert" loading="lazy" src={o.image} />
+        </>
+      ) : Icon ? (
         <>
           <Icon aria-hidden className={cn('size-[18px]', o.chosen ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.8} />
           <span className="flex w-full items-end justify-between gap-1">

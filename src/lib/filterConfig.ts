@@ -62,7 +62,7 @@ export const DEFAULT_FILTERS: FilterConfig = {
     g('stock', 'toggle'),
     g('sale', 'toggle', { quick: true }),
     g('purpose', 'tiles', { quick: true }),
-    g('brand', 'checkbox'),
+    g('brand', 'tiles'),
     g('category', 'checkbox'),
     g('form', 'checkbox'),
     g('features', 'chips'),

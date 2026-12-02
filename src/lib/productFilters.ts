@@ -9,7 +9,7 @@
 // and the storefront filter UI.
 import type { Where } from 'payload'
 
-export type Option = { value: string; label: string }
+export type Option = { value: string; label: string; /** A logo (brands). */ image?: string }
 
 export const FORM_OPTIONS: Option[] = [
   { value: 'capsules', label: 'Капсули' },
