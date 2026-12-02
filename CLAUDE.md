@@ -130,6 +130,9 @@ Read this first; it is the hand-off.
 - Fiscal receipts: lib/checkbox.server (Checkbox API: cashier signin, shift, /receipts/sell; discounts spread per line so
   lines = payment). Auto on card paid (settle.server, CheckoutSettings.fiscal.cardAuto), «Видати фіскальний чек» in
   OrderPanel (manage action receipt). Needs CHECKBOX_LICENSE_KEY/LOGIN/PASSWORD (empty; not tested against Checkbox yet).
+- Product form: tabs Основне (description, photos with GalleryRowLabel, price, old price, SKU, VariantsEditor) · Опис для
+  сторінки · Питання · SEO · Додатково; the plugin's enableVariants/variantTypes/variants are hidden — variants are
+  edited as options + a table via /api/products/:id/variant-matrix (collections/Products/variantsEndpoint.ts).
 - A new collection adds a column to payload_locked_documents_rels: drop that (empty) table with the server stopped
   before restarting, or the dev server may hang after the push —
   restart it (the data is fine).

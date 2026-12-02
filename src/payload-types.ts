@@ -378,14 +378,22 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Перше фото — головне. Перетягніть рядки, щоб змінити порядок.
+   */
   gallery?:
     | {
         image: number | Media;
+        /**
+         * Необов’язково: це фото з’явиться, коли покупець обере цей варіант.
+         */
         variantOption?: (number | null) | VariantOption;
         id?: string | null;
       }[]
     | null;
-  layout?: (CallToActionBlock | ContentBlock | MediaBlock)[] | null;
+  /**
+   * Для товару без варіантів (у варіантів — свій залишок у таблиці).
+   */
   inventory?: number | null;
   enableVariants?: boolean | null;
   variantTypes?: (number | VariantType)[] | null;
@@ -395,75 +403,15 @@ export interface Product {
     totalDocs?: number;
   };
   priceInUAHEnabled?: boolean | null;
+  /**
+   * З варіантами тут найменша ціна («від …») — ставиться сама, коли зберігаєте варіанти.
+   */
   priceInUAH?: number | null;
   /**
    * Якщо вища за ціну — показується закресленою, з бейджем знижки.
    */
   compareAtPriceInUAH?: number | null;
   sku?: string | null;
-  /**
-   * Рахується з опублікованих відгуків.
-   */
-  ratingAvg?: number | null;
-  ratingCount?: number | null;
-  /**
-   * Знижка за кількість одного товару: плитки «1 шт · 2 шт −10% · 3 шт −15%» на сторінці товару.
-   */
-  volume?: {
-    mode?: ('default' | 'own' | 'off') | null;
-    /**
-     * Напр. від 2 шт. −10%, від 3 шт. −15%.
-     */
-    tiers?:
-      | {
-          quantity: number;
-          percent: number;
-          id?: string | null;
-        }[]
-      | null;
-    /**
-     * 1 — «1 шт.», 2 — перша сходинка… 0 — без позначки.
-     */
-    popular?: number | null;
-  };
-  form?:
-    | (
-        | 'capsules'
-        | 'powder'
-        | 'sachets'
-        | 'liquid'
-        | 'cream'
-        | 'gel'
-        | 'scrub'
-        | 'spray'
-        | 'paste'
-        | 'grains'
-        | 'set'
-        | 'other'
-      )
-    | null;
-  purpose?:
-    | (
-        | 'immunity'
-        | 'detox'
-        | 'energy'
-        | 'digestion'
-        | 'weight'
-        | 'calm'
-        | 'brain'
-        | 'heart'
-        | 'men'
-        | 'skin'
-        | 'antiage'
-        | 'body'
-        | 'teeth'
-        | 'cleaning'
-        | 'laundry'
-        | 'kitchen'
-      )[]
-    | null;
-  features?: ('sugar-free' | 'vegan' | 'gluten-free' | 'no-sls' | 'eco' | 'kids' | 'gift')[] | null;
-  relatedProducts?: (number | Product)[] | null;
   /**
    * Блоки під товаром: «Чому обирають», «Як приймати», «Що всередині», склад тощо. Порожні — не показуються.
    */
@@ -546,12 +494,82 @@ export interface Product {
     image?: (number | null) | Media;
     description?: string | null;
   };
+  /**
+   * Знижка за кількість одного товару: плитки «1 шт · 2 шт −10% · 3 шт −15%» на сторінці товару.
+   */
+  volume?: {
+    mode?: ('default' | 'own' | 'off') | null;
+    /**
+     * Напр. від 2 шт. −10%, від 3 шт. −15%.
+     */
+    tiers?:
+      | {
+          quantity: number;
+          percent: number;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * 1 — «1 шт.», 2 — перша сходинка… 0 — без позначки.
+     */
+    popular?: number | null;
+  };
+  form?:
+    | (
+        | 'capsules'
+        | 'powder'
+        | 'sachets'
+        | 'liquid'
+        | 'cream'
+        | 'gel'
+        | 'scrub'
+        | 'spray'
+        | 'paste'
+        | 'grains'
+        | 'set'
+        | 'other'
+      )
+    | null;
+  purpose?:
+    | (
+        | 'immunity'
+        | 'detox'
+        | 'energy'
+        | 'digestion'
+        | 'weight'
+        | 'calm'
+        | 'brain'
+        | 'heart'
+        | 'men'
+        | 'skin'
+        | 'antiage'
+        | 'body'
+        | 'teeth'
+        | 'cleaning'
+        | 'laundry'
+        | 'kitchen'
+      )[]
+    | null;
+  features?: ('sugar-free' | 'vegan' | 'gluten-free' | 'no-sls' | 'eco' | 'kids' | 'gift')[] | null;
+  /**
+   * Показуються внизу сторінки товару. Порожньо — підбираються з тієї ж категорії.
+   */
+  relatedProducts?: (number | Product)[] | null;
+  /**
+   * Необов’язково: банер, текст чи медіа під описом товару.
+   */
+  layout?: (CallToActionBlock | ContentBlock | MediaBlock)[] | null;
   categories?: (number | Category)[] | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * З відгуків.
+   */
+  ratingAvg?: number | null;
+  ratingCount?: number | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -624,6 +642,31 @@ export interface VariantType {
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "variants".
+ */
+export interface Variant {
+  id: number;
+  /**
+   * Used for administrative purposes, not shown to customers. This is populated by default.
+   */
+  title?: string | null;
+  product: number | Product;
+  options: (number | VariantOption)[];
+  inventory?: number | null;
+  priceInUAHEnabled?: boolean | null;
+  priceInUAH?: number | null;
+  /**
+   * Якщо вища за ціну — показується закресленою, з бейджем знижки.
+   */
+  compareAtPriceInUAH?: number | null;
+  sku?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1565,31 +1608,6 @@ export interface FormBlock {
   blockType: 'formBlock';
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "variants".
- */
-export interface Variant {
-  id: number;
-  /**
-   * Used for administrative purposes, not shown to customers. This is populated by default.
-   */
-  title?: string | null;
-  product: number | Product;
-  options: (number | VariantOption)[];
-  inventory?: number | null;
-  priceInUAHEnabled?: boolean | null;
-  priceInUAH?: number | null;
-  /**
-   * Якщо вища за ціну — показується закресленою, з бейджем знижки.
-   */
-  compareAtPriceInUAH?: number | null;
-  sku?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
  * Адміністратори й покупці з кабінетом.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2411,13 +2429,6 @@ export interface ProductsSelect<T extends boolean = true> {
         variantOption?: T;
         id?: T;
       };
-  layout?:
-    | T
-    | {
-        cta?: T | CallToActionBlockSelect<T>;
-        content?: T | ContentBlockSelect<T>;
-        mediaBlock?: T | MediaBlockSelect<T>;
-      };
   inventory?: T;
   enableVariants?: T;
   variantTypes?: T;
@@ -2426,25 +2437,6 @@ export interface ProductsSelect<T extends boolean = true> {
   priceInUAH?: T;
   compareAtPriceInUAH?: T;
   sku?: T;
-  ratingAvg?: T;
-  ratingCount?: T;
-  volume?:
-    | T
-    | {
-        mode?: T;
-        tiers?:
-          | T
-          | {
-              quantity?: T;
-              percent?: T;
-              id?: T;
-            };
-        popular?: T;
-      };
-  form?: T;
-  purpose?: T;
-  features?: T;
-  relatedProducts?: T;
   landing?:
     | T
     | {
@@ -2522,9 +2514,35 @@ export interface ProductsSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  volume?:
+    | T
+    | {
+        mode?: T;
+        tiers?:
+          | T
+          | {
+              quantity?: T;
+              percent?: T;
+              id?: T;
+            };
+        popular?: T;
+      };
+  form?: T;
+  purpose?: T;
+  features?: T;
+  relatedProducts?: T;
+  layout?:
+    | T
+    | {
+        cta?: T | CallToActionBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+      };
   categories?: T;
   generateSlug?: T;
   slug?: T;
+  ratingAvg?: T;
+  ratingCount?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;

@@ -1,9 +1,17 @@
-// Products collection override for plugin-ecommerce: gallery, description, layout blocks, variants, SEO (admin labels in Ukrainian).
+// Products collection override for plugin-ecommerce, laid out for a shop manager (admin labels in Ukrainian):
+// - «Основне»: description, photos (compact rows with thumbnails, GalleryRowLabel), price and old price, stock, SKU
+//   and «Варіанти» (components/admin/VariantsEditor: options + a table of combinations; the plugin's own variant
+//   fields stay in the data but are hidden from the form);
+// - «Опис для сторінки» (the landing), «Питання» (FAQ), «SEO»;
+// - «Додатково»: «Більше — вигідніше», catalogue filters, similar products, extra page blocks;
+// - sidebar: categories, slug, rating (from reviews).
+// Endpoints: the variants table (./variantsEndpoint).
 import { compareAtPriceField, filterFields, landingField, productFaqField, skuField, volumeField } from './extraFields'
+import { variantEndpoints } from './variantsEndpoint'
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
-import { slugField } from 'payload'
+import { slugField, type Field } from 'payload'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { CollectionOverride } from '@payloadcms/plugin-ecommerce/types'
 import {
@@ -22,15 +30,43 @@ import {
 } from '@payloadcms/richtext-lexical'
 import { DefaultDocumentIDType, Where } from 'payload'
 
+/** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
+function tidy(fields: Field[]): Field[] {
+  return fields.map((f): Field => {
+    if ('fields' in f && Array.isArray(f.fields)) return { ...f, fields: tidy(f.fields) } as Field
+    if (!('name' in f)) return f
+    const admin = (f as { admin?: Record<string, unknown> }).admin ?? {}
+    switch (f.name) {
+      case 'enableVariants':
+      case 'variantTypes':
+      case 'variants':
+        return { ...f, admin: { ...admin, hidden: true } } as Field
+      case 'priceInUAHEnabled':
+        return { ...f, defaultValue: true, admin: { ...admin, hidden: true } } as Field
+      case 'priceInUAH':
+        return {
+          ...f,
+          label: 'Ціна, ₴',
+          admin: { ...admin, condition: undefined, description: 'З варіантами тут найменша ціна («від …») — ставиться сама, коли зберігаєте варіанти.' },
+        } as Field
+      case 'inventory':
+        return { ...f, label: 'Залишок, шт.', admin: { ...admin, description: 'Для товару без варіантів (у варіантів — свій залишок у таблиці).' } } as Field
+      default:
+        return f
+    }
+  })
+}
+
 export const ProductsCollection: CollectionOverride = ({ defaultCollection }) => ({
   ...defaultCollection,
   labels: {
     singular: 'Товар',
     plural: 'Товари',
   },
+  endpoints: [...(Array.isArray(defaultCollection.endpoints) ? defaultCollection.endpoints : []), ...variantEndpoints],
   admin: {
     ...defaultCollection?.admin,
-    defaultColumns: ['title', 'enableVariants', '_status', 'variants.variants'],
+    defaultColumns: ['title', 'priceInUAH', 'inventory', 'categories', '_status'],
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({
@@ -72,29 +108,36 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       type: 'tabs',
       tabs: [
         {
+          label: 'Основне',
           fields: [
             {
               name: 'description',
               type: 'richText',
+              label: 'Опис',
               editor: lexicalEditor({
                 features: ({ rootFeatures }) => {
                   return [
                     ...rootFeatures,
-                    HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
+                    HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
                     FixedToolbarFeature(),
                     InlineToolbarFeature(),
                     HorizontalRuleFeature(),
                   ]
                 },
               }),
-              label: false,
               required: false,
             },
             {
               name: 'gallery',
               type: 'array',
-              label: 'Галерея',
+              label: 'Фото',
+              labels: { singular: 'Фото', plural: 'Фото' },
               minRows: 1,
+              admin: {
+                initCollapsed: true,
+                description: 'Перше фото — головне. Перетягніть рядки, щоб змінити порядок.',
+                components: { RowLabel: '@/components/admin/GalleryRowLabel#GalleryRowLabel' },
+              },
               fields: [
                 {
                   name: 'image',
@@ -106,9 +149,10 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                 {
                   name: 'variantOption',
                   type: 'relationship',
-                  label: 'Варіант',
+                  label: 'Показувати для варіанта',
                   relationTo: 'variantOptions',
                   admin: {
+                    description: 'Необов’язково: це фото з’явиться, коли покупець обере цей варіант.',
                     condition: (data) => {
                       return data?.enableVariants === true && data?.variantTypes?.length > 0
                     },
@@ -147,55 +191,15 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                 },
               ],
             },
-
-            {
-              name: 'layout',
-              type: 'blocks',
-              label: 'Блоки',
-              blocks: [CallToAction, Content, MediaBlock],
-            },
-          ],
-          label: 'Вміст',
-        },
-        {
-          fields: [
-            ...defaultCollection.fields,
+            ...tidy(defaultCollection.fields),
             compareAtPriceField(),
             skuField,
             {
-              type: 'row',
-              fields: [
-                { name: 'ratingAvg', type: 'number', label: 'Середня оцінка', admin: { readOnly: true, width: '50%', description: 'Рахується з опублікованих відгуків.' } },
-                { name: 'ratingCount', type: 'number', label: 'Відгуків', admin: { readOnly: true, width: '50%' } },
-              ],
-            },
-            volumeField,
-            filterFields,
-            {
-              name: 'relatedProducts',
-              type: 'relationship',
-              label: 'Схожі товари',
-              filterOptions: ({ id }) => {
-                if (id) {
-                  return {
-                    id: {
-                      not_in: [id],
-                    },
-                  }
-                }
-
-                // ID comes back as undefined during seeding so we need to handle that case
-                return {
-                  id: {
-                    exists: true,
-                  },
-                }
-              },
-              hasMany: true,
-              relationTo: 'products',
+              name: 'variantsEditor',
+              type: 'ui',
+              admin: { components: { Field: '@/components/admin/VariantsEditor#VariantsEditor' } },
             },
           ],
-          label: 'Деталі товару',
         },
         {
           label: 'Опис для сторінки',
@@ -232,6 +236,45 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             }),
           ],
         },
+        {
+          label: 'Додатково',
+          fields: [
+            volumeField,
+            filterFields,
+            {
+              name: 'relatedProducts',
+              type: 'relationship',
+              label: 'Схожі товари',
+              admin: { description: 'Показуються внизу сторінки товару. Порожньо — підбираються з тієї ж категорії.' },
+              filterOptions: ({ id }) => {
+                if (id) {
+                  return {
+                    id: {
+                      not_in: [id],
+                    },
+                  }
+                }
+
+                // ID comes back as undefined during seeding so we need to handle that case
+                return {
+                  id: {
+                    exists: true,
+                  },
+                }
+              },
+              hasMany: true,
+              relationTo: 'products',
+            },
+            {
+              name: 'layout',
+              type: 'blocks',
+              label: 'Додаткові блоки на сторінці товару',
+              labels: { singular: 'Блок', plural: 'Блоки' },
+              admin: { description: 'Необов’язково: банер, текст чи медіа під описом товару.' },
+              blocks: [CallToAction, Content, MediaBlock],
+            },
+          ],
+        },
       ],
     },
     {
@@ -246,5 +289,13 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       relationTo: 'categories',
     },
     slugField(),
+    {
+      type: 'row',
+      admin: { position: 'sidebar', condition: (data) => (data?.ratingCount ?? 0) > 0 },
+      fields: [
+        { name: 'ratingAvg', type: 'number', label: 'Оцінка', admin: { readOnly: true, width: '50%', description: 'З відгуків.' } },
+        { name: 'ratingCount', type: 'number', label: 'Відгуків', admin: { readOnly: true, width: '50%' } },
+      ],
+    },
   ],
 })
