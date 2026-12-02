@@ -180,23 +180,25 @@ export async function Analytics({ initPageResult, params, searchParams }: AdminV
         <section className="orders-list__card">
           <header className="analytics__table-head">
             <h2>Інтерес до товарів</h2>
-            <nav aria-label="Сортування" className="orders-list__tabs">
-              {SORTS.map((s) => (
-                <a aria-current={s.key === sort ? 'page' : undefined} href={link({ sort: s.key })} key={s.key}>
-                  {s.label}
-                </a>
-              ))}
-            </nav>
+            <p>Найбільші зверху. Натисніть назву колонки, щоб упорядкувати за нею.</p>
           </header>
           <div className="orders-list__scroll">
             <table className="orders-list__plain">
               <thead>
                 <tr>
                   <th>Товар</th>
-                  <th className="is-num">Перегляди</th>
-                  <th className="is-num">В обране</th>
-                  <th className="is-num">У кошик</th>
-                  <th className="is-num">Купили</th>
+                  <SortTh at={sort} href={link({ sort: 'views' })} k="views">
+                    Перегляди
+                  </SortTh>
+                  <SortTh at={sort} href={link({ sort: 'wishlist' })} k="wishlist">
+                    В обране
+                  </SortTh>
+                  <SortTh at={sort} href={link({ sort: 'cart' })} k="cart">
+                    У кошик
+                  </SortTh>
+                  <SortTh at={sort} href={link({ sort: 'bought' })} k="bought">
+                    Купили
+                  </SortTh>
                   <th className="is-num">Перегляд → кошик</th>
                   <th className="is-num">Кошик → покупка</th>
                 </tr>
@@ -229,6 +231,19 @@ export async function Analytics({ initPageResult, params, searchParams }: AdminV
         </section>
       </div>
     </DefaultTemplate>
+  )
+}
+
+// A sortable column title: a link that orders the table by it; the current one is marked ▼ (aria-sort)
+function SortTh({ k, at, href, children }: { k: string; at: string; href: string; children: React.ReactNode }) {
+  const on = k === at
+  return (
+    <th aria-sort={on ? 'descending' : undefined} className={`is-num analytics__sort${on ? ' is-on' : ''}`}>
+      <a href={href} title="Упорядкувати за цією колонкою">
+        {children}
+        <i aria-hidden>▼</i>
+      </a>
+    </th>
   )
 }
 
