@@ -16,13 +16,13 @@
   template, health check.
 - [ ] **Real keys and data**: rotate the shared secrets (Telegram bot, SMTP, Checkbox), real WayForPay and Nova
   Poshta keys, the shop's bank details, remove the «Демо-магазин» notice, clean test orders №1001–1014 and other
-  test data.
+  test data (test data cleared 2026-12-02: `pnpm clean:test`, run it again before going live).
 - [ ] **Smoke tests** (Playwright): home → category → filter → product → cart → checkout (cash on delivery) →
   thank-you → order in the admin → waybill. Run before every update.
 
 ## Weak spots vs Horoshop / Prom / WooCommerce
 
-- [ ] **Marketplace feeds**: Rozetka (XML), Prom (YML/XML), Google Merchant (RSS), Facebook/Instagram catalog,
+- [ ] **Marketplace feeds** (backlog): Rozetka (XML), Prom (YML/XML), Google Merchant (RSS), Facebook/Instagram catalog,
   Hotline/Price.ua. One `/feeds/<name>.xml` route per format from products + categories mapping in the admin.
 - [ ] **Imports from suppliers**: XML/CSV/YML feed by schedule → prices and stock (and new products as drafts).
 - [ ] **Dropshipping**: (a) the shop sells a supplier's goods — orders marked for the supplier, the waybill with
@@ -30,6 +30,11 @@
   their orders and payouts.
 - [ ] **Big catalogues**: filter counts on the server (SQL group by) instead of the compact list in the browser
   when a category has thousands of products; a search engine (Meilisearch / Typesense) past ~10 thousand.
+- [ ] **Warehouses and stock** (backlog; decide together with dropshipping — what is sold from our own stock,
+  what from a supplier's): several warehouses / pickup points with their own stock, stock per variant, reserve on
+  order (now stock is taken off when the order is placed and returned on cancel), incoming goods and write-offs
+  with history, low-stock alerts to Telegram (the home page already lists «Закінчуються»), stock sync from the
+  supplier's feed for dropship goods, and later accounting exports (1C / BAS, Dilovod, KeyCRM).
 - [ ] **SMS** for buyers without Telegram (SendPulse SMS: paid package + alpha name).
 - [ ] **Multi-language storefront** (uk + en/pl) if a client sells abroad: Payload localization.
 - [ ] **Roles**: manager (orders only), content editor, owner — today every admin can do everything.
@@ -38,9 +43,9 @@
 
 ## Promised features (the user's ideas)
 
-- [ ] Filters: horizontal layout («рядок зверху»), the same groups and setup; layout switch in «Фільтри каталогу».
+- [ ] Filters (backlog): horizontal layout («рядок зверху»), the same groups and setup; layout switch in «Фільтри каталогу».
 - [ ] Filters: colour swatches and size/volume chips from product variants (for clothes / cosmetics shops).
-- [ ] Blog: reading progress bar on articles.
+- [x] Blog: reading progress bar on articles (2026-12-02).
 - [ ] Cart: progress «до безкоштовної доставки» exists in the drawer — check it on checkout and the product page.
 - [ ] Admin: shop logo on login and in the header (in progress 2026-12-02), CheckoutSettings split into tabs
   (Доставка · Оплата · Сповіщення · Чеки), a tidier category form.
