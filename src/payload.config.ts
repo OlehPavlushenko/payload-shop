@@ -29,6 +29,7 @@ import { Header } from '@/globals/Header'
 import { Promo } from '@/globals/Promo'
 import { CheckoutSettings } from '@/globals/CheckoutSettings'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
+import { ProductStats } from '@/collections/ProductStats'
 import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
 
@@ -48,11 +49,12 @@ export default buildConfig({
       views: {
         customers: { Component: '@/components/admin/Customers#Customers', path: '/customers' },
         recovery: { Component: '@/components/admin/Recovery#Recovery', path: '/recovery' },
+        analytics: { Component: '@/components/admin/Analytics#Analytics', path: '/analytics' },
       },
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, CheckoutDrafts],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, CheckoutDrafts, ProductStats],
   db: sqliteAdapter({
     client: {
       url: process.env.DATABASE_URL || '',

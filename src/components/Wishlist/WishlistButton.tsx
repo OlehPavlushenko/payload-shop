@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation'
 import React from 'react'
 import { toast } from 'sonner'
 
+import { track } from '@/lib/analytics'
 import { cn } from '@/utilities/cn'
 
 import { toggleWishlist, useWishlist, type WishlistItem } from './store'
@@ -40,6 +41,7 @@ export function WishlistButton({
     e.preventDefault()
     e.stopPropagation()
     const added = toggleWishlist(product)
+    if (added) track('wishlist', Number(product.id))
     // BioHarmony's «saved» toast: a dark green pill at the bottom centre with the photo and one link
     toast.custom(
       (id) => (

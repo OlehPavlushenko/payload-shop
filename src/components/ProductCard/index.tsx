@@ -60,7 +60,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
     setAdding(true)
     try {
       await addItem({ product: product.id })
-      announceCartAdd({ title: product.title, image: first?.url ?? null, price: price ?? 0, quantity: 1 })
+      announceCartAdd({ productId: product.id, title: product.title, image: first?.url ?? null, price: price ?? 0, quantity: 1 })
     } catch {
       toast.error('Не вдалося додати товар. Спробуйте ще раз.')
     } finally {

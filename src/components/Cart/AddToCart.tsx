@@ -52,6 +52,7 @@ export function AddToCart({ product, quantity = 1, className, size = 'lg' }: Pro
       await addItem({ product: product.id, variant: selectedVariant?.id ?? undefined }, count)
       const photo = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
       announceCartAdd({
+        productId: product.id,
         title: product.title,
         image: typeof photo === 'object' ? photo?.url : null,
         options: optionsLabel || undefined,

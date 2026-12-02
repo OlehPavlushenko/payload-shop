@@ -102,6 +102,9 @@ Read this first; it is the hand-off.
   /admin/recovery = components/admin/Recovery (drafts + declined/unpaid card orders, call card, «Повернуто
   магазином» from orders.recovery.recovered). Telegram alerts: lib/notify.server, needs TELEGRAM_BOT_TOKEN; managers
   connect in «Оформлення й доставка». New admin views (admin.components.views) need a dev server restart.
+- Interest analytics: lib/analytics (browser: visit/view/wishlist/cart/checkout once per session, sendBeacon) →
+  /next/track (bots and headless browsers skipped — tests need a normal userAgent) → ProductStats daily rows
+  (lib/analytics.server, atomic SQL upsert); /admin/analytics = components/admin/Analytics (funnel, insights, table).
 - A new collection adds a column to payload_locked_documents_rels: the dev server may hang after the push —
   restart it (the data is fine).
   Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.

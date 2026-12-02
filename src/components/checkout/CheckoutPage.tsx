@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input'
 import { formatUAH } from '@/lib/currency'
 import { saveDiscountCode } from '@/lib/discount'
 import { postToPayment } from '@/lib/checkout/postToPayment'
+import { track } from '@/lib/analytics'
 import { isFreeDelivery } from '@/lib/shipping'
 import { readAttribution } from '@/lib/attribution'
 import { useFreeShipping } from '@/providers/ShopSettings'
@@ -99,6 +100,9 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const honeypot = useRef<HTMLInputElement>(null)
   const key = useRef<string>('')
   const draftItems = items.map((i) => ({ product: idOf(i.product), variant: idOf(i.variant), quantity: i.quantity }))
+  useEffect(() => {
+    if (items.length) track('checkout')
+  }, [items.length])
   const draft = useCheckoutDraft({ form, items: draftItems, ready: restored, setForm, addItem, clearCart })
 
   // The saved form (this device), then the signed-in buyer's name and email where empty

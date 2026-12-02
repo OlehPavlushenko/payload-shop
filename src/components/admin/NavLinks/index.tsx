@@ -1,5 +1,5 @@
 // The top of the admin menu (beforeNavLinks): «Огляд» (the admin home), «Замовлення» with how many are new, «Повернення» with how many buyers wait (lib/checkout/drafts.server),
-// «Клієнти» (/admin/customers) — the manager's everyday places, above the grouped collections. Server component
+// «Клієнти» (/admin/customers), «Аналітика» (/admin/analytics) — the manager's everyday places, above the grouped collections. Server component
 // (counts new orders with the Payload Local API); styled with Payload's nav tokens.
 import type { Payload } from 'payload'
 import React from 'react'
@@ -16,6 +16,7 @@ export async function NavLinks({ payload }: { payload: Payload }) {
     { href: '/admin/collections/orders', label: 'Замовлення', badge: fresh },
     { href: '/admin/recovery', label: 'Повернення', badge: waiting },
     { href: '/admin/customers', label: 'Клієнти' },
+    { href: '/admin/analytics', label: 'Аналітика' },
   ]
   return (
     <nav aria-label="Головне" className="shop-nav">

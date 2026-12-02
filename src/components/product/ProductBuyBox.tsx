@@ -22,6 +22,7 @@ import { PriceTag } from './PriceTag'
 import { QuantityStepper } from './QuantityStepper'
 import { StockIndicator } from './StockIndicator'
 import { useProductSelection } from './useProductSelection'
+import { track } from '@/lib/analytics'
 import { VariantSelector } from './VariantSelector'
 
 export function ProductBuyBox({ product }: { product: Product }) {
@@ -37,6 +38,8 @@ export function ProductBuyBox({ product }: { product: Product }) {
   // A new variant starts from 1 again; never ask for more than fits in stock.
   useEffect(() => setQuantity(1), [selectedVariant?.id])
   const max = Math.max(1, room)
+
+  useEffect(() => track('view', product.id), [product.id])
 
   useEffect(() => {
     const el = buyRef.current

@@ -84,6 +84,7 @@ export interface Config {
     users: User;
     forms: Form;
     'checkout-drafts': CheckoutDraft;
+    'product-stats': ProductStat;
     carts: Cart;
     transactions: Transaction;
     addresses: Address;
@@ -121,6 +122,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'checkout-drafts': CheckoutDraftsSelect<false> | CheckoutDraftsSelect<true>;
+    'product-stats': ProductStatsSelect<false> | ProductStatsSelect<true>;
     carts: CartsSelect<false> | CartsSelect<true>;
     transactions: TransactionsSelect<false> | TransactionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -1833,6 +1835,24 @@ export interface CheckoutDraft {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-stats".
+ */
+export interface ProductStat {
+  id: number;
+  key: string;
+  day: string;
+  /**
+   * 0 — увесь магазин
+   */
+  product: number;
+  visits?: number | null;
+  views?: number | null;
+  wishlist?: number | null;
+  cart?: number | null;
+  checkout?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1902,6 +1922,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'checkout-drafts';
         value: number | CheckoutDraft;
+      } | null)
+    | ({
+        relationTo: 'product-stats';
+        value: number | ProductStat;
       } | null)
     | ({
         relationTo: 'carts';
@@ -3027,6 +3051,20 @@ export interface CheckoutDraftsSelect<T extends boolean = true> {
   orderNumber?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-stats_select".
+ */
+export interface ProductStatsSelect<T extends boolean = true> {
+  key?: T;
+  day?: T;
+  product?: T;
+  visits?: T;
+  views?: T;
+  wishlist?: T;
+  cart?: T;
+  checkout?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
