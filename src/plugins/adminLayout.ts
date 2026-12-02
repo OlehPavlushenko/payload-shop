@@ -24,6 +24,7 @@ const COLLECTIONS: Record<string, Place> = {
   pages: { group: 'Контент' },
   posts: { group: 'Контент' },
   media: { group: 'Контент' },
+  'shared-content': { group: 'Контент' },
   users: { group: 'Налаштування', label: { singular: 'Акаунт', plural: 'Акаунти' }, description: 'Адміністратори й покупці з кабінетом.' },
   redirects: { group: 'Налаштування' },
   forms: { group: 'Налаштування', label: { singular: 'Форма', plural: 'Форми сайту' } },

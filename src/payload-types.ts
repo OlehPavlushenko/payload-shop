@@ -82,6 +82,7 @@ export interface Config {
     pages: Page;
     posts: Post;
     media: Media;
+    'shared-content': SharedContent;
     users: User;
     redirects: Redirect;
     forms: Form;
@@ -125,6 +126,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'shared-content': SharedContentSelect<false> | SharedContentSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
@@ -485,6 +487,18 @@ export interface Product {
       | null;
     source?: string | null;
   };
+  /**
+   * Таблиця «Характеристики» на сторінці товару. Порожні значення не показуються. Для нового товару назви підставляються з «Типових характеристик» його категорії.
+   */
+  specs?:
+    | {
+        name: string;
+        value?: string | null;
+        unit?: string | null;
+        group?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   faq?:
     | {
         question: string;
@@ -571,6 +585,10 @@ export interface Product {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * Лише власні питання й тексти, без «Спільних блоків».
+   */
+  noShared?: boolean | null;
   /**
    * З відгуків.
    */
@@ -948,6 +966,9 @@ export interface Category {
    * Перетягніть, щоб задати, які товари показувати першими. Товари категорії, яких тут немає, йдуть після них.
    */
   productOrder?: (number | Product)[] | null;
+  /**
+   * Власні питання категорії. Спільні для багатьох категорій — у «Контент → Спільні блоки».
+   */
   faq?:
     | {
         question: string;
@@ -955,6 +976,21 @@ export interface Category {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Назви, які підставляються в «Характеристики» нового товару цієї категорії (значення менеджер вписує сам).
+   */
+  specTemplate?:
+    | {
+        name: string;
+        unit?: string | null;
+        group?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Лише власні питання й тексти, без «Спільних блоків».
+   */
+  noShared?: boolean | null;
   /**
    * Необовʼязково. Блоки над «Товари категорії» показуються над сіткою товарів, решта — під нею. Без блоків сторінка має стандартний вигляд (SEO-текст і «Варто знати» під товарами).
    */
@@ -1875,6 +1911,44 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Питання та тексти, які пишуться один раз і показуються на багатьох сторінках: «Доставка й оплата» на всіх товарах, FAQ для всіх категорій, SEO-абзац для товарів бренду. Власні питання й тексти категорії чи товару — у самій категорії чи товарі.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shared-content".
+ */
+export interface SharedContent {
+  id: number;
+  title: string;
+  kind: 'faq' | 'text';
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Необовʼязково.
+   */
+  heading?: string | null;
+  /**
+   * Порожній рядок між абзацами. На сторінці згортається до кількох рядків.
+   */
+  text?: string | null;
+  target: 'all-categories' | 'all-brands' | 'categories' | 'all-products' | 'products-in' | 'products';
+  categories?: (number | Category)[] | null;
+  withChildren?: boolean | null;
+  products?: (number | Product)[] | null;
+  position?: ('after' | 'before') | null;
+  /**
+   * Менше — вище.
+   */
+  order?: number | null;
+  enabled?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2214,6 +2288,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'shared-content';
+        value: number | SharedContent;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
       } | null)
@@ -2507,6 +2585,15 @@ export interface ProductsSelect<T extends boolean = true> {
             };
         source?: T;
       };
+  specs?:
+    | T
+    | {
+        name?: T;
+        value?: T;
+        unit?: T;
+        group?: T;
+        id?: T;
+      };
   faq?:
     | T
     | {
@@ -2548,6 +2635,7 @@ export interface ProductsSelect<T extends boolean = true> {
   categories?: T;
   generateSlug?: T;
   slug?: T;
+  noShared?: T;
   ratingAvg?: T;
   ratingCount?: T;
   updatedAt?: T;
@@ -2652,6 +2740,15 @@ export interface CategoriesSelect<T extends boolean = true> {
         answer?: T;
         id?: T;
       };
+  specTemplate?:
+    | T
+    | {
+        name?: T;
+        unit?: T;
+        group?: T;
+        id?: T;
+      };
+  noShared?: T;
   layout?:
     | T
     | {
@@ -3212,6 +3309,32 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shared-content_select".
+ */
+export interface SharedContentSelect<T extends boolean = true> {
+  title?: T;
+  kind?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  heading?: T;
+  text?: T;
+  target?: T;
+  categories?: T;
+  withChildren?: T;
+  products?: T;
+  position?: T;
+  order?: T;
+  enabled?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4351,6 +4474,7 @@ export interface TaskCreateCollectionExport {
       | 'checkout-drafts'
       | 'product-stats'
       | 'reviews'
+      | 'shared-content'
       | 'redirects'
       | 'forms'
       | 'form-submissions'

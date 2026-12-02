@@ -32,6 +32,7 @@ import { CatalogFilters } from '@/globals/CatalogFilters'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
 import { Reviews } from '@/collections/Reviews'
+import { SharedContent } from '@/collections/SharedContent'
 import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
@@ -58,7 +59,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, CheckoutDrafts, ProductStats, Reviews],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, CheckoutDrafts, ProductStats, Reviews, SharedContent],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
   // inbox — each email's preview link is printed in the server log (lib/emails.server).
   email: nodemailerAdapter({

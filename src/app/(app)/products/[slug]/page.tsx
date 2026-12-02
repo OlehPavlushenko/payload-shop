@@ -1,8 +1,9 @@
 // Product page in the BioHarmony look (the theme's templates/product.json order): breadcrumbs, title with
 // the subtitle and volume chip, gallery (right on desktop; sale badge, zoom lightbox), buy box (sale price,
 // option pills, stock, quantity, «У кошик», delivery info, floating pill bar) with «Часто купують разом»;
-// then the product landing (or the plain «Опис»), «Вам також сподобається», «Ви переглядали» and the
-// product FAQ. Selection lives in the URL (?variant=…). Uses the Payload Local API (draft-aware),
+// then the product landing (or the plain «Опис»), «Характеристики» (Products.specs), texts from «Спільні блоки»
+// (before / after the landing), «Вам також сподобається», «Ви переглядали» and the FAQ — the product's own
+// questions with the shared ones before / after them (lib/sharedContent.server). Selection lives in the URL (?variant=…). Uses the Payload Local API (draft-aware),
 // product/* components and Product + FAQPage JSON-LD.
 import { categoryPath } from '@/lib/categoryPath'
 import type { Category, Media, Product, Variant } from '@/payload-types'
@@ -14,6 +15,9 @@ import { Gallery } from '@/components/product/Gallery'
 import { ProductBuyBox } from '@/components/product/ProductBuyBox'
 import { ProductFaq } from '@/components/product/ProductFaq'
 import { ProductLanding } from '@/components/product/ProductLanding'
+import { ProductSpecs } from '@/components/product/ProductSpecs'
+import { SharedTexts } from '@/components/product/SharedTexts'
+import { mergeFaq, sharedForProduct } from '@/lib/sharedContent.server'
 import { RecentlyViewed } from '@/components/product/RecentlyViewed'
 import { RelatedProducts } from '@/components/product/RelatedProducts'
 import { SaleBadge } from '@/components/product/SaleBadge'
@@ -126,6 +130,7 @@ export default async function ProductPage({ params }: Args) {
   const related = await queryRelatedProducts(product)
   const boughtTogether = await queryBoughtTogether(related)
   const subtitle = product.landing?.subtitle
+  const shared = await sharedForProduct(product)
   const volume = product.landing?.volume
 
   return (
@@ -205,14 +210,17 @@ export default async function ProductPage({ params }: Args) {
         </div>
       </div>
 
+      <SharedTexts pieces={shared.textBefore} />
       <ProductLanding product={product} />
+      <ProductSpecs specs={product.specs} />
+      <SharedTexts pieces={shared.textAfter} />
 
       {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : <></>}
 
       <RelatedProducts products={related} />
       <RecentlyViewed productID={product.id} />
       <ProductReviews productId={product.id} title={product.title} />
-      <ProductFaq faq={product.faq} />
+      <ProductFaq faq={mergeFaq(product.faq, shared)} />
 
       {/* Room for the floating buy bar, so it never covers the last lines. */}
       <div aria-hidden className="h-20" />

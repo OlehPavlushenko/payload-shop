@@ -8,8 +8,9 @@
 // - Filters (components/filters/ProductFilters, lib/productFilters): a left column on desktop, a bottom sheet on
 //   phones — price slider, stock, on sale, rating, brand (not on a brand's own page), form, purpose and
 //   features; counts come from the category's products (a compact list passed to the browser).
-// - Under it (categories without their own layout): the SEO text collapsed with «Читати далі» and «Варто
-//   знати» (the category's FAQ, else the theme's default questions) on a green band.
+// - Under it: the SEO text (the category's own + «Спільні блоки» texts, lib/sharedContent.server) collapsed with
+//   «Читати далі», and «Варто знати» on a green band — the category's own questions with the shared FAQ before /
+//   after them (FAQPage JSON-LD); a shop with no shared blocks yet shows the theme's questions on plain pages.
 // Uses the Payload Local API (published products only), blocks/RenderBlocks and components/layout/search.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
@@ -34,22 +35,11 @@ import { resolveFilterConfig } from '@/lib/filterConfig'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { Category } from '@/payload-types'
+import { FALLBACK_FAQ, mergeFaq, sharedForCategory, type TextPiece } from '@/lib/sharedContent.server'
 
 const PER_PAGE = 16
 const CARD_SIZES = '(min-width: 1024px) calc((100vw - 10rem) / 4), (min-width: 768px) 33vw, calc((100vw - 4rem) / 2)'
 
-// The theme's collection FAQ (templates/collection.json), for categories without questions of their own.
-const DEFAULT_FAQ = [
-  {
-    question: 'Як обрати програму?',
-    answer: 'Напишіть нам: консультант підбере продукти під вашу мету — детокс, імунітет, вага чи догляд.',
-  },
-  {
-    question: 'Скільки триває доставка?',
-    answer: 'Зазвичай 1–3 робочі дні по Україні. Після відправлення надішлемо SMS з номером ТТН.',
-  },
-  { question: 'Чи можна повернути товар?', answer: 'Так, протягом 14 днів, якщо товар не використовувався.' },
-]
 
 type SearchParams = { [key: string]: string | string[] | undefined }
 export type { SearchParams }
@@ -192,7 +182,24 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
   const total = products.totalDocs
   const shown = products.docs.length
   const ownLayout = layout.length > 0
-  const faq = category?.faq?.length ? category.faq : ownLayout ? [] : DEFAULT_FAQ
+  // Own FAQ / SEO text + «Спільні блоки» for this category (before / after the own ones); a shop without any
+  // shared blocks yet keeps the theme's FAQ on plain category pages
+  const shared = category ? await sharedForCategory(category) : null
+  const ownFaq = category?.faq ?? []
+  const faq = shared ? mergeFaq(ownFaq, shared) : []
+  if (shared && !shared.any && !faq.length && !ownLayout) faq.push(...FALLBACK_FAQ)
+  const texts: TextPiece[] = [
+    ...(shared?.textBefore ?? []),
+    ...(category?.seoText ? [{ id: 'own', text: category.seoText }] : []),
+    ...(shared?.textAfter ?? []),
+  ]
+  const faqJsonLd = faq.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })),
+      }
+    : null
 
   return (
     <>
@@ -251,12 +258,19 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
 
       {below.length > 0 && <RenderBlocks blocks={below} />}
 
-      {category?.seoText && (
+      {texts.length > 0 && (
         <div className="sec" data-section="seo">
           <div className="container">
             <div className="mx-auto max-w-[72ch] text-center">
               <ReadMore center>
-                <Paragraphs className="space-y-3 text-sm leading-5 text-muted-foreground" text={category.seoText} />
+                <div className="space-y-5">
+                  {texts.map((t) => (
+                    <div key={t.id}>
+                      {t.heading && <h2 className="mb-2 text-base font-semibold text-heading">{t.heading}</h2>}
+                      <Paragraphs className="space-y-3 text-sm leading-5 text-muted-foreground" text={t.text} />
+                    </div>
+                  ))}
+                </div>
               </ReadMore>
             </div>
           </div>
@@ -265,6 +279,9 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
 
       {faq.length > 0 && (
         <div className="sec sec--band bg-secondary" data-section="faq">
+          {faqJsonLd && (
+            <script dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }} type="application/ld+json" />
+          )}
           <FaqBlock
             blockType="faq"
             buttonLabel="Контакти"
@@ -273,7 +290,7 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
             heading="Варто знати"
             layout="split"
             openFirst
-            questions={faq.map((f, i) => ({ id: String(i), question: f.question, answer: f.answer }))}
+            questions={faq.map((f, i) => ({ id: f.id ?? String(i), question: f.question, answer: f.answer }))}
             text="Відповіді на запитання, які ставлять найчастіше."
           />
         </div>

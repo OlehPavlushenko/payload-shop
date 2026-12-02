@@ -2,11 +2,14 @@
 // - «Основне»: description, photos (compact rows with thumbnails, GalleryRowLabel), price and old price, stock, SKU
 //   and «Варіанти» (components/admin/VariantsEditor: options + a table of combinations; the plugin's own variant
 //   fields stay in the data but are hidden from the form);
-// - «Опис для сторінки» (the landing), «Питання» (FAQ), «SEO»;
+// - «Опис для сторінки» (the landing), «Характеристики» (name / value rows, prefilled for a new product from its
+//   category's «Типові характеристики» — prefillSpecs), «Питання» (FAQ), «SEO»;
 // - «Додатково»: «Більше — вигідніше», catalogue filters, similar products, extra page blocks;
-// - sidebar: categories, slug, rating (from reviews).
+// - sidebar: categories, slug, rating (from reviews), «Не показувати спільні блоки» (collections/SharedContent).
 // Endpoints: the variants table (./variantsEndpoint).
-import { compareAtPriceField, filterFields, landingField, productFaqField, skuField, volumeField } from './extraFields'
+import { compareAtPriceField, filterFields, landingField, productFaqField, skuField, specsField, volumeField } from './extraFields'
+import { noSharedField } from '@/collections/SharedContent'
+import type { CollectionBeforeChangeHook } from 'payload'
 import { variantEndpoints } from './variantsEndpoint'
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
@@ -62,6 +65,20 @@ function tidy(fields: Field[]): Field[] {
   })
 }
 
+type SpecRow = { name: string; value?: string | null; unit?: string | null; group?: string | null }
+
+/** A new product (or one whose categories change while it has no specs) gets the names from its categories' «Типові характеристики». */
+const prefillSpecs: CollectionBeforeChangeHook = async ({ data, operation, originalDoc, req }) => {
+  if (data.specs?.length) return data
+  if (operation === 'update' && originalDoc?.specs?.length) return data
+  const ids = ((data.categories ?? []) as (number | { id: number })[]).map((c) => (typeof c === 'object' ? c.id : c)).filter(Boolean)
+  if (!ids.length) return data
+  const { docs } = await req.payload.find({ collection: 'categories', where: { id: { in: ids } }, depth: 0, pagination: false, select: { specTemplate: true }, req })
+  const rows: SpecRow[] = []
+  for (const c of docs) for (const t of c.specTemplate ?? []) if (!rows.some((r) => r.name === t.name)) rows.push({ name: t.name, value: null, unit: t.unit ?? null, group: t.group ?? null })
+  return rows.length ? { ...data, specs: rows } : data
+}
+
 export const ProductsCollection: CollectionOverride = ({ defaultCollection }) => ({
   ...defaultCollection,
   labels: {
@@ -69,6 +86,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     plural: 'Товари',
   },
   endpoints: [...(Array.isArray(defaultCollection.endpoints) ? defaultCollection.endpoints : []), ...variantEndpoints],
+  hooks: { ...defaultCollection.hooks, beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs] },
   admin: {
     ...defaultCollection?.admin,
     defaultColumns: ['title', 'priceInUAH', 'inventory', 'categories', '_status'],
@@ -211,6 +229,10 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
           fields: [landingField],
         },
         {
+          label: 'Характеристики',
+          fields: [specsField],
+        },
+        {
           label: 'Питання',
           fields: [productFaqField],
         },
@@ -294,6 +316,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       relationTo: 'categories',
     },
     slugField(),
+    noSharedField,
     {
       type: 'row',
       admin: { position: 'sidebar', condition: (data) => (data?.ratingCount ?? 0) > 0 },

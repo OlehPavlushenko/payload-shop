@@ -92,6 +92,55 @@ export const productFaqField: ArrayField = {
   ],
 }
 
+/**
+ * «Характеристики»: the product's own name / value rows (like Shopify metafields shown as a specs table) — volume,
+ * country, shelf life… Optional group heads a block of rows on the page («Загальне», «Склад»). Rows with no value
+ * stay hidden on the storefront (so names prefilled from the category's «Типові характеристики» are harmless).
+ */
+export const specsField: ArrayField = {
+  name: 'specs',
+  type: 'array',
+  label: 'Характеристики',
+  labels: { singular: 'Характеристику', plural: 'Характеристики' },
+  admin: {
+    description:
+      'Таблиця «Характеристики» на сторінці товару. Порожні значення не показуються. Для нового товару назви підставляються з «Типових характеристик» його категорії.',
+  },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'name', type: 'text', label: 'Назва', required: true, admin: { width: '34%', placeholder: 'Обʼєм' } },
+        { name: 'value', type: 'text', label: 'Значення', admin: { width: '30%', placeholder: '30' } },
+        { name: 'unit', type: 'text', label: 'Одиниця', admin: { width: '14%', placeholder: 'капсул' } },
+        { name: 'group', type: 'text', label: 'Група', admin: { width: '22%', placeholder: 'Загальне' } },
+      ],
+    },
+  ],
+}
+
+/** «Типові характеристики» of a category: the names (and groups) new products of it start with. */
+export const specTemplateField: ArrayField = {
+  name: 'specTemplate',
+  type: 'array',
+  label: 'Типові характеристики',
+  labels: { singular: 'Характеристику', plural: 'Характеристики' },
+  admin: {
+    initCollapsed: true,
+    description: 'Назви, які підставляються в «Характеристики» нового товару цієї категорії (значення менеджер вписує сам).',
+  },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'name', type: 'text', label: 'Назва', required: true, admin: { width: '50%' } },
+        { name: 'unit', type: 'text', label: 'Одиниця', admin: { width: '20%' } },
+        { name: 'group', type: 'text', label: 'Група', admin: { width: '30%' } },
+      ],
+    },
+  ],
+}
+
 /** Filter fields for the shop and search pages (options in src/lib/productFilters). */
 export const filterFields: Field = {
   type: 'collapsible',

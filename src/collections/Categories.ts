@@ -1,7 +1,9 @@
 // Categories collection: product categories with title, slug, a kind (section / category / brand / collection),
 // a parent category (breadcrumbs: Головна / Здоров’я / Фітокомплекси, brands under «Бренди»), image, short description, SEO text, an FAQ
 // shown on the category page and an optional own layout (blocks around the product grid, e.g. a brand
-// page: story with video, promo photos, other brands). Admin labels in Ukrainian.
+// page: story with video, promo photos, other brands); «Типові характеристики» (spec names new products of the
+// category start with) and «Не показувати спільні блоки» (only its own FAQ / texts, no «Спільні блоки»).
+// Admin labels in Ukrainian.
 import { slugField } from 'payload'
 import type { CollectionConfig } from 'payload'
 
@@ -14,7 +16,8 @@ import { PromoGrid } from '@/blocks/PromoGrid/config'
 import { RichTextBlock } from '@/blocks/RichTextBlock/config'
 import { Stats } from '@/blocks/Stats/config'
 import { Timeline } from '@/blocks/Timeline/config'
-import { productFaqField } from '@/collections/Products/extraFields'
+import { productFaqField, specTemplateField } from '@/collections/Products/extraFields'
+import { noSharedField } from '@/collections/SharedContent'
 
 export const CATEGORY_KINDS = [
   { value: 'section', label: 'Розділ (верхнє меню)' },
@@ -108,7 +111,9 @@ export const Categories: CollectionConfig = {
           'Перетягніть, щоб задати, які товари показувати першими. Товари категорії, яких тут немає, йдуть після них.',
       },
     },
-    { ...productFaqField, label: 'Варто знати (питання під товарами)' },
+    { ...productFaqField, label: 'Варто знати (питання під товарами)', admin: { ...productFaqField.admin, description: 'Власні питання категорії. Спільні для багатьох категорій — у «Контент → Спільні блоки».' } },
+    specTemplateField,
+    noSharedField,
     {
       name: 'layout',
       type: 'blocks',

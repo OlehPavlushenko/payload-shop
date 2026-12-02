@@ -67,6 +67,7 @@ const sections = (c: Counts): Section[] => [
     subs: [
       { href: `${C}/pages`, label: 'Сторінки' },
       { href: `${C}/posts`, label: 'Блог' },
+      { href: `${C}/shared-content`, label: 'Спільні блоки' },
       { href: `${C}/media`, label: 'Медіа' },
       { href: `${G}/header`, label: 'Шапка й меню' },
       { href: `${G}/footer`, label: 'Підвал' },
