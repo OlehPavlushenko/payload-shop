@@ -29,7 +29,7 @@ Check visually with `node scripts/compare.mjs "<shopify path>=<our path>"` (desk
 - [x] Checkout recovery: autosave, «Передзвоніть мені», Telegram alerts, resume link, «Повернення» (2026-12-02).
 - [x] Admin dashboard and order panel with Nova Poshta waybills (2026-12-02).
 - [ ] Order e-mails; bulk actions on the orders list (labels in one PDF).
-- [ ] «Більше — вигідніше» quantity breaks (no product has `bundle_offer` in Shopify; needs checkout pricing).
+- [x] «Більше — вигідніше»: shop-wide and per-product tiers, priced on the server (2026-12-02).
 - [ ] Collection «Найвідповідніші» order = Shopify's manual collection order (not exported yet; we use import order).
 - [ ] Products in articles (`theme.products` metafield — no data), quick view, compare (off in the theme).
 - [ ] Blog topics: Shopify articles have no tags.

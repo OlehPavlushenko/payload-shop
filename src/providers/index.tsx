@@ -30,6 +30,7 @@ export const Providers: React.FC<{
                     gallery: true,
                     inventory: true,
                     compareAtPriceInUAH: true,
+                    volume: true,
                   },
                   variants: {
                     title: true,

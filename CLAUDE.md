@@ -119,6 +119,9 @@ Read this first; it is the hand-off.
 - Category URLs: /catalog/<slug>, brands /brands/<slug> (lib/categoryPath; components/catalog/CatalogView renders
   /shop, both routes; wrong prefix → 308); old /shop?category=… → 308 in src/proxy.ts. scripts/migrate-category-links.ts
   rewrote saved links once (re-runnable).
+- «Більше — вигідніше»: lib/quantityBreaks (tiers per product volume.mode default/own/off, shop default in
+  CheckoutSettings.volumeDefault — demo on: 2 pcs −5%, 3 pcs −10%); tiles components/product/QuantityBreaks; drawer and
+  checkout via useCartLines().volume; placeOrder applies it before the promo code (orders.totals.volumeDiscount).
 - A new collection adds a column to payload_locked_documents_rels: the dev server may hang after the push —
   restart it (the data is fine).
   Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.

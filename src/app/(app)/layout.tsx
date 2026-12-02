@@ -73,7 +73,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <Providers>
-          <ShopSettingsProvider freeShipping={freeShippingKop(settings.freeShippingFrom)}>
+          <ShopSettingsProvider freeShipping={freeShippingKop(settings.freeShippingFrom)} volume={settings.volumeDefault}>
           <AdminBar />
           <LivePreviewListener />
 

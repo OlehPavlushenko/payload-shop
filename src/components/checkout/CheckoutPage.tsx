@@ -83,8 +83,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const { user } = useAuth()
   const { cart: rawCart, clearCart, isLoading, addItem } = useCart()
   const cart = rawCart as Cart | undefined
-  const { items, lines, totalQuantity, subtotal, savings } = useCartLines(cart)
-  const promo = useDiscount(subtotal)
+  const { items, lines, totalQuantity, subtotal, savings, volume } = useCartLines(cart)
+  const promo = useDiscount(subtotal - volume)
 
   const [form, setForm] = useState<CheckoutForm>(() => ({
     ...EMPTY_FORM,
@@ -205,9 +205,9 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
 
   // ── Totals ──
   const discount = promo.discount
-  const total = Math.max(0, subtotal - discount)
+  const total = Math.max(0, subtotal - volume - discount)
   const freeFrom = useFreeShipping()
-  const free = form.method !== 'courier' && (promo.freeShipping || isFreeDelivery(subtotal, freeFrom, false))
+  const free = form.method !== 'courier' && (promo.freeShipping || isFreeDelivery(subtotal - volume, freeFrom, false))
   const codeToSend = promo.result?.valid ? promo.result.code : null
 
   // ── Submit ──
@@ -611,12 +611,17 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                   ))}
                 </ul>
                 <div className="rounded-xl bg-muted p-3.5">
-                  <FreeShipping freeByCode={promo.freeShipping} subtotal={subtotal} />
+                  <FreeShipping freeByCode={promo.freeShipping} subtotal={subtotal - volume} />
                 </div>
                 <PromoCodeField state={promo} />
                 <dl className="flex flex-col gap-2 text-sm">
                   <Row label="Товари">{formatUAH(subtotal)}</Row>
                   {savings > 0 && <Row label="Ви економите на акціях" tone="sale">{formatUAH(savings)}</Row>}
+                  {volume > 0 && (
+                    <Row label="Більше — вигідніше" tone="sale">
+                      −{formatUAH(volume)}
+                    </Row>
+                  )}
                   {discount > 0 && promo.result?.valid && (
                     <Row label={`Знижка за кодом ${promo.result.code}`} tone="sale">
                       −{formatUAH(discount)}

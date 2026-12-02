@@ -1,4 +1,5 @@
-// Product page buy box: price (with the old price and «−N%» on sale), option pills, stock line, quantity +
+// Product page buy box: price (with the old price and «−N%» on sale), option pills, «Більше — вигідніше» tiles
+// (QuantityBreaks: they set the quantity), stock line, quantity +
 // «У кошик» + the wishlist heart, and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
 // pill: back-up arrow, photo, name, chosen options, price, «У кошик») that slides in at the bottom while
 // the main button is out of view, on phones and desktop. Price, stock and button text swap in place, so a
@@ -11,7 +12,8 @@ import type { Product } from '@/payload-types'
 import { AddToCart, useCartRoom } from '@/components/Cart/AddToCart'
 import { WishlistButton } from '@/components/Wishlist'
 import { formatUAH } from '@/lib/currency'
-import { useFreeShipping } from '@/providers/ShopSettings'
+import { tiersFor } from '@/lib/quantityBreaks'
+import { useFreeShipping, useShopVolume } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { ArrowUp, Gift, ShieldCheck, Truck } from 'lucide-react'
 import Image from 'next/image'
@@ -19,6 +21,7 @@ import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { PriceTag } from './PriceTag'
+import { QuantityBreaks } from './QuantityBreaks'
 import { QuantityStepper } from './QuantityStepper'
 import { StockIndicator } from './StockIndicator'
 import { useProductSelection } from './useProductSelection'
@@ -31,6 +34,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
   const thumb = typeof firstImage === 'object' ? firstImage : undefined
   const { room } = useCartRoom(product)
   const freeFrom = useFreeShipping()
+  const breaks = tiersFor(product, useShopVolume())
   const [quantity, setQuantity] = useState(1)
   const buyRef = useRef<HTMLDivElement>(null)
   const [buyVisible, setBuyVisible] = useState(true)
@@ -56,6 +60,15 @@ export function ProductBuyBox({ product }: { product: Product }) {
       </div>
 
       <VariantSelector product={product} />
+
+      <QuantityBreaks
+        max={max}
+        onChange={setQuantity}
+        popular={breaks.popular}
+        price={price ?? 0}
+        quantity={Math.min(quantity, max)}
+        tiers={breaks.tiers}
+      />
 
       <div className="flex flex-col gap-3" ref={buyRef}>
         <StockIndicator product={product} />

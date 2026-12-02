@@ -59,6 +59,7 @@ function linesTable(order: Order) {
   const t = order.totals
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px">${rows}
 ${row('Товари', esc(formatUAH(t?.subtotal ?? 0)))}
+${(t?.volumeDiscount ?? 0) > 0 ? row('Більше — вигідніше', `−${esc(formatUAH(t!.volumeDiscount!))}`) : ''}
 ${(t?.discount ?? 0) > 0 ? row(`Знижка за кодом ${esc(t?.discountCode)}`, `−${esc(formatUAH(t!.discount!))}`) : ''}
 ${row('Доставка', order.delivery?.free ? 'Безкоштовно' : 'За тарифами перевізника')}
 ${row('Разом', esc(formatUAH(order.amount ?? 0)), true)}</table>`

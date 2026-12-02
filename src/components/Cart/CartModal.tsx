@@ -23,7 +23,8 @@ import {
 } from '@/components/ui/sheet'
 import { formatUAH } from '@/lib/currency'
 import { discountPercent, saleCompareAt } from '@/lib/sale'
-import { useFreeShipping } from '@/providers/ShopSettings'
+import { tiersFor, volumeDiscount } from '@/lib/quantityBreaks'
+import { useFreeShipping, useShopVolume } from '@/providers/ShopSettings'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { ShoppingBag, Truck } from 'lucide-react'
 import Image from 'next/image'
@@ -57,9 +58,9 @@ export function CartModal() {
     return () => window.removeEventListener(CART_OPEN_EVENT, open)
   }, [])
 
-  const { items, lines, productIDs, totalQuantity, subtotal, savings } = useCartLines(cart)
-  const promo = useDiscount(subtotal)
-  const total = Math.max(0, subtotal - promo.discount)
+  const { items, lines, productIDs, totalQuantity, subtotal, savings, volume } = useCartLines(cart)
+  const promo = useDiscount(subtotal - volume)
+  const total = Math.max(0, subtotal - volume - promo.discount)
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
@@ -80,7 +81,7 @@ export function CartModal() {
           <SheetDescription className="sr-only">
             Товари в кошику: кількість, ціна і перехід до оформлення замовлення.
           </SheetDescription>
-          {items.length > 0 && <FreeShipping freeByCode={promo.freeShipping} subtotal={subtotal} />}
+          {items.length > 0 && <FreeShipping freeByCode={promo.freeShipping} subtotal={subtotal - volume} />}
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5">
@@ -107,6 +108,12 @@ export function CartModal() {
         {items.length > 0 && (
           <div className="bg-muted px-5 pt-3 pb-5">
             <PromoCodeField className="mb-2" state={promo} />
+            {volume > 0 && (
+              <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+                <span className="text-muted-foreground">Більше — вигідніше</span>
+                <span className="font-semibold text-sale tabular-nums">−{formatUAH(volume)}</span>
+              </div>
+            )}
             {promo.discount > 0 && promo.result?.valid && (
               <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
                 <span className="text-muted-foreground">Знижка за кодом {promo.result.code}</span>
@@ -170,7 +177,12 @@ export function useCartLines(cart: Cart | undefined) {
     (sum, l) => sum + (l.old ? (l.old - l.price) * (l.item.quantity || 0) : 0),
     0,
   )
-  return { items, lines, productIDs, totalQuantity, subtotal, savings }
+  // «Більше — вигідніше» (lib/quantityBreaks), as the order will count it
+  const shopVolume = useShopVolume()
+  const volume = volumeDiscount(
+    lines.map((l) => ({ product: l.product.id, price: l.price, quantity: l.item.quantity || 0, tiers: tiersFor(l.product, shopVolume).tiers })),
+  )
+  return { items, lines, productIDs, totalQuantity, subtotal, savings, volume }
 }
 
 export function FreeShipping({ subtotal, freeByCode = false }: { subtotal: number; freeByCode?: boolean }) {
