@@ -9,6 +9,7 @@
 //   kyivDay; styles from ../OrdersList and ./index.scss.
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
+import Link from 'next/link'
 import React from 'react'
 
 import { kyivDay } from '@/lib/analytics.server'
@@ -141,9 +142,9 @@ export async function Analytics({ initPageResult, params, searchParams }: AdminV
           </div>
           <nav aria-label="Період" className="orders-list__tabs">
             {PERIODS.map((p) => (
-              <a aria-current={p.key === period.key ? 'page' : undefined} href={link({ period: p.key })} key={p.key}>
+              <Link aria-current={p.key === period.key ? 'page' : undefined} href={link({ period: p.key })} key={p.key} scroll={false}>
                 {p.label}
-              </a>
+              </Link>
             ))}
           </nav>
         </header>
@@ -239,10 +240,11 @@ function SortTh({ k, at, href, children }: { k: string; at: string; href: string
   const on = k === at
   return (
     <th aria-sort={on ? 'descending' : undefined} className={`is-num analytics__sort${on ? ' is-on' : ''}`}>
-      <a href={href} title="Упорядкувати за цією колонкою">
+      {/* Client navigation without scrolling: the table stays where the manager is looking */}
+      <Link href={href} scroll={false} title="Упорядкувати за цією колонкою">
         {children}
         <i aria-hidden>▼</i>
-      </a>
+      </Link>
     </th>
   )
 }
