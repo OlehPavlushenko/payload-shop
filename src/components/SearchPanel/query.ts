@@ -29,7 +29,7 @@ export async function matchingCategories(payload: Payload, q: string, limit = 5)
     limit,
     pagination: false,
     where: { or: caseVariants(q).map((v) => ({ title: { like: v } })) },
-    select: { title: true, slug: true },
+    select: { title: true, slug: true, kind: true },
   })
   return docs
 }

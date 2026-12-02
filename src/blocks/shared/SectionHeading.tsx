@@ -1,5 +1,6 @@
 // Section heading row for home blocks: the title with a small «… →» link next to it (as in the Loyalty
 // theme) and an optional slot on the right (slider arrows). Uses next/link and lucide-react.
+import { categoryPath } from '@/lib/categoryPath'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
@@ -36,8 +37,8 @@ export function SectionHeading({ heading, linkLabel, href, aside, className }: P
   )
 }
 
-/** The shop page filtered by a category (category = populated doc or its slug). */
+/** A category's page (a populated doc): /brands/<slug> for a brand, else /catalog/<slug>; no category → /shop. */
 export function categoryHref(category: unknown): string {
-  const slug = category && typeof category === 'object' ? (category as { slug?: string | null }).slug : null
-  return slug ? `/shop?category=${encodeURIComponent(slug)}` : '/shop'
+  const c = category && typeof category === 'object' ? (category as { slug?: string | null; kind?: string | null }) : null
+  return c?.slug ? categoryPath(encodeURIComponent(c.slug), c.kind) : '/shop'
 }

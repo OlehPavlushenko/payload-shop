@@ -4,6 +4,7 @@
 // breadcrumbs of a category: a brand → «Бренди» (/brands), a category → its parents up the tree (Головна /
 // Здоров’я / Фітокомплекси), a section or a collection → «Категорії» (/categories); and the chips under the title (subnav: a section's
 // sub-categories or a sub-category's siblings). Uses React cache.
+import { categoryPath } from '@/lib/categoryPath'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
@@ -41,7 +42,7 @@ export const getCategoryTree = cache(async () => {
     let p = node.parent ? byId.get(node.parent) : undefined
     while (p && !seen.has(p.id)) {
       seen.add(p.id)
-      chain.unshift({ label: p.title, href: `/shop?category=${p.slug}` })
+      chain.unshift({ label: p.title, href: categoryPath(p.slug, p.kind) })
       p = p.parent ? byId.get(p.parent) : undefined
     }
     return chain.length ? chain : [{ label: 'Категорії', href: '/categories' }]
@@ -56,8 +57,8 @@ export const getCategoryTree = cache(async () => {
     const parent = byId.get(parentId)!
     const kids = nodes.filter((n) => n.parent === parentId && n.kind !== 'brand')
     return [
-      { label: 'Усі', url: `/shop?category=${parent.slug}`, current: parent.id === node.id },
-      ...kids.map((k) => ({ label: k.title, url: `/shop?category=${k.slug}`, current: k.id === node.id })),
+      { label: 'Усі', url: categoryPath(parent.slug, parent.kind), current: parent.id === node.id },
+      ...kids.map((k) => ({ label: k.title, url: categoryPath(k.slug, k.kind), current: k.id === node.id })),
     ]
   }
 

@@ -4,6 +4,7 @@
 // then the product landing (or the plain «Опис»), «Вам також сподобається», «Ви переглядали» and the
 // product FAQ. Selection lives in the URL (?variant=…). Uses the Payload Local API (draft-aware),
 // product/* components and Product + FAQPage JSON-LD.
+import { categoryPath } from '@/lib/categoryPath'
 import type { Category, Media, Product, Variant } from '@/payload-types'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
@@ -143,7 +144,7 @@ export default async function ProductPage({ params }: Args) {
                 {category?.slug && (
                   <li className="flex shrink-0 items-center gap-x-1.5">
                     <span aria-hidden>/</span>
-                    <Link className="hover:text-primary" href={`/shop?category=${category.slug}`}>
+                    <Link className="hover:text-primary" href={categoryPath(category.slug, category.kind)}>
                       {category.title}
                     </Link>
                   </li>

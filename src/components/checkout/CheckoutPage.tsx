@@ -605,7 +605,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                 <h2 className="flex items-baseline gap-1.5 text-lg font-bold text-heading">
                   Ваше замовлення <span className="text-sm font-normal text-muted-foreground tabular-nums">({totalQuantity})</span>
                 </h2>
-                <ul aria-label="Товари" className="-my-2 max-h-[38vh] overflow-y-auto pr-1">
+                <ul aria-label="Товари" className="-my-2 max-h-[38vh] overflow-x-hidden overflow-y-auto pr-3">
                   {lines.map((line, i) => (
                     <CartLine key={line.item.id ?? i} {...line} />
                   ))}

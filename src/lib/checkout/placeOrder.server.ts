@@ -1,6 +1,7 @@
 // The order from the checkout page, made on the server (POST /next/checkout): checks the form (lib/checkout/
 // options), prices every line again from the database (the browser's prices are never trusted), checks stock,
-// applies the promo code (lib/discount.server: active, dates, limit, once per customer), decides free delivery
+// takes off «Більше — вигідніше» (lib/quantityBreaks), applies the promo code (lib/discount.server: active, dates,
+// limit, once per customer) on what is left, decides free delivery
 // (a branch or postomat from the CheckoutSettings threshold, or a free-shipping code; a courier is always paid), then
 // creates the order with the next number (from 1001) and where the buyer came from (lib/attribution), takes the quantities off stock and counts the code's use.
 // Also: orderByToken() for the thank-you page and payment routes, cardPayment() — the WayForPay form for an order.
@@ -11,6 +12,7 @@ import type { Media, Order, Product, Variant } from '@/payload-types'
 import { applyDiscount, normalizeCode } from '@/lib/discount'
 import { findActiveDiscount, ruleOf, usedBy } from '@/lib/discount.server'
 import { sourceOf } from '@/lib/attribution'
+import { tiersFor, volumeDiscount } from '@/lib/quantityBreaks'
 import { freeShippingKop, isFreeDelivery } from '@/lib/shipping'
 
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
@@ -141,6 +143,18 @@ export async function placeOrder(
   }
   const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
 
+  // «Більше — вигідніше»: per product by its total quantity (lib/quantityBreaks)
+  const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
+  const volume = volumeDiscount(
+    lines.map((l) => ({
+      product: l.product,
+      price: l.price,
+      quantity: l.quantity,
+      tiers: tiersFor(products.docs.find((d) => d.id === l.product) as Product, settings.volumeDefault).tiers,
+    })),
+  )
+  const goods = subtotal - volume
+
   // ── Promo code ──
   let discount = 0
   let freeByCode = false
@@ -149,7 +163,7 @@ export async function placeOrder(
   if (code) {
     const d = await findActiveDiscount(payload, code)
     if (!d) return fail(409, `Промокод ${code} уже не діє. Приберіть його або введіть інший.`)
-    const r = applyDiscount(ruleOf(d), subtotal)
+    const r = applyDiscount(ruleOf(d), goods)
     if (!r.valid) return fail(409, r.message)
     if (d.oncePerCustomer && (await usedBy(payload, code, form.phone, form.email))) {
       return fail(409, `Промокод ${code} уже використано з цим телефоном або email.`)
@@ -158,9 +172,8 @@ export async function placeOrder(
     freeByCode = r.freeShipping
     codeUsed = { id: d.id, code: d.code, timesUsed: d.timesUsed ?? 0 }
   }
-  const total = Math.max(0, subtotal - discount)
-  const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
-  const free = form.method !== 'courier' && (freeByCode || isFreeDelivery(subtotal, freeShippingKop(settings.freeShippingFrom), false))
+  const total = Math.max(0, goods - discount)
+  const free = form.method !== 'courier' && (freeByCode || isFreeDelivery(goods, freeShippingKop(settings.freeShippingFrom), false))
 
   // ── The order (a unique number: on a clash with a parallel order, the next one) ──
   let order: Order | null = null
@@ -195,7 +208,7 @@ export async function placeOrder(
             free,
           },
           payment: { type: form.payment },
-          totals: { subtotal, discountCode: codeUsed?.code ?? '', discount },
+          totals: { subtotal, volumeDiscount: volume, discountCode: codeUsed?.code ?? '', discount },
           source: sourceOf(body.attribution),
           lines,
         },

@@ -8,6 +8,9 @@
 /** Shopify collections that are CMS pages here (the theme's collection.brand template → the `brands` page). */
 export const COLLECTION_PAGES: Record<string, string> = { brands: '/brands' }
 
+import { categoryPath } from '../../src/lib/categoryPath'
+import { BRAND_CATEGORIES } from '../../src/lib/productFilters'
+
 export function shopifyPath(url: string, categoryHandles: Set<string>): string {
   const m = url.match(
     /^(?:shopify:\/\/|(?:https?:\/\/[^/]+\.myshopify\.com)?\/)(collections|blogs|pages|products)(?:\/([^?#]*))?([?#].*)?$/,
@@ -19,7 +22,7 @@ export function shopifyPath(url: string, categoryHandles: Set<string>): string {
     case 'collections':
       if (!parts[0]) return '/categories'
       if (COLLECTION_PAGES[parts[0]]) return COLLECTION_PAGES[parts[0]]
-      return categoryHandles.has(parts[0]) ? `/shop?category=${parts[0]}` : '/shop'
+      return categoryHandles.has(parts[0]) ? categoryPath(parts[0], BRAND_CATEGORIES.includes(parts[0]) ? 'brand' : null) : '/shop'
     case 'blogs':
       return `/blog${parts[1] ? `/${parts[1]}` : ''}`
     case 'pages':

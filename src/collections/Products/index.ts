@@ -1,5 +1,5 @@
 // Products collection override for plugin-ecommerce: gallery, description, layout blocks, variants, SEO (admin labels in Ukrainian).
-import { compareAtPriceField, filterFields, landingField, productFaqField, skuField } from './extraFields'
+import { compareAtPriceField, filterFields, landingField, productFaqField, skuField, volumeField } from './extraFields'
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
@@ -61,6 +61,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     purpose: true,
     features: true,
     inventory: true,
+    volume: true,
     meta: true,
   },
   fields: [
@@ -159,6 +160,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             ...defaultCollection.fields,
             compareAtPriceField(),
             skuField,
+            volumeField,
             filterFields,
             {
               name: 'relatedProducts',

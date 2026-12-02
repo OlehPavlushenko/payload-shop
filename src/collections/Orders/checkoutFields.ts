@@ -153,9 +153,10 @@ const deliveryTab: Tab = {
         {
           type: 'row',
           fields: [
-            { name: 'subtotal', type: 'number', label: 'Товари', admin: { width: '33%' } },
-            { name: 'discountCode', type: 'text', label: 'Промокод', admin: { width: '33%' } },
-            { name: 'discount', type: 'number', label: 'Знижка', admin: { width: '33%' } },
+            { name: 'subtotal', type: 'number', label: 'Товари', admin: { width: '25%' } },
+            { name: 'volumeDiscount', type: 'number', label: 'Більше — вигідніше', admin: { width: '25%' } },
+            { name: 'discountCode', type: 'text', label: 'Промокод', admin: { width: '25%' } },
+            { name: 'discount', type: 'number', label: 'Знижка за кодом', admin: { width: '25%' } },
           ],
         },
       ],

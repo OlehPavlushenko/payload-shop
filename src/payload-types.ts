@@ -270,6 +270,7 @@ export interface Order {
   };
   totals?: {
     subtotal?: number | null;
+    volumeDiscount?: number | null;
     discountCode?: string | null;
     discount?: number | null;
   };
@@ -394,6 +395,26 @@ export interface Product {
    */
   compareAtPriceInUAH?: number | null;
   sku?: string | null;
+  /**
+   * Знижка за кількість одного товару: плитки «1 шт · 2 шт −10% · 3 шт −15%» на сторінці товару.
+   */
+  volume?: {
+    mode?: ('default' | 'own' | 'off') | null;
+    /**
+     * Напр. від 2 шт. −10%, від 3 шт. −15%.
+     */
+    tiers?:
+      | {
+          quantity: number;
+          percent: number;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * 1 — «1 шт.», 2 — перша сходинка… 0 — без позначки.
+     */
+    popular?: number | null;
+  };
   form?:
     | (
         | 'capsules'
@@ -2278,6 +2299,7 @@ export interface OrdersSelect<T extends boolean = true> {
     | T
     | {
         subtotal?: T;
+        volumeDiscount?: T;
         discountCode?: T;
         discount?: T;
       };
@@ -2359,6 +2381,19 @@ export interface ProductsSelect<T extends boolean = true> {
   priceInUAH?: T;
   compareAtPriceInUAH?: T;
   sku?: T;
+  volume?:
+    | T
+    | {
+        mode?: T;
+        tiers?:
+          | T
+          | {
+              quantity?: T;
+              percent?: T;
+              id?: T;
+            };
+        popular?: T;
+      };
   form?: T;
   purpose?: T;
   features?: T;
@@ -3802,6 +3837,26 @@ export interface CheckoutSetting {
    * Відділення й поштомат; кур’єр завжди платний. 0 — без безкоштовної доставки. Діє в кошику, на сторінці товару, в оформленні й нових замовленнях. Написи «Безкоштовна доставка від …» у верхньому рядку й бігучому рядку — це текст у «Шапка».
    */
   freeShippingFrom?: number | null;
+  /**
+   * Знижка за кількість одного товару. Товар може мати свої сходинки або вимкнути їх.
+   */
+  volumeDefault?: {
+    enabled?: boolean | null;
+    /**
+     * Напр. від 2 шт. −5%, від 3 шт. −10%.
+     */
+    tiers?:
+      | {
+          quantity: number;
+          percent: number;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * 1 — «1 шт.», 2 — перша сходинка… 0 — без позначки.
+     */
+    popular?: number | null;
+  };
   termsLink?: string | null;
   quickCities?: string | null;
   carriers?: ('np' | 'ukrposhta' | 'meest' | 'delivery')[] | null;
@@ -4053,6 +4108,19 @@ export interface PromoSelect<T extends boolean = true> {
 export interface CheckoutSettingsSelect<T extends boolean = true> {
   notice?: T;
   freeShippingFrom?: T;
+  volumeDefault?:
+    | T
+    | {
+        enabled?: T;
+        tiers?:
+          | T
+          | {
+              quantity?: T;
+              percent?: T;
+              id?: T;
+            };
+        popular?: T;
+      };
   termsLink?: T;
   quickCities?: T;
   carriers?: T;

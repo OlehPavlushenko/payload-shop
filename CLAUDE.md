@@ -116,6 +116,9 @@ Read this first; it is the hand-off.
 - Newsletters: SendPulse (lib/sendpulse.server; SENDPULSE_CLIENT_ID/SECRET in .env, empty until the user gives them).
   Subscribers (source: footer/popup/wheel/checkout, name, phone) go to one address book on create; Promo global tab
   «Розсилка (SendPulse)» shows the state and «Надіслати всіх». Checkout has «Хочу отримувати знижки й новини».
+- Category URLs: /catalog/<slug>, brands /brands/<slug> (lib/categoryPath; components/catalog/CatalogView renders
+  /shop, both routes; wrong prefix → 308); old /shop?category=… → 308 in src/proxy.ts. scripts/migrate-category-links.ts
+  rewrote saved links once (re-runnable).
 - A new collection adds a column to payload_locked_documents_rels: the dev server may hang after the push —
   restart it (the data is fine).
   Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.

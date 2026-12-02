@@ -103,3 +103,58 @@ export const filterFields: Field = {
     { name: 'features', type: 'select', hasMany: true, label: 'Особливості', options: FEATURE_OPTIONS },
   ],
 }
+
+// «Більше — вигідніше» (lib/quantityBreaks): up to three tiers «from N pcs −P%» and which tile is «Популярний».
+const tierFields: Field[] = [
+  {
+    type: 'row',
+    fields: [
+      { name: 'quantity', type: 'number', label: 'Від, шт.', required: true, min: 2, max: 99, admin: { width: '50%' } },
+      { name: 'percent', type: 'number', label: 'Знижка, %', required: true, min: 1, max: 90, admin: { width: '50%' } },
+    ],
+  },
+]
+export const volumeTiers = (description: string): Field[] => [
+  {
+    name: 'tiers',
+    type: 'array',
+    label: 'Сходинки',
+    labels: { singular: 'Сходинка', plural: 'Сходинки' },
+    maxRows: 3,
+    admin: { description },
+    fields: tierFields,
+  },
+  {
+    name: 'popular',
+    type: 'number',
+    label: 'Позначка «Популярний» на плитці №',
+    min: 0,
+    max: 4,
+    admin: { description: '1 — «1 шт.», 2 — перша сходинка… 0 — без позначки.' },
+  },
+]
+
+/** The product's own quantity breaks, or the shop's, or none. */
+export const volumeField: Field = {
+  name: 'volume',
+  type: 'group',
+  label: 'Більше — вигідніше',
+  admin: { description: 'Знижка за кількість одного товару: плитки «1 шт · 2 шт −10% · 3 шт −15%» на сторінці товару.' },
+  fields: [
+    {
+      name: 'mode',
+      type: 'select',
+      label: 'Знижка за кількість',
+      defaultValue: 'default',
+      options: [
+        { value: 'default', label: 'Як у магазині (Оформлення й доставка)' },
+        { value: 'own', label: 'Свої сходинки для цього товару' },
+        { value: 'off', label: 'Вимкнено для цього товару' },
+      ],
+    },
+    // Shown only for «own»
+    ...volumeTiers('Напр. від 2 шт. −10%, від 3 шт. −15%.').map(
+      (f): Field => ({ ...f, admin: { ...(f as { admin?: object }).admin, condition: (_: unknown, sibling: { mode?: string }) => sibling?.mode === 'own' } }) as Field,
+    ),
+  ],
+}

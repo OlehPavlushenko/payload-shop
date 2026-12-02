@@ -148,7 +148,7 @@ export function PanelBody({ query, terms, start, live, loading, compact }: Props
             <Group heading={start.categoriesHeading}>
               {start.categories.map((c) => (
                 <li key={c.id}>
-                  <Link className={linkClass} href={`/shop?category=${c.slug}`}>
+                  <Link className={linkClass} href={(c as { href?: string }).href ?? `/catalog/${c.slug}`}>
                     {c.title}
                   </Link>
                 </li>
@@ -205,7 +205,7 @@ export function PanelBody({ query, terms, start, live, loading, compact }: Props
               <Group heading="Категорії">
                 {live.categories.map((c) => (
                   <li key={c.id}>
-                    <Link className={linkClass} href={`/shop?category=${c.slug}`}>
+                    <Link className={linkClass} href={(c as { href?: string }).href ?? `/catalog/${c.slug}`}>
                       {c.title}
                     </Link>
                   </li>

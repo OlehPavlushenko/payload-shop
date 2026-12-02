@@ -6,6 +6,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
+import { volumeTiers } from '@/collections/Products/extraFields'
 import { CARRIERS, PAYMENTS, QUICK_CITIES } from '@/lib/checkout/options'
 
 import { notifyEndpoints } from './notifyEndpoints'
@@ -36,6 +37,13 @@ export const CheckoutSettings: GlobalConfig = {
         description:
           'Відділення й поштомат; кур’єр завжди платний. 0 — без безкоштовної доставки. Діє в кошику, на сторінці товару, в оформленні й нових замовленнях. Написи «Безкоштовна доставка від …» у верхньому рядку й бігучому рядку — це текст у «Шапка».',
       },
+    },
+    {
+      name: 'volumeDefault',
+      type: 'group',
+      label: 'Більше — вигідніше (для всіх товарів)',
+      admin: { description: 'Знижка за кількість одного товару. Товар може мати свої сходинки або вимкнути їх.' },
+      fields: [{ name: 'enabled', type: 'checkbox', label: 'Увімкнути для всіх товарів', defaultValue: false }, ...volumeTiers('Напр. від 2 шт. −5%, від 3 шт. −10%.')],
     },
     { name: 'termsLink', type: 'text', label: 'Сторінка оферти', defaultValue: '/terms-and-conditions' },
     {

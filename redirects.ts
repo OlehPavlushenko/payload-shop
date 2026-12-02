@@ -1,6 +1,6 @@
 // Next.js redirects (next.config.ts): old Internet Explorer → a notice page, and a shop moving from Shopify keeps
 // its links and search positions — Shopify's paths go permanently (308) to ours: /collections/all → /shop,
-// /collections/brands → /brands, /collections/<handle> → /shop?category=<handle>, /pages/<handle> → /<handle>,
+// /collections/brands → /brands, /collections/<handle> → /catalog/<handle> (a brand then → /brands/<handle>), /pages/<handle> → /<handle>,
 // /blogs/<blog>/<article> → /blog/<article>, /blogs/<blog> → /blog, /cart → /checkout, /account/login → /login,
 // /account/register → /create-account. Product URLs are the same (/products/<handle>). Redirects a manager adds
 // in the admin («Переадресації») are applied by src/proxy.ts.
@@ -24,7 +24,7 @@ export const redirects: NextConfig['redirects'] = async () => {
     { source: '/collections/all', destination: '/shop' },
     { source: '/collections/brands', destination: '/brands' },
     { source: '/collections/:handle/products/:product', destination: '/products/:product' },
-    { source: '/collections/:handle', destination: '/shop?category=:handle' },
+    { source: '/collections/:handle', destination: '/catalog/:handle' },
     { source: '/collections', destination: '/categories' },
     { source: '/pages/:handle', destination: '/:handle' },
     { source: '/blogs/:blog/tagged/:tag', destination: '/blog' },

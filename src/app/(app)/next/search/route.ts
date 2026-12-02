@@ -3,6 +3,7 @@
 // - with ?q=<text>: live results — up to 10 products, matching categories and popular-term suggestions.
 // Product gallery is trimmed to two small images so the JSON stays light. Uses the Payload Local API
 // (published products only) and the cached Header/Promo globals.
+import { categoryPath } from '@/lib/categoryPath'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
@@ -59,12 +60,12 @@ export async function GET(req: NextRequest): Promise<Response> {
       : []
     const categories = (s.categories ?? [])
       .filter((c): c is Category => !!c && typeof c === 'object')
-      .map((c) => ({ id: c.id, title: c.title, slug: c.slug }))
+      .map((c) => ({ id: c.id, title: c.title, slug: c.slug, href: categoryPath(c.slug ?? '', c.kind) }))
     return Response.json(
       {
         quickLinks: (s.quickLinks ?? []).map((l) => ({ label: l.label, url: l.url })),
         productsHeading: s.productsHeading || 'Часто купують',
-        productsHref: category ? `/shop?category=${category.slug}` : '/shop',
+        productsHref: category?.slug ? categoryPath(category.slug, category.kind) : '/shop',
         products: products.map(trim),
         categoriesHeading: s.categoriesHeading || 'Категорії',
         categories,
@@ -103,7 +104,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     q,
     total: totalDocs,
     products: docs.map(trim),
-    categories: categories.map((c) => ({ id: c.id, title: c.title, slug: c.slug })),
+    categories: categories.map((c) => ({ id: c.id, title: c.title, slug: c.slug, href: categoryPath(c.slug ?? '', c.kind) })),
     suggestions,
   })
 }

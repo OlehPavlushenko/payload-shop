@@ -4,6 +4,7 @@
 // lib/productFilters — the same URL format as the shop page — plus category), the result count, sort and a
 // grid of ProductCards with page links (24 per page). Nothing found / no query: a message box and
 // «Популярне зараз» (best sellers). Matching: components/SearchPanel/query. Uses the Payload Local API.
+import { categoryPath } from '@/lib/categoryPath'
 import configPromise from '@payload-config'
 import { SearchIcon } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -319,7 +320,7 @@ export default async function SearchPage({ searchParams }: Props) {
                   <li key={c.id}>
                     <Link
                       className="inline-flex h-9 items-center rounded-full border bg-card px-4 text-sm text-heading transition-colors hover:border-primary hover:text-primary"
-                      href={`/shop?category=${c.slug}`}
+                      href={categoryPath(c.slug, c.kind)}
                     >
                       {c.title}
                     </Link>
