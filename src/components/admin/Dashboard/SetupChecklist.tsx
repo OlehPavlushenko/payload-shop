@@ -1,0 +1,90 @@
+// «Готовність до продажів» on the admin home (server component): what a new shop still has to set up before it
+// sells for real, each with where to fix it — real WayForPay keys (not the public test merchant), the Nova Poshta
+// key and the branch it sends from, an SMTP mailbox for the buyers' emails, Telegram for the managers, real bank
+// details, the shop's phone and email, the public offer page, and the «demo» notice above the checkout form.
+// Shown only while something is missing. Reads env vars (never prints them) and the globals.
+import type { Payload } from 'payload'
+import React from 'react'
+
+type Item = { ok: boolean; label: string; hint: string; href?: string }
+
+export async function SetupChecklist({ payload }: { payload: Payload }) {
+  const [cs, footer, offer] = await Promise.all([
+    payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }),
+    payload.findGlobal({ slug: 'footer', depth: 0, overrideAccess: true }),
+    payload
+      .find({ collection: 'pages', where: { slug: { equals: 'terms-and-conditions' } }, limit: 1, depth: 0, overrideAccess: true })
+      .catch(() => ({ docs: [] })),
+  ])
+  const contacts = (footer as { contacts?: { phone?: string | null; email?: string | null } }).contacts
+  const chats = Array.isArray(cs.notify?.telegram) ? cs.notify.telegram.length : 0
+  const termsPath = (cs.termsLink || '/terms-and-conditions').replace(/^\//, '')
+
+  const items: Item[] = [
+    {
+      ok: !!process.env.WAYFORPAY_SECRET_KEY && !!process.env.WAYFORPAY_MERCHANT_LOGIN,
+      label: 'Оплата карткою (WayForPay)',
+      hint: 'Зараз тестовий мерчант. Додайте WAYFORPAY_MERCHANT_LOGIN і WAYFORPAY_SECRET_KEY з кабінету WayForPay у змінні сервера.',
+    },
+    {
+      ok: !!process.env.NOVA_POSHTA_API_KEY && !!cs.novaPoshta?.pointRef,
+      label: 'Нова Пошта: ключ і відділення відправлення',
+      hint: process.env.NOVA_POSHTA_API_KEY ? 'Оберіть відділення, з якого відправляєте.' : 'Додайте NOVA_POSHTA_API_KEY з кабінету НП.',
+      href: '/admin/globals/checkout-settings',
+    },
+    {
+      ok: !!process.env.SMTP_HOST,
+      label: 'Пошта для листів покупцям',
+      hint: 'Листи «прийнято» й «відправлено» поки йдуть у тестову скриньку. Додайте SMTP_HOST, SMTP_USER, SMTP_PASS (напр. пароль застосунку Gmail).',
+    },
+    {
+      ok: !!process.env.TELEGRAM_BOT_TOKEN && chats > 0,
+      label: 'Сповіщення менеджерам у Telegram',
+      hint: process.env.TELEGRAM_BOT_TOKEN ? 'Натисніть «Підключити Telegram» і Start у боті.' : 'Додайте TELEGRAM_BOT_TOKEN від @BotFather.',
+      href: '/admin/globals/checkout-settings',
+    },
+    {
+      ok: !!cs.bank?.iban && !/демо|0000 0000/i.test(cs.bank.iban),
+      label: 'Реквізити для переказу',
+      hint: 'Зараз зразок. Впишіть свій IBAN і отримувача — або вимкніть «Переказ на рахунок».',
+      href: '/admin/globals/checkout-settings',
+    },
+    { ok: !!contacts?.phone && !!contacts?.email, label: 'Телефон і email магазину', hint: 'Показуються в підвалі й листах.', href: '/admin/globals/footer' },
+    {
+      ok: offer.docs.length > 0 || termsPath !== 'terms-and-conditions',
+      label: 'Публічна оферта',
+      hint: 'Сторінка, на яку веде галочка в оформленні. Створіть сторінку зі slug «terms-and-conditions».',
+      href: '/admin/collections/pages/create',
+    },
+    {
+      ok: !/демо/i.test(cs.notice ?? ''),
+      label: 'Прибрати напис «Демо-магазин»',
+      hint: 'Примітка над формою оформлення досі каже, що замовлення тестові.',
+      href: '/admin/globals/checkout-settings',
+    },
+  ]
+  const done = items.filter((i) => i.ok).length
+  if (done === items.length) return null
+
+  return (
+    <section className="shop-dash__card shop-dash__setup">
+      <h2>
+        Готовність до продажів <span>· {done} з {items.length}</span>
+      </h2>
+      <div className="shop-dash__progress" aria-hidden>
+        <i style={{ width: `${(done / items.length) * 100}%` }} />
+      </div>
+      <ul>
+        {items.map((i) => (
+          <li className={i.ok ? 'is-ok' : ''} key={i.label}>
+            <b aria-hidden>{i.ok ? '✓' : '!'}</b>
+            <span>
+              {i.href && !i.ok ? <a href={i.href}>{i.label}</a> : i.label}
+              {!i.ok && <small>{i.hint}</small>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

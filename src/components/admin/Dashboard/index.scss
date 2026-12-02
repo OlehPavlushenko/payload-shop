@@ -17,6 +17,19 @@
     a[aria-current] { background: var(--theme-elevation-0); color: var(--theme-text); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
   }
 
+  &__setup {
+    border-color: var(--theme-warning-250);
+    ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+    li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
+    li b { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; background: var(--theme-warning-100); color: var(--theme-warning-750); }
+    li.is-ok b { background: var(--theme-success-100); color: var(--theme-success-750); }
+    li.is-ok { color: var(--theme-elevation-500); }
+    li span { display: grid; gap: 2px; }
+    li a { color: var(--theme-text); font-weight: 600; }
+    small { color: var(--theme-elevation-500); }
+  }
+  &__progress { height: 6px; border-radius: 3px; background: var(--theme-elevation-100); overflow: hidden; i { display: block; height: 100%; background: var(--theme-success-500); } }
+
   &__tasks { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
   &__task {
     display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 10px;

@@ -1,5 +1,5 @@
 // The admin home (beforeDashboard, server component): what a shop manager needs every morning, from the orders
-// and products in the database —
+// and products in the database — first, while anything is missing, «Готовність до продажів» (SetupChecklist);
 // - «Потребує уваги»: new orders to call and confirm, declined card payments, bank transfers not received,
 //   confirmed orders without a waybill, parcels waiting at the branch, products running out; each opens the list;
 // - the period (сьогодні / 7 / 30 / 90 днів, ?period=): revenue, orders, average order, paid share, each against
@@ -17,6 +17,7 @@ import { CHANNELS, type Channel } from '@/lib/attribution'
 import { pluralUk } from '@/lib/plural'
 import { recoveryCount } from '@/lib/checkout/drafts.server'
 
+import { SetupChecklist } from './SetupChecklist'
 import './index.scss'
 
 const PERIODS = [
@@ -164,6 +165,8 @@ export async function Dashboard({ payload, searchParams }: Props) {
           ))}
         </nav>
       </header>
+
+      <SetupChecklist payload={payload} />
 
       <section className="shop-dash__tasks" aria-label="Потребує уваги">
         {tasks.map((t) => (
