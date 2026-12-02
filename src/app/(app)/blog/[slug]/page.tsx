@@ -4,7 +4,7 @@
 // below that), share links (Facebook, Telegram, Pinterest, copy link) and «Назад до розділу «Блог»»;
 // then «Читайте також»: three posts sharing the most tags, ties and the rest by date, with «Усі статті».
 // Metadata from the post's SEO fields (OG image falls back to the cover) and BlogPosting JSON-LD.
-// Drafts in preview mode. Products in the article (theme.products metafield) are not shown: no such data.
+// A reading progress line along the top of the screen (components/blog/ReadingProgress). Drafts in preview mode. Products in the article (theme.products metafield) are not shown: no such data.
 // Uses the Payload Local API, components/blog, components/Media, utilities/blog and generateMeta.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
@@ -25,6 +25,7 @@ import { blogUrl, extractHeadings, postDate, readingTime } from '@/utilities/blo
 import { cn } from '@/utilities/cn'
 import { generateMeta } from '@/utilities/generateMeta'
 import { getServerSideURL } from '@/utilities/getURL'
+import { ReadingProgress } from '@/components/blog/ReadingProgress'
 
 type Args = { params: Promise<{ slug: string }> }
 
@@ -74,6 +75,7 @@ export default async function PostPage({ params }: Args) {
 
   return (
     <article className="pt-[var(--section-gap)]" data-section="main-article">
+      <ReadingProgress contentId={contentId} />
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         type="application/ld+json"
