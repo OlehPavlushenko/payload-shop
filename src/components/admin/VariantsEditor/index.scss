@@ -38,3 +38,6 @@
   &__label { font-weight: 600; white-space: nowrap; }
   input[type='checkbox'] { width: 16px; height: 16px; accent-color: var(--theme-success-500); }
 }
+
+// Loading: the frame of an empty editor (heading, hint, «+ Додати опцію»), so nothing below moves when it fills
+.variants-editor--loading { min-height: 132px; align-content: center; }

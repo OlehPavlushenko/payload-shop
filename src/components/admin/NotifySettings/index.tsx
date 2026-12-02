@@ -60,7 +60,8 @@ export const NotifySettings: React.FC = () => {
     }
   }
 
-  if (!s) return <p className="op-muted">Завантаження…</p>
+  // While loading, keep about the size of the loaded block (bot line + button), so the form below stays put
+  if (!s) return <p className="op-muted" style={{ minHeight: 86, marginBottom: 16 }}>Завантаження…</p>
   if (!s.hasToken) {
     return (
       <p className="op-note" style={{ marginBottom: 16 }}>

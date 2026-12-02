@@ -3,7 +3,6 @@
 
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
-import { Message } from '@/components/Message'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -77,9 +76,7 @@ export const CreateAccountForm: React.FC = () => {
 
   return (
     <form className="" onSubmit={handleSubmit(onSubmit)}>
-      <Message error={error} />
-
-      <div className="flex flex-col gap-8 mb-8">
+      <div className="flex flex-col gap-3 mb-8">
         <FormItem>
           <Label htmlFor="email" className="mb-2">
             Електронна пошта
@@ -89,7 +86,7 @@ export const CreateAccountForm: React.FC = () => {
             {...register('email', { required: 'Вкажіть електронну пошту.' })}
             type="email"
           />
-          {errors.email && <FormError message={errors.email.message} />}
+          <FormError message={errors.email?.message} />
         </FormItem>
 
         <FormItem>
@@ -101,7 +98,7 @@ export const CreateAccountForm: React.FC = () => {
             {...register('password', { required: 'Введіть пароль.' })}
             type="password"
           />
-          {errors.password && <FormError message={errors.password.message} />}
+          <FormError message={errors.password?.message} />
         </FormItem>
 
         <FormItem>
@@ -116,9 +113,11 @@ export const CreateAccountForm: React.FC = () => {
             })}
             type="password"
           />
-          {errors.passwordConfirm && <FormError message={errors.passwordConfirm.message} />}
+          <FormError message={errors.passwordConfirm?.message} />
         </FormItem>
       </div>
+      {/* The form's message sits in a reserved line above the button (the form doesn't move) */}
+      <FormError className="-mt-4 mb-3" message={error} />
       <Button disabled={loading} type="submit" variant="default">
         {loading ? 'Зачекайте…' : 'Створити акаунт'}
       </Button>

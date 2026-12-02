@@ -109,7 +109,7 @@ export const AddressForm: React.FC<Props> = ({
                 ))}
               </SelectContent>
             </Select>
-            {errors.title && <FormError message={errors.title.message} />}
+            <FormError message={errors.title?.message} />
           </FormItem>
 
           <FormItem>
@@ -119,7 +119,7 @@ export const AddressForm: React.FC<Props> = ({
               autoComplete="given-name"
               {...register('firstName', { required: "Вкажіть ім'я." })}
             />
-            {errors.firstName && <FormError message={errors.firstName.message} />}
+            <FormError message={errors.firstName?.message} />
           </FormItem>
 
           <FormItem>
@@ -129,20 +129,20 @@ export const AddressForm: React.FC<Props> = ({
               id="lastName"
               {...register('lastName', { required: 'Вкажіть прізвище.' })}
             />
-            {errors.lastName && <FormError message={errors.lastName.message} />}
+            <FormError message={errors.lastName?.message} />
           </FormItem>
         </div>
 
         <FormItem>
           <Label htmlFor="phone">Телефон</Label>
           <Input type="tel" id="phone" autoComplete="mobile tel" {...register('phone')} />
-          {errors.phone && <FormError message={errors.phone.message} />}
+          <FormError message={errors.phone?.message} />
         </FormItem>
 
         <FormItem>
           <Label htmlFor="company">Компанія</Label>
           <Input id="company" autoComplete="organization" {...register('company')} />
-          {errors.company && <FormError message={errors.company.message} />}
+          <FormError message={errors.company?.message} />
         </FormItem>
 
         <FormItem>
@@ -152,13 +152,13 @@ export const AddressForm: React.FC<Props> = ({
             autoComplete="address-line1"
             {...register('addressLine1', { required: 'Вкажіть адресу.' })}
           />
-          {errors.addressLine1 && <FormError message={errors.addressLine1.message} />}
+          <FormError message={errors.addressLine1?.message} />
         </FormItem>
 
         <FormItem>
           <Label htmlFor="addressLine2">{"Квартира, під'їзд тощо"}</Label>
           <Input id="addressLine2" autoComplete="address-line2" {...register('addressLine2')} />
-          {errors.addressLine2 && <FormError message={errors.addressLine2.message} />}
+          <FormError message={errors.addressLine2?.message} />
         </FormItem>
 
         <FormItem>
@@ -168,13 +168,13 @@ export const AddressForm: React.FC<Props> = ({
             autoComplete="address-level2"
             {...register('city', { required: 'Вкажіть місто.' })}
           />
-          {errors.city && <FormError message={errors.city.message} />}
+          <FormError message={errors.city?.message} />
         </FormItem>
 
         <FormItem>
           <Label htmlFor="state">Область</Label>
           <Input id="state" autoComplete="address-level1" {...register('state')} />
-          {errors.state && <FormError message={errors.state.message} />}
+          <FormError message={errors.state?.message} />
         </FormItem>
 
         <FormItem>
@@ -183,7 +183,7 @@ export const AddressForm: React.FC<Props> = ({
             id="postalCode"
             {...register('postalCode', { required: 'Вкажіть поштовий індекс.' })}
           />
-          {errors.postalCode && <FormError message={errors.postalCode.message} />}
+          <FormError message={errors.postalCode?.message} />
         </FormItem>
 
         <FormItem>
@@ -221,7 +221,7 @@ export const AddressForm: React.FC<Props> = ({
               })}
             </SelectContent>
           </Select>
-          {errors.country && <FormError message={errors.country.message} />}
+          <FormError message={errors.country?.message} />
         </FormItem>
       </div>
 

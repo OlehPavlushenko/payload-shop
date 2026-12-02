@@ -87,7 +87,7 @@ export const FindOrderForm: React.FC<Props> = ({ initialEmail }) => {
             {...register('email', { required: 'Вкажіть електронну пошту.' })}
             type="email"
           />
-          {errors.email && <FormError message={errors.email.message} />}
+          <FormError message={errors.email?.message} />
         </FormItem>
         <FormItem>
           <Label htmlFor="orderID" className="mb-2">
@@ -100,9 +100,9 @@ export const FindOrderForm: React.FC<Props> = ({ initialEmail }) => {
             })}
             type="text"
           />
-          {errors.orderID && <FormError message={errors.orderID.message} />}
+          <FormError message={errors.orderID?.message} />
         </FormItem>
-        {submitError && <FormError message={submitError} />}
+        <FormError message={submitError} />
         <Button type="submit" className="self-start" variant="default" disabled={isSubmitting}>
           {isSubmitting ? 'Надсилаємо…' : 'Знайти замовлення'}
         </Button>

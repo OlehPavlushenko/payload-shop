@@ -94,7 +94,14 @@ export const VariantsEditor: React.FC = () => {
   }
 
   if (!id) return <p className="op-note">Збережіть товар — тоді тут можна додати варіанти (розмір, колір, об’єм…).</p>
-  if (!loaded) return <p className="op-muted">Завантаження варіантів…</p>
+  // While loading, the editor's frame at its empty size holds the place (the fields below don't jump)
+  if (!loaded) {
+    return (
+      <div aria-busy className="variants-editor variants-editor--loading">
+        <p className="op-muted">Завантаження варіантів…</p>
+      </div>
+    )
+  }
 
   return (
     <div className="variants-editor">

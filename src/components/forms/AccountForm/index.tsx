@@ -119,7 +119,7 @@ export const AccountForm: React.FC = () => {
                 {...register('email', { required: 'Вкажіть електронну пошту.' })}
                 type="email"
               />
-              {errors.email && <FormError message={errors.email.message} />}
+              <FormError message={errors.email?.message} />
             </FormItem>
 
             <FormItem>
@@ -131,7 +131,7 @@ export const AccountForm: React.FC = () => {
                 {...register('name', { required: "Вкажіть ім'я." })}
                 type="text"
               />
-              {errors.name && <FormError message={errors.name.message} />}
+              <FormError message={errors.name?.message} />
             </FormItem>
           </div>
         </Fragment>
@@ -162,7 +162,7 @@ export const AccountForm: React.FC = () => {
                 {...register('password', { required: 'Введіть новий пароль.' })}
                 type="password"
               />
-              {errors.password && <FormError message={errors.password.message} />}
+              <FormError message={errors.password?.message} />
             </FormItem>
 
             <FormItem>
@@ -177,7 +177,7 @@ export const AccountForm: React.FC = () => {
                 })}
                 type="password"
               />
-              {errors.passwordConfirm && <FormError message={errors.passwordConfirm.message} />}
+              <FormError message={errors.passwordConfirm?.message} />
             </FormItem>
           </div>
         </Fragment>

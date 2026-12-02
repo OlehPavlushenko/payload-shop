@@ -9,7 +9,8 @@
   display: grid;
   gap: calc(var(--base) * 0.8);
 
-  &--loading { color: var(--theme-elevation-500); min-height: 120px; }
+  // The skeleton while the panel loads: about the size of a loaded panel, so the form below stays put
+  &--loading { color: var(--theme-elevation-500); min-height: 720px; align-content: start; }
 
   &__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; align-items: flex-start; }
   &__title { margin: 0 0 10px; font-size: 20px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
@@ -79,3 +80,16 @@
   &--danger { background: var(--theme-error-500); border-color: var(--theme-error-500); color: #fff; }
   &--ghost { background: transparent; }
 }
+
+// Busy labels keep the button's width (OrderPanel Label)
+.op-swap { display: inline-grid; > span { grid-area: 1 / 1; text-align: center; } }
+
+// Loading skeleton of the panel
+.op-skel { display: block; border-radius: 8px; background: var(--theme-elevation-100); animation: op-pulse 1.4s ease-in-out infinite; }
+.op-skel--title { height: 28px; width: 40%; }
+.op-skel--steps { height: 36px; width: 60%; }
+.op-skel--card { height: 200px; }
+.op-skel--wide { height: 260px; }
+.op-skel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--base) * 0.8); }
+@keyframes op-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .op-skel { animation: none; } }

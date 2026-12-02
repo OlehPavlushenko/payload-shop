@@ -1,17 +1,18 @@
+// A form's error line (under a field, or the form's own message above its button). It always takes one line, empty
+// until there is an error, so a message appearing never pushes the form. Read by screen readers as it changes.
 import clsx from 'clsx'
 
 type Props = {
-  message?: string
+  message?: React.ReactNode
   as?: 'p' | 'span'
   className?: string
 }
 
 export const FormError: React.FC<Props> = ({ message, as, className }) => {
   const Element = as || 'p'
-
-  if (!message) {
-    return null
-  }
-
-  return <Element className={clsx('text-error text-sm', className)}>{message}</Element>
+  return (
+    <Element aria-live="polite" className={clsx('min-h-5 text-sm leading-5 text-destructive', className)} role={message ? 'alert' : undefined}>
+      {message}
+    </Element>
+  )
 }

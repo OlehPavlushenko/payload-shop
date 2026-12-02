@@ -4,7 +4,9 @@
 // status, «Позначити оплаченим», the Checkbox fiscal receipt or «Видати фіскальний чек»); delivery with the Nova Poshta waybill — weight, places, cash on delivery, the
 // price beforehand, «Створити ТТН», then the label PDF, where the parcel is, «Видалити ТТН» — or a number typed
 // by hand for other carriers and couriers. Talks to /api/orders/:id/manage and /label (collections/Orders/
-// endpoints); after an action the page reloads so the form below shows the same data. Uses @payloadcms/ui.
+// endpoints); after an action the page reloads so the form below shows the same data. While it loads, a skeleton
+// of the panel's size holds the place (the form below doesn't jump), and buttons keep their width while busy
+// («Рахуємо…» in the space of «Розрахувати вартість»). Uses @payloadcms/ui.
 'use client'
 
 import { toast, useDocumentInfo } from '@payloadcms/ui'
@@ -42,6 +44,20 @@ const PAY_STATUS: Record<string, [string, string]> = {
   failed: ['Оплата не пройшла', 'bad'],
   cod: ['При отриманні', 'muted'],
   refunded: ['Гроші повернуто', 'muted'],
+}
+
+// A button label that keeps its width while busy: both texts share one grid cell, the other one invisible
+function Label({ busy, idle, working }: { busy: boolean; idle: React.ReactNode; working: string }) {
+  return (
+    <span className="op-swap">
+      <span aria-hidden={busy || undefined} style={busy ? { visibility: 'hidden' } : undefined}>
+        {idle}
+      </span>
+      <span aria-hidden={!busy || undefined} style={busy ? undefined : { visibility: 'hidden' }}>
+        {working}
+      </span>
+    </span>
+  )
 }
 
 export const OrderPanel: React.FC = () => {
@@ -100,7 +116,21 @@ export const OrderPanel: React.FC = () => {
 
   if (!id) return null
   if (!data) {
-    return <div className="order-panel order-panel--loading">{error || 'Завантаження…'}</div>
+    return (
+      <div aria-busy={!error} className="order-panel order-panel--loading">
+        {error || (
+          <>
+            <span className="op-skel op-skel--title" />
+            <span className="op-skel op-skel--steps" />
+            <span className="op-skel-grid">
+              <span className="op-skel op-skel--card" />
+              <span className="op-skel op-skel--card" />
+            </span>
+            <span className="op-skel op-skel--wide" />
+          </>
+        )}
+      </div>
+    )
   }
 
   const { order, track, others, sender } = data
@@ -151,7 +181,7 @@ export const OrderPanel: React.FC = () => {
         <div className="order-panel__actions">
           {next && !cancelled && (
             <button className="op-btn op-btn--primary" disabled={!!busy} onClick={() => act('stage', { status: next.status })} type="button">
-              {busy === 'stage' ? '…' : next.label}
+              <Label busy={busy === 'stage'} idle={next.label} working="Зачекайте…" />
             </button>
           )}
           {!cancelled &&
@@ -246,7 +276,7 @@ export const OrderPanel: React.FC = () => {
             !cancelled &&
             data.fiscal && (
               <button className="op-btn" disabled={!!busy} onClick={() => act('receipt')} type="button">
-                {busy === 'receipt' ? 'Видаємо чек…' : 'Видати фіскальний чек'}
+                <Label busy={busy === 'receipt'} idle="Видати фіскальний чек" working="Видаємо чек…" />
               </button>
             )
           )}
@@ -309,12 +339,12 @@ export const OrderPanel: React.FC = () => {
                 </div>
                 <p className="op-row">
                   <button className="op-btn op-btn--ghost" disabled={!!busy} onClick={() => act('quote', parcel, false)} type="button">
-                    {busy === 'quote' ? 'Рахуємо…' : 'Розрахувати вартість'}
+                    <Label busy={busy === 'quote'} idle="Розрахувати вартість" working="Рахуємо…" />
                   </button>
                   {price && <span className="op-strong">Доставка: {price}</span>}
                 </p>
                 <button className="op-btn op-btn--primary" disabled={!!busy} onClick={() => act('waybill', parcel)} type="button">
-                  {busy === 'waybill' ? 'Створюємо…' : 'Створити ТТН'}
+                  <Label busy={busy === 'waybill'} idle="Створити ТТН" working="Створюємо…" />
                 </button>
                 <p className="op-muted">
                   {d?.free ? 'Доставку оплачує магазин (безкоштовна доставка).' : 'Доставку оплачує отримувач.'}

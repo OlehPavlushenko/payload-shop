@@ -3,7 +3,6 @@
 
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
-import { Message } from '@/components/Message'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -52,8 +51,7 @@ export const LoginForm: React.FC = () => {
 
   return (
     <form className="" onSubmit={handleSubmit(onSubmit)}>
-      <Message className="classes.message" error={error} />
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-3">
         <FormItem>
           <Label htmlFor="email">Електронна пошта</Label>
           <Input
@@ -61,7 +59,7 @@ export const LoginForm: React.FC = () => {
             type="email"
             {...register('email', { required: 'Вкажіть електронну пошту.' })}
           />
-          {errors.email && <FormError message={errors.email.message} />}
+          <FormError message={errors.email?.message} />
         </FormItem>
 
         <FormItem>
@@ -71,7 +69,7 @@ export const LoginForm: React.FC = () => {
             type="password"
             {...register('password', { required: 'Введіть пароль.' })}
           />
-          {errors.password && <FormError message={errors.password.message} />}
+          <FormError message={errors.password?.message} />
         </FormItem>
 
         <div className="text-primary/70 mb-6 prose prose-a:hover:text-primary dark:prose-invert">
@@ -82,6 +80,8 @@ export const LoginForm: React.FC = () => {
         </div>
       </div>
 
+      {/* The form's message sits in a reserved line above the buttons (the form doesn't move) */}
+      <FormError className="mb-3" message={error} />
       <div className="flex gap-4 justify-between">
         <Button asChild variant="outline" size="lg">
           <Link href={`/create-account${allParams}`} className="grow max-w-[50%]">

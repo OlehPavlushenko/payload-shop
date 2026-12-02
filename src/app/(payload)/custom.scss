@@ -176,6 +176,10 @@ html[data-theme='dark'] .btn--style-primary {
   }
   td a { color: var(--theme-text); font-weight: 500; text-decoration: none; }
   td a:hover { color: var(--shop-green-ink); text-decoration: underline; text-underline-offset: 3px; }
+  // Relationship cells (e.g. «Категорії») load their titles after the table: one line with «…» in a fixed width,
+  // so rows don't grow and columns don't shift when the names arrive
+  td:has(.relationship-cell) { width: 260px; max-width: 260px; white-space: nowrap; }
+  .relationship-cell { display: block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 // The list search row as a white bar
 .list-controls__wrap {

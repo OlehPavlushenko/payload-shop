@@ -3,7 +3,6 @@
 
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
-import { Message } from '@/components/Message'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -51,8 +50,6 @@ export const ForgotPasswordForm: React.FC = () => {
       {!success && (
         <React.Fragment>
           <form className="max-w-lg" onSubmit={handleSubmit(onSubmit)}>
-            <Message className="mb-8" error={error} />
-
             <FormItem className="mb-8">
               <Label htmlFor="email" className="mb-2">
                 Електронна пошта
@@ -62,9 +59,11 @@ export const ForgotPasswordForm: React.FC = () => {
                 {...register('email', { required: 'Вкажіть електронну пошту.' })}
                 type="email"
               />
-              {errors.email && <FormError message={errors.email.message} />}
+              <FormError message={errors.email?.message} />
             </FormItem>
 
+            {/* The form's message sits in a reserved line above the button (the form doesn't move) */}
+            <FormError className="-mt-6 mb-3" message={error} />
             <Button className="w-full" size="lg" type="submit" variant="default">
               Надіслати лист
             </Button>
