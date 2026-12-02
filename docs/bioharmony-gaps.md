@@ -27,7 +27,8 @@ Check visually with `node scripts/compare.mjs "<shopify path>=<our path>"` (desk
 ## Still different / not done
 
 - [ ] Checkout recovery: draft autosave, «Передзвоніть мені», Telegram notice, manager's resume link (bioharmony/api routes/draft.js).
-- [ ] Nova Poshta waybills from the admin («Створити ТТН», label, tracking) and order e-mails.
+- [x] Admin dashboard and order panel with Nova Poshta waybills (2026-12-02).
+- [ ] Order e-mails; bulk actions on the orders list (labels in one PDF).
 - [ ] «Більше — вигідніше» quantity breaks (no product has `bundle_offer` in Shopify; needs checkout pricing).
 - [ ] Collection «Найвідповідніші» order = Shopify's manual collection order (not exported yet; we use import order).
 - [ ] Products in articles (`theme.products` metafield — no data), quick view, compare (off in the theme).

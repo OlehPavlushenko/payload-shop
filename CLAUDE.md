@@ -88,7 +88,12 @@ Read this first; it is the hand-off.
   stock, promo code on the server), /next/delivery (carrier directories; NOVA_POSHTA_API_KEY in .env), WayForPay
   (/next/wayforpay return + /service; test merchant unless WAYFORPAY_* set), order fields in collections/Orders/checkoutFields,
   global «Оформлення замовлення». Test a card answer locally by POSTing a signed answer to /next/wayforpay.
-  Next: recovery (drafts, callback, Telegram), «Створити ТТН» in the admin, order e-mails.
+- Admin for the manager: home = components/admin/Dashboard (what needs attention, numbers by period, latest
+  orders, hits); order = components/admin/OrderPanel (stages Нове → Підтверджене → Відправлене → Отримане, paid,
+  cancel with stock back, Nova Poshta ТТН: price, create, label PDF, tracking, delete) via /api/orders/:id/manage
+  (collections/Orders/endpoints.ts, lib/checkout/novaposhta.server.ts). Sender branch: global «Оформлення замовлення».
+  After adding admin components run `pnpm payload generate:importmap`.
+  Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.
   Still template-looking: account pages, login/register; info pages (about, delivery, contacts, FAQ) not built.
 
 ## Dev schema pitfalls (SQLite + drizzle push in `pnpm dev`)
