@@ -1,12 +1,15 @@
 // The admin menu's links (client part of ./index): each section with an icon and a badge; the open section (the
 // current page is one of its places) shows its sub-links under it, the current one highlighted. Settings sits at
-// the bottom. Uses next/navigation (usePathname), next/link and lucide-react icons.
+// the bottom. The breadcrumbs above every page get the section in front («Налаштування / Акаунти / …», «Товари /
+// Відгуки»), so a manager can go one step back. Uses next/navigation (usePathname), next/link, lucide-react icons
+// and Payload's useStepNav.
 'use client'
 
 import { BarChart3, FileText, House, Megaphone, Settings, ShoppingBag, Tag, Users, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React from 'react'
+import { useStepNav } from '@payloadcms/ui'
+import React, { useEffect } from 'react'
 
 type Counts = { fresh: number; waiting: number; reviews: number }
 type Sub = { href: string; label: string; badge?: number }
@@ -82,10 +85,28 @@ function Badge({ n, quiet }: { n?: number; quiet?: boolean }) {
   return <b className={quiet ? 'shop-nav__count' : 'shop-nav__badge'}>{n}</b>
 }
 
+// The page one step up from here: Settings for its places, else the section whose sub-link this is
+function parentOf(path: string, list: Section[], settingsOn: boolean) {
+  if (settingsOn) return path === '/admin/settings' ? null : { label: 'Налаштування', url: '/admin/settings' }
+  for (const s of list) {
+    if (under(path, s.href)) continue
+    if ((s.subs ?? []).some((x) => under(path, x.href))) return { label: s.label, url: s.href }
+  }
+  return null
+}
+
 export function ShopNavClient({ counts }: { counts: Counts }) {
   const path = usePathname()
   const list = sections(counts)
   const settingsOn = SETTINGS.some((h) => under(path, h))
+
+  // Each view sets its own breadcrumbs; put the parent in front of them (once)
+  const { stepNav, setStepNav } = useStepNav()
+  const parent = parentOf(path, list, settingsOn)
+  useEffect(() => {
+    if (!parent || !stepNav.length || stepNav[0]?.url === parent.url) return
+    setStepNav([parent, ...stepNav])
+  }, [parent?.url, stepNav]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="shop-nav__list">

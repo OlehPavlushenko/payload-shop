@@ -3,7 +3,8 @@
 //   whichever comes first;
 // - one popup per visit (sessionStorage `bh-popup-shown`): promo and wheel alternate between visits;
 // - not again for `days` after it was closed, never after the email was given (`bh-subscribed`) or a prize won;
-// - never on cart/checkout/account pages, nor while another dialog (cart drawer, menu) is open;
+// - never on cart/checkout/account pages, nor while another dialog (cart drawer, menu) is open; while the visitor
+//   types (a field is focused) or the search panel is open it waits and tries again a few seconds later;
 // - `?promo` / `?wheel` in the address opens it at once (to show it to someone).
 // Browser-only React hook; storage access is wrapped, so blocked storage only means «show as new visitor».
 'use client'
@@ -44,6 +45,12 @@ const BLOCKED_PATHS = ['/checkout', '/cart', '/account', '/orders', '/login', '/
 const otherDialogOpen = () =>
   !!document.querySelector('dialog[open], [role="dialog"][data-state="open"]')
 
+// Typing somewhere or looking through the search panel: a popup now would take the focus away
+const visitorBusy = () => {
+  const a = document.activeElement as HTMLElement | null
+  return 'searchOpen' in document.documentElement.dataset || !!a?.closest('input, textarea, select, [contenteditable="true"]')
+}
+
 /**
  * @param kind   'promo' | 'wheel' (the force parameter and the closed-at key `bh-<kind>-closed`)
  * @param blocked extra reason not to show (e.g. a prize already won)
@@ -78,6 +85,7 @@ export function usePopupTrigger(
     }
 
     let armed = true
+    const cleanups: (() => void)[] = []
     const fire = () => {
       if (!armed) return
       // The other popup may have opened in the meantime (one per visit), or a drawer is open: wait for the next trigger.
@@ -86,11 +94,15 @@ export function usePopupTrigger(
         return
       }
       if (otherDialogOpen()) return
+      if (visitorBusy()) {
+        const t = window.setTimeout(fire, 4000)
+        cleanups.push(() => window.clearTimeout(t))
+        return
+      }
       armed = false
       store.set(SHOWN_KEY, kind, true)
       setOpen(true)
     }
-    const cleanups: (() => void)[] = []
     const delay = Number(triggers.delay ?? 0)
     const depth = Number(triggers.scroll ?? 0)
     // Like the theme: with every trigger off, the delay (0 s) is the trigger.

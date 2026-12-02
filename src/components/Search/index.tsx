@@ -44,11 +44,13 @@ export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdow
   const panelId = useId()
   useOpenFlag(open)
 
-  // A new page (a link in the panel was followed): close, and show that page's query in the field.
+  // A new page (a link in the panel was followed): close, and show that page's query in the field. Keyed by the
+  // address as text: a re-render or a filter replacing the URL with the same address must not wipe what is typed.
+  const address = `${pathname}?${searchParams.toString()}`
   useEffect(() => {
     setOpen(false)
-    setQuery(pathname === '/search' ? (searchParams.get('q') ?? '') : '')
-  }, [pathname, searchParams])
+    setQuery(pathname === '/search' ? (new URLSearchParams(address.split('?')[1]).get('q') ?? '') : '')
+  }, [address]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = useCallback(
     (e: React.FormEvent) => {
@@ -109,7 +111,7 @@ type PartProps = {
 }
 
 const fieldClass =
-  'h-11 w-full rounded-[var(--radius)] border border-input bg-card pr-4 pl-10 text-sm text-heading transition-colors placeholder:text-muted-foreground hover:border-muted-foreground/40 focus:border-primary focus:outline-none'
+  'h-11 w-full rounded-[var(--radius)] border border-input bg-card pr-4 pl-10 text-sm text-heading transition-colors placeholder:text-muted-foreground hover:border-muted-foreground/40 focus:border-primary focus:outline-none [&::-webkit-search-cancel-button]:appearance-none'
 
 function DropdownSearch({
   body,
@@ -177,7 +179,7 @@ function DropdownSearch({
         aria-label="Пошук"
         aria-live="polite"
         hidden={!open}
-        className="absolute top-full left-0 z-40 mt-2 max-h-[calc(100dvh-140px)] w-[min(800px,calc(100vw-4rem))] overflow-y-auto overscroll-contain rounded-[var(--radius)] border bg-card p-6 shadow-xl animate-in fade-in slide-in-from-top-2 duration-150 motion-reduce:animate-none"
+        className="absolute top-full left-[calc(50%-min(440px,50vw-1rem))] z-40 mt-2 max-h-[calc(100dvh-140px)] w-[min(880px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-[calc(var(--radius)*1.4)] border bg-card p-6 shadow-[0_24px_60px_-12px_rgb(20_40_20/0.25)] animate-in fade-in slide-in-from-top-2 duration-150 motion-reduce:animate-none"
       >
         {open && body}
       </div>
@@ -243,7 +245,7 @@ function SheetSearch({
               aria-controls={panelId}
               aria-label="Пошук товарів"
               autoComplete="off"
-              className="h-12 min-w-0 flex-1 bg-transparent text-xl text-heading placeholder:text-muted-foreground focus:outline-none focus-visible:ring-0! focus-visible:ring-offset-0!"
+              className="h-12 min-w-0 flex-1 bg-transparent text-xl text-heading placeholder:text-muted-foreground focus:outline-none focus-visible:ring-0! focus-visible:ring-offset-0! [&::-webkit-search-cancel-button]:appearance-none"
               enterKeyHint="search"
               name="q"
               onChange={(e) => setQuery(e.target.value)}

@@ -18,9 +18,10 @@ async function getGlobal<T extends Global>(slug: T, depth = 0) {
 }
 
 /**
- * Returns a unstable_cache function mapped with the cache tag for the slug
+ * Returns a unstable_cache function mapped with the cache tag for the slug. The depth is part of the key: the
+ * same global read at depth 0 (relations as ids) and 1 (as documents) are different results.
  */
 export const getCachedGlobal = <T extends Global>(slug: T, depth = 0) =>
-  unstable_cache(async () => getGlobal<T>(slug, depth), [slug], {
+  unstable_cache(async () => getGlobal<T>(slug, depth), [slug, `depth-${depth}`], {
     tags: [`global_${slug}`],
   })
