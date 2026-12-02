@@ -269,6 +269,10 @@ export interface Order {
     type?: ('card' | 'cod' | 'bank') | null;
     reference?: string | null;
     log?: string | null;
+    receiptId?: string | null;
+    receiptFiscalCode?: string | null;
+    receiptUrl?: string | null;
+    receiptError?: string | null;
   };
   totals?: {
     subtotal?: number | null;
@@ -2331,6 +2335,10 @@ export interface OrdersSelect<T extends boolean = true> {
         type?: T;
         reference?: T;
         log?: T;
+        receiptId?: T;
+        receiptFiscalCode?: T;
+        receiptUrl?: T;
+        receiptError?: T;
       };
   totals?:
     | T
@@ -3948,6 +3956,16 @@ export interface CheckoutSetting {
     cardDeclined?: boolean | null;
     newOrder?: boolean | null;
   };
+  /**
+   * ПРРО Checkbox: ключ ліцензії каси й логін/пароль касира — у змінних сервера CHECKBOX_LICENSE_KEY, CHECKBOX_LOGIN, CHECKBOX_PASSWORD (для тесту — тестова каса з кабінету Checkbox).
+   */
+  fiscal?: {
+    cardAuto?: boolean | null;
+    /**
+     * Вимкніть, якщо чеки за накладений платіж видаєте самі — тоді кнопка «Видати чек» у замовленні.
+     */
+    codByCarrier?: boolean | null;
+  };
   bank?: {
     receiver?: string | null;
     iban?: string | null;
@@ -4198,6 +4216,12 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         callback?: T;
         cardDeclined?: T;
         newOrder?: T;
+      };
+  fiscal?:
+    | T
+    | {
+        cardAuto?: T;
+        codByCarrier?: T;
       };
   bank?:
     | T

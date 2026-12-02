@@ -129,6 +129,25 @@ export const CheckoutSettings: GlobalConfig = {
       ],
     },
     {
+      name: 'fiscal',
+      type: 'group',
+      label: 'Фіскальні чеки (Checkbox)',
+      admin: {
+        description:
+          'ПРРО Checkbox: ключ ліцензії каси й логін/пароль касира — у змінних сервера CHECKBOX_LICENSE_KEY, CHECKBOX_LOGIN, CHECKBOX_PASSWORD (для тесту — тестова каса з кабінету Checkbox).',
+      },
+      fields: [
+        { name: 'cardAuto', type: 'checkbox', label: 'Видавати чек автоматично при оплаті карткою', defaultValue: true },
+        {
+          name: 'codByCarrier',
+          type: 'checkbox',
+          label: 'Накладений платіж: чек видає перевізник (Нова Пошта «Контроль оплати»)',
+          defaultValue: true,
+          admin: { description: 'Вимкніть, якщо чеки за накладений платіж видаєте самі — тоді кнопка «Видати чек» у замовленні.' },
+        },
+      ],
+    },
+    {
       name: 'bank',
       type: 'group',
       label: 'Реквізити для переказу',

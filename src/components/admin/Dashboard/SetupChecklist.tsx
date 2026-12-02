@@ -55,6 +55,12 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
       hint: 'Підписники збираються, але ще не йдуть у SendPulse. Додайте SENDPULSE_CLIENT_ID і SENDPULSE_CLIENT_SECRET.',
       href: '/admin/globals/promo',
     },
+    {
+      ok: !!process.env.CHECKBOX_LICENSE_KEY && !!process.env.CHECKBOX_LOGIN && !!process.env.CHECKBOX_PASSWORD,
+      label: 'Фіскальні чеки (Checkbox)',
+      hint: 'Для оплати карткою потрібен чек ПРРО. Додайте CHECKBOX_LICENSE_KEY, CHECKBOX_LOGIN, CHECKBOX_PASSWORD (каса й касир з кабінету Checkbox).',
+      href: '/admin/globals/checkout-settings',
+    },
     { ok: !!contacts?.phone && !!contacts?.email, label: 'Телефон і email магазину', hint: 'Показуються в підвалі й листах.', href: '/admin/globals/footer' },
     {
       ok: offer.docs.length > 0 || termsPath !== 'terms-and-conditions',

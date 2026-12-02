@@ -11,6 +11,7 @@ import type { Order } from '@/payload-types'
 import { formatUAH } from '@/lib/currency'
 import { notify } from '@/lib/notify.server'
 import { orderPlaced } from '@/lib/emails.server'
+import { issueReceipt } from '@/lib/checkbox.server'
 
 import { siteUrl } from './drafts.server'
 import { thankYouPath } from './placeOrder.server'
@@ -68,7 +69,13 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
     },
   })
   // Paid now (the first time): the buyer's confirmation email
-  if (status === 'ok' && !paid) void orderPlaced(payload, updated)
+  if (status === 'ok' && !paid) {
+    void orderPlaced(payload, updated)
+    // The fiscal receipt for the card payment (Checkbox), if switched on
+    void payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }).then((s) => {
+      if (s.fiscal?.cardAuto !== false) return issueReceipt(payload, updated)
+    })
+  }
   // The first decline of this order: the managers hear of it (they can call and offer cash on delivery)
   if (status === 'fail' && !paid && order.paymentStatus !== 'failed') {
     void notify(payload, 'cardDeclined', {

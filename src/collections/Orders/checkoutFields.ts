@@ -143,6 +143,15 @@ const deliveryTab: Tab = {
           ],
         },
         { name: 'log', type: 'textarea', label: 'Відповіді платіжної системи', admin: { readOnly: true } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'receiptId', type: 'text', label: 'Чек Checkbox (id)', admin: { width: '34%', readOnly: true } },
+            { name: 'receiptFiscalCode', type: 'text', label: 'Фіскальний номер чека', admin: { width: '33%', readOnly: true } },
+            { name: 'receiptUrl', type: 'text', label: 'Посилання на чек', admin: { width: '33%', readOnly: true } },
+          ],
+        },
+        { name: 'receiptError', type: 'text', label: 'Помилка чека', admin: { readOnly: true } },
       ],
     },
     {

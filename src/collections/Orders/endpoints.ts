@@ -34,6 +34,7 @@ import {
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
 import { orderShipped } from '@/lib/emails.server'
+import { checkboxConfigured, issueReceipt } from '@/lib/checkbox.server'
 
 const isAdmin = (req: PayloadRequest) => !!req.user && checkRole(['admin'], req.user as never)
 const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
@@ -80,6 +81,7 @@ const manageGet: Endpoint = {
       trackUrl: ttn ? trackUrl(ttn) : null,
       others: others.docs,
       sender: { ready: !!(sender.cityRef && sender.pointRef), place: [sender.city, sender.point].filter(Boolean).join(', '), weight: sender.weight ?? 0.5 },
+      fiscal: checkboxConfigured(),
     })
   },
 }
@@ -101,6 +103,11 @@ const managePost: Endpoint = {
           const status = String(b.status)
           if (!ORDER_STAGES.some((s) => s.value === status) || status === 'cancelled') return fail('Невідомий етап')
           return Response.json({ ok: true, order: await update({ status: status as Order['status'] }) })
+        }
+        case 'receipt': {
+          const r = await issueReceipt(req.payload, order)
+          if (!r.ok) return fail(r.message, 502)
+          return Response.json({ ok: true, order: await req.payload.findByID({ collection: 'orders', id: order.id, depth: 0, overrideAccess: true }) })
         }
         case 'recoveryHandled':
           return Response.json({ ok: true, order: await update({ recovery: { ...order.recovery, handled: b.reopen ? false : true } }) })

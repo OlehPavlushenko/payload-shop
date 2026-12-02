@@ -1,7 +1,7 @@
 // The manager's panel on top of an order in the admin (a UI field of the orders collection): where the order is
 // (Нове → Підтверджене → Відправлене → Отримане, or cancelled with its reason) and the next step as one button;
 // the buyer (call, copy the phone, «не телефонувати», comment, their other orders); the money (payment type and
-// status, «Позначити оплаченим»); delivery with the Nova Poshta waybill — weight, places, cash on delivery, the
+// status, «Позначити оплаченим», the Checkbox fiscal receipt or «Видати фіскальний чек»); delivery with the Nova Poshta waybill — weight, places, cash on delivery, the
 // price beforehand, «Створити ТТН», then the label PDF, where the parcel is, «Видалити ТТН» — or a number typed
 // by hand for other carriers and couriers. Talks to /api/orders/:id/manage and /label (collections/Orders/
 // endpoints); after an action the page reloads so the form below shows the same data. Uses @payloadcms/ui.
@@ -22,6 +22,7 @@ type Data = {
   trackUrl: string | null
   others: Pick<Order, 'id' | 'orderNumber' | 'amount' | 'status' | 'createdAt'>[]
   sender: { ready: boolean; place: string; weight: number }
+  fiscal: boolean
 }
 
 const uah = (kop?: number | null) =>
@@ -231,6 +232,25 @@ export const OrderPanel: React.FC = () => {
               Позначити оплаченим
             </button>
           )}
+          {/* The fiscal receipt (Checkbox) */}
+          {order.payment?.receiptId ? (
+            <p className="op-row">
+              <span className="op-badge op-badge--good">Чек{order.payment.receiptFiscalCode ? ` №${order.payment.receiptFiscalCode}` : ''}</span>
+              {order.payment.receiptUrl && (
+                <a className="op-link" href={order.payment.receiptUrl} rel="noreferrer" target="_blank">
+                  відкрити
+                </a>
+              )}
+            </p>
+          ) : (
+            !cancelled &&
+            data.fiscal && (
+              <button className="op-btn" disabled={!!busy} onClick={() => act('receipt')} type="button">
+                {busy === 'receipt' ? 'Видаємо чек…' : 'Видати фіскальний чек'}
+              </button>
+            )
+          )}
+          {order.payment?.receiptError && !order.payment.receiptId && <p className="op-note">Чек: {order.payment.receiptError}</p>}
         </section>
 
         {/* Delivery */}

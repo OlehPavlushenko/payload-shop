@@ -96,6 +96,14 @@ export function OrderDetails({ order, title = 'Ваше замовлення' }:
           <span className="text-muted-foreground">
             {PAY_LABEL[order.paymentStatus ?? 'pending']} · {stageLabel(order.status)}
           </span>
+          {order.payment?.receiptUrl && (
+            <>
+              <br />
+              <a className="text-primary underline underline-offset-2" href={order.payment.receiptUrl} rel="noreferrer" target="_blank">
+                Фіскальний чек
+              </a>
+            </>
+          )}
         </Info>
       </div>
       {order.contact?.comment && <p className="mt-4 rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">💬 {order.contact.comment}</p>}
