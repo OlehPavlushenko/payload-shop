@@ -29,6 +29,7 @@ import { Header } from '@/globals/Header'
 import { Promo } from '@/globals/Promo'
 import { CheckoutSettings } from '@/globals/CheckoutSettings'
 import { plugins } from './plugins'
+import { adminLayout } from './plugins/adminLayout'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -41,6 +42,11 @@ export default buildConfig({
       beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
       // The shop's overview above the collection cards: what needs attention, numbers, latest orders (components/admin/Dashboard).
       beforeDashboard: ['@/components/admin/Dashboard#Dashboard'],
+      // Огляд · Замовлення (new count) · Клієнти above the grouped menu
+      beforeNavLinks: ['@/components/admin/NavLinks#NavLinks'],
+      views: {
+        customers: { Component: '@/components/admin/Customers#Customers', path: '/customers' },
+      },
     },
     user: Users.slug,
   },
@@ -99,7 +105,7 @@ export default buildConfig({
     fallbackLanguage: 'uk',
     supportedLanguages: { uk, en },
   },
-  plugins,
+  plugins: [...plugins, adminLayout],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

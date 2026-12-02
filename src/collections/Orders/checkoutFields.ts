@@ -201,6 +201,8 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
       description: 'Замовлення з сайту. Відкрийте замовлення: етап, дзвінок покупцю, оплата й ТТН — у панелі зверху.',
       group: 'Магазин',
       useAsTitle: 'orderNumber',
+      // The manager's work table instead of the default list (components/admin/OrdersList)
+      components: { ...c.admin?.components, views: { ...c.admin?.components?.views, list: { Component: '@/components/admin/OrdersList#OrdersList' } } },
       defaultColumns: ['orderNumber', 'createdAt', 'contact.fullName', 'amount', 'status', 'paymentStatus', 'delivery.waybill', 'source.channel'],
     },
     endpoints: [...(Array.isArray(c.endpoints) ? c.endpoints : []), ...orderEndpoints],

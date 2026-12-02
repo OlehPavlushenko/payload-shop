@@ -130,11 +130,12 @@ export async function deleteWaybill(ref: string) {
   await np('InternetDocument', 'delete', { DocumentRefs: ref })
 }
 
-/** The 100×100 mm label as a PDF (the link holds the key, so the server fetches it). */
-export async function labelPdf(number: string) {
+/** The 100×100 mm label(s) as one PDF (the link holds the key, so the server fetches it). */
+export async function labelPdf(number: string | string[]) {
+  const list = (Array.isArray(number) ? number : [number]).map((n) => `orders[]/${encodeURIComponent(n)}`).join('/')
   const key = process.env.NOVA_POSHTA_API_KEY ?? ''
   const r = await fetch(
-    `https://my.novaposhta.ua/orders/printMarking100x100/orders[]/${encodeURIComponent(number)}/type/pdf/apiKey/${key}`,
+    `https://my.novaposhta.ua/orders/printMarking100x100/${list}/type/pdf/apiKey/${key}`,
   )
   if (!r.ok) throw new Error('Нова Пошта не віддала наклейку')
   return Buffer.from(await r.arrayBuffer())

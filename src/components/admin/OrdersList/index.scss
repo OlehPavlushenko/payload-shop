@@ -1,0 +1,57 @@
+// The orders list (OrdersList, OrdersTable) on Payload's admin tokens; badges and buttons from ../OrderPanel.
+@import '../OrderPanel/index.scss';
+
+.orders-list {
+  padding: calc(var(--base) * 1.5) var(--gutter-h, calc(var(--base) * 3)) calc(var(--base) * 3);
+  display: grid;
+  gap: 14px;
+
+  &__head h1 { margin: 0; font-size: 28px; }
+  &__head p { margin: 4px 0 0; color: var(--theme-elevation-500); }
+
+  &__tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    a {
+      display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px; font-size: 13px;
+      border: 1px solid var(--theme-elevation-150); color: var(--theme-text); text-decoration: none; background: var(--theme-elevation-0);
+      span { color: var(--theme-elevation-500); font-weight: 600; }
+      &:hover { border-color: var(--theme-elevation-400); }
+      &[aria-current] { background: var(--theme-text); color: var(--theme-bg, var(--theme-elevation-0)); border-color: var(--theme-text); span { color: inherit; opacity: 0.7; } }
+    }
+  }
+
+  &__search {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    input { flex: 1 1 280px; max-width: 460px; height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--theme-elevation-200); background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); font: inherit; }
+  }
+
+  &__card { border: 1px solid var(--theme-elevation-150); border-radius: 10px; background: var(--theme-elevation-0); overflow: hidden; }
+  &__bulk {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--theme-elevation-100);
+    background: var(--theme-elevation-50); font-size: 13px; color: var(--theme-elevation-500); min-height: 54px;
+    > span { margin-right: auto; }
+    &.is-on { background: var(--theme-success-50); color: var(--theme-text); > span { font-weight: 600; } }
+    .is-disabled { opacity: 0.55; pointer-events: none; }
+  }
+  &__scroll { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 860px; }
+  th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--theme-elevation-500); padding: 10px 12px; border-bottom: 1px solid var(--theme-elevation-150); }
+  td { padding: 12px; border-bottom: 1px solid var(--theme-elevation-100); vertical-align: top; line-height: 1.4; }
+  td small { display: block; color: var(--theme-elevation-500); font-size: 12px; }
+  td .op-badge { margin-top: 5px; display: table; }
+  td small.is-good { color: var(--theme-success-600); }
+  td small.is-warn { color: var(--theme-warning-650, var(--theme-warning-600)); }
+  th:first-child, td:first-child { width: 36px; padding-right: 0; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td { background: var(--theme-elevation-50); }
+  tr.is-cancelled td { opacity: 0.55; }
+  .is-num { text-align: right; white-space: nowrap; }
+  input[type='checkbox'] { width: 16px; height: 16px; accent-color: var(--theme-success-500); cursor: pointer; }
+
+  &__num { display: block; font-weight: 700; font-size: 14px; color: var(--theme-success-600); text-decoration: none; }
+  &__ttn { display: block; margin-top: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  table.orders-list__plain td:first-child, table.orders-list__plain th:first-child { width: auto; padding-right: 12px; }
+  &__empty { padding: 30px; text-align: center; color: var(--theme-elevation-500); margin: 0; }
+  &__pages { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: var(--theme-elevation-500); span { display: flex; gap: 8px; } }
+}

@@ -72,29 +72,32 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    orders: Order;
+    'form-submissions': FormSubmission;
+    products: Product;
+    categories: Category;
+    discounts: Discount;
+    subscribers: Subscriber;
     pages: Page;
     posts: Post;
-    categories: Category;
     media: Media;
-    subscribers: Subscriber;
-    discounts: Discount;
+    users: User;
     forms: Form;
-    'form-submissions': FormSubmission;
+    carts: Cart;
+    transactions: Transaction;
     addresses: Address;
     variants: Variant;
     variantTypes: VariantType;
     variantOptions: VariantOption;
-    products: Product;
-    carts: Cart;
-    orders: Order;
-    transactions: Transaction;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
+    products: {
+      variants: 'variants';
+    };
     users: {
       orders: 'orders';
       cart: 'carts';
@@ -103,28 +106,25 @@ export interface Config {
     variantTypes: {
       options: 'variantOptions';
     };
-    products: {
-      variants: 'variants';
-    };
   };
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
+    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    discounts: DiscountsSelect<false> | DiscountsSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
-    discounts: DiscountsSelect<false> | DiscountsSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
-    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    carts: CartsSelect<false> | CartsSelect<true>;
+    transactions: TransactionsSelect<false> | TransactionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
     variants: VariantsSelect<false> | VariantsSelect<true>;
     variantTypes: VariantTypesSelect<false> | VariantTypesSelect<true>;
     variantOptions: VariantOptionsSelect<false> | VariantOptionsSelect<true>;
-    products: ProductsSelect<false> | ProductsSelect<true>;
-    carts: CartsSelect<false> | CartsSelect<true>;
-    orders: OrdersSelect<false> | OrdersSelect<true>;
-    transactions: TransactionsSelect<false> | TransactionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -189,49 +189,6 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name?: string | null;
-  roles?: ('admin' | 'customer')[] | null;
-  orders?: {
-    docs?: (number | Order)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  cart?: {
-    docs?: (number | Cart)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  addresses?: {
-    docs?: (number | Address)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * Замовлення з сайту. Відкрийте замовлення: етап, дзвінок покупцю, оплата й ТТН — у панелі зверху.
@@ -1571,46 +1528,49 @@ export interface Variant {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Адміністратори й покупці з кабінетом.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "transactions".
+ * via the `definition` "users".
  */
-export interface Transaction {
+export interface User {
   id: number;
-  items?:
-    | {
-        product?: (number | null) | Product;
-        variant?: (number | null) | Variant;
-        quantity: number;
-        id?: string | null;
-      }[]
-    | null;
-  paymentMethod?: 'stripe' | null;
-  stripe?: {
-    customerID?: string | null;
-    paymentIntentID?: string | null;
+  name?: string | null;
+  roles?: ('admin' | 'customer')[] | null;
+  orders?: {
+    docs?: (number | Order)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
   };
-  billingAddress?: {
-    title?: string | null;
-    firstName?: string | null;
-    lastName?: string | null;
-    company?: string | null;
-    addressLine1?: string | null;
-    addressLine2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-    phone?: string | null;
+  cart?: {
+    docs?: (number | Cart)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
   };
-  status: 'pending' | 'processing' | 'succeeded' | 'failed' | 'cancelled' | 'expired' | 'refunded';
-  customer?: (number | null) | User;
-  customerEmail?: string | null;
-  order?: (number | null) | Order;
-  cart?: (number | null) | Cart;
-  amount?: number | null;
-  currency?: 'UAH' | null;
+  addresses?: {
+    docs?: (number | Address)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1653,6 +1613,101 @@ export interface Address {
   postalCode?: string | null;
   country: 'UA' | 'PL' | 'MD' | 'RO' | 'SK' | 'CZ' | 'DE' | 'GB' | 'US' | 'CA';
   phone?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "transactions".
+ */
+export interface Transaction {
+  id: number;
+  items?:
+    | {
+        product?: (number | null) | Product;
+        variant?: (number | null) | Variant;
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
+  paymentMethod?: 'stripe' | null;
+  stripe?: {
+    customerID?: string | null;
+    paymentIntentID?: string | null;
+  };
+  billingAddress?: {
+    title?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    company?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+    phone?: string | null;
+  };
+  status: 'pending' | 'processing' | 'succeeded' | 'failed' | 'cancelled' | 'expired' | 'refunded';
+  customer?: (number | null) | User;
+  customerEmail?: string | null;
+  order?: (number | null) | Order;
+  cart?: (number | null) | Cart;
+  amount?: number | null;
+  currency?: 'UAH' | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Повідомлення з форми «Напишіть нам» та інших форм сайту.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions".
+ */
+export interface FormSubmission {
+  id: number;
+  form: number | Form;
+  submissionData?:
+    | {
+        field: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discounts".
+ */
+export interface Discount {
+  id: number;
+  /**
+   * Великими літерами, без пробілів.
+   */
+  code: string;
+  title?: string | null;
+  type: 'percentage' | 'fixed' | 'freeShipping';
+  percent?: number | null;
+  amount?: number | null;
+  minSubtotal?: number | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  usageLimit?: number | null;
+  timesUsed?: number | null;
+  oncePerCustomer?: boolean | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -1708,57 +1763,6 @@ export interface Post {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers".
- */
-export interface Subscriber {
-  id: number;
-  email: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "discounts".
- */
-export interface Discount {
-  id: number;
-  /**
-   * Великими літерами, без пробілів.
-   */
-  code: string;
-  title?: string | null;
-  type: 'percentage' | 'fixed' | 'freeShipping';
-  percent?: number | null;
-  amount?: number | null;
-  minSubtotal?: number | null;
-  startsAt?: string | null;
-  endsAt?: string | null;
-  usageLimit?: number | null;
-  timesUsed?: number | null;
-  oncePerCustomer?: boolean | null;
-  active?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "form-submissions".
- */
-export interface FormSubmission {
-  id: number;
-  form: number | Form;
-  submissionData?:
-    | {
-        field: string;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1782,8 +1786,28 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'form-submissions';
+        value: number | FormSubmission;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'discounts';
+        value: number | Discount;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: number | Subscriber;
       } | null)
     | ({
         relationTo: 'pages';
@@ -1794,28 +1818,24 @@ export interface PayloadLockedDocument {
         value: number | Post;
       } | null)
     | ({
-        relationTo: 'categories';
-        value: number | Category;
-      } | null)
-    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'subscribers';
-        value: number | Subscriber;
-      } | null)
-    | ({
-        relationTo: 'discounts';
-        value: number | Discount;
+        relationTo: 'users';
+        value: number | User;
       } | null)
     | ({
         relationTo: 'forms';
         value: number | Form;
       } | null)
     | ({
-        relationTo: 'form-submissions';
-        value: number | FormSubmission;
+        relationTo: 'carts';
+        value: number | Cart;
+      } | null)
+    | ({
+        relationTo: 'transactions';
+        value: number | Transaction;
       } | null)
     | ({
         relationTo: 'addresses';
@@ -1832,22 +1852,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'variantOptions';
         value: number | VariantOption;
-      } | null)
-    | ({
-        relationTo: 'products';
-        value: number | Product;
-      } | null)
-    | ({
-        relationTo: 'carts';
-        value: number | Cart;
-      } | null)
-    | ({
-        relationTo: 'orders';
-        value: number | Order;
-      } | null)
-    | ({
-        relationTo: 'transactions';
-        value: number | Transaction;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1893,31 +1897,497 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "orders_select".
  */
-export interface UsersSelect<T extends boolean = true> {
-  name?: T;
-  roles?: T;
-  orders?: T;
-  cart?: T;
-  addresses?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
+export interface OrdersSelect<T extends boolean = true> {
+  items?:
     | T
     | {
+        product?: T;
+        variant?: T;
+        quantity?: T;
         id?: T;
-        createdAt?: T;
-        expiresAt?: T;
       };
+  shippingAddress?:
+    | T
+    | {
+        title?: T;
+        firstName?: T;
+        lastName?: T;
+        company?: T;
+        addressLine1?: T;
+        addressLine2?: T;
+        city?: T;
+        state?: T;
+        postalCode?: T;
+        country?: T;
+        phone?: T;
+      };
+  contact?:
+    | T
+    | {
+        fullName?: T;
+        phone?: T;
+        dontCall?: T;
+        comment?: T;
+      };
+  delivery?:
+    | T
+    | {
+        carrier?: T;
+        method?: T;
+        summary?: T;
+        city?: T;
+        point?: T;
+        street?: T;
+        house?: T;
+        apartment?: T;
+        zip?: T;
+        cityRef?: T;
+        pointRef?: T;
+        free?: T;
+        waybill?: T;
+        waybillRef?: T;
+      };
+  payment?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        log?: T;
+      };
+  totals?:
+    | T
+    | {
+        subtotal?: T;
+        discountCode?: T;
+        discount?: T;
+      };
+  source?:
+    | T
+    | {
+        channel?: T;
+        firstChannel?: T;
+        utmSource?: T;
+        utmMedium?: T;
+        utmCampaign?: T;
+        referrer?: T;
+        landing?: T;
+        firstVisit?: T;
+      };
+  lines?: T;
+  customer?: T;
+  customerEmail?: T;
+  transactions?: T;
+  status?: T;
+  amount?: T;
+  currency?: T;
+  orderNumber?: T;
+  cancelReason?: T;
+  managerNote?: T;
+  paymentStatus?: T;
+  accessToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions_select".
+ */
+export interface FormSubmissionsSelect<T extends boolean = true> {
+  form?: T;
+  submissionData?:
+    | T
+    | {
+        field?: T;
+        value?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        variantOption?: T;
+        id?: T;
+      };
+  layout?:
+    | T
+    | {
+        cta?: T | CallToActionBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+      };
+  inventory?: T;
+  enableVariants?: T;
+  variantTypes?: T;
+  variants?: T;
+  priceInUAHEnabled?: T;
+  priceInUAH?: T;
+  compareAtPriceInUAH?: T;
+  sku?: T;
+  form?: T;
+  purpose?: T;
+  features?: T;
+  relatedProducts?: T;
+  landing?:
+    | T
+    | {
+        subtitle?: T;
+        volume?: T;
+        purpose?: T;
+        benefits?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        usage?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        actives?:
+          | T
+          | {
+              name?: T;
+              text?: T;
+              id?: T;
+            };
+        composition?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        results?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        freeFrom?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        cautions?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        tips?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        storage?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        source?: T;
+      };
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  categories?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock_select".
+ */
+export interface CallToActionBlockSelect<T extends boolean = true> {
+  richText?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentBlock_select".
+ */
+export interface ContentBlockSelect<T extends boolean = true> {
+  columns?:
+    | T
+    | {
+        size?: T;
+        richText?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaBlock_select".
+ */
+export interface MediaBlockSelect<T extends boolean = true> {
+  media?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  kind?: T;
+  parent?: T;
+  sortOrder?: T;
+  image?: T;
+  description?: T;
+  seoText?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  layout?:
+    | T
+    | {
+        imageText?: T | ImageTextBlockSelect<T>;
+        catalogGrid?: T | CatalogGridBlockSelect<T>;
+        promoGrid?: T | PromoGridBlockSelect<T>;
+        brands?: T | BrandsBlockSelect<T>;
+        richTextBlock?: T | RichTextSectionBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        productList?: T | ProductListBlockSelect<T>;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock_select".
+ */
+export interface ImageTextBlockSelect<T extends boolean = true> {
+  image?: T;
+  video?: T;
+  imagePosition?: T;
+  imageWidth?: T;
+  ratio?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  buttonLabel?: T;
+  buttonUrl?: T;
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CatalogGridBlock_select".
+ */
+export interface CatalogGridBlockSelect<T extends boolean = true> {
+  perPage?: T;
+  density?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PromoGridBlock_select".
+ */
+export interface PromoGridBlockSelect<T extends boolean = true> {
+  heading?: T;
+  cardLayout?: T;
+  ratio?: T;
+  items?:
+    | T
+    | {
+        image?: T;
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        buttonLabel?: T;
+        url?: T;
+        id?: T;
+      };
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BrandsBlock_select".
+ */
+export interface BrandsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  linkLabel?: T;
+  linkUrl?: T;
+  columns?: T;
+  muted?: T;
+  items?:
+    | T
+    | {
+        logo?: T;
+        name?: T;
+        url?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextSectionBlock_select".
+ */
+export interface RichTextSectionBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  alignment?: T;
+  size?: T;
+  collapse?: T;
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock_select".
+ */
+export interface StatsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  items?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        note?: T;
+        id?: T;
+      };
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TimelineBlock_select".
+ */
+export interface TimelineBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  steps?:
+    | T
+    | {
+        year?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProductListBlock_select".
+ */
+export interface ProductListBlockSelect<T extends boolean = true> {
+  heading?: T;
+  linkLabel?: T;
+  category?: T;
+  layout?: T;
+  limit?: T;
+  text?: T;
+  image?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discounts_select".
+ */
+export interface DiscountsSelect<T extends boolean = true> {
+  code?: T;
+  title?: T;
+  type?: T;
+  percent?: T;
+  amount?: T;
+  minSubtotal?: T;
+  startsAt?: T;
+  endsAt?: T;
+  usageLimit?: T;
+  timesUsed?: T;
+  oncePerCustomer?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2069,42 +2539,6 @@ export interface CategoryTilesBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ProductListBlock_select".
- */
-export interface ProductListBlockSelect<T extends boolean = true> {
-  heading?: T;
-  linkLabel?: T;
-  category?: T;
-  layout?: T;
-  limit?: T;
-  text?: T;
-  image?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BrandsBlock_select".
- */
-export interface BrandsBlockSelect<T extends boolean = true> {
-  heading?: T;
-  linkLabel?: T;
-  linkUrl?: T;
-  columns?: T;
-  muted?: T;
-  items?:
-    | T
-    | {
-        logo?: T;
-        name?: T;
-        url?: T;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ImageFeaturesBlock_select".
  */
 export interface ImageFeaturesBlockSelect<T extends boolean = true> {
@@ -2180,101 +2614,6 @@ export interface FaqBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageTextBlock_select".
- */
-export interface ImageTextBlockSelect<T extends boolean = true> {
-  image?: T;
-  video?: T;
-  imagePosition?: T;
-  imageWidth?: T;
-  ratio?: T;
-  eyebrow?: T;
-  heading?: T;
-  text?: T;
-  buttonLabel?: T;
-  buttonUrl?: T;
-  background?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "StatsBlock_select".
- */
-export interface StatsBlockSelect<T extends boolean = true> {
-  eyebrow?: T;
-  heading?: T;
-  text?: T;
-  items?:
-    | T
-    | {
-        value?: T;
-        label?: T;
-        note?: T;
-        id?: T;
-      };
-  background?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TimelineBlock_select".
- */
-export interface TimelineBlockSelect<T extends boolean = true> {
-  eyebrow?: T;
-  heading?: T;
-  steps?:
-    | T
-    | {
-        year?: T;
-        title?: T;
-        text?: T;
-        id?: T;
-      };
-  background?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PromoGridBlock_select".
- */
-export interface PromoGridBlockSelect<T extends boolean = true> {
-  heading?: T;
-  cardLayout?: T;
-  ratio?: T;
-  items?:
-    | T
-    | {
-        image?: T;
-        eyebrow?: T;
-        heading?: T;
-        text?: T;
-        buttonLabel?: T;
-        url?: T;
-        id?: T;
-      };
-  background?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "RichTextSectionBlock_select".
- */
-export interface RichTextSectionBlockSelect<T extends boolean = true> {
-  heading?: T;
-  text?: T;
-  alignment?: T;
-  size?: T;
-  collapse?: T;
-  background?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ReviewsWallBlock_select".
  */
 export interface ReviewsWallBlockSelect<T extends boolean = true> {
@@ -2315,65 +2654,6 @@ export interface ContactBlockSelect<T extends boolean = true> {
  */
 export interface CategoryIndexBlockSelect<T extends boolean = true> {
   hidden?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock_select".
- */
-export interface CallToActionBlockSelect<T extends boolean = true> {
-  richText?: T;
-  links?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              appearance?: T;
-            };
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock_select".
- */
-export interface ContentBlockSelect<T extends boolean = true> {
-  columns?:
-    | T
-    | {
-        size?: T;
-        richText?: T;
-        enableLink?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              appearance?: T;
-            };
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock_select".
- */
-export interface MediaBlockSelect<T extends boolean = true> {
-  media?: T;
   id?: T;
   blockName?: T;
 }
@@ -2463,52 +2743,6 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
- */
-export interface CategoriesSelect<T extends boolean = true> {
-  title?: T;
-  generateSlug?: T;
-  slug?: T;
-  kind?: T;
-  parent?: T;
-  sortOrder?: T;
-  image?: T;
-  description?: T;
-  seoText?: T;
-  faq?:
-    | T
-    | {
-        question?: T;
-        answer?: T;
-        id?: T;
-      };
-  layout?:
-    | T
-    | {
-        imageText?: T | ImageTextBlockSelect<T>;
-        catalogGrid?: T | CatalogGridBlockSelect<T>;
-        promoGrid?: T | PromoGridBlockSelect<T>;
-        brands?: T | BrandsBlockSelect<T>;
-        richTextBlock?: T | RichTextSectionBlockSelect<T>;
-        stats?: T | StatsBlockSelect<T>;
-        timeline?: T | TimelineBlockSelect<T>;
-        productList?: T | ProductListBlockSelect<T>;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CatalogGridBlock_select".
- */
-export interface CatalogGridBlockSelect<T extends boolean = true> {
-  perPage?: T;
-  density?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -2528,32 +2762,31 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers_select".
+ * via the `definition` "users_select".
  */
-export interface SubscribersSelect<T extends boolean = true> {
+export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  roles?: T;
+  orders?: T;
+  cart?: T;
+  addresses?: T;
+  updatedAt?: T;
+  createdAt?: T;
   email?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "discounts_select".
- */
-export interface DiscountsSelect<T extends boolean = true> {
-  code?: T;
-  title?: T;
-  type?: T;
-  percent?: T;
-  amount?: T;
-  minSubtotal?: T;
-  startsAt?: T;
-  endsAt?: T;
-  usageLimit?: T;
-  timesUsed?: T;
-  oncePerCustomer?: T;
-  active?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2690,17 +2923,68 @@ export interface FormsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "form-submissions_select".
+ * via the `definition` "carts_select".
  */
-export interface FormSubmissionsSelect<T extends boolean = true> {
-  form?: T;
-  submissionData?:
+export interface CartsSelect<T extends boolean = true> {
+  items?:
     | T
     | {
-        field?: T;
-        value?: T;
+        product?: T;
+        variant?: T;
+        quantity?: T;
         id?: T;
       };
+  secret?: T;
+  customer?: T;
+  purchasedAt?: T;
+  status?: T;
+  subtotal?: T;
+  currency?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "transactions_select".
+ */
+export interface TransactionsSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        product?: T;
+        variant?: T;
+        quantity?: T;
+        id?: T;
+      };
+  paymentMethod?: T;
+  stripe?:
+    | T
+    | {
+        customerID?: T;
+        paymentIntentID?: T;
+      };
+  billingAddress?:
+    | T
+    | {
+        title?: T;
+        firstName?: T;
+        lastName?: T;
+        company?: T;
+        addressLine1?: T;
+        addressLine2?: T;
+        city?: T;
+        state?: T;
+        postalCode?: T;
+        country?: T;
+        phone?: T;
+      };
+  status?: T;
+  customer?: T;
+  customerEmail?: T;
+  order?: T;
+  cart?: T;
+  amount?: T;
+  currency?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2766,286 +3050,6 @@ export interface VariantOptionsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "products_select".
- */
-export interface ProductsSelect<T extends boolean = true> {
-  title?: T;
-  description?: T;
-  gallery?:
-    | T
-    | {
-        image?: T;
-        variantOption?: T;
-        id?: T;
-      };
-  layout?:
-    | T
-    | {
-        cta?: T | CallToActionBlockSelect<T>;
-        content?: T | ContentBlockSelect<T>;
-        mediaBlock?: T | MediaBlockSelect<T>;
-      };
-  inventory?: T;
-  enableVariants?: T;
-  variantTypes?: T;
-  variants?: T;
-  priceInUAHEnabled?: T;
-  priceInUAH?: T;
-  compareAtPriceInUAH?: T;
-  sku?: T;
-  form?: T;
-  purpose?: T;
-  features?: T;
-  relatedProducts?: T;
-  landing?:
-    | T
-    | {
-        subtitle?: T;
-        volume?: T;
-        purpose?: T;
-        benefits?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        usage?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        actives?:
-          | T
-          | {
-              name?: T;
-              text?: T;
-              id?: T;
-            };
-        composition?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        results?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        freeFrom?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        cautions?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        tips?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        storage?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        source?: T;
-      };
-  faq?:
-    | T
-    | {
-        question?: T;
-        answer?: T;
-        id?: T;
-      };
-  meta?:
-    | T
-    | {
-        title?: T;
-        image?: T;
-        description?: T;
-      };
-  categories?: T;
-  generateSlug?: T;
-  slug?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  deletedAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "carts_select".
- */
-export interface CartsSelect<T extends boolean = true> {
-  items?:
-    | T
-    | {
-        product?: T;
-        variant?: T;
-        quantity?: T;
-        id?: T;
-      };
-  secret?: T;
-  customer?: T;
-  purchasedAt?: T;
-  status?: T;
-  subtotal?: T;
-  currency?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "orders_select".
- */
-export interface OrdersSelect<T extends boolean = true> {
-  items?:
-    | T
-    | {
-        product?: T;
-        variant?: T;
-        quantity?: T;
-        id?: T;
-      };
-  shippingAddress?:
-    | T
-    | {
-        title?: T;
-        firstName?: T;
-        lastName?: T;
-        company?: T;
-        addressLine1?: T;
-        addressLine2?: T;
-        city?: T;
-        state?: T;
-        postalCode?: T;
-        country?: T;
-        phone?: T;
-      };
-  contact?:
-    | T
-    | {
-        fullName?: T;
-        phone?: T;
-        dontCall?: T;
-        comment?: T;
-      };
-  delivery?:
-    | T
-    | {
-        carrier?: T;
-        method?: T;
-        summary?: T;
-        city?: T;
-        point?: T;
-        street?: T;
-        house?: T;
-        apartment?: T;
-        zip?: T;
-        cityRef?: T;
-        pointRef?: T;
-        free?: T;
-        waybill?: T;
-        waybillRef?: T;
-      };
-  payment?:
-    | T
-    | {
-        type?: T;
-        reference?: T;
-        log?: T;
-      };
-  totals?:
-    | T
-    | {
-        subtotal?: T;
-        discountCode?: T;
-        discount?: T;
-      };
-  source?:
-    | T
-    | {
-        channel?: T;
-        firstChannel?: T;
-        utmSource?: T;
-        utmMedium?: T;
-        utmCampaign?: T;
-        referrer?: T;
-        landing?: T;
-        firstVisit?: T;
-      };
-  lines?: T;
-  customer?: T;
-  customerEmail?: T;
-  transactions?: T;
-  status?: T;
-  amount?: T;
-  currency?: T;
-  orderNumber?: T;
-  cancelReason?: T;
-  managerNote?: T;
-  paymentStatus?: T;
-  accessToken?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "transactions_select".
- */
-export interface TransactionsSelect<T extends boolean = true> {
-  items?:
-    | T
-    | {
-        product?: T;
-        variant?: T;
-        quantity?: T;
-        id?: T;
-      };
-  paymentMethod?: T;
-  stripe?:
-    | T
-    | {
-        customerID?: T;
-        paymentIntentID?: T;
-      };
-  billingAddress?:
-    | T
-    | {
-        title?: T;
-        firstName?: T;
-        lastName?: T;
-        company?: T;
-        addressLine1?: T;
-        addressLine2?: T;
-        city?: T;
-        state?: T;
-        postalCode?: T;
-        country?: T;
-        phone?: T;
-      };
-  status?: T;
-  customer?: T;
-  customerEmail?: T;
-  order?: T;
-  cart?: T;
-  amount?: T;
-  currency?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,0 +1,69 @@
+// The admin's menu, organised by the shop's jobs like Shopify's (runs after every other plugin, so the
+// ecommerce and form-builder collections are there): Продажі (orders, messages from the site), Каталог (products,
+// categories and brands), Маркетинг (discounts, subscribers, popups), Контент (pages, blog, header, footer, media),
+// Налаштування (checkout and delivery, accounts, forms), and «Службове» last for the plugin's tables a manager
+// doesn't open (carts, transactions, addresses, variant tables — still reachable, product and order drawers use
+// them). Collections and globals are reordered to that menu and get Ukrainian names. Payload Plugin, no imports
+// besides its types.
+import type { CollectionConfig, Config, GlobalConfig, Plugin } from 'payload'
+
+type Place = { group: string; label?: { singular: string; plural: string } | string; description?: string }
+
+const COLLECTIONS: Record<string, Place> = {
+  orders: { group: 'Продажі' },
+  'form-submissions': {
+    group: 'Продажі',
+    label: { singular: 'Звернення', plural: 'Звернення з сайту' },
+    description: 'Повідомлення з форми «Напишіть нам» та інших форм сайту.',
+  },
+  products: { group: 'Каталог' },
+  categories: { group: 'Каталог', label: { singular: 'Категорія', plural: 'Категорії й бренди' } },
+  discounts: { group: 'Маркетинг', label: { singular: 'Знижка', plural: 'Знижки й промокоди' } },
+  subscribers: { group: 'Маркетинг' },
+  pages: { group: 'Контент' },
+  posts: { group: 'Контент' },
+  media: { group: 'Контент' },
+  users: { group: 'Налаштування', label: { singular: 'Акаунт', plural: 'Акаунти' }, description: 'Адміністратори й покупці з кабінетом.' },
+  forms: { group: 'Налаштування', label: { singular: 'Форма', plural: 'Форми сайту' } },
+  carts: { group: 'Службове' },
+  transactions: { group: 'Службове' },
+  addresses: { group: 'Службове' },
+  variants: { group: 'Службове' },
+  variantTypes: { group: 'Службове' },
+  variantOptions: { group: 'Службове' },
+}
+
+const GLOBALS: Record<string, Place> = {
+  promo: { group: 'Маркетинг', label: 'Попапи, колесо, пошук' },
+  header: { group: 'Контент', label: 'Шапка й меню' },
+  footer: { group: 'Контент', label: 'Підвал' },
+  'checkout-settings': { group: 'Налаштування', label: 'Оформлення й доставка' },
+}
+
+const ORDER = Object.keys(COLLECTIONS)
+const rank = (slug: string) => {
+  const i = ORDER.indexOf(slug)
+  return i === -1 ? ORDER.length : i
+}
+
+const placeCollection = (c: CollectionConfig): CollectionConfig => {
+  const p = COLLECTIONS[c.slug]
+  if (!p) return c
+  return {
+    ...c,
+    ...(p.label && typeof p.label === 'object' ? { labels: p.label } : {}),
+    admin: { ...c.admin, group: p.group, ...(p.description ? { description: p.description } : {}) },
+  }
+}
+
+const placeGlobal = (g: GlobalConfig): GlobalConfig => {
+  const p = GLOBALS[g.slug]
+  if (!p) return g
+  return { ...g, ...(typeof p.label === 'string' ? { label: p.label } : {}), admin: { ...g.admin, group: p.group } }
+}
+
+export const adminLayout: Plugin = (config: Config): Config => ({
+  ...config,
+  collections: [...(config.collections ?? [])].map(placeCollection).sort((a, b) => rank(a.slug) - rank(b.slug)),
+  globals: (config.globals ?? []).map(placeGlobal),
+})
