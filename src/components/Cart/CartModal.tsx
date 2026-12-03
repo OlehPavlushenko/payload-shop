@@ -12,15 +12,15 @@
 // lights up once (wasJustAdded); until the first answer the sets and «Більше — вигідніше» are counted here (lib/bundles,
 // lib/quantityBreaks).
 // On desktop a «Рекомендуємо» panel stands to the left of the drawer (CartRecommend).
-// Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
-// FreeShipping, GiftLine, CartHints and discountRowsOf for the checkout page's order summary. The lines are drawn by
+// Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports CartLine, FreeShipping, GiftLine
+// and CartHints (the lines' data and discount rows are in ./lines). The lines are drawn by
 // ./CartSets (CartItems): «Збери свій набір» sets as cards of their own, then the other lines, then gifts.
 // Opens from the header button or CART_OPEN_EVENT (after «У кошик»); on /checkout its button is «Продовжити
 // оформлення» (closes it). While open, «Додано до кошика» stays away (setDrawerOpen). Uses the ecommerce plugin's useCart,
-// ui/sheet, next/image, formatUAH, lib/sale, the shop's free-delivery threshold (useFreeShipping), useCompareAtPrices and CartUpsell.
+// ui/sheet, next/image, formatUAH, lib/sale, the shop's free-delivery threshold (useFreeShipping), ./lines and CartUpsell.
 'use client'
 
-import type { Cart, Media, Product, Variant } from '@/payload-types'
+import type { Cart, Product, Variant } from '@/payload-types'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -33,15 +33,14 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { formatUAH } from '@/lib/currency'
-import { discountPercent, saleCompareAt } from '@/lib/sale'
-import { tiersFor, volumeDiscount } from '@/lib/quantityBreaks'
-import { useFreeShipping, useShopVolume } from '@/providers/ShopSettings'
+import { discountPercent } from '@/lib/sale'
+import { useFreeShipping } from '@/providers/ShopSettings'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Gift, ShoppingBag, Sparkles, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import type { CartItem } from './index'
 import { CART_CLOSE_EVENT, CART_OPEN_EVENT, setDrawerOpen, wasJustAdded } from './cartDrawer'
@@ -52,15 +51,11 @@ import { CartGoals, OrderTotals } from './OrderTotals'
 import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
-import { useCompareAtPrices } from './useCartExtras'
-import { useBundleDiscount } from '@/components/bundles/useBundles'
 import { PromoCodeField } from '@/components/Discount/PromoCodeField'
 import { useCartPricing } from '@/components/Discount/useCartPricing'
 import type { CartPrice } from '@/lib/discounts/cartPricing'
 import { DeliveryEstimate } from '@/components/product/DeliveryEstimate'
-
-const idOf = (v: unknown) =>
-  v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : undefined
+import { discountRowsOf, lineImage, lineOptions, pricingItems, useCartLines } from './lines'
 
 export function CartModal() {
   const cart = useCart().cart as Cart | undefined
@@ -195,101 +190,6 @@ export function CartModal() {
   )
 }
 
-/** Lines of the cart with their price and old (compare-at) price; shared by the drawer and the checkout. */
-export function useCartLines(cart: Cart | undefined) {
-  const items = useMemo(
-    () => (cart?.items ?? []).filter((item) => item.product && typeof item.product === 'object'),
-    [cart],
-  )
-  const productIDs = useMemo(
-    () => [...new Set(items.map((i) => idOf(i.product)).filter((x): x is number => !!x))].sort(),
-    [items],
-  )
-  const variantIDs = useMemo(
-    () => [...new Set(items.map((i) => idOf(i.variant)).filter((x): x is number => !!x))].sort(),
-    [items],
-  )
-  const compareAt = useCompareAtPrices(productIDs, variantIDs)
-
-  const lines = items.map((item) => {
-    const product = item.product as Product
-    const variant =
-      item.variant && typeof item.variant === 'object' ? (item.variant as Variant) : null
-    const price = (variant ? variant.priceInUAH : product.priceInUAH) ?? 0
-    const old = saleCompareAt(
-      price,
-      variant ? compareAt[`v${variant.id}`] : compareAt[`p${product.id}`],
-    )
-    return { item, product, variant, price, old }
-  })
-
-  const totalQuantity = items.reduce((sum, item) => sum + (item.quantity || 0), 0)
-  const subtotal = cart?.subtotal ?? 0
-  const savings = lines.reduce(
-    (sum, l) => sum + (l.old ? (l.old - l.price) * (l.item.quantity || 0) : 0),
-    0,
-  )
-  // «Збери свій набір» (lib/bundles): the buyer's sets, as the order will count them
-  const sets = useBundleDiscount(
-    lines.map((l) => ({ product: l.product.id, price: l.price, quantity: l.item.quantity || 0 })),
-  )
-  // «Більше — вигідніше» (lib/quantityBreaks) on the units outside the sets, as the order will count it
-  const shopVolume = useShopVolume()
-  const inSets = new Map(sets.used)
-  const volume = volumeDiscount(
-    lines.map((l) => {
-      const q = l.item.quantity || 0
-      const taken = Math.min(q, inSets.get(l.product.id) ?? 0)
-      inSets.set(l.product.id, (inSets.get(l.product.id) ?? 0) - taken)
-      return {
-        product: l.product.id,
-        price: l.price,
-        quantity: q - taken,
-        tiers: tiersFor(l.product, shopVolume).tiers,
-      }
-    }),
-  )
-  return {
-    items,
-    lines,
-    productIDs,
-    totalQuantity,
-    subtotal,
-    savings,
-    volume,
-    bundle: sets.discount,
-    bundleGroups: sets.groups,
-    bundlePartial: sets.partial,
-    bundleClaims: sets.claims,
-  }
-}
-
-/** The cart lines as the pricing endpoint takes them. */
-export function pricingItems(lines: { product: Product; variant: Variant | null; item: CartItem }[]) {
-  return lines.map((l) => ({ product: l.product.id, variant: l.variant?.id ?? null, quantity: l.item.quantity || 0 }))
-}
-
-type BundleGroupRow = { slug: string; title: string; count: number; percent: number; discount: number; claim: number }
-
-/** The discount rows of the summary: the engine's (a set shown per group as the builder counts it), or before its
- * first answer the sets and «Більше — вигідніше» counted in the browser. */
-export function discountRowsOf(p: CartPrice | null, groups: BundleGroupRow[], volume: number) {
-  // The engine's sets when it has answered (they match the cards), else the ones counted here
-  const list: { slug: string; title: string; count: number; percent: number; discount: number; claim: number }[] = p?.sets
-    ? p.sets.map((s) => ({ slug: s.slug, title: s.title, count: s.lines.length, percent: s.percent, discount: s.lines.reduce((x, l) => x + l.amount, 0), claim: s.claim }))
-    : groups
-  // Two sets of one builder: «… (2-й набір)» so the rows don't look doubled
-  const setRows = list.map((g, i) => {
-    const nth = list.slice(0, i + 1).filter((x) => x.slug === g.slug).length
-    return { id: `set-${g.slug}-${g.claim}`, label: `${g.title}${nth > 1 ? ` (${nth}-й)` : ''}: ${g.count} шт. −${g.percent}%`, amount: g.discount }
-  })
-  if (!p) return [...setRows, ...(volume > 0 ? [{ id: 'volume', label: 'Більше — вигідніше', amount: volume }] : [])]
-  return p.rows.flatMap((r) => {
-    if (r.id === 'bundle' && setRows.length && setRows.reduce((s, x) => s + x.amount, 0) === r.amount) return setRows
-    return [{ id: r.id, label: r.label, amount: r.amount }]
-  })
-}
-
 /** «Ще 120 ₴ — і шейкер у подарунок»: the one hint nearest to come true (the engine sorts them; docs/DISCOUNTS.md
  * §5.2), a plain line in the goals box (./OrderTotals CartGoals) under the free-shipping progress. */
 export function CartHints({ hints }: { hints: string[] }) {
@@ -409,26 +309,6 @@ export type LineProps = {
   /** Units of this line shown in a set card (./CartSets): the line shows only the rest. */
   inSets?: number
 }
-
-const media = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : undefined)
-
-/** The variant's own photo (gallery item tied to one of its options), else the first photo. */
-export function lineImage(product: Product, variant: Variant | null) {
-  const variantOptionIDs = (variant?.options ?? []).map((o) => (typeof o === 'object' ? o.id : o))
-  const variantImage = product.gallery?.find((g) => {
-    const id =
-      g.variantOption && typeof g.variantOption === 'object' ? g.variantOption.id : g.variantOption
-    return id != null && variantOptionIDs.includes(id)
-  })
-  return media(variantImage?.image) ?? media(product.gallery?.[0]?.image) ?? media(product.meta?.image)
-}
-
-/** «Чорний / 500 мл». */
-export const lineOptions = (variant: Variant | null) =>
-  (variant?.options ?? [])
-    .map((o) => (typeof o === 'object' ? o.label : null))
-    .filter(Boolean)
-    .join(' / ')
 
 export function CartLine({ item, product, variant, price, old, priced, inSets = 0 }: LineProps) {
   const flashRef = useRef<HTMLSpanElement>(null)

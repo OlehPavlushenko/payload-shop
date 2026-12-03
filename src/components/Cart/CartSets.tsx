@@ -8,7 +8,7 @@
 // The sets come from the discounts engine's answer (CartPrice.sets: which line gave each unit and what it got off),
 // so the cards always match the prices; before its first answer, from lib/bundles counted here (the cheapest line
 // of each product). When the engine chose better discounts without the bundle, there are no cards.
-// Uses lib/bundles (claims), the ecommerce plugin's useCart, CartLine/GiftLine/lineImage from ./CartModal, next/image.
+// Uses lib/bundles (claims), the ecommerce plugin's useCart, CartLine/GiftLine from ./CartModal, lineImage from ./lines, next/image.
 'use client'
 
 import type { CartPrice } from '@/lib/discounts/cartPricing'
@@ -24,7 +24,8 @@ import Link from 'next/link'
 import React, { useState } from 'react'
 
 import { closeCartDrawer } from './cartDrawer'
-import { CartLine, GiftLine, lineImage, lineOptions, type LineProps } from './CartModal'
+import { CartLine, GiftLine, type LineProps } from './CartModal'
+import { lineImage, lineOptions } from './lines'
 
 type Line = Omit<LineProps, 'priced' | 'inSets'>
 type SetRow = { index: number; line: Line; price: number; after: number }

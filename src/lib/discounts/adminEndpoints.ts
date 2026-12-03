@@ -18,10 +18,11 @@ import { sql } from '@payloadcms/db-sqlite'
 import type { Endpoint, Payload, PayloadRequest } from 'payload'
 
 import { isAdminUser } from '@/access/utilities'
+import { cartLinesIn } from '@/lib/checkout/lines'
 import type { Discount, Order } from '@/payload-types'
 
 import { lineValues } from './orderLines'
-import { priceCartOnServer, type CartLineIn } from './server'
+import { priceCartOnServer } from './server'
 
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const deny = () => Response.json({ message: 'Лише для адміністраторів' }, { status: 403 })
@@ -267,11 +268,7 @@ const preview: Endpoint = {
     const d = await discountOf(req)
     if (!d) return Response.json({ message: 'Спершу збережіть знижку' }, { status: 404 })
     const body = ((await req.json?.().catch(() => null)) ?? {}) as { items?: unknown[] }
-    const items: CartLineIn[] = (Array.isArray(body.items) ? body.items : [])
-      .slice(0, 30)
-      .map((x) => x as { product?: unknown; variant?: unknown; quantity?: unknown })
-      .map((x) => ({ product: Number(x.product), variant: x.variant ? Number(x.variant) : null, quantity: Math.floor(Number(x.quantity)) }))
-      .filter((x) => Number.isInteger(x.product) && x.quantity > 0 && x.quantity <= 99)
+    const items = cartLinesIn(body.items, 30)
     if (!items.length) return Response.json({ message: 'Додайте товари' }, { status: 400 })
     const priced = await priceCartOnServer(req.payload, { items, include: d })
     const r = priced.result

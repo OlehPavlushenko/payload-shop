@@ -4,7 +4,7 @@
 // on delivery), with one line «Подарунковий сертифікат N ₴» and the recipient in orders.gift. Once WayForPay says
 // paid, lib/orderMoney.server issues the certificate and e-mails the recipient. Same-origin; «company» is a honeypot;
 // one «key» per purchase (a repeat gets the same answer). Answers { ok, payment: { action, fields } } or an error.
-// Uses the Payload Local API and lib/checkout (placeOrder.server cardPayment / nextNumber).
+// Uses the Payload Local API and lib/checkout (placeOrder.server cardPayment / createWithNumber).
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
@@ -12,7 +12,7 @@ import { getPayload } from 'payload'
 import { originOf } from '@/lib/checkout/origin'
 import { sameOrigin } from '@/lib/http.server'
 import { formatPhone } from '@/lib/checkout/options'
-import { cardPayment, nextNumber } from '@/lib/checkout/placeOrder.server'
+import { cardPayment, createWithNumber } from '@/lib/checkout/placeOrder.server'
 import { GIFT_DEFAULTS, giftAmounts } from '@/lib/giftCards'
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -56,32 +56,21 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (Object.keys(errors).length) return Response.json({ ok: false, message: 'Перевірте виділені поля', errors }, { status: 400 })
 
   const kop = amount * 100
-  let order = null
-  for (let attempt = 0; attempt < 5 && !order; attempt++) {
-    try {
-      order = await payload.create({
-        collection: 'orders',
-        overrideAccess: true,
-        data: {
-          orderNumber: (await nextNumber(payload)) + attempt,
-          items: [],
-          customerEmail: buyerEmail,
-          status: 'processing',
-          amount: kop,
-          currency: 'UAH',
-          paymentStatus: 'pending',
-          contact: { fullName: buyerName, phone: buyerPhone, dontCall: true },
-          delivery: { summary: `Електронний сертифікат на ${recipientEmail}`, free: true },
-          payment: { type: 'card' },
-          totals: { subtotal: kop },
-          gift: { recipientName, recipientEmail, message },
-          lines: [{ product: 0, variant: null, title: 'Подарунковий сертифікат', options: `${amount} ₴ · для ${recipientName}`, slug: '', image: null, price: kop, quantity: 1 }],
-        },
-      })
-    } catch (e) {
-      if (!/unique|orderNumber|order_number/i.test(String((e as Error).message))) throw e
-    }
-  }
+  const order = await createWithNumber(payload, (orderNumber) => ({
+    orderNumber,
+    items: [],
+    customerEmail: buyerEmail,
+    status: 'processing',
+    amount: kop,
+    currency: 'UAH',
+    paymentStatus: 'pending',
+    contact: { fullName: buyerName, phone: buyerPhone, dontCall: true },
+    delivery: { summary: `Електронний сертифікат на ${recipientEmail}`, free: true },
+    payment: { type: 'card' },
+    totals: { subtotal: kop },
+    gift: { recipientName, recipientEmail, message },
+    lines: [{ product: 0, variant: null, title: 'Подарунковий сертифікат', options: `${amount} ₴ · для ${recipientName}`, slug: '', image: null, price: kop, quantity: 1 }],
+  }))
   if (!order) return Response.json({ ok: false, message: 'Не вдалося зберегти. Спробуйте ще раз.' }, { status: 503 })
   const body = { ok: true, order: order.orderNumber, payment: cardPayment(order, origin) }
   if (key) answers.set(key, { at: now, body, status: 200 })

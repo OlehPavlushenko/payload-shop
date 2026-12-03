@@ -13,12 +13,13 @@
 // stock and uses are taken off what is in the database at that moment (not an earlier copy).
 // Also: orderByToken() for the thank-you page and payment routes, cardPayment() — the WayForPay form for an order.
 // Uses the Payload Local API, lib/discounts, lib/checkout/wayforpay.server.
-import type { Payload } from 'payload'
+import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 
 import type { Media, Order, Product, Variant } from '@/payload-types'
 import { sourceOf } from '@/lib/attribution'
 import type { LineDiscount } from '@/lib/discounts/engine'
 import { priceCartOnServer } from '@/lib/discounts/server'
+import { cartLinesIn, giftInfo } from './lines'
 
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
 import { paymentFields, WAYFORPAY_URL } from './wayforpay.server'
@@ -93,6 +94,20 @@ export async function nextNumber(payload: Payload) {
   return Math.max(1000, docs[0]?.orderNumber ?? 1000) + 1
 }
 
+/** Creates an order under the next free number; on a clash with a parallel order the next one (5 tries).
+ * null when every try clashed; other errors are thrown. */
+export async function createWithNumber(payload: Payload, data: (orderNumber: number) => RequiredDataFromCollectionSlug<'orders'>) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const orderNumber = (await nextNumber(payload)) + attempt
+    try {
+      return await payload.create({ collection: 'orders', overrideAccess: true, data: data(orderNumber) })
+    } catch (e) {
+      if (!/unique|orderNumber|order_number/i.test(String((e as Error).message))) throw e
+    }
+  }
+  return null
+}
+
 // The queue: each order waits for the previous one to finish (an error doesn't stop the next)
 let queue: Promise<unknown> = Promise.resolve()
 
@@ -123,10 +138,7 @@ async function placeOrderNow(
   if (Object.keys(errors).length) return fail(400, 'Перевірте виділені поля', errors)
 
   // ── Lines, priced from the database ──
-  const wanted = (Array.isArray(body.items) ? body.items : [])
-    .map((i) => ({ product: Number(i.product), variant: i.variant ? Number(i.variant) : null, quantity: Math.floor(Number(i.quantity)) }))
-    .filter((i) => Number.isInteger(i.product) && i.quantity > 0 && i.quantity <= 99)
-    .slice(0, 50)
+  const wanted = cartLinesIn(body.items)
   if (!wanted.length) return fail(400, 'Кошик порожній')
 
   const products = await payload.find({
@@ -201,12 +213,11 @@ async function placeOrderNow(
   })
   for (const g of r.lines.filter((l) => l.gift)) {
     // The gift's link and photo for the order page and e-mails
-    const gp = (await payload.findByID({ collection: 'products', id: g.product, depth: 1, overrideAccess: true }).catch(() => null)) as Product | null
+    const gp = await giftInfo(payload, g.product)
     const gl = lines.find((l) => l.gift && l.product === g.product)
     if (gp && gl) {
-      gl.slug = gp.slug ?? ''
-      const img = gp.gallery?.[0]?.image
-      gl.image = img && typeof img === 'object' ? ((img as Media).url ?? null) : null
+      gl.slug = gp.slug
+      gl.image = gp.image
     }
     const coll = g.variant ? 'variants' : 'products'
     const doc = (await payload.findByID({ collection: coll, id: (g.variant ?? g.product) as number, depth: 0, overrideAccess: true }).catch(() => null)) as { inventory?: number | null } | null
@@ -244,63 +255,51 @@ async function placeOrderNow(
   const free = form.method !== 'courier' && r.freeShipping
 
   // ── The order (a unique number: on a clash with a parallel order, the next one) ──
-  let order: Order | null = null
   // Not logged in, but the e-mail belongs to a verified buyer: the order joins their cabinet
   const owner = userId ? null : ((await verifiedBuyerByEmail(payload, form.email))?.id ?? null)
-  for (let attempt = 0; attempt < 5 && !order; attempt++) {
-    const orderNumber = (await nextNumber(payload)) + attempt
-    try {
-      order = await payload.create({
-        collection: 'orders',
-        overrideAccess: true,
-        data: {
-          orderNumber,
-          items: lines.map((l) => ({ product: l.product, variant: l.variant ?? undefined, quantity: l.quantity })),
-          customer: userId ?? owner ?? undefined,
-          customerEmail: form.email || undefined,
-          status: 'processing',
-          amount: total,
-          currency: 'UAH',
-          // Nothing left to pay (bonuses / a certificate covered it): paid already
-          paymentStatus: total === 0 ? 'paid' : form.payment === 'cod' ? 'cod' : 'pending',
-          contact: { fullName: form.fullName, phone: form.phone, dontCall: form.dontCall, comment: form.comment },
-          delivery: {
-            carrier: form.carrier,
-            method: form.method,
-            summary: deliveryLine(form),
-            city: form.city,
-            cityRef: form.cityRef,
-            point: form.method === 'courier' ? '' : form.carrier === 'ukrposhta' ? form.zip : form.point,
-            pointRef: form.method === 'courier' ? '' : form.pointRef,
-            street: form.method === 'courier' ? form.street : '',
-            house: form.method === 'courier' ? form.house : '',
-            apartment: form.method === 'courier' ? form.apartment : '',
-            zip: form.carrier === 'ukrposhta' ? form.zip : '',
-            free,
-          },
-          payment: { type: form.payment },
-          totals: {
-            subtotal,
-            volumeDiscount: volume,
-            discountCode: codeApplied,
-            discount,
-            bundleDiscount: bundle,
-            bundleNote: bundle ? priced.bundleTitle : '',
-            applied: r.applied,
-            discountTotal: r.discountTotal,
-            bonusSpent,
-            bonusEarned: bonusEarn,
-            giftCardCode: gift?.code ?? '',
-            giftCard: gift?.use ?? 0,
-          },
-          source: sourceOf(body.attribution),
-          lines,
-        },
-      })
-    } catch (e) {
-      if (!/unique|orderNumber|order_number/i.test(String((e as Error).message))) throw e
-    }
-  }
+  let order: Order | null = await createWithNumber(payload, (orderNumber) => ({
+    orderNumber,
+    items: lines.map((l) => ({ product: l.product, variant: l.variant ?? undefined, quantity: l.quantity })),
+    customer: userId ?? owner ?? undefined,
+    customerEmail: form.email || undefined,
+    status: 'processing',
+    amount: total,
+    currency: 'UAH',
+    // Nothing left to pay (bonuses / a certificate covered it): paid already
+    paymentStatus: total === 0 ? 'paid' : form.payment === 'cod' ? 'cod' : 'pending',
+    contact: { fullName: form.fullName, phone: form.phone, dontCall: form.dontCall, comment: form.comment },
+    delivery: {
+      carrier: form.carrier,
+      method: form.method,
+      summary: deliveryLine(form),
+      city: form.city,
+      cityRef: form.cityRef,
+      point: form.method === 'courier' ? '' : form.carrier === 'ukrposhta' ? form.zip : form.point,
+      pointRef: form.method === 'courier' ? '' : form.pointRef,
+      street: form.method === 'courier' ? form.street : '',
+      house: form.method === 'courier' ? form.house : '',
+      apartment: form.method === 'courier' ? form.apartment : '',
+      zip: form.carrier === 'ukrposhta' ? form.zip : '',
+      free,
+    },
+    payment: { type: form.payment },
+    totals: {
+      subtotal,
+      volumeDiscount: volume,
+      discountCode: codeApplied,
+      discount,
+      bundleDiscount: bundle,
+      bundleNote: bundle ? priced.bundleTitle : '',
+      applied: r.applied,
+      discountTotal: r.discountTotal,
+      bonusSpent,
+      bonusEarned: bonusEarn,
+      giftCardCode: gift?.code ?? '',
+      giftCard: gift?.use ?? 0,
+    },
+    source: sourceOf(body.attribution),
+    lines,
+  }))
   if (!order) return fail(503, 'Не вдалося зберегти замовлення. Спробуйте ще раз.')
 
   // Stock and the code's use, after the order exists (an error here must not lose the order)

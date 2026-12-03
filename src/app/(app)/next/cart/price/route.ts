@@ -9,19 +9,15 @@ import configPromise from '@payload-config'
 import { headers as getHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 
+import { cartLinesIn, giftInfo } from '@/lib/checkout/lines'
 import type { CartPrice } from '@/lib/discounts/cartPricing'
-import { priceCartOnServer, type CartLineIn } from '@/lib/discounts/server'
-import type { Media, Product } from '@/payload-types'
+import { priceCartOnServer } from '@/lib/discounts/server'
 
 const NO_STORE = { 'Cache-Control': 'private, no-store' }
 
 export async function POST(req: Request): Promise<Response> {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
-  const items: CartLineIn[] = (Array.isArray(body?.items) ? body.items : [])
-    .slice(0, 50)
-    .map((x) => x as { product?: unknown; variant?: unknown; quantity?: unknown })
-    .map((x) => ({ product: Number(x.product), variant: x.variant ? Number(x.variant) : null, quantity: Math.floor(Number(x.quantity)) }))
-    .filter((x) => Number.isInteger(x.product) && x.quantity > 0 && x.quantity <= 99 && (x.variant === null || Number.isInteger(x.variant)))
+  const items = cartLinesIn(body?.items)
   const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
   const payload = await getPayload({ config: configPromise })
@@ -37,8 +33,7 @@ export async function POST(req: Request): Promise<Response> {
   // Gift lines with their link and photo
   const gifts: CartPrice['gifts'] = []
   for (const g of r.lines.filter((l) => l.gift)) {
-    const p = (await payload.findByID({ collection: 'products', id: g.product, depth: 1, overrideAccess: true }).catch(() => null)) as Product | null
-    const img = p?.gallery?.[0]?.image
+    const p = await giftInfo(payload, g.product)
     gifts.push({
       product: g.product,
       variant: g.variant,
@@ -46,7 +41,7 @@ export async function POST(req: Request): Promise<Response> {
       options: g.options ?? '',
       price: g.price,
       total: g.total,
-      image: img && typeof img === 'object' ? ((img as Media).url ?? null) : null,
+      image: p?.image ?? null,
       slug: p?.slug ?? '',
     })
   }

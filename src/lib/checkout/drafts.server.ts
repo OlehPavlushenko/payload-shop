@@ -19,6 +19,7 @@ import { notify } from '@/lib/notify.server'
 
 import { timingSafeEqualStr } from '@/lib/http.server'
 
+import { cartLinesIn } from './lines'
 import { CARRIERS, digits, formatPhone, METHODS, PAYMENTS, type CheckoutForm } from './options'
 
 const KEY = /^[\w-]{8,64}$/
@@ -40,10 +41,7 @@ export function draftTokenOf(cookieHeader: string | null, key: unknown) {
 export const resumeUrl = (key: string, token: string) => `${siteUrl()}/checkout?resume=${key}.${token}`
 
 async function priceLines(payload: Payload, raw: unknown): Promise<DraftLine[]> {
-  const wanted = (Array.isArray(raw) ? raw : [])
-    .map((i: any) => ({ product: Number(i?.product), variant: i?.variant ? Number(i.variant) : null, quantity: Math.floor(Number(i?.quantity)) }))
-    .filter((i) => Number.isInteger(i.product) && i.quantity > 0 && i.quantity <= 99)
-    .slice(0, 50)
+  const wanted = cartLinesIn(raw)
   if (!wanted.length) return []
   const [{ docs: products }, { docs: variants }] = await Promise.all([
     payload.find({ collection: 'products', where: { id: { in: wanted.map((w) => w.product) } }, depth: 1, limit: 100, overrideAccess: true }),

@@ -14,7 +14,7 @@
 // The cart and the used promo code are cleared once the order exists. The form and cart are also kept as an
 // unfinished checkout for the manager (useCheckoutDraft: autosave, the resume link), and «Передзвоніть мені»
 // (CallbackDialog) sits under the button. Uses the ecommerce plugin's useCart,
-// Cart/CartModal (useCartLines, discountRowsOf), Cart/OrderTotals (CartGoals, CodesRow, OrderTotals), Discount (useCartPricing — the
+// Cart/lines (useCartLines, discountRowsOf), Cart/OrderTotals (CartGoals, CodesRow, OrderTotals), Discount (useCartPricing — the
 // discounts engine through POST /next/cart/price, with the buyer's email / phone once typed for «first order»
 // discounts; PromoCodeField), useAuth,
 // lib/checkout/options, Lookup, ui/input, ui/button, Footer/PaymentIcons, formatUAH.
@@ -26,7 +26,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import { discountRowsOf, pricingItems, useCartLines } from '@/components/Cart/CartModal'
+import { discountRowsOf, pricingItems, useCartLines } from '@/components/Cart/lines'
 import { CartGoals, CodesRow, OrderTotals } from '@/components/Cart/OrderTotals'
 import { CheckoutAddons } from './CheckoutAddons'
 import { CartItems } from '@/components/Cart/CartSets'

@@ -23,7 +23,8 @@ import { currenciesConfig, UAH } from '@/lib/currency'
 import { discountAdminEndpoints } from '@/lib/discounts/adminEndpoints'
 import { applyDiscount, normalizeCode, type DiscountResult } from '@/lib/discount'
 import { findActiveDiscount, ruleOf } from '@/lib/discount.server'
-import { priceCartOnServer, type CartLineIn } from '@/lib/discounts/server'
+import { cartLinesIn } from '@/lib/checkout/lines'
+import { priceCartOnServer } from '@/lib/discounts/server'
 
 // POST /api/discounts/validate { code, subtotal, items?, bundles? }: with the cart's items the engine prices it
 // (lib/discounts/server — the same as the checkout) and «discount» is what the code and automatic discounts take
@@ -38,7 +39,7 @@ const validate: Endpoint = {
     if (!code || code.length > 40) {
       return Response.json({ valid: false, code, message: 'Введіть промокод.' } satisfies DiscountResult)
     }
-    const items = cartItems(body?.items)
+    const items = cartLinesIn(body?.items)
     if (items.length) {
       const priced = await priceCartOnServer(req.payload, { items, code, bundles: body?.bundles })
       if (!priced.code || (!priced.code.ok && !priced.code.info)) {
@@ -67,16 +68,6 @@ const validate: Endpoint = {
     }
     return Response.json(applyDiscount({ ...ruleOf(d), type: d.type }, subtotal))
   },
-}
-
-/** The cart lines from a request body (product, variant, quantity), at most 50. */
-function cartItems(raw: unknown): CartLineIn[] {
-  if (!Array.isArray(raw)) return []
-  return raw
-    .slice(0, 50)
-    .map((x) => x as { product?: unknown; variant?: unknown; quantity?: unknown })
-    .filter((x) => Number.isInteger(x.product) && Number.isInteger(x.quantity) && (x.quantity as number) > 0)
-    .map((x) => ({ product: x.product as number, variant: Number.isInteger(x.variant) ? (x.variant as number) : null, quantity: Math.min(99, x.quantity as number) }))
 }
 
 type Template = 'products' | 'order' | 'bxgy' | 'nth' | 'gift' | 'shipping'
