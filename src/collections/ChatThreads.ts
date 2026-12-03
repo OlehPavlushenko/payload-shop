@@ -8,7 +8,7 @@
 import type { CollectionConfig, Endpoint } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
-import { checkRole } from '@/access/utilities'
+import { isAdminUser } from '@/access/utilities'
 
 // Written only by the chat itself (lib/chat.server, overrideAccess): the admin form's «Зберегти» must not overwrite
 // the conversation with the copy it loaded earlier
@@ -18,7 +18,7 @@ const manage: Endpoint = {
   path: '/:id/manage',
   method: 'post',
   handler: async (req) => {
-    if (!req.user || !checkRole(['admin'], req.user as never)) return Response.json({ ok: false }, { status: 403 })
+    if (!isAdminUser(req.user)) return Response.json({ ok: false }, { status: 403 })
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { action?: string; text?: string }
     const id = Number(req.routeParams?.id)
     const { managerReply, setStatus } = await import('@/lib/chat.server')

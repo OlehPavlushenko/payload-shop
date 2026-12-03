@@ -5,11 +5,11 @@
 import type { Payload } from 'payload'
 
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import { rateAllowed, rateHit } from '@/lib/http.server'
 import { notify } from '@/lib/notify.server'
 
 import { siteUrl } from './checkout/drafts.server'
 
-const recent = new Map<string, number[]>()
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 export type ReviewInput = { product?: unknown; rating?: unknown; name?: unknown; email?: unknown; text?: unknown; company?: unknown }
@@ -20,9 +20,7 @@ const PHOTO_MAX = 4 * 1024 * 1024
 
 export async function submitReview(payload: Payload, b: ReviewInput, ip: string, files: ReviewFile[] = []) {
   if (b.company) return { ok: false, message: 'Перевірте форму' }
-  const now = Date.now()
-  const times = (recent.get(ip) ?? []).filter((t) => now - t < 3600_000)
-  if (times.length >= 5) return { ok: false, message: 'Забагато відгуків поспіль. Спробуйте пізніше.' }
+  if (!rateAllowed(`review:${ip}`, 5, 3600_000)) return { ok: false, message: 'Забагато відгуків поспіль. Спробуйте пізніше.' }
 
   const productId = Number(b.product)
   const rating = Math.round(Number(b.rating))
@@ -72,8 +70,7 @@ export async function submitReview(payload: Payload, b: ReviewInput, ip: string,
     overrideAccess: true,
     data: { product: productId, rating, name, email: email || undefined, text, verified, status: 'pending', photos: photos.map((photo) => ({ photo })) },
   })
-  times.push(now)
-  recent.set(ip, times)
+  rateHit(`review:${ip}`, 3600_000)
   void notify(payload, null, {
     title: `⭐ Новий відгук: ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`,
     lines: [

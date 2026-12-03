@@ -7,11 +7,9 @@
 import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, Payload } from 'payload'
 
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
-import { checkRole } from '@/access/utilities'
+import { isAdminUser } from '@/access/utilities'
 
-const isAdmin = (user: unknown) => !!user && checkRole(['admin'], user as never)
-
-const readApprovedOrAll: Access = ({ req: { user } }) => (isAdmin(user) ? true : { status: { equals: 'approved' } })
+const readApprovedOrAll: Access = ({ req: { user } }) => (isAdminUser(user) ? true : { status: { equals: 'approved' } })
 
 export async function recountRating(payload: Payload, productId: number) {
   const { docs } = await payload.find({
@@ -56,9 +54,9 @@ export const Reviews: CollectionConfig = {
   labels: { singular: 'Відгук', plural: 'Відгуки' },
   access: {
     read: readApprovedOrAll,
-    create: ({ req: { user } }) => isAdmin(user),
-    update: ({ req: { user } }) => isAdmin(user),
-    delete: ({ req: { user } }) => isAdmin(user),
+    create: ({ req: { user } }) => isAdminUser(user),
+    update: ({ req: { user } }) => isAdminUser(user),
+    delete: ({ req: { user } }) => isAdminUser(user),
   },
   admin: {
     useAsTitle: 'name',

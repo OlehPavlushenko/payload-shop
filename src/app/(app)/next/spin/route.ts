@@ -12,10 +12,11 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
 
+import { ipOf, rateAllowed, rateHit } from '@/lib/http.server'
+
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const PER_IP_DAY = 3
 const CODE_DAYS = 14
-const spinsByIp = new Map<string, number[]>()
 
 // Unambiguous letters and digits for the personal part (no 0/O, 1/I)
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -46,10 +47,9 @@ export async function POST(req: NextRequest): Promise<Response> {
     return Response.json({ index, code: sub.wheel.code ?? '', label: sub.wheel.prize ?? seg?.label ?? '', empty: !sub.wheel.code, already: true })
   }
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
+  const ipKey = `spin:${ipOf(req)}`
   const now = Date.now()
-  const recent = (spinsByIp.get(ip) ?? []).filter((t) => now - t < 86400_000)
-  if (recent.length >= PER_IP_DAY) {
+  if (!rateAllowed(ipKey, PER_IP_DAY, 86400_000)) {
     return Response.json({ error: 'Колесо можна крутити кілька разів на день. Спробуйте завтра.' }, { status: 429 })
   }
 
@@ -112,8 +112,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   } catch (e) {
     payload.logger.warn(`spin: could not save the subscriber: ${(e as Error).message}`)
   }
-  recent.push(now)
-  spinsByIp.set(ip, recent)
+  rateHit(ipKey, 86400_000)
 
   return Response.json({ index: pick.index, code, label: pick.label, empty: !!pick.empty, already: false })
 }

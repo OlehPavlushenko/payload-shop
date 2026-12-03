@@ -6,16 +6,12 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import { usableGiftCard } from '@/lib/giftCards.server'
-
-const tries = new Map<string, number[]>()
+import { ipOf, rateLimit } from '@/lib/http.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
-  const now = Date.now()
-  const recent = (tries.get(ip) ?? []).filter((t) => now - t < 3600_000)
-  if (recent.length >= 10) return Response.json({ ok: false, message: 'Забагато спроб. Спробуйте за годину.' }, { status: 429 })
-  recent.push(now)
-  tries.set(ip, recent)
+  if (!rateLimit(`gift-check:${ipOf(req)}`, 10, 3600_000)) {
+    return Response.json({ ok: false, message: 'Забагато спроб. Спробуйте за годину.' }, { status: 429 })
+  }
 
   const b = (await req.json().catch(() => ({}))) as { code?: unknown }
   const payload = await getPayload({ config: configPromise })

@@ -5,12 +5,11 @@ import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
-import { originOf } from '@/lib/checkout/origin'
+import { ipOf, sameOrigin } from '@/lib/http.server'
 import { submitReview, type ReviewFile } from '@/lib/reviews.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
-  const from = req.headers.get('origin')
-  if (from && from !== originOf(req)) return Response.json({ ok: false }, { status: 403 })
+  if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
   let body: Record<string, unknown> | null = null
   const files: ReviewFile[] = []
   if ((req.headers.get('content-type') ?? '').includes('multipart/form-data')) {
@@ -26,7 +25,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     body = await req.json().catch(() => null)
   }
   if (!body) return Response.json({ ok: false, message: 'Порожній запит' }, { status: 400 })
-  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local'
+  const ip = ipOf(req)
   try {
     const payload = await getPayload({ config: configPromise })
     const r = await submitReview(payload, body, ip, files)

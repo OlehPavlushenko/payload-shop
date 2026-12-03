@@ -22,7 +22,7 @@
 import { discountRows } from '@/lib/discounts/orderLines'
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import { checkRole } from '@/access/utilities'
+import { isAdminUser } from '@/access/utilities'
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import { ORDER_STAGES, PAYMENTS, stageLabel, type PaymentType } from '@/lib/checkout/options'
 
@@ -44,7 +44,6 @@ import { checkboxConfigured, issueReceipt } from '@/lib/checkbox.server'
 import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
 import { executeRefund, planRefund } from '@/lib/checkout/refund.server'
 
-const isAdmin = (req: PayloadRequest) => !!req.user && checkRole(['admin'], req.user as never)
 const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
 
 async function load(req: PayloadRequest) {
@@ -63,7 +62,7 @@ const manageGet: Endpoint = {
   path: '/:id/manage',
   method: 'get',
   handler: async (req) => {
-    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    if (!isAdminUser(req.user)) return fail('Лише для адміністраторів', 403)
     const order = await load(req)
     if (!order) return fail('Замовлення не знайдено', 404)
     const ttn = order.delivery?.waybill
@@ -98,7 +97,7 @@ const managePost: Endpoint = {
   path: '/:id/manage',
   method: 'post',
   handler: async (req) => {
-    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    if (!isAdminUser(req.user)) return fail('Лише для адміністраторів', 403)
     const order = await load(req)
     if (!order) return fail('Замовлення не знайдено', 404)
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
@@ -219,7 +218,7 @@ const label: Endpoint = {
   path: '/:id/label',
   method: 'get',
   handler: async (req) => {
-    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    if (!isAdminUser(req.user)) return fail('Лише для адміністраторів', 403)
     const order = await load(req)
     const ttn = order?.delivery?.waybill
     if (!ttn) return fail('У замовлення немає ТТН', 404)
@@ -246,7 +245,7 @@ const bulk: Endpoint = {
   path: '/bulk',
   method: 'post',
   handler: async (req) => {
-    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    if (!isAdminUser(req.user)) return fail('Лише для адміністраторів', 403)
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
     const ids = idsOf(b.ids)
     const failed: { number: number | null | undefined; message: string }[] = []
@@ -290,7 +289,7 @@ const labels: Endpoint = {
   path: '/labels/pdf',
   method: 'get',
   handler: async (req) => {
-    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    if (!isAdminUser(req.user)) return fail('Лише для адміністраторів', 403)
     const ids = idsOf(new URL(req.url ?? '', 'http://x').searchParams.get('ids'))
     const { docs } = await req.payload.find({
       collection: 'orders',
@@ -321,7 +320,7 @@ const exportCsv: Endpoint = {
   path: '/export.csv',
   method: 'get',
   handler: async (req) => {
-    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    if (!isAdminUser(req.user)) return fail('Лише для адміністраторів', 403)
     const sp = new URL(req.url ?? '', 'http://x').searchParams
     const { docs } = await req.payload.find({
       collection: 'orders',

@@ -17,14 +17,13 @@ import { randomInt } from 'node:crypto'
 import { sql } from '@payloadcms/db-sqlite'
 import type { Endpoint, Payload, PayloadRequest } from 'payload'
 
-import { checkRole } from '@/access/utilities'
+import { isAdminUser } from '@/access/utilities'
 import type { Discount, Order } from '@/payload-types'
 
 import { lineValues } from './orderLines'
 import { priceCartOnServer, type CartLineIn } from './server'
 
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
-const isAdmin = (req: PayloadRequest) => !!req.user && checkRole(['admin'], req.user as never)
 const deny = () => Response.json({ message: 'Лише для адміністраторів' }, { status: 403 })
 const idParam = (req: PayloadRequest) => Number(req.routeParams?.id)
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
@@ -42,7 +41,7 @@ const generate: Endpoint = {
   path: '/:id/codes',
   method: 'post',
   handler: async (req) => {
-    if (!isAdmin(req)) return deny()
+    if (!isAdminUser(req.user)) return deny()
     const d = await discountOf(req)
     if (!d) return Response.json({ message: 'Знижку не знайдено' }, { status: 404 })
     if (d.trigger === 'automatic') return Response.json({ message: 'Коди — лише для знижки «промокодом».' }, { status: 400 })
@@ -87,7 +86,7 @@ const codesInfo: Endpoint = {
   path: '/:id/codes',
   method: 'get',
   handler: async (req) => {
-    if (!isAdmin(req)) return deny()
+    if (!isAdminUser(req.user)) return deny()
     const id = idParam(req)
     const where = { discount: { equals: id } }
     const [all, used, recent] = await Promise.all([
@@ -107,7 +106,7 @@ const codesCsv: Endpoint = {
   path: '/:id/codes.csv',
   method: 'get',
   handler: async (req) => {
-    if (!isAdmin(req)) return deny()
+    if (!isAdminUser(req.user)) return deny()
     const d = await discountOf(req)
     if (!d) return new Response('Знижку не знайдено', { status: 404 })
     const { docs } = await req.payload.find({ collection: 'discount-codes', where: { discount: { equals: d.id } }, sort: 'id', pagination: false, depth: 0, overrideAccess: true })
@@ -180,7 +179,7 @@ const stats: Endpoint = {
   path: '/stats',
   method: 'get',
   handler: async (req) => {
-    if (!isAdmin(req)) return deny()
+    if (!isAdminUser(req.user)) return deny()
     const days = Math.min(3650, Math.max(1, Number(new URL(req.url ?? 'http://x').searchParams.get('days')) || 90))
     const { out, aovWithout } = await statsFor(req.payload, days)
     // Legacy rows by code name → the discount's id
@@ -253,7 +252,7 @@ const warnings: Endpoint = {
   path: '/:id/warnings',
   method: 'get',
   handler: async (req) => {
-    if (!isAdmin(req)) return deny()
+    if (!isAdminUser(req.user)) return deny()
     const d = await discountOf(req)
     if (!d) return Response.json({ warnings: [] })
     return Response.json({ warnings: await warningsFor(req.payload, d) }, { headers: { 'Cache-Control': 'private, no-store' } })
@@ -264,7 +263,7 @@ const preview: Endpoint = {
   path: '/:id/preview',
   method: 'post',
   handler: async (req) => {
-    if (!isAdmin(req)) return deny()
+    if (!isAdminUser(req.user)) return deny()
     const d = await discountOf(req)
     if (!d) return Response.json({ message: 'Спершу збережіть знижку' }, { status: 404 })
     const body = ((await req.json?.().catch(() => null)) ?? {}) as { items?: unknown[] }

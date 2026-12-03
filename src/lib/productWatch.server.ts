@@ -13,6 +13,7 @@ import type { Product } from '@/payload-types'
 import { siteUrl } from './checkout/drafts.server'
 import { formatUAH } from './currency'
 import { BOT, tg } from './notify.server'
+import { esc } from './html'
 
 export type WatchKind = 'stock' | 'price'
 const K: Record<WatchKind, 's' | 'p'> = { stock: 's', price: 'p' }
@@ -33,7 +34,6 @@ export async function watchLink(productId: number, kind: WatchKind) {
   return name ? `https://t.me/${name}?start=w${productId}_${K[kind]}_${sig(productId, kind)}` : null
 }
 
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 const productUrl = (p: Pick<Product, 'slug'>) => `${siteUrl()}/products/${p.slug}`
 const httpsOnly = (url: string) => /^https:\/\//.test(url) && !/localhost|127\.0\.0\.1/.test(url)
 

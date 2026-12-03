@@ -19,6 +19,7 @@ import { PAYMENTS, stageLabel, type PaymentType } from './checkout/options'
 import { thankYouPath } from './checkout/placeOrder.server'
 import { timingSafeEqualStr } from './http.server'
 import { BOT, forgetOldUpdates, tg } from './notify.server'
+import { esc } from './html'
 
 const SKIP = 'buyerTelegramSkip'
 
@@ -41,7 +42,6 @@ export async function buyerTelegramLink(order: Order) {
   return name && order.accessToken ? `https://t.me/${name}?start=o${order.orderNumber}_${sig(order)}` : null
 }
 
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 const httpsOnly = (url: string) => /^https:\/\//.test(url) && !/localhost|127\.0\.0\.1/.test(url)
 const trackOf = (o: Order) =>
   o.delivery?.waybill && o.delivery?.carrier === 'np' && o.status === 'shipped' ? `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(o.delivery.waybill)}` : null

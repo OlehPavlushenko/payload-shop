@@ -6,6 +6,7 @@
 // (notify.telegram). Which events are sent: notify.events. Failures are logged, never thrown at the buyer.
 // Buyers subscribe to their own order through the same bot: lib/buyerTelegram.server.
 import type { Payload } from 'payload'
+import { esc } from './html'
 
 export const BOT = () => process.env.TELEGRAM_BOT_TOKEN ?? ''
 export const tg = async (method: string, body: object = {}) => {
@@ -86,7 +87,6 @@ export async function unlinkTelegram(payload: Payload, id: number) {
   await saveChats(payload, s.chats.filter((c) => c.id !== id))
 }
 
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
 export type Alert = {
   title: string

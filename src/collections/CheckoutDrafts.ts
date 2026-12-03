@@ -6,7 +6,7 @@
 // secret of the resume link. Admins only. Uses lib/attribution channels.
 import type { CollectionConfig, Endpoint } from 'payload'
 
-import { checkRole } from '@/access/utilities'
+import { isAdminUser } from '@/access/utilities'
 
 import { adminOnly } from '@/access/adminOnly'
 import { CHANNELS } from '@/lib/attribution'
@@ -37,7 +37,7 @@ const handle: Endpoint = {
   path: '/:id/handle',
   method: 'post',
   handler: async (req) => {
-    if (!req.user || !checkRole(['admin'], req.user as never)) return Response.json({ ok: false }, { status: 403 })
+    if (!isAdminUser(req.user)) return Response.json({ ok: false }, { status: 403 })
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { outcome?: string; note?: string; reopen?: boolean; contact?: unknown }
     const id = Number(req.routeParams?.id)
     const contact = b.contact ? readContact(b.contact) : null

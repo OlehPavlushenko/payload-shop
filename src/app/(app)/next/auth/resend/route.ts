@@ -7,25 +7,19 @@ import { randomBytes } from 'node:crypto'
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
+import { ipOf, rateAllowed, rateHit, rateLimit } from '@/lib/http.server'
 import { VERIFY_SUBJECT, verifyEmailHTML } from '@/lib/verifyEmail'
-
-const byIp = new Map<string, number[]>()
-const byEmail = new Map<string, number>()
 
 export async function POST(req: NextRequest): Promise<Response> {
   const ok = Response.json({ ok: true })
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
-  const now = Date.now()
-  const times = (byIp.get(ip) ?? []).filter((t) => now - t < 3600_000)
-  if (times.length >= 3) return Response.json({ ok: false, message: 'Забагато спроб. Спробуйте за годину.' }, { status: 429 })
+  const ipKey = `resend:${ipOf(req)}`
+  if (!rateAllowed(ipKey, 3, 3600_000)) return Response.json({ ok: false, message: 'Забагато спроб. Спробуйте за годину.' }, { status: 429 })
 
   const b = (await req.json().catch(() => ({}))) as { email?: string }
   const email = String(b.email ?? '').trim().toLowerCase().slice(0, 200)
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ ok: false, message: 'Вкажіть пошту.' }, { status: 400 })
-  if (now - (byEmail.get(email) ?? 0) < 60_000) return ok
-  times.push(now)
-  byIp.set(ip, times)
-  byEmail.set(email, now)
+  if (!rateLimit(`resend-email:${email}`, 1, 60_000)) return ok
+  rateHit(ipKey, 3600_000)
 
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({

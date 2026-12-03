@@ -15,6 +15,8 @@ import type { ChatThread } from '@/payload-types'
 import { workingNow } from './chatHours'
 import { siteUrl } from './checkout/drafts.server'
 import { BOT, tg, type Chat } from './notify.server'
+import { esc } from './html'
+import { rateLimit } from './http.server'
 
 export type ChatMessage = { from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null }
 export type ChatView = { id: string; status: 'open' | 'closed'; messages: ChatMessage[] }
@@ -23,21 +25,6 @@ type TgRef = { c: number; m: number }
 const MAX_TEXT = 1000
 const BOTS = /bot|crawl|spider|slurp|preview|lighthouse|headless/i
 const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(ru|com|net|xyz|top|io|ua)\b\/?)/i
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
-
-// ── Rate limits (in memory: one shop = one server process) ──
-const hits = new Map<string, number[]>()
-function limited(key: string, max: number, windowMs: number) {
-  const now = Date.now()
-  const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs)
-  if (list.length >= max) {
-    hits.set(key, list)
-    return true
-  }
-  list.push(now)
-  hits.set(key, list)
-  return false
-}
 
 /** «+380 67 123 45 67», «067…» or an e-mail → the stored form; null when it is neither. */
 export function normalizeContact(raw: string): string | null {
@@ -158,7 +145,7 @@ export async function startThread(payload: Payload, b: StartInput, ip: string, u
   const refuse = (message = 'Не вдалося надіслати. Спробуйте ще раз або напишіть нам у Telegram.') => ({ ok: false as const, message, status: 400 })
   // Bots: a filled hidden field, too fast a form, a bot user agent — a generic refusal
   if (String(b.website ?? '') !== '' || Number(b.elapsed ?? 0) < 2000 || BOTS.test(ua)) return refuse()
-  if (limited(`start:${ip}`, 3, 3600_000)) return { ok: false, message: 'Забагато нових чатів з вашої мережі. Спробуйте пізніше.', status: 429 }
+  if (!rateLimit(`chat-start:${ip}`, 3, 3600_000)) return { ok: false, message: 'Забагато нових чатів з вашої мережі. Спробуйте пізніше.', status: 429 }
   if (!(await turnstileOk(b.turnstile, ip))) return refuse('Підтвердіть, що ви не робот.')
   const s = await chatSettings(payload)
   if (!s.enabled) return refuse('Чат зараз вимкнено.')
@@ -214,7 +201,7 @@ export async function startThread(payload: Payload, b: StartInput, ip: string, u
 export async function buyerSend(payload: Payload, key: string, token: string, raw: unknown, ip: string): Promise<Result<{ thread: ChatView }>> {
   const t = await byKey(payload, key, token)
   if (!t) return { ok: false, message: 'Чат не знайдено. Почніть новий.', status: 404 }
-  if (limited(`send:${key}`, 10, 600_000) || limited(`sendip:${ip}`, 30, 600_000)) return { ok: false, message: 'Забагато повідомлень поспіль. Зачекайте кілька хвилин.', status: 429 }
+  if (!rateLimit(`chat-send:${key}`, 10, 600_000) || !rateLimit(`chat-sendip:${ip}`, 30, 600_000)) return { ok: false, message: 'Забагато повідомлень поспіль. Зачекайте кілька хвилин.', status: 429 }
   const text = cleanText(raw)
   if (text.length < 1) return { ok: false, message: 'Напишіть повідомлення.', status: 400 }
   const now = new Date().toISOString()

@@ -9,12 +9,8 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import { buyerSend, markRead, readThread, startThread } from '@/lib/chat.server'
+import { ipOf, sameOrigin } from '@/lib/http.server'
 
-const ipOf = (req: NextRequest) => req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'local'
-const sameOrigin = (req: NextRequest) => {
-  const from = req.headers.get('origin')
-  return !from || from === req.nextUrl.origin
-}
 const answer = (r: { ok: boolean; status?: number } & object) => Response.json(r, { status: r.ok ? 200 : (r.status ?? 400) })
 
 export async function GET(req: NextRequest): Promise<Response> {

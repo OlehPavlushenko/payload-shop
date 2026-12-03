@@ -6,11 +6,10 @@
 //        Білий» is shared between products), the product's variantTypes and enableVariants, one variant per active
 //        row (created or updated, published), and the variants of rows switched off are deleted.
 // Plain names in, the plugin's collections (variantTypes, variantOptions, variants) behind. Uses the Local API.
-import type { Endpoint, Payload, PayloadRequest } from 'payload'
+import type { Endpoint, Payload } from 'payload'
 
-import { checkRole } from '@/access/utilities'
+import { isAdminUser } from '@/access/utilities'
 
-const isAdmin = (req: PayloadRequest) => !!req.user && checkRole(['admin'], req.user as never)
 const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
 const slug = (s: string) =>
   s
@@ -68,7 +67,7 @@ const getMatrix: Endpoint = {
   path: '/:id/variant-matrix',
   method: 'get',
   handler: async (req) => {
-    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    if (!isAdminUser(req.user)) return fail('Лише для адміністраторів', 403)
     const { options, variants, product } = await read(req.payload, Number(req.routeParams?.id))
     return Response.json({ ok: true, options, variants, basePrice: product.priceInUAH ?? 0 })
   },
@@ -78,7 +77,7 @@ const saveMatrix: Endpoint = {
   path: '/:id/variant-matrix',
   method: 'post',
   handler: async (req) => {
-    if (!isAdmin(req)) return fail('Лише для адміністраторів', 403)
+    if (!isAdminUser(req.user)) return fail('Лише для адміністраторів', 403)
     const productId = Number(req.routeParams?.id)
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { options?: Option[]; rows?: Row[] }
     const options = (b.options ?? [])

@@ -1,7 +1,7 @@
 // Small helpers for the site's own routes (server only): the visitor's IP, the same-origin check, the admin check,
-// an in-memory rate limit and a timing-safe string compare. The shop runs as ONE Node process (deploy/), so the
-// limits live in memory; behind Caddy the client's address is the last X-Forwarded-For entry (Caddy overwrites
-// what the client sent). Uses node:crypto and Payload's auth.
+// an in-memory rate limit (count every try, or check first and count only on success) and a timing-safe string
+// compare. The shop runs as ONE Node process (deploy/), so the limits live in memory; behind Caddy the client's
+// address is the last X-Forwarded-For entry (Caddy overwrites what the client sent). Uses node:crypto and Payload's auth.
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { Payload } from 'payload'
 
@@ -35,25 +35,39 @@ export async function requireAdmin(payload: Payload, req: { headers: Headers }) 
   return user && user.collection === 'users' && roles?.includes('admin') ? user : null
 }
 
-const hits = new Map<string, number[]>()
+const hits = new Map<string, { ms: number; list: number[] }>()
 let sweptAt = 0
+
+/** The calls `key` made in the last `ms` (the stored list: pushing to it counts a call). */
+function recent(key: string, ms: number, now: number): number[] {
+  // Old keys go once a minute (each after its own window), so the map doesn't grow with every visitor ever seen
+  if (now - sweptAt > 60_000) {
+    sweptAt = now
+    for (const [k, h] of hits) if (!h.list.length || now - h.list[h.list.length - 1] > Math.max(h.ms, 3600_000)) hits.delete(k)
+  }
+  const list = (hits.get(key)?.list ?? []).filter((t) => now - t < ms)
+  hits.set(key, { ms, list })
+  return list
+}
 
 /** true while `key` made fewer than `n` calls in the last `ms`; each allowed call counts. */
 export function rateLimit(key: string, n: number, ms: number): boolean {
   const now = Date.now()
-  // Old keys go once a minute, so the map doesn't grow with every visitor ever seen
-  if (now - sweptAt > 60_000) {
-    sweptAt = now
-    for (const [k, list] of hits) if (!list.length || now - list[list.length - 1] > 3600_000) hits.delete(k)
-  }
-  const list = (hits.get(key) ?? []).filter((t) => now - t < ms)
-  if (list.length >= n) {
-    hits.set(key, list)
-    return false
-  }
+  const list = recent(key, ms, now)
+  if (list.length >= n) return false
   list.push(now)
-  hits.set(key, list)
   return true
+}
+
+/** Only looks: would `key` still be allowed (fewer than `n` calls in the last `ms`)? Count a call with rateHit. */
+export function rateAllowed(key: string, n: number, ms: number): boolean {
+  return recent(key, ms, Date.now()).length < n
+}
+
+/** Counts a call for `key` (with its window `ms`), for limits checked first and counted only on success. */
+export function rateHit(key: string, ms: number): void {
+  const now = Date.now()
+  recent(key, ms, now).push(now)
 }
 
 /** Constant-time string equality (hashes first, so different lengths don't leak either). */

@@ -18,11 +18,11 @@ import { formatUAH } from '@/lib/currency'
 import { PAYMENTS, type PaymentType } from './checkout/options'
 import { siteUrl } from './checkout/drafts.server'
 import { thankYouPath, type OrderLine } from './checkout/placeOrder.server'
+import { esc } from './html'
 
 const GREEN = '#507b49'
 const INK = '#1f3320'
 const MUTED = '#6b7468'
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
 async function shop(payload: Payload) {
   const footer = await payload.findGlobal({ slug: 'footer', depth: 0, overrideAccess: true }).catch(() => null)
