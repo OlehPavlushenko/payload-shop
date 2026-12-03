@@ -76,7 +76,13 @@ export function AuthShell({ title, text, tab, query = '', children }: Props) {
             </ul>
             <p className="mt-auto flex gap-3 rounded-[var(--radius)] bg-card/70 p-4 text-sm text-muted-foreground">
               <ShieldCheck aria-hidden className="size-5 shrink-0 text-primary" strokeWidth={1.75} />
-              Замовлення, які ви оформили без реєстрації на цю пошту, зʼявляться в кабінеті самі.
+              <span>
+                Оформили без реєстрації? Замовлення можна знайти за номером і поштою:{' '}
+                <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/find-order">
+                  Знайти замовлення
+                </Link>
+                .
+              </span>
             </p>
           </aside>
         </div>
