@@ -1,7 +1,7 @@
 // Floating contact button (client): a round accent button in the bottom-right corner that opens a small list of
 // channels above it (Telegram, Viber, a call, Instagram). It rises above whatever bar is fixed at the bottom of the
 // screen on its side ([data-floating-bottom]: the product's quick-buy bar, the compare bar, the bundle bar, the
-// article contents bar) by a transform (no layout work), hides while the cookie banner is open and on checkout,
+// article contents bar; only while they are position: fixed) by a transform (no layout work), hides while the cookie banner is open and on checkout,
 // respects the safe area, Esc / click outside close the list, focus goes to the first channel, reduced motion
 // turns the animation off. With the site chat on, «Написати в чат» comes first and opens components/Chat/ChatWindow;
 // unread answers show as a red count on the button. Uses next/navigation and lucide-react icons.
@@ -46,6 +46,8 @@ export function FloatingContactClient({ channels, label, chat }: { channels: Cha
       for (const el of document.querySelectorAll<HTMLElement>('[data-floating-bottom]')) {
         const r = el.getBoundingClientRect()
         const cs = getComputedStyle(el)
+        // Only bars fixed to the screen count: on desktops some of them become sticky side panels (the bundle set)
+        if (cs.position !== 'fixed') continue
         const shown = cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.05 && r.height > 0
         if (!shown || r.top >= window.innerHeight || r.right < left) continue
         up = Math.max(up, window.innerHeight - r.top)
