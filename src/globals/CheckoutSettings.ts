@@ -1,6 +1,7 @@
 // CheckoutSettings global («Оформлення замовлення»): what the shop owner sets for the checkout and the thank-you
 // page — the free-delivery threshold (read by the whole storefront), the note above the form (e.g. «демо-магазин»), the public offer link, the quick city buttons, which
-// carriers and payment types are offered, the Telegram alerts (notify, ./notifyEndpoints), and the bank details shown after a «Переказ на рахунок» order. Read by
+// carriers and payment types are offered, the Telegram alerts (notify, ./notifyEndpoints), the bank details shown after a «Переказ на рахунок» order,
+// the dispatch schedule for «Отримаєте завтра» (delivery), «Оплата частинами» (installments) and the «Новинка» badge. Read by
 // the checkout page (app/(app)/checkout) and the thank-you page through getCachedGlobal; admin-only edits, cache
 // dropped on save (revalidateGlobal).
 import type { GlobalConfig } from 'payload'
@@ -46,6 +47,55 @@ export const CheckoutSettings: GlobalConfig = {
       fields: [{ name: 'enabled', type: 'checkbox', label: 'Увімкнути для всіх товарів', defaultValue: false }, ...volumeTiers('Напр. від 2 шт. −5%, від 3 шт. −10%.')],
     },
     { name: 'termsLink', type: 'text', label: 'Сторінка оферти', defaultValue: '/terms-and-conditions' },
+    {
+      name: 'delivery',
+      type: 'group',
+      label: 'Коли відправляємо («Отримаєте завтра»)',
+      admin: { description: 'Дата доставки на сторінці товару й у кошику (lib/deliveryEstimate): замовлення до цієї години в робочий день їде того ж дня.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'cutoff', type: 'text', label: 'Відправляємо замовлення до', defaultValue: '16:00', admin: { width: '33%', placeholder: '16:00' } },
+            { name: 'transitDays', type: 'number', label: 'Днів у дорозі', defaultValue: 1, min: 0, max: 10, admin: { width: '33%' } },
+          ],
+        },
+        {
+          name: 'workDays',
+          type: 'select',
+          label: 'Робочі дні',
+          hasMany: true,
+          defaultValue: ['1', '2', '3', '4', '5', '6'],
+          options: [
+            { value: '1', label: 'Пн' },
+            { value: '2', label: 'Вт' },
+            { value: '3', label: 'Ср' },
+            { value: '4', label: 'Чт' },
+            { value: '5', label: 'Пт' },
+            { value: '6', label: 'Сб' },
+            { value: '0', label: 'Нд' },
+          ],
+        },
+        { name: 'holidays', type: 'textarea', label: 'Вихідні дати', admin: { description: 'По одній на рядок: 2026-12-25' } },
+      ],
+    },
+    {
+      name: 'installments',
+      type: 'group',
+      label: 'Оплата частинами',
+      admin: { description: 'Бейдж «від N ₴/міс» і калькулятор на сторінці товару. Поки інформаційно; підключення банку — окремо.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'enabled', type: 'checkbox', label: 'Показувати', defaultValue: true, admin: { width: '33%' } },
+            { name: 'maxMonths', type: 'number', label: 'Найбільше місяців', defaultValue: 10, min: 2, max: 24, admin: { width: '33%' } },
+            { name: 'minSum', type: 'number', label: 'Від суми, ₴', defaultValue: 500, min: 0, admin: { width: '34%' } },
+          ],
+        },
+      ],
+    },
+    { name: 'newDays', type: 'number', label: 'Бейдж «Новинка»: днів після додавання', defaultValue: 30, min: 0, max: 365, admin: { description: '0 — не показувати.' } },
     {
       name: 'quickCities',
       type: 'text',

@@ -2,7 +2,7 @@
 // rounded panel standing off the screen edges. Header: «Кошик (N)» and the free-shipping progress. Body
 // (scrolls): lines (photo with «−N%» on sale, title, options, remove, quantity stepper, line price with the
 // old price crossed out) and the upsell slider «Вам також сподобається». Footer on the tinted surface:
-// the promo code (components/Discount: field, «Знижка за кодом», total after it), «Ви економите …» (sale savings), the delivery note, «Оформити — <total>» and «Продовжити покупки».
+// the promo code (components/Discount: field, «Знижка за кодом», total after it), «Ви економите …» (sale savings), «Отримаєте завтра…» (DeliveryEstimate), the delivery note, «Оформити — <total>» and «Продовжити покупки».
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
 // FreeShipping for the checkout page's order summary.
 // Opens from the header button or CART_OPEN_EVENT (after «У кошик»); on /checkout its button is «Продовжити
@@ -42,6 +42,7 @@ import { OpenCartButton } from './OpenCart'
 import { useCompareAtPrices } from './useCartExtras'
 import { PromoCodeField } from '@/components/Discount/PromoCodeField'
 import { useDiscount } from '@/components/Discount/useDiscount'
+import { DeliveryEstimate } from '@/components/product/DeliveryEstimate'
 
 const idOf = (v: unknown) =>
   v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : undefined
@@ -124,6 +125,7 @@ export function CartModal() {
                 <span className="font-semibold text-sale tabular-nums">−{formatUAH(promo.discount)}</span>
               </div>
             )}
+            <DeliveryEstimate className="mb-1" compact />
             <div className="mb-3 flex min-h-5 flex-wrap items-baseline justify-between gap-x-3 text-sm">
               <span className="text-muted-foreground">Доставку розраховуємо під час оформлення</span>
               {savings > 0 && (

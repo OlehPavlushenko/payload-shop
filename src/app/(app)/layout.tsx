@@ -73,7 +73,22 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <Providers>
-          <ShopSettingsProvider freeShipping={freeShippingKop(settings.freeShippingFrom)} volume={settings.volumeDefault}>
+          <ShopSettingsProvider
+            delivery={{
+              cutoff: settings.delivery?.cutoff,
+              transitDays: settings.delivery?.transitDays,
+              workDays: (settings.delivery?.workDays ?? []).map(Number),
+              holidays: (settings.delivery?.holidays ?? '').split(/\s+/).filter(Boolean),
+            }}
+            freeShipping={freeShippingKop(settings.freeShippingFrom)}
+            installments={{
+              enabled: settings.installments?.enabled ?? true,
+              maxMonths: settings.installments?.maxMonths ?? 10,
+              minSum: settings.installments?.minSum ?? 500,
+            }}
+            newDays={settings.newDays ?? 30}
+            volume={settings.volumeDefault}
+          >
           <AdminBar />
           <LivePreviewListener />
 

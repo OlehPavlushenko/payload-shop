@@ -1,6 +1,6 @@
 // Product page buy box: price (with the old price and «−N%» on sale), option pills, «Більше — вигідніше» tiles
 // (QuantityBreaks: they set the quantity), stock line, quantity +
-// «У кошик» + the wishlist heart, and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
+// «У кошик» + the wishlist heart, «Отримаєте завтра…» (DeliveryEstimate), and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
 // pill: back-up arrow, photo, name, chosen options, price, «У кошик») that slides in at the bottom while
 // the main button is out of view, on phones and desktop. Price, stock and button text swap in place, so a
 // variant change doesn't move the page. Uses useProductSelection, AddToCart, QuantityStepper, PriceTag,
@@ -20,6 +20,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 
+import { DeliveryEstimate } from './DeliveryEstimate'
 import { PriceTag } from './PriceTag'
 import { QuantityBreaks } from './QuantityBreaks'
 import { QuantityStepper } from './QuantityStepper'
@@ -81,6 +82,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
             variant="outline"
           />
         </div>
+        <DeliveryEstimate />
       </div>
 
       <ul className="rounded-[var(--radius)] border border-border bg-card px-5">
