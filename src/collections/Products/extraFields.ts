@@ -103,6 +103,8 @@ export const specsField: ArrayField = {
   label: 'Характеристики',
   labels: { singular: 'Характеристику', plural: 'Характеристики' },
   admin: {
+    // Folded rows read «Вага: 300 г · Загальне»: open one to edit it
+    initCollapsed: true,
     components: { RowLabel: '@/components/admin/SpecRowLabel#SpecRowLabel' },
     description:
       'Таблиця «Характеристики» на сторінці товару. Порожні значення не показуються. Для нового товару назви підставляються з «Типових характеристик» його категорії.',

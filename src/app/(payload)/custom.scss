@@ -68,6 +68,8 @@
   --shop-green-ink: #2f6a2a;
   --shop-card-shadow: 0 1px 2px rgb(30 40 30 / 0.05), 0 1px 1px rgb(30 40 30 / 0.03);
   --font-body: var(--admin-font, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  // The rich text editor (product description, posts) types in --font-serif: the same face as the rest
+  --font-serif: var(--font-body);
 }
 
 // Light: a paper page, white cards and fields
@@ -243,3 +245,14 @@ html[data-theme='dark'] .template-minimal__wrap { box-shadow: none; }
 
 // The «Before login» note under the logo: muted, not a wall of text
 .shop-before-login { font-size: 13px; line-height: 1.5; color: var(--theme-elevation-600); text-align: center; margin: 0 0 18px; }
+
+// Price fields of the ecommerce plugin (formattedPrice) don't pass the row width: in a row they take their share
+// like the others (the product form's «Ціна · Стара ціна · Артикул · Залишок» row), the input fills it
+.row__fields > .field-type.formattedPrice { --field-width: 25%; }
+.row__fields > .field-type.formattedPrice input { width: 100%; }
+
+// Product photos: compact rows (thumbnail + name), closer together — eight photos no longer take half a screen
+#field-gallery {
+  .array-field__draggable-rows { gap: 6px; }
+  .array-field__row > .collapsible__toggle-wrap { padding-block: 4px; }
+}

@@ -1,5 +1,6 @@
 // Products collection override for plugin-ecommerce, laid out for a shop manager (admin labels in Ukrainian):
-// - «Основне»: description, photos (compact rows with thumbnails, GalleryRowLabel), price and old price, stock, SKU
+// - «Основне»: description, photos (compact rows with thumbnails, GalleryRowLabel), one row of price, old price, SKU
+//   and stock (priceRow)
 //   and «Варіанти» (components/admin/VariantsEditor: options + a table of combinations; the plugin's own variant
 //   fields stay in the data but are hidden from the form);
 // - «Опис для сторінки» (the landing), «Характеристики» (name / value rows, prefilled for a new product from its
@@ -63,6 +64,37 @@ function tidy(fields: Field[]): Field[] {
         return f
     }
   })
+}
+
+/**
+ * Price, old price, SKU and stock side by side in one row «Ціна й залишок» (instead of four blocks one under
+ * another). The plugin keeps the price in an unnamed (presentational) group and the stock at the top level, so
+ * moving them into a row changes only the form, not the stored data.
+ */
+function priceRow(fields: Field[], extra: { compareAt: Field; sku: Field }): Field[] {
+  const pulled: Record<string, Field> = {}
+  const pull = (list: Field[]): Field[] =>
+    list.flatMap((f): Field[] => {
+      if ('name' in f && ['priceInUAH', 'priceInUAHEnabled', 'inventory'].includes(f.name)) {
+        pulled[f.name] = f
+        return []
+      }
+      if (!('name' in f) && 'fields' in f && Array.isArray(f.fields)) {
+        const inner = pull(f.fields)
+        return inner.length ? [{ ...f, fields: inner } as Field] : []
+      }
+      return [f]
+    })
+  const rest = pull(fields)
+  const w = (f: Field | undefined, width: string, description?: string) =>
+    f ? ({ ...f, admin: { ...(f as { admin?: object }).admin, width, ...(description !== undefined ? { description } : {}) } } as Field) : null
+  const row = [
+    w(pulled.priceInUAH, '25%', 'З варіантами — найменша, ставиться сама.'),
+    w(extra.compareAt, '25%', 'Вища за ціну — закреслена, з бейджем знижки.'),
+    w(extra.sku, '25%'),
+    w(pulled.inventory, '25%', 'Без варіантів; у варіантів — свій.'),
+  ].filter((f): f is Field => !!f)
+  return [...rest, ...(pulled.priceInUAHEnabled ? [pulled.priceInUAHEnabled] : []), { type: 'row', fields: row }]
 }
 
 type SpecRow = { name: string; value?: string | null; unit?: string | null; group?: string | null }
@@ -214,9 +246,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                 },
               ],
             },
-            ...tidy(defaultCollection.fields),
-            compareAtPriceField(),
-            skuField,
+            ...priceRow(tidy(defaultCollection.fields), { compareAt: compareAtPriceField(), sku: skuField }),
             {
               name: 'variantsEditor',
               type: 'ui',
