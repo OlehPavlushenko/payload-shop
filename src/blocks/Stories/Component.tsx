@@ -11,6 +11,11 @@ import { StoriesClient, type Story } from './StoriesClient'
 
 const url = (m: unknown) => (m && typeof m === 'object' ? ((m as Media).url ?? null) : null)
 const isVideo = (m: unknown) => !!(m && typeof m === 'object' && (m as Media).mimeType?.startsWith('video'))
+/** A photo taller than wide fills the 9:16 story; a square / wide one is shown whole over its own blurred copy. */
+const isTall = (m: unknown) => {
+  const x = m && typeof m === 'object' ? (m as Media) : null
+  return !!(x?.width && x?.height && x.height / x.width >= 1.3)
+}
 
 export const StoriesBlock: React.FC<Props> = async ({ heading, items }) => {
   if (!items?.length) return null
@@ -46,14 +51,14 @@ export const StoriesBlock: React.FC<Props> = async ({ heading, items }) => {
           image: url(p.gallery?.[0]?.image),
           variants: !!p.enableVariants,
         }))
-      return { id: i.id ?? i.title, title: i.title, media, video, cover: cover ?? products[0]?.image ?? null, caption: i.caption ?? '', seconds: i.seconds ?? 6, products }
+      return { id: i.id ?? i.title, title: i.title, media, video, tall: video || isTall(i.media), cover: cover ?? products[0]?.image ?? null, caption: i.caption ?? '', seconds: i.seconds ?? 6, products }
     })
     .filter((s): s is Story => !!s)
 
   if (!stories.length) return null
   return (
     <div className="container">
-      {heading && <h2 className="mb-5 text-2xl font-bold text-heading">{heading}</h2>}
+      {heading && <h2 className="mb-5 text-center text-2xl font-bold text-heading">{heading}</h2>}
       <StoriesClient stories={stories} />
     </div>
   )

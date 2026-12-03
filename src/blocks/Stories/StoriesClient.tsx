@@ -1,6 +1,7 @@
-// Shoppable stories (client): a row of circles (seen ones get a grey ring, remembered in localStorage), and on a
-// tap a full-screen viewer in a native <dialog> (focus stays inside, Esc closes): progress bars across the top,
-// the photo with a slow zoom or the video (muted autoplay, a sound button), the caption, and a product chip with
+// Shoppable stories (client): a row of circles, Instagram-like — a green→amber gradient ring with a white gap for
+// new ones, a thin grey ring once seen (remembered in localStorage), the cover filling the circle, the label in up
+// to two lines; the row is centred when it fits and scrolls with snap on phones. On a tap a full-screen viewer in a native <dialog> (focus stays inside, Esc closes): progress bars across the top,
+// the photo with a slow zoom (a square / wide photo is shown whole over its blurred copy, not cropped) or the video (muted autoplay, a sound button), the caption, and a product chip with
 // the price and «У кошик» (the ecommerce plugin's cart; products with variants open their page instead).
 // Tap the left / right third to go back / forward, hold to pause, swipe down to close; arrows, space and Esc
 // on the keyboard. No layout jumps: the circles row has a fixed height. Uses next/link, formatUAH, lib/analytics.
@@ -16,7 +17,7 @@ import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 
 export type StoryProduct = { id: number; title: string; slug: string; price: number; old: number | null; image: string | null; variants: boolean }
-export type Story = { id: string; title: string; media: string; video: boolean; cover: string | null; caption: string; seconds: number; products: StoryProduct[] }
+export type Story = { id: string; title: string; media: string; video: boolean; tall: boolean; cover: string | null; caption: string; seconds: number; products: StoryProduct[] }
 
 const SEEN_KEY = 'bh-stories-seen'
 const readSeen = (): string[] => {
@@ -55,31 +56,51 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
 
   return (
     <>
-      <ul aria-label="Сторіс" className="-mx-1 flex h-[112px] gap-4 overflow-x-auto px-1 pt-1 [scrollbar-width:none] sm:gap-6">
-        {stories.map((s, i) => {
-          const done = seen.includes(s.id)
-          return (
-            <li className="shrink-0" key={s.id}>
-              <button aria-label={`Історія: ${s.title}`} className="group flex w-[76px] flex-col items-center gap-1.5 rounded-xl sm:w-[84px]" onClick={() => show(i)} type="button">
-                <span
-                  className={cn(
-                    'grid size-[72px] place-items-center rounded-full p-[3px] transition-transform group-hover:scale-105 sm:size-[80px]',
-                    done ? 'bg-border' : 'bg-[conic-gradient(from_200deg,var(--color-primary),#f1c232,#e0703a,var(--color-primary))]',
-                  )}
+      {/* Centred when it fits; scrolls (with snap) when it doesn't. Fixed height: nothing jumps */}
+      <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+        <ul aria-label="Сторіс" className="mx-auto flex h-[128px] w-max snap-x snap-mandatory gap-3 py-1 sm:h-[150px] sm:gap-7">
+          {stories.map((s, i) => {
+            const done = seen.includes(s.id)
+            return (
+              <li className="shrink-0 snap-start scroll-ml-4" key={s.id}>
+                <button
+                  aria-label={`Історія: ${s.title}${done ? ' (переглянуто)' : ''}`}
+                  className="group flex w-[80px] flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-0! focus-visible:ring-offset-0! sm:w-[104px]"
+                  onClick={() => show(i)}
+                  type="button"
                 >
-                  <span className="block size-full overflow-hidden rounded-full border-[3px] border-background bg-muted">
-                    {s.cover && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img alt="" className="size-full object-cover" loading="lazy" src={s.cover} />
+                  <span
+                    className={cn(
+                      'relative grid size-[76px] place-items-center rounded-full transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_24px_-12px_rgb(31_51_32/0.45)] group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50 group-active:scale-95 sm:size-[96px]',
+                      done ? 'bg-border p-px' : 'bg-[conic-gradient(from_210deg,#2f6a2a,#4a8a42,#9cc46a,#e2b33d,#e07a3a,#4a8a42,#2f6a2a)] p-[2.5px]',
+                    )}
+                  >
+                    <span className="block size-full overflow-hidden rounded-full border-[3px] border-background bg-muted">
+                      {s.cover && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          alt=""
+                          className="size-full scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.26]"
+                          loading="lazy"
+                          src={s.cover}
+                        />
+                      )}
+                    </span>
+                    {s.video && (
+                      <span aria-hidden className="absolute right-0.5 bottom-0.5 grid size-6 place-items-center rounded-full border-2 border-background bg-heading text-white sm:right-1 sm:bottom-1">
+                        <Play className="size-2.5 fill-current" />
+                      </span>
                     )}
                   </span>
-                </span>
-                <span className={cn('w-full truncate text-center text-xs', done ? 'text-muted-foreground' : 'font-medium text-heading')}>{s.title}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+                  <span className={cn('line-clamp-2 w-full text-center text-xs leading-tight sm:text-[13px]', done ? 'text-muted-foreground' : 'font-semibold text-heading')}>
+                    {s.title}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
       <dialog
         aria-label="Сторіс"
         className="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 backdrop:bg-black/85"
@@ -206,7 +227,7 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
             ref={video}
             src={s.media}
           />
-        ) : (
+        ) : s.tall ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             alt=""
@@ -215,6 +236,19 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
             src={s.media}
             style={{ animationDuration: `${Math.max(3, s.seconds)}s`, animationPlayState: paused ? 'paused' : 'running' }}
           />
+        ) : (
+          // A square / wide photo: whole, over its own blurred, darkened copy (no cut-off product)
+          <React.Fragment key={s.media}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt="" aria-hidden className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-2xl" src={s.media} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              alt=""
+              className="story-kenburns absolute inset-x-0 top-1/2 aspect-square w-full -translate-y-[58%] object-cover shadow-[0_20px_60px_-20px_rgb(0_0_0/0.6)]"
+              src={s.media}
+              style={{ animationDuration: `${Math.max(3, s.seconds)}s`, animationPlayState: paused ? 'paused' : 'running' }}
+            />
+          </React.Fragment>
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/60" />
 
@@ -232,7 +266,16 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
 
         {/* Title and controls */}
         <div className="absolute inset-x-3 top-6 flex items-center gap-2 text-white">
-          <span className="flex-1 truncate text-sm font-semibold drop-shadow">{s.title}</span>
+          <span className="flex min-w-0 flex-1 items-center gap-2">
+            {s.cover && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img alt="" className="size-8 shrink-0 rounded-full border-2 border-white/80 object-cover" src={s.cover} />
+            )}
+            <span className="truncate text-sm font-semibold drop-shadow">{s.title}</span>
+            <span className="shrink-0 text-xs text-white/70 tabular-nums">
+              {index + 1}/{stories.length}
+            </span>
+          </span>
           <button aria-label={paused ? 'Продовжити' : 'Пауза'} className="grid size-9 place-items-center rounded-full bg-black/30 hover:bg-black/55" onClick={() => setPaused((p) => !p)} type="button">
             {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
           </button>

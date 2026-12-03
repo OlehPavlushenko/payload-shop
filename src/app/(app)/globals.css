@@ -282,5 +282,5 @@ textarea {
 
 /* Stories (blocks/Stories): a photo slowly zooms in while it shows (Ken Burns); still for reduced motion */
 .story-kenburns { animation: story-zoom linear forwards; transform-origin: 50% 40%; }
-@keyframes story-zoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+@keyframes story-zoom { from { scale: 1; } to { scale: 1.08; } }
 @media (prefers-reduced-motion: reduce) { .story-kenburns { animation: none; } }

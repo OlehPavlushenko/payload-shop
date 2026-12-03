@@ -1,8 +1,9 @@
 // Hero slider (client): full-width slides with a caption card over the photo on desktop and the caption under
 // the photo on phones; autoplay with a pause button (off for prefers-reduced-motion, paused on hover/focus),
-// dots and arrows, ←/→ keys. Two effects (block setting): «fade» (default) — the slides lie on top of each other
-// and cross-fade, the photo slowly zooms out (Ken Burns) and the caption card rises in; swipe on touch; «slide» —
-// the embla carousel sideways. Fixed aspect boxes per breakpoint so nothing jumps; a desktop and an optional
+// dots and arrows, ←/→ keys. Two effects (block setting): «fade» (default) — the slides lie on top of each other;
+// the new one fades in OVER the previous one, which stays fully visible (and keeps its slow zoom) until the new one
+// is opaque, so there is no dim flash and no jerk; the photo zooms out gently (Ken Burns 1.06 → 1); text goes
+// first: the old caption card lifts away (0.3 s), the photos dissolve, then the new card rises in (from 0.7 s); swipe on touch; «slide» — the embla carousel sideways. Fixed aspect boxes per breakpoint so nothing jumps; a desktop and an optional
 // phone image via <picture> (next/image getImageProps). Uses embla-carousel-react and lucide-react.
 'use client'
 
@@ -52,6 +53,8 @@ function SlidePicture({ slide, first }: { slide: Slide; first: boolean }) {
   )
 }
 
+const FADE_MS = 1100
+
 export function HeroSliderClient({
   slides,
   autoplay,
@@ -65,6 +68,16 @@ export function HeroSliderClient({
   const fade = effect === 'fade'
   const [emblaRef, api] = useEmblaCarousel({ loop: many, duration: 30, active: !fade })
   const [selected, setSelected] = React.useState(0)
+  // The slide that was shown before (fade): kept opaque under the incoming one until its fade-in is over
+  const [prev, setPrev] = React.useState<number | null>(null)
+  const shown = React.useRef(0)
+  React.useEffect(() => {
+    if (!fade || shown.current === selected) return
+    setPrev(shown.current)
+    shown.current = selected
+    const t = window.setTimeout(() => setPrev(null), FADE_MS + 100)
+    return () => window.clearTimeout(t)
+  }, [fade, selected])
   // One way to move for both effects
   const go = React.useCallback(
     (to: number | 'next' | 'prev') => {
@@ -148,28 +161,39 @@ export function HeroSliderClient({
           }}
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         >
-          {slides.map((slide, i) => (
+          {slides.map((slide, i) => {
+            const current = i === selected
+            const under = i === prev && !current
+            // Current and the one under it keep their zoom running; the hidden ones wait at 1.06 for their turn
+            const live = current || under
+            return (
             <div
-              aria-hidden={i !== selected}
+              aria-hidden={!current}
               aria-label={`${i + 1} з ${slides.length}`}
               aria-roledescription="slide"
               className={cn(
-                'relative [grid-area:1/1] transition-opacity duration-1000 ease-in-out motion-reduce:transition-none',
-                i === selected ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0',
+                // Own background: the incoming slide covers the old caption too (it sits under the photo on phones)
+                'relative bg-background [grid-area:1/1]',
+                current
+                  ? 'z-20 opacity-100 transition-opacity ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none'
+                  : under
+                    ? 'pointer-events-none z-10 opacity-100'
+                    : 'pointer-events-none z-0 opacity-0',
               )}
-              inert={i !== selected}
+              inert={!current}
               key={slide.id}
               role="group"
+              style={current ? { transitionDuration: `${FADE_MS}ms` } : undefined}
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-[2/1] lg:aspect-[5/2] lg:rounded-[var(--radius)]">
                 <div
                   className={cn(
                     'absolute inset-0 ease-out motion-reduce:!scale-100 motion-reduce:transition-none',
-                    i === selected ? 'scale-100' : 'scale-[1.08]',
+                    live ? 'scale-100' : 'scale-[1.06]',
                   )}
                   style={{
                     transitionProperty: 'transform',
-                    transitionDuration: i === selected ? `${Math.max(autoplay, 6) + 2}s` : '0s',
+                    transitionDuration: live ? `${Math.max(autoplay, 6) + 3}s` : '0s',
                   }}
                 >
                   <SlidePicture first={i === 0} slide={slide} />
@@ -179,10 +203,12 @@ export function HeroSliderClient({
               <div className="px-4 pt-6 lg:absolute lg:px-0 lg:inset-y-0 lg:left-10 lg:flex lg:items-center lg:pt-14 lg:pb-0">
                 <div
                   className={cn(
-                    'transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none lg:max-w-[440px] lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]',
-                    i === selected
-                      ? 'translate-y-0 opacity-100 delay-300'
-                      : 'translate-y-4 opacity-0',
+                    'ease-out motion-reduce:transition-none lg:max-w-[440px] lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]',
+                    current
+                      ? 'translate-y-0 opacity-100 transition-[opacity,transform] delay-[700ms] duration-700'
+                      : under
+                        ? '-translate-y-2 opacity-0 transition-[opacity,transform] duration-300'
+                        : 'translate-y-5 opacity-0',
                   )}
                 >
                   {slide.eyebrow && (
@@ -204,7 +230,8 @@ export function HeroSliderClient({
                 </div>
               </div>
             </div>
-          ))}
+            )
+          })}
         </div>
       ) : (
         <div className="overflow-hidden lg:rounded-[var(--radius)]" ref={emblaRef}>
