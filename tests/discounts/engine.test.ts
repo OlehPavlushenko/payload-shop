@@ -82,11 +82,16 @@ describe('Examples П1–П11', () => {
     assert.deepEqual(r.notes, ['«−10% на Biox» не діє разом із кодом MINUS100.'])
   })
 
-  it('П2: 2+1 on toothpastes — the cheapest unit free', () => {
+  it('П2: 2+1 on toothpastes — the cheapest unit free, the sum spread over the three (no 0 ₴ line)', () => {
     const p21 = d({ id: '2+1', scope: scope({ categories: [CAT.paste] }), benefit: { type: 'bxgy', buyQty: 2, getQty: 1, getPercent: 100, maxUses: 0 } })
     const r = run([line(P.pasteD3, 2), line(P.pasteHydro, 1)], [p21])
-    assert.deepEqual(per(r), [28900, 0])
+    assert.deepEqual(per(r), [17639, 11261])
+    assert.equal(sum(per(r)), 28900)
     assert.equal(sum(totals(r)), 65800)
+    // A free unit on a line of its own still costs something on the receipt
+    const apart = run([line(P.pasteD3, 1), line(P.pasteD3, 1), line(P.pasteD3, 1)], [p21])
+    assert.ok(totals(apart).every((t) => t > 0))
+    assert.equal(sum(totals(apart)), 57800)
   })
 
   it('П3: «second −50%» beats «Більше — вигідніше» on the same units', () => {

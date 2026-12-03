@@ -6,7 +6,8 @@
 // - the best set for the buyer: every combination where each pair allows the other's class (combinesWith),
 //   evaluated in full, the one with the biggest benefit wins (≤ 12 candidates: all subsets; more: greedy);
 // - product discounts go unit by unit: one product discount per unit; the biggest discount takes its units
-//   first, the next ones are recounted on the units left (BXGY / «N-й товар» give the cheapest units);
+//   first, the next ones are recounted on the units left (BXGY / «N-й товар»: the cheapest units are the
+//   free ones — that's the sum — and the sum is spread over all the units of the set, so no line is 0 ₴);
 // - order discounts on what is left after the product ones, shipping after both (the free-delivery threshold
 //   counts after discounts); a gift goes in as its own line at 1 ₴ (cash registers don't take 0 ₴ lines);
 // - every amount is spread over the lines by the largest remainder, so the lines always add up exactly.
@@ -157,6 +158,17 @@ function unitsOf(lines: EngineLine[], free: number[], ok: (i: number) => boolean
   return out.sort((a, b) => a.price - b.price || a.i - b.i)
 }
 
+/** A «2+1» / «N-й товар» sum spread over all the units of its sets by price (largest remainder), not put on the
+ * free unit alone: a free unit on a line of its own would be a 0 ₴ line, which fiscal registers refuse, and a
+ * refund of one unit returns its fair share. The buyer pays the same; each line shows its part. */
+function spreadOver(units: { i: number; price: number }[], off: number, claims: number[], amounts: number[]) {
+  const parts = allocate(off, units.map((u) => u.price))
+  units.forEach((u, k) => {
+    claims[u.i]++
+    amounts[u.i] += parts[k]
+  })
+}
+
 /** What a product discount gives on the units still free (before it is accepted). */
 function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Proposal {
   const n = lines.length
@@ -198,14 +210,11 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
       const units = unitsOf(lines, free, (i) => inScope(d.scope, lines[i]))
       const uses = Math.min(b.maxUses > 0 ? b.maxUses : Infinity, Math.floor(units.length / set))
       if (!uses) break
-      // The cheapest units are the ones given away; the next ones are the «bought» ones
+      // The cheapest units are the ones given away (that's the sum); the next ones are the «bought» ones
       const given = units.slice(0, uses * b.getQty)
       const bought = units.slice(uses * b.getQty, uses * set)
-      for (const u of given) {
-        claims[u.i]++
-        amounts[u.i] += Math.round((u.price * Math.min(100, b.getPercent)) / 100)
-      }
-      for (const u of bought) claims[u.i]++
+      const off = given.reduce((s, u) => s + Math.round((u.price * Math.min(100, b.getPercent)) / 100), 0)
+      spreadOver([...given, ...bought], off, claims, amounts)
       break
     }
     case 'nthItem': {
@@ -214,11 +223,8 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
       if (!k) break
       const cheap = units.slice(0, k)
       const rest = units.slice(k, k * Math.max(2, b.nth))
-      for (const u of cheap) {
-        claims[u.i]++
-        amounts[u.i] += Math.round((u.price * Math.min(100, b.percent)) / 100)
-      }
-      for (const u of rest) claims[u.i]++
+      const off = cheap.reduce((s, u) => s + Math.round((u.price * Math.min(100, b.percent)) / 100), 0)
+      spreadOver([...cheap, ...rest], off, claims, amounts)
       break
     }
     case 'volume': {
