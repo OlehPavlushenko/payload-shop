@@ -13,6 +13,7 @@ import * as migration_20261203_104433_menu_style from './20261203_104433_menu_st
 import * as migration_20261203_110648_chat from './20261203_110648_chat';
 import * as migration_20261203_112910_discounts_engine from './20261203_112910_discounts_engine';
 import * as migration_20261203_120321_discount_codes_versions from './20261203_120321_discount_codes_versions';
+import * as migration_20261203_151427_short_videos from './20261203_151427_short_videos';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261203_120321_discount_codes_versions.up,
     down: migration_20261203_120321_discount_codes_versions.down,
-    name: '20261203_120321_discount_codes_versions'
+    name: '20261203_120321_discount_codes_versions',
+  },
+  {
+    up: migration_20261203_151427_short_videos.up,
+    down: migration_20261203_151427_short_videos.down,
+    name: '20261203_151427_short_videos'
   },
 ];

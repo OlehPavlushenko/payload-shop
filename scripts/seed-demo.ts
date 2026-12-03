@@ -10,7 +10,8 @@
 // - the before / after block, products inside blog articles, the mega menu's promo tiles and the gift cards link
 //   in the footer (scripts/lib/demo-content);
 // - demo discounts (scripts/lib/demo-discounts): automatic −10% on Biox, 2+1 on toothpastes, free shipping from
-//   2000 ₴, a gift shaker from 1500 ₴, and the code KRASA15.
+//   2000 ₴, a gift shaker from 1500 ₴, and the code KRASA15;
+// - «Відео (Reels)» on the home page: short clips recorded from product photos (scripts/lib/demo-videos).
 // Demo reviews are marked by the e-mail domain demo.local and replaced on every run; `pnpm clean:test` doesn't
 // touch them. Payload Local API.
 import config from '@payload-config'
@@ -20,6 +21,7 @@ import { seedReviewPhotos } from './lib/demo-review-photos'
 import { seedVariantEdges } from './lib/demo-variant-edges'
 import { applyDemoStock } from './lib/demo-stock'
 import { seedDemoDiscounts } from './lib/demo-discounts'
+import { seedDemoVideos } from './lib/demo-videos'
 
 const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true }
@@ -314,6 +316,9 @@ payload.logger.info(`demo stock states set on ${await applyDemoStock(payload, ct
 
 // Demo discounts: automatic Biox −10%, 2+1 on toothpastes, free shipping from 2000 ₴, a gift shaker, KRASA15
 payload.logger.info(await seedDemoDiscounts(payload))
+
+// «Відео (Reels)» on the home page: clips recorded from product photos (scripts/lib/demo-videos)
+payload.logger.info(await seedDemoVideos(payload, ctx))
 
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {

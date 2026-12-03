@@ -26,6 +26,7 @@ import { ReviewsWallBlock } from '@/blocks/ReviewsWall/Component'
 import { RichTextSection } from '@/blocks/RichTextBlock/Component'
 import { StatsBlock } from '@/blocks/Stats/Component'
 import { StoriesBlock } from '@/blocks/Stories/Component'
+import { ShortVideosBlock } from '@/blocks/ShortVideos/Component'
 import { QuizTeaserBlock } from '@/blocks/QuizTeaser/Component'
 import { BundleTeaserBlock } from '@/blocks/BundleTeaser/Component'
 import { BeforeAfterBlock } from '@/blocks/BeforeAfter/Component'
@@ -53,6 +54,7 @@ const blockComponents = {
 const sectionComponents = {
   heroSlider: HeroSliderBlock,
   stories: StoriesBlock,
+  shortVideos: ShortVideosBlock,
   quizTeaser: QuizTeaserBlock,
   bundleTeaser: BundleTeaserBlock,
   trustBar: TrustBarBlock,

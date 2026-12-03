@@ -875,6 +875,7 @@ export interface Page {
     | PageHeaderBlock
     | HeroSliderBlock
     | StoriesBlock
+    | ShortVideosBlock
     | QuizTeaserBlock
     | BundleTeaserBlock
     | TrustBarBlock
@@ -1001,6 +1002,33 @@ export interface StoriesBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'stories';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ShortVideosBlock".
+ */
+export interface ShortVideosBlock {
+  heading?: string | null;
+  text?: string | null;
+  /**
+   * Вертикальні відео 9:16 (MP4 / WebM, до 60 с, бажано до 5 МБ). Без відео — показується обкладинка з повільним наближенням.
+   */
+  items?:
+    | {
+        video?: (number | null) | Media;
+        /**
+         * Перший кадр, поки відео вантажиться.
+         */
+        poster?: (number | null) | Media;
+        title: string;
+        caption?: string | null;
+        product?: (number | null) | Product;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'shortVideos';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3552,6 +3580,7 @@ export interface PagesSelect<T extends boolean = true> {
         pageHeader?: T | PageHeaderBlockSelect<T>;
         heroSlider?: T | HeroSliderBlockSelect<T>;
         stories?: T | StoriesBlockSelect<T>;
+        shortVideos?: T | ShortVideosBlockSelect<T>;
         quizTeaser?: T | QuizTeaserBlockSelect<T>;
         bundleTeaser?: T | BundleTeaserBlockSelect<T>;
         trustBar?: T | TrustBarBlockSelect<T>;
@@ -3648,6 +3677,26 @@ export interface StoriesBlockSelect<T extends boolean = true> {
         cover?: T;
         caption?: T;
         products?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ShortVideosBlock_select".
+ */
+export interface ShortVideosBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  items?:
+    | T
+    | {
+        video?: T;
+        poster?: T;
+        title?: T;
+        caption?: T;
+        product?: T;
         id?: T;
       };
   id?: T;

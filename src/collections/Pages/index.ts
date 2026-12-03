@@ -21,6 +21,7 @@ import { PostsList } from '@/blocks/PostsList/config'
 import { ProductList } from '@/blocks/ProductList/config'
 import { TrustBar } from '@/blocks/TrustBar/config'
 import { Stories } from '@/blocks/Stories/config'
+import { ShortVideos } from '@/blocks/ShortVideos/config'
 import { QuizTeaser } from '@/blocks/QuizTeaser/config'
 import { BundleTeaser } from '@/blocks/BundleTeaser/config'
 import { Carousel } from '@/blocks/Carousel/config'
@@ -121,6 +122,7 @@ export const Pages: CollectionConfig = {
                 PageHeader,
                 HeroSlider,
                 Stories,
+                ShortVideos,
                 QuizTeaser,
                 BundleTeaser,
                 TrustBar,
