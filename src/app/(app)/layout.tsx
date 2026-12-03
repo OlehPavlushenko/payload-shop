@@ -21,6 +21,7 @@ import { InitTheme } from '@/providers/Theme/InitTheme'
 import { Archivo, Inter } from 'next/font/google'
 import React from 'react'
 import './globals.css'
+import { bonusSettingsOf } from '@/lib/bonuses'
 
 // Body text: Inter. Headings: Archivo 700 like the BioHarmony theme; Archivo has no Cyrillic, so Cyrillic
 // letters fall back to Arial Bold — exactly what the Shopify store shows. No metric-adjusted fallback face,
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               maxMonths: settings.installments?.maxMonths ?? 10,
               minSum: settings.installments?.minSum ?? 500,
             }}
+            bonuses={bonusSettingsOf(settings.bonuses)}
             newDays={settings.newDays ?? 30}
             volume={settings.volumeDefault}
           >

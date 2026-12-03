@@ -55,6 +55,8 @@ import { Lookup, type Suggestion } from './Lookup'
 import { useCheckoutDraft } from './useCheckoutDraft'
 import { clearClaims } from '@/lib/bundles'
 
+import { BonusToggle, EarnNote, GiftCardField, useMoney } from './MoneyFields'
+
 export type CheckoutSettingsProps = {
   notice?: string | null
   termsLink?: string | null
@@ -212,6 +214,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const freeFrom = useFreeShipping()
   const free = form.method !== 'courier' && (promo.freeShipping || isFreeDelivery(goods, freeFrom, false))
   const codeToSend = promo.result?.valid ? promo.result.code : null
+  // Bonuses and a gift certificate pay part of it (./MoneyFields; the server recounts)
+  const money = useMoney(total)
 
   // ── Submit ──
   async function submit(e: React.FormEvent) {
@@ -241,6 +245,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           company: honeypot.current?.value ?? '',
           form,
           code: codeToSend,
+          useBonus: money.useBonus,
+          giftCode: money.gift?.code ?? null,
           attribution: readAttribution(),
           items: draftItems,
           // The sets the buyer put together; the server recounts their discount from the builders' rules
@@ -620,6 +626,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                   <FreeShipping freeByCode={promo.freeShipping} subtotal={goods} />
                 </div>
                 <PromoCodeField state={promo} />
+                <GiftCardField state={money} />
+                <BonusToggle state={money} total={total} />
                 <dl className="flex flex-col gap-2 text-sm">
                   <Row label="Товари">{formatUAH(subtotal)}</Row>
                   {savings > 0 && <Row label="Ви економите на акціях" tone="sale">{formatUAH(savings)}</Row>}
@@ -638,11 +646,22 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                       −{formatUAH(discount)}
                     </Row>
                   )}
+                  {money.bonusUse > 0 && (
+                    <Row label="Оплачено бонусами" tone="sale">
+                      −{formatUAH(money.bonusUse)}
+                    </Row>
+                  )}
+                  {money.giftUse > 0 && (
+                    <Row label={`Сертифікат ${money.gift?.code}`} tone="sale">
+                      −{formatUAH(money.giftUse)}
+                    </Row>
+                  )}
                   <Row label="Доставка">{free ? <b className="text-primary">Безкоштовно</b> : 'За тарифами перевізника'}</Row>
                   <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-border pt-3">
-                    <dt className="font-bold text-heading">Разом</dt>
-                    <dd className="text-2xl font-bold text-heading tabular-nums">{formatUAH(total)}</dd>
+                    <dt className="font-bold text-heading">{money.toPay < total ? 'До оплати' : 'Разом'}</dt>
+                    <dd className="text-2xl font-bold text-heading tabular-nums">{formatUAH(money.toPay)}</dd>
                   </div>
+                  <EarnNote state={money} />
                 </dl>
               </div>
 
@@ -664,8 +683,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                       <Loader2 className="size-4 animate-spin" />
                       {sending === 'pay' ? 'Переходимо до оплати…' : 'Оформлюємо…'}
                     </>
-                  ) : form.payment === 'card' ? (
-                    <>Оплатити {formatUAH(total)}</>
+                  ) : form.payment === 'card' && money.toPay > 0 ? (
+                    <>Оплатити {formatUAH(money.toPay)}</>
                   ) : (
                     'Підтвердити замовлення'
                   )}

@@ -1,10 +1,10 @@
 // The buyer's cabinet menu: Огляд, Мої замовлення (with the count), Обране (the saved list in this browser, shown
-// inside the cabinet), Адреси, Профіль and «Вийти». A column on the left from 1024 px (the current item on a soft green background), a row of
+// inside the cabinet), Бонуси, Адреси, Профіль and «Вийти». A column on the left from 1024 px (the current item on a soft green background), a row of
 // pills that scrolls sideways on phones. Client component: usePathname for the current item, useWishlist for the
 // saved count; lucide icons.
 'use client'
 
-import { Heart, LayoutGrid, LogOut, MapPin, Package, UserRound, type LucideIcon } from 'lucide-react'
+import { Heart, LayoutGrid, LogOut, MapPin, Package, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React from 'react'
@@ -21,6 +21,7 @@ export function AccountSidebar({ orders }: { orders: number }) {
     { href: '/account', label: 'Огляд', icon: LayoutGrid, match: (p) => p === '/account' },
     { href: '/orders', label: 'Мої замовлення', icon: Package, count: orders, match: (p) => p.startsWith('/orders') },
     { href: '/account/wishlist', label: 'Обране', icon: Heart, count: saved, match: (p) => p.startsWith('/account/wishlist') },
+    { href: '/account/bonuses', label: 'Бонуси', icon: Sparkles, match: (p) => p.startsWith('/account/bonuses') },
     { href: '/account/addresses', label: 'Адреси', icon: MapPin, match: (p) => p.startsWith('/account/addresses') },
     { href: '/account/profile', label: 'Профіль', icon: UserRound, match: (p) => p.startsWith('/account/profile') },
   ]

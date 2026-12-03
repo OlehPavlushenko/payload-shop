@@ -1,4 +1,5 @@
-// Product page buy box: price (with the old price and «−N%» on sale), «Оплата частинами» (Installments), option pills, «Більше — вигідніше» tiles
+// Product page buy box: price (with the old price and «−N%» on sale) and «+N бонусів» beside it (BonusLine),
+// «Оплата частинами» (Installments), option pills, «Більше — вигідніше» tiles
 // (QuantityBreaks: they set the quantity), stock line, quantity +
 // «У кошик» + the wishlist heart, «Отримаєте завтра…» (DeliveryEstimate) or, out of stock, «Повідомити в Telegram» (WatchTelegram), «Стежити
 // за ціною в Telegram», and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
@@ -31,6 +32,7 @@ import { StockIndicator } from './StockIndicator'
 import { useProductSelection } from './useProductSelection'
 import { track } from '@/lib/analytics'
 import { VariantSelector } from './VariantSelector'
+import { BonusLine } from './BonusLine'
 
 export function ProductBuyBox({ product }: { product: Product }) {
   const { price, compareAt, optionsLabel, selectedVariant } = useProductSelection(product)
@@ -59,8 +61,9 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="min-h-9">
+      <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
         <PriceTag badge compareAt={compareAt} price={price} size="lg" />
+        <BonusLine price={price} />
       </div>
 
       <Installments price={price} />

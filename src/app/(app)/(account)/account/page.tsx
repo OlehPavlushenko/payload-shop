@@ -1,4 +1,4 @@
-// /account «Огляд» — where the cabinet opens: tiles for orders, saved products, addresses and the profile
+// /account «Огляд» — where the cabinet opens: tiles for orders, saved products, bonuses, addresses and the profile
 // (components/account/OverviewTiles), then the last order as a card with «Усі замовлення», or, with no orders yet,
 // one clear first step to the catalogue. Guest orders with the same e-mail are attached (lib/account.server).
 // Not signed in → /login.
@@ -14,19 +14,23 @@ import { EmptyState } from '@/components/account/EmptyState'
 import { OverviewTiles } from '@/components/account/OverviewTiles'
 import { OrderCard } from '@/components/order/OrderCard'
 import { accountOrders } from '@/lib/account.server'
+import { bonusSettingsOf } from '@/lib/bonuses'
+import { bonusBalance } from '@/lib/bonuses.server'
 
 export default async function AccountOverviewPage() {
   const { user, orders } = await accountOrders(1)
   if (!user) redirect(`/login?redirect=/account&warning=${encodeURIComponent('Увійдіть, щоб відкрити особистий кабінет.')}`)
   const payload = await getPayload({ config: configPromise })
-  const [{ totalDocs: orderCount }, { totalDocs: addresses }] = await Promise.all([
+  const [{ totalDocs: orderCount }, { totalDocs: addresses }, settings] = await Promise.all([
     payload.count({ collection: 'orders', where: { customer: { equals: user.id } }, overrideAccess: true }),
     payload.count({ collection: 'addresses', where: { customer: { equals: user.id } }, overrideAccess: true }),
+    payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }),
   ])
+  const bonuses = bonusSettingsOf(settings.bonuses).enabled ? await bonusBalance(payload, user.id) : null
 
   return (
     <>
-      <OverviewTiles addresses={addresses} email={user.email} orders={orderCount} />
+      <OverviewTiles addresses={addresses} bonuses={bonuses} email={user.email} orders={orderCount} />
       {orders[0] ? (
         <section className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-4">

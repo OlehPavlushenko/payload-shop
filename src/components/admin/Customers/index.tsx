@@ -26,6 +26,9 @@ type Buyer = {
   last: string
   firstChannel: string
   cancelled: number
+  /** The account behind the orders (for the bonus balance), if any. */
+  user?: number
+  bonus?: number
 }
 
 const uah = (kop: number) => `${Math.round(kop / 100).toLocaleString('uk-UA')} ₴`
@@ -43,7 +46,7 @@ export async function Customers({ initPageResult, params, searchParams }: AdminV
     depth: 0,
     overrideAccess: true,
     sort: 'createdAt',
-    select: { contact: true, customerEmail: true, amount: true, status: true, createdAt: true, delivery: true, source: true },
+    select: { contact: true, customerEmail: true, amount: true, status: true, createdAt: true, delivery: true, source: true, customer: true },
   })
 
   const map = new Map<string, Buyer>()
@@ -55,6 +58,8 @@ export async function Customers({ initPageResult, params, searchParams }: AdminV
       ({ key, name: '', phone: o.contact?.phone ?? '', email: '', city: '', orders: 0, spent: 0, last: '', firstChannel: CHANNELS[(o.source?.firstChannel ?? o.source?.channel ?? 'direct') as Channel] ?? '', cancelled: 0 } as Buyer)
     b.name = o.contact?.fullName || b.name
     b.email = o.customerEmail || b.email
+    const uid = typeof o.customer === 'object' ? o.customer?.id : o.customer
+    if (uid) b.user = uid
     b.city = (o.delivery?.city ?? '').replace(/^(м\.|с\.|смт\.?)\s*/i, '').split(',')[0] || b.city
     b.last = o.createdAt
     if (o.status === 'cancelled' || o.status === 'refunded') b.cancelled++
@@ -63,6 +68,24 @@ export async function Customers({ initPageResult, params, searchParams }: AdminV
       b.spent += o.amount ?? 0
     }
     map.set(key, b)
+  }
+  // Bonus balances of the buyers with an account (the active ledger entries, collections/BonusEntries)
+  const users = [...new Set([...map.values()].map((b) => b.user).filter((u): u is number => !!u))]
+  if (users.length) {
+    const { docs: entries } = await payload.find({
+      collection: 'bonus-entries',
+      where: { and: [{ customer: { in: users } }, { status: { equals: 'active' } }] },
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+      select: { customer: true, amount: true },
+    })
+    const sum = new Map<number, number>()
+    for (const e of entries) {
+      const u = typeof e.customer === 'object' ? e.customer.id : e.customer
+      sum.set(u, (sum.get(u) ?? 0) + (e.amount ?? 0))
+    }
+    for (const b of map.values()) if (b.user) b.bonus = Math.max(0, sum.get(b.user) ?? 0)
   }
   let list = [...map.values()]
   if (q) list = list.filter((b) => `${b.name} ${b.phone} ${b.phone.replace(/\D/g, '')} ${b.email}`.toLowerCase().includes(q))
@@ -187,6 +210,7 @@ export async function Customers({ initPageResult, params, searchParams }: AdminV
                     </td>
                     <td className="is-num">
                       <b>{uah(b.spent)}</b>
+                      {(b.bonus ?? 0) > 0 && <small>бонусів {Math.round(b.bonus! / 100)}</small>}
                     </td>
                     <td>{new Date(b.last).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                   </tr>
