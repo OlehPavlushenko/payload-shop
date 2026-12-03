@@ -1,70 +1,34 @@
-// Account addresses page: lists saved addresses and lets the customer add one (login required).
-import type { Metadata } from 'next'
-
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { headers as getHeaders } from 'next/headers.js'
+// /account/addresses «Адреси»: the buyer's saved delivery addresses as cards with «Редагувати» and a «Додати адресу»
+// tile (AddressListing). Not signed in → /login. Uses Payload auth.
 import configPromise from '@payload-config'
-import { Order } from '@/payload-types'
-import { getPayload } from 'payload'
+import type { Metadata } from 'next'
+import { headers as getHeaders } from 'next/headers.js'
 import { redirect } from 'next/navigation'
+import { getPayload } from 'payload'
+import React from 'react'
+
 import { AddressListing } from '@/components/addresses/AddressListing'
-import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 export default async function AddressesPage() {
-  const headers = await getHeaders()
   const payload = await getPayload({ config: configPromise })
-  const { user } = await payload.auth({ headers })
-
-  let orders: Order[] | null = null
-
-  if (!user) {
-    redirect(
-      `/login?warning=${encodeURIComponent('Увійдіть, щоб відкрити особистий кабінет.')}`,
-    )
-  }
-
-  try {
-    const ordersResult = await payload.find({
-      collection: 'orders',
-      limit: 5,
-      user,
-      overrideAccess: false,
-      pagination: false,
-      where: {
-        customer: {
-          equals: user?.id,
-        },
-      },
-    })
-
-    orders = ordersResult?.docs || []
-  } catch (error) {
-    // when deploying this template on Payload Cloud, this page needs to build before the APIs are live
-    // so swallow the error here and simply render the page with fallback data where necessary
-    // in production you may want to redirect to a 404  page or at least log the error somewhere
-    // console.error(error)
-  }
+  const { user } = await payload.auth({ headers: await getHeaders() })
+  if (!user) redirect(`/login?redirect=/account/addresses&warning=${encodeURIComponent('Увійдіть, щоб відкрити особистий кабінет.')}`)
 
   return (
-    <>
-      <div className="border p-8 rounded-lg bg-primary-foreground">
-        <h1 className="text-3xl font-medium mb-8">Адреси</h1>
-
-        <div className="mb-8">
-          <AddressListing />
-        </div>
-
-        <CreateAddressModal />
+    <section className="flex flex-col gap-4">
+      <div>
+        <h2 className="font-heading text-2xl font-bold text-heading">Адреси</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Куди привезти замовлення: адреса для курʼєра або Укрпошти.</p>
       </div>
-    </>
+      <AddressListing />
+    </section>
   )
 }
 
 export const metadata: Metadata = {
   description: 'Ваші адреси доставки.',
-  openGraph: mergeOpenGraph({
-    title: 'Адреси',
-    url: '/account/addresses',
-  }),
+  openGraph: mergeOpenGraph({ title: 'Адреси', url: '/account/addresses' }),
+  robots: { index: false },
   title: 'Адреси',
 }

@@ -1,0 +1,65 @@
+// The buyer's cabinet menu: Мої замовлення (with the count), Обране (the saved list in this browser), Адреси,
+// Профіль and «Вийти». A column on the left from 1024 px (the current item on a soft green background), a row of
+// pills that scrolls sideways on phones. Client component: usePathname for the current item, useWishlist for the
+// saved count; lucide icons.
+'use client'
+
+import { Heart, LogOut, MapPin, Package, UserRound, type LucideIcon } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import React from 'react'
+
+import { useWishlist } from '@/components/Wishlist'
+import { cn } from '@/utilities/cn'
+
+type Item = { href: string; label: string; icon: LucideIcon; count?: number; match: (p: string) => boolean }
+
+export function AccountSidebar({ orders }: { orders: number }) {
+  const path = usePathname()
+  const saved = useWishlist().length
+  const items: Item[] = [
+    { href: '/orders', label: 'Мої замовлення', icon: Package, count: orders, match: (p) => p.startsWith('/orders') },
+    { href: '/wishlist', label: 'Обране', icon: Heart, count: saved, match: (p) => p === '/wishlist' },
+    { href: '/account/addresses', label: 'Адреси', icon: MapPin, match: (p) => p.startsWith('/account/addresses') },
+    { href: '/account', label: 'Профіль', icon: UserRound, match: (p) => p === '/account' },
+  ]
+  return (
+    <nav aria-label="Кабінет" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0">
+      <ul className="flex gap-2 lg:flex-col lg:gap-1">
+        {items.map(({ href, label, icon: Icon, count, match }) => {
+          const on = match(path)
+          return (
+            <li className="shrink-0" key={href}>
+              <Link
+                aria-current={on ? 'page' : undefined}
+                className={cn(
+                  'flex h-10 items-center gap-3 rounded-full border px-4 text-[15px] whitespace-nowrap transition-colors lg:h-11 lg:rounded-[calc(var(--radius)*0.8)] lg:border-0',
+                  on ? 'border-primary bg-primary/10 font-semibold text-heading' : 'bg-card text-foreground hover:text-heading lg:bg-transparent lg:hover:bg-card',
+                )}
+                href={href}
+              >
+                <Icon aria-hidden className={cn('size-[18px] shrink-0', on ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.8} />
+                <span className="flex-1">{label}</span>
+                {/* The count's place is kept (the saved count arrives after the page loads): no jump */}
+                {count !== undefined && (
+                  <span className={cn('min-w-6 rounded-full bg-secondary px-2 text-center text-xs leading-5 font-semibold text-heading tabular-nums', !count && 'invisible')}>
+                    {count}
+                  </span>
+                )}
+              </Link>
+            </li>
+          )
+        })}
+        <li className="shrink-0 lg:mt-3 lg:border-t lg:pt-3">
+          <Link
+            className="flex h-10 items-center gap-3 rounded-full border bg-card px-4 text-[15px] whitespace-nowrap text-muted-foreground transition-colors hover:text-destructive lg:h-11 lg:rounded-[calc(var(--radius)*0.8)] lg:border-0 lg:bg-transparent"
+            href="/logout"
+          >
+            <LogOut aria-hidden className="size-[18px]" strokeWidth={1.8} />
+            Вийти
+          </Link>
+        </li>
+      </ul>
+    </nav>
+  )
+}

@@ -1,4 +1,5 @@
-// Server action: finds a guest order by id + email and emails a link with its access token (Payload Local API).
+// Server action: finds a guest order by its number (№1014, as the buyer knows it) + e-mail and emails a link with
+// its access token; always answers «sent», so it can't be used to probe orders. Payload Local API.
 'use server'
 
 import configPromise from '@payload-config'
@@ -25,10 +26,11 @@ export async function sendOrderAccessEmail({
     const { docs: orders } = await payload.find({
       collection: 'orders',
       where: {
-        and: [{ id: { equals: orderID } }, { customerEmail: { equals: email } }],
+        and: [{ orderNumber: { equals: Number(orderID) || -1 } }, { customerEmail: { equals: email.trim().toLowerCase() } }],
       },
       limit: 1,
       depth: 0,
+      overrideAccess: true,
     })
 
     const order = orders[0]
@@ -43,17 +45,15 @@ export async function sendOrderAccessEmail({
     const emailBody = `
         <h1>Ваше замовлення</h1>
         <p>Перейдіть за посиланням, щоб переглянути деталі замовлення:</p>
-        <p><a href="${orderURL}">Переглянути замовлення №${order.id}</a></p>
+        <p><a href="${orderURL}">Переглянути замовлення №${order.orderNumber}</a></p>
         <p>Або скопіюйте це посилання в адресний рядок браузера:</p>
         <p>${orderURL}</p>
         <p>За цим посиланням ви зможете переглянути деталі свого замовлення.</p>
       `
 
-    console.log('[sendOrderAccessEmail] Email body:', emailBody)
-
     await payload.sendEmail({
       to: email,
-      subject: `Ваше замовлення №${order.id}`,
+      subject: `Ваше замовлення №${order.orderNumber}`,
       html: emailBody,
     })
 

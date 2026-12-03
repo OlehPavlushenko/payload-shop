@@ -1,4 +1,5 @@
-// Address form: create/update a customer address via the ecommerce plugin (react-hook-form, shadcn Select).
+// Address form: create/update a customer address via the ecommerce plugin — name, phone, company, address, city,
+// region, postcode, country in a two-column grid (one on phones); errors in reserved lines. react-hook-form, shadcn Select.
 'use client'
 import React, { useCallback } from 'react'
 import { useForm } from 'react-hook-form'
@@ -15,7 +16,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-import { titles } from './constants'
 import { Button } from '@/components/ui/button'
 import { deepMergeSimple } from 'payload/shared'
 import { FormError } from '@/components/forms/FormError'
@@ -86,32 +86,8 @@ export const AddressForm: React.FC<Props> = ({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <div className="flex flex-col gap-4 mb-8">
-        <div className="flex flex-col md:flex-row gap-4">
-          <FormItem className="shrink">
-            <Label htmlFor="title">Звернення</Label>
-
-            <Select
-              {...register('title')}
-              onValueChange={(value) => {
-                setValue('title', value, { shouldValidate: true })
-              }}
-              defaultValue={initialData?.title || ''}
-            >
-              <SelectTrigger id="title">
-                <SelectValue placeholder="Звернення" />
-              </SelectTrigger>
-              <SelectContent>
-                {titles.map((title) => (
-                  <SelectItem key={title} value={title}>
-                    {title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <FormError message={errors.title?.message} />
-          </FormItem>
-
+      <div className="mb-6 grid gap-x-4 gap-y-1 sm:grid-cols-2">
+        <div className="contents">
           <FormItem>
             <Label htmlFor="firstName">{"Ім'я*"}</Label>
             <Input
@@ -145,7 +121,7 @@ export const AddressForm: React.FC<Props> = ({
           <FormError message={errors.company?.message} />
         </FormItem>
 
-        <FormItem>
+        <FormItem className="sm:col-span-2">
           <Label htmlFor="addressLine1">Адреса*</Label>
           <Input
             id="addressLine1"
@@ -225,7 +201,9 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
       </div>
 
-      <Button type="submit">Зберегти</Button>
+      <Button className="w-full sm:w-auto sm:min-w-40" type="submit">
+        Зберегти адресу
+      </Button>
     </form>
   )
 }

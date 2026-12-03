@@ -1,4 +1,5 @@
-// Sign-up page (AuthShell + CreateAccountForm); a signed-in buyer goes straight to their orders.
+// Sign-up page (AuthShell with the «Вхід · Реєстрація» tabs + CreateAccountForm); a signed-in buyer goes straight
+// to their orders. ?redirect= is kept when switching to login.
 import type { Metadata } from 'next'
 
 import { AuthShell } from '@/components/AuthShell'
@@ -11,7 +12,15 @@ import { getPayload } from 'payload'
 import { CreateAccountForm } from '@/components/forms/CreateAccountForm'
 import { redirect } from 'next/navigation'
 
-export default async function CreateAccount() {
+
+type SP = Promise<Record<string, string | string[] | undefined>>
+const keepQuery = async (sp: SP) => {
+  const q = new URLSearchParams()
+  for (const [k, v] of Object.entries(await sp)) if (k === 'redirect' && typeof v === 'string') q.set(k, v)
+  return q.size ? `?${q}` : ''
+}
+
+export default async function CreateAccount({ searchParams }: { searchParams: SP }) {
   const headers = await getHeaders()
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers })
@@ -21,7 +30,7 @@ export default async function CreateAccount() {
   }
 
   return (
-    <AuthShell text="Займе хвилину. Замовлення, оформлені раніше на цей email, з’являться в кабінеті." title="Реєстрація">
+    <AuthShell query={await keepQuery(searchParams)} tab="register" text="Займе хвилину, а замовлення оформлюватимуться швидше." title="Створити акаунт">
       <CreateAccountForm />
     </AuthShell>
   )

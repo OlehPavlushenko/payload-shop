@@ -1,48 +1,45 @@
-// Login form: email + password, logs in via the Auth provider and follows the safe redirect.
+// Login form: e-mail and password (show / hide, «Забули пароль?» beside its label), logs in via the Auth provider
+// and follows the safe redirect (?redirect=, default /orders). Errors sit in reserved lines (the form never
+// moves); the button keeps its width while it works. react-hook-form.
 'use client'
+
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { getSafeRedirect } from 'payload/shared'
+import React, { useCallback, useRef, useState } from 'react'
+import { useForm } from 'react-hook-form'
 
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
+import { PasswordInput } from '@/components/forms/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/providers/Auth'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { getSafeRedirect } from 'payload/shared'
-import React, { useCallback, useRef } from 'react'
-import { useForm } from 'react-hook-form'
 
-type FormData = {
-  email: string
-  password: string
-}
+type FormData = { email: string; password: string }
 
 export const LoginForm: React.FC = () => {
   const searchParams = useSearchParams()
   const allParams = searchParams.toString() ? `?${searchParams.toString()}` : ''
-  const redirect = useRef(
-    getSafeRedirect({
-      fallbackTo: '/account',
-      redirectTo: searchParams.get('redirect') ?? '',
-    }),
-  )
+  const redirect = useRef(getSafeRedirect({ fallbackTo: '/orders', redirectTo: searchParams.get('redirect') ?? '' }))
   const { login } = useAuth()
   const router = useRouter()
-  const [error, setError] = React.useState<null | string>(null)
+  const [error, setError] = useState<null | string>(null)
 
   const {
-    formState: { errors, isLoading },
+    formState: { errors, isSubmitting },
     handleSubmit,
     register,
   } = useForm<FormData>()
 
   const onSubmit = useCallback(
     async (data: FormData) => {
+      setError(null)
       try {
         await login(data)
         router.push(redirect.current)
-      } catch (_) {
+      } catch {
         setError('Невірна пошта або пароль. Спробуйте ще раз.')
       }
     },
@@ -50,48 +47,37 @@ export const LoginForm: React.FC = () => {
   )
 
   return (
-    <form className="" onSubmit={handleSubmit(onSubmit)}>
-      <div className="flex flex-col gap-3">
+    <form noValidate onSubmit={handleSubmit(onSubmit)}>
+      <div className="flex flex-col gap-1">
         <FormItem>
           <Label htmlFor="email">Електронна пошта</Label>
-          <Input
-            id="email"
-            type="email"
-            {...register('email', { required: 'Вкажіть електронну пошту.' })}
-          />
+          <Input autoComplete="email" id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.' })} />
           <FormError message={errors.email?.message} />
         </FormItem>
-
         <FormItem>
-          <Label htmlFor="password">Пароль</Label>
-          <Input
-            id="password"
-            type="password"
-            {...register('password', { required: 'Введіть пароль.' })}
-          />
+          <div className="flex items-baseline justify-between gap-3">
+            <Label htmlFor="password">Пароль</Label>
+            <Link className="text-sm text-primary underline-offset-4 hover:underline" href={`/forgot-password${allParams}`}>
+              Забули пароль?
+            </Link>
+          </div>
+          <PasswordInput autoComplete="current-password" id="password" {...register('password', { required: 'Введіть пароль.' })} />
           <FormError message={errors.password?.message} />
         </FormItem>
-
-        <div className="text-primary/70 mb-6 prose prose-a:hover:text-primary dark:prose-invert">
-          <p>
-            Забули пароль?{' '}
-            <Link href={`/forgot-password${allParams}`}>Відновити</Link>
-          </p>
-        </div>
       </div>
 
-      {/* The form's message sits in a reserved line above the buttons (the form doesn't move) */}
-      <FormError className="mb-3" message={error} />
-      <div className="flex gap-4 justify-between">
-        <Button asChild variant="outline" size="lg">
-          <Link href={`/create-account${allParams}`} className="grow max-w-[50%]">
-            Створити акаунт
-          </Link>
-        </Button>
-        <Button className="grow" disabled={isLoading} size="lg" type="submit" variant="default">
-          {isLoading ? 'Зачекайте…' : 'Увійти'}
-        </Button>
-      </div>
+      {/* The form's message sits in a reserved line above the button (the form doesn't move) */}
+      <FormError className="mb-2 min-h-10" message={error} />
+      <Button className="relative w-full" disabled={isSubmitting} size="lg" type="submit">
+        <span className={isSubmitting ? 'invisible' : undefined}>Увійти</span>
+        {isSubmitting && <span className="absolute inset-0 grid place-items-center">Входимо…</span>}
+      </Button>
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Немає акаунта?{' '}
+        <Link className="font-medium text-primary underline-offset-4 hover:underline" href={`/create-account${allParams}`}>
+          Зареєструватися
+        </Link>
+      </p>
     </form>
   )
 }

@@ -1,193 +1,137 @@
-// Account details form: edit name/email or change password via the Payload users API (react-hook-form, Auth provider).
+// The buyer's profile in the cabinet (/account), two cards: ProfileForm — name, e-mail and phone-less contacts,
+// saved with «Зберегти зміни» (enabled once something changed); PasswordForm — a new password twice with show /
+// hide, its own «Змінити пароль». Both PATCH /api/users/<id> (cookies) and update the Auth provider; results as
+// toasts; errors in reserved lines (no jumps). react-hook-form, sonner.
 'use client'
 
-import { FormError } from '@/components/forms/FormError'
-import { FormItem } from '@/components/forms/FormItem'
-import { Message } from '@/components/Message'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { User } from '@/payload-types'
-import { useAuth } from '@/providers/Auth'
 import { useRouter } from 'next/navigation'
-import React, { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
-type FormData = {
-  email: string
-  name: User['name']
-  password: string
-  passwordConfirm: string
+import { FormError } from '@/components/forms/FormError'
+import { FormItem } from '@/components/forms/FormItem'
+import { PasswordInput } from '@/components/forms/PasswordInput'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import type { User } from '@/payload-types'
+import { useAuth } from '@/providers/Auth'
+
+async function patchUser(id: User['id'], data: object) {
+  const r = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${id}`, {
+    body: JSON.stringify(data),
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    method: 'PATCH',
+  })
+  return r.ok ? ((await r.json()) as { doc: User }).doc : null
 }
 
-export const AccountForm: React.FC = () => {
-  const { setUser, user } = useAuth()
-  const [changePassword, setChangePassword] = useState(false)
+const card = 'rounded-[var(--radius)] border border-border bg-card p-5 md:p-8'
 
+export function ProfileForm() {
+  const { setUser, user } = useAuth()
+  const router = useRouter()
   const {
-    formState: { errors, isLoading, isSubmitting, isDirty },
+    formState: { errors, isSubmitting, isDirty },
     handleSubmit,
     register,
     reset,
-    watch,
-  } = useForm<FormData>()
+  } = useForm<{ name: string; email: string }>()
 
-  const password = useRef({})
-  password.current = watch('password', '')
-
-  const router = useRouter()
+  useEffect(() => {
+    if (user === null) router.push(`/login?redirect=${encodeURIComponent('/account')}`)
+    if (user) reset({ name: user.name ?? '', email: user.email })
+  }, [user, router, reset])
 
   const onSubmit = useCallback(
-    async (data: FormData) => {
-      if (user) {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users/${user.id}`, {
-          // Make sure to include cookies with fetch
-          body: JSON.stringify(data),
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          method: 'PATCH',
-        })
-
-        if (response.ok) {
-          const json = await response.json()
-          setUser(json.doc)
-          toast.success('Дані акаунта оновлено.')
-          setChangePassword(false)
-          reset({
-            name: json.doc.name,
-            email: json.doc.email,
-            password: '',
-            passwordConfirm: '',
-          })
-        } else {
-          toast.error('Не вдалося оновити дані акаунта.')
-        }
-      }
+    async (data: { name: string; email: string }) => {
+      if (!user) return
+      const doc = await patchUser(user.id, data)
+      if (!doc) return toast.error('Не вдалося зберегти. Можливо, ця пошта вже зайнята.')
+      setUser(doc)
+      reset({ name: doc.name ?? '', email: doc.email })
+      toast.success('Дані збережено')
     },
     [user, setUser, reset],
   )
 
-  useEffect(() => {
-    if (user === null) {
-      router.push(
-        `/login?error=${encodeURIComponent(
-          'Увійдіть, щоб переглянути цю сторінку.',
-        )}&redirect=${encodeURIComponent('/account')}`,
-      )
-    }
+  return (
+    <form className={card} onSubmit={handleSubmit(onSubmit)}>
+      <h2 className="text-lg font-semibold text-heading">Особисті дані</h2>
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">Підставляються в оформлення замовлення, щоб не вводити щоразу.</p>
+      <div className="grid gap-x-5 gap-y-1 md:grid-cols-2">
+        <FormItem>
+          <Label htmlFor="name">Ім’я та прізвище</Label>
+          <Input autoComplete="name" id="name" {...register('name', { required: 'Вкажіть ім’я.' })} />
+          <FormError message={errors.name?.message} />
+        </FormItem>
+        <FormItem>
+          <Label htmlFor="email">Електронна пошта</Label>
+          <Input autoComplete="email" id="email" type="email" {...register('email', { required: 'Вкажіть електронну пошту.' })} />
+          <FormError message={errors.email?.message} />
+        </FormItem>
+      </div>
+      <Button className="mt-3 min-w-44" disabled={isSubmitting || !isDirty} type="submit">
+        {isSubmitting ? 'Зберігаємо…' : 'Зберегти зміни'}
+      </Button>
+    </form>
+  )
+}
 
-    // Once user is loaded, reset form to have default values
-    if (user) {
-      reset({
-        name: user.name,
-        email: user.email,
-        password: '',
-        passwordConfirm: '',
-      })
-    }
-  }, [user, router, reset, changePassword])
+export function PasswordForm() {
+  const { user } = useAuth()
+  const {
+    formState: { errors, isSubmitting },
+    handleSubmit,
+    register,
+    reset,
+    watch,
+  } = useForm<{ password: string; passwordConfirm: string }>({ defaultValues: { password: '', passwordConfirm: '' } })
+  const password = useRef('')
+  password.current = watch('password', '')
+
+  const onSubmit = useCallback(
+    async (data: { password: string; passwordConfirm: string }) => {
+      if (!user) return
+      const doc = await patchUser(user.id, data)
+      if (!doc) return toast.error('Не вдалося змінити пароль.')
+      reset({ password: '', passwordConfirm: '' })
+      toast.success('Пароль змінено')
+    },
+    [user, reset],
+  )
 
   return (
-    <form className="max-w-xl" onSubmit={handleSubmit(onSubmit)}>
-      {!changePassword ? (
-        <Fragment>
-          <div className="prose dark:prose-invert mb-8">
-            <p className="">
-              {'Змініть дані акаунта нижче або '}
-              <Button
-                className="px-0 text-inherit underline hover:cursor-pointer"
-                onClick={() => setChangePassword(!changePassword)}
-                type="button"
-                variant="link"
-              >
-                натисніть тут
-              </Button>
-              {', щоб змінити пароль.'}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-8 mb-8">
-            <FormItem>
-              <Label htmlFor="email" className="mb-2">
-                Електронна пошта
-              </Label>
-              <Input
-                id="email"
-                {...register('email', { required: 'Вкажіть електронну пошту.' })}
-                type="email"
-              />
-              <FormError message={errors.email?.message} />
-            </FormItem>
-
-            <FormItem>
-              <Label htmlFor="name" className="mb-2">
-                {"Ім'я"}
-              </Label>
-              <Input
-                id="name"
-                {...register('name', { required: "Вкажіть ім'я." })}
-                type="text"
-              />
-              <FormError message={errors.name?.message} />
-            </FormItem>
-          </div>
-        </Fragment>
-      ) : (
-        <Fragment>
-          <div className="prose dark:prose-invert mb-8">
-            <p>
-              {'Введіть новий пароль нижче або '}
-              <Button
-                className="px-0 text-inherit underline hover:cursor-pointer"
-                onClick={() => setChangePassword(!changePassword)}
-                type="button"
-                variant="link"
-              >
-                скасуйте
-              </Button>
-              .
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-8 mb-8">
-            <FormItem>
-              <Label htmlFor="password" className="mb-2">
-                Новий пароль
-              </Label>
-              <Input
-                id="password"
-                {...register('password', { required: 'Введіть новий пароль.' })}
-                type="password"
-              />
-              <FormError message={errors.password?.message} />
-            </FormItem>
-
-            <FormItem>
-              <Label htmlFor="passwordConfirm" className="mb-2">
-                Підтвердіть пароль
-              </Label>
-              <Input
-                id="passwordConfirm"
-                {...register('passwordConfirm', {
-                  required: 'Підтвердіть новий пароль.',
-                  validate: (value) => value === password.current || 'Паролі не збігаються',
-                })}
-                type="password"
-              />
-              <FormError message={errors.passwordConfirm?.message} />
-            </FormItem>
-          </div>
-        </Fragment>
-      )}
-      <Button disabled={isLoading || isSubmitting || !isDirty} type="submit" variant="default">
-        {isLoading || isSubmitting
-          ? 'Зачекайте…'
-          : changePassword
-            ? 'Змінити пароль'
-            : 'Зберегти зміни'}
+    <form className={card} onSubmit={handleSubmit(onSubmit)}>
+      <h2 className="text-lg font-semibold text-heading">Пароль</h2>
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">Щонайменше 8 символів. Після зміни ви залишитеся в кабінеті.</p>
+      <div className="grid gap-x-5 gap-y-1 md:grid-cols-2">
+        <FormItem>
+          <Label htmlFor="password">Новий пароль</Label>
+          <PasswordInput
+            autoComplete="new-password"
+            id="password"
+            {...register('password', { required: 'Введіть новий пароль.', minLength: { value: 8, message: 'Щонайменше 8 символів.' } })}
+          />
+          <FormError message={errors.password?.message} />
+        </FormItem>
+        <FormItem>
+          <Label htmlFor="passwordConfirm">Повторіть пароль</Label>
+          <PasswordInput
+            autoComplete="new-password"
+            id="passwordConfirm"
+            {...register('passwordConfirm', {
+              required: 'Повторіть пароль.',
+              validate: (v) => v === password.current || 'Паролі не збігаються',
+            })}
+          />
+          <FormError message={errors.passwordConfirm?.message} />
+        </FormItem>
+      </div>
+      <Button className="mt-3 min-w-44" disabled={isSubmitting} type="submit" variant="outline">
+        {isSubmitting ? 'Змінюємо…' : 'Змінити пароль'}
       </Button>
     </form>
   )

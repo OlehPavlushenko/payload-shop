@@ -1,30 +1,29 @@
-// Find-order page: guest order lookup form, prefilled with the logged-in user's email.
-import type { Metadata } from 'next'
-
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import React from 'react'
-import { FindOrderForm } from '@/components/forms/FindOrderForm'
-import { getPayload } from 'payload'
-import { headers as getHeaders } from 'next/headers.js'
+// Find-order page: a guest looks up an order by e-mail and number (FindOrderForm in AuthShell); the e-mail is
+// prefilled for a signed-in buyer. Uses Payload auth.
 import configPromise from '@payload-config'
+import type { Metadata } from 'next'
+import { headers as getHeaders } from 'next/headers.js'
+import { getPayload } from 'payload'
+import React from 'react'
+
+import { AuthShell } from '@/components/AuthShell'
+import { FindOrderForm } from '@/components/forms/FindOrderForm'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 export default async function FindOrderPage() {
-  const headers = await getHeaders()
   const payload = await getPayload({ config: configPromise })
-  const { user } = await payload.auth({ headers })
+  const { user } = await payload.auth({ headers: await getHeaders() })
 
   return (
-    <div className="container py-16">
+    <AuthShell text="Оформлювали без реєстрації? Вкажіть пошту й номер — надішлемо посилання на замовлення." title="Знайти замовлення">
       <FindOrderForm initialEmail={user?.email} />
-    </div>
+    </AuthShell>
   )
 }
 
 export const metadata: Metadata = {
   description: 'Знайдіть замовлення за електронною поштою та номером.',
-  openGraph: mergeOpenGraph({
-    title: 'Знайти замовлення',
-    url: '/find-order',
-  }),
+  openGraph: mergeOpenGraph({ title: 'Знайти замовлення', url: '/find-order' }),
+  robots: { index: false },
   title: 'Знайти замовлення',
 }

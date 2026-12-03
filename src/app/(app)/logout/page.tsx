@@ -1,4 +1,4 @@
-// Logout page: wraps the client logout view.
+// Logout page: the client logout view (signs out, then the way back to the shop).
 import type { Metadata } from 'next'
 
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -8,9 +8,7 @@ import { LogoutPage } from './LogoutPage'
 
 export default async function Logout() {
   return (
-    <div className="container max-w-lg my-16">
-      <LogoutPage />
-    </div>
+    <LogoutPage />
   )
 }
 

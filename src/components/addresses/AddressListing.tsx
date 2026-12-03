@@ -1,26 +1,24 @@
-// List of the customer's saved addresses (ecommerce plugin useAddresses).
+// The buyer's saved addresses as a grid of cards (AddressItem) with a dashed «Додати адресу» tile at the end; none
+// yet → just the tile with a line on what addresses are for. Client component on the ecommerce plugin's
+// useAddresses; the tile opens CreateAddressModal.
 'use client'
 
-import React from 'react'
 import { useAddresses } from '@payloadcms/plugin-ecommerce/client/react'
+import React from 'react'
+
 import { AddressItem } from '@/components/addresses/AddressItem'
+import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
 
 export const AddressListing: React.FC = () => {
   const { addresses } = useAddresses()
-
-  if (!addresses || addresses.length === 0) {
-    return <p>Збережених адрес поки немає.</p>
-  }
+  const list = addresses ?? []
 
   return (
-    <div>
-      <ul className="flex flex-col gap-8">
-        {addresses.map((address) => (
-          <li key={address.id} className="border-b pb-8 last:border-none">
-            <AddressItem address={address} />
-          </li>
-        ))}
-      </ul>
+    <div className="grid gap-4 sm:grid-cols-2">
+      {list.map((address) => (
+        <AddressItem address={address} key={address.id} />
+      ))}
+      <CreateAddressModal tile tileText={list.length ? 'Ще одна адреса для доставки' : 'Збережіть адресу — при оформленні вона підставиться сама'} />
     </div>
   )
 }

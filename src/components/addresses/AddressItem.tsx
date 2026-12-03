@@ -1,83 +1,57 @@
-// One saved address for display, with an edit button that opens the address modal.
+// One saved address as a card: the name and phone, the address lines, the city and country, and «Редагувати»
+// (opens the address modal); `actions` replaces the default action, `hideActions` drops it. Client component;
+// country names in Ukrainian (Intl.DisplayNames); lucide icon.
 'use client'
 
+import { MapPin } from 'lucide-react'
 import React from 'react'
-import type { Address } from '@/payload-types'
-import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
 
-// Country names in Ukrainian from the stored ISO code.
+import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
+import type { Address } from '@/payload-types'
+
 const countryNames = new Intl.DisplayNames(['uk'], { type: 'region' })
 
 type Props = {
-  address: Partial<Omit<Address, 'country'>> & { country?: string } // Allow address to be partial and entirely optional as this is entirely for display purposes
-  /**
-   * Completely override the default actions
-   */
+  address: Partial<Omit<Address, 'country'>> & { country?: string }
   actions?: React.ReactNode
-  /**
-   * Insert elements before the actions
-   */
   beforeActions?: React.ReactNode
-  /**
-   * Insert elements after the actions
-   */
   afterActions?: React.ReactNode
-  /**
-   * Hide all actions
-   */
   hideActions?: boolean
 }
 
-export const AddressItem: React.FC<Props> = ({
-  address,
-  actions,
-  hideActions = false,
-  beforeActions,
-  afterActions,
-}) => {
-  if (!address) {
-    return null
-  }
+export const AddressItem: React.FC<Props> = ({ address, actions, hideActions = false, beforeActions, afterActions }) => {
+  if (!address) return null
+  const name = [address.firstName, address.lastName].filter(Boolean).join(' ')
+  const place = [address.city, address.state, address.postalCode].filter(Boolean).join(', ')
 
   return (
-    <div className="flex items-center">
-      <div className="grow">
-        <p className="font-medium">
-          {address.title && <span>{address.title} </span>}
-          {address.firstName} {address.lastName}
-        </p>
-        <p>{address.company && <span>{address.company} </span>}</p>
-        <p>{address.phone && <span>{address.phone}</span>}</p>
-        <p>
-          {address.addressLine1}
-          {address.addressLine2 && <>, {address.addressLine2}</>}
-        </p>
-        <p>
-          {address.city}, {address.state} {address.postalCode}
-        </p>
-        <p>{address.country ? (countryNames.of(address.country) ?? address.country) : null}</p>
+    <article className="flex min-h-44 flex-col gap-3 rounded-[var(--radius)] border border-border bg-card p-5">
+      <div className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-primary">
+          <MapPin aria-hidden className="size-5" strokeWidth={1.75} />
+        </span>
+        <div className="min-w-0 text-sm leading-6">
+          <p className="font-semibold text-heading">{name || 'Адреса'}</p>
+          {address.phone && <p className="text-muted-foreground">{address.phone}</p>}
+          <p className="text-foreground">
+            {address.addressLine1}
+            {address.addressLine2 && <>, {address.addressLine2}</>}
+          </p>
+          {place && <p className="text-foreground">{place}</p>}
+          {address.country && <p className="text-muted-foreground">{countryNames.of(address.country) ?? address.country}</p>}
+        </div>
       </div>
-
       {!hideActions && address.id && (
-        <div className="shrink flex flex-col gap-2">
-          {actions ? (
-            actions
-          ) : (
+        <div className="mt-auto flex flex-wrap gap-2">
+          {actions ?? (
             <>
               {beforeActions}
-              {address.id && (
-                <CreateAddressModal
-                  addressID={address.id}
-                  initialData={address}
-                  buttonText={'Редагувати'}
-                  modalTitle={'Редагувати адресу'}
-                />
-              )}
+              <CreateAddressModal addressID={address.id} buttonText="Редагувати" initialData={address} modalTitle="Редагувати адресу" />
               {afterActions}
             </>
           )}
         </div>
       )}
-    </div>
+    </article>
   )
 }

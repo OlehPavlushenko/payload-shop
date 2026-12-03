@@ -1,133 +1,96 @@
-// Sign-up form: creates a customer via the Payload users API, then logs in (react-hook-form, Auth provider).
+// Sign-up form: name, e-mail and a password (show / hide, at least 8 characters), creates a customer via the
+// Payload users API, then logs in and follows the safe redirect (default /orders with «Акаунт створено»). Errors in
+// reserved lines (no jumps); the button keeps its width while it works. react-hook-form, Auth provider.
 'use client'
+
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { getSafeRedirect } from 'payload/shared'
+import React, { useCallback, useState } from 'react'
+import { useForm } from 'react-hook-form'
 
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
+import { PasswordInput } from '@/components/forms/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/providers/Auth'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { getSafeRedirect } from 'payload/shared'
-import React, { useCallback, useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
 
-type FormData = {
-  email: string
-  password: string
-  passwordConfirm: string
-}
+type FormData = { name: string; email: string; password: string }
 
 export const CreateAccountForm: React.FC = () => {
   const searchParams = useSearchParams()
   const allParams = searchParams.toString() ? `?${searchParams.toString()}` : ''
   const { login } = useAuth()
   const router = useRouter()
-  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<null | string>(null)
 
   const {
-    formState: { errors },
+    formState: { errors, isSubmitting },
     handleSubmit,
     register,
-    watch,
   } = useForm<FormData>()
-
-  const password = useRef({})
-  password.current = watch('password', '')
 
   const onSubmit = useCallback(
     async (data: FormData) => {
+      setError(null)
       const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users`, {
-        body: JSON.stringify(data),
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        body: JSON.stringify({ ...data, passwordConfirm: data.password }),
+        headers: { 'Content-Type': 'application/json' },
         method: 'POST',
       })
-
       if (!response.ok) {
-        const message = 'Не вдалося створити акаунт. Можливо, ця пошта вже зареєстрована.'
-        setError(message)
+        setError('Не вдалося створити акаунт. Можливо, ця пошта вже зареєстрована — спробуйте увійти.')
         return
       }
-
-      const redirect = getSafeRedirect({
-        fallbackTo: `/account?success=${encodeURIComponent('Акаунт створено')}`,
-        redirectTo: searchParams.get('redirect') ?? '',
-      })
-
-      const timer = setTimeout(() => {
-        setLoading(true)
-      }, 1000)
-
       try {
-        await login(data)
-        clearTimeout(timer)
-        router.push(redirect)
-      } catch (_) {
-        clearTimeout(timer)
-        setError('Невірна пошта або пароль. Спробуйте ще раз.')
+        await login({ email: data.email, password: data.password })
+        router.push(getSafeRedirect({ fallbackTo: `/orders?success=${encodeURIComponent('Акаунт створено')}`, redirectTo: searchParams.get('redirect') ?? '' }))
+      } catch {
+        setError('Акаунт створено, але увійти не вдалося. Спробуйте на сторінці входу.')
       }
     },
     [login, router, searchParams],
   )
 
   return (
-    <form className="" onSubmit={handleSubmit(onSubmit)}>
-      <div className="flex flex-col gap-3 mb-8">
+    <form noValidate onSubmit={handleSubmit(onSubmit)}>
+      <div className="flex flex-col gap-1">
         <FormItem>
-          <Label htmlFor="email" className="mb-2">
-            Електронна пошта
-          </Label>
-          <Input
-            id="email"
-            {...register('email', { required: 'Вкажіть електронну пошту.' })}
-            type="email"
-          />
+          <Label htmlFor="name">Імʼя</Label>
+          <Input autoComplete="name" id="name" placeholder="Як до вас звертатися" {...register('name', { required: 'Вкажіть імʼя.' })} />
+          <FormError message={errors.name?.message} />
+        </FormItem>
+        <FormItem>
+          <Label htmlFor="email">Електронна пошта</Label>
+          <Input autoComplete="email" id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.' })} />
           <FormError message={errors.email?.message} />
         </FormItem>
-
         <FormItem>
-          <Label htmlFor="password" className="mb-2">
-            Пароль
-          </Label>
-          <Input
+          <Label htmlFor="password">Пароль</Label>
+          <PasswordInput
+            autoComplete="new-password"
             id="password"
-            {...register('password', { required: 'Введіть пароль.' })}
-            type="password"
+            placeholder="Щонайменше 8 символів"
+            {...register('password', { required: 'Придумайте пароль.', minLength: { value: 8, message: 'Щонайменше 8 символів.' } })}
           />
           <FormError message={errors.password?.message} />
         </FormItem>
-
-        <FormItem>
-          <Label htmlFor="passwordConfirm" className="mb-2">
-            Підтвердіть пароль
-          </Label>
-          <Input
-            id="passwordConfirm"
-            {...register('passwordConfirm', {
-              required: 'Підтвердіть пароль.',
-              validate: (value) => value === password.current || 'Паролі не збігаються',
-            })}
-            type="password"
-          />
-          <FormError message={errors.passwordConfirm?.message} />
-        </FormItem>
       </div>
+
       {/* The form's message sits in a reserved line above the button (the form doesn't move) */}
-      <FormError className="-mt-4 mb-3" message={error} />
-      <Button disabled={loading} type="submit" variant="default">
-        {loading ? 'Зачекайте…' : 'Створити акаунт'}
+      <FormError className="mb-2 min-h-10" message={error} />
+      <Button className="relative w-full" disabled={isSubmitting} size="lg" type="submit">
+        <span className={isSubmitting ? 'invisible' : undefined}>Створити акаунт</span>
+        {isSubmitting && <span className="absolute inset-0 grid place-items-center">Створюємо…</span>}
       </Button>
-
-      <div className="prose dark:prose-invert mt-8">
-        <p>
-          {'Вже маєте акаунт? '}
-          <Link href={`/login${allParams}`}>Увійти</Link>
-        </p>
-      </div>
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Вже маєте акаунт?{' '}
+        <Link className="font-medium text-primary underline-offset-4 hover:underline" href={`/login${allParams}`}>
+          Увійти
+        </Link>
+      </p>
     </form>
   )
 }
