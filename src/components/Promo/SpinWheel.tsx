@@ -3,7 +3,7 @@
 // pointer on its right, the form beside it; on phones a bottom sheet with the wheel's top half peeking above the
 // form. Non-modal: the page behind scrolls and clicks; Esc / «Не зараз» / ✕ slide it away (focus goes back).
 // Closed, it folds into a gift button on the left edge (a «1» until first opened, a gentle wiggle now and then,
-// «Крутнути колесо» on hover, a small ✕ hides it for 7 days); after a win the button becomes a chip with the
+// «Крутнути колесо» on hover; «Більше не показувати» in the panel hides it for 7 days); after a win the button becomes a chip with the
 // prize that reopens the result, while the code is still in the cart; after a miss it goes away. Settings in the
 // Promo global (wheel: texts, triggers, `launcher`, segments).
 // The spin: «Крутити» → POST /next/spin decides the prize on the server; the disc (Web Animations) turns ~5 s and
@@ -149,6 +149,11 @@ export function SpinWheel({ settings }: Props) {
       {present && (
         <WheelPanel
           onClose={hide}
+          onDismiss={() => {
+            store.set(HIDDEN_KEY, String(Date.now()))
+            setHiddenAt(Date.now())
+            hide()
+          }}
           onResult={(r) => {
             store.set(WHEEL_CODE_KEY, r.code || '-')
             store.set(PRIZE_KEY, JSON.stringify(r))
@@ -164,10 +169,6 @@ export function SpinWheel({ settings }: Props) {
       {showLauncher && (
         <Launcher
           badge={!opened}
-          onHide={() => {
-            store.set(HIDDEN_KEY, String(Date.now()))
-            setHiddenAt(Date.now())
-          }}
           onOpen={() => setOpen(true)}
           prize={prizeLive ? result : null}
           ref={launcher}
@@ -184,10 +185,11 @@ type PanelProps = {
   result: Result | null
   onResult: (r: Result) => void
   onClose: () => void
+  onDismiss: () => void
 }
 
 const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function WheelPanel(
-  { settings, result, onResult, onClose },
+  { settings, result, onResult, onClose, onDismiss },
   ref,
 ) {
   const segments = settings.segments ?? []
@@ -417,14 +419,25 @@ const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function WheelPa
         </form>
       )}
       {!result && (
-        <button
-          className="mt-1 inline-flex items-center gap-1.5 self-start justify-self-start text-sm text-white/60 underline-offset-4 transition-colors hover:text-white hover:underline"
-          disabled={spinning}
-          onClick={onClose}
-          type="button"
-        >
-          Не зараз — крутну пізніше
-        </button>
+        /* «Later» folds it into the gift button; «never» hides the button too (for 7 days) */
+        <div className="mt-1 flex flex-col items-start gap-1.5 text-sm">
+          <button
+            className="text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline"
+            disabled={spinning}
+            onClick={onClose}
+            type="button"
+          >
+            Не зараз — крутну пізніше
+          </button>
+          <button
+            className="text-[13px] text-white/45 underline-offset-4 transition-colors hover:text-white hover:underline"
+            disabled={spinning}
+            onClick={onDismiss}
+            type="button"
+          >
+            Більше не показувати
+          </button>
+        </div>
       )}
     </div>
   )
@@ -483,11 +496,10 @@ type LauncherProps = {
   badge: boolean
   prize: Result | null
   onOpen: () => void
-  onHide: () => void
 }
 
 const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(function Launcher(
-  { badge, prize, onOpen, onHide },
+  { badge, prize, onOpen },
   ref,
 ) {
   const box = useRef<HTMLDivElement>(null)
@@ -552,14 +564,6 @@ const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(function Lau
           Крутнути колесо
         </span>
       )}
-      <button
-        aria-label="Сховати кнопку на 7 днів"
-        className="absolute -bottom-2 left-1 grid size-5 place-items-center rounded-full bg-card text-heading shadow ring-1 ring-border transition-opacity group-focus-within/l:opacity-100 group-hover/l:opacity-100 [@media(hover:hover)]:opacity-0"
-        onClick={onHide}
-        type="button"
-      >
-        <X className="size-3" strokeWidth={2.4} />
-      </button>
     </div>
   )
 })
