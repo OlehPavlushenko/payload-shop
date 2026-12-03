@@ -15,9 +15,6 @@ export const currenciesConfig: CurrenciesConfig = {
   supportedCurrencies: [UAH],
 }
 
-// The ecommerce plugin names the price field `priceIn${code}`.
-export const PRICE_FIELD = 'priceInUAH' as const
-
 const whole = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 })
 const withKopecks = new Intl.NumberFormat('uk-UA', {
   maximumFractionDigits: 2,

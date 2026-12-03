@@ -197,18 +197,3 @@ export function filtersWhere(s: FilterSelection, brandProductIds: number[], optP
   return and
 }
 
-/** Counts per option over a list of products already narrowed by everything except that group (for the UI). */
-export function facetCounts(
-  products: { form?: string | null; purpose?: string[] | null; features?: string[] | null }[],
-) {
-  const count = (pick: (p: (typeof products)[number]) => string[]) => {
-    const m = new Map<string, number>()
-    for (const p of products) for (const v of pick(p)) m.set(v, (m.get(v) ?? 0) + 1)
-    return m
-  }
-  return {
-    form: count((p) => (p.form ? [p.form] : [])),
-    purpose: count((p) => p.purpose ?? []),
-    features: count((p) => p.features ?? []),
-  }
-}

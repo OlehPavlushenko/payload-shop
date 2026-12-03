@@ -8,7 +8,3 @@ export const FREE_SHIPPING_THRESHOLD = 250000
 /** Kopecks from the global's hryvnias (missing → the default; 0 → never free). */
 export const freeShippingKop = (uah: number | null | undefined) =>
   uah == null ? FREE_SHIPPING_THRESHOLD : Math.max(0, Math.round(uah * 100))
-
-/** Is delivery free? A courier is always paid; 0 = no free delivery. */
-export const isFreeDelivery = (subtotal: number, threshold: number, courier: boolean) =>
-  !courier && threshold > 0 && subtotal >= threshold

@@ -22,7 +22,7 @@ export default async function GiftCardPage() {
           max={gc?.max ?? GIFT_DEFAULTS.max}
           min={gc?.min ?? GIFT_DEFAULTS.min}
           months={gc?.months ?? GIFT_DEFAULTS.months}
-          shop={process.env.SITE_NAME || 'BioHarmony'}
+          shop={process.env.SITE_NAME || 'Магазин'}
         />
       </div>
     </div>

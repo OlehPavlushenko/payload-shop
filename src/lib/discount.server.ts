@@ -1,8 +1,8 @@
 // Discount codes on the server: finds a code that works now (active, within its dates, under its usage limit)
-// and, with «once per customer», whether this buyer (phone or email) already used it on an order. Shared by
+// (the per-buyer «once per customer» check is in the discount engine). Shared by
 // POST /api/discounts/validate (collections/Discounts) and the checkout (lib/checkout/placeOrder). Uses the
 // Payload Local API and lib/discount.
-import type { Payload, Where } from 'payload'
+import type { Payload } from 'payload'
 
 import type { Discount } from '@/payload-types'
 import { normalizeCode } from './discount'
@@ -30,23 +30,6 @@ export async function findActiveDiscount(payload: Payload, input: string): Promi
     return null
   }
   return d
-}
-
-/** Has this phone or email already placed a (not cancelled) order with the code? */
-export async function usedBy(payload: Payload, code: string, phone: string, email: string) {
-  const who: Where[] = [
-    ...(phone ? [{ 'contact.phone': { equals: phone } }] : []),
-    ...(email ? [{ customerEmail: { equals: email } }] : []),
-  ]
-  if (!who.length) return false
-  const { totalDocs } = await payload.count({
-    collection: 'orders',
-    overrideAccess: true,
-    where: {
-      and: [{ 'totals.discountCode': { equals: normalizeCode(code) } }, { status: { not_equals: 'cancelled' } }, { or: who }],
-    },
-  })
-  return totalDocs > 0
 }
 
 export const ruleOf = (d: Discount) => ({

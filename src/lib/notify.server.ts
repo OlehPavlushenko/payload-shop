@@ -20,12 +20,6 @@ export const tg = async (method: string, body: object = {}) => {
 
 export type Chat = { id: number; name: string }
 export type NotifyEvent = 'callback' | 'cardDeclined' | 'newOrder'
-export const EVENT_NAMES: Record<NotifyEvent, string> = {
-  callback: 'Просять передзвонити',
-  cardDeclined: 'Картка не пройшла',
-  newOrder: 'Нове замовлення',
-}
-
 async function settings(payload: Payload) {
   const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
   const n = s.notify ?? {}

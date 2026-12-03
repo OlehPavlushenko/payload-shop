@@ -137,7 +137,6 @@ export const ORDER_STAGES = [
   { value: 'cancelled', label: 'Скасоване', hint: '' },
   { value: 'refunded', label: 'Повернене', hint: '' },
 ] as const
-export type OrderStage = (typeof ORDER_STAGES)[number]['value']
 export const stageLabel = (v?: string | null) => ORDER_STAGES.find((s) => s.value === v)?.label ?? v ?? ''
 
 export const CANCEL_REASONS = [

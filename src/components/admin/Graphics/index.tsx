@@ -17,7 +17,7 @@ export async function ShopLogo() {
   } catch {
     logo = null
   }
-  const name = process.env.SITE_NAME || 'BioHarmony'
+  const name = process.env.SITE_NAME || 'Магазин'
   if (logo?.url) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img alt={name} src={logo.url} style={{ display: 'block', height: 52, width: 'auto', maxWidth: 240 }} />
