@@ -55,7 +55,7 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
         )}
         <div className="grid max-w-[520px] justify-items-start gap-4">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          {heading && <h2 className="text-[30px] leading-[1.1] text-heading md:text-[36px]">{heading}</h2>}
+          {heading && <h2 className="sec-title text-heading">{heading}</h2>}
           <Paragraphs className="space-y-4 text-base leading-6 text-foreground" text={text} />
           {buttonLabel && buttonUrl && (
             <Button asChild className="bg-transparent" variant="outline">

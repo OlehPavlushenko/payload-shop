@@ -58,20 +58,20 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
     <>
       {/* Centred when it fits; scrolls (with snap) when it doesn't. Fixed height: nothing jumps */}
       <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-        <ul aria-label="Сторіс" className="mx-auto flex h-[128px] w-max snap-x snap-mandatory gap-3 py-1 sm:h-[150px] sm:gap-7">
+        <ul aria-label="Сторіс" className="mx-auto flex h-[124px] w-max snap-x snap-mandatory gap-3 py-1 sm:h-[138px] sm:gap-6">
           {stories.map((s, i) => {
             const done = seen.includes(s.id)
             return (
               <li className="shrink-0 snap-start scroll-ml-4" key={s.id}>
                 <button
                   aria-label={`Історія: ${s.title}${done ? ' (переглянуто)' : ''}`}
-                  className="group flex w-[80px] flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-0! focus-visible:ring-offset-0! sm:w-[104px]"
+                  className="group flex w-[80px] flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-0! focus-visible:ring-offset-0! sm:w-[96px]"
                   onClick={() => show(i)}
                   type="button"
                 >
                   <span
                     className={cn(
-                      'relative grid size-[76px] place-items-center rounded-full transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_24px_-12px_rgb(31_51_32/0.45)] group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50 group-active:scale-95 sm:size-[96px]',
+                      'relative grid size-[76px] place-items-center rounded-full transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_24px_-12px_rgb(31_51_32/0.45)] group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50 group-active:scale-95 sm:size-[88px]',
                       done ? 'bg-border p-px' : 'bg-[conic-gradient(from_210deg,#2f6a2a,#4a8a42,#9cc46a,#e2b33d,#e07a3a,#4a8a42,#2f6a2a)] p-[2.5px]',
                     )}
                   >
@@ -81,7 +81,7 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
                         <img
                           alt=""
                           className="size-full scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.26]"
-                          loading="lazy"
+                          loading="eager"
                           src={s.cover}
                         />
                       )}

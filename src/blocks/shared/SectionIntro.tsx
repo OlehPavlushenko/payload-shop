@@ -34,7 +34,7 @@ export function SectionIntro({ eyebrow, heading, text, size = 'h2', align = 'lef
         <h2
           className={cn(
             'text-heading',
-            size === 'h2' ? 'text-[30px] leading-[1.1] md:text-[36px]' : 'text-2xl leading-8',
+            size === 'h2' ? 'sec-title' : 'text-2xl leading-8',
           )}
           id={id}
         >

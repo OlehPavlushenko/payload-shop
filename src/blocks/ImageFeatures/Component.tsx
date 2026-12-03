@@ -23,7 +23,7 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
           {eyebrow && (
             <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">{eyebrow}</p>
           )}
-          {heading && <h2 className="text-3xl leading-[1.1] text-heading md:text-[36px]">{heading}</h2>}
+          {heading && <h2 className="sec-title text-heading">{heading}</h2>}
           {text && <p className="mt-4 text-foreground">{text}</p>}
 
           {!!features?.length && (

@@ -19,9 +19,9 @@ type Props = {
 export function SectionHeading({ heading, linkLabel, href, aside, className }: Props) {
   if (!heading && !aside) return null
   return (
-    <div className={cn('mb-6 flex items-end justify-between gap-4 md:mb-7', className)}>
+    <div className={cn('mb-6 flex items-end justify-between gap-4 md:mb-8', className)}>
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1">
-        {heading && <h2 className="text-2xl leading-8 text-heading">{heading}</h2>}
+        {heading && <h2 className="sec-title text-heading">{heading}</h2>}
         {linkLabel && href && (
           <Link
             className="group inline-flex items-center gap-1 text-sm font-semibold text-heading hover:text-primary"

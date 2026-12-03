@@ -76,7 +76,7 @@ export function ShortVideosClient({ videos, heading, text }: { videos: ShortVide
       <style>{KEYFRAMES}</style>
       <div className="mb-5 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          {heading && <h2 className="text-2xl font-bold text-heading md:text-3xl">{heading}</h2>}
+          {heading && <h2 className="sec-title text-heading">{heading}</h2>}
           {text && <p className="mt-1.5 text-muted-foreground">{text}</p>}
         </div>
         <div className="hidden shrink-0 gap-2 md:flex">

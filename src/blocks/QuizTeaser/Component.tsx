@@ -20,7 +20,7 @@ export const QuizTeaserBlock: React.FC<Props> = async ({ heading, text, buttonLa
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             <Sparkles aria-hidden className="size-4" /> {quiz.title}
           </p>
-          <h2 className="text-[clamp(1.75rem,1.3rem+1.6vw,2.5rem)] leading-tight text-heading">{heading}</h2>
+          <h2 className="sec-title text-heading">{heading}</h2>
           {text && <p className="max-w-[52ch] text-foreground">{text}</p>}
           <div>
             <Link className="inline-flex h-12 items-center gap-2 rounded-[var(--radius)] bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary-hover" href="/quiz">

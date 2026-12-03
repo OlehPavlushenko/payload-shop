@@ -70,6 +70,12 @@
   .sec--flush {
     padding: 0;
   }
+  /* One size for every section heading on the storefront (product rows, intros, FAQ, quiz, videos…):
+     28px on phones up to 40px on wide screens. */
+  .sec-title {
+    font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+    line-height: 1.08;
+  }
   :is(.sec--band, .sec--flush) + .sec:not(.sec--band, .sec--flush),
   .sec:first-child:not(.sec--flush) {
     padding-top: var(--section-gap);

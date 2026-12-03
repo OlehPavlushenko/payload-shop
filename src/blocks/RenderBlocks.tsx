@@ -1,7 +1,8 @@
 // Renders a page's (or a category's) `layout` blocks by blockType. The storefront section blocks (page
 // header, hero slider, trust bar, category tiles, product lists, brands, features, image + text, stats,
 // timeline, promo grid, text, reviews, contact, category list/index, posts, FAQ) get the theme's section
-// rhythm (.sec, or a band with the block's `background`); the template's older blocks get a plain margin.
+// rhythm (.sec, or a band with the block's `background`) and rise into view on scroll (components/Reveal); the
+// template's older blocks get a plain margin.
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { BrandsBlock } from '@/blocks/Brands/Component'
@@ -33,6 +34,7 @@ import { BeforeAfterBlock } from '@/blocks/BeforeAfter/Component'
 import { TimelineBlock } from '@/blocks/Timeline/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
 import { TrustBarBlock } from '@/blocks/TrustBar/Component'
+import { Reveal } from '@/components/Reveal'
 import { toKebabCase } from '@/utilities/toKebabCase'
 
 import { sectionBackgroundClass } from './shared/background'
@@ -84,6 +86,8 @@ type AnyBlock = Page['layout'][0] | NonNullable<Category['layout']>[0]
 function sectionClass(block: AnyBlock): string {
   if (block.blockType === 'heroSlider' || block.blockType === 'trustBar' || block.blockType === 'pageHeader')
     return 'sec sec--flush'
+  // Stories open the page as a compact strip above the hero (like Instagram): a small gap of their own
+  if (block.blockType === 'stories') return 'pt-4 pb-4 md:pt-5 md:pb-5'
   // Image + text on phones: the media sits edge to edge at the top of its section (no gap above).
   const phoneFlush = block.blockType === 'imageText' ? ' max-md:pt-0!' : ''
   const band = 'background' in block ? sectionBackgroundClass(block.background) : null
@@ -112,7 +116,7 @@ export const RenderBlocks: React.FC<{
           if (blockType && blockType in sectionComponents) {
             const Section = sectionComponents[blockType as keyof typeof sectionComponents]
             return (
-              <div
+              <Reveal
                 className={sectionClass(block)}
                 data-section={blockType}
                 id={blockName ? toKebabCase(blockName) : undefined}
@@ -121,7 +125,7 @@ export const RenderBlocks: React.FC<{
                 {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                 {/* @ts-ignore - each component takes its own block type */}
                 <Section {...block} pageTitle={pageTitle} />
-              </div>
+              </Reveal>
             )
           }
 

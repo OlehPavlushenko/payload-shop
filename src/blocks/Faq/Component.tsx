@@ -31,7 +31,7 @@ export const FaqBlock: React.FC<Props> = ({
           {eyebrow && (
             <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">{eyebrow}</p>
           )}
-          {heading && <h2 className="text-3xl leading-[1.1] text-heading md:text-[36px]">{heading}</h2>}
+          {heading && <h2 className="sec-title text-heading">{heading}</h2>}
           {text && <p className={cn('text-muted-foreground', stacked ? 'max-w-[640px]' : 'max-w-md')}>{text}</p>}
           {buttonLabel && buttonUrl && (
             <Button asChild className="bg-transparent" variant="outline">

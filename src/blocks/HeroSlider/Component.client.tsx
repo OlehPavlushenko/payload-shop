@@ -239,7 +239,7 @@ export function HeroSliderClient({
               Desktop: the cards sit over the photo (clipped by its rounded box), each as tall as its text.
               Phone: under the photo in one grid cell (as tall as the longest, so nothing below jumps). */}
           <div className="relative z-20 overflow-hidden px-4 pt-6 lg:pointer-events-none lg:absolute lg:inset-0 lg:rounded-[var(--radius)] lg:px-0 lg:pt-0">
-            <div className="grid lg:h-full lg:items-center lg:pt-14 lg:pl-10">
+            <div className="grid lg:h-full lg:items-center lg:pt-6 lg:pb-20 lg:pl-10">
               {slides.map((slide, i) => {
                 const current = i === selected
                 const under = i === prev && !current
@@ -249,7 +249,7 @@ export function HeroSliderClient({
                     aria-label={`${i + 1} з ${slides.length}`}
                     aria-roledescription="slide"
                     className={cn(
-                      'flex flex-col items-start [grid-area:1/1] lg:w-[440px] lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]',
+                      'flex flex-col items-start [grid-area:1/1] lg:w-[min(560px,44%)] lg:rounded-[calc(var(--radius)+6px)] lg:bg-card lg:p-10 lg:shadow-[0_20px_50px_-20px_rgb(31_51_32/0.35)]',
                       current
                         ? 'z-10 lg:pointer-events-auto'
                         : under
@@ -268,12 +268,12 @@ export function HeroSliderClient({
                         {slide.eyebrow}
                       </p>
                     )}
-                    <h2 className="text-[36px] leading-[1.1] text-heading">{slide.heading}</h2>
+                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading lg:text-[clamp(2.5rem,1.3rem+1.6vw,3.25rem)]">{slide.heading}</h2>
                     {slide.text && (
-                      <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-base">{slide.text}</p>
+                      <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-lg">{slide.text}</p>
                     )}
                     {slide.buttonLabel && slide.buttonUrl && (
-                      <Button asChild className="mt-6 max-lg:h-12 max-lg:px-8 max-lg:text-base">
+                      <Button asChild className="mt-7 h-12 px-8 text-base">
                         <Link href={slide.buttonUrl}>{slide.buttonLabel}</Link>
                       </Button>
                     )}
@@ -306,7 +306,7 @@ export function HeroSliderClient({
                         {slide.eyebrow}
                       </p>
                     )}
-                    <h2 className="text-[36px] leading-[1.1] text-heading">{slide.heading}</h2>
+                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading lg:text-[clamp(2.5rem,1.3rem+1.6vw,3.25rem)]">{slide.heading}</h2>
                     {slide.text && (
                       <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-base">
                         {slide.text}

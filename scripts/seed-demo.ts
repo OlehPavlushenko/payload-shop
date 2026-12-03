@@ -167,7 +167,8 @@ const STORIES = [
       items.push({ title: st.title, caption: st.caption, media, products: [p.id], seconds: 6 })
     }
     const layout = (home.layout ?? []).filter((b) => b.blockType !== 'stories')
-    const at = Math.max(0, layout.findIndex((b) => b.blockType === 'heroSlider') + 1)
+    // Stories open the page above the hero (a compact strip like Instagram)
+    const at = Math.max(0, layout.findIndex((b) => b.blockType === 'heroSlider'))
     layout.splice(at, 0, { blockType: 'stories', items } as never)
     await payload.update({ collection: 'pages', id: home.id, data: { layout, _status: 'published' } as never, overrideAccess: true, context: ctx })
     payload.logger.info(`home stories: ${items.length}`)

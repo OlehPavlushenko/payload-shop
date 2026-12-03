@@ -58,7 +58,7 @@ export const StoriesBlock: React.FC<Props> = async ({ heading, items }) => {
   if (!stories.length) return null
   return (
     <div className="container">
-      {heading && <h2 className="mb-5 text-center text-2xl font-bold text-heading">{heading}</h2>}
+      {heading && <h2 className="sec-title mb-5 text-center text-heading">{heading}</h2>}
       <StoriesClient stories={stories} />
     </div>
   )

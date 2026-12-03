@@ -1,4 +1,4 @@
-// «Сторіс» block config: shoppable stories as circles like Instagram (usually on the home page under the hero).
+// «Сторіс» block config: shoppable stories as circles like Instagram (on the home page as a compact strip above the hero).
 // Each story: a title for the circle, a vertical video (mp4 / webm) or a photo (shown with a slow zoom), and up to
 // two products shown as a chip with the price and «У кошик». Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'

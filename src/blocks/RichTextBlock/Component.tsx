@@ -24,7 +24,7 @@ export const RichTextSection: React.FC<Props> = ({ heading, text, alignment, siz
   return (
     <section className="container">
       <div className={cn('mx-auto grid max-w-[860px] gap-4 [&>div]:max-w-[72ch]', center && 'justify-items-center text-center')}>
-        {heading && <h2 className="text-[30px] leading-[1.1] text-heading md:text-[36px]">{heading}</h2>}
+        {heading && <h2 className="sec-title text-heading">{heading}</h2>}
         {collapse && (text?.length ?? 0) > 280 ? <ReadMore center={center}>{body}</ReadMore> : body}
       </div>
     </section>
