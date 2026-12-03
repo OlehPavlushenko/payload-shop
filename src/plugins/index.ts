@@ -45,7 +45,9 @@ export const plugins: Plugin[] = [
     collections: ['pages', 'products', 'posts'],
     overrides: {
       labels: { singular: 'Переадресація', plural: 'Переадресації' },
-      admin: { description: 'Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту).' },
+      admin: {
+        description: 'Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту).',
+      },
     },
     redirectTypes: ['301', '302'],
   }),
@@ -164,7 +166,11 @@ export const plugins: Plugin[] = [
               name: 'swatch',
               type: 'text',
               label: 'Колір для фільтра',
-              admin: { placeholder: '#1d1d1b', description: 'HEX-колір кружечка у фільтрах. Порожньо — за назвою (Чорний, Білий, Синій…).' },
+              admin: {
+                placeholder: '#1d1d1b',
+                description:
+                  'HEX-колір кружечка (фільтри, сторінка товару, картки). Для змішаних кольорів — два або три через кому: «#8a9ba8,#b7c6d6» (навпіл), «#c0392b,#ffffff,#1d1d1b» (на три частини). Порожньо — за назвою (Чорний, Білий, Синій…).',
+              },
             },
           ],
         }),
@@ -173,7 +179,10 @@ export const plugins: Plugin[] = [
           ...defaultCollection,
           fields: [...defaultCollection.fields, compareAtPriceField(), skuField],
           // A variant back in stock tells the product's «Повідомити в Telegram» watchers (lib/productWatch.server)
-          hooks: { ...defaultCollection.hooks, afterChange: [...(defaultCollection.hooks?.afterChange ?? []), variantWatchHook] },
+          hooks: {
+            ...defaultCollection.hooks,
+            afterChange: [...(defaultCollection.hooks?.afterChange ?? []), variantWatchHook],
+          },
         }),
       },
     },
@@ -181,10 +190,12 @@ export const plugins: Plugin[] = [
   // CSV / JSON export and import from the list views (products, categories, orders, subscribers, discounts),
   // run at once — no jobs queue on a small VPS. Last: products and orders exist only after the ecommerce plugin.
   importExportPlugin({
-    collections: (['products', 'categories', 'orders', 'subscribers', 'discounts'] as const).map((slug) => ({
-      slug,
-      export: { slug, disableJobsQueue: true },
-      import: { slug, disableJobsQueue: true },
-    })),
+    collections: (['products', 'categories', 'orders', 'subscribers', 'discounts'] as const).map(
+      (slug) => ({
+        slug,
+        export: { slug, disableJobsQueue: true },
+        import: { slug, disableJobsQueue: true },
+      }),
+    ),
   }),
 ]

@@ -11,7 +11,7 @@ import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Check } from 'lucide-react'
 import Image from 'next/image'
 
-import { guessSwatch, isColourType } from '@/lib/swatch'
+import { isColourType, swatchBackground } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
 import { useRouter } from 'next/navigation'
 import React from 'react'
@@ -29,7 +29,10 @@ export function VariantSelector({ product }: { product: Product }) {
   const photos = optionPhotos(product.gallery)
   // Variants of this product already in the cart, as their option ids
   const { cart } = useCart()
-  const variants = (product.variants?.docs ?? []).filter((v) => !!v && typeof v === 'object') as { id: number; options?: unknown[] | null }[]
+  const variants = (product.variants?.docs ?? []).filter((v) => !!v && typeof v === 'object') as {
+    id: number
+    options?: unknown[] | null
+  }[]
   const idOf = (x: unknown) => String(x && typeof x === 'object' ? (x as { id: unknown }).id : x)
   const inCart = (cart?.items ?? [])
     .filter((i) => idOf(i.product) === String(product.id) && i.variant)
@@ -39,7 +42,11 @@ export function VariantSelector({ product }: { product: Product }) {
   const chosenIds = groups.map((g) => g.chosen && String(g.chosen.id)).filter(Boolean) as string[]
   // This option with the other chosen options is in the cart
   const inCartWith = (typeOptionIds: string[], optionId: string) =>
-    inCart.some((ids) => ids.includes(optionId) && chosenIds.filter((c) => !typeOptionIds.includes(c)).every((c) => ids.includes(c)))
+    inCart.some(
+      (ids) =>
+        ids.includes(optionId) &&
+        chosenIds.filter((c) => !typeOptionIds.includes(c)).every((c) => ids.includes(c)),
+    )
 
   if (!hasVariants) return null
 
@@ -48,7 +55,7 @@ export function VariantSelector({ product }: { product: Product }) {
       {groups.map(({ type, options, chosen }) => {
         const labelID = `variant-type-${type.id}`
         const swatchOf = (o: { label: string; swatch?: string | null }) =>
-          o.swatch?.trim() || guessSwatch(o.label)
+          swatchBackground(o.swatch, o.label)
         // A colour type whose options all have a colour: circles instead of pills
         // A colour type: circles — the option's own photo when the gallery has one, else its colour
         const colours =
@@ -87,11 +94,24 @@ export function VariantSelector({ product }: { product: Product }) {
                     >
                       {photoFor(photos, option.id) && (
                         // The variant's photo, zoomed on the product
-                        <Image alt="" className="scale-[1.6] object-cover" fill sizes="48px" src={photoFor(photos, option.id)!.url} />
+                        <Image
+                          alt=""
+                          className="scale-[1.6] object-cover"
+                          fill
+                          sizes="48px"
+                          src={photoFor(photos, option.id)!.url}
+                        />
                       )}
                     </span>
-                    {inCartWith(options.map((o) => String(o.option.id)), String(option.id)) && (
-                      <span aria-hidden className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background" title="Уже в кошику">
+                    {inCartWith(
+                      options.map((o) => String(o.option.id)),
+                      String(option.id),
+                    ) && (
+                      <span
+                        aria-hidden
+                        className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background"
+                        title="Уже в кошику"
+                      >
                         <Check className="size-2.5" strokeWidth={3} />
                       </span>
                     )}

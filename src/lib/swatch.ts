@@ -1,5 +1,6 @@
-// Colour swatches for variant options (the filters' circles and the product page's colour picker): the option's
-// own «Колір для фільтра», or a guess from its name (Чорний, Білий, Синій…), and whether a variant type is a colour.
+// Colour swatches for variant options (the filters' pills, the product page, quick view and cards): the option's own
+// «Колір для фільтра» — one colour, or two / three comma-separated for mixed colours (diagonal halves, conic thirds) —
+// or a guess from its name (Чорний, Білий, Синій…), as a CSS background; and whether a variant type is a colour.
 // Plain TypeScript, shared by the server (lib/variantFacets.server) and the browser (components/product).
 
 const COLORS: [RegExp, string][] = [
@@ -21,3 +22,19 @@ export const guessSwatch = (label: string) => COLORS.find(([re]) => re.test(labe
 
 /** A variant type that is a colour (by its name), or a list of options with their own swatches. */
 export const isColourType = (label?: string | null) => /колір|кольор|відтін|color|colour|shade/i.test(label ?? '')
+
+const COLOUR = /^(#[0-9a-f]{3,8}|[a-z]+)$/i
+
+/** The CSS background of a swatch: «#7a9bb5» → that colour, «#8a9ba8,#b7c6d6» → diagonal halves, three colours →
+ * conic thirds; empty or invalid → a colour guessed from the option's name (undefined when there is none). */
+export function swatchBackground(value?: string | null, label?: string | null): string | undefined {
+  const parts = (value ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter((x) => COLOUR.test(x))
+    .slice(0, 3)
+  if (parts.length === 1) return parts[0]
+  if (parts.length === 2) return `linear-gradient(135deg, ${parts[0]} 50%, ${parts[1]} 50%)`
+  if (parts.length === 3) return `conic-gradient(${parts[0]} 0 120deg, ${parts[1]} 0 240deg, ${parts[2]} 0 360deg)`
+  return label ? guessSwatch(label) : undefined
+}

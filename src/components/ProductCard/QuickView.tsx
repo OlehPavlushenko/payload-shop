@@ -21,7 +21,7 @@ import { tiersFor } from '@/lib/quantityBreaks'
 import type { Media, Product, Variant, VariantOption } from '@/payload-types'
 import { useShopVolume } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
-import { guessSwatch, isColourType } from '@/lib/swatch'
+import { isColourType, swatchBackground } from '@/lib/swatch'
 import { optionPhotos, photoFor as photoOf } from '@/components/product/variantPhotos'
 import { Check } from 'lucide-react'
 
@@ -30,7 +30,7 @@ type Opt = VariantOption & { swatch?: string | null }
 type Group = { id: number; label: string; colour: boolean; options: Opt[] }
 const optOf = (o: unknown): Opt | null => (o && typeof o === 'object' ? (o as Opt) : null)
 const typeOf = (o: Opt) => (typeof o.variantType === 'object' && o.variantType ? o.variantType : null)
-const swatchOf = (o: Opt) => o.swatch?.trim() || guessSwatch(o.label)
+const swatchOf = (o: Opt) => swatchBackground(o.swatch, o.label)
 const optionIds = (v: Variant) => (v.options ?? []).map((o) => optOf(o)?.id).filter((x): x is number => !!x)
 
 // The variant types of these variants with their options, in the order they first appear

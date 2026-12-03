@@ -4,7 +4,7 @@
 // фільтра», or a guess from the label: Чорний, Білий, Синій…). Server only; Payload Local API.
 import type { Payload } from 'payload'
 
-import { guessSwatch } from './swatch'
+import { swatchBackground } from './swatch'
 
 export type VariantOpt = { type: string; typeLabel: string; value: string; label: string; swatch?: string }
 
@@ -27,7 +27,7 @@ export async function variantFacets(payload: Payload, productIds: number[]) {
   for (const o of opts) {
     const t = typeof o.variantType === 'object' && o.variantType ? o.variantType : null
     if (!t) continue
-    const swatch = (o as { swatch?: string | null }).swatch?.trim() || guessSwatch(o.label)
+    const swatch = swatchBackground((o as { swatch?: string | null }).swatch, o.label)
     optById.set(o.id, { type: t.name, typeLabel: t.label, value: o.value, label: o.label, ...(swatch ? { swatch } : {}) })
   }
   const used = new Set<number>()
