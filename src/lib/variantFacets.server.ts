@@ -68,3 +68,12 @@ export function variantTypesOf(options: VariantOpt[]) {
   }
   return [...out.values()]
 }
+
+/** Drop the variant types only one product of the scope has (a lone shaker's colours on a page of supplements
+ * looked like a template leftover): a group is worth a filter when at least `min` products differ by it. */
+export function optionsWorthFiltering(byProduct: Map<number, string[]>, options: VariantOpt[], min = 2) {
+  const products = new Map<string, number>()
+  for (const keys of byProduct.values())
+    for (const t of new Set(keys.map((k) => k.slice(0, k.indexOf(':'))))) products.set(t, (products.get(t) ?? 0) + 1)
+  return options.filter((o) => (products.get(o.type) ?? 0) >= min)
+}

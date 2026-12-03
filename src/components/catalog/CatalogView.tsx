@@ -1,13 +1,15 @@
 // The catalogue view like the theme's templates/collection.json, shown by /shop (all products, search ?q=),
 // /catalog/<slug> and /brands/<slug> (a category; params.category = its slug, basePath = the page's own address).
-// - Page header band: breadcrumbs from lib/categoryTree (Головна / Здоров’я / title; brands under «Бренди»), h1, the category's short description.
+// - Compact page header (./CatalogHeader, no band — the filters and products come right under it): breadcrumbs from
+//   lib/categoryTree (Головна / Здоров’я / title; brands under «Бренди»; /shop is just «Головна / Усі товари»), h1, the
+//   category's short description, sub-section chips.
 // - A category's own layout (Categories.layout, e.g. brand pages): its blocks above the «Товари категорії»
 //   marker show above the grid, the rest below; the marker sets the page size and the density toggle.
 // - The grid: «N товарів», sort («Найвідповідніші» = the category's own order, Categories.productOrder), density toggle, ProductCards (4 / 3 / 2 columns), «Завантажити ще» (16 at a
 //   time: ?page=N shows pages 1..N).
 // - Filters (components/filters/ProductFilters, lib/productFilters): a left column on desktop, a bottom sheet on
 //   phones — price slider, stock, on sale, rating, brand (not on a brand's own page), form, purpose and
-//   features; counts come from the category's products (a compact list passed to the browser).
+//   features, variant colours / sizes when 2+ products differ by them; counts come from the category's products (a compact list passed to the browser).
 // - Under it: the SEO text (the category's own + «Спільні блоки» texts, lib/sharedContent.server) collapsed with
 //   «Читати далі», and «Варто знати» on a green band — the category's own questions with the shared FAQ before /
 //   after them (FAQPage JSON-LD); a shop with no shared blocks yet shows the theme's questions on plain pages.
@@ -19,10 +21,10 @@ import { getPayload, type Where } from 'payload'
 import React from 'react'
 
 import { FaqBlock } from '@/blocks/Faq/Component'
-import { PageHeaderBand } from '@/blocks/PageHeader/Component'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { Paragraphs } from '@/blocks/shared/Paragraphs'
 import { ReadMore } from '@/blocks/shared/ReadMore'
+import { CatalogHeader } from '@/components/catalog/CatalogHeader'
 import { CatalogResults } from '@/components/layout/search/CatalogResults'
 import { LoadMore } from '@/components/layout/search/LoadMore'
 import type { FacetProduct } from '@/components/filters/ProductFilters'
@@ -31,7 +33,7 @@ import { ProductCard } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
 import { getCategoryTree } from '@/lib/categoryTree'
 import { brandLogos } from '@/lib/brandLogos.server'
-import { productsWithOptions, variantFacets, variantTypesOf } from '@/lib/variantFacets.server'
+import { optionsWorthFiltering, productsWithOptions, variantFacets, variantTypesOf } from '@/lib/variantFacets.server'
 import { resolveFilterConfig } from '@/lib/filterConfig'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -102,8 +104,9 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
     getCachedGlobal('catalog-filters', 0)(),
   ])
   const brandSlugById = new Map(brandDocs.map((b) => [b.id, b.slug]))
-  // Colours, sizes… of the products' variants in stock (lib/variantFacets)
+  // Colours, sizes… of the products' variants in stock (lib/variantFacets); a type only one product has is no filter
   const variants = await variantFacets(payload, scope.filter((p) => p.enableVariants).map((p) => p.id))
+  const filterOptions = optionsWorthFiltering(variants.byProduct, variants.options)
   const facetProducts: FacetProduct[] = scope.map((p) => ({
     opts: variants.byProduct.get(p.id) ?? [],
     form: p.form ?? null,
@@ -168,7 +171,7 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
     products = { docs: r.docs, totalDocs: r.totalDocs }
   }
 
-  const title = category?.title ?? (q ? `Пошук: «${q}»` : 'Товари')
+  const title = category?.title ?? (q ? `Пошук: «${q}»` : 'Усі товари')
   const linkWith = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams()
     for (const [k, v] of Object.entries(params)) {
@@ -210,9 +213,9 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
   return (
     <>
       <div className="sec sec--flush" data-section="page-header">
-        <PageHeaderBand
-          crumbs={q && !category ? [{ label: 'Товари', href: '/shop' }] : category ? tree.crumbs(category.slug ?? '') : [{ label: 'Категорії', href: '/categories' }]}
+        <CatalogHeader
           chips={category && !q ? tree.subnav(category.slug ?? '') : null}
+          crumbs={q && !category ? [{ label: 'Усі товари', href: '/shop' }] : category ? tree.crumbs(category.slug ?? '').filter((c) => c.href !== '/categories') : []}
           heading={title}
           text={category?.description}
         />
@@ -220,11 +223,12 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
 
       {above.length > 0 && <RenderBlocks blocks={above} />}
 
-      <div className="sec" data-section="catalog">
+      {/* Right under the compact header (no section gap above) unless the category's own blocks stand between */}
+      <div className={above.length ? 'sec' : 'sec pt-0!'} data-section="catalog">
         <div className="container">
           {scope.length > 0 ? (
             <CatalogResults
-              filters={{ products: facetProducts, brands: brandOptions, hideBrand: isBrandPage, config: resolveFilterConfig(filterSetup, variantTypesOf(variants.options)), variantOptions: variants.options }}
+              filters={{ products: facetProducts, brands: brandOptions, hideBrand: isBrandPage, config: resolveFilterConfig(filterSetup, variantTypesOf(filterOptions)), variantOptions: filterOptions }}
               total={total}
               more={
                 shown < total ? (

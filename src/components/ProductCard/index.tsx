@@ -1,13 +1,15 @@
-// Product card for grids and sliders (shop, home product lists, related products): square photo on a soft
-// background with the second photo on hover (gallery rows with a video are skipped: their poster carries the reel's caption), top-left badges — «−N%» on sale (then the price is red with
-// the old one crossed out), else «Хіт продажу» (category `hit-products`), plus «Новинка» (the product's «Новинка» tick,
-// or added within the shop's «Новинка» days; needs isNew / createdAt selected), and the automatic discount's chip
-// («−10%», «2+1»; usePromoBadge, lib/discounts/promoBadges; its full text in the title on hover) — «Залишилось N» at the bottom when 5 or fewer are left, title, price
-// («від …» when variants differ) and a round «+» button (a dark «У кошик» / «Обрати варіант» label beside it on
-// desktop hover; with variants it opens the quick view to pick one, or the product page — «Вітрина: варіанти
-// товарів» in the shop settings; a simple product in the cart turns it into «− У кошику: N +»; a product with variants just added
-// elsewhere shows ✓ for 3 seconds, and while any of its variants is in the cart the «+» carries a count badge and reads
-// «У кошику: N — обрати ще»). Top-right: the wishlist heart and, on desktop hover, the
+// Product card for grids and sliders (shop, home product lists, related products) — quiet, like Dawn / Glossier
+// listings: square photo with the second photo on hover (gallery rows with a video are skipped: their poster carries
+// the reel's caption); ONE status badge top-left by priority «−N%» (sale; the price is red with the old one crossed
+// out) → «Новинка» (the product's tick or added within the shop's «Новинка» days; needs isNew / createdAt) →
+// «Залишилось N» (5 or fewer), plus the automatic discount's chip («−10%», «2+1»; usePromoBadge) as the only second
+// one; sold out: the photo dimmed and «Немає в наявності» under the price. Title 14–15 px medium, price semibold.
+// Quick add: a white round «+» with a dark icon — on desktops it appears on hover / focus, on phones it is always
+// there (32 px); a dark «У кошик» / «Обрати варіант» label beside it on desktop hover; with variants it opens the
+// quick view to pick one, or the product page («Вітрина: варіанти товарів» in the shop settings); a simple product
+// in the cart turns it into a white «− У кошику: N +» pill (always shown); a product with variants just added
+// elsewhere shows ✓ for 3 seconds, and while any of its variants is in the cart the button stays shown with ✓ and a
+// count badge and reads «У кошику: N — обрати ще». Top-right: the wishlist heart and, on desktop hover, the
 // eye for «Швидкий перегляд» (./QuickView, loaded when first opened). Without variants «+» adds to the cart right
 // away (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
 // Under the price: «Купили N разів за тиждень» from real orders (components/social/SocialProof).
@@ -17,7 +19,7 @@
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { Check, Eye, Minus, Plus } from 'lucide-react'
+import { Check, Eye, Minus, Plus, Star } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -28,10 +30,9 @@ import { announceCartAdd, CART_ADDED_EVENT, type CartAdded } from '@/components/
 import { PriceTag } from '@/components/product/PriceTag'
 import { SocialProofLine } from '@/components/social/SocialProof'
 import { CompareCardToggle } from '@/components/compare/CompareCardToggle'
-import { Stars } from '@/components/reviews/Stars'
 import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
-import type { Category, Media, Product } from '@/payload-types'
+import type { Media, Product } from '@/payload-types'
 import { useNewDays, usePromoBadge, useVariantDisplay } from '@/providers/ShopSettings'
 import { promoPrice } from '@/lib/discounts/promoBadges'
 import { swatchBackground } from '@/lib/swatch'
@@ -78,9 +79,6 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const [first, second] = images
   const swatches = product.enableVariants ? optionPhotos(product.gallery).filter((p) => p.label) : []
   const href = `/products/${product.slug}`
-  const bestseller = (product.categories ?? []).some(
-    (c) => typeof c === 'object' && (c as Category).slug === BESTSELLER_CATEGORY,
-  )
   const soldOut = !product.enableVariants && (product.inventory ?? 0) <= 0
   const price = product.priceInUAH
   const compareAt = product.enableVariants ? null : product.compareAtPriceInUAH
@@ -90,6 +88,15 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const promoted = promoPrice(promo, price)
   const isNew = !!product.isNew || (!!newDays && !!product.createdAt && Date.now() - Date.parse(product.createdAt) < newDays * 86400_000)
   const left = !product.enableVariants && !soldOut && (product.inventory ?? 0) <= 5 ? (product.inventory ?? 0) : 0
+  // One status badge, by priority: sale → new → few left (the automatic discount's chip may stand under it)
+  const status =
+    percent > 0
+      ? { label: `−${percent}%`, className: 'bg-sale text-white' }
+      : isNew
+        ? { label: 'Новинка', className: 'bg-heading text-background' }
+        : left > 0
+          ? { label: `Залишилось ${left}`, className: 'bg-card text-sale shadow-sm' }
+          : null
 
   // A simple product already in the cart: its line (the «+» becomes «− У кошику: N +»)
   const line = product.enableVariants
@@ -106,7 +113,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
     variantsInCart > 0 ? (
       <span
         aria-hidden
-        className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-card px-1 text-[11px] font-bold text-heading tabular-nums shadow ring-2 ring-primary"
+        className="absolute -top-1.5 -right-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-card px-1 text-[10px] font-bold text-heading tabular-nums shadow ring-2 ring-heading"
       >
         {variantsInCart}
       </span>
@@ -165,7 +172,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
         {quick && <QuickView onClose={() => setQuick(false)} open={quick} productId={product.id} />}
         <Link
           aria-label={product.title}
-          className="relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-secondary"
+          className="relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted"
           href={href}
         >
           {first && (
@@ -194,29 +201,21 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
           {preview && (
             <Image alt="" aria-hidden className="object-cover" fill sizes={sizes ?? '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw'} src={preview} />
           )}
-          <span className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
-            {percent > 0 ? (
-              <span className="rounded-[8px] bg-primary px-2 py-1 text-xs font-bold text-primary-foreground shadow-sm">−{percent}%</span>
-            ) : (
-              bestseller && <span className="rounded-[8px] bg-card px-2 py-1 text-xs font-semibold text-heading shadow-sm">Хіт продажу</span>
-            )}
-            {promo && (
-              <span className="rounded-[8px] bg-sale px-2 py-1 text-xs font-bold text-white shadow-sm" title={promo.text}>
-                {promo.short}
-              </span>
-            )}
-            {isNew && <span className="rounded-[8px] bg-heading px-2 py-1 text-xs font-semibold text-background shadow-sm">Новинка</span>}
-          </span>
-          {left > 0 && (
-            <span className="absolute bottom-3 left-3 rounded-[8px] bg-card/90 px-2 py-1 text-xs font-semibold text-sale">
-              Залишилось {left}
+          {(status || promo) && (
+            <span className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1 md:top-3 md:left-3">
+              {status && (
+                <span className={cn('rounded-[6px] px-1.5 py-0.5 text-[11px] leading-4 font-semibold md:px-2 md:text-xs', status.className)}>
+                  {status.label}
+                </span>
+              )}
+              {promo && (
+                <span className="rounded-[6px] bg-sale px-1.5 py-0.5 text-[11px] leading-4 font-semibold text-white md:px-2 md:text-xs" title={promo.text}>
+                  {promo.short}
+                </span>
+              )}
             </span>
           )}
-          {soldOut && (
-            <span className="absolute bottom-3 left-3 rounded-[8px] bg-card/90 px-2 py-1 text-xs font-semibold text-muted-foreground">
-              Немає в наявності
-            </span>
-          )}
+          {soldOut && <span aria-hidden className="absolute inset-0 bg-background/45" />}
         </Link>
 
         {!soldOut &&
@@ -225,67 +224,68 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
               // The shop's choice: pick the variant in the quick view window and add from there
               <button
                 aria-label={`Обрати варіант: ${product.title}${variantsInCart ? ` (у кошику: ${variantsInCart})` : ''}`}
-                className="group/add absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover"
+                className={cn(ROUND, justAdded || variantsInCart > 0 ? IN_CART : REVEAL)}
                 onClick={() => setQuick(true)}
                 type="button"
               >
-                {justAdded || variantsInCart > 0 ? <Check className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" />}
+                {justAdded || variantsInCart > 0 ? <Check className={ICON} strokeWidth={2.4} /> : <Plus className={ICON} strokeWidth={2} />}
                 {inCartBadge}
                 <Tip text={variantTip('Обрати варіант')} />
               </button>
             ) : (
               <Link
                 aria-label={`Детальніше: ${product.title}${variantsInCart ? ` (у кошику: ${variantsInCart})` : ''}`}
-                className="group/add absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover"
+                className={cn(ROUND, justAdded || variantsInCart > 0 ? IN_CART : REVEAL)}
                 href={href}
               >
-                {justAdded || variantsInCart > 0 ? <Check className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" />}
+                {justAdded || variantsInCart > 0 ? <Check className={ICON} strokeWidth={2.4} /> : <Plus className={ICON} strokeWidth={2} />}
                 {inCartBadge}
                 <Tip text={variantTip('Детальніше')} />
               </Link>
             )
           ) : line?.id ? (
             // In the cart: a stepper growing to the left from the same corner (nothing else moves)
-            <div className="absolute right-3 bottom-3 flex h-11 items-center gap-0.5 rounded-full bg-primary pr-1 pl-1 text-primary-foreground shadow-md">
+            <div className="absolute right-2.5 bottom-2.5 flex h-8 items-center gap-0.5 rounded-full bg-card px-0.5 text-heading shadow-[0_2px_10px_rgb(0_0_0/0.14)] md:right-3 md:bottom-3 md:h-9">
               <button
                 aria-label={`Зменшити: ${product.title}`}
-                className="grid size-9 place-items-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-60"
+                className="grid size-7 place-items-center rounded-full transition-colors hover:bg-muted disabled:opacity-60 md:size-8"
                 disabled={isLoading}
                 onClick={() => ((line.quantity ?? 0) <= 1 ? removeItem(line.id!) : decrementItem(line.id!))}
                 type="button"
               >
-                <Minus className="size-4" />
+                <Minus className="size-3.5 md:size-4" />
               </button>
-              <span aria-live="polite" className="px-1 text-sm font-semibold whitespace-nowrap tabular-nums">
-                У кошику: {line.quantity}
+              <span aria-live="polite" className="px-0.5 text-[13px] font-semibold whitespace-nowrap tabular-nums md:text-sm">
+                <span className="max-sm:sr-only">У кошику: </span>
+                {line.quantity}
               </span>
               <button
                 aria-label={`Збільшити: ${product.title}`}
-                className="grid size-9 place-items-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-60"
+                className="grid size-7 place-items-center rounded-full transition-colors hover:bg-muted disabled:opacity-60 md:size-8"
                 disabled={isLoading || (line.quantity ?? 0) >= (product.inventory ?? 0)}
                 onClick={() => incrementItem(line.id!)}
                 type="button"
               >
-                <Plus className="size-4" />
+                <Plus className="size-3.5 md:size-4" />
               </button>
             </div>
           ) : (
             <button
               aria-label={`Додати в кошик: ${product.title}`}
-              className="group/add absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover disabled:opacity-70"
+              className={cn(ROUND, REVEAL, 'disabled:opacity-70', adding && 'opacity-100!')}
               disabled={adding || isLoading}
               onClick={quickAdd}
               type="button"
             >
-              <Plus className={cn('size-5 transition-transform', adding && 'rotate-90')} />
+              <Plus className={cn(ICON, 'transition-transform', adding && 'rotate-90')} strokeWidth={2} />
               <Tip text="У кошик" />
             </button>
           ))}
       </div>
 
-      <div className="flex flex-col gap-1 pt-3">
-        <h3 className="line-clamp-2 font-sans text-[15px] leading-5 font-semibold tracking-normal text-heading">
-          <Link className="hover:text-primary" href={href}>
+      <div className="flex flex-col gap-1 pt-2.5 md:pt-3">
+        <h3 className="line-clamp-2 font-sans text-sm leading-5 font-medium tracking-normal text-foreground md:text-[15px]">
+          <Link className="text-heading/90 transition-colors hover:text-primary" href={href}>
             {product.title}
           </Link>
         </h3>
@@ -295,8 +295,20 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
           price={promoted ?? price}
           size="md"
         />
+        {soldOut && <p className="text-[13px] text-muted-foreground">Немає в наявності</p>}
+        {/* The rating, quiet: one star, the average and the count */}
+        {!!product.ratingCount && !!product.ratingAvg && (
+          <p
+            aria-label={`Оцінка ${product.ratingAvg.toLocaleString('uk-UA')} з 5, відгуків: ${product.ratingCount}`}
+            className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums"
+          >
+            <Star aria-hidden className="size-3 fill-amber-400 text-amber-400" />
+            {product.ratingAvg.toLocaleString('uk-UA', { maximumFractionDigits: 1 })}
+            <span className="text-muted-foreground/70">({product.ratingCount})</span>
+          </p>
+        )}
         {swatches.length > 1 && (
-          <ul aria-label="Кольори" className="mt-1 flex items-center gap-1.5" onMouseLeave={() => setPreview(null)}>
+          <ul aria-label="Кольори" className="mt-1 flex items-center gap-1" onMouseLeave={() => setPreview(null)}>
             {swatches.slice(0, 5).map((sw) => (
               <li className="group/sw relative" key={sw.optionId}>
                 {/* The colour's name above it on hover / focus (the browser's title tooltip looked out of place) */}
@@ -309,7 +321,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
                 </span>
                 <Link
                   aria-label={`${product.title}: ${sw.label}`}
-                  className="relative block size-7 overflow-hidden rounded-full border border-border bg-secondary ring-offset-2 ring-offset-background transition-shadow hover:ring-2 hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-primary"
+                  className="relative block size-[22px] overflow-hidden rounded-full border border-border bg-secondary ring-offset-2 ring-offset-background transition-shadow hover:ring-2 hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-primary"
                   href={`${href}?option=${sw.optionId}`}
                   onFocus={() => setPreview(sw.url)}
                   onMouseEnter={() => setPreview(sw.url)}
@@ -330,6 +342,16 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
     </article>
   )
 }
+
+// The round quick-add button: white with a dark icon (32 px on phones, 36 px from md)
+const ROUND =
+  'group/add absolute right-2.5 bottom-2.5 flex size-8 items-center justify-center rounded-full shadow-[0_2px_10px_rgb(0_0_0/0.14)] transition-[opacity,translate,background-color,color] duration-200 md:right-3 md:bottom-3 md:size-9'
+// Idle: white; on desktops (a mouse) hidden until the card is hovered or the button focused, always shown on phones
+const REVEAL =
+  'bg-card text-heading hover:bg-heading hover:text-background [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:translate-y-0! focus-visible:opacity-100!'
+// In the cart (variants): dark, always shown
+const IN_CART = 'bg-heading text-background hover:bg-primary'
+const ICON = 'size-4 md:size-[18px]'
 
 // A small dark label left of the round button, on desktop hover / keyboard focus
 function Tip({ text }: { text: string }) {
