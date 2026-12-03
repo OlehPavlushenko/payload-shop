@@ -2,10 +2,11 @@
 // the photo on phones; autoplay with a pause button (off for prefers-reduced-motion, paused on hover/focus),
 // dots and arrows, ←/→ keys. Two effects (block setting):
 // - «fade» (default): the photos and the text move separately. Photos dissolve — the new one fades in OVER the
-//   previous one, which stays fully visible until it's covered (no dim flash), with a gentle zoom-out. The caption
-//   card stays in place and its text slides like a carousel: the old text leaves to one side, the new one comes in
-//   from the other (the direction follows the arrow / dot; Web Animations API, nothing in the CSS build).
-//   All captions share one grid cell, so the card is as tall as the longest one and nothing jumps. Swipe on touch.
+//   previous one, which stays fully visible until it's covered (no dim flash), with a gentle zoom-out. Each slide
+//   has its own caption card, and the whole card slides like a carousel: the new card pushes the old one out past
+//   the photo's edge, both moving together without overlapping (the direction follows the arrow / dot; Web
+//   Animations API, nothing in the CSS build). On desktop each card is as tall as its text; on phones the captions share one grid cell under the
+//   photo, so the block is as tall as the longest one and nothing below jumps. Swipe on touch.
 // - «slide»: the embla carousel sideways.
 // Fixed aspect boxes per breakpoint; a desktop and an optional phone image via <picture> (next/image
 // getImageProps). Uses embla-carousel-react and lucide-react.
@@ -95,15 +96,15 @@ export function HeroSliderClient({
         else api?.scrollTo(to)
         return
       }
+      const cur = selected
+      const next =
+        to === 'next' ? (cur + 1) % slides.length : to === 'prev' ? (cur - 1 + slides.length) % slides.length : to
+      if (next === cur) return
       setMoved(true)
-      setSelected((cur) => {
-        const next =
-          to === 'next' ? (cur + 1) % slides.length : to === 'prev' ? (cur - 1 + slides.length) % slides.length : to
-        setDir(to === 'prev' || (typeof to === 'number' && to < cur) ? -1 : 1)
-        return next
-      })
+      setDir(to === 'prev' || (typeof to === 'number' && to < cur) ? -1 : 1)
+      setSelected(next)
     },
-    [api, fade, slides.length],
+    [api, fade, selected, slides.length],
   )
   const touchX = React.useRef<number | null>(null)
   // The caption text slides: the old one leaves to one side, the new one comes in from the other
@@ -113,23 +114,32 @@ export function HeroSliderClient({
     const from = lastCaption.current
     lastCaption.current = selected
     if (!fade || !moved || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const dx = dir * 80
     const out = captions.current[from]
     const inn = captions.current[selected]
+    if (!inn) return
+    // Like a carousel: the new card pushes the old one out past the photo's edge (both move together, no overlap)
+    const dx = dir * (inn.offsetLeft + inn.offsetWidth + 24)
+    const timing = { duration: 760, easing: 'cubic-bezier(0.65, 0, 0.25, 1)' }
     if (out && out !== inn) {
       out.getAnimations().forEach((a) => a.cancel())
       out.animate(
-        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dx}px)` }],
-        { duration: 280, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+        [
+          { opacity: 1, transform: 'none' },
+          { opacity: 1, offset: 0.5 },
+          { opacity: 0, transform: `translateX(${-dx}px)` },
+        ],
+        { ...timing, fill: 'forwards' },
       )
     }
-    if (inn) {
-      inn.getAnimations().forEach((a) => a.cancel())
-      inn.animate(
-        [{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }],
-        { duration: 600, delay: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
-      )
-    }
+    inn.getAnimations().forEach((a) => a.cancel())
+    inn.animate(
+      [
+        { opacity: 0, transform: `translateX(${dx}px)` },
+        { opacity: 1, offset: 0.35 },
+        { opacity: 1, transform: 'none' },
+      ],
+      { ...timing, fill: 'backwards' },
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per move
   }, [selected])
   const [playing, setPlaying] = React.useState(autoplay > 0)
@@ -225,9 +235,11 @@ export function HeroSliderClient({
             })}
           </div>
 
-          {/* Caption: one card that stays; its text slides in from the side the buyer moves to */}
-          <div className="relative z-20 px-4 pt-6 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:left-10 lg:flex lg:items-center lg:px-0 lg:pt-14 lg:pb-0">
-            <div className="grid overflow-hidden lg:pointer-events-auto lg:w-[440px] lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]">
+          {/* Captions: each slide has its own card; the whole card slides in from the side the buyer moves to.
+              Desktop: the cards sit over the photo (clipped by its rounded box), each as tall as its text.
+              Phone: under the photo in one grid cell (as tall as the longest, so nothing below jumps). */}
+          <div className="relative z-20 overflow-hidden px-4 pt-6 lg:pointer-events-none lg:absolute lg:inset-0 lg:rounded-[var(--radius)] lg:px-0 lg:pt-0">
+            <div className="grid lg:h-full lg:items-center lg:pt-14 lg:pl-10">
               {slides.map((slide, i) => {
                 const current = i === selected
                 const under = i === prev && !current
@@ -237,8 +249,12 @@ export function HeroSliderClient({
                     aria-label={`${i + 1} з ${slides.length}`}
                     aria-roledescription="slide"
                     className={cn(
-                      '[grid-area:1/1]',
-                      current ? 'z-10' : under ? 'pointer-events-none' : 'pointer-events-none invisible opacity-0',
+                      'flex flex-col items-start [grid-area:1/1] lg:w-[440px] lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]',
+                      current
+                        ? 'z-10 lg:pointer-events-auto'
+                        : under
+                          ? 'pointer-events-none'
+                          : 'pointer-events-none invisible opacity-0',
                     )}
                     inert={!current}
                     key={slide.id}
@@ -257,7 +273,7 @@ export function HeroSliderClient({
                       <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-base">{slide.text}</p>
                     )}
                     {slide.buttonLabel && slide.buttonUrl && (
-                      <Button asChild className="mt-6 self-start justify-self-start max-lg:h-12 max-lg:px-8 max-lg:text-base">
+                      <Button asChild className="mt-6 max-lg:h-12 max-lg:px-8 max-lg:text-base">
                         <Link href={slide.buttonUrl}>{slide.buttonLabel}</Link>
                       </Button>
                     )}
