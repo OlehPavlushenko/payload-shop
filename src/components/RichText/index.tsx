@@ -1,3 +1,5 @@
+// Rich text (Lexical) renderer for pages and posts, with the site's blocks inside text (banner, code, media,
+// call to action). Uses @payloadcms/richtext-lexical/react.
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical'
 import { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'

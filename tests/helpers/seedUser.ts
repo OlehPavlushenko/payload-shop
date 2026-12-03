@@ -1,3 +1,4 @@
+// Test helper: creates and removes the admin test user with the Payload Local API.
 import { getPayload } from 'payload'
 import config from '../../src/payload.config.js'
 

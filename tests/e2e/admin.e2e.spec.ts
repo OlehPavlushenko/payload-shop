@@ -1,3 +1,4 @@
+// Template e2e tests of the admin (Playwright): log in, dashboard, list and edit views. Uses ../helpers.
 import { test, expect, Page } from '@playwright/test'
 import { login } from '../helpers/login'
 import { seedTestUser, cleanupTestUser, testUser } from '../helpers/seedUser'

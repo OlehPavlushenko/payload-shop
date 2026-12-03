@@ -1,3 +1,5 @@
+// Template e2e tests of the storefront (Playwright, from the ecommerce template: English UI and Stripe steps,
+// out of date with the Ukrainian checkout).
 import path from 'path'
 import { test, expect, Page } from '@playwright/test'
 import { fileURLToPath } from 'url'

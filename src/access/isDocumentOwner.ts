@@ -1,3 +1,5 @@
+// Access rule for buyers' own documents (carts, addresses, orders): admins see all, a signed-in buyer only the
+// ones whose `customer` is them, guests nothing. Uses access/utilities checkRole.
 import type { Access } from 'payload'
 
 import { checkRole } from '@/access/utilities'

@@ -1,3 +1,4 @@
+// Picks the page's hero component by its type (high / medium / low impact; none renders nothing).
 import React from 'react'
 
 import type { Page } from '@/payload-types'

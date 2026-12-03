@@ -1,3 +1,4 @@
+// Playwright config for the e2e tests (tests/e2e) against the dev server on localhost:3000.
 import { defineConfig, devices } from '@playwright/test'
 
 /**

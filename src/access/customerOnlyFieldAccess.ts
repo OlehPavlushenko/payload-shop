@@ -1,3 +1,4 @@
+// Field access rule: only users with the «customer» role. Uses access/utilities checkRole.
 import type { FieldAccess } from 'payload'
 
 import { checkRole } from '@/access/utilities'

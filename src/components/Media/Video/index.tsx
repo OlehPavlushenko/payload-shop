@@ -1,3 +1,4 @@
+// Media video: an autoplaying, muted, looping <video> for an uploaded Media document; props from ../types.
 'use client'
 
 import { cn } from '@/utilities/cn'

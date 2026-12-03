@@ -1,3 +1,5 @@
+// Site theme context (light / dark): the saved choice or the system preference, set as data-theme on <html>.
+// Uses ./shared and utilities/canUseDOM.
 'use client'
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'

@@ -1,3 +1,5 @@
+// Media image: next/image for an uploaded Media document (or a static / URL src) with sizes from the site's
+// breakpoints (cssVariables); props from ../types.
 'use client'
 
 import type { StaticImageData } from 'next/image'

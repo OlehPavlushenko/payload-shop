@@ -1,3 +1,5 @@
+// The site's own URL: getServerSideURL (NEXT_PUBLIC_SERVER_URL, else localhost:3000) and getClientSideURL (the
+// page's origin in the browser). Uses ./canUseDOM.
 import { canUseDOM } from './canUseDOM'
 
 export const getServerSideURL = () => {

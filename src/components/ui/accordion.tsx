@@ -1,3 +1,4 @@
+// UI accordion (shadcn style): Accordion, AccordionItem, AccordionTrigger, AccordionContent. Uses @radix-ui/react-accordion.
 'use client'
 
 import * as React from 'react'

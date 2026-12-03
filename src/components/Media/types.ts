@@ -1,3 +1,4 @@
+// Props shared by components/Media (Image, Video): the resource (Media document or URL) and sizing options.
 import type { StaticImageData } from 'next/image'
 import type { ElementType, Ref } from 'react'
 

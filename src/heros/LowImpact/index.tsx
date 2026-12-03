@@ -1,3 +1,4 @@
+// Page hero «low impact»: just the rich text (or children) in the container. Uses components/RichText.
 import React from 'react'
 
 import type { Page } from '@/payload-types'

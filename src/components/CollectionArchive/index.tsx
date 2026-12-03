@@ -1,3 +1,4 @@
+// Template grid of products for the archive block (blocks/ArchiveBlock): a 4/8/12-column grid. Uses utilities/cn.
 import { cn } from '@/utilities/cn'
 import React from 'react'
 

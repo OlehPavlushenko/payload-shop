@@ -1,3 +1,4 @@
+// UI text input (shadcn style) with focus and aria-invalid states. Uses utilities/cn.
 import * as React from 'react'
 
 import { cn } from '@/utilities/cn'

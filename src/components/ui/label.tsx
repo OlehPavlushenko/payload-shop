@@ -1,3 +1,4 @@
+// UI form label (shadcn style). Uses @radix-ui/react-label.
 'use client'
 
 import * as React from 'react'

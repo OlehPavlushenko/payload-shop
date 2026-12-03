@@ -1,3 +1,4 @@
+// Access rule: the request's user is an admin. Uses access/utilities checkRole.
 import type { Access } from 'payload'
 
 import { checkRole } from '@/access/utilities'

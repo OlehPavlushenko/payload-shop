@@ -1,3 +1,5 @@
+// Tailwind config loaded by globals.css (@config): content paths, dark mode by data-theme, theme
+// extensions, typography and a few custom utilities.
 const plugin = require('tailwindcss/plugin')
 /** @type {import('tailwindcss').Config} */
 export default {

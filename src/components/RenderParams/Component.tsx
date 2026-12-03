@@ -1,3 +1,5 @@
+// Shows ?error / ?warning / ?success / ?message from the URL as a message (account pages after a redirect).
+// Uses next/navigation and components/Message.
 'use client'
 
 import { useSearchParams } from 'next/navigation'

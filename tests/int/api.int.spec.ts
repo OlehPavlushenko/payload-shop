@@ -1,3 +1,4 @@
+// Integration test (vitest): the Payload Local API answers (fetches users).
 import { getPayload, Payload } from 'payload'
 import config from '@/payload.config'
 

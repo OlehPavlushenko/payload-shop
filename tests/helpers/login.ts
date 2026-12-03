@@ -1,3 +1,4 @@
+// Test helper: logs into the admin with Playwright.
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 

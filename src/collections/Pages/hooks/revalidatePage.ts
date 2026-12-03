@@ -1,3 +1,5 @@
+// Pages hooks: after a page is published, changed or deleted, its path (/ for «home») is revalidated so the
+// storefront shows it at once (skipped when the context sets disableRevalidate). Uses next/cache.
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
 
 import { revalidatePath } from 'next/cache'

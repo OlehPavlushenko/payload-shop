@@ -1,3 +1,4 @@
+// Header theme context: a page (e.g. a high-impact hero) can ask for a light or dark header.
 'use client'
 
 import type { Theme } from '@/providers/Theme/types'

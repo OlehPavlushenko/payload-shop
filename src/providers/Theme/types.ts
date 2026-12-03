@@ -1,3 +1,4 @@
+// Theme types: Theme (light / dark), the context shape and a check for a stored value.
 export type Theme = 'dark' | 'light'
 
 export interface ThemeContextType {

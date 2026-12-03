@@ -1,3 +1,4 @@
+// The title + price label laid over a product tile (./tile). Uses components/Price.
 import clsx from 'clsx'
 import React from 'react'
 

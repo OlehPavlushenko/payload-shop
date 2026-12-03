@@ -1,3 +1,4 @@
+// UI select (shadcn style): Select, trigger, content, items, groups. Uses @radix-ui/react-select and lucide-react.
 'use client'
 
 import * as React from 'react'

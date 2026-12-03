@@ -1,3 +1,5 @@
+// Page hero «high impact»: a full-width photo with the text and links over it (asks for a dark header).
+// Uses components/Media, RichText, Link and providers/HeaderTheme.
 'use client'
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import React, { useEffect } from 'react'

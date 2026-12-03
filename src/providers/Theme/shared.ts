@@ -1,3 +1,4 @@
+// Theme helpers: the localStorage key, the default theme and the system preference (prefers-color-scheme).
 import type { Theme } from './types'
 
 export const themeLocalStorageKey = 'payload-theme'

@@ -1,3 +1,4 @@
+// UI checkbox (shadcn style) with a check icon. Uses @radix-ui/react-checkbox and lucide-react.
 'use client'
 
 import * as React from 'react'

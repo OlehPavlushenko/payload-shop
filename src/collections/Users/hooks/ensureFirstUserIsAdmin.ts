@@ -1,3 +1,4 @@
+// Users roles hook: the first user ever created becomes an admin. Uses the Payload Local API.
 import type { FieldHook } from 'payload'
 
 import type { User } from '@/payload-types'

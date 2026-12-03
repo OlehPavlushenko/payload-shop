@@ -1,3 +1,5 @@
+// Access rule for Users: an admin, or the signed-in user on their own account (a where-query on id).
+// Uses access/utilities checkRole.
 import type { Access } from 'payload'
 
 import { checkRole } from '@/access/utilities'

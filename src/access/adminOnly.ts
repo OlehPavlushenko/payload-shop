@@ -1,3 +1,4 @@
+// Access rule: only admins (Users with the «admin» role). Uses access/utilities checkRole.
 import type { Access } from 'payload'
 
 import { checkRole } from '@/access/utilities'

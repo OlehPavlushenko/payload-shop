@@ -1,3 +1,5 @@
+// A product photo tile with an optional title + price label (used by the Carousel and ThreeItemGrid blocks).
+// Uses components/Media and ./Label.
 import type { Media as MediaType } from '@/payload-types'
 
 import { Media } from '@/components/Media'

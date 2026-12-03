@@ -1,3 +1,4 @@
+// Toasts (sonner) in the site's theme, bottom left.
 'use client'
 
 import { useTheme } from '@/providers/Theme'

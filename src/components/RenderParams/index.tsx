@@ -1,3 +1,4 @@
+// RenderParams wrapped in Suspense, so useSearchParams doesn't turn the whole route into client rendering.
 import { Suspense } from 'react'
 
 import type { Props } from './Component'

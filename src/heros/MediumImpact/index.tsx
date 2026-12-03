@@ -1,3 +1,4 @@
+// Page hero «medium impact»: the text and links, then the photo with its caption. Uses components/Media, RichText, Link.
 import React from 'react'
 
 import type { Page } from '@/payload-types'

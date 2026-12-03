@@ -1,3 +1,4 @@
+// A form row (label + field + error) stacked with a small gap, for the form builder fields (blocks/Form). Uses utilities/cn.
 import { cn } from '@/utilities/cn'
 
 type Props = {

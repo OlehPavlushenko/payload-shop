@@ -1,3 +1,4 @@
+// Media: renders an uploaded Media document as an image (./Image) or a video (./Video), optionally wrapped in a tag.
 import React, { Fragment } from 'react'
 
 import type { Props } from './types'

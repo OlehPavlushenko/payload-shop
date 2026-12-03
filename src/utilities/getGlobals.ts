@@ -1,3 +1,5 @@
+// Globals through Next's cache: getCachedGlobal(slug, depth) caches the global under the tag global_<slug>
+// (revalidated by the globals' hooks). Uses the Payload Local API and next/cache.
 import type { Config } from 'src/payload-types'
 
 import configPromise from '@payload-config'
