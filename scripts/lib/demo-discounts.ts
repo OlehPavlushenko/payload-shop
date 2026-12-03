@@ -1,6 +1,8 @@
 // Demo discounts for showing the discounts engine (docs/DISCOUNTS.md), called by scripts/seed-demo.ts; re-runnable
 // (each is found by its code / internal name and rewritten):
-// - automatic −10% on the brand Biox until the coming Sunday (the product badge shows «до неділі»);
+// - automatic −10% on the brand Green Max (eco household) until the coming Sunday (the product badge shows «до неділі»);
+//   it used to be Biox, but Biox is toothpastes too and two offers on the same goods looked messy: the old
+//   AUTO-BIOX10 is removed;
 // - automatic 2+1 on toothpastes (category «Здоров’я зубів»): the cheapest of every three is free;
 // - automatic free shipping from 2000 ₴ (after discounts);
 // - automatic gift from 1500 ₴: the Biotech Wave shaker, black 500 ml (a variant in stock), as a 1 ₴ line;
@@ -24,7 +26,7 @@ export async function seedDemoDiscounts(payload: Payload) {
   const productId = async (slug: string) =>
     (await payload.find({ collection: 'products', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true, draft: false })).docs[0]?.id
 
-  const biox = await catId('biox')
+  const greenMax = await catId('green-max')
   const teeth = await catId('zdorov-ya-zubiv')
   const krasa = await catId('krasa')
   const collagen = await catId('kolagen-anti-age')
@@ -44,8 +46,8 @@ export async function seedDemoDiscounts(payload: Payload) {
 
   const base = { active: true, combinesWith: { product: true, order: true, shipping: true } }
   const list: Record<string, unknown>[] = [
-    ...(biox
-      ? [{ ...base, code: 'AUTO-BIOX10', title: '−10% на Biox', trigger: 'automatic', appliesTo: 'categories', categories: [biox], type: 'percentage', percent: 10, endsAt: comingSundayEnd() }]
+    ...(greenMax
+      ? [{ ...base, code: 'AUTO-GREENMAX10', title: '−10% на Green Max', trigger: 'automatic', appliesTo: 'categories', categories: [greenMax], type: 'percentage', percent: 10, endsAt: comingSundayEnd() }]
       : []),
     ...(teeth
       ? [{ ...base, code: 'AUTO-PASTE-2PLUS1', title: '2+1 на зубні пасти', trigger: 'automatic', appliesTo: 'categories', categories: [teeth], type: 'bxgy', buyQty: 2, getQty: 1, getPercent: 100, maxUses: 0 }]
@@ -59,6 +61,7 @@ export async function seedDemoDiscounts(payload: Payload) {
       : []),
   ]
 
+  await payload.delete({ collection: 'discounts', where: { code: { equals: 'AUTO-BIOX10' } }, overrideAccess: true })
   let n = 0
   for (const data of list) {
     const { docs } = await payload.find({ collection: 'discounts', where: { code: { equals: data.code as string } }, limit: 1, depth: 0, overrideAccess: true })
@@ -66,5 +69,5 @@ export async function seedDemoDiscounts(payload: Payload) {
     else await payload.create({ collection: 'discounts', data: data as never, overrideAccess: true })
     n++
   }
-  return `demo discounts: ${n} (Biox −10%, 2+1 на пасти, доставка від 2000 ₴, подарунок від 1500 ₴, KRASA15)`
+  return `demo discounts: ${n} (Green Max −10%, 2+1 на пасти, доставка від 2000 ₴, подарунок від 1500 ₴, KRASA15)`
 }
