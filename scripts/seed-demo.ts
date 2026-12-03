@@ -22,6 +22,7 @@ import { seedVariantEdges } from './lib/demo-variant-edges'
 import { applyDemoStock } from './lib/demo-stock'
 import { seedDemoDiscounts } from './lib/demo-discounts'
 import { seedDemoVideos } from './lib/demo-videos'
+import { seedDemoRecommendations } from './lib/demo-recommendations'
 
 const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true }
@@ -320,6 +321,8 @@ payload.logger.info(await seedDemoDiscounts(payload))
 
 // «Відео (Reels)» on the home page: clips recorded from product photos (scripts/lib/demo-videos)
 payload.logger.info(await seedDemoVideos(payload, ctx))
+// The cart's «Вам також сподобається» list (CheckoutSettings «Рекомендації»)
+payload.logger.info(await seedDemoRecommendations(payload))
 
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {

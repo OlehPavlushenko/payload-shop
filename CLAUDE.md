@@ -152,6 +152,9 @@ Read this first; it is the hand-off.
   chat.linkChatReplies; idempotent by chat:message) or in «Клієнти → Чати» (components/admin/ChatPanel). Bot guards:
   honeypot, ≥2 s fill, rate limits, no links first, Turnstile if TURNSTILE_* set. Settings: Footer → contact
   button → chat. AI seam: lib/chat/ai.server (returns null).
+- Recommendations (lib/recommendations.server): cart carousel = CheckoutSettings «Рекомендації → Кошик» (else hits; GET
+  /next/cart/recommend); «Часто купують разом» = product «Купують разом» → co-purchases from orders (cached, tag
+  `recommendations`) → «Схожі товари» → same category; checkout «Додати до замовлення» (components/checkout/CheckoutAddons).
 - Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
   the group looks; PriceRange = slider + histogram + ranges). Groups, order and looks come from the global «Фільтри каталогу»
   (lib/filterConfig, globals/CatalogFilters; Налаштування). Counts are linked (each group against the other choices); zero

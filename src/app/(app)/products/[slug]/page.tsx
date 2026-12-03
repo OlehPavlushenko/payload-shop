@@ -11,6 +11,7 @@ import type { Category, Media, Product, Variant } from '@/payload-types'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import type { ProductCardData } from '@/components/ProductCard'
+import { boughtTogetherIDs } from '@/lib/recommendations.server'
 import { BoughtTogether, type BoughtItem } from '@/components/product/BoughtTogether'
 import { Gallery } from '@/components/product/Gallery'
 import { ProductBuyBox } from '@/components/product/ProductBuyBox'
@@ -170,7 +171,7 @@ export default async function ProductPage({ params }: Args) {
 
   const category = product.categories?.find((c): c is Category => typeof c === 'object')
   const related = await queryRelatedProducts(product)
-  const boughtTogether = await queryBoughtTogether(related)
+  const boughtTogether = await queryBoughtTogether(product)
   const subtitle = product.landing?.subtitle
   const shared = await sharedForProduct(product)
   const volume = product.landing?.volume
@@ -330,11 +331,12 @@ async function queryRelatedProducts(product: Product): Promise<ProductCardData[]
 }
 
 /**
- * «Часто купують разом»: the first 2 in-stock products of the related list (chosen related products, else
- * the same categories), with their in-stock variants, cheapest first.
+ * «Часто купують разом»: the first 2 in-stock products of lib/recommendations.server boughtTogetherIDs (the product's
+ * «Купують разом» picks, then what real orders bought with it, then «Схожі товари», then the same categories), with
+ * their in-stock variants, cheapest first.
  */
-async function queryBoughtTogether(related: ProductCardData[]): Promise<BoughtItem[]> {
-  const ids = related.slice(0, 8).map((p) => p.id)
+async function queryBoughtTogether(product: Product): Promise<BoughtItem[]> {
+  const ids = await boughtTogetherIDs(product)
   if (!ids.length) return []
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({

@@ -1,6 +1,7 @@
 // Data the cart drawer needs beyond what the ecommerce plugin's cart query brings (the provider's populate
 // in src/providers doesn't select compareAtPriceInUAH): the old sale prices of the products and variants in
-// the cart, the upsell products (the theme's settings upsell_products, by slug) and the «Рекомендуємо» side panel
+// the cart, the upsell products (the shop's list from CheckoutSettings «Рекомендації → Кошик», else the bestsellers —
+// GET /next/cart/recommend, asked once per page) and the «Рекомендуємо» side panel
 // (the cart products' «Схожі товари» first, then the bestsellers, minus the cart, the drawer's upsell carousel —
 // so the two never show the same product — and sold-out ones). All come from
 // the Payload REST API (public read of published products/variants); the upsell is fetched once on mount, so it
@@ -12,14 +13,18 @@ import type { Product, Variant } from '@/payload-types'
 
 import { useEffect, useMemo, useState } from 'react'
 
-/** BioHarmony theme: Theme settings > Cart > Upsell products. */
-export const UPSELL_SLUGS = [
-  'kolagen-active-morskyi-kolagen',
-  'anti-age-code',
-  'healthy-detox-box',
-  'express-detox-box',
-  'melanin-plus',
-]
+/** The cart carousel's product ids in order (asked once per page; lib/recommendations.server upsellIDs). */
+let upsellRequest: Promise<number[]> | null = null
+export function getUpsellIDs(): Promise<number[]> {
+  upsellRequest ??= fetch('/next/cart/recommend')
+    .then((r) => (r.ok ? r.json() : { upsell: [] }))
+    .then((d: { upsell?: number[] }) => d.upsell ?? [])
+    .catch(() => {
+      upsellRequest = null
+      return []
+    })
+  return upsellRequest
+}
 
 const CARD_FIELDS = [
   'title',
@@ -86,9 +91,11 @@ export function useUpsellProducts(inCartIDs: number[]) {
   const [products, setProducts] = useState<ProductCardData[]>([])
 
   useEffect(() => {
-    get<Product>(`/api/products?${query({ slug: UPSELL_SLUGS }, CARD_FIELDS, 1)}`).then((docs) => {
-      const bySlug = new Map(docs.map((d) => [d.slug, d]))
-      setProducts(UPSELL_SLUGS.map((s) => bySlug.get(s)).filter((p): p is Product => !!p))
+    getUpsellIDs().then(async (ids) => {
+      if (!ids.length) return
+      const docs = await get<Product>(`/api/products?${query({ id: ids }, CARD_FIELDS, 1)}`)
+      const byId = new Map(docs.map((d) => [d.id, d]))
+      setProducts(ids.map((id) => byId.get(id)).filter((p): p is Product => !!p))
     })
   }, [])
 
@@ -102,7 +109,7 @@ export function useUpsellProducts(inCartIDs: number[]) {
 }
 
 /** «Рекомендуємо» beside the open drawer: the cart products' «Схожі товари», then the bestsellers (category
- * hit-products); without what's in the cart, in the drawer's upsell carousel (UPSELL_SLUGS) or sold out; up to `limit`. Fetched when `active` turns on. */
+ * hit-products); without what's in the cart, in the drawer's upsell carousel (getUpsellIDs) or sold out; up to `limit`. Fetched when `active` turns on. */
 export function useRecommended(inCartIDs: number[], active: boolean, limit = 10) {
   const [products, setProducts] = useState<ProductCardData[]>([])
   const key = inCartIDs.join(',')
@@ -111,9 +118,10 @@ export function useRecommended(inCartIDs: number[], active: boolean, limit = 10)
     if (!active) return
     let live = true
     ;(async () => {
-      const [cartDocs, hits] = await Promise.all([
+      const [cartDocs, hits, upsell] = await Promise.all([
         inCartIDs.length ? get<Product>(`/api/products?${query({ id: inCartIDs }, ['relatedProducts'])}`) : [],
         get<{ id: number }>(`/api/categories?where[slug][equals]=hit-products&depth=0&limit=1&select[slug]=true`),
+        getUpsellIDs(),
       ])
       const related = cartDocs.flatMap((d) => (d.relatedProducts ?? []).map((r) => (typeof r === 'object' ? r.id : r)))
       const hitDocs = hits[0]
@@ -125,7 +133,7 @@ export function useRecommended(inCartIDs: number[], active: boolean, limit = 10)
       const byId = new Map(cards.map((c) => [c.id, c]))
       const list = order
         .map((id) => byId.get(id))
-        .filter((p): p is Product => !!p && !UPSELL_SLUGS.includes(p.slug ?? '') && (!!p.enableVariants || (p.inventory ?? 0) > 0))
+        .filter((p): p is Product => !!p && !upsell.includes(p.id) && (!!p.enableVariants || (p.inventory ?? 0) > 0))
         .slice(0, limit)
       if (live) setProducts(list)
     })()

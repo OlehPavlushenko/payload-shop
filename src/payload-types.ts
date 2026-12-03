@@ -665,6 +665,10 @@ export interface Product {
    */
   relatedProducts?: (number | Product)[] | null;
   /**
+   * Ручна пара для блоку «Часто купують разом» (до 4, порядок — як тут). Порожньо — рахуємо із замовлень.
+   */
+  boughtTogether?: (number | Product)[] | null;
+  /**
    * Необов’язково: банер, текст чи медіа під описом товару.
    */
   layout?: (CallToActionBlock | ContentBlock | MediaBlock | BeforeAfterBlock)[] | null;
@@ -3115,6 +3119,7 @@ export interface ProductsSelect<T extends boolean = true> {
   purpose?: T;
   features?: T;
   relatedProducts?: T;
+  boughtTogether?: T;
   layout?:
     | T
     | {
@@ -4977,6 +4982,20 @@ export interface CheckoutSetting {
     code?: string | null;
     note?: string | null;
   };
+  recommendations?: {
+    /**
+     * Товари для каруселі в кошику, у цьому порядку. Порожньо — хіти продажу. Те, що вже в кошику, і розпродане не показується.
+     */
+    cartUpsell?: (number | Product)[] | null;
+    /**
+     * 2–3 недорогі товари одним кліком: що купують разом із товарами кошика, далі карусель кошика й хіти.
+     */
+    checkoutAddons?: boolean | null;
+    /**
+     * 0 — будь-якої ціни.
+     */
+    addonMaxPrice?: number | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -5470,6 +5489,13 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         iban?: T;
         code?: T;
         note?: T;
+      };
+  recommendations?:
+    | T
+    | {
+        cartUpsell?: T;
+        checkoutAddons?: T;
+        addonMaxPrice?: T;
       };
   updatedAt?: T;
   createdAt?: T;

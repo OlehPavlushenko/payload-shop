@@ -14,6 +14,7 @@ import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENTS } from '@/lib
 import { orderTelegramHook } from '@/lib/buyerTelegram.server'
 import { orderMoneyHook } from '@/lib/orderMoney.server'
 import { SOCIAL_PROOF_TAG } from '@/lib/socialProof.server'
+import { RECOMMENDATIONS_TAG } from '@/lib/recommendations.server'
 import { revalidateTag } from 'next/cache'
 
 import { orderEndpoints } from './endpoints'
@@ -350,12 +351,14 @@ const deliveryTab: Tab = {
   ],
 }
 
-// «Купили N разів за тиждень» (lib/socialProof.server) counts orders: drop its cache when one is placed or changes.
+// «Купили N разів за тиждень» (lib/socialProof.server) and «Часто купують разом» (lib/recommendations.server) count
+// orders: drop their caches when one is placed or changes.
 // Scripts run outside Next (no cache to drop there): skipped quietly.
 const refreshSocialProof = ({ doc, req }: { doc: unknown; req: { context: Record<string, unknown> } }) => {
   if (!req.context.disableRevalidate) {
     try {
       revalidateTag(SOCIAL_PROOF_TAG, { expire: 0 })
+      revalidateTag(RECOMMENDATIONS_TAG, { expire: 0 })
     } catch {
       // outside a Next request
     }

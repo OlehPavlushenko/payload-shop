@@ -2,7 +2,8 @@
 // page with white step cards on the left — 1 «Контактні дані», 2 «Доставка» (carrier cards, branch / postomat /
 // courier, city and branch from the carrier directory with quick city buttons; Ukrposhta by index), 3 «Оплата»
 // (card via WayForPay, cash on delivery, bank transfer; a comment) — and one sticky card on the right, in zones:
-// the cart lines (editable; no inner scroll — the first 3 items, then «Показати ще N» / «Згорнути»), one quiet goals box (free-shipping progress + the nearest hint), «Маю промокод» and
+// the cart lines (editable; no inner scroll — the first 3 items, then «Показати ще N» / «Згорнути»), one quiet goals box (free-shipping progress + the nearest hint),
+// «Додати до замовлення» (./CheckoutAddons: 2–3 inexpensive products in one click), «Маю промокод» and
 // «Маю сертифікат» as links in one row, the totals (Cart/OrderTotals: «Знижки −N ₴» opening the list, payments,
 // delivery, «Разом», «Ви економите»), the offer checkbox and the confirm button in the site's main style. The
 // shop's notice («Демо-магазин…») is a small grey line by the title. The whole column is sticky; when it's taller
@@ -27,6 +28,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { discountRowsOf, pricingItems, useCartLines } from '@/components/Cart/CartModal'
 import { CartGoals, CodesRow, OrderTotals } from '@/components/Cart/OrderTotals'
+import { CheckoutAddons } from './CheckoutAddons'
 import { CartItems } from '@/components/Cart/CartSets'
 import { PromoCodeField } from '@/components/Discount/PromoCodeField'
 import { useCartPricing } from '@/components/Discount/useCartPricing'
@@ -350,7 +352,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           <span className="text-primary">Переглянути ↓</span>
         </a>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
           <form className="flex min-w-0 flex-col gap-6" id="checkout-form" noValidate onSubmit={submit}>
             {/* 1. Contacts */}
             <Step n={1} title="Контактні дані">
@@ -641,7 +643,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           </form>
 
           {/* Summary */}
-          <aside aria-label="Ваше замовлення" className="flex flex-col gap-4 self-start lg:sticky" id="co-summary" ref={summaryRef}>
+          <aside aria-label="Ваше замовлення" className="flex min-w-0 flex-col gap-4 self-start lg:sticky" id="co-summary" ref={summaryRef}>
             <div className="overflow-hidden rounded-[var(--radius)] bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04),0_8px_24px_rgb(31_51_32/0.06)]">
               <div className="flex flex-col gap-5 p-5 md:p-6">
                 <h2 className="flex items-baseline gap-1.5 text-lg font-bold text-heading">
@@ -676,6 +678,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                   subtotal={goods}
                   threshold={p ? p.freeShippingFrom : undefined}
                 />
+                <CheckoutAddons inCart={lines.map((l) => l.product.id)} />
                 <div className="flex flex-col gap-1 border-t border-border pt-3">
                   <CodesRow>
                     <PromoCodeField notes={p?.notes} state={pricing} />

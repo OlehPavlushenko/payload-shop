@@ -350,6 +350,18 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               relationTo: 'products',
             },
             {
+              name: 'boughtTogether',
+              type: 'relationship',
+              label: 'Купують разом',
+              admin: {
+                description: 'Ручна пара для блоку «Часто купують разом» (до 4, порядок — як тут). Порожньо — рахуємо із замовлень.',
+              },
+              filterOptions: ({ id }) => (id ? { id: { not_in: [id] } } : { id: { exists: true } }),
+              hasMany: true,
+              maxRows: 4,
+              relationTo: 'products',
+            },
+            {
               name: 'layout',
               type: 'blocks',
               label: 'Додаткові блоки на сторінці товару',

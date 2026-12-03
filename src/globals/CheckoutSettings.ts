@@ -1,7 +1,8 @@
 // CheckoutSettings global («Оформлення замовлення»): what the shop owner sets for the checkout and the thank-you
 // page — the free-delivery threshold (read by the whole storefront), the note above the form (e.g. «демо-магазин»), the public offer link, the quick city buttons, which
 // carriers and payment types are offered, the Telegram alerts (notify, ./notifyEndpoints), the bank details shown after a «Переказ на рахунок» order,
-// the dispatch schedule for «Отримаєте завтра» (delivery), «Оплата частинами» (installments) and the «Новинка» badge. Read by
+// the dispatch schedule for «Отримаєте завтра» (delivery), «Оплата частинами» (installments), the «Новинка» badge and
+// «Рекомендації» (the cart's «Вам також сподобається» list, «Додати до замовлення» on the checkout; lib/recommendations.server). Read by
 // the checkout page (app/(app)/checkout) and the thank-you page through getCachedGlobal; admin-only edits, cache
 // dropped on save (revalidateGlobal).
 import type { GlobalConfig } from 'payload'
@@ -305,6 +306,43 @@ export const CheckoutSettings: GlobalConfig = {
           type: 'textarea',
           label: 'Примітка',
           defaultValue: 'Демо-магазин: реквізити показані як зразок, не переказуйте кошти.',
+        },
+      ],
+    },
+    {
+      name: 'recommendations',
+      type: 'group',
+      label: 'Рекомендації',
+      fields: [
+        {
+          name: 'cartUpsell',
+          type: 'relationship',
+          label: 'Кошик: «Вам також сподобається»',
+          relationTo: 'products',
+          hasMany: true,
+          admin: {
+            description: 'Товари для каруселі в кошику, у цьому порядку. Порожньо — хіти продажу. Те, що вже в кошику, і розпродане не показується.',
+          },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'checkoutAddons',
+              type: 'checkbox',
+              label: 'Показувати «Додати до замовлення» на оформленні',
+              defaultValue: true,
+              admin: { width: '50%', description: '2–3 недорогі товари одним кліком: що купують разом із товарами кошика, далі карусель кошика й хіти.' },
+            },
+            {
+              name: 'addonMaxPrice',
+              type: 'number',
+              label: '«Додати до замовлення»: товари до, ₴',
+              defaultValue: 700,
+              min: 0,
+              admin: { width: '50%', description: '0 — будь-якої ціни.' },
+            },
+          ],
         },
       ],
     },
