@@ -108,8 +108,10 @@ export function PromoPopup({ settings, products }: Props) {
                 aria-describedby={`${titleId}-msg`}
                 aria-invalid={!!error}
                 aria-label={settings.placeholder || 'Ваш email'}
+                aria-required
                 autoComplete="email"
-                className="h-12 w-full min-w-0 shrink-0 rounded-[var(--radius)] border border-input bg-card px-4 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none min-[480px]:flex-1"
+                inputMode="email"
+                className="h-12 w-full min-w-0 shrink-0 rounded-[var(--radius)] border border-input bg-card px-4 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-sale min-[480px]:flex-1"
                 name="email"
                 placeholder={settings.placeholder || 'Ваш email'}
                 required

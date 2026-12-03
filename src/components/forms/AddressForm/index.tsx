@@ -1,5 +1,7 @@
 // Address form: create/update a customer address via the ecommerce plugin — name, phone, company, address, city,
-// region, postcode, country in a two-column grid (one on phones); errors in reserved lines. react-hook-form, shadcn Select.
+// region, postcode, country in a two-column grid (one on phones); required fields marked with a star
+// (components/forms/FieldLabel) and aria-required, phone and postcode with the right keyboards; errors in reserved
+// lines. react-hook-form, shadcn Select.
 'use client'
 import React, { useCallback } from 'react'
 import { useForm } from 'react-hook-form'
@@ -18,6 +20,7 @@ import {
 
 import { Button } from '@/components/ui/button'
 import { deepMergeSimple } from 'payload/shared'
+import { FieldLabel } from '@/components/forms/FieldLabel'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
 
@@ -89,20 +92,24 @@ export const AddressForm: React.FC<Props> = ({
       <div className="mb-6 grid gap-x-4 gap-y-1 sm:grid-cols-2">
         <div className="contents">
           <FormItem>
-            <Label htmlFor="firstName">{"Ім'я*"}</Label>
+            <FieldLabel htmlFor="firstName" required>{"Ім'я"}</FieldLabel>
             <Input
               id="firstName"
               autoComplete="given-name"
+              aria-invalid={!!errors.firstName || undefined}
+              aria-required
               {...register('firstName', { required: "Вкажіть ім'я." })}
             />
             <FormError message={errors.firstName?.message} />
           </FormItem>
 
           <FormItem>
-            <Label htmlFor="lastName">Прізвище*</Label>
+            <FieldLabel htmlFor="lastName" required>Прізвище</FieldLabel>
             <Input
               autoComplete="family-name"
               id="lastName"
+              aria-invalid={!!errors.lastName || undefined}
+              aria-required
               {...register('lastName', { required: 'Вкажіть прізвище.' })}
             />
             <FormError message={errors.lastName?.message} />
@@ -111,7 +118,7 @@ export const AddressForm: React.FC<Props> = ({
 
         <FormItem>
           <Label htmlFor="phone">Телефон</Label>
-          <Input type="tel" id="phone" autoComplete="mobile tel" {...register('phone')} />
+          <Input autoComplete="tel" id="phone" inputMode="tel" placeholder="+380 __ ___ __ __" type="tel" {...register('phone')} />
           <FormError message={errors.phone?.message} />
         </FormItem>
 
@@ -122,10 +129,12 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
 
         <FormItem className="sm:col-span-2">
-          <Label htmlFor="addressLine1">Адреса*</Label>
+          <FieldLabel htmlFor="addressLine1" required>Адреса</FieldLabel>
           <Input
             id="addressLine1"
             autoComplete="address-line1"
+            aria-invalid={!!errors.addressLine1 || undefined}
+            aria-required
             {...register('addressLine1', { required: 'Вкажіть адресу.' })}
           />
           <FormError message={errors.addressLine1?.message} />
@@ -138,10 +147,12 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="city">Місто*</Label>
+          <FieldLabel htmlFor="city" required>Місто</FieldLabel>
           <Input
             id="city"
             autoComplete="address-level2"
+            aria-invalid={!!errors.city || undefined}
+            aria-required
             {...register('city', { required: 'Вкажіть місто.' })}
           />
           <FormError message={errors.city?.message} />
@@ -154,16 +165,20 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="postalCode">Поштовий індекс*</Label>
+          <FieldLabel htmlFor="postalCode" required>Поштовий індекс</FieldLabel>
           <Input
             id="postalCode"
+            autoComplete="postal-code"
+            inputMode="numeric"
+            aria-invalid={!!errors.postalCode || undefined}
+            aria-required
             {...register('postalCode', { required: 'Вкажіть поштовий індекс.' })}
           />
           <FormError message={errors.postalCode?.message} />
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="country">Країна*</Label>
+          <FieldLabel htmlFor="country" required>Країна</FieldLabel>
 
           <Select
             {...register('country', {

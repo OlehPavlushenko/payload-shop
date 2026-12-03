@@ -221,20 +221,24 @@ function EmailPromo({ code, text }: { code: string; text: string }) {
           <p className="font-medium text-heading">{text}</p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
+              aria-describedby="quiz-email-msg"
+              aria-invalid={state === 'error' || undefined}
               aria-label="Email"
+              aria-required
               autoComplete="email"
-              className="h-12 flex-1 rounded-[var(--radius)] border bg-card px-4 text-base"
+              className="h-12 flex-1 rounded-[var(--radius)] border border-input bg-card px-4 text-base focus:border-primary focus:outline-none aria-invalid:border-sale"
               inputMode="email"
               onChange={(e) => (setEmail(e.target.value), setState('idle'))}
               placeholder="Ваш email"
               type="email"
               value={email}
             />
-            <button className="h-12 rounded-[var(--radius)] bg-heading px-6 font-semibold text-background disabled:opacity-70" disabled={state === 'busy'} type="submit">
-              Отримати код
+            <button className="relative h-12 rounded-[var(--radius)] bg-heading px-6 font-semibold text-background hover:bg-primary-hover disabled:opacity-70" disabled={state === 'busy'} type="submit">
+              <span className={state === 'busy' ? 'invisible' : undefined}>Отримати код</span>
+              {state === 'busy' && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
             </button>
           </div>
-          <p className="min-h-5 text-sm text-destructive">{state === 'error' ? 'Вкажіть правильний email.' : ''}</p>
+          <p aria-live="polite" className="min-h-5 text-sm text-destructive" id="quiz-email-msg">{state === 'error' ? 'Вкажіть правильний email, напр. name@gmail.com.' : ''}</p>
         </form>
       )}
     </div>

@@ -10,12 +10,12 @@ import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { FieldLabel } from '@/components/forms/FieldLabel'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
 import { PasswordInput } from '@/components/forms/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 
 type FormData = { name: string; email: string; password: string }
 
@@ -69,20 +69,20 @@ export const CreateAccountForm: React.FC = () => {
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-1">
         <FormItem>
-          <Label htmlFor="name">Імʼя</Label>
-          <Input autoComplete="name" id="name" placeholder="Як до вас звертатися" {...register('name', { required: 'Вкажіть імʼя.' })} />
+          <FieldLabel htmlFor="name" required>Імʼя</FieldLabel>
+          <Input autoComplete="name" aria-invalid={!!errors.name || undefined} aria-required id="name" placeholder="Як до вас звертатися" {...register('name', { required: 'Вкажіть імʼя.' })} />
           <FormError message={errors.name?.message} />
         </FormItem>
         <FormItem>
-          <Label htmlFor="email">Електронна пошта</Label>
-          <Input autoComplete="email" id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.' })} />
+          <FieldLabel htmlFor="email" required>Електронна пошта</FieldLabel>
+          <Input autoComplete="email" aria-invalid={!!errors.email || undefined} aria-required id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Перевірте адресу пошти, напр. name@gmail.com.' } })} />
           <FormError message={errors.email?.message} />
         </FormItem>
         <FormItem>
-          <Label htmlFor="password">Пароль</Label>
+          <FieldLabel htmlFor="password" required>Пароль</FieldLabel>
           <PasswordInput
             autoComplete="new-password"
-            id="password"
+            aria-invalid={!!errors.password || undefined} aria-required id="password"
             placeholder="Щонайменше 8 символів"
             {...register('password', { required: 'Придумайте пароль.', minLength: { value: 8, message: 'Щонайменше 8 символів.' } })}
           />

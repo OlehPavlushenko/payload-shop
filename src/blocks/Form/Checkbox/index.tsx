@@ -1,3 +1,5 @@
+// Form-builder «Прапорець» field: a checkbox with its label, a Ukrainian required message, the error in a reserved
+// line under it (components/forms/FormError).
 import type { CheckboxField } from '@payloadcms/plugin-form-builder/types'
 import type { FieldErrorsImpl, FieldValues, UseFormRegister } from 'react-hook-form'
 
@@ -26,7 +28,7 @@ export const Checkbox: React.FC<
 > = ({ name, defaultValue, errors, label, register, required: requiredFromProps, width }) => {
   const props = register(name, {
     required: requiredFromProps
-      ? `${capitaliseFirstLetter(label || name)} is required.`
+      ? `Заповніть поле «${capitaliseFirstLetter(label || name)}».`
       : undefined,
   })
   const { setValue } = useFormContext()
@@ -36,17 +38,24 @@ export const Checkbox: React.FC<
       <div className="flex items-center gap-2">
         <CheckboxUi
           defaultChecked={defaultValue}
+          aria-invalid={!!errors?.[name] || undefined}
+          aria-required={requiredFromProps || undefined}
           id={name}
           {...props}
           onCheckedChange={(checked) => {
             setValue(props.name, checked)
           }}
         />
-        <Label htmlFor={name}>{label}</Label>
+        <Label htmlFor={name}>
+          {label}
+          {requiredFromProps && (
+            <span aria-hidden className="text-destructive">
+              *
+            </span>
+          )}
+        </Label>
       </div>
-      {errors?.[name]?.message && typeof errors?.[name]?.message === 'string' && (
-        <FormError message={errors?.[name]?.message} />
-      )}
+      <FormError message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined} />
     </Width>
   )
 }

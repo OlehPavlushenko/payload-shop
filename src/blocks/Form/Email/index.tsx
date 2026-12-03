@@ -1,3 +1,5 @@
+// Form-builder «Email» field: a real e-mail input (autocomplete, e-mail keyboard), required and format checks with
+// Ukrainian messages, the error in a reserved line under the field (components/forms/FormError).
 import type { EmailField } from '@payloadcms/plugin-form-builder/types'
 import type { FieldErrorsImpl, FieldValues, UseFormRegister } from 'react-hook-form'
 
@@ -23,22 +25,32 @@ export const Email: React.FC<
   return (
     <Width width={width}>
       <FormItem>
-        <Label htmlFor={name}>{label}</Label>
+        <Label htmlFor={name}>
+          {label}
+          {requiredFromProps && (
+            <span aria-hidden className="text-destructive">
+              *
+            </span>
+          )}
+        </Label>
         <Input
           defaultValue={defaultValue}
+          aria-invalid={!!errors?.[name] || undefined}
+          aria-required={requiredFromProps || undefined}
+          autoComplete="email"
           id={name}
-          type="text"
+          inputMode="email"
+          placeholder="name@gmail.com"
+          type="email"
           {...register(name, {
-            pattern: /^\S[^\s@]*@\S+$/,
+            pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Перевірте адресу пошти.' },
             required: requiredFromProps
-              ? `${capitaliseFirstLetter(label || name)} is required.`
+              ? `Заповніть поле «${capitaliseFirstLetter(label || name)}».`
               : undefined,
           })}
         />
 
-        {errors?.[name]?.message && typeof errors?.[name]?.message === 'string' && (
-          <FormError message={errors?.[name]?.message} />
-        )}
+        <FormError message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined} />
       </FormItem>
     </Width>
   )

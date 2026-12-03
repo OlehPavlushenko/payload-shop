@@ -175,8 +175,10 @@ export function SpinWheel({ settings }: Props) {
                 aria-describedby={`${titleId}-msg`}
                 aria-invalid={!!error}
                 aria-label="Email"
+                aria-required
                 autoComplete="email"
-                className="h-12 rounded-[var(--radius)] border border-input bg-card px-4 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                inputMode="email"
+                className="h-12 rounded-[var(--radius)] border border-input bg-card px-4 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-sale"
                 disabled={spinning}
                 name="email"
                 placeholder="Ваш email"

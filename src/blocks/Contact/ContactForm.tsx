@@ -1,6 +1,7 @@
 // Contact form «Напишіть нам» in a card: the form-builder form's text / email / textarea fields (half-width
-// ones side by side), checked in the browser, sent to /api/form-submissions; the thank-you note replaces
-// the fields in the same card. Client component (useState); uses components/ui (button, input, label, textarea).
+// ones side by side), checked like the checkout's fields (on leaving a field and on submit, messages in reserved
+// lines, the first wrong field focused), sent to /api/form-submissions; the thank-you note replaces the fields in
+// the same card. Client component (useState); uses components/ui (button).
 'use client'
 
 import React, { useState } from 'react'
@@ -25,17 +26,28 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
 
+  // One field's message, or '' when it's fine
+  const check = (f: ContactField, raw: unknown) => {
+    const v = String(raw ?? '').trim()
+    if (f.required && !v) return 'Заповніть це поле'
+    if (f.type === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) return 'Перевірте адресу пошти'
+    return ''
+  }
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
     const next: Record<string, string> = {}
     for (const f of fields) {
-      const v = String(data.get(f.name) ?? '').trim()
-      if (f.required && !v) next[f.name] = 'Заповніть це поле'
-      else if (f.type === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) next[f.name] = 'Перевірте адресу пошти'
+      const m = check(f, data.get(f.name))
+      if (m) next[f.name] = m
     }
     setErrors(next)
-    if (Object.keys(next).length) return
+    const first = fields.find((f) => next[f.name])
+    if (first) {
+      document.getElementById(`contact-${first.name}`)?.focus()
+      return
+    }
     setState('sending')
     try {
       const res = await fetch('/api/form-submissions', {
@@ -76,25 +88,31 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
                   <textarea
                     aria-describedby={err ? `${id}-err` : undefined}
                     aria-invalid={!!err}
+                    aria-required={f.required || undefined}
                     className={cn(control, 'min-h-36 py-3')}
                     id={id}
                     name={f.name}
+                    onBlur={(e) => setErrors((x) => ({ ...x, [f.name]: check(f, e.target.value) }))}
+                    onChange={() => err && setErrors((x) => ({ ...x, [f.name]: '' }))}
                     required={f.required}
                   />
                 ) : (
                   <input
                     aria-describedby={err ? `${id}-err` : undefined}
                     aria-invalid={!!err}
+                    aria-required={f.required || undefined}
                     autoComplete={f.type === 'email' ? 'email' : f.name === 'phone' ? 'tel' : f.name === 'name' ? 'name' : undefined}
                     className={cn(control, 'h-11')}
                     id={id}
                     inputMode={f.name === 'phone' ? 'tel' : undefined}
                     name={f.name}
+                    onBlur={(e) => setErrors((x) => ({ ...x, [f.name]: check(f, e.target.value) }))}
+                    onChange={() => err && setErrors((x) => ({ ...x, [f.name]: '' }))}
                     required={f.required}
                     type={f.type === 'email' ? 'email' : f.name === 'phone' ? 'tel' : 'text'}
                   />
                 )}
-                <p className="min-h-4 text-xs text-destructive" id={`${id}-err`}>
+                <p aria-live="polite" className="min-h-4 text-xs text-destructive" id={`${id}-err`}>
                   {err}
                 </p>
               </div>
@@ -102,7 +120,8 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
           })}
           <div className="grid gap-2 sm:col-span-2">
             <Button className="w-full" disabled={state === 'sending'} type="submit">
-              {state === 'sending' ? 'Надсилаємо…' : submitLabel}
+              <span className={state === 'sending' ? 'invisible' : undefined}>{submitLabel}</span>
+              {state === 'sending' && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
             </Button>
             <p aria-live="polite" className="min-h-5 text-sm text-destructive" role="status">
               {state === 'error' ? 'Не вдалося надіслати. Спробуйте ще раз або зателефонуйте нам.' : ''}

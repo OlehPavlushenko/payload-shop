@@ -8,11 +8,11 @@ import Link from 'next/link'
 import React, { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { FieldLabel } from '@/components/forms/FieldLabel'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 
 export const ForgotPasswordForm: React.FC = () => {
   const [error, setError] = useState('')
@@ -54,8 +54,8 @@ export const ForgotPasswordForm: React.FC = () => {
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
       <FormItem>
-        <Label htmlFor="email">Електронна пошта</Label>
-        <Input autoComplete="email" id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.' })} />
+        <FieldLabel htmlFor="email" required>Електронна пошта</FieldLabel>
+        <Input autoComplete="email" aria-invalid={!!errors.email || undefined} aria-required id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Перевірте адресу пошти, напр. name@gmail.com.' } })} />
         <FormError message={errors.email?.message} />
       </FormItem>
       <FormError className="mb-2 min-h-10" message={error} />

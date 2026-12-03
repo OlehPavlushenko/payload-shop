@@ -7,11 +7,11 @@ import { MailCheck } from 'lucide-react'
 import React, { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { FieldLabel } from '@/components/forms/FieldLabel'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { useAuth } from '@/providers/Auth'
 
 import { sendOrderAccessEmail } from './sendOrderAccessEmail'
@@ -55,13 +55,13 @@ export const FindOrderForm: React.FC<{ initialEmail?: string }> = ({ initialEmai
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-1">
         <FormItem>
-          <Label htmlFor="email">Електронна пошта</Label>
-          <Input autoComplete="email" id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.' })} />
+          <FieldLabel htmlFor="email" required>Електронна пошта</FieldLabel>
+          <Input autoComplete="email" aria-invalid={!!errors.email || undefined} aria-required id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Перевірте адресу пошти, напр. name@gmail.com.' } })} />
           <FormError message={errors.email?.message} />
         </FormItem>
         <FormItem>
-          <Label htmlFor="orderID">Номер замовлення</Label>
-          <Input id="orderID" inputMode="numeric" placeholder="Напр. 1014" {...register('orderID', { required: 'Вкажіть номер замовлення.' })} />
+          <FieldLabel htmlFor="orderID" required>Номер замовлення</FieldLabel>
+          <Input aria-invalid={!!errors.orderID || undefined} aria-required id="orderID" autoComplete="off" inputMode="numeric" placeholder="Напр. 1014" {...register('orderID', { required: 'Вкажіть номер замовлення.' })} />
           <FormError message={errors.orderID?.message} />
         </FormItem>
       </div>

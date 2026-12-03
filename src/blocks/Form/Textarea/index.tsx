@@ -1,3 +1,5 @@
+// Form-builder «Текстова область» field: label with the required star, a Ukrainian required message, the error in a
+// reserved line under the field (components/forms/FormError).
 import type { TextField } from '@payloadcms/plugin-form-builder/types'
 import type { FieldErrorsImpl, FieldValues, UseFormRegister } from 'react-hook-form'
 
@@ -33,22 +35,29 @@ export const Textarea: React.FC<
   return (
     <Width width={width}>
       <FormItem>
-        <Label htmlFor={name}>{label}</Label>
+        <Label htmlFor={name}>
+          {label}
+          {requiredFromProps && (
+            <span aria-hidden className="text-destructive">
+              *
+            </span>
+          )}
+        </Label>
 
         <TextAreaComponent
           defaultValue={defaultValue}
+          aria-invalid={!!errors?.[name] || undefined}
+          aria-required={requiredFromProps || undefined}
           id={name}
           rows={rows}
           {...register(name, {
             required: requiredFromProps
-              ? `${capitaliseFirstLetter(label || name)} is required.`
+              ? `Заповніть поле «${capitaliseFirstLetter(label || name)}».`
               : undefined,
           })}
         />
 
-        {errors?.[name]?.message && typeof errors?.[name]?.message === 'string' && (
-          <FormError message={errors?.[name]?.message} />
-        )}
+        <FormError message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined} />
       </FormItem>
     </Width>
   )
