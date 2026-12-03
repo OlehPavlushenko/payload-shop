@@ -1,13 +1,14 @@
 // The comparison table of /compare (client): a column per product — photo, title, price (old one crossed out),
 // rating, «У кошик» (or «Обрати варіант» for products with variants), «×» to remove — and rows grouped «Основне» /
 // «Характеристики» («—» where empty). «Лише відмінності» hides rows where every product has the same value. The
-// first column sticks while the table scrolls sideways on phones. Without columns (no ?ids) it opens the list
+// first column sticks while the table scrolls sideways on phones. On desktops there are always 4 equal columns (so
+// one or two products don't stretch into huge photos): free places show a dashed «Додати товар» tile to the catalogue. Without columns (no ?ids) it opens the list
 // picked in the browser; an empty list gets a way back to the catalogue. Uses the ecommerce plugin's useCart,
 // components/compare/store, components/Cart (announceCartAdd), PriceTag, Stars.
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { ArrowRightLeft, X } from 'lucide-react'
+import { ArrowRightLeft, Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
@@ -39,6 +40,15 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
   const { addItem } = useCart()
   const [onlyDiff, setOnlyDiff] = useState(false)
   const [adding, setAdding] = useState<number | null>(null)
+  // Desktops (lg) get 4 places; phones only the products
+  const [wide, setWide] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const on = () => setWide(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
 
   // Opened without ids: show what was picked in this browser
   useEffect(() => {
@@ -82,7 +92,13 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
   const differs = (r: CompareRow) => new Set(r.values.map((v) => v || '—')).size > 1
   const shown = onlyDiff && columns.length > 1 ? rows.filter(differs) : rows
   const groups = [...new Set(shown.map((r) => r.group))]
-  const cols = `minmax(120px,180px) repeat(${columns.length}, minmax(190px, 1fr))`
+  // Phones: only the products; desktops: 4 places, the free ones as «Додати товар»
+  const MAX = 4
+  const free = Math.max(0, MAX - columns.length)
+  const colsPhone = `120px repeat(${columns.length}, 200px)` // fixed: with min-w-max a 1fr column would grow to the photo's own width
+  const colsDesk = `minmax(120px,180px) repeat(${MAX}, minmax(0, 1fr))`
+  const empty = (key: string, cls: string) =>
+    Array.from({ length: free }, (_, i) => <div aria-hidden className={cn('border-l max-lg:hidden', cls)} key={`${key}${i}`} />)
 
   return (
     <div className="grid gap-4">
@@ -102,7 +118,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
       </div>
 
       <div className="-mx-[clamp(1rem,4vw,3rem)] overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-2 lg:mx-0 lg:px-0">
-        <div className="grid min-w-max lg:min-w-0" role="table" style={{ gridTemplateColumns: cols }}>
+        <div className="grid min-w-max lg:min-w-0" role="table" style={{ gridTemplateColumns: wide ? colsDesk : colsPhone }}>
           {/* Products */}
           <div className="sticky left-0 z-10 bg-background" role="columnheader" />
           {columns.map((c) => (
@@ -146,6 +162,19 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
               )}
             </div>
           ))}
+          {Array.from({ length: free }, (_, i) => (
+            <div className="border-l px-4 pb-5 max-lg:hidden" key={`add${i}`}>
+              <Link
+                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                href="/shop"
+              >
+                <span className="grid size-10 place-items-center rounded-full bg-muted">
+                  <Plus className="size-5" />
+                </span>
+                Додати товар
+              </Link>
+            </div>
+          ))}
 
           {/* Rows by group */}
           {groups.map((g) => (
@@ -156,6 +185,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
               {columns.map((c) => (
                 <div className="border-t border-l pt-6 pb-2" key={c.id} />
               ))}
+              {empty(`g${g}`, 'border-t')}
               {shown
                 .filter((r) => r.group === g)
                 .map((r) => {
@@ -170,6 +200,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
                           {v || <span className="text-muted-foreground">—</span>}
                         </div>
                       ))}
+                      {empty(`r${r.label}`, 'border-t')}
                     </React.Fragment>
                   )
                 })}
