@@ -1,0 +1,78 @@
+// The order panel's «Оплата» card: the sum, the method and its status, «Позначити оплаченим», the Checkbox receipt
+// (or «Видати фіскальний чек» when fiscal receipts are on) and the refunds made (sum, when, who, how, their
+// receipts). Uses lib/checkout/options PAYMENTS and ./shared.
+'use client'
+
+import React from 'react'
+
+import { PAYMENTS, type PaymentType } from '@/lib/checkout/options'
+
+import { date, Label, PAY_STATUS, uah, type Act, type Data } from './shared'
+
+type Props = Pick<Data, 'order' | 'fiscal'> & { busy: string; act: Act; cancelled: boolean }
+
+export function PaymentCard({ order, fiscal, busy, act, cancelled }: Props) {
+  const pay = PAY_STATUS[order.paymentStatus ?? 'pending']
+  const payType = (order.payment?.type ?? 'cod') as PaymentType
+  const refunds = order.refunds ?? []
+  return (
+    <section className="op-card">
+      <h3>Оплата</h3>
+      <p className="op-big">{uah(order.amount)}</p>
+      <div className="op-row">
+        <span>{PAYMENTS[payType]?.label}</span>
+        {pay && <span className={`op-badge op-badge--${pay[1]}`}>{pay[0]}</span>}
+      </div>
+      <div className="op-row">
+        {!['paid', 'partiallyRefunded', 'refunded'].includes(order.paymentStatus ?? '') && !cancelled && (
+          <button className="op-btn" disabled={!!busy} onClick={() => act('paid')} type="button">
+            <Label busy={busy === 'paid'} idle="Позначити оплаченим" working="Зачекайте…" />
+          </button>
+        )}
+        {order.payment?.receiptId ? (
+          <span className="op-row op-row--tight">
+            <span className="op-badge op-badge--good">Чек{order.payment.receiptFiscalCode ? ` №${order.payment.receiptFiscalCode}` : ''}</span>
+            {order.payment.receiptUrl && (
+              <a className="op-link" href={order.payment.receiptUrl} rel="noreferrer" target="_blank">
+                відкрити
+              </a>
+            )}
+          </span>
+        ) : (
+          !cancelled &&
+          fiscal && (
+            <button className="op-btn" disabled={!!busy} onClick={() => act('receipt')} type="button">
+              <Label busy={busy === 'receipt'} idle="Видати фіскальний чек" working="Видаємо чек…" />
+            </button>
+          )
+        )}
+      </div>
+      {order.payment?.receiptError && !order.payment.receiptId && <p className="op-note">Чек: {order.payment.receiptError}</p>}
+      {refunds.length > 0 && (
+        <ul className="op-refunds">
+          {refunds.map((r) => (
+            <li key={r.id ?? r.at}>
+              <span>
+                <b>Повернення {uah((r.money ?? 0) + (r.gift ?? 0) + (r.bonus ?? 0))}</b>
+                <small>
+                  {date(r.at)}
+                  {r.by ? ` · ${r.by}` : ''}
+                  {r.method === 'card' ? ' · на картку' : r.method === 'transfer' ? ' · переказом' : r.method === 'cash' ? ' · готівкою' : ''}
+                  {(r.gift ?? 0) > 0 ? ` · ${uah(r.gift)} на сертифікат` : ''}
+                  {(r.bonus ?? 0) > 0 ? ` · ${Math.round((r.bonus ?? 0) / 100)} бонусів` : ''}
+                </small>
+                {r.wfpStatus && <small>WayForPay: {r.wfpStatus}</small>}
+                {r.receiptError && <small className="op-note--bad">Чек: {r.receiptError}</small>}
+              </span>
+              {r.receiptUrl && (
+                <a className="op-link" href={r.receiptUrl} rel="noreferrer" target="_blank">
+                  чек повернення
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

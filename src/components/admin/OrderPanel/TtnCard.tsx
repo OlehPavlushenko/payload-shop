@@ -1,0 +1,122 @@
+// The order panel's «Доставка» card: the carrier's logo, method and address, then the waybill — the ТТН with its
+// tracking status, «Наклейка PDF» (/api/orders/:id/label), «Відстежити» and delete; or, for Nova Poshta without one,
+// weight / places / cash on delivery with «Розрахувати вартість» and «Створити ТТН» (or a link to choose the sender
+// branch); for other carriers a number typed by hand. Uses lib/checkout/options and ./shared.
+'use client'
+
+import React, { useState } from 'react'
+
+import { CARRIERS, METHODS, type Carrier, type PaymentType } from '@/lib/checkout/options'
+
+import { copy, Label, TRACK_TONE, uah, type Act, type Data } from './shared'
+
+type Props = Pick<Data, 'order' | 'track' | 'trackUrl' | 'sender'> & { busy: string; act: Act; price: string; cancelled: boolean }
+
+export function TtnCard({ order, track, trackUrl, sender, busy, act, price, cancelled }: Props) {
+  const [weight, setWeight] = useState('')
+  const [seats, setSeats] = useState('1')
+  const [cod, setCod] = useState<boolean | null>(null)
+  const [manual, setManual] = useState('')
+  const payType = (order.payment?.type ?? 'cod') as PaymentType
+  const d = order.delivery
+  const carrier = CARRIERS[(d?.carrier ?? 'np') as Carrier]
+  const isNp = d?.carrier === 'np' && d.method !== 'courier'
+  const parcel = { weight: Number(weight || sender.weight) || 0.5, seats: Number(seats) || 1, cod: cod ?? payType === 'cod' }
+
+  return (
+    <section className="op-card">
+      <h3>Доставка</h3>
+      <div className="op-carrier">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {carrier?.logo && <img alt="" src={carrier.logo} />}
+        <div>
+          <b>
+            {carrier?.label} · {METHODS[(d?.method ?? 'warehouse') as keyof typeof METHODS] ?? ''}
+            {d?.free && <span className="op-badge op-badge--good">безкоштовна</span>}
+          </b>
+          <p>{d?.summary}</p>
+        </div>
+      </div>
+
+      {d?.waybill ? (
+        <div className="op-ttn">
+          <div className="op-ttn__head">
+            <span className="op-ttn__label">ТТН</span>
+            <b className="op-ttn__num">{d.waybill}</b>
+            <button className="op-mini" onClick={() => copy(d.waybill ?? '', 'Номер ТТН скопійовано')} type="button">
+              копіювати
+            </button>
+            {track && <span className={`op-badge op-badge--${TRACK_TONE[track.stage]}`}>{track.status}</span>}
+          </div>
+          {track?.stage === 'ready' && track.until && <p className="op-muted">Зберігається до {track.until}</p>}
+          <div className="op-row">
+            {d.carrier === 'np' && (
+              <a className="op-btn" href={`/api/orders/${order.id}/label`} rel="noreferrer" target="_blank">
+                Наклейка PDF
+              </a>
+            )}
+            {trackUrl && d.carrier === 'np' && (
+              <a className="op-btn op-btn--ghost" href={trackUrl} rel="noreferrer" target="_blank">
+                Відстежити
+              </a>
+            )}
+            <button
+              className="op-btn op-btn--ghost"
+              disabled={!!busy}
+              onClick={() => window.confirm(d.waybillRef ? 'Видалити ТТН у Новій Пошті?' : 'Прибрати номер ТТН?') && act('deleteWaybill')}
+              type="button"
+            >
+              {d.waybillRef ? 'Видалити ТТН' : 'Прибрати номер'}
+            </button>
+          </div>
+        </div>
+      ) : isNp && !cancelled ? (
+        sender.ready ? (
+          <div className="op-ttn">
+            <p className="op-muted">Відправляємо з: {sender.place}</p>
+            <div className="op-fields">
+              <label>
+                Вага, кг
+                <input inputMode="decimal" onChange={(e) => setWeight(e.target.value)} placeholder={String(sender.weight)} value={weight} />
+              </label>
+              <label>
+                Місць
+                <input inputMode="numeric" onChange={(e) => setSeats(e.target.value)} value={seats} />
+              </label>
+              <label className="op-check">
+                <input checked={parcel.cod} onChange={(e) => setCod(e.target.checked)} type="checkbox" />
+                Накладений платіж {uah(order.amount)}
+              </label>
+            </div>
+            <div className="op-row">
+              <button className="op-btn op-btn--primary" disabled={!!busy} onClick={() => act('waybill', parcel)} type="button">
+                <Label busy={busy === 'waybill'} idle="Створити ТТН" working="Створюємо…" />
+              </button>
+              <button className="op-btn op-btn--ghost" disabled={!!busy} onClick={() => act('quote', parcel, false)} type="button">
+                <Label busy={busy === 'quote'} idle="Розрахувати вартість" working="Рахуємо…" />
+              </button>
+              <span className="op-price">{price ? `Доставка: ${price}` : ''}</span>
+            </div>
+            <p className="op-muted">{d?.free ? 'Доставку оплачує магазин (безкоштовна доставка).' : 'Доставку оплачує отримувач.'}</p>
+          </div>
+        ) : (
+          <p className="op-note">
+            Щоб створювати ТТН тут, оберіть відділення відправлення:{' '}
+            <a className="op-link" href="/admin/globals/checkout-settings">
+              Оформлення й доставка → Нова Пошта
+            </a>
+          </p>
+        )
+      ) : (
+        !cancelled && (
+          <div className="op-row">
+            <input aria-label="Номер ТТН" className="op-input" onChange={(e) => setManual(e.target.value)} placeholder="Номер ТТН" value={manual} />
+            <button className="op-btn" disabled={!!busy || !manual.trim()} onClick={() => act('setWaybill', { number: manual })} type="button">
+              Зберегти ТТН
+            </button>
+          </div>
+        )
+      )}
+    </section>
+  )
+}
