@@ -1,16 +1,25 @@
 // Subscribers collection: the newsletter list — emails from the footer form, the −10% popup, the spin wheel and
 // buyers who ticked «Хочу отримувати знижки» at checkout, with name, phone and where they came from. Each new one
 // is sent to SendPulse (lib/sendpulse.server; syncedAt / syncError show how it went); admin endpoints give the
-// SendPulse state and send everyone not yet there. Anyone can subscribe (create); only admins read, edit or
-// delete. The email is unique, so subscribing twice is harmless.
-import type { CollectionConfig, Endpoint } from 'payload'
+// SendPulse state and send everyone not yet there. Anyone can subscribe (create: email, name, phone and a site
+// form's source — footer / popup / quiz; at most 5 a 10 minutes per IP over REST); the wheel's result and the
+// SendPulse fields are written by the server only (admins in the admin); only admins read, edit or delete.
+// The email is unique, so subscribing twice is harmless. Uses lib/http.server, lib/sendpulse.server.
+import { APIError, type CollectionConfig, type Endpoint, type FieldAccess } from 'payload'
 
 import { checkRole } from '@/access/utilities'
 import { addContacts, newsletterState, sendpulseConfigured } from '@/lib/sendpulse.server'
 
 import { adminOnly } from '@/access/adminOnly'
+import { ipOf, rateLimit } from '@/lib/http.server'
 
 const isAdmin = (u: unknown) => !!u && checkRole(['admin'], u as never)
+
+// Fields the public may not set: the wheel's prize and code, the SendPulse state (server code uses overrideAccess)
+const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user)
+const adminOnlyWrite = { create: adminField, update: adminField }
+// The sources a site form may send (wheel / checkout come from the server, «admin» from the admin)
+const PUBLIC_SOURCES = ['footer', 'popup', 'quiz']
 
 // GET /api/subscribers/newsletter — SendPulse: connected?, the book, how many contacts (admins)
 const state: Endpoint = {
@@ -57,6 +66,14 @@ export const Subscribers: CollectionConfig = {
   },
   endpoints: [state, syncAll],
   hooks: {
+    // A visitor's subscription over REST: limited per IP, and only a site form's source
+    beforeChange: [
+      ({ data, operation, req }) => {
+        if (operation !== 'create' || isAdmin(req.user) || req.payloadAPI === 'local') return data
+        if (!rateLimit(`subscribe:${ipOf(req)}`, 5, 10 * 60_000)) throw new APIError('Забагато спроб. Спробуйте за кілька хвилин.', 429, null, true)
+        return { ...data, source: PUBLIC_SOURCES.includes(String(data.source)) ? data.source : 'footer' }
+      },
+    ],
     // A new subscriber goes to SendPulse at once (never blocks the visitor)
     afterChange: [
       ({ doc, operation, req }) => {
@@ -103,8 +120,8 @@ export const Subscribers: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'syncedAt', type: 'date', label: 'У SendPulse з', admin: { width: '50%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
-        { name: 'syncError', type: 'text', label: 'Помилка SendPulse', admin: { width: '50%', readOnly: true } },
+        { name: 'syncedAt', type: 'date', label: 'У SendPulse з', access: adminOnlyWrite, admin: { width: '50%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+        { name: 'syncError', type: 'text', label: 'Помилка SendPulse', access: adminOnlyWrite, admin: { width: '50%', readOnly: true } },
       ],
     },
     // The wheel (POST /next/spin): one spin per address — the result is kept, a second spin returns it
@@ -112,6 +129,7 @@ export const Subscribers: CollectionConfig = {
       name: 'wheel',
       type: 'group',
       label: 'Колесо фортуни',
+      access: adminOnlyWrite,
       admin: { condition: (data) => !!data?.wheel?.spunAt, description: 'Крутив один раз; повторна спроба покаже той самий виграш.' },
       fields: [
         {

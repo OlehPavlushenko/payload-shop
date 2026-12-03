@@ -50,6 +50,11 @@ sudo systemctl status shop
 
 Або через pm2: `pm2 start deploy/ecosystem.config.cjs && pm2 save && pm2 startup`.
 
+Магазин слухає лише `127.0.0.1:3000` — ззовні до нього доходять тільки через Caddy (крок 4).
+Це **один процес Node**: обмеження частоти запитів (форми, відгуки, чат) і черга оформлення замовлень живуть у його
+памʼяті. Не запускайте кілька копій (pm2 cluster, кілька служб) — інакше ліміти й захист від одночасного продажу
+останньої штуки перестануть працювати.
+
 Перший адміністратор: відкрийте `https://<домен>/admin` — Payload попросить створити акаунт.
 
 ## 4. HTTPS (Caddy)
@@ -62,6 +67,18 @@ sudo systemctl reload caddy
 ```
 
 DNS-записи A домену (і www) мають вказувати на IP сервера; сертифікат Caddy отримає сам.
+
+Брандмауер: відкриті лише SSH, HTTP і HTTPS (спершу дозвольте SSH, щоб не втратити доступ):
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+sudo ufw status
+```
 
 ## 5. Резервні копії щоночі
 

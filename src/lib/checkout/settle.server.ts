@@ -3,7 +3,8 @@
 // (/next/wayforpay/service) — check the signature and run one after the other: Approved → paymentStatus paid;
 // Pending / InProcessing → stays pending; anything else → failed (the thank-you page then offers another try
 // or cash on delivery). A paid order is never turned back by a late «declined». Each answer is added to the
-// order's payment log. orderReference = <order number>_<attempt>. Uses the Payload Local API and wayforpay.server.
+// order's payment log. An answer whose merchant, currency or sum differ from the order is logged and ignored.
+// orderReference = <order number>_<attempt>. Uses the Payload Local API and wayforpay.server.
 import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
@@ -15,9 +16,9 @@ import { issueReceipt } from '@/lib/checkbox.server'
 
 import { siteUrl } from './drafts.server'
 import { thankYouPath } from './placeOrder.server'
-import { answerSigned, PENDING, type WfpAnswer } from './wayforpay.server'
+import { answerSigned, PENDING, wfpCreds, type WfpAnswer } from './wayforpay.server'
 
-export type Settled = { order: Order | null; status: 'ok' | 'pending' | 'fail' | 'invalid' }
+export type Settled = { order: Order | null; status: 'ok' | 'pending' | 'fail' | 'invalid' | 'mismatch' }
 
 const queues = new Map<string, Promise<unknown>>()
 
@@ -50,6 +51,24 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   const order = await findOrder(payload, ref)
   if (!answerSigned(data)) return { order, status: 'invalid' }
   if (!order) return { order: null, status: 'invalid' }
+
+  // The answer must be about THIS order's money: our merchant, hryvnias, the order's sum (kopecks → hryvnias)
+  const sameMoney =
+    String(data.merchantAccount ?? '') === wfpCreds().login &&
+    String(data.currency ?? '') === 'UAH' &&
+    Math.round(Number(data.amount) * 100) === (order.amount ?? 0)
+  if (!sameMoney) {
+    payload.logger.error(`wayforpay ${ref}: answer ${data.merchantAccount} ${data.amount} ${data.currency} ≠ order ${order.amount} UAH`)
+    const note = `[${new Date().toISOString()}] ${ref}: ${String(data.transactionStatus ?? '')} — сума/валюта/мерчант не збігаються з замовленням (${data.amount} ${data.currency}), не враховано`
+    const updated = await payload.update({
+      collection: 'orders',
+      id: order.id,
+      overrideAccess: true,
+      data: { payment: { ...order.payment, log: [order.payment?.log, note].filter(Boolean).join('\n').slice(-4000) } },
+    })
+    // Signed by WayForPay, so it is accepted (no endless retries) and the buyer sees the order, which stays as it was
+    return { order: updated, status: 'mismatch' }
+  }
 
   const tx = String(data.transactionStatus ?? '')
   const status = tx === 'Approved' ? 'ok' : PENDING.includes(tx) ? 'pending' : 'fail'

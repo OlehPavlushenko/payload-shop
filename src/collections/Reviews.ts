@@ -3,9 +3,10 @@
 // email placed an order with that product. Each change recounts the product's ratingAvg / ratingCount (approved
 // only), which the product page, cards and search snippet (JSON-LD) show. Buyers post through
 // POST /next/reviews (lib/reviews.server); the public reads approved ones only; admins see and edit all. Up to 3
-// buyer photos (ReviewPhotos), public exactly while the review is published.
+// buyer photos (ReviewPhotos), public exactly while the review is published. The e-mail field is read by admins only.
 import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, Payload } from 'payload'
 
+import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { checkRole } from '@/access/utilities'
 
 const isAdmin = (user: unknown) => !!user && checkRole(['admin'], user as never)
@@ -86,7 +87,8 @@ export const Reviews: CollectionConfig = {
       fields: [
         { name: 'rating', type: 'number', label: 'Оцінка (1–5)', required: true, min: 1, max: 5, admin: { width: '25%' } },
         { name: 'name', type: 'text', label: 'Ім’я', required: true, admin: { width: '35%' } },
-        { name: 'email', type: 'text', label: 'Email (не показується)', admin: { width: '40%' } },
+        // Never public: approved reviews are readable by anyone, the buyer's e-mail only by admins
+        { name: 'email', type: 'text', label: 'Email (не показується)', access: { read: adminOnlyFieldAccess }, admin: { width: '40%' } },
       ],
     },
     { name: 'text', type: 'textarea', label: 'Відгук', required: true },

@@ -6,7 +6,8 @@
 // orderTelegramHook (orders afterChange) then sends what changed: paid, confirmed, shipped with the ТТН and
 // tracking, received, cancelled, the fiscal receipt. The same read also links product watches (lib/productWatch.server)
 // and brings managers' replies to the site chat (lib/chat.server).
-// Uses notify.server (tg, BOT), the Payload Local API.
+// Public pages poll through linkBuyersThrottled (one Telegram read per 2 s at most).
+// Uses notify.server (tg, BOT), lib/http.server, the Payload Local API.
 import { createHmac } from 'node:crypto'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
 
@@ -16,6 +17,7 @@ import { formatUAH } from './currency'
 import { siteUrl } from './checkout/drafts.server'
 import { PAYMENTS, stageLabel, type PaymentType } from './checkout/options'
 import { thankYouPath } from './checkout/placeOrder.server'
+import { timingSafeEqualStr } from './http.server'
 import { BOT, forgetOldUpdates, tg } from './notify.server'
 
 const SKIP = 'buyerTelegramSkip'
@@ -101,7 +103,7 @@ export function linkBuyers(payload: Payload, updates?: Update[]): Promise<number
       if (!m || !chat) continue
       const { docs } = await payload.find({ collection: 'orders', where: { orderNumber: { equals: Number(m[1]) } }, limit: 1, depth: 0, overrideAccess: true })
       const order = docs[0]
-      if (!order || sig(order) !== m[2] || order.contact?.telegramChat === String(chat)) continue
+      if (!order || !timingSafeEqualStr(sig(order), m[2]) || order.contact?.telegramChat === String(chat)) continue
       const next = await payload.update({
         collection: 'orders',
         id: order.id,
@@ -125,6 +127,18 @@ export function linkBuyers(payload: Payload, updates?: Update[]): Promise<number
     void job.finally(() => (running = null)).catch(() => {})
   }
   return job
+}
+
+let polledAt = 0
+let lastPoll: Promise<number[]> | null = null
+
+/** linkBuyers for public pages (polling): Telegram is read at most once per 2 s, callers in between share that read. */
+export function linkBuyersThrottled(payload: Payload): Promise<number[]> {
+  if (running) return running
+  if (lastPoll && Date.now() - polledAt < 2000) return lastPoll
+  polledAt = Date.now()
+  lastPoll = linkBuyers(payload).catch(() => [])
+  return lastPoll
 }
 
 /** What changed between two versions of an order, as lines for the buyer. */

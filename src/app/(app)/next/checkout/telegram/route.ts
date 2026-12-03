@@ -1,11 +1,11 @@
 // GET /next/checkout/telegram?order=<number>&t=<token>[&check=1] → { linked, url, receiptUrl, paid }: the buyer's
 // Telegram subscription for the thank-you page (lib/buyerTelegram.server). check=1 first reads the bot's waiting
-// «Start» messages, so the page sees «підписано» seconds after the buyer presses Start; receiptUrl lets the page
+// «Start» messages (at most once per 2 s, linkBuyersThrottled), so the page sees «підписано» seconds after the buyer presses Start; receiptUrl lets the page
 // show the fiscal receipt once Checkbox has made it. The order's secret token opens it. Payload Local API.
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
-import { buyerTelegramLink, linkBuyers } from '@/lib/buyerTelegram.server'
+import { buyerTelegramLink, linkBuyersThrottled } from '@/lib/buyerTelegram.server'
 import { orderByToken } from '@/lib/checkout/placeOrder.server'
 
 export async function GET(req: Request) {
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   let order = await orderByToken(payload, q.get('order'), q.get('t'))
   if (!order) return Response.json({ ok: false }, { status: 404 })
   if (q.get('check') && !order.contact?.telegramChat) {
-    await linkBuyers(payload)
+    await linkBuyersThrottled(payload)
     order = (await orderByToken(payload, q.get('order'), q.get('t'))) ?? order
   }
   return Response.json(

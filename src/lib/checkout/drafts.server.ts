@@ -5,7 +5,10 @@
 // - resumeDraft: the manager's link /checkout?resume=<key>.<token> → the cart's lines and the form back;
 // - markOrdered: the order came → the draft is closed; if the shop brought the buyer back (they opened the
 //   resume link, or a manager had called) the order is marked recovered («Повернуто магазином»).
-// Uses the Payload Local API, lib/checkout/options, lib/attribution, lib/notify.server.
+// Only known form fields are kept (strings cut to size). An existing draft changes only with its token, which the
+// browser holds in an httpOnly cookie (DRAFT_COOKIE, set by the routes when the draft is made or resumed) — a key
+// alone neither updates a draft nor reveals its token.
+// Uses the Payload Local API, lib/checkout/options, lib/attribution, lib/notify.server, lib/http.server.
 import { randomUUID } from 'node:crypto'
 import type { Payload } from 'payload'
 
@@ -14,7 +17,9 @@ import { sourceOf } from '@/lib/attribution'
 import { formatUAH } from '@/lib/currency'
 import { notify } from '@/lib/notify.server'
 
-import { digits, formatPhone, type CheckoutForm } from './options'
+import { timingSafeEqualStr } from '@/lib/http.server'
+
+import { CARRIERS, digits, formatPhone, METHODS, PAYMENTS, type CheckoutForm } from './options'
 
 const KEY = /^[\w-]{8,64}$/
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -22,6 +27,16 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 export type DraftLine = { product: number; variant: number | null; title: string; options: string; price: number; quantity: number; image: string | null }
 
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+/** The cookie with «<key>.<token>» of this browser's draft (httpOnly, sent to /next/checkout/*). */
+export const DRAFT_COOKIE = 'bh-draft'
+export const draftCookie = (key: string, token: string) =>
+  `${DRAFT_COOKIE}=${key}.${token}; Path=/next/checkout; HttpOnly; SameSite=Lax; Max-Age=${30 * 86400}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`
+/** The draft token from the request's cookie when it is for this key, else ''. */
+export function draftTokenOf(cookieHeader: string | null, key: unknown) {
+  const m = (cookieHeader ?? '').match(/(?:^|;\s*)bh-draft=([\w-]{8,64})\.([0-9a-f]{16,64})/)
+  return m && m[1] === key ? m[2] : ''
+}
+
 export const resumeUrl = (key: string, token: string) => `${siteUrl()}/checkout?resume=${key}.${token}`
 
 async function priceLines(payload: Payload, raw: unknown): Promise<DraftLine[]> {
@@ -66,11 +81,38 @@ async function byKey(payload: Payload, key: string) {
 
 type Body = { key?: unknown; form?: Partial<CheckoutForm>; items?: unknown; attribution?: unknown; name?: unknown; phone?: unknown }
 
-/** Upserts the draft; returns its resume token, or null when there's nothing to keep yet. */
-async function upsert(payload: Payload, b: Body, extra: Record<string, unknown> = {}) {
+const cut = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
+
+/** The form as sent, cut to the known fields and sizes (anything else the client sends is dropped). */
+function cleanDraftForm(raw: unknown): Partial<CheckoutForm> {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  return {
+    fullName: cut(r.fullName, 120),
+    email: cut(r.email, 160),
+    phone: cut(r.phone, 40),
+    dontCall: r.dontCall === true,
+    subscribe: r.subscribe === true,
+    carrier: (typeof r.carrier === 'string' && r.carrier in CARRIERS ? r.carrier : 'np') as CheckoutForm['carrier'],
+    method: (typeof r.method === 'string' && r.method in METHODS ? r.method : 'warehouse') as CheckoutForm['method'],
+    city: cut(r.city, 160),
+    cityRef: cut(r.cityRef, 64),
+    point: cut(r.point, 240),
+    pointRef: cut(r.pointRef, 64),
+    zip: cut(r.zip, 5),
+    street: cut(r.street, 160),
+    house: cut(r.house, 20),
+    apartment: cut(r.apartment, 20),
+    payment: (typeof r.payment === 'string' && r.payment in PAYMENTS ? r.payment : 'card') as CheckoutForm['payment'],
+    comment: cut(r.comment, 1000),
+  }
+}
+
+/** Upserts the draft (an existing one only with its token): the draft, its token and whether it is new; null when
+ *  there's nothing to keep yet or the token doesn't match. */
+async function upsert(payload: Payload, b: Body, token: string, extra: Record<string, unknown> = {}) {
   const key = String(b.key ?? '')
   if (!KEY.test(key)) return null
-  const f = (b.form ?? {}) as Partial<CheckoutForm>
+  const f = cleanDraftForm(b.form)
   const phone = formatPhone(String(b.phone ?? f.phone ?? ''))
   const email = String(f.email ?? '').trim().toLowerCase().slice(0, 160)
   const okPhone = digits(phone).length === 12
@@ -86,31 +128,34 @@ async function upsert(payload: Payload, b: Body, extra: Record<string, unknown> 
     city: String(f.city ?? '').replace(/^(м\.|с\.|смт\.?)\s*/i, '').split(',')[0].slice(0, 80),
     items: lines,
     subtotal: lines.reduce((s, l) => s + l.price * l.quantity, 0),
-    form: { ...f, comment: String(f.comment ?? '').slice(0, 1000) },
+    form: f,
     channel: src.channel,
     campaign: src.utmCampaign,
     ...extra,
   }
   const cur = await byKey(payload, key)
-  if (cur?.state === 'ordered') return { draft: cur, token: cur.token ?? '' }
   if (cur) {
+    // Someone else's key (no matching token): nothing changes
+    if (!cur.token || !timingSafeEqualStr(token, cur.token)) return null
+    if (cur.state === 'ordered') return { draft: cur, token: cur.token, created: false }
     // A manager's work stays: a handled draft opens again only for a new callback
     const draft = await payload.update({ collection: 'checkout-drafts', id: cur.id, overrideAccess: true, data: { ...data, ...(cur.state === 'handled' && !extra.reason ? { state: 'handled' } : {}) } as never })
-    return { draft, token: cur.token ?? '' }
+    return { draft, token: cur.token, created: false }
   }
-  const token = randomUUID().replace(/-/g, '')
-  const draft = await payload.create({ collection: 'checkout-drafts', overrideAccess: true, data: { key, token, state: 'open', reason: 'not_confirmed', ...data } as never })
-  return { draft, token }
+  const fresh = randomUUID().replace(/-/g, '')
+  const draft = await payload.create({ collection: 'checkout-drafts', overrideAccess: true, data: { key, token: fresh, state: 'open', reason: 'not_confirmed', ...data } as never })
+  return { draft, token: fresh, created: true }
 }
 
-export async function saveDraft(payload: Payload, b: Body) {
-  const r = await upsert(payload, b)
-  return r ? { ok: true, token: r.token } : { ok: false }
+/** The autosave; `token` = the cookie's token for this key. { ok, cookie } — a new draft's cookie for the route to set. */
+export async function saveDraft(payload: Payload, b: Body, token: string) {
+  const r = await upsert(payload, b, token)
+  return r ? { ok: true as const, cookie: r.created ? draftCookie(r.draft.key, r.token) : null } : { ok: false as const, cookie: null }
 }
 
-export async function requestCallback(payload: Payload, b: Body) {
-  const r = await upsert(payload, b, { reason: 'callback', state: 'open', callbackAt: new Date().toISOString() })
-  if (!r) return { ok: false, message: 'Вкажіть телефон у форматі +380…' }
+export async function requestCallback(payload: Payload, b: Body, token: string) {
+  const r = await upsert(payload, b, token, { reason: 'callback', state: 'open', callbackAt: new Date().toISOString() })
+  if (!r) return { ok: false as const, message: 'Вкажіть телефон у форматі +380…', cookie: null }
   const d = r.draft
   const items = ((d.items ?? []) as DraftLine[]).map((l) => `${l.title} × ${l.quantity}`).join(', ')
   await notify(payload, 'callback', {
@@ -125,7 +170,7 @@ export async function requestCallback(payload: Payload, b: Body) {
     buttons: [['Відкрити «Незавершені»', `${siteUrl()}/admin/recovery`]],
     copy: ['Посилання для клієнта', resumeUrl(d.key, r.token)],
   })
-  return { ok: true, token: r.token }
+  return { ok: true as const, cookie: r.created ? draftCookie(d.key, r.token) : null }
 }
 
 /** The resume link's draft: lines for the cart and the form (only open or handled drafts). */
@@ -133,7 +178,7 @@ export async function resumeDraft(payload: Payload, ref: string) {
   const [key, token] = ref.split('.')
   if (!KEY.test(key ?? '') || !token) return null
   const d = await byKey(payload, key)
-  if (!d || d.token !== token || d.state === 'ordered') return null
+  if (!d || !timingSafeEqualStr(token, d.token) || d.state === 'ordered') return null
   await payload.update({ collection: 'checkout-drafts', id: d.id, overrideAccess: true, data: { resumedAt: new Date().toISOString() } })
   return { key, token, items: ((d.items ?? []) as DraftLine[]).map(({ product, variant, quantity }) => ({ product, variant, quantity })), form: d.form ?? {} }
 }

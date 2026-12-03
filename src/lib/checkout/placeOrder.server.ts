@@ -8,6 +8,9 @@
 // delivery comes from the engine (the shop's threshold or a free-shipping discount, after discounts; a courier is
 // always paid); creates the order with the next number (from 1001) and where the buyer came from (lib/attribution),
 // takes the quantities (and the gift) off stock and counts each discount's use.
+// Orders are placed ONE AT A TIME (a process-wide queue: the shop is a single Node process), so the stock check,
+// bonuses, a certificate's balance and discount limits can't be spent twice by two buyers at the same moment;
+// stock and uses are taken off what is in the database at that moment (not an earlier copy).
 // Also: orderByToken() for the thank-you page and payment routes, cardPayment() — the WayForPay form for an order.
 // Uses the Payload Local API, lib/discounts, lib/checkout/wayforpay.server.
 import type { Payload } from 'payload'
@@ -90,7 +93,17 @@ export async function nextNumber(payload: Payload) {
   return Math.max(1000, docs[0]?.orderNumber ?? 1000) + 1
 }
 
-export async function placeOrder(
+// The queue: each order waits for the previous one to finish (an error doesn't stop the next)
+let queue: Promise<unknown> = Promise.resolve()
+
+/** Places the order (one at a time: see the queue above). */
+export function placeOrder(...args: Parameters<typeof placeOrderNow>): Promise<PlaceResult> {
+  const run = queue.then(() => placeOrderNow(...args))
+  queue = run.catch(() => {})
+  return run
+}
+
+async function placeOrderNow(
   payload: Payload,
   body: {
     form?: Partial<CheckoutForm>
@@ -137,7 +150,8 @@ export async function placeOrder(
     : { docs: [] as Variant[] }
 
   const lines: OrderLine[] = []
-  const stock: { collection: 'products' | 'variants'; id: number; left: number }[] = []
+  // What to take off stock: quantities, taken off the stored inventory once the order exists
+  const stock: { collection: 'products' | 'variants'; id: number; qty: number }[] = []
   for (const w of wanted) {
     const p = products.docs.find((d) => d.id === w.product) as Product | undefined
     if (!p || p._status !== 'published') return fail(409, 'Один із товарів більше не продається. Оновіть кошик.')
@@ -150,7 +164,7 @@ export async function placeOrder(
     if (inventory < already + w.quantity) {
       return fail(409, inventory > 0 ? `«${p.title}»: у наявності лише ${inventory} шт.` : `«${p.title}» закінчився.`)
     }
-    stock.push({ collection: v ? 'variants' : 'products', id: v ? v.id : p.id, left: inventory - already - w.quantity })
+    stock.push({ collection: v ? 'variants' : 'products', id: v ? v.id : p.id, qty: w.quantity })
     const media = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : null)
     lines.push({
       product: p.id,
@@ -196,9 +210,8 @@ export async function placeOrder(
     }
     const coll = g.variant ? 'variants' : 'products'
     const doc = (await payload.findByID({ collection: coll, id: (g.variant ?? g.product) as number, depth: 0, overrideAccess: true }).catch(() => null)) as { inventory?: number | null } | null
-    const taken = stock.filter((s) => s.collection === coll && s.id === (g.variant ?? g.product))
-    const left = (taken.length ? Math.min(...taken.map((s) => s.left)) : (doc?.inventory ?? 0)) - 1
-    if (left >= 0) stock.push({ collection: coll, id: (g.variant ?? g.product) as number, left })
+    const taken = stock.filter((s) => s.collection === coll && s.id === (g.variant ?? g.product)).reduce((n, s) => n + s.qty, 0)
+    if ((doc?.inventory ?? 0) - taken - 1 >= 0) stock.push({ collection: coll, id: (g.variant ?? g.product) as number, qty: 1 })
   }
   const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const sumOf = (pick: (a: (typeof r.applied)[number]) => boolean) => r.applied.filter(pick).reduce((s, a) => s + a.amount, 0)
@@ -291,9 +304,20 @@ export async function placeOrder(
   if (!order) return fail(503, 'Не вдалося зберегти замовлення. Спробуйте ще раз.')
 
   // Stock and the code's use, after the order exists (an error here must not lose the order)
+  // Each product / variant once, its quantities summed, taken off what is stored now (an admin's edit meanwhile stays)
+  const byDoc = new Map<string, { collection: 'products' | 'variants'; id: number; qty: number }>()
   for (const s of stock) {
+    const k = `${s.collection}/${s.id}`
+    const cur = byDoc.get(k)
+    if (cur) cur.qty += s.qty
+    else byDoc.set(k, { ...s })
+  }
+  for (const s of byDoc.values()) {
     await payload
-      .update({ collection: s.collection, id: s.id, data: { inventory: Math.max(0, s.left) }, overrideAccess: true })
+      .findByID({ collection: s.collection, id: s.id, depth: 0, overrideAccess: true, draft: false, select: { inventory: true } })
+      .then((d) =>
+        payload.update({ collection: s.collection, id: s.id, data: { inventory: Math.max(0, ((d as { inventory?: number | null }).inventory ?? 0) - s.qty) }, overrideAccess: true }),
+      )
       .catch((e) => payload.logger.error(`stock ${s.collection}/${s.id}: ${(e as Error).message}`))
   }
   // A generated one-off code: its use and the order

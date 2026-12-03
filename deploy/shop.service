@@ -1,5 +1,6 @@
-# systemd unit for the shop (Next.js + Payload) on a VPS: runs `pnpm start` on port 3000 as the «shop» user,
-# restarts on failure. Install: sudo cp deploy/shop.service /etc/systemd/system/ && sudo systemctl enable --now shop
+# systemd unit for the shop (Next.js + Payload) on a VPS: runs `pnpm start` on 127.0.0.1:3000 as the «shop» user
+# (only Caddy on the same server can reach it; `next start` takes the address from -H, HOSTNAME is kept for
+# clarity), restarts on failure. ONE process: rate limits and the order queue live in its memory. Install: sudo cp deploy/shop.service /etc/systemd/system/ && sudo systemctl enable --now shop
 [Unit]
 Description=Shop (Payload + Next.js)
 After=network.target
@@ -10,7 +11,8 @@ User=shop
 WorkingDirectory=/srv/shop
 Environment=NODE_ENV=production
 Environment=PORT=3000
-ExecStart=/usr/bin/env pnpm start
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/bin/env pnpm start -H 127.0.0.1
 Restart=on-failure
 RestartSec=5
 

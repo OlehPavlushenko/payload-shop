@@ -2,8 +2,10 @@
 // the payment form's fields signed with HMAC-MD5, the check of WayForPay's answer signature, and the signed
 // «accept» reply to its server notification. Without WAYFORPAY_* env vars it uses WayForPay's public test
 // merchant (test_merch_n1); in production the keys must be set on purpose, since with the public test secret
-// anyone could sign an «Approved» answer. Uses node:crypto.
+// anyone could sign an «Approved» answer. Uses node:crypto, lib/http.server (timing-safe compare).
 import { createHmac } from 'node:crypto'
+
+import { timingSafeEqualStr } from '@/lib/http.server'
 
 export const WAYFORPAY_URL = 'https://secure.wayforpay.com/pay'
 
@@ -80,7 +82,7 @@ export type WfpAnswer = Record<string, string | number | undefined>
 /** Is this answer really from WayForPay (signature over its fields)? */
 export function answerSigned(data: WfpAnswer) {
   const { secret } = creds()
-  return hmac(secret, ANSWER_KEYS.map((k) => String(data[k] ?? ''))) === data.merchantSignature
+  return timingSafeEqualStr(hmac(secret, ANSWER_KEYS.map((k) => String(data[k] ?? ''))), String(data.merchantSignature ?? ''))
 }
 
 export const PENDING = ['Pending', 'InProcessing', 'WaitingAuthComplete']
