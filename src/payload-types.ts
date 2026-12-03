@@ -4384,6 +4384,17 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Кругла кнопка в правому нижньому куті: відкриває Telegram, Viber, дзвінок чи Instagram. Посилання беруться з «Контакти» і «Соцмережі».
+   */
+  contactButton?: {
+    enabled?: boolean | null;
+    label?: string | null;
+    /**
+     * Канал без посилання (немає соцмережі чи телефону) не показується.
+     */
+    channels?: ('telegram' | 'viber' | 'phone' | 'instagram')[] | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4883,6 +4894,13 @@ export interface FooterSelect<T extends boolean = true> {
         platform?: T;
         url?: T;
         id?: T;
+      };
+  contactButton?:
+    | T
+    | {
+        enabled?: T;
+        label?: T;
+        channels?: T;
       };
   updatedAt?: T;
   createdAt?: T;

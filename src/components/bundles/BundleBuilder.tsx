@@ -105,6 +105,7 @@ export function BundleBuilder({ def, products }: { def: BundleDef; products: Bun
 
       {/* The set: on phones a bar at the bottom of the screen, on desktops a panel beside the products */}
       <aside
+        data-floating-bottom
         aria-label="Ваш набір"
         className="fixed inset-x-0 bottom-0 z-30 border-t bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_-18px_rgb(0_0_0/0.35)] lg:sticky lg:top-6 lg:rounded-[calc(var(--radius)*1.6)] lg:border lg:p-5 lg:shadow-none"
       >

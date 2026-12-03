@@ -8,6 +8,7 @@ import * as migration_20261203_091645_before_after_block from './20261203_091645
 import * as migration_20261203_093607_review_photos_social_proof from './20261203_093607_review_photos_social_proof';
 import * as migration_20261203_094657_mega_menu from './20261203_094657_mega_menu';
 import * as migration_20261203_095337_refunds from './20261203_095337_refunds';
+import * as migration_20261203_095729_contact_button from './20261203_095729_contact_button';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261203_095337_refunds.up,
     down: migration_20261203_095337_refunds.down,
-    name: '20261203_095337_refunds'
+    name: '20261203_095337_refunds',
+  },
+  {
+    up: migration_20261203_095729_contact_button.up,
+    down: migration_20261203_095729_contact_button.down,
+    name: '20261203_095729_contact_button'
   },
 ];

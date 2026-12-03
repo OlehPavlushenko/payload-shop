@@ -83,6 +83,36 @@ export const Footer: GlobalConfig = {
       ],
       maxRows: 6,
     },
+    // The floating contact button (components/FloatingContact): links from «Контакти» and «Соцмережі» above
+    {
+      name: 'contactButton',
+      type: 'group',
+      label: 'Кнопка звʼязку на сайті',
+      admin: { description: 'Кругла кнопка в правому нижньому куті: відкриває Telegram, Viber, дзвінок чи Instagram. Посилання беруться з «Контакти» і «Соцмережі».' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'enabled', type: 'checkbox', label: 'Показувати', defaultValue: true, admin: { width: '30%' } },
+            { name: 'label', type: 'text', label: 'Підказка', defaultValue: 'Напишіть нам', admin: { width: '70%' } },
+          ],
+        },
+        {
+          name: 'channels',
+          type: 'select',
+          label: 'Канали (у такому порядку)',
+          hasMany: true,
+          defaultValue: ['telegram', 'viber', 'phone', 'instagram'],
+          options: [
+            { label: 'Telegram', value: 'telegram' },
+            { label: 'Viber', value: 'viber' },
+            { label: 'Дзвінок', value: 'phone' },
+            { label: 'Instagram', value: 'instagram' },
+          ],
+          admin: { description: 'Канал без посилання (немає соцмережі чи телефону) не показується.' },
+        },
+      ],
+    },
   ],
   hooks: {
     afterChange: [revalidateGlobal],

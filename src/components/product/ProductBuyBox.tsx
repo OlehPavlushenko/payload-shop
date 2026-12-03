@@ -120,6 +120,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
       <div
         aria-hidden={buyVisible}
         aria-label="Швидка покупка"
+        data-floating-bottom
         className={cn(
           'fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-[760px] items-center gap-3 rounded-full border border-border bg-card py-2 pr-2 pl-2 shadow-[0_8px_30px_rgb(0_0_0/0.14)] transition-[translate,opacity] duration-300 md:bottom-5',
           buyVisible ? 'pointer-events-none translate-y-[140%] opacity-0' : 'translate-y-0 opacity-100',

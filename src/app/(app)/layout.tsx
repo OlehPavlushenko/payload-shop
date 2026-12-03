@@ -9,6 +9,7 @@ import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Overlays } from '@/components/Promo'
+import { FloatingContact } from '@/components/FloatingContact'
 import { SocialProofProvider } from '@/components/social/SocialProof'
 import { CompareBar } from '@/components/compare/CompareBar'
 import { getSocialProof } from '@/lib/socialProof.server'
@@ -92,6 +93,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <main>{children}</main>
           <Footer />
           <Overlays />
+          <FloatingContact />
           <CompareBar />
           </SocialProofProvider>
           </ShopSettingsProvider>

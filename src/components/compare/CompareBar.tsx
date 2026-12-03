@@ -25,6 +25,7 @@ export function CompareBar() {
         product ? 'bottom-[88px] md:bottom-5' : 'bottom-5',
       )}
       role="region"
+      data-floating-bottom
       aria-label="Порівняння товарів"
     >
       <span className="flex -space-x-2">

@@ -109,6 +109,7 @@ export function ArticleToc({ headings, contentId }: Props) {
 
       {/* Narrow screens: a bar at the bottom of the screen that opens the list above it */}
       <div
+        data-floating-bottom
         className={cn(
           'fixed inset-x-[clamp(1rem,4vw,3rem)] bottom-3 z-40 transition-[opacity,translate] duration-300 min-[1200px]:hidden',
           visible || open
