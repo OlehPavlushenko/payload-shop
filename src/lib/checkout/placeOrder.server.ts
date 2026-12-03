@@ -296,6 +296,14 @@ export async function placeOrder(
       .update({ collection: s.collection, id: s.id, data: { inventory: Math.max(0, s.left) }, overrideAccess: true })
       .catch((e) => payload.logger.error(`stock ${s.collection}/${s.id}: ${(e as Error).message}`))
   }
+  // A generated one-off code: its use and the order
+  if (priced.uniqueCode) {
+    const c = await payload.findByID({ collection: 'discount-codes', id: priced.uniqueCode, depth: 0, overrideAccess: true }).catch(() => null)
+    if (c)
+      await payload
+        .update({ collection: 'discount-codes', id: c.id, data: { timesUsed: (c.timesUsed ?? 0) + 1, lastOrder: order.orderNumber, usedAt: new Date().toISOString() }, overrideAccess: true })
+        .catch((e) => payload.logger.error(`discount code use ${c.code}: ${(e as Error).message}`))
+  }
   // Each discount document that applied counts one use
   for (const id of priced.used) {
     const d = await payload.findByID({ collection: 'discounts', id, depth: 0, overrideAccess: true }).catch(() => null)

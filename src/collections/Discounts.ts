@@ -7,6 +7,12 @@
 // (lib/discounts/engine) picks the best set for the buyer; the checkout (lib/checkout/placeOrder) re-checks
 // everything and counts usage (timesUsed). For an automatic discount the code is just its internal name.
 // Shoppers can't list discounts; POST /api/discounts/validate stays for old clients. Imported from Shopify.
+// Admin (docs/DISCOUNTS.md §6): a template first (Знижка на товари / на замовлення / Купи X — отримай Y / Другий
+// товар −P% / Подарунок / Безкоштовна доставка — a virtual field read from «Що дає» and «На що діє», and on save it
+// sets them; components/admin/Discounts/TemplatePicker), then only that template's fields; the live summary in the
+// sidebar (Summary); tabs «Коди» (one-off codes generator + CSV, CodesPanel), «Перевірка» (warnings and «Перевірити на
+// кошику», CheckPanel) and «Результати» (uses, revenue, cost, average order, new buyers; StatsPanel and the list's
+// StatsCell) through lib/discounts/adminEndpoints. Changes are kept as versions («Журнал змін»).
 import { revalidateTag } from 'next/cache'
 import { PROMO_BADGES_TAG } from '@/lib/discounts/promoBadges.server'
 import { amountField } from '@payloadcms/plugin-ecommerce'
@@ -14,6 +20,7 @@ import type { CollectionConfig, Endpoint } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { currenciesConfig, UAH } from '@/lib/currency'
+import { discountAdminEndpoints } from '@/lib/discounts/adminEndpoints'
 import { applyDiscount, normalizeCode, type DiscountResult } from '@/lib/discount'
 import { findActiveDiscount, ruleOf } from '@/lib/discount.server'
 import { priceCartOnServer, type CartLineIn } from '@/lib/discounts/server'
@@ -72,6 +79,53 @@ function cartItems(raw: unknown): CartLineIn[] {
     .map((x) => ({ product: x.product as number, variant: Number.isInteger(x.variant) ? (x.variant as number) : null, quantity: Math.min(99, x.quantity as number) }))
 }
 
+type Template = 'products' | 'order' | 'bxgy' | 'nth' | 'gift' | 'shipping'
+type Data = Record<string, unknown> | undefined
+
+/** The template a discount belongs to: chosen in the form, else read from what it gives and applies to. */
+function templateOf(data: Data): Template {
+  const t = data?.template as Template | undefined
+  if (t) return t
+  switch (data?.type) {
+    case 'bxgy':
+      return 'bxgy'
+    case 'nthItem':
+      return 'nth'
+    case 'gift':
+      return 'gift'
+    case 'freeShipping':
+      return 'shipping'
+    case 'fixedPerItem':
+    case 'fixedPrice':
+      return 'products'
+    default:
+      return (data?.appliesTo ?? 'order') === 'order' ? 'order' : 'products'
+  }
+}
+const is = (...ts: Template[]) => (data: Data) => ts.includes(templateOf(data))
+const BENEFITS: Record<Template, string[]> = {
+  products: ['percentage', 'fixedPerItem', 'fixedPrice'],
+  order: ['percentage', 'fixed'],
+  bxgy: ['bxgy'],
+  nth: ['nthItem'],
+  gift: ['gift'],
+  shipping: ['freeShipping'],
+}
+const SCOPED: Template[] = ['products', 'bxgy', 'nth']
+
+/** On save: what it gives and applies to follow the template (a product template never applies to «the order»). */
+function followTemplate({ data }: { data?: Data }) {
+  if (!data) return data
+  const t = templateOf(data)
+  const allowed = BENEFITS[t]
+  if (!allowed.includes(String(data.type))) data.type = allowed[0]
+  if (SCOPED.includes(t)) {
+    if (!data.appliesTo || data.appliesTo === 'order') data.appliesTo = 'all'
+  } else data.appliesTo = 'order'
+  delete data.template
+  return data
+}
+
 function dropBadges({ req }: { req: { context: Record<string, unknown> } }) {
   if (req.context.disableRevalidate) return
   try {
@@ -93,232 +147,284 @@ export const Discounts: CollectionConfig = {
   admin: {
     group: 'Магазин',
     useAsTitle: 'code',
-    defaultColumns: ['code', 'title', 'trigger', 'type', 'active', 'timesUsed'],
+    defaultColumns: ['code', 'title', 'trigger', 'type', 'active', 'timesUsed', 'results'],
   },
-  endpoints: [validate],
+  // «Журнал змін»: who changed what and when
+  versions: { maxPerDoc: 30 },
+  endpoints: [...discountAdminEndpoints, validate],
   hooks: {
+    beforeValidate: [followTemplate],
     // The storefront's promo badges (lib/discounts/promoBadges.server) follow the change; outside Next: skipped
     afterChange: [dropBadges],
     afterDelete: [dropBadges],
   },
   fields: [
+    // Sidebar: the live summary, priority, on/off
     {
-      type: 'row',
-      fields: [
-        {
-          name: 'code',
-          type: 'text',
-          label: 'Промокод / назва',
-          required: true,
-          unique: true,
-          index: true,
-          admin: { width: '40%', description: 'Великими літерами, без пробілів.' },
-          hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? normalizeCode(value) : value)] },
-        },
-        { name: 'title', type: 'text', label: 'Назва (для себе)', admin: { width: '60%' } },
-      ],
-    },
-    {
-      name: 'trigger',
-      type: 'radio',
-      label: 'Як вмикається',
-      defaultValue: 'code',
-      options: [
-        { label: 'Промокодом', value: 'code' },
-        { label: 'Автоматично (без коду)', value: 'automatic' },
-      ],
-      admin: { layout: 'horizontal', description: 'Автоматична знижка діє сама; її «промокод» — лише внутрішня назва.' },
-    },
-    {
-      name: 'appliesTo',
-      type: 'select',
-      label: 'На що діє',
-      defaultValue: 'order',
-      options: [
-        { label: 'Усе замовлення', value: 'order' },
-        { label: 'Усі товари (знижка на товари)', value: 'all' },
-        { label: 'Вибрані товари', value: 'products' },
-        { label: 'Категорії або бренди', value: 'categories' },
-      ],
-      admin: { condition: (data) => !['freeShipping', 'gift'].includes(data?.type) },
-    },
-    {
-      name: 'products',
-      type: 'relationship',
-      relationTo: 'products',
-      hasMany: true,
-      label: 'Товари',
-      admin: { condition: (data) => data?.appliesTo === 'products' && !['freeShipping', 'gift'].includes(data?.type) },
-    },
-    {
-      name: 'categories',
-      type: 'relationship',
-      relationTo: 'categories',
-      hasMany: true,
-      label: 'Категорії або бренди',
-      admin: {
-        condition: (data) => data?.appliesTo === 'categories' && !['freeShipping', 'gift'].includes(data?.type),
-        description: 'Діє і на підкатегорії.',
-      },
-    },
-    {
-      type: 'row',
-      admin: { condition: (data) => data?.appliesTo !== 'order' && !['freeShipping', 'gift'].includes(data?.type) },
-      fields: [
-        { name: 'excludeProducts', type: 'relationship', relationTo: 'products', hasMany: true, label: 'Крім товарів', admin: { width: '50%' } },
-        { name: 'excludeCategories', type: 'relationship', relationTo: 'categories', hasMany: true, label: 'Крім категорій', admin: { width: '50%' } },
-      ],
-    },
-    {
-      name: 'skipSaleItems',
-      type: 'checkbox',
-      label: 'Не застосовувати до товарів зі старою ціною',
-      defaultValue: false,
-      admin: { condition: (data) => !['freeShipping', 'gift'].includes(data?.type) },
-    },
-    {
-      name: 'type',
-      type: 'select',
-      label: 'Що дає',
-      required: true,
-      defaultValue: 'percentage',
-      options: [
-        { label: 'Відсоток', value: 'percentage' },
-        { label: 'Фіксована сума на все', value: 'fixed' },
-        { label: 'Сума за кожну одиницю', value: 'fixedPerItem' },
-        { label: 'Фіксована ціна за одиницю', value: 'fixedPrice' },
-        { label: 'Купи X — отримай Y', value: 'bxgy' },
-        { label: 'Кожен N-й товар −P%', value: 'nthItem' },
-        { label: 'Подарунок', value: 'gift' },
-        { label: 'Безкоштовна доставка', value: 'freeShipping' },
-      ],
-    },
-    {
-      name: 'percent',
-      type: 'number',
-      label: 'Відсоток',
-      min: 1,
-      max: 100,
-      admin: { condition: (data) => data?.type === 'percentage' || data?.type === 'nthItem' },
-    },
-    {
-      type: 'row',
-      admin: { condition: (data) => data?.type === 'bxgy' },
-      fields: [
-        { name: 'buyQty', type: 'number', label: 'Купи (шт.)', defaultValue: 2, min: 1, admin: { width: '25%' } },
-        { name: 'getQty', type: 'number', label: 'Отримай (шт.)', defaultValue: 1, min: 1, admin: { width: '25%' } },
-        { name: 'getPercent', type: 'number', label: 'Знижка на отримані, %', defaultValue: 100, min: 1, max: 100, admin: { width: '25%' } },
-        { name: 'maxUses', type: 'number', label: 'Разів на замовлення (0 — без ліміту)', defaultValue: 0, min: 0, admin: { width: '25%' } },
-      ],
-    },
-    {
-      name: 'nth',
-      type: 'number',
-      label: 'Кожен N-й товар',
-      defaultValue: 2,
-      min: 2,
-      admin: { condition: (data) => data?.type === 'nthItem', description: '2 — «другий товар зі знижкою». Знижка — на найдешевші.' },
-    },
-    {
-      type: 'row',
-      admin: { condition: (data) => data?.type === 'gift' },
-      fields: [
-        { name: 'giftProduct', type: 'relationship', relationTo: 'products', hasMany: true, maxRows: 1, label: 'Подарунок (товар)', admin: { width: '50%' } },
-        { name: 'giftVariant', type: 'relationship', relationTo: 'variants', hasMany: true, maxRows: 1, label: 'Варіант подарунка (для товару з варіантами)', admin: { width: '50%' } },
-      ],
-    },
-    amountField({
-      currenciesConfig,
-      currency: UAH,
-      overrides: {
-        name: 'amount',
-        label: 'Сума знижки',
-        admin: { condition: (data) => data?.type === 'fixed' || data?.type === 'fixedPerItem' },
-      },
-    }),
-    amountField({
-      currenciesConfig,
-      currency: UAH,
-      overrides: { name: 'fixedPrice', label: 'Ціна за одиницю', admin: { condition: (data) => data?.type === 'fixedPrice' } },
-    }),
-    amountField({
-      currenciesConfig,
-      currency: UAH,
-      overrides: {
-        name: 'minSubtotal',
-        label: 'Мінімальна сума',
-        admin: { description: 'Для знижки на товари — сума придатних товарів до знижок; на замовлення й доставку — після знижок на товари.' },
-      },
-    }),
-    { name: 'minQuantity', type: 'number', label: 'Мінімальна кількість придатних товарів', min: 0 },
-    {
-      type: 'row',
-      fields: [
-        { name: 'startsAt', type: 'date', label: 'Діє з', admin: { width: '50%' } },
-        { name: 'endsAt', type: 'date', label: 'Діє до', admin: { width: '50%' } },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        { name: 'usageLimit', type: 'number', label: 'Ліміт використань (усього)', min: 1, admin: { width: '50%' } },
-        {
-          name: 'timesUsed',
-          type: 'number',
-          label: 'Використано',
-          defaultValue: 0,
-          admin: { width: '50%', readOnly: true },
-        },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'eligibility',
-          type: 'select',
-          label: 'Хто може скористатися',
-          defaultValue: 'all',
-          options: [
-            { label: 'Усі', value: 'all' },
-            { label: 'Лише перше замовлення', value: 'firstOrder' },
-            { label: 'Зареєстровані покупці', value: 'loggedIn' },
-          ],
-          admin: { width: '50%' },
-        },
-        { name: 'perCustomerLimit', type: 'number', label: 'Разів на покупця (0 — без ліміту)', min: 0, admin: { width: '50%' } },
-      ],
-    },
-    {
-      name: 'combinesWith',
-      type: 'group',
-      label: 'Поєднується з',
-      admin: { description: 'Дві знижки діють разом, лише якщо кожна дозволяє клас іншої. На одну одиницю товару — не більше однієї знижки на товари.' },
-      fields: [
-        {
-          type: 'row',
-          fields: [
-            { name: 'product', type: 'checkbox', label: 'зі знижками на товари', defaultValue: true, admin: { width: '33%' } },
-            { name: 'order', type: 'checkbox', label: 'зі знижками на замовлення', defaultValue: true, admin: { width: '33%' } },
-            { name: 'shipping', type: 'checkbox', label: 'з безкоштовною доставкою', defaultValue: true, admin: { width: '34%' } },
-          ],
-        },
-      ],
+      name: 'summary',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: '@/components/admin/Discounts/Summary#Summary' } },
     },
     { name: 'priority', type: 'number', label: 'Пріоритет', defaultValue: 0, admin: { position: 'sidebar', description: 'Коли знижки дають однакову вигоду, діє з більшим пріоритетом.' } },
-    {
-      name: 'oncePerCustomer',
-      type: 'checkbox',
-      label: 'Один раз на покупця (за email/телефоном)',
-      defaultValue: false,
-    },
-    {
-      name: 'onlyEmail',
-      type: 'email',
-      label: 'Тільки для пошти',
-      index: true,
-      admin: { description: 'Особистий код (напр. виграш на колесі): при оформленні працює лише з цією поштою.' },
-    },
     { name: 'active', type: 'checkbox', label: 'Активна', defaultValue: true, admin: { position: 'sidebar' } },
+    // The list's «Результати» column
+    {
+      name: 'results',
+      type: 'ui',
+      label: 'Результати',
+      admin: { components: { Cell: '@/components/admin/Discounts/StatsCell#StatsCell', Field: '@/components/admin/Discounts/Empty#Empty' } },
+    },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Знижка',
+          fields: [
+            {
+              name: 'template',
+              type: 'radio',
+              label: 'Шаблон',
+              virtual: true,
+              options: [
+                { label: 'Знижка на товари', value: 'products' },
+                { label: 'Знижка на замовлення', value: 'order' },
+                { label: 'Купи X — отримай Y', value: 'bxgy' },
+                { label: 'Другий товар −P%', value: 'nth' },
+                { label: 'Подарунок', value: 'gift' },
+                { label: 'Безкоштовна доставка', value: 'shipping' },
+              ],
+              hooks: { afterRead: [({ siblingData }) => templateOf({ ...siblingData, template: undefined })] },
+              admin: { components: { Field: '@/components/admin/Discounts/TemplatePicker#TemplatePicker' } },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'code',
+                  type: 'text',
+                  label: 'Промокод / назва',
+                  required: true,
+                  unique: true,
+                  index: true,
+                  admin: { width: '40%', description: 'Великими літерами, без пробілів. Для автоматичної — внутрішня назва.' },
+                  hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? normalizeCode(value) : value)] },
+                },
+                { name: 'title', type: 'text', label: 'Назва для покупця', admin: { width: '60%', description: 'Видно в кошику й на товарі: «−10% на Biox».' } },
+              ],
+            },
+            {
+              name: 'trigger',
+              type: 'radio',
+              label: 'Як вмикається',
+              defaultValue: 'code',
+              options: [
+                { label: 'Промокодом', value: 'code' },
+                { label: 'Автоматично (без коду)', value: 'automatic' },
+              ],
+              admin: { layout: 'horizontal' },
+            },
+            {
+              name: 'appliesTo',
+              type: 'select',
+              label: 'На що діє',
+              defaultValue: 'order',
+              options: [
+                { label: 'Усе замовлення', value: 'order' },
+                { label: 'Усі товари', value: 'all' },
+                { label: 'Вибрані товари', value: 'products' },
+                { label: 'Категорії або бренди', value: 'categories' },
+              ],
+              filterOptions: ({ options }) => options.filter((o) => (typeof o === 'string' ? o : o.value) !== 'order'),
+              admin: { condition: is(...SCOPED) },
+            },
+            {
+              name: 'products',
+              type: 'relationship',
+              relationTo: 'products',
+              hasMany: true,
+              label: 'Товари',
+              admin: { condition: (data) => is(...SCOPED)(data) && data?.appliesTo === 'products' },
+            },
+            {
+              name: 'categories',
+              type: 'relationship',
+              relationTo: 'categories',
+              hasMany: true,
+              label: 'Категорії або бренди',
+              admin: { condition: (data) => is(...SCOPED)(data) && data?.appliesTo === 'categories', description: 'Діє і на підкатегорії.' },
+            },
+            {
+              type: 'row',
+              admin: { condition: is(...SCOPED) },
+              fields: [
+                { name: 'excludeProducts', type: 'relationship', relationTo: 'products', hasMany: true, label: 'Крім товарів', admin: { width: '50%' } },
+                { name: 'excludeCategories', type: 'relationship', relationTo: 'categories', hasMany: true, label: 'Крім категорій', admin: { width: '50%' } },
+              ],
+            },
+            {
+              name: 'skipSaleItems',
+              type: 'checkbox',
+              label: 'Не застосовувати до товарів зі старою ціною',
+              defaultValue: false,
+              admin: { condition: is(...SCOPED) },
+            },
+            {
+              name: 'type',
+              type: 'select',
+              label: 'Що дає',
+              required: true,
+              defaultValue: 'percentage',
+              options: [
+                { label: 'Відсоток', value: 'percentage' },
+                { label: 'Фіксована сума на все', value: 'fixed' },
+                { label: 'Сума за кожну одиницю', value: 'fixedPerItem' },
+                { label: 'Фіксована ціна за одиницю', value: 'fixedPrice' },
+                { label: 'Купи X — отримай Y', value: 'bxgy' },
+                { label: 'Кожен N-й товар −P%', value: 'nthItem' },
+                { label: 'Подарунок', value: 'gift' },
+                { label: 'Безкоштовна доставка', value: 'freeShipping' },
+              ],
+              // Only what the template offers
+              filterOptions: ({ data, options }) => options.filter((o) => BENEFITS[templateOf(data)].includes(typeof o === 'string' ? o : o.value)),
+              admin: { condition: is('products', 'order') },
+            },
+            {
+              name: 'percent',
+              type: 'number',
+              label: 'Відсоток',
+              min: 1,
+              max: 100,
+              admin: { condition: (data) => (is('products', 'order')(data) && data?.type === 'percentage') || is('nth')(data) },
+            },
+            {
+              type: 'row',
+              admin: { condition: is('bxgy') },
+              fields: [
+                { name: 'buyQty', type: 'number', label: 'Купи (шт.)', defaultValue: 2, min: 1, admin: { width: '25%' } },
+                { name: 'getQty', type: 'number', label: 'Отримай (шт.)', defaultValue: 1, min: 1, admin: { width: '25%' } },
+                { name: 'getPercent', type: 'number', label: 'Знижка на отримані, %', defaultValue: 100, min: 1, max: 100, admin: { width: '25%' } },
+                { name: 'maxUses', type: 'number', label: 'Разів на замовлення (0 — без ліміту)', defaultValue: 0, min: 0, admin: { width: '25%' } },
+              ],
+            },
+            {
+              name: 'nth',
+              type: 'number',
+              label: 'Кожен N-й товар',
+              defaultValue: 2,
+              min: 2,
+              admin: { condition: is('nth'), description: '2 — «другий товар зі знижкою». Знижка — на найдешевші.' },
+            },
+            {
+              type: 'row',
+              admin: { condition: is('gift') },
+              fields: [
+                { name: 'giftProduct', type: 'relationship', relationTo: 'products', hasMany: true, maxRows: 1, label: 'Подарунок (товар)', admin: { width: '50%' } },
+                { name: 'giftVariant', type: 'relationship', relationTo: 'variants', hasMany: true, maxRows: 1, label: 'Варіант подарунка (для товару з варіантами)', admin: { width: '50%' } },
+              ],
+            },
+            amountField({
+              currenciesConfig,
+              currency: UAH,
+              overrides: {
+                name: 'amount',
+                label: 'Сума знижки',
+                admin: { condition: (data) => is('products', 'order')(data) && (data?.type === 'fixed' || data?.type === 'fixedPerItem') },
+              },
+            }),
+            amountField({
+              currenciesConfig,
+              currency: UAH,
+              overrides: { name: 'fixedPrice', label: 'Ціна за одиницю', admin: { condition: (data) => is('products')(data) && data?.type === 'fixedPrice' } },
+            }),
+            amountField({
+              currenciesConfig,
+              currency: UAH,
+              overrides: {
+                name: 'minSubtotal',
+                label: 'Мінімальна сума',
+                admin: { description: 'Для знижки на товари й подарунка — сума придатних товарів до знижок; на замовлення й доставку — після знижок на товари.' },
+              },
+            }),
+            { name: 'minQuantity', type: 'number', label: 'Мінімальна кількість придатних товарів', min: 0, admin: { condition: is(...SCOPED) } },
+            {
+              type: 'row',
+              fields: [
+                { name: 'startsAt', type: 'date', label: 'Діє з', admin: { width: '50%', date: { pickerAppearance: 'dayAndTime' } } },
+                { name: 'endsAt', type: 'date', label: 'Діє до', admin: { width: '50%', date: { pickerAppearance: 'dayAndTime' } } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'usageLimit', type: 'number', label: 'Ліміт використань (усього)', min: 1, admin: { width: '50%' } },
+                { name: 'timesUsed', type: 'number', label: 'Використано', defaultValue: 0, admin: { width: '50%', readOnly: true } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'eligibility',
+                  type: 'select',
+                  label: 'Хто може скористатися',
+                  defaultValue: 'all',
+                  options: [
+                    { label: 'Усі', value: 'all' },
+                    { label: 'Лише перше замовлення', value: 'firstOrder' },
+                    { label: 'Зареєстровані покупці', value: 'loggedIn' },
+                  ],
+                  admin: { width: '50%' },
+                },
+                { name: 'perCustomerLimit', type: 'number', label: 'Разів на покупця (0 — без ліміту)', min: 0, admin: { width: '50%' } },
+              ],
+            },
+            {
+              name: 'combinesWith',
+              type: 'group',
+              label: 'Поєднується з',
+              admin: { description: 'Дві знижки діють разом, лише якщо кожна дозволяє клас іншої. На одну одиницю товару — не більше однієї знижки на товари.' },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'product', type: 'checkbox', label: 'зі знижками на товари', defaultValue: true, admin: { width: '33%' } },
+                    { name: 'order', type: 'checkbox', label: 'зі знижками на замовлення', defaultValue: true, admin: { width: '33%' } },
+                    { name: 'shipping', type: 'checkbox', label: 'з безкоштовною доставкою', defaultValue: true, admin: { width: '34%' } },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'oncePerCustomer',
+              type: 'checkbox',
+              label: 'Один раз на покупця (за email/телефоном)',
+              defaultValue: false,
+              admin: { condition: (data) => data?.trigger !== 'automatic' },
+            },
+            {
+              name: 'onlyEmail',
+              type: 'email',
+              label: 'Тільки для пошти',
+              index: true,
+              admin: { condition: (data) => data?.trigger !== 'automatic', description: 'Особистий код (напр. виграш на колесі): при оформленні працює лише з цією поштою.' },
+            },
+          ],
+        },
+        {
+          label: 'Коди',
+          description: 'Унікальні одноразові коди, що ведуть до цієї знижки (розсилки, партнери).',
+          fields: [{ name: 'codesPanel', type: 'ui', admin: { components: { Field: '@/components/admin/Discounts/CodesPanel#CodesPanel' } } }],
+        },
+        {
+          label: 'Перевірка',
+          description: 'Попередження й розрахунок на тестовому кошику — так, як порахує сайт.',
+          fields: [{ name: 'checkPanel', type: 'ui', admin: { components: { Field: '@/components/admin/Discounts/CheckPanel#CheckPanel' } } }],
+        },
+        {
+          label: 'Результати',
+          fields: [{ name: 'statsPanel', type: 'ui', admin: { components: { Field: '@/components/admin/Discounts/StatsPanel#StatsPanel' } } }],
+        },
+      ],
+    },
   ],
 }

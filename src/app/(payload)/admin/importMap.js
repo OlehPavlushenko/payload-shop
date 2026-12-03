@@ -30,6 +30,13 @@ import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { ChatPanel as ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65 } from '@/components/admin/ChatPanel'
+import { Summary as Summary_d54cc599a7f356facbd1526f4e6854be } from '@/components/admin/Discounts/Summary'
+import { StatsCell as StatsCell_63d699bd5e74ed7a06161b709644c141 } from '@/components/admin/Discounts/StatsCell'
+import { Empty as Empty_bead5b9ddde90d8a4eaf3b6fd89e899e } from '@/components/admin/Discounts/Empty'
+import { TemplatePicker as TemplatePicker_8b016d40a32ea78a73a5065548be288d } from '@/components/admin/Discounts/TemplatePicker'
+import { CodesPanel as CodesPanel_93b4570e088b02d35a584f6aa54d257f } from '@/components/admin/Discounts/CodesPanel'
+import { CheckPanel as CheckPanel_2529985b0a9de16234bc0cf1ff070253 } from '@/components/admin/Discounts/CheckPanel'
+import { StatsPanel as StatsPanel_451cb1440e8a48f3d9afb3cc967dd640 } from '@/components/admin/Discounts/StatsPanel'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -96,6 +103,13 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@/components/admin/ChatPanel#ChatPanel": ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65,
+  "@/components/admin/Discounts/Summary#Summary": Summary_d54cc599a7f356facbd1526f4e6854be,
+  "@/components/admin/Discounts/StatsCell#StatsCell": StatsCell_63d699bd5e74ed7a06161b709644c141,
+  "@/components/admin/Discounts/Empty#Empty": Empty_bead5b9ddde90d8a4eaf3b6fd89e899e,
+  "@/components/admin/Discounts/TemplatePicker#TemplatePicker": TemplatePicker_8b016d40a32ea78a73a5065548be288d,
+  "@/components/admin/Discounts/CodesPanel#CodesPanel": CodesPanel_93b4570e088b02d35a584f6aa54d257f,
+  "@/components/admin/Discounts/CheckPanel#CheckPanel": CheckPanel_2529985b0a9de16234bc0cf1ff070253,
+  "@/components/admin/Discounts/StatsPanel#StatsPanel": StatsPanel_451cb1440e8a48f3d9afb3cc967dd640,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,

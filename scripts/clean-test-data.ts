@@ -1,7 +1,7 @@
 // Clears what testing leaves behind, before a shop goes live (`pnpm clean:test`): orders (numbers start again at
 // 1001), checkout drafts, carts, transactions, addresses, interest counters (analytics), site messages, buyer
 // accounts (admins stay), newsletter subscribers, the wheel's personal codes, gift certificates and the bonus
-// ledger, discount usage counters (the codes stay), stock back to the import's 100 for simple products that tests
+// ledger, discount usage counters (the codes stay; generated one-off codes are freed), stock back to the import's 100 for simple products that tests
 // sold down, and the e-mail copies in data/emails. Products, categories, pages, settings and
 // the admin accounts are kept. Payload Local API (hooks skipped: no Telegram or e-mails); run with the dev server
 // up or down. Uses node:fs.
@@ -46,6 +46,15 @@ await wipe('discounts', { onlyEmail: { exists: true } })
 const { docs: codes } = await payload.find({ collection: 'discounts', pagination: false, depth: 0, overrideAccess: true })
 for (const c of codes) await payload.update({ collection: 'discounts', id: c.id, data: { timesUsed: 0 } as never, overrideAccess: true, context: ctx })
 log(`discounts: ${codes.length} counters reset`)
+// Generated one-off codes stay (they may be handed out already); their uses go back to zero
+const oneOff = await payload.update({
+  collection: 'discount-codes',
+  where: { timesUsed: { greater_than: 0 } },
+  data: { timesUsed: 0, lastOrder: null, usedAt: null } as never,
+  overrideAccess: true,
+  context: ctx,
+})
+log(`discount codes: ${oneOff.docs.length} one-off codes freed`)
 
 // Stock that tests took off simple products (the import sets 100 when the shop doesn't track stock)
 const { docs: low } = await payload.find({

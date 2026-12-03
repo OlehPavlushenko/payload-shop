@@ -277,12 +277,13 @@ export function discountRowsOf(p: CartPrice | null, groups: BundleGroupRow[], vo
   })
 }
 
-/** «Ще 120 ₴ — і шейкер у подарунок»: what the buyer can still get, from the engine. Under the lines (they scroll). */
+/** «Ще 120 ₴ — і шейкер у подарунок»: the one hint nearest to come true (the engine sorts them; docs/DISCOUNTS.md
+ * §5.2). Under the lines (they scroll). */
 export function CartHints({ hints }: { hints: string[] }) {
   if (!hints.length) return null
   return (
     <ul aria-live="polite" className="mb-4 flex flex-col gap-1.5">
-      {hints.map((h) => (
+      {hints.slice(0, 1).map((h) => (
         <li className="flex items-start gap-2 rounded-[10px] bg-primary/8 px-3 py-2 text-sm text-heading" key={h}>
           <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
           <span>{h}</span>

@@ -48,6 +48,10 @@
 - [x] Refunds («Повернення коштів», 2026-12-03): whole order or lines, WayForPay REFUND, Checkbox return receipt,
   certificate / bonus parts back, stock, statuses «Частково повернене» / «Повернене», buyer letter + Telegram (docs/REFUNDS.md).
 
+- [x] Discounts engine (docs/DISCOUNTS.md, 2026-12-03): automatic discounts and codes on products / categories / brands,
+  2+1, every N-th, gifts, free shipping, the best set for the buyer, per-line split on the order (refunds, Checkbox,
+  WayForPay); cart and checkout priced by the same engine, badges; admin templates, one-off codes + CSV, «Перевірити
+  на кошику», per-discount results. Left: «магазин платить до N ₴» for shipping, «товари-умова» for gifts.
 - [ ] Filters (backlog): horizontal layout («рядок зверху»), the same groups and setup; layout switch in «Фільтри каталогу».
 - [ ] Filters: colour swatches and size/volume chips from product variants (for clothes / cosmetics shops).
 - [x] Blog: reading progress bar on articles (2026-12-02).

@@ -1,0 +1,99 @@
+// Styles of the discount form's parts (components/admin/Discounts): template cards, the sidebar summary, the
+// «Коди», «Перевірка» and «Результати» tabs. Payload theme variables, so light and dark admin both work.
+.dsc-label { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--theme-elevation-800); }
+.dsc-note { margin: 6px 0; font-size: 13px; color: var(--theme-elevation-500); code { font-size: 12px; padding: 1px 6px; border-radius: 6px; background: var(--theme-elevation-100); } }
+.dsc-error { margin: 8px 0 0; font-size: 13px; color: var(--theme-error-600); }
+
+.dsc-templates {
+  margin-bottom: 24px;
+  &__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  &__card {
+    display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+    padding: 12px 14px; border-radius: 12px; border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-0);
+    text-align: left; cursor: pointer; color: var(--theme-text); font: inherit; transition: border-color 0.15s, box-shadow 0.15s;
+    b { font-size: 14px; font-weight: 600; }
+    small { grid-column: 2; font-size: 12px; color: var(--theme-elevation-500); }
+    &:hover { border-color: var(--theme-elevation-300); }
+    &.is-on { border-color: var(--theme-success-500); box-shadow: 0 0 0 1px var(--theme-success-500); background: var(--theme-success-50, var(--theme-elevation-50)); }
+  }
+  &__icon {
+    grid-row: span 2; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--theme-elevation-100); color: var(--theme-elevation-800);
+    .is-on & { background: var(--theme-success-500); color: #fff; }
+  }
+}
+@media (max-width: 1100px) { .dsc-templates__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.dsc-summary {
+  margin-bottom: 20px; padding: 14px 16px; border-radius: 12px; background: var(--theme-elevation-50); border: 1px solid var(--theme-elevation-100);
+  &__text { margin: 0; font-size: 14px; line-height: 1.5; color: var(--theme-text); }
+  &__off { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: var(--theme-error-600); }
+  &.is-off .dsc-summary__text { color: var(--theme-elevation-500); }
+}
+
+.dsc-panel { display: grid; gap: 16px; padding: 8px 0 24px; }
+.dsc-card {
+  padding: 18px 20px; border-radius: 12px; border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-0);
+  h4 { margin: 0 0 10px; font-size: 15px; }
+  > .btn { margin: 12px 0 0; }
+}
+.dsc-stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  &--wide { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  > div { padding: 14px 16px; border-radius: 12px; background: var(--theme-elevation-50); display: grid; gap: 4px; align-content: start; }
+  span { font-size: 12px; color: var(--theme-elevation-500); }
+  b { font-size: 22px; font-variant-numeric: tabular-nums; }
+  small { font-size: 12px; color: var(--theme-elevation-500); }
+  em { font-style: normal; font-weight: 600; &.is-up { color: var(--theme-success-600); } &.is-down { color: var(--theme-error-600); } }
+  &__action { align-content: center !important; justify-items: start; .btn { margin: 0; } }
+}
+@media (max-width: 1100px) { .dsc-stats--wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dsc-form {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  label { display: grid; gap: 4px; font-size: 12px; color: var(--theme-elevation-600); }
+  input { height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--theme-elevation-150); background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); font: inherit; font-size: 14px; }
+}
+.dsc-codes {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 6px;
+  li { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed var(--theme-elevation-100); }
+  code { font-size: 13px; }
+  span { color: var(--theme-elevation-500); }
+}
+.dsc-periods {
+  display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--theme-elevation-100); justify-self: start;
+  button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; color: var(--theme-elevation-700); }
+  .is-on { background: var(--theme-elevation-0); color: var(--theme-text); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+}
+.dsc-warnings {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 8px;
+  li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 10px 12px; border-radius: 10px; background: var(--theme-warning-50, #fff6e5); color: var(--theme-warning-800, #7a4d00); svg { flex: none; margin-top: 2px; } }
+}
+.dsc-search {
+  position: relative; margin: 8px 0 10px; max-width: 520px;
+  input { width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--theme-elevation-150); background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); font: inherit; font-size: 14px; }
+  ul { position: absolute; z-index: 5; left: 0; right: 0; top: 42px; list-style: none; margin: 0; padding: 4px; border-radius: 10px; background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-150); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
+  button { width: 100%; display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 14px; color: var(--theme-text); cursor: pointer; text-align: left; &:hover { background: var(--theme-elevation-50); } small { margin-left: auto; color: var(--theme-elevation-500); } }
+}
+.dsc-cart {
+  list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 6px; max-width: 720px;
+  li { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  &__title { flex: 1; min-width: 0; }
+  select, input { height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--theme-elevation-150); background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); font: inherit; font-size: 13px; }
+  input { width: 64px; }
+  button { border: 0; background: transparent; cursor: pointer; color: var(--theme-elevation-500); padding: 6px; &:hover { color: var(--theme-error-600); } }
+}
+.dsc-table {
+  width: 100%; border-collapse: collapse; font-size: 14px;
+  td { padding: 8px 0; border-bottom: 1px solid var(--theme-elevation-100); vertical-align: top; }
+  td small { display: block; font-size: 12px; color: var(--theme-elevation-500); }
+  .num { text-align: right; white-space: nowrap; padding-left: 16px; font-variant-numeric: tabular-nums; }
+}
+.dsc-off { color: var(--theme-error-600) !important; &.is-mine { font-weight: 700; } }
+.dsc-sum {
+  margin: 10px 0 0; display: grid; gap: 6px; font-size: 14px; max-width: 520px; margin-left: auto;
+  div { display: flex; justify-content: space-between; gap: 12px; }
+  dt { color: var(--theme-elevation-600); }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .is-mine dt, .is-mine dd { font-weight: 700; color: var(--theme-error-600); }
+  &__total { padding-top: 8px; border-top: 1px solid var(--theme-elevation-150); dt, dd { font-weight: 700; font-size: 16px; color: var(--theme-text); } }
+}

@@ -19,6 +19,7 @@ import { fileURLToPath } from 'url'
 
 import { Categories } from '@/collections/Categories'
 import { Discounts } from '@/collections/Discounts'
+import { DiscountCodes } from '@/collections/DiscountCodes'
 import { Media } from '@/collections/Media'
 import { Pages } from '@/collections/Pages'
 import { Posts } from '@/collections/Posts'
@@ -70,7 +71,7 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: ' · Адмінка магазину' },
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
   // inbox — each email's preview link is printed in the server log (lib/emails.server).
   email: nodemailerAdapter({

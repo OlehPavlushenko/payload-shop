@@ -100,6 +100,7 @@ export interface Config {
     variants: Variant;
     variantTypes: VariantType;
     variantOptions: VariantOption;
+    'discount-codes': DiscountCode;
     'review-photos': ReviewPhoto;
     'product-watches': ProductWatch;
     'payload-kv': PayloadKv;
@@ -149,6 +150,7 @@ export interface Config {
     variants: VariantsSelect<false> | VariantsSelect<true>;
     variantTypes: VariantTypesSelect<false> | VariantTypesSelect<true>;
     variantOptions: VariantOptionsSelect<false> | VariantOptionsSelect<true>;
+    'discount-codes': DiscountCodesSelect<false> | DiscountCodesSelect<true>;
     'review-photos': ReviewPhotosSelect<false> | ReviewPhotosSelect<true>;
     'product-watches': ProductWatchesSelect<false> | ProductWatchesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -2117,13 +2119,19 @@ export interface ChatThread {
 export interface Discount {
   id: number;
   /**
-   * Великими літерами, без пробілів.
+   * Коли знижки дають однакову вигоду, діє з більшим пріоритетом.
+   */
+  priority?: number | null;
+  active?: boolean | null;
+  template?: ('products' | 'order' | 'bxgy' | 'nth' | 'gift' | 'shipping') | null;
+  /**
+   * Великими літерами, без пробілів. Для автоматичної — внутрішня назва.
    */
   code: string;
-  title?: string | null;
   /**
-   * Автоматична знижка діє сама; її «промокод» — лише внутрішня назва.
+   * Видно в кошику й на товарі: «−10% на Biox».
    */
+  title?: string | null;
   trigger?: ('code' | 'automatic') | null;
   appliesTo?: ('order' | 'all' | 'products' | 'categories') | null;
   products?: (number | Product)[] | null;
@@ -2134,7 +2142,7 @@ export interface Discount {
   excludeProducts?: (number | Product)[] | null;
   excludeCategories?: (number | Category)[] | null;
   skipSaleItems?: boolean | null;
-  type: 'percentage' | 'fixed' | 'fixedPerItem' | 'fixedPrice' | 'bxgy' | 'nthItem' | 'gift' | 'freeShipping';
+  type?: ('percentage' | 'fixed' | 'fixedPerItem' | 'fixedPrice' | 'bxgy' | 'nthItem' | 'gift' | 'freeShipping') | null;
   percent?: number | null;
   buyQty?: number | null;
   getQty?: number | null;
@@ -2149,7 +2157,7 @@ export interface Discount {
   amount?: number | null;
   fixedPrice?: number | null;
   /**
-   * Для знижки на товари — сума придатних товарів до знижок; на замовлення й доставку — після знижок на товари.
+   * Для знижки на товари й подарунка — сума придатних товарів до знижок; на замовлення й доставку — після знижок на товари.
    */
   minSubtotal?: number | null;
   minQuantity?: number | null;
@@ -2167,16 +2175,11 @@ export interface Discount {
     order?: boolean | null;
     shipping?: boolean | null;
   };
-  /**
-   * Коли знижки дають однакову вигоду, діє з більшим пріоритетом.
-   */
-  priority?: number | null;
   oncePerCustomer?: boolean | null;
   /**
    * Особистий код (напр. виграш на колесі): при оформленні працює лише з цією поштою.
    */
   onlyEmail?: string | null;
-  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2484,6 +2487,21 @@ export interface ProductStat {
   wishlist?: number | null;
   cart?: number | null;
   checkout?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-codes".
+ */
+export interface DiscountCode {
+  id: number;
+  code: string;
+  discount: number | Discount;
+  usageLimit?: number | null;
+  timesUsed?: number | null;
+  lastOrder?: number | null;
+  usedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Покупці, що чекають на товар або нижчу ціну в Telegram. Заповнюється само.
@@ -3434,6 +3452,9 @@ export interface ChatThreadsSelect<T extends boolean = true> {
  * via the `definition` "discounts_select".
  */
 export interface DiscountsSelect<T extends boolean = true> {
+  priority?: T;
+  active?: T;
+  template?: T;
   code?: T;
   title?: T;
   trigger?: T;
@@ -3469,10 +3490,8 @@ export interface DiscountsSelect<T extends boolean = true> {
         order?: T;
         shipping?: T;
       };
-  priority?: T;
   oncePerCustomer?: T;
   onlyEmail?: T;
-  active?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4354,6 +4373,20 @@ export interface VariantOptionsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-codes_select".
+ */
+export interface DiscountCodesSelect<T extends boolean = true> {
+  code?: T;
+  discount?: T;
+  usageLimit?: T;
+  timesUsed?: T;
+  lastOrder?: T;
+  usedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5477,6 +5510,7 @@ export interface TaskCreateCollectionExport {
       | 'media'
       | 'subscribers'
       | 'discounts'
+      | 'discount-codes'
       | 'checkout-drafts'
       | 'product-stats'
       | 'reviews'
