@@ -1,0 +1,99 @@
+// Styles of the product gallery's «Завантажити кілька» (./index.tsx): a dashed drop zone and a progress row per file;
+// Payload admin theme variables.
+.gallery-bulk {
+  margin-bottom: 12px;
+
+  &__hint {
+    margin: 0 0 10px;
+    color: var(--theme-elevation-500);
+  }
+
+  &__drop {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px dashed var(--theme-elevation-250);
+    border-radius: var(--style-radius-m, 6px);
+    background: var(--theme-elevation-0);
+    transition: border-color 0.15s, background-color 0.15s;
+
+    &.is-over {
+      border-color: var(--theme-success-500);
+      background: var(--theme-success-50);
+    }
+
+    small {
+      color: var(--theme-elevation-500);
+    }
+  }
+
+  &__pick {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--theme-success-600);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+  }
+
+  &__jobs {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 160px 90px;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .is-error {
+      color: var(--theme-error-500);
+    }
+  }
+
+  &__name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__bar {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--theme-elevation-100);
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--theme-success-500);
+      transform-origin: left;
+      transition: transform 0.2s;
+    }
+  }
+
+  &__state {
+    text-align: right;
+    color: var(--theme-elevation-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gallery-bulk__save {
+    display: block;
+    color: var(--theme-elevation-600);
+  }
+}

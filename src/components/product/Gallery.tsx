@@ -3,6 +3,8 @@
 // edge-to-edge swipeable slider with a «1 / 3» counter. The chosen variant (from the URL, or the default one —
 // useProductSelection) whose option has its own photo scrolls to it, so the photo matches «Колір: …». Square boxes, so nothing jumps while photos load. A click (or Enter) on the photo opens
 // the full-screen GalleryLightbox; `badge` (e.g. the sale «−N%») sits over the photo's top-left corner.
+// A row with a video (gallery[].video; its image is the cover) plays in the main frame muted, looped, inline, only
+// while it is the shown slide, with a sound button; its thumbnail has a ▶; the lightbox pages through photos only.
 // Uses the embla carousel (ui/carousel), GalleryLightbox, next/image and next/navigation search params.
 'use client'
 
@@ -10,6 +12,7 @@ import type { Media, Product } from '@/payload-types'
 
 import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/components/ui/carousel'
 import { cn } from '@/utilities/cn'
+import { Play, Volume2, VolumeX } from 'lucide-react'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
@@ -25,6 +28,10 @@ type Props = {
   /** Shown over the main photo's top-left corner. */
   badge?: React.ReactNode
 }
+
+/** The row's video when it has one (populated, with a URL). */
+const videoOf = (item: { video?: unknown }) =>
+  typeof item.video === 'object' && item.video && (item.video as Media).url ? (item.video as Media) : null
 
 export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => {
   const searchParams = useSearchParams()
@@ -42,6 +49,8 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
     setMore({ up: el.scrollTop > 4, down: el.scrollTop + el.clientHeight < el.scrollHeight - 4 })
   }
 
+  const [sound, setSound] = useState(false)
+  const videos = useRef<(HTMLVideoElement | null)[]>([])
   const items = useMemo(
     () =>
       gallery.filter(
@@ -50,6 +59,9 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
       ),
     [gallery],
   )
+
+  // Indexes of the photo slides (the lightbox shows photos only)
+  const photos = useMemo(() => items.flatMap((item, i) => (videoOf(item) ? [] : [i])), [items])
 
   useEffect(() => {
     if (!api) return
@@ -60,6 +72,18 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
       api.off('select', onSelect)
     }
   }, [api])
+
+  // Only the shown video plays (from the start when it comes back)
+  useEffect(() => {
+    videos.current.forEach((v, i) => {
+      if (!v) return
+      if (i === current) void v.play().catch(() => {})
+      else {
+        v.pause()
+        v.currentTime = 0
+      }
+    })
+  }, [current, items.length])
 
   // Keep the current thumbnail in view inside the column (without moving the page)
   useEffect(() => {
@@ -122,6 +146,11 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
                   sizes="80px"
                   src={item.image.url!}
                 />
+                {videoOf(item) && (
+                  <span aria-hidden className="absolute inset-0 grid place-items-center bg-black/25 text-white">
+                    <Play className="size-5 fill-current" />
+                  </span>
+                )}
               </button>
             </li>
           ))}
@@ -139,12 +168,49 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
           setApi={setApi}
         >
           <CarouselContent className="ml-0">
-            {items.map((item, i) => (
+            {items.map((item, i) => {
+              const video = videoOf(item)
+              return (
               <CarouselItem className="pl-0" key={`${item.image.id}-${i}`}>
+                {video ? (
+                  <div className="relative aspect-square w-full overflow-hidden bg-secondary">
+                    {/* A vertical clip in the square frame: its cover, blurred, fills the sides */}
+                    <Image
+                      alt=""
+                      aria-hidden
+                      className="scale-110 object-cover opacity-70 blur-2xl"
+                      fill
+                      sizes="10vw"
+                      src={item.image.url!}
+                    />
+                    <video
+                      aria-label={`Відео: ${title}`}
+                      className="absolute inset-0 size-full object-contain"
+                      loop
+                      muted={!sound}
+                      playsInline
+                      poster={item.image.url!}
+                      preload={i === 0 ? 'auto' : 'metadata'}
+                      ref={(el) => {
+                        videos.current[i] = el
+                      }}
+                      src={video.url!}
+                    />
+                    <button
+                      aria-label={sound ? 'Вимкнути звук' : 'Увімкнути звук'}
+                      aria-pressed={sound}
+                      className="absolute bottom-4 left-4 flex size-10 items-center justify-center rounded-full bg-card/85 text-heading backdrop-blur hover:bg-card"
+                      onClick={() => setSound((s) => !s)}
+                      type="button"
+                    >
+                      {sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+                    </button>
+                  </div>
+                ) : (
                 <button
                   aria-label={`Збільшити фото ${i + 1}`}
                   className="relative block aspect-square w-full cursor-zoom-in outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
-                  onClick={() => setZoomed(i)}
+                  onClick={() => setZoomed(photos.indexOf(i))}
                   type="button"
                 >
                   <Image
@@ -157,8 +223,10 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
                     src={item.image.url!}
                   />
                 </button>
+                )}
               </CarouselItem>
-            ))}
+              )
+            })}
           </CarouselContent>
         </Carousel>
         {badge && <div className="pointer-events-none absolute top-4 left-4">{badge}</div>}
@@ -173,11 +241,11 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
       </div>
 
       <GalleryLightbox
-        images={items.map((item) => item.image)}
+        images={photos.map((i) => items[i].image)}
         index={zoomed}
         onClose={(last) => {
           setZoomed(null)
-          api?.scrollTo(last, true)
+          api?.scrollTo(photos[last] ?? 0, true)
         }}
         title={title}
       />

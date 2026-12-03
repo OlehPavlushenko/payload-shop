@@ -4,7 +4,8 @@
 // (playwright-core: a canvas → MediaRecorder, no ffmpeg needed) into data/demo-videos (git-ignored; made once,
 // reused), with a JPEG of the first frame as the poster. Then they are uploaded to Media (found by file name, so
 // a re-run doesn't duplicate them) and the «Відео» block is put on the home page after the bundle / quiz teaser.
-// Without Chrome the block is seeded with posters only (they get a slow zoom on the site).
+// Without Chrome the block is seeded with posters only (they get a slow zoom on the site). Two of the clips also go
+// into their product's gallery as the 2nd item (GALLERY_VIDEO; earlier video rows are replaced, so re-runnable).
 // Payload Local API, node:fs, playwright-core.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -20,6 +21,9 @@ const SPECS: Spec[] = [
   { slug: 'mix-protein-control-shake', title: 'Сніданок за хвилину', caption: 'Шейкер, вода, 2 мірні ложки — готово', hook: 'Коли нема часу на сніданок', photos: [0, 2, 4] },
   { slug: 'dennyi-krem-age-control', title: 'Крем зблизька', caption: 'Легка текстура, не лишає плівки', hook: 'Текстура, яку хочеться торкнутись', photos: [0, 2, 4] },
 ]
+
+/** Products that also get their clip inside the product gallery (2nd item). */
+const GALLERY_VIDEO = ['kolagen-active-morskyi-kolagen', 'dennyi-krem-age-control']
 
 const SECONDS = 7.5
 const OUT = path.resolve(process.cwd(), 'data/demo-videos')
@@ -245,5 +249,18 @@ export async function seedDemoVideos(payload: Payload, context: RequestContext) 
   } as never)
   await payload.update({ collection: 'pages', id: home.id, data: { layout, _status: 'published' } as never, overrideAccess: true, context })
   const withVideo = items.filter((i) => 'video' in i).length
-  return `demo videos: ${items.length} on the home page (${withVideo} with video)`
+
+  // The same clips as the 2nd item of the product's own gallery (a row with a video; its image is the cover)
+  let inGallery = 0
+  for (const slug of GALLERY_VIDEO) {
+    const j = jobs.find((x) => x.spec.slug === slug)
+    const it = items.find((x) => x.product === j?.product)
+    if (!j || !it || !('video' in it)) continue
+    const { docs } = await payload.find({ collection: 'products', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true, select: { gallery: true } })
+    const rows = (docs[0]?.gallery ?? []).filter((g) => !g.video).map((g) => ({ image: g.image, variantOption: g.variantOption }))
+    rows.splice(Math.min(1, rows.length), 0, { image: it.poster, video: it.video } as never)
+    await payload.update({ collection: 'products', id: j.product, data: { gallery: rows } as never, overrideAccess: true, context })
+    inGallery++
+  }
+  return `demo videos: ${items.length} on the home page (${withVideo} with video), ${inGallery} in product galleries`
 }

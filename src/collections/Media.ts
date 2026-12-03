@@ -1,4 +1,7 @@
-// Media collection: uploaded images with alt text and caption, stored in public/media (admin labels in Ukrainian).
+// Media collection: uploaded images and short videos (MP4 / WebM, up to 50 MB) with alt text and caption, stored in
+// public/media (admin labels in Ukrainian). The alt text may be left empty: it is filled from the file name (the
+// product form's «Завантажити кілька» sends «<товар> — фото N» itself). The column stays NOT NULL, so the field keeps
+// `required` for the schema, with a validator that lets it through and a label without the asterisk (MediaAltLabel).
 import type { CollectionConfig } from 'payload'
 
 import {
@@ -6,6 +9,7 @@ import {
   InlineToolbarFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
+import { APIError } from 'payload'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -13,6 +17,15 @@ import { adminOnly } from '@/access/adminOnly'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const VIDEO_MAX = 50 * 1024 * 1024
+
+/** «shopify-2956-krem_age-control.jpg» → «shopify 2956 krem age control» */
+const altFromFile = (name?: string | null) =>
+  (name ?? '')
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/[-_]+/g, ' ')
+    .trim() || 'Зображення'
 
 export const Media: CollectionConfig = {
   admin: {
@@ -29,12 +42,33 @@ export const Media: CollectionConfig = {
     read: () => true,
     update: adminOnly,
   },
+  hooks: {
+    beforeOperation: [
+      ({ operation, req }) => {
+        const file = req.file
+        if ((operation === 'create' || operation === 'update') && file?.mimetype?.startsWith('video/') && file.size > VIDEO_MAX)
+          throw new APIError('Відео завелике: до 50 МБ. Стисніть його або вкоротіть до 30 с.', 400, null, true)
+      },
+    ],
+    beforeChange: [
+      ({ data, req }) => {
+        if (!data.alt?.trim()) data.alt = altFromFile(data.filename ?? req.file?.name)
+        return data
+      },
+    ],
+  },
   fields: [
     {
       name: 'alt',
       type: 'text',
       label: 'Альтернативний текст',
+      // NOT NULL in the database; an empty value is filled by the beforeChange hook above
       required: true,
+      validate: () => true as const,
+      admin: {
+        description: 'Що на фото — для пошуковиків і незрячих. Можна лишити порожнім: підставиться назва файлу.',
+        components: { Label: '@/components/admin/MediaAltLabel#MediaAltLabel' },
+      },
     },
     {
       name: 'caption',
@@ -49,5 +83,6 @@ export const Media: CollectionConfig = {
   ],
   upload: {
     staticDir: path.resolve(dirname, '../../public/media'),
+    mimeTypes: ['image/*', 'video/mp4', 'video/webm'],
   },
 }

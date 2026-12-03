@@ -19,6 +19,7 @@ import { UnorderedListFeatureClient as UnorderedListFeatureClient_e70f5e05f09f93
 import { LinkFeatureClient as LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { IndentFeatureClient as IndentFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { GalleryBulkUpload as GalleryBulkUpload_818d924bdfec9a739d05a208490e79eb } from '@/components/admin/GalleryBulkUpload'
 import { GalleryRowLabel as GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb } from '@/components/admin/GalleryRowLabel'
 import { PriceCell as PriceCell_5f4598cde5ccff61871e267c42cb1c7e } from '@/components/admin/PriceCell'
 import { VariantsEditor as VariantsEditor_deac095a89e820fd5ac57f550c009afa } from '@/components/admin/VariantsEditor'
@@ -38,6 +39,7 @@ import { CodesPanel as CodesPanel_93b4570e088b02d35a584f6aa54d257f } from '@/com
 import { CheckPanel as CheckPanel_2529985b0a9de16234bc0cf1ff070253 } from '@/components/admin/Discounts/CheckPanel'
 import { StatsPanel as StatsPanel_451cb1440e8a48f3d9afb3cc967dd640 } from '@/components/admin/Discounts/StatsPanel'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { MediaAltLabel as MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46 } from '@/components/admin/MediaAltLabel'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Page as Page_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -92,6 +94,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#LinkFeatureClient": LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#IndentFeatureClient": IndentFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/components/admin/GalleryBulkUpload#GalleryBulkUpload": GalleryBulkUpload_818d924bdfec9a739d05a208490e79eb,
   "@/components/admin/GalleryRowLabel#GalleryRowLabel": GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb,
   "@/components/admin/PriceCell#PriceCell": PriceCell_5f4598cde5ccff61871e267c42cb1c7e,
   "@/components/admin/VariantsEditor#VariantsEditor": VariantsEditor_deac095a89e820fd5ac57f550c009afa,
@@ -111,6 +114,7 @@ export const importMap = {
   "@/components/admin/Discounts/CheckPanel#CheckPanel": CheckPanel_2529985b0a9de16234bc0cf1ff070253,
   "@/components/admin/Discounts/StatsPanel#StatsPanel": StatsPanel_451cb1440e8a48f3d9afb3cc967dd640,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/components/admin/MediaAltLabel#MediaAltLabel": MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#Page": Page_cdf7e044479f899a31f804427d568b36,

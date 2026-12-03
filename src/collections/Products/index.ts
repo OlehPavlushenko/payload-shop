@@ -1,5 +1,6 @@
 // Products collection override for plugin-ecommerce, laid out for a shop manager (admin labels in Ukrainian):
-// - «Основне»: description, photos (compact rows with thumbnails, GalleryRowLabel), one row of price, old price, SKU
+// - «Основне»: description, photos (compact rows with thumbnails, GalleryRowLabel; «Завантажити кілька» —
+//   GalleryBulkUpload; a row may carry a video, its image is then the cover), one row of price, old price, SKU
 //   and stock (priceRow)
 //   and «Варіанти» (components/admin/VariantsEditor: options + a table of combinations; the plugin's own variant
 //   fields stay in the data but are hidden from the form);
@@ -198,7 +199,11 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               admin: {
                 initCollapsed: true,
                 description: 'Перше фото — головне. Перетягніть рядки, щоб змінити порядок.',
-                components: { RowLabel: '@/components/admin/GalleryRowLabel#GalleryRowLabel' },
+                components: {
+                  RowLabel: '@/components/admin/GalleryRowLabel#GalleryRowLabel',
+                  // The description + «Завантажити кілька» (many photos / videos at once → new rows)
+                  Description: '@/components/admin/GalleryBulkUpload#GalleryBulkUpload',
+                },
               },
               fields: [
                 {
@@ -207,6 +212,21 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                   label: 'Зображення',
                   relationTo: 'media',
                   required: true,
+                  filterOptions: { mimeType: { contains: 'image' } },
+                  admin: {
+                    description: 'Для відео — його обкладинка: її видно в картках, кошику й соцмережах.',
+                  },
+                },
+                {
+                  name: 'video',
+                  type: 'upload',
+                  label: 'Відео (необов’язково)',
+                  relationTo: 'media',
+                  filterOptions: { mimeType: { contains: 'video' } },
+                  admin: {
+                    description:
+                      'MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30 с. На сторінці товару грає без звуку по колу (звук — кнопкою); у картках і кошику — обкладинка.',
+                  },
                 },
                 {
                   name: 'variantOption',

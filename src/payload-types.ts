@@ -473,7 +473,14 @@ export interface Product {
    */
   gallery?:
     | {
+        /**
+         * Для відео — його обкладинка: її видно в картках, кошику й соцмережах.
+         */
         image: number | Media;
+        /**
+         * MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30 с. На сторінці товару грає без звуку по колу (звук — кнопкою); у картках і кошику — обкладинка.
+         */
+        video?: (number | null) | Media;
         /**
          * Необов’язково: це фото з’явиться, коли покупець обере цей варіант.
          */
@@ -691,6 +698,9 @@ export interface Product {
  */
 export interface Media {
   id: number;
+  /**
+   * Що на фото — для пошуковиків і незрячих. Можна лишити порожнім: підставиться назва файлу.
+   */
   alt: string;
   caption?: {
     root: {
@@ -2986,6 +2996,7 @@ export interface ProductsSelect<T extends boolean = true> {
     | T
     | {
         image?: T;
+        video?: T;
         variantOption?: T;
         id?: T;
       };
