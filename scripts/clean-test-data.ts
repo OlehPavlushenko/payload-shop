@@ -27,7 +27,13 @@ await wipe('transactions')
 await wipe('addresses')
 await wipe('product-stats')
 await wipe('form-submissions')
-await wipe('users', { roles: { not_in: ['admin'] } })
+// Buyer accounts (admins stay). Roles is a list: filter in code — «not_in» on a list field missed buyers
+{
+  const { docs } = await payload.find({ collection: 'users', pagination: false, depth: 0, overrideAccess: true, select: { roles: true } })
+  const ids = docs.filter((u) => !(u.roles ?? []).includes('admin')).map((u) => u.id)
+  if (ids.length) await payload.delete({ collection: 'users', where: { id: { in: ids } }, overrideAccess: true, context: ctx })
+  log(`users: ${ids.length} deleted`)
+}
 await wipe('subscribers')
 await wipe('gift-cards')
 await wipe('bonus-entries')

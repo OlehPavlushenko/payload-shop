@@ -58,7 +58,7 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
           <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
             {all.map((p) => (
               <li className="shrink-0" key={p.url}>
-                <button aria-label={`Відкрити фото від ${p.by}`} className="block size-20 overflow-hidden rounded-[var(--radius)] bg-muted md:size-24" onClick={() => open(p.url)} type="button">
+                <button aria-label={`Відкрити фото від ${p.by}`} className="block size-20 overflow-hidden rounded-[var(--radius)] bg-muted transition-shadow hover:ring-2 hover:ring-primary/40 md:size-24" onClick={() => open(p.url)} type="button">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img alt={p.alt} className="size-full object-cover transition-transform hover:scale-105" loading="lazy" src={p.url} />
                 </button>
@@ -87,7 +87,7 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
             {r.photos.length > 0 && (
               <div className="flex gap-2 pt-1">
                 {r.photos.map((p) => (
-                  <button aria-label="Відкрити фото" className="size-16 overflow-hidden rounded-[var(--radius)] bg-muted" key={p.url} onClick={() => open(p.url)} type="button">
+                  <button aria-label="Відкрити фото" className="size-16 overflow-hidden rounded-[var(--radius)] bg-muted transition-shadow hover:ring-2 hover:ring-primary/40" key={p.url} onClick={() => open(p.url)} type="button">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img alt={p.alt} className="size-full object-cover" loading="lazy" src={p.url} />
                   </button>
@@ -121,15 +121,15 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
             <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
               {all[at].by} · {at + 1} / {all.length}
             </span>
-            <button aria-label="Закрити" className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-black/60 text-white" onClick={() => dialog.current?.close()} type="button">
+            <button aria-label="Закрити" className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/85" onClick={() => dialog.current?.close()} type="button">
               <X className="size-5" />
             </button>
             {all.length > 1 && (
               <>
-                <button aria-label="Попереднє фото" className="absolute top-1/2 left-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white" onClick={() => step(-1)} type="button">
+                <button aria-label="Попереднє фото" className="absolute top-1/2 left-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/85" onClick={() => step(-1)} type="button">
                   <ChevronLeft className="size-5" />
                 </button>
-                <button aria-label="Наступне фото" className="absolute top-1/2 right-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white" onClick={() => step(1)} type="button">
+                <button aria-label="Наступне фото" className="absolute top-1/2 right-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/85" onClick={() => step(1)} type="button">
                   <ChevronRight className="size-5" />
                 </button>
               </>

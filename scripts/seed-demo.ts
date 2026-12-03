@@ -1,12 +1,16 @@
-// Demo content for showing the shop (`pnpm seed:demo`, re-runnable): stories, the quiz (with its teaser and QUIZ10) and the «Збери свій детокс-набір» builder on the home page, published reviews on about twenty products
-// (mixed ratings, some with the shop's reply and «Підтверджена покупка», so stars, the rating filter and the
-// product reviews block have something to show) and «Характеристики» on products by their form (capsules,
-// creams, powders, liquids, pastes…) where a product has none. Demo reviews are marked by the e-mail domain
-// demo.local and replaced on every run; `pnpm clean:test` doesn't touch them. Payload Local API.
+// Demo content for showing the shop (`pnpm seed:demo`, re-runnable; run again after `pnpm theme:import`, which
+// rewrites the Header and Footer):
+// - home page: stories, the quiz teaser (QUIZ10) and the «Збери свій детокс-набір» builder;
+// - published reviews on about twenty products (mixed ratings, some with the shop's reply, «Підтверджена покупка»
+//   and photos), so stars, the rating filter and «Фото покупців» have something to show;
+// - «Характеристики» on products by their form where a product has none;
+// - the before / after block, products inside blog articles, the mega menu's promo tiles and the gift cards link
+//   in the footer (scripts/lib/demo-content).
+// Demo reviews are marked by the e-mail domain demo.local and replaced on every run; `pnpm clean:test` doesn't
+// touch them. Payload Local API.
 import config from '@payload-config'
-import { seedArticleProducts, seedBeforeAfter, seedFooterGiftCards, seedMegaMenu } from './lib/demo-content'
 import { getPayload } from 'payload'
-
+import { seedArticleProducts, seedBeforeAfter, seedFooterGiftCards, seedMegaMenu } from './lib/demo-content'
 import { seedReviewPhotos } from './lib/demo-review-photos'
 
 const payload = await getPayload({ config })
@@ -262,6 +266,7 @@ const STORIES = [
     }
   }
 }
+
 // «Ще ідеї» content: before / after, products in articles, mega menu photos (scripts/lib/demo-content)
 payload.logger.info(`demo before/after: ${await seedBeforeAfter(payload, ctx)}`)
 payload.logger.info(`demo products in articles: ${await seedArticleProducts(payload, ctx)}`)

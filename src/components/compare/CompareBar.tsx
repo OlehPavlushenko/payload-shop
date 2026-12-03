@@ -1,12 +1,13 @@
 // The floating «Порівняти (N)» pill (client, in the root layout): shows while 1–4 products are picked — their tiny
 // photos, the link to /compare and «×» to clear. Bottom left; lifted above the product page's buy bar on phones;
-// hidden on /compare itself and in the checkout. Uses next/navigation and lucide-react.
+// hidden on /compare itself and in the checkout; while the cookie banner is open it rises above it (a transform,
+// no layout work). Uses next/navigation and lucide-react.
 'use client'
 
 import { ArrowRightLeft, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 
 import { cn } from '@/utilities/cn'
 
@@ -15,6 +16,22 @@ import { clearCompare, compareHref, useCompare } from './store'
 export function CompareBar() {
   const items = useCompare()
   const path = usePathname()
+  // The cookie banner sits in the same corner: stand above it while it's open
+  const [lift, setLift] = useState(0)
+  useEffect(() => {
+    const measure = () => {
+      const banner = document.querySelector<HTMLElement>('[data-section=cookie-banner]')
+      setLift(banner ? Math.max(0, window.innerHeight - banner.getBoundingClientRect().top) : 0)
+    }
+    measure()
+    const watch = new MutationObserver(measure)
+    watch.observe(document.body, { childList: true, subtree: true })
+    window.addEventListener('resize', measure)
+    return () => {
+      watch.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
   if (!items.length || path.startsWith('/compare') || path.startsWith('/checkout')) return null
   const product = path.startsWith('/products/')
 
@@ -25,6 +42,7 @@ export function CompareBar() {
         product ? 'bottom-[88px] md:bottom-5' : 'bottom-5',
       )}
       role="region"
+      style={lift ? { transform: `translateY(-${lift}px)` } : undefined}
       data-floating-bottom
       aria-label="Порівняння товарів"
     >
