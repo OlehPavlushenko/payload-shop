@@ -10,7 +10,8 @@
 //   beforehand and «Створити ТТН»; a number typed by hand for other carriers;
 // - right: the buyer (call, copy, Viber / Telegram / WhatsApp, e-mail, «Статус у Telegram», «не телефонувати»,
 //   comment, other orders of this phone), the payment (sum, method, status, «Позначити оплаченим», the Checkbox
-//   receipt), the manager's note (saved here).
+//   receipt, «Повернення коштів» (./RefundDialog) and the refunds made), the manager's note (saved here). A paid
+//   card order can't be just cancelled: the cancel window sends to the refund first.
 // Talks to /api/orders/:id/manage and /label (collections/Orders/endpoints); after an action the page reloads so
 // the form below shows the same data. While it loads a skeleton of the panel's size holds the place, buttons
 // keep their width while busy. Uses @payloadcms/ui (toast, useDocumentInfo); styles in ./index.scss.
@@ -24,6 +25,7 @@ import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENTS, type Carrier
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
 
+import { RefundDialog } from './RefundDialog'
 import './index.scss'
 
 type Track = { status: string; stage: 'new' | 'way' | 'ready' | 'good' | 'bad'; until: string; place: string }
@@ -42,7 +44,7 @@ const stage = (v?: string | null) => ORDER_STAGES.find((s) => s.value === v)
 const date = (s?: string | null) =>
   s ? new Date(s).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
 
-const STEPS = ORDER_STAGES.filter((s) => !['cancelled', 'refunded'].includes(s.value))
+const STEPS = ORDER_STAGES.filter((s) => !['cancelled', 'refunded', 'partiallyRefunded'].includes(s.value))
 const NEXT: Record<string, { status: string; label: string } | undefined> = {
   processing: { status: 'confirmed', label: 'Підтвердити замовлення' },
   confirmed: { status: 'shipped', label: 'Позначити відправленим' },
@@ -53,6 +55,7 @@ const PAY_STATUS: Record<string, [string, string]> = {
   pending: ['Очікує оплати', 'warn'],
   failed: ['Оплата не пройшла', 'bad'],
   cod: ['При отриманні', 'muted'],
+  partiallyRefunded: ['Частково повернуто', 'warn'],
   refunded: ['Гроші повернуто', 'muted'],
 }
 const TRACK_TONE: Record<Track['stage'], string> = { good: 'good', bad: 'bad', ready: 'warn', way: 'muted', new: 'muted' }
@@ -89,6 +92,7 @@ export const OrderPanel: React.FC = () => {
   const [manual, setManual] = useState('')
   const [note, setNote] = useState<string | null>(null)
   const cancelDialog = useRef<HTMLDialogElement>(null)
+  const refundDialog = useRef<HTMLDialogElement>(null)
 
   const refresh = useCallback(async () => {
     if (!id) return
@@ -159,6 +163,12 @@ export const OrderPanel: React.FC = () => {
   const carrier = CARRIERS[(d?.carrier ?? 'np') as Carrier]
   const isNp = d?.carrier === 'np' && d.method !== 'courier'
   const cancelled = order.status === 'cancelled' || order.status === 'refunded'
+  const partly = order.status === 'partiallyRefunded'
+  // Money taken (or covered by a certificate / bonuses): a refund, not a plain cancel (lib/checkout/refund.server)
+  const canRefund =
+    !cancelled && (order.paymentStatus === 'paid' || partly || (order.payment?.type === 'cod' && order.status === 'completed'))
+  const refunds = order.refunds ?? []
+  const refundedMoney = refunds.reduce((s, r) => s + (r.money ?? 0) + (r.gift ?? 0) + (r.bonus ?? 0), 0)
   const parcel = { weight: Number(weight || sender.weight) || 0.5, seats: Number(seats) || 1, cod: cod ?? payType === 'cod' }
   const phone = order.contact?.phone ?? ''
   const digits = phone.replace(/\D/g, '')
@@ -193,7 +203,12 @@ export const OrderPanel: React.FC = () => {
               <Label busy={busy === 'stage'} idle={next.label} working="Зачекайте…" />
             </button>
           )}
-          {!cancelled && (
+          {canRefund && (
+            <button className="op-btn op-btn--ghost op-btn--lg" onClick={() => refundDialog.current?.showModal()} type="button">
+              Повернення коштів
+            </button>
+          )}
+          {!cancelled && !partly && (
             <button className="op-btn op-btn--ghost op-btn--lg" onClick={() => cancelDialog.current?.showModal()} type="button">
               Скасувати
             </button>
@@ -201,8 +216,8 @@ export const OrderPanel: React.FC = () => {
         </div>
       </header>
 
-      {cancelled ? (
-        <div className="order-panel__cancelled">
+      {cancelled || partly ? (
+        <div className={`order-panel__cancelled${partly ? ' is-partly' : ''}`}>
           <b>{st?.label}</b>
           {order.cancelReason && <span>{CANCEL_REASONS.find((r) => r.value === order.cancelReason)?.label}</span>}
         </div>
@@ -300,6 +315,12 @@ export const OrderPanel: React.FC = () => {
                 <dt>{(t.bonusSpent ?? 0) + (t.giftCard ?? 0) > 0 ? 'До оплати' : 'Разом'}</dt>
                 <dd>{uah(order.amount)}</dd>
               </div>
+              {refundedMoney > 0 && (
+                <div>
+                  <dt>Повернуто</dt>
+                  <dd className="is-minus">−{uah(refundedMoney)}</dd>
+                </div>
+              )}
               {(t.bonusEarned ?? 0) > 0 && (
                 <div>
                   <dt>Бонусів покупцю</dt>
@@ -474,7 +495,7 @@ export const OrderPanel: React.FC = () => {
               {pay && <span className={`op-badge op-badge--${pay[1]}`}>{pay[0]}</span>}
             </div>
             <div className="op-row">
-              {order.paymentStatus !== 'paid' && !cancelled && (
+              {!['paid', 'partiallyRefunded', 'refunded'].includes(order.paymentStatus ?? '') && !cancelled && (
                 <button className="op-btn" disabled={!!busy} onClick={() => act('paid')} type="button">
                   <Label busy={busy === 'paid'} idle="Позначити оплаченим" working="Зачекайте…" />
                 </button>
@@ -498,6 +519,31 @@ export const OrderPanel: React.FC = () => {
               )}
             </div>
             {order.payment?.receiptError && !order.payment.receiptId && <p className="op-note">Чек: {order.payment.receiptError}</p>}
+            {refunds.length > 0 && (
+              <ul className="op-refunds">
+                {refunds.map((r) => (
+                  <li key={r.id ?? r.at}>
+                    <span>
+                      <b>Повернення {uah((r.money ?? 0) + (r.gift ?? 0) + (r.bonus ?? 0))}</b>
+                      <small>
+                        {date(r.at)}
+                        {r.by ? ` · ${r.by}` : ''}
+                        {r.method === 'card' ? ' · на картку' : r.method === 'transfer' ? ' · переказом' : r.method === 'cash' ? ' · готівкою' : ''}
+                        {(r.gift ?? 0) > 0 ? ` · ${uah(r.gift)} на сертифікат` : ''}
+                        {(r.bonus ?? 0) > 0 ? ` · ${Math.round((r.bonus ?? 0) / 100)} бонусів` : ''}
+                      </small>
+                      {r.wfpStatus && <small>WayForPay: {r.wfpStatus}</small>}
+                      {r.receiptError && <small className="op-note--bad">Чек: {r.receiptError}</small>}
+                    </span>
+                    {r.receiptUrl && (
+                      <a className="op-link" href={r.receiptUrl} rel="noreferrer" target="_blank">
+                        чек повернення
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           <section className="op-card">
@@ -524,7 +570,19 @@ export const OrderPanel: React.FC = () => {
         </div>
       </div>
 
-      {!cancelled && <CancelDialog busy={!!busy} dialog={cancelDialog} onCancel={(reason, comment) => act('cancel', { reason, comment })} />}
+      {!cancelled && !partly && (
+        <CancelDialog
+          busy={!!busy}
+          dialog={cancelDialog}
+          onCancel={(reason, comment) => act('cancel', { reason, comment })}
+          onRefund={() => {
+            cancelDialog.current?.close()
+            refundDialog.current?.showModal()
+          }}
+          paidByCard={order.paymentStatus === 'paid' && payType === 'card'}
+        />
+      )}
+      {canRefund && <RefundDialog dialog={refundDialog} onDone={() => window.location.reload()} order={order} />}
     </div>
   )
 }
@@ -534,10 +592,14 @@ function CancelDialog({
   dialog,
   busy,
   onCancel,
+  onRefund,
+  paidByCard,
 }: {
   dialog: React.RefObject<HTMLDialogElement | null>
   busy: boolean
   onCancel: (reason: string, comment: string) => void
+  onRefund: () => void
+  paidByCard: boolean
 }) {
   const [reason, setReason] = useState('')
   const [comment, setComment] = useState('')
@@ -562,14 +624,26 @@ function CancelDialog({
           </div>
         </div>
         <input aria-label="Коментар" className="op-input op-input--wide" onChange={(e) => setComment(e.target.value)} placeholder="Коментар (піде в нотатку менеджера)" value={comment} />
-        <p className="op-note">Товари повернуться на склад. Покупець, підписаний на статус у Telegram, отримає повідомлення про скасування.</p>
+        {paidByCard ? (
+          <p className="op-note op-note--warn">
+            Замовлення вже оплачене карткою. Спочатку поверніть кошти — повернення запише суму, відправить її через WayForPay і видасть чек повернення.
+          </p>
+        ) : (
+          <p className="op-note">Товари повернуться на склад. Покупець, підписаний на статус у Telegram, отримає повідомлення про скасування.</p>
+        )}
         <div className="op-row op-dialog__foot">
           <button className="op-btn op-btn--ghost" onClick={close} type="button">
             Не скасовувати
           </button>
-          <button className="op-btn op-btn--danger" disabled={busy || !reason} onClick={() => onCancel(reason, comment)} type="button">
-            <Label busy={busy} idle="Скасувати замовлення" working="Скасовуємо…" />
-          </button>
+          {paidByCard ? (
+            <button className="op-btn op-btn--danger" onClick={onRefund} type="button">
+              Спочатку повернути кошти
+            </button>
+          ) : (
+            <button className="op-btn op-btn--danger" disabled={busy || !reason} onClick={() => onCancel(reason, comment)} type="button">
+              <Label busy={busy} idle="Скасувати замовлення" working="Скасовуємо…" />
+            </button>
+          )}
         </div>
       </div>
     </dialog>

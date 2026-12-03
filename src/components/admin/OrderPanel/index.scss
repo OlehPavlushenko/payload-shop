@@ -221,3 +221,38 @@ $radius: 14px;
 .op-skel-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
 @keyframes op-pulse { 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .op-skel { animation: none; } .op-dialog[open] { animation: none; } }
+
+// «Повернення коштів» (./RefundDialog) and the refunds list under the payment
+.op-refund {
+  &__lines-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  &__lines {
+    list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; max-height: 240px; overflow-y: auto;
+    li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 10px; background: var(--theme-elevation-50); }
+    li.is-done { opacity: 0.55; }
+  }
+  &__title { display: grid; font-size: 14px; small { color: var(--theme-elevation-500); font-size: 12px; } }
+  &__qty {
+    display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+    button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--theme-elevation-200); background: var(--theme-elevation-0); color: var(--theme-text); cursor: pointer; font-size: 16px; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    b { min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+  }
+  // Fixed height: «Рахуємо…», the sums and a message swap in place
+  &__sum {
+    min-height: 132px; padding: 12px 14px; border-radius: 12px; background: var(--theme-elevation-50);
+    dl { margin: 0; display: grid; gap: 6px; }
+    dl > div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+    dt { color: var(--theme-elevation-650); }
+    dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    dl > div:first-child { font-size: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--theme-elevation-150); }
+  }
+}
+.op-refunds {
+  list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--theme-elevation-100); display: grid; gap: 10px;
+  li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  li > span { display: grid; gap: 2px; font-size: 14px; }
+  small { color: var(--theme-elevation-500); font-size: 12px; }
+}
+.op-note--warn { color: var(--theme-warning-700, #a86500); }
+.op-note--bad { color: var(--theme-error-600); }
+.order-panel__cancelled.is-partly { background: var(--theme-warning-100, #fdf1dc); color: var(--theme-warning-800, #7a4a00); }
