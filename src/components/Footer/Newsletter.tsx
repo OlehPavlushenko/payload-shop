@@ -2,19 +2,23 @@
 // the REST API (POST /api/subscribers). An already-subscribed email counts as success. Validated like the
 // checkout's fields (our own message instead of the browser's bubble, in a reserved line under the form); the
 // button keeps its width while sending; the thank-you message replaces the form in the same reserved height, so
-// the page doesn't jump.
+// the page doesn't jump. Not shown on sign-in, account and checkout pages (HIDDEN_ON): there it only distracts.
 'use client'
 
 import { Mail } from 'lucide-react'
+import { usePathname } from 'next/navigation'
 import React, { useState } from 'react'
 
 type Props = { heading: string; text?: string | null }
+
+const HIDDEN_ON = ['/login', '/create-account', '/forgot-password', '/reset-password', '/verify-email', '/find-order', '/account', '/orders', '/checkout', '/logout']
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function Newsletter({ heading, text }: Props) {
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [invalid, setInvalid] = useState(false)
+  const path = usePathname()
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -41,6 +45,8 @@ export function Newsletter({ heading, text }: Props) {
       setState('error')
     }
   }
+
+  if (HIDDEN_ON.some((p) => path === p || path.startsWith(`${p}/`))) return null
 
   const message = invalid ? 'Вкажіть правильний email, напр. name@gmail.com.' : state === 'error' ? 'Не вдалося підписатися. Спробуйте ще раз.' : ''
 

@@ -2,7 +2,8 @@
 // band one card, centred — on the left the form with tabs «Вхід · Реєстрація» (when `tab` is given), the title and
 // a short line; on the right (under the form on a phone) a soft green panel on why an account helps: order
 // history with the ТТН, faster checkout, the saved list, and a note that guest orders with the same e-mail join
-// the account. Shows ?warning= / ?error= / ?success= messages (RenderParams). Server component; lucide icons.
+// the account (on /find-order itself — `note="account"` — the note invites to create an account instead of linking
+// to the page you are on). Shows ?warning= / ?error= / ?success= messages (RenderParams). Server component; lucide icons.
 import { Heart, Package, ShieldCheck, Zap } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
@@ -22,10 +23,12 @@ type Props = {
   /** Login and sign-up show tabs to switch between them (the query string — e.g. ?redirect= — is kept). */
   tab?: 'login' | 'register'
   query?: string
+  /** The panel's bottom note: a link to «Знайти замовлення» (default) or, on that page, to the account. */
+  note?: 'find-order' | 'account'
   children: React.ReactNode
 }
 
-export function AuthShell({ title, text, tab, query = '', children }: Props) {
+export function AuthShell({ title, text, tab, query = '', note = 'find-order', children }: Props) {
   return (
     <section className="bg-muted py-8 md:py-16">
       <div className="container">
@@ -76,13 +79,23 @@ export function AuthShell({ title, text, tab, query = '', children }: Props) {
             </ul>
             <p className="mt-auto flex gap-3 rounded-[var(--radius)] bg-card/70 p-4 text-sm text-muted-foreground">
               <ShieldCheck aria-hidden className="size-5 shrink-0 text-primary" strokeWidth={1.75} />
-              <span>
-                Оформили без реєстрації? Замовлення можна знайти за номером і поштою:{' '}
-                <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/find-order">
-                  Знайти замовлення
-                </Link>
-                .
-              </span>
+              {note === 'account' ? (
+                <span>
+                  Створіть кабінет на ту ж пошту — і всі ваші замовлення, навіть без реєстрації, зберуться в ньому самі:{' '}
+                  <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/create-account">
+                    Створити акаунт
+                  </Link>
+                  .
+                </span>
+              ) : (
+                <span>
+                  Оформили без реєстрації? Замовлення можна знайти за номером і поштою:{' '}
+                  <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/find-order">
+                    Знайти замовлення
+                  </Link>
+                  .
+                </span>
+              )}
             </p>
           </aside>
         </div>
