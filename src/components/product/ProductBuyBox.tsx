@@ -1,4 +1,4 @@
-// Product page buy box: price (with the old price and «−N%» on sale), option pills, «Більше — вигідніше» tiles
+// Product page buy box: price (with the old price and «−N%» on sale), «Оплата частинами» (Installments), option pills, «Більше — вигідніше» tiles
 // (QuantityBreaks: they set the quantity), stock line, quantity +
 // «У кошик» + the wishlist heart, «Отримаєте завтра…» (DeliveryEstimate), and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
 // pill: back-up arrow, photo, name, chosen options, price, «У кошик») that slides in at the bottom while
@@ -21,6 +21,7 @@ import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { DeliveryEstimate } from './DeliveryEstimate'
+import { Installments } from './Installments'
 import { PriceTag } from './PriceTag'
 import { QuantityBreaks } from './QuantityBreaks'
 import { QuantityStepper } from './QuantityStepper'
@@ -59,6 +60,8 @@ export function ProductBuyBox({ product }: { product: Product }) {
       <div className="min-h-9">
         <PriceTag badge compareAt={compareAt} price={price} size="lg" />
       </div>
+
+      <Installments price={price} />
 
       <VariantSelector product={product} />
 

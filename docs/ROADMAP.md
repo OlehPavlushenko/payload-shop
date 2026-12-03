@@ -35,6 +35,8 @@
   order (now stock is taken off when the order is placed and returned on cancel), incoming goods and write-offs
   with history, low-stock alerts to Telegram (the home page already lists «Закінчуються»), stock sync from the
   supplier's feed for dropship goods, and later accounting exports (1C / BAS, Dilovod, KeyCRM).
+- [ ] **«Оплата частинами» for real**: today a badge + calculator (CheckoutSettings.installments). Real: monobank
+  «Покупка частинами» and PrivatBank «Оплата частинами» APIs as payment types at checkout (contracts by the client).
 - [ ] **SMS** for buyers without Telegram (SendPulse SMS: paid package + alpha name).
 - [ ] **Multi-language storefront** (uk + en/pl) if a client sells abroad: Payload localization.
 - [ ] **Roles**: manager (orders only), content editor, owner — today every admin can do everything.
