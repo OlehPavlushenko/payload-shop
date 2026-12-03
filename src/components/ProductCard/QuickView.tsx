@@ -1,6 +1,7 @@
 // «Швидкий перегляд» of a product from its card (the eye button on desktop): a window with the photos (a sideways
 // scroller with dots), rating, price, the variant options grouped by type like the product page («Колір: Синій» as
-// round swatches — the option's photo when the gallery has one — other types as pills; combinations not in stock crossed out; the photo follows the chosen colour),
+// round swatches — the option's photo when the gallery has one, a check when already in the cart — other types as
+// pills; combinations not in stock crossed out; the photo follows the chosen colour),
 // a short «Більше — вигідніше» line, «У кошик» (adds and announces like the card's «+») and «Детальніше» to the page.
 // Loads the product and its variants from the REST API when opened; a skeleton holds the window's size meanwhile.
 // Native <dialog> via components/Promo/PopupDialog. Uses the ecommerce plugin's useCart, PriceTag, Stars.
@@ -22,6 +23,7 @@ import { useShopVolume } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { guessSwatch, isColourType } from '@/lib/swatch'
 import { optionPhotos, photoFor as photoOf } from '@/components/product/variantPhotos'
+import { Check } from 'lucide-react'
 
 type Loaded = { product: Product; variants: Variant[] }
 type Opt = VariantOption & { swatch?: string | null }
@@ -62,7 +64,7 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
   const [chosen, setChosen] = useState<Record<number, number>>({})
   const track = useRef<HTMLDivElement>(null)
   const [slide, setSlide] = useState(0)
-  const { addItem, isLoading } = useCart()
+  const { addItem, isLoading, cart } = useCart()
   const volume = useShopVolume()
 
   useEffect(() => {
@@ -100,6 +102,14 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
   const photos = useMemo(() => optionPhotos(data?.product.gallery), [data])
   const picked = Object.values(chosen)
   const variant = data?.variants.find((v) => picked.length > 0 && picked.every((id) => optionIds(v).includes(id))) ?? null
+  // Variants of this product in the cart (their option ids): a check on the options already there
+  const cartIds = (cart?.items ?? [])
+    .map((i) => (typeof i.variant === 'object' ? i.variant?.id : i.variant))
+    .map((id) => data?.variants.find((v) => v.id === id))
+    .filter((v): v is Variant => !!v)
+    .map(optionIds)
+  const inCartWith = (g: Group, o: Opt) =>
+    cartIds.some((ids) => ids.includes(o.id) && groups.every((x) => x.id === g.id || !chosen[x.id] || ids.includes(chosen[x.id])))
   // A combination of this option with the other chosen ones is in stock
   const available = (g: Group, o: Opt) =>
     (data?.variants ?? []).some((v) => {
@@ -221,6 +231,11 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
                             >
                               {photoOf(photos, o.id) && <Image alt="" className="scale-[1.6] object-cover" fill sizes="40px" src={photoOf(photos, o.id)!.url} />}
                             </span>
+                            {inCartWith(g, o) && (
+                              <span aria-hidden className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background" title="Уже в кошику">
+                                <Check className="size-2.5" strokeWidth={3} />
+                              </span>
+                            )}
                           </button>
                         ) : (
                           <button

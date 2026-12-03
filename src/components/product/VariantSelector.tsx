@@ -2,11 +2,13 @@
 // when there is one — ./variantPhotos — else its «Колір для фільтра» or a colour guessed from its name, lib/swatch; the chosen one ringed in green), other types as pills (the
 // chosen one filled green). An option only in another combination is dimmed (a click switches the rest); sold out
 // everywhere is crossed out (still clickable: it jumps to the closest variant). The choice lives in the URL (?variant=…); uses useProductSelection and
-// next/navigation's router.
+// next/navigation's router. A colour already in the cart (with the other chosen options) gets a small green check.
 'use client'
 
 import type { Product } from '@/payload-types'
 
+import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
+import { Check } from 'lucide-react'
 import Image from 'next/image'
 
 import { guessSwatch, isColourType } from '@/lib/swatch'
@@ -25,6 +27,19 @@ export function VariantSelector({ product }: { product: Product }) {
   const router = useRouter()
   const { hasVariants, groups } = useProductSelection(product)
   const photos = optionPhotos(product.gallery)
+  // Variants of this product already in the cart, as their option ids
+  const { cart } = useCart()
+  const variants = (product.variants?.docs ?? []).filter((v) => !!v && typeof v === 'object') as { id: number; options?: unknown[] | null }[]
+  const idOf = (x: unknown) => String(x && typeof x === 'object' ? (x as { id: unknown }).id : x)
+  const inCart = (cart?.items ?? [])
+    .filter((i) => idOf(i.product) === String(product.id) && i.variant)
+    .map((i) => variants.find((v) => String(v.id) === idOf(i.variant)))
+    .filter(Boolean)
+    .map((v) => (v!.options ?? []).map(idOf))
+  const chosenIds = groups.map((g) => g.chosen && String(g.chosen.id)).filter(Boolean) as string[]
+  // This option with the other chosen options is in the cart
+  const inCartWith = (typeOptionIds: string[], optionId: string) =>
+    inCart.some((ids) => ids.includes(optionId) && chosenIds.filter((c) => !typeOptionIds.includes(c)).every((c) => ids.includes(c)))
 
   if (!hasVariants) return null
 
@@ -75,6 +90,11 @@ export function VariantSelector({ product }: { product: Product }) {
                         <Image alt="" className="scale-[1.6] object-cover" fill sizes="48px" src={photoFor(photos, option.id)!.url} />
                       )}
                     </span>
+                    {inCartWith(options.map((o) => String(o.option.id)), String(option.id)) && (
+                      <span aria-hidden className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background" title="Уже в кошику">
+                        <Check className="size-2.5" strokeWidth={3} />
+                      </span>
+                    )}
                     {/* Sold out everywhere: a diagonal line across the circle (only in another combination: dimmed) */}
                     {!available && !elsewhere && (
                       <span

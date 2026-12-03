@@ -33,6 +33,7 @@ import { useProductSelection } from './useProductSelection'
 import { track } from '@/lib/analytics'
 import { VariantSelector } from './VariantSelector'
 import { BonusLine } from './BonusLine'
+import { InCartLine } from './InCartLine'
 
 export function ProductBuyBox({ product }: { product: Product }) {
   const { price, compareAt, optionsLabel, selectedVariant } = useProductSelection(product)
@@ -90,6 +91,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
             variant="outline"
           />
         </div>
+        <InCartLine product={product} />
         {/* Out of stock: wait for it in Telegram; otherwise the delivery date */}
         {room === 0 && inventory === 0 ? <WatchTelegram kind="stock" productId={product.id} /> : <DeliveryEstimate />}
         <WatchTelegram kind="price" productId={product.id} />

@@ -2,7 +2,9 @@
 // background with the second photo on hover, top-left badges — «−N%» on sale (then the price is red with
 // the old one crossed out), else «Хіт продажу» (category `hit-products`), plus «Новинка» (the product's «Новинка» tick,
 // or added within the shop's «Новинка» days; needs isNew / createdAt selected) — «Залишилось N» at the bottom when 5 or fewer are left, title, price
-// («від …» when variants differ) and a round «+» button. Top-right: the wishlist heart and, on desktop hover, the
+// («від …» when variants differ) and a round «+» button (a dark «У кошик» / «Обрати варіант» label beside it on
+// desktop hover; a simple product in the cart turns it into «− У кошику: N +»; a product with variants just added
+// elsewhere shows ✓ for 3 seconds). Top-right: the wishlist heart and, on desktop hover, the
 // eye for «Швидкий перегляд» (./QuickView, loaded when first opened). Without variants «+» adds to the cart right
 // away (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
 // Under the price: «Купили N разів за тиждень» from real orders (components/social/SocialProof).
@@ -11,14 +13,14 @@
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { Eye, Plus } from 'lucide-react'
+import { Check, Eye, Minus, Plus } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
-import { announceCartAdd } from '@/components/Cart/cartDrawer'
+import { announceCartAdd, CART_ADDED_EVENT, type CartAdded } from '@/components/Cart/cartDrawer'
 import { PriceTag } from '@/components/product/PriceTag'
 import { SocialProofLine } from '@/components/social/SocialProof'
 import { CompareCardToggle } from '@/components/compare/CompareCardToggle'
@@ -53,7 +55,7 @@ type Props = {
 const media = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
 
 export function ProductCard({ product, priority, sizes, className }: Props) {
-  const { addItem, isLoading } = useCart()
+  const { addItem, isLoading, cart, incrementItem, decrementItem, removeItem } = useCart()
   const [adding, setAdding] = useState(false)
   const [quick, setQuick] = useState(false)
   // A swatch under hover: its photo over the main one
@@ -75,6 +77,28 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const percent = discountPercent(price, compareAt)
   const isNew = !!product.isNew || (!!newDays && !!product.createdAt && Date.now() - Date.parse(product.createdAt) < newDays * 86400_000)
   const left = !product.enableVariants && !soldOut && (product.inventory ?? 0) <= 5 ? (product.inventory ?? 0) : 0
+
+  // A simple product already in the cart: its line (the «+» becomes «− У кошику: N +»)
+  const line = product.enableVariants
+    ? undefined
+    : (cart?.items ?? []).find((i) => (typeof i.product === 'object' ? i.product?.id : i.product) === product.id)
+  // A product with variants just added somewhere (quick view, product page): a ✓ for a few seconds
+  const [justAdded, setJustAdded] = useState(false)
+  useEffect(() => {
+    if (!product.enableVariants) return
+    let t = 0
+    const on = (e: Event) => {
+      if ((e as CustomEvent<CartAdded>).detail?.productId !== product.id) return
+      setJustAdded(true)
+      window.clearTimeout(t)
+      t = window.setTimeout(() => setJustAdded(false), 3000)
+    }
+    window.addEventListener(CART_ADDED_EVENT, on)
+    return () => {
+      window.removeEventListener(CART_ADDED_EVENT, on)
+      window.clearTimeout(t)
+    }
+  }, [product.enableVariants, product.id])
 
   async function quickAdd(e: React.MouseEvent) {
     e.preventDefault()
@@ -163,20 +187,47 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
           (product.enableVariants ? (
             <Link
               aria-label={`Обрати варіант: ${product.title}`}
-              className="absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover"
+              className="group/add absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover"
               href={href}
             >
-              <Plus className="size-5" />
+              {justAdded ? <Check className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" />}
+              <Tip text={justAdded ? 'Додано' : 'Обрати варіант'} />
             </Link>
+          ) : line?.id ? (
+            // In the cart: a stepper growing to the left from the same corner (nothing else moves)
+            <div className="absolute right-3 bottom-3 flex h-11 items-center gap-0.5 rounded-full bg-primary pr-1 pl-1 text-primary-foreground shadow-md">
+              <button
+                aria-label={`Зменшити: ${product.title}`}
+                className="grid size-9 place-items-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-60"
+                disabled={isLoading}
+                onClick={() => ((line.quantity ?? 0) <= 1 ? removeItem(line.id!) : decrementItem(line.id!))}
+                type="button"
+              >
+                <Minus className="size-4" />
+              </button>
+              <span aria-live="polite" className="px-1 text-sm font-semibold whitespace-nowrap tabular-nums">
+                У кошику: {line.quantity}
+              </span>
+              <button
+                aria-label={`Збільшити: ${product.title}`}
+                className="grid size-9 place-items-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-60"
+                disabled={isLoading || (line.quantity ?? 0) >= (product.inventory ?? 0)}
+                onClick={() => incrementItem(line.id!)}
+                type="button"
+              >
+                <Plus className="size-4" />
+              </button>
+            </div>
           ) : (
             <button
               aria-label={`Додати в кошик: ${product.title}`}
-              className="absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover disabled:opacity-70"
+              className="group/add absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover disabled:opacity-70"
               disabled={adding || isLoading}
               onClick={quickAdd}
               type="button"
             >
               <Plus className={cn('size-5 transition-transform', adding && 'rotate-90')} />
+              <Tip text="У кошик" />
             </button>
           ))}
       </div>
@@ -215,5 +266,17 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
         <SocialProofLine id={product.id} />
       </div>
     </article>
+  )
+}
+
+// A small dark label left of the round button, on desktop hover / keyboard focus
+function Tip({ text }: { text: string }) {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute top-1/2 right-full mr-2 hidden -translate-y-1/2 rounded-[8px] bg-heading px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition-opacity group-hover/add:opacity-100 group-focus-visible/add:opacity-100 [@media(hover:hover)]:block"
+    >
+      {text}
+    </span>
   )
 }
