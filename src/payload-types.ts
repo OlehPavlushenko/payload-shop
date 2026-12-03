@@ -171,6 +171,7 @@ export interface Config {
     'catalog-filters': CatalogFilter;
     quiz: Quiz;
     bundles: Bundle;
+    'store-access': StoreAccess;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -180,6 +181,7 @@ export interface Config {
     'catalog-filters': CatalogFiltersSelect<false> | CatalogFiltersSelect<true>;
     quiz: QuizSelect<false> | QuizSelect<true>;
     bundles: BundlesSelect<false> | BundlesSelect<true>;
+    'store-access': StoreAccessSelect<false> | StoreAccessSelect<true>;
   };
   locale: null;
   widgets: {
@@ -2233,7 +2235,7 @@ export interface Subscriber {
   email: string;
   name?: string | null;
   phone?: string | null;
-  source?: ('footer' | 'popup' | 'wheel' | 'quiz' | 'checkout' | 'admin') | null;
+  source?: ('footer' | 'popup' | 'wheel' | 'quiz' | 'coming-soon' | 'checkout' | 'admin') | null;
   syncedAt?: string | null;
   syncError?: string | null;
   /**
@@ -5139,6 +5141,35 @@ export interface Bundle {
   createdAt?: string | null;
 }
 /**
+ * Закрийте магазин до запуску: покупці бачать сторінку «Скоро відкриття», а ви й ті, кому дали пароль, — увесь сайт. Адмінка, оплати й доставка працюють як завжди. Зміна діє до 30 секунд.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "store-access".
+ */
+export interface StoreAccess {
+  id: number;
+  /**
+   * Пошукові системи теж не індексують сайт, поки він закритий.
+   */
+  closed?: boolean | null;
+  /**
+   * Дайте його тим, хто має бачити магазин до відкриття. Змініть пароль — і всі, хто входив зі старим, знову побачать «Скоро відкриття». Адміністратор заходить без пароля: посилання «Я адміністратор» на сторінці.
+   */
+  password?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  /**
+   * Якщо вказати — на сторінці зворотний відлік.
+   */
+  opensAt?: string | null;
+  /**
+   * E-mail потрапляє в «Підписники» (джерело «Скоро відкриття»).
+   */
+  notifyForm?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -5568,6 +5599,21 @@ export interface BundlesSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "store-access_select".
+ */
+export interface StoreAccessSelect<T extends boolean = true> {
+  closed?: T;
+  password?: T;
+  heading?: T;
+  text?: T;
+  opensAt?: T;
+  notifyForm?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

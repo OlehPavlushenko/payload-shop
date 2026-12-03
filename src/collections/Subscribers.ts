@@ -19,7 +19,7 @@ const isAdmin = (u: unknown) => !!u && checkRole(['admin'], u as never)
 const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user)
 const adminOnlyWrite = { create: adminField, update: adminField }
 // The sources a site form may send (wheel / checkout come from the server, «admin» from the admin)
-const PUBLIC_SOURCES = ['footer', 'popup', 'quiz']
+const PUBLIC_SOURCES = ['footer', 'popup', 'quiz', 'coming-soon']
 
 // GET /api/subscribers/newsletter — SendPulse: connected?, the book, how many contacts (admins)
 const state: Endpoint = {
@@ -113,6 +113,7 @@ export const Subscribers: CollectionConfig = {
         { value: 'popup', label: 'Попап −10%' },
         { value: 'wheel', label: 'Колесо' },
         { value: 'quiz', label: 'Квіз «Підбір»' },
+        { value: 'coming-soon', label: 'Скоро відкриття' },
         { value: 'checkout', label: 'Оформлення замовлення' },
         { value: 'admin', label: 'Додано вручну' },
       ],

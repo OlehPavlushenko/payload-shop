@@ -19,6 +19,7 @@ import * as migration_20261203_155938_gallery_video from './20261203_155938_gall
 import * as migration_20261203_170456_category_index_per_page from './20261203_170456_category_index_per_page';
 import * as migration_20261203_172514_wheel_launcher from './20261203_172514_wheel_launcher';
 import * as migration_20261203_214039_recommendations from './20261203_214039_recommendations';
+import * as migration_20261203_221159_coming_soon from './20261203_221159_coming_soon';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261203_214039_recommendations.up,
     down: migration_20261203_214039_recommendations.down,
-    name: '20261203_214039_recommendations'
+    name: '20261203_214039_recommendations',
+  },
+  {
+    up: migration_20261203_221159_coming_soon.up,
+    down: migration_20261203_221159_coming_soon.down,
+    name: '20261203_221159_coming_soon'
   },
 ];

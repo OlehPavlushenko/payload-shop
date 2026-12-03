@@ -164,6 +164,12 @@ Read this first; it is the hand-off.
   restart it (the data is fine).
 - Info pages (about-us, delivery-and-payment, contact, faqs, return-policy, terms, privacy, certificates, production,
   reviews-about-us) are built from blocks by theme:import. Buyer cabinet / login / register redesigned (2026-12-03).
+- «Скоро відкриття» (Shopify-like password page): global «Доступ до магазину» (globals/StoreAccess: closed, password —
+  admin-only read, heading, text, opensAt countdown, notify form → Subscribers source coming-soon). src/proxy.ts rewrites
+  storefront pages to /coming-soon (route group app/(soon), own root layout, components/ComingSoon) unless the signed
+  httpOnly cookie bh-preview (lib/storeAccess: HMAC of PAYLOAD_SECRET + password version) is set; state from
+  /next/store-access, cached 30 s. Password POST /next/store-access (8/10 min per IP); admins: /next/store-access/admin.
+  robots.txt «Disallow: /» and an empty sitemap while closed; dashboard banner. Leave it OFF in the demo.
 - plugin-seo is patched (patches/@payloadcms__plugin-seo@3.94.2.patch): its snippet preview stringified the form state,
   whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
   Re-check the patch when updating Payload.

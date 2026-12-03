@@ -32,6 +32,14 @@
   }
   &__progress { height: 6px; border-radius: 3px; background: var(--theme-elevation-100); overflow: hidden; i { display: block; height: 100%; background: var(--theme-success-500); } }
 
+  &__closed {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 14px 18px; border-radius: 10px;
+    border: 1px solid var(--theme-warning-500); background: var(--theme-warning-100); color: var(--theme-text); text-decoration: none;
+    b { font-size: 15px; }
+    span { color: var(--theme-elevation-650); }
+    em { margin-left: auto; font-style: normal; font-weight: 600; color: var(--theme-warning-750, var(--theme-text)); }
+    &:hover em { text-decoration: underline; }
+  }
   &__tasks { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
   &__task {
     display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; box-shadow: var(--shop-card-shadow);

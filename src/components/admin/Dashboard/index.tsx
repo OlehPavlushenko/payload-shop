@@ -5,7 +5,8 @@
 // - the period (сьогодні / 7 / 30 / 90 днів, ?period=): revenue, orders, average order, paid share, each against
 //   the period before, and revenue by day (bars; the period before as a faint line);
 // - the latest orders, best sellers, payment types and cities, and channels (where buyers came from, lib/attribution).
-// Cancelled orders don't count. Uses the Payload Local API and lib/checkout/options; styles in ./index.scss.
+// Cancelled orders don't count. While the shop is closed («Доступ до магазину») a banner on top links to the setting.
+// Uses the Payload Local API and lib/checkout/options; styles in ./index.scss.
 import type { Payload } from 'payload'
 import React from 'react'
 
@@ -155,6 +156,8 @@ export async function Dashboard({ payload, searchParams }: Props) {
   ]
   const urgent = tasks.filter((t) => t.tone !== 'muted').reduce((s, t) => s + t.n, 0)
 
+  const closed = !!(await payload.findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true }).catch(() => null))?.closed
+
   return (
     <div className="shop-dash">
       <header className="shop-dash__head">
@@ -170,6 +173,14 @@ export async function Dashboard({ payload, searchParams }: Props) {
           ))}
         </nav>
       </header>
+
+      {closed && (
+        <a className="shop-dash__closed" href="/admin/globals/store-access">
+          <b>Магазин закритий для покупців</b>
+          <span>Вони бачать сторінку «Скоро відкриття». Ви бачите сайт як адміністратор.</span>
+          <em>Відкрити магазин →</em>
+        </a>
+      )}
 
       <SetupChecklist payload={payload} />
 

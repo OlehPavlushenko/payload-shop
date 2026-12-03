@@ -32,6 +32,7 @@ import { CheckoutSettings } from '@/globals/CheckoutSettings'
 import { CatalogFilters } from '@/globals/CatalogFilters'
 import { Quiz } from '@/globals/Quiz'
 import { Bundles } from '@/globals/Bundles'
+import { StoreAccess } from '@/globals/StoreAccess'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
 import { Reviews } from '@/collections/Reviews'
@@ -139,7 +140,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles],
+  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess],
   i18n: {
     fallbackLanguage: 'uk',
     supportedLanguages: { uk, en },

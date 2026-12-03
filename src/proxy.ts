@@ -2,7 +2,12 @@
 // redirects a manager adds in the admin («Переадресації») —
 // the list comes from /next/redirects and is kept for a minute, so a page view costs no database call. Admin, API,
 // Next's own files and static files are never redirected. Shopify's fixed paths live in redirects.ts.
+// While the shop is closed («Доступ до магазину»), every storefront page shows /coming-soon (a rewrite: the address
+// stays) unless the browser has the signed `bh-preview` cookie (lib/storeAccess); the state comes from
+// /next/store-access and is kept for 30 s. /admin, /api, /next/* (payment answers, tracking) and files stay open.
 import { NextResponse, type NextRequest } from 'next/server'
+
+import { PREVIEW_COOKIE, previewToken, sameToken } from '@/lib/storeAccess'
 
 type Map = Record<string, { to: string; permanent: boolean }>
 let kept: { at: number; map: Map } = { at: 0, map: {} }
@@ -18,9 +23,37 @@ async function load(origin: string) {
   }
 }
 
+let access: { at: number; closed: boolean; version: string; token: string } = { at: 0, closed: false, version: '', token: '' }
+let accessLoading: Promise<void> | null = null
+
+async function loadAccess(origin: string) {
+  try {
+    const r = await fetch(`${origin}/next/store-access`, { cache: 'no-store' })
+    if (!r.ok) throw new Error(String(r.status))
+    const s = (await r.json()) as { closed?: boolean; version?: string }
+    const version = String(s.version ?? '')
+    const token = version === access.version && access.token ? access.token : await previewToken(version)
+    access = { at: Date.now(), closed: !!s.closed, version, token }
+  } catch {
+    // Keep the last known state (open before the first answer) and try again in 30 s
+    access = { ...access, at: Date.now() }
+  }
+}
+
 export async function proxy(req: NextRequest) {
   // Files (images, scripts, robots.txt…) are never redirected
   if (/\.[a-z0-9]+$/i.test(req.nextUrl.pathname)) return NextResponse.next()
+  // «Скоро відкриття»: the page itself is always reachable
+  if (req.nextUrl.pathname === '/coming-soon') return NextResponse.next()
+  if (Date.now() - access.at > 30_000) {
+    accessLoading ??= loadAccess(req.nextUrl.origin).finally(() => (accessLoading = null))
+    if (!access.at) await accessLoading
+  }
+  if (access.closed && !sameToken(req.cookies.get(PREVIEW_COOKIE)?.value, access.token)) {
+    const res = NextResponse.rewrite(new URL('/coming-soon', req.url))
+    res.headers.set('X-Robots-Tag', 'noindex')
+    return res
+  }
   // The old /shop?category=<slug> → /catalog/<slug> with the other filters (a brand's page then sends on to
   // /brands/<slug>); a real 308 before rendering, which search engines follow
   const category = req.nextUrl.pathname === '/shop' ? req.nextUrl.searchParams.get('category') : null
