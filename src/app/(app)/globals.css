@@ -251,3 +251,8 @@ select,
 textarea {
   @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
 }
+
+/* Stories (blocks/Stories): a photo slowly zooms in while it shows (Ken Burns); still for reduced motion */
+.story-kenburns { animation: story-zoom linear forwards; transform-origin: 50% 40%; }
+@keyframes story-zoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .story-kenburns { animation: none; } }

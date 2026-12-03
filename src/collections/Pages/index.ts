@@ -20,6 +20,7 @@ import { ImageFeatures } from '@/blocks/ImageFeatures/config'
 import { PostsList } from '@/blocks/PostsList/config'
 import { ProductList } from '@/blocks/ProductList/config'
 import { TrustBar } from '@/blocks/TrustBar/config'
+import { Stories } from '@/blocks/Stories/config'
 import { Carousel } from '@/blocks/Carousel/config'
 import { ThreeItemGrid } from '@/blocks/ThreeItemGrid/config'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
@@ -116,6 +117,7 @@ export const Pages: CollectionConfig = {
               blocks: [
                 PageHeader,
                 HeroSlider,
+                Stories,
                 TrustBar,
                 CategoryTiles,
                 ProductList,

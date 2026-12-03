@@ -1,4 +1,4 @@
-// Demo content for showing the shop (`pnpm seed:demo`, re-runnable): published reviews on about twenty products
+// Demo content for showing the shop (`pnpm seed:demo`, re-runnable): stories on the home page, published reviews on about twenty products
 // (mixed ratings, some with the shop's reply and «Підтверджена покупка», so stars, the rating filter and the
 // product reviews block have something to show) and «Характеристики» on products by their form (capsules,
 // creams, powders, liquids, pastes…) where a product has none. Demo reviews are marked by the e-mail domain
@@ -124,6 +124,36 @@ for (const p of products) {
   specs++
 }
 payload.logger.info(`specs filled on ${specs} products`)
+
+// Stories on the home page (blocks/Stories), right under the hero: product photos with a slow zoom (a video can
+// replace any of them in the admin). Re-running replaces the block.
+const STORIES = [
+  { title: 'Колаген', product: 'Collagen Active, морський колаген', caption: 'Шкіра, волосся, суглоби — одна ложка на день' },
+  { title: 'Детокс', product: 'Express Detox Box', caption: 'Мʼякий детокс за 7 днів: усе в одній коробці' },
+  { title: 'Суперфуди', product: 'Пророщені зерна в стіках', caption: 'Сніданок за 30 секунд — пророщені зерна в стіках' },
+  { title: 'Імунітет', product: 'Immune Formula', caption: 'Зима без лікарняних: формула для імунітету' },
+  { title: 'Еко-дім', product: 'Еко-плямовивідник спрей для старих плям', caption: 'Старі плями — геть. Без хлору й запаху' },
+]
+{
+  const { docs: homes } = await payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, limit: 1, depth: 0, overrideAccess: true })
+  const home = homes[0]
+  if (home) {
+    const items = []
+    for (const st of STORIES) {
+      const { docs: ps } = await payload.find({ collection: 'products', where: { title: { equals: st.product } }, limit: 1, depth: 0, overrideAccess: true, select: { gallery: true } })
+      const p = ps[0]
+      const img = p?.gallery?.[0]?.image
+      const media = typeof img === 'object' ? img?.id : img
+      if (!p || !media) continue
+      items.push({ title: st.title, caption: st.caption, media, products: [p.id], seconds: 6 })
+    }
+    const layout = (home.layout ?? []).filter((b) => b.blockType !== 'stories')
+    const at = Math.max(0, layout.findIndex((b) => b.blockType === 'heroSlider') + 1)
+    layout.splice(at, 0, { blockType: 'stories', items } as never)
+    await payload.update({ collection: 'pages', id: home.id, data: { layout, _status: 'published' } as never, overrideAccess: true, context: ctx })
+    payload.logger.info(`home stories: ${items.length}`)
+  }
+}
 
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {

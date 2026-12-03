@@ -25,6 +25,7 @@ import { PromoGridBlock } from '@/blocks/PromoGrid/Component'
 import { ReviewsWallBlock } from '@/blocks/ReviewsWall/Component'
 import { RichTextSection } from '@/blocks/RichTextBlock/Component'
 import { StatsBlock } from '@/blocks/Stats/Component'
+import { StoriesBlock } from '@/blocks/Stories/Component'
 import { TimelineBlock } from '@/blocks/Timeline/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
 import { TrustBarBlock } from '@/blocks/TrustBar/Component'
@@ -48,6 +49,7 @@ const blockComponents = {
 
 const sectionComponents = {
   heroSlider: HeroSliderBlock,
+  stories: StoriesBlock,
   trustBar: TrustBarBlock,
   categoryTiles: CategoryTilesBlock,
   productList: ProductListBlock,

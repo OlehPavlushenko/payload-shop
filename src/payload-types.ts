@@ -798,6 +798,7 @@ export interface Page {
   layout: (
     | PageHeaderBlock
     | HeroSliderBlock
+    | StoriesBlock
     | TrustBarBlock
     | CategoryTilesBlock
     | ProductListBlock
@@ -893,6 +894,33 @@ export interface HeroSliderBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'heroSlider';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StoriesBlock".
+ */
+export interface StoriesBlock {
+  heading?: string | null;
+  /**
+   * Вертикальне відео (MP4 / WebM, до 30 с) або фото — фото показується з повільним наближенням.
+   */
+  items?:
+    | {
+        title: string;
+        seconds?: number | null;
+        media: number | Media;
+        cover?: (number | null) | Media;
+        caption?: string | null;
+        /**
+         * Показуються внизу історії з ціною й кнопкою «У кошик».
+         */
+        products?: (number | Product)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'stories';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3023,6 +3051,7 @@ export interface PagesSelect<T extends boolean = true> {
     | {
         pageHeader?: T | PageHeaderBlockSelect<T>;
         heroSlider?: T | HeroSliderBlockSelect<T>;
+        stories?: T | StoriesBlockSelect<T>;
         trustBar?: T | TrustBarBlockSelect<T>;
         categoryTiles?: T | CategoryTilesBlockSelect<T>;
         productList?: T | ProductListBlockSelect<T>;
@@ -3097,6 +3126,26 @@ export interface HeroSliderBlockSelect<T extends boolean = true> {
         id?: T;
       };
   autoplay?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StoriesBlock_select".
+ */
+export interface StoriesBlockSelect<T extends boolean = true> {
+  heading?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        seconds?: T;
+        media?: T;
+        cover?: T;
+        caption?: T;
+        products?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -4125,6 +4174,30 @@ export interface CheckoutSetting {
     popular?: number | null;
   };
   termsLink?: string | null;
+  /**
+   * Дата доставки на сторінці товару й у кошику (lib/deliveryEstimate): замовлення до цієї години в робочий день їде того ж дня.
+   */
+  delivery?: {
+    cutoff?: string | null;
+    transitDays?: number | null;
+    workDays?: ('1' | '2' | '3' | '4' | '5' | '6' | '0')[] | null;
+    /**
+     * По одній на рядок: 2026-12-25
+     */
+    holidays?: string | null;
+  };
+  /**
+   * Бейдж «від N ₴/міс» і калькулятор на сторінці товару. Поки інформаційно; підключення банку — окремо.
+   */
+  installments?: {
+    enabled?: boolean | null;
+    maxMonths?: number | null;
+    minSum?: number | null;
+  };
+  /**
+   * 0 — не показувати.
+   */
+  newDays?: number | null;
   quickCities?: string | null;
   carriers?: ('np' | 'ukrposhta' | 'meest' | 'delivery')[] | null;
   payments?: ('card' | 'cod' | 'bank')[] | null;
@@ -4443,6 +4516,22 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         popular?: T;
       };
   termsLink?: T;
+  delivery?:
+    | T
+    | {
+        cutoff?: T;
+        transitDays?: T;
+        workDays?: T;
+        holidays?: T;
+      };
+  installments?:
+    | T
+    | {
+        enabled?: T;
+        maxMonths?: T;
+        minSum?: T;
+      };
+  newDays?: T;
   quickCities?: T;
   carriers?: T;
   payments?: T;
