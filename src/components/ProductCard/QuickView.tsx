@@ -1,5 +1,5 @@
 // «Швидкий перегляд» of a product from its card (the eye button on desktop): a window with the photos (a sideways
-// scroller with dots), rating, price, variant chips (from the product's variants in stock: each chip sets the price),
+// scroller with dots), rating, price, variant chips (a colour dot on colour variants) (from the product's variants in stock: each chip sets the price),
 // a short «Більше — вигідніше» line, «У кошик» (adds and announces like the card's «+») and «Детальніше» to the page.
 // Loads the product and its variants from the REST API when opened; a skeleton holds the window's size meanwhile.
 // Native <dialog> via components/Promo/PopupDialog. Uses the ecommerce plugin's useCart, PriceTag, Stars.
@@ -19,8 +19,12 @@ import { tiersFor } from '@/lib/quantityBreaks'
 import type { Media, Product, Variant, VariantOption } from '@/payload-types'
 import { useShopVolume } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
+import { guessSwatch } from '@/lib/swatch'
 
 type Loaded = { product: Product; variants: Variant[] }
+// The variant's colour (its colour option's own swatch or a guess from the name), if it has one
+const colourOf = (v: Variant) =>
+  (v.options ?? []).map((o) => (typeof o === 'object' ? (o as VariantOption & { swatch?: string | null }).swatch?.trim() || guessSwatch((o as VariantOption).label) : undefined)).find(Boolean)
 
 const media = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
 const optionLabel = (v: Variant) =>
@@ -121,13 +125,15 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
                     <button
                       aria-pressed={v.id === variantId}
                       className={cn(
-                        'h-9 rounded-full border px-3.5 text-sm transition-colors',
+                        'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm transition-colors',
                         v.id === variantId ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
                       )}
                       key={v.id}
                       onClick={() => setVariantId(v.id)}
                       type="button"
                     >
+                      {/* A colour option shows its swatch (lib/swatch) */}
+                      {colourOf(v) && <span aria-hidden className="size-3.5 shrink-0 rounded-full border border-black/15" style={{ background: colourOf(v) }} />}
                       {optionLabel(v)}
                     </button>
                   ))}

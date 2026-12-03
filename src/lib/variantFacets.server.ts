@@ -4,24 +4,10 @@
 // фільтра», or a guess from the label: Чорний, Білий, Синій…). Server only; Payload Local API.
 import type { Payload } from 'payload'
 
+import { guessSwatch } from './swatch'
+
 export type VariantOpt = { type: string; typeLabel: string; value: string; label: string; swatch?: string }
 
-const COLORS: [RegExp, string][] = [
-  [/чорн|black/i, '#1d1d1b'],
-  [/біл|white/i, '#ffffff'],
-  [/сір|grey|gray/i, '#9a9a96'],
-  [/синій|синя|navy|blue/i, '#2f4f8f'],
-  [/блакит|sky/i, '#8ec5e8'],
-  [/зелен|green/i, '#4a8a42'],
-  [/червон|red/i, '#c0392b'],
-  [/рожев|pink/i, '#f0a8bd'],
-  [/пурпур|фіолет|бузков|purple|violet/i, '#7b4fa0'],
-  [/жовт|yellow/i, '#f1c232'],
-  [/помаранч|orange/i, '#e8833a'],
-  [/корич|brown/i, '#7a4b2a'],
-  [/беж|beige|nude/i, '#e6d3b8'],
-]
-export const guessSwatch = (label: string) => COLORS.find(([re]) => re.test(label))?.[1]
 
 export async function variantFacets(payload: Payload, productIds: number[]) {
   const byProduct = new Map<number, string[]>()

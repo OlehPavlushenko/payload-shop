@@ -1,10 +1,13 @@
-// Variant option pills grouped by type («Тривалість: 1 місяць»): the chosen one filled green, combinations
-// that don't exist or are out of stock crossed out (still clickable: they jump to the closest variant).
-// The choice lives in the URL (?variant=…); uses useProductSelection and next/navigation's router.
+// Variant options grouped by type («Колір: Синій»): a colour type as round swatches (the option's «Колір для
+// фільтра» or a colour guessed from its name, lib/swatch; the chosen one ringed in green), other types as pills (the
+// chosen one filled green). Combinations that don't exist or are out of stock are crossed out (still clickable:
+// they jump to the closest variant). The choice lives in the URL (?variant=…); uses useProductSelection and
+// next/navigation's router.
 'use client'
 
 import type { Product } from '@/payload-types'
 
+import { guessSwatch, isColourType } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
 import { useRouter } from 'next/navigation'
 import React from 'react'
@@ -21,34 +24,76 @@ export function VariantSelector({ product }: { product: Product }) {
     <div className="flex flex-col gap-5">
       {groups.map(({ type, options, chosen }) => {
         const labelID = `variant-type-${type.id}`
+        const swatchOf = (o: { label: string; swatch?: string | null }) =>
+          o.swatch?.trim() || guessSwatch(o.label)
+        // A colour type whose options all have a colour: circles instead of pills
+        const colours =
+          isColourType(type.label) && options.every(({ option }) => swatchOf(option as never))
         return (
           <div key={type.id}>
             <p className="mb-2.5 text-sm text-foreground" id={labelID}>
-              <span className="font-semibold text-heading">{type.label}:</span>{' '}
-              {chosen?.label}
+              <span className="font-semibold text-heading">{type.label}:</span> {chosen?.label}
             </p>
-            <div aria-labelledby={labelID} className="flex flex-wrap gap-2" role="group">
-              {options.map(({ option, active, available, href }) => (
-                <button
-                  aria-pressed={active}
-                  className={cn(
-                    'h-10 rounded-[10px] border px-4 text-sm transition-colors outline-none',
-                    'focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                    active
-                      ? 'border-primary bg-primary font-medium text-primary-foreground'
-                      : 'border-border bg-card text-heading hover:border-primary',
-                    !available && 'line-through decoration-1',
-                    !available && !active && 'text-muted-foreground opacity-70',
-                  )}
-                  key={option.id}
-                  onClick={() => router.replace(href, { scroll: false })}
-                  title={available ? undefined : `${option.label} — немає в наявності`}
-                  type="button"
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+            {colours ? (
+              <div aria-labelledby={labelID} className="flex flex-wrap gap-3" role="group">
+                {options.map(({ option, active, available, href }) => (
+                  <button
+                    aria-label={available ? option.label : `${option.label} — немає в наявності`}
+                    aria-pressed={active}
+                    className={cn(
+                      'group relative grid size-11 place-items-center rounded-full outline-none transition-shadow',
+                      'focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                      active
+                        ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+                        : 'hover:ring-2 hover:ring-border hover:ring-offset-2 hover:ring-offset-background',
+                    )}
+                    key={option.id}
+                    onClick={() => router.replace(href, { scroll: false })}
+                    title={available ? option.label : `${option.label} — немає в наявності`}
+                    type="button"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'size-full rounded-full border border-black/10 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.35)]',
+                        !available && 'opacity-45',
+                      )}
+                      style={{ background: swatchOf(option as never) }}
+                    />
+                    {/* Out of stock: a diagonal line across the circle */}
+                    {!available && (
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-1 rotate-45 border-t-2 border-muted-foreground/70 [transform-origin:center] top-1/2 h-0"
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div aria-labelledby={labelID} className="flex flex-wrap gap-2" role="group">
+                {options.map(({ option, active, available, href }) => (
+                  <button
+                    aria-pressed={active}
+                    className={cn(
+                      'h-10 rounded-[10px] border px-4 text-sm transition-colors outline-none',
+                      'focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                      active
+                        ? 'border-primary bg-primary font-medium text-primary-foreground'
+                        : 'border-border bg-card text-heading hover:border-primary',
+                      !available && 'line-through decoration-1',
+                      !available && !active && 'text-muted-foreground opacity-70',
+                    )}
+                    key={option.id}
+                    onClick={() => router.replace(href, { scroll: false })}
+                    title={available ? undefined : `${option.label} — немає в наявності`}
+                    type="button"
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )
       })}
