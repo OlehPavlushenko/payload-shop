@@ -3,7 +3,7 @@
 // cart is empty), and useStickyFit for the summary column. Uses lucide-react, next/link and ui/button.
 import { ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 
@@ -63,10 +63,10 @@ export function EmptyCart() {
 
 /** A sticky column that may be taller than the screen: its top sits under the header (--sticky-top) when it fits,
  * else it goes up so the column's bottom stays 16 px above the screen's bottom. */
+// A callback ref: the column mounts only after the cart loads, so the effect waits for the element itself.
 export function useStickyFit() {
-  const ref = useRef<HTMLElement>(null)
+  const [el, setEl] = useState<HTMLElement | null>(null)
   useEffect(() => {
-    const el = ref.current
     if (!el) return
     const fit = () => {
       const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top')) || 24
@@ -84,6 +84,6 @@ export function useStickyFit() {
       mo.disconnect()
       window.removeEventListener('resize', fit)
     }
-  }, [])
-  return ref
+  }, [el])
+  return setEl
 }

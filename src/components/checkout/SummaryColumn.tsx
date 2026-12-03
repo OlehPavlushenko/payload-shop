@@ -42,7 +42,7 @@ type Props = {
   draftItems: DraftItem[]
   termsLink?: string | null
   /** The column's element (CheckoutPage keeps it sticky with ./ui useStickyFit). */
-  columnRef: React.RefObject<HTMLElement | null>
+  columnRef: React.Ref<HTMLElement>
 }
 
 export function SummaryColumn({ cart, pricing, money, total, free, rows, form, terms, setTerms, sending, message, draftKey, draftItems, termsLink, columnRef }: Props) {

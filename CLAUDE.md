@@ -23,10 +23,10 @@ Read this first; it is the hand-off.
 
 - `create-payload-app -t ecommerce` with Payload 3.94.2, Next.js 16 (Turbopack), pnpm, **SQLite** (`file:./payload-shop.db`, ignored).
 - Template parts:
-  - `@payloadcms/plugin-ecommerce` (beta): products, variants (variantTypes/variantOptions/variants), carts, orders, transactions, addresses, Stripe adapter;
+  - `@payloadcms/plugin-ecommerce` (beta): products, variants (variantTypes/variantOptions/variants), carts, orders, transactions, addresses (Stripe adapter removed 2026-12-04: payments are WayForPay, cash on delivery, bank transfer);
   - plugin-seo, plugin-form-builder;
   - Categories, Pages (blocks), Media, Users;
-  - a seed endpoint (`src/endpoints/seed`);
+  - (the template seed endpoint was removed 2026-12-04; demo data: `pnpm seed:demo`, the empty-DB home placeholder is src/lib/homeStatic.ts);
   - the storefront in `src/app/(app)`.
 - Local git (separate repo, as the user asked). No GitHub remote yet; create one (private) only when the user says.
 - `pnpm dev` runs it on http://localhost:3000 (`/admin` for the admin). The user may run it themselves.
