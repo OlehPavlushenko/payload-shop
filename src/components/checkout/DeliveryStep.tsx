@@ -1,0 +1,250 @@
+// Step 2 of the checkout, «Доставка»: carrier cards (logo, name, days), the method pills (branch / postomat /
+// courier, the ones a carrier doesn't offer greyed), the city (from the carrier's directory through ./Lookup, or
+// typed) with quick city buttons, then the branch / postomat (directory), Ukrposhta's index or the courier's street,
+// house and flat. Switching carriers looks the same city up in the new carrier's directory (GET /next/delivery).
+// Uses lib/checkout/options, ./useCheckoutForm's state, ./ui (Step, Field), ui/input and lucide-react.
+'use client'
+
+import { Check } from 'lucide-react'
+import React, { useCallback } from 'react'
+
+import { Input } from '@/components/ui/input'
+import { CARRIERS, METHODS, methodFor, type Carrier, type Method } from '@/lib/checkout/options'
+import { cn } from '@/utilities/cn'
+
+import { Lookup, type Suggestion } from './Lookup'
+import { Field, Step } from './ui'
+import type { CheckoutFormState } from './useCheckoutForm'
+
+/** «м. Київ, Київська обл.» → «Київ» (to look the same city up in another carrier's directory). */
+const cityCore = (name: string) => name.replace(/^(м\.|с\.|смт\.?|сел\.)\s*/i, '').split(',')[0].trim()
+
+type Props = {
+  state: Pick<CheckoutFormState, 'form' | 'setForm' | 'set' | 'patch' | 'errors'>
+  carriers: Carrier[]
+  quickCities: string[]
+}
+
+export function DeliveryStep({ state, carriers, quickCities }: Props) {
+  const { form, setForm, set, patch, errors } = state
+
+  const findCity = useCallback(async (carrier: Carrier, name: string): Promise<Suggestion | null> => {
+    if (!CARRIERS[carrier].directory) return null
+    const core = cityCore(name)
+    try {
+      const res = await fetch(`/next/delivery?carrier=${carrier}&list=cities&q=${encodeURIComponent(core)}`)
+      const list = (await res.json()) as Suggestion[]
+      return Array.isArray(list) ? (list.find((c) => cityCore(c.name).toLowerCase() === core.toLowerCase()) ?? null) : null
+    } catch {
+      return null
+    }
+  }, [])
+
+  const chooseCarrier = async (carrier: Carrier) => {
+    if (carrier === form.carrier) return
+    const city = form.city
+    patch({ carrier, method: methodFor(carrier, form.method), cityRef: '', point: '', pointRef: '', city: city ? cityCore(city) : '' })
+    // The same city in the new carrier's directory
+    if (city && CARRIERS[carrier].directory) {
+      const found = await findCity(carrier, city)
+      if (found) setForm((f) => (f.carrier === carrier ? { ...f, city: found.name, cityRef: found.id } : f))
+    }
+  }
+
+  const quickCity = async (name: string) => {
+    if (!CARRIERS[form.carrier].directory) return patch({ city: name, cityRef: '', point: '', pointRef: '' })
+    patch({ city: name, cityRef: '', point: '', pointRef: '' })
+    const found = await findCity(form.carrier, name)
+    if (found) patch({ city: found.name, cityRef: found.id, point: '', pointRef: '' })
+  }
+
+  const cityUrl = useCallback(
+    (q: string) => (CARRIERS[form.carrier].directory ? `/next/delivery?carrier=${form.carrier}&list=cities&q=${encodeURIComponent(q)}` : null),
+    [form.carrier],
+  )
+  const pointUrl = useCallback(
+    (q: string) =>
+      form.cityRef
+        ? `/next/delivery?carrier=${form.carrier}&list=points&city=${encodeURIComponent(form.cityRef)}&type=${form.method === 'postomat' ? 'postomat' : 'branch'}&q=${encodeURIComponent(q)}`
+        : null,
+    [form.carrier, form.cityRef, form.method],
+  )
+
+  const carrier = CARRIERS[form.carrier]
+  const ukrposhta = form.carrier === 'ukrposhta'
+  const courier = form.method === 'courier'
+  const pointLabel = form.method === 'postomat' ? 'Поштомат' : 'Відділення'
+
+  return (
+    <Step n={2} title="Доставка">
+      <div aria-label="Перевізник" className="grid grid-cols-2 gap-2 md:grid-cols-4" role="radiogroup">
+        {carriers.map((c) => (
+          <label
+            className={cn(
+              'relative grid cursor-pointer grid-cols-[40px_1fr] items-center gap-x-3 rounded-[14px] border border-border bg-card p-3 transition-colors hover:border-primary/50 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
+              form.carrier === c && 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--primary)]',
+            )}
+            key={c}
+          >
+            <input
+              checked={form.carrier === c}
+              className="sr-only"
+              name="carrier"
+              onChange={() => chooseCarrier(c)}
+              type="radio"
+              value={c}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+            <img alt="" className="row-span-2 size-10 rounded-[10px] bg-white object-contain" height={40} src={CARRIERS[c].logo} width={40} />
+            <span className="text-sm leading-tight font-semibold text-heading">{CARRIERS[c].label}</span>
+            <small className="text-xs text-muted-foreground">{CARRIERS[c].days}</small>
+            {form.carrier === c && (
+              <span className="absolute top-2 right-2 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <Check className="size-2.5" strokeWidth={4} />
+              </span>
+            )}
+          </label>
+        ))}
+      </div>
+
+      <div aria-label="Спосіб доставки" className="flex w-fit max-w-full flex-wrap gap-1 rounded-full bg-muted p-1" role="radiogroup">
+        {(Object.keys(METHODS) as Method[]).map((m) => {
+          const offered = methodFor(form.carrier, m) === m
+          return (
+            <label
+              className={cn(
+                'relative rounded-full px-4 py-2 text-sm transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
+                form.method === m ? 'bg-card font-semibold text-heading shadow-[0_1px_4px_rgb(0_0_0/0.1)]' : 'text-foreground',
+                offered ? 'cursor-pointer' : 'cursor-not-allowed opacity-40',
+              )}
+              key={m}
+              title={offered ? undefined : `${carrier.label}: недоступно`}
+            >
+              <input
+                checked={form.method === m}
+                className="sr-only"
+                disabled={!offered}
+                name="method"
+                onChange={() => patch({ method: m, point: '', pointRef: '' })}
+                type="radio"
+                value={m}
+              />
+              {METHODS[m]}
+            </label>
+          )
+        })}
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <Field error={errors.city} id="co-city" label="Місто *">
+            {carrier.directory ? (
+              <Lookup
+                id="co-city"
+                invalid={!!errors.city}
+                onChange={(text) => patch({ city: text, cityRef: '', point: '', pointRef: '' })}
+                onPick={(s) => patch({ city: s.name, cityRef: s.id, point: '', pointRef: '' })}
+                placeholder="Почніть вводити назву"
+                url={cityUrl}
+                value={form.city}
+              />
+            ) : (
+              <Input
+                aria-invalid={!!errors.city || undefined}
+                autoComplete="address-level2"
+                className="h-12 bg-card"
+                id="co-city"
+                onChange={(e) => set('city', e.target.value)}
+                placeholder="Наприклад, Київ"
+                value={form.city}
+              />
+            )}
+          </Field>
+          <div className="flex flex-wrap gap-1.5">
+            {quickCities.map((c) => (
+              <button
+                className={cn(
+                  'rounded-full border border-border bg-card px-3 py-1 text-xs transition-colors hover:border-primary',
+                  cityCore(form.city) === c && 'border-primary bg-primary text-primary-foreground',
+                )}
+                key={c}
+                onClick={() => quickCity(c)}
+                type="button"
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {!courier &&
+          (ukrposhta ? (
+            <Field error={errors.zip} id="co-zip" label="Індекс відділення *">
+              <Input
+                aria-invalid={!!errors.zip || undefined}
+                className="h-12 bg-card tabular-nums"
+                id="co-zip"
+                inputMode="numeric"
+                maxLength={5}
+                onChange={(e) => set('zip', e.target.value.replace(/\D/g, ''))}
+                placeholder="01001"
+                value={form.zip}
+              />
+            </Field>
+          ) : (
+            <Field error={errors.point} id="co-point" label={`${pointLabel} *`}>
+              <Lookup
+                disabled={!form.cityRef}
+                empty={form.method === 'postomat' ? 'Поштоматів не знайдено' : 'Відділень не знайдено'}
+                id="co-point"
+                invalid={!!errors.point}
+                minChars={0}
+                onChange={(text) => patch({ point: text, pointRef: '' })}
+                onPick={(s) => patch({ point: s.name, pointRef: s.id })}
+                placeholder={form.cityRef ? 'Номер або вулиця' : 'Спершу оберіть місто'}
+                url={pointUrl}
+                value={form.point}
+              />
+            </Field>
+          ))}
+
+        {courier && (
+          <>
+            <Field error={errors.street} id="co-street" label="Вулиця *">
+              <Input
+                aria-invalid={!!errors.street || undefined}
+                autoComplete="address-line1"
+                className="h-12 bg-card"
+                id="co-street"
+                onChange={(e) => set('street', e.target.value)}
+                placeholder="вул. Шевченка"
+                value={form.street}
+              />
+            </Field>
+            <div className="grid grid-cols-2 gap-4 md:col-start-2">
+              <Field error={errors.house} id="co-house" label="Будинок *">
+                <Input
+                  aria-invalid={!!errors.house || undefined}
+                  className="h-12 bg-card"
+                  id="co-house"
+                  onChange={(e) => set('house', e.target.value)}
+                  placeholder="12"
+                  value={form.house}
+                />
+              </Field>
+              <Field id="co-apartment" label="Квартира">
+                <Input
+                  className="h-12 bg-card"
+                  id="co-apartment"
+                  onChange={(e) => set('apartment', e.target.value)}
+                  placeholder="5"
+                  value={form.apartment}
+                />
+              </Field>
+            </div>
+          </>
+        )}
+      </div>
+    </Step>
+  )
+}
