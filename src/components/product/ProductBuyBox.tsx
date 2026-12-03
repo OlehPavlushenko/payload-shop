@@ -1,6 +1,7 @@
 // Product page buy box: price (with the old price and «−N%» on sale), «Оплата частинами» (Installments), option pills, «Більше — вигідніше» tiles
 // (QuantityBreaks: they set the quantity), stock line, quantity +
-// «У кошик» + the wishlist heart, «Отримаєте завтра…» (DeliveryEstimate), and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
+// «У кошик» + the wishlist heart, «Отримаєте завтра…» (DeliveryEstimate) or, out of stock, «Повідомити в Telegram» (WatchTelegram), «Стежити
+// за ціною в Telegram», and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
 // pill: back-up arrow, photo, name, chosen options, price, «У кошик») that slides in at the bottom while
 // the main button is out of view, on phones and desktop. Price, stock and button text swap in place, so a
 // variant change doesn't move the page. Uses useProductSelection, AddToCart, QuantityStepper, PriceTag,
@@ -21,6 +22,7 @@ import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { DeliveryEstimate } from './DeliveryEstimate'
+import { WatchTelegram } from './WatchTelegram'
 import { Installments } from './Installments'
 import { PriceTag } from './PriceTag'
 import { QuantityBreaks } from './QuantityBreaks'
@@ -34,7 +36,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
   const { price, compareAt, optionsLabel, selectedVariant } = useProductSelection(product)
   const firstImage = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
   const thumb = typeof firstImage === 'object' ? firstImage : undefined
-  const { room } = useCartRoom(product)
+  const { room, inventory } = useCartRoom(product)
   const freeFrom = useFreeShipping()
   const breaks = tiersFor(product, useShopVolume())
   const [quantity, setQuantity] = useState(1)
@@ -85,7 +87,9 @@ export function ProductBuyBox({ product }: { product: Product }) {
             variant="outline"
           />
         </div>
-        <DeliveryEstimate />
+        {/* Out of stock: wait for it in Telegram; otherwise the delivery date */}
+        {room === 0 && inventory === 0 ? <WatchTelegram kind="stock" productId={product.id} /> : <DeliveryEstimate />}
+        <WatchTelegram kind="price" productId={product.id} />
       </div>
 
       <ul className="rounded-[var(--radius)] border border-border bg-card px-5">

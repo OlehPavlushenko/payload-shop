@@ -4,7 +4,8 @@
 // (getUpdates) when the page asks (/next/checkout/telegram), when a manager connects, and before any status
 // message — keeps the chat on the order (contact.telegramChat) and answers with the order's state now.
 // orderTelegramHook (orders afterChange) then sends what changed: paid, confirmed, shipped with the ТТН and
-// tracking, received, cancelled, the fiscal receipt. Uses notify.server (tg, BOT), the Payload Local API.
+// tracking, received, cancelled, the fiscal receipt. The same read also links product watches (lib/productWatch.server).
+// Uses notify.server (tg, BOT), the Payload Local API.
 import { createHmac } from 'node:crypto'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
 
@@ -88,6 +89,8 @@ export function linkBuyers(payload: Payload, updates?: Update[]): Promise<number
       list = ((await tg('getUpdates', { allowed_updates: ['message'], timeout: 0 })).result ?? []) as Update[]
       void forgetOldUpdates(list)
     }
+    // Product «Повідомити в Telegram» starts arrive in the same updates (lib/productWatch.server)
+    await (await import('./productWatch.server')).linkWatchers(payload, list).catch((e) => payload.logger.error(`watch link: ${(e as Error).message}`))
     const linked: number[] = []
     for (const u of list) {
       const m = u.message?.text?.match(/^\/start o(\d+)_([\w-]{16})$/)

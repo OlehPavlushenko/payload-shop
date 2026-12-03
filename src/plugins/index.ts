@@ -24,6 +24,7 @@ import { isDocumentOwner } from '@/access/isDocumentOwner'
 import { ordersOverride } from '@/collections/Orders/checkoutFields'
 import { supportedCountries } from '@/lib/countries'
 import { currenciesConfig } from '@/lib/currency'
+import { variantWatchHook } from '@/lib/productWatch.server'
 
 const siteName = process.env.SITE_NAME || 'Магазин'
 
@@ -171,6 +172,8 @@ export const plugins: Plugin[] = [
         variantsCollectionOverride: ({ defaultCollection }) => ({
           ...defaultCollection,
           fields: [...defaultCollection.fields, compareAtPriceField(), skuField],
+          // A variant back in stock tells the product's «Повідомити в Telegram» watchers (lib/productWatch.server)
+          hooks: { ...defaultCollection.hooks, afterChange: [...(defaultCollection.hooks?.afterChange ?? []), variantWatchHook] },
         }),
       },
     },

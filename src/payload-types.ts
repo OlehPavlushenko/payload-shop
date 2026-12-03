@@ -96,6 +96,7 @@ export interface Config {
     variants: Variant;
     variantTypes: VariantType;
     variantOptions: VariantOption;
+    'product-watches': ProductWatch;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -140,6 +141,7 @@ export interface Config {
     variants: VariantsSelect<false> | VariantsSelect<true>;
     variantTypes: VariantTypesSelect<false> | VariantTypesSelect<true>;
     variantOptions: VariantOptionsSelect<false> | VariantOptionsSelect<true>;
+    'product-watches': ProductWatchesSelect<false> | ProductWatchesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -2219,6 +2221,21 @@ export interface ProductStat {
   checkout?: number | null;
 }
 /**
+ * Покупці, що чекають на товар або нижчу ціну в Telegram. Заповнюється само.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-watches".
+ */
+export interface ProductWatch {
+  id: number;
+  product: number | Product;
+  kind: 'stock' | 'price';
+  chat: string;
+  price?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -2421,6 +2438,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'variantOptions';
         value: number | VariantOption;
+      } | null)
+    | ({
+        relationTo: 'product-watches';
+        value: number | ProductWatch;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -3883,6 +3904,18 @@ export interface VariantOptionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-watches_select".
+ */
+export interface ProductWatchesSelect<T extends boolean = true> {
+  product?: T;
+  kind?: T;
+  chat?: T;
+  price?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -4760,6 +4793,7 @@ export interface TaskCreateCollectionExport {
       | 'product-stats'
       | 'reviews'
       | 'shared-content'
+      | 'product-watches'
       | 'redirects'
       | 'forms'
       | 'form-submissions'

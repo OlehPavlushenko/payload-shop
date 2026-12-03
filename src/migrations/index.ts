@@ -3,6 +3,7 @@ import * as migration_20261203_075323_email_verification from './20261203_075323
 import * as migration_20261203_080344_wheel_personal_codes from './20261203_080344_wheel_personal_codes';
 import * as migration_20261203_083039_stories_block from './20261203_083039_stories_block';
 import * as migration_20261203_084528_quiz from './20261203_084528_quiz';
+import * as migration_20261203_085426_product_watches_isnew from './20261203_085426_product_watches_isnew';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261203_084528_quiz.up,
     down: migration_20261203_084528_quiz.down,
-    name: '20261203_084528_quiz'
+    name: '20261203_084528_quiz',
+  },
+  {
+    up: migration_20261203_085426_product_watches_isnew.up,
+    down: migration_20261203_085426_product_watches_isnew.down,
+    name: '20261203_085426_product_watches_isnew'
   },
 ];

@@ -33,6 +33,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 import { DefaultDocumentIDType, Where } from 'payload'
+import { productWatchHook } from '@/lib/productWatch.server'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
 function tidy(fields: Field[]): Field[] {
@@ -118,7 +119,12 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     plural: 'Товари',
   },
   endpoints: [...(Array.isArray(defaultCollection.endpoints) ? defaultCollection.endpoints : []), ...variantEndpoints],
-  hooks: { ...defaultCollection.hooks, beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs] },
+  hooks: {
+    ...defaultCollection.hooks,
+    beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs],
+    // «Повідомити в Telegram»: back in stock / cheaper (lib/productWatch.server)
+    afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never],
+  },
   admin: {
     ...defaultCollection?.admin,
     defaultColumns: ['title', 'priceInUAH', 'inventory', 'categories', '_status'],
