@@ -1,4 +1,4 @@
-// Demo content for showing the shop (`pnpm seed:demo`, re-runnable): stories and the quiz (with its teaser and QUIZ10) on the home page, published reviews on about twenty products
+// Demo content for showing the shop (`pnpm seed:demo`, re-runnable): stories, the quiz (with its teaser and QUIZ10) and the «Збери свій детокс-набір» builder on the home page, published reviews on about twenty products
 // (mixed ratings, some with the shop's reply and «Підтверджена покупка», so stars, the rating filter and the
 // product reviews block have something to show) and «Характеристики» on products by their form (capsules,
 // creams, powders, liquids, pastes…) where a product has none. Demo reviews are marked by the e-mail domain
@@ -220,11 +220,49 @@ const STORIES = [
   }
 }
 
+// «Збери свій детокс-набір» (globals/Bundles, /bundle/detox) from the «Детокс і очищення» category, and its teaser
+// on the home page after the quiz teaser. Re-running rewrites them.
+{
+  const { docs: cats } = await payload.find({ collection: 'categories', where: { slug: { equals: 'detoks' } }, limit: 1, depth: 0, overrideAccess: true })
+  if (cats[0]) {
+    await payload.updateGlobal({
+      slug: 'bundles',
+      context: ctx,
+      data: {
+        builders: [
+          {
+            title: 'Збери свій детокс-набір',
+            slug: 'detox',
+            enabled: true,
+            text: 'Оберіть 3–5 продуктів для очищення організму — що більше в наборі, то більша знижка.',
+            category: cats[0].id,
+            slots: 5,
+            tiers: [
+              { count: 3, percent: 10 },
+              { count: 4, percent: 15 },
+              { count: 5, percent: 20 },
+            ],
+          },
+        ],
+      } as never,
+    })
+    const { docs: homes } = await payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, limit: 1, depth: 0, overrideAccess: true })
+    const home = homes[0]
+    if (home) {
+      const layout = (home.layout ?? []).filter((b) => b.blockType !== 'bundleTeaser')
+      const at = layout.findIndex((b) => b.blockType === 'quizTeaser')
+      layout.splice(at >= 0 ? at + 1 : layout.length, 0, { blockType: 'bundleTeaser', builder: 'detox', buttonLabel: 'Зібрати набір' } as never)
+      await payload.update({ collection: 'pages', id: home.id, data: { layout, _status: 'published' } as never, overrideAccess: true, context: ctx })
+      payload.logger.info('home bundle teaser placed')
+    }
+  }
+}
+
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
-    body: JSON.stringify({ paths: ['/', '/quiz'], tags: ['global_quiz'] }),
+    body: JSON.stringify({ paths: ['/', '/quiz', '/bundle/detox'], tags: ['global_quiz', 'global_bundles'] }),
   })
 } catch {
   // server not running

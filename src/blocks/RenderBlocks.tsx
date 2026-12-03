@@ -27,6 +27,7 @@ import { RichTextSection } from '@/blocks/RichTextBlock/Component'
 import { StatsBlock } from '@/blocks/Stats/Component'
 import { StoriesBlock } from '@/blocks/Stories/Component'
 import { QuizTeaserBlock } from '@/blocks/QuizTeaser/Component'
+import { BundleTeaserBlock } from '@/blocks/BundleTeaser/Component'
 import { TimelineBlock } from '@/blocks/Timeline/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
 import { TrustBarBlock } from '@/blocks/TrustBar/Component'
@@ -52,6 +53,7 @@ const sectionComponents = {
   heroSlider: HeroSliderBlock,
   stories: StoriesBlock,
   quizTeaser: QuizTeaserBlock,
+  bundleTeaser: BundleTeaserBlock,
   trustBar: TrustBarBlock,
   categoryTiles: CategoryTilesBlock,
   productList: ProductListBlock,

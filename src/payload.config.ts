@@ -30,14 +30,15 @@ import { Promo } from '@/globals/Promo'
 import { CheckoutSettings } from '@/globals/CheckoutSettings'
 import { CatalogFilters } from '@/globals/CatalogFilters'
 import { Quiz } from '@/globals/Quiz'
+import { Bundles } from '@/globals/Bundles'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
 import { Reviews } from '@/collections/Reviews'
 import { SharedContent } from '@/collections/SharedContent'
-import { ProductWatches } from '@/collections/ProductWatches'
 import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
+import { ProductWatches } from '@/collections/ProductWatches'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -133,7 +134,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz],
+  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles],
   i18n: {
     fallbackLanguage: 'uk',
     supportedLanguages: { uk, en },

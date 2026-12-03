@@ -53,6 +53,7 @@ import { cn } from '@/utilities/cn'
 import { CallbackDialog } from './CallbackDialog'
 import { Lookup, type Suggestion } from './Lookup'
 import { useCheckoutDraft } from './useCheckoutDraft'
+import { clearClaims } from '@/lib/bundles'
 
 export type CheckoutSettingsProps = {
   notice?: string | null
@@ -83,8 +84,10 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const { user } = useAuth()
   const { cart: rawCart, clearCart, isLoading, addItem } = useCart()
   const cart = rawCart as Cart | undefined
-  const { items, lines, totalQuantity, subtotal, savings, volume } = useCartLines(cart)
-  const promo = useDiscount(subtotal - volume)
+  const { items, lines, totalQuantity, subtotal, savings, volume, bundle, bundleGroups, bundleClaims } = useCartLines(cart)
+  // Goods after the «Збери свій набір» sets and «Більше — вигідніше»
+  const goods = subtotal - bundle - volume
+  const promo = useDiscount(goods)
 
   const [form, setForm] = useState<CheckoutForm>(() => ({
     ...EMPTY_FORM,
@@ -205,9 +208,9 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
 
   // ── Totals ──
   const discount = promo.discount
-  const total = Math.max(0, subtotal - volume - discount)
+  const total = Math.max(0, goods - discount)
   const freeFrom = useFreeShipping()
-  const free = form.method !== 'courier' && (promo.freeShipping || isFreeDelivery(subtotal - volume, freeFrom, false))
+  const free = form.method !== 'courier' && (promo.freeShipping || isFreeDelivery(goods, freeFrom, false))
   const codeToSend = promo.result?.valid ? promo.result.code : null
 
   // ── Submit ──
@@ -240,6 +243,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           code: codeToSend,
           attribution: readAttribution(),
           items: draftItems,
+          // The sets the buyer put together; the server recounts their discount from the builders' rules
+          bundles: bundleClaims,
           draftKey: draft.draftKey.current,
         }),
       })
@@ -254,6 +259,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
       key.current = crypto.randomUUID()
       draft.reset()
       saveDiscountCode(null)
+      clearClaims()
       await clearCart().catch(() => {})
       if (data.payment) {
         setSending('pay')
@@ -611,12 +617,17 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                   ))}
                 </ul>
                 <div className="rounded-xl bg-muted p-3.5">
-                  <FreeShipping freeByCode={promo.freeShipping} subtotal={subtotal - volume} />
+                  <FreeShipping freeByCode={promo.freeShipping} subtotal={goods} />
                 </div>
                 <PromoCodeField state={promo} />
                 <dl className="flex flex-col gap-2 text-sm">
                   <Row label="Товари">{formatUAH(subtotal)}</Row>
                   {savings > 0 && <Row label="Ви економите на акціях" tone="sale">{formatUAH(savings)}</Row>}
+                  {bundleGroups.map((g) => (
+                    <Row key={g.slug + g.count} label={`${g.title}: ${g.count} шт. −${g.percent}%`} tone="sale">
+                      −{formatUAH(g.discount)}
+                    </Row>
+                  ))}
                   {volume > 0 && (
                     <Row label="Більше — вигідніше" tone="sale">
                       −{formatUAH(volume)}

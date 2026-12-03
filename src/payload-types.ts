@@ -159,6 +159,7 @@ export interface Config {
     'checkout-settings': CheckoutSetting;
     'catalog-filters': CatalogFilter;
     quiz: Quiz;
+    bundles: Bundle;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -167,6 +168,7 @@ export interface Config {
     'checkout-settings': CheckoutSettingsSelect<false> | CheckoutSettingsSelect<true>;
     'catalog-filters': CatalogFiltersSelect<false> | CatalogFiltersSelect<true>;
     quiz: QuizSelect<false> | QuizSelect<true>;
+    bundles: BundlesSelect<false> | BundlesSelect<true>;
   };
   locale: null;
   widgets: {
@@ -270,6 +272,8 @@ export interface Order {
     volumeDiscount?: number | null;
     discountCode?: string | null;
     discount?: number | null;
+    bundleDiscount?: number | null;
+    bundleNote?: string | null;
   };
   /**
    * Останній візит із мітками (UTM, реклама, інший сайт) за 30 днів до замовлення.
@@ -808,6 +812,7 @@ export interface Page {
     | HeroSliderBlock
     | StoriesBlock
     | QuizTeaserBlock
+    | BundleTeaserBlock
     | TrustBarBlock
     | CategoryTilesBlock
     | ProductListBlock
@@ -943,6 +948,21 @@ export interface QuizTeaserBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'quizTeaser';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BundleTeaserBlock".
+ */
+export interface BundleTeaserBlock {
+  /**
+   * Як у «Набори-конструктори», напр. detox
+   */
+  builder: string;
+  heading?: string | null;
+  buttonLabel?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'bundleTeaser';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2535,6 +2555,8 @@ export interface OrdersSelect<T extends boolean = true> {
         volumeDiscount?: T;
         discountCode?: T;
         discount?: T;
+        bundleDiscount?: T;
+        bundleNote?: T;
       };
   source?:
     | T
@@ -3095,6 +3117,7 @@ export interface PagesSelect<T extends boolean = true> {
         heroSlider?: T | HeroSliderBlockSelect<T>;
         stories?: T | StoriesBlockSelect<T>;
         quizTeaser?: T | QuizTeaserBlockSelect<T>;
+        bundleTeaser?: T | BundleTeaserBlockSelect<T>;
         trustBar?: T | TrustBarBlockSelect<T>;
         categoryTiles?: T | CategoryTilesBlockSelect<T>;
         productList?: T | ProductListBlockSelect<T>;
@@ -3201,6 +3224,17 @@ export interface QuizTeaserBlockSelect<T extends boolean = true> {
   text?: T;
   buttonLabel?: T;
   image?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BundleTeaserBlock_select".
+ */
+export interface BundleTeaserBlockSelect<T extends boolean = true> {
+  builder?: T;
+  heading?: T;
+  buttonLabel?: T;
   id?: T;
   blockName?: T;
 }
@@ -4262,7 +4296,7 @@ export interface CheckoutSetting {
     minSum?: number | null;
   };
   /**
-   * 0 — не показувати.
+   * 0 — лише товари з позначкою «Новинка». Після імпорту всі товари «нові» — тоді краще 0.
    */
   newDays?: number | null;
   quickCities?: string | null;
@@ -4429,6 +4463,43 @@ export interface Quiz {
    */
   promoCode?: string | null;
   promoText?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * «Збери свій набір»: покупець сам складає набір, знижка росте з кількістю товарів. Сторінка — /bundle/<адреса>.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bundles".
+ */
+export interface Bundle {
+  id: number;
+  builders?:
+    | {
+        title: string;
+        /**
+         * Латиницею: detox → /bundle/detox
+         */
+        slug: string;
+        enabled?: boolean | null;
+        text?: string | null;
+        image?: (number | null) | Media;
+        category?: (number | null) | Category;
+        slots?: number | null;
+        products?: (number | Product)[] | null;
+        /**
+         * Напр. 3 товари → −10%, 4 → −15%, 5 → −20%.
+         */
+        tiers?:
+          | {
+              count: number;
+              percent: number;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4758,6 +4829,35 @@ export interface QuizSelect<T extends boolean = true> {
       };
   promoCode?: T;
   promoText?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bundles_select".
+ */
+export interface BundlesSelect<T extends boolean = true> {
+  builders?:
+    | T
+    | {
+        title?: T;
+        slug?: T;
+        enabled?: T;
+        text?: T;
+        image?: T;
+        category?: T;
+        slots?: T;
+        products?: T;
+        tiers?:
+          | T
+          | {
+              count?: T;
+              percent?: T;
+              id?: T;
+            };
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

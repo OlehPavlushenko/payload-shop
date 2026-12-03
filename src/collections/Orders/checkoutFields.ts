@@ -190,6 +190,14 @@ const deliveryTab: Tab = {
             { name: 'discount', type: 'number', label: 'Знижка за кодом', admin: { width: '25%' } },
           ],
         },
+        // «Збери свій набір» (lib/bundles): the sets' discount and what they were
+        {
+          type: 'row',
+          fields: [
+            { name: 'bundleDiscount', type: 'number', label: 'Знижка за набір', admin: { width: '25%' } },
+            { name: 'bundleNote', type: 'text', label: 'Набори', admin: { width: '75%' } },
+          ],
+        },
       ],
     },
     {

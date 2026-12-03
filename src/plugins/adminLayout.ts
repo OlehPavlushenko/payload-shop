@@ -43,6 +43,7 @@ const COLLECTIONS: Record<string, Place> = {
 const GLOBALS: Record<string, Place> = {
   promo: { group: 'Маркетинг', label: 'Попапи, колесо, пошук' },
   quiz: { group: 'Маркетинг', label: 'Підбір за 30 секунд' },
+  bundles: { group: 'Маркетинг', label: 'Набори-конструктори' },
   header: { group: 'Контент', label: 'Шапка й меню' },
   footer: { group: 'Контент', label: 'Підвал' },
   'checkout-settings': { group: 'Налаштування', label: 'Оформлення й доставка' },

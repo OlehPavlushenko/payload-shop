@@ -258,6 +258,12 @@ export const OrderPanel: React.FC = () => {
                 <dt>Товари</dt>
                 <dd>{uah(goods)}</dd>
               </div>
+              {(t.bundleDiscount ?? 0) > 0 && (
+                <div>
+                  <dt>{t.bundleNote || 'Знижка за набір'}</dt>
+                  <dd className="is-minus">−{uah(t.bundleDiscount)}</dd>
+                </div>
+              )}
               {(t.volumeDiscount ?? 0) > 0 && (
                 <div>
                   <dt>Більше — вигідніше</dt>

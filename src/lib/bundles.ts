@@ -1,0 +1,84 @@
+// «Збери свій набір» (bundle builders, globals/Bundles): the discount for a set the buyer put together. A builder
+// lists the products allowed in it and tiers by how many different products are in the set (e.g. 3 → −10%,
+// 4 → −15%, 5 → −20%). The buyer's set is a claim kept in the browser ({ slug, products }); the discount is
+// counted from the cart's real lines: each product in a claim takes one unit of that product in the cart (a unit
+// counts in one set only), products not allowed or not in the cart drop out, and a set below the first tier gets
+// nothing. Units in a set leave «Більше — вигідніше» (lib/quantityBreaks), so nothing is discounted twice.
+// The same pure functions price the cart drawer, the checkout and the order on the server. Amounts in kopecks.
+
+export type BundleTier = { count: number; percent: number }
+export type BundleDef = { slug: string; title: string; tiers: BundleTier[]; productIds: number[]; max: number }
+export type BundleClaim = { slug: string; products: number[] }
+export type BundleLine = { product: number; price: number; quantity: number }
+export type BundleGroup = { slug: string; title: string; count: number; percent: number; discount: number }
+
+export const cleanTiers = (tiers?: { count?: number | null; percent?: number | null }[] | null): BundleTier[] =>
+  (tiers ?? [])
+    .map((t) => ({ count: Math.floor(Number(t.count)), percent: Math.min(80, Math.max(0, Number(t.percent))) }))
+    .filter((t) => t.count >= 2 && t.percent > 0)
+    .sort((a, b) => a.count - b.count)
+
+/** The percent for a set of `count` products. */
+export const bundlePercent = (tiers: BundleTier[], count: number) => tiers.reduce((p, t) => (count >= t.count ? t.percent : p), 0)
+
+/** The next tier after `count`, for «ще N — і −X%». */
+export const nextTier = (tiers: BundleTier[], count: number) => tiers.find((t) => t.count > count) ?? null
+
+/** Sets in the cart: their discount and how many units of each product they used. */
+export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: BundleLine[]) {
+  const left = new Map<number, { qty: number; price: number }>()
+  for (const l of lines) {
+    const x = left.get(l.product)
+    // The cheapest line of a product prices its unit in a set (variants of one product)
+    left.set(l.product, { qty: (x?.qty ?? 0) + l.quantity, price: x ? Math.min(x.price, l.price) : l.price })
+  }
+  const used = new Map<number, number>()
+  const groups: BundleGroup[] = []
+  for (const c of claims.slice(0, 10)) {
+    const def = defs.find((d) => d.slug === c.slug)
+    if (!def) continue
+    const picked: number[] = []
+    for (const id of [...new Set(c.products)].slice(0, def.max)) {
+      const l = left.get(id)
+      if (!def.productIds.includes(id) || !l || l.qty <= 0) continue
+      picked.push(id)
+    }
+    const percent = bundlePercent(def.tiers, picked.length)
+    if (!percent) continue
+    let sum = 0
+    for (const id of picked) {
+      const l = left.get(id)!
+      l.qty -= 1
+      used.set(id, (used.get(id) ?? 0) + 1)
+      sum += l.price
+    }
+    groups.push({ slug: def.slug, title: def.title, count: picked.length, percent, discount: Math.round((sum * percent) / 100) })
+  }
+  return { discount: groups.reduce((s, g) => s + g.discount, 0), groups, used }
+}
+
+/** «Збери свій детокс-набір: 4 шт. −15%» lines for the order and the receipt. */
+export const bundleNote = (groups: BundleGroup[]) => groups.map((g) => `${g.title}: ${g.count} шт. −${g.percent}%`).join('; ')
+
+// ── The buyer's sets in the browser ────────────────────────────────────────────────────────────────
+export const CLAIMS_KEY = 'bh-bundles'
+export const CLAIMS_EVENT = 'bundles:change'
+
+export function readClaims(): BundleClaim[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLAIMS_KEY) || '[]')
+    return Array.isArray(v) ? v.filter((c) => c && typeof c.slug === 'string' && Array.isArray(c.products)).slice(0, 10) : []
+  } catch {
+    return []
+  }
+}
+
+export function writeClaims(claims: BundleClaim[]) {
+  try {
+    localStorage.setItem(CLAIMS_KEY, JSON.stringify(claims.slice(-10)))
+  } catch {}
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(CLAIMS_EVENT))
+}
+
+export const addClaim = (claim: BundleClaim) => writeClaims([...readClaims(), claim])
+export const clearClaims = () => writeClaims([])

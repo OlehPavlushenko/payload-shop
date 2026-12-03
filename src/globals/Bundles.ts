@@ -1,0 +1,71 @@
+// «Набори-конструктори» global (Маркетинг): «Збери свій набір» pages (/bundle/<slug>) — which products can go into
+// a set (a list and / or a category; products with variants are left out), how many slots, and the discount tiers
+// by how many different products are in the set. The discount is real at checkout (lib/bundles,
+// lib/checkout/placeOrder.server). A home teaser: the «Набір-конструктор» block. Admin-only edits; the storefront
+// cache is dropped on save (revalidateGlobal).
+import type { GlobalConfig } from 'payload'
+
+import { adminOnly } from '@/access/adminOnly'
+
+import { revalidateGlobal } from './revalidateGlobal'
+
+export const Bundles: GlobalConfig = {
+  slug: 'bundles',
+  label: 'Набори-конструктори',
+  access: { read: () => true, update: adminOnly },
+  admin: { description: '«Збери свій набір»: покупець сам складає набір, знижка росте з кількістю товарів. Сторінка — /bundle/<адреса>.' },
+  fields: [
+    {
+      name: 'builders',
+      type: 'array',
+      label: 'Конструктори',
+      labels: { singular: 'конструктор', plural: 'Конструктори' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'title', type: 'text', label: 'Назва', required: true, admin: { width: '50%' } },
+            {
+              name: 'slug',
+              type: 'text',
+              label: 'Адреса',
+              required: true,
+              admin: { width: '30%', description: 'Латиницею: detox → /bundle/detox' },
+              validate: (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{2,40}$/.test(v) ? true : 'Лише латинські літери, цифри й дефіс'),
+            },
+            { name: 'enabled', type: 'checkbox', label: 'Увімкнено', defaultValue: true, admin: { width: '20%' } },
+          ],
+        },
+        { name: 'text', type: 'textarea', label: 'Опис' },
+        { name: 'image', type: 'upload', label: 'Картинка для анонсу', relationTo: 'media' },
+        {
+          type: 'row',
+          fields: [
+            { name: 'category', type: 'relationship', label: 'Товари з категорії', relationTo: 'categories', admin: { width: '50%' } },
+            { name: 'slots', type: 'number', label: 'Місць у наборі', defaultValue: 5, min: 2, max: 8, admin: { width: '50%' } },
+          ],
+        },
+        { name: 'products', type: 'relationship', label: 'Або / і окремі товари', relationTo: 'products', hasMany: true },
+        {
+          name: 'tiers',
+          type: 'array',
+          label: 'Знижки',
+          labels: { singular: 'сходинку', plural: 'Сходинки' },
+          minRows: 1,
+          maxRows: 5,
+          admin: { description: 'Напр. 3 товари → −10%, 4 → −15%, 5 → −20%.' },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'count', type: 'number', label: 'Від, шт.', required: true, min: 2, admin: { width: '50%' } },
+                { name: 'percent', type: 'number', label: 'Знижка, %', required: true, min: 1, max: 80, admin: { width: '50%' } },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  hooks: { afterChange: [revalidateGlobal] },
+}

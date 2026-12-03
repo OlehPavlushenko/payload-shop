@@ -59,6 +59,7 @@ const sections = (c: Counts): Section[] => [
       { href: `${C}/discounts`, label: 'Знижки й промокоди' },
       { href: `${G}/promo`, label: 'Попапи, колесо, пошук' },
       { href: `${G}/quiz`, label: 'Підбір за 30 секунд' },
+      { href: `${G}/bundles`, label: 'Набори-конструктори' },
     ],
   },
   {

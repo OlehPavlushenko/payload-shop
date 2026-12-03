@@ -2,7 +2,7 @@
 // rounded panel standing off the screen edges. Header: «Кошик (N)» and the free-shipping progress. Body
 // (scrolls): lines (photo with «−N%» on sale, title, options, remove, quantity stepper, line price with the
 // old price crossed out) and the upsell slider «Вам також сподобається». Footer on the tinted surface:
-// the promo code (components/Discount: field, «Знижка за кодом», total after it), «Ви економите …» (sale savings), «Отримаєте завтра…» (DeliveryEstimate), the delivery note, «Оформити — <total>» and «Продовжити покупки».
+// the promo code (components/Discount: field, «Знижка за кодом», total after it), the «Збери свій набір» sets (lib/bundles), «Ви економите …» (sale savings), «Отримаєте завтра…» (DeliveryEstimate), the delivery note, «Оформити — <total>» and «Продовжити покупки».
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
 // FreeShipping for the checkout page's order summary.
 // Opens from the header button or CART_OPEN_EVENT (after «У кошик»); on /checkout its button is «Продовжити
@@ -40,6 +40,7 @@ import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
 import { useCompareAtPrices } from './useCartExtras'
+import { useBundleDiscount } from '@/components/bundles/useBundles'
 import { PromoCodeField } from '@/components/Discount/PromoCodeField'
 import { useDiscount } from '@/components/Discount/useDiscount'
 import { DeliveryEstimate } from '@/components/product/DeliveryEstimate'
@@ -63,9 +64,11 @@ export function CartModal() {
     return () => window.removeEventListener(CART_OPEN_EVENT, open)
   }, [])
 
-  const { items, lines, productIDs, totalQuantity, subtotal, savings, volume } = useCartLines(cart)
-  const promo = useDiscount(subtotal - volume)
-  const total = Math.max(0, subtotal - volume - promo.discount)
+  const { items, lines, productIDs, totalQuantity, subtotal, savings, volume, bundle, bundleGroups } = useCartLines(cart)
+  // Goods after the sets and «Більше — вигідніше»: what the promo code and free delivery count from
+  const goods = subtotal - bundle - volume
+  const promo = useDiscount(goods)
+  const total = Math.max(0, goods - promo.discount)
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
@@ -86,7 +89,7 @@ export function CartModal() {
           <SheetDescription className="sr-only">
             Товари в кошику: кількість, ціна і перехід до оформлення замовлення.
           </SheetDescription>
-          {items.length > 0 && <FreeShipping freeByCode={promo.freeShipping} subtotal={subtotal - volume} />}
+          {items.length > 0 && <FreeShipping freeByCode={promo.freeShipping} subtotal={goods} />}
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5">
@@ -113,6 +116,14 @@ export function CartModal() {
         {items.length > 0 && (
           <div className="bg-muted px-5 pt-3 pb-5">
             <PromoCodeField className="mb-2" state={promo} />
+            {bundleGroups.map((g) => (
+              <div className="mb-1 flex items-baseline justify-between gap-3 text-sm" key={g.slug + g.count}>
+                <span className="text-muted-foreground">
+                  {g.title}: {g.count} шт. −{g.percent}%
+                </span>
+                <span className="font-semibold text-sale tabular-nums">−{formatUAH(g.discount)}</span>
+              </div>
+            ))}
             {volume > 0 && (
               <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
                 <span className="text-muted-foreground">Більше — вигідніше</span>
@@ -189,12 +200,20 @@ export function useCartLines(cart: Cart | undefined) {
     (sum, l) => sum + (l.old ? (l.old - l.price) * (l.item.quantity || 0) : 0),
     0,
   )
-  // «Більше — вигідніше» (lib/quantityBreaks), as the order will count it
+  // «Збери свій набір» (lib/bundles): the buyer's sets, as the order will count them
+  const sets = useBundleDiscount(lines.map((l) => ({ product: l.product.id, price: l.price, quantity: l.item.quantity || 0 })))
+  // «Більше — вигідніше» (lib/quantityBreaks) on the units outside the sets, as the order will count it
   const shopVolume = useShopVolume()
+  const inSets = new Map(sets.used)
   const volume = volumeDiscount(
-    lines.map((l) => ({ product: l.product.id, price: l.price, quantity: l.item.quantity || 0, tiers: tiersFor(l.product, shopVolume).tiers })),
+    lines.map((l) => {
+      const q = l.item.quantity || 0
+      const taken = Math.min(q, inSets.get(l.product.id) ?? 0)
+      inSets.set(l.product.id, (inSets.get(l.product.id) ?? 0) - taken)
+      return { product: l.product.id, price: l.price, quantity: q - taken, tiers: tiersFor(l.product, shopVolume).tiers }
+    }),
   )
-  return { items, lines, productIDs, totalQuantity, subtotal, savings, volume }
+  return { items, lines, productIDs, totalQuantity, subtotal, savings, volume, bundle: sets.discount, bundleGroups: sets.groups, bundleClaims: sets.claims }
 }
 
 export function FreeShipping({ subtotal, freeByCode = false }: { subtotal: number; freeByCode?: boolean }) {

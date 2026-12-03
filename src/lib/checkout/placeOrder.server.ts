@@ -1,6 +1,7 @@
 // The order from the checkout page, made on the server (POST /next/checkout): checks the form (lib/checkout/
 // options), prices every line again from the database (the browser's prices are never trusted), checks stock,
-// takes off «Більше — вигідніше» (lib/quantityBreaks), applies the promo code (lib/discount.server: active, dates,
+// takes off the buyer's «Збери свій набір» sets (lib/bundles, recounted from the builders' rules) and «Більше —
+// вигідніше» (lib/quantityBreaks) on the units outside the sets, applies the promo code (lib/discount.server: active, dates,
 // limit, once per customer) on what is left, decides free delivery
 // (a branch or postomat from the CheckoutSettings threshold, or a free-shipping code; a courier is always paid), then
 // creates the order with the next number (from 1001) and where the buyer came from (lib/attribution), takes the quantities off stock and counts the code's use.
@@ -18,6 +19,8 @@ import { freeShippingKop, isFreeDelivery } from '@/lib/shipping'
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
 import { paymentFields, WAYFORPAY_URL } from './wayforpay.server'
 import { verifiedBuyerByEmail } from '@/lib/linkGuestOrders.server'
+import { applyBundles, bundleNote, type BundleClaim } from '@/lib/bundles'
+import { bundleDefs } from '@/lib/bundles.server'
 
 export type OrderItemInput = { product: number; variant?: number | null; quantity: number }
 
@@ -81,7 +84,7 @@ async function nextNumber(payload: Payload) {
 
 export async function placeOrder(
   payload: Payload,
-  body: { form?: Partial<CheckoutForm>; items?: OrderItemInput[]; code?: string | null; attribution?: unknown },
+  body: { form?: Partial<CheckoutForm>; items?: OrderItemInput[]; code?: string | null; attribution?: unknown; bundles?: unknown },
   userId?: number | null,
 ): Promise<PlaceResult> {
   const form = cleanForm(body.form)
@@ -144,17 +147,32 @@ export async function placeOrder(
   }
   const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
 
-  // «Більше — вигідніше»: per product by its total quantity (lib/quantityBreaks)
+  // «Збери свій набір»: the buyer's sets, recounted from the builders' rules (the browser only says which products)
+  const claims: BundleClaim[] = (Array.isArray(body.bundles) ? body.bundles : [])
+    .filter((c): c is BundleClaim => !!c && typeof (c as BundleClaim).slug === 'string' && Array.isArray((c as BundleClaim).products))
+    .map((c) => ({ slug: c.slug.slice(0, 40), products: c.products.map(Number).filter(Number.isInteger).slice(0, 8) }))
+    .slice(0, 10)
+  const sets = claims.length
+    ? applyBundles(await bundleDefs(payload), claims, lines.map((l) => ({ product: l.product, price: l.price, quantity: l.quantity })))
+    : { discount: 0, groups: [], used: new Map<number, number>() }
+  const bundle = sets.discount
+
+  // «Більше — вигідніше»: per product by its total quantity outside the sets (lib/quantityBreaks)
   const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
+  const inSets = new Map(sets.used)
   const volume = volumeDiscount(
-    lines.map((l) => ({
-      product: l.product,
-      price: l.price,
-      quantity: l.quantity,
-      tiers: tiersFor(products.docs.find((d) => d.id === l.product) as Product, settings.volumeDefault).tiers,
-    })),
+    lines.map((l) => {
+      const taken = Math.min(l.quantity, inSets.get(l.product) ?? 0)
+      inSets.set(l.product, (inSets.get(l.product) ?? 0) - taken)
+      return {
+        product: l.product,
+        price: l.price,
+        quantity: l.quantity - taken,
+        tiers: tiersFor(products.docs.find((d) => d.id === l.product) as Product, settings.volumeDefault).tiers,
+      }
+    }),
   )
-  const goods = subtotal - volume
+  const goods = subtotal - bundle - volume
 
   // ── Promo code ──
   let discount = 0
@@ -215,7 +233,7 @@ export async function placeOrder(
             free,
           },
           payment: { type: form.payment },
-          totals: { subtotal, volumeDiscount: volume, discountCode: codeUsed?.code ?? '', discount },
+          totals: { subtotal, volumeDiscount: volume, discountCode: codeUsed?.code ?? '', discount, bundleDiscount: bundle, bundleNote: bundleNote(sets.groups) },
           source: sourceOf(body.attribution),
           lines,
         },

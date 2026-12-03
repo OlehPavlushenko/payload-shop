@@ -50,6 +50,11 @@ export function OrderDetails({ order, title = 'Ваше замовлення' }:
       </ul>
       <dl className="mt-4 flex flex-col gap-2 text-sm">
         <Row label="Товари">{formatUAH(order.totals?.subtotal ?? 0)}</Row>
+        {(order.totals?.bundleDiscount ?? 0) > 0 && (
+          <Row label={order.totals?.bundleNote || 'Знижка за набір'}>
+            <span className="font-semibold text-sale">−{formatUAH(order.totals!.bundleDiscount!)}</span>
+          </Row>
+        )}
         {(order.totals?.volumeDiscount ?? 0) > 0 && (
           <Row label="Більше — вигідніше">
             <span className="font-semibold text-sale">−{formatUAH(order.totals!.volumeDiscount!)}</span>
