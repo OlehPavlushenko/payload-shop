@@ -1,0 +1,52 @@
+/* Cart drawer hints: «У кошик» / «Обрати варіант» as a small dark pill to the left of a «+» on desktop hover —
+   the «Рекомендуємо» rows (data-hint) and the product cards of «Вам також сподобається» (their «+» found by
+   its aria-label, the card component isn't the cart's). Used by CartRecommend and CartUpsell. */
+@media (hover: hover) and (min-width: 1024px) {
+  /* The cards' «+» is already positioned (absolute); only the side panel's needs it */
+  .cart-hint {
+    position: relative;
+  }
+  .cart-hint::before,
+  .cart-upsell a[aria-label^='Обрати варіант']::before,
+  .cart-upsell button[aria-label^='Додати в кошик']::before {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 6px);
+    transform: translate(4px, -50%);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--color-heading, #1c2a1d);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 0.15s,
+      transform 0.15s;
+  }
+  .cart-hint::before {
+    content: attr(data-hint);
+  }
+  .cart-upsell a[aria-label^='Обрати варіант']::before {
+    content: 'Обрати варіант';
+  }
+  .cart-upsell button[aria-label^='Додати в кошик']::before {
+    content: 'У кошик';
+  }
+  .cart-hint:hover::before,
+  .cart-upsell a[aria-label^='Обрати варіант']:hover::before,
+  .cart-upsell button[aria-label^='Додати в кошик']:hover::before {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cart-hint::before,
+  .cart-upsell a::before,
+  .cart-upsell button::before {
+    transition: none;
+  }
+}

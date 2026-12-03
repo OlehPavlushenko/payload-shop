@@ -2,7 +2,10 @@
 // rounded panel standing off the screen edges. Header: «Кошик (N)» and the free-shipping progress. Body
 // (scrolls): lines (photo with «−N%» on sale, title, options, remove, quantity stepper, line price with the
 // old price crossed out) and the upsell slider «Вам також сподобається». Footer on the tinted surface:
-// the promo code (components/Discount: field, «Знижка за кодом», total after it), the «Збери свій набір» sets (lib/bundles), «Ви економите …» (sale savings), «Отримаєте завтра…» (DeliveryEstimate), the delivery note, «Оформити — <total>» and «Продовжити покупки».
+// the promo code (components/Discount: field, «Знижка за кодом», total after it), the «Збери свій набір» sets
+// (lib/bundles), a soft red «Ви економите N ₴» pill (sale prices + sets + «Більше — вигідніше» + the code),
+// «Отримаєте завтра…» (DeliveryEstimate), the delivery note, «Оформити — <total>» and «Продовжити покупки».
+// On desktop a «Рекомендуємо» panel stands to the left of the drawer (CartRecommend).
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
 // FreeShipping for the checkout page's order summary.
 // Opens from the header button or CART_OPEN_EVENT (after «У кошик»); on /checkout its button is «Продовжити
@@ -35,6 +38,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import type { CartItem } from './index'
 import { CART_OPEN_EVENT, setDrawerOpen } from './cartDrawer'
+import { CartRecommend } from './CartRecommend'
 import { CartUpsell } from './CartUpsell'
 import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
@@ -64,11 +68,22 @@ export function CartModal() {
     return () => window.removeEventListener(CART_OPEN_EVENT, open)
   }, [])
 
-  const { items, lines, productIDs, totalQuantity, subtotal, savings, volume, bundle, bundleGroups } = useCartLines(cart)
+  const {
+    items,
+    lines,
+    productIDs,
+    totalQuantity,
+    subtotal,
+    savings,
+    volume,
+    bundle,
+    bundleGroups,
+  } = useCartLines(cart)
   // Goods after the sets and «Більше — вигідніше»: what the promo code and free delivery count from
   const goods = subtotal - bundle - volume
   const promo = useDiscount(goods)
   const total = Math.max(0, goods - promo.discount)
+  const allSavings = savings + bundle + volume + (promo.result?.valid ? promo.discount : 0)
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
@@ -76,94 +91,112 @@ export function CartModal() {
         <OpenCartButton quantity={totalQuantity || undefined} />
       </SheetTrigger>
 
-      <SheetContent className="top-2 right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-hidden rounded-2xl border-0 bg-background sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5">
-        <SheetHeader className="gap-3 px-5 pt-5 pb-4">
-          <SheetTitle className="flex h-9 items-center gap-2 pr-10 font-heading text-2xl font-bold text-heading">
-            Кошик
-            {totalQuantity > 0 && (
-              <span className="text-base font-medium text-muted-foreground tabular-nums">
-                ({totalQuantity})
-              </span>
-            )}
-          </SheetTitle>
-          <SheetDescription className="sr-only">
-            Товари в кошику: кількість, ціна і перехід до оформлення замовлення.
-          </SheetDescription>
-          {items.length > 0 && <FreeShipping freeByCode={promo.freeShipping} subtotal={goods} />}
-        </SheetHeader>
-
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5">
-          {!items.length ? (
-            <div className="my-auto flex flex-col items-center gap-4 py-12 text-center">
-              <ShoppingBag className="size-12 text-muted-foreground" strokeWidth={1.25} />
-              <p className="font-heading text-xl font-bold text-heading">Ваш кошик порожній</p>
-              <Button asChild className="px-8" size="lg">
-                <Link href="/shop">Продовжити покупки</Link>
-              </Button>
-            </div>
-          ) : (
-            <ul aria-label="Товари в кошику" className="border-t border-border">
-              {lines.map((line, i) => (
-                <CartLine key={line.item.id ?? i} {...line} />
-              ))}
-            </ul>
-          )}
-          <div className="border-t border-border">
-            <CartUpsell inCartIDs={productIDs} />
-          </div>
-        </div>
-
-        {items.length > 0 && (
-          <div className="bg-muted px-5 pt-3 pb-5">
-            <PromoCodeField className="mb-2" state={promo} />
-            {bundleGroups.map((g) => (
-              <div className="mb-1 flex items-baseline justify-between gap-3 text-sm" key={g.slug + g.count}>
-                <span className="text-muted-foreground">
-                  {g.title}: {g.count} шт. −{g.percent}%
-                </span>
-                <span className="font-semibold text-sale tabular-nums">−{formatUAH(g.discount)}</span>
-              </div>
-            ))}
-            {volume > 0 && (
-              <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-                <span className="text-muted-foreground">Більше — вигідніше</span>
-                <span className="font-semibold text-sale tabular-nums">−{formatUAH(volume)}</span>
-              </div>
-            )}
-            {promo.discount > 0 && promo.result?.valid && (
-              <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-                <span className="text-muted-foreground">Знижка за кодом {promo.result.code}</span>
-                <span className="font-semibold text-sale tabular-nums">−{formatUAH(promo.discount)}</span>
-              </div>
-            )}
-            <DeliveryEstimate className="mb-1" compact />
-            <div className="mb-3 flex min-h-5 flex-wrap items-baseline justify-between gap-x-3 text-sm">
-              <span className="text-muted-foreground">Доставку розраховуємо під час оформлення</span>
-              {savings > 0 && (
-                <span className="font-semibold text-sale tabular-nums">
-                  Ви економите {formatUAH(savings)}
+      <SheetContent className="top-2 right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5">
+        {/* Beside the drawer on desktop; inside the dialog so it keeps clicks and focus */}
+        <CartRecommend inCartIDs={productIDs} open={isOpen} />
+        {/* The drawer's own panel (the content box is transparent so the side panel can stand outside it) */}
+        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-background shadow-lg">
+          <SheetHeader className="gap-3 px-5 pt-5 pb-4">
+            <SheetTitle className="flex h-9 items-center gap-2 pr-10 font-heading text-2xl font-bold text-heading">
+              Кошик
+              {totalQuantity > 0 && (
+                <span className="text-base font-medium text-muted-foreground tabular-nums">
+                  ({totalQuantity})
                 </span>
               )}
-            </div>
-            {onCheckout ? (
-              <Button className="w-full text-base tabular-nums" onClick={() => setIsOpen(false)} size="lg" type="button">
-                Продовжити оформлення — {formatUAH(total)}
-              </Button>
+            </SheetTitle>
+            <SheetDescription className="sr-only">
+              Товари в кошику: кількість, ціна і перехід до оформлення замовлення.
+            </SheetDescription>
+            {items.length > 0 && <FreeShipping freeByCode={promo.freeShipping} subtotal={goods} />}
+          </SheetHeader>
+
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5">
+            {!items.length ? (
+              <div className="my-auto flex flex-col items-center gap-4 py-12 text-center">
+                <ShoppingBag className="size-12 text-muted-foreground" strokeWidth={1.25} />
+                <p className="font-heading text-xl font-bold text-heading">Ваш кошик порожній</p>
+                <Button asChild className="px-8" size="lg">
+                  <Link href="/shop">Продовжити покупки</Link>
+                </Button>
+              </div>
             ) : (
-              <Button asChild className="w-full text-base tabular-nums" size="lg">
-                <Link href="/checkout">Оформити — {formatUAH(total)}</Link>
-              </Button>
+              <ul aria-label="Товари в кошику" className="border-t border-border">
+                {lines.map((line, i) => (
+                  <CartLine key={line.item.id ?? i} {...line} />
+                ))}
+              </ul>
             )}
-            <SheetClose asChild>
-              <button
-                className="mx-auto mt-3 block rounded-sm text-sm text-heading underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                type="button"
-              >
-                Продовжити покупки
-              </button>
-            </SheetClose>
+            <div className="border-t border-border">
+              <CartUpsell inCartIDs={productIDs} />
+            </div>
           </div>
-        )}
+
+          {items.length > 0 && (
+            <div className="bg-muted px-5 pt-3 pb-5">
+              <PromoCodeField className="mb-2" state={promo} />
+              {bundleGroups.map((g) => (
+                <div
+                  className="mb-1 flex items-baseline justify-between gap-3 text-sm"
+                  key={g.slug + g.count}
+                >
+                  <span className="text-muted-foreground">
+                    {g.title}: {g.count} шт. −{g.percent}%
+                  </span>
+                  <span className="font-semibold text-sale tabular-nums">
+                    −{formatUAH(g.discount)}
+                  </span>
+                </div>
+              ))}
+              {volume > 0 && (
+                <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+                  <span className="text-muted-foreground">Більше — вигідніше</span>
+                  <span className="font-semibold text-sale tabular-nums">−{formatUAH(volume)}</span>
+                </div>
+              )}
+              {promo.discount > 0 && promo.result?.valid && (
+                <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+                  <span className="text-muted-foreground">Знижка за кодом {promo.result.code}</span>
+                  <span className="font-semibold text-sale tabular-nums">
+                    −{formatUAH(promo.discount)}
+                  </span>
+                </div>
+              )}
+              {/* Everything the buyer saves: sale prices, the sets, «Більше — вигідніше» and the code */}
+              {allSavings > 0 && (
+                <p className="mb-2 rounded-full bg-sale/10 px-3 py-1.5 text-sm font-semibold text-sale tabular-nums">
+                  Ви економите {formatUAH(allSavings)}
+                </p>
+              )}
+              <DeliveryEstimate className="mb-1" compact />
+              <p className="mb-3 min-h-5 text-sm text-muted-foreground">
+                Доставку розраховуємо під час оформлення
+              </p>
+              {onCheckout ? (
+                <Button
+                  className="w-full text-base tabular-nums"
+                  onClick={() => setIsOpen(false)}
+                  size="lg"
+                  type="button"
+                >
+                  Продовжити оформлення — {formatUAH(total)}
+                </Button>
+              ) : (
+                <Button asChild className="w-full text-base tabular-nums" size="lg">
+                  <Link href="/checkout">Оформити — {formatUAH(total)}</Link>
+                </Button>
+              )}
+              <SheetClose asChild>
+                <button
+                  className="mx-auto mt-3 block rounded-sm text-sm text-heading underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  type="button"
+                >
+                  Продовжити покупки
+                </button>
+              </SheetClose>
+            </div>
+          )}
+        </div>
       </SheetContent>
     </Sheet>
   )
@@ -190,7 +223,10 @@ export function useCartLines(cart: Cart | undefined) {
     const variant =
       item.variant && typeof item.variant === 'object' ? (item.variant as Variant) : null
     const price = (variant ? variant.priceInUAH : product.priceInUAH) ?? 0
-    const old = saleCompareAt(price, variant ? compareAt[`v${variant.id}`] : compareAt[`p${product.id}`])
+    const old = saleCompareAt(
+      price,
+      variant ? compareAt[`v${variant.id}`] : compareAt[`p${product.id}`],
+    )
     return { item, product, variant, price, old }
   })
 
@@ -201,7 +237,9 @@ export function useCartLines(cart: Cart | undefined) {
     0,
   )
   // «Збери свій набір» (lib/bundles): the buyer's sets, as the order will count them
-  const sets = useBundleDiscount(lines.map((l) => ({ product: l.product.id, price: l.price, quantity: l.item.quantity || 0 })))
+  const sets = useBundleDiscount(
+    lines.map((l) => ({ product: l.product.id, price: l.price, quantity: l.item.quantity || 0 })),
+  )
   // «Більше — вигідніше» (lib/quantityBreaks) on the units outside the sets, as the order will count it
   const shopVolume = useShopVolume()
   const inSets = new Map(sets.used)
@@ -210,13 +248,35 @@ export function useCartLines(cart: Cart | undefined) {
       const q = l.item.quantity || 0
       const taken = Math.min(q, inSets.get(l.product.id) ?? 0)
       inSets.set(l.product.id, (inSets.get(l.product.id) ?? 0) - taken)
-      return { product: l.product.id, price: l.price, quantity: q - taken, tiers: tiersFor(l.product, shopVolume).tiers }
+      return {
+        product: l.product.id,
+        price: l.price,
+        quantity: q - taken,
+        tiers: tiersFor(l.product, shopVolume).tiers,
+      }
     }),
   )
-  return { items, lines, productIDs, totalQuantity, subtotal, savings, volume, bundle: sets.discount, bundleGroups: sets.groups, bundleClaims: sets.claims }
+  return {
+    items,
+    lines,
+    productIDs,
+    totalQuantity,
+    subtotal,
+    savings,
+    volume,
+    bundle: sets.discount,
+    bundleGroups: sets.groups,
+    bundleClaims: sets.claims,
+  }
 }
 
-export function FreeShipping({ subtotal, freeByCode = false }: { subtotal: number; freeByCode?: boolean }) {
+export function FreeShipping({
+  subtotal,
+  freeByCode = false,
+}: {
+  subtotal: number
+  freeByCode?: boolean
+}) {
   const threshold = useFreeShipping()
   // No free delivery in the shop (0) and no free-shipping code: no bar
   if (!threshold && !freeByCode) return null
@@ -325,11 +385,19 @@ export function CartLine({ item, product, variant, price, old }: LineProps) {
             role="group"
           >
             <EditItemQuantityButton item={item} type="minus" />
-            <span className="w-7 text-center text-sm text-heading tabular-nums">{item.quantity}</span>
+            <span className="w-7 text-center text-sm text-heading tabular-nums">
+              {item.quantity}
+            </span>
             <EditItemQuantityButton item={item} type="plus" />
           </div>
           <span className="flex flex-col items-end leading-tight tabular-nums">
-            <span className={old ? 'text-[15px] font-semibold text-sale' : 'text-[15px] font-semibold text-heading'}>
+            <span
+              className={
+                old
+                  ? 'text-[15px] font-semibold text-sale'
+                  : 'text-[15px] font-semibold text-heading'
+              }
+            >
               {formatUAH(price * item.quantity)}
             </span>
             {old && (

@@ -1,6 +1,7 @@
 // «Вам також сподобається» inside the cart drawer, like the theme's snippets/cart-upsell: the theme's fixed
 // upsell products minus those already in the cart, as product cards with quick add («+») in a slider of
-// two columns (2.2 on phones, so the next card peeks out) with arrows. Nothing when no products are left.
+// two columns (2.2 on phones, so the next card peeks out) with arrows; the cards' «+» show «У кошик» / «Обрати
+// варіант» on desktop hover (./cart.css). Nothing when no products are left.
 // Uses useUpsellProducts, ProductCard and ui/carousel (embla).
 'use client'
 
@@ -15,13 +16,14 @@ import {
 import React from 'react'
 
 import { useUpsellProducts } from './useCartExtras'
+import './cart.css'
 
 export function CartUpsell({ inCartIDs }: { inCartIDs: number[] }) {
   const products = useUpsellProducts(inCartIDs)
   if (!products.length) return null
 
   return (
-    <section aria-labelledby="cart-upsell-title" className="py-5">
+    <section aria-labelledby="cart-upsell-title" className="cart-upsell py-5">
       <Carousel opts={{ align: 'start', slidesToScroll: 'auto' }}>
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2

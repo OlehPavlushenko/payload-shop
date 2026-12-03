@@ -1,7 +1,8 @@
 // Data the cart drawer needs beyond what the ecommerce plugin's cart query brings (the provider's populate
 // in src/providers doesn't select compareAtPriceInUAH): the old sale prices of the products and variants in
-// the cart, and the upsell products (the theme's settings upsell_products, by slug). Both come from the
-// Payload REST API (public read of published products/variants); the upsell is fetched once on mount, so it
+// the cart, the upsell products (the theme's settings upsell_products, by slug) and the «Рекомендуємо» side panel
+// (the cart products' «Схожі товари» first, then the bestsellers, minus the cart and sold-out ones). All come from
+// the Payload REST API (public read of published products/variants); the upsell is fetched once on mount, so it
 // is ready before the drawer opens. Uses React state/effects and the ProductCard data shape.
 'use client'
 
@@ -97,4 +98,41 @@ export function useUpsellProducts(inCartIDs: number[]) {
       ),
     [products, inCartIDs],
   )
+}
+
+/** «Рекомендуємо» beside the open drawer: the cart products' «Схожі товари», then the bestsellers (category
+ * hit-products); without what's in the cart or sold out; up to `limit`. Fetched when `active` turns on. */
+export function useRecommended(inCartIDs: number[], active: boolean, limit = 10) {
+  const [products, setProducts] = useState<ProductCardData[]>([])
+  const key = inCartIDs.join(',')
+
+  useEffect(() => {
+    if (!active) return
+    let live = true
+    ;(async () => {
+      const [cartDocs, hits] = await Promise.all([
+        inCartIDs.length ? get<Product>(`/api/products?${query({ id: inCartIDs }, ['relatedProducts'])}`) : [],
+        get<{ id: number }>(`/api/categories?where[slug][equals]=hit-products&depth=0&limit=1&select[slug]=true`),
+      ])
+      const related = cartDocs.flatMap((d) => (d.relatedProducts ?? []).map((r) => (typeof r === 'object' ? r.id : r)))
+      const hitDocs = hits[0]
+        ? await get<Product>(`/api/products?${query({ categories: [hits[0].id] }, ['title'])}&sort=-ratingCount`)
+        : []
+      const order = [...new Set([...related, ...hitDocs.map((d) => d.id)])].filter((id) => !inCartIDs.includes(id))
+      if (!order.length) return live && setProducts([])
+      const cards = await get<Product>(`/api/products?${query({ id: order.slice(0, 30) }, [...CARD_FIELDS, 'ratingAvg'], 1)}`)
+      const byId = new Map(cards.map((c) => [c.id, c]))
+      const list = order
+        .map((id) => byId.get(id))
+        .filter((p): p is Product => !!p && (!!p.enableVariants || (p.inventory ?? 0) > 0))
+        .slice(0, limit)
+      if (live) setProducts(list)
+    })()
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, active, limit])
+
+  return products
 }
