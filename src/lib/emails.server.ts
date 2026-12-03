@@ -3,13 +3,14 @@
 // - orderPlaced: to the buyer — «Замовлення №… прийнято»: the lines, totals, delivery, payment (bank details for a
 //   transfer), a button to the order page; sent when the order is made (a card order: once it is paid);
 // - orderShipped: to the buyer — «Замовлення №… відправлено» with the ТТН and a tracking link;
-// - managerNewOrder: to the managers' addresses (CheckoutSettings notify.emails).
+// - managerNewOrder: to the managers' addresses (CheckoutSettings notify.emails);
+// - giftCardLetter: to a certificate's recipient — the code, the sum, until when, the buyer's wishes.
 // Inline-styled HTML tables (email clients ignore stylesheets), the shop's green, Ukrainian. Never throws.
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Payload } from 'payload'
 
-import type { Order } from '@/payload-types'
+import type { GiftCard, Order } from '@/payload-types'
 import { formatUAH } from '@/lib/currency'
 
 import { PAYMENTS, type PaymentType } from './checkout/options'
@@ -62,6 +63,8 @@ ${row('Товари', esc(formatUAH(t?.subtotal ?? 0)))}
 ${(t?.bundleDiscount ?? 0) > 0 ? row(esc(t?.bundleNote || 'Знижка за набір'), `−${esc(formatUAH(t!.bundleDiscount!))}`) : ''}
 ${(t?.volumeDiscount ?? 0) > 0 ? row('Більше — вигідніше', `−${esc(formatUAH(t!.volumeDiscount!))}`) : ''}
 ${(t?.discount ?? 0) > 0 ? row(`Знижка за кодом ${esc(t?.discountCode)}`, `−${esc(formatUAH(t!.discount!))}`) : ''}
+${(t?.bonusSpent ?? 0) > 0 ? row('Оплачено бонусами', `−${esc(formatUAH(t!.bonusSpent!))}`) : ''}
+${(t?.giftCard ?? 0) > 0 ? row(`Подарунковий сертифікат ${esc(t?.giftCardCode)}`, `−${esc(formatUAH(t!.giftCard!))}`) : ''}
 ${row('Доставка', order.delivery?.free ? 'Безкоштовно' : 'За тарифами перевізника')}
 ${row('Разом', esc(formatUAH(order.amount ?? 0)), true)}</table>`
 }
@@ -78,7 +81,7 @@ function infoBlock(order: Order) {
 async function send(payload: Payload, to: string | string[], subject: string, html: string) {
   try {
     const list = (Array.isArray(to) ? to : [to]).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))
-    if (!list.length) return
+    if (!list.length) return false
     await payload.sendEmail({ to: list.join(', '), subject, html })
     // No SMTP yet: a copy in data/emails/ (git-ignored) to open in a browser
     if (!process.env.SMTP_HOST) {
@@ -88,8 +91,10 @@ async function send(payload: Payload, to: string | string[], subject: string, ht
       await writeFile(file, html)
       payload.logger.info(`Email «${subject}» to ${list.join(', ')} → ${file}`)
     }
+    return true
   } catch (e) {
     payload.logger.error(`email «${subject}»: ${(e as Error).message}`)
+    return false
   }
 }
 
@@ -107,12 +112,18 @@ export async function orderPlaced(payload: Payload, order: Order) {
 ${cs.bank?.note ? `<br><span style="color:#bc4749">${esc(cs.bank.note)}</span>` : ''}</td></tr></table>`
   }
   const intro =
-    type === 'card'
-      ? 'Оплату отримали — готуємо посилку до відправлення.'
+    order.gift?.recipientEmail
+      ? 'Оплату отримали.'
+      : type === 'card'
+        ? 'Оплату отримали — готуємо посилку до відправлення.'
       : type === 'bank'
         ? 'Залишилось оплатити за реквізитами нижче — відправимо, щойно надійдуть кошти.'
         : 'Оплата — при отриманні у відділенні.'
-  const call = order.contact?.dontCall ? 'Не телефонуватимемо — надішлемо номер ТТН, коли відправимо.' : 'Менеджер зателефонує, щоб підтвердити замовлення.'
+  const call = order.gift?.recipientEmail
+    ? `Сертифікат надіслано на ${order.gift.recipientEmail}.`
+    : order.contact?.dontCall
+      ? 'Не телефонуватимемо — надішлемо номер ТТН, коли відправимо.'
+      : 'Менеджер зателефонує, щоб підтвердити замовлення.'
   const html = layout(
     s,
     `Дякуємо! Замовлення №${order.orderNumber} прийнято`,
@@ -152,4 +163,25 @@ export async function managerNewOrder(payload: Payload, order: Order) {
     linesTable(order) + infoBlock(order) + (order.contact?.comment ? p(`💬 ${esc(order.contact.comment)}`) : '') + button(`${siteUrl()}/admin/collections/orders/${order.id}`, 'Відкрити в адмінці'),
   )
   await send(payload, to, `Нове замовлення №${order.orderNumber} — ${formatUAH(order.amount ?? 0)}`, html)
+}
+
+/** The certificate to its recipient: the code, the sum, until when, who it is from and the wishes. True when sent. */
+export async function giftCardLetter(payload: Payload, card: GiftCard, order: Order) {
+  if (!card.recipientEmail) return false
+  const s = await shop(payload)
+  const from = order.contact?.fullName ? esc(order.contact.fullName) : 'Хтось, хто про вас думає,'
+  const until = card.expiresAt ? new Date(card.expiresAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  const html = layout(
+    s,
+    `${card.recipientName ? `${card.recipientName}, вам` : 'Вам'} подарунок — сертифікат на ${formatUAH(card.initial ?? 0)}`,
+    p(`${from} дарує вам сертифікат у ${esc(s.name)}.`) +
+      (card.message ? `<blockquote style="margin:0 0 16px;padding:12px 16px;border-left:4px solid ${GREEN};background:#f8f7f3;font-size:15px;line-height:1.55">${esc(card.message)}</blockquote>` : '') +
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border:2px dashed ${GREEN};border-radius:12px"><tr><td align="center" style="padding:18px">
+<div style="font-size:13px;color:${MUTED}">Код сертифіката</div>
+<div style="font-size:26px;font-weight:bold;letter-spacing:2px;margin:6px 0">${esc(card.code)}</div>
+<div style="font-size:15px">на <b>${esc(formatUAH(card.initial ?? 0))}</b>${until ? ` · діє до ${esc(until)}` : ''}</div></td></tr></table>` +
+      p('Оберіть товари й введіть код у полі «Подарунковий сертифікат» при оформленні. Можна витратити частинами — залишок збережеться.', true) +
+      button(`${siteUrl()}/shop`, 'Обрати подарунок'),
+  )
+  return send(payload, card.recipientEmail, `Вам подарунковий сертифікат ${s.name}`, html)
 }

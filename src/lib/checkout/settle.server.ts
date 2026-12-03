@@ -73,7 +73,8 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
     void orderPlaced(payload, updated)
     // The fiscal receipt for the card payment (Checkbox), if switched on
     void payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }).then((s) => {
-      if (s.fiscal?.cardAuto !== false) return issueReceipt(payload, updated)
+      // A gift certificate is a prepayment: its receipt is issued when it pays for goods (lib/checkbox.server)
+      if (s.fiscal?.cardAuto !== false && !updated.gift?.recipientEmail) return issueReceipt(payload, updated)
     })
   }
   // The first decline of this order: the managers hear of it (they can call and offer cash on delivery)

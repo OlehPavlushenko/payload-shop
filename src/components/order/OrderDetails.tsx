@@ -65,11 +65,26 @@ export function OrderDetails({ order, title = 'Ваше замовлення' }:
             <span className="font-semibold text-sale">−{formatUAH(order.totals!.discount!)}</span>
           </Row>
         )}
+        {(order.totals?.bonusSpent ?? 0) > 0 && (
+          <Row label="Оплачено бонусами">
+            <span className="font-semibold text-sale">−{formatUAH(order.totals!.bonusSpent!)}</span>
+          </Row>
+        )}
+        {(order.totals?.giftCard ?? 0) > 0 && (
+          <Row label={`Подарунковий сертифікат ${order.totals?.giftCardCode ?? ''}`}>
+            <span className="font-semibold text-sale">−{formatUAH(order.totals!.giftCard!)}</span>
+          </Row>
+        )}
         <Row label="Доставка">{order.delivery?.free ? 'Безкоштовно' : 'За тарифами перевізника'}</Row>
         <div className="mt-1 flex items-baseline justify-between border-t border-border pt-3">
           <dt className="font-bold text-heading">Разом</dt>
           <dd className="text-xl font-bold text-heading tabular-nums">{formatUAH(order.amount ?? 0)}</dd>
         </div>
+        {(order.totals?.bonusEarned ?? 0) > 0 && (
+          <p className="text-right text-xs text-muted-foreground">
+            <b className="text-primary">+{Math.round(order.totals!.bonusEarned! / 100)} бонусів</b> — стануть доступні, коли отримаєте замовлення
+          </p>
+        )}
       </dl>
 
       <div className="mt-6 grid gap-5 border-t border-border pt-5 text-sm md:grid-cols-3">

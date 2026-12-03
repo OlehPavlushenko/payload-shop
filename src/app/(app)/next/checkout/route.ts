@@ -6,6 +6,7 @@
 //   cod / bank → { ok, redirect } — the thank-you page (number + secret token)
 //   error      → { ok: false, message, errors? } with 400 / 409 / 5xx
 // Closes the page's unfinished checkout (draftKey, lib/checkout/drafts.server) and tells the managers (newOrder).
+// Nothing left to pay (bonuses / a gift certificate covered it) → straight to the thank-you page.
 // Uses lib/checkout/placeOrder.server and the Payload Local API (the signed-in user becomes the order's customer).
 import configPromise from '@payload-config'
 import { headers as getHeaders } from 'next/headers'
@@ -58,7 +59,8 @@ export async function POST(req: NextRequest): Promise<Response> {
       // The unfinished checkout closes; a buyer the shop brought back marks the order recovered; managers hear of it
       await markOrdered(payload, body.draftKey, order).catch((e) => console.error('draft close:', e.message))
       // Emails: the buyer's confirmation (a card order: once it's paid) and the managers' copy
-      if (order.payment?.type !== 'card') void orderPlaced(payload, order)
+      // (or already paid: bonuses / a gift certificate covered the whole sum)
+      if (order.payment?.type !== 'card' || order.paymentStatus === 'paid') void orderPlaced(payload, order)
       void managerNewOrder(payload, order)
       // «Хочу отримувати знижки» with an email → the newsletter (Subscribers → SendPulse)
       if (body.form?.subscribe && order.customerEmail) {
@@ -80,7 +82,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         ],
         buttons: [['Відкрити замовлення', `${siteUrl()}/admin/collections/orders/${order.id}`]],
       })
-      if (order.payment?.type === 'card') {
+      if (order.payment?.type === 'card' && (order.amount ?? 0) > 0) {
         return { status: 200, body: { ok: true, order: order.orderNumber, payment: cardPayment(order, origin), redirect: thankYouPath(order) } }
       }
       return { status: 200, body: { ok: true, order: order.orderNumber, redirect: thankYouPath(order) } }

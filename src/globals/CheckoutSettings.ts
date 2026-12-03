@@ -95,6 +95,40 @@ export const CheckoutSettings: GlobalConfig = {
         },
       ],
     },
+    {
+      name: 'bonuses',
+      type: 'group',
+      label: 'Бонуси (кешбек)',
+      admin: { description: '1 бонус = 1 ₴. Нараховуються зареєстрованим покупцям, стають доступними, коли замовлення «Отримане». Скасування повертає списані й скасовує нараховані.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'enabled', type: 'checkbox', label: 'Увімкнути', defaultValue: true, admin: { width: '33%' } },
+            { name: 'percent', type: 'number', label: 'Нараховувати, % від суми', defaultValue: 3, min: 0, max: 50, admin: { width: '33%' } },
+            { name: 'maxShare', type: 'number', label: 'Можна оплатити бонусами до, %', defaultValue: 30, min: 0, max: 100, admin: { width: '34%' } },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'giftCards',
+      type: 'group',
+      label: 'Подарункові сертифікати',
+      admin: { description: 'Сторінка /gift-card. Лише передоплата карткою; код надсилається отримувачу одразу після оплати.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'enabled', type: 'checkbox', label: 'Продавати сертифікати', defaultValue: true, admin: { width: '25%' } },
+            { name: 'amounts', type: 'text', label: 'Номінали, ₴', defaultValue: '500, 1000, 2000', admin: { width: '25%' } },
+            { name: 'min', type: 'number', label: 'Своя сума від, ₴', defaultValue: 200, min: 1, admin: { width: '25%' } },
+            { name: 'max', type: 'number', label: 'до, ₴', defaultValue: 10000, min: 1, admin: { width: '25%' } },
+          ],
+        },
+        { name: 'months', type: 'number', label: 'Діє, місяців', defaultValue: 12, min: 1, max: 60 },
+      ],
+    },
     { name: 'newDays', type: 'number', label: 'Бейдж «Новинка»: днів після додавання', defaultValue: 30, min: 0, max: 365, admin: { description: '0 — лише товари з позначкою «Новинка». Після імпорту всі товари «нові» — тоді краще 0.' } },
     {
       name: 'quickCities',

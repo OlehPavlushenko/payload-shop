@@ -12,6 +12,7 @@ import { CHANNELS } from '@/lib/attribution'
 import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENTS } from '@/lib/checkout/options'
 
 import { orderTelegramHook } from '@/lib/buyerTelegram.server'
+import { orderMoneyHook } from '@/lib/orderMoney.server'
 import { SOCIAL_PROOF_TAG } from '@/lib/socialProof.server'
 import { revalidateTag } from 'next/cache'
 
@@ -82,6 +83,26 @@ const sidebar: Field[] = [
     admin: { position: 'sidebar' },
   },
 ]
+
+// A gift certificate bought on /gift-card (POST /next/gift-card): the recipient, and the code once it is paid
+// (lib/giftCards.server issueGiftCards)
+const giftField: Field = {
+  name: 'gift',
+  type: 'group',
+  label: 'Подарунковий сертифікат',
+  admin: { condition: (data) => !!data?.gift?.recipientEmail, description: 'Це покупка сертифіката: код надсилається отримувачу одразу після оплати.' },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'recipientName', type: 'text', label: 'Кому', admin: { width: '34%' } },
+        { name: 'recipientEmail', type: 'email', label: 'Email отримувача', admin: { width: '33%' } },
+        { name: 'codes', type: 'text', label: 'Код сертифіката', admin: { width: '33%', readOnly: true } },
+      ],
+    },
+    { name: 'message', type: 'textarea', label: 'Побажання' },
+  ],
+}
 
 const deliveryTab: Tab = {
   label: 'Усі дані замовлення',
@@ -200,6 +221,17 @@ const deliveryTab: Tab = {
             { name: 'bundleNote', type: 'text', label: 'Набори', admin: { width: '75%' } },
           ],
         },
+        // Bonuses and a gift certificate (lib/bonuses.server, lib/giftCards.server): what paid part of the order;
+        // «amount» is what is left to pay
+        {
+          type: 'row',
+          fields: [
+            { name: 'bonusSpent', type: 'number', label: 'Оплачено бонусами', admin: { width: '25%' } },
+            { name: 'bonusEarned', type: 'number', label: 'Бонусів нараховано', admin: { width: '25%' } },
+            { name: 'giftCardCode', type: 'text', label: 'Сертифікат', admin: { width: '25%' } },
+            { name: 'giftCard', type: 'number', label: 'Оплачено сертифікатом', admin: { width: '25%' } },
+          ],
+        },
       ],
     },
     {
@@ -292,8 +324,10 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
       defaultColumns: ['orderNumber', 'createdAt', 'contact.fullName', 'amount', 'status', 'paymentStatus', 'delivery.waybill', 'source.channel'],
     },
     endpoints: [...(Array.isArray(c.endpoints) ? c.endpoints : []), ...orderEndpoints],
-    // The subscribed buyer hears of each change in Telegram (lib/buyerTelegram.server)
-    hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), orderTelegramHook as never, refreshSocialProof as never] },
-    fields: [panel, ...fields, ...sidebar],
+    // The subscribed buyer hears of each change in Telegram (lib/buyerTelegram.server); money hooks: a paid certificate
+    // is issued, a cancelled order gives back its bonuses and certificate money, «Отримане» makes earned bonuses
+    // usable (lib/orderMoney.server)
+    hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), orderMoneyHook as never, orderTelegramHook as never, refreshSocialProof as never] },
+    fields: [panel, ...fields, giftField, ...sidebar],
   }
 }

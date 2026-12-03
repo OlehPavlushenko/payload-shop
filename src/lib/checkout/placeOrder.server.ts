@@ -2,7 +2,9 @@
 // options), prices every line again from the database (the browser's prices are never trusted), checks stock,
 // takes off the buyer's «Збери свій набір» sets (lib/bundles, recounted from the builders' rules) and «Більше —
 // вигідніше» (lib/quantityBreaks) on the units outside the sets, applies the promo code (lib/discount.server: active, dates,
-// limit, once per customer) on what is left, decides free delivery
+// limit, once per customer) on what is left, then the buyer's bonuses (logged-in buyers, up to the settings' share,
+// lib/bonuses) and a gift certificate (lib/giftCards.server: what is left on it, up to the sum) — «amount» is what is
+// left to pay (0 → paid); decides free delivery
 // (a branch or postomat from the CheckoutSettings threshold, or a free-shipping code; a courier is always paid), then
 // creates the order with the next number (from 1001) and where the buyer came from (lib/attribution), takes the quantities off stock and counts the code's use.
 // Also: orderByToken() for the thank-you page and payment routes, cardPayment() — the WayForPay form for an order.
@@ -21,6 +23,9 @@ import { paymentFields, WAYFORPAY_URL } from './wayforpay.server'
 import { verifiedBuyerByEmail } from '@/lib/linkGuestOrders.server'
 import { applyBundles, bundleNote, type BundleClaim } from '@/lib/bundles'
 import { bundleDefs } from '@/lib/bundles.server'
+import { bonusEarned, bonusMaxSpend, bonusSettingsOf } from '@/lib/bonuses'
+import { bonusBalance, recordOrderBonuses } from '@/lib/bonuses.server'
+import { spendGiftCard, usableGiftCard } from '@/lib/giftCards.server'
 
 export type OrderItemInput = { product: number; variant?: number | null; quantity: number }
 
@@ -70,7 +75,7 @@ function cleanForm(raw: Partial<CheckoutForm> | undefined): CheckoutForm {
 
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
 
-async function nextNumber(payload: Payload) {
+export async function nextNumber(payload: Payload) {
   const { docs } = await payload.find({
     collection: 'orders',
     sort: '-orderNumber',
@@ -84,7 +89,17 @@ async function nextNumber(payload: Payload) {
 
 export async function placeOrder(
   payload: Payload,
-  body: { form?: Partial<CheckoutForm>; items?: OrderItemInput[]; code?: string | null; attribution?: unknown; bundles?: unknown },
+  body: {
+    form?: Partial<CheckoutForm>
+    items?: OrderItemInput[]
+    code?: string | null
+    attribution?: unknown
+    bundles?: unknown
+    /** Pay part with the buyer's bonuses (logged in only). */
+    useBonus?: boolean
+    /** A gift certificate's code. */
+    giftCode?: string | null
+  },
   userId?: number | null,
 ): Promise<PlaceResult> {
   const form = cleanForm(body.form)
@@ -195,7 +210,28 @@ export async function placeOrder(
     freeByCode = r.freeShipping
     codeUsed = { id: d.id, code: d.code, timesUsed: d.timesUsed ?? 0 }
   }
-  const total = Math.max(0, goods - discount)
+  const afterDiscounts = Math.max(0, goods - discount)
+
+  // ── Bonuses (logged-in buyers): up to the settings' share of the goods after discounts, whole hryvnias ──
+  const bonusRules = bonusSettingsOf(settings.bonuses)
+  let bonusSpent = 0
+  if (body.useBonus && userId && bonusRules.enabled) {
+    const balance = await bonusBalance(payload, userId)
+    bonusSpent = Math.min(Math.floor(balance / 100) * 100, bonusMaxSpend(afterDiscounts, bonusRules))
+  }
+  const afterBonus = afterDiscounts - bonusSpent
+  // Earned on what is paid for goods (certificate money included), whole hryvnias; logged-in buyers only
+  const bonusEarn = userId ? bonusEarned(afterBonus, bonusRules) : 0
+
+  // ── A gift certificate: what is left on it, up to the sum ──
+  let gift: { id: number; code: string; use: number } | null = null
+  const giftCode = typeof body.giftCode === 'string' ? body.giftCode.trim() : ''
+  if (giftCode) {
+    const g = await usableGiftCard(payload, giftCode)
+    if (!g.ok) return fail(409, g.message)
+    gift = { id: g.card.id, code: g.card.code, use: Math.min(g.card.balance ?? 0, afterBonus) }
+  }
+  const total = afterBonus - (gift?.use ?? 0)
   const free = form.method !== 'courier' && (freeByCode || isFreeDelivery(goods, freeShippingKop(settings.freeShippingFrom), false))
 
   // ── The order (a unique number: on a clash with a parallel order, the next one) ──
@@ -216,7 +252,8 @@ export async function placeOrder(
           status: 'processing',
           amount: total,
           currency: 'UAH',
-          paymentStatus: form.payment === 'cod' ? 'cod' : 'pending',
+          // Nothing left to pay (bonuses / a certificate covered it): paid already
+          paymentStatus: total === 0 ? 'paid' : form.payment === 'cod' ? 'cod' : 'pending',
           contact: { fullName: form.fullName, phone: form.phone, dontCall: form.dontCall, comment: form.comment },
           delivery: {
             carrier: form.carrier,
@@ -233,7 +270,18 @@ export async function placeOrder(
             free,
           },
           payment: { type: form.payment },
-          totals: { subtotal, volumeDiscount: volume, discountCode: codeUsed?.code ?? '', discount, bundleDiscount: bundle, bundleNote: bundleNote(sets.groups) },
+          totals: {
+            subtotal,
+            volumeDiscount: volume,
+            discountCode: codeUsed?.code ?? '',
+            discount,
+            bundleDiscount: bundle,
+            bundleNote: bundleNote(sets.groups),
+            bonusSpent,
+            bonusEarned: bonusEarn,
+            giftCardCode: gift?.code ?? '',
+            giftCard: gift?.use ?? 0,
+          },
           source: sourceOf(body.attribution),
           lines,
         },
@@ -254,6 +302,25 @@ export async function placeOrder(
     await payload
       .update({ collection: 'discounts', id: codeUsed.id, data: { timesUsed: codeUsed.timesUsed + 1 }, overrideAccess: true })
       .catch((e) => payload.logger.error(`discount use ${codeUsed.code}: ${(e as Error).message}`))
+  }
+  // Bonuses and certificate money, once the order exists (a cancellation gives them back: lib/orderMoney.server)
+  if (userId && (bonusSpent || bonusEarn)) {
+    await recordOrderBonuses(payload, userId, order.orderNumber!, bonusSpent, bonusEarn).catch((e) =>
+      payload.logger.error(`bonuses №${order!.orderNumber}: ${(e as Error).message}`),
+    )
+  }
+  if (gift?.use) {
+    const taken = await spendGiftCard(payload, gift.id, order.orderNumber!, gift.use)
+    // Someone else used the money a moment ago: the order asks for the difference
+    if (taken < gift.use) {
+      order = await payload.update({
+        collection: 'orders',
+        id: order.id,
+        overrideAccess: true,
+        context: { moneySkip: true },
+        data: { amount: total + gift.use - taken, totals: { ...order.totals, giftCard: taken }, paymentStatus: form.payment === 'cod' ? 'cod' : 'pending' },
+      })
+    }
   }
   return { ok: true, order }
 }
@@ -280,9 +347,9 @@ export const thankYouPath = (o: Pick<Order, 'orderNumber' | 'accessToken'>) =>
 export function cardPayment(order: Order, origin: string) {
   const lines = (order.lines ?? []) as OrderLine[]
   const total = (order.amount ?? 0) / 100
-  const discounted = (order.totals?.discount ?? 0) > 0
-  // With a discount the lines don't add up to the total: one line for the whole order then
-  const products = discounted
+  const linesSum = lines.reduce((s, l) => s + l.price * l.quantity, 0)
+  // With any discount, bonuses or a certificate the lines don't add up to the sum: one line for the whole order then
+  const products = linesSum !== (order.amount ?? 0)
     ? [{ name: `Замовлення №${order.orderNumber}`, price: total, count: 1 }]
     : lines.map((l) => ({ name: (l.options ? `${l.title} (${l.options})` : l.title).slice(0, 120), price: l.price / 100, count: l.quantity }))
   const [firstName, ...rest] = (order.contact?.fullName ?? '').split(' ')

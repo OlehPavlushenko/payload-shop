@@ -278,14 +278,34 @@ export const OrderPanel: React.FC = () => {
                   <dd className="is-minus">−{uah(t.discount)}</dd>
                 </div>
               )}
+              {(t.bonusSpent ?? 0) > 0 && (
+                <div>
+                  <dt>Оплачено бонусами</dt>
+                  <dd className="is-minus">−{uah(t.bonusSpent)}</dd>
+                </div>
+              )}
+              {(t.giftCard ?? 0) > 0 && (
+                <div>
+                  <dt>
+                    Сертифікат <code>{t.giftCardCode}</code>
+                  </dt>
+                  <dd className="is-minus">−{uah(t.giftCard)}</dd>
+                </div>
+              )}
               <div>
                 <dt>Доставка</dt>
                 <dd>{d?.free ? 'безкоштовно (платить магазин)' : 'за тарифом перевізника'}</dd>
               </div>
               <div className="op-sum__total">
-                <dt>Разом</dt>
+                <dt>{(t.bonusSpent ?? 0) + (t.giftCard ?? 0) > 0 ? 'До оплати' : 'Разом'}</dt>
                 <dd>{uah(order.amount)}</dd>
               </div>
+              {(t.bonusEarned ?? 0) > 0 && (
+                <div>
+                  <dt>Бонусів покупцю</dt>
+                  <dd>+{uah(t.bonusEarned)}</dd>
+                </div>
+              )}
             </dl>
           </section>
 

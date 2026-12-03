@@ -4,6 +4,7 @@
 // (re-reads itself), or a declined card with «Спробувати ще раз» / «Оплачу при отриманні». Below: the order's
 // lines (as ordered), totals, delivery, recipient and payment, then «Вам також сподобається» (bestsellers).
 // Between them: «Статус у Telegram» and «Фіскальний чек» (components/checkout/OrderUpdates) — for buyers without email.
+// A gift certificate purchase says where the code went instead of the delivery words.
 // Uses the Payload Local API, lib/checkout, CheckoutSettings global, OrderActions, ProductList block, formatUAH.
 import configPromise from '@payload-config'
 import { Check, Clock, X } from 'lucide-react'
@@ -67,6 +68,14 @@ export default async function ThankYou({ searchParams }: Props) {
     failed: { icon: 'fail', title: 'Оплата не пройшла', text: 'Замовлення збережене. Спробуйте оплатити ще раз або оберіть оплату при отриманні.' },
     cancelled: { icon: 'fail', title: 'Замовлення скасовано', text: 'Якщо це помилка — напишіть нам.' },
   }[state]
+  // A gift certificate purchase: where the code went (it is issued once the payment arrives)
+  const gift = order.gift?.recipientEmail ? order.gift : null
+  if (gift && state === 'paid') {
+    Object.assign(head, {
+      title: 'Дякуємо! Сертифікат надіслано',
+      text: gift.codes ? `Код ${gift.codes} уже на ${gift.recipientEmail}.` : `Надсилаємо сертифікат на ${gift.recipientEmail}.`,
+    })
+  }
 
   // The receipt: ready (Checkbox made it), being made (just paid by card), or the carrier's (cash on delivery)
   const fiscal = checkboxConfigured()
@@ -79,7 +88,9 @@ export default async function ThankYou({ searchParams }: Props) {
         : null
   const telegramUrl = state === 'cancelled' ? null : await buyerTelegramLink(order)
 
-  const call = order.contact?.dontCall
+  const call = gift
+    ? ''
+    : order.contact?.dontCall
     ? 'Не телефонуватимемо — надішлемо номер ТТН, коли відправимо.'
     : 'Менеджер зателефонує, щоб підтвердити замовлення.'
 

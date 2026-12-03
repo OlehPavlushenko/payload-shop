@@ -72,11 +72,14 @@ async function ensureShift() {
   return shift
 }
 
-/** The receipt body for an order: lines with their share of the discounts, one cashless payment of the total. */
+/** The receipt body for an order: lines with their share of the discounts (bonuses count as a discount), the
+ * cashless payment of what was paid, and the gift certificate's part as its own payment (the certificate was a
+ * prepayment: its sale got no receipt, its use is fiscalised here). */
 export function receiptPayload(order: Order) {
   const lines = (order.lines ?? []) as OrderLine[]
   const gross = lines.reduce((s, l) => s + l.price * l.quantity, 0)
-  const total = order.amount ?? 0
+  const gift = order.totals?.giftCard ?? 0
+  const total = (order.amount ?? 0) + gift
   let left = Math.max(0, gross - total)
   const goods = lines.map((l, i) => {
     const sum = l.price * l.quantity
@@ -93,7 +96,10 @@ export function receiptPayload(order: Order) {
     id: randomUUID(),
     header: `Замовлення №${order.orderNumber}`,
     goods,
-    payments: [{ type: 'CASHLESS', value: total, label: order.payment?.type === 'card' ? 'Картка (WayForPay)' : 'Безготівкова оплата' }],
+    payments: [
+      ...((order.amount ?? 0) > 0 ? [{ type: 'CASHLESS', value: order.amount ?? 0, label: order.payment?.type === 'card' ? 'Картка (WayForPay)' : 'Безготівкова оплата' }] : []),
+      ...(gift > 0 ? [{ type: 'CASHLESS', value: gift, label: `Подарунковий сертифікат ${order.totals?.giftCardCode ?? ''}`.trim() }] : []),
+    ],
     ...(order.customerEmail ? { delivery: { emails: [order.customerEmail] } } : {}),
   }
 }

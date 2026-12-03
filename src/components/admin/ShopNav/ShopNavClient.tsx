@@ -49,6 +49,7 @@ const sections = (c: Counts): Section[] => [
       { href: '/admin/customers', label: 'Покупці' },
       { href: `${C}/subscribers`, label: 'Підписники' },
       { href: `${C}/form-submissions`, label: 'Повідомлення з сайту' },
+      { href: `${C}/bonus-entries`, label: 'Бонуси' },
     ],
   },
   {
@@ -57,6 +58,7 @@ const sections = (c: Counts): Section[] => [
     icon: Megaphone,
     subs: [
       { href: `${C}/discounts`, label: 'Знижки й промокоди' },
+      { href: `${C}/gift-cards`, label: 'Подарункові сертифікати' },
       { href: `${G}/promo`, label: 'Попапи, колесо, пошук' },
       { href: `${G}/quiz`, label: 'Підбір за 30 секунд' },
       { href: `${G}/bundles`, label: 'Набори-конструктори' },
