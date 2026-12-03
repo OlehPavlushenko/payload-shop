@@ -2,12 +2,15 @@
 // rounded panel standing off the screen edges. Header: «Кошик (N)» and the free-shipping progress. Body
 // (scrolls): lines (photo with «−N%» on sale, title, options, remove, quantity stepper, line price with the
 // old price crossed out) and the upsell slider «Вам також сподобається». Footer on the tinted surface:
-// the promo code (components/Discount: field, «Знижка за кодом», total after it), the «Збери свій набір» sets
-// (lib/bundles), a soft red «Ви економите N ₴» pill (sale prices + sets + «Більше — вигідніше» + the code),
+// the promo code (components/Discount), the discount rows, a soft red «Ви економите N ₴» pill (sale prices + all
+// discounts). The discounts come from the engine (useCartPricing → POST /next/cart/price, the same as the order):
+// each line shows its own discounts («2+1 на зубні пасти −209 ₴») and its price after them, a gift is a line of its
+// own (GiftLine, 1 ₴), hints («Ще 120 ₴ — і шейкер у подарунок») sit under the lines (CartHints); until the first
+// answer the sets and «Більше — вигідніше» are counted here (lib/bundles, lib/quantityBreaks),
 // «Отримаєте завтра…» (DeliveryEstimate), the delivery note, «Оформити — <total>» and «Продовжити покупки».
 // On desktop a «Рекомендуємо» panel stands to the left of the drawer (CartRecommend).
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
-// FreeShipping for the checkout page's order summary.
+// FreeShipping, GiftLine, CartHints and discountRowsOf for the checkout page's order summary.
 // Opens from the header button or CART_OPEN_EVENT (after «У кошик»); on /checkout its button is «Продовжити
 // оформлення» (closes it). While open, «Додано до кошика» stays away (setDrawerOpen). Uses the ecommerce plugin's useCart,
 // ui/sheet, next/image, formatUAH, lib/sale, the shop's free-delivery threshold (useFreeShipping), useCompareAtPrices and CartUpsell.
@@ -30,7 +33,7 @@ import { discountPercent, saleCompareAt } from '@/lib/sale'
 import { tiersFor, volumeDiscount } from '@/lib/quantityBreaks'
 import { useFreeShipping, useShopVolume } from '@/providers/ShopSettings'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { ShoppingBag, Truck } from 'lucide-react'
+import { Gift, ShoppingBag, Sparkles, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -46,7 +49,8 @@ import { OpenCartButton } from './OpenCart'
 import { useCompareAtPrices } from './useCartExtras'
 import { useBundleDiscount } from '@/components/bundles/useBundles'
 import { PromoCodeField } from '@/components/Discount/PromoCodeField'
-import { useDiscount } from '@/components/Discount/useDiscount'
+import { useCartPricing } from '@/components/Discount/useCartPricing'
+import type { CartPrice } from '@/lib/discounts/cartPricing'
 import { DeliveryEstimate } from '@/components/product/DeliveryEstimate'
 
 const idOf = (v: unknown) =>
@@ -78,12 +82,14 @@ export function CartModal() {
     volume,
     bundle,
     bundleGroups,
+    bundleClaims,
   } = useCartLines(cart)
-  // Goods after the sets and «Більше — вигідніше»: what the promo code and free delivery count from
-  const goods = subtotal - bundle - volume
-  const promo = useDiscount(goods)
-  const total = Math.max(0, goods - promo.discount)
-  const allSavings = savings + bundle + volume + (promo.result?.valid ? promo.discount : 0)
+  // The engine's prices (the same as the order); until its first answer, the sets and volume counted here
+  const pricing = useCartPricing({ items: pricingItems(lines), bundles: bundleClaims })
+  const p = pricing.priced
+  const total = p ? p.goods : Math.max(0, subtotal - bundle - volume)
+  const allSavings = savings + (p ? p.discountTotal : bundle + volume)
+  const rows = discountRowsOf(p, bundleGroups, volume)
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
@@ -108,7 +114,9 @@ export function CartModal() {
             <SheetDescription className="sr-only">
               Товари в кошику: кількість, ціна і перехід до оформлення замовлення.
             </SheetDescription>
-            {items.length > 0 && <FreeShipping freeByCode={promo.freeShipping} subtotal={goods} />}
+            {items.length > 0 && (
+              <FreeShipping freeByCode={!!p?.freeShipping} subtotal={total} threshold={p ? p.freeShippingFrom : undefined} />
+            )}
           </SheetHeader>
 
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5">
@@ -123,10 +131,12 @@ export function CartModal() {
             ) : (
               <ul aria-label="Товари в кошику" className="border-t border-border">
                 {lines.map((line, i) => (
-                  <CartLine key={line.item.id ?? i} {...line} />
+                  <CartLine key={line.item.id ?? i} {...line} priced={p?.lines[i]} />
                 ))}
+                {p?.gifts.map((g) => <GiftLine gift={g} key={`gift-${g.product}-${g.variant ?? 0}`} />)}
               </ul>
             )}
+            {items.length > 0 && <CartHints hints={p?.hints ?? []} />}
             <div className="border-t border-border">
               <CartUpsell inCartIDs={productIDs} />
             </div>
@@ -134,35 +144,14 @@ export function CartModal() {
 
           {items.length > 0 && (
             <div className="bg-muted px-5 pt-3 pb-5">
-              <PromoCodeField className="mb-2" state={promo} />
-              {bundleGroups.map((g) => (
-                <div
-                  className="mb-1 flex items-baseline justify-between gap-3 text-sm"
-                  key={g.slug + g.count}
-                >
-                  <span className="text-muted-foreground">
-                    {g.title}: {g.count} шт. −{g.percent}%
-                  </span>
-                  <span className="font-semibold text-sale tabular-nums">
-                    −{formatUAH(g.discount)}
-                  </span>
+              <PromoCodeField className="mb-2" notes={p?.notes} state={pricing} />
+              {rows.map((r) => (
+                <div className="mb-1 flex items-baseline justify-between gap-3 text-sm" key={r.id}>
+                  <span className="text-muted-foreground">{r.label}</span>
+                  <span className="font-semibold text-sale tabular-nums">−{formatUAH(r.amount)}</span>
                 </div>
               ))}
-              {volume > 0 && (
-                <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-                  <span className="text-muted-foreground">Більше — вигідніше</span>
-                  <span className="font-semibold text-sale tabular-nums">−{formatUAH(volume)}</span>
-                </div>
-              )}
-              {promo.discount > 0 && promo.result?.valid && (
-                <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-                  <span className="text-muted-foreground">Знижка за кодом {promo.result.code}</span>
-                  <span className="font-semibold text-sale tabular-nums">
-                    −{formatUAH(promo.discount)}
-                  </span>
-                </div>
-              )}
-              {/* Everything the buyer saves: sale prices, the sets, «Більше — вигідніше» and the code */}
+              {/* Everything the buyer saves: sale prices and every discount */}
               {allSavings > 0 && (
                 <p className="mb-2 rounded-full bg-sale/10 px-3 py-1.5 text-sm font-semibold text-sale tabular-nums">
                   Ви економите {formatUAH(allSavings)}
@@ -270,14 +259,86 @@ export function useCartLines(cart: Cart | undefined) {
   }
 }
 
+/** The cart lines as the pricing endpoint takes them. */
+export function pricingItems(lines: { product: Product; variant: Variant | null; item: CartItem }[]) {
+  return lines.map((l) => ({ product: l.product.id, variant: l.variant?.id ?? null, quantity: l.item.quantity || 0 }))
+}
+
+type BundleGroupRow = { slug: string; title: string; count: number; percent: number; discount: number }
+
+/** The discount rows of the summary: the engine's (a set shown per group as the builder counts it), or before its
+ * first answer the sets and «Більше — вигідніше» counted in the browser. */
+export function discountRowsOf(p: CartPrice | null, groups: BundleGroupRow[], volume: number) {
+  const setRows = groups.map((g) => ({ id: `set-${g.slug}-${g.count}`, label: `${g.title}: ${g.count} шт. −${g.percent}%`, amount: g.discount }))
+  if (!p) return [...setRows, ...(volume > 0 ? [{ id: 'volume', label: 'Більше — вигідніше', amount: volume }] : [])]
+  return p.rows.flatMap((r) => {
+    if (r.id === 'bundle' && setRows.length && setRows.reduce((s, x) => s + x.amount, 0) === r.amount) return setRows
+    return [{ id: r.id, label: r.label, amount: r.amount }]
+  })
+}
+
+/** «Ще 120 ₴ — і шейкер у подарунок»: what the buyer can still get, from the engine. Under the lines (they scroll). */
+export function CartHints({ hints }: { hints: string[] }) {
+  if (!hints.length) return null
+  return (
+    <ul aria-live="polite" className="mb-4 flex flex-col gap-1.5">
+      {hints.map((h) => (
+        <li className="flex items-start gap-2 rounded-[10px] bg-primary/8 px-3 py-2 text-sm text-heading" key={h}>
+          <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
+          <span>{h}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** A gift line from a «Подарунок» discount: photo, title, options, «Подарунок», 1 ₴ with the price crossed out. */
+export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
+  const href = gift.slug ? `/products/${gift.slug}${gift.variant ? `?variant=${gift.variant}` : ''}` : undefined
+  return (
+    <li className="flex gap-4 border-b border-border py-4 last:border-b-0">
+      <div className="relative size-20 shrink-0 overflow-hidden rounded-[10px] bg-secondary">
+        {gift.image && <Image alt="" className="object-cover" fill sizes="80px" src={gift.image} />}
+        <span className="absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <Gift aria-hidden className="size-3.5" />
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {href ? (
+          <Link className="line-clamp-2 text-[15px] leading-snug font-medium text-heading hover:text-primary" href={href}>
+            {gift.title}
+          </Link>
+        ) : (
+          <p className="line-clamp-2 text-[15px] leading-snug font-medium text-heading">{gift.title}</p>
+        )}
+        {gift.options && <p className="mt-0.5 text-xs text-muted-foreground">{gift.options}</p>}
+        <div className="mt-auto flex items-center justify-between gap-3 pt-2">
+          <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Подарунок</span>
+          <span className="flex flex-col items-end leading-tight tabular-nums">
+            <span className="text-[15px] font-semibold text-sale">{formatUAH(gift.total)}</span>
+            <s className="text-xs text-muted-foreground">
+              <span className="sr-only">Звичайна ціна </span>
+              {formatUAH(gift.price)}
+            </s>
+          </span>
+        </div>
+      </div>
+    </li>
+  )
+}
+
 export function FreeShipping({
   subtotal,
   freeByCode = false,
+  threshold: own,
 }: {
   subtotal: number
   freeByCode?: boolean
+  /** The engine's lowest reachable threshold (a free-shipping discount may be lower than the shop's). */
+  threshold?: number
 }) {
-  const threshold = useFreeShipping()
+  const shop = useFreeShipping()
+  const threshold = own && own > 0 ? own : shop
   // No free delivery in the shop (0) and no free-shipping code: no bar
   if (!threshold && !freeByCode) return null
   // A free-shipping code (SPINSHIP) fills the bar like reaching the threshold.
@@ -322,9 +383,11 @@ export type LineProps = {
   variant: Variant | null
   price: number
   old: number | null
+  /** This line as the engine priced it: its own discounts and the line after them. */
+  priced?: CartPrice['lines'][number]
 }
 
-export function CartLine({ item, product, variant, price, old }: LineProps) {
+export function CartLine({ item, product, variant, price, old, priced }: LineProps) {
   const media = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : undefined)
 
   // The variant's own photo (gallery item tied to one of its options), else the first photo.
@@ -343,6 +406,10 @@ export function CartLine({ item, product, variant, price, old }: LineProps) {
     .join(' / ')
   const href = `/products/${product.slug}${variant ? `?variant=${variant.id}` : ''}`
   const percent = discountPercent(price, old)
+  const discounts = priced?.discounts ?? []
+  // After the line's own discounts; crossed out: the old price, or the price when only a discount lowers it
+  const lineTotal = discounts.length ? priced!.total : price * item.quantity
+  const crossed = old ? old * item.quantity : discounts.length ? price * item.quantity : null
 
   return (
     <li className="flex gap-4 border-b border-border py-4 last:border-b-0">
@@ -374,6 +441,11 @@ export function CartLine({ item, product, variant, price, old }: LineProps) {
               {product.title}
             </Link>
             {options && <p className="mt-0.5 text-xs text-muted-foreground">{options}</p>}
+            {discounts.map((d) => (
+              <p className="mt-0.5 text-xs font-medium text-sale" key={d.id}>
+                {d.title} · −{formatUAH(d.amount)}
+              </p>
+            ))}
           </div>
           <DeleteItemButton className="-mt-1 -mr-2" item={item} />
         </div>
@@ -393,17 +465,17 @@ export function CartLine({ item, product, variant, price, old }: LineProps) {
           <span className="flex flex-col items-end leading-tight tabular-nums">
             <span
               className={
-                old
+                crossed
                   ? 'text-[15px] font-semibold text-sale'
                   : 'text-[15px] font-semibold text-heading'
               }
             >
-              {formatUAH(price * item.quantity)}
+              {formatUAH(lineTotal)}
             </span>
-            {old && (
+            {crossed && (
               <s className="text-xs text-muted-foreground">
                 <span className="sr-only">Звичайна ціна </span>
-                {formatUAH(old * item.quantity)}
+                {formatUAH(crossed)}
               </s>
             )}
           </span>

@@ -2,7 +2,8 @@
 // layout): the free-delivery threshold in kopecks (0 = no free delivery), the shop's quantity-break tiers, the
 // dispatch schedule (useDelivery, lib/deliveryEstimate), «Оплата частинами» (useInstallments) and the «Новинка»
 // days (useNewDays), the bonus rules (useBonusRules, lib/bonuses), how variants look (useVariantDisplay: swatches as
-// colour or photo, the card button for products with variants); useFreeShipping() / useShopVolume() read the first two. Also
+// colour or photo, the card button for products with variants), the promo badges of automatic discounts
+// (usePromoBadge, lib/discounts/promoBadges); useFreeShipping() / useShopVolume() read the first two. Also
 // remembers where the visitor came from on every page load (lib/attribution rememberVisit), for the order's
 // channel, and counts the visit (lib/analytics). Client component; no other imports.
 'use client'
@@ -12,6 +13,7 @@ import React, { createContext, useContext, useEffect } from 'react'
 import { track } from '@/lib/analytics'
 import { rememberVisit } from '@/lib/attribution'
 import type { BonusSettings } from '@/lib/bonuses'
+import { badgeFor, type PromoBadge } from '@/lib/discounts/promoBadges'
 import type { ShopVolume } from '@/lib/quantityBreaks'
 import type { DeliverySettings } from '@/lib/deliveryEstimate'
 import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
@@ -27,6 +29,7 @@ type Settings = {
   newDays?: number | null
   bonuses?: BonusSettings | null
   variantDisplay?: VariantDisplay | null
+  promoBadges?: PromoBadge[] | null
 }
 const Ctx = createContext<Settings>({ freeShipping: FREE_SHIPPING_THRESHOLD })
 
@@ -37,6 +40,10 @@ export function ShopSettingsProvider({ children, ...settings }: Settings & { chi
   }, [])
   return <Ctx.Provider value={settings}>{children}</Ctx.Provider>
 }
+
+/** The automatic discount's badge for a product («−10%» on the card, «−10% на Biox до неділі» on its page), or null. */
+export const usePromoBadge = (product: { id: number; categories?: unknown; onSale?: boolean }) =>
+  badgeFor(useContext(Ctx).promoBadges, product)
 
 /** Kopecks from which a branch / postomat delivery is free; 0 = never. */
 export const useFreeShipping = () => useContext(Ctx).freeShipping

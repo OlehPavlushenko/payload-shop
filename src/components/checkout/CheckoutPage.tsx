@@ -9,7 +9,9 @@
 // The cart and the used promo code are cleared once the order exists. The form and cart are also kept as an
 // unfinished checkout for the manager (useCheckoutDraft: autosave, the resume link), and «Передзвоніть мені»
 // (CallbackDialog) sits under the button. Uses the ecommerce plugin's useCart,
-// Cart/CartModal (useCartLines, CartLine, FreeShipping), Discount (useDiscount, PromoCodeField), useAuth,
+// Cart/CartModal (useCartLines, CartLine, GiftLine, CartHints, FreeShipping), Discount (useCartPricing — the
+// discounts engine through POST /next/cart/price, with the buyer's email / phone once typed for «first order»
+// discounts; PromoCodeField), useAuth,
 // lib/checkout/options, Lookup, ui/input, ui/button, Footer/PaymentIcons, formatUAH.
 'use client'
 
@@ -19,9 +21,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import { CartLine, FreeShipping, useCartLines } from '@/components/Cart/CartModal'
+import { CartHints, CartLine, discountRowsOf, FreeShipping, GiftLine, pricingItems, useCartLines } from '@/components/Cart/CartModal'
 import { PromoCodeField } from '@/components/Discount/PromoCodeField'
-import { useDiscount } from '@/components/Discount/useDiscount'
+import { useCartPricing } from '@/components/Discount/useCartPricing'
 import { PaymentIcons } from '@/components/Footer/PaymentIcons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -29,9 +31,7 @@ import { formatUAH } from '@/lib/currency'
 import { saveDiscountCode } from '@/lib/discount'
 import { postToPayment } from '@/lib/checkout/postToPayment'
 import { track } from '@/lib/analytics'
-import { isFreeDelivery } from '@/lib/shipping'
 import { readAttribution } from '@/lib/attribution'
-import { useFreeShipping } from '@/providers/ShopSettings'
 import {
   CARRIERS,
   checkForm,
@@ -87,15 +87,22 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const { cart: rawCart, clearCart, isLoading, addItem } = useCart()
   const cart = rawCart as Cart | undefined
   const { items, lines, totalQuantity, subtotal, savings, volume, bundle, bundleGroups, bundleClaims } = useCartLines(cart)
-  // Goods after the «Збери свій набір» sets and «Більше — вигідніше»
-  const goods = subtotal - bundle - volume
-  const promo = useDiscount(goods)
 
   const [form, setForm] = useState<CheckoutForm>(() => ({
     ...EMPTY_FORM,
     carrier: settings.carriers[0] ?? 'np',
     payment: settings.payments[0] ?? 'cod',
   }))
+  // The engine's prices (as the order will count them); the contacts once they look complete
+  const pricing = useCartPricing({
+    items: pricingItems(lines),
+    bundles: bundleClaims,
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) ? form.email.trim() : undefined,
+    phone: form.phone.replace(/\D/g, '').length >= 12 ? form.phone : undefined,
+  })
+  const p = pricing.priced
+  // Goods after every discount (before the engine answers: the sets and «Більше — вигідніше» counted here)
+  const goods = p ? p.goods : Math.max(0, subtotal - bundle - volume)
   const [errors, setErrors] = useState<FormErrors>({})
   const [tried, setTried] = useState(false)
   const [terms, setTerms] = useState(true)
@@ -209,11 +216,11 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   )
 
   // ── Totals ──
-  const discount = promo.discount
-  const total = Math.max(0, goods - discount)
-  const freeFrom = useFreeShipping()
-  const free = form.method !== 'courier' && (promo.freeShipping || isFreeDelivery(goods, freeFrom, false))
-  const codeToSend = promo.result?.valid ? promo.result.code : null
+  const total = goods
+  const free = form.method !== 'courier' && !!p?.freeShipping
+  // The code goes with the order only when it applies or lost to a better discount (else the server refuses it)
+  const codeToSend = pricing.status && (pricing.status.ok || pricing.status.info) ? pricing.status.code : null
+  const rows = discountRowsOf(p, bundleGroups, volume)
   // Bonuses and a gift certificate pay part of it (./MoneyFields; the server recounts)
   const money = useMoney(total)
 
@@ -619,33 +626,25 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                 </h2>
                 <ul aria-label="Товари" className="-my-2 max-h-[38vh] overflow-x-hidden overflow-y-auto pr-3">
                   {lines.map((line, i) => (
-                    <CartLine key={line.item.id ?? i} {...line} />
+                    <CartLine key={line.item.id ?? i} {...line} priced={p?.lines[i]} />
                   ))}
+                  {p?.gifts.map((g) => <GiftLine gift={g} key={`gift-${g.product}-${g.variant ?? 0}`} />)}
                 </ul>
                 <div className="rounded-xl bg-muted p-3.5">
-                  <FreeShipping freeByCode={promo.freeShipping} subtotal={goods} />
+                  <FreeShipping freeByCode={!!p?.freeShipping} subtotal={goods} threshold={p ? p.freeShippingFrom : undefined} />
                 </div>
-                <PromoCodeField state={promo} />
+                <CartHints hints={p?.hints ?? []} />
+                <PromoCodeField notes={p?.notes} state={pricing} />
                 <GiftCardField state={money} />
                 <BonusToggle state={money} total={total} />
                 <dl className="flex flex-col gap-2 text-sm">
-                  <Row label="Товари">{formatUAH(subtotal)}</Row>
+                  <Row label="Товари">{formatUAH(p ? p.subtotal : subtotal)}</Row>
                   {savings > 0 && <Row label="Ви економите на акціях" tone="sale">{formatUAH(savings)}</Row>}
-                  {bundleGroups.map((g) => (
-                    <Row key={g.slug + g.count} label={`${g.title}: ${g.count} шт. −${g.percent}%`} tone="sale">
-                      −{formatUAH(g.discount)}
+                  {rows.map((r) => (
+                    <Row key={r.id} label={r.label} tone="sale">
+                      −{formatUAH(r.amount)}
                     </Row>
                   ))}
-                  {volume > 0 && (
-                    <Row label="Більше — вигідніше" tone="sale">
-                      −{formatUAH(volume)}
-                    </Row>
-                  )}
-                  {discount > 0 && promo.result?.valid && (
-                    <Row label={`Знижка за кодом ${promo.result.code}`} tone="sale">
-                      −{formatUAH(discount)}
-                    </Row>
-                  )}
                   {money.bonusUse > 0 && (
                     <Row label="Оплачено бонусами" tone="sale">
                       −{formatUAH(money.bonusUse)}

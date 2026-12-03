@@ -1,5 +1,6 @@
 // Root storefront layout: html shell (lang uk), fonts (Inter, Archivo via next/font), theme init, providers (and the
-// shop settings from the CheckoutSettings global: free-delivery threshold), admin bar, header, footer
+// shop settings from the CheckoutSettings global: free-delivery threshold; the promo badges of automatic discounts,
+// lib/discounts/promoBadges.server), admin bar, header, footer
 // and the overlays (promo popup, spin wheel, cookie banner: components/Promo). Default metadata: lib/seo.
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
@@ -13,6 +14,7 @@ import { FloatingContact } from '@/components/FloatingContact'
 import { SocialProofProvider } from '@/components/social/SocialProof'
 import { CompareBar } from '@/components/compare/CompareBar'
 import { getSocialProof } from '@/lib/socialProof.server'
+import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
 import { Providers } from '@/providers'
 import { ShopSettingsProvider } from '@/providers/ShopSettings'
 import { freeShippingKop } from '@/lib/shipping'
@@ -55,6 +57,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const settings = await getCachedGlobal('checkout-settings', 0)()
   // «Купили N разів за тиждень» from real orders, for every card on the page
   const proof = await getSocialProof()
+  // «−10%», «2+1» on cards and «−10% на Biox до неділі» on product pages
+  const promoBadges = await getPromoBadges()
   return (
     <html
       className={[sans.variable, heading.variable].join(' ')}
@@ -91,6 +95,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               cardButton: settings.variantDisplay?.cardButton === 'page' ? 'page' : 'quick',
             }}
             volume={settings.volumeDefault}
+            promoBadges={promoBadges}
           >
           <SocialProofProvider data={proof}>
           <AdminBar />

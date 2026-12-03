@@ -1,4 +1,5 @@
-// Product page buy box: price (with the old price and «−N%» on sale) and «+N бонусів» beside it (BonusLine),
+// Product page buy box: price (with the old price and «−N%» on sale) and «+N бонусів» beside it (BonusLine), the
+// automatic discount on this product under it («−10% на Biox до неділі», usePromoBadge),
 // «Оплата частинами» (Installments), option pills, «Більше — вигідніше» tiles
 // (QuantityBreaks: they set the quantity), stock line, quantity +
 // «У кошик» + the wishlist heart, «Отримаєте завтра…» (DeliveryEstimate) or, out of stock, «Повідомити в Telegram» (WatchTelegram), «Стежити
@@ -15,9 +16,9 @@ import { AddToCart, useCartRoom } from '@/components/Cart/AddToCart'
 import { WishlistButton } from '@/components/Wishlist'
 import { formatUAH } from '@/lib/currency'
 import { tiersFor } from '@/lib/quantityBreaks'
-import { useFreeShipping, useShopVolume } from '@/providers/ShopSettings'
+import { useFreeShipping, usePromoBadge, useShopVolume } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
-import { ArrowUp, Gift, ShieldCheck, Truck } from 'lucide-react'
+import { ArrowUp, Gift, ShieldCheck, Tag, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
@@ -42,6 +43,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
   const { room, inventory } = useCartRoom(product)
   const freeFrom = useFreeShipping()
   const breaks = tiersFor(product, useShopVolume())
+  const promo = usePromoBadge({ id: product.id, categories: product.categories, onSale: !!compareAt && compareAt > (price ?? 0) })
   const [quantity, setQuantity] = useState(1)
   const buyRef = useRef<HTMLDivElement>(null)
   const [buyVisible, setBuyVisible] = useState(true)
@@ -66,6 +68,15 @@ export function ProductBuyBox({ product }: { product: Product }) {
         <PriceTag badge compareAt={compareAt} price={price} size="lg" />
         <BonusLine price={price} />
       </div>
+
+      {promo && (
+        <p className="-mt-3 flex items-center gap-2 text-sm font-semibold text-sale">
+          <span className="flex size-6 items-center justify-center rounded-full bg-sale/10">
+            <Tag aria-hidden className="size-3.5" />
+          </span>
+          {promo.text}
+        </p>
+      )}
 
       <Installments price={price} />
 

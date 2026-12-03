@@ -7,6 +7,8 @@
 // (lib/discounts/engine) picks the best set for the buyer; the checkout (lib/checkout/placeOrder) re-checks
 // everything and counts usage (timesUsed). For an automatic discount the code is just its internal name.
 // Shoppers can't list discounts; POST /api/discounts/validate stays for old clients. Imported from Shopify.
+import { revalidateTag } from 'next/cache'
+import { PROMO_BADGES_TAG } from '@/lib/discounts/promoBadges.server'
 import { amountField } from '@payloadcms/plugin-ecommerce'
 import type { CollectionConfig, Endpoint } from 'payload'
 
@@ -70,6 +72,15 @@ function cartItems(raw: unknown): CartLineIn[] {
     .map((x) => ({ product: x.product as number, variant: Number.isInteger(x.variant) ? (x.variant as number) : null, quantity: Math.min(99, x.quantity as number) }))
 }
 
+function dropBadges({ req }: { req: { context: Record<string, unknown> } }) {
+  if (req.context.disableRevalidate) return
+  try {
+    revalidateTag(PROMO_BADGES_TAG, { expire: 0 })
+  } catch {
+    // a script: no Next cache here
+  }
+}
+
 export const Discounts: CollectionConfig = {
   slug: 'discounts',
   labels: { singular: 'Знижка', plural: 'Знижки' },
@@ -85,6 +96,11 @@ export const Discounts: CollectionConfig = {
     defaultColumns: ['code', 'title', 'trigger', 'type', 'active', 'timesUsed'],
   },
   endpoints: [validate],
+  hooks: {
+    // The storefront's promo badges (lib/discounts/promoBadges.server) follow the change; outside Next: skipped
+    afterChange: [dropBadges],
+    afterDelete: [dropBadges],
+  },
   fields: [
     {
       type: 'row',

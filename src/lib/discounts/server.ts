@@ -205,7 +205,7 @@ export type CartPricing = {
   errors: string[]
   result: EngineResult
   /** The entered code: applied, refused before the engine (text), or the engine's verdict. */
-  code: { code: string; ok: boolean; info?: boolean; message?: string } | null
+  code: { code: string; ok: boolean; info?: boolean; keep?: boolean; message?: string } | null
   /** Discount documents that applied, by engine id (d<id>), for usage counting. */
   used: number[]
   /** The «Збери свій набір» note for the order («Детокс-набір: 4 шт. −15%»). */
@@ -309,7 +309,8 @@ export async function priceCartOnServer(
 
   const threshold = freeShippingKop(settings.freeShippingFrom)
   const result = priceCart({ lines, candidates, codeId, shippingThreshold: threshold })
-  if (codeId && result.code) code = { code: typed, ...result.code }
+  // A code the engine judged exists and is on: the cart keeps it even when it doesn't apply yet (it may later)
+  if (codeId && result.code) code = { code: typed, keep: true, ...result.code }
   const used = result.applied.map((a) => docs.get(a.id)?.id).filter((x): x is number => typeof x === 'number')
   // The lowest free-delivery threshold the buyer can reach: the shop's or an automatic free-shipping discount's
   const autoShip = candidates.filter((c) => c.automatic && c.benefit.type === 'freeShipping' && c.scope.all).map((c) => c.minSubtotal)

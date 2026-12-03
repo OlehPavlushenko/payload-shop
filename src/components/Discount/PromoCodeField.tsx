@@ -1,19 +1,21 @@
-// Promo code row for the cart drawer (later the checkout): «Маю промокод» opens a field + «Застосувати»;
-// an applied code shows as a chip with its effect («DEMO10 · −10 %») and a remove button; a code waiting for a
-// bigger order or a wrong code shows its message. Messages sit in reserved space, so the drawer doesn't jump.
-// Takes the useDiscount() state from the parent so the totals and this row agree.
+// Promo code row for the cart drawer and the checkout: «Маю промокод» opens a field + «Застосувати»; an entered
+// code shows as a chip with what it takes («KRASA15 · −148,20 ₴») and a remove button; a code that doesn't apply
+// yet or lost to a better discount shows the engine's text (docs/DISCOUNTS.md §5.3) under it, with the notes
+// («… не діє разом із кодом …»). Messages sit in reserved space, so the drawer doesn't jump.
+// Takes the useCartPricing() state from the parent so the totals and this row agree. Uses formatUAH.
 'use client'
 
 import { Tag, X } from 'lucide-react'
 import React, { useState } from 'react'
 
-import type { useDiscount } from './useDiscount'
+import type { CartPricingState } from './useCartPricing'
+import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 
-type Props = { state: ReturnType<typeof useDiscount>; className?: string }
+type Props = { state: CartPricingState; notes?: string[]; className?: string }
 
-export function PromoCodeField({ state, className }: Props) {
-  const { code, result, checking, apply, remove } = state
+export function PromoCodeField({ state, notes = [], className }: Props) {
+  const { code, status, checking, apply, remove } = state
   const [open, setOpen] = useState(false)
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -25,32 +27,39 @@ export function PromoCodeField({ state, className }: Props) {
     setBusy(true)
     const r = await apply(value)
     setBusy(false)
-    if (r.valid || r.message.startsWith('Код діє від')) {
+    if (r.ok) {
       setValue('')
       setError(null)
       setOpen(false)
-    } else setError(r.message)
+    } else setError(r.message ?? null)
   }
 
   if (code) {
-    const waiting = result && !result.valid
+    const applied = !!status?.ok && (status.amount ?? 0) > 0
+    const text = [status && !status.ok ? status.message : status?.info ? status.message : null, ...notes].filter(Boolean).join(' ')
     return (
-      <div className={cn('flex min-h-9 flex-wrap items-center gap-2 text-sm', className)}>
-        <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary pr-1 pl-3 font-semibold text-heading">
-          <Tag aria-hidden className="size-3.5" />
-          {code}
-          {result?.valid && <span className="font-normal text-muted-foreground">· {result.label}</span>}
-          <button
-            aria-label={`Прибрати промокод ${code}`}
-            className="ml-0.5 flex size-6 items-center justify-center rounded-full hover:bg-card"
-            onClick={remove}
-            type="button"
-          >
-            <X className="size-3.5" />
-          </button>
-        </span>
-        {checking && !result && <span className="text-muted-foreground">Перевіряємо…</span>}
-        {waiting && <span className="text-muted-foreground">{result.message}</span>}
+      <div className={cn('text-sm', className)}>
+        <div className="flex min-h-9 flex-wrap items-center gap-2">
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary pr-1 pl-3 font-semibold text-heading">
+            <Tag aria-hidden className="size-3.5" />
+            {code}
+            {applied && <span className="font-normal text-sale tabular-nums">· −{formatUAH(status!.amount!)}</span>}
+            {status?.ok && !applied && <span className="font-normal text-muted-foreground">· діє</span>}
+            <button
+              aria-label={`Прибрати промокод ${code}`}
+              className="ml-0.5 flex size-6 items-center justify-center rounded-full hover:bg-card"
+              onClick={remove}
+              type="button"
+            >
+              <X className="size-3.5" />
+            </button>
+          </span>
+          {checking && !status && <span className="text-muted-foreground">Перевіряємо…</span>}
+        </div>
+        {/* Always there while a code is entered: its text swaps in without moving what is below */}
+        <p aria-live="polite" className={cn('mt-0.5 min-h-4 text-xs leading-snug', status && !status.ok && !status.keep ? 'text-destructive' : 'text-muted-foreground')}>
+          {text}
+        </p>
       </div>
     )
   }

@@ -1,0 +1,28 @@
+// What POST /next/cart/price answers (the discounts engine on the buyer's cart, lib/discounts/server), shared by
+// the route and the storefront hook (components/Discount/useCartPricing). Amounts are kopecks. Plain TypeScript.
+
+export type PricedDiscount = { id: string; title: string; amount: number }
+
+export type CartPrice = {
+  /** One per cart line, in the order sent: its product discounts and the line after them (order discounts and
+   * free shipping are summary rows). */
+  lines: { discounts: PricedDiscount[]; total: number }[]
+  /** Gift lines the order will get (sold at 1 ₴). */
+  gifts: { product: number; variant: number | null; title: string; options: string; price: number; total: number; image: string | null; slug: string }[]
+  /** The summary rows: every discount with a sum (product and order discounts). */
+  rows: { id: string; label: string; amount: number; code?: string }[]
+  /** Goods before discounts (gift lines at their price), the discounts, and what the goods cost after them. */
+  subtotal: number
+  discountTotal: number
+  goods: number
+  /** Delivery is free (a free-shipping discount or the threshold after discounts; a courier still pays). */
+  freeShipping: boolean
+  /** The lowest free-delivery threshold the buyer can reach (0 — none). */
+  freeShippingFrom: number
+  /** The entered code: applied, lost to a better discount (info), or why not; keep = the code exists and is on. */
+  code: { code: string; ok: boolean; info?: boolean; keep?: boolean; message?: string; amount?: number } | null
+  /** «Застосовано вигіднішу знижку…», «… не діє разом із кодом …». */
+  notes: string[]
+  /** «Ще 120 ₴ — і шейкер у подарунок», «Додайте ще 1 товар — і найдешевший безкоштовно». */
+  hints: string[]
+}

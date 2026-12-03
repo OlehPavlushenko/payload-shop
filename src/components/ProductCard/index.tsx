@@ -1,7 +1,8 @@
 // Product card for grids and sliders (shop, home product lists, related products): square photo on a soft
 // background with the second photo on hover, top-left badges — «−N%» on sale (then the price is red with
 // the old one crossed out), else «Хіт продажу» (category `hit-products`), plus «Новинка» (the product's «Новинка» tick,
-// or added within the shop's «Новинка» days; needs isNew / createdAt selected) — «Залишилось N» at the bottom when 5 or fewer are left, title, price
+// or added within the shop's «Новинка» days; needs isNew / createdAt selected), and the automatic discount's chip
+// («−10%», «2+1»; usePromoBadge, lib/discounts/promoBadges; its full text in the title on hover) — «Залишилось N» at the bottom when 5 or fewer are left, title, price
 // («від …» when variants differ) and a round «+» button (a dark «У кошик» / «Обрати варіант» label beside it on
 // desktop hover; with variants it opens the quick view to pick one, or the product page — «Вітрина: варіанти
 // товарів» in the shop settings; a simple product in the cart turns it into «− У кошику: N +»; a product with variants just added
@@ -30,7 +31,7 @@ import { Stars } from '@/components/reviews/Stars'
 import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
 import type { Category, Media, Product } from '@/payload-types'
-import { useNewDays, useVariantDisplay } from '@/providers/ShopSettings'
+import { useNewDays, usePromoBadge, useVariantDisplay } from '@/providers/ShopSettings'
 import { swatchBackground } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
 import { optionPhotos } from '@/components/product/variantPhotos'
@@ -80,6 +81,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const price = product.priceInUAH
   const compareAt = product.enableVariants ? null : product.compareAtPriceInUAH
   const percent = discountPercent(price, compareAt)
+  const promo = usePromoBadge({ id: product.id, categories: product.categories, onSale: percent > 0 })
   const isNew = !!product.isNew || (!!newDays && !!product.createdAt && Date.now() - Date.parse(product.createdAt) < newDays * 86400_000)
   const left = !product.enableVariants && !soldOut && (product.inventory ?? 0) <= 5 ? (product.inventory ?? 0) : 0
 
@@ -173,6 +175,11 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
               <span className="rounded-[8px] bg-primary px-2 py-1 text-xs font-bold text-primary-foreground shadow-sm">−{percent}%</span>
             ) : (
               bestseller && <span className="rounded-[8px] bg-card px-2 py-1 text-xs font-semibold text-heading shadow-sm">Хіт продажу</span>
+            )}
+            {promo && (
+              <span className="rounded-[8px] bg-sale px-2 py-1 text-xs font-bold text-white shadow-sm" title={promo.text}>
+                {promo.short}
+              </span>
             )}
             {isNew && <span className="rounded-[8px] bg-heading px-2 py-1 text-xs font-semibold text-background shadow-sm">Новинка</span>}
           </span>
