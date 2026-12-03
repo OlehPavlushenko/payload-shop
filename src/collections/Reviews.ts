@@ -22,13 +22,9 @@ export async function recountRating(payload: Payload, productId: number) {
   })
   const count = docs.length
   const avg = count ? Math.round((docs.reduce((s, r) => s + (r.rating ?? 0), 0) / count) * 10) / 10 : 0
-  await payload.update({
-    collection: 'products',
-    id: productId,
-    data: { ratingAvg: avg, ratingCount: count },
-    overrideAccess: true,
-    context: { disableRevalidate: true },
-  })
+  // Straight to the products row: a full update re-saved the product's relations and a version each time, and
+  // under the review hooks that left duplicate category relations behind. Two numbers need none of that.
+  await payload.db.updateOne({ collection: 'products', id: productId, data: { ratingAvg: avg, ratingCount: count } })
 }
 
 const productOf = (doc: { product?: unknown }) => (typeof doc.product === 'object' && doc.product ? (doc.product as { id: number }).id : (doc.product as number))
