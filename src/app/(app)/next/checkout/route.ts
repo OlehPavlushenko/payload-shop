@@ -14,6 +14,7 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
+import { sameOrigin } from '@/lib/http.server'
 import { cardPayment, placeOrder, thankYouPath } from '@/lib/checkout/placeOrder.server'
 import { markOrdered, siteUrl } from '@/lib/checkout/drafts.server'
 import { formatUAH } from '@/lib/currency'
@@ -41,8 +42,7 @@ function remember(key: string | null, make: () => Promise<Answer>) {
 
 export async function POST(req: NextRequest): Promise<Response> {
   const origin = originOf(req)
-  const from = req.headers.get('origin')
-  if (from && from !== origin) return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
+  if (!sameOrigin(req)) return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
 
   const body = (await req.json().catch(() => null)) as Record<string, any> | null
   if (!body) return Response.json({ ok: false, message: 'Порожній запит' }, { status: 400 })

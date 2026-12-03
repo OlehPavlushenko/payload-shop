@@ -7,12 +7,12 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
+import { sameOrigin } from '@/lib/http.server'
 import { cardPayment, orderByToken } from '@/lib/checkout/placeOrder.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
   const origin = originOf(req)
-  const from = req.headers.get('origin')
-  if (from && from !== origin) return Response.json({ ok: false }, { status: 403 })
+  if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
   const body = (await req.json().catch(() => ({}))) as { order?: unknown; t?: unknown; action?: unknown }
 
   const payload = await getPayload({ config: configPromise })

@@ -10,6 +10,7 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
+import { sameOrigin } from '@/lib/http.server'
 import { formatPhone } from '@/lib/checkout/options'
 import { cardPayment, nextNumber } from '@/lib/checkout/placeOrder.server'
 import { GIFT_DEFAULTS, giftAmounts } from '@/lib/giftCards'
@@ -20,8 +21,7 @@ const str = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max)
 
 export async function POST(req: NextRequest): Promise<Response> {
   const origin = originOf(req)
-  const from = req.headers.get('origin')
-  if (from && from !== origin) return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
+  if (!sameOrigin(req)) return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null
   if (!b || b.company) return Response.json({ ok: false, message: 'Перевірте дані форми' }, { status: 400 })
   const key = typeof b.key === 'string' && /^[\w-]{8,64}$/.test(b.key) ? b.key : null
