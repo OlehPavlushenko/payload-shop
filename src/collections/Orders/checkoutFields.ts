@@ -4,7 +4,7 @@
 // later), payment (type, its own status, the WayForPay reference), totals in kopecks (goods, promo code and its
 // discount, free delivery) and a snapshot of the lines (title, options, price) so the order reads the same after
 // products change; the manager's fields (stage, cancel reason, note, waybill) and panel (components/admin/OrderPanel,
-// endpoints ./endpoints). ordersOverride() adds them to the plugin's collection: a tab «Доставка і оплата», sidebar
+// endpoints ./endpoints). ordersOverride() adds them to the plugin's collection: a tab «Усі дані замовлення», sidebar
 // fields, Ukrainian labels, list columns and the buyer's Telegram updates (afterChange). Uses Payload field types and lib/checkout/options.
 import type { CollectionConfig, Field, Tab } from 'payload'
 
@@ -42,7 +42,8 @@ const sidebar: Field[] = [
     options: CANCEL_REASONS,
     admin: { position: 'sidebar', condition: (data) => data?.status === 'cancelled' },
   },
-  { name: 'managerNote', type: 'textarea', label: 'Нотатка менеджера', admin: { position: 'sidebar' } },
+  // Edited in the panel on top (OrderPanel «Нотатка менеджера»)
+  { name: 'managerNote', type: 'textarea', label: 'Нотатка менеджера', admin: { position: 'sidebar', hidden: true } },
   {
     name: 'recovery',
     type: 'group',
@@ -81,7 +82,8 @@ const sidebar: Field[] = [
 ]
 
 const deliveryTab: Tab = {
-  label: 'Доставка і оплата',
+  label: 'Усі дані замовлення',
+  description: 'Сирі дані замовлення: покупець, доставка, оплата, суми, звідки прийшов. Зазвичай усе потрібне — у панелі зверху.',
   fields: [
     {
       name: 'contact',
@@ -235,10 +237,12 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
   const fields = c.fields.map((f): Field => {
     // The plugin's «Доставка» tab (its shippingAddress, unused: the checkout fills «Доставка і оплата») goes away;
     // its fields stay hidden in our tab, so the table keeps its columns
+    // The plugin's tabs go: its «Товари» list («Товар 01»…) and «Доставка» (shippingAddress, unused) stay in the
+    // data but hidden — the panel on top shows the goods with photos; one tab «Усі дані замовлення» stays for the
+    // raw fields
     if (f.type === 'tabs') {
-      const [details, ...rest] = f.tabs
-      const hidden = rest.flatMap((t) => t.fields).map((x) => ({ ...x, admin: { ...x.admin, hidden: true } }) as Field)
-      return { ...f, tabs: [details, { ...deliveryTab, fields: [...deliveryTab.fields, ...hidden] }] }
+      const hidden = f.tabs.flatMap((t) => t.fields).map((x) => ({ ...x, admin: { ...x.admin, hidden: true } }) as Field)
+      return { ...f, tabs: [{ ...deliveryTab, fields: [...deliveryTab.fields, ...hidden] }] }
     }
     // The plugin's payment records (Stripe): only on the orders that have them
     if ('name' in f && f.name === 'transactions') {

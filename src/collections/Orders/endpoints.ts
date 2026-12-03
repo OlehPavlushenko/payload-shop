@@ -4,7 +4,8 @@
 //   POST /api/orders/:id/manage   { action, … } → { ok, order? , quote? , message? }:
 //        stage { status }            new → confirmed → shipped → completed (or back)
 //        paid                        payment received (cash, transfer)
-//        cancel { reason }           cancelled; the goods go back to stock
+//        cancel { reason, comment? } cancelled; the goods go back to stock; the comment into the manager's note
+//        note { note }               «Нотатка менеджера» saved from the panel
 //        quote { weight, seats, cod }   Nova Poshta's price for the parcel
 //        waybill { weight, seats, cod } the ТТН made at Nova Poshta → the order is «shipped»
 //        deleteWaybill               the ТТН deleted at Nova Poshta (before it's handed in) → «confirmed»
@@ -122,6 +123,9 @@ const managePost: Endpoint = {
         }
         case 'recoveryHandled':
           return Response.json({ ok: true, order: await update({ recovery: { ...order.recovery, handled: b.reopen ? false : true } }) })
+        case 'note':
+          // «Нотатка менеджера» saved from the panel
+          return Response.json({ ok: true, order: await update({ managerNote: String(b.note ?? '').slice(0, 2000) }) })
         case 'paid':
           return Response.json({ ok: true, order: await update({ paymentStatus: 'paid' }) })
         case 'cancel': {
@@ -136,7 +140,10 @@ const managePost: Endpoint = {
             }
           }
           const reason = typeof b.reason === 'string' ? b.reason : 'other'
-          return Response.json({ ok: true, order: await update({ status: 'cancelled', cancelReason: reason as Order['cancelReason'] }) })
+          // The manager's comment from the cancel window goes into the note
+          const comment = typeof b.comment === 'string' ? b.comment.trim().slice(0, 500) : ''
+          const managerNote = comment ? [order.managerNote, `Скасовано: ${comment}`].filter(Boolean).join('\n') : order.managerNote
+          return Response.json({ ok: true, order: await update({ status: 'cancelled', cancelReason: reason as Order['cancelReason'], managerNote }) })
         }
         case 'quote':
           return Response.json({ ok: true, quote: await quote(req.payload, order, parcelOf(b, order)) })
