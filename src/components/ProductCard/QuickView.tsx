@@ -1,6 +1,6 @@
 // «Швидкий перегляд» of a product from its card (the eye button on desktop): a window with the photos (a sideways
 // scroller with dots), rating, price, the variant options grouped by type like the product page («Колір: Синій» as
-// round swatches, other types as pills; combinations not in stock crossed out; the photo follows the chosen colour),
+// round swatches — the option's photo when the gallery has one — other types as pills; combinations not in stock crossed out; the photo follows the chosen colour),
 // a short «Більше — вигідніше» line, «У кошик» (adds and announces like the card's «+») and «Детальніше» to the page.
 // Loads the product and its variants from the REST API when opened; a skeleton holds the window's size meanwhile.
 // Native <dialog> via components/Promo/PopupDialog. Uses the ecommerce plugin's useCart, PriceTag, Stars.
@@ -21,6 +21,7 @@ import type { Media, Product, Variant, VariantOption } from '@/payload-types'
 import { useShopVolume } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { guessSwatch, isColourType } from '@/lib/swatch'
+import { optionPhotos, photoFor as photoOf } from '@/components/product/variantPhotos'
 
 type Loaded = { product: Product; variants: Variant[] }
 type Opt = VariantOption & { swatch?: string | null }
@@ -31,7 +32,8 @@ const swatchOf = (o: Opt) => o.swatch?.trim() || guessSwatch(o.label)
 const optionIds = (v: Variant) => (v.options ?? []).map((o) => optOf(o)?.id).filter((x): x is number => !!x)
 
 // The variant types of these variants with their options, in the order they first appear
-function groupsOf(variants: Variant[]): Group[] {
+function groupsOf(variants: Variant[], gallery?: Product['gallery']): Group[] {
+  const photos = optionPhotos(gallery)
   const groups = new Map<number, Group>()
   for (const v of variants)
     for (const raw of v.options ?? []) {
@@ -43,7 +45,7 @@ function groupsOf(variants: Variant[]): Group[] {
       groups.set(t.id, g)
     }
   // Options in the admin's order (as on the product page)
-  return [...groups.values()].map((g) => ({ ...g, options: [...g.options].sort((a, b) => a.id - b.id), colour: isColourType(g.label) && g.options.every((o) => swatchOf(o)) }))
+  return [...groups.values()].map((g) => ({ ...g, options: [...g.options].sort((a, b) => a.id - b.id), colour: isColourType(g.label) && g.options.every((o) => photoOf(photos, o.id) || swatchOf(o)) }))
 }
 
 const media = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
@@ -94,7 +96,8 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
 
   const p = data?.product
   const images = (p?.gallery ?? []).map((g) => media(g.image)).filter((m): m is Media => !!m?.url)
-  const groups = useMemo(() => groupsOf(data?.variants ?? []), [data])
+  const groups = useMemo(() => groupsOf(data?.variants ?? [], data?.product.gallery), [data])
+  const photos = useMemo(() => optionPhotos(data?.product.gallery), [data])
   const picked = Object.values(chosen)
   const variant = data?.variants.find((v) => picked.length > 0 && picked.every((id) => optionIds(v).includes(id))) ?? null
   // A combination of this option with the other chosen ones is in stock
@@ -213,9 +216,11 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
                           >
                             <span
                               aria-hidden
-                              className={cn('block size-full rounded-full border border-black/10', !can && 'opacity-40')}
-                              style={{ background: swatchOf(o) }}
-                            />
+                              className={cn('relative block size-full overflow-hidden rounded-full border border-black/10', !can && 'opacity-40')}
+                              style={{ background: swatchOf(o) ?? 'var(--color-muted)' }}
+                            >
+                              {photoOf(photos, o.id) && <Image alt="" className="scale-[1.6] object-cover" fill sizes="40px" src={photoOf(photos, o.id)!.url} />}
+                            </span>
                           </button>
                         ) : (
                           <button

@@ -1,5 +1,5 @@
-// The product page's current choice: which variant is selected (from ?variant=<id> in the URL, or by
-// default the cheapest one in stock), its options per variant type, price (and old sale price) and stock, plus the URL a
+// The product page's current choice: which variant is selected (from ?variant=<id> in the URL, ?option=<id> from a
+// card's colour swatch, or by default the cheapest one in stock), its options per variant type, price (and old sale price) and stock, plus the URL a
 // click on another option leads to. Shared by the variant pills, price, stock line, buy buttons and the
 // phone's sticky bar so they always agree. Uses next/navigation search params and Payload product types.
 'use client'
@@ -41,7 +41,12 @@ export function useProductSelection(product: Product) {
     const defaultVariant = byPrice.find(inStock) ?? byPrice[0]
 
     const fromURL = variants.find((v) => String(v.id) === searchParams.get('variant'))
-    const selectedVariant = hasVariants ? (fromURL ?? defaultVariant) : undefined
+    // ?option=<id> (a card's colour swatch): the cheapest variant in stock with that option
+    const wantedOption = searchParams.get('option')
+    const fromOption = wantedOption
+      ? (byPrice.find((v) => inStock(v) && optionIDs(v).includes(wantedOption)) ?? byPrice.find((v) => optionIDs(v).includes(wantedOption)))
+      : undefined
+    const selectedVariant = hasVariants ? (fromURL ?? fromOption ?? defaultVariant) : undefined
     const selectedIDs = new Set(selectedVariant ? optionIDs(selectedVariant) : [])
 
     // Variant types are shared across the store (e.g. «Розмір»): keep only values this product's variants use.
@@ -59,6 +64,7 @@ export function useProductSelection(product: Product) {
     const urlFor = (variant: Variant) => {
       const params = new URLSearchParams(searchParams.toString())
       params.delete('image')
+      params.delete('option')
       params.set('variant', String(variant.id))
       // One param per variant type too, like the template (the gallery matches images by these).
       for (const { type, options } of types) {

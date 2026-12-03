@@ -1,5 +1,5 @@
-// Variant options grouped by type («Колір: Синій»): a colour type as round swatches (the option's «Колір для
-// фільтра» or a colour guessed from its name, lib/swatch; the chosen one ringed in green), other types as pills (the
+// Variant options grouped by type («Колір: Синій»): a colour type as round swatches (the option's own gallery photo
+// when there is one — ./variantPhotos — else its «Колір для фільтра» or a colour guessed from its name, lib/swatch; the chosen one ringed in green), other types as pills (the
 // chosen one filled green). An option only in another combination is dimmed (a click switches the rest); sold out
 // everywhere is crossed out (still clickable: it jumps to the closest variant). The choice lives in the URL (?variant=…); uses useProductSelection and
 // next/navigation's router.
@@ -7,12 +7,15 @@
 
 import type { Product } from '@/payload-types'
 
+import Image from 'next/image'
+
 import { guessSwatch, isColourType } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
 import { useRouter } from 'next/navigation'
 import React from 'react'
 
 import { useProductSelection } from './useProductSelection'
+import { optionPhotos, photoFor } from './variantPhotos'
 
 // What an option's tooltip says: in stock, only in another combination, or sold out
 const note = (label: string, available: boolean, elsewhere: boolean) =>
@@ -21,6 +24,7 @@ const note = (label: string, available: boolean, elsewhere: boolean) =>
 export function VariantSelector({ product }: { product: Product }) {
   const router = useRouter()
   const { hasVariants, groups } = useProductSelection(product)
+  const photos = optionPhotos(product.gallery)
 
   if (!hasVariants) return null
 
@@ -31,8 +35,10 @@ export function VariantSelector({ product }: { product: Product }) {
         const swatchOf = (o: { label: string; swatch?: string | null }) =>
           o.swatch?.trim() || guessSwatch(o.label)
         // A colour type whose options all have a colour: circles instead of pills
+        // A colour type: circles — the option's own photo when the gallery has one, else its colour
         const colours =
-          isColourType(type.label) && options.every(({ option }) => swatchOf(option as never))
+          isColourType(type.label) &&
+          options.every(({ option }) => photoFor(photos, option.id) || swatchOf(option as never))
         return (
           <div key={type.id}>
             <p className="mb-2.5 text-sm text-foreground" id={labelID}>
@@ -59,11 +65,16 @@ export function VariantSelector({ product }: { product: Product }) {
                     <span
                       aria-hidden
                       className={cn(
-                        'size-full rounded-full border border-black/10 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.35)]',
+                        'relative size-full overflow-hidden rounded-full border border-black/10 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.35)]',
                         !available && 'opacity-45',
                       )}
-                      style={{ background: swatchOf(option as never) }}
-                    />
+                      style={{ background: swatchOf(option as never) ?? 'var(--color-muted)' }}
+                    >
+                      {photoFor(photos, option.id) && (
+                        // The variant's photo, zoomed on the product
+                        <Image alt="" className="scale-[1.6] object-cover" fill sizes="48px" src={photoFor(photos, option.id)!.url} />
+                      )}
+                    </span>
                     {/* Sold out everywhere: a diagonal line across the circle (only in another combination: dimmed) */}
                     {!available && !elsewhere && (
                       <span

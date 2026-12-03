@@ -6,7 +6,8 @@
 // eye for «Швидкий перегляд» (./QuickView, loaded when first opened). Without variants «+» adds to the cart right
 // away (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
 // Under the price: «Купили N разів за тиждень» from real orders (components/social/SocialProof).
-// Under the eye: «Порівняти» (components/compare).
+// Under the eye: «Порівняти» (components/compare). Under the price, for products whose colour photos are tied to
+// options: up to 5 photo swatches + «+N» (hover swaps the main photo, a click opens the product in that colour).
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
@@ -27,6 +28,7 @@ import { discountPercent } from '@/lib/sale'
 import type { Category, Media, Product } from '@/payload-types'
 import { useNewDays } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
+import { optionPhotos } from '@/components/product/variantPhotos'
 
 // The quick view window's code loads only when someone opens it
 const QuickView = dynamic(() => import('./QuickView').then((m) => m.QuickView), { ssr: false })
@@ -54,12 +56,15 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const { addItem, isLoading } = useCart()
   const [adding, setAdding] = useState(false)
   const [quick, setQuick] = useState(false)
+  // A swatch under hover: its photo over the main one
+  const [preview, setPreview] = useState<string | null>(null)
   const newDays = useNewDays()
 
   const images = (product.gallery ?? [])
     .map((g) => media(g.image))
     .filter((m): m is Media => !!m?.url)
   const [first, second] = images
+  const swatches = product.enableVariants ? optionPhotos(product.gallery).filter((p) => p.label) : []
   const href = `/products/${product.slug}`
   const bestseller = (product.categories ?? []).some(
     (c) => typeof c === 'object' && (c as Category).slug === BESTSELLER_CATEGORY,
@@ -131,6 +136,9 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
               src={second.url!}
             />
           )}
+          {preview && (
+            <Image alt="" aria-hidden className="object-cover" fill sizes={sizes ?? '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw'} src={preview} />
+          )}
           <span className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
             {percent > 0 ? (
               <span className="rounded-[8px] bg-primary px-2 py-1 text-xs font-bold text-primary-foreground shadow-sm">−{percent}%</span>
@@ -185,6 +193,25 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
           price={price}
           size="md"
         />
+        {swatches.length > 1 && (
+          <ul aria-label="Кольори" className="mt-1 flex items-center gap-1.5" onMouseLeave={() => setPreview(null)}>
+            {swatches.slice(0, 5).map((sw) => (
+              <li key={sw.optionId}>
+                <Link
+                  aria-label={`${product.title}: ${sw.label}`}
+                  className="relative block size-7 overflow-hidden rounded-full border border-border bg-secondary ring-offset-2 ring-offset-background transition-shadow hover:ring-2 hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-primary"
+                  href={`${href}?option=${sw.optionId}`}
+                  onFocus={() => setPreview(sw.url)}
+                  onMouseEnter={() => setPreview(sw.url)}
+                  title={sw.label}
+                >
+                  <Image alt="" className="scale-[1.6] object-cover" fill sizes="32px" src={sw.url} />
+                </Link>
+              </li>
+            ))}
+            {swatches.length > 5 && <li className="text-xs text-muted-foreground">+{swatches.length - 5}</li>}
+          </ul>
+        )}
         <SocialProofLine id={product.id} />
       </div>
     </article>
