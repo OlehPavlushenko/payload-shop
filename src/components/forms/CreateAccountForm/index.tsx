@@ -1,11 +1,12 @@
 // Sign-up form: name, e-mail and a password (show / hide, at least 8 characters), creates a customer via the
-// Payload users API, then logs in and follows the safe redirect (default /orders with «Акаунт створено»). Errors in
-// reserved lines (no jumps); the button keeps its width while it works. react-hook-form, Auth provider.
+// Payload users API; the account confirms its e-mail first (Users auth.verify), so the form turns into «Перевірте
+// пошту» with the address. Errors in reserved lines (no jumps); the button keeps its width while it works.
+// react-hook-form.
 'use client'
 
+import { MailCheck } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { getSafeRedirect } from 'payload/shared'
+import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
@@ -15,16 +16,14 @@ import { PasswordInput } from '@/components/forms/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useAuth } from '@/providers/Auth'
 
 type FormData = { name: string; email: string; password: string }
 
 export const CreateAccountForm: React.FC = () => {
   const searchParams = useSearchParams()
   const allParams = searchParams.toString() ? `?${searchParams.toString()}` : ''
-  const { login } = useAuth()
-  const router = useRouter()
   const [error, setError] = useState<null | string>(null)
+  const [sentTo, setSentTo] = useState<string | null>(null)
 
   const {
     formState: { errors, isSubmitting },
@@ -44,15 +43,27 @@ export const CreateAccountForm: React.FC = () => {
         setError('Не вдалося створити акаунт. Можливо, ця пошта вже зареєстрована — спробуйте увійти.')
         return
       }
-      try {
-        await login({ email: data.email, password: data.password })
-        router.push(getSafeRedirect({ fallbackTo: `/orders?success=${encodeURIComponent('Акаунт створено')}`, redirectTo: searchParams.get('redirect') ?? '' }))
-      } catch {
-        setError('Акаунт створено, але увійти не вдалося. Спробуйте на сторінці входу.')
-      }
+      setSentTo(data.email)
     },
-    [login, router, searchParams],
+    [],
   )
+
+  if (sentTo) {
+    return (
+      <div className="grid gap-4" role="status">
+        <MailCheck aria-hidden className="size-10 text-primary" strokeWidth={1.5} />
+        <h2 className="text-xl font-semibold text-heading">Перевірте пошту</h2>
+        <p className="text-sm text-muted-foreground">
+          Ми надіслали лист на <b className="text-heading">{sentTo}</b>. Натисніть у ньому «Підтвердити пошту» — і можна входити. Замовлення на цю
+          адресу зʼявляться в кабінеті.
+        </p>
+        <p className="text-sm text-muted-foreground">Листа немає кілька хвилин? Перевірте «Спам».</p>
+        <Link className="text-sm font-medium text-primary underline-offset-4 hover:underline" href={`/login${allParams}`}>
+          До входу
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)}>

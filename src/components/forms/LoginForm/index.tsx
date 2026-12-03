@@ -39,8 +39,12 @@ export const LoginForm: React.FC = () => {
       try {
         await login(data)
         router.push(redirect.current)
-      } catch {
-        setError('Невірна пошта або пароль. Спробуйте ще раз.')
+      } catch (e) {
+        setError(
+          e instanceof Error && e.message === 'unverified'
+            ? 'Спершу підтвердіть пошту: ми надіслали лист із посиланням, коли ви реєструвалися.'
+            : 'Невірна пошта або пароль. Спробуйте ще раз.',
+        )
       }
     },
     [login, router],

@@ -89,8 +89,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return user
       }
 
+      // 403: the account exists but its e-mail isn't confirmed yet (Users auth.verify)
+      if (res.status === 403) throw new Error('unverified')
       throw new Error('Невірні дані для входу.')
     } catch (e) {
+      if (e instanceof Error && e.message === 'unverified') throw e
       throw new Error('Не вдалося увійти.')
     }
   }, [])

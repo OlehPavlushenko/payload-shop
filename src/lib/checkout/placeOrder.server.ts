@@ -17,6 +17,7 @@ import { freeShippingKop, isFreeDelivery } from '@/lib/shipping'
 
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
 import { paymentFields, WAYFORPAY_URL } from './wayforpay.server'
+import { verifiedBuyerByEmail } from '@/lib/linkGuestOrders.server'
 
 export type OrderItemInput = { product: number; variant?: number | null; quantity: number }
 
@@ -177,6 +178,8 @@ export async function placeOrder(
 
   // ── The order (a unique number: on a clash with a parallel order, the next one) ──
   let order: Order | null = null
+  // Not logged in, but the e-mail belongs to a verified buyer: the order joins their cabinet
+  const owner = userId ? null : ((await verifiedBuyerByEmail(payload, form.email))?.id ?? null)
   for (let attempt = 0; attempt < 5 && !order; attempt++) {
     const orderNumber = (await nextNumber(payload)) + attempt
     try {
@@ -186,7 +189,7 @@ export async function placeOrder(
         data: {
           orderNumber,
           items: lines.map((l) => ({ product: l.product, variant: l.variant ?? undefined, quantity: l.quantity })),
-          customer: userId ?? undefined,
+          customer: userId ?? owner ?? undefined,
           customerEmail: form.email || undefined,
           status: 'processing',
           amount: total,
