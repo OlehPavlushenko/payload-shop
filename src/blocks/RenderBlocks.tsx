@@ -28,6 +28,7 @@ import { StatsBlock } from '@/blocks/Stats/Component'
 import { StoriesBlock } from '@/blocks/Stories/Component'
 import { QuizTeaserBlock } from '@/blocks/QuizTeaser/Component'
 import { BundleTeaserBlock } from '@/blocks/BundleTeaser/Component'
+import { BeforeAfterBlock } from '@/blocks/BeforeAfter/Component'
 import { TimelineBlock } from '@/blocks/Timeline/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
 import { TrustBarBlock } from '@/blocks/TrustBar/Component'
@@ -69,6 +70,7 @@ const sectionComponents = {
   richTextBlock: RichTextSection,
   reviewsWall: ReviewsWallBlock,
   imageText: ImageTextBlock,
+  beforeAfter: BeforeAfterBlock,
   contact: ContactBlock,
   categoryIndex: CategoryIndexBlock,
 }

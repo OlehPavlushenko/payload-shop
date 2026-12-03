@@ -18,6 +18,7 @@ import { Stats } from '@/blocks/Stats/config'
 import { Timeline } from '@/blocks/Timeline/config'
 import { productFaqField, specTemplateField } from '@/collections/Products/extraFields'
 import { noSharedField } from '@/collections/SharedContent'
+import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 
 export const CATEGORY_KINDS = [
   { value: 'section', label: 'Розділ (верхнє меню)' },
@@ -124,7 +125,7 @@ export const Categories: CollectionConfig = {
           'Необовʼязково. Блоки над «Товари категорії» показуються над сіткою товарів, решта — під нею. ' +
           'Без блоків сторінка має стандартний вигляд (SEO-текст і «Варто знати» під товарами).',
       },
-      blocks: [ImageText, CatalogGrid, PromoGrid, Brands, RichTextBlock, Stats, Timeline, ProductList],
+      blocks: [ImageText, CatalogGrid, PromoGrid, Brands, RichTextBlock, Stats, Timeline, ProductList, BeforeAfter],
     },
   ],
 }

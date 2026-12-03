@@ -34,6 +34,7 @@ import {
 } from '@payloadcms/richtext-lexical'
 import { DefaultDocumentIDType, Where } from 'payload'
 import { productWatchHook } from '@/lib/productWatch.server'
+import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
 function tidy(fields: Field[]): Field[] {
@@ -334,7 +335,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               label: 'Додаткові блоки на сторінці товару',
               labels: { singular: 'Блок', plural: 'Блоки' },
               admin: { description: 'Необов’язково: банер, текст чи медіа під описом товару.' },
-              blocks: [CallToAction, Content, MediaBlock],
+              blocks: [CallToAction, Content, MediaBlock, BeforeAfter],
             },
           ],
         },

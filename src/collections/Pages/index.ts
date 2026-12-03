@@ -43,6 +43,7 @@ import {
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 import { revalidatePage, revalidateDelete } from './hooks/revalidatePage'
+import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -131,6 +132,7 @@ export const Pages: CollectionConfig = {
                 PostsList,
                 Faq,
                 ImageText,
+                BeforeAfter,
                 Stats,
                 Timeline,
                 PromoGrid,

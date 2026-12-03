@@ -96,7 +96,10 @@ export interface Config {
     variants: Variant;
     variantTypes: VariantType;
     variantOptions: VariantOption;
+    'review-photos': ReviewPhoto;
     'product-watches': ProductWatch;
+    'gift-cards': GiftCard;
+    'bonus-entries': BonusEntry;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -141,7 +144,10 @@ export interface Config {
     variants: VariantsSelect<false> | VariantsSelect<true>;
     variantTypes: VariantTypesSelect<false> | VariantTypesSelect<true>;
     variantOptions: VariantOptionsSelect<false> | VariantOptionsSelect<true>;
+    'review-photos': ReviewPhotosSelect<false> | ReviewPhotosSelect<true>;
     'product-watches': ProductWatchesSelect<false> | ProductWatchesSelect<true>;
+    'gift-cards': GiftCardsSelect<false> | GiftCardsSelect<true>;
+    'bonus-entries': BonusEntriesSelect<false> | BonusEntriesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -274,6 +280,10 @@ export interface Order {
     discount?: number | null;
     bundleDiscount?: number | null;
     bundleNote?: string | null;
+    bonusSpent?: number | null;
+    bonusEarned?: number | null;
+    giftCardCode?: string | null;
+    giftCard?: number | null;
   };
   /**
    * Останній візит із мітками (UTM, реклама, інший сайт) за 30 днів до замовлення.
@@ -357,6 +367,15 @@ export interface Order {
   status?: OrderStatus;
   amount?: number | null;
   currency?: 'UAH' | null;
+  /**
+   * Це покупка сертифіката: код надсилається отримувачу одразу після оплати.
+   */
+  gift?: {
+    recipientName?: string | null;
+    recipientEmail?: string | null;
+    codes?: string | null;
+    message?: string | null;
+  };
   orderNumber?: number | null;
   cancelReason?: ('customer' | 'no-answer' | 'declined' | 'inventory' | 'refused' | 'other') | null;
   managerNote?: string | null;
@@ -596,7 +615,7 @@ export interface Product {
   /**
    * Необов’язково: банер, текст чи медіа під описом товару.
    */
-  layout?: (CallToActionBlock | ContentBlock | MediaBlock)[] | null;
+  layout?: (CallToActionBlock | ContentBlock | MediaBlock | BeforeAfterBlock)[] | null;
   categories?: (number | Category)[] | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -822,6 +841,7 @@ export interface Page {
     | PostsListBlock
     | FaqBlock
     | ImageTextBlock
+    | BeforeAfterBlock
     | StatsBlock
     | TimelineBlock
     | PromoGridBlock
@@ -1088,6 +1108,7 @@ export interface Category {
         | StatsBlock
         | TimelineBlock
         | ProductListBlock
+        | BeforeAfterBlock
       )[]
     | null;
   updatedAt: string;
@@ -1247,6 +1268,22 @@ export interface ProductListBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'productList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BeforeAfterBlock".
+ */
+export interface BeforeAfterBlock {
+  heading?: string | null;
+  before: number | Media;
+  after: number | Media;
+  beforeLabel?: string | null;
+  afterLabel?: string | null;
+  start?: number | null;
+  caption?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'beforeAfter';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1901,11 +1938,45 @@ export interface Review {
   email?: string | null;
   text: string;
   /**
+   * До 3 фото з форми відгуку. На сайті — після публікації.
+   */
+  photos?:
+    | {
+        photo: number | ReviewPhoto;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Показується під відгуком.
    */
   reply?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Фото, які покупці додали до відгуків. Видно на сайті лише після публікації відгуку.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "review-photos".
+ */
+export interface ReviewPhoto {
+  id: number;
+  alt?: string | null;
+  /**
+   * Ставиться сам, коли відгук опубліковано.
+   */
+  public?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2256,6 +2327,53 @@ export interface ProductWatch {
   createdAt: string;
 }
 /**
+ * Сертифікати з сайту створюються самі після оплати. Суми — у копійках (100000 = 1 000 ₴).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-cards".
+ */
+export interface GiftCard {
+  id: number;
+  code: string;
+  status?: ('active' | 'blocked') | null;
+  expiresAt?: string | null;
+  initial: number;
+  balance: number;
+  recipientName?: string | null;
+  recipientEmail?: string | null;
+  message?: string | null;
+  buyerOrder?: number | null;
+  sentAt?: string | null;
+  uses?:
+    | {
+        orderNumber?: number | null;
+        amount?: number | null;
+        at?: string | null;
+        returned?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Журнал бонусів покупців. Баланс — сума активних записів. Сума в копійках (+5000 = 50 бонусів).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bonus-entries".
+ */
+export interface BonusEntry {
+  id: number;
+  customer: number | User;
+  orderNumber?: number | null;
+  kind: 'earned' | 'spent' | 'manual';
+  amount: number;
+  status?: ('pending' | 'active' | 'void') | null;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -2460,8 +2578,20 @@ export interface PayloadLockedDocument {
         value: number | VariantOption;
       } | null)
     | ({
+        relationTo: 'review-photos';
+        value: number | ReviewPhoto;
+      } | null)
+    | ({
         relationTo: 'product-watches';
         value: number | ProductWatch;
+      } | null)
+    | ({
+        relationTo: 'gift-cards';
+        value: number | GiftCard;
+      } | null)
+    | ({
+        relationTo: 'bonus-entries';
+        value: number | BonusEntry;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -2557,6 +2687,10 @@ export interface OrdersSelect<T extends boolean = true> {
         discount?: T;
         bundleDiscount?: T;
         bundleNote?: T;
+        bonusSpent?: T;
+        bonusEarned?: T;
+        giftCardCode?: T;
+        giftCard?: T;
       };
   source?:
     | T
@@ -2600,6 +2734,14 @@ export interface OrdersSelect<T extends boolean = true> {
   status?: T;
   amount?: T;
   currency?: T;
+  gift?:
+    | T
+    | {
+        recipientName?: T;
+        recipientEmail?: T;
+        codes?: T;
+        message?: T;
+      };
   orderNumber?: T;
   cancelReason?: T;
   managerNote?: T;
@@ -2763,6 +2905,7 @@ export interface ProductsSelect<T extends boolean = true> {
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
+        beforeAfter?: T | BeforeAfterBlockSelect<T>;
       };
   categories?: T;
   generateSlug?: T;
@@ -2837,6 +2980,21 @@ export interface MediaBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BeforeAfterBlock_select".
+ */
+export interface BeforeAfterBlockSelect<T extends boolean = true> {
+  heading?: T;
+  before?: T;
+  after?: T;
+  beforeLabel?: T;
+  afterLabel?: T;
+  start?: T;
+  caption?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reviews_select".
  */
 export interface ReviewsSelect<T extends boolean = true> {
@@ -2847,6 +3005,12 @@ export interface ReviewsSelect<T extends boolean = true> {
   name?: T;
   email?: T;
   text?: T;
+  photos?:
+    | T
+    | {
+        photo?: T;
+        id?: T;
+      };
   reply?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2893,6 +3057,7 @@ export interface CategoriesSelect<T extends boolean = true> {
         stats?: T | StatsBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
         productList?: T | ProductListBlockSelect<T>;
+        beforeAfter?: T | BeforeAfterBlockSelect<T>;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -3127,6 +3292,7 @@ export interface PagesSelect<T extends boolean = true> {
         postsList?: T | PostsListBlockSelect<T>;
         faq?: T | FaqBlockSelect<T>;
         imageText?: T | ImageTextBlockSelect<T>;
+        beforeAfter?: T | BeforeAfterBlockSelect<T>;
         stats?: T | StatsBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
         promoGrid?: T | PromoGridBlockSelect<T>;
@@ -3938,6 +4104,25 @@ export interface VariantOptionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "review-photos_select".
+ */
+export interface ReviewPhotosSelect<T extends boolean = true> {
+  alt?: T;
+  public?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-watches_select".
  */
 export interface ProductWatchesSelect<T extends boolean = true> {
@@ -3945,6 +4130,47 @@ export interface ProductWatchesSelect<T extends boolean = true> {
   kind?: T;
   chat?: T;
   price?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-cards_select".
+ */
+export interface GiftCardsSelect<T extends boolean = true> {
+  code?: T;
+  status?: T;
+  expiresAt?: T;
+  initial?: T;
+  balance?: T;
+  recipientName?: T;
+  recipientEmail?: T;
+  message?: T;
+  buyerOrder?: T;
+  sentAt?: T;
+  uses?:
+    | T
+    | {
+        orderNumber?: T;
+        amount?: T;
+        at?: T;
+        returned?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bonus-entries_select".
+ */
+export interface BonusEntriesSelect<T extends boolean = true> {
+  customer?: T;
+  orderNumber?: T;
+  kind?: T;
+  amount?: T;
+  status?: T;
+  note?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4211,6 +4437,11 @@ export interface Promo {
         }[]
       | null;
   };
+  socialProof?: {
+    enabled?: boolean | null;
+    minWeek?: number | null;
+    minCity?: number | null;
+  };
   cookies?: {
     enabled?: boolean | null;
     heading?: string | null;
@@ -4294,6 +4525,24 @@ export interface CheckoutSetting {
     enabled?: boolean | null;
     maxMonths?: number | null;
     minSum?: number | null;
+  };
+  /**
+   * 1 бонус = 1 ₴. Нараховуються зареєстрованим покупцям, стають доступними, коли замовлення «Отримане». Скасування повертає списані й скасовує нараховані.
+   */
+  bonuses?: {
+    enabled?: boolean | null;
+    percent?: number | null;
+    maxShare?: number | null;
+  };
+  /**
+   * Сторінка /gift-card. Лише передоплата карткою; код надсилається отримувачу одразу після оплати.
+   */
+  giftCards?: {
+    enabled?: boolean | null;
+    amounts?: string | null;
+    min?: number | null;
+    max?: number | null;
+    months?: number | null;
   };
   /**
    * 0 — лише товари з позначкою «Новинка». Після імпорту всі товари «нові» — тоді краще 0.
@@ -4670,6 +4919,13 @@ export interface PromoSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  socialProof?:
+    | T
+    | {
+        enabled?: T;
+        minWeek?: T;
+        minCity?: T;
+      };
   cookies?:
     | T
     | {
@@ -4738,6 +4994,22 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         enabled?: T;
         maxMonths?: T;
         minSum?: T;
+      };
+  bonuses?:
+    | T
+    | {
+        enabled?: T;
+        percent?: T;
+        maxShare?: T;
+      };
+  giftCards?:
+    | T
+    | {
+        enabled?: T;
+        amounts?: T;
+        min?: T;
+        max?: T;
+        months?: T;
       };
   newDays?: T;
   quickCities?: T;
@@ -4892,8 +5164,11 @@ export interface TaskCreateCollectionExport {
       | 'checkout-drafts'
       | 'product-stats'
       | 'reviews'
+      | 'review-photos'
       | 'shared-content'
       | 'product-watches'
+      | 'gift-cards'
+      | 'bonus-entries'
       | 'redirects'
       | 'forms'
       | 'form-submissions'
@@ -4946,6 +5221,20 @@ export interface TaskCreateCollectionImport {
     maxLimit?: number | null;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArticleProductsBlock".
+ */
+export interface ArticleProductsBlock {
+  heading?: string | null;
+  /**
+   * Один товар — широким рядком, 2–4 — картками в ряд.
+   */
+  products: (number | Product)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'articleProducts';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
