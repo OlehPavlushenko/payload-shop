@@ -137,28 +137,28 @@ function ChipOpt({ o, onToggle }: { o: Opt; onToggle: (v: string) => void }) {
   )
 }
 
-// A colour circle with its name and count under it; the chosen one gets an accent ring
+// A colour as a pill: the colour dot, the name and the count in one line (like the chips); the chosen one dark
 function SwatchOpt({ o, onToggle }: { o: Opt; onToggle: (v: string) => void }) {
   const off = !o.chosen && o.count === 0
   return (
     <button
-      aria-label={`${o.label}, ${o.count}`}
       aria-pressed={o.chosen}
-      className={cn('group flex flex-col items-center gap-1.5 text-center text-[12px] leading-tight text-foreground', off && 'pointer-events-none opacity-40')}
+      className={cn(
+        'inline-flex h-9 items-center gap-2 rounded-full border pr-3 pl-1.5 text-[13px] transition-colors',
+        o.chosen ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
+        off && 'pointer-events-none opacity-40',
+      )}
       disabled={off}
       onClick={() => onToggle(o.value)}
-      title={o.label}
       type="button"
     >
       <span
-        className={cn(
-          'size-8 rounded-full border border-black/10 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.4)] transition-shadow',
-          o.chosen ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : 'group-hover:ring-2 group-hover:ring-border group-hover:ring-offset-2 group-hover:ring-offset-background',
-        )}
+        aria-hidden
+        className={cn('size-6 shrink-0 rounded-full border', o.chosen ? 'border-background/60' : 'border-black/10')}
         style={{ background: o.swatch ?? 'linear-gradient(135deg, #eee 50%, #bbb 50%)' }}
       />
-      <span className={cn('max-w-full truncate', o.chosen && 'font-semibold text-heading')}>{o.label}</span>
-      <span className="text-[11px] text-muted-foreground tabular-nums">{o.count}</span>
+      {o.label}
+      <span className={cn('text-[11px] tabular-nums', o.chosen ? 'opacity-70' : 'text-muted-foreground')}>{o.count}</span>
     </button>
   )
 }
@@ -299,7 +299,7 @@ export function Fold({ items, initial = 6, layout = 'rows' }: { items: React.Rea
           ))}
         </ul>
       ) : (
-        <div className={layout === 'tiles' ? 'grid grid-cols-2 gap-2' : layout === 'swatches' ? 'grid grid-cols-4 gap-x-1 gap-y-3' : 'flex flex-wrap gap-1.5'}>{shown}</div>
+        <div className={layout === 'tiles' ? 'grid grid-cols-2 gap-2' : layout === 'swatches' ? 'flex flex-wrap gap-2' : 'flex flex-wrap gap-1.5'}>{shown}</div>
       )}
       {extra > 1 && (
         <button className="mt-2 text-[13px] font-medium text-primary underline-offset-4 hover:underline" onClick={() => setAll(!all)} type="button">

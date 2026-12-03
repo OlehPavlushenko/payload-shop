@@ -1,5 +1,6 @@
 // «Швидкий перегляд» of a product from its card (the eye button on desktop): a window with the photos (a sideways
-// scroller with dots), rating, price, variant chips (a colour dot on colour variants) (from the product's variants in stock: each chip sets the price),
+// scroller with dots), rating, price, the variant options grouped by type like the product page («Колір: Синій» as
+// round swatches, other types as pills; combinations not in stock crossed out; the photo follows the chosen colour),
 // a short «Більше — вигідніше» line, «У кошик» (adds and announces like the card's «+») and «Детальніше» to the page.
 // Loads the product and its variants from the REST API when opened; a skeleton holds the window's size meanwhile.
 // Native <dialog> via components/Promo/PopupDialog. Uses the ecommerce plugin's useCart, PriceTag, Stars.
@@ -8,7 +9,7 @@
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useEffect, useId, useState } from 'react'
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { announceCartAdd } from '@/components/Cart/cartDrawer'
@@ -19,12 +20,31 @@ import { tiersFor } from '@/lib/quantityBreaks'
 import type { Media, Product, Variant, VariantOption } from '@/payload-types'
 import { useShopVolume } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
-import { guessSwatch } from '@/lib/swatch'
+import { guessSwatch, isColourType } from '@/lib/swatch'
 
 type Loaded = { product: Product; variants: Variant[] }
-// The variant's colour (its colour option's own swatch or a guess from the name), if it has one
-const colourOf = (v: Variant) =>
-  (v.options ?? []).map((o) => (typeof o === 'object' ? (o as VariantOption & { swatch?: string | null }).swatch?.trim() || guessSwatch((o as VariantOption).label) : undefined)).find(Boolean)
+type Opt = VariantOption & { swatch?: string | null }
+type Group = { id: number; label: string; colour: boolean; options: Opt[] }
+const optOf = (o: unknown): Opt | null => (o && typeof o === 'object' ? (o as Opt) : null)
+const typeOf = (o: Opt) => (typeof o.variantType === 'object' && o.variantType ? o.variantType : null)
+const swatchOf = (o: Opt) => o.swatch?.trim() || guessSwatch(o.label)
+const optionIds = (v: Variant) => (v.options ?? []).map((o) => optOf(o)?.id).filter((x): x is number => !!x)
+
+// The variant types of these variants with their options, in the order they first appear
+function groupsOf(variants: Variant[]): Group[] {
+  const groups = new Map<number, Group>()
+  for (const v of variants)
+    for (const raw of v.options ?? []) {
+      const o = optOf(raw)
+      const t = o && typeOf(o)
+      if (!o || !t) continue
+      const g = groups.get(t.id) ?? { id: t.id, label: t.label, colour: false, options: [] }
+      if (!g.options.some((x) => x.id === o.id)) g.options.push(o)
+      groups.set(t.id, g)
+    }
+  // Options in the admin's order (as on the product page)
+  return [...groups.values()].map((g) => ({ ...g, options: [...g.options].sort((a, b) => a.id - b.id), colour: isColourType(g.label) && g.options.every((o) => swatchOf(o)) }))
+}
 
 const media = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
 const optionLabel = (v: Variant) =>
@@ -36,7 +56,9 @@ const optionLabel = (v: Variant) =>
 export function QuickView({ productId, open, onClose }: { productId: number; open: boolean; onClose: () => void }) {
   const titleId = useId()
   const [data, setData] = useState<Loaded | null>(null)
-  const [variantId, setVariantId] = useState<number | null>(null)
+  // The chosen option per variant type
+  const [chosen, setChosen] = useState<Record<number, number>>({})
+  const track = useRef<HTMLDivElement>(null)
   const [slide, setSlide] = useState(0)
   const { addItem, isLoading } = useCart()
   const volume = useShopVolume()
@@ -46,13 +68,23 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
     let live = true
     Promise.all([
       fetch(`/api/products/${productId}?depth=1`).then((r) => r.json()),
-      fetch(`/api/variants?where[product][equals]=${productId}&where[inventory][greater_than]=0&depth=1&limit=50`).then((r) => r.json()),
+      fetch(`/api/variants?where[product][equals]=${productId}&where[inventory][greater_than]=0&depth=2&limit=50`).then((r) => r.json()),
     ])
       .then(([product, v]) => {
         if (!live) return
         const variants = (v?.docs ?? []) as Variant[]
         setData({ product, variants })
-        setVariantId(variants[0]?.id ?? null)
+        // Start from the first variant in stock
+        const first = variants[0]
+        if (first) {
+          const start: Record<number, number> = {}
+          for (const raw of first.options ?? []) {
+            const o = optOf(raw)
+            const t = o && typeOf(o)
+            if (o && t) start[t.id] = o.id
+          }
+          setChosen(start)
+        }
       })
       .catch(() => live && toast.error('Не вдалося завантажити товар'))
     return () => {
@@ -62,7 +94,42 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
 
   const p = data?.product
   const images = (p?.gallery ?? []).map((g) => media(g.image)).filter((m): m is Media => !!m?.url)
-  const variant = data?.variants.find((v) => v.id === variantId) ?? null
+  const groups = useMemo(() => groupsOf(data?.variants ?? []), [data])
+  const picked = Object.values(chosen)
+  const variant = data?.variants.find((v) => picked.length > 0 && picked.every((id) => optionIds(v).includes(id))) ?? null
+  // A combination of this option with the other chosen ones is in stock
+  const available = (g: Group, o: Opt) =>
+    (data?.variants ?? []).some((v) => {
+      const ids = optionIds(v)
+      return ids.includes(o.id) && groups.every((x) => x.id === g.id || !chosen[x.id] || ids.includes(chosen[x.id]))
+    })
+  function choose(g: Group, o: Opt) {
+    const next = { ...chosen, [g.id]: o.id }
+    const exact = (data?.variants ?? []).some((v) => Object.values(next).every((id) => optionIds(v).includes(id)))
+    if (!exact) {
+      // Jump to a variant with this option that is in stock
+      const v = (data?.variants ?? []).find((x) => optionIds(x).includes(o.id))
+      if (v) for (const raw of v.options ?? []) {
+        const op = optOf(raw)
+        const t = op && typeOf(op)
+        if (op && t) next[t.id] = op.id
+      }
+    }
+    setChosen(next)
+  }
+  // The photo of the chosen colour (a gallery photo tied to a chosen option)
+  const gallery = data?.product.gallery ?? []
+  const photoFor = gallery
+    .filter((g) => !!media(g.image)?.url)
+    .findIndex((g) => {
+      const id = typeof g.variantOption === 'object' ? g.variantOption?.id : g.variantOption
+      return !!id && picked.includes(id)
+    })
+  useEffect(() => {
+    const el = track.current
+    if (!el || photoFor < 0) return
+    el.scrollTo({ left: photoFor * el.clientWidth, behavior: 'smooth' })
+  }, [photoFor])
   const price = variant?.priceInUAH ?? p?.priceInUAH
   const compareAt = variant ? variant.compareAtPriceInUAH : p?.compareAtPriceInUAH
   const tiers = p ? tiersFor(p, volume).tiers.filter((t) => t.percent > 0) : []
@@ -83,6 +150,7 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
       <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:p-8">
         <div className="min-w-0">
           <div
+            ref={track}
             className="flex aspect-square snap-x snap-mandatory overflow-x-auto rounded-[var(--radius)] bg-secondary [scrollbar-width:none]"
             onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
           >
@@ -119,26 +187,56 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
               <div className="min-h-9">
                 <PriceTag badge compareAt={compareAt} prefix={p.enableVariants && !variant ? 'від' : undefined} price={price} size="lg" />
               </div>
-              {data && data.variants.length > 0 && (
-                <div aria-label="Варіант" className="flex flex-wrap gap-2" role="group">
-                  {data.variants.map((v) => (
-                    <button
-                      aria-pressed={v.id === variantId}
-                      className={cn(
-                        'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm transition-colors',
-                        v.id === variantId ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
-                      )}
-                      key={v.id}
-                      onClick={() => setVariantId(v.id)}
-                      type="button"
-                    >
-                      {/* A colour option shows its swatch (lib/swatch) */}
-                      {colourOf(v) && <span aria-hidden className="size-3.5 shrink-0 rounded-full border border-black/15" style={{ background: colourOf(v) }} />}
-                      {optionLabel(v)}
-                    </button>
-                  ))}
-                </div>
-              )}
+              {groups.map((g) => {
+                const current = g.options.find((o) => o.id === chosen[g.id])
+                return (
+                  <div key={g.id}>
+                    <p className="mb-2 text-sm text-foreground">
+                      <span className="font-semibold text-heading">{g.label}:</span> {current?.label}
+                    </p>
+                    <div aria-label={g.label} className={cn('flex flex-wrap', g.colour ? 'gap-2.5' : 'gap-2')} role="group">
+                      {g.options.map((o) => {
+                        const on = chosen[g.id] === o.id
+                        const can = available(g, o)
+                        return g.colour ? (
+                          <button
+                            aria-label={can ? o.label : `${o.label} — немає в наявності`}
+                            aria-pressed={on}
+                            className={cn(
+                              'relative size-9 rounded-full transition-shadow',
+                              on ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : 'hover:ring-2 hover:ring-border hover:ring-offset-2 hover:ring-offset-background',
+                            )}
+                            key={o.id}
+                            onClick={() => choose(g, o)}
+                            title={o.label}
+                            type="button"
+                          >
+                            <span
+                              aria-hidden
+                              className={cn('block size-full rounded-full border border-black/10', !can && 'opacity-40')}
+                              style={{ background: swatchOf(o) }}
+                            />
+                          </button>
+                        ) : (
+                          <button
+                            aria-pressed={on}
+                            className={cn(
+                              'h-9 rounded-full border px-3.5 text-sm transition-colors',
+                              on ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
+                              !can && !on && 'text-muted-foreground line-through opacity-60',
+                            )}
+                            key={o.id}
+                            onClick={() => choose(g, o)}
+                            type="button"
+                          >
+                            {o.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )
+              })}
               {tiers.length > 0 && (
                 <p className="rounded-[var(--radius)] bg-muted px-3 py-2 text-sm text-heading">
                   Більше — вигідніше: {tiers.map((t) => `від ${t.quantity} шт. −${t.percent}%`).join(', ')}
