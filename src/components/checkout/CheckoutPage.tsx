@@ -333,7 +333,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
     <section className="bg-muted pt-8 pb-16 md:pt-10">
       <div className="container">
         <header className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-          <h1 className="font-heading text-[clamp(1.9rem,1.4vw+1.3rem,2.6rem)] font-bold text-heading">Оформлення замовлення</h1>
+          <h1 className="font-heading text-[clamp(1.6rem,0.8vw+1.3rem,2rem)] font-bold text-heading">Оформлення замовлення</h1>
           {settings.notice && (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Info aria-hidden className="size-3.5 shrink-0" />

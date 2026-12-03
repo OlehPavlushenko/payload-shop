@@ -45,8 +45,8 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
   if (!items.length) return null
 
   return (
-    <nav aria-label="Головне меню" className="relative hidden border-y bg-muted/60 md:block">
-      <ul className="container flex h-12 items-center gap-7">
+    <nav aria-label="Головне меню" className="relative hidden border-b md:block">
+      <ul className="container flex h-10 items-center gap-7">
         {items.map((item, i) => {
           const href = cmsLinkHref(item.link)
           const children = item.children ?? []
@@ -121,7 +121,7 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
                 href={href || '#'}
                 onClick={close(i)}
                 className={cn(
-                  'flex h-full items-center gap-1 border-b-2 border-transparent pt-0.5 text-[15px] font-semibold text-heading transition-colors hover:text-primary',
+                  'flex h-full items-center gap-1 border-b-2 border-transparent pt-0.5 text-[15px] font-medium text-heading transition-colors hover:text-primary',
                   active && 'border-primary text-primary',
                 )}
                 {...(item.link.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}

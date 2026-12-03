@@ -1,8 +1,9 @@
 // Header product search, two forms of one search panel (components/SearchPanel):
 // - mode "dropdown" (desktop): the header field itself; focusing it opens a card under it with popular terms,
 //   quick links, categories and «Часто купують»; typing shows live results. Esc / click outside closes it.
-// - mode "sheet" (phones): a field-looking button that opens a full-width top sheet (modal <dialog>, so focus
-//   stays inside and Esc closes) with its own input and the same contents.
+// - mode "sheet" (phones): a button that opens a full-width top sheet (modal <dialog>, so focus stays inside and
+//   Esc closes) with its own input and the same contents; the button looks like a field, or with `trigger="icon"`
+//   is a 44 px magnifier icon (the phone header's logo row).
 // Enter goes to the results page /search?q=. While open, <html data-search-open> keeps the sticky header shown.
 // Uses next/navigation, useSearchData (GET /next/search) and PanelBody.
 'use client'
@@ -19,6 +20,8 @@ type Props = {
   className?: string
   terms?: string[]
   mode?: 'dropdown' | 'sheet'
+  /** Sheet mode: a field-looking button (default) or a magnifier icon. */
+  trigger?: 'field' | 'icon'
 }
 
 const PLACEHOLDER = 'Знайти продукт'
@@ -33,7 +36,7 @@ function useOpenFlag(open: boolean) {
   }, [open])
 }
 
-export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdown' }) => {
+export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdown', trigger = 'field' }) => {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -84,6 +87,7 @@ export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdow
       setOpen={setOpen}
       setQuery={setQuery}
       submit={submit}
+      trigger={trigger}
     />
   ) : (
     <DropdownSearch
@@ -108,6 +112,7 @@ type PartProps = {
   setOpen: (v: boolean) => void
   setQuery: (v: string) => void
   submit: (e: React.FormEvent) => void
+  trigger?: 'field' | 'icon'
 }
 
 const fieldClass =
@@ -196,6 +201,7 @@ function SheetSearch({
   setOpen,
   setQuery,
   submit,
+  trigger = 'field',
 }: PartProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -213,15 +219,27 @@ function SheetSearch({
 
   return (
     <div className={className}>
-      <button
-        aria-haspopup="dialog"
-        className={cn(fieldClass, 'relative flex items-center text-left text-muted-foreground')}
-        onClick={() => setOpen(true)}
-        type="button"
-      >
-        <SearchIcon aria-hidden className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
-        <span className={cn('truncate', query && 'text-heading')}>{query || PLACEHOLDER}</span>
-      </button>
+      {trigger === 'icon' ? (
+        <button
+          aria-haspopup="dialog"
+          aria-label="Пошук"
+          className="grid size-11 place-items-center rounded-[var(--radius)] text-heading transition-colors hover:bg-muted"
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          <SearchIcon aria-hidden className="size-5" strokeWidth={1.75} />
+        </button>
+      ) : (
+        <button
+          aria-haspopup="dialog"
+          className={cn(fieldClass, 'relative flex items-center text-left text-muted-foreground')}
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          <SearchIcon aria-hidden className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
+          <span className={cn('truncate', query && 'text-heading')}>{query || PLACEHOLDER}</span>
+        </button>
+      )}
 
       <dialog
         ref={dialog}

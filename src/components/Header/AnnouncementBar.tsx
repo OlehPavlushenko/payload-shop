@@ -35,7 +35,7 @@ export function AnnouncementBar({ items }: Props) {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="container flex h-9 items-center gap-2 text-[13px] sm:text-sm">
+      <div className="container flex h-8 items-center gap-2 text-[13px] sm:text-sm">
         {count > 1 && (
           <button
             type="button"

@@ -1,9 +1,9 @@
-// Storefront header (client): announcement bar, the main row (menu button on phones, logo, search, «Обране»
-// and cabinet icons — ./HeaderAccount — and the cart button), the desktop menu row with dropdowns and the running line of benefits.
-// On phones the search moves to its own row under the logo (it opens the search sheet; on desktop the field
-// opens the search dropdown). The main row and menu are a StickyHeader (hides on scroll down, back on scroll
-// up); the announcement bar and the running line scroll away with the page. The running line is left out on the
-// cabinet, sign-in, cart and checkout pages (NO_MARQUEE): there it only distracts. Data: the Header global.
+// Storefront header (client): announcement bar, the main row (on phones: menu and search icons | logo | cabinet and
+// cart; on desktop: logo | search field | «Обране», cabinet — ./HeaderAccount — and the cart button) and the desktop
+// menu row with dropdowns. The main row and menu are a StickyHeader (hides on scroll down, back on scroll up); the
+// announcement bar scrolls away. The running line of benefits is shown on the home page only. The checkout and
+// thank-you pages get the short ./CheckoutHeader instead (logo, «Безпечне оформлення», phone, «До кошика»).
+// Data: the Header global; the phone from the Footer global (./index).
 'use client'
 
 import Image from 'next/image'
@@ -17,6 +17,7 @@ import { Search } from '@/components/Search'
 import type { Header, Media } from '@/payload-types'
 
 import { AnnouncementBar } from './AnnouncementBar'
+import { CheckoutHeader } from './CheckoutHeader'
 import { HeaderAccount } from './HeaderAccount'
 import { DesktopNav } from './DesktopNav'
 import { Marquee } from './Marquee'
@@ -24,10 +25,10 @@ import { MobileMenu } from './MobileMenu'
 import { StickyHeader } from './StickyHeader'
 import type { MenuThumb } from '@/lib/menuThumbs.server'
 
-const NO_MARQUEE = ['/account', '/orders', '/login', '/create-account', '/forgot-password', '/reset-password', '/verify-email', '/find-order', '/checkout', '/cart']
-
 type Props = {
   header: Header
+  /** The shop's phone (Footer global → contacts), shown in the checkout's short header. */
+  phone?: string
   siteName: string
   /** Mega menu pictures by link path (lib/menuThumbs.server); empty when «Широке меню з фото» is off. */
   thumbs?: Record<string, MenuThumb>
@@ -39,7 +40,7 @@ function Logo({ logo, siteName }: { logo: Header['logo']; siteName: string }) {
     return (
       <Image
         alt={media.alt || siteName}
-        className="h-10 w-auto sm:h-12"
+        className="h-9 w-auto md:h-10"
         height={media.height}
         priority
         src={media.url}
@@ -50,9 +51,17 @@ function Logo({ logo, siteName }: { logo: Header['logo']; siteName: string }) {
   return <span className="font-heading text-2xl font-bold text-heading">{siteName}</span>
 }
 
-export function HeaderClient({ header, siteName, thumbs = {} }: Props) {
+export function HeaderClient({ header, phone, siteName, thumbs = {} }: Props) {
   const path = usePathname()
-  const noMarquee = NO_MARQUEE.some((p) => path === p || path.startsWith(`${p}/`))
+  if (path === '/checkout' || path.startsWith('/checkout/')) {
+    return (
+      <CheckoutHeader
+        logo={<Logo logo={header.logo} siteName={siteName} />}
+        phone={phone}
+        siteName={siteName}
+      />
+    )
+  }
   const menu = header.navItems ?? []
   const terms = (header.searchTerms ?? []).map((t) => t.term)
 
@@ -62,11 +71,16 @@ export function HeaderClient({ header, siteName, thumbs = {} }: Props) {
 
       <StickyHeader>
         <div data-section="header">
-          <div className="container grid grid-cols-[auto_1fr_auto] items-center gap-3 py-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8">
+          <div className="container grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2 md:py-1.5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8">
             <div className="flex items-center gap-2">
               <div className="md:hidden">
                 <Suspense fallback={<div className="size-11" />}>
                   <MobileMenu menu={menu} thumbs={thumbs} />
+                </Suspense>
+              </div>
+              <div className="md:hidden">
+                <Suspense fallback={<div className="size-11" />}>
+                  <Search mode="sheet" terms={terms} trigger="icon" />
                 </Suspense>
               </div>
               <Link
@@ -98,18 +112,12 @@ export function HeaderClient({ header, siteName, thumbs = {} }: Props) {
             </div>
           </div>
 
-          <div className="container pb-3 md:hidden">
-            <Suspense fallback={<div className="h-11" />}>
-              <Search mode="sheet" terms={terms} />
-            </Suspense>
-          </div>
-
-          <Suspense fallback={<div className="hidden h-12 border-y md:block" />}>
+          <Suspense fallback={<div className="hidden h-10 border-b md:block" />}>
             <DesktopNav items={menu} mega={header.megaPhotos !== false} thumbs={thumbs} />
           </Suspense>
         </div>
       </StickyHeader>
-      {!noMarquee && <Marquee items={header.marquee ?? []} />}
+      {path === '/' && <Marquee items={header.marquee ?? []} />}
     </>
   )
 }
