@@ -26,6 +26,16 @@ export const Header: GlobalConfig = {
       admin: { description: 'PNG або SVG з прозорим фоном. Без логотипу показується назва магазину.' },
     },
     {
+      name: 'favicon',
+      type: 'upload',
+      label: 'Іконка сайту (favicon)',
+      relationTo: 'media',
+      admin: {
+        description:
+          'Квадратна PNG або SVG, від 512×512. Видно на вкладці браузера, у закладках і на головному екрані телефона.',
+      },
+    },
+    {
       name: 'announcements',
       type: 'array',
       label: 'Рядок оголошень',

@@ -95,6 +95,8 @@ const mainMenu = menu(headerSection?.settings?.menu ?? 'main-menu')
 
 const header: Partial<Header> = {
   logo: await image(settings.logo, data.shop.name),
+  // The store's favicon (theme settings «favicon») → «Іконка сайту»
+  favicon: await image(settings.favicon, `${data.shop.name} — іконка`),
   announcements: announcementSection
     ? blocksOf(announcementSection).map((b) => ({
         text: htmlToText(b.settings?.text),

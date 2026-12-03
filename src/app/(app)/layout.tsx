@@ -1,7 +1,8 @@
 // Root storefront layout: html shell (lang uk), fonts (Inter, Archivo via next/font), theme init, providers (and the
 // shop settings from the CheckoutSettings global: free-delivery threshold; the promo badges of automatic discounts,
 // lib/discounts/promoBadges.server), admin bar, header, footer
-// and the overlays (promo popup, spin wheel, cookie banner: components/Promo). Default metadata: lib/seo.
+// and the overlays (promo popup, spin wheel, cookie banner: components/Promo). Default metadata: lib/seo; the tab
+// icon is «Іконка сайту (favicon)» from the Header global (fallback /favicon.ico).
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
@@ -44,7 +45,17 @@ const heading = Archivo({
 export async function generateMetadata(): Promise<Metadata> {
   const footer = await getCachedGlobal('footer', 0)()
   const description = footer.about || undefined
+  // «Іконка сайту» from the admin; also the phone home-screen icon
+  const header = await getCachedGlobal('header', 1)()
+  const fav = typeof header.favicon === 'object' && header.favicon?.url ? header.favicon : null
+  const icons: Metadata['icons'] = fav
+    ? {
+        icon: [{ url: fav.url!, ...(fav.mimeType ? { type: fav.mimeType } : {}) }],
+        apple: [{ url: fav.url! }],
+      }
+    : { icon: [{ url: '/favicon.ico', sizes: '32x32' }] }
   return {
+    icons,
     metadataBase: new URL(siteUrl()),
     title: { default: siteName(), template: `%s | ${siteName()}` },
     description,
@@ -67,7 +78,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <head>
         <InitTheme />
-        <link href="/favicon.ico" rel="icon" sizes="32x32" />
       </head>
       <body>
         <Providers>

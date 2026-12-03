@@ -14,6 +14,7 @@ import * as migration_20261203_110648_chat from './20261203_110648_chat';
 import * as migration_20261203_112910_discounts_engine from './20261203_112910_discounts_engine';
 import * as migration_20261203_120321_discount_codes_versions from './20261203_120321_discount_codes_versions';
 import * as migration_20261203_151427_short_videos from './20261203_151427_short_videos';
+import * as migration_20261203_153858_favicon from './20261203_153858_favicon';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261203_151427_short_videos.up,
     down: migration_20261203_151427_short_videos.down,
-    name: '20261203_151427_short_videos'
+    name: '20261203_151427_short_videos',
+  },
+  {
+    up: migration_20261203_153858_favicon.up,
+    down: migration_20261203_153858_favicon.down,
+    name: '20261203_153858_favicon'
   },
 ];

@@ -4550,6 +4550,10 @@ export interface Header {
    */
   logo?: (number | null) | Media;
   /**
+   * Квадратна PNG або SVG, від 512×512. Видно на вкладці браузера, у закладках і на головному екрані телефона.
+   */
+  favicon?: (number | null) | Media;
+  /**
    * Зелений рядок над шапкою; кілька повідомлень змінюють одне одне. Можна виділити слова: **жирним**.
    */
   announcements?:
@@ -5113,6 +5117,7 @@ export interface Bundle {
  */
 export interface HeaderSelect<T extends boolean = true> {
   logo?: T;
+  favicon?: T;
   announcements?:
     | T
     | {
