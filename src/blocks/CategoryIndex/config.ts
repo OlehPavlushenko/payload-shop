@@ -1,6 +1,7 @@
 // Category index block config (the theme's main-list-collections, editorial layout): every category with
-// products as a wide row — number, title, description, count, four product thumbnails, «До категорії →».
-// Admin labels in Ukrainian; rendered by ./Component.tsx.
+// products as a wide row — number, title, description, count, four product thumbnails, «До категорії →»; split into
+// pages (perPage) with section chips and a search when there are many. Admin labels in Ukrainian; rendered by
+// ./Component.tsx.
 import type { Block } from 'payload'
 
 export const CategoryIndex: Block = {
@@ -13,6 +14,15 @@ export const CategoryIndex: Block = {
       type: 'text',
       label: 'Не показувати (slug через кому)',
       admin: { description: 'Напр. службові добірки.' },
+    },
+    {
+      name: 'perPage',
+      type: 'number',
+      label: 'Категорій на сторінці',
+      defaultValue: 12,
+      min: 4,
+      max: 60,
+      admin: { description: 'Решта — на наступних сторінках (1 2 3 … Далі).' },
     },
   ],
 }

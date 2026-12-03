@@ -16,6 +16,7 @@ import * as migration_20261203_120321_discount_codes_versions from './20261203_1
 import * as migration_20261203_151427_short_videos from './20261203_151427_short_videos';
 import * as migration_20261203_153858_favicon from './20261203_153858_favicon';
 import * as migration_20261203_155938_gallery_video from './20261203_155938_gallery_video';
+import * as migration_20261203_170456_category_index_per_page from './20261203_170456_category_index_per_page';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20261203_155938_gallery_video.up,
     down: migration_20261203_155938_gallery_video.down,
-    name: '20261203_155938_gallery_video'
+    name: '20261203_155938_gallery_video',
+  },
+  {
+    up: migration_20261203_170456_category_index_per_page.up,
+    down: migration_20261203_170456_category_index_per_page.down,
+    name: '20261203_170456_category_index_per_page'
   },
 ];

@@ -1668,6 +1668,10 @@ export interface CategoryIndexBlock {
    * Напр. службові добірки.
    */
   hidden?: string | null;
+  /**
+   * Решта — на наступних сторінках (1 2 3 … Далі).
+   */
+  perPage?: number | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'categoryIndex';
@@ -3890,6 +3894,7 @@ export interface ContactBlockSelect<T extends boolean = true> {
  */
 export interface CategoryIndexBlockSelect<T extends boolean = true> {
   hidden?: T;
+  perPage?: T;
   id?: T;
   blockName?: T;
 }
