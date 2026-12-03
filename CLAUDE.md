@@ -146,6 +146,12 @@ Read this first; it is the hand-off.
 - Product form: tabs Основне (description, photos with GalleryRowLabel, price, old price, SKU, VariantsEditor) · Опис для
   сторінки · Питання · SEO · Додатково; the plugin's enableVariants/variantTypes/variants are hidden — variants are
   edited as options + a table via /api/products/:id/variant-matrix (collections/Products/variantsEndpoint.ts).
+- Site chat: «Написати в чат» in the floating contact button → components/Chat/ChatWindow (name + phone/e-mail first,
+  thread kept in localStorage, polls /next/chat). lib/chat.server posts buyer messages to the managers' Telegram;
+  managers answer by REPLYING to the bot's message (read in the shared getUpdates pass: buyerTelegram.linkBuyers →
+  chat.linkChatReplies; idempotent by chat:message) or in «Клієнти → Чати» (components/admin/ChatPanel). Bot guards:
+  honeypot, ≥2 s fill, rate limits, no links first, Turnstile if TURNSTILE_* set. Settings: Footer → contact
+  button → chat. AI seam: lib/chat/ai.server (returns null).
 - Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
   the group looks; PriceRange = slider + histogram + ranges). Groups, order and looks come from the global «Фільтри каталогу»
   (lib/filterConfig, globals/CatalogFilters; Налаштування). Counts are linked (each group against the other choices); zero

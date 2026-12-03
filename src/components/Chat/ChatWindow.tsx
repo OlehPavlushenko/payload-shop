@@ -1,0 +1,284 @@
+// The site chat window (opened from the floating contact button, components/FloatingContact): a panel above the
+// button on desktop (360×520), a full-screen sheet on phones (safe areas kept).
+// - First a short form: «Як до вас звертатися», «Телефон або email», the question, a consent line; a hidden
+//   honeypot field and the time the form was open go along (bot protection), plus Cloudflare Turnstile when the
+//   shop set TURNSTILE_SITE_KEY. The page and the cart go with the first message as context.
+// - Then the conversation: bubbles with times, the manager's name, «Зазвичай відповідаємо за …», a note outside
+//   working hours; Enter sends, Shift+Enter makes a new line.
+// The thread is kept in this browser (localStorage `bh-chat`: id + token), so a reload continues it. Polls
+// /next/chat every 4 s while open and the tab is visible, every 20 s while closed (to show the unread badge).
+// Uses the ecommerce plugin's useCart, lib/chatHours, lucide icons.
+'use client'
+
+import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
+import { Send, X } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import Script from 'next/script'
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
+
+import type { Product } from '@/payload-types'
+import { type ChatHours, workingNow } from '@/lib/chatHours'
+import { cn } from '@/utilities/cn'
+
+export type ChatConfig = ChatHours & { greeting: string; replyTime: string; turnstileKey?: string | null }
+type Msg = { from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null }
+type Thread = { id: string; status: 'open' | 'closed'; messages: Msg[] }
+type Saved = { id: string; token: string }
+
+const KEY = 'bh-chat'
+const load = (): Saved | null => {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) || 'null')
+    return v?.id && v?.token ? v : null
+  } catch {
+    return null
+  }
+}
+const save = (v: Saved | null) => {
+  try {
+    if (v) localStorage.setItem(KEY, JSON.stringify(v))
+    else localStorage.removeItem(KEY)
+  } catch {
+    // storage blocked: the chat lasts for this page
+  }
+}
+const time = (s: string) => new Date(s).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+const contactOk = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim()) || /^(\+?38)?0\d{9}$/.test(s.replace(/[\s()-]/g, ''))
+
+declare global {
+  interface Window {
+    bhTurnstile?: (token: string) => void
+  }
+}
+
+export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean; onClose: () => void; onUnread: (n: number) => void; config: ChatConfig }) {
+  const path = usePathname()
+  const titleId = useId()
+  const { cart } = useCart()
+  const [saved, setSaved] = useState<Saved | null>(null)
+  const [thread, setThread] = useState<Thread | null>(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [text, setText] = useState('')
+  const [form, setForm] = useState({ name: '', contact: '', text: '', website: '' })
+  const [touched, setTouched] = useState(false)
+  const [turnstile, setTurnstile] = useState('')
+  const shownAt = useRef(0)
+  const list = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const working = workingNow(config)
+
+  useEffect(() => setSaved(load()), [])
+  useEffect(() => {
+    if (open && !saved && !shownAt.current) shownAt.current = Date.now()
+  }, [open, saved])
+
+  // Read the thread (also brings managers' Telegram replies in)
+  const poll = useCallback(async () => {
+    if (!saved) return
+    const r = await fetch(`/next/chat?id=${saved.id}&token=${encodeURIComponent(saved.token)}`, { cache: 'no-store' }).catch(() => null)
+    if (!r) return
+    if (r.status === 404) {
+      save(null)
+      setSaved(null)
+      setThread(null)
+      return
+    }
+    const d = (await r.json().catch(() => null)) as { ok?: boolean; thread?: Thread; unread?: number } | null
+    if (d?.ok && d.thread) {
+      setThread(d.thread)
+      onUnread(open ? 0 : (d.unread ?? 0))
+      if (open && (d.unread ?? 0) > 0) void fetch('/next/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'read', id: saved.id, token: saved.token }) })
+    }
+  }, [saved, open, onUnread])
+
+  useEffect(() => {
+    if (!saved) return
+    void poll()
+    const every = open ? 4000 : 20000
+    const t = window.setInterval(() => document.visibilityState === 'visible' && void poll(), every)
+    return () => window.clearInterval(t)
+  }, [saved, open, poll])
+
+  // New messages: keep the end in view
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight })
+  }, [thread?.messages.length, open])
+
+  // Esc closes; the first field gets the focus
+  useEffect(() => {
+    if (!open) return
+    panel.current?.querySelector<HTMLElement>('input:not([tabindex="-1"]), textarea')?.focus()
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [open, onClose, saved])
+
+  useEffect(() => {
+    window.bhTurnstile = (token: string) => setTurnstile(token)
+    return () => {
+      delete window.bhTurnstile
+    }
+  }, [])
+
+  const cartLine = () =>
+    (cart?.items ?? [])
+      .map((i) => (i.product && typeof i.product === 'object' ? `${(i.product as Product).title} × ${i.quantity}` : ''))
+      .filter(Boolean)
+      .join(', ')
+
+  async function start(e: React.FormEvent) {
+    e.preventDefault()
+    setTouched(true)
+    if (form.name.trim().length < 2 || !contactOk(form.contact) || form.text.trim().length < 2) return
+    setBusy(true)
+    setError('')
+    const r = await fetch('/next/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'start', ...form, elapsed: Date.now() - shownAt.current, page: path, cart: cartLine(), turnstile }),
+    }).catch(() => null)
+    const d = (await r?.json().catch(() => null)) as { ok?: boolean; token?: string; thread?: Thread; message?: string } | null
+    setBusy(false)
+    if (!d?.ok || !d.thread || !d.token) return setError(d?.message || 'Не вдалося надіслати. Спробуйте ще раз.')
+    const s = { id: d.thread.id, token: d.token }
+    save(s)
+    setSaved(s)
+    setThread(d.thread)
+  }
+
+  async function send() {
+    const t = text.trim()
+    if (!t || !saved || busy) return
+    setBusy(true)
+    setError('')
+    const r = await fetch('/next/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'send', id: saved.id, token: saved.token, text: t }) }).catch(() => null)
+    const d = (await r?.json().catch(() => null)) as { ok?: boolean; thread?: Thread; message?: string } | null
+    setBusy(false)
+    if (!d?.ok || !d.thread) return setError(d?.message || 'Не вдалося надіслати.')
+    setText('')
+    setThread(d.thread)
+  }
+
+  const bad = (ok: boolean) => touched && !ok
+  const field = 'h-11 w-full rounded-[var(--radius)] border bg-background px-3 text-[16px] text-heading outline-none placeholder:text-muted-foreground focus:border-primary aria-[invalid=true]:border-destructive'
+
+  return (
+    <div
+      aria-labelledby={titleId}
+      aria-modal="false"
+      className={cn(
+        'fixed z-[46] flex flex-col overflow-hidden bg-card shadow-[0_24px_60px_-18px_rgb(20_40_20/0.5)] transition-[opacity,transform] duration-200 motion-reduce:transition-none',
+        'inset-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:inset-auto sm:right-[max(16px,env(safe-area-inset-right))] sm:bottom-[92px] sm:h-[min(520px,calc(100dvh-120px))] sm:w-[360px] sm:rounded-[calc(var(--radius)*1.4)] sm:border sm:pt-0 sm:pb-0',
+        open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0',
+      )}
+      hidden={!open}
+      ref={panel}
+      role="dialog"
+    >
+      <header className="flex items-start gap-3 bg-primary px-4 py-3 text-primary-foreground">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-base leading-tight font-semibold text-primary-foreground" id={titleId}>
+            Чат з менеджером
+          </h2>
+          <p className="text-xs opacity-85">{working ? `Зазвичай відповідаємо за ${config.replyTime}` : `Зараз не на звʼязку · працюємо ${config.from}:00–${config.to}:00`}</p>
+        </div>
+        <button aria-label="Закрити чат" className="grid size-9 place-items-center rounded-full transition-colors hover:bg-white/15" onClick={onClose} type="button">
+          <X aria-hidden className="size-5" />
+        </button>
+      </header>
+
+      {!saved || !thread ? (
+        <form className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 [&>*]:shrink-0" noValidate onSubmit={start}>
+          <p className="rounded-[var(--radius)] bg-muted px-3 py-2 text-sm text-heading">{config.greeting}</p>
+          {/* Honeypot: people never see or fill it */}
+          <input aria-hidden autoComplete="off" className="absolute -left-[9999px] h-0 w-0 opacity-0" name="website" onChange={(e) => setForm({ ...form, website: e.target.value })} tabIndex={-1} value={form.website} />
+          <label className="grid gap-1 text-sm font-medium text-heading">
+            <span>
+              Як до вас звертатися <span aria-hidden className="text-destructive">*</span>
+            </span>
+            <input aria-invalid={bad(form.name.trim().length >= 2)} autoComplete="given-name" className={field} maxLength={60} onChange={(e) => setForm({ ...form, name: e.target.value })} required value={form.name} />
+          </label>
+          <label className="grid gap-1 text-sm font-medium text-heading">
+            <span>
+              Телефон або email <span aria-hidden className="text-destructive">*</span>
+            </span>
+            <input aria-invalid={bad(contactOk(form.contact))} autoComplete="tel" className={field} inputMode="email" maxLength={120} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="+380… або you@mail.com" required value={form.contact} />
+            <span className="min-h-4 text-xs text-destructive">{bad(contactOk(form.contact)) ? 'Телефон +380… або email' : ''}</span>
+          </label>
+          <label className="grid gap-1 text-sm font-medium text-heading">
+            <span>
+              Ваше питання <span aria-hidden className="text-destructive">*</span>
+            </span>
+            <textarea aria-invalid={bad(form.text.trim().length >= 2)} className={cn(field, 'h-24 resize-none py-2')} maxLength={1000} onChange={(e) => setForm({ ...form, text: e.target.value })} required value={form.text} />
+          </label>
+          {config.turnstileKey && (
+            <>
+              <Script async src="https://challenges.cloudflare.com/turnstile/v0/api.js" />
+              <div className="cf-turnstile" data-callback="bhTurnstile" data-sitekey={config.turnstileKey} />
+            </>
+          )}
+          <p className="text-xs text-muted-foreground">Надсилаючи, ви погоджуєтесь, що ми відповімо вам тут, у месенджері чи на пошту.</p>
+          <p aria-live="polite" className="min-h-5 text-sm text-destructive">
+            {error}
+          </p>
+          <button className="relative mt-auto h-11 rounded-[var(--radius)] bg-primary font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60" disabled={busy} type="submit">
+            <span className={busy ? 'invisible' : undefined}>Почати чат</span>
+            {busy && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
+          </button>
+        </form>
+      ) : (
+        <>
+          <div aria-live="polite" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto bg-muted/40 p-4" ref={list}>
+            <p className="self-center rounded-full bg-card px-3 py-1 text-xs text-muted-foreground">{config.greeting}</p>
+            {thread.messages.map((m, i) =>
+              m.from === 'system' ? (
+                <p className="self-center text-center text-xs text-muted-foreground" key={i}>
+                  {m.text}
+                </p>
+              ) : (
+                <div className={cn('flex max-w-[85%] flex-col gap-0.5', m.from === 'buyer' ? 'self-end items-end' : 'self-start items-start')} key={i}>
+                  {m.from === 'manager' && <span className="px-1 text-[11px] text-muted-foreground">{m.by || 'Менеджер'}</span>}
+                  <p
+                    className={cn(
+                      'rounded-2xl px-3 py-2 text-sm leading-snug break-words whitespace-pre-wrap',
+                      m.from === 'buyer' ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md border bg-card text-heading',
+                    )}
+                  >
+                    {m.text}
+                  </p>
+                  <span className="px-1 text-[10px] text-muted-foreground tabular-nums">{time(m.at)}</span>
+                </div>
+              ),
+            )}
+          </div>
+          <div className="border-t bg-card p-3">
+            <p aria-live="polite" className="min-h-4 pb-1 text-xs text-destructive">
+              {error}
+            </p>
+            <div className="flex items-end gap-2">
+              <textarea
+                aria-label="Повідомлення"
+                className="max-h-28 min-h-11 flex-1 resize-none rounded-[var(--radius)] border bg-background px-3 py-2.5 text-[16px] text-heading outline-none focus:border-primary"
+                maxLength={1000}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    void send()
+                  }
+                }}
+                placeholder="Напишіть повідомлення…"
+                rows={1}
+                value={text}
+              />
+              <button aria-label="Надіслати" className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50" disabled={busy || !text.trim()} onClick={() => void send()} type="button">
+                <Send aria-hidden className="size-4" />
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

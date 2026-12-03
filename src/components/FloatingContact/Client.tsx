@@ -3,13 +3,15 @@
 // screen on its side ([data-floating-bottom]: the product's quick-buy bar, the compare bar, the bundle bar, the
 // article contents bar) by a transform (no layout work), hides while the cookie banner is open and on checkout,
 // respects the safe area, Esc / click outside close the list, focus goes to the first channel, reduced motion
-// turns the animation off. Uses next/navigation and lucide-react icons.
+// turns the animation off. With the site chat on, «Написати в чат» comes first and opens components/Chat/ChatWindow;
+// unread answers show as a red count on the button. Uses next/navigation and lucide-react icons.
 'use client'
 
-import { Instagram, MessageCircle, Phone, Send, X } from 'lucide-react'
+import { Instagram, MessageCircle, MessagesSquare, Phone, Send, X } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useId, useRef, useState } from 'react'
 
+import { ChatWindow, type ChatConfig } from '@/components/Chat/ChatWindow'
 import { cn } from '@/utilities/cn'
 
 export type Channel = { kind: 'telegram' | 'viber' | 'phone' | 'instagram'; href: string; phone?: string }
@@ -23,9 +25,11 @@ const META: Record<Channel['kind'], { label: string; icon: React.ReactNode; tint
 
 const GAP = 12
 
-export function FloatingContactClient({ channels, label }: { channels: Channel[]; label: string }) {
+export function FloatingContactClient({ channels, label, chat }: { channels: Channel[]; label: string; chat: ChatConfig | null }) {
   const path = usePathname()
   const [open, setOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [unread, setUnread] = useState(0)
   const [lift, setLift] = useState(0)
   const [cookieOpen, setCookieOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -67,7 +71,7 @@ export function FloatingContactClient({ channels, label }: { channels: Channel[]
   // Esc and a click outside close the list; opening moves focus to the first channel
   useEffect(() => {
     if (!open) return
-    box.current?.querySelector<HTMLAnchorElement>('a')?.focus()
+    box.current?.querySelector<HTMLElement>('ul a, ul button')?.focus()
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false)
@@ -88,6 +92,8 @@ export function FloatingContactClient({ channels, label }: { channels: Channel[]
   if (path.startsWith('/checkout') || cookieOpen) return null
 
   return (
+    <>
+    {chat && <ChatWindow config={chat} onClose={() => setChatOpen(false)} onUnread={setUnread} open={chatOpen} />}
     <div
       className="fixed z-[45] flex flex-col items-end gap-3 transition-transform duration-300 motion-reduce:transition-none"
       ref={box}
@@ -107,6 +113,23 @@ export function FloatingContactClient({ channels, label }: { channels: Channel[]
         hidden={!open}
         id={listId}
       >
+        {chat && (
+          <li>
+            <button
+              className="flex w-full items-center justify-end gap-3 rounded-full bg-card py-1.5 pr-1.5 pl-4 text-sm font-medium text-heading shadow-[0_10px_30px_-12px_rgb(20_40_20/0.45)] ring-primary outline-none hover:bg-secondary focus-visible:ring-2"
+              onClick={() => {
+                setOpen(false)
+                setChatOpen(true)
+              }}
+              type="button"
+            >
+              Написати в чат
+              <span className="grid size-9 place-items-center rounded-full bg-primary text-white">
+                <MessagesSquare aria-hidden className="size-4" />
+              </span>
+            </button>
+          </li>
+        )}
         {channels.map((c) => (
           <li key={c.kind}>
             <a
@@ -129,13 +152,24 @@ export function FloatingContactClient({ channels, label }: { channels: Channel[]
         aria-controls={listId}
         aria-expanded={open}
         aria-label={open ? 'Закрити' : label}
-        className="grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_12px_32px_-10px_rgb(20_40_20/0.6)] transition-transform outline-none hover:scale-105 focus-visible:ring-4 focus-visible:ring-primary/40 motion-reduce:transition-none"
-        onClick={() => setOpen((v) => !v)}
+        className="relative grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_12px_32px_-10px_rgb(20_40_20/0.6)] transition-transform outline-none hover:scale-105 focus-visible:ring-4 focus-visible:ring-primary/40 motion-reduce:transition-none"
+        onClick={() => {
+          if (chatOpen) return setChatOpen(false)
+          // With only the chat (no other channels) the button opens it straight away
+          if (chat && !channels.length) return setChatOpen(true)
+          setOpen((v) => !v)
+        }}
         title={label}
         type="button"
       >
-        {open ? <X aria-hidden className="size-6" /> : <MessageCircle aria-hidden className="size-6" />}
+        {open || chatOpen ? <X aria-hidden className="size-6" /> : <MessageCircle aria-hidden className="size-6" />}
+        {unread > 0 && !chatOpen && (
+          <span aria-label={`Нових відповідей: ${unread}`} className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-sale px-1 text-[11px] font-bold text-white">
+            {unread}
+          </span>
+        )}
       </button>
     </div>
+    </>
   )
 }

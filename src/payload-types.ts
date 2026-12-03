@@ -80,6 +80,7 @@ export interface Config {
     categories: Category;
     'gift-cards': GiftCard;
     'bonus-entries': BonusEntry;
+    'chat-threads': ChatThread;
     discounts: Discount;
     subscribers: Subscriber;
     pages: Page;
@@ -128,6 +129,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     'gift-cards': GiftCardsSelect<false> | GiftCardsSelect<true>;
     'bonus-entries': BonusEntriesSelect<false> | BonusEntriesSelect<true>;
+    'chat-threads': ChatThreadsSelect<false> | ChatThreadsSelect<true>;
     discounts: DiscountsSelect<false> | DiscountsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -952,6 +954,7 @@ export interface HeroSliderBlock {
     buttonUrl?: string | null;
     id?: string | null;
   }[];
+  effect?: ('fade' | 'slide') | null;
   /**
    * 0 — без автопрокрутки.
    */
@@ -2057,6 +2060,47 @@ export interface BonusEntry {
   createdAt: string;
 }
 /**
+ * Розмови з вікна чату на сайті. Менеджери відповідають у Telegram (відповіддю на повідомлення бота) або тут.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-threads".
+ */
+export interface ChatThread {
+  id: number;
+  name: string;
+  contact: string;
+  status?: ('open' | 'closed') | null;
+  needsReply?: boolean | null;
+  lastMessageAt?: string | null;
+  unreadBuyer?: number | null;
+  page?: string | null;
+  productTitle?: string | null;
+  cart?: string | null;
+  messages?:
+    | {
+        from: 'buyer' | 'manager' | 'system';
+        text: string;
+        at: string;
+        by?: string | null;
+        tg?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  token?: string | null;
+  key?: string | null;
+  tgMessages?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discounts".
  */
@@ -2547,6 +2591,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'bonus-entries';
         value: number | BonusEntry;
+      } | null)
+    | ({
+        relationTo: 'chat-threads';
+        value: number | ChatThread;
       } | null)
     | ({
         relationTo: 'discounts';
@@ -3299,6 +3347,36 @@ export interface BonusEntriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-threads_select".
+ */
+export interface ChatThreadsSelect<T extends boolean = true> {
+  name?: T;
+  contact?: T;
+  status?: T;
+  needsReply?: T;
+  lastMessageAt?: T;
+  unreadBuyer?: T;
+  page?: T;
+  productTitle?: T;
+  cart?: T;
+  messages?:
+    | T
+    | {
+        from?: T;
+        text?: T;
+        at?: T;
+        by?: T;
+        tg?: T;
+        id?: T;
+      };
+  token?: T;
+  key?: T;
+  tgMessages?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discounts_select".
  */
 export interface DiscountsSelect<T extends boolean = true> {
@@ -3451,6 +3529,7 @@ export interface HeroSliderBlockSelect<T extends boolean = true> {
         buttonUrl?: T;
         id?: T;
       };
+  effect?: T;
   autoplay?: T;
   id?: T;
   blockName?: T;
@@ -4451,6 +4530,21 @@ export interface Footer {
      * Канал без посилання (немає соцмережі чи телефону) не показується.
      */
     channels?: ('telegram' | 'viber' | 'phone' | 'instagram')[] | null;
+    /**
+     * Покупець пише у вікні на сайті (після імені та телефону чи пошти), менеджер відповідає в Telegram відповіддю на повідомлення бота або в «Клієнти → Чати».
+     */
+    chat?: {
+      enabled?: boolean | null;
+      replyTime?: string | null;
+      greeting?: string | null;
+      hoursFrom?: number | null;
+      hoursTo?: number | null;
+      days?: ('1' | '2' | '3' | '4' | '5' | '6' | '0')[] | null;
+      /**
+       * Відповідатиме на прості питання з даних магазину й передаватиме розмову менеджеру. Поки вимкнено: потрібен ключ AI-сервісу.
+       */
+      ai?: boolean | null;
+    };
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -4973,6 +5067,17 @@ export interface FooterSelect<T extends boolean = true> {
         enabled?: T;
         label?: T;
         channels?: T;
+        chat?:
+          | T
+          | {
+              enabled?: T;
+              replyTime?: T;
+              greeting?: T;
+              hoursFrom?: T;
+              hoursTo?: T;
+              days?: T;
+              ai?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;
@@ -5300,6 +5405,7 @@ export interface TaskCreateCollectionExport {
       | 'product-watches'
       | 'gift-cards'
       | 'bonus-entries'
+      | 'chat-threads'
       | 'redirects'
       | 'forms'
       | 'form-submissions'

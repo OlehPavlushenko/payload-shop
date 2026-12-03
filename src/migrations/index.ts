@@ -10,6 +10,7 @@ import * as migration_20261203_094657_mega_menu from './20261203_094657_mega_men
 import * as migration_20261203_095337_refunds from './20261203_095337_refunds';
 import * as migration_20261203_095729_contact_button from './20261203_095729_contact_button';
 import * as migration_20261203_104433_menu_style from './20261203_104433_menu_style';
+import * as migration_20261203_110648_chat from './20261203_110648_chat';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261203_104433_menu_style.up,
     down: migration_20261203_104433_menu_style.down,
-    name: '20261203_104433_menu_style'
+    name: '20261203_104433_menu_style',
+  },
+  {
+    up: migration_20261203_110648_chat.up,
+    down: migration_20261203_110648_chat.down,
+    name: '20261203_110648_chat'
   },
 ];

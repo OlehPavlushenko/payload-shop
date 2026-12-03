@@ -11,7 +11,7 @@ import { usePathname } from 'next/navigation'
 import { useStepNav } from '@payloadcms/ui'
 import React, { useEffect } from 'react'
 
-type Counts = { fresh: number; waiting: number; reviews: number }
+type Counts = { fresh: number; waiting: number; reviews: number; chats: number }
 type Sub = { href: string; label: string; badge?: number }
 type Section = { href: string; label: string; icon: LucideIcon; badge?: number; subs?: Sub[]; also?: string[] }
 
@@ -45,7 +45,9 @@ const sections = (c: Counts): Section[] => [
     href: '/admin/customers',
     label: 'Клієнти',
     icon: Users,
+    badge: c.chats,
     subs: [
+      { href: `${C}/chat-threads`, label: 'Чати', badge: c.chats },
       { href: '/admin/customers', label: 'Покупці' },
       { href: `${C}/subscribers`, label: 'Підписники' },
       { href: `${C}/form-submissions`, label: 'Повідомлення з сайту' },
@@ -148,7 +150,7 @@ export function ShopNavClient({ counts }: { counts: Counts }) {
                 {s.subs.map((x) => (
                   <Link aria-current={current === x ? 'page' : undefined} className={`shop-nav__sub${current === x ? ' is-current' : ''}`} href={x.href} key={x.href}>
                     <span>{x.label}</span>
-                    <Badge n={x.badge} quiet={x.href !== '/admin/recovery'} />
+                    <Badge n={x.badge} quiet={x.href !== '/admin/recovery' && !x.href.endsWith('/chat-threads')} />
                   </Link>
                 ))}
               </div>

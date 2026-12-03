@@ -111,6 +111,60 @@ export const Footer: GlobalConfig = {
           ],
           admin: { description: 'Канал без посилання (немає соцмережі чи телефону) не показується.' },
         },
+        // The site chat (components/Chat, lib/chat.server): first in the button's list
+        {
+          name: 'chat',
+          type: 'group',
+          label: 'Чат на сайті',
+          admin: {
+            description:
+              'Покупець пише у вікні на сайті (після імені та телефону чи пошти), менеджер відповідає в Telegram відповіддю на повідомлення бота або в «Клієнти → Чати».',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'enabled', type: 'checkbox', label: 'Увімкнено', defaultValue: true, admin: { width: '30%' } },
+                { name: 'replyTime', type: 'text', label: 'Зазвичай відповідаємо за', defaultValue: '15 хвилин', admin: { width: '70%' } },
+              ],
+            },
+            { name: 'greeting', type: 'textarea', label: 'Привітання', defaultValue: 'Вітаємо! Напишіть питання — підкажемо з вибором, доставкою чи оплатою.' },
+            {
+              type: 'row',
+              fields: [
+                { name: 'hoursFrom', type: 'number', label: 'Працюємо з (година)', defaultValue: 9, min: 0, max: 23, admin: { width: '25%' } },
+                { name: 'hoursTo', type: 'number', label: 'до (година)', defaultValue: 20, min: 1, max: 24, admin: { width: '25%' } },
+                {
+                  name: 'days',
+                  type: 'select',
+                  label: 'Робочі дні',
+                  hasMany: true,
+                  defaultValue: ['1', '2', '3', '4', '5', '6'],
+                  options: [
+                    { value: '1', label: 'Пн' },
+                    { value: '2', label: 'Вт' },
+                    { value: '3', label: 'Ср' },
+                    { value: '4', label: 'Чт' },
+                    { value: '5', label: 'Пт' },
+                    { value: '6', label: 'Сб' },
+                    { value: '0', label: 'Нд' },
+                  ],
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              name: 'ai',
+              type: 'checkbox',
+              label: 'AI-помічник (незабаром)',
+              defaultValue: false,
+              admin: {
+                readOnly: true,
+                description: 'Відповідатиме на прості питання з даних магазину й передаватиме розмову менеджеру. Поки вимкнено: потрібен ключ AI-сервісу.',
+              },
+            },
+          ],
+        },
       ],
     },
   ],

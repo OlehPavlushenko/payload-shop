@@ -1,0 +1,353 @@
+// The site chat on the server (the window: components/Chat; routes: app/(app)/next/chat; admin: collections/ChatThreads
+// + components/admin/ChatPanel). A visitor starts a thread with their name and phone or e-mail; every buyer message
+// is posted by the bot to the managers' Telegram chats (lib/notify.server chats) — the first as «💬 Новий чат…»,
+// the next ones as replies to it. A manager answers by REPLYING to any of those bot messages: the shared getUpdates
+// read (lib/buyerTelegram.server linkBuyers → linkChatReplies here; offsets stay as notify.forgetOldUpdates keeps
+// them, so a reply may be read again — each one is added once by its «chat:message» key). Managers can also answer
+// in the admin (mirrored to Telegram). Bot protection: honeypot, minimum fill time, rate limits per IP and per
+// thread, length limits, no links in the first message, bot user agents refused, Cloudflare Turnstile when
+// TURNSTILE_SECRET is set. The AI assistant seam: lib/chat/ai.server (not used yet). Payload Local API, node:crypto.
+import { randomBytes, timingSafeEqual } from 'node:crypto'
+import type { Payload } from 'payload'
+
+import type { ChatThread } from '@/payload-types'
+
+import { workingNow } from './chatHours'
+import { siteUrl } from './checkout/drafts.server'
+import { BOT, tg, type Chat } from './notify.server'
+
+export type ChatMessage = { from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null }
+export type ChatView = { id: string; status: 'open' | 'closed'; messages: ChatMessage[] }
+type TgRef = { c: number; m: number }
+
+const MAX_TEXT = 1000
+const BOTS = /bot|crawl|spider|slurp|preview|lighthouse|headless/i
+const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(ru|com|net|xyz|top|io|ua)\b\/?)/i
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
+// ── Rate limits (in memory: one shop = one server process) ──
+const hits = new Map<string, number[]>()
+function limited(key: string, max: number, windowMs: number) {
+  const now = Date.now()
+  const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs)
+  if (list.length >= max) {
+    hits.set(key, list)
+    return true
+  }
+  list.push(now)
+  hits.set(key, list)
+  return false
+}
+
+/** «+380 67 123 45 67», «067…» or an e-mail → the stored form; null when it is neither. */
+export function normalizeContact(raw: string): string | null {
+  const s = raw.trim()
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return s.toLowerCase().slice(0, 120)
+  const d = s.replace(/\D/g, '')
+  if (/^380\d{9}$/.test(d)) return `+${d}`
+  if (/^0\d{9}$/.test(d)) return `+38${d}`
+  return null
+}
+
+// ── Settings (the Footer global's contact button → chat) ──
+export type ChatSettings = { enabled: boolean; greeting: string; replyTime: string; from: number; to: number; days: string[] }
+export async function chatSettings(payload: Payload): Promise<ChatSettings> {
+  const f = await payload.findGlobal({ slug: 'footer', depth: 0, overrideAccess: true })
+  const c = f.contactButton?.chat ?? {}
+  return {
+    enabled: c.enabled !== false && f.contactButton?.enabled !== false,
+    greeting: c.greeting || 'Вітаємо! Напишіть питання — підкажемо з вибором, доставкою чи оплатою.',
+    replyTime: c.replyTime || '15 хвилин',
+    from: c.hoursFrom ?? 9,
+    to: c.hoursTo ?? 20,
+    days: (c.days?.length ? c.days : ['1', '2', '3', '4', '5', '6']) as string[],
+  }
+}
+
+// ── The thread as the visitor sees it ──
+function view(t: ChatThread): ChatView {
+  return {
+    id: t.key ?? '',
+    status: (t.status ?? 'open') as 'open' | 'closed',
+    messages: (t.messages ?? []).map((m) => ({ from: m.from as ChatMessage['from'], text: m.text, at: m.at, by: m.by })),
+  }
+}
+
+const sameToken = (a: string, b: string) => {
+  const x = Buffer.from(a)
+  const y = Buffer.from(b)
+  return x.length === y.length && timingSafeEqual(x, y)
+}
+
+async function byKey(payload: Payload, key: string, token: string) {
+  if (!/^[a-f0-9]{16,40}$/.test(key) || !token) return null
+  const { docs } = await payload.find({ collection: 'chat-threads', where: { key: { equals: key } }, limit: 1, depth: 0, overrideAccess: true, showHiddenFields: true })
+  const t = docs[0]
+  return t && t.token && sameToken(t.token, token) ? t : null
+}
+
+// ── Telegram ──
+async function managers(payload: Payload): Promise<Chat[]> {
+  const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+  return (Array.isArray(s.notify?.telegram) ? s.notify.telegram : []) as Chat[]
+}
+
+/** Posts to every manager chat, as a reply to this thread's first message there; returns the new message refs. */
+async function postToManagers(payload: Payload, t: ChatThread, html: string): Promise<TgRef[]> {
+  if (!BOT()) return []
+  const refs = (Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]
+  const out: TgRef[] = []
+  for (const c of await managers(payload)) {
+    const head = refs.find((r) => r.c === c.id)
+    const r = await tg('sendMessage', {
+      chat_id: c.id,
+      text: html,
+      parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
+      ...(head ? { reply_parameters: { message_id: head.m, allow_sending_without_reply: true } } : {}),
+    }).catch(() => null)
+    if (r?.ok && r.result?.message_id) out.push({ c: c.id, m: r.result.message_id })
+  }
+  return out
+}
+
+function headText(t: Pick<ChatThread, 'name' | 'contact' | 'page' | 'productTitle' | 'cart'>, first: string) {
+  const page = t.page ? `${siteUrl()}${t.page}` : ''
+  return [
+    `💬 <b>Новий чат: ${esc(t.name)}</b>, ${esc(t.contact)}`,
+    ...(page ? [`Сторінка: ${esc(page)}`] : []),
+    ...(t.productTitle ? [`Товар: ${esc(t.productTitle)}`] : []),
+    ...(t.cart ? [`Кошик: ${esc(t.cart)}`] : []),
+    '',
+    esc(first),
+    '',
+    '<i>Відповідайте реплаєм на це повідомлення — відповідь побачить покупець на сайті.</i>',
+  ].join('\n')
+}
+
+// ── Starting and writing ──
+export type StartInput = {
+  name?: unknown
+  contact?: unknown
+  text?: unknown
+  website?: unknown
+  elapsed?: unknown
+  page?: unknown
+  cart?: unknown
+  turnstile?: unknown
+}
+type Result<T> = ({ ok: true } & T) | { ok: false; message: string; status?: number }
+
+async function turnstileOk(token: unknown, ip: string) {
+  const secret = process.env.TURNSTILE_SECRET
+  if (!secret) return true
+  if (typeof token !== 'string' || !token) return false
+  const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+  })
+    .then((x) => x.json() as Promise<{ success?: boolean }>)
+    .catch(() => ({ success: false }))
+  return !!r.success
+}
+
+const clean = (v: unknown, max: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
+const cleanText = (v: unknown) => String(v ?? '').replace(/\r/g, '').trim().slice(0, MAX_TEXT)
+
+export async function startThread(payload: Payload, b: StartInput, ip: string, ua: string): Promise<Result<{ token: string; thread: ChatView }>> {
+  const refuse = (message = 'Не вдалося надіслати. Спробуйте ще раз або напишіть нам у Telegram.') => ({ ok: false as const, message, status: 400 })
+  // Bots: a filled hidden field, too fast a form, a bot user agent — a generic refusal
+  if (String(b.website ?? '') !== '' || Number(b.elapsed ?? 0) < 2000 || BOTS.test(ua)) return refuse()
+  if (limited(`start:${ip}`, 3, 3600_000)) return { ok: false, message: 'Забагато нових чатів з вашої мережі. Спробуйте пізніше.', status: 429 }
+  if (!(await turnstileOk(b.turnstile, ip))) return refuse('Підтвердіть, що ви не робот.')
+  const s = await chatSettings(payload)
+  if (!s.enabled) return refuse('Чат зараз вимкнено.')
+
+  const name = clean(b.name, 60)
+  const contact = normalizeContact(String(b.contact ?? ''))
+  const text = cleanText(b.text)
+  if (name.length < 2) return refuse('Вкажіть, як до вас звертатися.')
+  if (!contact) return refuse('Вкажіть телефон у форматі +380… або email.')
+  if (text.length < 2) return refuse('Напишіть повідомлення.')
+  if (LINK.test(text)) return refuse('Перше повідомлення без посилань, будь ласка.')
+
+  const page = clean(b.page, 300).replace(/^https?:\/\/[^/]+/, '')
+  const slug = page.match(/^\/products\/([^/?#]+)/)?.[1]
+  let productTitle = ''
+  if (slug) {
+    const { docs } = await payload.find({ collection: 'products', where: { slug: { equals: decodeURIComponent(slug) } }, limit: 1, depth: 0, overrideAccess: true, select: { title: true } })
+    productTitle = docs[0]?.title ?? ''
+  }
+  const now = new Date().toISOString()
+  const token = randomBytes(18).toString('base64url')
+  const messages = [
+    { from: 'buyer' as const, text, at: now },
+    ...(workingNow(s)
+      ? []
+      : [{ from: 'system' as const, text: `Зараз ми не на звʼязку (працюємо ${s.from}:00–${s.to}:00). Відповімо зранку — тут і на ваш ${contact.includes('@') ? 'email' : 'телефон'}.`, at: now }]),
+  ]
+  let t = await payload.create({
+    collection: 'chat-threads',
+    overrideAccess: true,
+    data: {
+      key: randomBytes(12).toString('hex'),
+      token,
+      name,
+      contact,
+      status: 'open',
+      needsReply: true,
+      lastMessageAt: now,
+      unreadBuyer: 0,
+      page,
+      productTitle,
+      cart: clean(b.cart, 500),
+      messages,
+      tgMessages: [],
+    },
+  })
+  const refs = await postToManagers(payload, t, headText(t, text))
+  if (refs.length) t = await payload.update({ collection: 'chat-threads', id: t.id, data: { tgMessages: refs }, overrideAccess: true })
+  void answerWithAIIfOn(payload, t)
+  return { ok: true, token, thread: view(t) }
+}
+
+export async function buyerSend(payload: Payload, key: string, token: string, raw: unknown, ip: string): Promise<Result<{ thread: ChatView }>> {
+  const t = await byKey(payload, key, token)
+  if (!t) return { ok: false, message: 'Чат не знайдено. Почніть новий.', status: 404 }
+  if (limited(`send:${key}`, 10, 600_000) || limited(`sendip:${ip}`, 30, 600_000)) return { ok: false, message: 'Забагато повідомлень поспіль. Зачекайте кілька хвилин.', status: 429 }
+  const text = cleanText(raw)
+  if (text.length < 1) return { ok: false, message: 'Напишіть повідомлення.', status: 400 }
+  const now = new Date().toISOString()
+  const refs = await postToManagers(payload, t, `💬 <b>${esc(t.name)}</b>: ${esc(text)}`)
+  const next = await payload.update({
+    collection: 'chat-threads',
+    id: t.id,
+    overrideAccess: true,
+    data: {
+      status: 'open',
+      needsReply: true,
+      lastMessageAt: now,
+      messages: [...(t.messages ?? []), { from: 'buyer', text, at: now }],
+      tgMessages: [...((Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]), ...refs],
+    },
+  })
+  return { ok: true, thread: view(next) }
+}
+
+/** The visitor's thread (and their unread answers are now read). Reads the bot's updates first, at most every 4 s. */
+export async function readThread(payload: Payload, key: string, token: string): Promise<Result<{ thread: ChatView; unread: number }>> {
+  await pullTelegram(payload)
+  const t = await byKey(payload, key, token)
+  if (!t) return { ok: false, message: 'Чат не знайдено.', status: 404 }
+  return { ok: true, thread: view(t), unread: t.unreadBuyer ?? 0 }
+}
+
+export async function markRead(payload: Payload, key: string, token: string) {
+  const t = await byKey(payload, key, token)
+  if (t && (t.unreadBuyer ?? 0) > 0) await payload.update({ collection: 'chat-threads', id: t.id, data: { unreadBuyer: 0 }, overrideAccess: true })
+}
+
+// ── Managers ──
+async function addManagerMessage(payload: Payload, t: ChatThread, text: string, by: string, tgKey?: string) {
+  const now = new Date().toISOString()
+  return payload.update({
+    collection: 'chat-threads',
+    id: t.id,
+    overrideAccess: true,
+    data: {
+      needsReply: false,
+      lastMessageAt: now,
+      unreadBuyer: (t.unreadBuyer ?? 0) + 1,
+      messages: [...(t.messages ?? []), { from: 'manager', text, at: now, by, ...(tgKey ? { tg: tgKey } : {}) }],
+    },
+  })
+}
+
+/** An answer written in the admin: added to the thread and mirrored to the managers' Telegram. */
+export async function managerReply(payload: Payload, id: number, raw: string, by: string): Promise<{ ok: boolean; message?: string }> {
+  const text = cleanText(raw)
+  if (!text) return { ok: false, message: 'Напишіть відповідь.' }
+  const t = await payload.findByID({ collection: 'chat-threads', id, depth: 0, overrideAccess: true, showHiddenFields: true })
+  const next = await addManagerMessage(payload, t, text, by)
+  const refs = await postToManagers(payload, next, `↩️ <b>${esc(by)}</b> (з адмінки) → ${esc(t.name)}: ${esc(text)}`)
+  if (refs.length) await payload.update({ collection: 'chat-threads', id, data: { tgMessages: [...((Array.isArray(next.tgMessages) ? next.tgMessages : []) as TgRef[]), ...refs] }, overrideAccess: true })
+  return { ok: true }
+}
+
+export async function setStatus(payload: Payload, id: number, status: 'open' | 'closed') {
+  const t = await payload.findByID({ collection: 'chat-threads', id, depth: 0, overrideAccess: true })
+  const now = new Date().toISOString()
+  await payload.update({
+    collection: 'chat-threads',
+    id,
+    overrideAccess: true,
+    data: {
+      status,
+      ...(status === 'closed' ? { needsReply: false } : {}),
+      messages: [...(t.messages ?? []), { from: 'system', text: status === 'closed' ? 'Розмову завершено. Якщо будуть питання — пишіть сюди ж.' : 'Розмову відновлено.', at: now }],
+    },
+  })
+}
+
+type Update = {
+  update_id: number
+  message?: {
+    message_id: number
+    date?: number
+    text?: string
+    chat?: { id: number }
+    from?: { first_name?: string; last_name?: string }
+    reply_to_message?: { message_id: number }
+  }
+}
+
+/** Managers' replies (to a bot message of a thread) in these updates → the threads. Each reply is added once. */
+export async function linkChatReplies(payload: Payload, updates: Update[]) {
+  const replies = updates.filter((u) => u.message?.reply_to_message && u.message.text && u.message.chat?.id)
+  if (!replies.length) return 0
+  const ids = new Set((await managers(payload)).map((c) => c.id))
+  let added = 0
+  for (const u of replies) {
+    const m = u.message!
+    const chat = m.chat!.id
+    if (!ids.has(chat) || m.text!.startsWith('/')) continue
+    // The threads of the last 30 days (few: a small shop), matched by the bot message replied to
+    const { docs } = await payload.find({
+      collection: 'chat-threads',
+      where: { lastMessageAt: { greater_than: new Date(Date.now() - 30 * 86400_000).toISOString() } },
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+      showHiddenFields: true,
+    })
+    const t = docs.find((d) => ((Array.isArray(d.tgMessages) ? d.tgMessages : []) as TgRef[]).some((r) => r.c === chat && r.m === m.reply_to_message!.message_id))
+    const tgKey = `${chat}:${m.message_id}`
+    if (!t || (t.messages ?? []).some((x) => x.tg === tgKey)) continue
+    const by = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(' ') || 'Менеджер'
+    await addManagerMessage(payload, t, m.text!.slice(0, MAX_TEXT), by, tgKey)
+    // The reply itself counts as this thread's message too (a manager may reply to their own reply)
+    await payload.update({
+      collection: 'chat-threads',
+      id: t.id,
+      overrideAccess: true,
+      data: { tgMessages: [...((Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]), { c: chat, m: m.message_id }] },
+    })
+    added++
+  }
+  return added
+}
+
+// The widget polls every few seconds: read Telegram at most every 4 s for everybody
+let lastPull = 0
+async function pullTelegram(payload: Payload) {
+  if (!BOT() || Date.now() - lastPull < 4000) return
+  lastPull = Date.now()
+  await (await import('./buyerTelegram.server')).linkBuyers(payload).catch(() => [])
+}
+
+// The AI assistant seam (lib/chat/ai.server): off for now
+async function answerWithAIIfOn(payload: Payload, t: ChatThread) {
+  const { answerWithAI } = await import('./chat/ai.server')
+  const text = await answerWithAI(payload, t).catch(() => null)
+  if (text) await addManagerMessage(payload, t, text, 'AI-помічник')
+}

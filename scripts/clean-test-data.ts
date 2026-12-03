@@ -10,6 +10,7 @@ import path from 'node:path'
 
 import config from '@payload-config'
 import { getPayload, type CollectionSlug } from 'payload'
+import { DEMO_STOCK } from './lib/demo-stock'
 
 const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true, buyerTelegramSkip: true, skipHooks: true }
@@ -35,6 +36,7 @@ await wipe('form-submissions')
   log(`users: ${ids.length} deleted`)
 }
 await wipe('subscribers')
+await wipe('chat-threads')
 await wipe('gift-cards')
 await wipe('bonus-entries')
 // Personal codes (the wheel's prizes); the shop's own codes stay
@@ -53,9 +55,10 @@ const { docs: low } = await payload.find({
   depth: 0,
   draft: true,
   overrideAccess: true,
-  select: { inventory: true },
+  select: { inventory: true, slug: true },
 })
-for (const p of low) await payload.update({ collection: 'products', id: p.id, data: { inventory: 100 }, overrideAccess: true, context: ctx })
+// The demo's own stock cases (out of stock, «Залишилось 3») stay as they are
+for (const p of low.filter((x) => !(x.slug && x.slug in DEMO_STOCK))) await payload.update({ collection: 'products', id: p.id, data: { inventory: 100 }, overrideAccess: true, context: ctx })
 log(`products: stock back to 100 on ${low.length}`)
 
 // The e-mail copies written without SMTP
