@@ -1,0 +1,49 @@
+// The floating «Порівняти (N)» pill (client, in the root layout): shows while 1–4 products are picked — their tiny
+// photos, the link to /compare and «×» to clear. Bottom left; lifted above the product page's buy bar on phones;
+// hidden on /compare itself and in the checkout. Uses next/navigation and lucide-react.
+'use client'
+
+import { ArrowRightLeft, X } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import React from 'react'
+
+import { cn } from '@/utilities/cn'
+
+import { clearCompare, compareHref, useCompare } from './store'
+
+export function CompareBar() {
+  const items = useCompare()
+  const path = usePathname()
+  if (!items.length || path.startsWith('/compare') || path.startsWith('/checkout')) return null
+  const product = path.startsWith('/products/')
+
+  return (
+    <div
+      className={cn(
+        'fixed left-3 z-40 flex items-center gap-2 rounded-full border bg-card py-1.5 pr-1.5 pl-2 shadow-[0_12px_32px_-12px_rgb(20_40_20/0.35)] sm:left-5',
+        product ? 'bottom-[88px] md:bottom-5' : 'bottom-5',
+      )}
+      role="region"
+      aria-label="Порівняння товарів"
+    >
+      <span className="flex -space-x-2">
+        {items.map((i) =>
+          i.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img alt="" className="size-8 rounded-full border-2 border-card object-cover" key={i.id} src={i.image} />
+          ) : (
+            <span className="size-8 rounded-full border-2 border-card bg-muted" key={i.id} />
+          ),
+        )}
+      </span>
+      <Link className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover" href={compareHref(items)}>
+        <ArrowRightLeft aria-hidden className="size-4" />
+        Порівняти ({items.length})
+      </Link>
+      <button aria-label="Очистити порівняння" className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-heading" onClick={clearCompare} type="button">
+        <X className="size-4" />
+      </button>
+    </div>
+  )
+}

@@ -6,6 +6,7 @@
 // eye for «Швидкий перегляд» (./QuickView, loaded when first opened). Without variants «+» adds to the cart right
 // away (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
 // Under the price: «Купили N разів за тиждень» from real orders (components/social/SocialProof).
+// Under the eye: «Порівняти» (components/compare).
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
@@ -19,6 +20,7 @@ import { toast } from 'sonner'
 import { announceCartAdd } from '@/components/Cart/cartDrawer'
 import { PriceTag } from '@/components/product/PriceTag'
 import { SocialProofLine } from '@/components/social/SocialProof'
+import { CompareCardToggle } from '@/components/compare/CompareCardToggle'
 import { Stars } from '@/components/reviews/Stars'
 import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
@@ -98,6 +100,8 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
         >
           <Eye className="size-[18px]" strokeWidth={1.75} />
         </button>
+        {/* «Порівняти»: on hover on desktop (or when picked); on phones only once picked */}
+        <CompareCardToggle product={{ id: product.id, slug: product.slug ?? '', title: product.title, image: first?.url ?? null }} />
         {quick && <QuickView onClose={() => setQuick(false)} open={quick} productId={product.id} />}
         <Link
           aria-label={product.title}

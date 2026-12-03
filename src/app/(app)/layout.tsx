@@ -10,6 +10,7 @@ import { Header } from '@/components/Header'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Overlays } from '@/components/Promo'
 import { SocialProofProvider } from '@/components/social/SocialProof'
+import { CompareBar } from '@/components/compare/CompareBar'
 import { getSocialProof } from '@/lib/socialProof.server'
 import { Providers } from '@/providers'
 import { ShopSettingsProvider } from '@/providers/ShopSettings'
@@ -89,6 +90,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <main>{children}</main>
           <Footer />
           <Overlays />
+          <CompareBar />
           </SocialProofProvider>
           </ShopSettingsProvider>
         </Providers>
