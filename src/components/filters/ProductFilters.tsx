@@ -20,7 +20,7 @@
 
 import { SlidersHorizontal, X } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import React, { createContext, useContext, useEffect, useMemo, useState, useTransition } from 'react'
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { pluralUk } from '@/lib/plural'
@@ -393,15 +393,39 @@ export function QuickChips({ className }: { className?: string }) {
 /** Desktop: the left column; every change applies at once. */
 export function FilterSidebar() {
   const ctx = useFilters()
+  // One page scroll, no inner scrollbar: the column moves with the page until its end is in view, then stays
+  // (a column taller than the screen sticks by its bottom, a shorter one by its top under the header)
+  const box = useRef<HTMLElement>(null)
+  const [top, setTop] = useState(24)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const place = () => {
+      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top')) || 24
+      setTop(Math.min(header, window.innerHeight - el.offsetHeight - 16))
+    }
+    place()
+    const size = new ResizeObserver(place)
+    size.observe(el)
+    // The header showing / hiding changes --sticky-top on <html>
+    const header = new MutationObserver(place)
+    header.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
+    window.addEventListener('resize', place)
+    return () => {
+      size.disconnect()
+      header.disconnect()
+      window.removeEventListener('resize', place)
+    }
+  }, [])
   if (!ctx) return null
   const { live, go, data } = ctx
   const chips = chipsOf(live, data)
   return (
-    // Sticky with its own scroll: always at hand next to a long grid, never stretching the page (top follows the
-    // header: --sticky-top from StickyHeader)
     <aside
       aria-label="Фільтри"
-      className="hidden overscroll-contain transition-[top] duration-300 [scrollbar-width:thin] motion-reduce:transition-none lg:sticky lg:top-[var(--sticky-top,24px)] lg:block lg:max-h-[calc(100dvh-var(--sticky-top,24px)-16px)] lg:overflow-y-auto lg:pr-3"
+      className="hidden transition-[top] duration-300 motion-reduce:transition-none lg:sticky lg:block"
+      ref={box}
+      style={{ top }}
     >
       <div className="flex min-h-8 items-center gap-2 pb-2 text-sm font-semibold tracking-[0.06em] text-heading uppercase">
         <SlidersHorizontal aria-hidden className="size-4" />
