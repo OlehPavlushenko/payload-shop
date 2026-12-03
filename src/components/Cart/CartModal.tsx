@@ -10,7 +10,8 @@
 // «Отримаєте завтра…» (DeliveryEstimate), the delivery note, «Оформити — <total>» and «Продовжити покупки».
 // On desktop a «Рекомендуємо» panel stands to the left of the drawer (CartRecommend).
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
-// FreeShipping, GiftLine, CartHints and discountRowsOf for the checkout page's order summary.
+// FreeShipping, GiftLine, CartHints and discountRowsOf for the checkout page's order summary. The lines are drawn by
+// ./CartSets (CartItems): «Збери свій набір» sets as cards of their own, then the other lines, then gifts.
 // Opens from the header button or CART_OPEN_EVENT (after «У кошик»); on /checkout its button is «Продовжити
 // оформлення» (closes it). While open, «Додано до кошика» stays away (setDrawerOpen). Uses the ecommerce plugin's useCart,
 // ui/sheet, next/image, formatUAH, lib/sale, the shop's free-delivery threshold (useFreeShipping), useCompareAtPrices and CartUpsell.
@@ -42,6 +43,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import type { CartItem } from './index'
 import { CART_OPEN_EVENT, setDrawerOpen } from './cartDrawer'
 import { CartRecommend } from './CartRecommend'
+import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
 import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
@@ -82,6 +84,7 @@ export function CartModal() {
     volume,
     bundle,
     bundleGroups,
+    bundlePartial,
     bundleClaims,
   } = useCartLines(cart)
   // The engine's prices (the same as the order); until its first answer, the sets and volume counted here
@@ -97,7 +100,13 @@ export function CartModal() {
         <OpenCartButton quantity={totalQuantity || undefined} />
       </SheetTrigger>
 
-      <SheetContent className="top-2 right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5">
+      <SheetContent
+        // Focus the panel itself, not its first button (a ring on «×» of a line looked like a selection)
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          ;(e.currentTarget as HTMLElement | null)?.focus()
+        }}
+        className="top-2right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5">
         {/* Beside the drawer on desktop; inside the dialog so it keeps clicks and focus */}
         <CartRecommend inCartIDs={productIDs} open={isOpen} />
         {/* The drawer's own panel (the content box is transparent so the side panel can stand outside it) */}
@@ -130,10 +139,7 @@ export function CartModal() {
               </div>
             ) : (
               <ul aria-label="Товари в кошику" className="border-t border-border">
-                {lines.map((line, i) => (
-                  <CartLine key={line.item.id ?? i} {...line} priced={p?.lines[i]} />
-                ))}
-                {p?.gifts.map((g) => <GiftLine gift={g} key={`gift-${g.product}-${g.variant ?? 0}`} />)}
+                <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
               </ul>
             )}
             {items.length > 0 && <CartHints hints={p?.hints ?? []} />}
@@ -255,6 +261,7 @@ export function useCartLines(cart: Cart | undefined) {
     volume,
     bundle: sets.discount,
     bundleGroups: sets.groups,
+    bundlePartial: sets.partial,
     bundleClaims: sets.claims,
   }
 }
@@ -386,31 +393,43 @@ export type LineProps = {
   old: number | null
   /** This line as the engine priced it: its own discounts and the line after them. */
   priced?: CartPrice['lines'][number]
+  /** Units of this line shown in a set card (./CartSets): the line shows only the rest. */
+  inSets?: number
 }
 
-export function CartLine({ item, product, variant, price, old, priced }: LineProps) {
-  const media = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : undefined)
+const media = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : undefined)
 
-  // The variant's own photo (gallery item tied to one of its options), else the first photo.
+/** The variant's own photo (gallery item tied to one of its options), else the first photo. */
+export function lineImage(product: Product, variant: Variant | null) {
   const variantOptionIDs = (variant?.options ?? []).map((o) => (typeof o === 'object' ? o.id : o))
   const variantImage = product.gallery?.find((g) => {
     const id =
       g.variantOption && typeof g.variantOption === 'object' ? g.variantOption.id : g.variantOption
     return id != null && variantOptionIDs.includes(id)
   })
-  const image =
-    media(variantImage?.image) ?? media(product.gallery?.[0]?.image) ?? media(product.meta?.image)
+  return media(variantImage?.image) ?? media(product.gallery?.[0]?.image) ?? media(product.meta?.image)
+}
 
-  const options = (variant?.options ?? [])
+/** «Чорний / 500 мл». */
+export const lineOptions = (variant: Variant | null) =>
+  (variant?.options ?? [])
     .map((o) => (typeof o === 'object' ? o.label : null))
     .filter(Boolean)
     .join(' / ')
+
+export function CartLine({ item, product, variant, price, old, priced, inSets = 0 }: LineProps) {
+  const image = lineImage(product, variant)
+  const options = lineOptions(variant)
   const href = `/products/${product.slug}${variant ? `?variant=${variant.id}` : ''}`
   const percent = discountPercent(price, old)
-  const discounts = priced?.discounts ?? []
+  // The units outside the sets; the set's share of the line («bundle») is shown on its card
+  const quantity = item.quantity - inSets
+  const all = priced?.discounts ?? []
+  const discounts = inSets ? all.filter((d) => d.id !== 'bundle') : all
+  const setPart = inSets * price - all.filter((d) => d.id === 'bundle').reduce((s, d) => s + d.amount, 0)
   // After the line's own discounts; crossed out: the old price, or the price when only a discount lowers it
-  const lineTotal = discounts.length ? priced!.total : price * item.quantity
-  const crossed = old ? old * item.quantity : discounts.length ? price * item.quantity : null
+  const lineTotal = priced ? priced.total - (inSets ? setPart : 0) : price * quantity
+  const crossed = old ? old * quantity : discounts.length ? price * quantity : null
 
   return (
     <li className="flex gap-4 border-b border-border py-4 last:border-b-0">
@@ -448,18 +467,18 @@ export function CartLine({ item, product, variant, price, old, priced }: LinePro
               </p>
             ))}
           </div>
-          <DeleteItemButton className="-mt-1 -mr-2" item={item} />
+          <DeleteItemButton className="-mt-1 -mr-2" count={inSets ? quantity : undefined} item={item} />
         </div>
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
           <div
-            aria-label={`Кількість: ${item.quantity}`}
+            aria-label={`Кількість: ${quantity}`}
             className="flex h-9 items-center rounded-[10px] border border-border bg-card"
             role="group"
           >
             <EditItemQuantityButton item={item} type="minus" />
             <span className="w-7 text-center text-sm text-heading tabular-nums">
-              {item.quantity}
+              {quantity}
             </span>
             <EditItemQuantityButton item={item} type="plus" />
           </div>

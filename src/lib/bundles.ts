@@ -3,14 +3,26 @@
 // 4 → −15%, 5 → −20%). The buyer's set is a claim kept in the browser ({ slug, products }); the discount is
 // counted from the cart's real lines: each product in a claim takes one unit of that product in the cart (a unit
 // counts in one set only), products not allowed or not in the cart drop out, and a set below the first tier gets
-// nothing. Units in a set leave «Більше — вигідніше» (lib/quantityBreaks), so nothing is discounted twice.
+// nothing (such a set is reported as partial, for «ще N — і −X%»). Units in a set leave «Більше — вигідніше» (lib/quantityBreaks), so nothing is discounted twice.
 // The same pure functions price the cart drawer, the checkout and the order on the server. Amounts in kopecks.
 
 export type BundleTier = { count: number; percent: number }
 export type BundleDef = { slug: string; title: string; tiers: BundleTier[]; productIds: number[]; max: number }
 export type BundleClaim = { slug: string; products: number[] }
 export type BundleLine = { product: number; price: number; quantity: number }
-export type BundleGroup = { slug: string; title: string; count: number; percent: number; discount: number }
+export type BundleGroup = {
+  slug: string
+  title: string
+  count: number
+  percent: number
+  discount: number
+  /** The claim's index in the stored list (to edit or drop it from the cart). */
+  claim: number
+  /** The products in the set with the unit price each one was counted at. */
+  products: { product: number; price: number }[]
+}
+/** A set the buyer started but that is below the first tier now (a product left the cart): «ще N — і −X%». */
+export type PartialSet = { slug: string; title: string; claim: number; count: number; need: number; percent: number }
 
 export const cleanTiers = (tiers?: { count?: number | null; percent?: number | null }[] | null): BundleTier[] =>
   (tiers ?? [])
@@ -34,7 +46,8 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
   }
   const used = new Map<number, number>()
   const groups: BundleGroup[] = []
-  for (const c of claims.slice(0, 10)) {
+  const partial: PartialSet[] = []
+  for (const [k, c] of claims.slice(0, 10).entries()) {
     const def = defs.find((d) => d.slug === c.slug)
     if (!def) continue
     const picked: number[] = []
@@ -44,17 +57,23 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
       picked.push(id)
     }
     const percent = bundlePercent(def.tiers, picked.length)
-    if (!percent) continue
+    if (!percent) {
+      const next = nextTier(def.tiers, picked.length)
+      if (picked.length && next) partial.push({ slug: def.slug, title: def.title, claim: k, count: picked.length, need: next.count - picked.length, percent: next.percent })
+      continue
+    }
     let sum = 0
+    const products: BundleGroup['products'] = []
     for (const id of picked) {
       const l = left.get(id)!
       l.qty -= 1
       used.set(id, (used.get(id) ?? 0) + 1)
       sum += l.price
+      products.push({ product: id, price: l.price })
     }
-    groups.push({ slug: def.slug, title: def.title, count: picked.length, percent, discount: Math.round((sum * percent) / 100) })
+    groups.push({ slug: def.slug, title: def.title, count: picked.length, percent, discount: Math.round((sum * percent) / 100), claim: k, products })
   }
-  return { discount: groups.reduce((s, g) => s + g.discount, 0), groups, used }
+  return { discount: groups.reduce((s, g) => s + g.discount, 0), groups, partial, used }
 }
 
 /** «Збери свій детокс-набір: 4 шт. −15%» lines for the order and the receipt. */
@@ -81,4 +100,9 @@ export function writeClaims(claims: BundleClaim[]) {
 }
 
 export const addClaim = (claim: BundleClaim) => writeClaims([...readClaims(), claim])
+/** Drop a set (by its index in the stored list) — the cart drawer's «Прибрати набір». */
+export const removeClaim = (index: number) => writeClaims(readClaims().filter((_, i) => i !== index))
+/** Take one product out of a set (its unit left the cart). */
+export const removeFromClaim = (index: number, product: number) =>
+  writeClaims(readClaims().map((c, i) => (i === index ? { ...c, products: c.products.filter((p) => p !== product) } : c)))
 export const clearClaims = () => writeClaims([])

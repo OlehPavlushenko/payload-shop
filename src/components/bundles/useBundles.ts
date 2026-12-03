@@ -46,7 +46,7 @@ export function useBundleDiscount(lines: BundleLine[]) {
   const { claims, defs } = useBundleClaims()
   const key = JSON.stringify(lines)
   return useMemo(() => {
-    if (!claims.length || !defs.length) return { discount: 0, groups: [], used: new Map<number, number>(), claims }
+    if (!claims.length || !defs.length) return { discount: 0, groups: [], partial: [], used: new Map<number, number>(), claims }
     return { ...applyBundles(defs, claims, lines), claims }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [claims, defs, key])

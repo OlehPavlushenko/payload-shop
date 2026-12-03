@@ -21,7 +21,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import { CartHints, CartLine, discountRowsOf, FreeShipping, GiftLine, pricingItems, useCartLines } from '@/components/Cart/CartModal'
+import { CartHints, discountRowsOf, FreeShipping, pricingItems, useCartLines } from '@/components/Cart/CartModal'
+import { CartItems } from '@/components/Cart/CartSets'
 import { PromoCodeField } from '@/components/Discount/PromoCodeField'
 import { useCartPricing } from '@/components/Discount/useCartPricing'
 import { PaymentIcons } from '@/components/Footer/PaymentIcons'
@@ -86,7 +87,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const { user } = useAuth()
   const { cart: rawCart, clearCart, isLoading, addItem } = useCart()
   const cart = rawCart as Cart | undefined
-  const { items, lines, totalQuantity, subtotal, savings, volume, bundle, bundleGroups, bundleClaims } = useCartLines(cart)
+  const { items, lines, totalQuantity, subtotal, savings, volume, bundle, bundleGroups, bundlePartial, bundleClaims } = useCartLines(cart)
 
   const [form, setForm] = useState<CheckoutForm>(() => ({
     ...EMPTY_FORM,
@@ -625,10 +626,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                   Ваше замовлення <span className="text-sm font-normal text-muted-foreground tabular-nums">({totalQuantity})</span>
                 </h2>
                 <ul aria-label="Товари" className="-my-2 max-h-[38vh] overflow-x-hidden overflow-y-auto pr-3">
-                  {lines.map((line, i) => (
-                    <CartLine key={line.item.id ?? i} {...line} priced={p?.lines[i]} />
-                  ))}
-                  {p?.gifts.map((g) => <GiftLine gift={g} key={`gift-${g.product}-${g.variant ?? 0}`} />)}
+                  <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
                 </ul>
                 <div className="rounded-xl bg-muted p-3.5">
                   <FreeShipping freeByCode={!!p?.freeShipping} subtotal={goods} threshold={p ? p.freeShippingFrom : undefined} />
