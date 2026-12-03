@@ -14,8 +14,8 @@
 // - QuickChips: the popular values of the groups marked «у швидких чіпах» (price ranges, «Зі знижкою», top
 //   «Для чого»…) as one row above the grid, a one-tap filter on every screen.
 // Which groups show, in what order and how (checkboxes, chips, tiles, switches, stars, the price slider with a
-// histogram) comes from the manager's setup (lib/filterConfig; drawn by ./FilterGroups). Uses next/navigation,
-// components/ui/sheet, lib/productFilters.
+// histogram) comes from the manager's setup (lib/filterConfig; drawn by ./FilterGroups). The matching, the URL and
+// the counts are lib/filters. Uses next/navigation, components/ui/sheet, lib/productFilters.
 'use client'
 
 import { SlidersHorizontal, X } from 'lucide-react'
@@ -24,12 +24,12 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState,
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { pluralUk } from '@/lib/plural'
+import { countFacets, EMPTY_SELECTION as EMPTY, matches, selectionFrom, toQuery, typeOf, type FacetProduct, type ListGroup } from '@/lib/filters'
 import {
   activeFilterCount,
   FEATURE_OPTIONS,
   FORM_OPTIONS,
   PURPOSE_OPTIONS,
-  readFilters,
   type FilterSelection,
   type Option,
 } from '@/lib/productFilters'
@@ -38,24 +38,8 @@ import { cn } from '@/utilities/cn'
 import { DEFAULT_FILTERS, type FilterConfig } from '@/lib/filterConfig'
 import type { VariantOpt } from '@/lib/variantFacets.server'
 
-import { CheckRow, Group, ListGroupView, PriceGroup, shownOptions, StarsGroup, SwitchRow, type ListGroup } from './FilterGroups'
+import { CheckRow, Group, ListGroupView, PriceGroup, shownOptions, StarsGroup, SwitchRow } from './FilterGroups'
 import { pricePresets } from './PriceRange'
-
-/** One product as the filters see it (price in UAH). */
-export type FacetProduct = {
-  form: string | null
-  purpose: string[]
-  features: string[]
-  brands: string[]
-  /** Non-brand category slugs (used by the search page's «Категорія»). */
-  cats: string[]
-  price: number | null
-  available: boolean
-  sale: boolean
-  rating: number
-  /** Variant option values «type:value» this product has in stock. */
-  opts: string[]
-}
 
 export type FiltersData = {
   products: FacetProduct[]
@@ -73,53 +57,7 @@ export type FiltersData = {
 }
 
 type Sel = FilterSelection
-const EMPTY: Sel = { form: [], purpose: [], features: [], brand: [], category: [], opt: [], inStock: false, sale: false }
-const KEYS = ['form', 'purpose', 'features', 'brand', 'category', 'opt', 'min', 'max', 'stock', 'sale', 'rating', 'page']
 const NOUN: [string, string, string] = ['товар', 'товари', 'товарів']
-
-type Skip = ListGroup | 'price' | 'stock' | 'sale' | 'rating' | `opt:${string}`
-const typeOf = (o: string) => o.slice(0, o.indexOf(':'))
-function matches(p: FacetProduct, s: Sel, skip?: Skip) {
-  if (skip !== 'form' && s.form.length && !(p.form && s.form.includes(p.form))) return false
-  if (skip !== 'purpose' && s.purpose.length && !s.purpose.some((v) => p.purpose.includes(v))) return false
-  if (skip !== 'features' && s.features.length && !s.features.some((v) => p.features.includes(v))) return false
-  if (skip !== 'brand' && s.brand.length && !s.brand.some((v) => p.brands.includes(v))) return false
-  if (skip !== 'category' && s.category.length && !s.category.some((v) => p.cats.includes(v))) return false
-  if (skip !== 'price' && s.min != null && (p.price ?? 0) < s.min) return false
-  if (skip !== 'price' && s.max != null && (p.price ?? 0) > s.max) return false
-  if (skip !== 'stock' && s.inStock && !p.available) return false
-  if (skip !== 'sale' && s.sale && !p.sale) return false
-  if (skip !== 'rating' && s.rating && p.rating < s.rating) return false
-  // Variants: within a type any chosen value, every chosen type
-  if (s.opt.length) {
-    for (const t of new Set(s.opt.map(typeOf))) {
-      if (skip === `opt:${t}`) continue
-      if (!s.opt.some((o) => typeOf(o) === t && p.opts.includes(o))) return false
-    }
-  }
-  return true
-}
-
-function selectionFrom(params: URLSearchParams, withCategory: boolean): Sel {
-  const obj: Record<string, string | string[]> = {}
-  for (const key of new Set(params.keys())) {
-    const all = params.getAll(key)
-    obj[key] = all.length > 1 ? all : all[0]
-  }
-  return { ...readFilters(obj), category: withCategory ? params.getAll('category') : [] }
-}
-
-function toQuery(base: URLSearchParams, s: Sel) {
-  const next = new URLSearchParams(base.toString())
-  for (const k of KEYS) next.delete(k)
-  for (const g of ['brand', 'category', 'form', 'purpose', 'features', 'opt'] as const) for (const v of s[g]) next.append(g, v)
-  if (s.min != null) next.set('min', String(s.min))
-  if (s.max != null) next.set('max', String(s.max))
-  if (s.inStock) next.set('stock', '1')
-  if (s.sale) next.set('sale', '1')
-  if (s.rating) next.set('rating', String(s.rating))
-  return next.toString()
-}
 
 // ── Shared state ────────────────────────────────────────────────────────────────────────────────────
 type Ctx = {
@@ -157,57 +95,9 @@ export function FiltersProvider({ data, children }: { data: FiltersData; childre
 }
 
 // ── Counts and chips ────────────────────────────────────────────────────────────────────────────────
+/** The counts for these products under this selection (lib/filters countFacets), recounted when either changes. */
 function useCounts(products: FacetProduct[], s: Sel) {
-  return useMemo(() => {
-    const tally = (skip: ListGroup, pick: (p: FacetProduct) => string[]) => {
-      const m = new Map<string, number>()
-      for (const p of products) if (matches(p, s, skip)) for (const v of pick(p)) m.set(v, (m.get(v) ?? 0) + 1)
-      return m
-    }
-    // Every option that exists in this catalogue at all (no choice applied): the rest never show
-    const baseTally = (pick: (p: FacetProduct) => string[]) => {
-      const m = new Map<string, number>()
-      for (const p of products) for (const v of pick(p)) m.set(v, (m.get(v) ?? 0) + 1)
-      return m
-    }
-    const priced = products.filter((p) => matches(p, s, 'price') && p.price != null).map((p) => p.price!)
-    const all = priced.length ? priced : products.map((p) => p.price).filter((v): v is number => v != null)
-    return {
-      brand: tally('brand', (p) => p.brands),
-      category: tally('category', (p) => p.cats),
-      form: tally('form', (p) => (p.form ? [p.form] : [])),
-      purpose: tally('purpose', (p) => p.purpose),
-      features: tally('features', (p) => p.features),
-      stock: products.filter((p) => matches(p, s, 'stock') && p.available).length,
-      sale: products.filter((p) => matches(p, s, 'sale') && p.sale).length,
-      rating4: products.filter((p) => matches(p, s, 'rating') && p.rating >= 4).length,
-      rating3: products.filter((p) => matches(p, s, 'rating') && p.rating >= 3).length,
-      base: {
-        brand: baseTally((p) => p.brands),
-        category: baseTally((p) => p.cats),
-        form: baseTally((p) => (p.form ? [p.form] : [])),
-        purpose: baseTally((p) => p.purpose),
-        features: baseTally((p) => p.features),
-      },
-      prices: priced,
-      // Per variant type: how many products each value would leave (against every other choice)
-      variant: (type: string) => {
-        const m = new Map<string, number>()
-        for (const p of products) if (matches(p, s, `opt:${type}`)) for (const o of p.opts) if (typeOf(o) === type) m.set(o.slice(type.length + 1), (m.get(o.slice(type.length + 1)) ?? 0) + 1)
-        return m
-      },
-      variantBase: (type: string) => {
-        const m = new Map<string, number>()
-        for (const p of products) for (const o of p.opts) if (typeOf(o) === type) m.set(o.slice(type.length + 1), (m.get(o.slice(type.length + 1)) ?? 0) + 1)
-        return m
-      },
-      allPrices: products.map((p) => p.price).filter((v): v is number => v != null),
-      anyRated: products.some((p) => p.rating > 0),
-      floor: all.length ? Math.floor(Math.min(...all)) : 0,
-      ceil: all.length ? Math.ceil(Math.max(...all)) : 0,
-      total: products.filter((p) => matches(p, s)).length,
-    }
-  }, [products, s])
+  return useMemo(() => countFacets(products, s), [products, s])
 }
 
 type Chip = { key: string; label: string; next: Sel }

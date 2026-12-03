@@ -42,7 +42,6 @@ import { cn } from '@/utilities/cn'
 
 import { PriceRange } from './PriceRange'
 
-export type ListGroup = 'brand' | 'category' | 'form' | 'purpose' | 'features'
 type Sel = FilterSelection
 
 const ICONS: Record<string, LucideIcon> = {
