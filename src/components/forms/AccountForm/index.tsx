@@ -9,12 +9,12 @@ import React, { useCallback, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
+import { FieldLabel } from '@/components/forms/FieldLabel'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
 import { PasswordInput } from '@/components/forms/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import type { User } from '@/payload-types'
 import { useAuth } from '@/providers/Auth'
 
@@ -63,13 +63,13 @@ export function ProfileForm() {
       <p className="mt-1 mb-6 text-sm text-muted-foreground">Підставляються в оформлення замовлення, щоб не вводити щоразу.</p>
       <div className="grid gap-x-5 gap-y-1 md:grid-cols-2">
         <FormItem>
-          <Label htmlFor="name">Ім’я та прізвище</Label>
-          <Input autoComplete="name" id="name" {...register('name', { required: 'Вкажіть ім’я.' })} />
+          <FieldLabel htmlFor="name" required>Ім’я та прізвище</FieldLabel>
+          <Input autoComplete="name" aria-invalid={!!errors.name || undefined} aria-required id="name" {...register('name', { required: 'Вкажіть ім’я.' })} />
           <FormError message={errors.name?.message} />
         </FormItem>
         <FormItem>
-          <Label htmlFor="email">Електронна пошта</Label>
-          <Input autoComplete="email" id="email" type="email" {...register('email', { required: 'Вкажіть електронну пошту.' })} />
+          <FieldLabel htmlFor="email" required>Електронна пошта</FieldLabel>
+          <Input autoComplete="email" aria-invalid={!!errors.email || undefined} aria-required id="email" type="email" {...register('email', { required: 'Вкажіть електронну пошту.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Перевірте адресу пошти, напр. name@gmail.com.' } })} />
           <FormError message={errors.email?.message} />
         </FormItem>
       </div>
@@ -109,19 +109,19 @@ export function PasswordForm() {
       <p className="mt-1 mb-6 text-sm text-muted-foreground">Щонайменше 8 символів. Після зміни ви залишитеся в кабінеті.</p>
       <div className="grid gap-x-5 gap-y-1 md:grid-cols-2">
         <FormItem>
-          <Label htmlFor="password">Новий пароль</Label>
+          <FieldLabel htmlFor="password" required>Новий пароль</FieldLabel>
           <PasswordInput
             autoComplete="new-password"
-            id="password"
+            aria-invalid={!!errors.password || undefined} aria-required id="password"
             {...register('password', { required: 'Введіть новий пароль.', minLength: { value: 8, message: 'Щонайменше 8 символів.' } })}
           />
           <FormError message={errors.password?.message} />
         </FormItem>
         <FormItem>
-          <Label htmlFor="passwordConfirm">Повторіть пароль</Label>
+          <FieldLabel htmlFor="passwordConfirm" required>Повторіть пароль</FieldLabel>
           <PasswordInput
             autoComplete="new-password"
-            id="passwordConfirm"
+            aria-invalid={!!errors.passwordConfirm || undefined} aria-required id="passwordConfirm"
             {...register('passwordConfirm', {
               required: 'Повторіть пароль.',
               validate: (v) => v === password.current || 'Паролі не збігаються',

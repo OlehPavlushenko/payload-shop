@@ -10,12 +10,12 @@ import { getSafeRedirect } from 'payload/shared'
 import React, { useCallback, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { FieldLabel } from '@/components/forms/FieldLabel'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
 import { PasswordInput } from '@/components/forms/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { useAuth } from '@/providers/Auth'
 
 type FormData = { email: string; password: string }
@@ -57,18 +57,18 @@ export const LoginForm: React.FC = () => {
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-1">
         <FormItem>
-          <Label htmlFor="email">Електронна пошта</Label>
-          <Input autoComplete="email" id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.' })} />
+          <FieldLabel htmlFor="email" required>Електронна пошта</FieldLabel>
+          <Input autoComplete="email" aria-invalid={!!errors.email || undefined} aria-required id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Перевірте адресу пошти, напр. name@gmail.com.' } })} />
           <FormError message={errors.email?.message} />
         </FormItem>
         <FormItem>
           <div className="flex items-baseline justify-between gap-3">
-            <Label htmlFor="password">Пароль</Label>
+            <FieldLabel htmlFor="password" required>Пароль</FieldLabel>
             <Link className="text-sm text-primary underline-offset-4 hover:underline" href={`/forgot-password${allParams}`}>
               Забули пароль?
             </Link>
           </div>
-          <PasswordInput autoComplete="current-password" id="password" {...register('password', { required: 'Введіть пароль.' })} />
+          <PasswordInput autoComplete="current-password" aria-invalid={!!errors.password || undefined} aria-required id="password" {...register('password', { required: 'Введіть пароль.' })} />
           <FormError message={errors.password?.message} />
         </FormItem>
       </div>

@@ -8,11 +8,11 @@ import { useRouter } from 'next/navigation'
 import React, { useCallback, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { FieldLabel } from '@/components/forms/FieldLabel'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
 import { PasswordInput } from '@/components/forms/PasswordInput'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { useAuth } from '@/providers/Auth'
 
 type FormData = { password: string; passwordConfirm: string }
@@ -62,20 +62,20 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-1">
         <FormItem>
-          <Label htmlFor="password">Новий пароль</Label>
+          <FieldLabel htmlFor="password" required>Новий пароль</FieldLabel>
           <PasswordInput
             autoComplete="new-password"
-            id="password"
+            aria-invalid={!!errors.password || undefined} aria-required id="password"
             placeholder="Щонайменше 8 символів"
             {...register('password', { required: 'Придумайте пароль.', minLength: { value: 8, message: 'Щонайменше 8 символів.' } })}
           />
           <FormError message={errors.password?.message} />
         </FormItem>
         <FormItem>
-          <Label htmlFor="passwordConfirm">Повторіть пароль</Label>
+          <FieldLabel htmlFor="passwordConfirm" required>Повторіть пароль</FieldLabel>
           <PasswordInput
             autoComplete="new-password"
-            id="passwordConfirm"
+            aria-invalid={!!errors.passwordConfirm || undefined} aria-required id="passwordConfirm"
             {...register('passwordConfirm', { required: 'Повторіть пароль.', validate: (v) => v === password.current || 'Паролі не збігаються' })}
           />
           <FormError message={errors.passwordConfirm?.message} />
