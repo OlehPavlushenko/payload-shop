@@ -26,6 +26,7 @@ import { cn } from '@/utilities/cn'
 import { generateMeta } from '@/utilities/generateMeta'
 import { getServerSideURL } from '@/utilities/getURL'
 import { ReadingProgress } from '@/components/blog/ReadingProgress'
+import { siteName, siteUrl } from '@/lib/seo'
 
 type Args = { params: Promise<{ slug: string }> }
 
@@ -70,6 +71,8 @@ export default async function PostPage({ params }: Args) {
     author: post.authorName ? { '@type': 'Person', name: post.authorName } : undefined,
     keywords: tags.length ? tags.join(', ') : undefined,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    inLanguage: 'uk',
+    publisher: { '@type': 'Organization', name: siteName(), url: siteUrl() },
     url,
   }
 

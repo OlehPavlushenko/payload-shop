@@ -1,6 +1,7 @@
-// /sitemap.xml for search engines: the home page, catalogue, brands and categories lists, every published product,
-// category, page and blog post with its last change. The site address is NEXT_PUBLIC_SERVER_URL. Rebuilt at most
-// once an hour. Uses the Payload Local API.
+// /sitemap.xml for search engines: the home page, catalogue, brands and categories lists, every published product
+// (with its photos), category, info page and blog post with its last change — once each; service pages (thank-you,
+// wishlist, compare) stay out. The site address is NEXT_PUBLIC_SERVER_URL. Rebuilt at most once an hour. Uses the
+// Payload Local API.
 import { categoryPath } from '@/lib/categoryPath'
 import configPromise from '@payload-config'
 import type { MetadataRoute } from 'next'
@@ -16,29 +17,39 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .find({
         collection,
         pagination: false,
-        depth: 0,
         overrideAccess: false,
         ...(published ? { where: { _status: { equals: 'published' } } } : {}),
-        select: { slug: true, updatedAt: true, ...(collection === 'categories' ? { kind: true } : {}) },
+        depth: collection === 'products' ? 1 : 0,
+        select: { slug: true, updatedAt: true, ...(collection === 'categories' ? { kind: true } : {}), ...(collection === 'products' ? { gallery: true } : {}) },
       })
-      .then((r) => r.docs as { slug?: string | null; updatedAt: string; kind?: string | null }[])
+      .then((r) => r.docs as { slug?: string | null; updatedAt: string; kind?: string | null; gallery?: { image?: unknown }[] | null }[])
       .catch(() => [])
   const [products, categories, pages, posts] = await Promise.all([find('products'), find('categories', false), find('pages'), find('posts')])
 
-  const at = (p: string, d?: string, priority = 0.6): MetadataRoute.Sitemap[number] => ({
+  const at = (p: string, d?: string, priority = 0.6, images?: string[]): MetadataRoute.Sitemap[number] => ({
     url: `${base}${p}`,
     ...(d ? { lastModified: new Date(d) } : {}),
     priority,
+    ...(images?.length ? { images } : {}),
   })
+  const photos = (g?: { image?: unknown }[] | null) =>
+    (g ?? [])
+      .map((x) => (x.image && typeof x.image === 'object' ? (x.image as { url?: string | null }).url : null))
+      .filter((u): u is string => !!u)
+      .slice(0, 5)
+      .map((u) => `${base}${u}`)
+  // Pages that are service screens or already listed above
+  const skip = new Set(['home', 'thank-you', 'wishlist', 'compare', 'brands', 'categories'])
+  const home = pages.find((p) => p.slug === 'home')
   return [
-    at('/', undefined, 1),
+    at('/', home?.updatedAt, 1),
     at('/shop', undefined, 0.9),
     at('/brands', undefined, 0.6),
     at('/categories', undefined, 0.6),
     at('/blog', undefined, 0.6),
     ...categories.filter((c) => c.slug).map((c) => at(categoryPath(c.slug!, c.kind), c.updatedAt, 0.8)),
-    ...products.filter((p) => p.slug).map((p) => at(`/products/${p.slug}`, p.updatedAt, 0.8)),
-    ...pages.filter((p) => p.slug && p.slug !== 'home').map((p) => at(`/${p.slug}`, p.updatedAt, 0.5)),
+    ...products.filter((p) => p.slug).map((p) => at(`/products/${p.slug}`, p.updatedAt, 0.8, photos(p.gallery))),
+    ...pages.filter((p) => p.slug && !skip.has(p.slug)).map((p) => at(`/${p.slug}`, p.updatedAt, 0.5)),
     ...posts.filter((p) => p.slug).map((p) => at(`/blog/${p.slug}`, p.updatedAt, 0.6)),
   ]
 }

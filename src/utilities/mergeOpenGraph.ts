@@ -1,22 +1,13 @@
-// Default Open Graph metadata for the storefront, merged with page-specific values (Next Metadata).
+// Default Open Graph metadata for the storefront (site name from SITE_NAME, Ukrainian locale), merged with
+// page-specific values. Next replaces a parent's openGraph as a whole, so every page's openGraph goes through here.
+// The share image falls back to the layout's (the shop logo, app/(app)/layout generateMetadata) when a page has none.
 import type { Metadata } from 'next'
 
-const defaultOpenGraph: Metadata['openGraph'] = {
-  type: 'website',
-  description: 'Інтернет-магазин на Payload CMS і Next.js.',
-  images: [
-    {
-      url: 'https://payloadcms.com/images/og-image.jpg',
-    },
-  ],
-  siteName: 'Інтернет-магазин',
-  title: 'Інтернет-магазин',
-}
+import { ogBase } from '@/lib/seo'
 
 export const mergeOpenGraph = (og?: Partial<Metadata['openGraph']>): Metadata['openGraph'] => {
   return {
-    ...defaultOpenGraph,
+    ...ogBase(),
     ...og,
-    images: og?.images ? og.images : defaultOpenGraph.images,
-  }
+  } as Metadata['openGraph']
 }

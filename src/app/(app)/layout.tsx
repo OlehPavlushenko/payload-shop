@@ -1,6 +1,7 @@
 // Root storefront layout: html shell (lang uk), fonts (Inter, Archivo via next/font), theme init, providers (and the
 // shop settings from the CheckoutSettings global: free-delivery threshold), admin bar, header, footer
-// and the overlays (promo popup, spin wheel, cookie banner: components/Promo).
+// and the overlays (promo popup, spin wheel, cookie banner: components/Promo). Default metadata: lib/seo.
+import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -8,11 +9,11 @@ import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Overlays } from '@/components/Promo'
-import { ensureStartsWith } from '@/utilities/ensureStartsWith'
 import { Providers } from '@/providers'
 import { ShopSettingsProvider } from '@/providers/ShopSettings'
 import { freeShippingKop } from '@/lib/shipping'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { defaultOgImage, ogBase, siteName, siteUrl } from '@/lib/seo'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { Archivo, Inter } from 'next/font/google'
 import React from 'react'
@@ -31,32 +32,19 @@ const heading = Archivo({
   adjustFontFallback: false,
 })
 
-/* const { SITE_NAME, TWITTER_CREATOR, TWITTER_SITE } = process.env
-const baseUrl = process.env.NEXT_PUBLIC_VERCEL_URL
-  ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`
-  : 'http://localhost:3000'
-const twitterCreator = TWITTER_CREATOR ? ensureStartsWith(TWITTER_CREATOR, '@') : undefined
-const twitterSite = TWITTER_SITE ? ensureStartsWith(TWITTER_SITE, 'https://') : undefined
- */
-/* export const metadata = {
-  metadataBase: new URL(baseUrl),
-  robots: {
-    follow: true,
-    index: true,
-  },
-  title: {
-    default: SITE_NAME,
-    template: `%s | ${SITE_NAME}`,
-  },
-  ...(twitterCreator &&
-    twitterSite && {
-      twitter: {
-        card: 'summary_large_image',
-        creator: twitterCreator,
-        site: twitterSite,
-      },
-    }),
-} */
+// The site's base for every relative URL in metadata (canonical, Open Graph), «Сторінка | Магазин» titles, the
+// shop's description and share image as defaults (lib/seo), Ukrainian locale.
+export async function generateMetadata(): Promise<Metadata> {
+  const footer = await getCachedGlobal('footer', 0)()
+  const description = footer.about || undefined
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: { default: siteName(), template: `%s | ${siteName()}` },
+    description,
+    openGraph: { ...ogBase(), title: siteName(), ...(description ? { description } : {}), images: await defaultOgImage() },
+    twitter: { card: 'summary_large_image' },
+  }
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const settings = await getCachedGlobal('checkout-settings', 0)()

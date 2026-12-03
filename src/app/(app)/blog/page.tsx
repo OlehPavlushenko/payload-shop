@@ -16,6 +16,8 @@ import { BlogSearch } from '@/components/blog/BlogSearch'
 import { Breadcrumbs } from '@/components/blog/Breadcrumbs'
 import { blogUrl, lexicalText, pluralArticles, toggleTag } from '@/utilities/blog'
 import { cn } from '@/utilities/cn'
+import { absUrl, defaultOgImage, listingRobots } from '@/lib/seo'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 const PER_PAGE = 3
 const INTRO = 'Корисні статті про здоров’я, догляд і продукти CHOICE.'
@@ -26,11 +28,16 @@ type Props = { searchParams: Promise<SearchParams> }
 const list = (v: string | string[] | undefined) => (Array.isArray(v) ? v : v ? [v] : [])
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const q = list((await searchParams).q)[0]?.trim()
+  const sp = await searchParams
+  const q = list(sp.q)[0]?.trim()
+  // Searches, topics and «load more» pages repeat the blog: noindex,follow; /blog is canonical
+  const robots = listingRobots(sp)
   return {
     title: q ? `Пошук у блозі: ${q}` : 'Блог',
     description: INTRO,
-    ...(q ? { robots: { index: false } } : {}),
+    alternates: { canonical: '/blog' },
+    ...(robots ? { robots } : {}),
+    openGraph: mergeOpenGraph({ title: 'Блог', description: INTRO, url: absUrl('/blog'), images: await defaultOgImage() }),
   }
 }
 

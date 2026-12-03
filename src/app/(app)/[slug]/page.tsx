@@ -1,13 +1,16 @@
 // CMS page route (/ and /<slug>): loads a published page (drafts in preview) and renders its hero and layout
 // blocks. Info pages open with the theme's page header band: their own pageHeader block, or — for pages with a
 // low-impact hero (imported Shopify pages with text) — a band with the page title in place of the hero.
-// Uses the Payload Local API.
+// Metadata via utilities/generateMeta (canonical); JSON-LD: Organization + WebSite on home, BreadcrumbList on the
+// others (lib/seo). Uses the Payload Local API.
 import type { Metadata } from 'next'
 
 import { PageHeaderBand } from '@/blocks/PageHeader/Component'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
+import { JsonLd } from '@/components/JsonLd'
+import { breadcrumbLd, organizationLd, websiteLd } from '@/lib/seo'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
@@ -65,6 +68,8 @@ export default async function Page({ params }: Args) {
   }
 
   const { hero, layout } = page
+  // Structured data: the shop itself on the home page, breadcrumbs on the others
+  const ld = slug === 'home' ? <JsonLd data={[await organizationLd(), websiteLd()]} /> : <JsonLd data={breadcrumbLd([{ name: page.title, path: url }])} />
   // The home page opens with the hero slider, which sets its own top spacing.
   const startsWithSlider = (!hero?.type || hero.type === 'none') && layout?.[0]?.blockType === 'heroSlider'
   const startsWithHeader = (!hero?.type || hero.type === 'none') && layout?.[0]?.blockType === 'pageHeader'
@@ -73,6 +78,7 @@ export default async function Page({ params }: Args) {
   if (startsWithHeader || titleBand) {
     return (
       <article>
+        {ld}
         {titleBand && (
           <div className="sec sec--flush" data-section="page-header">
             <PageHeaderBand heading={page.title} />
@@ -85,6 +91,7 @@ export default async function Page({ params }: Args) {
 
   return (
     <article className={startsWithSlider ? 'pb-12' : 'pt-16 pb-24'}>
+      {ld}
       {/* The home page's slides use h2; give the page one h1 (the shop name) for screen readers and SEO. */}
       {slug === 'home' && <h1 className="sr-only">{process.env.SITE_NAME || page.title}</h1>}
       <RenderHero {...hero} />
@@ -100,7 +107,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     slug,
   })
 
-  return generateMeta({ doc: page })
+  return generateMeta({ doc: page, path: slug === 'home' ? '/' : `/${slug}` })
 }
 
 const queryPageBySlug = async ({ slug }: { slug: string }) => {

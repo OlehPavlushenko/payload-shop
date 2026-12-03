@@ -8,14 +8,22 @@ import React from 'react'
 import { CatalogView, type SearchParams } from '@/components/catalog/CatalogView'
 import { categoryPath } from '@/lib/categoryPath'
 import { getCategoryTree } from '@/lib/categoryTree'
+import { absUrl, defaultOgImage, listingRobots } from '@/lib/seo'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 type Props = { searchParams: Promise<SearchParams> }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const q = (await searchParams).q
+  const sp = await searchParams
+  const q = sp.q
+  const description = 'Каталог натуральних продуктів для здоров’я, краси й дому з доставкою по Україні.'
+  const robots = listingRobots(sp)
   return {
     title: typeof q === 'string' && q ? `Пошук: ${q}` : 'Усі товари',
-    description: 'Каталог натуральних продуктів для здоров’я, краси й дому з доставкою по Україні.',
+    description,
+    alternates: { canonical: '/shop' },
+    ...(robots ? { robots } : {}),
+    openGraph: mergeOpenGraph({ title: 'Усі товари', description, url: absUrl('/shop'), images: await defaultOgImage() }),
   }
 }
 

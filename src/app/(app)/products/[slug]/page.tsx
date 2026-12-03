@@ -4,7 +4,8 @@
 // then the product landing (or the plain «Опис»), «Характеристики» (Products.specs), texts from «Спільні блоки»
 // (before / after the landing), «Вам також сподобається», «Ви переглядали» and the FAQ — the product's own
 // questions with the shared ones before / after them (lib/sharedContent.server). Selection lives in the URL (?variant=…). Uses the Payload Local API (draft-aware),
-// product/* components and Product + FAQPage JSON-LD.
+// product/* components and Product (an Offer per variant, brand, photos, rating) + BreadcrumbList + FAQPage JSON-LD;
+// canonical /products/<slug> and Open Graph via lib/seo.
 import { categoryPath } from '@/lib/categoryPath'
 import type { Category, Media, Product, Variant } from '@/payload-types'
 
@@ -31,6 +32,8 @@ import { ProductReviews } from '@/components/reviews/ProductReviews'
 import { Stars } from '@/components/reviews/Stars'
 import { pluralUk } from '@/lib/plural'
 import { Metadata } from 'next'
+import { JsonLd } from '@/components/JsonLd'
+import { absUrl, breadcrumbLd, ogBase } from '@/lib/seo'
 
 type Args = {
   params: Promise<{
@@ -51,20 +54,20 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
 
   const seoImage = metaImage || (gallery.length ? (gallery[0]?.image as Media) : undefined)
 
+  const title = product.meta?.title || product.title
+  const description = product.meta?.description || product.landing?.purpose || ''
   return {
-    description: product.meta?.description || '',
-    openGraph: seoImage?.url
-      ? {
-          images: [
-            {
-              alt: seoImage?.alt,
-              height: seoImage.height!,
-              url: seoImage?.url,
-              width: seoImage.width!,
-            },
-          ],
-        }
-      : null,
+    description,
+    alternates: { canonical: `/products/${product.slug}` },
+    openGraph: {
+      ...ogBase(),
+      title,
+      ...(description ? { description } : {}),
+      url: absUrl(`/products/${product.slug}`),
+      ...(seoImage?.url
+        ? { images: [{ alt: seoImage.alt || product.title, height: seoImage.height ?? undefined, url: absUrl(seoImage.url), width: seoImage.width ?? undefined }] }
+        : {}),
+    },
     robots: {
       follow: canIndex,
       googleBot: {
@@ -106,24 +109,61 @@ export default async function ProductPage({ params }: Args) {
       : [product.priceInUAH]
   ).filter((p): p is number => typeof p === 'number')
 
+  // Product structured data: every photo, the brand (its brand category), one Offer per variant (or the product's own),
+  // the rating only when there are published reviews. Prices are the current ones in hryvnias.
+  const url = absUrl(`/products/${product.slug}`)
+  const brandCat = product.categories?.find((c): c is Category => typeof c === 'object' && c?.kind === 'brand')
+  const images = [...new Set([metaImage?.url, ...gallery.map((g) => g.image?.url)].filter((u): u is string => !!u).map((u) => absUrl(u)))].slice(0, 10)
+  const inStock = (n?: number | null) => ((n ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock')
+  // Merchant listing extras Google recommends: returns within 14 days (the shop's policy page), delivery across Ukraine
+  const terms = {
+    hasMerchantReturnPolicy: {
+      '@type': 'MerchantReturnPolicy',
+      applicableCountry: 'UA',
+      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+      merchantReturnDays: 14,
+      returnMethod: 'https://schema.org/ReturnByMail',
+      merchantReturnLink: absUrl('/return-policy'),
+    },
+    shippingDetails: {
+      '@type': 'OfferShippingDetails',
+      shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'UA' },
+      deliveryTime: {
+        '@type': 'ShippingDeliveryTime',
+        handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
+        transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
+      },
+    },
+  }
+  const variantDocs = product.enableVariants ? (product.variants?.docs ?? []).filter((v): v is Variant => typeof v === 'object' && typeof v.priceInUAH === 'number') : []
+  const offers = variantDocs.length
+    ? variantDocs.map((v) => ({
+        '@type': 'Offer',
+        name: v.title || undefined,
+        ...(v.sku ? { sku: v.sku } : {}),
+        price: ((v.priceInUAH ?? 0) / 100).toFixed(2),
+        priceCurrency: 'UAH',
+        availability: inStock(v.inventory),
+        itemCondition: 'https://schema.org/NewCondition',
+        url: `${url}?variant=${v.id}`,
+        ...terms,
+      }))
+    : prices.length
+      ? [{ '@type': 'Offer', price: (prices[0] / 100).toFixed(2), priceCurrency: 'UAH', availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition', url, ...terms }]
+      : []
   const productJsonLd = {
-    name: product.title,
     '@context': 'https://schema.org',
     '@type': 'Product',
+    name: product.title,
+    url,
     description: product.meta?.description || product.landing?.purpose || undefined,
-    image: metaImage?.url ?? gallery[0]?.image?.url,
+    ...(images.length ? { image: images } : {}),
     ...(product.sku ? { sku: product.sku } : {}),
+    ...(brandCat ? { brand: { '@type': 'Brand', name: brandCat.title } } : {}),
     ...((product.ratingCount ?? 0) > 0
-      ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: product.ratingAvg, reviewCount: product.ratingCount, bestRating: 5, worstRating: 1 } }
+      ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number((product.ratingAvg ?? 0).toFixed(1)), reviewCount: product.ratingCount, bestRating: 5, worstRating: 1 } }
       : {}),
-    offers: {
-      '@type': 'AggregateOffer',
-      availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      lowPrice: prices.length ? Math.min(...prices) / 100 : undefined,
-      highPrice: prices.length ? Math.max(...prices) / 100 : undefined,
-      offerCount: Math.max(1, prices.length),
-      priceCurrency: 'UAH',
-    },
+    ...(offers.length ? { offers } : {}),
   }
 
   const category = product.categories?.find((c): c is Category => typeof c === 'object')
@@ -135,11 +175,14 @@ export default async function ProductPage({ params }: Args) {
 
   return (
     <React.Fragment>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c'),
-        }}
-        type="application/ld+json"
+      <JsonLd
+        data={[
+          productJsonLd,
+          breadcrumbLd([
+            ...(category ? [{ name: category.title, path: categoryPath(category.slug ?? '', category.kind) }] : []),
+            { name: product.title, path: `/products/${product.slug}` },
+          ]),
+        ]}
       />
       <div className="container pt-6 pb-4 md:pt-8">
         {/* Phone: crumbs, title, photos, buy box. Desktop: crumbs + title + buy box left, photos right. */}
