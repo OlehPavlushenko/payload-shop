@@ -1,0 +1,22 @@
+diff --git a/dist/fields/Preview/PreviewComponent.js b/dist/fields/Preview/PreviewComponent.js
+index 8234a5433063a9879ae706c454d6f87585cb258b..414c94c52d83ccf8f57186233f4642c3bce0259f 100644
+--- a/dist/fields/Preview/PreviewComponent.js
++++ b/dist/fields/Preview/PreviewComponent.js
+@@ -24,6 +24,8 @@ export const PreviewComponent = (props)=>{
+         });
+         const getHref = async ()=>{
+             const genURLResponse = await fetch(endpoint, {
++                // Patched (payload-shop): rendered custom components (array RowLabels) in the form state carry React's
++                // dev-only owner with the Payload instance; leave them out so the body serialises.
+                 body: JSON.stringify({
+                     id: docInfo.id,
+                     collectionSlug: docInfo.collectionSlug,
+@@ -36,7 +38,7 @@ export const PreviewComponent = (props)=>{
+                     initialState: reduceToSerializableFields(docInfo.initialState ?? {}),
+                     locale: typeof locale === 'object' ? locale?.code : locale,
+                     title
+-                }),
++                }, (key, value)=>key === 'customComponents' || key === '_owner' ? undefined : value),
+                 credentials: 'include',
+                 headers: {
+                     'Content-Type': 'application/json'

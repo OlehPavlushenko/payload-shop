@@ -96,7 +96,7 @@ Read this first; it is the hand-off.
   (collections/Orders/endpoints.ts, lib/checkout/novaposhta.server.ts). Sender branch: global «Оформлення замовлення».
   After adding admin components run `pnpm payload generate:importmap`.
 - Admin menu (admin.components.Nav = components/admin/ShopNav, Shopify-like, chosen by the user as «variant A»):
-  Головна · Замовлення (Усі, Незавершені, Звернення) · Товари (Категорії й бренди, Відгуки) · Клієнти (Підписники) ·
+  Головна · Замовлення (Усі, Незавершені) · Товари (Категорії й бренди, Відгуки) · Клієнти (Покупці, Підписники, Повідомлення) ·
   Маркетинг · Контент · Аналітика, Налаштування at the bottom (/admin/settings = components/admin/Settings, also the
   technical tables under «Для розробника»). Home = views.dashboard (components/admin/Dashboard, no collection cards).
   «Повернення» was renamed «Незавершені» (/admin/recovery). adminLayout.ts still sets groups/labels (used by search
@@ -153,8 +153,11 @@ Read this first; it is the hand-off.
 - A new collection adds a column to payload_locked_documents_rels: drop that (empty) table with the server stopped
   before restarting, or the dev server may hang after the push —
   restart it (the data is fine).
-  Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.
-  Still template-looking: account pages, login/register; info pages (about, delivery, contacts, FAQ) not built.
+- Info pages (about-us, delivery-and-payment, contact, faqs, return-policy, terms, privacy, certificates, production,
+  reviews-about-us) are built from blocks by theme:import. Buyer cabinet / login / register redesigned (2026-12-03).
+- plugin-seo is patched (patches/@payloadcms__plugin-seo@3.94.2.patch): its snippet preview stringified the form state,
+  whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
+  Re-check the patch when updating Payload.
 
 ## Database migrations (since 2026-12-03)
 

@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@payloadcms/plugin-seo@3.94.2':
+    hash: b9511aa9fbaa8c96f7367404e496214e87aec3a55e4d825ce582f0dc57846354
+    path: patches/@payloadcms__plugin-seo@3.94.2.patch
+
 importers:
 
   .:
@@ -37,7 +42,7 @@ importers:
         version: 3.94.2(payload@3.94.2(graphql@16.15.0)(typescript@5.7.2))
       '@payloadcms/plugin-seo':
         specifier: 3.94.2
-        version: 3.94.2(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.94.2(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)
+        version: 3.94.2(patch_hash=b9511aa9fbaa8c96f7367404e496214e87aec3a55e4d825ce582f0dc57846354)(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.94.2(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)
       '@payloadcms/richtext-lexical':
         specifier: 3.94.2
         version: 3.94.2(@faceless-ui/modal@3.0.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9))(@faceless-ui/scroll-info@2.0.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9))(@payloadcms/next@3.94.2(@types/react@19.2.14)(graphql@16.15.0)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.94.2(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2))(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.94.2(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)(yjs@13.6.33)
@@ -7053,7 +7058,7 @@ snapshots:
       '@payloadcms/translations': 3.94.2
       payload: 3.94.2(graphql@16.15.0)(typescript@5.7.2)
 
-  '@payloadcms/plugin-seo@3.94.2(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.94.2(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)':
+  '@payloadcms/plugin-seo@3.94.2(patch_hash=b9511aa9fbaa8c96f7367404e496214e87aec3a55e4d825ce582f0dc57846354)(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.94.2(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)':
     dependencies:
       '@payloadcms/translations': 3.94.2
       '@payloadcms/ui': 3.94.2(@types/react@19.2.14)(monaco-editor@0.58.0)(next@16.4.6(@babel/core@7.29.16)(@playwright/test@1.63.0)(@types/node@22.19.9)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.94.2(graphql@16.15.0)(typescript@5.7.2))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@5.7.2)
