@@ -1,7 +1,7 @@
 // Variant options grouped by type («Колір: Синій»): a colour type as round swatches (the option's «Колір для
 // фільтра» or a colour guessed from its name, lib/swatch; the chosen one ringed in green), other types as pills (the
-// chosen one filled green). Combinations that don't exist or are out of stock are crossed out (still clickable:
-// they jump to the closest variant). The choice lives in the URL (?variant=…); uses useProductSelection and
+// chosen one filled green). An option only in another combination is dimmed (a click switches the rest); sold out
+// everywhere is crossed out (still clickable: it jumps to the closest variant). The choice lives in the URL (?variant=…); uses useProductSelection and
 // next/navigation's router.
 'use client'
 
@@ -13,6 +13,10 @@ import { useRouter } from 'next/navigation'
 import React from 'react'
 
 import { useProductSelection } from './useProductSelection'
+
+// What an option's tooltip says: in stock, only in another combination, or sold out
+const note = (label: string, available: boolean, elsewhere: boolean) =>
+  available ? label : elsewhere ? `${label} — є в іншому варіанті` : `${label} — немає в наявності`
 
 export function VariantSelector({ product }: { product: Product }) {
   const router = useRouter()
@@ -36,9 +40,9 @@ export function VariantSelector({ product }: { product: Product }) {
             </p>
             {colours ? (
               <div aria-labelledby={labelID} className="flex flex-wrap gap-3" role="group">
-                {options.map(({ option, active, available, href }) => (
+                {options.map(({ option, active, available, elsewhere, href }) => (
                   <button
-                    aria-label={available ? option.label : `${option.label} — немає в наявності`}
+                    aria-label={note(option.label, available, elsewhere)}
                     aria-pressed={active}
                     className={cn(
                       'group relative grid size-11 place-items-center rounded-full outline-none transition-shadow',
@@ -49,7 +53,7 @@ export function VariantSelector({ product }: { product: Product }) {
                     )}
                     key={option.id}
                     onClick={() => router.replace(href, { scroll: false })}
-                    title={available ? option.label : `${option.label} — немає в наявності`}
+                    title={note(option.label, available, elsewhere)}
                     type="button"
                   >
                     <span
@@ -60,8 +64,8 @@ export function VariantSelector({ product }: { product: Product }) {
                       )}
                       style={{ background: swatchOf(option as never) }}
                     />
-                    {/* Out of stock: a diagonal line across the circle */}
-                    {!available && (
+                    {/* Sold out everywhere: a diagonal line across the circle (only in another combination: dimmed) */}
+                    {!available && !elsewhere && (
                       <span
                         aria-hidden
                         className="pointer-events-none absolute inset-1 rotate-45 border-t-2 border-muted-foreground/70 [transform-origin:center] top-1/2 h-0"
@@ -72,7 +76,7 @@ export function VariantSelector({ product }: { product: Product }) {
               </div>
             ) : (
               <div aria-labelledby={labelID} className="flex flex-wrap gap-2" role="group">
-                {options.map(({ option, active, available, href }) => (
+                {options.map(({ option, active, available, elsewhere, href }) => (
                   <button
                     aria-pressed={active}
                     className={cn(
@@ -81,12 +85,12 @@ export function VariantSelector({ product }: { product: Product }) {
                       active
                         ? 'border-primary bg-primary font-medium text-primary-foreground'
                         : 'border-border bg-card text-heading hover:border-primary',
-                      !available && 'line-through decoration-1',
+                      !available && !elsewhere && 'line-through decoration-1',
                       !available && !active && 'text-muted-foreground opacity-70',
                     )}
                     key={option.id}
                     onClick={() => router.replace(href, { scroll: false })}
-                    title={available ? undefined : `${option.label} — немає в наявності`}
+                    title={available ? undefined : note(option.label, available, elsewhere)}
                     type="button"
                   >
                     {option.label}

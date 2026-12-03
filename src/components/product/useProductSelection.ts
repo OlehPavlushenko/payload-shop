@@ -18,6 +18,8 @@ export type OptionState = {
   active: boolean
   /** A variant with this option and the other chosen options exists and is in stock. */
   available: boolean
+  /** Some variant with this option is in stock (maybe with other options): a click switches the rest. */
+  elsewhere: boolean
   /** Where a click leads (always somewhere: the closest variant that has this option). */
   href: string
 }
@@ -87,6 +89,7 @@ export function useProductSelection(product: Product) {
           option,
           active: selectedIDs.has(id),
           available: Boolean(exact && inStock(exact)),
+          elsewhere: variants.some((v) => inStock(v) && optionIDs(v).includes(id)),
           href: closest ? urlFor(closest) : createUrl(pathname, searchParams),
         }
       })
