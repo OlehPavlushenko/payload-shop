@@ -223,14 +223,6 @@ export interface UserAuthOperations {
  */
 export interface Order {
   id: number;
-  items?:
-    | {
-        product?: (number | null) | Product;
-        variant?: (number | null) | Variant;
-        quantity: number;
-        id?: string | null;
-      }[]
-    | null;
   contact?: {
     fullName?: string | null;
     phone?: string | null;
@@ -330,6 +322,14 @@ export interface Order {
     | number
     | boolean
     | null;
+  items?:
+    | {
+        product?: (number | null) | Product;
+        variant?: (number | null) | Variant;
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
   shippingAddress?: {
     title?: string | null;
     firstName?: string | null;
@@ -409,10 +409,6 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Для товару без варіантів (у варіантів — свій залишок у таблиці).
-   */
-  inventory?: number | null;
   enableVariants?: boolean | null;
   variantTypes?: (number | VariantType)[] | null;
   variants?: {
@@ -422,14 +418,18 @@ export interface Product {
   };
   priceInUAHEnabled?: boolean | null;
   /**
-   * З варіантами тут найменша ціна («від …») — ставиться сама, коли зберігаєте варіанти.
+   * З варіантами — найменша, ставиться сама.
    */
   priceInUAH?: number | null;
   /**
-   * Якщо вища за ціну — показується закресленою, з бейджем знижки.
+   * Вища за ціну — закреслена, з бейджем знижки.
    */
   compareAtPriceInUAH?: number | null;
   sku?: string | null;
+  /**
+   * Без варіантів; у варіантів — свій.
+   */
+  inventory?: number | null;
   /**
    * Блоки під товаром: «Чому обирають», «Як приймати», «Що всередині», склад тощо. Порожні — не показуються.
    */
@@ -2406,14 +2406,6 @@ export interface PayloadMigration {
  * via the `definition` "orders_select".
  */
 export interface OrdersSelect<T extends boolean = true> {
-  items?:
-    | T
-    | {
-        product?: T;
-        variant?: T;
-        quantity?: T;
-        id?: T;
-      };
   contact?:
     | T
     | {
@@ -2473,6 +2465,14 @@ export interface OrdersSelect<T extends boolean = true> {
         firstVisit?: T;
       };
   lines?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        variant?: T;
+        quantity?: T;
+        id?: T;
+      };
   shippingAddress?:
     | T
     | {
@@ -2540,7 +2540,6 @@ export interface ProductsSelect<T extends boolean = true> {
         variantOption?: T;
         id?: T;
       };
-  inventory?: T;
   enableVariants?: T;
   variantTypes?: T;
   variants?: T;
@@ -2548,6 +2547,7 @@ export interface ProductsSelect<T extends boolean = true> {
   priceInUAH?: T;
   compareAtPriceInUAH?: T;
   sku?: T;
+  inventory?: T;
   landing?:
     | T
     | {
