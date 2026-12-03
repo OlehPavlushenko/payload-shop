@@ -8,6 +8,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
+import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { volumeTiers } from '@/collections/Products/extraFields'
 import { CARRIERS, PAYMENTS, QUICK_CITIES } from '@/lib/checkout/options'
 
@@ -253,6 +254,8 @@ export const CheckoutSettings: GlobalConfig = {
     {
       name: 'notify',
       type: 'group',
+      // Managers' Telegram chats and e-mails: not in the public REST/GraphQL answer (the server reads them via the Local API)
+      access: { read: adminOnlyFieldAccess },
       label: 'Сповіщення менеджерам (Telegram)',
       admin: { description: 'Менеджер дізнається одразу: ім’я, телефон, товари, сума й посилання для клієнта.' },
       fields: [
@@ -277,6 +280,8 @@ export const CheckoutSettings: GlobalConfig = {
     {
       name: 'fiscal',
       type: 'group',
+      // Cash register settings: admins only in the API (the server reads them via the Local API)
+      access: { read: adminOnlyFieldAccess },
       label: 'Фіскальні чеки (Checkbox)',
       admin: {
         description:
