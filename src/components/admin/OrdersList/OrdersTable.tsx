@@ -1,7 +1,9 @@
 // The orders list's table (client): rows from the server (OrdersList) with tick boxes; ticked rows get one action
 // for all — «Підтвердити», «Створити ТТН» (Nova Poshta, the default weight), «Оплачено», «Наклейки PDF» (one
 // file for all) — through POST /api/orders/bulk and GET /api/orders/labels/pdf; the page re-reads afterwards.
-// A click on a row opens the order. Uses @payloadcms/ui toast and next/navigation.
+// A click on a row opens the order. New orders carry an amber mark on the left; the bulk bar keeps its height
+// whether rows are ticked or not; an empty tab shows what it would hold. Uses @payloadcms/ui toast and
+// next/navigation.
 'use client'
 
 import { toast } from '@payloadcms/ui'
@@ -50,7 +52,7 @@ const TRACK: Record<string, string> = { good: 'good', ready: 'warn', bad: 'bad',
 const uah = (kop: number) => `${(kop / 100).toLocaleString('uk-UA', { maximumFractionDigits: 2 })} ₴`
 const when = (s: string) => new Date(s).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-export function OrdersTable({ rows }: { rows: Row[] }) {
+export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: string; text: string } }) {
   const router = useRouter()
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [busy, setBusy] = useState('')
@@ -91,12 +93,23 @@ export function OrdersTable({ rows }: { rows: Row[] }) {
   return (
     <div className="orders-list__card">
       <div className={`orders-list__bulk ${picked.size ? 'is-on' : ''}`} aria-live="polite">
-        <span>{picked.size ? `Вибрано: ${picked.size}` : 'Позначте замовлення, щоб змінити кілька одразу'}</span>
+        <span>
+          {picked.size ? (
+            <>
+              <b className="orders-list__picked">{picked.size}</b> вибрано
+            </>
+          ) : (
+            'Позначте замовлення, щоб змінити кілька одразу'
+          )}
+        </span>
         <button className="op-btn" disabled={!picked.size || !!busy} onClick={() => run('confirm', 'Підтверджено')} type="button">
           Підтвердити
         </button>
         <button className="op-btn" disabled={!picked.size || !!busy} onClick={() => run('waybill', 'Створено ТТН')} type="button">
-          {busy === 'waybill' ? 'Створюємо ТТН…' : 'Створити ТТН'}
+          <span className="op-swap">
+            <span style={busy === 'waybill' ? { visibility: 'hidden' } : undefined}>Створити ТТН</span>
+            <span style={busy === 'waybill' ? undefined : { visibility: 'hidden' }}>Створюємо…</span>
+          </span>
         </button>
         <button className="op-btn" disabled={!picked.size || !!busy} onClick={() => run('paid', 'Позначено оплаченими')} type="button">
           Оплачено
@@ -137,16 +150,18 @@ export function OrdersTable({ rows }: { rows: Row[] }) {
               const stage = STAGES[r.status] ?? [r.status, 'muted']
               const paid = PAID[r.paymentStatus] ?? [r.paymentStatus, 'muted']
               return (
-                <tr className={r.status === 'cancelled' ? 'is-cancelled' : ''} key={r.id} onClick={() => open(r.id)}>
+                <tr className={r.status === 'cancelled' ? 'is-cancelled' : r.status === 'processing' ? 'is-new' : ''} key={r.id} onClick={() => open(r.id)}>
                   <td onClick={(e) => e.stopPropagation()}>
                     <input aria-label={`Вибрати №${r.number}`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} type="checkbox" />
                   </td>
                   <td>
-                    <a className="orders-list__num" href={`/admin/collections/orders/${r.id}`} onClick={(e) => e.stopPropagation()}>
-                      №{r.number}
-                    </a>
+                    <span className="orders-list__line">
+                      <a className="orders-list__num" href={`/admin/collections/orders/${r.id}`} onClick={(e) => e.stopPropagation()}>
+                        №{r.number}
+                      </a>
+                      <span className={`op-badge op-badge--${stage[1]}`}>{stage[0]}</span>
+                    </span>
                     <small>{when(r.date)}</small>
-                    <span className={`op-badge op-badge--${stage[1]}`}>{stage[0]}</span>
                   </td>
                   <td>
                     <b>{r.name}</b>
@@ -164,12 +179,12 @@ export function OrdersTable({ rows }: { rows: Row[] }) {
                     </small>
                     {r.free && <small className="is-good">безкоштовна доставка</small>}
                     {r.waybill ? (
-                      <>
+                      <span className="orders-list__line">
                         <span className="orders-list__ttn">{r.waybill}</span>
                         {r.track && <span className={`op-badge op-badge--${TRACK[r.track.stage] ?? 'muted'}`}>{r.track.status}</span>}
-                      </>
+                      </span>
                     ) : (
-                      r.status !== 'cancelled' && <small className="is-warn">{r.isNp ? 'ТТН ще немає' : 'Впишіть ТТН у замовленні'}</small>
+                      r.status !== 'cancelled' && <span className="op-badge op-badge--warn">{r.isNp ? 'ТТН ще немає' : 'Впишіть ТТН'}</span>
                     )}
                   </td>
                   <td>
@@ -185,7 +200,12 @@ export function OrdersTable({ rows }: { rows: Row[] }) {
             })}
           </tbody>
         </table>
-        {!rows.length && <p className="orders-list__empty">Тут поки порожньо.</p>}
+        {!rows.length && (
+          <div className="orders-list__empty">
+            <b>{empty?.title ?? 'Тут поки порожньо'}</b>
+            {empty?.text && <span>{empty.text}</span>}
+          </div>
+        )}
       </div>
     </div>
   )

@@ -165,8 +165,8 @@ $radius: 14px;
 .op-check { display: flex !important; grid-auto-flow: column; align-items: center; gap: 6px !important; height: 36px; }
 
 .op-badge {
-  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; width: fit-content;
-  text-transform: none; letter-spacing: 0; line-height: 1.5;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  width: fit-content; box-sizing: border-box; white-space: nowrap; text-transform: none; letter-spacing: 0; line-height: 1.4;
   &--good { background: var(--theme-success-100); color: var(--theme-success-750); }
   &--warn { background: var(--theme-warning-100); color: var(--theme-warning-750); }
   &--bad { background: var(--theme-error-100); color: var(--theme-error-750); }

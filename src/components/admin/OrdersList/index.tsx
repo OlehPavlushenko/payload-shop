@@ -1,7 +1,7 @@
 // The orders list in the admin, a manager's work table like Shopify's and the BioHarmony dashboard's
 // (replaces the collection's default list view; server component): tabs by stage with counts — Усі, Нові,
 // Підтверджені, Відправлені, Отримані, Скасовані, plus Не оплачені and Без ТТН — a search by number, name, phone,
-// email or ТТН, 25 orders a page, each row with the buyer and phone, where they came from, delivery with the ТТН
+// email or ТТН (one row with the tabs), 25 orders a page, each row with the buyer and phone, where they came from, delivery with the ТТН
 // and where the parcel is (Nova Poshta, kept 10 minutes), payment and its status, the sum and the stage. Rows
 // are ticked for one action on all (OrdersTable: confirm, ТТН, paid, labels in one PDF); «Експорт в Excel» downloads
 // the tab and search as a CSV (collections/Orders/endpoints). Tabs and search: collections/Orders/listQuery. Uses the Payload Local
@@ -92,28 +92,40 @@ export async function OrdersList(props: ListViewServerProps) {
         </a>
       </header>
 
-      <nav aria-label="Етапи" className="orders-list__tabs">
-        {TABS.map((t, i) => (
-          <a aria-current={t.key === tab.key ? 'page' : undefined} href={link({ tab: t.key })} key={t.key}>
-            {t.label} <span>{counts[i].totalDocs}</span>
-          </a>
-        ))}
-      </nav>
+      <div className="orders-list__bar">
+        <nav aria-label="Етапи" className="orders-list__tabs">
+          {TABS.map((t, i) => (
+            <a aria-current={t.key === tab.key ? 'page' : undefined} href={link({ tab: t.key })} key={t.key}>
+              {t.label} <span>{counts[i].totalDocs}</span>
+            </a>
+          ))}
+        </nav>
 
-      <form action="/admin/collections/orders" className="orders-list__search" method="get">
-        {tab.key !== 'all' && <input name="tab" type="hidden" value={tab.key} />}
-        <input aria-label="Пошук" defaultValue={q} name="q" placeholder="№, ім’я, телефон, email, місто або ТТН" type="search" />
-        <button className="op-btn" type="submit">
-          Знайти
-        </button>
-        {q && (
-          <a className="op-btn op-btn--ghost" href={link({ q: null })}>
-            Скинути
-          </a>
-        )}
-      </form>
+        <form action="/admin/collections/orders" className="orders-list__search" method="get" role="search">
+          {tab.key !== 'all' && <input name="tab" type="hidden" value={tab.key} />}
+          <svg aria-hidden fill="none" height="16" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="16">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input aria-label="Пошук" defaultValue={q} name="q" placeholder="№, ім’я, телефон, email, місто або ТТН" type="search" />
+          {q && (
+            <a aria-label="Скинути пошук" className="orders-list__clear" href={link({ q: null })}>
+              ×
+            </a>
+          )}
+        </form>
+      </div>
 
-      <OrdersTable rows={rows} />
+      <OrdersTable
+        empty={
+          q
+            ? { title: `Нічого не знайшли за «${q}»`, text: 'Перевірте номер чи телефон або шукайте в «Усі».' }
+            : tab.key === 'all'
+              ? { title: 'Замовлень ще немає', text: 'Щойно хтось оформить замовлення на сайті, воно зʼявиться тут.' }
+              : { title: `«${tab.label}» — порожньо`, text: 'Тут нічого не чекає на вас.' }
+        }
+        rows={rows}
+      />
 
       <footer className="orders-list__pages">
         <span>
