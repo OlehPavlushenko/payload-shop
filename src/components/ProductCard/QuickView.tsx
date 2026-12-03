@@ -1,4 +1,5 @@
-// «Швидкий перегляд» of a product from its card (the eye button on desktop): a window with the photos (a sideways
+// «Швидкий перегляд» of a product from its card (the eye button on desktop): a window with the photos, the brand
+// above the title (a link to its page) (a sideways
 // scroller with dots), rating, price, the variant options grouped by type like the product page («Колір: Синій» as
 // round swatches — the option's photo when the gallery has one, a check when already in the cart — other types as
 // pills; combinations not in stock crossed out; the photo follows the chosen colour),
@@ -18,7 +19,7 @@ import { PopupDialog } from '@/components/Promo/PopupDialog'
 import { PriceTag } from '@/components/product/PriceTag'
 import { Stars } from '@/components/reviews/Stars'
 import { tiersFor } from '@/lib/quantityBreaks'
-import type { Media, Product, Variant, VariantOption } from '@/payload-types'
+import type { Category, Media, Product, Variant, VariantOption } from '@/payload-types'
 import { useShopVolume, useVariantDisplay } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { isColourType, swatchBackground } from '@/lib/swatch'
@@ -102,6 +103,8 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
   const groups = useMemo(() => groupsOf(data?.variants ?? [], data?.product.gallery, swatchFor), [data]) // eslint-disable-line react-hooks/exhaustive-deps
   const photos = useMemo(() => optionPhotos(data?.product.gallery), [data])
   const picked = Object.values(chosen)
+  // The product's brand (a brand category), shown above the title
+  const brand = (p?.categories ?? []).find((c): c is Category => typeof c === 'object' && !!c && (c as Category).kind === 'brand' && !!(c as Category).slug) ?? null
   const variant = data?.variants.find((v) => picked.length > 0 && picked.every((id) => optionIds(v).includes(id))) ?? null
   // Variants of this product in the cart (their option ids): a check on the options already there
   const cartIds = (cart?.items ?? [])
@@ -190,6 +193,15 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
         <div className="flex min-w-0 flex-col gap-4">
           {p ? (
             <>
+              {brand && (
+                <Link
+                  className="-mb-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase hover:text-primary"
+                  href={`/brands/${brand.slug}`}
+                  onClick={onClose}
+                >
+                  {brand.title}
+                </Link>
+              )}
               <h2 className="text-[26px] leading-tight text-heading" id={titleId}>
                 {p.title}
               </h2>
