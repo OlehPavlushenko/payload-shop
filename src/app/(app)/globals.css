@@ -284,3 +284,4 @@ textarea {
 .story-kenburns { animation: story-zoom linear forwards; transform-origin: 50% 40%; }
 @keyframes story-zoom { from { scale: 1; } to { scale: 1.08; } }
 @media (prefers-reduced-motion: reduce) { .story-kenburns { animation: none; } }
+
