@@ -9,6 +9,8 @@ import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Overlays } from '@/components/Promo'
+import { SocialProofProvider } from '@/components/social/SocialProof'
+import { getSocialProof } from '@/lib/socialProof.server'
 import { Providers } from '@/providers'
 import { ShopSettingsProvider } from '@/providers/ShopSettings'
 import { freeShippingKop } from '@/lib/shipping'
@@ -48,6 +50,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const settings = await getCachedGlobal('checkout-settings', 0)()
+  // «Купили N разів за тиждень» from real orders, for every card on the page
+  const proof = await getSocialProof()
   return (
     <html
       className={[sans.variable, heading.variable].join(' ')}
@@ -77,6 +81,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             newDays={settings.newDays ?? 30}
             volume={settings.volumeDefault}
           >
+          <SocialProofProvider data={proof}>
           <AdminBar />
           <LivePreviewListener />
 
@@ -84,6 +89,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <main>{children}</main>
           <Footer />
           <Overlays />
+          </SocialProofProvider>
           </ShopSettingsProvider>
         </Providers>
       </body>

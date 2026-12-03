@@ -22,6 +22,7 @@ import { mergeFaq, sharedForProduct } from '@/lib/sharedContent.server'
 import { RecentlyViewed } from '@/components/product/RecentlyViewed'
 import { RelatedProducts } from '@/components/product/RelatedProducts'
 import { SaleBadge } from '@/components/product/SaleBadge'
+import { SocialProofLine } from '@/components/social/SocialProof'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
@@ -221,6 +222,8 @@ export default async function ProductPage({ params }: Args) {
                 </span>
               </a>
             )}
+            {/* «Купили N разів за тиждень» from real orders (nothing below the admin's thresholds) */}
+            <SocialProofLine className="-mt-2 mb-5 lg:-mt-3" id={product.id} variant="page" />
           </div>
 
           <div className="mb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">

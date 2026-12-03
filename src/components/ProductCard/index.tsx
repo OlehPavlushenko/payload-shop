@@ -5,6 +5,7 @@
 // («від …» when variants differ) and a round «+» button. Top-right: the wishlist heart and, on desktop hover, the
 // eye for «Швидкий перегляд» (./QuickView, loaded when first opened). Without variants «+» adds to the cart right
 // away (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
+// Under the price: «Купили N разів за тиждень» from real orders (components/social/SocialProof).
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
@@ -17,6 +18,7 @@ import { toast } from 'sonner'
 
 import { announceCartAdd } from '@/components/Cart/cartDrawer'
 import { PriceTag } from '@/components/product/PriceTag'
+import { SocialProofLine } from '@/components/social/SocialProof'
 import { Stars } from '@/components/reviews/Stars'
 import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
@@ -179,6 +181,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
           price={price}
           size="md"
         />
+        <SocialProofLine id={product.id} />
       </div>
     </article>
   )

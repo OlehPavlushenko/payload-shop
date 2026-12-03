@@ -12,6 +12,8 @@ import { CHANNELS } from '@/lib/attribution'
 import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENTS } from '@/lib/checkout/options'
 
 import { orderTelegramHook } from '@/lib/buyerTelegram.server'
+import { SOCIAL_PROOF_TAG } from '@/lib/socialProof.server'
+import { revalidateTag } from 'next/cache'
 
 import { orderEndpoints } from './endpoints'
 
@@ -240,6 +242,19 @@ const deliveryTab: Tab = {
   ],
 }
 
+// «Купили N разів за тиждень» (lib/socialProof.server) counts orders: drop its cache when one is placed or changes.
+// Scripts run outside Next (no cache to drop there): skipped quietly.
+const refreshSocialProof = ({ doc, req }: { doc: unknown; req: { context: Record<string, unknown> } }) => {
+  if (!req.context.disableRevalidate) {
+    try {
+      revalidateTag(SOCIAL_PROOF_TAG, { expire: 0 })
+    } catch {
+      // outside a Next request
+    }
+  }
+  return doc
+}
+
 /** The plugin's orders collection with the checkout's fields. */
 export function ordersOverride(c: CollectionConfig): CollectionConfig {
   const fields = c.fields.map((f): Field => {
@@ -278,7 +293,7 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
     },
     endpoints: [...(Array.isArray(c.endpoints) ? c.endpoints : []), ...orderEndpoints],
     // The subscribed buyer hears of each change in Telegram (lib/buyerTelegram.server)
-    hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), orderTelegramHook as never] },
+    hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), orderTelegramHook as never, refreshSocialProof as never] },
     fields: [panel, ...fields, ...sidebar],
   }
 }

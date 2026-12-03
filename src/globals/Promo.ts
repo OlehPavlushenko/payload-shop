@@ -173,6 +173,21 @@ export const Promo: GlobalConfig = {
           ],
         },
         {
+          name: 'socialProof',
+          label: 'Соціальний доказ',
+          description: 'Лише справжні цифри із замовлень за 7 днів (без скасованих). Поки замовлень мало — нічого не показується.',
+          fields: [
+            { name: 'enabled', type: 'checkbox', label: 'Показувати «Купили N разів за тиждень»', defaultValue: true },
+            {
+              type: 'row',
+              fields: [
+                { name: 'minWeek', type: 'number', label: 'Показувати від, штук за тиждень', defaultValue: 3, min: 1, admin: { width: '50%' } },
+                { name: 'minCity', type: 'number', label: '«Найбільше з міста…» від, замовлень', defaultValue: 2, min: 1, admin: { width: '50%' } },
+              ],
+            },
+          ],
+        },
+        {
           name: 'cookies',
           label: 'Cookie',
           fields: [
