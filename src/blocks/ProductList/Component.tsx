@@ -38,6 +38,8 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
       enableVariants: true,
       inventory: true,
       categories: true,
+      createdAt: true,
+      isNew: true,
     },
   })
   const products = docs as ProductCardData[]

@@ -95,7 +95,7 @@ export const CheckoutSettings: GlobalConfig = {
         },
       ],
     },
-    { name: 'newDays', type: 'number', label: 'Бейдж «Новинка»: днів після додавання', defaultValue: 30, min: 0, max: 365, admin: { description: '0 — не показувати.' } },
+    { name: 'newDays', type: 'number', label: 'Бейдж «Новинка»: днів після додавання', defaultValue: 30, min: 0, max: 365, admin: { description: '0 — лише товари з позначкою «Новинка». Після імпорту всі товари «нові» — тоді краще 0.' } },
     {
       name: 'quickCities',
       type: 'text',

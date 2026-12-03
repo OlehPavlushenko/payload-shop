@@ -602,6 +602,10 @@ export interface Product {
    */
   noShared?: boolean | null;
   /**
+   * Бейдж «Новинка» на картці. Також ставиться сам для товарів, доданих за останні дні (Оформлення замовлення → «Новинка»).
+   */
+  isNew?: boolean | null;
+  /**
    * З відгуків.
    */
   ratingAvg?: number | null;
@@ -2721,6 +2725,7 @@ export interface ProductsSelect<T extends boolean = true> {
   generateSlug?: T;
   slug?: T;
   noShared?: T;
+  isNew?: T;
   ratingAvg?: T;
   ratingCount?: T;
   updatedAt?: T;

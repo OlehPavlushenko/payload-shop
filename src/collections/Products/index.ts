@@ -348,6 +348,12 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     slugField(),
     noSharedField,
     {
+      name: 'isNew',
+      type: 'checkbox',
+      label: 'Новинка',
+      admin: { position: 'sidebar', description: 'Бейдж «Новинка» на картці. Також ставиться сам для товарів, доданих за останні дні (Оформлення замовлення → «Новинка»).' },
+    },
+    {
       type: 'row',
       admin: { position: 'sidebar', condition: (data) => (data?.ratingCount ?? 0) > 0 },
       fields: [

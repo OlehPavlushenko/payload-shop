@@ -13,6 +13,8 @@ export const cardSelect = {
   priceInUAH: true,
   enableVariants: true,
   inventory: true,
+  createdAt: true,
+  isNew: true,
 } as const
 
 /** «колаген» → колаген, Колаген, КОЛАГЕН (and the text as typed). */

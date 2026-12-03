@@ -1,12 +1,15 @@
 // Product card for grids and sliders (shop, home product lists, related products): square photo on a soft
-// background with the second photo on hover, a top-left badge — «−N%» on sale (then the price is red with
-// the old one crossed out), else «Хіт продажу» (category `hit-products`) — title, price («від …» when
-// variants differ) and a round «+» button. The top-right corner stays free (for a wishlist heart). Without variants «+» adds to the cart right away
-// (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
+// background with the second photo on hover, top-left badges — «−N%» on sale (then the price is red with
+// the old one crossed out), else «Хіт продажу» (category `hit-products`), plus «Новинка» (the product's «Новинка» tick,
+// or added within the shop's «Новинка» days; needs isNew / createdAt selected) — «Залишилось N» at the bottom when 5 or fewer are left, title, price
+// («від …» when variants differ) and a round «+» button. Top-right: the wishlist heart and, on desktop hover, the
+// eye for «Швидкий перегляд» (./QuickView, loaded when first opened). Without variants «+» adds to the cart right
+// away (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { Plus } from 'lucide-react'
+import { Eye, Plus } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useState } from 'react'
@@ -18,7 +21,11 @@ import { Stars } from '@/components/reviews/Stars'
 import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
 import type { Category, Media, Product } from '@/payload-types'
+import { useNewDays } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
+
+// The quick view window's code loads only when someone opens it
+const QuickView = dynamic(() => import('./QuickView').then((m) => m.QuickView), { ssr: false })
 
 export const BESTSELLER_CATEGORY = 'hit-products'
 
@@ -27,7 +34,7 @@ export type ProductCardData = Pick<
   'id' | 'title' | 'slug' | 'gallery' | 'priceInUAH' | 'enableVariants' | 'inventory' | 'categories'
 > &
   // Optional so callers that don't select it still type-check; select it to show sales.
-  Partial<Pick<Product, 'compareAtPriceInUAH' | 'ratingAvg' | 'ratingCount'>>
+  Partial<Pick<Product, 'compareAtPriceInUAH' | 'ratingAvg' | 'ratingCount' | 'createdAt' | 'isNew'>>
 
 type Props = {
   product: ProductCardData
@@ -42,6 +49,8 @@ const media = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as 
 export function ProductCard({ product, priority, sizes, className }: Props) {
   const { addItem, isLoading } = useCart()
   const [adding, setAdding] = useState(false)
+  const [quick, setQuick] = useState(false)
+  const newDays = useNewDays()
 
   const images = (product.gallery ?? [])
     .map((g) => media(g.image))
@@ -55,6 +64,8 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const price = product.priceInUAH
   const compareAt = product.enableVariants ? null : product.compareAtPriceInUAH
   const percent = discountPercent(price, compareAt)
+  const isNew = !!product.isNew || (!!newDays && !!product.createdAt && Date.now() - Date.parse(product.createdAt) < newDays * 86400_000)
+  const left = !product.enableVariants && !soldOut && (product.inventory ?? 0) <= 5 ? (product.inventory ?? 0) : 0
 
   async function quickAdd(e: React.MouseEvent) {
     e.preventDefault()
@@ -76,6 +87,16 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
           className="absolute top-3 right-3 z-10"
           product={{ id: product.id, slug: product.slug, title: product.title, image: first?.url ?? undefined }}
         />
+        {/* Desktop with a mouse: the eye shows on hover (phones open the product instead) */}
+        <button
+          aria-label={`Швидкий перегляд: ${product.title}`}
+          className="absolute top-14 right-3 z-10 hidden size-10 items-center justify-center rounded-full bg-card text-heading opacity-0 shadow-sm transition-opacity group-hover:opacity-100 hover:text-primary focus-visible:opacity-100 [@media(hover:hover)]:md:flex"
+          onClick={() => setQuick(true)}
+          type="button"
+        >
+          <Eye className="size-[18px]" strokeWidth={1.75} />
+        </button>
+        {quick && <QuickView onClose={() => setQuick(false)} open={quick} productId={product.id} />}
         <Link
           aria-label={product.title}
           className="relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-secondary"
@@ -104,16 +125,18 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
               src={second.url!}
             />
           )}
-          {percent > 0 ? (
-            <span className="absolute top-3 left-3 rounded-[8px] bg-primary px-2 py-1 text-xs font-bold text-primary-foreground shadow-sm">
-              −{percent}%
+          <span className="absolute top-3 left-3 flex flex-col items-start gap-1.5">
+            {percent > 0 ? (
+              <span className="rounded-[8px] bg-primary px-2 py-1 text-xs font-bold text-primary-foreground shadow-sm">−{percent}%</span>
+            ) : (
+              bestseller && <span className="rounded-[8px] bg-card px-2 py-1 text-xs font-semibold text-heading shadow-sm">Хіт продажу</span>
+            )}
+            {isNew && <span className="rounded-[8px] bg-heading px-2 py-1 text-xs font-semibold text-background shadow-sm">Новинка</span>}
+          </span>
+          {left > 0 && (
+            <span className="absolute bottom-3 left-3 rounded-[8px] bg-card/90 px-2 py-1 text-xs font-semibold text-sale">
+              Залишилось {left}
             </span>
-          ) : (
-            bestseller && (
-              <span className="absolute top-3 left-3 rounded-[8px] bg-card px-2 py-1 text-xs font-semibold text-heading shadow-sm">
-                Хіт продажу
-              </span>
-            )
           )}
           {soldOut && (
             <span className="absolute bottom-3 left-3 rounded-[8px] bg-card/90 px-2 py-1 text-xs font-semibold text-muted-foreground">
