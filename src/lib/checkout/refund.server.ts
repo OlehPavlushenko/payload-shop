@@ -1,7 +1,8 @@
 // «Повернення коштів» (server only): the refund of a whole order or of chosen lines, decided here, never in the browser.
 // Rule for the sums (docs/REFUNDS.md):
-// - a line's value is its price × quantity minus its share of the order's discounts (sets, «Більше — вигідніше», the
-//   promo code — spread by each line's share of the goods, like the fiscal receipt); a refund of q pcs takes q/qty of it;
+// - a line's value is what the discounts engine stored on it (lines[i].total: price × quantity minus that line's own
+//   discounts, lib/discounts/orderLines; older orders: the discounts spread by each line's share of the goods, like
+//   the fiscal receipt); a refund of q pcs takes q/qty of it;
 // - that value is given back by the means the order was paid with, in the same proportions: the money part (card →
 //   WayForPay REFUND; cash on delivery / transfer → «повернуто вручну» with how), the certificate part (back onto the
 //   gift card) and the bonus part (back onto the bonus balance); the last refund takes exactly what is left, so the
@@ -11,6 +12,7 @@
 // the order had one, goods back to stock if ticked, the order's refunds log, status «Частково повернене» / «Повернене»
 // and payment «Частково повернуто» / «Гроші повернуто», a letter to the buyer (the Telegram status hook tells a
 // subscribed buyer). Uses the Payload Local API, node:crypto, lib/checkbox.server and lib/checkout/wayforpay.server.
+import { lineValues } from '@/lib/discounts/orderLines'
 import { createHmac, randomUUID } from 'node:crypto'
 import type { Payload } from 'payload'
 
@@ -54,21 +56,6 @@ export function refundable(order: Order) {
   const codTaken = order.payment?.type === 'cod' && order.status === 'completed'
   if (!paid && !codTaken) return 'Кошти ще не отримані — замовлення можна просто скасувати.'
   return null
-}
-
-/** Each line's value after the order's discounts (kopecks), spread by the line's share of the goods. */
-function lineValues(order: Order) {
-  const lines = (order.lines ?? []) as OrderLine[]
-  const t = order.totals ?? {}
-  const gross = lines.reduce((s, l) => s + l.price * l.quantity, 0)
-  const off = (t.bundleDiscount ?? 0) + (t.volumeDiscount ?? 0) + (t.discount ?? 0)
-  let left = Math.min(off, gross)
-  return lines.map((l, i) => {
-    const sum = l.price * l.quantity
-    const share = i === lines.length - 1 ? left : Math.min(left, Math.round((off * sum) / Math.max(1, gross)))
-    left -= share
-    return sum - share
-  })
 }
 
 /** What was refunded before, by line and by part. */

@@ -283,6 +283,16 @@ export interface Order {
     discount?: number | null;
     bundleDiscount?: number | null;
     bundleNote?: string | null;
+    applied?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    discountTotal?: number | null;
     bonusSpent?: number | null;
     bonusEarned?: number | null;
     giftCardCode?: string | null;
@@ -2111,14 +2121,56 @@ export interface Discount {
    */
   code: string;
   title?: string | null;
-  type: 'percentage' | 'fixed' | 'freeShipping';
+  /**
+   * Автоматична знижка діє сама; її «промокод» — лише внутрішня назва.
+   */
+  trigger?: ('code' | 'automatic') | null;
+  appliesTo?: ('order' | 'all' | 'products' | 'categories') | null;
+  products?: (number | Product)[] | null;
+  /**
+   * Діє і на підкатегорії.
+   */
+  categories?: (number | Category)[] | null;
+  excludeProducts?: (number | Product)[] | null;
+  excludeCategories?: (number | Category)[] | null;
+  skipSaleItems?: boolean | null;
+  type: 'percentage' | 'fixed' | 'fixedPerItem' | 'fixedPrice' | 'bxgy' | 'nthItem' | 'gift' | 'freeShipping';
   percent?: number | null;
+  buyQty?: number | null;
+  getQty?: number | null;
+  getPercent?: number | null;
+  maxUses?: number | null;
+  /**
+   * 2 — «другий товар зі знижкою». Знижка — на найдешевші.
+   */
+  nth?: number | null;
+  giftProduct?: (number | Product)[] | null;
+  giftVariant?: (number | Variant)[] | null;
   amount?: number | null;
+  fixedPrice?: number | null;
+  /**
+   * Для знижки на товари — сума придатних товарів до знижок; на замовлення й доставку — після знижок на товари.
+   */
   minSubtotal?: number | null;
+  minQuantity?: number | null;
   startsAt?: string | null;
   endsAt?: string | null;
   usageLimit?: number | null;
   timesUsed?: number | null;
+  eligibility?: ('all' | 'firstOrder' | 'loggedIn') | null;
+  perCustomerLimit?: number | null;
+  /**
+   * Дві знижки діють разом, лише якщо кожна дозволяє клас іншої. На одну одиницю товару — не більше однієї знижки на товари.
+   */
+  combinesWith?: {
+    product?: boolean | null;
+    order?: boolean | null;
+    shipping?: boolean | null;
+  };
+  /**
+   * Коли знижки дають однакову вигоду, діє з більшим пріоритетом.
+   */
+  priority?: number | null;
   oncePerCustomer?: boolean | null;
   /**
    * Особистий код (напр. виграш на колесі): при оформленні працює лише з цією поштою.
@@ -2766,6 +2818,8 @@ export interface OrdersSelect<T extends boolean = true> {
         discount?: T;
         bundleDiscount?: T;
         bundleNote?: T;
+        applied?: T;
+        discountTotal?: T;
         bonusSpent?: T;
         bonusEarned?: T;
         giftCardCode?: T;
@@ -3382,14 +3436,40 @@ export interface ChatThreadsSelect<T extends boolean = true> {
 export interface DiscountsSelect<T extends boolean = true> {
   code?: T;
   title?: T;
+  trigger?: T;
+  appliesTo?: T;
+  products?: T;
+  categories?: T;
+  excludeProducts?: T;
+  excludeCategories?: T;
+  skipSaleItems?: T;
   type?: T;
   percent?: T;
+  buyQty?: T;
+  getQty?: T;
+  getPercent?: T;
+  maxUses?: T;
+  nth?: T;
+  giftProduct?: T;
+  giftVariant?: T;
   amount?: T;
+  fixedPrice?: T;
   minSubtotal?: T;
+  minQuantity?: T;
   startsAt?: T;
   endsAt?: T;
   usageLimit?: T;
   timesUsed?: T;
+  eligibility?: T;
+  perCustomerLimit?: T;
+  combinesWith?:
+    | T
+    | {
+        product?: T;
+        order?: T;
+        shipping?: T;
+      };
+  priority?: T;
   oncePerCustomer?: T;
   onlyEmail?: T;
   active?: T;

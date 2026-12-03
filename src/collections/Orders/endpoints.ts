@@ -19,6 +19,7 @@
 //   GET  /api/orders/labels/pdf?ids=… → their labels in one PDF
 //   GET  /api/orders/export.csv?tab=&q= → the list's tab and search for Excel (CSV)
 // Uses the Payload Local API, lib/checkout/novaposhta.server and the plugin's orders.
+import { discountRows } from '@/lib/discounts/orderLines'
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { checkRole } from '@/access/utilities'
@@ -335,7 +336,7 @@ const exportCsv: Endpoint = {
       return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
     }
     const money = (k?: number | null) => ((k ?? 0) / 100).toFixed(2).replace('.', ',')
-    const head = ['№', 'Дата', 'Етап', 'Покупець', 'Телефон', 'Email', 'Місто', 'Доставка', 'ТТН', 'Оплата', 'Стан оплати', 'Товари', 'Сума товарів', 'Промокод', 'Знижка', 'До сплати', 'Канал', 'Кампанія', 'Коментар']
+    const head = ['№', 'Дата', 'Етап', 'Покупець', 'Телефон', 'Email', 'Місто', 'Доставка', 'ТТН', 'Оплата', 'Стан оплати', 'Товари', 'Сума товарів', 'Промокод', 'Знижки', 'Сума знижок', 'До сплати', 'Канал', 'Кампанія', 'Коментар']
     const rows = docs.map((o) => [
       o.orderNumber,
       new Date(o.createdAt).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }),
@@ -351,7 +352,8 @@ const exportCsv: Endpoint = {
       ((o.lines ?? []) as OrderLine[]).map((l) => `${l.title}${l.options ? ` (${l.options})` : ''} × ${l.quantity}`).join(', '),
       money(o.totals?.subtotal),
       o.totals?.discountCode,
-      money(o.totals?.discount),
+      discountRows(o.totals).map((r) => r.label).join(', '),
+      money(discountRows(o.totals).reduce((s, r) => s + r.amount, 0)),
       money(o.amount),
       CHANNELS[(o.source?.channel ?? 'direct') as Channel],
       o.source?.utmCampaign,

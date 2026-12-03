@@ -1,12 +1,14 @@
 // Fiscal receipts through Checkbox (ПРРО, server only; API https://api.checkbox.ua/api/openapi.json): the cashier
 // signs in (CHECKBOX_PIN with the licence key, or CHECKBOX_LOGIN / CHECKBOX_PASSWORD; the token is kept until refused), a shift is opened when none is open
 // (X-License-Key: CHECKBOX_LICENSE_KEY), and a sell receipt is made from the order — its lines (price in kopecks per
-// 1 pc, quantity ×1000), the quantity-break and promo discounts spread over the lines as per-line discounts so the
-// lines add up to what was paid, one cashless payment of the total, the buyer's email to receive the receipt.
+// 1 pc, quantity ×1000; a gift goes as its own 1 ₴ line), each line's discount as stored by the discounts engine
+// (lib/discounts/orderLines: the line's own discounts plus its share of the bonuses) so the lines add up to what
+// was paid, one cashless payment of the total, the buyer's email to receive the receipt.
 // The receipt id, fiscal number and the tax service link go onto the order. A test cash register (Checkbox cabinet)
 // makes test receipts with the same calls. CHECKBOX_API_URL changes the server (default https://api.checkbox.ua).
 // refundReceipt: the return receipt for a refund (lib/checkout/refund.server) — the refunded goods with is_return,
 // related to the original receipt, the money and certificate parts paid back as the original's payment kinds.
+import { receiptOffs } from '@/lib/discounts/orderLines'
 import { randomUUID } from 'node:crypto'
 import type { Payload } from 'payload'
 
@@ -79,17 +81,14 @@ async function ensureShift() {
  * prepayment: its sale got no receipt, its use is fiscalised here). */
 export function receiptPayload(order: Order) {
   const lines = (order.lines ?? []) as OrderLine[]
-  const gross = lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const gift = order.totals?.giftCard ?? 0
   const total = (order.amount ?? 0) + gift
-  let left = Math.max(0, gross - total)
+  const offs = receiptOffs(order)
   const goods = lines.map((l, i) => {
-    const sum = l.price * l.quantity
-    // The discount spread by each line's share; the last line takes the rounding rest
-    const off = i === lines.length - 1 ? left : Math.min(left, Math.round(((gross - total) * sum) / Math.max(1, gross)))
-    left -= off
+    const off = offs[i] ?? 0
+    const name = (l.options ? `${l.title} (${l.options})` : l.title)
     return {
-      good: { code: `${l.product}${l.variant ? `-${l.variant}` : ''}`, name: (l.options ? `${l.title} (${l.options})` : l.title).slice(0, 256), price: l.price },
+      good: { code: `${l.product}${l.variant ? `-${l.variant}` : ''}`, name: ((l as { gift?: boolean }).gift ? `Подарунок: ${name}` : name).slice(0, 256), price: l.price },
       quantity: l.quantity * 1000,
       ...(off > 0 ? { discounts: [{ type: 'DISCOUNT', mode: 'VALUE', value: off, name: 'Знижка' }] } : {}),
     }

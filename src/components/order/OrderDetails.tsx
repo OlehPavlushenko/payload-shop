@@ -2,6 +2,7 @@
 // the lines as ordered (photo, name, options, quantity × price), totals (goods, promo code, delivery, total), then
 // delivery with the ТТН and a tracking link once it's sent, the recipient, payment with its status, the stage, and
 // the buyer's comment. Uses lib/checkout/options, formatUAH, next/image, next/link.
+import { discountRows } from '@/lib/discounts/orderLines'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
@@ -42,8 +43,14 @@ export function OrderDetails({ order, title = 'Ваше замовлення' }:
               </Link>
               {l.options && <span className="block text-xs text-muted-foreground">{l.options}</span>}
               <span className="block text-xs text-muted-foreground tabular-nums">
+                {l.gift ? 'Подарунок · ' : ''}
                 {l.quantity} × {formatUAH(l.price)}
               </span>
+              {(l.discounts ?? []).filter((d) => d.class === 'product' && d.amount > 0).map((d) => (
+                <span className="block text-xs text-sale" key={d.id}>
+                  {d.title} −{formatUAH(d.amount)}
+                </span>
+              ))}
             </span>
             <span className="text-sm font-semibold text-heading tabular-nums">{formatUAH(l.price * l.quantity)}</span>
           </li>
@@ -51,21 +58,11 @@ export function OrderDetails({ order, title = 'Ваше замовлення' }:
       </ul>
       <dl className="mt-4 flex flex-col gap-2 text-sm">
         <Row label="Товари">{formatUAH(order.totals?.subtotal ?? 0)}</Row>
-        {(order.totals?.bundleDiscount ?? 0) > 0 && (
-          <Row label={order.totals?.bundleNote || 'Знижка за набір'}>
-            <span className="font-semibold text-sale">−{formatUAH(order.totals!.bundleDiscount!)}</span>
+        {discountRows(order.totals).map((r, i) => (
+          <Row key={i} label={r.label}>
+            <span className="font-semibold text-sale">−{formatUAH(r.amount)}</span>
           </Row>
-        )}
-        {(order.totals?.volumeDiscount ?? 0) > 0 && (
-          <Row label="Більше — вигідніше">
-            <span className="font-semibold text-sale">−{formatUAH(order.totals!.volumeDiscount!)}</span>
-          </Row>
-        )}
-        {(order.totals?.discount ?? 0) > 0 && (
-          <Row label={`Знижка за кодом ${order.totals?.discountCode}`}>
-            <span className="font-semibold text-sale">−{formatUAH(order.totals!.discount!)}</span>
-          </Row>
-        )}
+        ))}
         {(order.totals?.bonusSpent ?? 0) > 0 && (
           <Row label="Оплачено бонусами">
             <span className="font-semibold text-sale">−{formatUAH(order.totals!.bonusSpent!)}</span>

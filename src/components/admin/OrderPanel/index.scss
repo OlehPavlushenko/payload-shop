@@ -89,7 +89,7 @@ $radius: 14px;
   &__name {
     display: grid; gap: 2px; min-width: 0;
     a { color: var(--theme-text); font-weight: 600; text-decoration: none; &:hover { color: var(--shop-green-ink, var(--theme-success-600)); text-decoration: underline; } }
-    small { color: var(--theme-elevation-500); font-size: 12px; }
+    small { color: var(--theme-elevation-500); font-size: 12px; &.is-minus { color: var(--theme-error-600); } }
   }
   b { font-variant-numeric: tabular-nums; }
 }

@@ -17,6 +17,7 @@
 // keep their width while busy. Uses @payloadcms/ui (toast, useDocumentInfo); styles in ./index.scss.
 'use client'
 
+import { discountRows } from '@/lib/discounts/orderLines'
 import { toast, useDocumentInfo } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -261,8 +262,14 @@ export const OrderPanel: React.FC = () => {
                     <a href={`/admin/collections/products/${l.product}`}>{l.title}</a>
                     {l.options && <small>{l.options}</small>}
                     <small>
+                      {l.gift ? 'Подарунок · ' : ''}
                       {l.quantity} × {uah(l.price)}
                     </small>
+                    {(l.discounts ?? []).filter((d) => d.class === 'product' && d.amount > 0).map((d) => (
+                      <small className="is-minus" key={d.id}>
+                        {d.title} −{uah(d.amount)}
+                      </small>
+                    ))}
                   </span>
                   <b>{uah(l.price * l.quantity)}</b>
                 </li>
@@ -273,26 +280,12 @@ export const OrderPanel: React.FC = () => {
                 <dt>Товари</dt>
                 <dd>{uah(goods)}</dd>
               </div>
-              {(t.bundleDiscount ?? 0) > 0 && (
-                <div>
-                  <dt>{t.bundleNote || 'Знижка за набір'}</dt>
-                  <dd className="is-minus">−{uah(t.bundleDiscount)}</dd>
+              {discountRows(t).map((r, i) => (
+                <div key={i}>
+                  <dt>{r.code ? <>Промокод <code>{r.code}</code></> : r.label}</dt>
+                  <dd className="is-minus">−{uah(r.amount)}</dd>
                 </div>
-              )}
-              {(t.volumeDiscount ?? 0) > 0 && (
-                <div>
-                  <dt>Більше — вигідніше</dt>
-                  <dd className="is-minus">−{uah(t.volumeDiscount)}</dd>
-                </div>
-              )}
-              {(t.discount ?? 0) > 0 && (
-                <div>
-                  <dt>
-                    Промокод <code>{t.discountCode}</code>
-                  </dt>
-                  <dd className="is-minus">−{uah(t.discount)}</dd>
-                </div>
-              )}
+              ))}
               {(t.bonusSpent ?? 0) > 0 && (
                 <div>
                   <dt>Оплачено бонусами</dt>

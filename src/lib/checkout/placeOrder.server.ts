@@ -1,28 +1,25 @@
 // The order from the checkout page, made on the server (POST /next/checkout): checks the form (lib/checkout/
-// options), prices every line again from the database (the browser's prices are never trusted), checks stock,
-// takes off the buyer's «Збери свій набір» sets (lib/bundles, recounted from the builders' rules) and «Більше —
-// вигідніше» (lib/quantityBreaks) on the units outside the sets, applies the promo code (lib/discount.server: active, dates,
-// limit, once per customer) on what is left, then the buyer's bonuses (logged-in buyers, up to the settings' share,
-// lib/bonuses) and a gift certificate (lib/giftCards.server: what is left on it, up to the sum) — «amount» is what is
-// left to pay (0 → paid); decides free delivery
-// (a branch or postomat from the CheckoutSettings threshold, or a free-shipping code; a courier is always paid), then
-// creates the order with the next number (from 1001) and where the buyer came from (lib/attribution), takes the quantities off stock and counts the code's use.
+// options), prices every line again from the database (the browser's prices are never trusted), checks stock, then
+// the discounts engine (lib/discounts/server → engine: automatic discounts, the entered code with all its checks,
+// «Більше — вигідніше» and «Збери свій набір» as built-in product discounts, the best set for the buyer, a gift
+// line at 1 ₴) and stores each line's split (lines[i].discounts, .total) plus the summary (totals.applied); then
+// the buyer's bonuses (logged-in buyers, up to the settings' share, lib/bonuses) and a gift certificate
+// (lib/giftCards.server: what is left on it, up to the sum) — «amount» is what is left to pay (0 → paid); free
+// delivery comes from the engine (the shop's threshold or a free-shipping discount, after discounts; a courier is
+// always paid); creates the order with the next number (from 1001) and where the buyer came from (lib/attribution),
+// takes the quantities (and the gift) off stock and counts each discount's use.
 // Also: orderByToken() for the thank-you page and payment routes, cardPayment() — the WayForPay form for an order.
-// Uses the Payload Local API, lib/discount, lib/shipping, lib/checkout/wayforpay.server.
+// Uses the Payload Local API, lib/discounts, lib/checkout/wayforpay.server.
 import type { Payload } from 'payload'
 
 import type { Media, Order, Product, Variant } from '@/payload-types'
-import { applyDiscount, normalizeCode } from '@/lib/discount'
-import { findActiveDiscount, ruleOf, usedBy } from '@/lib/discount.server'
 import { sourceOf } from '@/lib/attribution'
-import { tiersFor, volumeDiscount } from '@/lib/quantityBreaks'
-import { freeShippingKop, isFreeDelivery } from '@/lib/shipping'
+import type { LineDiscount } from '@/lib/discounts/engine'
+import { priceCartOnServer } from '@/lib/discounts/server'
 
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
 import { paymentFields, WAYFORPAY_URL } from './wayforpay.server'
 import { verifiedBuyerByEmail } from '@/lib/linkGuestOrders.server'
-import { applyBundles, bundleNote, type BundleClaim } from '@/lib/bundles'
-import { bundleDefs } from '@/lib/bundles.server'
 import { bonusEarned, bonusMaxSpend, bonusSettingsOf } from '@/lib/bonuses'
 import { bonusBalance, recordOrderBonuses } from '@/lib/bonuses.server'
 import { spendGiftCard, usableGiftCard } from '@/lib/giftCards.server'
@@ -38,6 +35,12 @@ export type OrderLine = {
   image: string | null
   price: number
   quantity: number
+  /** The discounts on this line (lib/discounts/engine), kopecks. */
+  discounts?: LineDiscount[]
+  /** price × quantity − the discounts: what the line is worth (refunds and receipts read this). */
+  total?: number
+  /** A gift from a «Подарунок» discount (sold at 1 ₴). */
+  gift?: boolean
 }
 
 export type PlaceResult =
@@ -160,57 +163,50 @@ export async function placeOrder(
       quantity: w.quantity,
     })
   }
-  const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
 
-  // «Збери свій набір»: the buyer's sets, recounted from the builders' rules (the browser only says which products)
-  const claims: BundleClaim[] = (Array.isArray(body.bundles) ? body.bundles : [])
-    .filter((c): c is BundleClaim => !!c && typeof (c as BundleClaim).slug === 'string' && Array.isArray((c as BundleClaim).products))
-    .map((c) => ({ slug: c.slug.slice(0, 40), products: c.products.map(Number).filter(Number.isInteger).slice(0, 8) }))
-    .slice(0, 10)
-  const sets = claims.length
-    ? applyBundles(await bundleDefs(payload), claims, lines.map((l) => ({ product: l.product, price: l.price, quantity: l.quantity })))
-    : { discount: 0, groups: [], used: new Map<number, number>() }
-  const bundle = sets.discount
-
-  // «Більше — вигідніше»: per product by its total quantity outside the sets (lib/quantityBreaks)
+  // ── Discounts (lib/discounts): the engine on these lines, with the buyer's contacts known ──
   const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
-  const inSets = new Map(sets.used)
-  const volume = volumeDiscount(
-    lines.map((l) => {
-      const taken = Math.min(l.quantity, inSets.get(l.product) ?? 0)
-      inSets.set(l.product, (inSets.get(l.product) ?? 0) - taken)
-      return {
-        product: l.product,
-        price: l.price,
-        quantity: l.quantity - taken,
-        tiers: tiersFor(products.docs.find((d) => d.id === l.product) as Product, settings.volumeDefault).tiers,
-      }
-    }),
-  )
-  const goods = subtotal - bundle - volume
-
-  // ── Promo code ──
-  let discount = 0
-  let freeByCode = false
-  let codeUsed: { id: number; code: string; timesUsed: number } | null = null
-  const code = body.code ? normalizeCode(body.code) : ''
-  if (code) {
-    const d = await findActiveDiscount(payload, code)
-    if (!d) return fail(409, `Промокод ${code} уже не діє. Приберіть його або введіть інший.`)
-    const r = applyDiscount(ruleOf(d), goods)
-    if (!r.valid) return fail(409, r.message)
-    // A personal code (the wheel's): only with the address it was given to
-    if (d.onlyEmail && d.onlyEmail.trim().toLowerCase() !== (form.email ?? '').trim().toLowerCase()) {
-      return fail(409, `Промокод ${code} виданий для іншої пошти. Вкажіть ту пошту, на яку крутили колесо.`)
+  const priced = await priceCartOnServer(payload, {
+    items: lines.map((l) => ({ product: l.product, variant: l.variant, quantity: l.quantity })),
+    code: body.code,
+    bundles: body.bundles,
+    customer: { userId, email: form.email, phone: form.phone },
+    strict: true,
+  })
+  // A code that doesn't work stops the order (the buyer sees why); one that lost to a better discount doesn't
+  if (priced.code && !priced.code.ok && !priced.code.info) return fail(409, `${priced.code.message} Приберіть код або введіть інший.`)
+  const r = priced.result
+  // Each line with its split; a gift line after them (sold at 1 ₴, taken off stock too)
+  r.lines.forEach((rl, k) => {
+    if (rl.gift) {
+      lines.push({ product: rl.product, variant: rl.variant, title: rl.title ?? 'Подарунок', options: rl.options ?? '', slug: '', image: null, price: rl.price, quantity: 1, gift: true, discounts: rl.discounts, total: rl.total })
+      return
     }
-    if (d.oncePerCustomer && (await usedBy(payload, code, form.phone, form.email))) {
-      return fail(409, `Промокод ${code} уже використано з цим телефоном або email.`)
+    lines[k].discounts = rl.discounts
+    lines[k].total = rl.total
+  })
+  for (const g of r.lines.filter((l) => l.gift)) {
+    // The gift's link and photo for the order page and e-mails
+    const gp = (await payload.findByID({ collection: 'products', id: g.product, depth: 1, overrideAccess: true }).catch(() => null)) as Product | null
+    const gl = lines.find((l) => l.gift && l.product === g.product)
+    if (gp && gl) {
+      gl.slug = gp.slug ?? ''
+      const img = gp.gallery?.[0]?.image
+      gl.image = img && typeof img === 'object' ? ((img as Media).url ?? null) : null
     }
-    discount = r.discount
-    freeByCode = r.freeShipping
-    codeUsed = { id: d.id, code: d.code, timesUsed: d.timesUsed ?? 0 }
+    const coll = g.variant ? 'variants' : 'products'
+    const doc = (await payload.findByID({ collection: coll, id: (g.variant ?? g.product) as number, depth: 0, overrideAccess: true }).catch(() => null)) as { inventory?: number | null } | null
+    const taken = stock.filter((s) => s.collection === coll && s.id === (g.variant ?? g.product))
+    const left = (taken.length ? Math.min(...taken.map((s) => s.left)) : (doc?.inventory ?? 0)) - 1
+    if (left >= 0) stock.push({ collection: coll, id: (g.variant ?? g.product) as number, left })
   }
-  const afterDiscounts = Math.max(0, goods - discount)
+  const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
+  const sumOf = (pick: (a: (typeof r.applied)[number]) => boolean) => r.applied.filter(pick).reduce((s, a) => s + a.amount, 0)
+  const volume = sumOf((a) => a.builtin === 'volume')
+  const bundle = sumOf((a) => a.builtin === 'bundle')
+  const discount = r.discountTotal - volume - bundle
+  const codeApplied = r.applied.find((a) => a.code)?.code ?? ''
+  const afterDiscounts = Math.max(0, r.goods)
 
   // ── Bonuses (logged-in buyers): up to the settings' share of the goods after discounts, whole hryvnias ──
   const bonusRules = bonusSettingsOf(settings.bonuses)
@@ -232,7 +228,7 @@ export async function placeOrder(
     gift = { id: g.card.id, code: g.card.code, use: Math.min(g.card.balance ?? 0, afterBonus) }
   }
   const total = afterBonus - (gift?.use ?? 0)
-  const free = form.method !== 'courier' && (freeByCode || isFreeDelivery(goods, freeShippingKop(settings.freeShippingFrom), false))
+  const free = form.method !== 'courier' && r.freeShipping
 
   // ── The order (a unique number: on a clash with a parallel order, the next one) ──
   let order: Order | null = null
@@ -273,10 +269,12 @@ export async function placeOrder(
           totals: {
             subtotal,
             volumeDiscount: volume,
-            discountCode: codeUsed?.code ?? '',
+            discountCode: codeApplied,
             discount,
             bundleDiscount: bundle,
-            bundleNote: bundleNote(sets.groups),
+            bundleNote: bundle ? priced.bundleTitle : '',
+            applied: r.applied,
+            discountTotal: r.discountTotal,
             bonusSpent,
             bonusEarned: bonusEarn,
             giftCardCode: gift?.code ?? '',
@@ -298,10 +296,13 @@ export async function placeOrder(
       .update({ collection: s.collection, id: s.id, data: { inventory: Math.max(0, s.left) }, overrideAccess: true })
       .catch((e) => payload.logger.error(`stock ${s.collection}/${s.id}: ${(e as Error).message}`))
   }
-  if (codeUsed) {
-    await payload
-      .update({ collection: 'discounts', id: codeUsed.id, data: { timesUsed: codeUsed.timesUsed + 1 }, overrideAccess: true })
-      .catch((e) => payload.logger.error(`discount use ${codeUsed.code}: ${(e as Error).message}`))
+  // Each discount document that applied counts one use
+  for (const id of priced.used) {
+    const d = await payload.findByID({ collection: 'discounts', id, depth: 0, overrideAccess: true }).catch(() => null)
+    if (d)
+      await payload
+        .update({ collection: 'discounts', id, data: { timesUsed: (d.timesUsed ?? 0) + 1 }, overrideAccess: true })
+        .catch((e) => payload.logger.error(`discount use ${d.code}: ${(e as Error).message}`))
   }
   // Bonuses and certificate money, once the order exists (a cancellation gives them back: lib/orderMoney.server)
   if (userId && (bonusSpent || bonusEarn)) {
@@ -347,11 +348,13 @@ export const thankYouPath = (o: Pick<Order, 'orderNumber' | 'accessToken'>) =>
 export function cardPayment(order: Order, origin: string) {
   const lines = (order.lines ?? []) as OrderLine[]
   const total = (order.amount ?? 0) / 100
-  const linesSum = lines.reduce((s, l) => s + l.price * l.quantity, 0)
-  // With any discount, bonuses or a certificate the lines don't add up to the sum: one line for the whole order then
-  const products = linesSum !== (order.amount ?? 0)
+  // Each line at its price after discounts (the stored split) when that adds up to the sum in whole kopecks per
+  // unit; with bonuses or a certificate, or kopecks that don't divide, one line for the whole order
+  const each = lines.map((l) => (typeof l.total === 'number' ? l.total : l.price * l.quantity) / l.quantity)
+  const exact = each.every((x) => Number.isInteger(x)) && lines.reduce((s, l, i) => s + each[i] * l.quantity, 0) === (order.amount ?? 0)
+  const products = !exact
     ? [{ name: `Замовлення №${order.orderNumber}`, price: total, count: 1 }]
-    : lines.map((l) => ({ name: (l.options ? `${l.title} (${l.options})` : l.title).slice(0, 120), price: l.price / 100, count: l.quantity }))
+    : lines.map((l, i) => ({ name: (l.options ? `${l.title} (${l.options})` : l.title).slice(0, 120), price: each[i] / 100, count: l.quantity }))
   const [firstName, ...rest] = (order.contact?.fullName ?? '').split(' ')
   return {
     action: WAYFORPAY_URL,

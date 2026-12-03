@@ -222,6 +222,10 @@ const deliveryTab: Tab = {
             { name: 'bundleNote', type: 'text', label: 'Набори', admin: { width: '75%' } },
           ],
         },
+        // Every discount that applied (lib/discounts/engine): id, code, title, class, amount — the per-line split is
+        // in «lines» (each line's discounts and total)
+        { name: 'applied', type: 'json', label: 'Знижки (усі)', admin: { readOnly: true } },
+        { name: 'discountTotal', type: 'number', label: 'Знижки разом', admin: { readOnly: true } },
         // Bonuses and a gift certificate (lib/bonuses.server, lib/giftCards.server): what paid part of the order;
         // «amount» is what is left to pay
         {

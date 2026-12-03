@@ -1,0 +1,272 @@
+// Scenario tests of the discounts engine (docs/DISCOUNTS.md §4 and §7.3): the worked examples П1–П11 with exact
+// kopecks per line, the combinations and best-for-buyer rules, BXGY / gift / thresholds, the stored per-line split
+// read by refunds and receipts, and randomised carts (the lines always add up, nothing goes below 0).
+// Run: `pnpm test:discounts` (node:test + tsx). Uses src/lib/discounts/engine and src/lib/discounts/orderLines.
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+
+import { allocate, priceCart, type EngineDiscount, type EngineLine, type Scope } from '../../src/lib/discounts/engine'
+import { lineValues, receiptOffs } from '../../src/lib/discounts/orderLines'
+
+// ── Catalogue of the examples (prices in kopecks) ──
+const CAT = { krasa: 10, health: 20, detox: 21, home: 30, biox: 90, paste: 40 }
+const P = {
+  pasteBiox: { product: 41, price: 20900, categories: [CAT.health, CAT.biox, CAT.paste] },
+  pasteD3: { product: 40, price: 28900, categories: [CAT.health, CAT.biox, CAT.paste] },
+  pasteHydro: { product: 39, price: 36900, categories: [CAT.health, CAT.biox, CAT.paste] },
+  collagen: { product: 5, price: 132900, categories: [CAT.krasa, CAT.health] },
+  omega: { product: 6, price: 61900, categories: [CAT.health] },
+  antiAge: { product: 3, price: 202900, categories: [CAT.health] },
+  detoxBox: { product: 10, price: 153900, categories: [CAT.health, CAT.detox] },
+  melanin: { product: 60, price: 94900, categories: [CAT.health] },
+  norm: { product: 32, price: 24900, categories: [CAT.health, CAT.detox] },
+  chitosan: { product: 36, price: 45900, categories: [CAT.health, CAT.detox] },
+  macrosorb: { product: 11, price: 28900, categories: [CAT.health, CAT.detox] },
+  vegNorm: { product: 38, price: 53900, categories: [CAT.health, CAT.detox] },
+  nightAlgae: { product: 44, price: 65900, categories: [CAT.krasa] },
+  dayAlgae: { product: 43, price: 59900, categories: [CAT.krasa] },
+  dishes: { product: 14, price: 16900, categories: [CAT.home] },
+  stains: { product: 1, price: 20900, categories: [CAT.home] },
+}
+const line = (p: { product: number; price: number; categories: number[] }, quantity: number, onSale = false): EngineLine => ({ product: p.product, variant: null, price: p.price, quantity, categories: p.categories, onSale })
+
+const ALL: Scope = { all: true, products: [], categories: [], excludeProducts: [], excludeCategories: [], skipSale: false }
+const scope = (s: Partial<Scope>): Scope => ({ ...ALL, all: false, ...s })
+const YES = { product: true, order: true, shipping: true }
+const NO = { product: false, order: false, shipping: false }
+const CODE = { product: true, order: false, shipping: true }
+const d = (x: Partial<EngineDiscount> & Pick<EngineDiscount, 'id' | 'benefit'>): EngineDiscount => ({
+  title: x.id,
+  automatic: true,
+  appliesToOrder: false,
+  scope: ALL,
+  minSubtotal: 0,
+  minQuantity: 0,
+  combines: YES,
+  priority: 0,
+  ...x,
+})
+const volume = (product: number) =>
+  d({ id: 'volume', title: 'Більше — вигідніше', builtin: 'volume', benefit: { type: 'volume', tiers: { [product]: [{ quantity: 2, percent: 5 }, { quantity: 3, percent: 10 }] } } })
+
+const per = (r: ReturnType<typeof priceCart>) => r.lines.map((l) => l.discounts.reduce((s, x) => s + x.amount, 0))
+const totals = (r: ReturnType<typeof priceCart>) => r.lines.map((l) => l.total)
+const sum = (a: number[]) => a.reduce((s, x) => s + x, 0)
+const run = (lines: EngineLine[], candidates: EngineDiscount[], codeId?: string, shippingThreshold = 0) => priceCart({ lines, candidates, codeId, shippingThreshold })
+
+describe('allocate (largest remainder)', () => {
+  it('adds up exactly and favours the biggest remainder', () => {
+    assert.deepEqual(allocate(10000, [37620, 132900]), [2206, 7794])
+    assert.deepEqual(allocate(1, [1, 1, 1]), [1, 0, 0])
+    assert.deepEqual(allocate(0, [5, 5]), [0, 0])
+  })
+})
+
+describe('Examples П1–П11', () => {
+  const biox10 = d({ id: 'biox10', title: '−10% на Biox', scope: scope({ categories: [CAT.biox] }), benefit: { type: 'percent', percent: 10 } })
+
+  it('П1: −10% on Biox + a −100 ₴ order code, combined', () => {
+    const code = d({ id: 'c100', code: 'MINUS100', automatic: false, appliesToOrder: true, combines: CODE, benefit: { type: 'fixedPerOrder', amount: 10000 } })
+    const r = run([line(P.pasteBiox, 2), line(P.collagen, 1)], [biox10, code], 'c100')
+    assert.deepEqual(per(r), [4180 + 2206, 7794])
+    assert.deepEqual(totals(r), [35414, 125106])
+    assert.equal(sum(totals(r)), 160520)
+    assert.deepEqual(r.code, { ok: true })
+  })
+
+  it('П1b: the same code «not with other discounts» wins over −10% Biox', () => {
+    const code = d({ id: 'c100', code: 'MINUS100', automatic: false, appliesToOrder: true, combines: NO, benefit: { type: 'fixedPerOrder', amount: 10000 } })
+    const r = run([line(P.pasteBiox, 2), line(P.collagen, 1)], [biox10, code], 'c100')
+    assert.equal(sum(totals(r)), 164700)
+    assert.deepEqual(r.applied.map((a) => a.id), ['c100'])
+    assert.deepEqual(r.notes, ['«−10% на Biox» не діє разом із кодом MINUS100.'])
+  })
+
+  it('П2: 2+1 on toothpastes — the cheapest unit free', () => {
+    const p21 = d({ id: '2+1', scope: scope({ categories: [CAT.paste] }), benefit: { type: 'bxgy', buyQty: 2, getQty: 1, getPercent: 100, maxUses: 0 } })
+    const r = run([line(P.pasteD3, 2), line(P.pasteHydro, 1)], [p21])
+    assert.deepEqual(per(r), [28900, 0])
+    assert.equal(sum(totals(r)), 65800)
+  })
+
+  it('П3: «second −50%» beats «Більше — вигідніше» on the same units', () => {
+    const nth = d({ id: 'nth', benefit: { type: 'nthItem', nth: 2, percent: 50 } })
+    const r = run([line(P.omega, 2)], [nth, volume(P.omega.product)])
+    assert.equal(sum(totals(r)), 92850)
+    assert.deepEqual(r.applied.map((a) => a.id), ['nth'])
+  })
+
+  it('П4: a shaker gift from 1 500 ₴ goes in as a 1 ₴ line', () => {
+    const gift = d({ id: 'gift', minSubtotal: 150000, benefit: { type: 'gift', product: 25, variant: 9, price: 28900, title: 'Шейкер Biotech Wave', options: 'Чорний / 500 мл', available: true } })
+    const r = run([line(P.antiAge, 1)], [gift])
+    assert.equal(r.lines.length, 2)
+    assert.equal(r.lines[1].gift, true)
+    assert.equal(r.lines[1].total, 100)
+    assert.equal(r.lines[1].discounts[0].amount, 28800)
+    assert.equal(r.goods, 203000)
+    // Below the threshold: a progress hint instead
+    const less = run([line(P.collagen, 1)], [gift])
+    assert.equal(less.lines.length, 1)
+    assert.match(less.hints[0], /^Ще 171 ₴ — і Шейкер Biotech Wave у подарунок$/)
+  })
+
+  it('П5: free shipping from 2 000 ₴ counts after the −10% code', () => {
+    const fs = d({ id: 'fs', minSubtotal: 200000, benefit: { type: 'freeShipping' } })
+    const code = d({ id: 'c10', code: 'MINUS10', automatic: false, appliesToOrder: true, combines: CODE, benefit: { type: 'percent', percent: 10 } })
+    const a = run([line(P.detoxBox, 1), line(P.melanin, 1)], [fs, code], 'c10')
+    assert.deepEqual(per(a), [15390, 9490])
+    assert.equal(a.goods, 223920)
+    assert.equal(a.freeShipping, true)
+    const b = run([line(P.detoxBox, 1), line(P.omega, 1)], [fs, code], 'c10')
+    assert.equal(b.goods, 194220)
+    assert.equal(b.freeShipping, false)
+  })
+
+  it('П6: «Більше — вигідніше» + a −15% code «not with other discounts» → the code', () => {
+    const code = d({ id: 'spring', code: 'SPRING15', automatic: false, appliesToOrder: true, combines: NO, benefit: { type: 'percent', percent: 15 } })
+    const r = run([line(P.collagen, 3)], [volume(P.collagen.product), code], 'spring')
+    assert.equal(sum(totals(r)), 338895)
+    assert.deepEqual(r.notes, ['«Більше — вигідніше» не діє разом із кодом SPRING15.'])
+  })
+
+  it('П7: «Збери свій набір» against 2+1 on «Детокс» → 2+1', () => {
+    const bundle = d({
+      id: 'bundle',
+      title: 'Збери свій набір',
+      builtin: 'bundle',
+      benefit: {
+        type: 'bundle',
+        defs: [{ slug: 'detox', title: 'Детокс-набір', tiers: [{ count: 3, percent: 10 }, { count: 4, percent: 15 }], productIds: [32, 36, 11, 38], max: 5 }],
+        claims: [{ slug: 'detox', products: [32, 36, 11, 38] }],
+      },
+    })
+    const p21 = d({ id: '2+1', scope: scope({ categories: [CAT.detox] }), benefit: { type: 'bxgy', buyQty: 2, getQty: 1, getPercent: 100, maxUses: 0 } })
+    const lines = [line(P.norm, 1), line(P.chitosan, 1), line(P.macrosorb, 1), line(P.vegNorm, 1)]
+    assert.equal(sum(totals(run(lines, [bundle]))), 153600 - 23040)
+    const r = run(lines, [bundle, p21])
+    assert.equal(sum(totals(r)), 128700)
+    assert.deepEqual(r.applied.map((a) => a.id), ['2+1'])
+  })
+
+  it('П8: −15% on «Краса» with an exclusion and 1 000 ₴ of eligible goods', () => {
+    const beauty = d({ id: 'beauty', code: 'BEAUTY15', automatic: false, minSubtotal: 100000, combines: CODE, scopeLabel: 'категорії «Краса»', scope: scope({ categories: [CAT.krasa], excludeProducts: [P.collagen.product] }), benefit: { type: 'percent', percent: 15 } })
+    const r = run([line(P.nightAlgae, 1), line(P.dayAlgae, 1), line(P.collagen, 1), line(P.macrosorb, 1)], [beauty], 'beauty')
+    assert.deepEqual(per(r), [9885, 8985, 0, 0])
+    assert.equal(sum(totals(r)), 268730)
+    const less = run([line(P.nightAlgae, 1), line(P.collagen, 1)], [beauty], 'beauty')
+    assert.equal(less.code?.ok, false)
+    assert.equal(less.code?.message?.replace(/\s/g, ' '), 'Код BEAUTY15 діє від 1 000 ₴ на товари категорії «Краса» — додайте ще 341 ₴.')
+  })
+
+  it('П9: a partial refund of a discounted line takes its share of the stored total', () => {
+    const order = { lines: [{ price: 20900, quantity: 2, total: 35414 }, { price: 132900, quantity: 1, total: 125106 }], totals: {} }
+    const v = lineValues(order as never)
+    assert.deepEqual(v, [35414, 125106])
+    assert.equal(Math.round((v[0] * 1) / 2), 17707)
+  })
+
+  it('П10: «first order» and limits are checked on the server (engine accepts the candidate it is given)', () => {
+    const first = d({ id: 'first', code: 'PERSHE10', automatic: false, appliesToOrder: true, combines: CODE, benefit: { type: 'percent', percent: 10 } })
+    const r = run([line(P.omega, 1)], [first], 'first')
+    assert.equal(sum(totals(r)), 55710)
+  })
+
+  it('П11: a fixed −300 ₴ on «Для дому» without sale items is capped by what is eligible', () => {
+    const home = d({ id: 'home', code: 'HOME300', automatic: false, combines: CODE, scope: scope({ categories: [CAT.home], skipSale: true }), benefit: { type: 'fixedPerOrder', amount: 30000 } })
+    const r = run([line(P.dishes, 1), line(P.stains, 1, true)], [home], 'home')
+    assert.deepEqual(per(r), [16900, 0])
+    assert.deepEqual(totals(r), [0, 20900])
+  })
+})
+
+describe('Rules', () => {
+  it('a code giving nothing: «не діє на товари в кошику»', () => {
+    const c = d({ id: 'c', code: 'BIOX5', automatic: false, scopeLabel: 'бренду Biox', scope: scope({ categories: [CAT.biox] }), benefit: { type: 'percent', percent: 5 } })
+    const r = run([line(P.collagen, 1)], [c], 'c')
+    assert.deepEqual(r.code, { ok: false, message: 'Код BIOX5 не діє на товари в кошику. Діє на: бренду Biox.' })
+  })
+
+  it('a code losing to a better automatic discount is information, not an error', () => {
+    const auto = d({ id: 'auto', title: '−20% на Колаген', scope: scope({ products: [P.collagen.product] }), combines: { product: true, order: false, shipping: true }, benefit: { type: 'percent', percent: 20 } })
+    const c = d({ id: 'c', code: 'MINUS5', automatic: false, appliesToOrder: true, combines: CODE, benefit: { type: 'percent', percent: 5 } })
+    const r = run([line(P.collagen, 1)], [auto, c], 'c')
+    assert.equal(r.code?.ok, false)
+    assert.equal(r.code?.info, true)
+    assert.equal(r.code?.message, 'Застосовано вигіднішу знижку: «−20% на Колаген».')
+  })
+
+  it('one product discount per unit: two percents on the same units → the bigger', () => {
+    const a = d({ id: 'a', benefit: { type: 'percent', percent: 10 } })
+    const b = d({ id: 'b', benefit: { type: 'percent', percent: 15 } })
+    const r = run([line(P.omega, 2)], [a, b])
+    assert.deepEqual(r.applied.map((x) => x.id), ['b'])
+  })
+
+  it('BXGY: uses per order limit and multiples', () => {
+    const p21 = d({ id: '2+1', scope: scope({ categories: [CAT.paste] }), benefit: { type: 'bxgy', buyQty: 2, getQty: 1, getPercent: 100, maxUses: 1 } })
+    const r = run([line(P.pasteD3, 6)], [p21])
+    assert.equal(r.productDiscount, 28900)
+    const hint = run([line(P.pasteD3, 1)], [p21])
+    assert.equal(hint.hints[0], 'Додайте ще 2 товари — і найдешевший безкоштовно')
+  })
+
+  it('a gift out of stock does nothing; the shop threshold counts after discounts', () => {
+    const gift = d({ id: 'gift', minSubtotal: 1, benefit: { type: 'gift', product: 25, variant: null, price: 28900, title: 'Шейкер', options: '', available: false } })
+    assert.equal(run([line(P.antiAge, 1)], [gift]).lines.length, 1)
+    const c = d({ id: 'c', code: 'C', automatic: false, appliesToOrder: true, combines: CODE, benefit: { type: 'percent', percent: 10 } })
+    const r = run([line(P.collagen, 2)], [c], 'c', 250000)
+    assert.equal(r.goods, 239220)
+    assert.equal(r.freeShipping, false)
+  })
+
+  it('volume and bundle share a cart: set units leave «Більше — вигідніше»', () => {
+    const bundle = d({
+      id: 'bundle',
+      builtin: 'bundle',
+      benefit: { type: 'bundle', defs: [{ slug: 's', title: 'Набір', tiers: [{ count: 2, percent: 10 }], productIds: [6, 5], max: 5 }], claims: [{ slug: 's', products: [6, 5] }] },
+    })
+    const vol = d({ id: 'volume', builtin: 'volume', benefit: { type: 'volume', tiers: { 6: [{ quantity: 2, percent: 5 }] } } })
+    const r = run([line(P.omega, 3), line(P.collagen, 1)], [bundle, vol])
+    // Set: Omega 619 + Collagen 1329 −10% = 194.80; the other 2 Omega −5% = 61.90
+    assert.equal(r.productDiscount, 19480 + 6190)
+  })
+})
+
+describe('Stored split for receipts', () => {
+  it('receipt discounts per line = stored discounts + a share of the bonuses, adding up to the payment', () => {
+    const order = {
+      amount: 150000,
+      lines: [{ price: 20900, quantity: 2, total: 35414 }, { price: 132900, quantity: 1, total: 125106 }],
+      totals: { bonusSpent: 10520, giftCard: 0 },
+    }
+    const offs = receiptOffs(order as never)
+    const paid = order.lines.map((l, i) => l.price * l.quantity - offs[i])
+    assert.equal(sum(paid), 150000)
+    assert.ok(offs.every((o) => o >= 0))
+  })
+})
+
+describe('Random carts', () => {
+  it('lines always add up and never go below zero', () => {
+    let seed = 42
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31
+    const prods = Object.values(P)
+    for (let run_ = 0; run_ < 1000; run_++) {
+      const n = 1 + Math.floor(rnd() * 5)
+      const lines = Array.from({ length: n }, () => line(prods[Math.floor(rnd() * prods.length)], 1 + Math.floor(rnd() * 4), rnd() < 0.2))
+      const cands: EngineDiscount[] = [
+        d({ id: 'p', scope: scope({ categories: [CAT.health] }), benefit: { type: 'percent', percent: 1 + Math.floor(rnd() * 40) } }),
+        d({ id: 'f', automatic: false, code: 'F', appliesToOrder: true, combines: CODE, benefit: { type: 'fixedPerOrder', amount: Math.floor(rnd() * 300000) } }),
+        d({ id: 'x', scope: scope({ categories: [CAT.detox, CAT.paste] }), benefit: { type: 'bxgy', buyQty: 1 + Math.floor(rnd() * 2), getQty: 1, getPercent: 50 + Math.floor(rnd() * 51), maxUses: 0 } }),
+        d({ id: 'n', benefit: { type: 'nthItem', nth: 2, percent: 30 } }),
+        volume(prods[Math.floor(rnd() * prods.length)].product),
+      ]
+      const r = run(lines, cands, 'f')
+      const gross = sum(lines.map((l) => l.price * l.quantity))
+      const real = r.lines.filter((l) => !l.gift)
+      assert.ok(real.every((l) => l.total >= 0))
+      assert.equal(sum(real.map((l) => l.total)), gross - r.discountTotal)
+      assert.equal(sum(r.applied.map((a) => a.amount)), r.discountTotal)
+    }
+  })
+})

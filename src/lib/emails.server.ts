@@ -7,6 +7,7 @@
 // - giftCardLetter: to a certificate's recipient — the code, the sum, until when, the buyer's wishes;
 // - orderRefunded: to the buyer — «Ми повернули кошти»: what, how much and how (card, certificate, bonuses).
 // Inline-styled HTML tables (email clients ignore stylesheets), the shop's green, Ukrainian. Never throws.
+import { discountRows } from '@/lib/discounts/orderLines'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Payload } from 'payload'
@@ -61,9 +62,7 @@ function linesTable(order: Order) {
   const t = order.totals
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px">${rows}
 ${row('Товари', esc(formatUAH(t?.subtotal ?? 0)))}
-${(t?.bundleDiscount ?? 0) > 0 ? row(esc(t?.bundleNote || 'Знижка за набір'), `−${esc(formatUAH(t!.bundleDiscount!))}`) : ''}
-${(t?.volumeDiscount ?? 0) > 0 ? row('Більше — вигідніше', `−${esc(formatUAH(t!.volumeDiscount!))}`) : ''}
-${(t?.discount ?? 0) > 0 ? row(`Знижка за кодом ${esc(t?.discountCode)}`, `−${esc(formatUAH(t!.discount!))}`) : ''}
+${discountRows(t).map((r) => row(esc(r.label), `−${esc(formatUAH(r.amount))}`)).join('')}
 ${(t?.bonusSpent ?? 0) > 0 ? row('Оплачено бонусами', `−${esc(formatUAH(t!.bonusSpent!))}`) : ''}
 ${(t?.giftCard ?? 0) > 0 ? row(`Подарунковий сертифікат ${esc(t?.giftCardCode)}`, `−${esc(formatUAH(t!.giftCard!))}`) : ''}
 ${row('Доставка', order.delivery?.free ? 'Безкоштовно' : 'За тарифами перевізника')}
