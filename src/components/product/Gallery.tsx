@@ -1,6 +1,6 @@
 // Product photo gallery. Desktop: a column of thumbnails left of a large rounded square photo; phone: an
-// edge-to-edge swipeable slider with a «1 / 3» counter. Choosing a variant whose option has its own photo
-// scrolls to it. Square boxes, so nothing jumps while photos load. A click (or Enter) on the photo opens
+// edge-to-edge swipeable slider with a «1 / 3» counter. The chosen variant (from the URL, or the default one —
+// useProductSelection) whose option has its own photo scrolls to it, so the photo matches «Колір: …». Square boxes, so nothing jumps while photos load. A click (or Enter) on the photo opens
 // the full-screen GalleryLightbox; `badge` (e.g. the sale «−N%») sits over the photo's top-left corner.
 // Uses the embla carousel (ui/carousel), GalleryLightbox, next/image and next/navigation search params.
 'use client'
@@ -14,16 +14,21 @@ import { useSearchParams } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { GalleryLightbox } from './GalleryLightbox'
+import { useProductSelection } from './useProductSelection'
 
 type Props = {
+  /** For the chosen variant when the URL has none (the default one). */
+  product: Product
   gallery: NonNullable<Product['gallery']>
   title: string
   /** Shown over the main photo's top-left corner. */
   badge?: React.ReactNode
 }
 
-export const Gallery: React.FC<Props> = ({ gallery, title, badge }) => {
+export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => {
   const searchParams = useSearchParams()
+  const { groups } = useProductSelection(product)
+  const chosenKey = groups.map((g) => g.chosen?.id ?? '').join(',')
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
   const [zoomed, setZoomed] = useState<number | null>(null)
@@ -50,14 +55,14 @@ export const Gallery: React.FC<Props> = ({ gallery, title, badge }) => {
   // A chosen variant option with its own photo → show that photo.
   useEffect(() => {
     if (!api) return
-    const values = Array.from(searchParams.values())
+    const values = [...Array.from(searchParams.values()), ...chosenKey.split(',').filter(Boolean).map(String)]
     const index = items.findIndex((item) => {
       if (!item.variantOption) return false
       const id = typeof item.variantOption === 'object' ? item.variantOption.id : item.variantOption
       return values.includes(String(id))
     })
     if (index !== -1) api.scrollTo(index)
-  }, [searchParams, api, items])
+  }, [searchParams, api, items, chosenKey])
 
   if (!items.length) {
     return <div className="-mx-4 aspect-square bg-secondary md:mx-0 md:rounded-[var(--radius)]" />

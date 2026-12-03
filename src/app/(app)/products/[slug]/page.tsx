@@ -236,6 +236,7 @@ export default async function ProductPage({ params }: Args) {
             <div className="lg:sticky lg:top-6">
               <Gallery
                 badge={<SaleBadge product={product} />}
+                product={product}
                 gallery={gallery}
                 title={product.title}
               />

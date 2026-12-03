@@ -4,6 +4,7 @@
 // - published reviews on about twenty products (mixed ratings, some with the shop's reply, «Підтверджена покупка»
 //   and photos), so stars, the rating filter and «Фото покупців» have something to show;
 // - «Характеристики» on products by their form where a product has none;
+// - swatch colours of the demo variant options (the shaker), matched to its photos;
 // - the before / after block, products inside blog articles, the mega menu's promo tiles and the gift cards link
 //   in the footer (scripts/lib/demo-content).
 // Demo reviews are marked by the e-mail domain demo.local and replaced on every run; `pnpm clean:test` doesn't
@@ -272,6 +273,21 @@ payload.logger.info(`demo before/after: ${await seedBeforeAfter(payload, ctx)}`)
 payload.logger.info(`demo products in articles: ${await seedArticleProducts(payload, ctx)}`)
 payload.logger.info(`demo mega menu: ${await seedMegaMenu(payload, ctx)}`)
 payload.logger.info(`footer gift cards link: ${await seedFooterGiftCards(payload, ctx)}`)
+
+// Swatch colours of the demo variant options, matched to the product photos (the shaker's colours)
+const SWATCHES: Record<string, string> = { Чорний: '#1d1d1b', Білий: '#f4f4f2', Пурпуровий: '#c8277f', Зелений: '#1f9a5c', Синій: '#1f5ec9' }
+{
+  const { docs: opts } = await payload.find({ collection: 'variantOptions', pagination: false, depth: 0, overrideAccess: true })
+  let n = 0
+  for (const o of opts) {
+    const hex = SWATCHES[o.label]
+    if (hex && (o as { swatch?: string | null }).swatch !== hex) {
+      await payload.update({ collection: 'variantOptions', id: o.id, data: { swatch: hex } as never, overrideAccess: true, context: ctx })
+      n++
+    }
+  }
+  payload.logger.info(`swatches set on ${n} variant options`)
+}
 
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {
