@@ -49,7 +49,10 @@
 - [ ] Cart: progress «до безкоштовної доставки» exists in the drawer — check it on checkout and the product page.
 - [ ] Admin: shop logo on login and in the header (in progress 2026-12-02), CheckoutSettings split into tabs
   (Доставка · Оплата · Сповіщення · Чеки), a tidier category form.
-- [ ] Account pages, login / register still look like the template.
+- [x] Account pages, login / register redesigned (2026-12-03).
+- [x] E-mail confirmation on sign-up; guest orders on a confirmed address join the cabinet (2026-12-03).
+- [ ] «Надіслати лист ще раз» for an unconfirmed account (Payload has no resend endpoint: a small route).
+- [x] «Converting circular structure to JSON» on the product form fixed by a plugin-seo patch (2026-12-03).
 
 ## How updates work (several clients, each on their own VPS)
 
