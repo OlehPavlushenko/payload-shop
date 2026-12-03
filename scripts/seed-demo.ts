@@ -1,4 +1,4 @@
-// Demo content for showing the shop (`pnpm seed:demo`, re-runnable): stories on the home page, published reviews on about twenty products
+// Demo content for showing the shop (`pnpm seed:demo`, re-runnable): stories and the quiz (with its teaser and QUIZ10) on the home page, published reviews on about twenty products
 // (mixed ratings, some with the shop's reply and «Підтверджена покупка», so stars, the rating filter and the
 // product reviews block have something to show) and «Характеристики» on products by their form (capsules,
 // creams, powders, liquids, pastes…) where a product has none. Demo reviews are marked by the e-mail domain
@@ -155,11 +155,76 @@ const STORIES = [
   }
 }
 
+// The product-finder quiz (globals/Quiz, /quiz) for BioHarmony, its QUIZ10 code, and a teaser on the home page
+// after the stories. Re-running rewrites them.
+{
+  const { totalDocs } = await payload.count({ collection: 'discounts', where: { code: { equals: 'QUIZ10' } }, overrideAccess: true })
+  if (!totalDocs) {
+    await payload.create({
+      collection: 'discounts',
+      overrideAccess: true,
+      data: { code: 'QUIZ10', title: 'Квіз «Підбір за 30 секунд»', type: 'percentage', percent: 10, oncePerCustomer: true, active: true } as never,
+    })
+  }
+  await payload.updateGlobal({
+    slug: 'quiz',
+    context: ctx,
+    data: {
+      enabled: true,
+      title: 'Підбір за 30 секунд',
+      intro: 'Дайте відповідь на 3 питання — підберемо продукти саме під ваші цілі.',
+      results: 4,
+      promoCode: 'QUIZ10',
+      promoText: 'Залиште email — і отримайте −10% на перше замовлення',
+      questions: [
+        {
+          question: 'Що вас турбує найбільше?',
+          answers: [
+            { label: 'Втома, мало енергії', purposes: ['energy', 'immunity'] },
+            { label: 'Травлення й детокс', purposes: ['detox', 'digestion'] },
+            { label: 'Шкіра й молодість', purposes: ['skin', 'antiage'] },
+            { label: 'Сон і нерви', purposes: ['calm', 'brain'] },
+            { label: 'Хочу чистий еко-дім', purposes: ['cleaning', 'laundry', 'kitchen'] },
+          ],
+        },
+        {
+          question: 'Який формат вам зручніший?',
+          answers: [
+            { label: 'Капсули', forms: ['capsules'] },
+            { label: 'Порошок або коктейль', forms: ['powder', 'sachets'] },
+            { label: 'Крем, гель, скраб', forms: ['cream', 'gel', 'scrub'] },
+            { label: 'Неважливо', forms: [] },
+          ],
+        },
+        {
+          question: 'Скільки готові витратити за раз?',
+          answers: [
+            { label: 'До 400 ₴', maxPrice: 400 },
+            { label: 'До 1 000 ₴', maxPrice: 1000 },
+            { label: 'Не обмежую себе', maxPrice: null },
+          ],
+        },
+      ],
+    } as never,
+  })
+  const { docs: homes } = await payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, limit: 1, depth: 0, overrideAccess: true })
+  const home = homes[0]
+  if (home) {
+    const layout = (home.layout ?? []).filter((b) => b.blockType !== 'quizTeaser')
+    // After the first product list (or the stories)
+    const after = layout.findIndex((b) => b.blockType === 'productList')
+    const at = after >= 0 ? after + 1 : Math.max(0, layout.findIndex((b) => b.blockType === 'stories') + 1)
+    layout.splice(at, 0, { blockType: 'quizTeaser', heading: 'Не знаєте, з чого почати?', text: 'Дайте відповідь на 3 питання — і ми підберемо продукти саме під вас. Займе пів хвилини.', buttonLabel: 'Пройти підбір' } as never)
+    await payload.update({ collection: 'pages', id: home.id, data: { layout, _status: 'published' } as never, overrideAccess: true, context: ctx })
+    payload.logger.info('home quiz teaser placed')
+  }
+}
+
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
-    body: JSON.stringify({ paths: ['/'] }),
+    body: JSON.stringify({ paths: ['/', '/quiz'], tags: ['global_quiz'] }),
   })
 } catch {
   // server not running

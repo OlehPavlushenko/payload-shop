@@ -156,6 +156,7 @@ export interface Config {
     promo: Promo;
     'checkout-settings': CheckoutSetting;
     'catalog-filters': CatalogFilter;
+    quiz: Quiz;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -163,6 +164,7 @@ export interface Config {
     promo: PromoSelect<false> | PromoSelect<true>;
     'checkout-settings': CheckoutSettingsSelect<false> | CheckoutSettingsSelect<true>;
     'catalog-filters': CatalogFiltersSelect<false> | CatalogFiltersSelect<true>;
+    quiz: QuizSelect<false> | QuizSelect<true>;
   };
   locale: null;
   widgets: {
@@ -799,6 +801,7 @@ export interface Page {
     | PageHeaderBlock
     | HeroSliderBlock
     | StoriesBlock
+    | QuizTeaserBlock
     | TrustBarBlock
     | CategoryTilesBlock
     | ProductListBlock
@@ -921,6 +924,19 @@ export interface StoriesBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'stories';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuizTeaserBlock".
+ */
+export interface QuizTeaserBlock {
+  heading?: string | null;
+  text?: string | null;
+  buttonLabel?: string | null;
+  image?: (number | null) | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quizTeaser';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1902,7 +1918,7 @@ export interface Subscriber {
   email: string;
   name?: string | null;
   phone?: string | null;
-  source?: ('footer' | 'popup' | 'wheel' | 'checkout' | 'admin') | null;
+  source?: ('footer' | 'popup' | 'wheel' | 'quiz' | 'checkout' | 'admin') | null;
   syncedAt?: string | null;
   syncError?: string | null;
   /**
@@ -3052,6 +3068,7 @@ export interface PagesSelect<T extends boolean = true> {
         pageHeader?: T | PageHeaderBlockSelect<T>;
         heroSlider?: T | HeroSliderBlockSelect<T>;
         stories?: T | StoriesBlockSelect<T>;
+        quizTeaser?: T | QuizTeaserBlockSelect<T>;
         trustBar?: T | TrustBarBlockSelect<T>;
         categoryTiles?: T | CategoryTilesBlockSelect<T>;
         productList?: T | ProductListBlockSelect<T>;
@@ -3146,6 +3163,18 @@ export interface StoriesBlockSelect<T extends boolean = true> {
         products?: T;
         id?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuizTeaserBlock_select".
+ */
+export interface QuizTeaserBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  buttonLabel?: T;
+  image?: T;
   id?: T;
   blockName?: T;
 }
@@ -4296,6 +4325,76 @@ export interface CatalogFilter {
   createdAt?: string | null;
 }
 /**
+ * Квіз на /quiz: кілька питань — і добірка товарів під відповіді. Анонс на головну — блок «Підбір (квіз)».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quiz".
+ */
+export interface Quiz {
+  id: number;
+  enabled?: boolean | null;
+  title?: string | null;
+  results?: number | null;
+  intro?: string | null;
+  questions?:
+    | {
+        question: string;
+        answers?:
+          | {
+              label: string;
+              purposes?:
+                | (
+                    | 'immunity'
+                    | 'detox'
+                    | 'energy'
+                    | 'digestion'
+                    | 'weight'
+                    | 'calm'
+                    | 'brain'
+                    | 'heart'
+                    | 'men'
+                    | 'skin'
+                    | 'antiage'
+                    | 'body'
+                    | 'teeth'
+                    | 'cleaning'
+                    | 'laundry'
+                    | 'kitchen'
+                  )[]
+                | null;
+              forms?:
+                | (
+                    | 'capsules'
+                    | 'powder'
+                    | 'sachets'
+                    | 'liquid'
+                    | 'cream'
+                    | 'gel'
+                    | 'scrub'
+                    | 'spray'
+                    | 'paste'
+                    | 'grains'
+                    | 'set'
+                    | 'other'
+                  )[]
+                | null;
+              features?: ('sugar-free' | 'vegan' | 'gluten-free' | 'no-sls' | 'eco' | 'kids' | 'gift')[] | null;
+              maxPrice?: number | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Показується після того, як покупець залишить email. Порожньо — без промокоду.
+   */
+  promoCode?: string | null;
+  promoText?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -4590,6 +4689,37 @@ export interface CatalogFiltersSelect<T extends boolean = true> {
         id?: T;
       };
   zero?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quiz_select".
+ */
+export interface QuizSelect<T extends boolean = true> {
+  enabled?: T;
+  title?: T;
+  results?: T;
+  intro?: T;
+  questions?:
+    | T
+    | {
+        question?: T;
+        answers?:
+          | T
+          | {
+              label?: T;
+              purposes?: T;
+              forms?: T;
+              features?: T;
+              maxPrice?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  promoCode?: T;
+  promoText?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

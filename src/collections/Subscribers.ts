@@ -95,6 +95,7 @@ export const Subscribers: CollectionConfig = {
         { value: 'footer', label: 'Підвал сайту' },
         { value: 'popup', label: 'Попап −10%' },
         { value: 'wheel', label: 'Колесо' },
+        { value: 'quiz', label: 'Квіз «Підбір»' },
         { value: 'checkout', label: 'Оформлення замовлення' },
         { value: 'admin', label: 'Додано вручну' },
       ],
