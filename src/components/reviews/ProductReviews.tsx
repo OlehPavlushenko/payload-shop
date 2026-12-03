@@ -1,15 +1,15 @@
 // «Відгуки» on the product page (server component, #reviews): the average with stars and how many, bars of how
-// many gave 5…1 stars, «Написати відгук» (ReviewForm); then the approved reviews, newest first — name,
-// «Підтверджена покупка», date, stars, text and the shop's reply. No reviews yet → an invitation to be the first.
+// many gave 5…1 stars, «Написати відгук» (ReviewForm); then the approved reviews, newest first, with buyers'
+// photos (./ReviewsList: «Фото покупців», «З фото», a large view). No reviews yet → an invitation to be the first.
 // Uses the Payload Local API (approved only), Stars, ReviewForm; pluralUk.
 import configPromise from '@payload-config'
-import { BadgeCheck } from 'lucide-react'
 import { getPayload } from 'payload'
 import React from 'react'
 
 import { pluralUk } from '@/lib/plural'
 
 import { ReviewForm } from './ReviewForm'
+import { ReviewsList, type ReviewItem } from './ReviewsList'
 import { Stars } from './Stars'
 
 export async function ProductReviews({ productId, title }: { productId: number; title: string }) {
@@ -19,10 +19,23 @@ export async function ProductReviews({ productId, title }: { productId: number; 
     where: { and: [{ product: { equals: productId } }, { status: { equals: 'approved' } }] },
     sort: '-createdAt',
     limit: 50,
-    depth: 0,
+    depth: 1,
     overrideAccess: true,
-    select: { name: true, rating: true, text: true, reply: true, verified: true, createdAt: true },
+    select: { name: true, rating: true, text: true, reply: true, verified: true, createdAt: true, photos: true },
   })
+  const items: ReviewItem[] = docs.map((r) => ({
+    id: r.id,
+    name: r.name,
+    rating: r.rating ?? 0,
+    text: r.text,
+    reply: r.reply,
+    verified: r.verified,
+    createdAt: r.createdAt,
+    photos: (r.photos ?? []).flatMap((p) => {
+      const ph = p.photo
+      return ph && typeof ph === 'object' && ph.url ? [{ url: ph.url, alt: ph.alt || 'Фото покупця' }] : []
+    }),
+  }))
   const count = docs.length
   const avg = count ? docs.reduce((s, r) => s + (r.rating ?? 0), 0) / count : 0
   const bars = [5, 4, 3, 2, 1].map((n) => ({ n, c: docs.filter((r) => r.rating === n).length }))
@@ -63,33 +76,7 @@ export async function ProductReviews({ productId, title }: { productId: number; 
           </div>
         </div>
 
-        {count > 0 && (
-          <ul className="flex flex-col divide-y divide-border border-y border-border">
-            {docs.map((r) => (
-              <li className="flex flex-col gap-2 py-6" key={r.id}>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <b className="text-heading">{r.name}</b>
-                  {r.verified && (
-                    <span className="flex items-center gap-1 text-xs font-medium text-primary">
-                      <BadgeCheck className="size-4" /> Підтверджена покупка
-                    </span>
-                  )}
-                  <span className="ml-auto text-xs text-muted-foreground">
-                    {new Date(r.createdAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })}
-                  </span>
-                </div>
-                <Stars value={r.rating ?? 0} />
-                <p className="text-[15px] leading-relaxed whitespace-pre-line text-foreground">{r.text}</p>
-                {r.reply && (
-                  <div className="mt-1 rounded-[var(--radius)] bg-muted px-4 py-3 text-sm">
-                    <b className="mb-1 block text-heading">Відповідь магазину</b>
-                    <span className="whitespace-pre-line text-muted-foreground">{r.reply}</span>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        {count > 0 && <ReviewsList reviews={items} />}
       </div>
     </section>
   )

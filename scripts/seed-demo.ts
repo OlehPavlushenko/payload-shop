@@ -7,6 +7,8 @@ import config from '@payload-config'
 import { seedBeforeAfter } from './lib/demo-content'
 import { getPayload } from 'payload'
 
+import { seedReviewPhotos } from './lib/demo-review-photos'
+
 const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true }
 const DOMAIN = '@demo.local'
@@ -115,6 +117,8 @@ for (const p of rated) {
   }
 }
 payload.logger.info(`demo reviews: ${reviews} on ${rated.length} products`)
+// Demo buyer photos on a few of them (copies of the products' own images — DEMO ONLY)
+payload.logger.info(`demo review photos: ${await seedReviewPhotos(payload, ctx, DOMAIN)} reviews`)
 
 // Specs where a product has none
 let specs = 0

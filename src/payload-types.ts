@@ -77,6 +77,8 @@ export interface Config {
     products: Product;
     reviews: Review;
     categories: Category;
+    'gift-cards': GiftCard;
+    'bonus-entries': BonusEntry;
     discounts: Discount;
     subscribers: Subscriber;
     pages: Page;
@@ -98,8 +100,6 @@ export interface Config {
     variantOptions: VariantOption;
     'review-photos': ReviewPhoto;
     'product-watches': ProductWatch;
-    'gift-cards': GiftCard;
-    'bonus-entries': BonusEntry;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -125,6 +125,8 @@ export interface Config {
     products: ProductsSelect<false> | ProductsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    'gift-cards': GiftCardsSelect<false> | GiftCardsSelect<true>;
+    'bonus-entries': BonusEntriesSelect<false> | BonusEntriesSelect<true>;
     discounts: DiscountsSelect<false> | DiscountsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -146,8 +148,6 @@ export interface Config {
     variantOptions: VariantOptionsSelect<false> | VariantOptionsSelect<true>;
     'review-photos': ReviewPhotosSelect<false> | ReviewPhotosSelect<true>;
     'product-watches': ProductWatchesSelect<false> | ProductWatchesSelect<true>;
-    'gift-cards': GiftCardsSelect<false> | GiftCardsSelect<true>;
-    'bonus-entries': BonusEntriesSelect<false> | BonusEntriesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -1979,6 +1979,53 @@ export interface ReviewPhoto {
   focalY?: number | null;
 }
 /**
+ * Сертифікати з сайту створюються самі після оплати. Суми — у копійках (100000 = 1 000 ₴).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-cards".
+ */
+export interface GiftCard {
+  id: number;
+  code: string;
+  status?: ('active' | 'blocked') | null;
+  expiresAt?: string | null;
+  initial: number;
+  balance: number;
+  recipientName?: string | null;
+  recipientEmail?: string | null;
+  message?: string | null;
+  buyerOrder?: number | null;
+  sentAt?: string | null;
+  uses?:
+    | {
+        orderNumber?: number | null;
+        amount?: number | null;
+        at?: string | null;
+        returned?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Журнал бонусів покупців. Баланс — сума активних записів. Сума в копійках (+5000 = 50 бонусів).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bonus-entries".
+ */
+export interface BonusEntry {
+  id: number;
+  customer: number | User;
+  orderNumber?: number | null;
+  kind: 'earned' | 'spent' | 'manual';
+  amount: number;
+  status?: ('pending' | 'active' | 'void') | null;
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discounts".
  */
@@ -2327,53 +2374,6 @@ export interface ProductWatch {
   createdAt: string;
 }
 /**
- * Сертифікати з сайту створюються самі після оплати. Суми — у копійках (100000 = 1 000 ₴).
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "gift-cards".
- */
-export interface GiftCard {
-  id: number;
-  code: string;
-  status?: ('active' | 'blocked') | null;
-  expiresAt?: string | null;
-  initial: number;
-  balance: number;
-  recipientName?: string | null;
-  recipientEmail?: string | null;
-  message?: string | null;
-  buyerOrder?: number | null;
-  sentAt?: string | null;
-  uses?:
-    | {
-        orderNumber?: number | null;
-        amount?: number | null;
-        at?: string | null;
-        returned?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Журнал бонусів покупців. Баланс — сума активних записів. Сума в копійках (+5000 = 50 бонусів).
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "bonus-entries".
- */
-export interface BonusEntry {
-  id: number;
-  customer: number | User;
-  orderNumber?: number | null;
-  kind: 'earned' | 'spent' | 'manual';
-  amount: number;
-  status?: ('pending' | 'active' | 'void') | null;
-  note?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -2510,6 +2510,14 @@ export interface PayloadLockedDocument {
         value: number | Category;
       } | null)
     | ({
+        relationTo: 'gift-cards';
+        value: number | GiftCard;
+      } | null)
+    | ({
+        relationTo: 'bonus-entries';
+        value: number | BonusEntry;
+      } | null)
+    | ({
         relationTo: 'discounts';
         value: number | Discount;
       } | null)
@@ -2584,14 +2592,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'product-watches';
         value: number | ProductWatch;
-      } | null)
-    | ({
-        relationTo: 'gift-cards';
-        value: number | GiftCard;
-      } | null)
-    | ({
-        relationTo: 'bonus-entries';
-        value: number | BonusEntry;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -3202,6 +3202,47 @@ export interface ProductListBlockSelect<T extends boolean = true> {
   image?: T;
   id?: T;
   blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-cards_select".
+ */
+export interface GiftCardsSelect<T extends boolean = true> {
+  code?: T;
+  status?: T;
+  expiresAt?: T;
+  initial?: T;
+  balance?: T;
+  recipientName?: T;
+  recipientEmail?: T;
+  message?: T;
+  buyerOrder?: T;
+  sentAt?: T;
+  uses?:
+    | T
+    | {
+        orderNumber?: T;
+        amount?: T;
+        at?: T;
+        returned?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bonus-entries_select".
+ */
+export interface BonusEntriesSelect<T extends boolean = true> {
+  customer?: T;
+  orderNumber?: T;
+  kind?: T;
+  amount?: T;
+  status?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4130,47 +4171,6 @@ export interface ProductWatchesSelect<T extends boolean = true> {
   kind?: T;
   chat?: T;
   price?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "gift-cards_select".
- */
-export interface GiftCardsSelect<T extends boolean = true> {
-  code?: T;
-  status?: T;
-  expiresAt?: T;
-  initial?: T;
-  balance?: T;
-  recipientName?: T;
-  recipientEmail?: T;
-  message?: T;
-  buyerOrder?: T;
-  sentAt?: T;
-  uses?:
-    | T
-    | {
-        orderNumber?: T;
-        amount?: T;
-        at?: T;
-        returned?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "bonus-entries_select".
- */
-export interface BonusEntriesSelect<T extends boolean = true> {
-  customer?: T;
-  orderNumber?: T;
-  kind?: T;
-  amount?: T;
-  status?: T;
-  note?: T;
   updatedAt?: T;
   createdAt?: T;
 }

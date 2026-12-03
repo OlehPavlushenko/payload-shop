@@ -39,6 +39,7 @@ import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { ProductWatches } from '@/collections/ProductWatches'
+import { ReviewPhotos } from '@/collections/ReviewPhotos'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -66,7 +67,7 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: ' · Адмінка магазину' },
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, CheckoutDrafts, ProductStats, Reviews, SharedContent, ProductWatches],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
   // inbox — each email's preview link is printed in the server log (lib/emails.server).
   email: nodemailerAdapter({

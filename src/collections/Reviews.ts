@@ -2,7 +2,8 @@
 // (status pending → approved / rejected), with the shop's reply. «Підтверджена покупка» is set when the review's
 // email placed an order with that product. Each change recounts the product's ratingAvg / ratingCount (approved
 // only), which the product page, cards and search snippet (JSON-LD) show. Buyers post through
-// POST /next/reviews (lib/reviews.server); the public reads approved ones only; admins see and edit all.
+// POST /next/reviews (lib/reviews.server); the public reads approved ones only; admins see and edit all. Up to 3
+// buyer photos (ReviewPhotos), public exactly while the review is published.
 import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, Payload } from 'payload'
 
 import { checkRole } from '@/access/utilities'
@@ -29,7 +30,15 @@ export async function recountRating(payload: Payload, productId: number) {
 
 const productOf = (doc: { product?: unknown }) => (typeof doc.product === 'object' && doc.product ? (doc.product as { id: number }).id : (doc.product as number))
 
+// The review's photos are visible exactly when the review is published (ReviewPhotos «public»)
+async function syncPhotos(payload: Payload, doc: { status?: string | null; photos?: { photo?: unknown }[] | null }) {
+  const ids = (doc.photos ?? []).map((p) => (typeof p.photo === 'object' && p.photo ? (p.photo as { id: number }).id : (p.photo as number))).filter(Boolean)
+  if (!ids.length) return
+  await payload.update({ collection: 'review-photos', where: { id: { in: ids } }, data: { public: doc.status === 'approved' }, overrideAccess: true })
+}
+
 const afterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
+  await syncPhotos(req.payload, doc)
   const now = productOf(doc)
   const before = previousDoc ? productOf(previousDoc) : null
   await recountRating(req.payload, now)
@@ -81,6 +90,15 @@ export const Reviews: CollectionConfig = {
       ],
     },
     { name: 'text', type: 'textarea', label: 'Відгук', required: true },
+    {
+      name: 'photos',
+      type: 'array',
+      label: 'Фото покупця',
+      maxRows: 3,
+      labels: { singular: 'Фото', plural: 'Фото' },
+      admin: { description: 'До 3 фото з форми відгуку. На сайті — після публікації.' },
+      fields: [{ name: 'photo', type: 'upload', relationTo: 'review-photos', label: 'Фото', required: true }],
+    },
     { name: 'reply', type: 'textarea', label: 'Відповідь магазину', admin: { description: 'Показується під відгуком.' } },
   ],
   timestamps: true,

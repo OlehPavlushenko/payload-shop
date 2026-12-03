@@ -1,6 +1,7 @@
 // A buyer's review from the product page (server only): checks the form, keeps it «На перевірці» (Reviews), marks
 // «Підтверджена покупка» when the email placed an order with that product, and tells the managers in Telegram.
-// At most 5 reviews an hour from one address. Uses the Payload Local API and lib/notify.server.
+// Up to 3 photos (JPEG / PNG / WebP, ≤ 4 MB each, resized in the browser) go to ReviewPhotos — hidden until the
+// review is published. At most 5 reviews an hour from one address. Uses the Payload Local API and lib/notify.server.
 import type { Payload } from 'payload'
 
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
@@ -12,8 +13,12 @@ const recent = new Map<string, number[]>()
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 export type ReviewInput = { product?: unknown; rating?: unknown; name?: unknown; email?: unknown; text?: unknown; company?: unknown }
+export type ReviewFile = { data: Buffer; mimetype: string; name: string; size: number }
 
-export async function submitReview(payload: Payload, b: ReviewInput, ip: string) {
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const PHOTO_MAX = 4 * 1024 * 1024
+
+export async function submitReview(payload: Payload, b: ReviewInput, ip: string, files: ReviewFile[] = []) {
   if (b.company) return { ok: false, message: 'Перевірте форму' }
   const now = Date.now()
   const times = (recent.get(ip) ?? []).filter((t) => now - t < 3600_000)
@@ -29,6 +34,8 @@ export async function submitReview(payload: Payload, b: ReviewInput, ip: string)
   if (name.length < 2) return { ok: false, message: 'Вкажіть ім’я' }
   if (email && !EMAIL.test(email)) return { ok: false, message: 'Перевірте email' }
   if (text.length < 10) return { ok: false, message: 'Напишіть хоча б кілька слів (від 10 символів)' }
+  if (files.length > 3) return { ok: false, message: 'Можна додати до 3 фото' }
+  if (files.some((f) => !PHOTO_TYPES.includes(f.mimetype) || f.size > PHOTO_MAX)) return { ok: false, message: 'Фото має бути JPG, PNG або WebP до 4 МБ' }
 
   const product = await payload.findByID({ collection: 'products', id: productId, depth: 0, overrideAccess: true }).catch(() => null)
   if (!product) return { ok: false, message: 'Товар не знайдено' }
@@ -47,10 +54,23 @@ export async function submitReview(payload: Payload, b: ReviewInput, ip: string)
     verified = docs.some((o) => ((o.lines ?? []) as OrderLine[]).some((l) => l.product === productId))
   }
 
+  // Photos first (hidden until the review is published), then the review that lists them
+  const photos: number[] = []
+  for (const [i, f] of files.entries()) {
+    const ext = f.mimetype === 'image/png' ? 'png' : f.mimetype === 'image/webp' ? 'webp' : 'jpg'
+    const doc = await payload.create({
+      collection: 'review-photos',
+      overrideAccess: true,
+      data: { alt: `Фото покупця: ${product.title}`, public: false },
+      file: { data: f.data, mimetype: f.mimetype, name: `review-${productId}-${Date.now()}-${i + 1}.${ext}`, size: f.size },
+    })
+    photos.push(doc.id)
+  }
+
   const review = await payload.create({
     collection: 'reviews',
     overrideAccess: true,
-    data: { product: productId, rating, name, email: email || undefined, text, verified, status: 'pending' },
+    data: { product: productId, rating, name, email: email || undefined, text, verified, status: 'pending', photos: photos.map((photo) => ({ photo })) },
   })
   times.push(now)
   recent.set(ip, times)
@@ -61,6 +81,7 @@ export async function submitReview(payload: Payload, b: ReviewInput, ip: string)
       ['Ім’я', name],
       ['Покупка', verified ? 'підтверджена' : ''],
       ['Текст', text.slice(0, 300)],
+      ['Фото', photos.length ? String(photos.length) : ''],
     ],
     buttons: [['Перевірити й опублікувати', `${siteUrl()}/admin/collections/reviews/${review.id}`]],
   })

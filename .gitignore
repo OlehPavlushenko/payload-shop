@@ -50,3 +50,6 @@ public/media
 
 # Exported source data (scripts/export-shopify.mjs)
 /data
+
+# Buyers' review photos (served through /api/review-photos with access checks)
+/review-photos

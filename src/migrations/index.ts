@@ -5,6 +5,7 @@ import * as migration_20261203_083039_stories_block from './20261203_083039_stor
 import * as migration_20261203_084528_quiz from './20261203_084528_quiz';
 import * as migration_20261203_085426_product_watches_isnew from './20261203_085426_product_watches_isnew';
 import * as migration_20261203_091645_before_after_block from './20261203_091645_before_after_block';
+import * as migration_20261203_093607_review_photos_social_proof from './20261203_093607_review_photos_social_proof';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261203_091645_before_after_block.up,
     down: migration_20261203_091645_before_after_block.down,
-    name: '20261203_091645_before_after_block'
+    name: '20261203_091645_before_after_block',
+  },
+  {
+    up: migration_20261203_093607_review_photos_social_proof.up,
+    down: migration_20261203_093607_review_photos_social_proof.down,
+    name: '20261203_093607_review_photos_social_proof'
   },
 ];

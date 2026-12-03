@@ -1,15 +1,34 @@
 // «Написати відгук» (client): a dialog with a star picker (1–5, keyboard too), name, email (optional — it marks
-// «Підтверджена покупка» when it matches an order) and the text; sent to POST /next/reviews, then «Дякуємо!
-// Відгук з’явиться після перевірки». Uses Radix Dialog, ui/button, ui/input, lucide icons.
+// «Підтверджена покупка» when it matches an order), the text and up to 3 photos (resized in the browser to ≤1600 px
+// WebP/JPEG before upload; a row of fixed-size tiles, so nothing moves); sent as form data to POST /next/reviews,
+// then «Дякуємо! Відгук з’явиться після перевірки». Uses Radix Dialog, ui/button, ui/input, lucide icons.
 'use client'
 
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { Check, Loader2, Star, X } from 'lucide-react'
+import { Camera, Check, Loader2, Star, X } from 'lucide-react'
 import React, { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/utilities/cn'
+
+type Picked = { blob: Blob; url: string }
+
+// A photo scaled down to ≤1600 px on the longer side, as WebP (or JPEG where WebP can't be encoded)
+async function shrink(file: File): Promise<Blob> {
+  const bmp = await createImageBitmap(file)
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bmp.width * k)
+  canvas.height = Math.round(bmp.height * k)
+  canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+  bmp.close()
+  const as = (type: string) => new Promise<Blob | null>((res) => canvas.toBlob(res, type, 0.85))
+  const webp = await as('image/webp')
+  const out = webp && webp.type === 'image/webp' ? webp : await as('image/jpeg')
+  if (!out) throw new Error('encode')
+  return out
+}
 
 export function ReviewForm({ productId, productTitle, variant = 'default' }: { productId: number; productTitle: string; variant?: 'default' | 'outline' }) {
   const [open, setOpen] = useState(false)
@@ -18,6 +37,27 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState('')
   const honeypot = useRef<HTMLInputElement>(null)
+  const [photos, setPhotos] = useState<Picked[]>([])
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  async function pick(list: FileList | null) {
+    if (!list) return
+    setError('')
+    const room = 3 - photos.length
+    const next: Picked[] = []
+    for (const f of [...list].slice(0, room)) {
+      try {
+        const blob = await shrink(f)
+        if (blob.size > 4 * 1024 * 1024) throw new Error('big')
+        next.push({ blob, url: URL.createObjectURL(blob) })
+      } catch {
+        setError('Це фото не вдалося відкрити. Оберіть JPG, PNG або WebP.')
+      }
+    }
+    if (list.length > room) setError('Можна додати до 3 фото')
+    setPhotos((p) => [...p, ...next])
+    if (fileInput.current) fileInput.current.value = ''
+  }
 
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -26,18 +66,15 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
     setError('')
     setState('sending')
     try {
-      const r = await fetch('/next/reviews', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          product: productId,
-          rating,
-          name: f.get('name'),
-          email: f.get('email'),
-          text: f.get('text'),
-          company: honeypot.current?.value ?? '',
-        }),
-      })
+      const body = new FormData()
+      body.set('product', String(productId))
+      body.set('rating', String(rating))
+      body.set('name', String(f.get('name') ?? ''))
+      body.set('email', String(f.get('email') ?? ''))
+      body.set('text', String(f.get('text') ?? ''))
+      body.set('company', honeypot.current?.value ?? '')
+      photos.forEach((p, i) => body.append('photos', p.blob, `photo-${i + 1}.${p.blob.type === 'image/webp' ? 'webp' : 'jpg'}`))
+      const r = await fetch('/next/reviews', { method: 'POST', body })
       const d = await r.json()
       if (!d.ok) throw new Error(d.message)
       setState('done')
@@ -55,6 +92,8 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
         if (!o && state === 'done') {
           setState('idle')
           setRating(0)
+          photos.forEach((p) => URL.revokeObjectURL(p.url))
+          setPhotos([])
         }
       }}
       open={open}
@@ -119,6 +158,39 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
                   required
                 />
               </label>
+              <div className="flex flex-col gap-1.5 text-sm">
+                <span>Фото (необовʼязково, до 3)</span>
+                <div className="flex gap-2">
+                  {photos.map((p, i) => (
+                    <span className="relative size-16 overflow-hidden rounded-[var(--radius)] bg-muted" key={p.url}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img alt={`Фото ${i + 1}`} className="size-full object-cover" src={p.url} />
+                      <button
+                        aria-label={`Прибрати фото ${i + 1}`}
+                        className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-black/60 text-white"
+                        onClick={() => {
+                          URL.revokeObjectURL(p.url)
+                          setPhotos((all) => all.filter((x) => x !== p))
+                        }}
+                        type="button"
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    </span>
+                  ))}
+                  {photos.length < 3 && (
+                    <button
+                      className="flex size-16 flex-col items-center justify-center gap-0.5 rounded-[var(--radius)] border border-dashed border-input text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                      onClick={() => fileInput.current?.click()}
+                      type="button"
+                    >
+                      <Camera aria-hidden className="size-5" strokeWidth={1.6} />
+                      Додати
+                    </button>
+                  )}
+                </div>
+                <input accept="image/jpeg,image/png,image/webp,image/heic,image/*" className="sr-only" multiple onChange={(e) => pick(e.target.files)} ref={fileInput} tabIndex={-1} type="file" />
+              </div>
               <input aria-hidden autoComplete="off" className="absolute -left-[9999px] size-px opacity-0" name="company" ref={honeypot} tabIndex={-1} />
               <p aria-live="polite" className="min-h-5 text-sm text-destructive">
                 {error}
