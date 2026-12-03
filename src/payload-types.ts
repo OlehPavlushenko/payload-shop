@@ -1857,6 +1857,10 @@ export interface Discount {
   usageLimit?: number | null;
   timesUsed?: number | null;
   oncePerCustomer?: boolean | null;
+  /**
+   * Особистий код (напр. виграш на колесі): при оформленні працює лише з цією поштою.
+   */
+  onlyEmail?: string | null;
   active?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -1873,6 +1877,15 @@ export interface Subscriber {
   source?: ('footer' | 'popup' | 'wheel' | 'checkout' | 'admin') | null;
   syncedAt?: string | null;
   syncError?: string | null;
+  /**
+   * Крутив один раз; повторна спроба покаже той самий виграш.
+   */
+  wheel?: {
+    spunAt?: string | null;
+    prize?: string | null;
+    code?: string | null;
+    segment?: number | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -2949,6 +2962,7 @@ export interface DiscountsSelect<T extends boolean = true> {
   usageLimit?: T;
   timesUsed?: T;
   oncePerCustomer?: T;
+  onlyEmail?: T;
   active?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2964,6 +2978,14 @@ export interface SubscribersSelect<T extends boolean = true> {
   source?: T;
   syncedAt?: T;
   syncError?: T;
+  wheel?:
+    | T
+    | {
+        spunAt?: T;
+        prize?: T;
+        code?: T;
+        segment?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

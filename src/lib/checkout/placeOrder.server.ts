@@ -166,6 +166,10 @@ export async function placeOrder(
     if (!d) return fail(409, `Промокод ${code} уже не діє. Приберіть його або введіть інший.`)
     const r = applyDiscount(ruleOf(d), goods)
     if (!r.valid) return fail(409, r.message)
+    // A personal code (the wheel's): only with the address it was given to
+    if (d.onlyEmail && d.onlyEmail.trim().toLowerCase() !== (form.email ?? '').trim().toLowerCase()) {
+      return fail(409, `Промокод ${code} виданий для іншої пошти. Вкажіть ту пошту, на яку крутили колесо.`)
+    }
     if (d.oncePerCustomer && (await usedBy(payload, code, form.phone, form.email))) {
       return fail(409, `Промокод ${code} уже використано з цим телефоном або email.`)
     }

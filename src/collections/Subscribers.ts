@@ -53,7 +53,7 @@ export const Subscribers: CollectionConfig = {
   admin: {
     group: 'Користувачі',
     useAsTitle: 'email',
-    defaultColumns: ['email', 'name', 'source', 'syncedAt', 'createdAt'],
+    defaultColumns: ['email', 'name', 'source', 'wheel.prize', 'syncedAt', 'createdAt'],
   },
   endpoints: [state, syncAll],
   hooks: {
@@ -104,6 +104,24 @@ export const Subscribers: CollectionConfig = {
       fields: [
         { name: 'syncedAt', type: 'date', label: 'У SendPulse з', admin: { width: '50%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
         { name: 'syncError', type: 'text', label: 'Помилка SendPulse', admin: { width: '50%', readOnly: true } },
+      ],
+    },
+    // The wheel (POST /next/spin): one spin per address — the result is kept, a second spin returns it
+    {
+      name: 'wheel',
+      type: 'group',
+      label: 'Колесо фортуни',
+      admin: { condition: (data) => !!data?.wheel?.spunAt, description: 'Крутив один раз; повторна спроба покаже той самий виграш.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'spunAt', type: 'date', label: 'Крутив', admin: { width: '34%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+            { name: 'prize', type: 'text', label: 'Виграш', admin: { width: '33%', readOnly: true } },
+            { name: 'code', type: 'text', label: 'Особистий код', admin: { width: '33%', readOnly: true } },
+          ],
+        },
+        { name: 'segment', type: 'number', admin: { hidden: true } },
       ],
     },
   ],

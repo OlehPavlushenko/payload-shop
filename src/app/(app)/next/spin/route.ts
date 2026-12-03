@@ -1,14 +1,25 @@
 // POST /next/spin { email }: the spin-to-win draw, decided on the server (the page only animates to it).
-// Segments and chances come from the Promo global (wheel.segments, weight = chance). The pick is a weighted
-// draw seeded by a hash of the email and PAYLOAD_SECRET, so the same email always gets the same prize back
-// without storing it. The email is saved to Subscribers (if new). Returns { index, code, label, empty, already }.
-// Uses node:crypto and the Payload Local API.
-import { createHash } from 'node:crypto'
+// - One spin per address: the result is kept on the subscriber (Subscribers.wheel: when, prize, personal code); a
+//   second spin with the same e-mail returns it (`already: true`) — no new discount.
+// - A prize is a personal code made from the segment's code (Promo global wheel.segments): e.g. WHEEL10-K7Q2M
+//   with the same discount rule, one use, only for this e-mail (Discounts.onlyEmail), valid 14 days. Without a
+//   discount behind the segment's code, the segment's code itself is given.
+// - The pick is a weighted draw seeded by a hash of the email and PAYLOAD_SECRET (weight = chance).
+// - At most 3 spins a day from one IP address (so people don't try a dozen e-mails).
+// Returns { index, code, label, empty, already }. Uses node:crypto and the Payload Local API.
+import { createHash, randomBytes } from 'node:crypto'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+const PER_IP_DAY = 3
+const CODE_DAYS = 14
+const spinsByIp = new Map<string, number[]>()
+
+// Unambiguous letters and digits for the personal part (no 0/O, 1/I)
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const suffix = () => [...randomBytes(5)].map((b) => ALPHABET[b % ALPHABET.length]).join('')
 
 export async function POST(req: NextRequest): Promise<Response> {
   const body = (await req.json().catch(() => ({}))) as { email?: unknown }
@@ -24,6 +35,22 @@ export async function POST(req: NextRequest): Promise<Response> {
   const segments = promo.wheel?.segments ?? []
   if (!promo.wheel?.enabled || segments.length < 2) {
     return Response.json({ error: 'Колесо зараз не крутиться.' }, { status: 503 })
+  }
+
+  // Already spun with this address: the same result again
+  const { docs } = await payload.find({ collection: 'subscribers', where: { email: { equals: email } }, limit: 1, depth: 0, overrideAccess: true })
+  const sub = docs[0]
+  if (sub?.wheel?.spunAt) {
+    const index = sub.wheel.segment ?? 0
+    const seg = segments[index]
+    return Response.json({ index, code: sub.wheel.code ?? '', label: sub.wheel.prize ?? seg?.label ?? '', empty: !sub.wheel.code, already: true })
+  }
+
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
+  const now = Date.now()
+  const recent = (spinsByIp.get(ip) ?? []).filter((t) => now - t < 86400_000)
+  if (recent.length >= PER_IP_DAY) {
+    return Response.json({ error: 'Колесо можна крутити кілька разів на день. Спробуйте завтра.' }, { status: 429 })
   }
 
   // A number in [0, 1) that depends only on the email (and the server secret, so it can't be precomputed).
@@ -43,23 +70,50 @@ export async function POST(req: NextRequest): Promise<Response> {
     pick = weighted.find((s) => (left -= s.weight ?? 0) < 0) ?? weighted[weighted.length - 1]
   }
 
-  let already = false
+  // The prize as a personal one-time code on the segment's discount rule
+  let code = ''
+  if (!pick.empty && pick.code) {
+    const base = pick.code.toUpperCase()
+    code = base
+    try {
+      const { docs: tpl } = await payload.find({ collection: 'discounts', where: { code: { equals: base } }, limit: 1, depth: 0, overrideAccess: true })
+      const t = tpl[0]
+      if (t) {
+        code = `${base}-${suffix()}`
+        await payload.create({
+          collection: 'discounts',
+          overrideAccess: true,
+          data: {
+            code,
+            title: `Колесо: ${email}`,
+            type: t.type,
+            percent: t.percent,
+            amount: t.amount,
+            minSubtotal: t.minSubtotal,
+            usageLimit: 1,
+            oncePerCustomer: true,
+            onlyEmail: email,
+            endsAt: new Date(now + CODE_DAYS * 86400_000).toISOString(),
+            active: true,
+          } as never,
+        })
+      }
+    } catch (e) {
+      payload.logger.warn(`spin: personal code failed, giving ${base}: ${(e as Error).message}`)
+      code = base
+    }
+  }
+
+  // Remember the spin on the subscriber (new or existing)
+  const wheel = { spunAt: new Date(now).toISOString(), prize: pick.label, code, segment: pick.index }
   try {
-    const { totalDocs } = await payload.count({
-      collection: 'subscribers',
-      where: { email: { equals: email } },
-    })
-    already = totalDocs > 0
-    if (!already) await payload.create({ collection: 'subscribers', data: { email, source: 'wheel' } })
+    if (sub) await payload.update({ collection: 'subscribers', id: sub.id, data: { wheel }, overrideAccess: true })
+    else await payload.create({ collection: 'subscribers', data: { email, source: 'wheel', wheel }, overrideAccess: true })
   } catch (e) {
     payload.logger.warn(`spin: could not save the subscriber: ${(e as Error).message}`)
   }
+  recent.push(now)
+  spinsByIp.set(ip, recent)
 
-  return Response.json({
-    index: pick.index,
-    code: pick.code.toUpperCase(),
-    label: pick.label,
-    empty: !!pick.empty,
-    already,
-  })
+  return Response.json({ index: pick.index, code, label: pick.label, empty: !!pick.empty, already: false })
 }

@@ -1,7 +1,8 @@
 // Clears what testing leaves behind, before a shop goes live (`pnpm clean:test`): orders (numbers start again at
 // 1001), checkout drafts, carts, transactions, addresses, interest counters (analytics), site messages, buyer
-// accounts (admins stay), discount usage counters (the codes stay), stock back to the import's 100 for simple
-// products that tests sold down, and the e-mail copies in data/emails. Products, categories, pages, settings and
+// accounts (admins stay), newsletter subscribers and the wheel's personal codes, discount usage counters (the
+// codes stay), stock back to the import's 100 for simple products that tests sold down, and the e-mail copies in
+// data/emails. Products, categories, pages, settings and
 // the admin accounts are kept. Payload Local API (hooks skipped: no Telegram or e-mails); run with the dev server
 // up or down. Uses node:fs.
 import { readdirSync, rmSync } from 'node:fs'
@@ -27,6 +28,9 @@ await wipe('addresses')
 await wipe('product-stats')
 await wipe('form-submissions')
 await wipe('users', { roles: { not_in: ['admin'] } })
+await wipe('subscribers')
+// Personal codes (the wheel's prizes); the shop's own codes stay
+await wipe('discounts', { onlyEmail: { exists: true } })
 
 // Discount codes stay, their usage counters start again
 const { docs: codes } = await payload.find({ collection: 'discounts', pagination: false, depth: 0, overrideAccess: true })

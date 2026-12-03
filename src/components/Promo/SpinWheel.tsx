@@ -3,7 +3,8 @@
 // «Крутити колесо» → POST /next/spin decides the prize on the server; the disc spins ~4 s and stops with that
 // segment under the pointer (no animation for reduced-motion users). A prize: its code as a dashed chip,
 // saved for the cart (saveDiscountCode) — «Код застосовано до кошика» + «До кошика» (opens the cart drawer).
-// An empty segment: the miss text. The won code is remembered (`bh-wheel-code`), so the wheel doesn't return.
+// An empty segment: the miss text. The result is remembered (`bh-wheel-code`), so the wheel doesn't return; the
+// server keeps one spin per e-mail and gives personal one-time codes (app/(app)/next/spin).
 // Opening rules: usePopupTrigger. Styles: ./wheel.css.
 'use client'
 
@@ -64,8 +65,7 @@ export function SpinWheel({ settings }: Props) {
         body: JSON.stringify({ email }),
       })
       const data = (await res.json()) as Result & { error?: string }
-      if (!res.ok || !data.code)
-        throw new Error(data.error || 'Колесо зараз не крутиться. Спробуйте за хвилину.')
+      if (!res.ok || data.error) throw new Error(data.error || 'Колесо зараз не крутиться. Спробуйте за хвилину.')
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (!data.already) {
         // That segment's middle under the top pointer, after six full turns.
@@ -73,7 +73,8 @@ export function SpinWheel({ settings }: Props) {
         setTurn((t) => t + 360 * 6 + ((((target - (t % 360)) % 360) + 360) % 360))
         await new Promise((r) => window.setTimeout(r, still ? 50 : 4300))
       }
-      store.set(WHEEL_CODE_KEY, data.code)
+      // Remembered in the browser too (a miss as «-»), so the wheel doesn't come back; the server keeps it per e-mail
+      store.set(WHEEL_CODE_KEY, data.code || '-')
       if (!data.empty) saveDiscountCode(data.code)
       setResult(data)
     } catch (err) {
@@ -128,7 +129,10 @@ export function SpinWheel({ settings }: Props) {
           {result ? (
             <div className="mt-1 grid gap-3" role="status">
               {result.empty ? (
-                <p className="text-[17px] leading-normal text-heading">{settings.missText}</p>
+                <p className="text-[17px] leading-normal text-heading">
+                  {result.already ? 'З цим email колесо вже крутили — приз випадає один раз. ' : ''}
+                  {settings.missText}
+                </p>
               ) : (
                 <>
                   <p className="text-xl text-heading">
@@ -138,6 +142,7 @@ export function SpinWheel({ settings }: Props) {
                   <p className="text-sm text-primary">
                     {result.already ? 'Цей email уже з нами — ось ваш приз. ' : ''}
                     Код застосовано до кошика — знижка буде при оформленні.
+                    {result.code.includes('-') && ' Код особистий: діє 14 днів і лише з цим email.'}
                   </p>
                 </>
               )}

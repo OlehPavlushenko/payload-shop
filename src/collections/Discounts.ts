@@ -1,5 +1,5 @@
 // Discounts collection: promo codes (percentage, fixed amount or free shipping) with a minimum subtotal,
-// dates, a usage limit and «once per customer». Admins manage them; shoppers can't list them — they only
+// dates, a usage limit, «once per customer» and «only for this e-mail» (personal codes, e.g. the wheel's). Admins manage them; shoppers can't list them — they only
 // check a code through POST /api/discounts/validate ({ code, subtotal } → DiscountResult from src/lib/discount).
 // The checkout (lib/checkout/placeOrder) re-validates and counts usage (timesUsed). Imported from Shopify (pnpm shopify:import).
 import { amountField } from '@payloadcms/plugin-ecommerce'
@@ -120,6 +120,13 @@ export const Discounts: CollectionConfig = {
       type: 'checkbox',
       label: 'Один раз на покупця (за email/телефоном)',
       defaultValue: false,
+    },
+    {
+      name: 'onlyEmail',
+      type: 'email',
+      label: 'Тільки для пошти',
+      index: true,
+      admin: { description: 'Особистий код (напр. виграш на колесі): при оформленні працює лише з цією поштою.' },
     },
     { name: 'active', type: 'checkbox', label: 'Активна', defaultValue: true, admin: { position: 'sidebar' } },
   ],
