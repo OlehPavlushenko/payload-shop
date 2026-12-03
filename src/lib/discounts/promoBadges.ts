@@ -2,7 +2,8 @@
 // (lib/discounts/promoBadges.server builds the list; the root layout hands it to ShopSettings → usePromoBadge):
 // a short chip for the card («−10%», «2+1», «2-й −50%») and a line for the product page («−10% на Biox до неділі»).
 // badgeFor() matches a product by id and categories (descendants already expanded), honouring exclusions and
-// «not on sale items». Plain TypeScript (browser and server).
+// «not on sale items». promoPrice() is a unit's price after a badge that lowers each unit (percent, a sum per item,
+// a fixed price), so cards and the product page show the price the cart will count. Plain TypeScript.
 
 export type PromoBadge = {
   id: number
@@ -17,6 +18,23 @@ export type PromoBadge = {
   excludeCategories: number[]
   skipSale: boolean
   priority: number
+  /** Lowers every unit: −percent, −amount (kopecks) or a fixed price; absent for 2+1 / «N-й товар». */
+  unit?: { percent?: number; amount?: number; price?: number }
+}
+
+/** A unit's price after the badge (kopecks), or null when the badge doesn't lower every unit. */
+export function promoPrice(badge: PromoBadge | null | undefined, price: number | null | undefined): number | null {
+  const u = badge?.unit
+  if (!u || !price) return null
+  const after =
+    u.percent != null
+      ? Math.round((price * (100 - Math.min(100, u.percent))) / 100)
+      : u.amount != null
+        ? Math.max(0, price - u.amount)
+        : u.price != null
+          ? Math.min(price, u.price)
+          : price
+  return after < price ? after : null
 }
 
 type ProductRef = { id: number; categories?: unknown; onSale?: boolean }

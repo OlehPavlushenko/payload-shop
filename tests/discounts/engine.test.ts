@@ -212,7 +212,7 @@ describe('Rules', () => {
     const r = run([line(P.pasteD3, 6)], [p21])
     assert.equal(r.productDiscount, 28900)
     const hint = run([line(P.pasteD3, 1)], [p21])
-    assert.equal(hint.hints[0], 'Додайте ще 2 товари — і найдешевший безкоштовно')
+    assert.match(hint.hints[0], /: додайте ще 2 товари з акції — і найдешевший безкоштовно$/)
   })
 
   it('a gift out of stock does nothing; the shop threshold counts after discounts', () => {

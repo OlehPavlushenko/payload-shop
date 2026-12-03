@@ -73,14 +73,19 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
     let live = true
     Promise.all([
       fetch(`/api/products/${productId}?depth=1`).then((r) => r.json()),
-      fetch(`/api/variants?where[product][equals]=${productId}&where[inventory][greater_than]=0&depth=2&limit=50`).then((r) => r.json()),
+      fetch(`/api/variants?where[product][equals]=${productId}&where[inventory][greater_than]=0&depth=2&limit=50&sort=id`).then((r) => r.json()),
     ])
       .then(([product, v]) => {
         if (!live) return
         const variants = (v?.docs ?? []) as Variant[]
         setData({ product, variants })
-        // Start from the first variant in stock
-        const first = variants[0]
+        // Start where the card does: the colour of the product's first photo (the card shows it), the cheapest
+        // size of it; else the cheapest variant in stock (the list comes in the admin's order, oldest first)
+        const cover = (product?.gallery ?? []).find((g: { image?: unknown }) => g.image)?.variantOption
+        const coverId = typeof cover === 'object' ? cover?.id : cover
+        const cheapest = (list: Variant[]) =>
+          [...list].sort((a, b) => (a.priceInUAH ?? 0) - (b.priceInUAH ?? 0) || a.id - b.id)[0]
+        const first = cheapest(coverId ? variants.filter((x) => optionIds(x).includes(coverId)) : []) ?? cheapest(variants)
         if (first) {
           const start: Record<number, number> = {}
           for (const raw of first.options ?? []) {

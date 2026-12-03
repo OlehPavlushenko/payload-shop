@@ -61,7 +61,11 @@ export function Installments({ price }: { price?: number | null }) {
       >
         <Marks />
         <span>
-          або <b className="font-semibold">від {formatUAH(monthly(max))}/міс</b>
+          {/* The line follows the buyer's pick in the popup («4 × 155 ₴»), until then the lowest monthly sum */}
+          або{' '}
+          <b className="font-semibold tabular-nums">
+            {n ? `${n} × ${formatUAH(monthly(n))}` : `від ${formatUAH(monthly(max))}/міс`}
+          </b>
         </span>
         <ChevronDown aria-hidden className={cn('size-4 transition-transform', open && 'rotate-180')} />
       </button>
@@ -75,12 +79,12 @@ export function Installments({ price }: { price?: number | null }) {
           <p className="mb-3 flex items-center justify-between gap-2 text-sm font-semibold text-heading">
             Оплата частинами <Marks />
           </p>
-          <div aria-label="Кількість місяців" className="mb-3 flex flex-wrap gap-1.5" role="group">
+          <div aria-label="Кількість місяців" className="mb-3 grid auto-cols-fr grid-flow-col gap-1" role="group">
             {months.map((k) => (
               <button
                 aria-pressed={chosen === k}
                 className={cn(
-                  'h-8 min-w-10 rounded-full border px-3 text-[13px] tabular-nums transition-colors',
+                  'h-8 rounded-full border text-[13px] tabular-nums transition-colors',
                   chosen === k ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
                 )}
                 key={k}
@@ -92,7 +96,9 @@ export function Installments({ price }: { price?: number | null }) {
             ))}
           </div>
           <p className="flex items-baseline justify-between text-sm">
-            <span className="text-muted-foreground">{chosen} платежів по</span>
+            <span className="text-muted-foreground">
+              {chosen} {[2, 3, 4].includes(chosen % 10) && ![12, 13, 14].includes(chosen % 100) ? 'платежі' : 'платежів'} по
+            </span>
             <b className="text-lg text-heading tabular-nums">{formatUAH(monthly(chosen))}</b>
           </p>
           <p className="mt-1 flex items-baseline justify-between text-sm">

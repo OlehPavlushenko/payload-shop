@@ -25,4 +25,6 @@ export type CartPrice = {
   notes: string[]
   /** «Ще 120 ₴ — і шейкер у подарунок», «Додайте ще 1 товар — і найдешевший безкоштовно». */
   hints: string[]
+  /** «Збери свій набір» sets with their discount: the cart lines (index in `lines`) and each unit's amount off. */
+  sets?: { claim: number; slug: string; title: string; percent: number; lines: { index: number; amount: number }[] }[]
 }

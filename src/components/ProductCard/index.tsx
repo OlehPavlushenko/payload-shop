@@ -32,6 +32,7 @@ import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
 import type { Category, Media, Product } from '@/payload-types'
 import { useNewDays, usePromoBadge, useVariantDisplay } from '@/providers/ShopSettings'
+import { promoPrice } from '@/lib/discounts/promoBadges'
 import { swatchBackground } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
 import { optionPhotos } from '@/components/product/variantPhotos'
@@ -82,6 +83,8 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const compareAt = product.enableVariants ? null : product.compareAtPriceInUAH
   const percent = discountPercent(price, compareAt)
   const promo = usePromoBadge({ id: product.id, categories: product.categories, onSale: percent > 0 })
+  // An automatic discount on every unit lowers the card price too (the usual price crossed out)
+  const promoted = promoPrice(promo, price)
   const isNew = !!product.isNew || (!!newDays && !!product.createdAt && Date.now() - Date.parse(product.createdAt) < newDays * 86400_000)
   const left = !product.enableVariants && !soldOut && (product.inventory ?? 0) <= 5 ? (product.inventory ?? 0) : 0
 
@@ -264,22 +267,29 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
           </Link>
         </h3>
         <PriceTag
-          compareAt={compareAt}
+          compareAt={promoted ? (compareAt ?? price) : compareAt}
           prefix={product.enableVariants ? 'від' : undefined}
-          price={price}
+          price={promoted ?? price}
           size="md"
         />
         {swatches.length > 1 && (
           <ul aria-label="Кольори" className="mt-1 flex items-center gap-1.5" onMouseLeave={() => setPreview(null)}>
             {swatches.slice(0, 5).map((sw) => (
-              <li key={sw.optionId}>
+              <li className="group/sw relative" key={sw.optionId}>
+                {/* The colour's name above it on hover / focus (the browser's title tooltip looked out of place) */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 translate-y-1 rounded-[8px] bg-heading px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition-[opacity,translate] duration-150 group-hover/sw:translate-y-0 group-hover/sw:opacity-100 group-has-[:focus-visible]/sw:translate-y-0 group-has-[:focus-visible]/sw:opacity-100"
+                >
+                  {sw.label}
+                  <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-heading" />
+                </span>
                 <Link
                   aria-label={`${product.title}: ${sw.label}`}
                   className="relative block size-7 overflow-hidden rounded-full border border-border bg-secondary ring-offset-2 ring-offset-background transition-shadow hover:ring-2 hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-primary"
                   href={`${href}?option=${sw.optionId}`}
                   onFocus={() => setPreview(sw.url)}
                   onMouseEnter={() => setPreview(sw.url)}
-                  title={sw.label}
                 >
                   {photoSwatches || !swatchBackground(sw.swatch, sw.label) ? (
                     <Image alt="" className="scale-[1.6] object-cover" fill sizes="32px" src={sw.url} />

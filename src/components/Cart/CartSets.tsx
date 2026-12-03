@@ -5,8 +5,9 @@
 // - a set that fell below the first tier (a product left the cart) is a dashed hint «ще N — і −X%» with «Доповнити»;
 // - the other units stay ordinary lines (CartLine with `inSets`, so a line partly in a set shows only the rest);
 // - gift lines last.
-// Which cart line gives a set its unit: the cheapest line of that product (as lib/bundles and the discounts engine
-// count it). When the engine chose a better set of discounts without the bundle, the cards are not shown.
+// The sets come from the discounts engine's answer (CartPrice.sets: which line gave each unit and what it got off),
+// so the cards always match the prices; before its first answer, from lib/bundles counted here (the cheapest line
+// of each product). When the engine chose better discounts without the bundle, there are no cards.
 // Uses lib/bundles (claims), the ecommerce plugin's useCart, CartLine/GiftLine/lineImage from ./CartModal, next/image.
 'use client'
 
@@ -30,12 +31,33 @@ type SetRow = { index: number; line: Line; price: number; after: number }
 
 /** Split the cart into set cards and the units left as ordinary lines. */
 export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPrice | null) {
-  // The engine has the last word: no bundle discount in its answer → no cards
-  const engineHasSets = !priced || priced.lines.some((l) => l.discounts.some((d) => d.id === 'bundle'))
-  const use = engineHasSets ? groups : []
-  const left = lines.map((l) => l.item.quantity || 0)
   const taken = lines.map(() => 0)
-  const sets = use.map((g) => {
+  // The engine's answer has the last word
+  if (priced) {
+    const sets = (priced.sets ?? []).map((s) => {
+      const rows: SetRow[] = s.lines
+        .filter((x) => lines[x.index])
+        .map((x) => {
+          taken[x.index]++
+          const price = lines[x.index].price
+          return { index: x.index, line: lines[x.index], price, after: price - x.amount }
+        })
+      const discount = s.lines.reduce((sum, x) => sum + x.amount, 0)
+      const group: BundleGroup = {
+        slug: s.slug,
+        title: s.title,
+        count: rows.length,
+        percent: s.percent,
+        discount,
+        claim: s.claim,
+        products: rows.map((r) => ({ product: r.line.product.id, price: r.price })),
+      }
+      return { group, rows }
+    })
+    return { sets, taken }
+  }
+  const left = lines.map((l) => l.item.quantity || 0)
+  const sets = groups.map((g) => {
     const rows: SetRow[] = []
     for (const { product } of g.products) {
       const idx = lines

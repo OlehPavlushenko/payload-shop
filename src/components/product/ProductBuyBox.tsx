@@ -1,5 +1,6 @@
 // Product page buy box: price (with the old price and «−N%» on sale) and «+N бонусів» beside it (BonusLine), the
-// automatic discount on this product under it («−10% на Biox до неділі», usePromoBadge),
+// automatic discount on this product under it («−10% на Biox до неділі», usePromoBadge; a discount that lowers every
+// unit also lowers the shown price — promoPrice — with the usual price crossed out, as the cart will count it),
 // «Оплата частинами» (Installments), option pills, «Більше — вигідніше» tiles
 // (QuantityBreaks: they set the quantity), stock line, quantity +
 // «У кошик» + the wishlist heart, «Отримаєте завтра…» (DeliveryEstimate) or, out of stock, «Повідомити в Telegram» (WatchTelegram), «Стежити
@@ -17,6 +18,8 @@ import { WishlistButton } from '@/components/Wishlist'
 import { formatUAH } from '@/lib/currency'
 import { tiersFor } from '@/lib/quantityBreaks'
 import { useFreeShipping, usePromoBadge, useShopVolume } from '@/providers/ShopSettings'
+import { promoPrice } from '@/lib/discounts/promoBadges'
+import { lineImage } from '@/components/Cart/CartModal'
 import { cn } from '@/utilities/cn'
 import { ArrowUp, Gift, ShieldCheck, Tag, Truck } from 'lucide-react'
 import Image from 'next/image'
@@ -44,6 +47,12 @@ export function ProductBuyBox({ product }: { product: Product }) {
   const freeFrom = useFreeShipping()
   const breaks = tiersFor(product, useShopVolume())
   const promo = usePromoBadge({ id: product.id, categories: product.categories, onSale: !!compareAt && compareAt > (price ?? 0) })
+  // The price the cart will count (an automatic −10% etc.), the usual one crossed out
+  const promoted = promoPrice(promo, price)
+  const shown = promoted ?? price
+  const crossed = promoted ? (compareAt && compareAt > (price ?? 0) ? compareAt : price) : compareAt
+  // The pill bar's photo follows the chosen variant
+  const barImage = lineImage(product, selectedVariant ?? null) ?? thumb
   const [quantity, setQuantity] = useState(1)
   const buyRef = useRef<HTMLDivElement>(null)
   const [buyVisible, setBuyVisible] = useState(true)
@@ -65,8 +74,8 @@ export function ProductBuyBox({ product }: { product: Product }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
-        <PriceTag badge compareAt={compareAt} price={price} size="lg" />
-        <BonusLine price={price} />
+        <PriceTag badge compareAt={crossed} price={shown} size="lg" />
+        <BonusLine price={shown} />
       </div>
 
       {promo && (
@@ -78,7 +87,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
         </p>
       )}
 
-      <Installments price={price} />
+      <Installments price={shown} />
 
       <VariantSelector product={product} />
 
@@ -87,6 +96,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
         onChange={setQuantity}
         popular={breaks.popular}
         price={price ?? 0}
+        promoted={promoted}
         quantity={Math.min(quantity, max)}
         tiers={breaks.tiers}
       />
@@ -151,9 +161,9 @@ export function ProductBuyBox({ product }: { product: Product }) {
         >
           <ArrowUp className="size-4" />
         </button>
-        {thumb?.url && (
+        {barImage?.url && (
           <span className="relative hidden size-11 shrink-0 overflow-hidden rounded-full bg-secondary sm:block">
-            <Image alt="" className="object-cover" fill sizes="44px" src={thumb.url} />
+            <Image alt="" className="object-cover" fill sizes="44px" src={barImage.url} />
           </span>
         )}
         <div className="min-w-0 flex-1 leading-tight">
@@ -161,12 +171,12 @@ export function ProductBuyBox({ product }: { product: Product }) {
           {optionsLabel && (
             <p className="truncate text-xs text-muted-foreground">{optionsLabel}</p>
           )}
-          <PriceTag className="sm:hidden" compareAt={compareAt} price={price} size="sm" />
+          <PriceTag className="sm:hidden" compareAt={crossed} price={shown} size="sm" />
         </div>
         <PriceTag
           className="hidden shrink-0 sm:flex"
-          compareAt={compareAt}
-          price={price}
+          compareAt={crossed}
+          price={shown}
           size="sm"
         />
         <AddToCart

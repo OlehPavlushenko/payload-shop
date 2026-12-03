@@ -1,4 +1,5 @@
-// Product photo gallery. Desktop: a column of thumbnails left of a large rounded square photo; phone: an
+// Product photo gallery. Desktop: a column of thumbnails left of a large rounded square photo — never taller than
+// the photo: with many photos it scrolls on its own (the chosen one kept in view, soft fades at the ends); phone: an
 // edge-to-edge swipeable slider with a «1 / 3» counter. The chosen variant (from the URL, or the default one —
 // useProductSelection) whose option has its own photo scrolls to it, so the photo matches «Колір: …». Square boxes, so nothing jumps while photos load. A click (or Enter) on the photo opens
 // the full-screen GalleryLightbox; `badge` (e.g. the sale «−N%») sits over the photo's top-left corner.
@@ -11,7 +12,7 @@ import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/com
 import { cn } from '@/utilities/cn'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { GalleryLightbox } from './GalleryLightbox'
 import { useProductSelection } from './useProductSelection'
@@ -32,6 +33,14 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
   const [zoomed, setZoomed] = useState<number | null>(null)
+  const thumbs = useRef<HTMLUListElement>(null)
+  // Which ends of the thumbnail column have more photos (the fades)
+  const [more, setMore] = useState({ up: false, down: false })
+  const measure = () => {
+    const el = thumbs.current
+    if (!el) return
+    setMore({ up: el.scrollTop > 4, down: el.scrollTop + el.clientHeight < el.scrollHeight - 4 })
+  }
 
   const items = useMemo(
     () =>
@@ -52,6 +61,22 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
     }
   }, [api])
 
+  // Keep the current thumbnail in view inside the column (without moving the page)
+  useEffect(() => {
+    const el = thumbs.current
+    const item = el?.children[current] as HTMLElement | undefined
+    if (!el || !item) return
+    const top = item.offsetTop - el.offsetTop
+    if (top < el.scrollTop) el.scrollTo({ top: top - 8, behavior: 'smooth' })
+    else if (top + item.offsetHeight > el.scrollTop + el.clientHeight)
+      el.scrollTo({ top: top + item.offsetHeight - el.clientHeight + 8, behavior: 'smooth' })
+  }, [current])
+  useEffect(() => {
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [items.length])
+
   // A chosen variant option with its own photo → show that photo.
   useEffect(() => {
     if (!api) return
@@ -71,9 +96,15 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
   return (
     <div className="flex gap-4">
       {items.length > 1 && (
-        <ul aria-label="Фото товару" className="hidden w-20 shrink-0 flex-col gap-3 lg:flex">
+        <div className="relative hidden w-20 shrink-0 lg:block">
+        <ul
+          aria-label="Фото товару"
+          className="absolute inset-0 flex flex-col gap-3 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={measure}
+          ref={thumbs}
+        >
           {items.map((item, i) => (
-            <li key={`${item.image.id}-${i}`}>
+            <li className="shrink-0" key={`${item.image.id}-${i}`}>
               <button
                 aria-current={i === current}
                 aria-label={`Фото ${i + 1} з ${items.length}`}
@@ -95,6 +126,9 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
             </li>
           ))}
         </ul>
+        <span aria-hidden className={cn('pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-background to-transparent transition-opacity', more.up ? 'opacity-100' : 'opacity-0')} />
+        <span aria-hidden className={cn('pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent transition-opacity', more.down ? 'opacity-100' : 'opacity-0')} />
+        </div>
       )}
 
       <div className="relative -mx-4 min-w-0 flex-1 md:mx-0">

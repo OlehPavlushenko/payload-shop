@@ -133,7 +133,7 @@ export function CartModal() {
             )}
           </SheetHeader>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5">
+          <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-5">
             {!items.length ? (
               <div className="my-auto flex flex-col items-center gap-4 py-12 text-center">
                 <ShoppingBag className="size-12 text-muted-foreground" strokeWidth={1.25} />
@@ -281,9 +281,13 @@ type BundleGroupRow = { slug: string; title: string; count: number; percent: num
 /** The discount rows of the summary: the engine's (a set shown per group as the builder counts it), or before its
  * first answer the sets and «Більше — вигідніше» counted in the browser. */
 export function discountRowsOf(p: CartPrice | null, groups: BundleGroupRow[], volume: number) {
+  // The engine's sets when it has answered (they match the cards), else the ones counted here
+  const list: { slug: string; title: string; count: number; percent: number; discount: number; claim: number }[] = p?.sets
+    ? p.sets.map((s) => ({ slug: s.slug, title: s.title, count: s.lines.length, percent: s.percent, discount: s.lines.reduce((x, l) => x + l.amount, 0), claim: s.claim }))
+    : groups
   // Two sets of one builder: «… (2-й набір)» so the rows don't look doubled
-  const setRows = groups.map((g, i) => {
-    const nth = groups.slice(0, i + 1).filter((x) => x.slug === g.slug).length
+  const setRows = list.map((g, i) => {
+    const nth = list.slice(0, i + 1).filter((x) => x.slug === g.slug).length
     return { id: `set-${g.slug}-${g.claim}`, label: `${g.title}${nth > 1 ? ` (${nth}-й)` : ''}: ${g.count} шт. −${g.percent}%`, amount: g.discount }
   })
   if (!p) return [...setRows, ...(volume > 0 ? [{ id: 'volume', label: 'Більше — вигідніше', amount: volume }] : [])]
@@ -330,7 +334,11 @@ export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
         )}
         {gift.options && <p className="mt-0.5 text-xs text-muted-foreground">{gift.options}</p>}
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-          <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Подарунок</span>
+          <span className="flex flex-col items-start gap-1">
+            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Подарунок</span>
+            {/* Why not 0 ₴: a fiscal register doesn't take a 0 ₴ line */}
+            <span className="text-[11px] leading-tight text-muted-foreground">1 ₴ — символічно, для чека</span>
+          </span>
           <span className="flex flex-col items-end leading-tight tabular-nums">
             <span className="text-[15px] font-semibold text-sale">{formatUAH(gift.total)}</span>
             <s className="text-xs text-muted-foreground">

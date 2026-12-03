@@ -78,6 +78,7 @@ export async function POST(req: Request): Promise<Response> {
     code: priced.code ? { ...priced.code, ...(codeHit ? { amount: codeHit.amount } : {}) } : null,
     notes: r.notes,
     hints: r.hints,
+    sets: r.sets,
   }
   return Response.json(answer, { headers: NO_STORE })
 }

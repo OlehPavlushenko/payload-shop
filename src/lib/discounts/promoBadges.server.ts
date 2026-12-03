@@ -81,6 +81,13 @@ export const getPromoBadges = unstable_cache(
         excludeCategories: down(ids(d.excludeCategories)),
         skipSale: !!d.skipSaleItems,
         priority: d.priority ?? 0,
+        ...(benefit?.type === 'percent'
+          ? { unit: { percent: benefit.percent } }
+          : benefit?.type === 'fixedPerItem'
+            ? { unit: { amount: benefit.amount } }
+            : benefit?.type === 'fixedPrice'
+              ? { unit: { price: benefit.price } }
+              : {}),
       })
     }
     return badges.sort((a, b) => b.priority - a.priority || a.id - b.id)
