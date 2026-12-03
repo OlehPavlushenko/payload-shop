@@ -1,7 +1,11 @@
 // Desktop menu row: Header global nav items; an item with children opens a dropdown on hover or keyboard focus
-// (CSS group-hover/focus-within). With «Широке меню з фото» (and pictures or a promo tile) it is a wide panel the
-// width of the page: «Усе в розділі», sub-categories as tiles with pictures (./MenuThumb, lib/menuThumbs.server)
-// and the item's promo tile on the right; otherwise a small card list. A click on a link closes it (the focus is
+// (CSS group-hover/focus-within). With «Широке меню з фото» each item's dropdown has its look (menuStyle):
+// - wide: a panel the width of the page — «Усе в розділі», sub-categories as tiles with pictures (./MenuThumb,
+//   lib/menuThumbs.server) and the promo tile on the right; for sections with many sub-categories;
+// - compact: a card under the item — the pictures in one or two columns, the promo tile beside; for a few;
+// - logos: a card under the item with brand logos as tiles; for brands;
+// - list: a small text list (also when photos are off);
+// - auto: brands (all pictures are logos) → logos, up to 5 sub-items → compact, more → wide. A click on a link closes it (the focus is
 // dropped and the panel stays hidden until the pointer leaves), so it doesn't hang open on the next page. Active
 // item underlined in green. Uses cmsLinkHref for URLs and next/navigation for the current path.
 'use client'
@@ -51,14 +55,68 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
             children.some((c) => isActive(cmsLinkHref(c.link), pathname, query))
           const promo = item.promo?.[0]
           const promoImage = promo?.image && typeof promo.image === 'object' ? (promo.image as Media) : null
-          // The wide panel: photos switched on and something to show in it
-          const wide = mega && children.length > 0 && (!!promo || children.some((c) => thumbs[(cmsLinkHref(c.link) || '').split('?')[0]]))
+          const thumbOf = (c: (typeof children)[number]) => thumbs[(cmsLinkHref(c.link) || '').split('?')[0]]
+          const pictured = children.filter((c) => thumbOf(c))
+          // The dropdown's look: the admin's choice, or by what's in it
+          const chosen = (item as { menuStyle?: string | null }).menuStyle ?? 'auto'
+          const style: 'wide' | 'compact' | 'logos' | 'list' =
+            !mega || !children.length
+              ? 'list'
+              : chosen !== 'auto'
+                ? (chosen as 'wide' | 'compact' | 'logos' | 'list')
+                : !pictured.length && !promo
+                  ? 'list'
+                  : pictured.length === children.length && children.every((c) => thumbOf(c)?.contain)
+                    ? 'logos'
+                    : children.length <= 5
+                      ? 'compact'
+                      : 'wide'
           const panel = cn(
             'invisible absolute top-full z-30 opacity-0 transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100',
             closed === i && 'group-hover:invisible group-hover:opacity-0',
           )
+          const allLink = (
+            <Link className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline" href={href || '#'} onClick={close(i)}>
+              Усе в розділі «{item.link.label}» <ArrowRight aria-hidden className="size-3.5" />
+            </Link>
+          )
+          const promoTile = (cls: string) =>
+            promo && (
+              <Link className={cn('group/promo relative block overflow-hidden rounded-[var(--radius)] bg-muted', cls)} href={promo.url || '#'} onClick={close(i)}>
+                {promoImage?.url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover/promo:scale-105" loading="lazy" src={promoImage.url} />
+                )}
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 grid gap-1 p-4 text-white">
+                  {promo.eyebrow && <span className="text-xs font-semibold tracking-[0.06em] uppercase opacity-90">{promo.eyebrow}</span>}
+                  <span className="text-base leading-tight font-semibold">{promo.title}</span>
+                  <span className="mt-1 inline-flex items-center gap-1 text-sm font-medium">
+                    {promo.buttonLabel || 'Дивитися'} <ArrowRight aria-hidden className="size-3.5" />
+                  </span>
+                </span>
+              </Link>
+            )
+          const row = (child: (typeof children)[number], j: number, size: number) => {
+            const childHref = cmsLinkHref(child.link)
+            return (
+              <li key={child.id ?? j}>
+                <Link
+                  className={cn(
+                    'flex items-center gap-3 rounded-[var(--radius)] p-2 text-sm font-medium text-heading transition-colors hover:bg-secondary',
+                    isActive(childHref, pathname, query) && 'bg-secondary',
+                  )}
+                  href={childHref || '#'}
+                  onClick={close(i)}
+                >
+                  <Thumb size={size} thumb={thumbOf(child)} />
+                  <span className="leading-snug">{child.link.label}</span>
+                </Link>
+              </li>
+            )
+          }
           return (
-            <li key={item.id ?? i} className={cn('group h-full', !wide && 'relative')} onMouseLeave={() => setClosed((c) => (c === i ? null : c))}>
+            <li key={item.id ?? i} className={cn('group h-full', style !== 'wide' && 'relative')} onMouseLeave={() => setClosed((c) => (c === i ? null : c))}>
               <Link
                 href={href || '#'}
                 onClick={close(i)}
@@ -73,56 +131,69 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
                   <ChevronDown className="size-3.5 opacity-60 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
                 )}
               </Link>
-              {wide && (
+
+              {style === 'wide' && (
                 <div className={cn(panel, 'inset-x-0')}>
                   <div className="container pt-2">
                     <div className={cn('grid gap-8 rounded-[calc(var(--radius)*1.4)] border bg-card p-6 shadow-xl', promo && 'grid-cols-[minmax(0,1fr)_280px]')}>
                       <div className="grid content-start gap-4">
-                        <Link className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline" href={href || '#'} onClick={close(i)}>
-                          Усе в розділі «{item.link.label}» <ArrowRight aria-hidden className="size-3.5" />
-                        </Link>
-                        <ul className="grid grid-cols-3 gap-2 xl:grid-cols-4">
-                          {children.map((child, j) => {
-                            const childHref = cmsLinkHref(child.link)
-                            return (
-                              <li key={child.id ?? j}>
-                                <Link
-                                  className={cn(
-                                    'flex items-center gap-3 rounded-[var(--radius)] p-2 text-sm font-medium text-heading transition-colors hover:bg-secondary',
-                                    isActive(childHref, pathname, query) && 'bg-secondary',
-                                  )}
-                                  href={childHref || '#'}
-                                  onClick={close(i)}
-                                >
-                                  <Thumb size={56} thumb={thumbs[(childHref || '').split('?')[0]]} />
-                                  <span className="leading-snug">{child.link.label}</span>
-                                </Link>
-                              </li>
-                            )
-                          })}
-                        </ul>
+                        {allLink}
+                        <ul className="grid grid-cols-3 gap-2 xl:grid-cols-4">{children.map((c, j) => row(c, j, 56))}</ul>
                       </div>
-                      {promo && (
-                        <Link className="group/promo relative block min-h-56 overflow-hidden rounded-[var(--radius)] bg-muted" href={promo.url || '#'} onClick={close(i)}>
-                          {promoImage?.url && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover/promo:scale-105" loading="lazy" src={promoImage.url} />
-                          )}
-                          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-                          <span className="absolute inset-x-0 bottom-0 grid gap-1 p-4 text-white">
-                            {promo.eyebrow && <span className="text-xs font-semibold tracking-[0.06em] uppercase opacity-90">{promo.eyebrow}</span>}
-                            <span className="text-lg leading-tight font-semibold">{promo.title}</span>
-                            <span className="mt-1 inline-flex items-center gap-1 text-sm font-medium">
-                              {promo.buttonLabel || 'Дивитися'} <ArrowRight aria-hidden className="size-3.5" />
-                            </span>
-                          </span>
-                        </Link>
-                      )}
+                      {promoTile('min-h-56')}
                     </div>
                   </div>
                 </div>
               )}
-              {children.length > 0 && !wide && (
+
+              {style === 'compact' && (
+                <div className={cn(panel, '-left-4 pt-2')}>
+                  <div className="flex gap-4 rounded-[calc(var(--radius)*1.2)] border bg-card p-4 shadow-xl">
+                    <div className="grid content-start gap-3">
+                      {allLink}
+                      <ul className={cn('grid gap-1', children.length > 5 ? 'w-[460px] grid-cols-2' : 'w-64')}>{children.map((c, j) => row(c, j, 44))}</ul>
+                    </div>
+                    {promoTile('w-52 shrink-0 min-h-52')}
+                  </div>
+                </div>
+              )}
+
+              {style === 'logos' && (
+                <div className={cn(panel, '-left-4 pt-2')}>
+                  <div className="grid w-[min(560px,90vw)] gap-3 rounded-[calc(var(--radius)*1.2)] border bg-card p-4 shadow-xl">
+                    {allLink}
+                    <ul className="grid grid-cols-3 gap-2">
+                      {children.map((child, j) => {
+                        const childHref = cmsLinkHref(child.link)
+                        const t = thumbOf(child)
+                        return (
+                          <li key={child.id ?? j}>
+                            <Link
+                              className={cn(
+                                'grid h-24 place-items-center gap-1 rounded-[var(--radius)] border bg-white px-3 py-2 text-center transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-[0_8px_20px_-14px_rgb(30_60_30/0.4)]',
+                                isActive(childHref, pathname, query) && 'border-primary',
+                              )}
+                              href={childHref || '#'}
+                              onClick={close(i)}
+                              title={child.link.label}
+                            >
+                              {t ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img alt={child.link.label} className="h-11 w-full object-contain" loading="lazy" src={t.src} />
+                              ) : (
+                                <span className="text-sm font-semibold text-heading">{child.link.label}</span>
+                              )}
+                              <span className="text-[11px] text-muted-foreground">{child.link.label}</span>
+                            </Link>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
+                </div>
+              )}
+
+              {style === 'list' && children.length > 0 && (
                 <div className={cn(panel, 'left-0 pt-2')}>
                   <ul className="min-w-56 rounded-[var(--radius)] border bg-card p-2 shadow-lg">
                     {children.map((child, j) => {

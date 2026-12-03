@@ -52,6 +52,23 @@ export const Header: GlobalConfig = {
           fields: [link({ appearances: false })],
           maxRows: 12,
         },
+        {
+          name: 'menuStyle',
+          type: 'select',
+          label: 'Вигляд випадаючого меню',
+          defaultValue: 'auto',
+          options: [
+            { value: 'auto', label: 'Автоматично' },
+            { value: 'wide', label: 'Широке з фото (на всю ширину)' },
+            { value: 'compact', label: 'Компактне з фото (під пунктом)' },
+            { value: 'logos', label: 'Логотипи брендів' },
+            { value: 'list', label: 'Простий список' },
+          ],
+          admin: {
+            description:
+              'Автоматично: бренди — логотипами, до 5 підпунктів — компактне під пунктом, більше — широке. Працює, коли увімкнено «Широке меню з фото».',
+          },
+        },
         // A promo tile on the right of this item's wide menu («Хіт тижня»); kept in its own small table
         {
           name: 'promo',
