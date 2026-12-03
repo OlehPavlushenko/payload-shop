@@ -1,6 +1,7 @@
 // Hero slider (client): full-width slides with a caption card over the photo on desktop and the caption under
-// the photo on phones; autoplay with a pause button (off for prefers-reduced-motion, paused on hover/focus),
-// dots and arrows, ←/→ keys. Two effects (block setting):
+// the photo on phones; autoplay with a pause button (off for prefers-reduced-motion, paused on hover/focus,
+// stopped for good once the buyer touches it), dots and arrows, ←/→ keys. On phones only the dots show: the pause
+// button and arrows stay in the tab order for the keyboard and screen readers and appear when focused. Two effects (block setting):
 // - «fade» (default): the photos and the text move separately. Photos dissolve — the new one fades in OVER the
 //   previous one, which stays fully visible until it's covered (no dim flash), with a gentle zoom-out. Each slide
 //   has its own caption card, and the whole card slides like a carousel: the new card pushes the old one out past
@@ -202,7 +203,10 @@ export function HeroSliderClient({
             if (Math.abs(dx) > 40) go(dx < 0 ? 'next' : 'prev')
             touchX.current = null
           }}
-          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+          onTouchStart={(e) => {
+            touchX.current = e.touches[0].clientX
+            setPlaying(false)
+          }}
         >
           {/* Photos: stacked, the new one fades in over the previous one */}
           <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-[2/1] lg:aspect-[5/2] lg:rounded-[var(--radius)]">
@@ -326,12 +330,12 @@ export function HeroSliderClient({
       )}
 
       {many && (
-        <div className="mt-6 flex items-center justify-between px-4 pb-2 lg:pointer-events-none lg:px-0 lg:pb-0 relative z-20 lg:absolute lg:inset-x-5 lg:bottom-5 lg:mt-0">
+        <div className="mt-5 flex items-center justify-center px-4 pb-2 lg:justify-between lg:pointer-events-none lg:px-0 lg:pb-0 relative z-20 lg:absolute lg:inset-x-5 lg:bottom-5 lg:mt-0">
           <div className="flex items-center gap-1 lg:pointer-events-auto lg:rounded-full lg:bg-card/85 lg:p-1 lg:backdrop-blur">
             {autoplay > 0 && (
               <button
                 aria-label={playing ? 'Зупинити автопрокрутку' : 'Увімкнути автопрокрутку'}
-                className={cn(round, 'size-8 lg:bg-transparent lg:backdrop-blur-none')}
+                className={cn(round, 'size-8 max-lg:[&:not(:focus-visible)]:sr-only lg:bg-transparent lg:backdrop-blur-none')}
                 onClick={() => setPlaying((p) => !p)}
                 type="button"
               >
@@ -360,7 +364,7 @@ export function HeroSliderClient({
               ))}
             </div>
           </div>
-          <div className="flex gap-2 lg:pointer-events-auto">
+          <div className="flex gap-2 max-lg:absolute max-lg:right-4 max-lg:[&:not(:focus-within)]:sr-only lg:pointer-events-auto">
             <button
               aria-label="Попередній слайд"
               className={round}

@@ -1,4 +1,4 @@
-// Category tiles block config («Що вам потрібно сьогодні?»): tinted tiles that link to a category and show
+// Category tiles block config («Що вам потрібно сьогодні?»): photo tiles (category photo on a tint) that link to a category and show
 // its live product count. Admin labels in Ukrainian; rendered by ./Component.tsx; icon names from ../shared/iconOptions.
 import type { Block } from 'payload'
 

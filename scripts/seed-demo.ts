@@ -11,7 +11,8 @@
 //   in the footer (scripts/lib/demo-content);
 // - demo discounts (scripts/lib/demo-discounts): automatic −10% on Green Max, 2+1 on toothpastes, free shipping from
 //   2000 ₴, a gift shaker from 1500 ₴, and the code KRASA15;
-// - «Відео (Reels)» on the home page: short clips recorded from product photos (scripts/lib/demo-videos).
+// - «Відео (Reels)» on the home page: short clips recorded from product photos (scripts/lib/demo-videos);
+// - last, the home page's final order: 9 selling sections, repeats dropped (scripts/lib/demo-home).
 // Demo reviews are marked by the e-mail domain demo.local and replaced on every run; `pnpm clean:test` doesn't
 // touch them. Payload Local API.
 import config from '@payload-config'
@@ -23,6 +24,7 @@ import { applyDemoStock } from './lib/demo-stock'
 import { seedDemoDiscounts } from './lib/demo-discounts'
 import { seedDemoVideos } from './lib/demo-videos'
 import { seedDemoRecommendations } from './lib/demo-recommendations'
+import { curateDemoHome } from './lib/demo-home'
 
 const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true }
@@ -323,6 +325,8 @@ payload.logger.info(await seedDemoDiscounts(payload))
 payload.logger.info(await seedDemoVideos(payload, ctx))
 // The cart's «Вам також сподобається» list (CheckoutSettings «Рекомендації»)
 payload.logger.info(await seedDemoRecommendations(payload))
+// The home page's final order and the sections it no longer needs (after every block above is placed)
+payload.logger.info(await curateDemoHome(payload, ctx))
 
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {
