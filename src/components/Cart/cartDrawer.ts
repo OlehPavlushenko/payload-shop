@@ -1,8 +1,11 @@
 // Cart signals across the page without prop drilling (window events; browser-only, no libraries):
 // - openCartDrawer(): opens the cart drawer (CartModal listens), e.g. after a promo code is won;
 // - announceCartAdd(item): «Додано до кошика» with the product (CartAddedDialog listens), after «У кошик» —
-//   not while the drawer is open (adding from its «Вам також сподобається»: the drawer itself shows the line).
+//   not while the drawer is open (adding from its «Вам також сподобається»: the drawer itself shows the line);
+//   first the photo flies into the header cart (./flyToCart), then the dialog opens.
 import { track } from '@/lib/analytics'
+
+import { flyToCart } from './flyToCart'
 
 export const CART_OPEN_EVENT = 'cart:open'
 export const CART_ADDED_EVENT = 'cart:added'
@@ -20,5 +23,8 @@ export function openCartDrawer() {
 
 export function announceCartAdd(item: CartAdded) {
   if (item.productId) track('cart', item.productId)
-  if (typeof window !== 'undefined' && !drawerOpen) window.dispatchEvent(new CustomEvent(CART_ADDED_EVENT, { detail: item }))
+  if (typeof window === 'undefined') return
+  void flyToCart(item.image).then(() => {
+    if (!drawerOpen) window.dispatchEvent(new CustomEvent(CART_ADDED_EVENT, { detail: item }))
+  })
 }

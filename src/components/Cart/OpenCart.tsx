@@ -16,6 +16,7 @@ export function OpenCartButton({
   return (
     <button
       type="button"
+      data-cart-button=""
       aria-label={quantity ? `Кошик, товарів: ${quantity}` : 'Кошик'}
       className={cn(
         'relative inline-flex h-11 items-center gap-2 rounded-[var(--radius)] bg-muted px-3 text-sm font-semibold text-heading transition-colors hover:bg-secondary sm:px-4',
@@ -27,6 +28,7 @@ export function OpenCartButton({
       <span className="hidden sm:inline">Кошик</span>
       <span
         aria-hidden
+        data-cart-badge=""
         className={cn(
           'absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground transition-opacity',
           quantity ? 'opacity-100' : 'opacity-0',
