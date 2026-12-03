@@ -1,4 +1,5 @@
-// «Оплата частинами» on the product page, under the price: «від 133 ₴/міс» with neutral «mono» and «Приват» marks,
+// «Оплата частинами» on the product page, in the quiet line under the price: «від 133 ₴/міс» with small outlined
+// «mono» and «Приват» marks (monochrome, so the first screen keeps one accent colour),
 // and a small calculator in a popover (months 2…max, the monthly sum and the total, no interest for the demo,
 // «Умови залежать від банку»). Informational only for now — the bank integration is a later step (docs/ROADMAP.md).
 // Settings from CheckoutSettings.installments (useInstallments: on/off, max months, from what sum). The popover
@@ -17,14 +18,14 @@ const STEPS = [2, 3, 4, 5, 6, 8, 10, 12, 18, 24]
 function Marks() {
   return (
     <span aria-hidden className="inline-flex items-center gap-1">
-      <span className="rounded-[5px] bg-[#1c1c1c] px-1.5 py-0.5 text-[11px] leading-none font-bold text-white">mono</span>
-      <span className="rounded-[5px] bg-[#4f9a32] px-1.5 py-0.5 text-[11px] leading-none font-bold text-white">Приват</span>
+      <span className="rounded-[5px] border border-heading/25 px-1.5 py-[3px] text-[10px] leading-none font-bold text-heading">mono</span>
+      <span className="rounded-[5px] border border-heading/25 px-1.5 py-[3px] text-[10px] leading-none font-bold text-heading">Приват</span>
     </span>
   )
 }
 
 /** price in kopecks */
-export function Installments({ price }: { price?: number | null }) {
+export function Installments({ price, className }: { price?: number | null; className?: string }) {
   const s = useInstallments()
   const [open, setOpen] = useState(false)
   const months = s ? STEPS.filter((m) => m <= s.maxMonths) : []
@@ -51,19 +52,19 @@ export function Installments({ price }: { price?: number | null }) {
   const monthly = (k: number) => Math.ceil(price / k / 100) * 100
 
   return (
-    <div className="relative -mt-3 min-h-7" ref={box}>
+    <div className={cn('relative', className)} ref={box}>
       <button
         aria-controls={id}
         aria-expanded={open}
-        className="inline-flex items-center gap-2 rounded-full py-1 text-sm text-heading hover:text-primary"
+        className="inline-flex items-center gap-2 rounded-full py-1 text-sm text-muted-foreground hover:text-heading"
         onClick={() => setOpen((v) => !v)}
         type="button"
       >
         <Marks />
         <span>
           {/* The line follows the buyer's pick in the popup («4 × 155 ₴»), until then the lowest monthly sum */}
-          або{' '}
-          <b className="font-semibold tabular-nums">
+          <span className="max-sm:hidden">або </span>
+          <b className="font-semibold text-heading tabular-nums">
             {n ? `${n} × ${formatUAH(monthly(n))}` : `від ${formatUAH(monthly(max))}/міс`}
           </b>
         </span>

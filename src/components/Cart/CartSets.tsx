@@ -4,7 +4,7 @@
 //   a footer with what it saves (muted) and «Змінити» (the builder in edit mode: /bundle/<slug>?edit=<claim>, the same set is changed) and «Прибрати набір» (its units leave the cart);
 // - a set that fell below the first tier (a product left the cart) is a dashed hint «ще N — і −X%» with «Доповнити»;
 // - the other units stay ordinary lines (CartLine with `inSets`, so a line partly in a set shows only the rest);
-// - gift lines last.
+// - gift lines last, under their own «Подарунок до замовлення» label (not counted in «Кошик (N)»).
 // The sets come from the discounts engine's answer (CartPrice.sets: which line gave each unit and what it got off),
 // so the cards always match the prices; before its first answer, from lib/bundles counted here (the cheapest line
 // of each product). When the engine chose better discounts without the bundle, there are no cards.
@@ -18,7 +18,7 @@ import { formatUAH } from '@/lib/currency'
 import { removeClaim, removeFromClaim } from '@/lib/bundles'
 import { cn } from '@/utilities/cn'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { Layers, Plus, X } from 'lucide-react'
+import { Gift, Layers, Plus, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useState } from 'react'
@@ -100,6 +100,13 @@ export function CartItems({
         (line.item.quantity || 0) - taken[i] > 0 ? (
           <CartLine key={line.item.id ?? i} {...line} inSets={taken[i]} priced={priced?.lines[i]} />
         ) : null,
+      )}
+      {/* Gifts apart from the bought lines (they are not counted in «Кошик (N)») */}
+      {!!priced?.gifts.length && (
+        <li className="flex items-center gap-2 pt-4 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+          <Gift aria-hidden className="size-3.5 text-primary" />
+          {priced.gifts.length > 1 ? 'Подарунки до замовлення' : 'Подарунок до замовлення'}
+        </li>
       )}
       {priced?.gifts.map((g) => <GiftLine gift={g} key={`gift-${g.product}-${g.variant ?? 0}`} />)}
     </>

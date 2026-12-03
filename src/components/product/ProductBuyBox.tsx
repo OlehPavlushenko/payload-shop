@@ -1,10 +1,11 @@
-// Product page buy box: price (with the old price and «−N%» on sale) and «+N бонусів» beside it (BonusLine), the
-// automatic discount on this product under it («−10% на Biox до неділі», usePromoBadge; a discount that lowers every
-// unit also lowers the shown price — promoPrice — with the usual price crossed out, as the cart will count it),
-// «Оплата частинами» (Installments), option pills, «Більше — вигідніше» tiles
-// (QuantityBreaks: they set the quantity), stock line, quantity +
-// «У кошик» + the wishlist heart, «Отримаєте завтра…» (DeliveryEstimate) or, out of stock, «Повідомити в Telegram» (WatchTelegram), «Стежити
-// за ціною в Telegram», and the delivery info card; plus the theme's floating «pill» buy bar (sticky_style
+// Product page buy box: price (with the old price and «−N%» on sale), the automatic discount on this product under
+// it («−10% на Biox до неділі», usePromoBadge; a discount that lowers every unit also lowers the shown price —
+// promoPrice — with the usual price crossed out, as the cart will count it), one quiet muted line with «Оплата
+// частинами» (Installments) and «+N бонусів» (BonusLine), option pills, «Більше — вигідніше» tiles
+// (QuantityBreaks: they set the quantity), stock line, quantity + «У кошик» + the wishlist heart, «Отримаєте
+// завтра…» (DeliveryEstimate) or, out of stock, «Повідомити в Telegram» (WatchTelegram), then quiet links
+// «Порівняти» (CompareButton) and «Стежити за ціною», and a compact delivery info card (plain icons, no circles);
+// plus the theme's floating «pill» buy bar (sticky_style
 // pill: back-up arrow, photo, name, chosen options, price, «У кошик») that slides in at the bottom while
 // the main button is out of view, on phones and desktop. Price, stock and button text swap in place, so a
 // variant change doesn't move the page. Uses useProductSelection, AddToCart, QuantityStepper, PriceTag,
@@ -15,6 +16,7 @@ import type { Product } from '@/payload-types'
 
 import { AddToCart, useCartRoom } from '@/components/Cart/AddToCart'
 import { WishlistButton } from '@/components/Wishlist'
+import { CompareButton } from '@/components/compare/CompareButton'
 import { formatUAH } from '@/lib/currency'
 import { tiersFor } from '@/lib/quantityBreaks'
 import { useFreeShipping, usePromoBadge, useShopVolume } from '@/providers/ShopSettings'
@@ -73,21 +75,22 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
-        <PriceTag badge compareAt={crossed} price={shown} size="lg" />
-        <BonusLine price={shown} />
+      <div className="flex flex-col gap-2">
+        <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
+          <PriceTag badge compareAt={crossed} price={shown} size="lg" />
+        </div>
+        {promo && (
+          <p className="flex items-center gap-2 text-sm font-semibold text-sale">
+            <Tag aria-hidden className="size-4" />
+            {promo.text}
+          </p>
+        )}
+        {/* One quiet line: pay in parts · bonuses (each hides itself when off; the line then takes no room) */}
+        <div className="flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1 empty:hidden sm:gap-x-4">
+          <Installments price={shown} />
+          <BonusLine price={shown} />
+        </div>
       </div>
-
-      {promo && (
-        <p className="-mt-3 flex items-center gap-2 text-sm font-semibold text-sale">
-          <span className="flex size-6 items-center justify-center rounded-full bg-sale/10">
-            <Tag aria-hidden className="size-3.5" />
-          </span>
-          {promo.text}
-        </p>
-      )}
-
-      <Installments price={shown} />
 
       <VariantSelector product={product} />
 
@@ -115,10 +118,17 @@ export function ProductBuyBox({ product }: { product: Product }) {
         <InCartLine product={product} />
         {/* Out of stock: wait for it in Telegram; otherwise the delivery date */}
         {room === 0 && inventory === 0 ? <WatchTelegram kind="stock" productId={product.id} /> : <DeliveryEstimate />}
-        <WatchTelegram kind="price" productId={product.id} />
+        {/* Quiet extras: compare and the price watch */}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <CompareButton
+            product={{ id: product.id, slug: product.slug ?? '', title: product.title, image: thumb?.url ?? null }}
+            variant="text"
+          />
+          <WatchTelegram kind="price" productId={product.id} />
+        </div>
       </div>
 
-      <ul className="rounded-[var(--radius)] border border-border bg-card px-5">
+      <ul className="rounded-[var(--radius)] border border-border bg-card px-4">
         <InfoRow icon={<Truck className="size-[18px]" strokeWidth={1.75} />} title="Відправимо за 1 робочий день">
           Нова Пошта, Укрпошта, Meest · 1–3 дні ·{' '}
           <Link className="underline underline-offset-2 hover:text-heading" href="/delivery-and-payment">
@@ -200,10 +210,8 @@ function InfoRow({
   children: React.ReactNode
 }) {
   return (
-    <li className="flex items-center gap-4 border-b border-border py-4 last:border-b-0">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
-        {icon}
-      </span>
+    <li className="flex items-start gap-3 border-b border-border py-3 last:border-b-0">
+      <span className="mt-px shrink-0 text-primary">{icon}</span>
       <span className="text-sm leading-snug">
         <span className="block font-semibold text-heading">{title}</span>
         <span className="text-muted-foreground">{children}</span>

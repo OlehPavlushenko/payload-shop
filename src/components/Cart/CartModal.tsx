@@ -8,7 +8,8 @@
 // (DeliveryEstimate) and «Продовжити покупки» in one row. Red is for discounted prices only.
 // The discounts come from the engine (useCartPricing → POST /next/cart/price, the same as the order): each line
 // shows its own discounts («2+1 на зубні пасти −209 ₴», muted) and its price after them, a gift is a line of its
-// own (GiftLine, 1 ₴); until the first answer the sets and «Більше — вигідніше» are counted here (lib/bundles,
+// own (GiftLine, 1 ₴, under «Подарунок до замовлення» — not counted in «Кошик (N)»); the line just added with «У кошик»
+// lights up once (wasJustAdded); until the first answer the sets and «Більше — вигідніше» are counted here (lib/bundles,
 // lib/quantityBreaks).
 // On desktop a «Рекомендуємо» panel stands to the left of the drawer (CartRecommend).
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
@@ -40,10 +41,10 @@ import { Gift, ShoppingBag, Sparkles, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import type { CartItem } from './index'
-import { CART_CLOSE_EVENT, CART_OPEN_EVENT, setDrawerOpen } from './cartDrawer'
+import { CART_CLOSE_EVENT, CART_OPEN_EVENT, setDrawerOpen, wasJustAdded } from './cartDrawer'
 import { CartRecommend } from './CartRecommend'
 import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
@@ -114,7 +115,7 @@ export function CartModal() {
           e.preventDefault()
           ;(e.currentTarget as HTMLElement | null)?.focus()
         }}
-        className="top-2right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5">
+        className="top-2 right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5">
         {/* Beside the drawer on desktop; inside the dialog so it keeps clicks and focus */}
         <CartRecommend inCartIDs={productIDs} open={isOpen} />
         {/* The drawer's own panel (the content box is transparent so the side panel can stand outside it) */}
@@ -305,16 +306,22 @@ export function CartHints({ hints }: { hints: string[] }) {
   )
 }
 
-/** A gift line from a «Подарунок» discount: photo, title, options, «Подарунок», 1 ₴ with the price crossed out. */
+/**
+ * A gift line from a «Подарунок» discount: photo, title, options, «1 ₴ — символічно», 1 ₴ with the price crossed out.
+ * The gift arrives with the engine's answer, after the other lines, so its photo starts loading later: until it is
+ * there (or when the gift has no photo, or it fails) a gift icon sits on the tile instead of an empty square. The photo
+ * loads eagerly (lazy loading waited for the drawer's slide-in and left the tile blank on phones).
+ */
 export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
   const href = gift.slug ? `/products/${gift.slug}${gift.variant ? `?variant=${gift.variant}` : ''}` : undefined
+  const [broken, setBroken] = useState(false)
   return (
     <li className="flex gap-4 border-b border-border py-4 last:border-b-0">
-      <div className="relative size-20 shrink-0 overflow-hidden rounded-[10px] bg-secondary">
-        {gift.image && <Image alt="" className="object-cover" fill sizes="80px" src={gift.image} />}
-        <span className="absolute top-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
-          <Gift aria-hidden className="size-3.5" />
-        </span>
+      <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-secondary text-primary">
+        <Gift aria-hidden className="size-7" strokeWidth={1.5} />
+        {gift.image && !broken && (
+          <Image alt="" className="object-cover" fill loading="eager" onError={() => setBroken(true)} sizes="80px" src={gift.image} />
+        )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         {href ? (
@@ -326,11 +333,8 @@ export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
         )}
         {gift.options && <p className="mt-0.5 text-xs text-muted-foreground">{gift.options}</p>}
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-          <span className="flex flex-col items-start gap-1">
-            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Подарунок</span>
-            {/* Why not 0 ₴: a fiscal register doesn't take a 0 ₴ line */}
-            <span className="text-[11px] leading-tight text-muted-foreground">1 ₴ — символічно, для чека</span>
-          </span>
+          {/* Why not 0 ₴: a fiscal register doesn't take a 0 ₴ line */}
+          <span className="text-xs leading-tight text-muted-foreground">1 ₴ — символічно, для чека</span>
           <span className="flex flex-col items-end leading-tight tabular-nums">
             <span className="text-[15px] font-semibold text-sale">{formatUAH(gift.total)}</span>
             <s className="text-xs text-muted-foreground">
@@ -427,6 +431,20 @@ export const lineOptions = (variant: Variant | null) =>
     .join(' / ')
 
 export function CartLine({ item, product, variant, price, old, priced, inSets = 0 }: LineProps) {
+  const flashRef = useRef<HTMLSpanElement>(null)
+  // The product just added with «У кошик»: the line lights up softly once and scrolls into view
+  useEffect(() => {
+    const el = flashRef.current
+    if (!el || !wasJustAdded(product.id, variant?.id)) return
+    el.parentElement?.scrollIntoView({ block: 'nearest' })
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], {
+      delay: 250,
+      duration: 2200,
+      easing: 'ease-out',
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const image = lineImage(product, variant)
   const options = lineOptions(variant)
   const href = `/products/${product.slug}${variant ? `?variant=${variant.id}` : ''}`
@@ -441,7 +459,8 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
   const crossed = old ? old * quantity : discounts.length ? price * quantity : null
 
   return (
-    <li className="flex gap-4 border-b border-border py-4 last:border-b-0">
+    <li className="relative flex gap-4 border-b border-border py-4 last:border-b-0">
+      <span aria-hidden className="pointer-events-none absolute -inset-x-2 inset-y-1.5 rounded-xl bg-primary/10 opacity-0" ref={flashRef} />
       <div className="relative shrink-0">
         <Link
           aria-hidden

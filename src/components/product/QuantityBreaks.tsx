@@ -3,7 +3,8 @@
 // tile sets the quantity; the stepper moves the choice along (the highest tier the quantity reaches). Prices
 // follow the chosen variant. With an automatic discount on every unit (`promoted`, e.g. −10% on the brand) a tile
 // shows the better of the two — they don't add up (one product discount per unit, as the cart counts). Nothing when the product has no tiers (lib/quantityBreaks: its own, the shop's or
-// off). Client component; uses formatUAH and cn.
+// off). «Економія N%» is in the accent colour, not red (red is kept for crossed-out sale prices). Client component;
+// uses formatUAH and cn.
 'use client'
 
 import React from 'react'
@@ -64,7 +65,7 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
                 </span>
               )}
               <span className="text-[15px] font-semibold text-heading">{t.quantity} шт.</span>
-              <span className={cn('text-xs', saved ? 'font-semibold text-sale' : 'text-muted-foreground')}>
+              <span className={cn('text-xs', saved ? 'font-semibold text-primary' : 'text-muted-foreground')}>
                 {saved ? (t.percent ? `Економія ${saved}%` : `Акція −${saved}%`) : 'Звичайна ціна'}
               </span>
               <span className="text-sm text-heading tabular-nums">

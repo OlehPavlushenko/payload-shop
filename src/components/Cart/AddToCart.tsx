@@ -1,5 +1,5 @@
 // «У кошик» button for the product or the variant chosen in the URL: adds the given quantity, then shows
-// «Додано до кошика» (CartAddedDialog). Disabled (same size, text swaps) when out of stock or the cart already holds all of it.
+// «Додано в кошик» (CartAddedDialog: the drawer on desktop, a bottom panel on phones). Disabled (same size, text swaps) when out of stock or the cart already holds all of it.
 // Uses the ecommerce plugin's useCart, useProductSelection and sonner for errors.
 'use client'
 
@@ -53,6 +53,7 @@ export function AddToCart({ product, quantity = 1, className, size = 'lg' }: Pro
       const photo = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
       announceCartAdd({
         productId: product.id,
+        variantId: selectedVariant?.id ?? undefined,
         title: product.title,
         image: typeof photo === 'object' ? photo?.url : null,
         options: optionsLabel || undefined,

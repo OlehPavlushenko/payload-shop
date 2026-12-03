@@ -46,7 +46,7 @@ export function WatchTelegram({ productId, kind, className }: { productId: numbe
   if (!url) return <div aria-hidden className={cn(kind === 'stock' ? 'min-h-12' : 'min-h-6', className)} />
 
   const Icon = kind === 'stock' ? BellRing : TrendingDown
-  const label = kind === 'stock' ? 'Повідомити в Telegram, коли зʼявиться' : 'Стежити за ціною в Telegram'
+  const label = kind === 'stock' ? 'Повідомити в Telegram, коли зʼявиться' : 'Стежити за ціною'
 
   if (state === 'done') {
     return (
@@ -61,10 +61,11 @@ export function WatchTelegram({ productId, kind, className }: { productId: numbe
       className={cn(
         kind === 'stock'
           ? 'flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] border border-primary bg-card px-4 text-[15px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground'
-          : 'inline-flex min-h-6 items-center gap-2 text-sm text-heading underline-offset-4 hover:text-primary hover:underline',
+          : 'inline-flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-heading hover:underline',
         className,
       )}
       href={url}
+      title={kind === 'price' ? 'Напишемо в Telegram, коли ціна знизиться' : undefined}
       onClick={() => setState('waiting')}
       rel="noopener noreferrer"
       target="_blank"

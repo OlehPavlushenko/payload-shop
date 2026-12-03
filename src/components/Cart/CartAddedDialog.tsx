@@ -1,12 +1,18 @@
-// «Додано до кошика» — the window BioHarmony shows after «У кошик» (the Loyalty theme's cart notification): a
-// white card in the middle of the screen over the blurred page, a check, the product's photo, name, options and
-// price, the red «Оформити замовлення» (→ /checkout) and «Продовжити покупки» (closes). Opens on the
-// CART_ADDED_EVENT any «У кошик» sends (announceCartAdd in ./cartDrawer); Esc, the cross or a click outside
-// close it. Uses Radix Dialog, next/image, next/link, formatUAH.
+// What happens after «У кошик» (CART_ADDED_EVENT from announceCartAdd in ./cartDrawer, sent once the photo has
+// flown into the header cart):
+// - desktop (≥768 px): the cart drawer opens at once and the added line lights up softly (markAddedLine →
+//   CartLine's flash), so the buyer sees the cart itself, its totals and the gift progress;
+// - phones: a compact bottom panel «Додано в кошик» (like Dawn's cart notification): the photo, name, options and
+//   price, «Оформити замовлення» as the main button (the site's primary colour — red is only for sale prices), then
+//   «Продовжити покупки» and «Кошик (N)» (opens the drawer). A light dim without blur; Esc, the cross, a tap on the
+//   dim or a page change close it.
+// The shop has no setting for this yet (it would need a field in «Оформлення замовлення»); this is the default.
+// Uses Radix Dialog, the ecommerce plugin's useCart, next/image, next/link, formatUAH, lucide icons.
 'use client'
 
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { Check, X } from 'lucide-react'
+import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
+import { Check, ChevronRight, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -14,16 +20,24 @@ import React, { useEffect, useState } from 'react'
 
 import { formatUAH } from '@/lib/currency'
 
-import { CART_ADDED_EVENT, type CartAdded } from './cartDrawer'
+import { CART_ADDED_EVENT, type CartAdded, markAddedLine, openCartDrawer } from './cartDrawer'
 
 export function CartAddedDialog() {
   const [item, setItem] = useState<CartAdded | null>(null)
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
+  const cart = useCart().cart
+  const count = (cart?.items ?? []).reduce((n, i) => n + (i.quantity || 0), 0)
 
   useEffect(() => {
     const onAdd = (e: Event) => {
-      setItem((e as CustomEvent<CartAdded>).detail)
+      const added = (e as CustomEvent<CartAdded>).detail
+      markAddedLine(added)
+      if (window.matchMedia('(min-width: 768px)').matches) {
+        openCartDrawer()
+        return
+      }
+      setItem(added)
       setOpen(true)
     }
     window.addEventListener(CART_ADDED_EVENT, onAdd)
@@ -34,14 +48,16 @@ export function CartAddedDialog() {
   return (
     <DialogPrimitive.Root onOpenChange={setOpen} open={open}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/15 backdrop-blur-[6px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/25 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2.5rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-2xl bg-card p-6 shadow-[0_24px_60px_rgb(0_0_0/0.18)] outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-4 rounded-t-2xl bg-card px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgb(0_0_0/0.16)] outline-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300"
         >
-          <div className="flex items-center gap-3">
-            <Check className="size-5 text-primary" strokeWidth={2.2} />
-            <DialogPrimitive.Title className="flex-1 text-base font-semibold text-heading">Додано до кошика</DialogPrimitive.Title>
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Check aria-hidden className="size-3.5" strokeWidth={2.6} />
+            </span>
+            <DialogPrimitive.Title className="flex-1 text-[15px] font-semibold text-heading">Додано в кошик</DialogPrimitive.Title>
             <DialogPrimitive.Close
               aria-label="Закрити"
               className="-mr-2 flex size-9 items-center justify-center rounded-full text-heading outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -51,31 +67,42 @@ export function CartAddedDialog() {
           </div>
 
           {item && (
-            <div className="flex items-center gap-4">
-              <span className="relative size-20 shrink-0 overflow-hidden rounded-[10px] bg-secondary">
-                {item.image && <Image alt="" className="object-cover" fill sizes="80px" src={item.image} />}
+            <div className="flex items-center gap-3.5">
+              <span className="relative size-16 shrink-0 overflow-hidden rounded-[10px] bg-secondary">
+                {item.image && <Image alt="" className="object-cover" fill loading="eager" sizes="64px" src={item.image} />}
               </span>
-              <span className="min-w-0 text-[15px] leading-snug">
-                <span className="line-clamp-2 text-heading">{item.title}</span>
-                {item.options && <span className="block text-xs text-muted-foreground">{item.options}</span>}
-                <b className="mt-1 block font-semibold text-heading tabular-nums">
-                  {item.quantity > 1 && <span className="font-normal text-muted-foreground">{item.quantity} × </span>}
-                  {formatUAH(item.price)}
-                </b>
+              <span className="min-w-0 flex-1 text-sm leading-snug">
+                <span className="line-clamp-2 font-medium text-heading">{item.title}</span>
+                {item.options && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{item.options}</span>}
               </span>
+              <b className="shrink-0 self-start text-[15px] font-semibold text-heading tabular-nums">
+                {item.quantity > 1 && <span className="font-normal text-muted-foreground">{item.quantity} × </span>}
+                {formatUAH(item.price)}
+              </b>
             </div>
           )}
 
-          <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-2">
-            <Link
-              className="flex h-12 items-center justify-center rounded-[var(--radius)] bg-sale px-5 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgb(188_71_73/0.28)] transition-colors outline-none hover:bg-sale/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              href="/checkout"
-            >
-              Оформити замовлення
-            </Link>
-            <DialogPrimitive.Close className="h-12 rounded-[var(--radius)] text-[15px] text-heading outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+          <Link
+            className="flex h-12 items-center justify-center rounded-[var(--radius)] bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-colors outline-none hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            href="/checkout"
+          >
+            Оформити замовлення
+          </Link>
+          <div className="-mt-1 flex items-center justify-between gap-3 text-sm">
+            <DialogPrimitive.Close className="h-10 rounded-sm text-heading underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50">
               Продовжити покупки
             </DialogPrimitive.Close>
+            <button
+              className="inline-flex h-10 items-center gap-1 rounded-sm font-medium text-heading outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              onClick={() => {
+                setOpen(false)
+                openCartDrawer()
+              }}
+              type="button"
+            >
+              Кошик{count > 0 && <span className="text-muted-foreground tabular-nums">({count})</span>}
+              <ChevronRight aria-hidden className="size-4" />
+            </button>
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

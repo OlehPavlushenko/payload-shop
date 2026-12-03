@@ -1,6 +1,8 @@
-// Product page in the BioHarmony look (the theme's templates/product.json order): breadcrumbs, title with
-// the subtitle and volume chip, gallery (right on desktop; sale badge, zoom lightbox), buy box (sale price,
-// option pills, stock, quantity, «У кошик», delivery info, floating pill bar) with «Часто купують разом»;
+// Product page: on desktop the gallery on the left (sticky under the header, --sticky-top; sale badge, zoom
+// lightbox, video) and the buy column on the right — breadcrumbs, brand, title, rating, the subtitle and volume chip,
+// the buy box (price, a quiet installments · bonuses line, option pills, stock, quantity, «У кошик», compare and price
+// watch as quiet links, delivery info, floating pill bar) and «Часто купують разом» under it, out of the first
+// screen. On phones the gallery comes first, right under the header, then brand, title, rating and price;
 // then the product landing (or the plain «Опис»), «Характеристики» (Products.specs), texts from «Спільні блоки»
 // (before / after the landing), «Вам також сподобається», «Ви переглядали» and the FAQ — the product's own
 // questions with the shared ones before / after them (lib/sharedContent.server). Selection lives in the URL (?variant=…). Uses the Payload Local API (draft-aware),
@@ -24,7 +26,6 @@ import { RecentlyViewed } from '@/components/product/RecentlyViewed'
 import { RelatedProducts } from '@/components/product/RelatedProducts'
 import { SaleBadge } from '@/components/product/SaleBadge'
 import { SocialProofLine } from '@/components/social/SocialProof'
-import { CompareButton } from '@/components/compare/CompareButton'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
@@ -187,11 +188,22 @@ export default async function ProductPage({ params }: Args) {
           ]),
         ]}
       />
-      <div className="container pt-6 pb-4 md:pt-8">
-        {/* Phone: crumbs, title, photos, buy box. Desktop: crumbs + title + buy box left, photos right. */}
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] xl:gap-x-16">
-          <div className="lg:col-start-1 lg:row-start-1">
-            <nav aria-label="Навігаційний ланцюжок" className="mb-3 text-sm text-muted-foreground">
+      <div className="container pt-3 pb-4 md:pt-6 lg:pt-8">
+        {/* Phone: photos, then the buy column. Desktop: photos left (sticky), the buy column right. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-x-14">
+          <div className="mb-5 lg:mb-0">
+            <div className="lg:sticky lg:top-[var(--sticky-top,24px)] lg:transition-[top] lg:duration-300">
+              <Gallery
+                badge={<SaleBadge product={product} />}
+                product={product}
+                gallery={gallery}
+                title={product.title}
+              />
+            </div>
+          </div>
+
+          <div>
+            <nav aria-label="Навігаційний ланцюжок" className="mb-4 hidden text-sm text-muted-foreground lg:block">
               <ol className="flex items-center gap-x-1.5 whitespace-nowrap">
                 <li>
                   <Link className="hover:text-primary" href="/">
@@ -214,9 +226,17 @@ export default async function ProductPage({ params }: Args) {
                 </li>
               </ol>
             </nav>
-            <h1 className="mb-5 text-[28px] leading-tight md:text-4xl lg:mb-6">{product.title}</h1>
+            {brandCat?.slug && (
+              <Link
+                className="mb-1.5 inline-block text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase hover:text-primary"
+                href={categoryPath(brandCat.slug, brandCat.kind)}
+              >
+                {brandCat.title}
+              </Link>
+            )}
+            <h1 className="mb-3 text-[22px] leading-tight sm:text-[26px] lg:text-[32px]">{product.title}</h1>
             {(product.ratingCount ?? 0) > 0 && (
-              <a className="-mt-3 mb-5 flex w-fit items-center gap-2 text-sm text-muted-foreground hover:text-heading lg:-mt-4" href="#reviews">
+              <a className="mb-3 flex w-fit items-center gap-2 text-sm text-muted-foreground hover:text-heading" href="#reviews">
                 <Stars value={product.ratingAvg ?? 0} />
                 <span className="tabular-nums">
                   {(product.ratingAvg ?? 0).toLocaleString('uk-UA', { maximumFractionDigits: 1 })} · {product.ratingCount}{' '}
@@ -225,29 +245,10 @@ export default async function ProductPage({ params }: Args) {
               </a>
             )}
             {/* «Купили N разів за тиждень» from real orders (nothing below the admin's thresholds) */}
-            <SocialProofLine className="-mt-2 mb-5 lg:-mt-3" id={product.id} variant="page" />
-            <CompareButton
-              className="-mt-3 mb-4 lg:-mt-4"
-              product={{ id: product.id, slug: product.slug ?? '', title: product.title, image: (gallery[0]?.image as Media | undefined)?.url ?? null }}
-              variant="text"
-            />
-          </div>
-
-          <div className="mb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">
-            <div className="lg:sticky lg:top-6">
-              <Gallery
-                badge={<SaleBadge product={product} />}
-                product={product}
-                gallery={gallery}
-                title={product.title}
-              />
-            </div>
-          </div>
-
-          <div className="lg:col-start-1 lg:row-start-2">
-            {/* The theme's bh_sub block: the subtitle and the volume chip (under the photos on phones). */}
+            <SocialProofLine className="mb-3" id={product.id} variant="page" />
+            {/* The theme's bh_sub block: the subtitle and the volume chip */}
             {(subtitle || volume) && (
-              <p className="-mt-1 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-base leading-snug md:text-[17px] text-muted-foreground lg:-mt-3 lg:mb-5">
+              <p className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] leading-snug text-muted-foreground md:text-base">
                 {subtitle && <span>{subtitle}</span>}
                 {volume && (
                   <span className="rounded-full bg-muted px-3 py-0.5 text-sm text-heading">{volume}</span>
@@ -256,7 +257,7 @@ export default async function ProductPage({ params }: Args) {
             )}
             <ProductBuyBox product={product} />
             {boughtTogether.length > 0 && (
-              <div className="mt-8">
+              <div className="mt-10">
                 <BoughtTogether items={boughtTogether} product={product} />
               </div>
             )}

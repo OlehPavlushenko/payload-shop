@@ -1,9 +1,10 @@
 // Cart signals across the page without prop drilling (window events; browser-only, no libraries):
 // - openCartDrawer(): opens the cart drawer (CartModal listens), e.g. after a promo code is won;
 // - closeCartDrawer(): closes it (a link to the page already open, e.g. the set's «Змінити» on /bundle/<slug>);
-// - announceCartAdd(item): «Додано до кошика» with the product (CartAddedDialog listens), after «У кошик» —
-//   not while the drawer is open (adding from its «Вам також сподобається»: the drawer itself shows the line);
-//   first the photo flies into the header cart (./flyToCart), then the dialog opens.
+// - announceCartAdd(item): «Додано в кошик» with the product (CartAddedDialog listens: the drawer on desktop, a
+//   bottom panel on phones), after «У кошик» — not while the drawer is open (adding from its «Вам також
+//   сподобається»: the drawer itself shows the line); first the photo flies into the header cart (./flyToCart);
+// - markAddedLine / wasJustAdded: the drawer's line of the product just added lights up softly once.
 import { track } from '@/lib/analytics'
 
 import { flyToCart } from './flyToCart'
@@ -12,7 +13,7 @@ export const CART_OPEN_EVENT = 'cart:open'
 export const CART_ADDED_EVENT = 'cart:added'
 export const CART_CLOSE_EVENT = 'cart:close'
 
-export type CartAdded = { productId?: number; title: string; image?: string | null; options?: string; price: number; quantity: number }
+export type CartAdded = { productId?: number; variantId?: number; title: string; image?: string | null; options?: string; price: number; quantity: number }
 
 let drawerOpen = false
 export const setDrawerOpen = (open: boolean) => {
@@ -33,4 +34,16 @@ export function announceCartAdd(item: CartAdded) {
   void flyToCart(item.image).then(() => {
     if (!drawerOpen) window.dispatchEvent(new CustomEvent(CART_ADDED_EVENT, { detail: item }))
   })
+}
+
+// The product just added: the drawer's matching line flashes once when it mounts within a few seconds
+let added: { productId?: number; variantId?: number; at: number } | null = null
+
+export function markAddedLine(item: Pick<CartAdded, 'productId' | 'variantId'>) {
+  added = { productId: item.productId, variantId: item.variantId, at: Date.now() }
+}
+
+export function wasJustAdded(productId: number, variantId?: number | null) {
+  if (!added || Date.now() - added.at > 4000 || added.productId !== productId) return false
+  return added.variantId == null || added.variantId === variantId
 }
