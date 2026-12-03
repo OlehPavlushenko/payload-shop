@@ -42,7 +42,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       if (!r?.ok) return setError('Посилання застаріло або вже використане. Попросіть новий лист.')
       const json = (await r.json().catch(() => ({}))) as { user?: Parameters<typeof setUser>[0] }
       if (json.user) setUser(json.user)
-      router.push(`/orders?success=${encodeURIComponent('Пароль змінено')}`)
+      router.push(`/account?success=${encodeURIComponent('Пароль змінено')}`)
     },
     [token, router, setUser],
   )

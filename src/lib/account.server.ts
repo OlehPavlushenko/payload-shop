@@ -1,6 +1,7 @@
 // The buyer's account on the server: the signed-in user (Payload auth from the request headers) and their orders —
 // orders placed as a guest with the same email are attached to the account the first time it's opened, so a
-// buyer who registers later sees all their purchases. Uses the Payload Local API and next/headers.
+// buyer who registers later sees all their purchases. Safe because an account logs in only after confirming its
+// e-mail (Users auth.verify). Uses the Payload Local API and next/headers.
 import configPromise from '@payload-config'
 import { headers as getHeaders } from 'next/headers'
 import { getPayload } from 'payload'

@@ -1,7 +1,8 @@
 // The saved products on /wishlist: reads the browser wishlist (components/Wishlist), fetches those products
 // from the REST API (/api/products, published only, card fields) and shows them as ProductCards with a heart to
 // remove each, newest first. While loading: skeleton cards; empty: «В обраному поки порожньо» with a button to
-// the catalogue. Skeleton, grid and empty box share a minimum height, so the page doesn't jump.
+// the catalogue. Skeleton, grid and empty box share a minimum height, so the page doesn't jump. `compact`: at most
+// 3 per row (inside the cabinet).
 'use client'
 
 import { Heart } from 'lucide-react'
@@ -22,11 +23,11 @@ const FIELDS = [
   'inventory',
 ]
 
-function Skeleton({ count }: { count: number }) {
+function Skeleton({ count, grid }: { count: number; grid: string }) {
   return (
     <ul
       aria-hidden
-      className="grid min-h-[320px] grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4"
+      className={grid}
     >
       {Array.from({ length: count }, (_, i) => (
         <li key={i}>
@@ -39,7 +40,9 @@ function Skeleton({ count }: { count: number }) {
   )
 }
 
-export function WishlistGrid() {
+export function WishlistGrid({ compact = false }: { compact?: boolean }) {
+  // In the cabinet's narrower column: at most 3 per row
+  const grid = `grid min-h-[320px] grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 ${compact ? '' : 'xl:grid-cols-4'}`
   const items = useWishlist()
   const [mounted, setMounted] = useState(false)
   const [products, setProducts] = useState<ProductCardData[] | null>(null)
@@ -64,7 +67,7 @@ export function WishlistGrid() {
   }, [ids, mounted])
 
   if (!mounted || products === null)
-    return <Skeleton count={Math.min(Math.max(items.length, 4), 8)} />
+    return <Skeleton count={Math.min(Math.max(items.length, 4), 8)} grid={grid} />
 
   // Wishlist order (newest first); products that no longer exist are skipped.
   const shown = items
@@ -89,7 +92,7 @@ export function WishlistGrid() {
   }
 
   return (
-    <ul className="grid min-h-[320px] grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
+    <ul className={grid}>
       {shown.map((p, i) => (
         <li key={p.id} className="relative">
           <ProductCard priority={i < 4} product={p} />

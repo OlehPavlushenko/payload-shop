@@ -1,5 +1,5 @@
 // Login form: e-mail and password (show / hide, «Забули пароль?» beside its label), logs in via the Auth provider
-// and follows the safe redirect (?redirect=, default /orders). Errors sit in reserved lines (the form never
+// and follows the safe redirect (?redirect=, default /account — the cabinet overview). Errors sit in reserved lines (the form never
 // moves); an account that hasn't confirmed its e-mail gets «Надіслати лист ще раз» (POST /next/auth/resend) in
 // the «Немає акаунта?» line. The button keeps its width while it works. react-hook-form.
 'use client'
@@ -23,7 +23,7 @@ type FormData = { email: string; password: string }
 export const LoginForm: React.FC = () => {
   const searchParams = useSearchParams()
   const allParams = searchParams.toString() ? `?${searchParams.toString()}` : ''
-  const redirect = useRef(getSafeRedirect({ fallbackTo: '/orders', redirectTo: searchParams.get('redirect') ?? '' }))
+  const redirect = useRef(getSafeRedirect({ fallbackTo: '/account', redirectTo: searchParams.get('redirect') ?? '' }))
   const { login } = useAuth()
   const router = useRouter()
   const [error, setError] = useState<null | string>(null)

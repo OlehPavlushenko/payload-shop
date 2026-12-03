@@ -41,7 +41,7 @@ export function ProfileForm() {
   } = useForm<{ name: string; email: string }>()
 
   useEffect(() => {
-    if (user === null) router.push(`/login?redirect=${encodeURIComponent('/account')}`)
+    if (user === null) router.push(`/login?redirect=${encodeURIComponent('/account/profile')}`)
     if (user) reset({ name: user.name ?? '', email: user.email })
   }, [user, router, reset])
 
