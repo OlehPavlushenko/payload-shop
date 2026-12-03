@@ -1,5 +1,5 @@
 // Product card for grids and sliders (shop, home product lists, related products): square photo on a soft
-// background with the second photo on hover, top-left badges — «−N%» on sale (then the price is red with
+// background with the second photo on hover (gallery rows with a video are skipped: their poster carries the reel's caption), top-left badges — «−N%» on sale (then the price is red with
 // the old one crossed out), else «Хіт продажу» (category `hit-products`), plus «Новинка» (the product's «Новинка» tick,
 // or added within the shop's «Новинка» days; needs isNew / createdAt selected), and the automatic discount's chip
 // («−10%», «2+1»; usePromoBadge, lib/discounts/promoBadges; its full text in the title on hover) — «Залишилось N» at the bottom when 5 or fewer are left, title, price
@@ -70,7 +70,9 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const { swatchFor, cardButton } = useVariantDisplay()
   const photoSwatches = swatchFor() === 'photo'
 
+  // Photos only: a gallery row with a video has a poster with the reel's caption on it, not for the card's hover
   const images = (product.gallery ?? [])
+    .filter((g) => !(g as { video?: unknown }).video)
     .map((g) => media(g.image))
     .filter((m): m is Media => !!m?.url)
   const [first, second] = images

@@ -1,12 +1,14 @@
-// Storefront header (client): announcement bar, the main row (menu button on phones, logo, search,
-// cart button), the desktop menu row with dropdowns and the running line of benefits.
+// Storefront header (client): announcement bar, the main row (menu button on phones, logo, search, «Обране»
+// and cabinet icons — ./HeaderAccount — and the cart button), the desktop menu row with dropdowns and the running line of benefits.
 // On phones the search moves to its own row under the logo (it opens the search sheet; on desktop the field
 // opens the search dropdown). The main row and menu are a StickyHeader (hides on scroll down, back on scroll
-// up); the announcement bar and the running line scroll away with the page. Data: the Header global.
+// up); the announcement bar and the running line scroll away with the page. The running line is left out on the
+// cabinet, sign-in, cart and checkout pages (NO_MARQUEE): there it only distracts. Data: the Header global.
 'use client'
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import React, { Suspense } from 'react'
 
 import { Cart } from '@/components/Cart'
@@ -15,11 +17,14 @@ import { Search } from '@/components/Search'
 import type { Header, Media } from '@/payload-types'
 
 import { AnnouncementBar } from './AnnouncementBar'
+import { HeaderAccount } from './HeaderAccount'
 import { DesktopNav } from './DesktopNav'
 import { Marquee } from './Marquee'
 import { MobileMenu } from './MobileMenu'
 import { StickyHeader } from './StickyHeader'
 import type { MenuThumb } from '@/lib/menuThumbs.server'
+
+const NO_MARQUEE = ['/account', '/orders', '/login', '/create-account', '/forgot-password', '/reset-password', '/verify-email', '/find-order', '/checkout', '/cart']
 
 type Props = {
   header: Header
@@ -46,6 +51,8 @@ function Logo({ logo, siteName }: { logo: Header['logo']; siteName: string }) {
 }
 
 export function HeaderClient({ header, siteName, thumbs = {} }: Props) {
+  const path = usePathname()
+  const noMarquee = NO_MARQUEE.some((p) => path === p || path.startsWith(`${p}/`))
   const menu = header.navItems ?? []
   const terms = (header.searchTerms ?? []).map((t) => t.term)
 
@@ -83,8 +90,8 @@ export function HeaderClient({ header, siteName, thumbs = {} }: Props) {
               <Search className="mx-auto hidden max-w-2xl md:block" mode="dropdown" terms={terms} />
             </Suspense>
 
-            <div className="flex items-center justify-end gap-2">
-              {/* No account icon here, like BioHarmony (show_account: false); it is in the phone menu. */}
+            <div className="flex items-center justify-end gap-1 md:gap-1.5">
+              <HeaderAccount />
               <Suspense fallback={<OpenCartButton />}>
                 <Cart />
               </Suspense>
@@ -102,7 +109,7 @@ export function HeaderClient({ header, siteName, thumbs = {} }: Props) {
           </Suspense>
         </div>
       </StickyHeader>
-      <Marquee items={header.marquee ?? []} />
+      {!noMarquee && <Marquee items={header.marquee ?? []} />}
     </>
   )
 }

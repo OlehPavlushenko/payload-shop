@@ -4,7 +4,7 @@
 // - Typed query: suggestion chips, matching categories, found products and «Показати всі результати (N)», or a
 //   not-found line with the popular terms.
 // Products are compact rows (photo, title with the typed words in bold, price) in two columns — everything
-// visible at once, no sideways track. Skeleton rows keep the height while data loads. Uses PriceTag and
+// visible at once, no sideways track. Skeleton rows (the links column too) keep the height while data loads. Uses PriceTag and
 // next/image; data from useSearchData.
 'use client'
 
@@ -163,6 +163,24 @@ function ListSkeleton({ rows = 6 }: { rows?: number }) {
   )
 }
 
+// Placeholder for the left column (categories + quick links) while the start data loads.
+function LinksSkeleton({ compact }: { compact?: boolean }) {
+  return (
+    <div aria-hidden className={cn('grid content-start gap-7', compact && 'grid-cols-2 gap-x-6')}>
+      {[6, 3].map((rows, g) => (
+        <div key={g}>
+          <div className="mb-3 h-4 w-24 rounded bg-muted" />
+          <div className="grid gap-3.5 py-1">
+            {Array.from({ length: rows }, (_, i) => (
+              <div className="h-3.5 rounded bg-muted" key={i} style={{ width: `${[72, 58, 84, 64, 76, 52][i % 6]}%` }} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 type Props = {
   query: string
   terms: string[]
@@ -209,7 +227,7 @@ export function PanelBody({ query, terms, start, live, loading, compact }: Props
               )}
             </div>
           ) : (
-            <div aria-hidden />
+            <LinksSkeleton compact={compact} />
           )}
           <div className="min-w-0">
             {start ? (
