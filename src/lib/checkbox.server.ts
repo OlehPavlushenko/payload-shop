@@ -5,6 +5,8 @@
 // lines add up to what was paid, one cashless payment of the total, the buyer's email to receive the receipt.
 // The receipt id, fiscal number and the tax service link go onto the order. A test cash register (Checkbox cabinet)
 // makes test receipts with the same calls. CHECKBOX_API_URL changes the server (default https://api.checkbox.ua).
+// refundReceipt: the return receipt for a refund (lib/checkout/refund.server) — the refunded goods with is_return,
+// related to the original receipt, the money and certificate parts paid back as the original's payment kinds.
 import { randomUUID } from 'node:crypto'
 import type { Payload } from 'payload'
 
@@ -139,5 +141,52 @@ export async function issueReceipt(payload: Payload, order: Order) {
       .update({ collection: 'orders', id: order.id, overrideAccess: true, data: { payment: { ...order.payment, receiptError: message.slice(0, 250) } } })
       .catch(() => {})
     return { ok: false as const, message }
+  }
+}
+
+/** A return receipt (чек повернення) for a refund: the refunded quantities at the original prices with
+ * is_return, the discount that brings them to what is paid back (money + certificate; bonuses count as a discount,
+ * as on the sale), related to the original receipt. Waits for fiscalisation like the sale. Never throws. */
+export async function refundReceipt(
+  order: Order,
+  plan: { lines: { index: number; quantity: number; price: number; title: string }[]; money: number; gift: number },
+): Promise<{ id?: string; url?: string; fiscal?: string; error?: string }> {
+  try {
+    const lines = (order.lines ?? []) as OrderLine[]
+    const gross = plan.lines.reduce((s, l) => s + l.price * l.quantity, 0)
+    const back = plan.money + plan.gift
+    let left = Math.max(0, gross - back)
+    const off = left
+    const goods = plan.lines.map((p, i) => {
+      const l = lines[p.index]
+      const sum = p.price * p.quantity
+      const d = i === plan.lines.length - 1 ? left : Math.min(left, Math.round((off * sum) / Math.max(1, gross)))
+      left -= d
+      return {
+        good: { code: `${l?.product ?? p.index}${l?.variant ? `-${l.variant}` : ''}`, name: p.title.slice(0, 256), price: p.price },
+        quantity: p.quantity * 1000,
+        is_return: true,
+        ...(d > 0 ? { discounts: [{ type: 'DISCOUNT', mode: 'VALUE', value: d, name: 'Знижка' }] } : {}),
+      }
+    })
+    await ensureShift()
+    let receipt = await call<Receipt>('POST', '/receipts/sell', {
+      id: randomUUID(),
+      header: `Повернення по замовленню №${order.orderNumber}`,
+      related_receipt_id: order.payment?.receiptId ?? undefined,
+      goods,
+      payments: [
+        ...(plan.money > 0 ? [{ type: 'CASHLESS', value: plan.money, label: order.payment?.type === 'card' ? 'Картка (WayForPay)' : 'Безготівкова оплата' }] : []),
+        ...(plan.gift > 0 ? [{ type: 'CASHLESS', value: plan.gift, label: `Подарунковий сертифікат ${order.totals?.giftCardCode ?? ''}`.trim() }] : []),
+      ],
+      ...(order.customerEmail ? { delivery: { emails: [order.customerEmail] } } : {}),
+    })
+    for (let i = 0; i < 10 && receipt.status !== 'DONE' && receipt.status !== 'ERROR'; i++) {
+      await wait(1000)
+      receipt = await call<Receipt>('GET', `/receipts/${receipt.id}`)
+    }
+    return { id: receipt.id, url: receipt.tax_url ?? '', fiscal: receipt.fiscal_code ?? '', ...(receipt.status === 'ERROR' ? { error: 'Checkbox: чек повернення з помилкою' } : {}) }
+  } catch (e) {
+    return { error: (e as Error).message.slice(0, 250) }
   }
 }

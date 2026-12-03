@@ -45,6 +45,9 @@
 
 ## Promised features (the user's ideas)
 
+- [x] Refunds («Повернення коштів», 2026-12-03): whole order or lines, WayForPay REFUND, Checkbox return receipt,
+  certificate / bonus parts back, stock, statuses «Частково повернене» / «Повернене», buyer letter + Telegram (docs/REFUNDS.md).
+
 - [ ] Filters (backlog): horizontal layout («рядок зверху»), the same groups and setup; layout switch in «Фільтри каталогу».
 - [ ] Filters: colour swatches and size/volume chips from product variants (for clothes / cosmetics shops).
 - [x] Blog: reading progress bar on articles (2026-12-02).

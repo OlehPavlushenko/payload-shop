@@ -19,6 +19,8 @@ function creds() {
 }
 
 export const isTestMerchant = () => creds().test
+/** The merchant login and secret (the refund call signs with them, lib/checkout/refund.server). */
+export const wfpCreds = () => creds()
 
 const hmac = (secret: string, parts: (string | number)[]) =>
   createHmac('md5', secret).update(parts.join(';')).digest('hex')

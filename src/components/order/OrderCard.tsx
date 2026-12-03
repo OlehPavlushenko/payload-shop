@@ -23,6 +23,7 @@ export const STAGE_TONE: Record<string, string> = {
   shipped: 'bg-violet-100 text-violet-900',
   completed: 'bg-primary/15 text-primary',
   cancelled: 'bg-destructive/10 text-destructive',
+  partiallyRefunded: 'bg-amber-500/10 text-amber-700',
   refunded: 'bg-destructive/10 text-destructive',
 }
 

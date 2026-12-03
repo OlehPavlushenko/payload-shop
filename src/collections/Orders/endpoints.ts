@@ -5,6 +5,10 @@
 //        stage { status }            new → confirmed → shipped → completed (or back)
 //        paid                        payment received (cash, transfer)
 //        cancel { reason, comment? } cancelled; the goods go back to stock; the comment into the manager's note
+//                                    (paid by card, or already partly refunded: refused — «Повернення коштів» first)
+//        refundPlan { all? | lines }  the refund's sums computed here (lib/checkout/refund.server), nothing changes
+//        refund { all? | lines, reason, restock, method?, comment? }  the refund: WayForPay or by hand, the return
+//                                    receipt, certificate and bonus parts back, stock, the order's refunds log
 //        note { note }               «Нотатка менеджера» saved from the panel
 //        quote { weight, seats, cod }   Nova Poshta's price for the parcel
 //        waybill { weight, seats, cod } the ТТН made at Nova Poshta → the order is «shipped»
@@ -37,6 +41,7 @@ import type { Order } from '@/payload-types'
 import { orderShipped } from '@/lib/emails.server'
 import { checkboxConfigured, issueReceipt } from '@/lib/checkbox.server'
 import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
+import { executeRefund, planRefund } from '@/lib/checkout/refund.server'
 
 const isAdmin = (req: PayloadRequest) => !!req.user && checkRole(['admin'], req.user as never)
 const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
@@ -128,8 +133,32 @@ const managePost: Endpoint = {
           return Response.json({ ok: true, order: await update({ managerNote: String(b.note ?? '').slice(0, 2000) }) })
         case 'paid':
           return Response.json({ ok: true, order: await update({ paymentStatus: 'paid' }) })
+        case 'refundPlan': {
+          const plan = planRefund(order, { all: !!b.all, lines: Array.isArray(b.lines) ? (b.lines as { index: number; quantity: number }[]) : [] })
+          if ('error' in plan) return fail(plan.error)
+          return Response.json({ ok: true, plan })
+        }
+        case 'refund': {
+          const user = req.user as { email?: string; name?: string } | null
+          const r = await executeRefund(req.payload, order, {
+            all: !!b.all,
+            lines: Array.isArray(b.lines) ? (b.lines as { index: number; quantity: number }[]) : [],
+            reason: typeof b.reason === 'string' ? b.reason : undefined,
+            restock: !!b.restock,
+            method: typeof b.method === 'string' ? b.method : undefined,
+            comment: typeof b.comment === 'string' ? b.comment : '',
+            by: user?.name || user?.email || '',
+          })
+          if (!r.ok) return fail(r.message, 409)
+          return Response.json({ ok: true, order: r.order, refund: r.refund })
+        }
         case 'cancel': {
           if (order.status === 'cancelled') return fail('Замовлення вже скасоване')
+          // Money taken by card, or partly refunded already: the refund keeps the record and the receipt straight
+          if ((order.refunds?.length ?? 0) > 0) return fail('По замовленню вже є повернення — решту оформіть через «Повернення коштів».', 409)
+          if (order.paymentStatus === 'paid' && order.payment?.type === 'card') {
+            return fail('Замовлення оплачене карткою: спочатку оформіть «Повернення коштів».', 409)
+          }
           // The goods back to stock
           for (const l of (order.lines ?? []) as OrderLine[]) {
             const collection = l.variant ? 'variants' : 'products'
@@ -336,6 +365,6 @@ const exportCsv: Endpoint = {
   },
 }
 
-const PAY_STATUS: Record<string, string> = { paid: 'Оплачено', pending: 'Очікує оплати', failed: 'Не пройшла', cod: 'При отриманні', refunded: 'Гроші повернуто' }
+const PAY_STATUS: Record<string, string> = { paid: 'Оплачено', pending: 'Очікує оплати', failed: 'Не пройшла', cod: 'При отриманні', partiallyRefunded: 'Частково повернуто', refunded: 'Гроші повернуто' }
 
 export const orderEndpoints: Endpoint[] = [exportCsv, bulk, labels, manageGet, managePost, label]

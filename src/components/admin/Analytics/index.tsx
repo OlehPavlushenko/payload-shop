@@ -22,6 +22,7 @@ import type { Media } from '@/payload-types'
 import { KpiPanel, ProductsTable, type Kpi, type ProductRow } from './Interactive'
 import '../OrdersList/index.scss'
 import './index.scss'
+import { refundedSum } from '@/lib/checkout/refund.server'
 
 const PERIODS = [
   { key: '7', label: '7 днів', days: 7 },
@@ -60,7 +61,7 @@ export async function Analytics({ initPageResult, params, searchParams }: AdminV
       pagination: false,
       depth: 0,
       overrideAccess: true,
-      select: { lines: true, amount: true, paymentStatus: true, status: true, createdAt: true, source: true },
+      select: { lines: true, amount: true, paymentStatus: true, status: true, createdAt: true, source: true, refunds: true },
     }),
   ])
   const orderDay = (o: { createdAt: string }) => kyivDay(new Date(o.createdAt))
@@ -77,7 +78,7 @@ export async function Analytics({ initPageResult, params, searchParams }: AdminV
     const cnt = new Map<string, number>()
     for (const o of list) {
       const d = orderDay(o)
-      rev.set(d, (rev.get(d) ?? 0) + (o.amount ?? 0) / 100)
+      rev.set(d, (rev.get(d) ?? 0) + ((o.amount ?? 0) - refundedSum(o)) / 100)
       cnt.set(d, (cnt.get(d) ?? 0) + 1)
     }
     const revenue = ds.map((d) => rev.get(d) ?? 0)
@@ -149,7 +150,7 @@ export async function Analytics({ initPageResult, params, searchParams }: AdminV
     const k = o.source?.channel ?? 'direct'
     const c = chMap.get(k) ?? { key: k, n: 0, sum: 0 }
     c.n++
-    c.sum += o.amount ?? 0
+    c.sum += (o.amount ?? 0) - refundedSum(o)
     chMap.set(k, c)
   }
   const channels = [...chMap.values()].sort((a, b) => b.sum - a.sum)

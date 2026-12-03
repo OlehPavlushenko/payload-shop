@@ -133,6 +133,7 @@ export const ORDER_STAGES = [
   { value: 'confirmed', label: 'Підтверджене', hint: 'Зібрати й створити ТТН' },
   { value: 'shipped', label: 'Відправлене', hint: 'Їде до покупця' },
   { value: 'completed', label: 'Отримане', hint: 'Покупець забрав' },
+  { value: 'partiallyRefunded', label: 'Частково повернене', hint: 'Частину коштів повернули' },
   { value: 'cancelled', label: 'Скасоване', hint: '' },
   { value: 'refunded', label: 'Повернене', hint: '' },
 ] as const

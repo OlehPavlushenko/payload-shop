@@ -16,6 +16,7 @@ export const PAY_LABEL: Record<string, string> = {
   pending: 'Очікує оплати',
   failed: 'Оплата не пройшла',
   cod: 'При отриманні',
+  partiallyRefunded: 'Частково повернуто',
   refunded: 'Гроші повернуто',
 }
 

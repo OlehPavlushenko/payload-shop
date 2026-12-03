@@ -26,6 +26,7 @@ export const PAYMENT_STATUSES = [
   { value: 'paid', label: 'Оплачено' },
   { value: 'failed', label: 'Оплата не пройшла' },
   { value: 'cod', label: 'При отриманні' },
+  { value: 'partiallyRefunded', label: 'Частково повернуто' },
   { value: 'refunded', label: 'Гроші повернуто' },
 ]
 
@@ -232,6 +233,77 @@ const deliveryTab: Tab = {
             { name: 'giftCard', type: 'number', label: 'Оплачено сертифікатом', admin: { width: '25%' } },
           ],
         },
+      ],
+    },
+    // «Повернення коштів» (lib/checkout/refund.server): each refund with its lines, parts, how and the return receipt
+    {
+      name: 'refunds',
+      type: 'array',
+      label: 'Повернення коштів',
+      labels: { singular: 'Повернення', plural: 'Повернення' },
+      admin: { readOnly: true, initCollapsed: true, condition: (data) => (data?.refunds?.length ?? 0) > 0 },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'at', type: 'date', label: 'Коли', admin: { width: '25%', date: { pickerAppearance: 'dayAndTime' } } },
+            { name: 'by', type: 'text', label: 'Хто', admin: { width: '25%' } },
+            {
+              name: 'reason',
+              type: 'select',
+              label: 'Причина',
+              options: [
+                { value: 'return', label: 'Повернув товар' },
+                { value: 'defect', label: 'Брак / пошкодження' },
+                { value: 'wrong', label: 'Не той товар' },
+                { value: 'cancel', label: 'Скасування після оплати' },
+                { value: 'other', label: 'Інше' },
+              ],
+              admin: { width: '25%' },
+            },
+            {
+              name: 'method',
+              type: 'select',
+              label: 'Як повернули гроші',
+              options: [
+                { value: 'card', label: 'На картку (WayForPay)' },
+                { value: 'transfer', label: 'Переказ на картку' },
+                { value: 'cash', label: 'Готівкою' },
+                { value: 'other', label: 'Інше' },
+                { value: 'none', label: 'Без грошей (сертифікат / бонуси)' },
+              ],
+              admin: { width: '25%' },
+            },
+          ],
+        },
+        { name: 'lines', type: 'json', label: 'Товари' },
+        {
+          type: 'row',
+          fields: [
+            { name: 'goods', type: 'number', label: 'Разом, коп.', admin: { width: '20%' } },
+            { name: 'money', type: 'number', label: 'Гроші, коп.', admin: { width: '20%' } },
+            { name: 'gift', type: 'number', label: 'На сертифікат, коп.', admin: { width: '20%' } },
+            { name: 'bonus', type: 'number', label: 'Бонусами, коп.', admin: { width: '20%' } },
+            { name: 'bonusVoid', type: 'number', label: 'Нараховані бонуси знято, коп.', admin: { width: '20%' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'wfpStatus', type: 'text', label: 'Відповідь WayForPay', admin: { width: '50%' } },
+            { name: 'restocked', type: 'checkbox', label: 'Товар на склад', admin: { width: '50%' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'receiptId', type: 'text', label: 'Чек повернення (id)', admin: { width: '34%' } },
+            { name: 'receiptFiscalCode', type: 'text', label: 'Фіскальний номер', admin: { width: '33%' } },
+            { name: 'receiptUrl', type: 'text', label: 'Посилання на чек', admin: { width: '33%' } },
+          ],
+        },
+        { name: 'receiptError', type: 'text', label: 'Помилка чека' },
+        { name: 'comment', type: 'textarea', label: 'Коментар' },
       ],
     },
     {

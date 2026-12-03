@@ -129,6 +129,17 @@ function changes(prev: Order, o: Order) {
   const out: string[] = []
   const ttn = o.delivery?.waybill
   if (o.status === 'cancelled' && prev.status !== 'cancelled') return ['❌ Замовлення скасовано. Якщо це помилка — напишіть нам.']
+  // A refund (lib/checkout/refund.server): how much and how
+  const refunds = o.refunds ?? []
+  if (refunds.length > (prev.refunds?.length ?? 0)) {
+    const r = refunds[refunds.length - 1]
+    const back = [
+      (r.money ?? 0) > 0 ? `${esc(formatUAH(r.money ?? 0))}${r.method === 'card' ? ' на картку' : ''}` : '',
+      (r.gift ?? 0) > 0 ? `${esc(formatUAH(r.gift ?? 0))} на сертифікат` : '',
+      (r.bonus ?? 0) > 0 ? `${Math.round((r.bonus ?? 0) / 100)} бонусів` : '',
+    ].filter(Boolean)
+    out.push(`💸 Повернули кошти: <b>${back.join(' + ') || '—'}</b>.`)
+  }
   if (o.paymentStatus === 'paid' && prev.paymentStatus !== 'paid') out.push(`💳 Оплату отримали: <b>${esc(formatUAH(o.amount ?? 0))}</b>.`)
   if (o.status === 'confirmed' && prev.status === 'processing') out.push('✅ Замовлення підтверджене — збираємо посилку.')
   if (ttn && ttn !== prev.delivery?.waybill) {

@@ -13,6 +13,7 @@ const labels: Record<NonNullable<StatusOptions>, string> = {
   shipped: 'Відправлене',
   completed: 'Отримане',
   cancelled: 'Скасоване',
+  partiallyRefunded: 'Частково повернене',
   refunded: 'Повернене',
 }
 

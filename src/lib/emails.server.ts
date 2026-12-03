@@ -4,7 +4,8 @@
 //   transfer), a button to the order page; sent when the order is made (a card order: once it is paid);
 // - orderShipped: to the buyer — «Замовлення №… відправлено» with the ТТН and a tracking link;
 // - managerNewOrder: to the managers' addresses (CheckoutSettings notify.emails);
-// - giftCardLetter: to a certificate's recipient — the code, the sum, until when, the buyer's wishes.
+// - giftCardLetter: to a certificate's recipient — the code, the sum, until when, the buyer's wishes;
+// - orderRefunded: to the buyer — «Ми повернули кошти»: what, how much and how (card, certificate, bonuses).
 // Inline-styled HTML tables (email clients ignore stylesheets), the shop's green, Ukrainian. Never throws.
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -184,4 +185,36 @@ export async function giftCardLetter(payload: Payload, card: GiftCard, order: Or
       button(`${siteUrl()}/shop`, 'Обрати подарунок'),
   )
   return send(payload, card.recipientEmail, `Вам подарунковий сертифікат ${s.name}`, html)
+}
+
+/** «Ми повернули кошти» to the buyer after a refund (lib/checkout/refund.server). */
+export async function orderRefunded(
+  payload: Payload,
+  order: Order,
+  r: { lines?: unknown; money?: number | null; gift?: number | null; bonus?: number | null; method?: string | null; receiptUrl?: string | null },
+) {
+  if (!order.customerEmail) return
+  const s = await shop(payload)
+  const lines = (Array.isArray(r.lines) ? r.lines : []) as { title: string; quantity: number }[]
+  const how: Record<string, string> = {
+    card: 'на картку, якою ви платили (зазвичай до 3 банківських днів)',
+    transfer: 'переказом на картку',
+    cash: 'готівкою',
+    other: '',
+    none: '',
+  }
+  const parts = [
+    (r.money ?? 0) > 0 ? `<b>${esc(formatUAH(r.money ?? 0))}</b> ${esc(how[r.method ?? ''] ?? '')}` : '',
+    (r.gift ?? 0) > 0 ? `<b>${esc(formatUAH(r.gift ?? 0))}</b> — назад на подарунковий сертифікат ${esc(order.totals?.giftCardCode ?? '')}` : '',
+    (r.bonus ?? 0) > 0 ? `<b>${Math.round((r.bonus ?? 0) / 100)} бонусів</b> — назад на ваш бонусний рахунок` : '',
+  ].filter(Boolean)
+  const html = layout(
+    s,
+    `Ми повернули кошти за замовлення №${order.orderNumber}`,
+    (lines.length ? p(`Повернення: ${lines.map((l) => `${esc(l.title)} × ${l.quantity}`).join(', ')}.`) : '') +
+      parts.map((x) => p(x)).join('') +
+      (r.receiptUrl ? button(r.receiptUrl, 'Чек повернення') : '') +
+      p('Якщо щось не так — просто відповідайте на цей лист.', true),
+  )
+  await send(payload, order.customerEmail, `Повернення коштів за замовлення №${order.orderNumber} — ${s.name}`, html)
 }

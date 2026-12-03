@@ -19,6 +19,7 @@ import { recoveryCount } from '@/lib/checkout/drafts.server'
 
 import { SetupChecklist } from './SetupChecklist'
 import './index.scss'
+import { refundedSum } from '@/lib/checkout/refund.server'
 
 const PERIODS = [
   { key: '1', label: 'Сьогодні', days: 1 },
@@ -57,7 +58,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
       pagination: false,
       depth: 0,
       overrideAccess: true,
-      select: { amount: true, status: true, paymentStatus: true, payment: true, delivery: true, lines: true, source: true, createdAt: true },
+      select: { amount: true, status: true, paymentStatus: true, payment: true, delivery: true, lines: true, source: true, createdAt: true, refunds: true },
     }),
     Promise.all([
       payload.count({ collection: 'orders', overrideAccess: true, where: { status: { equals: 'processing' } } }),
@@ -91,7 +92,9 @@ export async function Dashboard({ payload, searchParams }: Props) {
   const live = (o: Pick<Order, 'status'>) => o.status !== 'cancelled' && o.status !== 'refunded'
   const inCur = docs.filter((o) => new Date(o.createdAt) >= from && live(o))
   const inPrev = docs.filter((o) => new Date(o.createdAt) < from && live(o))
-  const sum = (list: typeof docs) => list.reduce((s, o) => s + (o.amount ?? 0), 0)
+  // What the shop kept: the paid sum minus refunded money (lib/checkout/refund.server)
+  const net = (o: (typeof docs)[number]) => (o.amount ?? 0) - refundedSum(o)
+  const sum = (list: typeof docs) => list.reduce((s, o) => s + net(o), 0)
   const revenue = sum(inCur)
   const prevRevenue = sum(inPrev)
   const avg = inCur.length ? revenue / inCur.length : 0
@@ -104,7 +107,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
     const m = new Map<string, number>()
     for (const o of list) {
       const k = dayKey(new Date(new Date(o.createdAt).getTime() + shift))
-      m.set(k, (m.get(k) ?? 0) + (o.amount ?? 0))
+      m.set(k, (m.get(k) ?? 0) + net(o))
     }
     return days.map((d) => m.get(d) ?? 0)
   }
@@ -134,7 +137,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
     const k = o.source?.channel ?? 'direct'
     const c = channels.get(k) ?? { key: k, n: 0, sum: 0 }
     c.n++
-    c.sum += o.amount ?? 0
+    c.sum += net(o)
     channels.set(k, c)
   }
   const channelList = [...channels.values()].sort((a, b) => b.sum - a.sum)

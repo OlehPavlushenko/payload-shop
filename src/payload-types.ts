@@ -10,7 +10,8 @@
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "OrderStatus".
  */
-export type OrderStatus = ('processing' | 'confirmed' | 'shipped' | 'completed' | 'cancelled' | 'refunded') | null;
+export type OrderStatus =
+  ('processing' | 'confirmed' | 'shipped' | 'completed' | 'partiallyRefunded' | 'cancelled' | 'refunded') | null;
 /**
  * Supported timezones in IANA format.
  *
@@ -285,6 +286,36 @@ export interface Order {
     giftCardCode?: string | null;
     giftCard?: number | null;
   };
+  refunds?:
+    | {
+        at?: string | null;
+        by?: string | null;
+        reason?: ('return' | 'defect' | 'wrong' | 'cancel' | 'other') | null;
+        method?: ('card' | 'transfer' | 'cash' | 'other' | 'none') | null;
+        lines?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        goods?: number | null;
+        money?: number | null;
+        gift?: number | null;
+        bonus?: number | null;
+        bonusVoid?: number | null;
+        wfpStatus?: string | null;
+        restocked?: boolean | null;
+        receiptId?: string | null;
+        receiptFiscalCode?: string | null;
+        receiptUrl?: string | null;
+        receiptError?: string | null;
+        comment?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Останній візит із мітками (UTM, реклама, інший сайт) за 30 днів до замовлення.
    */
@@ -396,7 +427,7 @@ export interface Order {
       | boolean
       | null;
   };
-  paymentStatus?: ('pending' | 'paid' | 'failed' | 'cod' | 'refunded') | null;
+  paymentStatus?: ('pending' | 'paid' | 'failed' | 'cod' | 'partiallyRefunded' | 'refunded') | null;
   accessToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2691,6 +2722,28 @@ export interface OrdersSelect<T extends boolean = true> {
         bonusEarned?: T;
         giftCardCode?: T;
         giftCard?: T;
+      };
+  refunds?:
+    | T
+    | {
+        at?: T;
+        by?: T;
+        reason?: T;
+        method?: T;
+        lines?: T;
+        goods?: T;
+        money?: T;
+        gift?: T;
+        bonus?: T;
+        bonusVoid?: T;
+        wfpStatus?: T;
+        restocked?: T;
+        receiptId?: T;
+        receiptFiscalCode?: T;
+        receiptUrl?: T;
+        receiptError?: T;
+        comment?: T;
+        id?: T;
       };
   source?:
     | T
