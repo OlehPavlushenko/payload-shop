@@ -19,10 +19,13 @@ import { DesktopNav } from './DesktopNav'
 import { Marquee } from './Marquee'
 import { MobileMenu } from './MobileMenu'
 import { StickyHeader } from './StickyHeader'
+import type { MenuThumb } from '@/lib/menuThumbs.server'
 
 type Props = {
   header: Header
   siteName: string
+  /** Mega menu pictures by link path (lib/menuThumbs.server); empty when «Широке меню з фото» is off. */
+  thumbs?: Record<string, MenuThumb>
 }
 
 function Logo({ logo, siteName }: { logo: Header['logo']; siteName: string }) {
@@ -42,7 +45,7 @@ function Logo({ logo, siteName }: { logo: Header['logo']; siteName: string }) {
   return <span className="font-heading text-2xl font-bold text-heading">{siteName}</span>
 }
 
-export function HeaderClient({ header, siteName }: Props) {
+export function HeaderClient({ header, siteName, thumbs = {} }: Props) {
   const menu = header.navItems ?? []
   const terms = (header.searchTerms ?? []).map((t) => t.term)
 
@@ -56,7 +59,7 @@ export function HeaderClient({ header, siteName }: Props) {
             <div className="flex items-center gap-2">
               <div className="md:hidden">
                 <Suspense fallback={<div className="size-11" />}>
-                  <MobileMenu menu={menu} />
+                  <MobileMenu menu={menu} thumbs={thumbs} />
                 </Suspense>
               </div>
               <Link
@@ -95,7 +98,7 @@ export function HeaderClient({ header, siteName }: Props) {
           </div>
 
           <Suspense fallback={<div className="hidden h-12 border-y md:block" />}>
-            <DesktopNav items={menu} />
+            <DesktopNav items={menu} mega={header.megaPhotos !== false} thumbs={thumbs} />
           </Suspense>
         </div>
       </StickyHeader>

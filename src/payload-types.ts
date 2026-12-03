@@ -4292,9 +4292,26 @@ export interface Header {
               id?: string | null;
             }[]
           | null;
+        /**
+         * Картинка з підписом праворуч у широкому меню цього пункту, напр. «Хіт тижня».
+         */
+        promo?:
+          | {
+              image: number | Media;
+              eyebrow?: string | null;
+              title: string;
+              url: string;
+              buttonLabel?: string | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Випадаюче меню на компʼютері — широка панель з фото підкатегорій (беруться з картинки категорії або першого товару; у брендів — лого) і промо-плиткою. Вимкніть, щоб був простий список.
+   */
+  megaPhotos?: boolean | null;
   /**
    * Переваги магазину під меню. Можна виділити слова: **жирним**.
    */
@@ -4791,8 +4808,19 @@ export interface HeaderSelect<T extends boolean = true> {
                   };
               id?: T;
             };
+        promo?:
+          | T
+          | {
+              image?: T;
+              eyebrow?: T;
+              title?: T;
+              url?: T;
+              buttonLabel?: T;
+              id?: T;
+            };
         id?: T;
       };
+  megaPhotos?: T;
   marquee?:
     | T
     | {

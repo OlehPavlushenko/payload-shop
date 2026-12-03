@@ -4,7 +4,7 @@
 // creams, powders, liquids, pastes…) where a product has none. Demo reviews are marked by the e-mail domain
 // demo.local and replaced on every run; `pnpm clean:test` doesn't touch them. Payload Local API.
 import config from '@payload-config'
-import { seedArticleProducts, seedBeforeAfter } from './lib/demo-content'
+import { seedArticleProducts, seedBeforeAfter, seedFooterGiftCards, seedMegaMenu } from './lib/demo-content'
 import { getPayload } from 'payload'
 
 import { seedReviewPhotos } from './lib/demo-review-photos'
@@ -265,12 +265,14 @@ const STORIES = [
 // «Ще ідеї» content: before / after, products in articles, mega menu photos (scripts/lib/demo-content)
 payload.logger.info(`demo before/after: ${await seedBeforeAfter(payload, ctx)}`)
 payload.logger.info(`demo products in articles: ${await seedArticleProducts(payload, ctx)}`)
+payload.logger.info(`demo mega menu: ${await seedMegaMenu(payload, ctx)}`)
+payload.logger.info(`footer gift cards link: ${await seedFooterGiftCards(payload, ctx)}`)
 
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
-    body: JSON.stringify({ paths: ['/', '/quiz', '/bundle/detox'], tags: ['global_quiz', 'global_bundles'] }),
+    body: JSON.stringify({ paths: ['/', '/quiz', '/bundle/detox'], tags: ['global_quiz', 'global_bundles', 'global_header', 'global_footer', 'menu-thumbs'] }),
   })
 } catch {
   // server not running

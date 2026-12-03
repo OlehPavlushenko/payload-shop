@@ -1,4 +1,5 @@
-// Mobile menu: slide-out sheet with the Header global menu (items with children open as an accordion)
+// Mobile menu: slide-out sheet with the Header global menu (items with children open as an accordion, sub-links
+// with small pictures when the mega menu's photos are on — ./MenuThumb)
 // and account links (login/register, or orders/addresses/settings/logout). Uses ui/sheet and the Auth provider.
 'use client'
 
@@ -17,15 +18,21 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import type { MenuThumb } from '@/lib/menuThumbs.server'
 import type { Header } from '@/payload-types'
 import { useAuth } from '@/providers/Auth'
 import { cn } from '@/utilities/cn'
 
+import { Thumb } from './MenuThumb'
+
 interface Props {
   menu: Header['navItems']
+  /** Pictures for the dropdown links (lib/menuThumbs.server); none when «Широке меню з фото» is off. */
+  thumbs?: Record<string, MenuThumb>
 }
 
-export function MobileMenu({ menu }: Props) {
+export function MobileMenu({ menu, thumbs = {} }: Props) {
+  const hasThumbs = Object.keys(thumbs).length > 0
   const { user } = useAuth()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -94,16 +101,34 @@ export function MobileMenu({ menu }: Props) {
                         Усе в розділі «{item.link.label}»
                       </Link>
                     </li>
-                    {children.map((child, j) => (
-                      <li key={child.id ?? j}>
-                        <Link
-                          className="flex min-h-10 items-center pl-3 text-sm text-foreground"
-                          href={cmsLinkHref(child.link) || '#'}
-                        >
-                          {child.link.label}
+                    {children.map((child, j) => {
+                      const childHref = cmsLinkHref(child.link) || '#'
+                      const thumb = thumbs[childHref.split('?')[0]]
+                      return (
+                        <li key={child.id ?? j}>
+                          <Link className="flex min-h-11 items-center gap-3 pl-3 text-sm text-foreground" href={childHref}>
+                            {hasThumbs && <Thumb size={32} thumb={thumb} />}
+                            {child.link.label}
+                          </Link>
+                        </li>
+                      )
+                    })}
+                    {/* The item's promo tile (Header global) as the last row */}
+                    {item.promo?.[0] && (
+                      <li>
+                        <Link className="flex min-h-11 items-center gap-3 pl-3 text-sm text-heading" href={item.promo[0].url || '#'}>
+                          <Thumb
+                            size={32}
+                            thumb={
+                              typeof item.promo[0].image === 'object' && item.promo[0].image?.url ? { src: item.promo[0].image.url, contain: false } : undefined
+                            }
+                          />
+                          <span>
+                            <span className="font-semibold text-primary">{item.promo[0].eyebrow || 'Хіт'}:</span> {item.promo[0].title}
+                          </span>
                         </Link>
                       </li>
-                    ))}
+                    )}
                     <li className="h-2" />
                   </ul>
                 </div>

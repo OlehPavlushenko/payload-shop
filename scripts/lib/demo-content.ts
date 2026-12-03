@@ -3,6 +3,9 @@
 //   picture (labelled as the manufacturer's material, not a buyer's before / after);
 // - «Товари» inside three blog articles (blocks/ArticleProducts): protein shakes as two cards, superfoods as three,
 //   the antiparasitic programme as one wide row;
+// - mega menu promo tiles (Header global): a week's hit in «Здоровʼя» and «Для дому», «Подарункові сертифікати»
+//   (/gift-card) in «Краса» (only items with a dropdown show them); «Широке меню з фото» on;
+// - «Подарункові сертифікати» in the footer's «Буде цікаво» column;
 // Each step replaces what it placed before. Payload Local API.
 import type { Payload, RequestContext } from 'payload'
 
@@ -73,4 +76,50 @@ export async function seedArticleProducts(payload: Payload, ctx: Ctx) {
     placed++
   }
   return `${placed} articles`
+}
+
+// Mega menu promo tiles by menu item label: the product whose photo and page the tile shows, or a plain link
+const MENU_PROMOS: { item: string; eyebrow: string; title: string; product: string; url?: string; button: string }[] = [
+  { item: 'Здоров’я', eyebrow: 'Хіт тижня', title: 'Express Detox Box — мʼякий детокс за 7 днів', product: 'Express Detox Box', button: 'Дивитися' },
+  { item: 'Краса', eyebrow: 'Подарунок', title: 'Подарунковий сертифікат на будь-яку суму', product: 'Start Box Beauty Complex', url: '/gift-card', button: 'Обрати суму' },
+  { item: 'Для дому', eyebrow: 'Хіт тижня', title: 'Старі плями — геть, без хлору', product: 'Еко-плямовивідник спрей для старих плям', button: 'Дивитися' },
+]
+
+/** Mega menu promo tiles (replaced on every run) and «Широке меню з фото» on. */
+export async function seedMegaMenu(payload: Payload, ctx: Ctx) {
+  const header = await payload.findGlobal({ slug: 'header', depth: 0, overrideAccess: true })
+  let placed = 0
+  const navItems = []
+  for (const item of header.navItems ?? []) {
+    const cfg = MENU_PROMOS.find((m) => m.item === item.link?.label)
+    let promo: unknown[] = []
+    if (cfg) {
+      const p = await productByTitle(payload, cfg.product)
+      const image = mediaIdOf(p?.gallery?.[0]?.image)
+      if (p && image) {
+        promo = [{ image, eyebrow: cfg.eyebrow, title: cfg.title, url: cfg.url ?? `/products/${p.slug}`, buttonLabel: cfg.button }]
+        placed++
+      }
+    }
+    navItems.push({ ...item, promo })
+  }
+  await payload.updateGlobal({ slug: 'header', data: { navItems, megaPhotos: true } as never, overrideAccess: true, context: ctx })
+  return `${placed} promo tiles`
+}
+
+/** «Подарункові сертифікати» (/gift-card) in the footer's «Буде цікаво» column (or the first one), once. */
+export async function seedFooterGiftCards(payload: Payload, ctx: Ctx) {
+  const footer = await payload.findGlobal({ slug: 'footer', depth: 0, overrideAccess: true })
+  const columns = footer.columns ?? []
+  if (!columns.length) return 'no footer columns'
+  if (columns.some((c) => (c.links ?? []).some((l) => l.link?.url === '/gift-card'))) return 'already there'
+  const at = Math.max(0, columns.findIndex((c) => /цікав/i.test(c.heading ?? '')))
+  const col = columns[at]
+  const links = [...(col.links ?? [])]
+  // After «Start Box» (the gift-like items), else at the end
+  const after = links.findIndex((l) => /start box|набор/i.test(l.link?.label ?? ''))
+  links.splice(after >= 0 ? after + 1 : links.length, 0, { link: { type: 'custom', url: '/gift-card', label: 'Подарункові сертифікати', newTab: false } } as never)
+  columns[at] = { ...col, links }
+  await payload.updateGlobal({ slug: 'footer', data: { columns } as never, overrideAccess: true, context: ctx })
+  return `added to «${col.heading}»`
 }

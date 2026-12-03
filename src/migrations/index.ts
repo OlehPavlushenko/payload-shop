@@ -6,6 +6,8 @@ import * as migration_20261203_084528_quiz from './20261203_084528_quiz';
 import * as migration_20261203_085426_product_watches_isnew from './20261203_085426_product_watches_isnew';
 import * as migration_20261203_091645_before_after_block from './20261203_091645_before_after_block';
 import * as migration_20261203_093607_review_photos_social_proof from './20261203_093607_review_photos_social_proof';
+import * as migration_20261203_094657_mega_menu from './20261203_094657_mega_menu';
+import * as migration_20261203_095337_refunds from './20261203_095337_refunds';
 
 export const migrations = [
   {
@@ -46,6 +48,16 @@ export const migrations = [
   {
     up: migration_20261203_093607_review_photos_social_proof.up,
     down: migration_20261203_093607_review_photos_social_proof.down,
-    name: '20261203_093607_review_photos_social_proof'
+    name: '20261203_093607_review_photos_social_proof',
+  },
+  {
+    up: migration_20261203_094657_mega_menu.up,
+    down: migration_20261203_094657_mega_menu.down,
+    name: '20261203_094657_mega_menu',
+  },
+  {
+    up: migration_20261203_095337_refunds.up,
+    down: migration_20261203_095337_refunds.down,
+    name: '20261203_095337_refunds'
   },
 ];

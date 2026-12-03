@@ -1,4 +1,5 @@
-// Header global: announcement bar messages, the main menu (items with optional dropdown links),
+// Header global: announcement bar messages, the main menu (items with optional dropdown links, an optional promo
+// tile per item and «Широке меню з фото» for the desktop mega menu),
 // the running line of benefits under the menu, and popular search terms. Admin-only edits; the storefront
 // cache is dropped on save (revalidateGlobal). Text fields accept **bold** for emphasis.
 import type { GlobalConfig } from 'payload'
@@ -51,8 +52,44 @@ export const Header: GlobalConfig = {
           fields: [link({ appearances: false })],
           maxRows: 12,
         },
+        // A promo tile on the right of this item's wide menu («Хіт тижня»); kept in its own small table
+        {
+          name: 'promo',
+          type: 'array',
+          label: 'Промо-плитка у меню (необовʼязково)',
+          labels: { singular: 'промо-плитку', plural: 'Промо-плитка' },
+          maxRows: 1,
+          admin: { description: 'Картинка з підписом праворуч у широкому меню цього пункту, напр. «Хіт тижня».' },
+          fields: [
+            { name: 'image', type: 'upload', label: 'Картинка', relationTo: 'media', required: true },
+            {
+              type: 'row',
+              fields: [
+                { name: 'eyebrow', type: 'text', label: 'Над заголовком', defaultValue: 'Хіт тижня', admin: { width: '34%' } },
+                { name: 'title', type: 'text', label: 'Заголовок', required: true, admin: { width: '66%' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'url', type: 'text', label: 'Посилання', required: true, admin: { width: '60%', placeholder: '/products/…' } },
+                { name: 'buttonLabel', type: 'text', label: 'Кнопка', defaultValue: 'Дивитися', admin: { width: '40%' } },
+              ],
+            },
+          ],
+        },
       ],
       maxRows: 8,
+    },
+    {
+      name: 'megaPhotos',
+      type: 'checkbox',
+      label: 'Широке меню з фото',
+      defaultValue: true,
+      admin: {
+        description:
+          'Випадаюче меню на компʼютері — широка панель з фото підкатегорій (беруться з картинки категорії або першого товару; у брендів — лого) і промо-плиткою. Вимкніть, щоб був простий список.',
+      },
     },
     {
       name: 'marquee',
