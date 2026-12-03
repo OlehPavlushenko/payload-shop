@@ -51,7 +51,7 @@
   (Доставка · Оплата · Сповіщення · Чеки), a tidier category form.
 - [x] Account pages, login / register redesigned (2026-12-03).
 - [x] E-mail confirmation on sign-up; guest orders on a confirmed address join the cabinet (2026-12-03).
-- [ ] «Надіслати лист ще раз» for an unconfirmed account (Payload has no resend endpoint: a small route).
+- [x] «Надіслати лист ще раз» for an unconfirmed account (/next/auth/resend, 2026-12-03).
 - [x] «Converting circular structure to JSON» on the product form fixed by a plugin-seo patch (2026-12-03).
 
 ## How updates work (several clients, each on their own VPS)

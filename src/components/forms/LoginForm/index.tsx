@@ -1,6 +1,7 @@
 // Login form: e-mail and password (show / hide, «Забули пароль?» beside its label), logs in via the Auth provider
 // and follows the safe redirect (?redirect=, default /orders). Errors sit in reserved lines (the form never
-// moves); the button keeps its width while it works. react-hook-form.
+// moves); an account that hasn't confirmed its e-mail gets «Надіслати лист ще раз» (POST /next/auth/resend) in
+// the «Немає акаунта?» line. The button keeps its width while it works. react-hook-form.
 'use client'
 
 import Link from 'next/link'
@@ -26,6 +27,9 @@ export const LoginForm: React.FC = () => {
   const { login } = useAuth()
   const router = useRouter()
   const [error, setError] = useState<null | string>(null)
+  // An account that hasn't confirmed its e-mail: offer the letter again (POST /next/auth/resend)
+  const [unverified, setUnverified] = useState<string | null>(null)
+  const [resent, setResent] = useState(false)
 
   const {
     formState: { errors, isSubmitting },
@@ -40,11 +44,10 @@ export const LoginForm: React.FC = () => {
         await login(data)
         router.push(redirect.current)
       } catch (e) {
-        setError(
-          e instanceof Error && e.message === 'unverified'
-            ? 'Спершу підтвердіть пошту: ми надіслали лист із посиланням, коли ви реєструвалися.'
-            : 'Невірна пошта або пароль. Спробуйте ще раз.',
-        )
+        const unverified = e instanceof Error && e.message === 'unverified'
+        setUnverified(unverified ? data.email : null)
+        setResent(false)
+        setError(unverified ? 'Спершу підтвердіть пошту: ми надіслали лист із посиланням, коли ви реєструвалися.' : 'Невірна пошта або пароль. Спробуйте ще раз.')
       }
     },
     [login, router],
@@ -76,11 +79,34 @@ export const LoginForm: React.FC = () => {
         <span className={isSubmitting ? 'invisible' : undefined}>Увійти</span>
         {isSubmitting && <span className="absolute inset-0 grid place-items-center">Входимо…</span>}
       </Button>
+      {/* Same line, same height: «no account» or, for an unconfirmed account, the letter again */}
       <p className="mt-5 text-center text-sm text-muted-foreground">
-        Немає акаунта?{' '}
-        <Link className="font-medium text-primary underline-offset-4 hover:underline" href={`/create-account${allParams}`}>
-          Зареєструватися
-        </Link>
+        {unverified ? (
+          resent ? (
+            <>Лист надіслано ще раз на {unverified}. Перевірте «Спам», якщо не бачите.</>
+          ) : (
+            <>
+              Немає листа?{' '}
+              <button
+                className="font-medium text-primary underline-offset-4 hover:underline"
+                onClick={async () => {
+                  await fetch('/next/auth/resend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: unverified }) }).catch(() => {})
+                  setResent(true)
+                }}
+                type="button"
+              >
+                Надіслати лист ще раз
+              </button>
+            </>
+          )
+        ) : (
+          <>
+            Немає акаунта?{' '}
+            <Link className="font-medium text-primary underline-offset-4 hover:underline" href={`/create-account${allParams}`}>
+              Зареєструватися
+            </Link>
+          </>
+        )}
       </p>
     </form>
   )
