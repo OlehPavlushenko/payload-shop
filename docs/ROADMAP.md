@@ -54,6 +54,21 @@
 - [x] «Надіслати лист ще раз» for an unconfirmed account (/next/auth/resend, 2026-12-03).
 - [x] «Converting circular structure to JSON» on the product form fixed by a plugin-seo patch (2026-12-03).
 
+## Modules and themes (after the demo features, before the second client)
+
+- [ ] **Features as Payload plugins** in a pnpm workspace (`packages/*`), each one a folder with its collections,
+  endpoints, admin views and storefront components, switched on in `payload.config.ts` per client:
+  reviews, spin wheel + popup, recovery («Незавершені»), analytics, admin dashboard, Nova Poshta, WayForPay,
+  Checkbox receipts, buyer Telegram, quantity breaks, filters, shared content. A plugin brings its own migration.
+- [ ] **Theme layer**: the storefront reads design tokens (colours, fonts, radius, shadows, spacing) from a
+  «Тема» global instead of fixed values in globals.css; **presets** to start from — BioHarmony (paper + green),
+  Мінімал (white + black), Бʼюті (nude + rose), Техніка (dark + blue) — each still editable.
+- [ ] **Layout variants** per section, chosen in the admin: header (logo left / centred / with search), product
+  card (classic / overlay / compact), product page (gallery left / sticky / full-width), filters (column / row
+  on top), footer. Blocks of the home page already are this kind of building set.
+- [ ] One «core» repository + client repositories (or branches) that only hold config, presets and content —
+  so updates of the core reach every client (see «How updates work»).
+
 ## How updates work (several clients, each on their own VPS)
 
 - The shop is **our product in one git repository**. Payload, Next and plugins are **npm dependencies** pinned to
