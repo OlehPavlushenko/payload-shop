@@ -74,7 +74,10 @@ log(`products: stock back to 100 on ${low.length}`)
 const dir = path.resolve(process.cwd(), 'data/emails')
 let files = 0
 try {
-  for (const f of readdirSync(dir)) if (f.endsWith('.html')) (rmSync(path.join(dir, f)), files++)
+  for (const f of readdirSync(dir)) if (f.endsWith('.html')) {
+    rmSync(path.join(dir, f))
+    files++
+  }
 } catch {
   // no folder: nothing to remove
 }

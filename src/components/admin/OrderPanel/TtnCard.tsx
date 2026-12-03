@@ -102,7 +102,8 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
         ) : (
           <p className="op-note">
             Щоб створювати ТТН тут, оберіть відділення відправлення:{' '}
-            <a className="op-link" href="/admin/globals/checkout-settings">
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load on purpose: leaves the order's form for the settings global */}
+          <a className="op-link" href="/admin/globals/checkout-settings">
               Оформлення й доставка → Нова Пошта
             </a>
           </p>

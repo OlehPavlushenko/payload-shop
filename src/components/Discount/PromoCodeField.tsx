@@ -84,7 +84,6 @@ export function PromoCodeField({ state, notes = [], className }: Props) {
         <label className="flex-1">
           <span className="sr-only">Промокод</span>
           <input
-            // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
             autoCapitalize="characters"
             autoComplete="off"

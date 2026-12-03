@@ -4,7 +4,7 @@
 // No personal data, no cookies. Plain TypeScript, browser only.
 type Type = 'visit' | 'view' | 'wishlist' | 'cart' | 'checkout'
 
-let queue: { type: string; product?: number }[] = []
+const queue: { type: string; product?: number }[] = []
 let timer: number | null = null
 
 function seen(id: string) {

@@ -8,7 +8,6 @@ import { slugField } from 'payload'
 import {
   BlocksFeature,
   FixedToolbarFeature,
-  HeadingFeature,
   HorizontalRuleFeature,
   InlineToolbarFeature,
   lexicalEditor,

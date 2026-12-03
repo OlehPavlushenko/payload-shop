@@ -114,7 +114,6 @@ export function GiftCardField({ state, className }: { state: State; className?: 
         <label className="flex-1">
           <span className="sr-only">Код сертифіката</span>
           <input
-            // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
             autoCapitalize="characters"
             autoComplete="off"

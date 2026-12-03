@@ -15,7 +15,6 @@
 //   after them (FAQPage JSON-LD); a shop with no shared blocks yet shows the theme's questions on plain pages.
 // Uses the Payload Local API (published products only), blocks/RenderBlocks and components/layout/search.
 import configPromise from '@payload-config'
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getPayload, type Where } from 'payload'
 import React from 'react'

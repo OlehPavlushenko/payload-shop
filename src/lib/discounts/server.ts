@@ -14,7 +14,7 @@ import type { BundleClaim } from '@/lib/bundles'
 import { normalizeCode } from '@/lib/discount'
 import { tiersFor } from '@/lib/quantityBreaks'
 import { freeShippingKop } from '@/lib/shipping'
-import type { Category, Discount, Product, Variant } from '@/payload-types'
+import type { Discount, Product, Variant } from '@/payload-types'
 
 import { priceCart, type Benefit, type EngineDiscount, type EngineLine, type EngineResult, type Tier } from './engine'
 
@@ -227,7 +227,6 @@ export async function priceCartOnServer(
   const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
   const customer = input.customer ?? {}
   const strict = !!input.strict
-  const now = new Date().toISOString()
 
   // Automatic discounts that are on now
   const { docs: autos } = await payload.find({

@@ -29,9 +29,22 @@ export function rankProducts(products: QuizProduct[], answers: QuizAnswer[], cou
     let out_ = false
     const why = new Set<string>()
     for (const a of answers) {
-      for (const v of a.purposes ?? []) if (p.purpose.includes(v)) ((score += 3), why.add(label(PURPOSE_OPTIONS, v)))
-      if (p.form && (a.forms ?? []).includes(p.form)) ((score += 2), why.add(label(FORM_OPTIONS, p.form)))
-      for (const v of a.features ?? []) if (p.features.includes(v)) ((score += 1), why.add(label(FEATURE_OPTIONS, v)))
+      for (const v of a.purposes ?? []) {
+        if (p.purpose.includes(v)) {
+          score += 3
+          why.add(label(PURPOSE_OPTIONS, v))
+        }
+      }
+      if (p.form && (a.forms ?? []).includes(p.form)) {
+        score += 2
+        why.add(label(FORM_OPTIONS, p.form))
+      }
+      for (const v of a.features ?? []) {
+        if (p.features.includes(v)) {
+          score += 1
+          why.add(label(FEATURE_OPTIONS, v))
+        }
+      }
       if (a.maxPrice && p.price > a.maxPrice * 100) out_ = true
     }
     if (out_ || score === 0) continue

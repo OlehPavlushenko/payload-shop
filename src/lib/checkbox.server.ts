@@ -82,7 +82,6 @@ async function ensureShift() {
 export function receiptPayload(order: Order) {
   const lines = (order.lines ?? []) as OrderLine[]
   const gift = order.totals?.giftCard ?? 0
-  const total = (order.amount ?? 0) + gift
   const offs = receiptOffs(order)
   const goods = lines.map((l, i) => {
     const off = offs[i] ?? 0

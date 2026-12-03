@@ -10,7 +10,6 @@ import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
-import { pluralUk } from '@/lib/plural'
 
 import '../OrdersList/index.scss'
 import './index.scss'
