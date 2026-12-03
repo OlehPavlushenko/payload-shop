@@ -1,8 +1,10 @@
 // «Клієнти» in the admin (/admin/customers, a custom view): everyone who ordered, gathered from the orders by
 // phone — name, phone, email, city, how many orders and how much they bought (cancelled ones don't count), the
 // last order and the channel they first came from. Sorted by spend or by the last order; a search by name, phone
-// or email. A row opens that buyer's orders. Uses the Payload Local API, DefaultTemplate (the admin's frame),
-// lib/attribution, lib/plural; styles from ../OrdersList.
+// or email (one row with the tabs, like the orders list). On top four tiles: buyers, who came back (and the share),
+// the average order, the total. Each buyer with initials and «постійний» for repeat buyers; the name opens their
+// orders. Uses the Payload Local API, DefaultTemplate (the admin's frame), lib/attribution, lib/plural; styles
+// from ../OrdersList and ./index.scss.
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 import React from 'react'
@@ -11,6 +13,7 @@ import { CHANNELS, type Channel } from '@/lib/attribution'
 import { pluralUk } from '@/lib/plural'
 
 import '../OrdersList/index.scss'
+import './index.scss'
 
 type Buyer = {
   key: string
@@ -64,7 +67,19 @@ export async function Customers({ initPageResult, params, searchParams }: AdminV
   let list = [...map.values()]
   if (q) list = list.filter((b) => `${b.name} ${b.phone} ${b.phone.replace(/\D/g, '')} ${b.email}`.toLowerCase().includes(q))
   list.sort((a, b) => (sort === 'recent' ? b.last.localeCompare(a.last) : b.spent - a.spent))
-  const repeat = [...map.values()].filter((b) => b.orders > 1).length
+  const all = [...map.values()]
+  const repeat = all.filter((b) => b.orders > 1).length
+  const buyers = all.filter((b) => b.orders > 0).length
+  const totalSpent = all.reduce((s, b) => s + b.spent, 0)
+  const totalOrders = all.reduce((s, b) => s + b.orders, 0)
+  const initials = (name: string) =>
+    (name || '?')
+      .split(/\s+/)
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase()
+  const sortLink = (s: string) => `/admin/customers?sort=${s}${q ? `&q=${encodeURIComponent(q)}` : ''}`
 
   return (
     <DefaultTemplate
@@ -78,31 +93,56 @@ export async function Customers({ initPageResult, params, searchParams }: AdminV
       user={req.user ?? undefined}
       visibleEntities={visibleEntities}
     >
-      <div className="orders-list">
+      <div className="orders-list customers">
         <header className="orders-list__head">
-          <h1>Клієнти</h1>
-          <p>
-            {map.size} {pluralUk(map.size, ['покупець', 'покупці', 'покупців'])}, з них {repeat} купували більше одного разу. Зібрано з
-            замовлень за телефоном.
-          </p>
+          <h1>Покупці</h1>
+          <p>Усі, хто замовляв, зібрані із замовлень за телефоном. Натисніть імʼя, щоб побачити його замовлення.</p>
         </header>
 
-        <nav aria-label="Сортування" className="orders-list__tabs">
-          <a aria-current={sort === 'spent' ? 'page' : undefined} href={`/admin/customers?sort=spent${q ? `&q=${encodeURIComponent(q)}` : ''}`}>
-            Найбільше купили
-          </a>
-          <a aria-current={sort === 'recent' ? 'page' : undefined} href={`/admin/customers?sort=recent${q ? `&q=${encodeURIComponent(q)}` : ''}`}>
-            Нещодавні
-          </a>
-        </nav>
+        <div className="customers__kpis">
+          <div>
+            <span>Купили хоч раз</span>
+            <b>{buyers.toLocaleString('uk-UA')}</b>
+          </div>
+          <div>
+            <span>Повернулися ще раз</span>
+            <b>
+              {repeat} <small>{buyers ? Math.round((repeat / buyers) * 100) : 0}%</small>
+            </b>
+          </div>
+          <div>
+            <span>Середній чек</span>
+            <b>{uah(totalOrders ? totalSpent / totalOrders : 0)}</b>
+          </div>
+          <div>
+            <span>Купили разом</span>
+            <b>{uah(totalSpent)}</b>
+          </div>
+        </div>
 
-        <form action="/admin/customers" className="orders-list__search" method="get">
-          <input name="sort" type="hidden" value={sort} />
-          <input aria-label="Пошук" defaultValue={q} name="q" placeholder="Ім’я, телефон або email" type="search" />
-          <button className="op-btn" type="submit">
-            Знайти
-          </button>
-        </form>
+        <div className="orders-list__bar">
+          <nav aria-label="Сортування" className="orders-list__tabs">
+            <a aria-current={sort === 'spent' ? 'page' : undefined} href={sortLink('spent')}>
+              Найбільше купили
+            </a>
+            <a aria-current={sort === 'recent' ? 'page' : undefined} href={sortLink('recent')}>
+              Нещодавні
+            </a>
+          </nav>
+          <form action="/admin/customers" className="orders-list__search" method="get" role="search">
+            <input name="sort" type="hidden" value={sort} />
+            <svg aria-hidden fill="none" height="16" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="16">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input aria-label="Пошук" defaultValue={q} name="q" placeholder="Імʼя, телефон або email" type="search" />
+            {q && (
+              <a aria-label="Скинути пошук" className="orders-list__clear" href={`/admin/customers?sort=${sort}`}>
+                ×
+              </a>
+            )}
+          </form>
+        </div>
 
         <div className="orders-list__card">
           <div className="orders-list__scroll">
@@ -121,13 +161,23 @@ export async function Customers({ initPageResult, params, searchParams }: AdminV
                 {list.slice(0, 200).map((b) => (
                   <tr key={b.key}>
                     <td>
-                      <a className="orders-list__num" href={`/admin/collections/orders?q=${encodeURIComponent(b.phone.replace(/\D/g, '') || b.email)}`}>
-                        {b.name || 'Без імені'}
-                      </a>
-                      <small>
-                        {b.phone && <a href={`tel:${b.phone.replace(/\s/g, '')}`}>{b.phone}</a>}
-                        {b.email && ` · ${b.email}`}
-                      </small>
+                      <span className="customers__who">
+                        <span aria-hidden className="customers__avatar">
+                          {initials(b.name)}
+                        </span>
+                        <span>
+                          <span className="orders-list__line">
+                            <a className="orders-list__num" href={`/admin/collections/orders?q=${encodeURIComponent(b.phone.replace(/\D/g, '') || b.email)}`}>
+                              {b.name || 'Без імені'}
+                            </a>
+                            {b.orders > 1 && <span className="op-badge op-badge--good">постійний</span>}
+                          </span>
+                          <small>
+                            {b.phone && <a href={`tel:${b.phone.replace(/\s/g, '')}`}>{b.phone}</a>}
+                            {b.email && ` · ${b.email}`}
+                          </small>
+                        </span>
+                      </span>
                     </td>
                     <td>{b.city}</td>
                     <td>{b.firstChannel}</td>
@@ -143,7 +193,12 @@ export async function Customers({ initPageResult, params, searchParams }: AdminV
                 ))}
               </tbody>
             </table>
-            {!list.length && <p className="orders-list__empty">Нікого не знайдено.</p>}
+            {!list.length && (
+              <div className="orders-list__empty">
+                <b>{q ? `Нікого не знайшли за «${q}»` : 'Покупців ще немає'}</b>
+                <span>{q ? 'Перевірте імʼя чи телефон.' : 'Вони зʼявляться тут після перших замовлень.'}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
