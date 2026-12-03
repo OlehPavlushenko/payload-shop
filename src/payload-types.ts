@@ -4768,6 +4768,10 @@ export interface Promo {
   };
   wheel?: {
     enabled?: boolean | null;
+    /**
+     * Колесо виїжджає збоку й не закриває сайт; після «Не зараз» згортається в кнопку з подарунком, щоб крутнути пізніше. Після виграшу кнопка показує код.
+     */
+    launcher?: boolean | null;
     eyebrow?: string | null;
     heading?: string | null;
     text?: string | null;
@@ -5299,6 +5303,7 @@ export interface PromoSelect<T extends boolean = true> {
     | T
     | {
         enabled?: T;
+        launcher?: T;
         eyebrow?: T;
         heading?: T;
         text?: T;

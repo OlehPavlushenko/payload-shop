@@ -3,7 +3,8 @@
 //   whichever comes first;
 // - one popup per visit (sessionStorage `bh-popup-shown`): promo and wheel alternate between visits;
 // - not again for `days` after it was closed, never after the email was given (`bh-subscribed`) or a prize won;
-// - never on cart/checkout/account pages, nor while another dialog (cart drawer, menu) is open; while the visitor
+// - never on cart/checkout/account pages (BLOCKED_PATHS, also used by the wheel's side button), nor while another
+//   dialog (cart drawer, menu, the wheel's side panel) is open; while the visitor
 //   types (a field is focused) or the search panel is open it waits and tries again a few seconds later;
 // - `?promo` / `?wheel` in the address opens it at once (to show it to someone).
 // Browser-only React hook; storage access is wrapped, so blocked storage only means «show as new visitor».
@@ -40,7 +41,7 @@ export const SHOWN_KEY = 'bh-popup-shown'
 export const SUBSCRIBED_KEY = 'bh-subscribed'
 export const WHEEL_CODE_KEY = 'bh-wheel-code'
 
-const BLOCKED_PATHS = ['/checkout', '/cart', '/account', '/orders', '/login', '/create-account']
+export const BLOCKED_PATHS = ['/checkout', '/cart', '/account', '/orders', '/login', '/create-account']
 
 const otherDialogOpen = () =>
   !!document.querySelector('dialog[open], [role="dialog"][data-state="open"]')

@@ -1,10 +1,11 @@
-/* Spin-to-win wheel (components/Promo/SpinWheel): the disc, its pointer, hub and segment labels, ported from the
-   theme's assets/bh-spin-wheel.css. The disc's colours come inline (a conic-gradient of the segments). */
+/* Spin-to-win wheel (components/Promo/SpinWheel): the disc with pegs on the rim, the drop-shaped pointer (on the
+   right of the wheel on desktop, on top on phones), the hub and the segment labels. The disc's colours come inline
+   (a conic-gradient of the segments); its turn is set from JS (Web Animations). Label size follows the wheel's
+   width (container units), so it reads on a 300px phone wheel and a 600px desktop one. */
 .bh-wheel__stage {
   position: relative;
-  width: min(100%, 360px);
   aspect-ratio: 1;
-  margin-inline: auto;
+  container-type: inline-size;
 }
 .bh-wheel__disc {
   position: absolute;
@@ -12,21 +13,42 @@
   border-radius: 50%;
   overflow: hidden;
   box-shadow:
-    0 0 0 8px var(--card),
-    0 0 0 10px color-mix(in srgb, var(--heading) 15%, transparent),
-    0 16px 40px rgb(0 0 0 / 0.18);
-  transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 1);
+    0 0 0 3.2cqw #f5f4ef,
+    0 0 0 3.6cqw rgb(0 0 0 / 0.18),
+    0 2.6cqw 7cqw rgb(0 0 0 / 0.45);
+  will-change: transform;
 }
-.bh-wheel__pointer {
+/* Thin light lines between the segments */
+.bh-wheel__sep {
   position: absolute;
-  z-index: 2;
-  top: -14px;
   left: 50%;
+  top: 0;
+  width: 0.45cqw;
+  height: 50%;
   translate: -50% 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-top: 26px solid #bc4749;
-  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.25));
+  transform-origin: 50% 100%;
+  rotate: calc(var(--i) * 360deg / var(--n));
+  background: rgb(255 255 255 / 0.35);
+}
+/* Pegs on the rim at every boundary: the pointer «ticks» against them */
+.bh-wheel__peg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.6cqw;
+  height: 2.6cqw;
+  margin: -1.3cqw 0 0 -1.3cqw;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.3cqw 0.6cqw rgb(0 0 0 / 0.35);
+  transform: rotate(calc(var(--i) * 360deg / var(--n))) translateY(-51.5cqw);
+  z-index: 1;
+}
+.bh-wheel__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
 }
 .bh-wheel__hub {
   position: absolute;
@@ -36,12 +58,18 @@
   translate: -50% -50%;
   display: grid;
   place-items: center;
-  width: 22%;
+  width: 20%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--background);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
-  font-size: clamp(24px, 3vw, 34px);
+  background: #f5f4ef;
+  color: #bc4749;
+  box-shadow:
+    0 0 0 1.4cqw rgb(255 255 255 / 0.25),
+    0 1cqw 3cqw rgb(0 0 0 / 0.35);
+}
+.bh-wheel__hub svg {
+  width: 44%;
+  height: 44%;
 }
 /* A zero-height line along the middle of each segment; the text sits on it from near the hub to the rim.
    On the left half the text turns over to read upright. */
@@ -54,14 +82,15 @@
   align-items: center;
   width: 47%;
   height: 0;
-  padding-left: 21%;
+  padding-left: 13.5cqw;
   transform-origin: 0 0;
   transform: rotate(calc((var(--i) + 0.5) * 360deg / var(--n) - 90deg));
   font-weight: 800;
-  font-size: clamp(10.5px, 1.15vw, 13.5px);
-  line-height: 1.1;
+  font-size: clamp(10px, 3.4cqw, 17px);
+  line-height: 1.05;
   letter-spacing: -0.01em;
   white-space: nowrap;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
 }
 .bh-wheel__label > span {
   display: inline-block;
@@ -69,13 +98,47 @@
 .bh-wheel__label--flip > span {
   rotate: 180deg;
 }
-@media (max-width: 749px) {
-  .bh-wheel__label {
-    font-size: 11.5px;
-  }
+
+/* The pointer: a drop with a light dot, its tip towards the wheel's centre. `--side` right (desktop) / top (phone). */
+.bh-wheel__pointer {
+  position: absolute;
+  z-index: 3;
+  width: 11cqw;
+  height: 11cqw;
+  max-width: 58px;
+  max-height: 58px;
+  min-width: 40px;
+  min-height: 40px;
+  pointer-events: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .bh-wheel__disc {
-    transition: none;
-  }
+.bh-wheel__pointer--right {
+  right: -6.5cqw;
+  top: 50%;
+  translate: 0 -50%;
+}
+.bh-wheel__pointer--top {
+  left: 50%;
+  top: -6.5cqw;
+  translate: -50% 0;
+}
+.bh-wheel__pointer > span {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 50% 50% 50% 0;
+  background: linear-gradient(135deg, #e07a3a, #bc4749);
+  box-shadow: 0 0.6cqw 1.6cqw rgb(0 0 0 / 0.35);
+}
+.bh-wheel__pointer--right > span {
+  rotate: 45deg;
+}
+.bh-wheel__pointer--top > span {
+  rotate: -45deg;
+}
+.bh-wheel__pointer > span::after {
+  content: '';
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  background: #f5f4ef;
 }

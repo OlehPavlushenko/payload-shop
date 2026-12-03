@@ -1,6 +1,7 @@
 // Promo global («Попапи, cookie, пошук»): settings of the storefront overlays and the search panel, in tabs:
 // - popup: the −10% promo popup with an email sign-up (texts, discount code, «Хіти продажів» products, triggers);
-// - wheel: the spin-to-win popup (texts, triggers and the wheel segments: label, code, chance, colours, «no prize»);
+// - wheel: the spin-to-win side panel (texts, triggers, the side gift button, and the wheel segments: label, code,
+//   chance, colours, «no prize»);
 // - cookies: the cookie banner texts;
 // - search: what the search panel shows before typing (quick links, «Часто купують» category, categories).
 // Read by components/Promo, components/CookieBanner, components/SearchPanel and the /next/spin route.
@@ -116,6 +117,16 @@ export const Promo: GlobalConfig = {
           label: 'Колесо фортуни',
           fields: [
             { name: 'enabled', type: 'checkbox', label: 'Показувати', defaultValue: true },
+            {
+              name: 'launcher',
+              type: 'checkbox',
+              label: 'Кнопка-подарунок збоку екрана',
+              defaultValue: true,
+              admin: {
+                description:
+                  'Колесо виїжджає збоку й не закриває сайт; після «Не зараз» згортається в кнопку з подарунком, щоб крутнути пізніше. Після виграшу кнопка показує код.',
+              },
+            },
             { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
             { name: 'heading', type: 'text', label: 'Заголовок' },
             { name: 'text', type: 'textarea', label: 'Текст' },
