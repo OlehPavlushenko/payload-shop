@@ -1,12 +1,15 @@
 // An article's text in a reading column like the theme's .rte: 16px / 1.75, at most 72ch, headings a step
 // below the page's own (h2 24px, h3 20px), lists, links underlined, quotes with a green bar. h2/h3 get the
 // ids of the table of contents (utilities/blog extractHeadings walks the same nodes in the same order) and
-// land below the top edge when jumped to. Uses the Lexical JSX renderer of @payloadcms/richtext-lexical.
-import type { DefaultNodeTypes } from '@payloadcms/richtext-lexical'
+// land below the top edge when jumped to; «Товари» blocks in the text render as product rows / cards
+// (blocks/ArticleProducts). Uses the Lexical JSX renderer of @payloadcms/richtext-lexical.
+import type { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
 import React from 'react'
 
+import { ArticleProductsBlock } from '@/blocks/ArticleProducts/Component'
+import type { ArticleProductsBlock as ArticleProductsFields } from '@/payload-types'
 import type { TocHeading } from '@/utilities/blog'
 import { cn } from '@/utilities/cn'
 
@@ -14,8 +17,12 @@ type Props = { data: SerializedEditorState; headings: TocHeading[]; id: string; 
 
 export function ArticleContent({ data, headings, id, className }: Props) {
   let next = 0
-  const converters: JSXConvertersFunction<DefaultNodeTypes> = ({ defaultConverters }) => ({
+  const converters: JSXConvertersFunction<DefaultNodeTypes | SerializedBlockNode<ArticleProductsFields>> = ({ defaultConverters }) => ({
     ...defaultConverters,
+    // «Товари» placed in the text (blocks/ArticleProducts)
+    blocks: {
+      articleProducts: ({ node }) => <ArticleProductsBlock heading={node.fields.heading} products={node.fields.products as never} />,
+    },
     heading: ({ node, nodesToJSX }) => {
       const children = nodesToJSX({ nodes: node.children })
       const Tag = (['h2', 'h3', 'h4', 'h5', 'h6'].includes(node.tag) ? node.tag : 'h2') as 'h2'

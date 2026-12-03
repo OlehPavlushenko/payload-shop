@@ -6,6 +6,7 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionCo
 import { slugField } from 'payload'
 
 import {
+  BlocksFeature,
   FixedToolbarFeature,
   HeadingFeature,
   HorizontalRuleFeature,
@@ -26,6 +27,7 @@ import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import type { Post } from '@/payload-types'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { postContentFeatures } from './features'
+import { ArticleProducts } from '@/blocks/ArticleProducts/config'
 
 const revalidatePost: CollectionAfterChangeHook<Post> = ({ doc, previousDoc, req: { context } }) => {
   if (context.disableRevalidate) return doc
@@ -101,6 +103,8 @@ export const Posts: CollectionConfig = {
                 features: ({ rootFeatures }) => [
                   ...postContentFeatures(rootFeatures),
                   HorizontalRuleFeature(),
+                  // «Товари» inside the article (blocks/ArticleProducts)
+                  BlocksFeature({ blocks: [ArticleProducts] }),
                   FixedToolbarFeature(),
                   InlineToolbarFeature(),
                 ],
