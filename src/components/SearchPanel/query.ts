@@ -4,6 +4,8 @@
 // Uses the Payload Local API types only.
 import type { Payload, Where } from 'payload'
 
+import type { Category, Media, Product } from '@/payload-types'
+
 /** The fields components/ProductCard needs. */
 export const cardSelect = {
   title: true,
@@ -49,4 +51,19 @@ export function productWhere(q: string, categoryIds: (number | string)[]): Where
       },
     ],
   }
+}
+
+// Only what ProductCard reads: two images with url/alt/size, categories as {id, slug}.
+export function trimCard(p: Partial<Product>) {
+  const gallery = (p.gallery ?? []).slice(0, 2).flatMap((g) => {
+    const m = g.image as Media | number | null
+    if (!m || typeof m !== 'object' || !m.url) return []
+    return [
+      { id: g.id, image: { id: m.id, url: m.url, alt: m.alt, width: m.width, height: m.height } },
+    ]
+  })
+  const categories = (p.categories ?? []).map((c) =>
+    c && typeof c === 'object' ? { id: (c as Category).id, slug: (c as Category).slug } : c,
+  )
+  return { ...p, gallery, categories }
 }

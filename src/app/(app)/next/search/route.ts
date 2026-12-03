@@ -13,26 +13,14 @@ import {
   caseVariants,
   matchingCategories,
   productWhere,
+  trimCard,
 } from '@/components/SearchPanel/query'
-import type { Category, Media, Product } from '@/payload-types'
+import type { Category } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 const LIVE_LIMIT = 10
 
-// Only what ProductCard reads: two images with url/alt/size, categories as {id, slug}.
-function trim(p: Partial<Product>) {
-  const gallery = (p.gallery ?? []).slice(0, 2).flatMap((g) => {
-    const m = g.image as Media | number | null
-    if (!m || typeof m !== 'object' || !m.url) return []
-    return [
-      { id: g.id, image: { id: m.id, url: m.url, alt: m.alt, width: m.width, height: m.height } },
-    ]
-  })
-  const categories = (p.categories ?? []).map((c) =>
-    c && typeof c === 'object' ? { id: (c as Category).id, slug: (c as Category).slug } : c,
-  )
-  return { ...p, gallery, categories }
-}
+
 
 export async function GET(req: NextRequest): Promise<Response> {
   const q = (req.nextUrl.searchParams.get('q') ?? '').trim().slice(0, 80)
@@ -66,7 +54,7 @@ export async function GET(req: NextRequest): Promise<Response> {
         quickLinks: (s.quickLinks ?? []).map((l) => ({ label: l.label, url: l.url })),
         productsHeading: s.productsHeading || 'Часто купують',
         productsHref: category?.slug ? categoryPath(category.slug, category.kind) : '/shop',
-        products: products.map(trim),
+        products: products.map(trimCard),
         categoriesHeading: s.categoriesHeading || 'Категорії',
         categories,
       },
@@ -103,7 +91,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   return Response.json({
     q,
     total: totalDocs,
-    products: docs.map(trim),
+    products: docs.map(trimCard),
     categories: categories.map((c) => ({ id: c.id, title: c.title, slug: c.slug, href: categoryPath(c.slug ?? '', c.kind) })),
     suggestions,
   })

@@ -9,7 +9,7 @@ import React from 'react'
 
 import { CookieBanner } from '@/components/CookieBanner'
 import type { ProductCardData } from '@/components/ProductCard'
-import { cardSelect } from '@/components/SearchPanel/query'
+import { cardSelect, trimCard } from '@/components/SearchPanel/query'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import { PromoPopup } from './PromoPopup'
@@ -28,8 +28,8 @@ const popupProducts = (ids: number[]) =>
         where: { and: [{ id: { in: ids } }, { _status: { equals: 'published' } }] },
         select: cardSelect,
       })
-      // Keep the order chosen in the admin.
-      return ids.map((id) => docs.find((d) => d.id === id)).filter(Boolean) as ProductCardData[]
+      // Keep the order chosen in the admin; only what the card reads (populated categories are huge)
+      return ids.map((id) => docs.find((d) => d.id === id)).filter(Boolean).map((d) => trimCard(d!)) as ProductCardData[]
     },
     ['promo-popup-products', ids.join(',')],
     { tags: ['global_promo'], revalidate: 600 },
