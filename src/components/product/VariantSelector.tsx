@@ -16,6 +16,8 @@ import { cn } from '@/utilities/cn'
 import { useRouter } from 'next/navigation'
 import React from 'react'
 
+import { useVariantDisplay } from '@/providers/ShopSettings'
+
 import { useProductSelection } from './useProductSelection'
 import { optionPhotos, photoFor } from './variantPhotos'
 
@@ -27,6 +29,7 @@ export function VariantSelector({ product }: { product: Product }) {
   const router = useRouter()
   const { hasVariants, groups } = useProductSelection(product)
   const photos = optionPhotos(product.gallery)
+  const { swatchFor } = useVariantDisplay()
   // Variants of this product already in the cart, as their option ids
   const { cart } = useCart()
   const variants = (product.variants?.docs ?? []).filter((v) => !!v && typeof v === 'object') as {
@@ -54,13 +57,15 @@ export function VariantSelector({ product }: { product: Product }) {
     <div className="flex flex-col gap-5">
       {groups.map(({ type, options, chosen }) => {
         const labelID = `variant-type-${type.id}`
+        // Photo swatches only when the shop chose «фото варіанта» for this type
+        const photo = (id: number | string) => (swatchFor(type.name) === 'photo' ? photoFor(photos, id) : undefined)
         const swatchOf = (o: { label: string; swatch?: string | null }) =>
           swatchBackground(o.swatch, o.label)
         // A colour type whose options all have a colour: circles instead of pills
         // A colour type: circles — the option's own photo when the gallery has one, else its colour
         const colours =
           isColourType(type.label) &&
-          options.every(({ option }) => photoFor(photos, option.id) || swatchOf(option as never))
+          options.every(({ option }) => photo(option.id) || swatchOf(option as never))
         return (
           <div key={type.id}>
             <p className="mb-2.5 text-sm text-foreground" id={labelID}>
@@ -92,14 +97,14 @@ export function VariantSelector({ product }: { product: Product }) {
                       )}
                       style={{ background: swatchOf(option as never) ?? 'var(--color-muted)' }}
                     >
-                      {photoFor(photos, option.id) && (
+                      {photo(option.id) && (
                         // The variant's photo, zoomed on the product
                         <Image
                           alt=""
                           className="scale-[1.6] object-cover"
                           fill
                           sizes="48px"
-                          src={photoFor(photos, option.id)!.url}
+                          src={photo(option.id)!.url}
                         />
                       )}
                     </span>

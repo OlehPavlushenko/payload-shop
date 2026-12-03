@@ -3,7 +3,7 @@
 // through next/image at a small size). Plain TypeScript, browser and server.
 import type { Media, Product, VariantOption } from '@/payload-types'
 
-export type OptionPhoto = { optionId: number; label: string; url: string; thumb: string }
+export type OptionPhoto = { optionId: number; label: string; swatch?: string | null; url: string; thumb: string }
 
 const media = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
 
@@ -18,6 +18,7 @@ export function optionPhotos(gallery: Product['gallery'] | null | undefined): Op
     out.push({
       optionId: id,
       label: o && typeof o === 'object' ? (o as VariantOption).label : '',
+      swatch: o && typeof o === 'object' ? (o as VariantOption & { swatch?: string | null }).swatch : null,
       url: m.url,
       thumb: m.thumbnailURL || m.url,
     })

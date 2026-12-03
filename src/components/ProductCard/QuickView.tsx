@@ -19,7 +19,7 @@ import { PriceTag } from '@/components/product/PriceTag'
 import { Stars } from '@/components/reviews/Stars'
 import { tiersFor } from '@/lib/quantityBreaks'
 import type { Media, Product, Variant, VariantOption } from '@/payload-types'
-import { useShopVolume } from '@/providers/ShopSettings'
+import { useShopVolume, useVariantDisplay } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { isColourType, swatchBackground } from '@/lib/swatch'
 import { optionPhotos, photoFor as photoOf } from '@/components/product/variantPhotos'
@@ -27,14 +27,14 @@ import { Check } from 'lucide-react'
 
 type Loaded = { product: Product; variants: Variant[] }
 type Opt = VariantOption & { swatch?: string | null }
-type Group = { id: number; label: string; colour: boolean; options: Opt[] }
+type Group = { id: number; name: string; label: string; colour: boolean; options: Opt[] }
 const optOf = (o: unknown): Opt | null => (o && typeof o === 'object' ? (o as Opt) : null)
 const typeOf = (o: Opt) => (typeof o.variantType === 'object' && o.variantType ? o.variantType : null)
 const swatchOf = (o: Opt) => swatchBackground(o.swatch, o.label)
 const optionIds = (v: Variant) => (v.options ?? []).map((o) => optOf(o)?.id).filter((x): x is number => !!x)
 
 // The variant types of these variants with their options, in the order they first appear
-function groupsOf(variants: Variant[], gallery?: Product['gallery']): Group[] {
+function groupsOf(variants: Variant[], gallery: Product['gallery'] | undefined, swatchFor: (name?: string | null) => string): Group[] {
   const photos = optionPhotos(gallery)
   const groups = new Map<number, Group>()
   for (const v of variants)
@@ -42,12 +42,12 @@ function groupsOf(variants: Variant[], gallery?: Product['gallery']): Group[] {
       const o = optOf(raw)
       const t = o && typeOf(o)
       if (!o || !t) continue
-      const g = groups.get(t.id) ?? { id: t.id, label: t.label, colour: false, options: [] }
+      const g = groups.get(t.id) ?? { id: t.id, name: t.name, label: t.label, colour: false, options: [] }
       if (!g.options.some((x) => x.id === o.id)) g.options.push(o)
       groups.set(t.id, g)
     }
   // Options in the admin's order (as on the product page)
-  return [...groups.values()].map((g) => ({ ...g, options: [...g.options].sort((a, b) => a.id - b.id), colour: isColourType(g.label) && g.options.every((o) => photoOf(photos, o.id) || swatchOf(o)) }))
+  return [...groups.values()].map((g) => ({ ...g, options: [...g.options].sort((a, b) => a.id - b.id), colour: isColourType(g.label) && g.options.every((o) => (swatchFor(g.name) === 'photo' && photoOf(photos, o.id)) || swatchOf(o)) }))
 }
 
 const media = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
@@ -98,7 +98,8 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
 
   const p = data?.product
   const images = (p?.gallery ?? []).map((g) => media(g.image)).filter((m): m is Media => !!m?.url)
-  const groups = useMemo(() => groupsOf(data?.variants ?? [], data?.product.gallery), [data])
+  const { swatchFor } = useVariantDisplay()
+  const groups = useMemo(() => groupsOf(data?.variants ?? [], data?.product.gallery, swatchFor), [data]) // eslint-disable-line react-hooks/exhaustive-deps
   const photos = useMemo(() => optionPhotos(data?.product.gallery), [data])
   const picked = Object.values(chosen)
   const variant = data?.variants.find((v) => picked.length > 0 && picked.every((id) => optionIds(v).includes(id))) ?? null
@@ -229,7 +230,7 @@ export function QuickView({ productId, open, onClose }: { productId: number; ope
                               className={cn('relative block size-full overflow-hidden rounded-full border border-black/10', !can && 'opacity-40')}
                               style={{ background: swatchOf(o) ?? 'var(--color-muted)' }}
                             >
-                              {photoOf(photos, o.id) && <Image alt="" className="scale-[1.6] object-cover" fill sizes="40px" src={photoOf(photos, o.id)!.url} />}
+                              {swatchFor(g.name) === 'photo' && photoOf(photos, o.id) && <Image alt="" className="scale-[1.6] object-cover" fill sizes="40px" src={photoOf(photos, o.id)!.url} />}
                             </span>
                             {inCartWith(g, o) && (
                               <span aria-hidden className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background" title="Уже в кошику">

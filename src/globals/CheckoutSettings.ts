@@ -129,6 +129,67 @@ export const CheckoutSettings: GlobalConfig = {
         { name: 'months', type: 'number', label: 'Діє, місяців', defaultValue: 12, min: 1, max: 60 },
       ],
     },
+    // How variants look on the storefront (providers/ShopSettings useVariantDisplay)
+    {
+      name: 'variantDisplay',
+      type: 'group',
+      label: 'Вітрина: варіанти товарів',
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'swatch',
+              type: 'select',
+              label: 'Свотчі кольору показують',
+              defaultValue: 'colour',
+              options: [
+                { value: 'colour', label: 'Колір (з «Колір для фільтра» або за назвою)' },
+                { value: 'photo', label: 'Фото варіанта (з галереї; без фото — колір)' },
+              ],
+              admin: { width: '50%' },
+            },
+            {
+              name: 'cardButton',
+              type: 'select',
+              label: 'Кнопка на картці (товар з варіантами)',
+              defaultValue: 'quick',
+              options: [
+                { value: 'quick', label: 'Швидкий вибір у вікні' },
+                { value: 'page', label: 'Перейти на сторінку товару' },
+              ],
+              admin: { width: '50%' },
+            },
+          ],
+        },
+        {
+          name: 'byType',
+          type: 'array',
+          label: 'Інакше для типу варіанта',
+          labels: { singular: 'тип', plural: 'Типи' },
+          admin: { initCollapsed: true, description: 'Напр. «Відтінок» — фото, а «Колір» — кольором.' },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'variantType', type: 'text', label: 'Тип варіанта', admin: { width: '50%', components: { Field: '@/components/admin/VariantTypeSelect#VariantTypeSelect' } } },
+                {
+                  name: 'swatch',
+                  type: 'select',
+                  label: 'Показувати',
+                  defaultValue: 'photo',
+                  options: [
+                    { value: 'colour', label: 'Колір' },
+                    { value: 'photo', label: 'Фото варіанта' },
+                  ],
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
     { name: 'newDays', type: 'number', label: 'Бейдж «Новинка»: днів після додавання', defaultValue: 30, min: 0, max: 365, admin: { description: '0 — лише товари з позначкою «Новинка». Після імпорту всі товари «нові» — тоді краще 0.' } },
     {
       name: 'quickCities',

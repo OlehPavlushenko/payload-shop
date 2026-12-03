@@ -719,7 +719,7 @@ export interface VariantOption {
    */
   value: string;
   /**
-   * HEX-колір кружечка у фільтрах. Порожньо — за назвою (Чорний, Білий, Синій…).
+   * HEX-колір кружечка (фільтри, сторінка товару, картки). Для змішаних кольорів — два або три через кому: «#8a9ba8,#b7c6d6» (навпіл), «#c0392b,#ffffff,#1d1d1b» (на три частини). Порожньо — за назвою (Чорний, Білий, Синій…).
    */
   swatch?: string | null;
   updatedAt: string;
@@ -4346,6 +4346,10 @@ export interface Header {
             }[]
           | null;
         /**
+         * Автоматично: бренди — логотипами, до 5 підпунктів — компактне під пунктом, більше — широке. Працює, коли увімкнено «Широке меню з фото».
+         */
+        menuStyle?: ('auto' | 'wide' | 'compact' | 'logos' | 'list') | null;
+        /**
          * Картинка з підписом праворуч у широкому меню цього пункту, напр. «Хіт тижня».
          */
         promo?:
@@ -4625,6 +4629,20 @@ export interface CheckoutSetting {
     max?: number | null;
     months?: number | null;
   };
+  variantDisplay?: {
+    swatch?: ('colour' | 'photo') | null;
+    cardButton?: ('quick' | 'page') | null;
+    /**
+     * Напр. «Відтінок» — фото, а «Колір» — кольором.
+     */
+    byType?:
+      | {
+          variantType?: string | null;
+          swatch?: ('colour' | 'photo') | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
   /**
    * 0 — лише товари з позначкою «Новинка». Після імпорту всі товари «нові» — тоді краще 0.
    */
@@ -4872,6 +4890,7 @@ export interface HeaderSelect<T extends boolean = true> {
                   };
               id?: T;
             };
+        menuStyle?: T;
         promo?:
           | T
           | {
@@ -5109,6 +5128,19 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         min?: T;
         max?: T;
         months?: T;
+      };
+  variantDisplay?:
+    | T
+    | {
+        swatch?: T;
+        cardButton?: T;
+        byType?:
+          | T
+          | {
+              variantType?: T;
+              swatch?: T;
+              id?: T;
+            };
       };
   newDays?: T;
   quickCities?: T;

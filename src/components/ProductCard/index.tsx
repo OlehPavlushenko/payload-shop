@@ -3,13 +3,15 @@
 // the old one crossed out), else «Хіт продажу» (category `hit-products`), plus «Новинка» (the product's «Новинка» tick,
 // or added within the shop's «Новинка» days; needs isNew / createdAt selected) — «Залишилось N» at the bottom when 5 or fewer are left, title, price
 // («від …» when variants differ) and a round «+» button (a dark «У кошик» / «Обрати варіант» label beside it on
-// desktop hover; a simple product in the cart turns it into «− У кошику: N +»; a product with variants just added
+// desktop hover; with variants it opens the quick view to pick one, or the product page — «Вітрина: варіанти
+// товарів» in the shop settings; a simple product in the cart turns it into «− У кошику: N +»; a product with variants just added
 // elsewhere shows ✓ for 3 seconds). Top-right: the wishlist heart and, on desktop hover, the
 // eye for «Швидкий перегляд» (./QuickView, loaded when first opened). Without variants «+» adds to the cart right
 // away (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
 // Under the price: «Купили N разів за тиждень» from real orders (components/social/SocialProof).
 // Under the eye: «Порівняти» (components/compare). Under the price, for products whose colour photos are tied to
-// options: up to 5 photo swatches + «+N» (hover swaps the main photo, a click opens the product in that colour).
+// options: up to 5 swatches + «+N», the photo or the colour by the shop's setting (hover swaps the main photo, a
+// click opens the product in that colour).
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
@@ -28,7 +30,8 @@ import { Stars } from '@/components/reviews/Stars'
 import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
 import type { Category, Media, Product } from '@/payload-types'
-import { useNewDays } from '@/providers/ShopSettings'
+import { useNewDays, useVariantDisplay } from '@/providers/ShopSettings'
+import { swatchBackground } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
 import { optionPhotos } from '@/components/product/variantPhotos'
 
@@ -61,6 +64,8 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   // A swatch under hover: its photo over the main one
   const [preview, setPreview] = useState<string | null>(null)
   const newDays = useNewDays()
+  const { swatchFor, cardButton } = useVariantDisplay()
+  const photoSwatches = swatchFor() === 'photo'
 
   const images = (product.gallery ?? [])
     .map((g) => media(g.image))
@@ -185,14 +190,27 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
 
         {!soldOut &&
           (product.enableVariants ? (
-            <Link
-              aria-label={`Обрати варіант: ${product.title}`}
-              className="group/add absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover"
-              href={href}
-            >
-              {justAdded ? <Check className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" />}
-              <Tip text={justAdded ? 'Додано' : 'Обрати варіант'} />
-            </Link>
+            cardButton === 'quick' ? (
+              // The shop's choice: pick the variant in the quick view window and add from there
+              <button
+                aria-label={`Обрати варіант: ${product.title}`}
+                className="group/add absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover"
+                onClick={() => setQuick(true)}
+                type="button"
+              >
+                {justAdded ? <Check className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" />}
+                <Tip text={justAdded ? 'Додано' : 'Обрати варіант'} />
+              </button>
+            ) : (
+              <Link
+                aria-label={`Детальніше: ${product.title}`}
+                className="group/add absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover"
+                href={href}
+              >
+                {justAdded ? <Check className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" />}
+                <Tip text={justAdded ? 'Додано' : 'Детальніше'} />
+              </Link>
+            )
           ) : line?.id ? (
             // In the cart: a stepper growing to the left from the same corner (nothing else moves)
             <div className="absolute right-3 bottom-3 flex h-11 items-center gap-0.5 rounded-full bg-primary pr-1 pl-1 text-primary-foreground shadow-md">
@@ -256,7 +274,11 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
                   onMouseEnter={() => setPreview(sw.url)}
                   title={sw.label}
                 >
-                  <Image alt="" className="scale-[1.6] object-cover" fill sizes="32px" src={sw.url} />
+                  {photoSwatches || !swatchBackground(sw.swatch, sw.label) ? (
+                    <Image alt="" className="scale-[1.6] object-cover" fill sizes="32px" src={sw.url} />
+                  ) : (
+                    <span aria-hidden className="absolute inset-0" style={{ background: swatchBackground(sw.swatch, sw.label) }} />
+                  )}
                 </Link>
               </li>
             ))}

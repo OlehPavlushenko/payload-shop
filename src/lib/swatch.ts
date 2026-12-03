@@ -23,7 +23,7 @@ export const guessSwatch = (label: string) => COLORS.find(([re]) => re.test(labe
 /** A variant type that is a colour (by its name), or a list of options with their own swatches. */
 export const isColourType = (label?: string | null) => /колір|кольор|відтін|color|colour|shade/i.test(label ?? '')
 
-const COLOUR = /^(#[0-9a-f]{3,8}|[a-z]+)$/i
+const COLOUR = /^#[0-9a-f]{3,8}$/i
 
 /** The CSS background of a swatch: «#7a9bb5» → that colour, «#8a9ba8,#b7c6d6» → diagonal halves, three colours →
  * conic thirds; empty or invalid → a colour guessed from the option's name (undefined when there is none). */

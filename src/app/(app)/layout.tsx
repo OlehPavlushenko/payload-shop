@@ -83,6 +83,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             }}
             bonuses={bonusSettingsOf(settings.bonuses)}
             newDays={settings.newDays ?? 30}
+            variantDisplay={{
+              swatch: settings.variantDisplay?.swatch === 'photo' ? 'photo' : 'colour',
+              byType: Object.fromEntries(
+                (settings.variantDisplay?.byType ?? []).filter((r) => r.variantType).map((r) => [r.variantType!, r.swatch === 'colour' ? 'colour' : 'photo']),
+              ),
+              cardButton: settings.variantDisplay?.cardButton === 'page' ? 'page' : 'quick',
+            }}
             volume={settings.volumeDefault}
           >
           <SocialProofProvider data={proof}>

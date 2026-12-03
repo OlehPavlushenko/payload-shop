@@ -1,7 +1,8 @@
 // Shop settings the storefront's client components need (from the CheckoutSettings global, read by the root
 // layout): the free-delivery threshold in kopecks (0 = no free delivery), the shop's quantity-break tiers, the
 // dispatch schedule (useDelivery, lib/deliveryEstimate), «Оплата частинами» (useInstallments) and the «Новинка»
-// days (useNewDays), the bonus rules (useBonusRules, lib/bonuses); useFreeShipping() / useShopVolume() read the first two. Also
+// days (useNewDays), the bonus rules (useBonusRules, lib/bonuses), how variants look (useVariantDisplay: swatches as
+// colour or photo, the card button for products with variants); useFreeShipping() / useShopVolume() read the first two. Also
 // remembers where the visitor came from on every page load (lib/attribution rememberVisit), for the order's
 // channel, and counts the visit (lib/analytics). Client component; no other imports.
 'use client'
@@ -16,6 +17,8 @@ import type { DeliverySettings } from '@/lib/deliveryEstimate'
 import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
 
 export type Installments = { enabled: boolean; maxMonths: number; minSum: number }
+export type SwatchMode = 'colour' | 'photo'
+export type VariantDisplay = { swatch: SwatchMode; byType: Record<string, SwatchMode>; cardButton: 'quick' | 'page' }
 type Settings = {
   freeShipping: number
   volume?: ShopVolume | null
@@ -23,6 +26,7 @@ type Settings = {
   installments?: Installments | null
   newDays?: number | null
   bonuses?: BonusSettings | null
+  variantDisplay?: VariantDisplay | null
 }
 const Ctx = createContext<Settings>({ freeShipping: FREE_SHIPPING_THRESHOLD })
 
@@ -56,4 +60,14 @@ export const useNewDays = () => useContext(Ctx).newDays ?? 30
 export const useBonusRules = () => {
   const b = useContext(Ctx).bonuses
   return b?.enabled ? b : null
+}
+
+/** How variants look: colour swatches as a colour or the variant's photo (per type name), the card's button for
+ * products with variants (quick view or the product page). */
+export const useVariantDisplay = () => {
+  const v = useContext(Ctx).variantDisplay
+  return {
+    swatchFor: (typeName?: string | null): SwatchMode => (typeName && v?.byType[typeName]) || v?.swatch || 'colour',
+    cardButton: v?.cardButton ?? 'quick',
+  }
 }
