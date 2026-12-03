@@ -86,8 +86,8 @@ type AnyBlock = Page['layout'][0] | NonNullable<Category['layout']>[0]
 function sectionClass(block: AnyBlock): string {
   if (block.blockType === 'heroSlider' || block.blockType === 'trustBar' || block.blockType === 'pageHeader')
     return 'sec sec--flush'
-  // Stories open the page as a compact strip above the hero (like Instagram): a small gap of their own
-  if (block.blockType === 'stories') return 'pt-4 pb-4 md:pt-5 md:pb-5'
+  // Stories right under the hero: a small gap of their own (the «overlap» look rides on the hero's edge)
+  if (block.blockType === 'stories') return 'pt-5 pb-8 md:pt-6 md:pb-10'
   // Image + text on phones: the media sits edge to edge at the top of its section (no gap above).
   const phoneFlush = block.blockType === 'imageText' ? ' max-md:pt-0!' : ''
   const band = 'background' in block ? sectionBackgroundClass(block.background) : null

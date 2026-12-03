@@ -9,7 +9,7 @@
 //   of stock and one removed (scripts/lib/demo-variant-edges);
 // - the before / after block, products inside blog articles, the mega menu's promo tiles and the gift cards link
 //   in the footer (scripts/lib/demo-content);
-// - demo discounts (scripts/lib/demo-discounts): automatic −10% on Biox, 2+1 on toothpastes, free shipping from
+// - demo discounts (scripts/lib/demo-discounts): automatic −10% on Green Max, 2+1 on toothpastes, free shipping from
 //   2000 ₴, a gift shaker from 1500 ₴, and the code KRASA15;
 // - «Відео (Reels)» on the home page: short clips recorded from product photos (scripts/lib/demo-videos).
 // Demo reviews are marked by the e-mail domain demo.local and replaced on every run; `pnpm clean:test` doesn't
@@ -167,8 +167,8 @@ const STORIES = [
       items.push({ title: st.title, caption: st.caption, media, products: [p.id], seconds: 6 })
     }
     const layout = (home.layout ?? []).filter((b) => b.blockType !== 'stories')
-    // Stories open the page above the hero (a compact strip like Instagram)
-    const at = Math.max(0, layout.findIndex((b) => b.blockType === 'heroSlider'))
+    // Stories right under the hero
+    const at = Math.max(0, layout.findIndex((b) => b.blockType === 'heroSlider') + 1)
     layout.splice(at, 0, { blockType: 'stories', items } as never)
     await payload.update({ collection: 'pages', id: home.id, data: { layout, _status: 'published' } as never, overrideAccess: true, context: ctx })
     payload.logger.info(`home stories: ${items.length}`)
@@ -315,7 +315,7 @@ const SWATCHES: Record<string, string> = { Чорний: '#1d1d1b', Білий: 
 
 payload.logger.info(`demo stock states set on ${await applyDemoStock(payload, ctx)} products`)
 
-// Demo discounts: automatic Biox −10%, 2+1 on toothpastes, free shipping from 2000 ₴, a gift shaker, KRASA15
+// Demo discounts: automatic Green Max −10%, 2+1 on toothpastes, free shipping from 2000 ₴, a gift shaker, KRASA15
 payload.logger.info(await seedDemoDiscounts(payload))
 
 // «Відео (Reels)» on the home page: clips recorded from product photos (scripts/lib/demo-videos)
