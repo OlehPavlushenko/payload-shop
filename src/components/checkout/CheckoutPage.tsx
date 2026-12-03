@@ -1,27 +1,32 @@
 // The checkout page, laid out like BioHarmony's bh-checkout (loyalty-theme/sections/bh-checkout.liquid): a soft
 // page with white step cards on the left — 1 «Контактні дані», 2 «Доставка» (carrier cards, branch / postomat /
 // courier, city and branch from the carrier directory with quick city buttons; Ukrposhta by index), 3 «Оплата»
-// (card via WayForPay, cash on delivery, bank transfer; a comment) — and one sticky card on the right: the cart
-// lines (editable), free-shipping progress, promo code, totals, the offer checkbox and the red confirm button.
+// (card via WayForPay, cash on delivery, bank transfer; a comment) — and one sticky card on the right, in zones:
+// the cart lines (editable; no inner scroll — the first 3 items, then «Показати ще N» / «Згорнути»), one quiet goals box (free-shipping progress + the nearest hint), «Маю промокод» and
+// «Маю сертифікат» as links in one row, the totals (Cart/OrderTotals: «Знижки −N ₴» opening the list, payments,
+// delivery, «Разом», «Ви економите»), the offer checkbox and the confirm button in the site's main style. The
+// shop's notice («Демо-магазин…») is a small grey line by the title. The whole column is sticky; when it's taller
+// than the screen its top goes up so its bottom (the button) stays in view (useStickyFit).
 // The form is kept on this device (localStorage) so a reload or a later visit doesn't lose it; a signed-in buyer's
 // name and email fill in. Errors show beside each label (nothing moves). On «Підтвердити» the order goes to
 // POST /next/checkout; card → the page posts WayForPay's fields to its payment page; else → the thank-you page.
 // The cart and the used promo code are cleared once the order exists. The form and cart are also kept as an
 // unfinished checkout for the manager (useCheckoutDraft: autosave, the resume link), and «Передзвоніть мені»
 // (CallbackDialog) sits under the button. Uses the ecommerce plugin's useCart,
-// Cart/CartModal (useCartLines, CartLine, GiftLine, CartHints, FreeShipping), Discount (useCartPricing — the
+// Cart/CartModal (useCartLines, discountRowsOf), Cart/OrderTotals (CartGoals, CodesRow, OrderTotals), Discount (useCartPricing — the
 // discounts engine through POST /next/cart/price, with the buyer's email / phone once typed for «first order»
 // discounts; PromoCodeField), useAuth,
 // lib/checkout/options, Lookup, ui/input, ui/button, Footer/PaymentIcons, formatUAH.
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { Check, Loader2, ShieldCheck, ShoppingBag } from 'lucide-react'
+import { Check, ChevronDown, Info, Loader2, ShieldCheck, ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import { CartHints, discountRowsOf, FreeShipping, pricingItems, useCartLines } from '@/components/Cart/CartModal'
+import { discountRowsOf, pricingItems, useCartLines } from '@/components/Cart/CartModal'
+import { CartGoals, CodesRow, OrderTotals } from '@/components/Cart/OrderTotals'
 import { CartItems } from '@/components/Cart/CartSets'
 import { PromoCodeField } from '@/components/Discount/PromoCodeField'
 import { useCartPricing } from '@/components/Discount/useCartPricing'
@@ -107,6 +112,20 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const [errors, setErrors] = useState<FormErrors>({})
   const [tried, setTried] = useState(false)
   const [terms, setTerms] = useState(true)
+  // The summary: all items or the first 3, and the column's sticky top
+  const [allItems, setAllItems] = useState(false)
+  const [itemCount, setItemCount] = useState(0)
+  const itemsRef = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    const ul = itemsRef.current
+    if (!ul) return
+    const count = () => setItemCount(ul.children.length)
+    count()
+    const mo = new MutationObserver(count)
+    mo.observe(ul, { childList: true })
+    return () => mo.disconnect()
+  })
+  const summaryRef = useStickyFit()
   const [sending, setSending] = useState<false | 'order' | 'pay'>(false)
   const [message, setMessage] = useState<string | null>(null)
   const [restored, setRestored] = useState(false)
@@ -314,7 +333,10 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
         <header className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
           <h1 className="font-heading text-[clamp(1.9rem,1.4vw+1.3rem,2.6rem)] font-bold text-heading">Оформлення замовлення</h1>
           {settings.notice && (
-            <p className="rounded-full bg-sale/10 px-3 py-1 text-xs text-sale">{settings.notice}</p>
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Info aria-hidden className="size-3.5 shrink-0" />
+              {settings.notice}
+            </p>
           )}
         </header>
 
@@ -619,47 +641,61 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           </form>
 
           {/* Summary */}
-          <aside aria-label="Ваше замовлення" className="flex flex-col gap-4 lg:sticky lg:top-24" id="co-summary">
+          <aside aria-label="Ваше замовлення" className="flex flex-col gap-4 self-start lg:sticky" id="co-summary" ref={summaryRef}>
             <div className="overflow-hidden rounded-[var(--radius)] bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04),0_8px_24px_rgb(31_51_32/0.06)]">
-              <div className="flex flex-col gap-4 p-5 md:p-6">
+              <div className="flex flex-col gap-5 p-5 md:p-6">
                 <h2 className="flex items-baseline gap-1.5 text-lg font-bold text-heading">
                   Ваше замовлення <span className="text-sm font-normal text-muted-foreground tabular-nums">({totalQuantity})</span>
                 </h2>
-                <ul aria-label="Товари" className="-my-2 max-h-[38vh] overflow-x-hidden overflow-y-auto pr-3">
-                  <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
-                </ul>
-                <div className="rounded-xl bg-muted p-3.5">
-                  <FreeShipping freeByCode={!!p?.freeShipping} subtotal={goods} threshold={p ? p.freeShippingFrom : undefined} />
+                <div>
+                  <ul
+                    aria-label="Товари"
+                    className={cn('-my-2', !allItems && '[&>li:nth-child(n+4)]:hidden')}
+                    id="co-items"
+                    ref={itemsRef}
+                  >
+                    <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
+                  </ul>
+                  {itemCount > 3 && (
+                    <button
+                      aria-controls="co-items"
+                      aria-expanded={allItems}
+                      className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-heading underline-offset-4 hover:text-primary hover:underline"
+                      onClick={() => setAllItems(!allItems)}
+                      type="button"
+                    >
+                      {allItems ? 'Згорнути' : `Показати ще ${itemCount - 3}`}
+                      <ChevronDown aria-hidden className={cn('size-4 transition-transform', allItems && 'rotate-180')} />
+                    </button>
+                  )}
                 </div>
-                <CartHints hints={p?.hints ?? []} />
-                <PromoCodeField notes={p?.notes} state={pricing} />
-                <GiftCardField state={money} />
-                <BonusToggle state={money} total={total} />
-                <dl className="flex flex-col gap-2 text-sm">
-                  <Row label="Товари">{formatUAH(p ? p.subtotal : subtotal)}</Row>
-                  {savings > 0 && <Row label="Ви економите на акціях" tone="sale">{formatUAH(savings)}</Row>}
-                  {rows.map((r) => (
-                    <Row key={r.id} label={r.label} tone="sale">
-                      −{formatUAH(r.amount)}
-                    </Row>
-                  ))}
-                  {money.bonusUse > 0 && (
-                    <Row label="Оплачено бонусами" tone="sale">
-                      −{formatUAH(money.bonusUse)}
-                    </Row>
-                  )}
-                  {money.giftUse > 0 && (
-                    <Row label={`Сертифікат ${money.gift?.code}`} tone="sale">
-                      −{formatUAH(money.giftUse)}
-                    </Row>
-                  )}
-                  <Row label="Доставка">{free ? <b className="text-primary">Безкоштовно</b> : 'За тарифами перевізника'}</Row>
-                  <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-border pt-3">
-                    <dt className="font-bold text-heading">{money.toPay < total ? 'До оплати' : 'Разом'}</dt>
-                    <dd className="text-2xl font-bold text-heading tabular-nums">{formatUAH(money.toPay)}</dd>
-                  </div>
-                  <EarnNote state={money} />
-                </dl>
+                <CartGoals
+                  className="rounded-xl bg-muted px-3.5 py-3"
+                  freeByCode={!!p?.freeShipping}
+                  hints={p?.hints ?? []}
+                  subtotal={goods}
+                  threshold={p ? p.freeShippingFrom : undefined}
+                />
+                <div className="flex flex-col gap-1 border-t border-border pt-3">
+                  <CodesRow>
+                    <PromoCodeField notes={p?.notes} state={pricing} />
+                    <GiftCardField state={money} />
+                  </CodesRow>
+                  <BonusToggle state={money} total={total} />
+                </div>
+                <OrderTotals
+                  after={<EarnNote state={money} />}
+                  delivery={free ? 'Безкоштовно' : 'За тарифами перевізника'}
+                  discounts={rows}
+                  goods={p ? p.subtotal : subtotal}
+                  payments={[
+                    ...(money.bonusUse > 0 ? [{ id: 'bonus', label: 'Оплачено бонусами', amount: money.bonusUse }] : []),
+                    ...(money.giftUse > 0 ? [{ id: 'gift', label: `Сертифікат ${money.gift?.code}`, amount: money.giftUse }] : []),
+                  ]}
+                  savings={savings + rows.reduce((s, r) => s + r.amount, 0)}
+                  total={money.toPay}
+                  totalLabel={money.toPay < total ? 'До оплати' : 'Разом'}
+                />
               </div>
 
               <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
@@ -670,7 +706,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                   </a>
                 </CheckRow>
                 <Button
-                  className="h-14 w-full rounded-[var(--radius)] bg-sale text-sm font-bold tracking-[0.06em] text-white uppercase shadow-[0_10px_24px_rgb(188_71_73/0.28)] hover:bg-sale/90"
+                  className="h-13 w-full text-base font-semibold tabular-nums"
+                  size="lg"
                   disabled={!!sending}
                   form="checkout-form"
                   type="submit"
@@ -751,13 +788,31 @@ function CheckRow({ checked, onChange, children }: { checked: boolean; onChange:
   )
 }
 
-function Row({ label, tone, children }: { label: string; tone?: 'sale'; children: React.ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className={cn('text-right tabular-nums', tone === 'sale' ? 'font-semibold text-sale' : 'text-heading')}>{children}</dd>
-    </div>
-  )
+/** A sticky column that may be taller than the screen: its top sits under the header (--sticky-top) when it fits,
+ * else it goes up so the column's bottom stays 16 px above the screen's bottom. */
+function useStickyFit() {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const fit = () => {
+      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top')) || 24
+      el.style.top = `${Math.min(header, window.innerHeight - el.offsetHeight - 16)}px`
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    window.addEventListener('resize', fit)
+    // The header showing / hiding changes --sticky-top
+    const mo = new MutationObserver(fit)
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
+    return () => {
+      ro.disconnect()
+      mo.disconnect()
+      window.removeEventListener('resize', fit)
+    }
+  }, [])
+  return ref
 }
 
 function EmptyCart() {

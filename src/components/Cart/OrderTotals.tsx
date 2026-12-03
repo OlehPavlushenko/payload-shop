@@ -1,0 +1,143 @@
+// The calm money block shared by the cart drawer and the checkout summary:
+// - CartGoals: one quiet box for what's still to reach — the free-delivery progress and the nearest discount hint
+//   («Ще 45 ₴ — і шейкер у подарунок»), as plain lines (no coloured plates of their own);
+// - CodesRow: «Маю промокод» and «Маю сертифікат» side by side as small links; an opened field or an applied chip
+//   takes the whole width;
+// - OrderTotals: «Товари», one «Знижки −N ₴» line that opens the list (set, −10% на Green Max, gift, promo code…),
+//   payments (bonuses, gift card), «Доставка», a rule, «Разом» large and a small «Ви економите N ₴» under it.
+//   Red is kept for discounted prices only; the amounts here are plain. The details open below the line (on a click).
+// Uses FreeShipping and CartHints from ./CartModal, the shop's free-delivery threshold (useFreeShipping), formatUAH,
+// lucide-react.
+'use client'
+
+import { ChevronDown } from 'lucide-react'
+import React, { useId, useState } from 'react'
+
+import { formatUAH } from '@/lib/currency'
+import { useFreeShipping } from '@/providers/ShopSettings'
+import { cn } from '@/utilities/cn'
+
+import { CartHints, FreeShipping } from './CartModal'
+
+export function CartGoals({
+  subtotal,
+  freeByCode,
+  threshold,
+  hints,
+  className,
+}: {
+  subtotal: number
+  freeByCode: boolean
+  threshold?: number
+  hints: string[]
+  className?: string
+}) {
+  const shop = useFreeShipping()
+  const hasBar = freeByCode || !!(threshold && threshold > 0) || !!shop
+  if (!hasBar && !hints.length) return null
+  return (
+    <div className={cn('flex flex-col gap-2.5', className)}>
+      {hasBar && <FreeShipping freeByCode={freeByCode} subtotal={subtotal} threshold={threshold} />}
+      <CartHints hints={hints} />
+    </div>
+  )
+}
+
+/** Promo code and gift card links in one row; whichever opens (or is applied) takes the full width. */
+export function CodesRow({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn('flex flex-wrap items-start gap-x-5 [&>div]:basis-full [&>form]:basis-full', className)}>{children}</div>
+  )
+}
+
+export type TotalsRow = { id: string; label: string; amount: number }
+
+export function OrderTotals({
+  goods,
+  discounts,
+  payments = [],
+  delivery,
+  totalLabel = 'Разом',
+  total,
+  savings,
+  after,
+  className,
+}: {
+  /** «Товари»: the goods at their current prices (omit to skip the line). */
+  goods?: number
+  /** Every discount of the order (sets, automatic ones, gifts, the promo code). */
+  discounts: TotalsRow[]
+  /** What's paid otherwise: bonuses, a gift card. */
+  payments?: TotalsRow[]
+  delivery?: React.ReactNode
+  totalLabel?: string
+  total: number
+  /** Everything the buyer saves (sale prices + discounts). */
+  savings: number
+  /** A line under the savings (the bonuses note). */
+  after?: React.ReactNode
+  className?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const listId = useId()
+  const off = discounts.reduce((s, r) => s + r.amount, 0)
+
+  return (
+    <dl className={cn('flex flex-col gap-2 text-sm', className)}>
+      {goods !== undefined && <Line label="Товари">{formatUAH(goods)}</Line>}
+      {off > 0 && (
+        <>
+          <div className="flex items-baseline justify-between gap-4">
+            <dt>
+              <button
+                aria-controls={listId}
+                aria-expanded={open}
+                className="inline-flex items-center gap-1 text-muted-foreground underline-offset-4 hover:text-heading hover:underline"
+                onClick={() => setOpen(!open)}
+                type="button"
+              >
+                Знижки{discounts.length > 1 && <span className="tabular-nums"> ({discounts.length})</span>}
+                <ChevronDown aria-hidden className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
+              </button>
+            </dt>
+            <dd className="text-right font-medium text-heading tabular-nums">−{formatUAH(off)}</dd>
+          </div>
+          {open && (
+            <div className="-mt-0.5 flex flex-col gap-1 border-l-2 border-border pl-3 text-xs" id={listId}>
+              {discounts.map((r) => (
+                <div className="flex items-baseline justify-between gap-4" key={r.id}>
+                  <dt className="text-muted-foreground">{r.label}</dt>
+                  <dd className="shrink-0 text-right text-foreground tabular-nums">−{formatUAH(r.amount)}</dd>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      {payments.map((r) => (
+        <Line key={r.id} label={r.label}>
+          −{formatUAH(r.amount)}
+        </Line>
+      ))}
+      {delivery && <Line label="Доставка">{delivery}</Line>}
+      <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-border pt-3">
+        <dt className="font-semibold text-heading">{totalLabel}</dt>
+        <dd className="text-2xl font-bold text-heading tabular-nums">{formatUAH(total)}</dd>
+      </div>
+      {/* Always there: the savings swap in without moving the button below */}
+      <p className="-mt-1 min-h-4 text-right text-xs font-medium text-primary tabular-nums">
+        {savings > 0 ? `Ви економите ${formatUAH(savings)}` : ''}
+      </p>
+      {after}
+    </dl>
+  )
+}
+
+function Line({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right text-heading tabular-nums">{children}</dd>
+    </div>
+  )
+}

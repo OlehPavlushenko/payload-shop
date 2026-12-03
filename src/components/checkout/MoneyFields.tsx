@@ -2,7 +2,7 @@
 // - useMoney(total): the bonus rules and balance (GET /next/bonus), the applied gift certificate (POST
 //   /next/gift-card/check) and the arithmetic the server repeats (lib/bonuses: bonuses first, up to the settings'
 //   share; then the certificate, up to what is left) → { bonusUse, giftUse, toPay, earn };
-// - GiftCardField: «Маю подарунковий сертифікат» → code field → a chip «GIFT-… · залишок N ₴»;
+// - GiftCardField: «Маю сертифікат» (a quiet link) → code field + outline «Застосувати» → a chip «GIFT-… · залишок N ₴»;
 // - BonusToggle: «Списати N бонусів (= N ₴)» for a logged-in buyer with a balance;
 // - EarnNote: «+N бонусів за це замовлення» (guests: «увійдіть, щоб отримати»).
 // Messages sit in reserved lines (the summary doesn't jump). Client components; formatUAH, lib/bonuses.
@@ -90,9 +90,9 @@ export function GiftCardField({ state, className }: { state: State; className?: 
 
   if (!open) {
     return (
-      <button className={cn('flex min-h-9 items-center gap-1.5 text-sm font-semibold text-heading hover:text-primary', className)} onClick={() => setOpen(true)} type="button">
+      <button className={cn('flex min-h-9 items-center gap-1.5 text-sm font-medium text-heading underline-offset-4 hover:text-primary hover:underline', className)} onClick={() => setOpen(true)} type="button">
         <Gift aria-hidden className="size-4" />
-        Маю подарунковий сертифікат
+        Маю сертифікат
       </button>
     )
   }
@@ -128,7 +128,7 @@ export function GiftCardField({ state, className }: { state: State; className?: 
           />
         </label>
         <button
-          className="relative h-10 rounded-[var(--radius)] bg-heading px-4 font-semibold text-background transition-colors hover:bg-primary disabled:opacity-60"
+          className="relative h-10 rounded-[var(--radius)] border border-input bg-card px-4 font-semibold text-heading transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
           disabled={busy || !value.trim()}
           type="submit"
         >

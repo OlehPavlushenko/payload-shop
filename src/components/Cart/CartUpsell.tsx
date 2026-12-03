@@ -1,7 +1,8 @@
 // «Вам також сподобається» inside the cart drawer, like the theme's snippets/cart-upsell: the theme's fixed
 // upsell products minus those already in the cart, as product cards with quick add («+») in a slider of
 // two columns (2.2 on phones, so the next card peeks out) with arrows; the cards' «+» show «У кошик» / «Обрати
-// варіант» on desktop hover (./cart.css). Nothing when no products are left.
+// варіант» on desktop hover; only the heart and «+» stay on the cards (no eye / «Порівняти», ./cart.css). Nothing when
+// no products are left.
 // Uses useUpsellProducts, ProductCard and ui/carousel (embla).
 'use client'
 

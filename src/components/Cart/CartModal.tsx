@@ -1,13 +1,15 @@
 // Cart drawer in the theme's «floating» style (sections/cart-drawer.liquid + cart-drawer/floating.scss): a
-// rounded panel standing off the screen edges. Header: «Кошик (N)» and the free-shipping progress. Body
-// (scrolls): lines (photo with «−N%» on sale, title, options, remove, quantity stepper, line price with the
-// old price crossed out) and the upsell slider «Вам також сподобається». Footer on the tinted surface:
-// the promo code (components/Discount), the discount rows, a soft red «Ви економите N ₴» pill (sale prices + all
-// discounts). The discounts come from the engine (useCartPricing → POST /next/cart/price, the same as the order):
-// each line shows its own discounts («2+1 на зубні пасти −209 ₴») and its price after them, a gift is a line of its
-// own (GiftLine, 1 ₴), hints («Ще 120 ₴ — і шейкер у подарунок») sit under the lines (CartHints); until the first
-// answer the sets and «Більше — вигідніше» are counted here (lib/bundles, lib/quantityBreaks),
-// «Отримаєте завтра…» (DeliveryEstimate), the delivery note, «Оформити — <total>» and «Продовжити покупки».
+// rounded panel standing off the screen edges. Header: «Кошик (N)» and one quiet goals box (./OrderTotals CartGoals:
+// the free-shipping progress and the nearest hint «Ще 120 ₴ — і шейкер у подарунок»). Body (scrolls): lines (photo
+// with «−N%» on sale, title, options, remove, quantity stepper, line price with the old price crossed out) and the
+// upsell slider «Вам також сподобається». Footer on the tinted surface, in zones: the promo code link
+// (components/Discount), the totals (./OrderTotals: one «Знижки −N ₴» line that opens the list, «Разом», a small
+// «Ви економите N ₴» — sale prices + all discounts), «Оформити замовлення», then «Отримаєте у суботу…»
+// (DeliveryEstimate) and «Продовжити покупки» in one row. Red is for discounted prices only.
+// The discounts come from the engine (useCartPricing → POST /next/cart/price, the same as the order): each line
+// shows its own discounts («2+1 на зубні пасти −209 ₴», muted) and its price after them, a gift is a line of its
+// own (GiftLine, 1 ₴); until the first answer the sets and «Більше — вигідніше» are counted here (lib/bundles,
+// lib/quantityBreaks).
 // On desktop a «Рекомендуємо» panel stands to the left of the drawer (CartRecommend).
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports useCartLines, CartLine and
 // FreeShipping, GiftLine, CartHints and discountRowsOf for the checkout page's order summary. The lines are drawn by
@@ -45,6 +47,7 @@ import { CART_CLOSE_EVENT, CART_OPEN_EVENT, setDrawerOpen } from './cartDrawer'
 import { CartRecommend } from './CartRecommend'
 import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
+import { CartGoals, OrderTotals } from './OrderTotals'
 import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
@@ -129,7 +132,13 @@ export function CartModal() {
               Товари в кошику: кількість, ціна і перехід до оформлення замовлення.
             </SheetDescription>
             {items.length > 0 && (
-              <FreeShipping freeByCode={!!p?.freeShipping} subtotal={total} threshold={p ? p.freeShippingFrom : undefined} />
+              <CartGoals
+                className="rounded-xl bg-muted px-3.5 py-3"
+                freeByCode={!!p?.freeShipping}
+                hints={p?.hints ?? []}
+                subtotal={total}
+                threshold={p ? p.freeShippingFrom : undefined}
+              />
             )}
           </SheetHeader>
 
@@ -147,53 +156,36 @@ export function CartModal() {
                 <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
               </ul>
             )}
-            {items.length > 0 && <CartHints hints={p?.hints ?? []} />}
             <div className="border-t border-border">
               <CartUpsell inCartIDs={productIDs} />
             </div>
           </div>
 
           {items.length > 0 && (
-            <div className="bg-muted px-5 pt-3 pb-5">
-              <PromoCodeField className="mb-2" notes={p?.notes} state={pricing} />
-              {rows.map((r) => (
-                <div className="mb-1 flex items-baseline justify-between gap-3 text-sm" key={r.id}>
-                  <span className="text-muted-foreground">{r.label}</span>
-                  <span className="font-semibold text-sale tabular-nums">−{formatUAH(r.amount)}</span>
-                </div>
-              ))}
-              {/* Everything the buyer saves: sale prices and every discount */}
-              {allSavings > 0 && (
-                <p className="mb-2 rounded-full bg-sale/10 px-3 py-1.5 text-sm font-semibold text-sale tabular-nums">
-                  Ви економите {formatUAH(allSavings)}
-                </p>
-              )}
-              <DeliveryEstimate className="mb-1" compact />
-              <p className="mb-3 min-h-5 text-sm text-muted-foreground">
-                Доставку розраховуємо під час оформлення
-              </p>
+            <div className="border-t border-border bg-muted px-5 pt-2 pb-4">
+              {/* Codes, then the totals, then the button: three zones with air between them */}
+              <PromoCodeField notes={p?.notes} state={pricing} />
+              <OrderTotals className="mt-2 mb-3" discounts={rows} savings={allSavings} total={total} />
               {onCheckout ? (
-                <Button
-                  className="w-full text-base tabular-nums"
-                  onClick={() => setIsOpen(false)}
-                  size="lg"
-                  type="button"
-                >
-                  Продовжити оформлення — {formatUAH(total)}
+                <Button className="w-full text-base" onClick={() => setIsOpen(false)} size="lg" type="button">
+                  Продовжити оформлення
                 </Button>
               ) : (
-                <Button asChild className="w-full text-base tabular-nums" size="lg">
-                  <Link href="/checkout">Оформити — {formatUAH(total)}</Link>
+                <Button asChild className="w-full text-base" size="lg">
+                  <Link href="/checkout">Оформити замовлення</Link>
                 </Button>
               )}
-              <SheetClose asChild>
-                <button
-                  className="mx-auto mt-3 block rounded-sm text-sm text-heading underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  type="button"
-                >
-                  Продовжити покупки
-                </button>
-              </SheetClose>
+              <div className="mt-3 flex min-h-5 items-center justify-between gap-3 text-sm">
+                <DeliveryEstimate className="min-w-0 text-xs" compact />
+                <SheetClose asChild>
+                  <button
+                    className="ml-auto shrink-0 rounded-sm text-heading underline underline-offset-4 outline-none hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    type="button"
+                  >
+                    Продовжити покупки
+                  </button>
+                </SheetClose>
+              </div>
             </div>
           )}
         </div>
@@ -298,13 +290,13 @@ export function discountRowsOf(p: CartPrice | null, groups: BundleGroupRow[], vo
 }
 
 /** «Ще 120 ₴ — і шейкер у подарунок»: the one hint nearest to come true (the engine sorts them; docs/DISCOUNTS.md
- * §5.2). Under the lines (they scroll). */
+ * §5.2), a plain line in the goals box (./OrderTotals CartGoals) under the free-shipping progress. */
 export function CartHints({ hints }: { hints: string[] }) {
   if (!hints.length) return null
   return (
-    <ul aria-live="polite" className="mb-4 flex flex-col gap-1.5">
+    <ul aria-live="polite" className="flex flex-col gap-1.5">
       {hints.slice(0, 1).map((h) => (
-        <li className="flex items-start gap-2 rounded-[10px] bg-primary/8 px-3 py-2 text-sm text-heading" key={h}>
+        <li className="flex items-start gap-2 text-sm text-foreground" key={h}>
           <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
           <span>{h}</span>
         </li>
@@ -390,7 +382,7 @@ export function FreeShipping({
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={Math.round(progress)}
-        className="h-1.5 overflow-hidden rounded-full bg-muted"
+        className="h-1.5 overflow-hidden rounded-full bg-foreground/10"
         role="progressbar"
       >
         <div
@@ -479,7 +471,7 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
             </Link>
             {options && <p className="mt-0.5 text-xs text-muted-foreground">{options}</p>}
             {discounts.map((d) => (
-              <p className="mt-0.5 text-xs font-medium text-sale" key={d.id}>
+              <p className="mt-0.5 text-xs text-muted-foreground" key={d.id}>
                 {d.title} · −{formatUAH(d.amount)}
               </p>
             ))}

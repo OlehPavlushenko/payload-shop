@@ -1,4 +1,5 @@
-// Promo code row for the cart drawer and the checkout: «Маю промокод» opens a field + «Застосувати»; an entered
+// Promo code row for the cart drawer and the checkout: a quiet «Маю промокод» link opens a field + an outline
+// «Застосувати»; an entered
 // code shows as a chip with what it takes («KRASA15 · −148,20 ₴») and a remove button; a code that doesn't apply
 // yet or lost to a better discount shows the engine's text (docs/DISCOUNTS.md §5.3) under it, with the notes
 // («… не діє разом із кодом …»). Messages sit in reserved space, so the drawer doesn't jump.
@@ -43,7 +44,7 @@ export function PromoCodeField({ state, notes = [], className }: Props) {
           <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary pr-1 pl-3 font-semibold text-heading">
             <Tag aria-hidden className="size-3.5" />
             {code}
-            {applied && <span className="font-normal text-sale tabular-nums">· −{formatUAH(status!.amount!)}</span>}
+            {applied && <span className="font-normal text-muted-foreground tabular-nums">· −{formatUAH(status!.amount!)}</span>}
             {status?.ok && !applied && <span className="font-normal text-muted-foreground">· діє</span>}
             <button
               aria-label={`Прибрати промокод ${code}`}
@@ -67,7 +68,7 @@ export function PromoCodeField({ state, notes = [], className }: Props) {
   if (!open) {
     return (
       <button
-        className={cn('flex min-h-9 items-center gap-1.5 text-sm font-semibold text-heading hover:text-primary', className)}
+        className={cn('flex min-h-9 items-center gap-1.5 text-sm font-medium text-heading underline-offset-4 hover:text-primary hover:underline', className)}
         onClick={() => setOpen(true)}
         type="button"
       >
@@ -97,7 +98,7 @@ export function PromoCodeField({ state, notes = [], className }: Props) {
           />
         </label>
         <button
-          className="h-10 rounded-[var(--radius)] bg-heading px-4 font-semibold text-background transition-colors hover:bg-primary disabled:opacity-60"
+          className="h-10 rounded-[var(--radius)] border border-input bg-card px-4 font-semibold text-heading transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
           disabled={busy || !value.trim()}
           type="submit"
         >

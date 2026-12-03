@@ -93,11 +93,12 @@
   --primary: #507b49;
   --primary-hover: #1f3320;
   --primary-foreground: #ffffff;
-  --secondary: #e9efe4;
+  /* Warm neutral surfaces (page headers, quiz, chips) instead of sage: the product photos already bring the green */
+  --secondary: #f1ece2;
   --secondary-foreground: #1f3320;
   --muted: #f6f4ef;
   --muted-foreground: #5c685a;
-  --accent: #e9efe4;
+  --accent: #f1ece2;
   --accent-foreground: #1f3320;
   --sale: #bc4749;
   --destructive: #b3261e;
@@ -291,3 +292,32 @@ textarea {
 @keyframes story-zoom { from { scale: 1; } to { scale: 1.08; } }
 @media (prefers-reduced-motion: reduce) { .story-kenburns { animation: none; } }
 
+/* Scrollbars of inner scrolling areas (the cart drawer, «Рекомендуємо», menus, search, filters, dialogs): thin, a
+   rounded thumb in the site's border tone on a clear track, no arrows, a little darker on hover; light and dark
+   themes. The page's own scrollbar (html) stays the browser's. */
+@layer base {
+  body * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+  }
+  body *:hover {
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 60%, transparent) transparent;
+  }
+  body *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  body *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  body *::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  }
+  body *::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  }
+  body *::-webkit-scrollbar-button {
+    display: none;
+  }
+}

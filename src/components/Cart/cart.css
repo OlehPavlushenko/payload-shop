@@ -1,6 +1,12 @@
 /* Cart drawer hints: «У кошик» / «Обрати варіант» as a small dark pill to the left of a «+» on desktop hover —
    the «Рекомендуємо» rows (data-hint) and the product cards of «Вам також сподобається» (their «+» found by
-   its aria-label, the card component isn't the cart's). Used by CartRecommend and CartUpsell. */
+   its aria-label, the card component isn't the cart's). Used by CartRecommend and CartUpsell.
+   In the drawer's cards only the heart and «+» stay: the quick-view eye and «Порівняти» are hidden. */
+.cart-upsell button[aria-label^='Швидкий перегляд'],
+.cart-upsell button[aria-label^='Порівняти'],
+.cart-upsell button[aria-label^='Прибрати з порівняння'] {
+  display: none !important;
+}
 @media (hover: hover) and (min-width: 1024px) {
   /* The cards' «+» is already positioned (absolute); only the side panel's needs it */
   .cart-hint {

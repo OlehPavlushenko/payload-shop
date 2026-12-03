@@ -1,7 +1,7 @@
 // The cart's lines grouped by «Збери свій набір» sets (shared by the cart drawer and the checkout summary):
-// - each set the buyer built is a card of its own — «Набір «…»», «4 товари · −15%», what it saves, its products
+// - each set the buyer built is a calm card of its own (white, thin border, no tint) — «Набір «…»», «4 товари · −15%», its products
 //   (one unit each, the price after the set's percent with the regular price crossed out, × takes one out),
-//   «Змінити» (the builder in edit mode: /bundle/<slug>?edit=<claim>, the same set is changed) and «Прибрати набір» (its units leave the cart);
+//   a footer with what it saves (muted) and «Змінити» (the builder in edit mode: /bundle/<slug>?edit=<claim>, the same set is changed) and «Прибрати набір» (its units leave the cart);
 // - a set that fell below the first tier (a product left the cart) is a dashed hint «ще N — і −X%» with «Доповнити»;
 // - the other units stay ordinary lines (CartLine with `inSets`, so a line partly in a set shows only the rest);
 // - gift lines last.
@@ -137,22 +137,19 @@ function SetCard({ group, rows }: { group: BundleGroup; rows: SetRow[] }) {
       <div
         aria-label={`Набір «${group.title}»`}
         className={cn(
-          'rounded-[14px] border border-primary/25 bg-primary/[0.045] transition-opacity',
+          'rounded-[14px] border border-border bg-card transition-opacity',
           busy && 'pointer-events-none opacity-60',
         )}
         role="group"
       >
-        <div className="flex items-start gap-3 px-3.5 pt-3.5 pb-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground">
-            <Layers aria-hidden className="size-[18px]" strokeWidth={1.75} />
+        <div className="flex items-start gap-3 px-3.5 pt-3 pb-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-secondary text-heading">
+            <Layers aria-hidden className="size-4" strokeWidth={1.75} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-[15px] leading-snug font-semibold text-heading">{group.title}</p>
-            <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-              <span>
-                {group.count} {group.count < 5 ? 'товари' : 'товарів'} у наборі
-              </span>
-              <span className="rounded-full bg-sale/10 px-1.5 py-px font-semibold text-sale">−{group.percent}%</span>
+            <p className="line-clamp-2 text-sm leading-snug font-semibold text-heading">{group.title}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {group.count} {group.count < 5 ? 'товари' : 'товарів'} у наборі · −{group.percent}%
             </p>
           </div>
           <span className="flex flex-col items-end leading-tight tabular-nums">
@@ -164,16 +161,16 @@ function SetCard({ group, rows }: { group: BundleGroup; rows: SetRow[] }) {
           </span>
         </div>
 
-        <ul className="mx-3.5 divide-y divide-primary/15 border-y border-primary/15">
+        <ul className="mx-3.5 divide-y divide-border border-y border-border">
           {rows.map((r) => {
             const image = lineImage(r.line.product, r.line.variant)
             const options = lineOptions(r.line.variant)
             const href = `/products/${r.line.product.slug}${r.line.variant ? `?variant=${r.line.variant.id}` : ''}`
             return (
-              <li className="flex items-center gap-3 py-2.5" key={`${r.index}-${r.line.product.id}`}>
+              <li className="flex items-center gap-3 py-2" key={`${r.index}-${r.line.product.id}`}>
                 <Link
                   aria-hidden
-                  className="relative size-11 shrink-0 overflow-hidden rounded-[8px] bg-card"
+                  className="relative size-10 shrink-0 overflow-hidden rounded-[8px] bg-secondary"
                   href={href}
                   tabIndex={-1}
                 >
@@ -203,8 +200,8 @@ function SetCard({ group, rows }: { group: BundleGroup; rows: SetRow[] }) {
           })}
         </ul>
 
-        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
-          <span className="font-medium text-sale tabular-nums">Економія {formatUAH(group.discount)}</span>
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2 text-xs">
+          <span className="text-muted-foreground tabular-nums">Економія {formatUAH(group.discount)}</span>
           <span className="flex items-center gap-3">
             <Link className="font-medium text-primary hover:underline" href={`/bundle/${group.slug}?edit=${group.claim}`} onClick={closeCartDrawer}>
               Змінити

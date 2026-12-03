@@ -1,4 +1,5 @@
-// Green announcement bar above the header: one message at a time, auto-advancing every 5 s with
+// Announcement bar above the header in dark ink (deep green-black, not the button green, so the page carries less
+// green): one message at a time, auto-advancing every 5 s with
 // previous/next arrows. Messages crossfade inside a fixed-height bar, so nothing below moves.
 // Uses renderEmphasis for **bold** words; pauses while hovered and for reduced-motion users.
 'use client'
@@ -29,7 +30,7 @@ export function AnnouncementBar({ items }: Props) {
 
   return (
     <div
-      className="bg-primary text-primary-foreground"
+      className="bg-[#1f2a20] text-[#f1ece2]"
       data-section="announcements"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
