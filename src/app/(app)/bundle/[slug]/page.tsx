@@ -1,6 +1,6 @@
 // /bundle/<slug> — «Збери свій набір»: the builder from the «Набори-конструктори» global and its allowed products
 // (lib/bundles.server: list + category, published, without variants) with photos and prices, handed to the client
-// builder (components/bundles/BundleBuilder). A missing or switched-off builder is a 404. Payload Local API.
+// builder (components/bundles/BundleBuilder; ?edit=<n> opens a set from the cart for editing). A missing or switched-off builder is a 404. Payload Local API.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -13,7 +13,7 @@ import { bundleDefs } from '@/lib/bundles.server'
 import type { Media } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
-type Args = { params: Promise<{ slug: string }> }
+type Args = { params: Promise<{ slug: string }>; searchParams?: Promise<{ edit?: string }> }
 
 async function load(slug: string) {
   const payload = await getPayload({ config: configPromise })
@@ -46,8 +46,11 @@ async function load(slug: string) {
   return { def, text, products }
 }
 
-export default async function BundlePage({ params }: Args) {
+export default async function BundlePage({ params, searchParams }: Args) {
   const { slug } = await params
+  // ?edit=<n>: the cart's «Змінити» — the builder changes that set instead of adding another
+  const raw = (await searchParams)?.edit
+  const edit = raw !== undefined && /^\d+$/.test(raw) ? Number(raw) : null
   const data = await load(slug)
   if (!data) notFound()
   return (
@@ -57,7 +60,7 @@ export default async function BundlePage({ params }: Args) {
       </div>
       <div className="sec">
         <div className="container">
-          <BundleBuilder def={data.def} products={data.products} />
+          <BundleBuilder def={data.def} edit={edit} key={edit ?? 'new'} products={data.products} />
         </div>
       </div>
     </>

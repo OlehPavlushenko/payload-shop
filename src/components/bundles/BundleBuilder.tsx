@@ -3,26 +3,50 @@
 // tiers, the total crossed out and after the discount, and «Додати набір у кошик» — the products go into the cart
 // (Cart/useAddMany) and the set is remembered as a claim (lib/bundles), so the cart and the order count its
 // discount. The panel sticks to the bottom on phones and to the side on desktops; its height never changes.
+// Edit mode (?edit=<claim index>, from the cart's «Змінити» / «Доповнити»): the set opens with its products picked
+// and «Зберегти зміни» changes that set — new products go into the cart, removed ones leave it (one unit each) —
+// instead of adding a second set. Without it, a set already in the cart is offered for editing above the button.
 'use client'
 
+import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Check, Plus, X } from 'lucide-react'
-import React, { useMemo, useState } from 'react'
+import Link from 'next/link'
+import React, { useEffect, useMemo, useState } from 'react'
 
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
 import { useAddMany } from '@/components/Cart/useAddMany'
 import { track } from '@/lib/analytics'
-import { addClaim, bundlePercent, nextTier, type BundleDef } from '@/lib/bundles'
+import { addClaim, bundlePercent, nextTier, readClaims, updateClaim, type BundleDef } from '@/lib/bundles'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 
 export type BundleProduct = { id: number; title: string; slug: string; image: string | null; price: number; rating: number }
 
-export function BundleBuilder({ def, products }: { def: BundleDef; products: BundleProduct[] }) {
+export function BundleBuilder({ def, products, edit }: { def: BundleDef; products: BundleProduct[]; edit?: number | null }) {
   const [picked, setPicked] = useState<number[]>([])
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle')
   const [added, setAdded] = useState(0)
   const addMany = useAddMany()
+  const { cart, decrementItem } = useCart()
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
+  // The set being edited (its index in the stored claims and its products then), or a set of this builder in the cart
+  const [editing, setEditing] = useState<{ index: number; products: number[] } | null>(null)
+  const [existing, setExisting] = useState<number | null>(null)
+  useEffect(() => {
+    const claims = readClaims()
+    const index = edit ?? NaN
+    const claim = Number.isInteger(index) ? claims[index] : undefined
+    if (claim && claim.slug === def.slug) {
+      const own = claim.products.filter((id) => byId.has(id)).slice(0, def.max)
+      setEditing({ index, products: own })
+      setPicked(own)
+    } else {
+      const k = claims.findIndex((c) => c.slug === def.slug)
+      setExisting(k >= 0 ? k : null)
+    }
+  }, [byId, def.max, def.slug, edit])
+  const unchanged =
+    !!editing && editing.products.length === picked.length && editing.products.every((id) => picked.includes(id))
 
   const chosen = picked.map((id) => byId.get(id)!).filter(Boolean)
   const count = chosen.length
@@ -42,6 +66,27 @@ export function BundleBuilder({ def, products }: { def: BundleDef; products: Bun
   const add = async () => {
     setState('busy')
     try {
+      if (editing) {
+        const gone = editing.products.filter((id) => !picked.includes(id))
+        const fresh = picked.filter((id) => !editing.products.includes(id))
+        // A removed product leaves the cart one unit (its cheapest line, as the set counted it)
+        for (const id of gone) {
+          const line = (cart?.items ?? [])
+            .filter((it) => (typeof it.product === 'object' ? it.product?.id : it.product) === id)
+            .sort((a, b) => (a.quantity ?? 0) - (b.quantity ?? 0))[0]
+          if (line?.id) await decrementItem(line.id)
+        }
+        await addMany(
+          fresh.map((product) => ({ product })),
+          (n) => setAdded(n),
+        )
+        updateClaim(editing.index, { slug: def.slug, products: picked })
+        for (const id of fresh) track('cart', id)
+        setEditing({ index: editing.index, products: picked })
+        setState('done')
+        openCartDrawer()
+        return
+      }
       await addMany(
         picked.map((product) => ({ product })),
         (n) => setAdded(n),
@@ -111,7 +156,7 @@ export function BundleBuilder({ def, products }: { def: BundleDef; products: Bun
       >
         <div className="grid gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-heading">Ваш набір</h2>
+            <h2 className="text-lg font-bold text-heading">{editing ? 'Змінюєте набір' : 'Ваш набір'}</h2>
             <span className="text-sm text-muted-foreground tabular-nums">
               {count} / {def.max}
             </span>
@@ -156,13 +201,42 @@ export function BundleBuilder({ def, products }: { def: BundleDef; products: Bun
               <b className={cn('text-xl', percent > 0 ? 'text-sale' : 'text-heading')}>{formatUAH(total)}</b>
             </span>
           </div>
+          {/* One line reserved: «вже в кошику — змінити» or what the edit mode does (no jump when it appears) */}
+          <p className="-mb-1 h-5 truncate text-xs text-muted-foreground">
+            {editing ? (
+              'Додані — у кошик, прибрані — з кошика'
+            ) : existing !== null && state !== 'done' ? (
+              <>
+                Такий набір уже в кошику ·{' '}
+                <Link className="font-medium text-primary hover:underline" href={`/bundle/${def.slug}?edit=${existing}`}>
+                  змінити його
+                </Link>
+              </>
+            ) : null}
+          </p>
           <button
             className="h-12 rounded-[var(--radius)] bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
-            disabled={count < first.count || state === 'busy'}
+            disabled={count < first.count || state === 'busy' || (unchanged && state !== 'done')}
             onClick={add}
             type="button"
           >
-            {state === 'done' ? 'Набір у кошику ✓' : state === 'busy' ? `Додаємо ${added + 1} з ${count}…` : count < first.count ? `Оберіть ще ${first.count - count}` : 'Додати набір у кошик'}
+            {editing
+              ? state === 'done' && unchanged
+                ? 'Зміни збережено ✓'
+                : state === 'busy'
+                  ? 'Зберігаємо…'
+                  : count < first.count
+                    ? `Оберіть ще ${first.count - count}`
+                    : unchanged
+                      ? 'Без змін'
+                      : 'Зберегти зміни'
+              : state === 'done'
+                ? 'Набір у кошику ✓'
+                : state === 'busy'
+                  ? `Додаємо ${added + 1} з ${count}…`
+                  : count < first.count
+                    ? `Оберіть ще ${first.count - count}`
+                    : 'Додати набір у кошик'}
           </button>
         </div>
       </aside>

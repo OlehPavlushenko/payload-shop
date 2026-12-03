@@ -100,6 +100,9 @@ export function writeClaims(claims: BundleClaim[]) {
 }
 
 export const addClaim = (claim: BundleClaim) => writeClaims([...readClaims(), claim])
+/** Replace a set (the builder's edit mode, /bundle/<slug>?edit=<index>). */
+export const updateClaim = (index: number, claim: BundleClaim) =>
+  writeClaims(readClaims().map((c, i) => (i === index ? claim : c)))
 /** Drop a set (by its index in the stored list) — the cart drawer's «Прибрати набір». */
 export const removeClaim = (index: number) => writeClaims(readClaims().filter((_, i) => i !== index))
 /** Take one product out of a set (its unit left the cart). */

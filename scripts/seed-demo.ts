@@ -237,10 +237,20 @@ const STORIES = [
   }
 }
 
-// «Збери свій детокс-набір» (globals/Bundles, /bundle/detox) from the «Детокс і очищення» category, and its teaser
-// on the home page after the quiz teaser. Re-running rewrites them.
+// «Збери свій детокс-набір» (globals/Bundles, /bundle/detox) from the «Детокс і очищення» category plus a few
+// cleansing / gut products (DETOX_EXTRA, so there is a real choice: 12 for 5 places), and its teaser on the home
+// page after the quiz teaser. Re-running rewrites them.
+const DETOX_EXTRA = [
+  'green-formula-superfud-z-vodorostiamy',
+  'germicid-mikroflora-kyshkivnyka',
+  'antyparazytarnyi-fitokompleks',
+  'sanclean-pidtrymka-nyrok',
+  'proroshcheni-zerna-styky',
+  'immune-formula',
+]
 {
   const { docs: cats } = await payload.find({ collection: 'categories', where: { slug: { equals: 'detoks' } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs: extra } = await payload.find({ collection: 'products', where: { slug: { in: DETOX_EXTRA } }, pagination: false, depth: 0, overrideAccess: true, select: { slug: true } })
   if (cats[0]) {
     await payload.updateGlobal({
       slug: 'bundles',
@@ -253,6 +263,7 @@ const STORIES = [
             enabled: true,
             text: 'Оберіть 3–5 продуктів для очищення організму — що більше в наборі, то більша знижка.',
             category: cats[0].id,
+            products: extra.map((p) => p.id),
             slots: 5,
             tiers: [
               { count: 3, percent: 10 },

@@ -41,7 +41,7 @@ import { usePathname } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import type { CartItem } from './index'
-import { CART_OPEN_EVENT, setDrawerOpen } from './cartDrawer'
+import { CART_CLOSE_EVENT, CART_OPEN_EVENT, setDrawerOpen } from './cartDrawer'
 import { CartRecommend } from './CartRecommend'
 import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
@@ -70,8 +70,13 @@ export function CartModal() {
   const onCheckout = pathname.startsWith('/checkout')
   useEffect(() => {
     const open = () => setIsOpen(true)
+    const close = () => setIsOpen(false)
     window.addEventListener(CART_OPEN_EVENT, open)
-    return () => window.removeEventListener(CART_OPEN_EVENT, open)
+    window.addEventListener(CART_CLOSE_EVENT, close)
+    return () => {
+      window.removeEventListener(CART_OPEN_EVENT, open)
+      window.removeEventListener(CART_CLOSE_EVENT, close)
+    }
   }, [])
 
   const {
@@ -271,12 +276,16 @@ export function pricingItems(lines: { product: Product; variant: Variant | null;
   return lines.map((l) => ({ product: l.product.id, variant: l.variant?.id ?? null, quantity: l.item.quantity || 0 }))
 }
 
-type BundleGroupRow = { slug: string; title: string; count: number; percent: number; discount: number }
+type BundleGroupRow = { slug: string; title: string; count: number; percent: number; discount: number; claim: number }
 
 /** The discount rows of the summary: the engine's (a set shown per group as the builder counts it), or before its
  * first answer the sets and «Більше — вигідніше» counted in the browser. */
 export function discountRowsOf(p: CartPrice | null, groups: BundleGroupRow[], volume: number) {
-  const setRows = groups.map((g) => ({ id: `set-${g.slug}-${g.count}`, label: `${g.title}: ${g.count} шт. −${g.percent}%`, amount: g.discount }))
+  // Two sets of one builder: «… (2-й набір)» so the rows don't look doubled
+  const setRows = groups.map((g, i) => {
+    const nth = groups.slice(0, i + 1).filter((x) => x.slug === g.slug).length
+    return { id: `set-${g.slug}-${g.claim}`, label: `${g.title}${nth > 1 ? ` (${nth}-й)` : ''}: ${g.count} шт. −${g.percent}%`, amount: g.discount }
+  })
   if (!p) return [...setRows, ...(volume > 0 ? [{ id: 'volume', label: 'Більше — вигідніше', amount: volume }] : [])]
   return p.rows.flatMap((r) => {
     if (r.id === 'bundle' && setRows.length && setRows.reduce((s, x) => s + x.amount, 0) === r.amount) return setRows

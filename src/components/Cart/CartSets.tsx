@@ -1,7 +1,7 @@
 // The cart's lines grouped by «Збери свій набір» sets (shared by the cart drawer and the checkout summary):
 // - each set the buyer built is a card of its own — «Набір «…»», «4 товари · −15%», what it saves, its products
 //   (one unit each, the price after the set's percent with the regular price crossed out, × takes one out),
-//   «Змінити набір» (the builder) and «Прибрати набір» (its units leave the cart);
+//   «Змінити» (the builder in edit mode: /bundle/<slug>?edit=<claim>, the same set is changed) and «Прибрати набір» (its units leave the cart);
 // - a set that fell below the first tier (a product left the cart) is a dashed hint «ще N — і −X%» with «Доповнити»;
 // - the other units stay ordinary lines (CartLine with `inSets`, so a line partly in a set shows only the rest);
 // - gift lines last.
@@ -22,6 +22,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React, { useState } from 'react'
 
+import { closeCartDrawer } from './cartDrawer'
 import { CartLine, GiftLine, lineImage, lineOptions, type LineProps } from './CartModal'
 
 type Line = Omit<LineProps, 'priced' | 'inSets'>
@@ -183,7 +184,7 @@ function SetCard({ group, rows }: { group: BundleGroup; rows: SetRow[] }) {
         <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
           <span className="font-medium text-sale tabular-nums">Економія {formatUAH(group.discount)}</span>
           <span className="flex items-center gap-3">
-            <Link className="font-medium text-primary hover:underline" href={`/bundle/${group.slug}`}>
+            <Link className="font-medium text-primary hover:underline" href={`/bundle/${group.slug}?edit=${group.claim}`} onClick={closeCartDrawer}>
               Змінити
             </Link>
             <button
@@ -216,7 +217,8 @@ function PartialHint({ set }: { set: PartialSet }) {
         </p>
         <Link
           className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          href={`/bundle/${set.slug}`}
+          href={`/bundle/${set.slug}?edit=${set.claim}`}
+          onClick={closeCartDrawer}
         >
           <Plus aria-hidden className="size-3.5" />
           Доповнити
