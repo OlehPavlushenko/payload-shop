@@ -44,9 +44,9 @@ import { ImportPreview as ImportPreview_cdf7e044479f899a31f804427d568b36 } from 
 import { ImportSaveButton as ImportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { VariantOptionsSelector as VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
 import { NewsletterStatus as NewsletterStatus_c8d6edd260148b51b62872c7a26be006 } from '@/components/admin/NewsletterStatus'
+import { VariantTypeSelect as VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b } from '@/components/admin/VariantTypeSelect'
 import { SenderPicker as SenderPicker_379d7a639e8ded7e977defb983d50ace } from '@/components/admin/SenderPicker'
 import { NotifySettings as NotifySettings_87cb3c362681a08cf4f7e1e1af280292 } from '@/components/admin/NotifySettings'
-import { VariantTypeSelect as VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b } from '@/components/admin/VariantTypeSelect'
 import { FilterGroupLabel as FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72 } from '@/components/admin/FilterGroupLabel'
 import { ShopNav as ShopNav_920dc77f4e0c3d1fa8179198e9044632 } from '@/components/admin/ShopNav'
 import { ShopIcon as ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/components/admin/Graphics'
@@ -109,9 +109,9 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ImportSaveButton": ImportSaveButton_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-ecommerce/rsc#VariantOptionsSelector": VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb,
   "@/components/admin/NewsletterStatus#NewsletterStatus": NewsletterStatus_c8d6edd260148b51b62872c7a26be006,
+  "@/components/admin/VariantTypeSelect#VariantTypeSelect": VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b,
   "@/components/admin/SenderPicker#SenderPicker": SenderPicker_379d7a639e8ded7e977defb983d50ace,
   "@/components/admin/NotifySettings#NotifySettings": NotifySettings_87cb3c362681a08cf4f7e1e1af280292,
-  "@/components/admin/VariantTypeSelect#VariantTypeSelect": VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b,
   "@/components/admin/FilterGroupLabel#FilterGroupLabel": FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72,
   "@/components/admin/ShopNav#ShopNav": ShopNav_920dc77f4e0c3d1fa8179198e9044632,
   "@/components/admin/Graphics#ShopIcon": ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6,
