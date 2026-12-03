@@ -19,7 +19,7 @@ export function OpenCartButton({
       data-cart-button=""
       aria-label={quantity ? `Кошик, товарів: ${quantity}` : 'Кошик'}
       className={cn(
-        'relative inline-flex h-11 items-center gap-2 rounded-[var(--radius)] bg-muted px-3 text-sm font-semibold text-heading transition-colors hover:bg-secondary sm:px-4',
+        'relative inline-flex h-11 items-center gap-2 rounded-[var(--radius)] bg-muted px-3 text-sm font-semibold text-heading transition-colors hover:bg-secondary hover:text-primary sm:px-4',
         className,
       )}
       {...rest}

@@ -233,15 +233,15 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
         {/* Title and controls */}
         <div className="absolute inset-x-3 top-6 flex items-center gap-2 text-white">
           <span className="flex-1 truncate text-sm font-semibold drop-shadow">{s.title}</span>
-          <button aria-label={paused ? 'Продовжити' : 'Пауза'} className="grid size-9 place-items-center rounded-full bg-black/30" onClick={() => setPaused((p) => !p)} type="button">
+          <button aria-label={paused ? 'Продовжити' : 'Пауза'} className="grid size-9 place-items-center rounded-full bg-black/30 hover:bg-black/55" onClick={() => setPaused((p) => !p)} type="button">
             {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
           </button>
           {s.video && (
-            <button aria-label={muted ? 'Увімкнути звук' : 'Вимкнути звук'} className="grid size-9 place-items-center rounded-full bg-black/30" onClick={() => setMuted((m) => !m)} type="button">
+            <button aria-label={muted ? 'Увімкнути звук' : 'Вимкнути звук'} className="grid size-9 place-items-center rounded-full bg-black/30 hover:bg-black/55" onClick={() => setMuted((m) => !m)} type="button">
               {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
             </button>
           )}
-          <button aria-label="Закрити" className="grid size-9 place-items-center rounded-full bg-black/30" onClick={onClose} type="button">
+          <button aria-label="Закрити" className="grid size-9 place-items-center rounded-full bg-black/30 hover:bg-black/55" onClick={onClose} type="button">
             <X className="size-5" />
           </button>
         </div>
@@ -289,12 +289,12 @@ function ProductChip({ p, onNavigate }: { p: StoryProduct; onNavigate: () => voi
         </span>
       </Link>
       {p.variants ? (
-        <Link className="inline-flex h-10 w-[104px] shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground" href={`/products/${p.slug}`} onClick={onNavigate}>
+        <Link className="inline-flex h-10 w-[104px] shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover" href={`/products/${p.slug}`} onClick={onNavigate}>
           Обрати
         </Link>
       ) : (
         <button
-          className="inline-flex h-10 w-[104px] shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-70"
+          className="inline-flex h-10 w-[104px] shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-70"
           disabled={state !== 'idle'}
           onClick={add}
           type="button"

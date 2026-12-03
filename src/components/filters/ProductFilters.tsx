@@ -431,7 +431,7 @@ export function FilterButton() {
     <Sheet onOpenChange={onOpenChange} open={open}>
       <button
         className={cn(
-          'inline-flex h-9 items-center gap-2 rounded-[var(--radius)] border bg-card px-3.5 text-sm font-medium text-heading lg:hidden',
+          'inline-flex h-9 items-center gap-2 rounded-[var(--radius)] border bg-card px-3.5 text-sm font-medium text-heading hover:border-primary hover:text-primary lg:hidden',
           n > 0 && 'border-primary',
         )}
         onClick={() => onOpenChange(true)}
@@ -459,7 +459,7 @@ export function FilterButton() {
         </div>
         <div className="grid grid-cols-[auto_1fr] gap-3 border-t bg-background px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button
-            className="h-11 rounded-[var(--radius)] border px-4 text-sm font-medium text-heading disabled:opacity-50"
+            className="h-11 rounded-[var(--radius)] border px-4 text-sm font-medium text-heading hover:border-heading hover:bg-muted disabled:opacity-50"
             disabled={activeFilterCount(draft) === 0}
             onClick={() => setDraft({ ...EMPTY })}
             type="button"
