@@ -45,6 +45,14 @@
 
 ## Promised features (the user's ideas)
 
+- [x] Pre-launch password page «Скоро відкриття» (2026-12-04): Налаштування → Доступ до магазину, countdown,
+  «Повідомити про відкриття» → Підписники, preview password / admin pass, noindex while closed. Off by default.
+
+- [x] Clean-up and refactor (2026-12-04): template seed endpoint and Stripe removed, ~20 dead files, shared request
+  guards (lib/http.server, lib/html, isAdminUser), one cart-lines parser (lib/checkout/lines), checkout / order panel /
+  wheel / filters split into parts; −3 470 lines. Left: 59 lint errors (mostly react-hooks set-state-in-effect),
+  header comments in 18 src/blocks files, the template e2e test (English UI + Stripe) → replace with our smoke tests.
+
 - [x] Refunds («Повернення коштів», 2026-12-03): whole order or lines, WayForPay REFUND, Checkbox return receipt,
   certificate / bonus parts back, stock, statuses «Частково повернене» / «Повернене», buyer letter + Telegram (docs/REFUNDS.md).
 
