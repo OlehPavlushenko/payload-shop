@@ -6,7 +6,8 @@
 // («від …» when variants differ) and a round «+» button (a dark «У кошик» / «Обрати варіант» label beside it on
 // desktop hover; with variants it opens the quick view to pick one, or the product page — «Вітрина: варіанти
 // товарів» in the shop settings; a simple product in the cart turns it into «− У кошику: N +»; a product with variants just added
-// elsewhere shows ✓ for 3 seconds). Top-right: the wishlist heart and, on desktop hover, the
+// elsewhere shows ✓ for 3 seconds, and while any of its variants is in the cart the «+» carries a count badge and reads
+// «У кошику: N — обрати ще»). Top-right: the wishlist heart and, on desktop hover, the
 // eye for «Швидкий перегляд» (./QuickView, loaded when first opened). Without variants «+» adds to the cart right
 // away (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
 // Under the price: «Купили N разів за тиждень» from real orders (components/social/SocialProof).
@@ -92,6 +93,24 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const line = product.enableVariants
     ? undefined
     : (cart?.items ?? []).find((i) => (typeof i.product === 'object' ? i.product?.id : i.product) === product.id)
+  // A product with variants: how many units of all its variants are in the cart (a badge on its «+»)
+  const variantsInCart = product.enableVariants
+    ? (cart?.items ?? []).reduce(
+        (n, i) => n + ((typeof i.product === 'object' ? i.product?.id : i.product) === product.id ? (i.quantity ?? 0) : 0),
+        0,
+      )
+    : 0
+  const inCartBadge =
+    variantsInCart > 0 ? (
+      <span
+        aria-hidden
+        className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-card px-1 text-[11px] font-bold text-heading tabular-nums shadow ring-2 ring-primary"
+      >
+        {variantsInCart}
+      </span>
+    ) : null
+  const variantTip = (idle: string) =>
+    justAdded ? 'Додано' : variantsInCart > 0 ? `У кошику: ${variantsInCart} — обрати ще` : idle
   // A product with variants just added somewhere (quick view, product page): a ✓ for a few seconds
   const [justAdded, setJustAdded] = useState(false)
   useEffect(() => {
@@ -203,22 +222,24 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
             cardButton === 'quick' ? (
               // The shop's choice: pick the variant in the quick view window and add from there
               <button
-                aria-label={`Обрати варіант: ${product.title}`}
+                aria-label={`Обрати варіант: ${product.title}${variantsInCart ? ` (у кошику: ${variantsInCart})` : ''}`}
                 className="group/add absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover"
                 onClick={() => setQuick(true)}
                 type="button"
               >
-                {justAdded ? <Check className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" />}
-                <Tip text={justAdded ? 'Додано' : 'Обрати варіант'} />
+                {justAdded || variantsInCart > 0 ? <Check className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" />}
+                {inCartBadge}
+                <Tip text={variantTip('Обрати варіант')} />
               </button>
             ) : (
               <Link
-                aria-label={`Детальніше: ${product.title}`}
+                aria-label={`Детальніше: ${product.title}${variantsInCart ? ` (у кошику: ${variantsInCart})` : ''}`}
                 className="group/add absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-colors hover:bg-primary-hover"
                 href={href}
               >
-                {justAdded ? <Check className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" />}
-                <Tip text={justAdded ? 'Додано' : 'Детальніше'} />
+                {justAdded || variantsInCart > 0 ? <Check className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" />}
+                {inCartBadge}
+                <Tip text={variantTip('Детальніше')} />
               </Link>
             )
           ) : line?.id ? (
