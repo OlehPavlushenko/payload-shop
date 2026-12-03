@@ -4,6 +4,7 @@
 // - published reviews on about twenty products (mixed ratings, some with the shop's reply, «Підтверджена покупка»
 //   and photos), so stars, the rating filter and «Фото покупців» have something to show;
 // - «Характеристики» on products by their form where a product has none;
+// - stock cases: two products out of stock and one with 3 left (scripts/lib/demo-stock);
 // - swatch colours of the demo variant options (the shaker), matched to its photos; one shaker combination out
 //   of stock and one removed (scripts/lib/demo-variant-edges);
 // - the before / after block, products inside blog articles, the mega menu's promo tiles and the gift cards link
@@ -15,6 +16,7 @@ import { getPayload } from 'payload'
 import { seedArticleProducts, seedBeforeAfter, seedFooterGiftCards, seedMegaMenu } from './lib/demo-content'
 import { seedReviewPhotos } from './lib/demo-review-photos'
 import { seedVariantEdges } from './lib/demo-variant-edges'
+import { applyDemoStock } from './lib/demo-stock'
 
 const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true }
@@ -293,6 +295,8 @@ const SWATCHES: Record<string, string> = { Чорний: '#1d1d1b', Білий: 
   }
   payload.logger.info(`swatches set on ${n} variant options`)
 }
+
+payload.logger.info(`demo stock states set on ${await applyDemoStock(payload, ctx)} products`)
 
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {

@@ -1,6 +1,8 @@
 // Hero slider (client): full-width slides with a caption card over the photo on desktop and the caption under
 // the photo on phones; autoplay with a pause button (off for prefers-reduced-motion, paused on hover/focus),
-// dots and arrows, ←/→ keys. Fixed aspect boxes per breakpoint so nothing jumps; a desktop and an optional
+// dots and arrows, ←/→ keys. Two effects (block setting): «fade» (default) — the slides lie on top of each other
+// and cross-fade, the photo slowly zooms out (Ken Burns) and the caption card rises in; swipe on touch; «slide» —
+// the embla carousel sideways. Fixed aspect boxes per breakpoint so nothing jumps; a desktop and an optional
 // phone image via <picture> (next/image getImageProps). Uses embla-carousel-react and lucide-react.
 'use client'
 
@@ -39,17 +41,50 @@ function SlidePicture({ slide, first }: { slide: Slide; first: boolean }) {
   })
   return (
     <picture>
-      <source media="(min-width: 1024px)" srcSet={desktop} sizes="(min-width: 1376px) 1312px, 100vw" />
+      <source
+        media="(min-width: 1024px)"
+        srcSet={desktop}
+        sizes="(min-width: 1376px) 1312px, 100vw"
+      />
       {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from rest */}
       <img {...rest} className="object-cover" srcSet={mobile} />
     </picture>
   )
 }
 
-export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autoplay: number }) {
+export function HeroSliderClient({
+  slides,
+  autoplay,
+  effect = 'fade',
+}: {
+  slides: Slide[]
+  autoplay: number
+  effect?: 'fade' | 'slide'
+}) {
   const many = slides.length > 1
-  const [emblaRef, api] = useEmblaCarousel({ loop: many, duration: 30 })
+  const fade = effect === 'fade'
+  const [emblaRef, api] = useEmblaCarousel({ loop: many, duration: 30, active: !fade })
   const [selected, setSelected] = React.useState(0)
+  // One way to move for both effects
+  const go = React.useCallback(
+    (to: number | 'next' | 'prev') => {
+      if (!fade) {
+        if (to === 'next') api?.scrollNext()
+        else if (to === 'prev') api?.scrollPrev()
+        else api?.scrollTo(to)
+        return
+      }
+      setSelected((cur) =>
+        to === 'next'
+          ? (cur + 1) % slides.length
+          : to === 'prev'
+            ? (cur - 1 + slides.length) % slides.length
+            : to,
+      )
+    },
+    [api, fade, slides.length],
+  )
+  const touchX = React.useRef<number | null>(null)
   const [playing, setPlaying] = React.useState(autoplay > 0)
   const [hovered, setHovered] = React.useState(false)
   const [focused, setFocused] = React.useState(false)
@@ -59,7 +94,7 @@ export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autopl
   }, [])
 
   React.useEffect(() => {
-    if (!api) return
+    if (!api || fade) return
     const onSelect = () => setSelected(api.selectedScrollSnap())
     onSelect()
     api.on('select', onSelect).on('reInit', onSelect)
@@ -70,18 +105,18 @@ export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autopl
 
   // Restart the timer after every slide change so a manual click gets the full interval.
   React.useEffect(() => {
-    if (!api || !many || !playing || hovered || focused || autoplay <= 0) return
-    const t = window.setTimeout(() => api.scrollNext(), autoplay * 1000)
+    if (!many || !playing || hovered || focused || autoplay <= 0) return
+    const t = window.setTimeout(() => go('next'), autoplay * 1000)
     return () => window.clearTimeout(t)
-  }, [api, many, playing, hovered, focused, autoplay, selected])
+  }, [go, many, playing, hovered, focused, autoplay, selected])
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowLeft') {
       e.preventDefault()
-      api?.scrollPrev()
+      go('prev')
     } else if (e.key === 'ArrowRight') {
       e.preventDefault()
-      api?.scrollNext()
+      go('next')
     }
   }
 
@@ -102,33 +137,64 @@ export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autopl
       onMouseLeave={() => setHovered(false)}
       role="region"
     >
-      <div className="overflow-hidden lg:rounded-[var(--radius)]" ref={emblaRef}>
-        <div className="flex">
+      {fade ? (
+        // Stacked slides cross-fading in one grid cell; the photo zooms out slowly while shown
+        <div
+          className="grid"
+          onTouchEnd={(e) => {
+            const dx = e.changedTouches[0].clientX - (touchX.current ?? e.changedTouches[0].clientX)
+            if (Math.abs(dx) > 40) go(dx < 0 ? 'next' : 'prev')
+            touchX.current = null
+          }}
+          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        >
           {slides.map((slide, i) => (
             <div
+              aria-hidden={i !== selected}
               aria-label={`${i + 1} з ${slides.length}`}
               aria-roledescription="slide"
-              className="relative min-w-0 shrink-0 grow-0 basis-full"
+              className={cn(
+                'relative [grid-area:1/1] transition-opacity duration-1000 ease-in-out motion-reduce:transition-none',
+                i === selected ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0',
+              )}
               inert={i !== selected}
               key={slide.id}
               role="group"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-[2/1] lg:aspect-[5/2] lg:rounded-[var(--radius)]">
-                <SlidePicture first={i === 0} slide={slide} />
+                <div
+                  className={cn(
+                    'absolute inset-0 ease-out motion-reduce:!scale-100 motion-reduce:transition-none',
+                    i === selected ? 'scale-100' : 'scale-[1.08]',
+                  )}
+                  style={{
+                    transitionProperty: 'transform',
+                    transitionDuration: i === selected ? `${Math.max(autoplay, 6) + 2}s` : '0s',
+                  }}
+                >
+                  <SlidePicture first={i === 0} slide={slide} />
+                </div>
               </div>
 
               <div className="px-4 pt-6 lg:absolute lg:px-0 lg:inset-y-0 lg:left-10 lg:flex lg:items-center lg:pt-14 lg:pb-0">
-                <div className="lg:max-w-[440px] lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]">
+                <div
+                  className={cn(
+                    'transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none lg:max-w-[440px] lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]',
+                    i === selected
+                      ? 'translate-y-0 opacity-100 delay-300'
+                      : 'translate-y-4 opacity-0',
+                  )}
+                >
                   {slide.eyebrow && (
                     <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
                       {slide.eyebrow}
                     </p>
                   )}
-                  <h2 className="text-[36px] leading-[1.1] text-heading">
-                    {slide.heading}
-                  </h2>
+                  <h2 className="text-[36px] leading-[1.1] text-heading">{slide.heading}</h2>
                   {slide.text && (
-                    <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-base">{slide.text}</p>
+                    <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-base">
+                      {slide.text}
+                    </p>
                   )}
                   {slide.buttonLabel && slide.buttonUrl && (
                     <Button asChild className="mt-6 max-lg:h-12 max-lg:px-8 max-lg:text-base">
@@ -140,10 +206,50 @@ export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autopl
             </div>
           ))}
         </div>
-      </div>
+      ) : (
+        <div className="overflow-hidden lg:rounded-[var(--radius)]" ref={emblaRef}>
+          <div className="flex">
+            {slides.map((slide, i) => (
+              <div
+                aria-label={`${i + 1} з ${slides.length}`}
+                aria-roledescription="slide"
+                className="relative min-w-0 shrink-0 grow-0 basis-full"
+                inert={i !== selected}
+                key={slide.id}
+                role="group"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-[2/1] lg:aspect-[5/2] lg:rounded-[var(--radius)]">
+                  <SlidePicture first={i === 0} slide={slide} />
+                </div>
+
+                <div className="px-4 pt-6 lg:absolute lg:px-0 lg:inset-y-0 lg:left-10 lg:flex lg:items-center lg:pt-14 lg:pb-0">
+                  <div className="lg:max-w-[440px] lg:rounded-[var(--radius)] lg:bg-card lg:p-8 lg:shadow-[0_8px_30px_rgb(0_0_0/0.08)]">
+                    {slide.eyebrow && (
+                      <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+                        {slide.eyebrow}
+                      </p>
+                    )}
+                    <h2 className="text-[36px] leading-[1.1] text-heading">{slide.heading}</h2>
+                    {slide.text && (
+                      <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-base">
+                        {slide.text}
+                      </p>
+                    )}
+                    {slide.buttonLabel && slide.buttonUrl && (
+                      <Button asChild className="mt-6 max-lg:h-12 max-lg:px-8 max-lg:text-base">
+                        <Link href={slide.buttonUrl}>{slide.buttonLabel}</Link>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {many && (
-        <div className="mt-6 flex items-center justify-between px-4 pb-2 lg:pointer-events-none lg:px-0 lg:pb-0 lg:absolute lg:inset-x-5 lg:bottom-5 lg:mt-0">
+        <div className="mt-6 flex items-center justify-between px-4 pb-2 lg:pointer-events-none lg:px-0 lg:pb-0 relative z-20 lg:absolute lg:inset-x-5 lg:bottom-5 lg:mt-0">
           <div className="flex items-center gap-1 lg:pointer-events-auto lg:rounded-full lg:bg-card/85 lg:p-1 lg:backdrop-blur">
             {autoplay > 0 && (
               <button
@@ -162,13 +268,15 @@ export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autopl
                   aria-label={`Слайд ${i + 1}`}
                   className="group flex h-8 items-center px-1"
                   key={s.id}
-                  onClick={() => api?.scrollTo(i)}
+                  onClick={() => go(i)}
                   type="button"
                 >
                   <span
                     className={cn(
                       'block h-2 rounded-full transition-all duration-300',
-                      i === selected ? 'w-6 bg-heading' : 'w-2 bg-heading/25 group-hover:bg-heading/50',
+                      i === selected
+                        ? 'w-6 bg-heading'
+                        : 'w-2 bg-heading/25 group-hover:bg-heading/50',
                     )}
                   />
                 </button>
@@ -176,10 +284,20 @@ export function HeroSliderClient({ slides, autoplay }: { slides: Slide[]; autopl
             </div>
           </div>
           <div className="flex gap-2 lg:pointer-events-auto">
-            <button aria-label="Попередній слайд" className={round} onClick={() => api?.scrollPrev()} type="button">
+            <button
+              aria-label="Попередній слайд"
+              className={round}
+              onClick={() => go('prev')}
+              type="button"
+            >
               <ArrowLeft className="size-4" />
             </button>
-            <button aria-label="Наступний слайд" className={round} onClick={() => api?.scrollNext()} type="button">
+            <button
+              aria-label="Наступний слайд"
+              className={round}
+              onClick={() => go('next')}
+              type="button"
+            >
               <ArrowRight className="size-4" />
             </button>
           </div>

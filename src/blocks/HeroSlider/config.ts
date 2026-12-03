@@ -54,6 +54,16 @@ export const HeroSlider: Block = {
       ],
     },
     {
+      name: 'effect',
+      type: 'select',
+      label: 'Зміна слайдів',
+      defaultValue: 'fade',
+      options: [
+        { value: 'fade', label: 'Плавна зміна з наближенням фото' },
+        { value: 'slide', label: 'Прокрутка вбік' },
+      ],
+    },
+    {
       name: 'autoplay',
       type: 'number',
       label: 'Автопрокрутка, секунд',
