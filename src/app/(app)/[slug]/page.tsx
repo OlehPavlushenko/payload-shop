@@ -14,7 +14,7 @@ import { breadcrumbLd, organizationLd, websiteLd } from '@/lib/seo'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
-import { homeStaticData } from '@/endpoints/seed/home-static'
+import { homeStaticData } from '@/lib/homeStatic'
 import React from 'react'
 
 import type { Page } from '@/payload-types'
@@ -58,7 +58,7 @@ export default async function Page({ params }: Args) {
     slug,
   })
 
-  // Remove this code once your website is seeded
+  // No «home» page yet (fresh database): show the placeholder
   if (!page && slug === 'home') {
     page = homeStaticData() as Page
   }

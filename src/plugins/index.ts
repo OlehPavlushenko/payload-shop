@@ -9,8 +9,6 @@ import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 
-import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
-
 import { Page, Product } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { formSubmissionNotify } from '@/lib/formNotify.server'
@@ -145,15 +143,8 @@ export const plugins: Plugin[] = [
         ],
       }),
     },
-    payments: {
-      paymentMethods: [
-        stripeAdapter({
-          secretKey: process.env.STRIPE_SECRET_KEY!,
-          publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
-          webhookSecret: process.env.STRIPE_WEBHOOKS_SIGNING_SECRET!,
-        }),
-      ],
-    },
+    // No payment adapter: cards go through WayForPay (lib/checkout), plus cash on delivery and bank transfer
+    payments: { paymentMethods: [] },
     products: {
       productsCollectionOverride: ProductsCollection,
       variants: {

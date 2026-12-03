@@ -1,3 +1,5 @@
+// Fallback home page (template placeholder hero) shown by app/(app)/[slug]/page.tsx while no «home» page exists in Pages.
+// Uses only Payload types.
 import { RequiredDataFromCollectionSlug } from 'payload'
 
 export const homeStaticData: () => RequiredDataFromCollectionSlug<'pages'> = () => {

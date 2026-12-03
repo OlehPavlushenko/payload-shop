@@ -24,7 +24,6 @@ Core features:
 - [Carts](#carts)
 - [Guest checkout](#guests)
 - [Orders & Transactions](#orders-and-transactions)
-- [Stripe Payments](#stripe)
 - [Currencies](#currencies)
 - [Automated Tests](#tests)
 
@@ -201,10 +200,6 @@ This email verification flow prevents unauthorized access to order details. The 
 
 By default the template ships with support only for USD however you can change the supported currencies via the [plugin configuration](https://payloadcms.com/docs/ecommerce/plugin#currencies). You will need to ensure that the supported currencies in Payload are also configured in your Payment platforms.
 
-## Stripe
-
-By default we ship with the Stripe adapter configured, so you'll need to setup the `secretKey`, `publishableKey` and `webhookSecret` from your Stripe dashboard. Follow [Stripe's guide](https://docs.stripe.com/get-started/api-request?locale=en-GB) on how to set this up.
-
 ## Tests
 
 We provide automated tests out of the box for both E2E and Int tests along with this template. They are being run in our CI to ensure the stability of this template over time. You can integrate them into your CI or run them locally as well via:
@@ -255,7 +250,6 @@ Core features:
 - SEO
 - Search
 - Live preview
-- Stripe payments
 
 ### Cache
 
@@ -263,7 +257,7 @@ Although Next.js includes a robust set of caching strategies out of the box, Pay
 
 ## Development
 
-To spin up this example locally, follow the [Quick Start](#quick-start). Then [Seed](#seed) the database with a few pages, posts, and projects.
+To spin up this example locally, follow the [Quick Start](#quick-start). Then fill the catalogue with `pnpm shopify:export` and `pnpm import:all` (or `pnpm seed:demo`).
 
 ### Working with Postgres
 
@@ -306,18 +300,6 @@ Alternatively, you can use [Docker](https://www.docker.com) to spin up this temp
 1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
 
 That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-### Seed
-
-To seed the database with a few pages, products, and orders you can click the 'seed database' link from the admin panel.
-
-The seed script will also create a demo user for demonstration purposes only:
-
-- Demo Customer
-  - Email: `customer@example.com`
-  - Password: `password`
-
-> NOTICE: seeding the database is destructive because it drops your current database to populate a fresh one from the seed template. Only run this command if you are starting a new project or can afford to lose your current data.
 
 ## Production
 
