@@ -156,6 +156,17 @@ Read this first; it is the hand-off.
   Next: recovery (drafts, callback, Telegram), order e-mails, bulk actions on the orders list.
   Still template-looking: account pages, login/register; info pages (about, delivery, contacts, FAQ) not built.
 
+## Database migrations (since 2026-12-03)
+
+- Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get
+  schema changes only from committed files in `src/migrations` (baseline `20261203_074723_baseline`).
+- Workflow: change a collection/field → let `pnpm dev` push it locally → `pnpm migrate:create <what-changed>` → check
+  the generated SQL → commit the migration with the code. On a server `pnpm migrate` (deploy/update.sh runs it).
+- `pnpm migrate:status` lists them. The local DB has the baseline marked as applied (plus Payload's «dev» row from
+  pushing); don't run `pnpm migrate` against the dev DB without a reason — it is for servers and fresh DBs.
+- Deploy kit for a client VPS: deploy/ (README in Ukrainian, systemd/pm2, Caddyfile, backup.sh, update.sh); every
+  env var is listed in .env.example.
+
 ## Dev schema pitfalls (SQLite + drizzle push in `pnpm dev`)
 
 - Dropping a table and adding one in the same change → drizzle asks "created or renamed?" in the dev server's

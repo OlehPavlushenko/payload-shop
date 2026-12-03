@@ -5,14 +5,14 @@
 
 ## Before the first real client (must)
 
-- [ ] **Database migrations instead of the dev push.** Today the dev server syncs the SQLite schema itself
+- [x] **Database migrations instead of the dev push** (2026-12-03: baseline in src/migrations, `pnpm migrate`). Today the dev server syncs the SQLite schema itself
   (`push`). On clients' servers that is unsafe. Switch to `payload migrate:create` / `payload migrate` (files in
   `src/migrations`, committed), run migrations on deploy, push only on the developer's machine.
 - [ ] **Postgres option** (`@payloadcms/db-postgres`): SQLite is fine for a small shop (up to ~2–3 thousand
   products, a few orders a minute); bigger shops get Postgres. Same code, another adapter + a data move script.
-- [ ] **Backups**: nightly DB dump + media to another place (S3 / Backblaze), restore tested.
+- [x] **Backups** (2026-12-03: deploy/backup.sh, nightly cron in deploy/README.md; off-server copy and a real restore test still to do on the first server): nightly DB dump + media to another place (S3 / Backblaze), restore tested.
 - [ ] **Media on S3 + CDN** (`@payloadcms/storage-s3`), not on the VPS disk.
-- [ ] **Deploy kit**: Docker image or a one-command VPS script (Node, pm2/systemd, Caddy with HTTPS), `.env`
+- [x] **Deploy kit** (2026-12-03: deploy/ — README, systemd, pm2, Caddyfile, backup.sh, update.sh; .env.example): Docker image or a one-command VPS script (Node, pm2/systemd, Caddy with HTTPS), `.env`
   template, health check.
 - [ ] **Real keys and data**: rotate the shared secrets (Telegram bot, SMTP, Checkbox), real WayForPay and Nova
   Poshta keys, the shop's bank details, remove the «Демо-магазин» notice, clean test orders №1001–1014 and other

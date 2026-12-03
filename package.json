@@ -26,6 +26,9 @@
     "theme:import": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/import-loyalty-theme.ts",
     "import:all": "pnpm shopify:import && pnpm theme:import",
     "seed:demo": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/seed-demo.ts",
+    "migrate": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload migrate",
+    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload migrate:create",
+    "migrate:status": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload migrate:status",
     "clean:test": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/clean-test-data.ts"
   },
   "dependencies": {

@@ -85,8 +85,10 @@ export default buildConfig({
       url: process.env.DATABASE_URL || '',
     },
     // The dev server syncs the schema; scripts (pnpm shopify:import) run with PAYLOAD_PUSH=false so a second
-    // process doesn't race it on the same SQLite file.
-    push: process.env.PAYLOAD_PUSH !== 'false',
+    // process doesn't race it on the same SQLite file. Production never pushes: the schema changes only through
+    // the committed migrations in src/migrations (`pnpm migrate`).
+    push: process.env.NODE_ENV !== 'production' && process.env.PAYLOAD_PUSH !== 'false',
+    migrationDir: path.resolve(dirname, 'migrations'),
     // Several processes share the SQLite file (the server, imports, scripts): WAL lets reads run during a
     // write, and a writer waits up to 10 s for a lock instead of failing with SQLITE_BUSY.
     wal: true,
