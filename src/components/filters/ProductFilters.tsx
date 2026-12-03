@@ -397,7 +397,12 @@ export function FilterSidebar() {
   const { live, go, data } = ctx
   const chips = chipsOf(live, data)
   return (
-    <aside aria-label="Фільтри" className="hidden lg:block">
+    // Sticky with its own scroll: always at hand next to a long grid, never stretching the page (top follows the
+    // header: --sticky-top from StickyHeader)
+    <aside
+      aria-label="Фільтри"
+      className="hidden overscroll-contain transition-[top] duration-300 [scrollbar-width:thin] motion-reduce:transition-none lg:sticky lg:top-[var(--sticky-top,24px)] lg:block lg:max-h-[calc(100dvh-var(--sticky-top,24px)-16px)] lg:overflow-y-auto lg:pr-3"
+    >
       <div className="flex min-h-8 items-center gap-2 pb-2 text-sm font-semibold tracking-[0.06em] text-heading uppercase">
         <SlidersHorizontal aria-hidden className="size-4" />
         Фільтри

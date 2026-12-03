@@ -1,7 +1,8 @@
 // Sticky header that hides while scrolling down and slides back on scrolling up (the theme's sticky: scroll-up).
 // It is `position: sticky`, so it keeps its own place in the page flow and nothing below jumps; only a
 // transform moves it. Stays shown while the search panel is open (<html data-search-open>) or something
-// inside has focus. A light shadow appears once the page is scrolled. Reduced-motion: no slide animation.
+// inside has focus. A light shadow appears once the page is scrolled. Reduced-motion: no slide animation. Sets
+// --sticky-top on <html> (the header's height + 16 px while it's shown) for sticky columns below it.
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
@@ -42,6 +43,13 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
       if (frame) window.cancelAnimationFrame(frame)
     }
   }, [])
+
+  // Sticky things below (the catalogue's filter column) stand under the header while it's shown: --sticky-top
+  useEffect(() => {
+    const root = document.documentElement
+    const shown = scrolled && !hidden
+    root.style.setProperty('--sticky-top', shown ? `${(ref.current?.offsetHeight ?? 0) + 16}px` : '24px')
+  }, [hidden, scrolled])
 
   return (
     <>

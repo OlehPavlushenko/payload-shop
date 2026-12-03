@@ -80,7 +80,7 @@ function Results({ filters, total, showDensity, children, more, footer }: Props)
   )
 
   return (
-    <div className="grid gap-x-10 lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="grid gap-x-10 lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start">
       <FilterSidebar />
       <div className="min-w-0">
         <div className="sticky top-0 z-[3] -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2">
