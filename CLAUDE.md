@@ -177,6 +177,16 @@ Read this first; it is the hand-off.
   whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
   Re-check the patch when updating Payload.
 
+- Smoke tests (2026-12-04): `pnpm test:smoke` (Playwright, tests/smoke, system Chrome; ~2.5 min) before every update —
+  home, catalogue + filter, search, product, cart drawer, checkout with cash on delivery (desktop 1440 + phone 390),
+  admin confirms the order, 404/sitemap/robots/blog. tests/smoke/server.mjs copies payload-shop.db to data/smoke
+  (VACUUM INTO, read-only), prepares it (prepare.ts: test admin, no manager chats), builds into .next/smoke
+  (NEXT_DIST_DIR + tsconfig.smoke.json: Next 16 locks .next/dev, so it runs beside `pnpm dev`) and starts on :3100
+  with OUTBOUND_OFF=1 (lib/notify.server outboundOff: Telegram, e-mails, SendPulse, Checkbox, Turnstile only log
+  «[OUTBOUND_OFF] blocked») and blank keys; the Nova Poshta directory is stubbed with page.route. Teardown fails the
+  run if the dev DB's orders/users changed. A production build, not `next dev`: dev reloads pages on any src edit.
+  `pnpm test:int` = tests/int (vitest: the OUTBOUND_OFF switch). SMOKE_SKIP_BUILD=1 reuses the last build.
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get

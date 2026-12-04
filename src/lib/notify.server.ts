@@ -5,18 +5,30 @@
 // linkTelegram(code) finds that message (getUpdates; no webhook) and keeps the chat in the CheckoutSettings global
 // (notify.telegram). Which events are sent: notify.events. Failures are logged, never thrown at the buyer.
 // Buyers subscribe to their own order through the same bot: lib/buyerTelegram.server.
+// OUTBOUND_OFF=1 (the smoke tests' server) blocks every outside call of the shop — Telegram here, e-mails, SendPulse,
+// Checkbox, Turnstile — and only logs what would have gone; without the flag nothing changes.
 import type { Payload } from 'payload'
 import { esc } from './html'
 
+/** True when nothing may leave the machine (OUTBOUND_OFF=1: the smoke tests' server). */
+export const outboundOff = () => process.env.OUTBOUND_OFF === '1'
+/** Logs a blocked outside call, so a test run shows what would have been sent. */
+export const logBlocked = (what: string) => console.info(`[OUTBOUND_OFF] blocked: ${what}`)
+
 export const BOT = () => process.env.TELEGRAM_BOT_TOKEN ?? ''
-export const tg = async (method: string, body: object = {}) => {
+type TgAnswer = { ok: boolean; result?: any; description?: string }
+export const tg = async (method: string, body: object = {}): Promise<TgAnswer> => {
+  if (outboundOff()) {
+    logBlocked(`telegram ${method}`)
+    return { ok: false, description: 'OUTBOUND_OFF' }
+  }
   const r = await fetch(`https://api.telegram.org/bot${BOT()}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
     cache: 'no-store',
   })
-  return (await r.json()) as { ok: boolean; result?: any; description?: string }
+  return (await r.json()) as TgAnswer
 }
 
 export type Chat = { id: number; name: string }

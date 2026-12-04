@@ -94,6 +94,11 @@ sudo -iu shop crontab -e
 
 ## 6. Оновлення до нової версії
 
+Перед тим як позначити версію тегом — на комп’ютері розробника, не на сервері (тестам потрібен Chrome):
+`pnpm test:int && pnpm test:smoke`. Smoke-тести піднімають окремий сервер на :3100 над копією бази
+(`data/smoke`), усі зовнішні сервіси вимкнені (`OUTBOUND_OFF=1`), робоча база не змінюється. `update.sh` їх не
+запускає.
+
 ```bash
 sudo -iu shop
 RESTART="sudo systemctl restart shop" /srv/shop/deploy/update.sh v1.4.0

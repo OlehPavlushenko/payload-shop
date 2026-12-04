@@ -4,14 +4,22 @@
 // SENDPULSE_CLIENT_ID / SENDPULSE_CLIENT_SECRET (SendPulse → Налаштування акаунта → API). The book is made on the
 // first sync («<shop> — сайт») and its id kept in the Promo global (newsletter.bookId). The access token lives an
 // hour and is kept in memory. Failures never reach the buyer: they're logged and stored on the subscriber.
+// OUTBOUND_OFF=1 (smoke tests): counts as not configured, and any call is refused before the network.
 import type { Payload } from 'payload'
+
+import { logBlocked, outboundOff } from './notify.server'
 
 const API = 'https://api.sendpulse.com'
 let token: { value: string; until: number } | null = null
 
-export const sendpulseConfigured = () => !!(process.env.SENDPULSE_CLIENT_ID && process.env.SENDPULSE_CLIENT_SECRET)
+export const sendpulseConfigured = () =>
+  !outboundOff() && !!(process.env.SENDPULSE_CLIENT_ID && process.env.SENDPULSE_CLIENT_SECRET)
 
 async function accessToken() {
+  if (outboundOff()) {
+    logBlocked('sendpulse')
+    throw new Error('SendPulse: OUTBOUND_OFF')
+  }
   if (token && Date.now() < token.until) return token.value
   const r = await fetch(`${API}/oauth/access_token`, {
     method: 'POST',

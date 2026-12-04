@@ -1,0 +1,14 @@
+// TypeScript settings for the smoke-test server only (tests/smoke/server.mjs sets NEXT_TSCONFIG): the same as
+// tsconfig.json, plus the types of its separate build folder .next/smoke, so that server never rewrites tsconfig.json.
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "redirects.js",
+    "next.config.js",
+    ".next/smoke/types/**/*.ts",
+    ".next/smoke/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

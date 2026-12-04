@@ -7,6 +7,7 @@
 // in the admin (mirrored to Telegram). Bot protection: honeypot, minimum fill time, rate limits per IP and per
 // thread, length limits, no links in the first message, bot user agents refused, Cloudflare Turnstile when
 // TURNSTILE_SECRET is set. The AI assistant seam: lib/chat/ai.server (not used yet). Payload Local API, node:crypto.
+// OUTBOUND_OFF=1 (smoke tests): Telegram is blocked inside notify.server tg, Turnstile is skipped.
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import type { Payload } from 'payload'
 
@@ -14,7 +15,7 @@ import type { ChatThread } from '@/payload-types'
 
 import { workingNow } from './chatHours'
 import { siteUrl } from './checkout/drafts.server'
-import { BOT, tg, type Chat } from './notify.server'
+import { BOT, logBlocked, outboundOff, tg, type Chat } from './notify.server'
 import { esc } from './html'
 import { rateLimit } from './http.server'
 
@@ -128,6 +129,10 @@ type Result<T> = ({ ok: true } & T) | { ok: false; message: string; status?: num
 async function turnstileOk(token: unknown, ip: string) {
   const secret = process.env.TURNSTILE_SECRET
   if (!secret) return true
+  if (outboundOff()) {
+    logBlocked('turnstile siteverify')
+    return true
+  }
   if (typeof token !== 'string' || !token) return false
   const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',

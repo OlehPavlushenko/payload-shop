@@ -15,14 +15,21 @@ import type { Payload } from 'payload'
 import type { Order } from '@/payload-types'
 
 import type { OrderLine } from './checkout/placeOrder.server'
+import { logBlocked, outboundOff } from './notify.server'
 
 const API = () => (process.env.CHECKBOX_API_URL || 'https://api.checkbox.ua').replace(/\/$/, '')
+// OUTBOUND_OFF=1 (smoke tests): counts as not configured, and any call is refused before the network
 export const checkboxConfigured = () =>
+  !outboundOff() &&
   !!(process.env.CHECKBOX_LICENSE_KEY && (process.env.CHECKBOX_PIN || (process.env.CHECKBOX_LOGIN && process.env.CHECKBOX_PASSWORD)))
 
 let token: string | null = null
 
 async function call<T>(method: string, path: string, body?: unknown, retry = true): Promise<T> {
+  if (outboundOff()) {
+    logBlocked(`checkbox ${method} ${path}`)
+    throw new Error('Checkbox: OUTBOUND_OFF')
+  }
   if (!token) token = await signIn()
   const r = await fetch(`${API()}/api/v1${path}`, {
     method,

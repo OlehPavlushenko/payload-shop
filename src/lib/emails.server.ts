@@ -7,6 +7,7 @@
 // - giftCardLetter: to a certificate's recipient — the code, the sum, until when, the buyer's wishes;
 // - orderRefunded: to the buyer — «Ми повернули кошти»: what, how much and how (card, certificate, bonuses).
 // Inline-styled HTML tables (email clients ignore stylesheets), the shop's green, Ukrainian. Never throws.
+// OUTBOUND_OFF=1 (smoke tests): nothing is sent, the would-be letter is only logged (notify.server outboundOff).
 import { discountRows } from '@/lib/discounts/orderLines'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -19,6 +20,7 @@ import { PAYMENTS, type PaymentType } from './checkout/options'
 import { siteUrl } from './checkout/drafts.server'
 import { thankYouPath, type OrderLine } from './checkout/placeOrder.server'
 import { esc } from './html'
+import { logBlocked, outboundOff } from './notify.server'
 
 const GREEN = '#507b49'
 const INK = '#1f3320'
@@ -82,6 +84,10 @@ async function send(payload: Payload, to: string | string[], subject: string, ht
   try {
     const list = (Array.isArray(to) ? to : [to]).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))
     if (!list.length) return false
+    if (outboundOff()) {
+      logBlocked(`email «${subject}» to ${list.length} address(es)`)
+      return true
+    }
     await payload.sendEmail({ to: list.join(', '), subject, html })
     // No SMTP yet: a copy in data/emails/ (git-ignored) to open in a browser
     if (!process.env.SMTP_HOST) {

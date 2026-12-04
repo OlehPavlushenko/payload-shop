@@ -1,0 +1,36 @@
+// Smoke tests, step 2 of the server start (run by tests/smoke/server.mjs with `payload run`, DATABASE_URL = the
+// copy in data/smoke): makes the copy safe and testable — managers' Telegram chats and e-mails emptied, automatic
+// fiscal receipts off, the shop open (no coming-soon page) — and creates the test admin (tests/smoke/env.ts).
+// Never runs against the dev DB: it refuses any DATABASE_URL outside data/smoke. Payload Local API, hooks skipped.
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
+import { SMOKE_ADMIN } from './env'
+
+if (!/data[\/]smoke[\/]/.test(process.env.DATABASE_URL ?? '')) {
+  console.error(`prepare: refusing DATABASE_URL=${process.env.DATABASE_URL} (only the copy in data/smoke)`)
+  process.exit(1)
+}
+
+const payload = await getPayload({ config })
+const context = { disableRevalidate: true, buyerTelegramSkip: true, skipHooks: true }
+
+const cs = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+await payload.updateGlobal({
+  slug: 'checkout-settings',
+  overrideAccess: true,
+  context,
+  data: { notify: { ...cs.notify, telegram: [], emails: '' }, fiscal: { ...cs.fiscal, cardAuto: false } },
+})
+await payload.updateGlobal({ slug: 'store-access', overrideAccess: true, context, data: { closed: false } })
+
+await payload.delete({ collection: 'users', where: { email: { equals: SMOKE_ADMIN.email } }, overrideAccess: true, context })
+await payload.create({
+  collection: 'users',
+  overrideAccess: true,
+  disableVerificationEmail: true,
+  context,
+  data: { ...SMOKE_ADMIN, name: 'Smoke test', roles: ['admin'], _verified: true } as never,
+})
+payload.logger.info(`smoke: copy prepared, admin ${SMOKE_ADMIN.email} created`)
+process.exit(0)

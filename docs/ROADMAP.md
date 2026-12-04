@@ -9,7 +9,7 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 
 1. [ ] Lint to zero (errors and warnings): 43 react-hooks/set-state-in-effect, 38 no-explicit-any, react-hooks
    purity/refs/immutability, 4 <a> in the admin Dashboard, tailwind.config require; header comments in 18 src/blocks files.
-2. [ ] Smoke tests (Playwright) replacing the template e2e test — see «Smoke tests» below.
+2. [x] Smoke tests (Playwright) replacing the template e2e test — see «Smoke tests» below (2026-12-04).
 3. [ ] Admin roles (owner / manager / content editor) — see «Roles» below.
 4. [ ] «Look of 2026–27» pass (after lint, so the agents don't edit the same files), shown to the user as screenshots:
    - [x] Real videos instead of photo collages; the «Відео» block gets a wide 16:9 format (2026-12-04).
@@ -46,8 +46,10 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [x] **Backups** (2026-12-03: deploy/backup.sh, nightly cron in deploy/README.md; off-server copy and a real restore test still to do on the first server): nightly DB dump + media to another place (S3 / Backblaze), restore tested.
 - [x] **Deploy kit** (2026-12-03: deploy/ — README, systemd, pm2, Caddyfile, backup.sh, update.sh; .env.example): Docker image or a one-command VPS script (Node, pm2/systemd, Caddy with HTTPS), `.env`
   template, health check.
-- [ ] **Smoke tests** (Playwright): home → category → filter → product → cart → checkout (cash on delivery) →
-  thank-you → order in the admin → waybill. Run before every update.
+- [x] **Smoke tests** (Playwright): home → category → filter → product → cart → checkout (cash on delivery) →
+  thank-you → order in the admin → waybill. Run before every update. (2026-12-04: `pnpm test:smoke`, 14 tests,
+  ~2.5 min: own production build on :3100 over a copy of the DB, OUTBOUND_OFF=1; the waybill is only checked to
+  render, never created. Not on servers — needs Chrome.)
 
 ## Weak spots vs Horoshop / Prom / WooCommerce
 
@@ -80,7 +82,7 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [x] Clean-up and refactor (2026-12-04): template seed endpoint and Stripe removed, ~20 dead files, shared request
   guards (lib/http.server, lib/html, isAdminUser), one cart-lines parser (lib/checkout/lines), checkout / order panel /
   wheel / filters split into parts; −3 470 lines. Left: 59 lint errors (mostly react-hooks set-state-in-effect),
-  header comments in 18 src/blocks files, the template e2e test (English UI + Stripe) → replace with our smoke tests.
+  header comments in 18 src/blocks files, the template e2e test (English UI + Stripe) → replaced with our smoke tests (2026-12-04).
 
 - [x] Refunds («Повернення коштів», 2026-12-03): whole order or lines, WayForPay REFUND, Checkbox return receipt,
   certificate / bonus parts back, stock, statuses «Частково повернене» / «Повернене», buyer letter + Telegram (docs/REFUNDS.md).

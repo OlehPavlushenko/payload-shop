@@ -7,7 +7,8 @@
 // tracking, received, cancelled, the fiscal receipt. The same read also links product watches (lib/productWatch.server)
 // and brings managers' replies to the site chat (lib/chat.server).
 // Public pages poll through linkBuyersThrottled (one Telegram read per 2 s at most).
-// Uses notify.server (tg, BOT), lib/http.server, the Payload Local API.
+// Uses notify.server (tg, BOT), lib/http.server, the Payload Local API. OUTBOUND_OFF=1 (smoke tests): no bot link,
+// and every Telegram call is blocked in notify.server tg.
 import { createHmac } from 'node:crypto'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
 
@@ -18,7 +19,7 @@ import { siteUrl } from './checkout/drafts.server'
 import { PAYMENTS, stageLabel, type PaymentType } from './checkout/options'
 import { thankYouPath } from './checkout/placeOrder.server'
 import { timingSafeEqualStr } from './http.server'
-import { BOT, forgetOldUpdates, tg } from './notify.server'
+import { BOT, forgetOldUpdates, outboundOff, tg } from './notify.server'
 import { esc } from './html'
 
 const SKIP = 'buyerTelegramSkip'
@@ -31,7 +32,7 @@ const sig = (o: Pick<Order, 'orderNumber' | 'accessToken'>) =>
 
 let botName: string | null = null
 async function bot() {
-  if (!BOT()) return null
+  if (!BOT() || outboundOff()) return null
   if (!botName) botName = ((await tg('getMe').catch(() => null))?.result?.username as string | undefined) ?? null
   return botName
 }
