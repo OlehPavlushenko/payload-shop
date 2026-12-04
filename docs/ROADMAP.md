@@ -11,7 +11,19 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
    purity/refs/immutability, 4 <a> in the admin Dashboard, tailwind.config require; header comments in 18 src/blocks files.
 2. [ ] Smoke tests (Playwright) replacing the template e2e test — see «Smoke tests» below.
 3. [ ] Admin roles (owner / manager / content editor) — see «Roles» below.
-4. [ ] Then the weak spots and promised features below, by value for a small UA shop.
+4. [ ] «Look of 2026–27» pass (after lint, so the agents don't edit the same files), shown to the user as screenshots:
+   - [x] Real videos instead of photo collages; the «Відео» block gets a wide 16:9 format (2026-12-04).
+   - [x] Sections don't run into each other: the FAQ on a band with a «Консультант на зв'язку» card (2026-12-04).
+   - [ ] Section rhythm / colour blocking: alternate plain and tinted bands down the home page, one accent band.
+   - [ ] Bento grid for «Що вам потрібно сьогодні?» or «Фаворити»: one big tile + small ones, mixing a product,
+     a review with a photo and a video (instead of rows of equal cards).
+   - [ ] Editorial headings: larger display size and one accent word in a serif italic (needs a Cyrillic serif,
+     e.g. Playfair Display / Cormorant) — show as a variant first, it changes the brand feel.
+   - [ ] Motion: View Transitions (the card photo grows into the product page photo), scroll-driven reveals in CSS,
+     micro-interactions on «У кошик»; all off with prefers-reduced-motion.
+   - [ ] Social proof on the home page: reviews with buyers' photos (ReviewsWall block) near the favourites.
+   - [ ] Later: AI assistant in the chat / search (seam lib/chat/ai.server), «Для вас» personal row from history.
+5. [ ] Then the weak spots and promised features below, by value for a small UA shop.
 
 ## Only when the user says «є клієнт» (deliberately last)
 
