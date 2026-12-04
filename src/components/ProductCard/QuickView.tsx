@@ -162,8 +162,8 @@ export function QuickView({
   const { swatchFor } = useVariantDisplay()
   const groups = useMemo(
     () => groupsOf(data?.variants ?? [], data?.product.gallery, swatchFor),
-    [data],
-  ) // eslint-disable-line react-hooks/exhaustive-deps
+    [data, swatchFor],
+  )
   const photos = useMemo(() => optionPhotos(data?.product.gallery), [data])
   const picked = Object.values(chosen)
   // The product's brand (a brand category), shown above the title
