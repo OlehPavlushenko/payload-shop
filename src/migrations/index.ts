@@ -26,6 +26,7 @@ import * as migration_20261204_132825_home_new_look from './20261204_132825_home
 import * as migration_20261204_145914_start_box_landing from './20261204_145914_start_box_landing';
 import * as migration_20261204_151636_home_shop_reviews from './20261204_151636_home_shop_reviews';
 import * as migration_20261204_182116_section_eyebrows from './20261204_182116_section_eyebrows';
+import * as migration_20261204_190629_favourites_bento from './20261204_190629_favourites_bento';
 
 export const migrations = [
   {
@@ -166,6 +167,11 @@ export const migrations = [
   {
     up: migration_20261204_182116_section_eyebrows.up,
     down: migration_20261204_182116_section_eyebrows.down,
-    name: '20261204_182116_section_eyebrows'
+    name: '20261204_182116_section_eyebrows',
+  },
+  {
+    up: migration_20261204_190629_favourites_bento.up,
+    down: migration_20261204_190629_favourites_bento.down,
+    name: '20261204_190629_favourites_bento'
   },
 ];

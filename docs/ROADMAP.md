@@ -42,8 +42,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      caps (shared/SectionIntro Eyebrow; the green alone is too light for 12px text on beige).
    - [x] Quick view: short description, feature chips, 3 key specs, stock + delivery, quantity next to «У кошик»
      (2026-12-04).
-   - [ ] Bento grid for «Що вам потрібно сьогодні?» or «Фаворити»: one big tile + small ones, mixing a product,
-     a review with a photo and a video (instead of rows of equal cards).
+   - [x] Bento for «Фаворити» (2026-12-04): product list layout «Бенто: хіт + відгук + відео» — the first product
+     big (2×2 on desktop, full width on phones; ProductCard `feature`), two small ones, a buyer's review of one of
+     them (BentoTiles ReviewTile: past the reviews slider's first 8, the longest; a short one as a large pull quote)
+     and a muted looping video (fields «Бенто: відео»; reduced motion → the poster), then a row of four. A missing
+     review or video gives its cell to a product. «Що вам потрібно сьогодні?» was already a bento (category tiles).
    - [ ] Editorial headings: larger display size and one accent word in a serif italic (needs a Cyrillic serif,
      e.g. Playfair Display / Cormorant) — show as a variant first, it changes the brand feel.
    - [x] Motion (2026-12-04): the card photo grows into the product page photo (React <ViewTransition> built into

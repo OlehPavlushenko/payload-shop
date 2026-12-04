@@ -1,6 +1,9 @@
 // Product list block: published products of one category as a slider (phones swipe with the next card
 // peeking), a 2/4-column grid, or a banner (a tall photo with heading, text and a button beside a 2×2 grid,
-// on a soft green band). Cards are components/ProductCard. Uses the Payload Local API and ../shared.
+// on a soft green band), or a bento: the first product as a big tile (2×2 on desktop, full width on phones), two
+// small products, a buyer's review of one of them and a video (./BentoTiles; each falls back to a product when
+// missing), then up to four more products in a row. Cards are components/ProductCard. Uses the Payload Local API,
+// lib/reviewsWall.server and ../shared.
 import configPromise from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
@@ -8,15 +11,17 @@ import React from 'react'
 
 import { Media } from '@/components/Media'
 import { ProductCard, type ProductCardData } from '@/components/ProductCard'
-import type { ProductListBlock as Props } from '@/payload-types'
+import { getShopReviews } from '@/lib/reviewsWall.server'
+import type { Media as MediaDoc, ProductListBlock as Props } from '@/payload-types'
 
 import { categoryHref, SectionHeading } from '../shared/SectionHeading'
 import { SliderSection } from '../shared/SliderSection'
+import { ReviewTile, VideoTile } from './BentoTiles'
 
 const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 45vw'
 
 export const ProductListBlock: React.FC<Props> = async (props) => {
-  const { eyebrow, heading, linkLabel, category, layout = 'slider', limit, text, image } = props
+  const { eyebrow, heading, linkLabel, category, layout = 'slider', limit, text, image, bento } = props
   const categoryId = typeof category === 'object' ? category?.id : category
   if (!categoryId) return null
 
@@ -87,6 +92,68 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
             ))}
           </ul>
         </div>
+      </section>
+    )
+  }
+
+  if (layout === 'bento') {
+    const doc = async (v: unknown, collection: 'media' | 'products') =>
+      v && typeof v === 'object'
+        ? v
+        : typeof v === 'number'
+          ? await payload.findByID({ collection, id: v, depth: 0, overrideAccess: false }).catch(() => null)
+          : null
+    const [video, poster, videoProduct] = (await Promise.all([
+      doc(bento?.video, 'media'),
+      doc(bento?.poster, 'media'),
+      doc(bento?.product, 'products'),
+    ])) as [MediaDoc | null, MediaDoc | null, { title: string; slug?: string | null } | null]
+    const hasVideo = !!video?.url && !!video.mimeType?.startsWith('video/')
+
+    // A review of one of the shown products; past the first 8 (the home's reviews slider shows those), so the
+    // two sections don't repeat the same quote
+    let review = null
+    if (bento?.showReview !== false) {
+      const slugs = new Set(products.map((p) => p.slug))
+      const { items } = await getShopReviews(16)
+      const about = items.filter((r) => r.product && slugs.has(r.product.slug))
+      const unseen = about.filter((r) => items.indexOf(r) >= 8)
+      // The longest one fills the tile best
+      const longest = (list: typeof items) => [...list].sort((x, y) => y.text.length - x.text.length)[0]
+      review = longest(unseen) ?? longest(about) ?? items.at(-1) ?? null
+    }
+
+    const [feature, ...rest] = products
+    const small = rest.slice(0, 2)
+    const more = rest.slice(2)
+    // Missing review / video: one more product takes its cell
+    const reviewCell = review ? <ReviewTile review={review} /> : more.shift()
+    const videoCell = hasVideo ? (
+      <VideoTile
+        poster={poster}
+        product={videoProduct?.slug ? { title: videoProduct.title, slug: videoProduct.slug } : null}
+        title={bento?.title}
+        video={video!}
+      />
+    ) : (
+      more.shift()
+    )
+    const card = (p: ProductCardData) => <ProductCard product={p} sizes={CARD_SIZES} />
+    const cells = [small[0], reviewCell, videoCell, small[1]].filter(Boolean)
+    return (
+      <section className="container">
+        <SectionHeading eyebrow={eyebrow} heading={heading} href={href} linkLabel={linkLabel} />
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 lg:grid-cols-4 lg:gap-x-6">
+          <li className="col-span-2 lg:row-span-2">
+            <ProductCard feature priority={false} product={feature} sizes="(min-width: 1024px) 50vw, 100vw" />
+          </li>
+          {cells.map((c, i) => (
+            <li key={i}>{React.isValidElement(c) ? c : card(c as ProductCardData)}</li>
+          ))}
+          {more.slice(0, 4).map((p) => (
+            <li key={p.id}>{card(p)}</li>
+          ))}
+        </ul>
       </section>
     )
   }

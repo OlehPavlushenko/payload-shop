@@ -18,6 +18,8 @@
 // click opens the product in that colour).
 // Opening the product: the photo of the clicked card grows into the product page's photo (React <ViewTransition>,
 // lib/viewTransition; named only on that click, so the same product twice on a page doesn't clash).
+// `feature`: the big tile of a bento (blocks/ProductList «Бенто»): square on phones, on desktop the photo stretches to
+// the tile's height; a larger title and price.
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
@@ -60,11 +62,13 @@ type Props = {
   priority?: boolean
   sizes?: string
   className?: string
+  /** The big bento tile: the photo fills the tile's height on desktop, larger title and price. */
+  feature?: boolean
 }
 
 const media = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
 
-export function ProductCard({ product, priority, sizes, className }: Props) {
+export function ProductCard({ product, priority, sizes, className, feature }: Props) {
   const { addItem, isLoading, cart, incrementItem, decrementItem, removeItem } = useCart()
   const [adding, setAdding] = useState(false)
   const [quick, setQuick] = useState(false)
@@ -163,13 +167,13 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
 
   return (
     <article
-      className={cn('group flex flex-col', className)}
+      className={cn('group flex flex-col', feature && 'h-full', className)}
       onClickCapture={(e) => {
         const a = (e.target as HTMLElement).closest('a')
         if (a && decodeURI(a.pathname) === href && isPlainClick(e)) setOpening(true)
       }}
     >
-      <div className="relative">
+      <div className={cn('relative', feature && 'flex flex-col lg:min-h-0 lg:flex-1')}>
         <WishlistButton
           className="absolute top-3 right-3 z-10"
           product={{ id: product.id, slug: product.slug, title: product.title, image: first?.url ?? undefined }}
@@ -189,7 +193,10 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
         <ViewTransition default="none" name={opening ? productPhotoTransition(product.id) : undefined} share="morph">
         <Link
           aria-label={product.title}
-          className="relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted"
+          className={cn(
+            'relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted',
+            feature && 'lg:aspect-auto lg:min-h-[320px] lg:flex-1',
+          )}
           href={href}
         >
           {first && (
@@ -302,7 +309,12 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
       </div>
 
       <div className="flex flex-col gap-1 pt-2.5 md:pt-3">
-        <h3 className="line-clamp-2 font-sans text-sm leading-5 font-medium tracking-normal text-foreground md:text-[15px]">
+        <h3
+          className={cn(
+            'line-clamp-2 font-sans text-sm leading-5 font-medium tracking-normal text-foreground md:text-[15px]',
+            feature && 'text-base leading-6 font-semibold md:text-xl md:leading-7',
+          )}
+        >
           <Link className="text-heading/90 transition-colors hover:text-primary" href={href}>
             {product.title}
           </Link>
@@ -311,7 +323,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
           compareAt={promoted ? (compareAt ?? price) : compareAt}
           prefix={product.enableVariants ? 'від' : undefined}
           price={promoted ?? price}
-          size="md"
+          size={feature ? 'lg' : 'md'}
         />
         {soldOut && <p className="text-[13px] text-muted-foreground">Немає в наявності</p>}
         {/* The rating, quiet: one star, the average and the count */}

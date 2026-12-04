@@ -1,5 +1,6 @@
-// Product list block config: products of one category as a slider, a grid, or a banner (image + text beside
-// four products). Admin labels in Ukrainian; rendered by ./Component.tsx.
+// Product list block config: products of one category as a slider, a grid, a banner (image + text beside
+// four products) or a bento (one big product, two small ones, a buyer's review and a video, then a row of products;
+// the video tile's fields in «Бенто: відео»). Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
@@ -42,6 +43,7 @@ export const ProductList: Block = {
             { label: 'Слайдер', value: 'slider' },
             { label: 'Сітка', value: 'grid' },
             { label: 'Банер + товари', value: 'banner' },
+            { label: 'Бенто: хіт + відгук + відео', value: 'bento' },
           ],
           admin: { width: '25%' },
         },
@@ -68,6 +70,33 @@ export const ProductList: Block = {
       relationTo: 'media',
       label: 'Зображення банера',
       admin: { condition: (_, s) => s?.layout === 'banner' },
+    },
+    {
+      name: 'bento',
+      type: 'group',
+      label: 'Бенто: відео',
+      admin: {
+        condition: (_, s) => s?.layout === 'bento',
+        description:
+          'Плитка з відео поруч із товарами. Без відео — замість неї ще один товар. Відгук береться сам: найкращий відгук із фото про один із цих товарів.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'video', type: 'upload', label: 'Відео (MP4, без звуку)', relationTo: 'media', admin: { width: '50%' } },
+            { name: 'poster', type: 'upload', label: 'Обкладинка', relationTo: 'media', admin: { width: '50%' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'title', type: 'text', label: 'Підпис', maxLength: 60, admin: { width: '50%' } },
+            { name: 'product', type: 'relationship', label: 'Товар у відео', relationTo: 'products', admin: { width: '50%' } },
+          ],
+        },
+        { name: 'showReview', type: 'checkbox', label: 'Показати відгук покупця', defaultValue: true },
+      ],
     },
     backgroundField,
   ],

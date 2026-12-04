@@ -6,7 +6,7 @@
 // at the end, so a manager's own blocks survive. Section rhythm: plain and beige bands alternate down the page —
 // only the FAQ on the band (BANDS), the set builder is the one dark accent, the rest on white. (Bands under
 // «Фаворити» and brands were tried 2026-12-04 and looked heavier: the user turned them down.)
-// Eyebrows (EYEBROWS): a short line over each section heading, set only where the manager left it empty.
+// «Фаворити» as a bento (big hit + review + video). Eyebrows (EYEBROWS): a short line over each section heading, set only where the manager left it empty.
 // Also seedCategoryPhotos: lifestyle photos for the category tiles. Payload Local API.
 import type { Payload } from 'payload'
 
@@ -97,6 +97,25 @@ export async function curateDemoHome(
   Object.assign(wall, { source: 'shop', heading: 'Що кажуть покупці', limit: 8 })
   const favourites = layout.findIndex((b) => b.blockType === 'productList')
   layout.splice(favourites > -1 ? favourites + 1 : layout.length, 0, wall)
+  // «Фаворити клієнтів» as a bento: the top hit big, two small ones, a buyer's review and a video — the reel of
+  // another product of this list out of «Дивіться в дії» (not the big tile's own; a manager's own video stays)
+  const favList = layout.find((b) => b.blockType === 'productList') as (Block & Record<string, unknown>) | undefined
+  const reels = ((layout.find((b) => b.blockType === 'shortVideos') as Record<string, unknown> | undefined)?.items ??
+    []) as { video?: number; poster?: number; title?: string; product?: number }[]
+  if (favList) {
+    const reel = reels.find((r) => /White Mandarin/i.test(r.title ?? '')) ?? reels[0]
+    const bento = (favList.bento ?? {}) as Record<string, unknown>
+    favList.layout = 'bento'
+    favList.limit = 7
+    if (reel?.video && (!bento.video || reels.some((r) => r.video === bento.video)))
+      favList.bento = {
+        video: reel.video,
+        poster: reel.poster ?? null,
+        title: 'Догляд щодня: легкі текстури без плівки',
+        product: reel.product ?? null,
+        showReview: true,
+      }
+  }
   let firstProducts = true
   for (const b of layout as (Block & { eyebrow?: string | null })[]) {
     const isFirst = b.blockType !== 'productList' || firstProducts

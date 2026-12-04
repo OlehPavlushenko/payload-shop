@@ -1427,10 +1427,20 @@ export interface ProductListBlock {
   heading?: string | null;
   linkLabel?: string | null;
   category: number | Category;
-  layout?: ('slider' | 'grid' | 'banner') | null;
+  layout?: ('slider' | 'grid' | 'banner' | 'bento') | null;
   limit?: number | null;
   text?: string | null;
   image?: (number | null) | Media;
+  /**
+   * Плитка з відео поруч із товарами. Без відео — замість неї ще один товар. Відгук береться сам: найкращий відгук із фото про один із цих товарів.
+   */
+  bento?: {
+    video?: (number | null) | Media;
+    poster?: (number | null) | Media;
+    title?: string | null;
+    product?: (number | null) | Product;
+    showReview?: boolean | null;
+  };
   background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
@@ -3632,6 +3642,15 @@ export interface ProductListBlockSelect<T extends boolean = true> {
   limit?: T;
   text?: T;
   image?: T;
+  bento?:
+    | T
+    | {
+        video?: T;
+        poster?: T;
+        title?: T;
+        product?: T;
+        showReview?: T;
+      };
   background?: T;
   id?: T;
   blockName?: T;
