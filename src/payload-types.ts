@@ -1785,6 +1785,8 @@ export interface ReviewsWallBlock {
   eyebrow?: string | null;
   heading?: string | null;
   text?: string | null;
+  source?: ('manual' | 'shop') | null;
+  limit?: number | null;
   rating?: string | null;
   count?: string | null;
   reviews?:
@@ -4132,6 +4134,8 @@ export interface ReviewsWallBlockSelect<T extends boolean = true> {
   eyebrow?: T;
   heading?: T;
   text?: T;
+  source?: T;
+  limit?: T;
   rating?: T;
   count?: T;
   reviews?:

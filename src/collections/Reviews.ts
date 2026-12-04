@@ -4,11 +4,21 @@
 // only), which the product page, cards and search snippet (JSON-LD) show. Buyers post through
 // POST /next/reviews (lib/reviews.server); the public reads approved ones only; admins see and edit all. Up to 3
 // buyer photos (ReviewPhotos), public exactly while the review is published. The e-mail field is read by admins only.
-import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, Payload } from 'payload'
+import type {
+  Access,
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionConfig,
+  Payload,
+} from 'payload'
+
+import { revalidateTag } from 'next/cache'
 
 import { allowField, can } from '@/access/roles'
+import { REVIEWS_WALL_TAG } from '@/lib/reviewsWall.server'
 
-const readApprovedOrAll: Access = ({ req: { user } }) => (can(user, 'reviews') ? true : { status: { equals: 'approved' } })
+const readApprovedOrAll: Access = ({ req: { user } }) =>
+  can(user, 'reviews') ? true : { status: { equals: 'approved' } }
 
 export async function recountRating(payload: Payload, productId: number) {
   const { docs } = await payload.find({
@@ -20,22 +30,54 @@ export async function recountRating(payload: Payload, productId: number) {
     select: { rating: true },
   })
   const count = docs.length
-  const avg = count ? Math.round((docs.reduce((s, r) => s + (r.rating ?? 0), 0) / count) * 10) / 10 : 0
+  const avg = count
+    ? Math.round((docs.reduce((s, r) => s + (r.rating ?? 0), 0) / count) * 10) / 10
+    : 0
   // Straight to the products row: a full update re-saved the product's relations and a version each time, and
   // under the review hooks that left duplicate category relations behind. Two numbers need none of that.
-  await payload.db.updateOne({ collection: 'products', id: productId, data: { ratingAvg: avg, ratingCount: count } })
+  await payload.db.updateOne({
+    collection: 'products',
+    id: productId,
+    data: { ratingAvg: avg, ratingCount: count },
+  })
 }
 
-const productOf = (doc: { product?: unknown }) => (typeof doc.product === 'object' && doc.product ? (doc.product as { id: number }).id : (doc.product as number))
+const productOf = (doc: { product?: unknown }) =>
+  typeof doc.product === 'object' && doc.product
+    ? (doc.product as { id: number }).id
+    : (doc.product as number)
 
 // The review's photos are visible exactly when the review is published (ReviewPhotos «public»)
-async function syncPhotos(payload: Payload, doc: { status?: string | null; photos?: { photo?: unknown }[] | null }) {
-  const ids = (doc.photos ?? []).map((p) => (typeof p.photo === 'object' && p.photo ? (p.photo as { id: number }).id : (p.photo as number))).filter(Boolean)
+async function syncPhotos(
+  payload: Payload,
+  doc: { status?: string | null; photos?: { photo?: unknown }[] | null },
+) {
+  const ids = (doc.photos ?? [])
+    .map((p) =>
+      typeof p.photo === 'object' && p.photo ? (p.photo as { id: number }).id : (p.photo as number),
+    )
+    .filter(Boolean)
   if (!ids.length) return
-  await payload.update({ collection: 'review-photos', where: { id: { in: ids } }, data: { public: doc.status === 'approved' }, overrideAccess: true })
+  await payload.update({
+    collection: 'review-photos',
+    where: { id: { in: ids } },
+    data: { public: doc.status === 'approved' },
+    overrideAccess: true,
+  })
 }
 
-const afterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
+// The home page's «Відгуки покупців» reads a cached list: drop it (not from scripts, which run outside Next)
+function refreshWall(context: Record<string, unknown>) {
+  if (context.disableRevalidate) return
+  try {
+    revalidateTag(REVIEWS_WALL_TAG, { expire: 0 })
+  } catch {
+    /* outside a Next request (a script): nothing cached to drop */
+  }
+}
+
+const afterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
+  refreshWall(context)
   await syncPhotos(req.payload, doc)
   const now = productOf(doc)
   const before = previousDoc ? productOf(previousDoc) : null
@@ -43,7 +85,8 @@ const afterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, req })
   if (before && before !== now) await recountRating(req.payload, before)
   return doc
 }
-const afterDelete: CollectionAfterDeleteHook = async ({ doc, req }) => {
+const afterDelete: CollectionAfterDeleteHook = async ({ doc, req, context }) => {
+  refreshWall(context)
   await recountRating(req.payload, productOf(doc))
   return doc
 }
@@ -77,15 +120,41 @@ export const Reviews: CollectionConfig = {
       ],
       admin: { position: 'sidebar' },
     },
-    { name: 'verified', type: 'checkbox', label: 'Підтверджена покупка', admin: { position: 'sidebar' } },
-    { name: 'product', type: 'relationship', label: 'Товар', relationTo: 'products', required: true, index: true },
+    {
+      name: 'verified',
+      type: 'checkbox',
+      label: 'Підтверджена покупка',
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'product',
+      type: 'relationship',
+      label: 'Товар',
+      relationTo: 'products',
+      required: true,
+      index: true,
+    },
     {
       type: 'row',
       fields: [
-        { name: 'rating', type: 'number', label: 'Оцінка (1–5)', required: true, min: 1, max: 5, admin: { width: '25%' } },
+        {
+          name: 'rating',
+          type: 'number',
+          label: 'Оцінка (1–5)',
+          required: true,
+          min: 1,
+          max: 5,
+          admin: { width: '25%' },
+        },
         { name: 'name', type: 'text', label: 'Ім’я', required: true, admin: { width: '35%' } },
         // Never public: approved reviews are readable by anyone, the buyer's e-mail only by admins
-        { name: 'email', type: 'text', label: 'Email (не показується)', access: { read: allowField('orders') }, admin: { width: '40%' } },
+        {
+          name: 'email',
+          type: 'text',
+          label: 'Email (не показується)',
+          access: { read: allowField('orders') },
+          admin: { width: '40%' },
+        },
       ],
     },
     { name: 'text', type: 'textarea', label: 'Відгук', required: true },
@@ -96,9 +165,22 @@ export const Reviews: CollectionConfig = {
       maxRows: 3,
       labels: { singular: 'Фото', plural: 'Фото' },
       admin: { description: 'До 3 фото з форми відгуку. На сайті — після публікації.' },
-      fields: [{ name: 'photo', type: 'upload', relationTo: 'review-photos', label: 'Фото', required: true }],
+      fields: [
+        {
+          name: 'photo',
+          type: 'upload',
+          relationTo: 'review-photos',
+          label: 'Фото',
+          required: true,
+        },
+      ],
     },
-    { name: 'reply', type: 'textarea', label: 'Відповідь магазину', admin: { description: 'Показується під відгуком.' } },
+    {
+      name: 'reply',
+      type: 'textarea',
+      label: 'Відповідь магазину',
+      admin: { description: 'Показується під відгуком.' },
+    },
   ],
   timestamps: true,
 }

@@ -1,5 +1,6 @@
-// Reviews wall block config (the theme's reviews-wall section): eyebrow, heading, text, the store's rating
-// and a caption, and reviews typed in (stars, title, text, author, detail). Admin labels in Ukrainian;
+// Reviews wall block config (the theme's reviews-wall section): eyebrow, heading, text and the source — reviews
+// typed in (the store's rating and caption; stars, title, text, author, detail) or «Відгуки з магазину» (the real
+// approved reviews, buyers' photos first, with the products and the computed rating; lib/reviewsWall.server). Admin labels in Ukrainian;
 // rendered by ./Component.tsx.
 import type { Block } from 'payload'
 
@@ -16,7 +17,38 @@ export const ReviewsWall: Block = {
     {
       type: 'row',
       fields: [
-        { name: 'rating', type: 'text', label: 'Оцінка магазину (напр. 4.9)', admin: { width: '50%' } },
+        {
+          name: 'source',
+          type: 'select',
+          label: 'Відгуки',
+          defaultValue: 'manual',
+          options: [
+            { label: 'Введені тут', value: 'manual' },
+            { label: 'Відгуки з магазину (найкращі, з фото покупців)', value: 'shop' },
+          ],
+          admin: { width: '50%' },
+        },
+        {
+          name: 'limit',
+          type: 'number',
+          label: 'Скільки показати',
+          defaultValue: 8,
+          min: 3,
+          max: 16,
+          admin: { width: '50%', condition: (_, s) => s?.source === 'shop' },
+        },
+      ],
+    },
+    {
+      type: 'row',
+      admin: { condition: (_, s) => s?.source !== 'shop' },
+      fields: [
+        {
+          name: 'rating',
+          type: 'text',
+          label: 'Оцінка магазину (напр. 4.9)',
+          admin: { width: '50%' },
+        },
         { name: 'count', type: 'text', label: 'Підпис під оцінкою', admin: { width: '50%' } },
       ],
     },
@@ -24,6 +56,7 @@ export const ReviewsWall: Block = {
       name: 'reviews',
       type: 'array',
       label: 'Відгуки',
+      admin: { condition: (_, s) => s?.source !== 'shop' },
       labels: { singular: 'Відгук', plural: 'Відгуки' },
       fields: [
         {
@@ -45,8 +78,19 @@ export const ReviewsWall: Block = {
         {
           type: 'row',
           fields: [
-            { name: 'author', type: 'text', label: 'Автор', required: true, admin: { width: '50%' } },
-            { name: 'detail', type: 'text', label: 'Деталь (напр. «Перевірений покупець»)', admin: { width: '50%' } },
+            {
+              name: 'author',
+              type: 'text',
+              label: 'Автор',
+              required: true,
+              admin: { width: '50%' },
+            },
+            {
+              name: 'detail',
+              type: 'text',
+              label: 'Деталь (напр. «Перевірений покупець»)',
+              admin: { width: '50%' },
+            },
           ],
         },
       ],

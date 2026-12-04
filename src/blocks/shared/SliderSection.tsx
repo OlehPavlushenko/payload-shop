@@ -1,6 +1,7 @@
 // A section with a heading row and a horizontal slider of cards (product lists, popular categories):
 // embla carousel from components/ui/carousel, prev/next buttons in the heading row on tablet and desktop,
-// swipe on phones with the next card peeking. Children are the cards; itemClassName sets their width.
+// swipe on phones with the next card peeking. Children are the cards; itemClassName sets their width
+// (firstItemClassName the first card's, e.g. a narrower summary card).
 'use client'
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -18,10 +19,19 @@ type Props = {
   /** Accessible name of the slider region. */
   label: string
   itemClassName?: string
+  firstItemClassName?: string
   children: React.ReactNode[]
 }
 
-export function SliderSection({ heading, linkLabel, href, label, itemClassName, children }: Props) {
+export function SliderSection({
+  heading,
+  linkLabel,
+  href,
+  label,
+  itemClassName,
+  firstItemClassName,
+  children,
+}: Props) {
   const [api, setApi] = React.useState<CarouselApi>()
   const [canPrev, setCanPrev] = React.useState(false)
   const [canNext, setCanNext] = React.useState(false)
@@ -73,7 +83,13 @@ export function SliderSection({ heading, linkLabel, href, label, itemClassName, 
       />
       <CarouselContent>
         {React.Children.map(children, (child, i) => (
-          <CarouselItem className={cn('basis-[44%] sm:basis-1/3 lg:basis-1/4', itemClassName)} key={i}>
+          <CarouselItem
+            className={cn(
+              'basis-[44%] sm:basis-1/3 lg:basis-1/4',
+              i === 0 && firstItemClassName ? firstItemClassName : itemClassName,
+            )}
+            key={i}
+          >
             {child}
           </CarouselItem>
         ))}

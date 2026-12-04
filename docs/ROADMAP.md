@@ -34,17 +34,21 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      Done 2026-12-04 (new look, part 1): quiz + set builder in one row (RenderBlocks pairs them); categories as a
      bento («Вигляд: Бенто» on the block; lifestyle photos from the library, scripts/lib/demo-home
      seedCategoryPhotos); blog as one big post + a list («Головна стаття + список»); section headings 28→44 px
-     with the «Усі … →» link on the right; green «+» / «У кошику» on cards. Next: trust strip and brands with
-     hairlines, FAQ as an inset card, hero text without the white card, an eyebrow over headings.
-   - [ ] Quick view: fill the empty middle — short description (2–3 lines), feature chips (Веган, Без цукру…),
-     3 key specs, stock + delivery line, quantity next to «У кошик».
+     with the «Усі … →» link on the right; green «+» / «У кошику» on cards. Part 2 done 2026-12-04: trust strip and
+     brands with hairlines (brands: as many columns as logos), FAQ as an inset beige card (home and category pages),
+     hero as a split (text on a beige panel, the photo whole), catalogue header on a beige band with round
+     sub-section photos, «Про розділ» SEO text under the products. Left: an eyebrow over headings.
+   - [x] Quick view: short description, feature chips, 3 key specs, stock + delivery, quantity next to «У кошик»
+     (2026-12-04).
    - [ ] Bento grid for «Що вам потрібно сьогодні?» or «Фаворити»: one big tile + small ones, mixing a product,
      a review with a photo and a video (instead of rows of equal cards).
    - [ ] Editorial headings: larger display size and one accent word in a serif italic (needs a Cyrillic serif,
      e.g. Playfair Display / Cormorant) — show as a variant first, it changes the brand feel.
    - [ ] Motion: View Transitions (the card photo grows into the product page photo), scroll-driven reveals in CSS,
      micro-interactions on «У кошик»; all off with prefers-reduced-motion.
-   - [ ] Social proof on the home page: reviews with buyers' photos (ReviewsWall block) near the favourites.
+   - [x] Social proof on the home page (2026-12-04): «Що кажуть покупці» right after the favourites — the reviews
+     wall with source «Відгуки з магазину» (lib/reviewsWall.server: approved 4–5★, buyers' photos first, ≤2 per
+     product, cached, dropped by the Reviews hooks), a slider opening with the green rating card (4,6 · 83 відгуки).
    - [ ] Later: AI assistant in the chat / search (seam lib/chat/ai.server), «Для вас» personal row from history.
 4a. [x] Start Box landing («як стати учасником CHOICE», 2026-12-04): /catalog/start-box built from the category's
     own blocks (docs/start-box.md «Що зроблено»), partner discount −30% (the user's fact). Next when the user gives

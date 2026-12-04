@@ -1,5 +1,5 @@
 // The home page's final shape for the demo (last step of `pnpm seed:demo`, re-runnable): 9 selling sections in one
-// order — hero + stories, the trust strip, «Що вам потрібно сьогодні?», «Фаворити клієнтів», the quiz, the set
+// order — hero + stories, the trust strip, «Що вам потрібно сьогодні?», «Фаворити клієнтів», «Що кажуть покупці» (real reviews), the quiz, the set
 // builder, «Дивіться в дії», brands, the blog and FAQ. Drops what repeats another section: «Популярні категорії»
 // (the tiles already lead to categories), «Чому варто обрати нас» (the trust strip says it), «Турбота в наборі»
 // (the set builder) and «Суперфуди на сніданок» (a category tile). Blocks the list doesn't know keep their place
@@ -9,7 +9,12 @@
 // Also seedCategoryPhotos: lifestyle photos for the category tiles. Payload Local API.
 import type { Payload } from 'payload'
 
-type Block = { blockType: string; heading?: string | null; background?: string | null; layout?: string | null }
+type Block = {
+  blockType: string
+  heading?: string | null
+  background?: string | null
+  layout?: string | null
+}
 
 /** Sections left out of the demo home (by block type, or a product list by its heading). */
 const DROP = (b: Block) =>
@@ -65,7 +70,8 @@ export async function curateDemoHome(
     const first = b.blockType !== 'productList' || firstList
     if (b.blockType === 'productList') firstList = false
     // The FAQ on a beige rounded card (not a full-width band: the green newsletter band follows it)
-    b.background = BANDS.has(b.blockType) && first ? (b.blockType === 'faq' ? 'card' : 'secondary') : 'none'
+    b.background =
+      BANDS.has(b.blockType) && first ? (b.blockType === 'faq' ? 'card' : 'secondary') : 'none'
   }
   // The new look (2026-12-04): category tiles as a bento (one big tile), the blog as one big post + a list; the quiz and the set builder already
   // share a row because they stand next to each other (RenderBlocks)
@@ -73,6 +79,13 @@ export async function curateDemoHome(
     if (b.blockType === 'categoryTiles') b.layout = 'bento'
     if (b.blockType === 'postsList') b.layout = 'featured'
   }
+  // Social proof right after «Фаворити клієнтів»: the shop's real reviews (buyers' photos first) in a slider
+  const wallAt = layout.findIndex((b) => b.blockType === 'reviewsWall')
+  const wall = (wallAt > -1 ? layout.splice(wallAt, 1)[0] : { blockType: 'reviewsWall' }) as Block &
+    Record<string, unknown>
+  Object.assign(wall, { source: 'shop', heading: 'Що кажуть покупці', limit: 8 })
+  const favourites = layout.findIndex((b) => b.blockType === 'productList')
+  layout.splice(favourites > -1 ? favourites + 1 : layout.length, 0, wall)
   await payload.update({
     collection: 'pages',
     id: home.id,
@@ -104,12 +117,27 @@ const CATEGORY_PHOTOS: Record<string, string> = {
   'Колаген та Anti-Age': 'theme-wm2.png',
 }
 
-export async function seedCategoryPhotos(payload: Payload, context: Record<string, unknown>): Promise<string> {
+export async function seedCategoryPhotos(
+  payload: Payload,
+  context: Record<string, unknown>,
+): Promise<string> {
   let done = 0
   for (const [title, filename] of Object.entries(CATEGORY_PHOTOS)) {
     const [cat, media] = await Promise.all([
-      payload.find({ collection: 'categories', where: { title: { equals: title } }, limit: 1, depth: 0, overrideAccess: true }),
-      payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1, depth: 0, overrideAccess: true }),
+      payload.find({
+        collection: 'categories',
+        where: { title: { equals: title } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      }),
+      payload.find({
+        collection: 'media',
+        where: { filename: { equals: filename } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      }),
     ])
     if (!cat.docs[0] || !media.docs[0]) continue
     await payload.update({
@@ -123,4 +151,3 @@ export async function seedCategoryPhotos(payload: Payload, context: Record<strin
   }
   return `category photos: ${done} of ${Object.keys(CATEGORY_PHOTOS).length}`
 }
-

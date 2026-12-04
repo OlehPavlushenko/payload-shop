@@ -6,7 +6,15 @@ import React, { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 
-export function ShowMore({ children, step, total }: { children: React.ReactNode; step: number; total: number }) {
+export function ShowMore({
+  children,
+  step,
+  total,
+}: {
+  children: React.ReactNode
+  step: number
+  total: number
+}) {
   const [shown, setShown] = useState(step)
   const items = React.Children.toArray(children).map((child, i) =>
     React.isValidElement<{ 'data-more'?: string }>(child) && i < shown
@@ -17,7 +25,11 @@ export function ShowMore({ children, step, total }: { children: React.ReactNode;
     <>
       <ul className="columns-1 gap-4 md:columns-2 lg:columns-3">{items}</ul>
       {shown < total && (
-        <Button className="mx-auto mt-6 flex md:hidden" onClick={() => setShown((n) => n + step)} variant="outline">
+        <Button
+          className="mx-auto mt-6 flex md:hidden"
+          onClick={() => setShown((n) => n + step)}
+          variant="outline"
+        >
           Показати ще
         </Button>
       )}
