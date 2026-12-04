@@ -162,7 +162,8 @@ export const FaqBlock = async ({
 }
 
 /** The shop's Telegram and Viber links (Footer global: socials, else Viber by the phone). */
-async function helpLinks() {
+/** The shop's Telegram / Viber for «Консультант на зв'язку» (Footer global: socials, else Viber by the phone). */
+export async function helpLinks() {
   const footer = await getCachedGlobal('footer', 0)()
   const social = (p: string) => (footer.socials ?? []).find((x) => x.platform === p)?.url || null
   const digits = (footer.contacts?.phone ?? '').replace(/\D/g, '')

@@ -5,12 +5,22 @@
 // the sort — and the applied filters as chips above the grid (2 columns on phones). `more` is the «Завантажити
 // ще» cell, `footer` goes under the grid (the search page's page links). While a filter change loads, the grid
 // dims in place. Above the grid the quick chips (one-tap popular filters, by the manager's setup). Client
-// component; the cards come from the server as children.
+// component; the cards come from the server as children. `plain`: no filters, sort or count — just the grid (up
+// to 3 bigger cards a row), for a landing with a few products.
 'use client'
 
 import React, { useEffect, useState } from 'react'
 
-import { ActiveChips, FilterButton, FiltersProvider, FilterSidebar, QuickChips, useFiltersPending, useLiveTotal, type FiltersData } from '@/components/filters/ProductFilters'
+import {
+  ActiveChips,
+  FilterButton,
+  FiltersProvider,
+  FilterSidebar,
+  QuickChips,
+  useFiltersPending,
+  useLiveTotal,
+  type FiltersData,
+} from '@/components/filters/ProductFilters'
 import { pluralUk } from '@/lib/plural'
 import { cn } from '@/utilities/cn'
 
@@ -22,7 +32,10 @@ function Bars({ n, tablet }: { n: number; tablet: number }) {
   return (
     <span aria-hidden className="flex h-3.5 gap-0.5">
       {Array.from({ length: n }, (_, i) => (
-        <span className={cn('w-[3px] rounded-[1px] bg-current', i >= tablet && 'hidden 2xl:block')} key={i} />
+        <span
+          className={cn('w-[3px] rounded-[1px] bg-current', i >= tablet && 'hidden 2xl:block')}
+          key={i}
+        />
       ))}
     </span>
   )
@@ -35,6 +48,7 @@ type Props = {
   children: React.ReactNode
   more?: React.ReactNode
   footer?: React.ReactNode
+  plain?: boolean
 }
 
 export function CatalogResults(props: Props) {
@@ -45,7 +59,7 @@ export function CatalogResults(props: Props) {
   )
 }
 
-function Results({ filters, total, showDensity, children, more, footer }: Props) {
+function Results({ filters, total, showDensity, children, more, footer, plain }: Props) {
   const [density, setDensity] = useState<'many' | 'few'>('many')
   const pending = useFiltersPending()
   const live = useLiveTotal(total)
@@ -70,7 +84,9 @@ function Results({ filters, total, showDensity, children, more, footer }: Props)
       aria-pressed={density === d}
       className={cn(
         'grid h-[30px] w-8 cursor-pointer place-items-center rounded-[var(--radius)] transition-colors',
-        density === d ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-heading',
+        density === d
+          ? 'bg-primary text-primary-foreground'
+          : 'text-muted-foreground hover:text-heading',
       )}
       onClick={() => choose(d)}
       type="button"
@@ -79,19 +95,40 @@ function Results({ filters, total, showDensity, children, more, footer }: Props)
     </button>
   )
 
+  if (plain)
+    return (
+      <div>
+        <ul
+          className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:gap-x-6"
+          data-density="few"
+        >
+          {children}
+          {more}
+        </ul>
+        {footer}
+      </div>
+    )
+
   return (
     <div className="grid gap-x-10 lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start">
       <FilterSidebar />
       <div className="min-w-0">
         <div className="sticky top-0 z-[3] -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2">
           <FilterButton />
-          <p aria-live="polite" className="hidden text-sm text-muted-foreground tabular-nums sm:block">
+          <p
+            aria-live="polite"
+            className="hidden text-sm text-muted-foreground tabular-nums sm:block"
+          >
             {live} {pluralUk(live, noun)}
           </p>
           <div className="ml-auto flex items-center gap-3">
             <SortSelect />
             {showDensity && (
-              <div aria-label="Вигляд сітки" className="hidden gap-0.5 rounded-[var(--radius)] border p-0.5 md:inline-flex" role="group">
+              <div
+                aria-label="Вигляд сітки"
+                className="hidden gap-0.5 rounded-[var(--radius)] border p-0.5 md:inline-flex"
+                role="group"
+              >
                 {button('few', 'Більші картки', <Bars n={3} tablet={2} />)}
                 {button('many', 'Більше карток', <Bars n={4} tablet={3} />)}
               </div>

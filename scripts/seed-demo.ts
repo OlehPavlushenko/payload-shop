@@ -27,6 +27,7 @@ import { seedDemoVideos } from './lib/demo-videos'
 import { seedDemoRecommendations } from './lib/demo-recommendations'
 import { curateDemoHome, seedCategoryPhotos } from './lib/demo-home'
 import { seedCategoryTexts } from './lib/demo-category-texts'
+import { seedStartBox } from './lib/demo-start-box'
 
 const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true }
@@ -331,6 +332,7 @@ payload.logger.info(await seedDemoRecommendations(payload))
 // Lifestyle photos for the home's category tiles (scripts/lib/demo-home)
 payload.logger.info(await seedCategoryPhotos(payload, ctx))
 payload.logger.info(await seedCategoryTexts(payload, ctx))
+payload.logger.info(await seedStartBox(payload, ctx))
 // The home page's final order and the sections it no longer needs (after every block above is placed)
 payload.logger.info(await curateDemoHome(payload, ctx))
 

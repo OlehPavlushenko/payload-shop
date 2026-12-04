@@ -1197,6 +1197,7 @@ export interface Category {
    */
   layout?:
     | (
+        | OfferHeroBlock
         | ImageTextBlock
         | CatalogGridBlock
         | PromoGridBlock
@@ -1206,10 +1207,52 @@ export interface Category {
         | TimelineBlock
         | ProductListBlock
         | BeforeAfterBlock
+        | ComparisonBlock
+        | ImageFeaturesBlock
+        | InviteBlock
+        | LeadFormBlock
       )[]
     | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "OfferHeroBlock".
+ */
+export interface OfferHeroBlock {
+  image?: (number | null) | Media;
+  eyebrow?: string | null;
+  heading: string;
+  text?: string | null;
+  points?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Напр. «−30%». Порожньо — без значка.
+   */
+  badgeValue?: string | null;
+  /**
+   * Напр. «партнерська ціна».
+   */
+  badgeLabel?: string | null;
+  primaryLabel?: string | null;
+  /**
+   * #catalog — до товарів на цій сторінці.
+   */
+  primaryUrl?: string | null;
+  secondaryLabel?: string | null;
+  /**
+   * Напр. #zaiavka — до блоку з такою назвою.
+   */
+  secondaryUrl?: string | null;
+  note?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'offerHero';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1239,6 +1282,15 @@ export interface ImageTextBlock {
  * via the `definition` "CatalogGridBlock".
  */
 export interface CatalogGridBlock {
+  /**
+   * Необовʼязково, напр. «Оберіть свій Start Box».
+   */
+  heading?: string | null;
+  text?: string | null;
+  /**
+   * Вимкніть для сторінки-лендингу з кількома товарами: буде проста сітка.
+   */
+  filters?: boolean | null;
   perPage?: number | null;
   density?: boolean | null;
   id?: string | null;
@@ -1386,6 +1438,41 @@ export interface BeforeAfterBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ComparisonBlock".
+ */
+export interface ComparisonBlock {
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  leftTitle: string;
+  leftNote?: string | null;
+  rightTitle: string;
+  rightNote?: string | null;
+  /**
+   * Напр. «Вигідніше».
+   */
+  rightBadge?: string | null;
+  /**
+   * «+» — галочка, «-» — риска, інше — текст.
+   */
+  rows?:
+    | {
+        label: string;
+        left?: string | null;
+        right?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  note?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'comparison';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ImageFeaturesBlock".
  */
 export interface ImageFeaturesBlock {
@@ -1412,104 +1499,58 @@ export interface ImageFeaturesBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CategoryListBlock".
+ * via the `definition` "InviteBlock".
  */
-export interface CategoryListBlock {
-  heading?: string | null;
-  linkLabel?: string | null;
-  linkUrl?: string | null;
-  items?:
-    | {
-        category: number | Category;
-        /**
-         * Якщо порожньо — фото першого товару категорії.
-         */
-        image?: (number | null) | Media;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'categoryList';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PostsListBlock".
- */
-export interface PostsListBlock {
-  heading?: string | null;
-  linkLabel?: string | null;
-  limit?: number | null;
-  layout?: ('grid' | 'featured') | null;
+export interface InviteBlock {
   background?: ('none' | 'secondary' | 'muted' | 'card') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'postsList';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FaqBlock".
- */
-export interface FaqBlock {
-  layout?: ('split' | 'stacked') | null;
-  openFirst?: boolean | null;
   eyebrow?: string | null;
   heading?: string | null;
   text?: string | null;
-  buttonLabel?: string | null;
-  buttonUrl?: string | null;
-  questions?:
+  perks?:
     | {
-        question: string;
-        answer: string;
+        icon?:
+          | ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag' | 'tag')
+          | null;
+        title: string;
+        text?: string | null;
         id?: string | null;
       }[]
     | null;
-  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'faq';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ReviewsWallBlock".
- */
-export interface ReviewsWallBlock {
-  eyebrow?: string | null;
-  heading?: string | null;
-  text?: string | null;
-  rating?: string | null;
-  count?: string | null;
-  reviews?:
-    | {
-        stars?: number | null;
-        title?: string | null;
-        text: string;
-        author: string;
-        detail?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'reviewsWall';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContactBlock".
- */
-export interface ContactBlock {
   /**
-   * Контакти й соцмережі беруться з «Підвалу».
+   * Напр. реферальне посилання CHOICE. Порожньо — посилання на цю сторінку.
    */
-  text?: string | null;
-  image?: (number | null) | Media;
-  formHeading?: string | null;
-  form: number | Form;
+  link?: string | null;
+  /**
+   * Додається до посилання в Telegram, Viber, WhatsApp.
+   */
+  shareText?: string | null;
+  note?: string | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'contact';
+  blockType: 'invite';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LeadFormBlock".
+ */
+export interface LeadFormBlock {
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  points?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  form: number | Form;
+  formTitle?: string | null;
+  note?: string | null;
+  showContacts?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'leadForm';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1675,6 +1716,107 @@ export interface Form {
     | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CategoryListBlock".
+ */
+export interface CategoryListBlock {
+  heading?: string | null;
+  linkLabel?: string | null;
+  linkUrl?: string | null;
+  items?:
+    | {
+        category: number | Category;
+        /**
+         * Якщо порожньо — фото першого товару категорії.
+         */
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'categoryList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PostsListBlock".
+ */
+export interface PostsListBlock {
+  heading?: string | null;
+  linkLabel?: string | null;
+  limit?: number | null;
+  layout?: ('grid' | 'featured') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'postsList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock".
+ */
+export interface FaqBlock {
+  layout?: ('split' | 'stacked') | null;
+  openFirst?: boolean | null;
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  questions?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faq';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ReviewsWallBlock".
+ */
+export interface ReviewsWallBlock {
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  rating?: string | null;
+  count?: string | null;
+  reviews?:
+    | {
+        stars?: number | null;
+        title?: string | null;
+        text: string;
+        author: string;
+        detail?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'reviewsWall';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock".
+ */
+export interface ContactBlock {
+  /**
+   * Контакти й соцмережі беруться з «Підвалу».
+   */
+  text?: string | null;
+  image?: (number | null) | Media;
+  formHeading?: string | null;
+  form: number | Form;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contact';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3281,6 +3423,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        offerHero?: T | OfferHeroBlockSelect<T>;
         imageText?: T | ImageTextBlockSelect<T>;
         catalogGrid?: T | CatalogGridBlockSelect<T>;
         promoGrid?: T | PromoGridBlockSelect<T>;
@@ -3290,9 +3433,38 @@ export interface CategoriesSelect<T extends boolean = true> {
         timeline?: T | TimelineBlockSelect<T>;
         productList?: T | ProductListBlockSelect<T>;
         beforeAfter?: T | BeforeAfterBlockSelect<T>;
+        comparison?: T | ComparisonBlockSelect<T>;
+        imageFeatures?: T | ImageFeaturesBlockSelect<T>;
+        invite?: T | InviteBlockSelect<T>;
+        leadForm?: T | LeadFormBlockSelect<T>;
       };
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "OfferHeroBlock_select".
+ */
+export interface OfferHeroBlockSelect<T extends boolean = true> {
+  image?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  points?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  badgeValue?: T;
+  badgeLabel?: T;
+  primaryLabel?: T;
+  primaryUrl?: T;
+  secondaryLabel?: T;
+  secondaryUrl?: T;
+  note?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3318,6 +3490,9 @@ export interface ImageTextBlockSelect<T extends boolean = true> {
  * via the `definition` "CatalogGridBlock_select".
  */
 export interface CatalogGridBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  filters?: T;
   perPage?: T;
   density?: T;
   id?: T;
@@ -3434,6 +3609,102 @@ export interface ProductListBlockSelect<T extends boolean = true> {
   text?: T;
   image?: T;
   background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ComparisonBlock_select".
+ */
+export interface ComparisonBlockSelect<T extends boolean = true> {
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  leftTitle?: T;
+  leftNote?: T;
+  rightTitle?: T;
+  rightNote?: T;
+  rightBadge?: T;
+  rows?:
+    | T
+    | {
+        label?: T;
+        left?: T;
+        right?: T;
+        id?: T;
+      };
+  buttonLabel?: T;
+  buttonUrl?: T;
+  note?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageFeaturesBlock_select".
+ */
+export interface ImageFeaturesBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  image?: T;
+  imagePosition?: T;
+  features?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  buttonLabel?: T;
+  buttonUrl?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InviteBlock_select".
+ */
+export interface InviteBlockSelect<T extends boolean = true> {
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  perks?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  link?: T;
+  shareText?: T;
+  note?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LeadFormBlock_select".
+ */
+export interface LeadFormBlockSelect<T extends boolean = true> {
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  points?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  form?: T;
+  formTitle?: T;
+  note?: T;
+  showContacts?: T;
   id?: T;
   blockName?: T;
 }
@@ -3796,29 +4067,6 @@ export interface CategoryTilesBlockSelect<T extends boolean = true> {
         id?: T;
       };
   background?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageFeaturesBlock_select".
- */
-export interface ImageFeaturesBlockSelect<T extends boolean = true> {
-  eyebrow?: T;
-  heading?: T;
-  text?: T;
-  image?: T;
-  imagePosition?: T;
-  features?:
-    | T
-    | {
-        icon?: T;
-        title?: T;
-        text?: T;
-        id?: T;
-      };
-  buttonLabel?: T;
-  buttonUrl?: T;
   id?: T;
   blockName?: T;
 }

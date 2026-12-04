@@ -46,8 +46,9 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      micro-interactions on «У кошик»; all off with prefers-reduced-motion.
    - [ ] Social proof on the home page: reviews with buyers' photos (ReviewsWall block) near the favourites.
    - [ ] Later: AI assistant in the chat / search (seam lib/chat/ai.server), «Для вас» personal row from history.
-4a. [ ] Start Box landing («як стати учасником CHOICE»): analysis and structure in docs/start-box.md — waiting for
-    the user's OK on the structure (2026-12-04).
+4a. [x] Start Box landing («як стати учасником CHOICE», 2026-12-04): /catalog/start-box built from the category's
+    own blocks (docs/start-box.md «Що зроблено»), partner discount −30% (the user's fact). Next when the user gives
+    them: the real CHOICE referral link (block «Запросіть друга» → «Посилання») and the real sets' contents and prices.
 5. [ ] Then the weak spots and promised features below, by value for a small UA shop.
 
 ## Only when the user says «є клієнт» (deliberately last)

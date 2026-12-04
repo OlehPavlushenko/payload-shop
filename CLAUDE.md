@@ -173,6 +173,10 @@ Read this first; it is the hand-off.
   httpOnly cookie bh-preview (lib/storeAccess: HMAC of PAYLOAD_SECRET + password version) is set; state from
   /next/store-access, cached 30 s. Password POST /next/store-access (8/10 min per IP); admins: /next/store-access/admin.
   robots.txt «Disallow: /» and an empty sitemap while closed; dashboard banner. Leave it OFF in the demo.
+- Landing pages = a category's own layout (Categories.layout): blocks OfferHero (first → its heading is the h1, the
+  header keeps the breadcrumbs), Comparison, Invite (share link + QR), LeadForm (form-builder form in a card, Telegram
+  alert), ImageFeatures; the CatalogGrid marker has a heading and «Фільтри» off (plain grid). Anchors: #catalog, a
+  block's «Назва блоку» (latin) as its id. Example: /catalog/start-box (docs/start-box.md, scripts/lib/demo-start-box.ts).
 - plugin-seo is patched (patches/@payloadcms__plugin-seo@3.94.2.patch): its snippet preview stringified the form state,
   whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
   Re-check the patch when updating Payload.

@@ -4,7 +4,9 @@
 //   lib/categoryTree (Головна / Здоров’я / title; brands under «Бренди»; /shop is just «Головна / Усі товари»), h1, the
 //   category's short description, sub-section chips.
 // - A category's own layout (Categories.layout, e.g. brand pages): its blocks above the «Товари категорії»
-//   marker show above the grid, the rest below; the marker sets the page size and the density toggle.
+//   marker show above the grid, the rest below; the marker sets the page size and the density toggle. A layout
+//   that opens with «Герой з пропозицією» is a landing: the header keeps only the breadcrumbs and the hero's
+//   heading is the h1. The grid is #catalog (a hero button can scroll to it).
 // - The grid: «N товарів», sort («Найвідповідніші» = the category's own order, Categories.productOrder), density toggle, ProductCards (4 / 3 / 2 columns), «Завантажити ще» (16 at a
 //   time: ?page=N shows pages 1..N).
 // - Filters (components/filters/ProductFilters, lib/productFilters): a left column on desktop, a bottom sheet on
@@ -21,7 +23,10 @@ import { getPayload, type Where } from 'payload'
 import React from 'react'
 
 import { FaqBlock } from '@/blocks/Faq/Component'
+import { OfferHeroBlock } from '@/blocks/OfferHero/Component'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { SectionIntro } from '@/blocks/shared/SectionIntro'
+import { cn } from '@/utilities/cn'
 import { Paragraphs } from '@/blocks/shared/Paragraphs'
 import { ReadMore } from '@/blocks/shared/ReadMore'
 import { CatalogHeader } from '@/components/catalog/CatalogHeader'
@@ -283,6 +288,10 @@ export async function CatalogView({
       }
     : null
 
+  // A landing: the first block is the offer hero (its heading is the h1; the header keeps the breadcrumbs only)
+  const hero = above[0]?.blockType === 'offerHero' ? above[0] : null
+  const aboveRest = hero ? above.slice(1) : above
+
   // The sub-sections' photos (the mega menu's, cached)
   const thumbs = category && !q ? await menuThumbs() : {}
 
@@ -304,18 +313,32 @@ export async function CatalogView({
                 ? tree.crumbs(category.slug ?? '').filter((c) => c.href !== '/categories')
                 : []
           }
+          compact={!!hero}
           heading={title}
           text={category?.description}
         />
       </div>
 
-      {above.length > 0 && <RenderBlocks blocks={above} />}
+      {hero && (
+        <div className="sec" data-section="offerHero">
+          <OfferHeroBlock {...hero} asH1 />
+        </div>
+      )}
+      {aboveRest.length > 0 && <RenderBlocks blocks={aboveRest} />}
 
       {/* A small gap under the header band (no full section gap) unless the category's own blocks stand between */}
-      <div className={above.length ? 'sec' : 'sec pt-6! md:pt-8!'} data-section="catalog">
+      <div
+        className={cn(above.length ? 'sec' : 'sec pt-6! md:pt-8!', 'scroll-mt-6')}
+        data-section="catalog"
+        id="catalog"
+      >
         <div className="container">
+          {marker?.heading && (
+            <SectionIntro className="mb-8 md:mb-10" heading={marker.heading} text={marker.text} />
+          )}
           {scope.length > 0 ? (
             <CatalogResults
+              plain={marker?.filters === false}
               filters={{
                 products: facetProducts,
                 brands: brandOptions,
@@ -377,7 +400,9 @@ export async function CatalogView({
           <div className="container">
             <div className="grid gap-5 border-t pt-10 md:pt-14 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-4">
-                <p className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">Про розділ</p>
+                <p className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">
+                  Про розділ
+                </p>
                 <h2 className="mt-2 text-2xl leading-tight font-semibold tracking-tight text-heading text-balance md:text-[28px]">
                   {title}
                 </h2>

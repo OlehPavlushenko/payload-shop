@@ -23,6 +23,7 @@ import * as migration_20261203_221159_coming_soon from './20261203_221159_coming
 import * as migration_20261204_091701_short_videos_format from './20261204_091701_short_videos_format';
 import * as migration_20261204_124729_home_section_bands from './20261204_124729_home_section_bands';
 import * as migration_20261204_132825_home_new_look from './20261204_132825_home_new_look';
+import * as migration_20261204_145914_start_box_landing from './20261204_145914_start_box_landing';
 
 export const migrations = [
   {
@@ -148,6 +149,11 @@ export const migrations = [
   {
     up: migration_20261204_132825_home_new_look.up,
     down: migration_20261204_132825_home_new_look.down,
-    name: '20261204_132825_home_new_look'
+    name: '20261204_132825_home_new_look',
+  },
+  {
+    up: migration_20261204_145914_start_box_landing.up,
+    down: migration_20261204_145914_start_box_landing.down,
+    name: '20261204_145914_start_box_landing'
   },
 ];

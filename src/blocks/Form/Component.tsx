@@ -1,10 +1,18 @@
 // Form block: renders a form-builder form, posts the submission, shows confirmation or redirects (react-hook-form, RichText).
+// Fields flow in a wrapping row: a field's «width» (%) is its share of the row (two 50% fields side by side, one
+// under the other on narrow screens). `bare`: no container and no border (a block that puts the form in its own card).
 'use client'
 import type { FormFieldBlock, Form as FormType } from '@payloadcms/plugin-form-builder/types'
 
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useState } from 'react'
-import { useForm, FormProvider, type FieldErrors, type FieldValues, type UseFormReturn } from 'react-hook-form'
+import {
+  useForm,
+  FormProvider,
+  type FieldErrors,
+  type FieldValues,
+  type UseFormReturn,
+} from 'react-hook-form'
 import { RichText } from '@/components/RichText'
 import { Button } from '@/components/ui/button'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
@@ -17,7 +25,8 @@ import { DefaultDocumentIDType } from 'payload'
 export type Value = unknown
 
 /** What every field component gets (each reads only its own part): the field's settings, the form, react-hook-form. */
-type FieldProps = FormFieldBlock & UseFormReturn<FieldValues> & { form: FormType; errors: FieldErrors<FieldValues> }
+type FieldProps = FormFieldBlock &
+  UseFormReturn<FieldValues> & { form: FormType; errors: FieldErrors<FieldValues> }
 
 export interface Property {
   [key: string]: Value
@@ -33,6 +42,8 @@ export type FormBlockType = {
   enableIntro: boolean
   form: FormType
   introContent?: SerializedEditorState
+  /** No container and no border: the form sits inside another block's card */
+  bare?: boolean
 }
 
 export const FormBlock: React.FC<
@@ -45,6 +56,7 @@ export const FormBlock: React.FC<
     form: formFromProps,
     form: { id: formID, confirmationMessage, confirmationType, redirect, submitButtonLabel } = {},
     introContent,
+    bare,
   } = props
 
   const formMethods = useForm({
@@ -130,11 +142,17 @@ export const FormBlock: React.FC<
   )
 
   return (
-    <div className="container lg:max-w-3xl">
+    <div className={bare ? undefined : 'container lg:max-w-3xl'}>
       {enableIntro && introContent && !hasSubmitted && (
         <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
       )}
-      <div className="p-4 lg:p-6 border border-border rounded-[0.8rem]">
+      <div
+        className={
+          bare
+            ? '[&_[data-slot=input]]:h-11 [&_[data-slot=input]]:bg-background [&_[data-slot=select-trigger]]:h-11! [&_[data-slot=select-trigger]]:bg-background [&_textarea]:bg-background'
+            : 'p-4 lg:p-6 border border-border rounded-[0.8rem]'
+        }
+      >
         <FormProvider {...formMethods}>
           {!isLoading && hasSubmitted && confirmationType === 'message' && (
             <RichText data={confirmationMessage} />
@@ -143,17 +161,26 @@ export const FormBlock: React.FC<
           {error && <div>{`${error.status || '500'}: ${error.message || ''}`}</div>}
           {!hasSubmitted && (
             <form id={formID} onSubmit={handleSubmit(onSubmit)}>
-              <div className="mb-4 last:mb-0">
+              <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1">
                 {formFromProps &&
                   formFromProps.fields &&
                   formFromProps.fields?.map((field, index) => {
                     const Field = fields?.[field.blockType as keyof typeof fields] as
-                      | React.FC<FieldProps>
-                      | undefined
+                      React.FC<FieldProps> | undefined
 
                     if (Field) {
                       return (
-                        <div className="mb-6 last:mb-0" key={index}>
+                        <div
+                          className="min-w-0"
+                          key={index}
+                          style={{
+                            flex: `1 1 calc(${Number((field as { width?: number }).width) || 100}% - 1rem)`,
+                            minWidth:
+                              (Number((field as { width?: number }).width) || 100) < 100
+                                ? 200
+                                : undefined,
+                          }}
+                        >
                           <Field
                             form={formFromProps}
                             {...field}
@@ -169,7 +196,13 @@ export const FormBlock: React.FC<
                   })}
               </div>
 
-              <Button form={formID} type="submit" variant="default">
+              <Button
+                className={bare ? 'w-full sm:w-auto' : undefined}
+                form={formID}
+                size={bare ? 'lg' : 'default'}
+                type="submit"
+                variant="default"
+              >
                 {submitButtonLabel}
               </Button>
             </form>

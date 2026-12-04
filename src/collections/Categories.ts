@@ -19,6 +19,11 @@ import { Timeline } from '@/blocks/Timeline/config'
 import { productFaqField, specTemplateField } from '@/collections/Products/extraFields'
 import { noSharedField } from '@/collections/SharedContent'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
+import { Comparison } from '@/blocks/Comparison/config'
+import { ImageFeatures } from '@/blocks/ImageFeatures/config'
+import { Invite } from '@/blocks/Invite/config'
+import { LeadForm } from '@/blocks/LeadForm/config'
+import { OfferHero } from '@/blocks/OfferHero/config'
 
 export const CATEGORY_KINDS = [
   { value: 'section', label: 'Розділ (верхнє меню)' },
@@ -125,7 +130,22 @@ export const Categories: CollectionConfig = {
           'Необовʼязково. Блоки над «Товари категорії» показуються над сіткою товарів, решта — під нею. ' +
           'Без блоків сторінка має стандартний вигляд (SEO-текст і «Варто знати» під товарами).',
       },
-      blocks: [ImageText, CatalogGrid, PromoGrid, Brands, RichTextBlock, Stats, Timeline, ProductList, BeforeAfter],
+      blocks: [
+        OfferHero,
+        ImageText,
+        CatalogGrid,
+        PromoGrid,
+        Brands,
+        RichTextBlock,
+        Stats,
+        Timeline,
+        ProductList,
+        BeforeAfter,
+        Comparison,
+        ImageFeatures,
+        Invite,
+        LeadForm,
+      ],
     },
   ],
 }

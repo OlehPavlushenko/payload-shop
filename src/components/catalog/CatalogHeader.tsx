@@ -3,7 +3,7 @@
 // muted) and its sub-sections as round photos with a name under each (like stories — not pills, so they don't
 // blend with the filter chips below); the current one ringed in green. A sub-section without a photo gets its
 // initial. Phones: the row scrolls sideways. Server component; uses blocks/shared Breadcrumbs and Paragraphs,
-// next/image.
+// next/image. `compact` (a landing whose first block is the offer hero, which carries the h1): breadcrumbs only.
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
@@ -17,9 +17,16 @@ type Props = {
   crumbs: Crumb[]
   text?: string | null
   chips?: { label: string; url: string; current?: boolean; image?: string | null }[] | null
+  compact?: boolean
 }
 
-export function CatalogHeader({ heading, crumbs, text, chips }: Props) {
+export function CatalogHeader({ heading, crumbs, text, chips, compact }: Props) {
+  if (compact)
+    return (
+      <div className="container pt-4 pb-1 md:pt-6">
+        <Breadcrumbs items={[...crumbs, { label: heading }]} />
+      </div>
+    )
   return (
     <header className="bg-secondary">
       <div className="container grid gap-1.5 pt-5 pb-6 md:gap-2 md:pt-8 md:pb-9">

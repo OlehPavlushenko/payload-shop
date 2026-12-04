@@ -1,4 +1,5 @@
-// A form field's wrapper: limits its width to the percentage set in the form builder.
+// A form field's wrapper. The width set in the form builder is applied by the form's row (Form/Component: each
+// field's share of a wrapping row), so here the field just fills its cell.
 import * as React from 'react'
 
 export const Width: React.FC<{
@@ -7,7 +8,7 @@ export const Width: React.FC<{
   width?: number | string
 }> = ({ children, className, width }) => {
   return (
-    <div className={className} style={{ maxWidth: width ? `${width}%` : undefined }}>
+    <div className={className} data-width={width}>
       {children}
     </div>
   )
