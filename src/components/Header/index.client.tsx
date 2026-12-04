@@ -13,6 +13,8 @@ import React, { Suspense } from 'react'
 
 import { Cart } from '@/components/Cart'
 import { OpenCartButton } from '@/components/Cart/OpenCart'
+
+import { CompactCart } from './CompactCart'
 import { Search } from '@/components/Search'
 import type { Header, Media } from '@/payload-types'
 
@@ -71,7 +73,7 @@ export function HeaderClient({ header, phone, siteName, thumbs = {} }: Props) {
 
       <StickyHeader>
         <div data-section="header">
-          <div className="container grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2 md:py-1.5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8">
+          <div className="container grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2.5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8 md:py-4">
             <div className="flex items-center gap-2">
               <div className="md:hidden">
                 <Suspense fallback={<div className="size-11" />}>
@@ -112,8 +114,18 @@ export function HeaderClient({ header, phone, siteName, thumbs = {} }: Props) {
             </div>
           </div>
 
-          <Suspense fallback={<div className="hidden h-10 border-b md:block" />}>
-            <DesktopNav items={menu} mega={header.megaPhotos !== false} thumbs={thumbs} />
+          <Suspense fallback={<div className="hidden h-12 border-b md:block" />}>
+            <DesktopNav
+              end={
+                // Only while compact (scrolled down, the logo row slid away): the cart stays at hand
+                <div className="pointer-events-none opacity-0 transition-opacity duration-200 group-data-[compact]/header:pointer-events-auto group-data-[compact]/header:opacity-100">
+                  <CompactCart />
+                </div>
+              }
+              items={menu}
+              mega={header.megaPhotos !== false}
+              thumbs={thumbs}
+            />
           </Suspense>
         </div>
       </StickyHeader>

@@ -1,7 +1,10 @@
 // Sticky header that hides while scrolling down and slides back on scrolling up (the theme's sticky: scroll-up).
+// On desktop, where it has a menu row (nav «Головне меню»), scrolling down slides away only the top part (logo,
+// search, account) and the menu row stays stuck — «compact» (data-compact on <header>, the row shows a small cart:
+// ./CompactCart); scrolling up brings the whole header back. Phones (no menu row) hide it whole.
 // It is `position: sticky`, so it keeps its own place in the page flow and nothing below jumps; only a
 // transform moves it. Stays shown while the search panel is open (<html data-search-open>) or something
-// inside has focus. A light shadow appears once the page is scrolled. Reduced-motion: no slide animation. Sets
+// inside has keyboard focus. A light shadow appears once the page is scrolled. Reduced-motion: no slide animation. Sets
 // --sticky-top on <html> (the header's height + 16 px while it's shown) for sticky columns below it.
 'use client'
 
@@ -15,6 +18,8 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
   const marker = useRef<HTMLDivElement>(null)
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  // How far «hidden» slides it up: the part above the menu row (desktop), or null = all of it
+  const [keepOffset, setKeepOffset] = useState<number | null>(null)
 
   useEffect(() => {
     let last = window.scrollY
@@ -26,9 +31,12 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
       const height = el?.offsetHeight ?? 120
       const top = (marker.current?.getBoundingClientRect().top ?? 0) + y
       setScrolled(y > top + 1)
+      const nav = el?.querySelector<HTMLElement>('nav[aria-label="Головне меню"]')
+      setKeepOffset(nav && nav.offsetParent !== null ? nav.offsetTop : null)
       const busy =
         document.documentElement.dataset.searchOpen !== undefined ||
-        !!el?.contains(document.activeElement)
+        // keyboard focus only: a mouse click (or focus coming back after the cart drawer) doesn't pin it
+        !!el?.querySelector(':focus-visible')
       if (y <= top + height || busy) setHidden(false)
       else if (y > last + 6) setHidden(true)
       else if (y < last - 6) setHidden(false)
@@ -47,9 +55,12 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
   // Sticky things below (the catalogue's filter column) stand under the header while it's shown: --sticky-top
   useEffect(() => {
     const root = document.documentElement
-    const shown = scrolled && !hidden
-    root.style.setProperty('--sticky-top', shown ? `${(ref.current?.offsetHeight ?? 0) + 16}px` : '24px')
-  }, [hidden, scrolled])
+    const height = ref.current?.offsetHeight ?? 0
+    const visible = !scrolled ? 0 : !hidden ? height : keepOffset !== null ? height - keepOffset : 0
+    root.style.setProperty('--sticky-top', visible ? `${visible + 16}px` : '24px')
+  }, [hidden, scrolled, keepOffset])
+
+  const compact = hidden && keepOffset !== null
 
   return (
     <>
@@ -57,11 +68,16 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
       <header
         ref={ref}
         className={cn(
-          'sticky top-0 z-30 bg-background transition-[transform,box-shadow] duration-300 motion-reduce:transition-none',
-          hidden && '-translate-y-full',
-          scrolled && !hidden && 'shadow-[0_6px_20px_-12px_rgb(0_0_0/0.25)]',
+          'group/header sticky top-0 z-30 bg-background transition-[transform,box-shadow] duration-300 motion-reduce:transition-none',
+          hidden && !compact && '-translate-y-full',
+          scrolled && (!hidden || compact) && 'shadow-[0_6px_20px_-12px_rgb(0_0_0/0.25)]',
         )}
-        onFocusCapture={() => setHidden(false)}
+        data-compact={compact ? '' : undefined}
+        style={compact ? { transform: `translateY(-${keepOffset}px)` } : undefined}
+        onFocusCapture={(e) => {
+          if (e.target instanceof HTMLElement && e.target.matches(':focus-visible'))
+            setHidden(false)
+        }}
       >
         {children}
       </header>

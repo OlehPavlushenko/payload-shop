@@ -18,7 +18,7 @@ type Props = {
 
 export function CatalogHeader({ heading, crumbs, text, chips }: Props) {
   return (
-    <header className="container grid gap-1.5 pt-3 pb-2 md:gap-2 md:pt-7 md:pb-6">
+    <header className="container grid gap-1.5 pt-5 pb-2 md:gap-2 md:pt-8 md:pb-6">
       <Breadcrumbs items={[...crumbs, { label: heading }]} />
       <h1 className="text-[26px] leading-tight text-heading md:mt-1 md:text-[32px]">{heading}</h1>
       {text && (

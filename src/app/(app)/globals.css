@@ -81,6 +81,10 @@
   .sec:first-child:not(.sec--flush) {
     padding-top: var(--section-gap);
   }
+  /* A page that ends on a band: no strip of page background between the band and the newsletter / footer */
+  article:has(> .sec--band:last-child) {
+    padding-bottom: 0;
+  }
 }
 
 :root {

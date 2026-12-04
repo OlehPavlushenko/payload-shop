@@ -7,7 +7,7 @@
 // - list: a small text list (also when photos are off);
 // - auto: brands (all pictures are logos) → logos, up to 5 sub-items → compact, more → wide. A click on a link closes it (the focus is
 // dropped and the panel stays hidden until the pointer leaves), so it doesn't hang open on the next page. Active
-// item underlined in green. Uses cmsLinkHref for URLs and next/navigation for the current path.
+// item underlined in green. `end`: something at the row's right end (the compact header's cart). Uses cmsLinkHref for URLs and next/navigation for the current path.
 'use client'
 
 import { ArrowRight, ChevronDown } from 'lucide-react'
@@ -22,7 +22,12 @@ import { cn } from '@/utilities/cn'
 
 import { Thumb } from './MenuThumb'
 
-type Props = { items: NonNullable<Header['navItems']>; mega?: boolean; thumbs?: Record<string, MenuThumb> }
+type Props = {
+  items: NonNullable<Header['navItems']>
+  mega?: boolean
+  thumbs?: Record<string, MenuThumb>
+  end?: React.ReactNode
+}
 
 function isActive(href: string | null | undefined, pathname: string, query: string) {
   // The home page and the bare catalogue link (/shop) are entry points, not sections: never highlighted.
@@ -32,7 +37,7 @@ function isActive(href: string | null | undefined, pathname: string, query: stri
   return pathname === path || pathname.startsWith(`${path}/`)
 }
 
-export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
+export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
   const pathname = usePathname()
   const query = useSearchParams().toString()
   // The item whose dropdown was just used: hidden until the pointer leaves it
@@ -46,7 +51,7 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
 
   return (
     <nav aria-label="Головне меню" className="relative hidden border-b md:block">
-      <ul className="container flex h-10 items-center gap-7">
+      <ul className="container flex h-12 items-center gap-8">
         {items.map((item, i) => {
           const href = cmsLinkHref(item.link)
           const children = item.children ?? []
@@ -54,8 +59,10 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
             isActive(href, pathname, query) ||
             children.some((c) => isActive(cmsLinkHref(c.link), pathname, query))
           const promo = item.promo?.[0]
-          const promoImage = promo?.image && typeof promo.image === 'object' ? (promo.image as Media) : null
-          const thumbOf = (c: (typeof children)[number]) => thumbs[(cmsLinkHref(c.link) || '').split('?')[0]]
+          const promoImage =
+            promo?.image && typeof promo.image === 'object' ? (promo.image as Media) : null
+          const thumbOf = (c: (typeof children)[number]) =>
+            thumbs[(cmsLinkHref(c.link) || '').split('?')[0]]
           const pictured = children.filter((c) => thumbOf(c))
           // The dropdown's look: the admin's choice, or by what's in it
           const chosen = (item as { menuStyle?: string | null }).menuStyle ?? 'auto'
@@ -66,7 +73,8 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
                 ? (chosen as 'wide' | 'compact' | 'logos' | 'list')
                 : !pictured.length && !promo
                   ? 'list'
-                  : pictured.length === children.length && children.every((c) => thumbOf(c)?.contain)
+                  : pictured.length === children.length &&
+                      children.every((c) => thumbOf(c)?.contain)
                     ? 'logos'
                     : children.length <= 5
                       ? 'compact'
@@ -76,23 +84,47 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
             closed === i && 'group-hover:invisible group-hover:opacity-0',
           )
           const allLink = (
-            <Link className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline" href={href || '#'} onClick={close(i)}>
+            <Link
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+              href={href || '#'}
+              onClick={close(i)}
+            >
               Усе в розділі «{item.link.label}» <ArrowRight aria-hidden className="size-3.5" />
             </Link>
           )
           const promoTile = (cls: string) =>
             promo && (
-              <Link className={cn('group/promo relative block overflow-hidden rounded-[var(--radius)] bg-muted', cls)} href={promo.url || '#'} onClick={close(i)}>
+              <Link
+                className={cn(
+                  'group/promo relative block overflow-hidden rounded-[var(--radius)] bg-muted',
+                  cls,
+                )}
+                href={promo.url || '#'}
+                onClick={close(i)}
+              >
                 {promoImage?.url && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover/promo:scale-105" loading="lazy" src={promoImage.url} />
+                  <img
+                    alt=""
+                    className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover/promo:scale-105"
+                    loading="lazy"
+                    src={promoImage.url}
+                  />
                 )}
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                <span
+                  aria-hidden
+                  className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"
+                />
                 <span className="absolute inset-x-0 bottom-0 grid gap-1 p-4 text-white">
-                  {promo.eyebrow && <span className="text-xs font-semibold tracking-[0.06em] uppercase opacity-90">{promo.eyebrow}</span>}
+                  {promo.eyebrow && (
+                    <span className="text-xs font-semibold tracking-[0.06em] uppercase opacity-90">
+                      {promo.eyebrow}
+                    </span>
+                  )}
                   <span className="text-base leading-tight font-semibold">{promo.title}</span>
                   <span className="mt-1 inline-flex items-center gap-1 text-sm font-medium">
-                    {promo.buttonLabel || 'Дивитися'} <ArrowRight aria-hidden className="size-3.5" />
+                    {promo.buttonLabel || 'Дивитися'}{' '}
+                    <ArrowRight aria-hidden className="size-3.5" />
                   </span>
                 </span>
               </Link>
@@ -116,7 +148,11 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
             )
           }
           return (
-            <li key={item.id ?? i} className={cn('group h-full', style !== 'wide' && 'relative')} onMouseLeave={() => setClosed((c) => (c === i ? null : c))}>
+            <li
+              key={item.id ?? i}
+              className={cn('group h-full', style !== 'wide' && 'relative')}
+              onMouseLeave={() => setClosed((c) => (c === i ? null : c))}
+            >
               <Link
                 href={href || '#'}
                 onClick={close(i)}
@@ -135,10 +171,17 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
               {style === 'wide' && (
                 <div className={cn(panel, 'inset-x-0')}>
                   <div className="container pt-2">
-                    <div className={cn('grid gap-8 rounded-[calc(var(--radius)*1.4)] border bg-card p-6 shadow-xl', promo && 'grid-cols-[minmax(0,1fr)_280px]')}>
+                    <div
+                      className={cn(
+                        'grid gap-8 rounded-[calc(var(--radius)*1.4)] border bg-card p-6 shadow-xl',
+                        promo && 'grid-cols-[minmax(0,1fr)_280px]',
+                      )}
+                    >
                       <div className="grid content-start gap-4">
                         {allLink}
-                        <ul className="grid grid-cols-3 gap-2 xl:grid-cols-4">{children.map((c, j) => row(c, j, 56))}</ul>
+                        <ul className="grid grid-cols-3 gap-2 xl:grid-cols-4">
+                          {children.map((c, j) => row(c, j, 56))}
+                        </ul>
                       </div>
                       {promoTile('min-h-56')}
                     </div>
@@ -151,7 +194,14 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
                   <div className="flex gap-4 rounded-[calc(var(--radius)*1.2)] border bg-card p-4 shadow-xl">
                     <div className="grid content-start gap-3">
                       {allLink}
-                      <ul className={cn('grid gap-1', children.length > 5 ? 'w-[460px] grid-cols-2' : 'w-64')}>{children.map((c, j) => row(c, j, 44))}</ul>
+                      <ul
+                        className={cn(
+                          'grid gap-1',
+                          children.length > 5 ? 'w-[460px] grid-cols-2' : 'w-64',
+                        )}
+                      >
+                        {children.map((c, j) => row(c, j, 44))}
+                      </ul>
                     </div>
                     {promoTile('w-52 shrink-0 min-h-52')}
                   </div>
@@ -179,11 +229,20 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
                             >
                               {t ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img alt={child.link.label} className="h-11 w-full object-contain" loading="lazy" src={t.src} />
+                                <img
+                                  alt={child.link.label}
+                                  className="h-11 w-full object-contain"
+                                  loading="lazy"
+                                  src={t.src}
+                                />
                               ) : (
-                                <span className="text-sm font-semibold text-heading">{child.link.label}</span>
+                                <span className="text-sm font-semibold text-heading">
+                                  {child.link.label}
+                                </span>
                               )}
-                              <span className="text-[11px] text-muted-foreground">{child.link.label}</span>
+                              <span className="text-[11px] text-muted-foreground">
+                                {child.link.label}
+                              </span>
                             </Link>
                           </li>
                         )
@@ -219,6 +278,7 @@ export function DesktopNav({ items, mega = false, thumbs = {} }: Props) {
             </li>
           )
         })}
+        {end && <li className="ml-auto">{end}</li>}
       </ul>
     </nav>
   )
