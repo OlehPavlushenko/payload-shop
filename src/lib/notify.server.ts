@@ -16,8 +16,20 @@ export const outboundOff = () => process.env.OUTBOUND_OFF === '1'
 export const logBlocked = (what: string) => console.info(`[OUTBOUND_OFF] blocked: ${what}`)
 
 export const BOT = () => process.env.TELEGRAM_BOT_TOKEN ?? ''
-type TgAnswer = { ok: boolean; result?: any; description?: string }
-export const tg = async (method: string, body: object = {}): Promise<TgAnswer> => {
+/** What the Bot API methods used here return: getMe (username), sendMessage (message_id), getUpdates (a list). */
+export type TgUpdate = {
+  update_id: number
+  message?: {
+    date?: number
+    text?: string
+    message_id?: number
+    chat: { id: number; first_name?: string; last_name?: string; username?: string; title?: string }
+    reply_to_message?: { message_id: number }
+  }
+}
+type TgResult = { username?: string; message_id?: number }
+type TgAnswer<R> = { ok: boolean; result?: R; description?: string }
+export const tg = async <R = TgResult>(method: string, body: object = {}): Promise<TgAnswer<R>> => {
   if (outboundOff()) {
     logBlocked(`telegram ${method}`)
     return { ok: false, description: 'OUTBOUND_OFF' }
@@ -28,7 +40,7 @@ export const tg = async (method: string, body: object = {}): Promise<TgAnswer> =
     body: JSON.stringify(body),
     cache: 'no-store',
   })
-  return (await r.json()) as TgAnswer
+  return (await r.json()) as TgAnswer<R>
 }
 
 export type Chat = { id: number; name: string }
@@ -70,12 +82,12 @@ export async function telegramLink() {
 /** After Start: the chat that sent «/start <code>» is kept; null until they press it. */
 export async function linkTelegram(payload: Payload, code: string): Promise<Chat | null> {
   if (!BOT() || !/^[a-z0-9]{8,32}$/i.test(code)) return null
-  const r = await tg('getUpdates', { allowed_updates: ['message'], timeout: 0 })
+  const r = await tg<TgUpdate[]>('getUpdates', { allowed_updates: ['message'], timeout: 0 })
   // Buyers' «Start» in the same batch are linked first, then the old updates are let go
   await (await import('./buyerTelegram.server')).linkBuyers(payload, r.result ?? []).catch(() => {})
   void forgetOldUpdates(r.result ?? [])
-  const u = (r.result ?? []).find((x: any) => x.message?.text === `/start ${code}`)
-  if (!u) return null
+  const u = (r.result ?? []).find((x) => x.message?.text === `/start ${code}`)
+  if (!u?.message) return null
   const chat = u.message.chat
   const who: Chat = {
     id: chat.id,

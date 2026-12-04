@@ -85,6 +85,11 @@
   article:has(> .sec--band:last-child) {
     padding-bottom: 0;
   }
+  /* A page with a floating bar at the bottom (the buy bar of a product page): its room is under the footer,
+     not a gap between the last section and the newsletter */
+  body:has([data-floating-bottom]) [data-section="footer"] {
+    padding-bottom: 5rem;
+  }
 }
 
 :root {

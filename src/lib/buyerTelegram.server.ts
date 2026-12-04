@@ -90,7 +90,7 @@ export function linkBuyers(payload: Payload, updates?: Update[]): Promise<number
   const job = (async () => {
     let list = updates
     if (!list) {
-      list = ((await tg('getUpdates', { allowed_updates: ['message'], timeout: 0 })).result ?? []) as Update[]
+      list = (await tg<Update[]>('getUpdates', { allowed_updates: ['message'], timeout: 0 })).result ?? []
       void forgetOldUpdates(list)
     }
     // Product «Повідомити в Telegram» starts arrive in the same updates (lib/productWatch.server)

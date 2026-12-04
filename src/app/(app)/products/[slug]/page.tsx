@@ -276,9 +276,7 @@ export default async function ProductPage({ params }: Args) {
       <RecentlyViewed productID={product.id} />
       <ProductReviews productId={product.id} title={product.title} />
       <ProductFaq faq={mergeFaq(product.faq, shared)} />
-
-      {/* Room for the floating buy bar, so it never covers the last lines. */}
-      <div aria-hidden className="h-20" />
+      {/* The floating buy bar's room is under the footer (globals.css: body:has([data-floating-bottom])) */}
     </React.Fragment>
   )
 }
