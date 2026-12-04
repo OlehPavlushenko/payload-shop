@@ -30,7 +30,7 @@ export function RelatedProducts({ products }: { products: ProductCardData[] }) {
         <CarouselContent>
           {products.map((product) => (
             <CarouselItem
-              className="basis-[46%] sm:basis-1/3 lg:basis-1/4 xl:basis-1/5"
+              className="basis-[56%] sm:basis-1/3 lg:basis-1/4 xl:basis-1/5"
               key={product.id}
             >
               <ProductCard product={product} sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, 46vw" />

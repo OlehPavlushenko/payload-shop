@@ -1,5 +1,5 @@
 // The checkout's right column, «Ваше замовлення» (one sticky card): the cart lines (editable; the first 3, then
-// «Показати ще N» / «Згорнути»), the goals box (free-shipping progress + the nearest hint), «Додати до замовлення»
+// «Показати ще N» / «Згорнути», N = hidden items, not heading rows), the goals box (free-shipping progress + the nearest hint), «Додати до замовлення»
 // (./CheckoutAddons), «Маю промокод» / «Маю сертифікат» and bonuses, the totals (Cart/OrderTotals), the offer
 // checkbox, the submit button (it belongs to the form #checkout-form), the error line and «Передзвоніть мені»
 // (./CallbackDialog); trust lines under the card. The page keeps the column sticky (./ui useStickyFit). Uses Cart (CartSets, OrderTotals, lines), Discount/PromoCodeField,
@@ -48,14 +48,16 @@ type Props = {
 export function SummaryColumn({ cart, pricing, money, total, free, rows, form, terms, setTerms, sending, message, draftKey, draftItems, termsLink, columnRef }: Props) {
   const { lines, totalQuantity, subtotal, savings, bundleGroups, bundlePartial } = cart
   const p = pricing.priced
-  // All items or the first 3
+  // All items or the first 3 rows; «Показати ще N» counts only the hidden items (not a heading row such as
+  // «Подарунок до замовлення», li[data-label])
   const [allItems, setAllItems] = useState(false)
-  const [itemCount, setItemCount] = useState(0)
+  const [hiddenCount, setHiddenCount] = useState(0)
   const itemsRef = useRef<HTMLUListElement>(null)
   useEffect(() => {
     const ul = itemsRef.current
     if (!ul) return
-    const count = () => setItemCount(ul.children.length)
+    const count = () =>
+      setHiddenCount([...ul.children].slice(3).filter((li) => !li.hasAttribute('data-label')).length)
     count()
     const mo = new MutationObserver(count)
     mo.observe(ul, { childList: true })
@@ -72,13 +74,13 @@ export function SummaryColumn({ cart, pricing, money, total, free, rows, form, t
           <div>
             <ul
               aria-label="Товари"
-              className={cn('-my-2', !allItems && '[&>li:nth-child(n+4)]:hidden')}
+              className={cn('-my-2', !allItems && '[&>li:nth-child(3)[data-label]]:hidden [&>li:nth-child(n+4)]:hidden')}
               id="co-items"
               ref={itemsRef}
             >
               <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
             </ul>
-            {itemCount > 3 && (
+            {hiddenCount > 0 && (
               <button
                 aria-controls="co-items"
                 aria-expanded={allItems}
@@ -86,7 +88,7 @@ export function SummaryColumn({ cart, pricing, money, total, free, rows, form, t
                 onClick={() => setAllItems(!allItems)}
                 type="button"
               >
-                {allItems ? 'Згорнути' : `Показати ще ${itemCount - 3}`}
+                {allItems ? 'Згорнути' : `Показати ще ${hiddenCount}`}
                 <ChevronDown aria-hidden className={cn('size-4 transition-transform', allItems && 'rotate-180')} />
               </button>
             )}
@@ -128,8 +130,14 @@ export function SummaryColumn({ cart, pricing, money, total, free, rows, form, t
               публічної оферти
             </a>
           </CheckRow>
+          {/* Looks inactive until the offer is accepted, but still answers a click with «Підтвердіть згоду…»
+              (a truly disabled button would give no hint why nothing happens) */}
           <Button
-            className="h-13 w-full text-base font-semibold tabular-nums"
+            aria-disabled={!terms || undefined}
+            className={cn(
+              'h-13 w-full text-base font-semibold tabular-nums transition-opacity',
+              !terms && !sending && 'opacity-45 hover:bg-primary',
+            )}
             size="lg"
             disabled={!!sending}
             form="checkout-form"

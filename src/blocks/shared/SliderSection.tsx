@@ -60,7 +60,8 @@ export function SliderSection({
       {React.Children.map(children, (child, i) => (
         <CarouselItem
           className={cn(
-            'basis-[44%] sm:basis-1/3 lg:basis-1/4',
+            // Phones: ~1.8 cards — a readable card and most of the next one, so it plainly scrolls
+            'basis-[56%] sm:basis-1/3 lg:basis-1/4',
             i === 0 && firstItemClassName ? firstItemClassName : itemClassName,
           )}
           key={i}

@@ -57,10 +57,11 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
   return (
     <>
       {/* On desktop the row rides on the hero's bottom edge (pulled up over the photo; z-20: above the hero, under the sticky header's z-30). The scroller has room above
-          and below, so the rings' halo and shadow are not clipped; centred when it fits, scrolls with snap when not. */}
+          and below, so the rings' halo and shadow are not clipped; centred when it fits, scrolls with snap when not. On desktop
+          it keeps clear of the hero's corners, where the slider's dots (left) and arrows (right) sit. */}
       <div className="relative z-20 lg:-mt-[88px]">
-        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <ul aria-label="Сторіс" className="mx-auto flex w-max snap-x snap-mandatory gap-3 px-1 pt-2 pb-1 sm:gap-6 lg:pt-3">
+        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:mx-auto lg:max-w-[calc(100%-19rem)] [&::-webkit-scrollbar]:hidden">
+          <ul aria-label="Сторіс" className="mx-auto flex w-max snap-x snap-mandatory gap-3 px-1 pt-2 pb-1 sm:gap-6 lg:gap-3 lg:pt-3 xl:gap-6">
             {stories.map((s, i) => {
               const done = seen.includes(s.id)
               return (

@@ -104,7 +104,11 @@ export function CartItems({
       )}
       {/* Gifts apart from the bought lines (they are not counted in «Кошик (N)») */}
       {!!priced?.gifts.length && (
-        <li className="flex items-center gap-2 pt-4 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+        // data-label: a heading row, not an item (the checkout's «Показати ще N» skips it)
+        <li
+          className="flex items-center gap-2 pt-4 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+          data-label=""
+        >
           <Gift aria-hidden className="size-3.5 text-primary" />
           {priced.gifts.length > 1 ? 'Подарунки до замовлення' : 'Подарунок до замовлення'}
         </li>

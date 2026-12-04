@@ -1,5 +1,7 @@
-// Section heading row for home blocks: the title (with an optional eyebrow over it, ./SectionIntro) on the left; on the right, on its baseline, the «Усі … →» link and an
-// optional slot (slider arrows). Uses next/link and lucide-react.
+// Section heading row for home blocks: the title (with an optional eyebrow over it, ./SectionIntro) on the left
+// with the «Дивитися всі →» link right after it on its baseline (desktop: the link belongs to the title, the far
+// right is for the slider arrows); on phones the link sits at the right end of the row. Optional slot `aside`
+// (slider arrows) at the right. Uses next/link and lucide-react.
 import { categoryPath } from '@/lib/categoryPath'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
@@ -21,27 +23,32 @@ type Props = {
 
 export function SectionHeading({ eyebrow, heading, linkLabel, href, aside, className }: Props) {
   if (!heading && !aside) return null
+  const link =
+    linkLabel && href ? (
+      <Link
+        className="group inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-heading underline decoration-heading/25 underline-offset-[5px] transition-colors hover:text-primary hover:decoration-primary md:text-[15px]"
+        href={href}
+      >
+        {linkLabel}
+        <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+      </Link>
+    ) : null
   return (
     <div className={cn('mb-6 flex items-end justify-between gap-4 md:mb-9', className)}>
       {heading ? (
         <div className="grid min-w-0 gap-2.5">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h2 className="sec-title text-heading">{heading}</h2>
+          <div className="flex items-baseline gap-x-7">
+            <h2 className="sec-title min-w-0 text-heading">{heading}</h2>
+            {link && <span className="shrink-0 max-md:hidden">{link}</span>}
+          </div>
         </div>
       ) : (
         <span />
       )}
-      {((linkLabel && href) || aside) && (
+      {(link || aside) && (
         <div className="flex shrink-0 items-center gap-4 pb-1 md:gap-6 md:pb-1.5">
-          {linkLabel && href && (
-            <Link
-              className="group inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-heading underline decoration-heading/25 underline-offset-[5px] transition-colors hover:text-primary hover:decoration-primary md:text-[15px]"
-              href={href}
-            >
-              {linkLabel}
-              <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          )}
+          {link && <span className={heading ? 'md:hidden' : undefined}>{link}</span>}
           {aside}
         </div>
       )}

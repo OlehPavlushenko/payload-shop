@@ -125,7 +125,7 @@ export function OrderTotals({
         <dd className="text-2xl font-bold text-heading tabular-nums">{formatUAH(total)}</dd>
       </div>
       {/* Always there: the savings swap in without moving the button below */}
-      <p className="-mt-1 min-h-4 text-right text-xs font-medium text-primary tabular-nums">
+      <p className="-mt-1 min-h-4 text-right text-xs font-semibold text-sale tabular-nums">
         {savings > 0 ? `Ви економите ${formatUAH(savings)}` : ''}
       </p>
       {after}

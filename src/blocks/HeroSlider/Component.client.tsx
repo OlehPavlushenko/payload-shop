@@ -10,6 +10,10 @@
 //   Animations API, nothing in the CSS build). On desktop each card is as tall as its text; on phones the captions share one grid cell under the
 //   photo, so the block is as tall as the longest one and nothing below jumps. Swipe on touch.
 // - «slide»: the embla carousel sideways.
+// Desktop bottom edge: the stories row (blocks/Stories) rides over the hero's lowest 88 px in the middle, the dots
+// sit in its left corner and the arrows in its right one; so the caption is centred ABOVE that strip (pb) and the
+// hero is never shorter than its caption + the strip (height: the 3:2 photo, at least 500 px; at 1024–1200 px 3:2 alone is too low and the
+// caption ran into the stories and the dots).
 // Fixed aspect boxes per breakpoint; a desktop and an optional phone image via <picture> (next/image
 // getImageProps). Uses embla-carousel-react, lucide-react and utilities/useBrowser (reduced motion).
 'use client'
@@ -210,7 +214,7 @@ export function HeroSliderClient({
           }}
         >
           {/* Photos: stacked, the new one fades in over the previous one */}
-          <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-[2/1] lg:ml-[40%] lg:aspect-[3/2] lg:rounded-[var(--radius)] lg:rounded-l-none">
+          <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-[2/1] lg:ml-[40%] lg:aspect-auto lg:h-[clamp(500px,calc(40vw-38px),640px)] lg:rounded-[var(--radius)] lg:rounded-l-none">
             {slides.map((slide, i) => {
               const current = i === selected
               const under = i === prev && !current
@@ -244,7 +248,7 @@ export function HeroSliderClient({
               Desktop: the cards sit over the photo (clipped by its rounded box), each as tall as its text.
               Phone: under the photo in one grid cell (as tall as the longest, so nothing below jumps). */}
           <div className="relative z-20 overflow-hidden px-4 pt-6 lg:pointer-events-none lg:absolute lg:inset-0 lg:right-auto lg:w-[40%] lg:rounded-[var(--radius)] lg:rounded-r-none lg:bg-secondary lg:px-0 lg:pt-0">
-            <div className="grid lg:h-full lg:items-center lg:pt-6 lg:pr-10 lg:pb-20 lg:pl-14">
+            <div className="grid lg:h-full lg:items-center lg:pt-8 lg:pr-10 lg:pb-[108px] lg:pl-14">
               {slides.map((slide, i) => {
                 const current = i === selected
                 const under = i === prev && !current

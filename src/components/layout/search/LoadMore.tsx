@@ -3,7 +3,8 @@
 // then shows pages 1..N+1); with JS it navigates in place without scrolling and shows it is busy. On phones the
 // newest batch is half-shown (components/catalog/PhoneBatch): there the first press opens the rest of it at once,
 // and the count and bar show the phone's numbers. `href` null: nothing more to load (the cell is then for phones
-// only). Client component (next/navigation, useTransition).
+// only). The button says how many come next: «Показати ще 12» (the phone's hidden half, or the next page — on
+// phones half of it shows at first). Client component (next/navigation, useTransition).
 'use client'
 
 import Link from 'next/link'
@@ -18,11 +19,24 @@ const bar = (shown: number, total: number) => ({
   background: `linear-gradient(var(--heading) 0 0) 0 / ${Math.round((shown / total) * 100)}% 100% no-repeat, var(--border)`,
 })
 
-export function LoadMore({ shown, total, href }: { shown: number; total: number; href: string | null }) {
+export function LoadMore({
+  shown,
+  total,
+  href,
+  perPage = 24,
+}: {
+  shown: number
+  total: number
+  href: string | null
+  perPage?: number
+}) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const { open, later, reveal } = usePhoneBatch()
   const phoneShown = open ? shown : shown - later
+  // What the next press shows: desktop the next page; a phone the hidden half, then half of the next page
+  const nextDesktop = Math.min(perPage, total - shown)
+  const nextPhone = open ? Math.min(Math.ceil(perPage / 2), total - shown) : later
   const button = buttonVariants({ variant: 'outline', className: 'aria-busy:pointer-events-none aria-busy:opacity-60' })
 
   // Only the phone's hidden half is left: a plain button (desktops show everything already)
@@ -35,7 +49,7 @@ export function LoadMore({ shown, total, href }: { shown: number; total: number;
         </p>
         <span aria-hidden className="h-[3px] w-60 max-w-full rounded-full" style={bar(phoneShown, total)} />
         <button className={button} onClick={reveal} type="button">
-          Показати ще
+          Показати ще {later}
         </button>
       </li>
     )
@@ -66,7 +80,14 @@ export function LoadMore({ shown, total, href }: { shown: number; total: number;
         }}
         scroll={false}
       >
-        {pending ? 'Завантаження…' : 'Показати ще'}
+        {pending ? (
+          'Завантаження…'
+        ) : (
+          <>
+            Показати ще <span className="max-md:hidden">{nextDesktop}</span>
+            <span className="md:hidden">{nextPhone}</span>
+          </>
+        )}
       </Link>
     </li>
   )

@@ -1,16 +1,13 @@
 // The short header of the checkout and thank-you pages (no menu, search, announcement or running line — nothing to
 // lead the buyer away): the logo (link home), «Безпечне оформлення» with a lock in the middle, the shop's phone (from
-// the Footer global, if set) and «До кошика», which opens the cart drawer (components/Cart/cartDrawer; the drawer
-// itself is mounted here with its own button hidden). Not sticky, so it resets --sticky-top for the checkout's
+// the Footer global, if set) and «Продовжити покупки» back to the catalogue (not «До кошика»: the order is edited
+// right on the checkout, in «Ваше замовлення», so a cart drawer here only repeated it). Not sticky, so it resets --sticky-top for the checkout's
 // sticky column. lucide icons.
 'use client'
 
 import { ArrowLeft, Lock, Phone } from 'lucide-react'
 import Link from 'next/link'
-import React, { Suspense, useEffect } from 'react'
-
-import { Cart } from '@/components/Cart'
-import { openCartDrawer } from '@/components/Cart/cartDrawer'
+import React, { useEffect } from 'react'
 
 export function CheckoutHeader({ logo, phone, siteName }: { logo: React.ReactNode; phone?: string; siteName: string }) {
   useEffect(() => {
@@ -40,21 +37,14 @@ export function CheckoutHeader({ logo, phone, siteName }: { logo: React.ReactNod
               <span className="hidden lg:inline">{phone}</span>
             </a>
           )}
-          <button
+          <Link
             className="inline-flex h-11 items-center gap-1.5 rounded-[var(--radius)] px-2.5 text-sm font-semibold text-heading transition-colors hover:bg-muted hover:text-primary"
-            onClick={openCartDrawer}
-            type="button"
+            href="/shop"
           >
             <ArrowLeft aria-hidden className="size-4" strokeWidth={2} />
-            <span className="max-sm:hidden">До кошика</span>
-            <span className="sm:hidden">Кошик</span>
-          </button>
-          {/* The drawer (a portal) opens from the button above; its own header button stays hidden */}
-          <div className="hidden">
-            <Suspense fallback={null}>
-              <Cart />
-            </Suspense>
-          </div>
+            <span className="max-sm:hidden">Продовжити покупки</span>
+            <span className="sm:hidden">До покупок</span>
+          </Link>
         </div>
       </div>
     </header>

@@ -357,6 +357,7 @@ export async function CatalogView({
                   shown < total || phoneLater > 0 ? (
                     <LoadMore
                       href={shown < total ? linkWith({ page: String(page + 1) }) : null}
+                      perPage={perPage}
                       shown={shown}
                       total={total}
                     />

@@ -2,11 +2,13 @@
 // courier, the ones a carrier doesn't offer greyed), the city (from the carrier's directory through ./Lookup, or
 // typed) with quick city buttons, then the branch / postomat (directory), Ukrposhta's index or the courier's street,
 // house and flat. Switching carriers looks the same city up in the new carrier's directory (GET /next/delivery).
+// A city name without its directory id (restored after a reload, or a quick-city lookup that failed) is looked up
+// again while the city field isn't being typed in, so the branch field doesn't stay locked under a chosen city.
 // Uses lib/checkout/options, ./useCheckoutForm's state, ./ui (Step, Field), ui/input and lucide-react.
 'use client'
 
 import { Check } from 'lucide-react'
-import React, { useCallback } from 'react'
+import React, { useCallback, useEffect } from 'react'
 
 import { Input } from '@/components/ui/input'
 import { CARRIERS, METHODS, methodFor, type Carrier, type Method } from '@/lib/checkout/options'
@@ -50,6 +52,21 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
       if (found) setForm((f) => (f.carrier === carrier ? { ...f, city: found.name, cityRef: found.id } : f))
     }
   }
+
+  // A city without its id: look it up (not while the buyer is typing it — then the list is the way)
+  const { carrier: carrierNow, city: cityNow, cityRef: refNow } = form
+  useEffect(() => {
+    if (!CARRIERS[carrierNow].directory || !cityNow.trim() || refNow) return
+    if (document.activeElement?.id === 'co-city') return
+    let live = true
+    void findCity(carrierNow, cityNow).then((found) => {
+      if (live && found)
+        setForm((f) => (f.carrier === carrierNow && f.city === cityNow && !f.cityRef ? { ...f, city: found.name, cityRef: found.id } : f))
+    })
+    return () => {
+      live = false
+    }
+  }, [carrierNow, cityNow, refNow, findCity, setForm])
 
   const quickCity = async (name: string) => {
     if (!CARRIERS[form.carrier].directory) return patch({ city: name, cityRef: '', point: '', pointRef: '' })

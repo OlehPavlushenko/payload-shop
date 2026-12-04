@@ -2,16 +2,17 @@
 // rounded panel standing off the screen edges. Header: «Кошик (N)» and one quiet goals box (./OrderTotals CartGoals:
 // the free-shipping progress and the nearest hint «Ще 120 ₴ — і шейкер у подарунок»). Body (scrolls): lines (photo
 // with «−N%» on sale, title, options, remove, quantity stepper, line price with the old price crossed out) and the
-// upsell slider «Вам також сподобається». Footer on the tinted surface, in zones: the promo code link
-// (components/Discount), the totals (./OrderTotals: one «Знижки −N ₴» line that opens the list, «Разом», a small
-// «Ви економите N ₴» — sale prices + all discounts), «Оформити замовлення», then «Отримаєте у суботу…»
+// upsell slider «Вам також сподобається». Footer on the tinted surface: no promo code field here (the drawer
+// stays short and doesn't send buyers hunting for codes; the code is entered at checkout), the totals (./OrderTotals: one «Знижки −N ₴» line that opens the list, «Разом», a small
+// «Ви економите N ₴» in the sale red — sale prices + all discounts), «Оформити замовлення», then «Отримаєте у суботу…»
 // (DeliveryEstimate) and «Продовжити покупки» in one row. Red is for discounted prices only.
 // The discounts come from the engine (useCartPricing → POST /next/cart/price, the same as the order): each line
 // shows its own discounts («2+1 на зубні пасти −209 ₴», muted) and its price after them, a gift is a line of its
 // own (GiftLine, 1 ₴, under «Подарунок до замовлення» — not counted in «Кошик (N)»); the line just added with «У кошик»
 // lights up once (wasJustAdded); until the first answer the sets and «Більше — вигідніше» are counted here (lib/bundles,
 // lib/quantityBreaks).
-// On desktop a «Рекомендуємо» panel stands to the left of the drawer (CartRecommend).
+// On desktop a «Рекомендуємо» panel slides out from under the drawer to its left (CartRecommend); on phones a
+// «Рекомендуємо · N» row in the footer opens it as a sheet from the bottom (CartRecommendSheet).
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports CartLine, FreeShipping, GiftLine
 // and CartHints (the lines' data and discount rows are in ./lines). The lines are drawn by
 // ./CartSets (CartItems): «Збери свій набір» sets as cards of their own, then the other lines, then gifts.
@@ -44,14 +45,13 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import type { CartItem } from './index'
 import { CART_CLOSE_EVENT, CART_OPEN_EVENT, setDrawerOpen, wasJustAdded } from './cartDrawer'
-import { CartRecommend } from './CartRecommend'
+import { CartRecommend, CartRecommendSheet } from './CartRecommend'
 import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
 import { CartGoals, OrderTotals } from './OrderTotals'
 import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
-import { PromoCodeField } from '@/components/Discount/PromoCodeField'
 import { useCartPricing } from '@/components/Discount/useCartPricing'
 import type { CartPrice } from '@/lib/discounts/cartPricing'
 import { DeliveryEstimate } from '@/components/product/DeliveryEstimate'
@@ -118,7 +118,7 @@ export function CartModal() {
         {/* Beside the drawer on desktop; inside the dialog so it keeps clicks and focus */}
         <CartRecommend inCartIDs={productIDs} open={isOpen} />
         {/* The drawer's own panel (the content box is transparent so the side panel can stand outside it) */}
-        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-background shadow-lg">
+        <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-background shadow-lg">
           <SheetHeader className="gap-3 px-5 pt-5 pb-4">
             <SheetTitle className="flex h-9 items-center gap-2 pr-10 font-heading text-2xl font-bold text-heading">
               Кошик
@@ -163,9 +163,9 @@ export function CartModal() {
 
           {items.length > 0 && (
             <div className="border-t border-border bg-muted px-5 pt-2 pb-4">
-              {/* Codes, then the totals, then the button: three zones with air between them */}
-              <PromoCodeField notes={p?.notes} state={pricing} />
-              <OrderTotals className="mt-2 mb-3" discounts={rows} savings={allSavings} total={total} />
+              {/* Phones: «Рекомендуємо» (a sheet from the bottom), then the totals, then the button */}
+              <CartRecommendSheet inCartIDs={productIDs} open={isOpen} />
+              <OrderTotals className="mt-1 mb-3" discounts={rows} savings={allSavings} total={total} />
               {onCheckout ? (
                 <Button className="w-full text-base" onClick={() => setIsOpen(false)} size="lg" type="button">
                   Продовжити оформлення

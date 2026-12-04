@@ -2,7 +2,7 @@
 // cart; on desktop: logo | search field | «Обране», cabinet — ./HeaderAccount — and the cart button) and the desktop
 // menu row with dropdowns. The main row and menu are a StickyHeader (hides on scroll down, back on scroll up); the
 // announcement bar scrolls away. The running line of benefits is shown on the home page only. The checkout and
-// thank-you pages get the short ./CheckoutHeader instead (logo, «Безпечне оформлення», phone, «До кошика»).
+// thank-you pages get the short ./CheckoutHeader instead (logo, «Безпечне оформлення», phone, «Продовжити покупки»).
 // Data: the Header global; the phone from the Footer global (./index).
 'use client'
 
