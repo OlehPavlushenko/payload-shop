@@ -17,10 +17,12 @@ export function TimelineSteps({ steps }: { steps: Step[] }) {
   // -1: not measured yet (server, no JS) → everything lit
   const [progress, setProgress] = useState(-1)
   const [reached, setReached] = useState(steps.length)
+  // The track ends at the last circle's centre: how far that is above the list's bottom (px)
+  const [tail, setTail] = useState(20)
 
   useEffect(() => {
     const ol = list.current
-    if (!ol || reduced) return
+    if (!ol) return
     let frame = 0
     const measure = () => {
       frame = 0
@@ -31,6 +33,8 @@ export function TimelineSteps({ steps }: { steps: Step[] }) {
       if (!first || !last) return
       const start = first.top + first.height / 2
       const end = last.top + last.height / 2
+      setTail(Math.max(0, ol.getBoundingClientRect().bottom - end))
+      if (reduced) return
       setProgress(Math.min(1, Math.max(0, (mark - start) / Math.max(1, end - start))))
       setReached(dots.filter((d) => d.getBoundingClientRect().top + 20 <= mark).length)
     }
@@ -53,7 +57,7 @@ export function TimelineSteps({ steps }: { steps: Step[] }) {
   return (
     <ol className="relative grid gap-10 md:gap-14" ref={list}>
       {/* The track and its fill run between the first and the last circle's centres */}
-      <span aria-hidden className="absolute top-5 bottom-5 left-5 w-px -translate-x-1/2 bg-border">
+      <span aria-hidden className="absolute top-5 left-5 w-px -translate-x-1/2 bg-border" style={{ bottom: tail }}>
         <span
           className="absolute inset-x-0 top-0 origin-top bg-primary transition-transform duration-150 ease-out"
           style={{ height: '100%', transform: `scaleY(${fill})` }}
