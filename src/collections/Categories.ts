@@ -7,7 +7,7 @@
 import { slugField } from 'payload'
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 import { Brands } from '@/blocks/Brands/config'
 import { CatalogGrid } from '@/blocks/CatalogGrid/config'
 import { ImageText } from '@/blocks/ImageText/config'
@@ -34,10 +34,10 @@ export const Categories: CollectionConfig = {
     plural: 'Категорії',
   },
   access: {
-    create: adminOnly,
-    delete: adminOnly,
+    create: allow('content'),
+    delete: allow('content'),
     read: () => true,
-    update: adminOnly,
+    update: allow('content'),
   },
   admin: {
     useAsTitle: 'title',

@@ -6,9 +6,8 @@
 // secret of the resume link. Admins only. Uses lib/attribution channels.
 import type { CollectionConfig, Endpoint } from 'payload'
 
-import { isAdminUser } from '@/access/utilities'
+import { allow, can } from '@/access/roles'
 
-import { adminOnly } from '@/access/adminOnly'
 import { CHANNELS } from '@/lib/attribution'
 import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
 
@@ -37,7 +36,7 @@ const handle: Endpoint = {
   path: '/:id/handle',
   method: 'post',
   handler: async (req) => {
-    if (!isAdminUser(req.user)) return Response.json({ ok: false }, { status: 403 })
+    if (!can(req.user, 'orders')) return Response.json({ ok: false }, { status: 403 })
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { outcome?: string; note?: string; reopen?: boolean; contact?: unknown }
     const id = Number(req.routeParams?.id)
     const contact = b.contact ? readContact(b.contact) : null
@@ -81,7 +80,7 @@ export const CheckoutDrafts: CollectionConfig = {
   endpoints: [handle],
   slug: 'checkout-drafts',
   labels: { singular: 'Незавершене оформлення', plural: 'Незавершені оформлення' },
-  access: { create: adminOnly, read: adminOnly, update: adminOnly, delete: adminOnly },
+  access: { create: allow('orders'), read: allow('orders'), update: allow('orders'), delete: allow('orders') },
   admin: {
     useAsTitle: 'phone',
     defaultColumns: ['phone', 'fullName', 'reason', 'state', 'subtotal', 'updatedAt'],

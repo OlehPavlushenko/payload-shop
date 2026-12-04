@@ -6,13 +6,13 @@
 // payload_locked_documents_rels. Admins only.
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 
 export const DiscountCodes: CollectionConfig = {
   slug: 'discount-codes',
   labels: { singular: 'Код знижки', plural: 'Коди знижок' },
   lockDocuments: false,
-  access: { create: adminOnly, delete: adminOnly, read: adminOnly, update: adminOnly },
+  access: { create: allow('content'), delete: allow('content'), read: allow('content'), update: allow('content') },
   admin: { hidden: true, useAsTitle: 'code', defaultColumns: ['code', 'discount', 'timesUsed', 'lastOrder'] },
   fields: [
     { name: 'code', type: 'text', label: 'Код', required: true, unique: true, index: true },

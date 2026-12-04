@@ -1,11 +1,11 @@
-// Access rule for drafts-enabled collections: admins see everything, everyone else only published documents.
-// Uses access/utilities checkRole.
+// Access rule for drafts-enabled collections (the ecommerce plugin's products and variants): any staff role sees
+// drafts too, everyone else only published documents. Uses access/roles.
 import type { Access } from 'payload'
 
-import { checkRole } from '@/access/utilities'
+import { isStaff } from '@/access/roles'
 
 export const adminOrPublishedStatus: Access = ({ req: { user } }) => {
-  if (user && checkRole(['admin'], user)) {
+  if (isStaff(user)) {
     return true
   }
 

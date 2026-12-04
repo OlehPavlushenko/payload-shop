@@ -8,7 +8,7 @@
 // Filled from the Loyalty theme by scripts/lib/theme-overlay.ts. Admin-only edits; cache dropped on save.
 import type { Field, GlobalConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 import { revalidateGlobal } from './revalidateGlobal'
 
 // When a popup opens: whichever trigger comes first; not again for `days` after it was closed.
@@ -63,7 +63,7 @@ export const Promo: GlobalConfig = {
   label: 'Попапи, cookie, пошук',
   access: {
     read: () => true,
-    update: adminOnly,
+    update: allow('content'),
   },
   fields: [
     {

@@ -1877,7 +1877,10 @@ export interface FormBlock {
 export interface User {
   id: number;
   name?: string | null;
-  roles?: ('admin' | 'customer')[] | null;
+  /**
+   * Власник — усе, зокрема акаунти й налаштування оплати. Менеджер — замовлення, покупці, чати, відгуки. Контент-менеджер — товари, сторінки, блог, маркетинг (без даних покупців).
+   */
+  roles?: ('admin' | 'manager' | 'editor' | 'customer')[] | null;
   orders?: {
     docs?: (number | Order)[];
     hasNextPage?: boolean;

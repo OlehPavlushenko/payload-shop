@@ -18,7 +18,7 @@ import { PROMO_BADGES_TAG } from '@/lib/discounts/promoBadges.server'
 import { amountField } from '@payloadcms/plugin-ecommerce'
 import type { CollectionConfig, Endpoint } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 import { currenciesConfig, UAH } from '@/lib/currency'
 import { discountAdminEndpoints } from '@/lib/discounts/adminEndpoints'
 import { applyDiscount, normalizeCode, type DiscountResult } from '@/lib/discount'
@@ -130,10 +130,10 @@ export const Discounts: CollectionConfig = {
   slug: 'discounts',
   labels: { singular: 'Знижка', plural: 'Знижки' },
   access: {
-    create: adminOnly,
-    delete: adminOnly,
-    read: adminOnly,
-    update: adminOnly,
+    create: allow('content'),
+    delete: allow('content'),
+    read: allow('content'),
+    update: allow('content'),
   },
   admin: {
     group: 'Магазин',

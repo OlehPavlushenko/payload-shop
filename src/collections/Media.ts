@@ -13,7 +13,7 @@ import { APIError } from 'payload'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -37,10 +37,10 @@ export const Media: CollectionConfig = {
     plural: 'Медіа',
   },
   access: {
-    create: adminOnly,
-    delete: adminOnly,
+    create: allow('content'),
+    delete: allow('content'),
     read: () => true,
-    update: adminOnly,
+    update: allow('content'),
   },
   hooks: {
     beforeOperation: [

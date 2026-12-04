@@ -1,8 +1,9 @@
 // Payload plugins: redirects, import/export (CSV), SEO, form builder and ecommerce (products, carts, orders with the checkout's fields from
-// collections/Orders/checkoutFields; prices in UAH, see src/lib/currency).
+// collections/Orders/checkoutFields; prices in UAH, see src/lib/currency). Who may change what: access/roles (the
+// plugin's own isAdmin = the owner; products and variants = the content job, orders = the orders job).
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { Plugin } from 'payload'
+import type { CollectionConfig, Plugin } from 'payload'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
@@ -19,12 +20,16 @@ import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
 import { isAdmin } from '@/access/isAdmin'
 import { isDocumentOwner } from '@/access/isDocumentOwner'
+import { allow, can } from '@/access/roles'
 import { ordersOverride } from '@/collections/Orders/checkoutFields'
 import { supportedCountries } from '@/lib/countries'
 import { currenciesConfig } from '@/lib/currency'
 import { variantWatchHook } from '@/lib/productWatch.server'
 
 const siteName = process.env.SITE_NAME || 'Магазин'
+
+// Products, variants and their option lists: the content job writes (reading stays the plugin's: public / published)
+const catalogWrite = { create: allow('content'), update: allow('content'), delete: allow('content') }
 
 const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
   return doc?.title ? `${doc.title} | ${siteName}` : siteName
@@ -43,6 +48,8 @@ export const plugins: Plugin[] = [
     collections: ['pages', 'products', 'posts'],
     overrides: {
       labels: { singular: 'Переадресація', plural: 'Переадресації' },
+      // The plugin lets any signed-in user (a buyer too) write; only the content job may
+      access: { create: allow('content'), update: allow('content'), delete: allow('content') },
       admin: {
         description: 'Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту).',
       },
@@ -59,9 +66,9 @@ export const plugins: Plugin[] = [
     },
     formSubmissionOverrides: {
       access: {
-        delete: isAdmin,
-        read: isAdmin,
-        update: isAdmin,
+        delete: allow('orders'),
+        read: allow('orders'),
+        update: allow('orders'),
       },
       admin: {
         group: 'Контент',
@@ -71,10 +78,10 @@ export const plugins: Plugin[] = [
     },
     formOverrides: {
       access: {
-        delete: isAdmin,
-        read: isAdmin,
-        update: isAdmin,
-        create: isAdmin,
+        delete: allow('content'),
+        read: allow('content'),
+        update: allow('content'),
+        create: allow('content'),
       },
       admin: {
         group: 'Контент',
@@ -118,6 +125,12 @@ export const plugins: Plugin[] = [
     orders: {
       ordersCollectionOverride: ({ defaultCollection }) => ({
         ...ordersOverride(defaultCollection),
+        // The orders job works with every order; a buyer reads their own (the plugin's isDocumentOwner)
+        access: {
+          ...defaultCollection.access,
+          read: (args) => (can(args.req.user, 'orders') ? true : isDocumentOwner(args)),
+          update: allow('orders'),
+        },
         fields: [
           ...ordersOverride(defaultCollection).fields,
           {
@@ -146,11 +159,16 @@ export const plugins: Plugin[] = [
     // No payment adapter: cards go through WayForPay (lib/checkout), plus cash on delivery and bank transfer
     payments: { paymentMethods: [] },
     products: {
-      productsCollectionOverride: ProductsCollection,
+      productsCollectionOverride: (args) => {
+        const c = ProductsCollection(args) as CollectionConfig
+        return { ...c, access: { ...c.access, ...catalogWrite } }
+      },
       variants: {
         // A colour for the filters' swatches on each option (lib/variantFacets guesses it from the label otherwise)
+        variantTypesCollectionOverride: ({ defaultCollection }) => ({ ...defaultCollection, access: { ...defaultCollection.access, ...catalogWrite } }),
         variantOptionsCollectionOverride: ({ defaultCollection }) => ({
           ...defaultCollection,
+          access: { ...defaultCollection.access, ...catalogWrite },
           fields: [
             ...defaultCollection.fields,
             {
@@ -168,6 +186,7 @@ export const plugins: Plugin[] = [
         // Old (compare-at) price and SKU on each variant, like Shopify.
         variantsCollectionOverride: ({ defaultCollection }) => ({
           ...defaultCollection,
+          access: { ...defaultCollection.access, ...catalogWrite },
           fields: [...defaultCollection.fields, compareAtPriceField(), skuField],
           // A variant back in stock tells the product's «Повідомити в Telegram» watchers (lib/productWatch.server)
           hooks: {

@@ -12,7 +12,16 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
    types for any; header comments in the 18 src/blocks files); the last 2 `any` in lib/notify.server typed too:
    `pnpm lint` 0 / 0.
 2. [x] Smoke tests (Playwright) replacing the template e2e test — see «Smoke tests» below (2026-12-04).
-3. [ ] Admin roles (owner / manager / content editor) — see «Roles» below.
+3. [x] Admin roles (2026-12-04): Власник (admin) / Менеджер (manager) / Контент-менеджер (editor), one table in
+   src/access/roles.ts (jobs owner · orders · content · reviews · analytics · staff) used by collection/global access,
+   the shop's endpoints, the admin menu, the home page (editor gets ContentHome, no orders/money), Settings cards
+   and the own views (NoAccess). Manager: orders, unfinished checkouts, buyers, chats, subscribers, site messages,
+   bonuses, gift cards, reviews; products read-only. Editor: products, categories, reviews, pages, blog, media,
+   header/footer, discounts, popups, quiz, sets, catalogue filters, redirects, forms; no buyers' data. Owner only:
+   accounts and roles, checkout/payments/fiscal/Telegram settings, store access, technical tables. Analytics (with
+   revenue, no buyers' data) is open to all three — narrow it if a client asks. Fixed on the way: any signed-in
+   user (a buyer too) could write redirects. Smoke test tests/smoke/roles.spec.ts. Later, if asked: per-person
+   ticks (Horoshop-style) instead of three fixed roles.
 4. [ ] «Look of 2026–27» pass (after lint, so the agents don't edit the same files), shown to the user as screenshots:
    - [x] Real videos instead of photo collages; the «Відео» block gets a wide 16:9 format (2026-12-04).
    - [x] Sections don't run into each other: the FAQ on a band with a «Консультант на зв'язку» card (2026-12-04).

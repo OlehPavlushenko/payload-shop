@@ -177,6 +177,10 @@ Read this first; it is the hand-off.
   whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
   Re-check the patch when updating Payload.
 
+- Admin roles (2026-12-04): src/access/roles.ts — admin «Власник», manager «Менеджер», editor «Контент-менеджер»;
+  use `can(user, job)` / `allow(job)` / `allowField(job)` for any new collection, global, endpoint or admin view
+  (views that read with overrideAccess must check the role themselves and render components/admin/NoAccess).
+  New menu links in ShopNavClient get a `job`. The old adminOnly / isAdmin / checkRole(['admin']) mean «owner only».
 - Smoke tests (2026-12-04): `pnpm test:smoke` (Playwright, tests/smoke, system Chrome; ~2.5 min) before every update —
   home, catalogue + filter, search, product, cart drawer, checkout with cash on delivery (desktop 1440 + phone 390),
   admin confirms the order, 404/sitemap/robots/blog. tests/smoke/server.mjs copies payload-shop.db to data/smoke

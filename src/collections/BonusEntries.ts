@@ -4,18 +4,17 @@
 // (lib/orderMoney.server); admins may add a manual entry. Buyers read their own (the cabinet).
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
-import { checkRole } from '@/access/utilities'
+import { allow, can } from '@/access/roles'
 
 export const BonusEntries: CollectionConfig = {
   slug: 'bonus-entries',
   labels: { singular: 'Бонус', plural: 'Бонуси' },
   access: {
-    create: adminOnly,
-    update: adminOnly,
-    delete: adminOnly,
+    create: allow('orders'),
+    update: allow('orders'),
+    delete: allow('orders'),
     // A buyer sees only their own entries
-    read: ({ req: { user } }) => (!user ? false : checkRole(['admin'], user) ? true : { customer: { equals: user.id } }),
+    read: ({ req: { user } }) => (!user ? false : can(user, 'orders') ? true : { customer: { equals: user.id } }),
   },
   admin: {
     defaultColumns: ['customer', 'kind', 'amount', 'status', 'orderNumber', 'createdAt'],

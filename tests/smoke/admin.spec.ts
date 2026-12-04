@@ -27,7 +27,10 @@ test('admin: the order is listed, opens and is confirmed', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Створити ТТН' }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'Розрахувати вартість' })).toBeVisible()
 
+  // The panel reloads the page after an action (OrderPanel/useOrderManage): wait for it, or the next goto collides
+  const reloaded = page.waitForEvent('load')
   await page.getByRole('button', { name: 'Підтвердити замовлення' }).click()
+  await reloaded
   await expect(stage('Підтверджене')).toBeDisabled()
 
   await page.goto('/admin/collections/orders')

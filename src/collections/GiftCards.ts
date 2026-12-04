@@ -4,13 +4,13 @@
 // was cancelled). Blocked or expired certificates can't be used at checkout. Admins only; sums in kopecks.
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 import { newGiftCode } from '@/lib/giftCards'
 
 export const GiftCards: CollectionConfig = {
   slug: 'gift-cards',
   labels: { singular: 'Подарунковий сертифікат', plural: 'Подарункові сертифікати' },
-  access: { create: adminOnly, read: adminOnly, update: adminOnly, delete: adminOnly },
+  access: { create: allow('orders'), read: allow('orders'), update: allow('orders'), delete: allow('owner') },
   admin: {
     useAsTitle: 'code',
     defaultColumns: ['code', 'initial', 'balance', 'status', 'recipientEmail', 'expiresAt'],

@@ -6,7 +6,7 @@ import type { CollectionConfig } from 'payload'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { isAdminUser } from '@/access/utilities'
+import { can } from '@/access/roles'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -14,10 +14,10 @@ export const ReviewPhotos: CollectionConfig = {
   slug: 'review-photos',
   labels: { singular: 'Фото відгуку', plural: 'Фото відгуків' },
   access: {
-    read: ({ req: { user } }) => (isAdminUser(user) ? true : { public: { equals: true } }),
-    create: ({ req: { user } }) => isAdminUser(user),
-    update: ({ req: { user } }) => isAdminUser(user),
-    delete: ({ req: { user } }) => isAdminUser(user),
+    read: ({ req: { user } }) => (can(user, 'reviews') ? true : { public: { equals: true } }),
+    create: ({ req: { user } }) => can(user, 'reviews'),
+    update: ({ req: { user } }) => can(user, 'reviews'),
+    delete: ({ req: { user } }) => can(user, 'reviews'),
   },
   admin: { useAsTitle: 'filename', defaultColumns: ['filename', 'public', 'createdAt'], description: 'Фото, які покупці додали до відгуків. Видно на сайті лише після публікації відгуку.' },
   fields: [

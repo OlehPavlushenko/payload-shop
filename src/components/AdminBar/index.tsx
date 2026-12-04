@@ -1,4 +1,4 @@
-// Admin bar on the storefront for logged-in admins (@payloadcms/admin-bar): edit/preview links for the current page.
+// Admin bar on the storefront for signed-in staff (any admin role, access/roles) (@payloadcms/admin-bar): edit/preview links for the current page.
 'use client'
 
 import type { PayloadAdminBarProps } from '@payloadcms/admin-bar'
@@ -7,6 +7,7 @@ import { cn } from '@/utilities/cn'
 import { useSelectedLayoutSegments } from 'next/navigation'
 import { PayloadAdminBar } from '@payloadcms/admin-bar'
 import React, { useState } from 'react'
+import { isStaff } from '@/access/roles'
 import { User } from '@/payload-types'
 
 const collectionLabels = {
@@ -37,7 +38,7 @@ export const AdminBar: React.FC<{
   const collection = collectionLabels?.[segments?.[1]] ? segments?.[1] : 'pages'
 
   const onAuthChange = React.useCallback((user: User) => {
-    const canSeeAdmin = user?.roles && Array.isArray(user?.roles) && user?.roles?.includes('admin')
+    const canSeeAdmin = isStaff(user)
 
     setShow(Boolean(canSeeAdmin))
   }, [])

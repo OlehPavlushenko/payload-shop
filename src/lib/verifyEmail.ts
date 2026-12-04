@@ -1,11 +1,12 @@
 // The «Підтвердіть пошту» letter (Users auth.verify and the «Надіслати лист ще раз» route): buyers go to the
-// storefront's /verify-email, admins to the admin's verify page. Plain TypeScript; uses utilities/getURL.
+// storefront's /verify-email, staff (access/roles) to the admin's verify page. Plain TypeScript; uses utilities/getURL.
+import { isStaff } from '@/access/roles'
 import { getServerSideURL } from '@/utilities/getURL'
 
 export const VERIFY_SUBJECT = 'Підтвердіть пошту'
 
 export function verifyEmailHTML(token: string, user?: { name?: string | null; roles?: string[] | null }) {
-  const admin = user?.roles?.includes('admin')
+  const admin = isStaff(user)
   const url = admin ? `${getServerSideURL()}/admin/users/verify/${token}` : `${getServerSideURL()}/verify-email?token=${encodeURIComponent(token)}`
   const hi = user?.name ? `Вітаємо, ${user.name}!` : 'Вітаємо!'
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1c2a1d">

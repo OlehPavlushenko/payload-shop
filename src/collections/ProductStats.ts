@@ -5,12 +5,12 @@
 // «Аналітика» admin view. key = «<day>:<product>», day = YYYY-MM-DD in Kyiv. Admins only.
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 
 export const ProductStats: CollectionConfig = {
   slug: 'product-stats',
   labels: { singular: 'Статистика дня', plural: 'Статистика інтересу' },
-  access: { create: adminOnly, read: adminOnly, update: adminOnly, delete: adminOnly },
+  access: { create: allow('owner'), read: allow('analytics'), update: allow('owner'), delete: allow('owner') },
   admin: { useAsTitle: 'key', defaultColumns: ['day', 'product', 'views', 'wishlist', 'cart', 'checkout', 'visits'] },
   fields: [
     { name: 'key', type: 'text', required: true, unique: true, index: true },

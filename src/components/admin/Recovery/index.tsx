@@ -10,6 +10,9 @@
 // Local API, DefaultTemplate, lib/attribution, lib/checkout (drafts.server, placeOrder.server); styles in ./index.scss.
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
+
+import { can } from '@/access/roles'
+import { NoAccess } from '@/components/admin/NoAccess'
 import React from 'react'
 
 import { OUTCOMES } from '@/collections/CheckoutDrafts'
@@ -75,7 +78,9 @@ const ago = (s: string) => {
 const isoAgo = (ms: number) => new Date(Date.now() - ms).toISOString()
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
 
-export async function Recovery({ initPageResult, params, searchParams }: AdminViewServerProps) {
+export async function Recovery(props: AdminViewServerProps) {
+  const { initPageResult, params, searchParams } = props
+  if (!can(initPageResult.req.user, 'orders')) return <NoAccess {...props} />
   const { req, permissions, visibleEntities, locale } = initPageResult
   const payload = req.payload
   const since = isoAgo(30 * 86400_000)

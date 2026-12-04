@@ -8,7 +8,7 @@
 // Plain names in, the plugin's collections (variantTypes, variantOptions, variants) behind. Uses the Local API.
 import type { Endpoint, Payload } from 'payload'
 
-import { isAdminUser } from '@/access/utilities'
+import { can } from '@/access/roles'
 
 const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
 const slug = (s: string) =>
@@ -67,7 +67,7 @@ const getMatrix: Endpoint = {
   path: '/:id/variant-matrix',
   method: 'get',
   handler: async (req) => {
-    if (!isAdminUser(req.user)) return fail('Лише для адміністраторів', 403)
+    if (!can(req.user, 'content')) return fail('Немає доступу до товарів', 403)
     const { options, variants, product } = await read(req.payload, Number(req.routeParams?.id))
     return Response.json({ ok: true, options, variants, basePrice: product.priceInUAH ?? 0 })
   },
@@ -77,7 +77,7 @@ const saveMatrix: Endpoint = {
   path: '/:id/variant-matrix',
   method: 'post',
   handler: async (req) => {
-    if (!isAdminUser(req.user)) return fail('Лише для адміністраторів', 403)
+    if (!can(req.user, 'content')) return fail('Немає доступу до товарів', 403)
     const productId = Number(req.routeParams?.id)
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { options?: Option[]; rows?: Row[] }
     const options = (b.options ?? [])

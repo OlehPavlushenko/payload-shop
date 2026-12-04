@@ -1,0 +1,63 @@
+// Who may do what in the admin: three staff roles (plus buyers) and the jobs they cover. One table here, used by
+// collection/global access, the shop's own endpoints, the admin menu (components/admin/ShopNav) and the admin views.
+//   admin   «Власник»          — everything: accounts and roles, checkout/payment/fiscal settings, store access;
+//   manager «Менеджер»         — orders, unfinished checkouts, buyers, chats, subscribers, site messages, bonuses,
+//                                 gift cards, reviews; sees products but doesn't change them;
+//   editor  «Контент-менеджер» — products and categories, reviews, pages, blog, media, header/footer, marketing
+//                                 (discounts, popups, quiz, sets), catalogue filters, redirects; no buyers' data.
+// A user may have several roles (their jobs add up). Uses Payload's Access / FieldAccess types.
+import type { Access, FieldAccess } from 'payload'
+
+export type Role = 'admin' | 'manager' | 'editor' | 'customer'
+export type Job = 'owner' | 'orders' | 'content' | 'reviews' | 'staff' | 'analytics'
+
+export const ROLE_OPTIONS: { value: Role; label: string }[] = [
+  { value: 'admin', label: 'Власник (усе)' },
+  { value: 'manager', label: 'Менеджер (замовлення й клієнти)' },
+  { value: 'editor', label: 'Контент-менеджер (товари, контент, маркетинг)' },
+  { value: 'customer', label: 'Покупець' },
+]
+
+export const STAFF_ROLES: Role[] = ['admin', 'manager', 'editor']
+
+/** Which roles do each job. */
+export const JOBS: Record<Job, Role[]> = {
+  owner: ['admin'],
+  orders: ['admin', 'manager'],
+  content: ['admin', 'editor'],
+  reviews: ['admin', 'manager', 'editor'],
+  analytics: ['admin', 'manager', 'editor'],
+  staff: STAFF_ROLES,
+}
+
+const rolesOf = (user: unknown): string[] => {
+  const r = (user as { roles?: unknown } | null | undefined)?.roles
+  return Array.isArray(r) ? (r as string[]) : []
+}
+
+/** May this user (req.user of any kind, or nothing) do the job? */
+export function can(user: unknown, job: Job): boolean {
+  const roles = rolesOf(user)
+  return JOBS[job].some((r) => roles.includes(r))
+}
+
+/** Is this user one of the shop's staff (may open /admin)? */
+export const isStaff = (user: unknown) => can(user, 'staff')
+
+/** Collection/global access: the job's roles only. */
+export const allow =
+  (job: Job): Access =>
+  ({ req: { user } }) =>
+    can(user, job)
+
+/** Field access: the job's roles only. */
+export const allowField =
+  (job: Job): FieldAccess =>
+  ({ req: { user } }) =>
+    can(user, job)
+
+/** Read access for drafts-enabled content: the job's roles see drafts too, everyone else only published. */
+export const allowOrPublished =
+  (job: Job): Access =>
+  ({ req: { user } }) =>
+    can(user, job) ? true : { _status: { equals: 'published' } }

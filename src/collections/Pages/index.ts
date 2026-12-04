@@ -27,7 +27,7 @@ import { BundleTeaser } from '@/blocks/BundleTeaser/config'
 import { Carousel } from '@/blocks/Carousel/config'
 import { ThreeItemGrid } from '@/blocks/ThreeItemGrid/config'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 import { Archive } from '@/blocks/ArchiveBlock/config'
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
@@ -53,10 +53,10 @@ export const Pages: CollectionConfig = {
     plural: 'Сторінки',
   },
   access: {
-    create: adminOnly,
-    delete: adminOnly,
+    create: allow('content'),
+    delete: allow('content'),
     read: adminOrPublishedStatus,
-    update: adminOnly,
+    update: allow('content'),
   },
   admin: {
     group: 'Контент',

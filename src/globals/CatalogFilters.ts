@@ -5,7 +5,7 @@
 // on save (revalidateGlobal).
 import type { GlobalConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 import { DEFAULT_FILTERS, DISPLAYS, SOURCES } from '@/lib/filterConfig'
 
 import { revalidateGlobal } from './revalidateGlobal'
@@ -13,7 +13,7 @@ import { revalidateGlobal } from './revalidateGlobal'
 export const CatalogFilters: GlobalConfig = {
   slug: 'catalog-filters',
   label: 'Фільтри каталогу',
-  access: { read: () => true, update: adminOnly },
+  access: { read: () => true, update: allow('content') },
   admin: {
     description:
       'Які фільтри бачать покупці в каталозі й пошуку, в якому порядку і як. Порожній список — стандартний набір. Значення без товарів у поточному каталозі не показуються взагалі.',

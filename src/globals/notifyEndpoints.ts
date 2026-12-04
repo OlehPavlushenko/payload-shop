@@ -8,10 +8,10 @@
 // Uses lib/notify.server.
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import { checkRole } from '@/access/utilities'
+import { can } from '@/access/roles'
 import { linkTelegram, notify, notifyState, telegramLink, unlinkTelegram } from '@/lib/notify.server'
 
-const isAdmin = (req: PayloadRequest) => !!req.user && checkRole(['admin'], req.user as never)
+const isAdmin = (req: PayloadRequest) => can(req.user, 'owner')
 const body = async (req: PayloadRequest) => ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
 const guard =
   (fn: (req: PayloadRequest) => Promise<unknown>): Endpoint['handler'] =>

@@ -4,7 +4,7 @@
 // cache is dropped on save (revalidateGlobal). Text fields accept **bold** for emphasis.
 import type { GlobalConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 import { link } from '@/fields/link'
 import { revalidateGlobal } from './revalidateGlobal'
 
@@ -15,7 +15,7 @@ export const Header: GlobalConfig = {
   label: 'Шапка',
   access: {
     read: () => true,
-    update: adminOnly,
+    update: allow('content'),
   },
   fields: [
     {

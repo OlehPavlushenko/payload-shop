@@ -2,23 +2,60 @@
 // cards — checkout and delivery (carriers, payments, notifications, receipts), accounts, redirects, site forms,
 // my profile — and, folded below, «Для розробника»: the plugin's and the shop's technical tables (carts,
 // transactions, addresses, variant tables, checkout drafts, product stats, CSV imports and exports). Server
-// component in DefaultTemplate (the admin's frame); styles in ./index.scss.
+// component in DefaultTemplate (the admin's frame); styles in ./index.scss. Each card shows only to the roles that may
+// change it (access/roles); «Для розробника» is the owner's.
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 import React from 'react'
+
+import { can, type Job } from '@/access/roles'
 
 import './index.scss'
 
 const C = '/admin/collections'
 
-const MAIN = [
-  { href: '/admin/globals/checkout-settings', title: 'Оформлення й доставка', text: 'Перевізники, способи оплати, безкоштовна доставка, сповіщення в Telegram, фіскальні чеки, реквізити.' },
-  { href: '/admin/globals/catalog-filters', title: 'Фільтри каталогу', text: 'Які фільтри бачать покупці, в якому порядку і як: чекбокси, плитки, перемикачі, швидкі чіпи над товарами.' },
-  { href: '/admin/globals/store-access', title: 'Доступ до магазину', text: 'Закрити магазин до запуску: сторінка «Скоро відкриття», пароль для перегляду, зворотний відлік.' },
-  { href: `${C}/users`, title: 'Акаунти', text: 'Адміністратори магазину й покупці з особистим кабінетом.' },
-  { href: `${C}/redirects`, title: 'Переадресації', text: 'Старі адреси сторінок → нові, щоб не губити відвідувачів і позиції в Google.' },
-  { href: `${C}/forms`, title: 'Форми сайту', text: '«Напишіть нам» та інші форми: поля, лист після відправки.' },
-  { href: '/admin/account', title: 'Мій профіль', text: 'Ваше ім’я, пошта, пароль, мова й тема адмінки.' },
+const MAIN: { href: string; title: string; text: string; job?: Job }[] = [
+  {
+    href: '/admin/globals/checkout-settings',
+    title: 'Оформлення й доставка',
+    text: 'Перевізники, способи оплати, безкоштовна доставка, сповіщення в Telegram, фіскальні чеки, реквізити.',
+    job: 'owner',
+  },
+  {
+    href: '/admin/globals/catalog-filters',
+    title: 'Фільтри каталогу',
+    text: 'Які фільтри бачать покупці, в якому порядку і як: чекбокси, плитки, перемикачі, швидкі чіпи над товарами.',
+    job: 'content',
+  },
+  {
+    href: '/admin/globals/store-access',
+    title: 'Доступ до магазину',
+    text: 'Закрити магазин до запуску: сторінка «Скоро відкриття», пароль для перегляду, зворотний відлік.',
+    job: 'owner',
+  },
+  {
+    href: `${C}/users`,
+    title: 'Акаунти й ролі',
+    text: 'Хто працює в адмінці (власник, менеджер, контент-менеджер) і покупці з особистим кабінетом.',
+    job: 'owner',
+  },
+  {
+    href: `${C}/redirects`,
+    title: 'Переадресації',
+    text: 'Старі адреси сторінок → нові, щоб не губити відвідувачів і позиції в Google.',
+    job: 'content',
+  },
+  {
+    href: `${C}/forms`,
+    title: 'Форми сайту',
+    text: '«Напишіть нам» та інші форми: поля, лист після відправки.',
+    job: 'content',
+  },
+  {
+    href: '/admin/account',
+    title: 'Мій профіль',
+    text: 'Ваше ім’я, пошта, пароль, мова й тема адмінки.',
+  },
 ]
 
 const TECH = [
@@ -36,6 +73,7 @@ const TECH = [
 
 export async function Settings({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
+  const cards = MAIN.filter((c) => !c.job || can(req.user, c.job))
   return (
     <DefaultTemplate
       i18n={req.i18n}
@@ -51,24 +89,28 @@ export async function Settings({ initPageResult, params, searchParams }: AdminVi
       <div className="shop-settings">
         <h1>Налаштування</h1>
         <div className="shop-settings__grid">
-          {MAIN.map((c) => (
+          {cards.map((c) => (
             <a className="shop-settings__card" href={c.href} key={c.href}>
               <b>{c.title}</b>
               <span>{c.text}</span>
             </a>
           ))}
         </div>
-        <details className="shop-settings__tech">
-          <summary>Для розробника</summary>
-          <p>Службові таблиці магазину. Звичайно їх не відкривають — дані тут заповнюються самі.</p>
-          <div className="shop-settings__links">
-            {TECH.map((t) => (
-              <a href={t.href} key={t.href}>
-                {t.title}
-              </a>
-            ))}
-          </div>
-        </details>
+        {can(req.user, 'owner') && (
+          <details className="shop-settings__tech">
+            <summary>Для розробника</summary>
+            <p>
+              Службові таблиці магазину. Звичайно їх не відкривають — дані тут заповнюються самі.
+            </p>
+            <div className="shop-settings__links">
+              {TECH.map((t) => (
+                <a href={t.href} key={t.href}>
+                  {t.title}
+                </a>
+              ))}
+            </div>
+          </details>
+        )}
       </div>
     </DefaultTemplate>
   )

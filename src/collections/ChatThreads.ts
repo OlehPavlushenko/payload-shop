@@ -7,8 +7,7 @@
 // Payload collection config.
 import type { CollectionConfig, Endpoint } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
-import { isAdminUser } from '@/access/utilities'
+import { allow, can } from '@/access/roles'
 
 // Written only by the chat itself (lib/chat.server, overrideAccess): the admin form's «Зберегти» must not overwrite
 // the conversation with the copy it loaded earlier
@@ -18,7 +17,7 @@ const manage: Endpoint = {
   path: '/:id/manage',
   method: 'post',
   handler: async (req) => {
-    if (!isAdminUser(req.user)) return Response.json({ ok: false }, { status: 403 })
+    if (!can(req.user, 'orders')) return Response.json({ ok: false }, { status: 403 })
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { action?: string; text?: string }
     const id = Number(req.routeParams?.id)
     const { managerReply, setStatus } = await import('@/lib/chat.server')
@@ -42,7 +41,7 @@ const manage: Endpoint = {
 export const ChatThreads: CollectionConfig = {
   slug: 'chat-threads',
   labels: { singular: 'Чат', plural: 'Чати' },
-  access: { create: adminOnly, read: adminOnly, update: adminOnly, delete: adminOnly },
+  access: { create: allow('orders'), read: allow('orders'), update: allow('orders'), delete: allow('orders') },
   endpoints: [manage],
   admin: {
     useAsTitle: 'name',

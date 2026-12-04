@@ -5,7 +5,7 @@
 // the storefront cache is dropped on save (revalidateGlobal).
 import type { GlobalConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
 
 import { revalidateGlobal } from './revalidateGlobal'
@@ -13,7 +13,7 @@ import { revalidateGlobal } from './revalidateGlobal'
 export const Quiz: GlobalConfig = {
   slug: 'quiz',
   label: 'Підбір за 30 секунд',
-  access: { read: () => true, update: adminOnly },
+  access: { read: () => true, update: allow('content') },
   admin: { description: 'Квіз на /quiz: кілька питань — і добірка товарів під відповіді. Анонс на головну — блок «Підбір (квіз)».' },
   fields: [
     { name: 'enabled', type: 'checkbox', label: 'Увімкнено', defaultValue: true },

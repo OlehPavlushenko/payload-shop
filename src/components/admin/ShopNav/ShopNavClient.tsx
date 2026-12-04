@@ -2,18 +2,39 @@
 // current page is one of its places) shows its sub-links under it, the current one highlighted. Settings sits at
 // the bottom. The breadcrumbs above every page get the section in front («Налаштування / Акаунти / …», «Товари /
 // Відгуки»), so a manager can go one step back. Uses next/navigation (usePathname), next/link, lucide-react icons
-// and Payload's useStepNav.
+// and Payload's useStepNav. Only the places the user's role works with are shown (`jobs`, access/roles): a section
+// whose sub-links are all hidden goes, and its link leads to the first one left.
 'use client'
 
-import { BarChart3, FileText, House, Megaphone, Settings, ShoppingBag, Tag, Users, type LucideIcon } from 'lucide-react'
+import {
+  BarChart3,
+  FileText,
+  House,
+  Megaphone,
+  Settings,
+  ShoppingBag,
+  Tag,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useStepNav } from '@payloadcms/ui'
 import React, { useEffect } from 'react'
 
+import type { Job } from '@/access/roles'
+
 type Counts = { fresh: number; waiting: number; reviews: number; chats: number }
-type Sub = { href: string; label: string; badge?: number }
-type Section = { href: string; label: string; icon: LucideIcon; badge?: number; subs?: Sub[]; also?: string[] }
+type Sub = { href: string; label: string; badge?: number; job?: Job }
+type Section = {
+  href: string
+  label: string
+  icon: LucideIcon
+  badge?: number
+  subs?: Sub[]
+  also?: string[]
+  job?: Job
+}
 
 const C = '/admin/collections'
 const G = '/admin/globals'
@@ -24,6 +45,7 @@ const sections = (c: Counts): Section[] => [
     href: `${C}/orders`,
     label: 'Замовлення',
     icon: ShoppingBag,
+    job: 'orders',
     badge: c.fresh,
     subs: [
       { href: `${C}/orders`, label: 'Усі замовлення' },
@@ -38,13 +60,14 @@ const sections = (c: Counts): Section[] => [
     subs: [
       { href: `${C}/products`, label: 'Усі товари' },
       { href: `${C}/categories`, label: 'Категорії й бренди' },
-      { href: `${C}/reviews`, label: 'Відгуки', badge: c.reviews },
+      { href: `${C}/reviews`, label: 'Відгуки', badge: c.reviews, job: 'reviews' },
     ],
   },
   {
     href: '/admin/customers',
     label: 'Клієнти',
     icon: Users,
+    job: 'orders',
     badge: c.chats,
     subs: [
       { href: `${C}/chat-threads`, label: 'Чати', badge: c.chats },
@@ -59,17 +82,18 @@ const sections = (c: Counts): Section[] => [
     label: 'Маркетинг',
     icon: Megaphone,
     subs: [
-      { href: `${C}/discounts`, label: 'Знижки й промокоди' },
-      { href: `${C}/gift-cards`, label: 'Подарункові сертифікати' },
-      { href: `${G}/promo`, label: 'Попапи, колесо, пошук' },
-      { href: `${G}/quiz`, label: 'Підбір за 30 секунд' },
-      { href: `${G}/bundles`, label: 'Набори-конструктори' },
+      { href: `${C}/discounts`, label: 'Знижки й промокоди', job: 'content' },
+      { href: `${C}/gift-cards`, label: 'Подарункові сертифікати', job: 'orders' },
+      { href: `${G}/promo`, label: 'Попапи, колесо, пошук', job: 'content' },
+      { href: `${G}/quiz`, label: 'Підбір за 30 секунд', job: 'content' },
+      { href: `${G}/bundles`, label: 'Набори-конструктори', job: 'content' },
     ],
   },
   {
     href: `${C}/pages`,
     label: 'Контент',
     icon: FileText,
+    job: 'content',
     subs: [
       { href: `${C}/pages`, label: 'Сторінки' },
       { href: `${C}/posts`, label: 'Блог' },
@@ -79,13 +103,45 @@ const sections = (c: Counts): Section[] => [
       { href: `${G}/footer`, label: 'Підвал' },
     ],
   },
-  { href: '/admin/analytics', label: 'Аналітика', icon: BarChart3 },
+  { href: '/admin/analytics', label: 'Аналітика', icon: BarChart3, job: 'analytics' },
 ]
 
-// Settings: its page and every place it links to (the technical tables included)
-const SETTINGS = ['/admin/settings', `${G}/checkout-settings`, `${G}/catalog-filters`, `${G}/store-access`, `${C}/users`, `${C}/redirects`, `${C}/forms`, `${C}/checkout-drafts`, `${C}/exports`, `${C}/imports`, `${C}/product-stats`, `${C}/carts`, `${C}/transactions`, `${C}/addresses`, `${C}/variants`, `${C}/variantTypes`, `${C}/variantOptions`, '/admin/account']
+// The sections and sub-links this user's jobs cover
+function forJobs(list: Section[], jobs: Job[]): Section[] {
+  const ok = (job?: Job) => !job || jobs.includes(job)
+  return list.flatMap((s) => {
+    if (!ok(s.job)) return []
+    if (!s.subs) return [s]
+    const subs = s.subs.filter((x) => ok(x.job))
+    if (!subs.length) return []
+    return [{ ...s, subs, href: subs.some((x) => x.href === s.href) ? s.href : subs[0].href }]
+  })
+}
 
-const under = (path: string, href: string) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`))
+// Settings: its page and every place it links to (the technical tables included)
+const SETTINGS = [
+  '/admin/settings',
+  `${G}/checkout-settings`,
+  `${G}/catalog-filters`,
+  `${G}/store-access`,
+  `${C}/users`,
+  `${C}/redirects`,
+  `${C}/forms`,
+  `${C}/checkout-drafts`,
+  `${C}/exports`,
+  `${C}/imports`,
+  `${C}/product-stats`,
+  `${C}/carts`,
+  `${C}/transactions`,
+  `${C}/addresses`,
+  `${C}/variants`,
+  `${C}/variantTypes`,
+  `${C}/variantOptions`,
+  '/admin/account',
+]
+
+const under = (path: string, href: string) =>
+  href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`)
 
 function Badge({ n, quiet }: { n?: number; quiet?: boolean }) {
   if (!n) return null
@@ -103,7 +159,8 @@ const OWN_CRUMBS: Record<string, { label: string; url?: string }[]> = {
 
 // The page one step up from here: Settings for its places, else the section whose sub-link this is
 function parentOf(path: string, list: Section[], settingsOn: boolean) {
-  if (settingsOn) return path === '/admin/settings' ? null : { label: 'Налаштування', url: '/admin/settings' }
+  if (settingsOn)
+    return path === '/admin/settings' ? null : { label: 'Налаштування', url: '/admin/settings' }
   for (const s of list) {
     if (under(path, s.href)) continue
     if ((s.subs ?? []).some((x) => under(path, x.href))) return { label: s.label, url: s.href }
@@ -111,9 +168,9 @@ function parentOf(path: string, list: Section[], settingsOn: boolean) {
   return null
 }
 
-export function ShopNavClient({ counts }: { counts: Counts }) {
+export function ShopNavClient({ counts, jobs }: { counts: Counts; jobs: Job[] }) {
   const path = usePathname()
-  const list = sections(counts)
+  const list = forJobs(sections(counts), jobs)
   const settingsOn = SETTINGS.some((h) => under(path, h))
 
   // Each Payload view sets its own breadcrumbs; put the parent in front of them (once). The shop's own views set
@@ -123,7 +180,8 @@ export function ShopNavClient({ counts }: { counts: Counts }) {
   const parent = own ? null : parentOf(path, list, settingsOn)
   useEffect(() => {
     if (own) {
-      if (JSON.stringify(stepNav.map((x) => x.label)) !== JSON.stringify(own.map((x) => x.label))) setStepNav(own)
+      if (JSON.stringify(stepNav.map((x) => x.label)) !== JSON.stringify(own.map((x) => x.label)))
+        setStepNav(own)
       return
     }
     if (!parent || !stepNav.length || stepNav[0]?.url === parent.url) return
@@ -137,10 +195,18 @@ export function ShopNavClient({ counts }: { counts: Counts }) {
         const open = !settingsOn && places.some((h) => under(path, h))
         const Icon = s.icon
         // The deepest sub that matches is the current one
-        const current = open ? (s.subs ?? []).filter((x) => under(path, x.href)).sort((a, b) => b.href.length - a.href.length)[0] : undefined
+        const current = open
+          ? (s.subs ?? [])
+              .filter((x) => under(path, x.href))
+              .sort((a, b) => b.href.length - a.href.length)[0]
+          : undefined
         return (
           <div className="shop-nav__section" key={s.href}>
-            <Link aria-current={open && !s.subs ? 'page' : undefined} className={`shop-nav__item${open ? ' is-open' : ''}`} href={s.href}>
+            <Link
+              aria-current={open && !s.subs ? 'page' : undefined}
+              className={`shop-nav__item${open ? ' is-open' : ''}`}
+              href={s.href}
+            >
               <Icon aria-hidden size={18} strokeWidth={1.8} />
               <span>{s.label}</span>
               <Badge n={s.badge} quiet={s.label === 'Товари'} />
@@ -148,9 +214,17 @@ export function ShopNavClient({ counts }: { counts: Counts }) {
             {open && s.subs && (
               <div className="shop-nav__subs">
                 {s.subs.map((x) => (
-                  <Link aria-current={current === x ? 'page' : undefined} className={`shop-nav__sub${current === x ? ' is-current' : ''}`} href={x.href} key={x.href}>
+                  <Link
+                    aria-current={current === x ? 'page' : undefined}
+                    className={`shop-nav__sub${current === x ? ' is-current' : ''}`}
+                    href={x.href}
+                    key={x.href}
+                  >
                     <span>{x.label}</span>
-                    <Badge n={x.badge} quiet={x.href !== '/admin/recovery' && !x.href.endsWith('/chat-threads')} />
+                    <Badge
+                      n={x.badge}
+                      quiet={x.href !== '/admin/recovery' && !x.href.endsWith('/chat-threads')}
+                    />
                   </Link>
                 ))}
               </div>
@@ -159,7 +233,11 @@ export function ShopNavClient({ counts }: { counts: Counts }) {
         )
       })}
       <div className="shop-nav__spacer" />
-      <Link aria-current={settingsOn ? 'page' : undefined} className={`shop-nav__item${settingsOn ? ' is-open' : ''}`} href="/admin/settings">
+      <Link
+        aria-current={settingsOn ? 'page' : undefined}
+        className={`shop-nav__item${settingsOn ? ' is-open' : ''}`}
+        href="/admin/settings"
+      >
         <Settings aria-hidden size={18} strokeWidth={1.8} />
         <span>Налаштування</span>
       </Link>

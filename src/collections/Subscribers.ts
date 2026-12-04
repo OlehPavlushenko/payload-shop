@@ -3,17 +3,17 @@
 // is sent to SendPulse (lib/sendpulse.server; syncedAt / syncError show how it went); admin endpoints give the
 // SendPulse state and send everyone not yet there. Anyone can subscribe (create: email, name, phone and a site
 // form's source — footer / popup / quiz; at most 5 a 10 minutes per IP over REST); the wheel's result and the
-// SendPulse fields are written by the server only (admins in the admin); only admins read, edit or delete.
+// SendPulse fields are written by the server only (admins in the admin); the owner and managers read, edit or delete (access/roles).
 // The email is unique, so subscribing twice is harmless. Uses lib/http.server, lib/sendpulse.server.
 import { APIError, type CollectionConfig, type Endpoint, type FieldAccess } from 'payload'
 
-import { checkRole } from '@/access/utilities'
+import { allow, can } from '@/access/roles'
 import { addContacts, newsletterState, sendpulseConfigured } from '@/lib/sendpulse.server'
 
-import { adminOnly } from '@/access/adminOnly'
 import { ipOf, rateLimit } from '@/lib/http.server'
 
-const isAdmin = (u: unknown) => !!u && checkRole(['admin'], u as never)
+// Buyers' contacts: the orders job (owner, manager)
+const isAdmin = (u: unknown) => can(u, 'orders')
 
 // Fields the public may not set: the wheel's prize and code, the SendPulse state (server code uses overrideAccess)
 const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user)
@@ -55,9 +55,9 @@ export const Subscribers: CollectionConfig = {
   },
   access: {
     create: () => true,
-    delete: adminOnly,
-    read: adminOnly,
-    update: adminOnly,
+    delete: allow('orders'),
+    read: allow('orders'),
+    update: allow('orders'),
   },
   admin: {
     group: 'Користувачі',

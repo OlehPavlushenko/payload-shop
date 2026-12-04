@@ -1,5 +1,6 @@
-// Users collection: admins and customers with roles, plus joins to their orders, carts and addresses (admin labels in
-// Ukrainian). The password-reset letter sends buyers to the storefront's /reset-password, admins to /admin/reset.
+// Users collection: staff (Власник / Менеджер / Контент-менеджер, access/roles) and buyers, plus joins to their orders,
+// carts and addresses (admin labels in Ukrainian). Any staff role may open /admin; the owner manages accounts and
+// roles, a manager reads accounts (buyers behind orders), everyone else sees and edits only their own account. The password-reset letter sends buyers to the storefront's /reset-password, admins to /admin/reset.
 // New accounts confirm their e-mail (auth.verify): the letter leads to the storefront's /verify-email, which also
 // moves the buyer's guest orders into the cabinet (lib/linkGuestOrders.server). Unverified accounts can't log in.
 import type { CollectionConfig } from 'payload'
@@ -8,7 +9,7 @@ import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { publicAccess } from '@/access/publicAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
-import { checkRole } from '@/access/utilities'
+import { allowField, can, isStaff, ROLE_OPTIONS } from '@/access/roles'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -21,10 +22,11 @@ export const Users: CollectionConfig = {
     plural: 'Користувачі',
   },
   access: {
-    admin: ({ req: { user } }) => checkRole(['admin'], user),
+    admin: ({ req: { user } }) => isStaff(user),
     create: publicAccess,
     delete: adminOnly,
-    read: adminOrSelf,
+    // Managers see the buyers behind orders; the rest only themselves
+    read: ({ req: { user } }) => (can(user, 'orders') ? true : user ? { id: { equals: user.id } } : false),
     unlock: adminOnly,
     update: adminOrSelf,
   },
@@ -47,7 +49,7 @@ export const Users: CollectionConfig = {
       generateEmailHTML: (args) => {
         const token = args?.token ?? ''
         const user = args?.user as { name?: string | null; roles?: string[] | null } | undefined
-        const admin = user?.roles?.includes('admin')
+        const admin = isStaff(user)
         const url = admin ? `${getServerSideURL()}/admin/reset/${token}` : `${getServerSideURL()}/reset-password?token=${encodeURIComponent(token)}`
         const hi = user?.name ? `Вітаємо, ${user.name}!` : 'Вітаємо!'
         return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1c2a1d">
@@ -69,7 +71,7 @@ export const Users: CollectionConfig = {
       label: 'Ролі',
       access: {
         create: adminOnlyFieldAccess,
-        read: adminOnlyFieldAccess,
+        read: allowField('staff'),
         update: adminOnlyFieldAccess,
       },
       defaultValue: ['customer'],
@@ -77,16 +79,11 @@ export const Users: CollectionConfig = {
       hooks: {
         beforeChange: [ensureFirstUserIsAdmin],
       },
-      options: [
-        {
-          label: 'Адміністратор',
-          value: 'admin',
-        },
-        {
-          label: 'Покупець',
-          value: 'customer',
-        },
-      ],
+      admin: {
+        description:
+          'Власник — усе, зокрема акаунти й налаштування оплати. Менеджер — замовлення, покупці, чати, відгуки. Контент-менеджер — товари, сторінки, блог, маркетинг (без даних покупців).',
+      },
+      options: ROLE_OPTIONS,
     },
     {
       name: 'orders',

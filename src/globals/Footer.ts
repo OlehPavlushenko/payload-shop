@@ -2,7 +2,7 @@
 // links. Admin-only edits; the storefront cache is dropped on save (revalidateGlobal).
 import type { GlobalConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 import { link } from '@/fields/link'
 import { revalidateGlobal } from './revalidateGlobal'
 
@@ -11,7 +11,7 @@ export const Footer: GlobalConfig = {
   label: 'Підвал',
   access: {
     read: () => true,
-    update: adminOnly,
+    update: allow('content'),
   },
   fields: [
     {

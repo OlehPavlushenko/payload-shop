@@ -11,6 +11,9 @@
 // kyivDay; styles from ../OrdersList and ./index.scss.
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
+
+import { can } from '@/access/roles'
+import { NoAccess } from '@/components/admin/NoAccess'
 import Link from 'next/link'
 import React from 'react'
 
@@ -47,7 +50,9 @@ const span = (a: string, b: string) => {
   return a.slice(0, 7) === b.slice(0, 7) ? `${f(a, false)}–${f(b, true)}` : `${f(a, true)} – ${f(b, true)}`
 }
 
-export async function Analytics({ initPageResult, params, searchParams }: AdminViewServerProps) {
+export async function Analytics(props: AdminViewServerProps) {
+  const { initPageResult, params, searchParams } = props
+  if (!can(initPageResult.req.user, 'analytics')) return <NoAccess {...props} />
   const { req, permissions, visibleEntities, locale } = initPageResult
   const payload = req.payload
   const period = PERIODS.find((p) => p.key === one(searchParams?.period)) ?? PERIODS[1]

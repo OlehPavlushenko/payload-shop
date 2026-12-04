@@ -3,30 +3,52 @@
 // chats waiting for an answer, Покупці, Підписники, Повідомлення з сайту) · Маркетинг (Промокоди, Попапи) · Контент (Сторінки, Блог, Медіа, Шапка, Підвал) · Аналітика, and
 // Налаштування at the bottom (/admin/settings, where the technical tables live too). Counts for the badges: new
 // orders, buyers waiting in «Незавершені» (lib/checkout/drafts.server), reviews to moderate. Payload's own
-// NavWrapper and hamburger keep the collapsing and the phone drawer; Logout from @payloadcms/ui.
+// NavWrapper and hamburger keep the collapsing and the phone drawer; Logout from @payloadcms/ui. The links follow the
+// user's role (access/roles JOBS); counts are read only for the places they see.
 import { NavHamburger, NavWrapper } from '@payloadcms/next/client'
 import { Logout } from '@payloadcms/ui'
 import type { Payload } from 'payload'
 import React from 'react'
 
+import { JOBS, can, type Job } from '@/access/roles'
 import { recoveryCount } from '@/lib/checkout/drafts.server'
 
 import { ShopNavClient } from './ShopNavClient'
 import './index.scss'
 
-export async function ShopNav({ payload }: { payload: Payload }) {
-  const [{ totalDocs: fresh }, waiting, { totalDocs: reviews }, { totalDocs: chats }] = await Promise.all([
-    payload.count({ collection: 'orders', overrideAccess: true, where: { status: { equals: 'processing' } } }),
-    recoveryCount(payload),
-    payload.count({ collection: 'reviews', overrideAccess: true, where: { status: { equals: 'pending' } } }),
-    // Site chats where the buyer waits for an answer (collections/ChatThreads)
-    payload.count({ collection: 'chat-threads', overrideAccess: true, where: { and: [{ status: { equals: 'open' } }, { needsReply: { equals: true } }] } }),
-  ])
+export async function ShopNav({ payload, user }: { payload: Payload; user?: unknown }) {
+  const jobs = (Object.keys(JOBS) as Job[]).filter((j) => can(user, j))
+  const orders = jobs.includes('orders')
+  const none = { totalDocs: 0 }
+  const [{ totalDocs: fresh }, waiting, { totalDocs: reviews }, { totalDocs: chats }] =
+    await Promise.all([
+      orders
+        ? payload.count({
+            collection: 'orders',
+            overrideAccess: true,
+            where: { status: { equals: 'processing' } },
+          })
+        : none,
+      orders ? recoveryCount(payload) : 0,
+      payload.count({
+        collection: 'reviews',
+        overrideAccess: true,
+        where: { status: { equals: 'pending' } },
+      }),
+      // Site chats where the buyer waits for an answer (collections/ChatThreads)
+      orders
+        ? payload.count({
+            collection: 'chat-threads',
+            overrideAccess: true,
+            where: { and: [{ status: { equals: 'open' } }, { needsReply: { equals: true } }] },
+          })
+        : none,
+    ])
 
   return (
     <NavWrapper baseClass="nav">
       <nav className="nav__wrap shop-nav">
-        <ShopNavClient counts={{ fresh, waiting, reviews, chats }} />
+        <ShopNavClient counts={{ fresh, waiting, reviews, chats }} jobs={jobs} />
         <div className="nav__controls">
           <Logout />
         </div>

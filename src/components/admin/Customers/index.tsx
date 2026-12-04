@@ -7,6 +7,9 @@
 // from ../OrdersList and ./index.scss.
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
+
+import { can } from '@/access/roles'
+import { NoAccess } from '@/components/admin/NoAccess'
 import React from 'react'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
@@ -33,7 +36,9 @@ type Buyer = {
 const uah = (kop: number) => `${Math.round(kop / 100).toLocaleString('uk-UA')} ₴`
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
 
-export async function Customers({ initPageResult, params, searchParams }: AdminViewServerProps) {
+export async function Customers(props: AdminViewServerProps) {
+  const { initPageResult, params, searchParams } = props
+  if (!can(initPageResult.req.user, 'orders')) return <NoAccess {...props} />
   const { req, permissions, visibleEntities, locale } = initPageResult
   const payload = req.payload
   const q = (one(searchParams?.q) ?? '').trim().toLowerCase()

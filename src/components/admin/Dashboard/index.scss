@@ -55,6 +55,12 @@
     &--stock { grid-column: span 2; @media (max-width: 700px) { grid-column: auto; } }
   }
 
+  &__actions {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    a { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--theme-elevation-150); color: var(--theme-text); text-decoration: none; font-size: 13px; }
+    a:hover { border-color: var(--theme-success-500); color: var(--theme-success-700); }
+  }
+
   &__kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
   &__kpi {
     display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--theme-elevation-0);

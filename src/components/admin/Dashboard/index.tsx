@@ -6,12 +6,19 @@
 //   the period before, and revenue by day (bars; the period before as a faint line);
 // - the latest orders, best sellers, payment types and cities, and channels (where buyers came from, lib/attribution).
 // Cancelled orders don't count. While the shop is closed («Доступ до магазину») a banner on top links to the setting.
-// Uses the Payload Local API, lib/checkout/options and next/link; styles in ./index.scss.
+// By role (access/roles): a content manager gets ./ContentHome instead (no orders or money); the setup checklist and
+// the «closed» banner are the owner's. Uses the Payload Local API, lib/checkout/options and next/link; styles in ./index.scss.
 import Link from 'next/link'
 import type { Payload } from 'payload'
 import React from 'react'
 
-import { CARRIERS, ORDER_STAGES, PAYMENTS, type Carrier, type PaymentType } from '@/lib/checkout/options'
+import {
+  CARRIERS,
+  ORDER_STAGES,
+  PAYMENTS,
+  type Carrier,
+  type PaymentType,
+} from '@/lib/checkout/options'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
 
@@ -19,6 +26,9 @@ import { CHANNELS, type Channel } from '@/lib/attribution'
 import { pluralUk } from '@/lib/plural'
 import { recoveryCount } from '@/lib/checkout/drafts.server'
 
+import { can } from '@/access/roles'
+
+import { ContentHome } from './ContentHome'
 import { SetupChecklist } from './SetupChecklist'
 import './index.scss'
 import { refundedSum } from '@/lib/checkout/refund.server'
@@ -41,9 +51,15 @@ const ordersLink = (conds: Record<string, string>) => {
   return `/admin/collections/orders?${q}`
 }
 
-type Props = { payload: Payload; searchParams?: Record<string, string | string[] | undefined> }
+type Props = {
+  payload: Payload
+  searchParams?: Record<string, string | string[] | undefined>
+  user?: { name?: string | null; roles?: string[] | null } | null
+}
 
-export async function Dashboard({ payload, searchParams }: Props) {
+export async function Dashboard({ payload, searchParams, user }: Props) {
+  if (!can(user, 'orders')) return <ContentHome name={user?.name} payload={payload} />
+  const owner = can(user, 'owner')
   const key = String(searchParams?.period ?? '7')
   const period = PERIODS.find((p) => p.key === key) ?? PERIODS[1]
 
@@ -60,18 +76,75 @@ export async function Dashboard({ payload, searchParams }: Props) {
       pagination: false,
       depth: 0,
       overrideAccess: true,
-      select: { amount: true, status: true, paymentStatus: true, payment: true, delivery: true, lines: true, source: true, createdAt: true, refunds: true },
+      select: {
+        amount: true,
+        status: true,
+        paymentStatus: true,
+        payment: true,
+        delivery: true,
+        lines: true,
+        source: true,
+        createdAt: true,
+        refunds: true,
+      },
     }),
     Promise.all([
-      payload.count({ collection: 'orders', overrideAccess: true, where: { status: { equals: 'processing' } } }),
-      payload.count({ collection: 'orders', overrideAccess: true, where: { and: [{ paymentStatus: { equals: 'failed' } }, { status: { not_in: ['cancelled', 'refunded'] } }] } }),
-      payload.count({ collection: 'orders', overrideAccess: true, where: { and: [{ 'payment.type': { equals: 'bank' } }, { paymentStatus: { equals: 'pending' } }, { status: { not_in: ['cancelled', 'refunded'] } }] } }),
-      payload.count({ collection: 'orders', overrideAccess: true, where: { and: [{ status: { equals: 'confirmed' } }, { or: [{ 'delivery.waybill': { exists: false } }, { 'delivery.waybill': { equals: '' } }] }] } }),
-      payload.count({ collection: 'orders', overrideAccess: true, where: { status: { equals: 'shipped' } } }),
+      payload.count({
+        collection: 'orders',
+        overrideAccess: true,
+        where: { status: { equals: 'processing' } },
+      }),
+      payload.count({
+        collection: 'orders',
+        overrideAccess: true,
+        where: {
+          and: [
+            { paymentStatus: { equals: 'failed' } },
+            { status: { not_in: ['cancelled', 'refunded'] } },
+          ],
+        },
+      }),
+      payload.count({
+        collection: 'orders',
+        overrideAccess: true,
+        where: {
+          and: [
+            { 'payment.type': { equals: 'bank' } },
+            { paymentStatus: { equals: 'pending' } },
+            { status: { not_in: ['cancelled', 'refunded'] } },
+          ],
+        },
+      }),
+      payload.count({
+        collection: 'orders',
+        overrideAccess: true,
+        where: {
+          and: [
+            { status: { equals: 'confirmed' } },
+            {
+              or: [
+                { 'delivery.waybill': { exists: false } },
+                { 'delivery.waybill': { equals: '' } },
+              ],
+            },
+          ],
+        },
+      }),
+      payload.count({
+        collection: 'orders',
+        overrideAccess: true,
+        where: { status: { equals: 'shipped' } },
+      }),
     ]),
     payload.find({
       collection: 'products',
-      where: { and: [{ enableVariants: { not_equals: true } }, { inventory: { less_than_equal: LOW_STOCK } }, { _status: { equals: 'published' } }] },
+      where: {
+        and: [
+          { enableVariants: { not_equals: true } },
+          { inventory: { less_than_equal: LOW_STOCK } },
+          { _status: { equals: 'published' } },
+        ],
+      },
       sort: 'inventory',
       limit: 6,
       depth: 0,
@@ -84,12 +157,24 @@ export async function Dashboard({ payload, searchParams }: Props) {
       limit: 8,
       depth: 0,
       overrideAccess: true,
-      select: { orderNumber: true, amount: true, status: true, paymentStatus: true, contact: true, delivery: true, createdAt: true },
+      select: {
+        orderNumber: true,
+        amount: true,
+        status: true,
+        paymentStatus: true,
+        contact: true,
+        delivery: true,
+        createdAt: true,
+      },
     }),
   ])
   const [isNew, failed, bank, noWaybill, shipped] = attention.map((c) => c.totalDocs)
   const waiting = await recoveryCount(payload)
-  const { totalDocs: pendingReviews } = await payload.count({ collection: 'reviews', overrideAccess: true, where: { status: { equals: 'pending' } } })
+  const { totalDocs: pendingReviews } = await payload.count({
+    collection: 'reviews',
+    overrideAccess: true,
+    where: { status: { equals: 'pending' } },
+  })
 
   const live = (o: Pick<Order, 'status'>) => o.status !== 'cancelled' && o.status !== 'refunded'
   const inCur = docs.filter((o) => new Date(o.createdAt) >= from && live(o))
@@ -101,10 +186,14 @@ export async function Dashboard({ payload, searchParams }: Props) {
   const prevRevenue = sum(inPrev)
   const avg = inCur.length ? revenue / inCur.length : 0
   const prevAvg = inPrev.length ? prevRevenue / inPrev.length : 0
-  const paidShare = inCur.length ? Math.round((inCur.filter((o) => o.paymentStatus === 'paid').length / inCur.length) * 100) : 0
+  const paidShare = inCur.length
+    ? Math.round((inCur.filter((o) => o.paymentStatus === 'paid').length / inCur.length) * 100)
+    : 0
 
   // Revenue by day (bars) and the period before (line)
-  const days = Array.from({ length: period.days }, (_, i) => dayKey(new Date(from.getTime() + i * 86400_000 + 3600_000)))
+  const days = Array.from({ length: period.days }, (_, i) =>
+    dayKey(new Date(from.getTime() + i * 86400_000 + 3600_000)),
+  )
   const byDay = (list: typeof docs, shift: number) => {
     const m = new Map<string, number>()
     for (const o of list) {
@@ -124,14 +213,21 @@ export async function Dashboard({ payload, searchParams }: Props) {
   for (const o of inCur) {
     for (const l of (o.lines ?? []) as OrderLine[]) {
       const k = `${l.product}:${l.variant ?? ''}`
-      const t = top.get(k) ?? { title: l.options ? `${l.title} (${l.options})` : l.title, qty: 0, sum: 0 }
+      const t = top.get(k) ?? {
+        title: l.options ? `${l.title} (${l.options})` : l.title,
+        qty: 0,
+        sum: 0,
+      }
       t.qty += l.quantity
       t.sum += l.price * l.quantity
       top.set(k, t)
     }
     const p = o.payment?.type ?? 'cod'
     pays.set(p, (pays.get(p) ?? 0) + 1)
-    const c = (o.delivery?.city ?? '').replace(/^(м\.|с\.|смт\.?)\s*/i, '').split(',')[0].trim()
+    const c = (o.delivery?.city ?? '')
+      .replace(/^(м\.|с\.|смт\.?)\s*/i, '')
+      .split(',')[0]
+      .trim()
     if (c) cities.set(c, (cities.get(c) ?? 0) + 1)
   }
   const channels = new Map<string, { key: string; n: number; sum: number }>()
@@ -147,28 +243,77 @@ export async function Dashboard({ payload, searchParams }: Props) {
   const cityList = [...cities.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
 
   const tasks = [
-    { n: waiting, label: 'Незавершені: почали оформлення й не закінчили', href: '/admin/recovery', tone: 'bad' },
-    { n: isNew, label: 'Нові — подзвонити й підтвердити', href: ordersLink({ '[status][equals]': 'processing' }), tone: 'warn' },
-    { n: failed, label: 'Оплата карткою не пройшла', href: ordersLink({ '[paymentStatus][equals]': 'failed' }), tone: 'bad' },
-    { n: bank, label: 'Чекають переказу на рахунок', href: ordersLink({ '[payment.type][equals]': 'bank', '[paymentStatus][equals]': 'pending' }), tone: 'warn' },
-    { n: noWaybill, label: 'Підтверджені без ТТН — зібрати й відправити', href: ordersLink({ '[status][equals]': 'confirmed' }), tone: 'warn' },
-    { n: pendingReviews, label: 'Відгуки на перевірці', href: '/admin/collections/reviews?where[or][0][and][0][status][equals]=pending', tone: 'warn' },
-    { n: shipped, label: 'У дорозі', href: ordersLink({ '[status][equals]': 'shipped' }), tone: 'muted' },
+    {
+      n: waiting,
+      label: 'Незавершені: почали оформлення й не закінчили',
+      href: '/admin/recovery',
+      tone: 'bad',
+    },
+    {
+      n: isNew,
+      label: 'Нові — подзвонити й підтвердити',
+      href: ordersLink({ '[status][equals]': 'processing' }),
+      tone: 'warn',
+    },
+    {
+      n: failed,
+      label: 'Оплата карткою не пройшла',
+      href: ordersLink({ '[paymentStatus][equals]': 'failed' }),
+      tone: 'bad',
+    },
+    {
+      n: bank,
+      label: 'Чекають переказу на рахунок',
+      href: ordersLink({ '[payment.type][equals]': 'bank', '[paymentStatus][equals]': 'pending' }),
+      tone: 'warn',
+    },
+    {
+      n: noWaybill,
+      label: 'Підтверджені без ТТН — зібрати й відправити',
+      href: ordersLink({ '[status][equals]': 'confirmed' }),
+      tone: 'warn',
+    },
+    {
+      n: pendingReviews,
+      label: 'Відгуки на перевірці',
+      href: '/admin/collections/reviews?where[or][0][and][0][status][equals]=pending',
+      tone: 'warn',
+    },
+    {
+      n: shipped,
+      label: 'У дорозі',
+      href: ordersLink({ '[status][equals]': 'shipped' }),
+      tone: 'muted',
+    },
   ]
   const urgent = tasks.filter((t) => t.tone !== 'muted').reduce((s, t) => s + t.n, 0)
 
-  const closed = !!(await payload.findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true }).catch(() => null))?.closed
+  const closed =
+    owner &&
+    !!(
+      await payload
+        .findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true })
+        .catch(() => null)
+    )?.closed
 
   return (
     <div className="shop-dash">
       <header className="shop-dash__head">
         <div>
           <h1>Головна</h1>
-          <p className="shop-dash__sub">{urgent ? `${urgent} ${pluralUk(urgent, ['справа чекає', 'справи чекають', 'справ чекають'])} на вас` : 'Усе оброблено — нових справ немає'}</p>
+          <p className="shop-dash__sub">
+            {urgent
+              ? `${urgent} ${pluralUk(urgent, ['справа чекає', 'справи чекають', 'справ чекають'])} на вас`
+              : 'Усе оброблено — нових справ немає'}
+          </p>
         </div>
         <nav aria-label="Період" className="shop-dash__periods">
           {PERIODS.map((p) => (
-            <a aria-current={p.key === period.key ? 'true' : undefined} href={`/admin?period=${p.key}`} key={p.key}>
+            <a
+              aria-current={p.key === period.key ? 'true' : undefined}
+              href={`/admin?period=${p.key}`}
+              key={p.key}
+            >
               {p.label}
             </a>
           ))}
@@ -183,16 +328,22 @@ export async function Dashboard({ payload, searchParams }: Props) {
         </Link>
       )}
 
-      <SetupChecklist payload={payload} />
+      {owner && <SetupChecklist payload={payload} />}
 
       <section className="shop-dash__tasks" aria-label="Потребує уваги">
         {tasks.map((t) => (
-          <a className={`shop-dash__task ${t.n ? `is-${t.tone}` : 'is-zero'}`} href={t.href} key={t.label}>
+          <a
+            className={`shop-dash__task ${t.n ? `is-${t.tone}` : 'is-zero'}`}
+            href={t.href}
+            key={t.label}
+          >
             <b>{t.n}</b>
             <span>{t.label}</span>
           </a>
         ))}
-        <div className={`shop-dash__task ${low.docs.length ? 'is-warn' : 'is-zero'} shop-dash__task--stock`}>
+        <div
+          className={`shop-dash__task ${low.docs.length ? 'is-warn' : 'is-zero'} shop-dash__task--stock`}
+        >
           <b>{low.totalDocs}</b>
           <span>
             Закінчуються (≤ {LOW_STOCK} шт.)
@@ -214,7 +365,11 @@ export async function Dashboard({ payload, searchParams }: Props) {
 
       <section className="shop-dash__kpis" aria-label="Показники">
         <Kpi delta={pct(revenue, prevRevenue)} label="Виручка" value={uah(revenue)} />
-        <Kpi delta={pct(inCur.length, inPrev.length)} label="Замовлення" value={String(inCur.length)} />
+        <Kpi
+          delta={pct(inCur.length, inPrev.length)}
+          label="Замовлення"
+          value={String(inCur.length)}
+        />
         <Kpi delta={pct(avg, prevAvg)} label="Середній чек" value={uah(avg)} />
         <Kpi label="Оплачено онлайн / отримано" value={`${paidShare}%`} />
       </section>
@@ -227,9 +382,21 @@ export async function Dashboard({ payload, searchParams }: Props) {
           {period.days === 1 ? (
             <p className="shop-dash__empty">Оберіть 7 днів або більше, щоб побачити графік.</p>
           ) : (
-            <svg aria-label="Виручка по днях" preserveAspectRatio="none" role="img" viewBox={`0 0 ${days.length * 10} 100`}>
+            <svg
+              aria-label="Виручка по днях"
+              preserveAspectRatio="none"
+              role="img"
+              viewBox={`0 0 ${days.length * 10} 100`}
+            >
               {series.map((v, i) => (
-                <rect height={(v / max) * 92} key={i} rx="1.5" width="7" x={i * 10 + 1.5} y={100 - (v / max) * 92}>
+                <rect
+                  height={(v / max) * 92}
+                  key={i}
+                  rx="1.5"
+                  width="7"
+                  x={i * 10 + 1.5}
+                  y={100 - (v / max) * 92}
+                >
                   <title>{`${days[i]}: ${uah(v)}`}</title>
                 </rect>
               ))}
@@ -280,15 +447,25 @@ export async function Dashboard({ payload, searchParams }: Props) {
                       <a href={`/admin/collections/orders/${o.id}`}>№{o.orderNumber}</a>
                     </td>
                     <td>{o.contact?.fullName}</td>
-                    <td className="shop-dash__muted">{CARRIERS[(o.delivery?.carrier ?? 'np') as Carrier]?.label}</td>
+                    <td className="shop-dash__muted">
+                      {CARRIERS[(o.delivery?.carrier ?? 'np') as Carrier]?.label}
+                    </td>
                     <td className="shop-dash__num">{uah(o.amount ?? 0)}</td>
                     <td>
-                      <span className={`op-badge op-badge--${o.status === 'processing' ? 'warn' : o.status === 'cancelled' ? 'bad' : o.status === 'completed' ? 'good' : 'muted'}`}>
+                      <span
+                        className={`op-badge op-badge--${o.status === 'processing' ? 'warn' : o.status === 'cancelled' ? 'bad' : o.status === 'completed' ? 'good' : 'muted'}`}
+                      >
                         {ORDER_STAGES.find((s) => s.value === o.status)?.label}
                       </span>
                     </td>
                     <td className="shop-dash__muted">
-                      {new Date(o.createdAt).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                      {new Date(o.createdAt).toLocaleString('uk-UA', {
+                        timeZone: 'Europe/Kyiv',
+                        day: 'numeric',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
                     </td>
                   </tr>
                 ))}
@@ -336,7 +513,8 @@ export async function Dashboard({ payload, searchParams }: Props) {
                 </div>
                 <i style={{ width: `${(c.sum / Math.max(1, channelList[0].sum)) * 100}%` }} />
                 <small>
-                  {c.n} {pluralUk(c.n, ['замовлення', 'замовлення', 'замовлень'])} · {revenue ? Math.round((c.sum / revenue) * 100) : 0}% виручки · сер. чек{' '}
+                  {c.n} {pluralUk(c.n, ['замовлення', 'замовлення', 'замовлень'])} ·{' '}
+                  {revenue ? Math.round((c.sum / revenue) * 100) : 0}% виручки · сер. чек{' '}
                   {uah(c.sum / c.n)}
                 </small>
               </li>

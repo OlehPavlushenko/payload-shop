@@ -5,6 +5,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { Payload } from 'payload'
 
+import { isStaff } from '@/access/roles'
+
 type HeaderReq = { headers: Headers; url?: string; nextUrl?: { origin: string } }
 
 /** The visitor's IP: the proxy's X-Forwarded-For (its last entry), else X-Real-IP, else «local». */
@@ -28,11 +30,10 @@ export function sameOrigin(req: HeaderReq): boolean {
   return !from || from === ownOrigin(req)
 }
 
-/** The signed-in admin for this request, or null. */
+/** The signed-in staff member (any admin role, access/roles) for this request, or null. */
 export async function requireAdmin(payload: Payload, req: { headers: Headers }) {
   const { user } = await payload.auth({ headers: req.headers }).catch(() => ({ user: null }))
-  const roles = (user as { roles?: string[] | null } | null)?.roles
-  return user && user.collection === 'users' && roles?.includes('admin') ? user : null
+  return user && user.collection === 'users' && isStaff(user) ? user : null
 }
 
 const hits = new Map<string, { ms: number; list: number[] }>()

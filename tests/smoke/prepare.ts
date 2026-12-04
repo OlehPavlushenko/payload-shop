@@ -1,11 +1,12 @@
 // Smoke tests, step 2 of the server start (run by tests/smoke/server.mjs with `payload run`, DATABASE_URL = the
 // copy in data/smoke): makes the copy safe and testable — managers' Telegram chats and e-mails emptied, automatic
-// fiscal receipts off, the shop open (no coming-soon page) — and creates the test admin (tests/smoke/env.ts).
+// fiscal receipts off, the shop open (no coming-soon page) — and creates the test admin, manager and content manager
+// (tests/smoke/env.ts).
 // Never runs against the dev DB: it refuses any DATABASE_URL outside data/smoke. Payload Local API, hooks skipped.
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { SMOKE_ADMIN } from './env'
+import { SMOKE_ADMIN, SMOKE_STAFF } from './env'
 
 if (!/data[\/]smoke[\/]/.test(process.env.DATABASE_URL ?? '')) {
   console.error(`prepare: refusing DATABASE_URL=${process.env.DATABASE_URL} (only the copy in data/smoke)`)
@@ -32,5 +33,15 @@ await payload.create({
   context,
   data: { ...SMOKE_ADMIN, name: 'Smoke test', roles: ['admin'], _verified: true } as never,
 })
+for (const [role, who] of Object.entries(SMOKE_STAFF)) {
+  await payload.delete({ collection: 'users', where: { email: { equals: who.email } }, overrideAccess: true, context })
+  await payload.create({
+    collection: 'users',
+    overrideAccess: true,
+    disableVerificationEmail: true,
+    context,
+    data: { ...who, name: `Smoke ${role}`, roles: [role], _verified: true } as never,
+  })
+}
 payload.logger.info(`smoke: copy prepared, admin ${SMOKE_ADMIN.email} created`)
 process.exit(0)

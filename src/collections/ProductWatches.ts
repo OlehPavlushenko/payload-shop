@@ -4,12 +4,12 @@
 // shown among the technical tables. Payload collection config.
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 
 export const ProductWatches: CollectionConfig = {
   slug: 'product-watches',
   labels: { singular: 'Підписка на товар', plural: 'Підписки на товари (Telegram)' },
-  access: { create: adminOnly, read: adminOnly, update: adminOnly, delete: adminOnly },
+  access: { create: allow('orders'), read: allow('orders'), update: allow('orders'), delete: allow('orders') },
   admin: {
     group: 'Службове',
     defaultColumns: ['product', 'kind', 'price', 'createdAt'],

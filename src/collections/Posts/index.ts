@@ -21,7 +21,7 @@ import {
 } from '@payloadcms/plugin-seo/fields'
 import { revalidatePath } from 'next/cache'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import type { Post } from '@/payload-types'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
@@ -52,10 +52,10 @@ export const Posts: CollectionConfig = {
     plural: 'Блог',
   },
   access: {
-    create: adminOnly,
-    delete: adminOnly,
+    create: allow('content'),
+    delete: allow('content'),
     read: adminOrPublishedStatus,
-    update: adminOnly,
+    update: allow('content'),
   },
   admin: {
     group: 'Контент',

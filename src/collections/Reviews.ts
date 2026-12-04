@@ -6,10 +6,9 @@
 // buyer photos (ReviewPhotos), public exactly while the review is published. The e-mail field is read by admins only.
 import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, Payload } from 'payload'
 
-import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
-import { isAdminUser } from '@/access/utilities'
+import { allowField, can } from '@/access/roles'
 
-const readApprovedOrAll: Access = ({ req: { user } }) => (isAdminUser(user) ? true : { status: { equals: 'approved' } })
+const readApprovedOrAll: Access = ({ req: { user } }) => (can(user, 'reviews') ? true : { status: { equals: 'approved' } })
 
 export async function recountRating(payload: Payload, productId: number) {
   const { docs } = await payload.find({
@@ -54,9 +53,9 @@ export const Reviews: CollectionConfig = {
   labels: { singular: 'Відгук', plural: 'Відгуки' },
   access: {
     read: readApprovedOrAll,
-    create: ({ req: { user } }) => isAdminUser(user),
-    update: ({ req: { user } }) => isAdminUser(user),
-    delete: ({ req: { user } }) => isAdminUser(user),
+    create: ({ req: { user } }) => can(user, 'reviews'),
+    update: ({ req: { user } }) => can(user, 'reviews'),
+    delete: ({ req: { user } }) => can(user, 'reviews'),
   },
   admin: {
     useAsTitle: 'name',
@@ -86,7 +85,7 @@ export const Reviews: CollectionConfig = {
         { name: 'rating', type: 'number', label: 'Оцінка (1–5)', required: true, min: 1, max: 5, admin: { width: '25%' } },
         { name: 'name', type: 'text', label: 'Ім’я', required: true, admin: { width: '35%' } },
         // Never public: approved reviews are readable by anyone, the buyer's e-mail only by admins
-        { name: 'email', type: 'text', label: 'Email (не показується)', access: { read: adminOnlyFieldAccess }, admin: { width: '40%' } },
+        { name: 'email', type: 'text', label: 'Email (не показується)', access: { read: allowField('orders') }, admin: { width: '40%' } },
       ],
     },
     { name: 'text', type: 'textarea', label: 'Відгук', required: true },

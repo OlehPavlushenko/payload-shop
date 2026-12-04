@@ -5,14 +5,14 @@
 // cache is dropped on save (revalidateGlobal).
 import type { GlobalConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
+import { allow } from '@/access/roles'
 
 import { revalidateGlobal } from './revalidateGlobal'
 
 export const Bundles: GlobalConfig = {
   slug: 'bundles',
   label: 'Набори-конструктори',
-  access: { read: () => true, update: adminOnly },
+  access: { read: () => true, update: allow('content') },
   admin: { description: '«Збери свій набір»: покупець сам складає набір, знижка росте з кількістю товарів. Сторінка — /bundle/<адреса>.' },
   fields: [
     {
