@@ -1,7 +1,7 @@
 // «Клієнти» in the admin (/admin/customers, a custom view): everyone who ordered, gathered from the orders by
 // phone — name, phone, email, city, how many orders and how much they bought (cancelled ones don't count), the
 // last order and the channel they first came from. Sorted by spend or by the last order; a search by name, phone
-// or email (one row with the tabs, like the orders list). On top four tiles: buyers, who came back (and the share),
+// or email (one row with the tabs, like the orders list); 25 a page (../Pager). On top four tiles: buyers, who came back (and the share),
 // the average order, the total. Each buyer with initials and «постійний» for repeat buyers; the name opens their
 // orders. Uses the Payload Local API, DefaultTemplate (the admin's frame), lib/attribution, lib/plural; styles
 // from ../OrdersList and ./index.scss.
@@ -10,6 +10,7 @@ import type { AdminViewServerProps } from 'payload'
 
 import { can } from '@/access/roles'
 import { NoAccess } from '@/components/admin/NoAccess'
+import { Pager } from '@/components/admin/Pager'
 import React from 'react'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
@@ -35,6 +36,8 @@ type Buyer = {
 
 const uah = (kop: number) => `${Math.round(kop / 100).toLocaleString('uk-UA')} ₴`
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
+
+const PER_PAGE = 25
 
 export async function Customers(props: AdminViewServerProps) {
   const { initPageResult, params, searchParams } = props
@@ -107,6 +110,9 @@ export async function Customers(props: AdminViewServerProps) {
       .join('')
       .toUpperCase()
   const sortLink = (s: string) => `/admin/customers?sort=${s}${q ? `&q=${encodeURIComponent(q)}` : ''}`
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE))
+  const page = Math.min(pages, Math.max(1, Number(one(searchParams?.page)) || 1))
+  const pageLink = (p: number) => `${sortLink(sort)}${p > 1 ? `&page=${p}` : ''}`
 
   return (
     <DefaultTemplate
@@ -185,7 +191,7 @@ export async function Customers(props: AdminViewServerProps) {
                 </tr>
               </thead>
               <tbody>
-                {list.slice(0, 200).map((b) => (
+                {list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((b) => (
                   <tr key={b.key}>
                     <td>
                       <span className="customers__who">
@@ -229,6 +235,7 @@ export async function Customers(props: AdminViewServerProps) {
             )}
           </div>
         </div>
+        {list.length > 0 && <Pager href={pageLink} page={page} perPage={PER_PAGE} total={list.length} />}
       </div>
     </DefaultTemplate>
   )

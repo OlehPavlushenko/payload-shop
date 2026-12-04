@@ -1,4 +1,5 @@
-// Payload config: SQLite, Lexical editor, collections and globals, admin in Ukrainian (English as fallback).
+// Payload config: SQLite, Lexical editor, collections and globals, admin in Ukrainian (English as fallback), the
+// nightly data clean-up job (lib/retention.server).
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { en } from '@payloadcms/translations/languages/en'
 import { uk } from '@payloadcms/translations/languages/uk'
@@ -141,6 +142,27 @@ export default buildConfig({
   //email: nodemailerAdapter(),
   endpoints: [],
   globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess],
+  // Nightly clean-up (lib/retention.server): carts, unfinished checkouts, chats, form submissions and daily product
+  // stats past their time. Scheduled at 03:30 server time, run by the in-process runner (a long-running Next server
+  // on the VPS); JOBS_OFF=1 turns the runner off (e.g. the smoke-test server). `pnpm prune` runs it by hand.
+  jobs: {
+    tasks: [
+      {
+        slug: 'pruneOldData',
+        label: 'Очищення старих даних',
+        retries: 1,
+        schedule: [{ cron: '30 3 * * *', queue: 'nightly' }],
+        handler: async ({ req }) => {
+          const { pruneOldData } = await import('@/lib/retention.server')
+          const removed = await pruneOldData(req.payload)
+          req.payload.logger.info(`[retention] ${JSON.stringify(removed)}`)
+          return { output: {} }
+        },
+      },
+    ],
+    autoRun: [{ cron: '*/15 * * * *', queue: 'nightly' }],
+    shouldAutoRun: () => process.env.JOBS_OFF !== '1',
+  },
   i18n: {
     fallbackLanguage: 'uk',
     supportedLanguages: { uk, en },

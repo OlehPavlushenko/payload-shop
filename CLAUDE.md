@@ -185,6 +185,9 @@ Read this first; it is the hand-off.
   use `can(user, job)` / `allow(job)` / `allowField(job)` for any new collection, global, endpoint or admin view
   (views that read with overrideAccess must check the role themselves and render components/admin/NoAccess).
   New menu links in ShopNavClient get a `job`. The old adminOnly / isAdmin / checkRole(['admin']) mean «owner only».
+- Data retention (2026-12-04): lib/retention.server, run nightly by the Payload job pruneOldData (payload.config
+  jobs, autoRun in the Next process; JOBS_OFF=1 off — the smoke server sets it) and by `pnpm prune`. New
+  collections that grow with traffic get a rule there. Admin lists use components/admin/Pager.
 - Smoke tests (2026-12-04): `pnpm test:smoke` (Playwright, tests/smoke, system Chrome; ~2.5 min) before every update —
   home, catalogue + filter, search, product, cart drawer, checkout with cash on delivery (desktop 1440 + phone 390),
   admin confirms the order, 404/sitemap/robots/blog. tests/smoke/server.mjs copies payload-shop.db to data/smoke

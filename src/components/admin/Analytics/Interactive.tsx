@@ -1,11 +1,13 @@
 // The interactive parts of «Аналітика» (client): the four KPI cards with sparklines and a delta against the period
 // before — a click picks which one the big chart shows — the big line chart by day (this period as an area + line,
 // the period before dashed, y gridlines, date labels, a hover crosshair with a tooltip), and the products table
-// sorted on the client by a click on a column title (no navigation, the page doesn't jump). Hand-written SVG, sized
+// sorted on the client by a click on a column title (no navigation, the page doesn't jump), 20 rows a page (../Pager). Hand-written SVG, sized
 // to its box with a ResizeObserver; colours from Payload's admin tokens (./index.scss). Data comes from ./index.
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+
+import { Pager } from '../Pager'
 
 export type KpiKind = 'uah' | 'count' | 'pct'
 export type Kpi = { key: string; label: string; kind: KpiKind; total: number; prevTotal: number | null; series: number[]; prev: number[] }
@@ -191,11 +193,16 @@ const COLS: Col[] = [
   { key: 'cb', label: 'Кошик → покупка', v: (r) => (r.cart ? pct(r.orders, r.cart) : -1), rate: [20, 50] },
 ]
 
+/** Products per page of the table (./Pager below it). */
+const TABLE_PAGE = 20
+
 export function ProductsTable({ rows, initial }: { rows: ProductRow[]; initial: string }) {
   const [sort, setSort] = useState(COLS.some((c) => c.key === initial) ? initial : 'views')
+  const [page, setPage] = useState(1)
   const max = useMemo(() => Object.fromEntries(COLS.map((c) => [c.key, Math.max(1, ...rows.map(c.v))])), [rows])
   const col = COLS.find((c) => c.key === sort)!
-  const list = useMemo(() => [...rows].sort((a, b) => col.v(b) - col.v(a)).slice(0, 100), [rows, col])
+  const sorted = useMemo(() => [...rows].sort((a, b) => col.v(b) - col.v(a)), [rows, col])
+  const list = sorted.slice((page - 1) * TABLE_PAGE, page * TABLE_PAGE)
 
   return (
     <div className="orders-list__scroll">
@@ -205,7 +212,12 @@ export function ProductsTable({ rows, initial }: { rows: ProductRow[]; initial: 
             <th>Товар</th>
             {COLS.map((c) => (
               <th aria-sort={c.key === sort ? 'descending' : 'none'} className={`is-num${c.key === sort ? ' is-on' : ''}`} key={c.key}>
-                <button onClick={() => setSort(c.key)} title="Упорядкувати за цією колонкою" type="button">
+                <button
+                  onClick={() => {
+                    setSort(c.key)
+                    setPage(1)
+                  }}
+                  title="Упорядкувати за цією колонкою" type="button">
                   {c.label}
                   <i aria-hidden>▼</i>
                 </button>
@@ -251,6 +263,7 @@ export function ProductsTable({ rows, initial }: { rows: ProductRow[]; initial: 
         </tbody>
       </table>
       {!rows.length && <p className="orders-list__empty">Даних за період ще немає.</p>}
+      {rows.length > TABLE_PAGE && <Pager onPage={setPage} page={page} perPage={TABLE_PAGE} total={rows.length} />}
     </div>
   )
 }

@@ -14,6 +14,7 @@ import { trackParcels } from '@/lib/checkout/novaposhta.server'
 import { CARRIERS, PAYMENTS, type Carrier, type PaymentType } from '@/lib/checkout/options'
 
 import { findTab, ORDER_TABS, orderWhere } from '@/collections/Orders/listQuery'
+import { Pager } from '@/components/admin/Pager'
 
 import { OrdersTable, type Row } from './OrdersTable'
 import './index.scss'
@@ -127,23 +128,7 @@ export async function OrdersList(props: ListViewServerProps) {
         rows={rows}
       />
 
-      <footer className="orders-list__pages">
-        <span>
-          {result.totalDocs ? `${(page - 1) * PER_PAGE + 1}–${(page - 1) * PER_PAGE + rows.length} з ${result.totalDocs}` : 'Замовлень немає'}
-        </span>
-        <span>
-          {result.hasPrevPage && (
-            <a className="op-btn op-btn--ghost" href={link({ page: page - 1 })}>
-              ← Назад
-            </a>
-          )}
-          {result.hasNextPage && (
-            <a className="op-btn" href={link({ page: page + 1 })}>
-              Далі →
-            </a>
-          )}
-        </span>
-      </footer>
+      <Pager empty="Замовлень немає" href={(p) => link({ page: p })} page={page} perPage={PER_PAGE} total={result.totalDocs} />
     </div>
   )
 }

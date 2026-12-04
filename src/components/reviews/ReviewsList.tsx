@@ -1,12 +1,13 @@
 // The published reviews on the product page (client part of ./ProductReviews): «Фото покупців» — a strip of every
 // photo buyers attached (tap → a large view with arrows), a «З фото» chip that keeps only reviews with photos, and
-// the reviews themselves: name, «Підтверджена покупка», date, stars, text, photos, the shop's reply. Uses Stars and
+// the reviews themselves, 5 at a time («Показати ще»): name, «Підтверджена покупка», date, stars, text, photos, the shop's reply. Uses Stars and
 // lucide icons; the large view is a native <dialog>.
 'use client'
 
 import { BadgeCheck, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import React, { useRef, useState } from 'react'
 
+import { pluralUk } from '@/lib/plural'
 import { cn } from '@/utilities/cn'
 
 import { Stars } from './Stars'
@@ -22,11 +23,17 @@ export type ReviewItem = {
   photos: { url: string; alt: string }[]
 }
 
+const PAGE = 5
+
 export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
   const [onlyPhotos, setOnlyPhotos] = useState(false)
   const all = reviews.flatMap((r) => r.photos.map((p) => ({ ...p, by: r.name })))
   const withPhotos = reviews.filter((r) => r.photos.length).length
-  const shown = onlyPhotos ? reviews.filter((r) => r.photos.length) : reviews
+  const matching = onlyPhotos ? reviews.filter((r) => r.photos.length) : reviews
+  // Reviews come in batches of PAGE: «Показати ще 5 відгуків (залишилось N)»; the «З фото» chip starts over
+  const [count, setCount] = useState(PAGE)
+  const shown = matching.slice(0, count)
+  const left = matching.length - shown.length
   const dialog = useRef<HTMLDialogElement>(null)
   const [at, setAt] = useState(0)
   const open = (url: string) => {
@@ -47,7 +54,10 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
                 'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors',
                 onlyPhotos ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
               )}
-              onClick={() => setOnlyPhotos(!onlyPhotos)}
+              onClick={() => {
+                setOnlyPhotos(!onlyPhotos)
+                setCount(PAGE)
+              }}
               type="button"
             >
               З фото
@@ -103,6 +113,15 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
           </li>
         ))}
       </ul>
+      {left > 0 && (
+        <button
+          className="mx-auto rounded-full border border-border px-6 py-3 font-semibold text-heading transition-colors hover:border-heading"
+          onClick={() => setCount((c) => c + PAGE)}
+          type="button"
+        >
+          Показати ще {Math.min(PAGE, left)} {pluralUk(Math.min(PAGE, left), ['відгук', 'відгуки', 'відгуків'])} (залишилось {left})
+        </button>
+      )}
 
       <dialog
         aria-label="Фото покупця"

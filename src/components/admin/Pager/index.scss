@@ -1,0 +1,54 @@
+// Page switcher of the admin lists (./index.tsx): count on the left, page buttons on the right; Payload's admin
+// colour variables, so light and dark themes both work.
+.admin-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  font-size: 13px;
+  color: var(--theme-elevation-600);
+
+  &__pages {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__btn {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 8px;
+    background: var(--theme-elevation-0);
+    color: var(--theme-text);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--theme-elevation-400);
+    }
+
+    &.is-on {
+      border-color: var(--theme-text);
+      background: var(--theme-text);
+      color: var(--theme-elevation-0);
+      cursor: default;
+    }
+
+    &.is-off {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+
+  &__gap {
+    padding: 0 4px;
+  }
+}

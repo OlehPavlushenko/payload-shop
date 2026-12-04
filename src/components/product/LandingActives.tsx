@@ -1,6 +1,7 @@
 // «Що всередині» ingredient cards of the product landing (the theme's .bh-actives): numbered cards («01»)
 // with the name and its text (several paragraphs → a dotted list), cut at six lines with «Читати далі»
-// per card; the first 6 cards (3 on phones), the rest behind «Показати всі компоненти (N)» / «Згорнути».
+// per card; the first 6 cards (3 on phones), then «Показати ще 6 (залишилось N)» (3 on phones) opens one more
+// batch per press, «Згорнути» at the end folds back to the start.
 // «Читати далі» is shown for texts long enough to be cut and only hidden (space kept) after mount when
 // the text fits, so nothing jumps. Client component (state, measuring); uses lib cn only.
 'use client'
@@ -84,37 +85,53 @@ function ActiveCard({ active, n }: { active: Active; n: number }) {
 }
 
 export function LandingActives({ actives }: { actives: Active[] }) {
-  const [all, setAll] = useState(false)
-  const hasMore = actives.length > FIRST
-  const hasMorePhone = actives.length > FIRST_PHONE
+  // How many extra batches are open: desktop shows FIRST more per press, phones FIRST_PHONE more
+  const [more, setMore] = useState(0)
+  const top = useRef<HTMLDivElement>(null)
+  const n = actives.length
+  const deskShown = FIRST * (more + 1)
+  const phoneShown = FIRST_PHONE * (more + 1)
+  const deskLeft = Math.max(0, n - deskShown)
+  const phoneLeft = Math.max(0, n - phoneShown)
+  const label = (left: number, step: number) =>
+    left > 0 ? `Показати ще ${Math.min(step, left)} (залишилось ${left})` : more > 0 ? 'Згорнути' : null
+  const desk = label(deskLeft, FIRST)
+  const phone = label(phoneLeft, FIRST_PHONE)
+
+  const press = () => {
+    const left = window.matchMedia('(max-width: 767px)').matches ? phoneLeft : deskLeft
+    if (left > 0) return setMore((m) => m + 1)
+    setMore(0)
+    // Folded back: bring the section's start into view if it went above the screen
+    const el = top.current
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
+  }
 
   return (
-    <div className="flex flex-col">
+    <div className="flex scroll-mt-24 flex-col" ref={top}>
       <div className="flex flex-wrap gap-4">
         {actives.map((a, i) => (
           <div
-            className={cn(
-              'contents',
-              !all && i >= FIRST && 'hidden',
-              !all && i >= FIRST_PHONE && i < FIRST && 'max-md:hidden',
-            )}
+            className={cn('contents', i >= deskShown && 'md:hidden', i >= phoneShown && 'max-md:hidden')}
             key={a.id ?? i}
           >
             <ActiveCard active={a} n={i + 1} />
           </div>
         ))}
       </div>
-      {hasMorePhone && (
+      {(desk || phone) && (
         <button
-          aria-expanded={all}
+          aria-expanded={deskLeft === 0}
           className={cn(
             'mx-auto mt-4 rounded-full border border-border px-6 py-3 font-semibold text-heading outline-none transition-colors hover:border-heading focus-visible:ring-[3px] focus-visible:ring-ring/50',
-            !hasMore && 'md:hidden',
+            !desk && 'md:hidden',
+            !phone && 'max-md:hidden',
           )}
-          onClick={() => setAll((v) => !v)}
+          onClick={press}
           type="button"
         >
-          {all ? 'Згорнути' : `Показати всі компоненти (${actives.length})`}
+          <span className="max-md:hidden">{desk}</span>
+          <span className="md:hidden">{phone}</span>
         </button>
       )}
     </div>

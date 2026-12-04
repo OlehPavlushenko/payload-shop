@@ -22,6 +22,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
    revenue, no buyers' data) is open to all three — narrow it if a client asks. Fixed on the way: any signed-in
    user (a buyer too) could write redirects. Smoke test tests/smoke/roles.spec.ts. Later, if asked: per-person
    ticks (Horoshop-style) instead of three fixed roles.
+3b. [x] Data retention and admin pages (2026-12-04): a nightly job (payload.config jobs «pruneOldData», 03:30;
+   `pnpm prune` by hand; JOBS_OFF=1 turns the runner off) deletes guest / bought carts after 30 days, unfinished
+   checkouts after 90, chats and form submissions after a year, daily product stats after 13 months
+   (lib/retention.server). Orders, reviews, subscribers, customers are kept. Admin lists page by 25 with a shared
+   components/admin/Pager (Замовлення, Покупці, Незавершені), the analytics products table by 20.
 4. [ ] «Look of 2026–27» pass (after lint, so the agents don't edit the same files), shown to the user as screenshots:
    - [x] Real videos instead of photo collages; the «Відео» block gets a wide 16:9 format (2026-12-04).
    - [x] Sections don't run into each other: the FAQ on a band with a «Консультант на зв'язку» card (2026-12-04).
@@ -52,6 +57,8 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      breadcrumbs start with a house icon (components/HomeCrumb); --section-gap 56px on phones; brand pages like
      categories (header description, the story on white, «Про бренд» SEO text); the catalogue loads 24 at a time,
      phones show 12 of each batch until «Показати ще» (catalog/PhoneBatch).
+     Product page: «Що всередині» opens 6 more per press (3 on phones), reviews 5 at a time.
+   - [ ] Mobile search: a separate pass on its usability and look (the user, 2026-12-04).
    - [ ] Editorial headings: larger display size and one accent word in a serif italic (needs a Cyrillic serif,
      e.g. Playfair Display / Cormorant) — show as a variant first, it changes the brand feel.
    - [x] Motion (2026-12-04): the card photo grows into the product page photo (React <ViewTransition> built into

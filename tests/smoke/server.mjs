@@ -42,6 +42,7 @@ const env = {
   NODE_OPTIONS: '--no-deprecation --max-old-space-size=8000',
   SMOKE_BUILD: '1',
   OUTBOUND_OFF: '1',
+  JOBS_OFF: '1',
   DATABASE_URL: 'file:./data/smoke/smoke.db',
   NEXT_PUBLIC_SERVER_URL: URL,
   PAYLOAD_PUBLIC_SERVER_URL: URL,

@@ -7,12 +7,13 @@
 // (RecoveryActions: the call window — QR to dial, messengers, a ready message, the call's result — the link
 // for the buyer, «Опрацьовано»). Below: «Повернуто магазином» — orders the shop
 // brought back in 30 days (after a call, by the link, cash on delivery instead of the card). Uses the Payload
-// Local API, DefaultTemplate, lib/attribution, lib/checkout (drafts.server, placeOrder.server); styles in ./index.scss.
+// Local API, DefaultTemplate, ../Pager (25 a page), lib/attribution, lib/checkout (drafts.server, placeOrder.server); styles in ./index.scss.
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 
 import { can } from '@/access/roles'
 import { NoAccess } from '@/components/admin/NoAccess'
+import { Pager } from '@/components/admin/Pager'
 import React from 'react'
 
 import { OUTCOMES } from '@/collections/CheckoutDrafts'
@@ -77,6 +78,8 @@ const ago = (s: string) => {
 /** The moment `ms` before this request, as an ISO string for a where clause. */
 const isoAgo = (ms: number) => new Date(Date.now() - ms).toISOString()
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
+
+const PER_PAGE = 25
 
 export async function Recovery(props: AdminViewServerProps) {
   const { initPageResult, params, searchParams } = props
@@ -165,7 +168,12 @@ export async function Recovery(props: AdminViewServerProps) {
   ].sort((a, b) => Number(b.reason === 'callback') - Number(a.reason === 'callback') || b.at.localeCompare(a.at))
 
   const tab = TABS.find((t) => t.key === one(searchParams?.tab)) ?? TABS[0]
-  const shown = entries.filter(tab.test)
+  const inTab = entries.filter(tab.test)
+  const pages = Math.max(1, Math.ceil(inTab.length / PER_PAGE))
+  const page = Math.min(pages, Math.max(1, Number(one(searchParams?.page)) || 1))
+  const shown = inTab.slice((page - 1) * PER_PAGE, page * PER_PAGE)
+  const pageLink = (p: number) =>
+    `/admin/recovery?${new URLSearchParams({ ...(tab.key !== 'open' ? { tab: tab.key } : {}), ...(p > 1 ? { page: String(p) } : {}) })}`
   const back = recovered.docs.filter((o) => o.status !== 'cancelled')
   const backSum = back.reduce((s, o) => s + (o.amount ?? 0), 0)
 
@@ -257,6 +265,7 @@ export async function Recovery(props: AdminViewServerProps) {
             {!shown.length && <p className="orders-list__empty">Тут порожньо — усіх опрацьовано.</p>}
           </div>
         </div>
+        {inTab.length > 0 && <Pager href={pageLink} page={page} perPage={PER_PAGE} total={inTab.length} />}
 
         <section className="orders-list__card recovery__back">
           <header>

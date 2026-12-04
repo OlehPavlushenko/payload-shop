@@ -18,7 +18,7 @@ export async function ProductReviews({ productId, title }: { productId: number; 
     collection: 'reviews',
     where: { and: [{ product: { equals: productId } }, { status: { equals: 'approved' } }] },
     sort: '-createdAt',
-    limit: 50,
+    limit: 200,
     depth: 1,
     overrideAccess: true,
     select: { name: true, rating: true, text: true, reply: true, verified: true, createdAt: true, photos: true },
