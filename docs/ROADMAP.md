@@ -25,7 +25,14 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 4. [ ] «Look of 2026–27» pass (after lint, so the agents don't edit the same files), shown to the user as screenshots:
    - [x] Real videos instead of photo collages; the «Відео» block gets a wide 16:9 format (2026-12-04).
    - [x] Sections don't run into each other: the FAQ on a band with a «Консультант на зв'язку» card (2026-12-04).
-   - [ ] Section rhythm / colour blocking: alternate plain and tinted bands down the home page, one accent band.
+   - [~] Section rhythm (2026-12-04): full-width beige bands under «Фаворити» and brands were tried and turned down
+     («стало хуже»: zebra of tints, product photos muddy on beige, extra gaps). Kept: «Фон секції» on more blocks,
+     green «Кошик». A design review proposed instead (to show the user before doing): no new tints — favourites stay
+     white; quiz + set builder side by side in one row; categories as a bento of photo tiles; blog 1 big + 3 list;
+     larger headings with an eyebrow; trust strip and brands with hairlines instead of fills; FAQ as an inset card;
+     hero text without the white card. Rule: one full-width colour band (newsletter), ≤3 inset surfaces.
+   - [ ] Quick view: fill the empty middle — short description (2–3 lines), feature chips (Веган, Без цукру…),
+     3 key specs, stock + delivery line, quantity next to «У кошик».
    - [ ] Bento grid for «Що вам потрібно сьогодні?» or «Фаворити»: one big tile + small ones, mixing a product,
      a review with a photo and a video (instead of rows of equal cards).
    - [ ] Editorial headings: larger display size and one accent word in a serif italic (needs a Cyrillic serif,
