@@ -1,22 +1,13 @@
 // Site footer: newsletter band, then the shop's logo (Header global), description and social links,
 // up to three link columns and contacts (Footer global); bottom bar with copyright, the offer and privacy links,
 // payment methods and «Нагору» (the storefront is always light, no theme selector). On the checkout only the bottom
-// bar stays (./HideOnCheckout). Uses cached globals and lucide icons.
-import {
-  Clock,
-  Facebook,
-  Instagram,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Music2,
-  Phone,
-  Send,
-  Youtube,
-} from 'lucide-react'
+// bar stays (./HideOnCheckout). Social links show the networks' own logos (simple-icons, CC0) in the text colour, filled
+// with the network's colour on hover. Uses cached globals, lucide icons and simple-icons.
+import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
+import { siFacebook, siInstagram, siTelegram, siTiktok, siViber, siYoutube, type SimpleIcon } from 'simple-icons'
 
 import { CookieSettingsLink } from '@/components/CookieBanner'
 import { CMSLink } from '@/components/Link'
@@ -31,14 +22,14 @@ import { PaymentIcons } from './PaymentIcons'
 
 const { COMPANY_NAME, SITE_NAME } = process.env
 
-const socialIcons = {
-  facebook: Facebook,
-  instagram: Instagram,
-  telegram: Send,
-  tiktok: Music2,
-  viber: MessageCircle,
-  youtube: Youtube,
-} as const
+const socialIcons: Record<'facebook' | 'instagram' | 'telegram' | 'tiktok' | 'viber' | 'youtube', SimpleIcon> = {
+  facebook: siFacebook,
+  instagram: siInstagram,
+  telegram: siTelegram,
+  tiktok: siTiktok,
+  viber: siViber,
+  youtube: siYoutube,
+}
 
 const socialNames: Record<keyof typeof socialIcons, string> = {
   facebook: 'Facebook',
@@ -87,19 +78,22 @@ export async function Footer() {
                 <p className="mt-4 max-w-sm text-sm leading-relaxed">{footer.about}</p>
               )}
               {footer.socials && footer.socials.length > 0 && (
-                <ul className="mt-5 flex gap-2">
+                <ul className="mt-5 flex flex-wrap gap-2">
                   {footer.socials.map((s) => {
-                    const Icon = socialIcons[s.platform]
+                    const icon = socialIcons[s.platform]
                     return (
                       <li key={s.id ?? s.platform}>
                         <a
                           aria-label={socialNames[s.platform]}
-                          className="flex size-10 items-center justify-center rounded-full border text-heading transition-colors hover:border-primary hover:text-primary"
+                          className="flex size-10 items-center justify-center rounded-full border text-heading transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white"
                           href={s.url}
                           rel="noopener noreferrer"
+                          style={{ '--brand': `#${icon.hex}` } as React.CSSProperties}
                           target="_blank"
                         >
-                          <Icon className="size-4" />
+                          <svg aria-hidden className="size-[18px] fill-current" viewBox="0 0 24 24">
+                            <path d={icon.path} />
+                          </svg>
                         </a>
                       </li>
                     )

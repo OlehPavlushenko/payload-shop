@@ -8,7 +8,7 @@
 // - swatch colours of the demo variant options (the shaker), matched to its photos; one shaker combination out
 //   of stock and one removed (scripts/lib/demo-variant-edges);
 // - the before / after block, products inside blog articles, the mega menu's promo tiles and the gift cards link
-//   in the footer (scripts/lib/demo-content);
+//   in the footer (scripts/lib/demo-content); all six social links in the footer (scripts/lib/demo-socials);
 // - demo discounts (scripts/lib/demo-discounts): automatic −10% on Green Max, 2+1 on toothpastes, free shipping from
 //   2000 ₴, a gift shaker from 1500 ₴, and the code KRASA15;
 // - «Відео (Reels)» on the home page: short clips recorded from product photos (scripts/lib/demo-videos);
@@ -18,6 +18,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { seedArticleProducts, seedBeforeAfter, seedFooterGiftCards, seedMegaMenu } from './lib/demo-content'
+import { seedDemoSocials } from './lib/demo-socials'
 import { seedReviewPhotos } from './lib/demo-review-photos'
 import { seedVariantEdges } from './lib/demo-variant-edges'
 import { applyDemoStock } from './lib/demo-stock'
@@ -297,6 +298,7 @@ payload.logger.info(`demo before/after: ${await seedBeforeAfter(payload, ctx)}`)
 payload.logger.info(`demo products in articles: ${await seedArticleProducts(payload, ctx)}`)
 payload.logger.info(`demo mega menu: ${await seedMegaMenu(payload, ctx)}`)
 payload.logger.info(`footer gift cards link: ${await seedFooterGiftCards(payload, ctx)}`)
+payload.logger.info(await seedDemoSocials(payload, ctx))
 
 // Variant edge cases on the shaker: one combination out of stock, one that doesn't exist
 payload.logger.info(await seedVariantEdges(payload))
