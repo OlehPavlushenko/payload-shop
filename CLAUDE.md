@@ -206,6 +206,8 @@ Read this first; it is the hand-off.
   "index … already exists"; requests then wait on the lock. Fix: stop the server, drop that table if its data is
   re-importable (or add the column + index by hand), restart, re-run the import.
 - Scripts run with `PAYLOAD_PUSH=false`; only the dev server syncs the schema.
+- No apostrophes in CSS comments in globals.css: Tailwind's parser then silently drops the rule that follows
+  (seen 2026-12-04 with «product's»). Check the served CSS when a new rule doesn't apply.
 
 ## How to work with this user
 
