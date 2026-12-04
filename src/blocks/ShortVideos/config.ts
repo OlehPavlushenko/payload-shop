@@ -1,7 +1,8 @@
-// «Відео» block config: short vertical videos like Instagram Reels / TikTok in a row on the home page, each one
-// with the product it shows (mini card with the price and «У кошик»); a tap opens a full-screen viewer. A video
-// (MP4 / WebM, 9:16) or only a poster photo (shown with a slow zoom). Admin labels in Ukrainian; rendered by
-// ./Component.tsx (server) and ./Component.client.tsx.
+// «Відео» block config: a row of videos on the home page, each one with the product it shows (mini card with the
+// price and «У кошик»); a tap opens a full-screen viewer. Two formats: «Вертикальні» — short 9:16 clips like
+// Instagram Reels / TikTok, text over the video; «Широкі» — ordinary 16:9 films (brand videos, YouTube-like), the
+// title and product on a light card under the video. A video (MP4 / WebM) or only a poster photo (slow zoom).
+// Admin labels in Ukrainian; rendered by ./Component.tsx (server) and ./Component.client.tsx.
 import type { Block } from 'payload'
 
 export const ShortVideos: Block = {
@@ -17,13 +18,24 @@ export const ShortVideos: Block = {
       ],
     },
     {
+      name: 'format',
+      type: 'select',
+      label: 'Формат відео',
+      defaultValue: 'vertical',
+      options: [
+        { label: 'Вертикальні 9:16 (Reels, TikTok)', value: 'vertical' },
+        { label: 'Широкі 16:9 (звичайні відео, YouTube)', value: 'wide' },
+      ],
+      admin: { description: 'Під який формат знято ваші відео: картки підлаштуються під нього, нічого не обрізається.' },
+    },
+    {
       name: 'items',
       type: 'array',
       label: 'Відео',
       labels: { singular: 'Відео', plural: 'Відео' },
       minRows: 1,
       maxRows: 16,
-      admin: { description: 'Вертикальні відео 9:16 (MP4 / WebM, до 60 с, бажано до 5 МБ). Без відео — показується обкладинка з повільним наближенням.' },
+      admin: { description: 'MP4 / WebM у форматі, обраному вище (бажано до 60 с і до 10 МБ). Без відео — показується обкладинка з повільним наближенням.' },
       fields: [
         {
           type: 'row',

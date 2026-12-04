@@ -11,7 +11,7 @@ import { ShortVideosClient, type ShortVideo } from './Component.client'
 
 const asMedia = (m: unknown) => (m && typeof m === 'object' && (m as Media).url ? (m as Media) : null)
 
-export const ShortVideosBlock: React.FC<Props> = async ({ heading, text, items }) => {
+export const ShortVideosBlock: React.FC<Props> = async ({ heading, text, items, format }) => {
   if (!items?.length) return null
   const ids = [...new Set(items.map((i) => (typeof i.product === 'object' ? i.product?.id : i.product)).filter((x): x is number => !!x))]
   const payload = await getPayload({ config: configPromise })
@@ -60,7 +60,7 @@ export const ShortVideosBlock: React.FC<Props> = async ({ heading, text, items }
 
   return (
     <section className="container">
-      <ShortVideosClient heading={heading} text={text} videos={videos} />
+      <ShortVideosClient format={format === 'wide' ? 'wide' : 'vertical'} heading={heading} text={text} videos={videos} />
     </section>
   )
 }

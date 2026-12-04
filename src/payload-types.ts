@@ -1027,7 +1027,11 @@ export interface ShortVideosBlock {
   heading?: string | null;
   text?: string | null;
   /**
-   * Вертикальні відео 9:16 (MP4 / WebM, до 60 с, бажано до 5 МБ). Без відео — показується обкладинка з повільним наближенням.
+   * Під який формат знято ваші відео: картки підлаштуються під нього, нічого не обрізається.
+   */
+  format?: ('vertical' | 'wide') | null;
+  /**
+   * MP4 / WebM у форматі, обраному вище (бажано до 60 с і до 10 МБ). Без відео — показується обкладинка з повільним наближенням.
    */
   items?:
     | {
@@ -3706,6 +3710,7 @@ export interface StoriesBlockSelect<T extends boolean = true> {
 export interface ShortVideosBlockSelect<T extends boolean = true> {
   heading?: T;
   text?: T;
+  format?: T;
   items?:
     | T
     | {
