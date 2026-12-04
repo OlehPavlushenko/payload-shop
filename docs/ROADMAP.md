@@ -59,6 +59,7 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      phones show 12 of each batch until «Показати ще» (catalog/PhoneBatch).
      Product page: «Що всередині» opens 6 more per press (3 on phones), reviews 5 at a time.
    - [ ] Mobile search: a separate pass on its usability and look (the user, 2026-12-04).
+   - [ ] Mobile menu: a design pass (the plain «Меню» heading and the account list look unfinished; the user, 2026-12-04) — together with mobile search.
    - [ ] Editorial headings: larger display size and one accent word in a serif italic (needs a Cyrillic serif,
      e.g. Playfair Display / Cormorant) — show as a variant first, it changes the brand feel.
    - [x] Motion (2026-12-04): the card photo grows into the product page photo (React <ViewTransition> built into
