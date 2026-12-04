@@ -4,10 +4,10 @@
 // out) → «Новинка» (the product's tick or added within the shop's «Новинка» days; needs isNew / createdAt) →
 // «Залишилось N» (5 or fewer), plus the automatic discount's chip («−10%», «2+1»; usePromoBadge) as the only second
 // one; sold out: the photo dimmed and «Немає в наявності» under the price. Title 14–15 px medium, price semibold.
-// Quick add: a white round «+» with a dark icon — on desktops it appears on hover / focus, on phones it is always
+// Quick add: a green round «+» with a white icon — on desktops it appears on hover / focus, on phones it is always
 // there (32 px); a dark «У кошик» / «Обрати варіант» label beside it on desktop hover; with variants it opens the
 // quick view to pick one, or the product page («Вітрина: варіанти товарів» in the shop settings); a simple product
-// in the cart turns it into a white «− У кошику: N +» pill (always shown); a product with variants just added
+// in the cart turns it into a green «− У кошику: N +» pill (always shown); a product with variants just added
 // elsewhere shows ✓ for 3 seconds, and while any of its variants is in the cart the button stays shown with ✓ and a
 // count badge and reads «У кошику: N — обрати ще». Top-right: the wishlist heart and, on desktop hover, the
 // eye for «Швидкий перегляд» (./QuickView, loaded when first opened). Without variants «+» adds to the cart right
@@ -115,7 +115,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
     variantsInCart > 0 ? (
       <span
         aria-hidden
-        className="absolute -top-1.5 -right-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-card px-1 text-[10px] font-bold text-heading tabular-nums shadow ring-2 ring-heading"
+        className="absolute -top-1.5 -right-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-card px-1 text-[10px] font-bold text-heading tabular-nums shadow ring-2 ring-primary-hover"
       >
         {variantsInCart}
       </span>
@@ -247,10 +247,10 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
             )
           ) : line?.id ? (
             // In the cart: a stepper growing to the left from the same corner (nothing else moves)
-            <div className="absolute right-2.5 bottom-2.5 flex h-8 items-center gap-0.5 rounded-full bg-card px-0.5 text-heading shadow-[0_2px_10px_rgb(0_0_0/0.14)] md:right-3 md:bottom-3 md:h-9">
+            <div className="absolute right-2.5 bottom-2.5 flex h-8 items-center gap-0.5 rounded-full bg-primary px-0.5 text-primary-foreground shadow-[0_2px_10px_rgb(0_0_0/0.14)] md:right-3 md:bottom-3 md:h-9">
               <button
                 aria-label={`Зменшити: ${product.title}`}
-                className="grid size-7 place-items-center rounded-full transition-colors hover:bg-muted disabled:opacity-60 md:size-8"
+                className="grid size-7 place-items-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-60 md:size-8"
                 disabled={isLoading}
                 onClick={() => ((line.quantity ?? 0) <= 1 ? removeItem(line.id!) : decrementItem(line.id!))}
                 type="button"
@@ -263,7 +263,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
               </span>
               <button
                 aria-label={`Збільшити: ${product.title}`}
-                className="grid size-7 place-items-center rounded-full transition-colors hover:bg-muted disabled:opacity-60 md:size-8"
+                className="grid size-7 place-items-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-60 md:size-8"
                 disabled={isLoading || (line.quantity ?? 0) >= (product.inventory ?? 0)}
                 onClick={() => incrementItem(line.id!)}
                 type="button"
@@ -348,11 +348,11 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
 // The round quick-add button: white with a dark icon (32 px on phones, 36 px from md)
 const ROUND =
   'group/add absolute right-2.5 bottom-2.5 flex size-8 items-center justify-center rounded-full shadow-[0_2px_10px_rgb(0_0_0/0.14)] transition-[opacity,translate,background-color,color] duration-200 md:right-3 md:bottom-3 md:size-9'
-// Idle: white; on desktops (a mouse) hidden until the card is hovered or the button focused, always shown on phones
+// Idle: the site's green (like «Кошик» and «Оформити замовлення»; red is for discounts); on desktops (a mouse) hidden until the card is hovered or the button focused, always shown on phones
 const REVEAL =
-  'bg-card text-heading hover:bg-heading hover:text-background [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:translate-y-0! focus-visible:opacity-100!'
-// In the cart (variants): dark, always shown
-const IN_CART = 'bg-heading text-background hover:bg-primary'
+  'bg-primary text-primary-foreground hover:bg-primary-hover [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:translate-y-0! focus-visible:opacity-100!'
+// In the cart (variants): dark green, always shown
+const IN_CART = 'bg-primary-hover text-primary-foreground hover:bg-primary'
 const ICON = 'size-4 md:size-[18px]'
 
 // A small dark label left of the round button, on desktop hover / keyboard focus
