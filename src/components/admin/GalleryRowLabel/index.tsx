@@ -12,23 +12,20 @@ type Ref = number | Media | null | undefined
 
 /** The media doc of a row field: populated already, or fetched by id. */
 function useMedia(ref: Ref) {
-  const [media, setMedia] = useState<Media | null>(typeof ref === 'object' ? ref : null)
+  // The last file fetched by id; a populated row needs no fetch
+  const [fetched, setFetched] = useState<Media | null>(null)
   useEffect(() => {
-    if (typeof ref === 'object') {
-      setMedia(ref)
-      return
-    }
     if (typeof ref !== 'number') return
     let live = true
     fetch(`/api/media/${ref}?depth=0`, { credentials: 'include' })
       .then((r) => r.json())
-      .then((m: Media) => live && setMedia(m))
+      .then((m: Media) => live && setFetched(m))
       .catch(() => {})
     return () => {
       live = false
     }
   }, [ref])
-  return media
+  return typeof ref === 'object' ? ref : fetched
 }
 
 export const GalleryRowLabel: React.FC = () => {

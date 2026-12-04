@@ -71,13 +71,15 @@ const ago = (s: string) => {
   const h = Math.floor((Date.now() - new Date(s).getTime()) / 3600_000)
   return h < 1 ? 'менше години' : h < 48 ? `${h} год` : `${Math.floor(h / 24)} дн`
 }
+/** The moment `ms` before this request, as an ISO string for a where clause. */
+const isoAgo = (ms: number) => new Date(Date.now() - ms).toISOString()
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
 
 export async function Recovery({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
   const payload = req.payload
-  const since = new Date(Date.now() - 30 * 86400_000).toISOString()
-  const halfHourAgo = new Date(Date.now() - 30 * 60_000).toISOString()
+  const since = isoAgo(30 * 86400_000)
+  const halfHourAgo = isoAgo(30 * 60_000)
 
   const [drafts, failed, recovered] = await Promise.all([
     payload.find({

@@ -6,7 +6,8 @@
 //   the period before, and revenue by day (bars; the period before as a faint line);
 // - the latest orders, best sellers, payment types and cities, and channels (where buyers came from, lib/attribution).
 // Cancelled orders don't count. While the shop is closed («Доступ до магазину») a banner on top links to the setting.
-// Uses the Payload Local API and lib/checkout/options; styles in ./index.scss.
+// Uses the Payload Local API, lib/checkout/options and next/link; styles in ./index.scss.
+import Link from 'next/link'
 import type { Payload } from 'payload'
 import React from 'react'
 
@@ -175,11 +176,11 @@ export async function Dashboard({ payload, searchParams }: Props) {
       </header>
 
       {closed && (
-        <a className="shop-dash__closed" href="/admin/globals/store-access">
+        <Link className="shop-dash__closed" href="/admin/globals/store-access">
           <b>Магазин закритий для покупців</b>
           <span>Вони бачать сторінку «Скоро відкриття». Ви бачите сайт як адміністратор.</span>
           <em>Відкрити магазин →</em>
-        </a>
+        </Link>
       )}
 
       <SetupChecklist payload={payload} />
@@ -268,7 +269,7 @@ export async function Dashboard({ payload, searchParams }: Props) {
       <div className="shop-dash__row">
         <section className="shop-dash__card shop-dash__recent">
           <h2>
-            Останні замовлення <a href="/admin/collections/orders">усі →</a>
+            Останні замовлення <Link href="/admin/collections/orders">усі →</Link>
           </h2>
           {recent.docs.length ? (
             <table>

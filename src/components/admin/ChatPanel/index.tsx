@@ -23,10 +23,14 @@ export const ChatPanel: React.FC = () => {
   const [busy, setBusy] = useState(false)
   const list = useRef<HTMLDivElement>(null)
 
-  const load = useCallback(async () => {
-    if (!id) return
-    const r = await fetch(`/api/chat-threads/${id}?depth=0`, { credentials: 'include' })
-    if (r.ok) setT(await r.json())
+  // The thread is stored when the answer arrives (a callback, so an effect may start the load)
+  const load = useCallback((): Promise<void> => {
+    if (!id) return Promise.resolve()
+    return fetch(`/api/chat-threads/${id}?depth=0`, { credentials: 'include' })
+      .then((r) => (r.ok ? (r.json() as Promise<Thread>) : null))
+      .then((thread) => {
+        if (thread) setT(thread)
+      })
   }, [id])
 
   const act = useCallback(

@@ -30,6 +30,14 @@ const PERIODS = [
   { key: '90', label: '90 днів', days: 90 },
 ]
 const DAY = 86400_000
+/** The last `n` days up to today (Kyiv dates) and the `n` days before them, as of this request. */
+const periodDays = (n: number) => {
+  const now = Date.now()
+  return {
+    days: Array.from({ length: n }, (_, i) => kyivDay(new Date(now - (n - 1 - i) * DAY))),
+    prevDays: Array.from({ length: n }, (_, i) => kyivDay(new Date(now - (2 * n - 1 - i) * DAY))),
+  }
+}
 
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
 const pct = (a: number, b: number) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0)
@@ -46,9 +54,7 @@ export async function Analytics({ initPageResult, params, searchParams }: AdminV
   const sort = one(searchParams?.sort) ?? 'views'
 
   // This period's days (Kyiv) and the same number of days before it
-  const now = Date.now()
-  const days = Array.from({ length: period.days }, (_, i) => kyivDay(new Date(now - (period.days - 1 - i) * DAY)))
-  const prevDays = Array.from({ length: period.days }, (_, i) => kyivDay(new Date(now - (2 * period.days - 1 - i) * DAY)))
+  const { days, prevDays } = periodDays(period.days)
   const fromDay = days[0]
   const prevFromDay = prevDays[0]
   const prevFromIso = new Date(`${prevFromDay}T00:00:00+02:00`).toISOString()

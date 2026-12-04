@@ -18,8 +18,10 @@ const ids = (v: unknown): number[] =>
 function useTitles(collection: 'categories' | 'products', list: number[]) {
   const [titles, setTitles] = useState<string[]>([])
   const key = list.join(',')
+  // Nothing chosen: no names (adjusted while rendering, not in an effect)
+  if (!key && titles.length) setTitles([])
   useEffect(() => {
-    if (!key) return setTitles([])
+    if (!key) return
     const q = key.split(',').map((id, i) => `where[id][in][${i}]=${id}`).join('&')
     fetch(`/api/${collection}?${q}&depth=0&limit=20&select[title]=true`, { credentials: 'include' })
       .then((r) => r.json())

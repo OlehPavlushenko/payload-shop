@@ -25,6 +25,7 @@ const METHODS = [
   { value: 'cash', label: 'Готівкою' },
   { value: 'other', label: 'Інше' },
 ]
+const NOTHING_PICKED = 'Оберіть, що повертаємо.'
 const uah = (kop?: number | null) => `${((kop ?? 0) / 100).toLocaleString('uk-UA', { maximumFractionDigits: 2 })} ₴`
 
 export function RefundDialog({
@@ -36,7 +37,7 @@ export function RefundDialog({
   order: Order
   onDone: () => void
 }) {
-  const lines = (order.lines ?? []) as OrderLine[]
+  const lines = useMemo(() => (order.lines ?? []) as OrderLine[], [order.lines])
   // What is left to refund on each line
   const left = useMemo(() => {
     const done = new Map<number, number>()
@@ -66,13 +67,14 @@ export function RefundDialog({
     return (await r.json().catch(() => ({}))) as { ok?: boolean; message?: string; plan?: Plan }
   }
 
+  // Nothing picked: no sums, a hint instead (adjusted while rendering, not in an effect)
+  if (!picked.length && (plan !== null || planError !== NOTHING_PICKED)) {
+    setPlan(null)
+    setPlanError(NOTHING_PICKED)
+  }
   // The sums from the server whenever the choice changes
   useEffect(() => {
-    if (!picked.length) {
-      setPlan(null)
-      setPlanError('Оберіть, що повертаємо.')
-      return
-    }
+    if (!picked.length) return
     let live = true
     const t = setTimeout(async () => {
       const d = await call('refundPlan', { lines: picked })

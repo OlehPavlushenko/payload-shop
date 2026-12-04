@@ -44,7 +44,9 @@ export async function POST(req: NextRequest): Promise<Response> {
   const origin = originOf(req)
   if (!sameOrigin(req)) return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
 
-  const body = (await req.json().catch(() => null)) as Record<string, any> | null
+  // The order fields placeOrder reads, plus the honeypot, the request key and the unfinished checkout's key
+  type Body = Parameters<typeof placeOrder>[1] & { company?: unknown; key?: unknown; draftKey?: unknown }
+  const body = (await req.json().catch(() => null)) as Body | null
   if (!body) return Response.json({ ok: false, message: 'Порожній запит' }, { status: 400 })
   if (body.company) return Response.json({ ok: false, message: 'Перевірте дані форми' }, { status: 400 })
   const key = typeof body.key === 'string' && /^[\w-]{8,64}$/.test(body.key) ? body.key : null

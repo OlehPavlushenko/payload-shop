@@ -15,17 +15,17 @@ export function useOrderManage(id: string | number | undefined) {
   const [busy, setBusy] = useState('')
   const [price, setPrice] = useState<string>('')
 
-  const refresh = useCallback(async () => {
-    if (!id) return
-    try {
-      const r = await fetch(`/api/orders/${id}/manage`, { credentials: 'include' })
-      const d = await r.json()
-      if (!d.ok) throw new Error(d.message)
-      setData(d)
-      setError('')
-    } catch (e) {
-      setError((e as Error).message || 'Не вдалося завантажити')
-    }
+  // The state is set when the answer arrives (callbacks, so the effect below may start the load)
+  const refresh = useCallback((): Promise<void> => {
+    if (!id) return Promise.resolve()
+    return fetch(`/api/orders/${id}/manage`, { credentials: 'include' })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d.ok) throw new Error(d.message)
+        setData(d)
+        setError('')
+      })
+      .catch((e: Error) => setError(e.message || 'Не вдалося завантажити'))
   }, [id])
 
   useEffect(() => {

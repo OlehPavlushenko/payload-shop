@@ -47,9 +47,11 @@ export const CheckPanel: React.FC = () => {
       .catch(() => setWarnings([]))
   }, [id, lastUpdateTime])
 
+  // Under 2 letters there is nothing to look for: the old matches go (adjusted while rendering, not in an effect)
+  if (q.trim().length < 2 && found.length) setFound([])
   useEffect(() => {
     const term = q.trim()
-    if (term.length < 2) return setFound([])
+    if (term.length < 2) return
     const t = setTimeout(() => {
       fetch(`/api/products?where[title][like]=${encodeURIComponent(term)}&limit=8&depth=0&select[title]=true&select[priceInUAH]=true&select[enableVariants]=true`, { credentials: 'include' })
         .then((r) => r.json())

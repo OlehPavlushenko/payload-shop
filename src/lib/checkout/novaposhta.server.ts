@@ -34,9 +34,9 @@ export async function readSender(payload: Payload): Promise<Sender> {
 /** The API key's own sender: counterparty, contact person, phone (kept an hour). */
 export function account() {
   return keep('account', 3600_000, async () => {
-    const [c] = await np('Counterparty', 'getCounterparties', { CounterpartyProperty: 'Sender', Page: '1' })
+    const [c] = await np<{ Ref: string; Description?: string }>('Counterparty', 'getCounterparties', { CounterpartyProperty: 'Sender', Page: '1' })
     if (!c) throw new Error('У кабінеті Нової Пошти немає відправника')
-    const [p] = await np('Counterparty', 'getCounterpartyContactPersons', { Ref: c.Ref, Page: '1' })
+    const [p] = await np<{ Ref: string; Phones?: string; Description?: string }>('Counterparty', 'getCounterpartyContactPersons', { Ref: c.Ref, Page: '1' })
     return { ref: c.Ref as string, contact: p?.Ref as string, phone: p?.Phones as string, name: (p?.Description || c.Description) as string }
   })
 }
@@ -64,7 +64,7 @@ export async function quote(payload: Payload, order: Order, parcel: Parcel) {
   const problem = check(order, sender)
   if (problem) throw new Error(problem)
   const sum = amountUAH(order)
-  const [p] = await np('InternetDocument', 'getDocumentPrice', {
+  const [p] = await np<{ Cost?: number | string; CostRedelivery?: number | string }>('InternetDocument', 'getDocumentPrice', {
     CitySender: sender.cityRef,
     CityRecipient: order.delivery!.cityRef,
     Weight: String(Math.max(0.1, parcel.weight)),
@@ -87,7 +87,7 @@ export async function createWaybill(payload: Payload, order: Order, parcel: Parc
   const tel = digits(order.contact?.phone ?? '')
   if (!first || !rest.length) throw new Error('Потрібні ім’я та прізвище отримувача')
   if (tel.length !== 12) throw new Error('Потрібен телефон отримувача')
-  const [person] = await np('Counterparty', 'save', {
+  const [person] = await np<{ Ref: string; ContactPerson?: { data?: { Ref: string }[] } }>('Counterparty', 'save', {
     CounterpartyType: 'PrivatePerson',
     CounterpartyProperty: 'Recipient',
     // The form asks «Ім’я та прізвище» (Олена Коваленко)
@@ -101,7 +101,7 @@ export async function createWaybill(payload: Payload, order: Order, parcel: Parc
   const sum = amountUAH(order)
   const lines = (order.lines ?? []) as Line[]
   const description = lines.map((l) => l.title).join(', ').slice(0, 100) || 'Товари'
-  const [doc] = await np('InternetDocument', 'save', {
+  const [doc] = await np<{ IntDocNumber: string | number; Ref: string; CostOnSite?: number | string; EstimatedDeliveryDate?: string }>('InternetDocument', 'save', {
     PayerType: order.delivery?.free ? 'Sender' : 'Recipient',
     PaymentMethod: order.delivery?.free ? 'NonCash' : 'Cash',
     DateTime: today(),
@@ -165,7 +165,7 @@ export async function trackParcels(list: { ttn: string; phone?: string | null }[
     return true
   })
   if (!todo.length || !process.env.NOVA_POSHTA_API_KEY) return out
-  const data = await np('TrackingDocument', 'getStatusDocuments', {
+  const data = await np<{ Number: string; Status?: string; StatusCode?: string | number; DateReturnCargo?: string; WarehouseRecipient?: string }>('TrackingDocument', 'getStatusDocuments', {
     Documents: todo.slice(0, 100).map(({ ttn, phone }) => ({ DocumentNumber: ttn, Phone: digits(phone ?? '') })),
   }).catch(() => [])
   for (const d of data) {

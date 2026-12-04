@@ -14,9 +14,11 @@ type Place = { id: string; name: string; hint?: string }
 function Search({ label, url, onPick, placeholder }: { label: string; url: (q: string) => string | null; onPick: (p: Place) => void; placeholder: string }) {
   const [q, setQ] = useState('')
   const [list, setList] = useState<Place[]>([])
+  // Too short to ask: the old matches go (adjusted while rendering, not in an effect)
+  if (!url(q.trim()) && list.length) setList([])
   useEffect(() => {
     const target = url(q.trim())
-    if (!target) return setList([])
+    if (!target) return
     const t = setTimeout(async () => {
       try {
         const r = await fetch(target)

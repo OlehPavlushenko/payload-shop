@@ -29,8 +29,9 @@ function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T>
 }
 
 // ── Nova Poshta ──
-type NpAnswer = { success: boolean; data: any[]; errors?: string[] }
-export async function np(modelName: string, calledMethod: string, methodProperties: object, tries = 4): Promise<any[]> {
+type NpAnswer<T> = { success: boolean; data: T[]; errors?: string[] }
+/** A Nova Poshta API call; T is the shape of the rows this method answers with. */
+export async function np<T = Record<string, unknown>>(modelName: string, calledMethod: string, methodProperties: object, tries = 4): Promise<T[]> {
   const apiKey = process.env.NOVA_POSHTA_API_KEY
   if (!apiKey) throw new Error('NOVA_POSHTA_API_KEY is not set')
   const r = await fetch('https://api.novaposhta.ua/v2.0/json/', {
@@ -39,37 +40,40 @@ export async function np(modelName: string, calledMethod: string, methodProperti
     body: JSON.stringify({ apiKey, modelName, calledMethod, methodProperties }),
     cache: 'no-store',
   })
-  const d = (await r.json()) as NpAnswer
+  const d = (await r.json()) as NpAnswer<T>
   if (d.success) return d.data
   const msg = d.errors?.join(', ') || 'Nova Poshta error'
   if (tries > 1 && /many requests/i.test(msg)) {
     await wait(1200 * (5 - tries))
-    return np(modelName, calledMethod, methodProperties, tries - 1)
+    return np<T>(modelName, calledMethod, methodProperties, tries - 1)
   }
   throw new Error(msg)
 }
 
+type NpSettlements = { Addresses?: { Warehouses: number; DeliveryCity: string; Present: string }[] }
+type NpWarehouse = { Ref: string; Description: string; Number: string | number; CategoryOfWarehouse?: string; TypeOfWarehouse?: string }
+
 async function npCities(q: string): Promise<Place[]> {
   const data = await cached(`np:c:${norm(q)}`, 12 * HOUR, () =>
-    np('Address', 'searchSettlements', { CityName: q, Limit: '20', Page: '1' }),
+    np<NpSettlements>('Address', 'searchSettlements', { CityName: q, Limit: '20', Page: '1' }),
   )
   return (data[0]?.Addresses ?? [])
-    .filter((a: any) => a.Warehouses > 0)
-    .map((a: any) => ({ id: a.DeliveryCity, name: a.Present }))
+    .filter((a) => a.Warehouses > 0)
+    .map((a) => ({ id: a.DeliveryCity, name: a.Present }))
 }
 
 // Postomat and branch types in Nova Poshta's directory (TypeOfWarehouseRef)
 const NP_POSTOMAT = 'f9316480-5f2d-425d-bc2c-ac7cd29decf0'
-const npPostomat = (w: any) => w.CategoryOfWarehouse === 'Postomat' || w.TypeOfWarehouse === NP_POSTOMAT || /поштомат/i.test(w.Description)
-const npRows = (rows: any[], type: string) =>
+const npPostomat = (w: NpWarehouse) => w.CategoryOfWarehouse === 'Postomat' || w.TypeOfWarehouse === NP_POSTOMAT || /поштомат/i.test(w.Description)
+const npRows = (rows: NpWarehouse[], type: string) =>
   rows.filter((w) => (type === 'postomat' ? npPostomat(w) : !npPostomat(w))).map((w) => ({ id: w.Ref, name: w.Description }))
 
 // Every branch of the city, page by page (Kyiv has thousands of branches and postomats: ~10 s the first time)
 const npCity = (city: string) =>
   cached(`np:w:${city}`, 6 * HOUR, async () => {
-    const rows: any[] = []
+    const rows: NpWarehouse[] = []
     for (let page = 1; page <= 30; page++) {
-      const part = await np('Address', 'getWarehouses', { CityRef: city, Limit: '500', Page: String(page) })
+      const part = await np<NpWarehouse>('Address', 'getWarehouses', { CityRef: city, Limit: '500', Page: String(page) })
       rows.push(...part)
       if (part.length < 500) break
       await wait(350)
@@ -95,7 +99,7 @@ async function npPoints(city: string, type: string, q: string): Promise<Place[]>
   // Not loaded yet: start the full load in the background and answer from Nova Poshta's own search now
   void npCity(city).then(() => npLoaded.add(city), () => {})
   const rows = await cached(`np:q:${city}:${type}:${norm(text)}`, HOUR, () =>
-    np('Address', 'getWarehouses', {
+    np<NpWarehouse>('Address', 'getWarehouses', {
       CityRef: city,
       Limit: '60',
       Page: '1',
@@ -107,10 +111,11 @@ async function npPoints(city: string, type: string, q: string): Promise<Place[]>
 }
 
 // ── Meest: one public list of every branch ──
+type MeestBranch = { br_id: string | number; city_id: string; city: { ua: string }; num_showcase: string; type_public?: { ua?: string } }
 const meest = () =>
   cached('meest', 12 * HOUR, async () => {
     const r = await fetch('https://publicapi.meest.com/branches', { cache: 'no-store' })
-    const d = (await r.json()) as { result?: any[] }
+    const d = (await r.json()) as { result?: MeestBranch[] }
     return (d.result ?? []).filter((b) => !/вантаж/i.test(b.type_public?.ua || ''))
   })
 
@@ -134,7 +139,7 @@ async function meestCities(q: string): Promise<Place[]> {
 }
 
 async function meestPoints(city: string, type: string, q: string): Promise<Place[]> {
-  const locker = (b: any) => /поштомат/i.test(b.type_public?.ua || '')
+  const locker = (b: MeestBranch) => /поштомат/i.test(b.type_public?.ua || '')
   return (await meest())
     .filter((b) => b.city_id === city)
     .filter((b) => (type === 'postomat' ? locker(b) : !locker(b)))
@@ -144,13 +149,15 @@ async function meestPoints(city: string, type: string, q: string): Promise<Place
 }
 
 // ── Delivery (delivery-auto.com) ──
-const da = (p: string) =>
+type DaCity = { id: string | number; name: string; IsWarehouse: boolean }
+type DaWarehouse = { id: string | number; name: string; address: string }
+const da = <T,>(p: string): Promise<T[]> =>
   fetch(`https://www.delivery-auto.com/api/v4/Public/${p}`, { cache: 'no-store' })
     .then((r) => r.json())
-    .then((d: { data?: any[] }) => d.data ?? [])
+    .then((d: { data?: T[] }) => d.data ?? [])
 
 async function daCities(q: string): Promise<Place[]> {
-  const all = await cached('da:cities', 24 * HOUR, () => da('GetAreasList?culture=uk-UA&fl_all=true'))
+  const all = await cached('da:cities', 24 * HOUR, () => da<DaCity>('GetAreasList?culture=uk-UA&fl_all=true'))
   return all
     .filter((c) => c.IsWarehouse && match(c.name, q))
     .sort((a, b) => a.name.length - b.name.length)
@@ -160,7 +167,7 @@ async function daCities(q: string): Promise<Place[]> {
 
 async function daPoints(city: string, q: string): Promise<Place[]> {
   const all = await cached(`da:w:${city}`, 6 * HOUR, () =>
-    da(`GetWarehousesList?CityId=${encodeURIComponent(city)}&culture=uk-UA`),
+    da<DaWarehouse>(`GetWarehousesList?CityId=${encodeURIComponent(city)}&culture=uk-UA`),
   )
   return all.map((w) => ({ id: String(w.id), name: `${w.name}, ${w.address}` })).filter((w) => match(w.name, q))
 }
