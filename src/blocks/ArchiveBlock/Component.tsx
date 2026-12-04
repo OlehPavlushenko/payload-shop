@@ -1,3 +1,5 @@
+// Archive block (template): an intro rich text and a grid of products — the newest of the chosen categories
+// (Payload Local API) or the hand-picked ones — through components/CollectionArchive.
 import type { Product, ArchiveBlock as ArchiveBlockProps } from '@/payload-types'
 
 import configPromise from '@payload-config'

@@ -1,3 +1,5 @@
+// Code block, browser part: the code highlighted by prism-react-renderer (vsDark) with line numbers and a copy
+// button (./CopyButton).
 'use client'
 import { Highlight, themes } from 'prism-react-renderer'
 import React from 'react'

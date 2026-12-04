@@ -2,7 +2,6 @@
 // peeking), a 2/4-column grid, or a banner (a tall photo with heading, text and a button beside a 2×2 grid,
 // on a soft green band). Cards are components/ProductCard. Uses the Payload Local API and ../shared.
 import configPromise from '@payload-config'
-import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import React from 'react'

@@ -1,3 +1,4 @@
+// Code block (rich text inside posts): the code and its language, rendered by ./Component.client.
 import React from 'react'
 
 import { Code } from './Component.client'

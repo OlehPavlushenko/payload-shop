@@ -1,3 +1,4 @@
+// US states for the form-builder «Штат» field (./index): names with their two-letter codes.
 export const stateOptions = [
   { label: 'Alabama', value: 'AL' },
   { label: 'Alaska', value: 'AK' },

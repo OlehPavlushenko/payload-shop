@@ -1,3 +1,5 @@
+// Form-builder «Штат» field (US states, kept from the template): a label and the ui/select dropdown (react-hook-form
+// Controller), «обов’язкове» shown under it when empty.
 import type { StateField } from '@payloadcms/plugin-form-builder/types'
 import type { Control, FieldErrorsImpl, FieldValues } from 'react-hook-form'
 
@@ -18,11 +20,9 @@ import { stateOptions } from './options'
 
 export const State: React.FC<
   StateField & {
-    control: Control<FieldValues, any>
+    control: Control<FieldValues>
     errors: Partial<
-      FieldErrorsImpl<{
-        [x: string]: any
-      }>
+      FieldErrorsImpl<FieldValues>
     >
   }
 > = ({ name, control, errors, label, required, width }) => {

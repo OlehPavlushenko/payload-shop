@@ -241,8 +241,9 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                   },
                   filterOptions: ({ data }) => {
                     if (data?.enableVariants && data?.variantTypes?.length) {
-                      const variantTypeIDs = data.variantTypes.map((item: any) => {
-                        if (typeof item === 'object' && item?.id) {
+                      // Each row is a variant type: populated (an object with its id) or the id itself
+                      const variantTypeIDs = data.variantTypes.map((item: unknown) => {
+                        if (item && typeof item === 'object' && 'id' in item && item.id) {
                           return item.id
                         }
                         return item

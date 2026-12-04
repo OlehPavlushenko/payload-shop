@@ -1,3 +1,5 @@
+// Countries for the form-builder «Країна» field: English names with ISO codes (./index shows them in Ukrainian
+// through Intl.DisplayNames).
 export const countryOptions = [
   {
     label: 'Afghanistan',

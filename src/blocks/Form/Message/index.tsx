@@ -1,3 +1,4 @@
+// Form-builder «Повідомлення» field: a piece of rich text between the fields (components/RichText), full width.
 import { RichText } from '@/components/RichText'
 import React from 'react'
 

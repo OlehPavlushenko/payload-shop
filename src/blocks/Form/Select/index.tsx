@@ -1,3 +1,5 @@
+// Form-builder «Вибір» field: a label and the ui/select dropdown with the field's options (react-hook-form
+// Controller), «обов’язкове» shown under it when empty.
 import type { SelectField } from '@payloadcms/plugin-form-builder/types'
 import type { Control, FieldErrorsImpl, FieldValues } from 'react-hook-form'
 
@@ -17,11 +19,9 @@ import { Width } from '../Width'
 
 export const Select: React.FC<
   SelectField & {
-    control: Control<FieldValues, any>
+    control: Control<FieldValues>
     errors: Partial<
-      FieldErrorsImpl<{
-        [x: string]: any
-      }>
+      FieldErrorsImpl<FieldValues>
     >
   }
 > = ({ name, control, errors, label, options, required, width }) => {

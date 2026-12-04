@@ -1,3 +1,5 @@
+// Content block (template): rich text columns on a 12-column grid (full, half, one / two thirds), each with an
+// optional link. Uses components/RichText and components/Link (CMSLink).
 import { cn } from '@/utilities/cn'
 import React from 'react'
 import { RichText } from '@/components/RichText'

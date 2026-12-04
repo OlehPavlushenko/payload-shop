@@ -1,3 +1,5 @@
+// Call-to-action block (template): rich text on a card with its links as buttons beside it. Uses components/RichText
+// and components/Link (CMSLink).
 import React from 'react'
 
 import type { CallToActionBlock as CTABlockProps } from '@/payload-types'

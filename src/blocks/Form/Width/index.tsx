@@ -1,3 +1,4 @@
+// A form field's wrapper: limits its width to the percentage set in the form builder.
 import * as React from 'react'
 
 export const Width: React.FC<{

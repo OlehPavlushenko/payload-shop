@@ -1,3 +1,5 @@
+// Carousel block (template), browser part: product tiles (components/Grid/tile) scrolling by themselves in a loop
+// (embla AutoScroll; pauses under the mouse), each a link to its product.
 'use client'
 import type { Media, Product } from '@/payload-types'
 

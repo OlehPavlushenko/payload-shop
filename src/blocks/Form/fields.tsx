@@ -1,3 +1,5 @@
+// The form-builder field types mapped to their components (checkbox, country, email, message, number, select,
+// state, text, textarea), used by ../Component to render a form.
 import { Checkbox } from './Checkbox'
 import { Country } from './Country'
 import { Email } from './Email'

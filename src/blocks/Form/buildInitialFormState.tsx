@@ -1,3 +1,5 @@
+// The default values of a form-builder form for react-hook-form: each field's default (checkboxes keep theirs,
+// other fields start empty).
 import type { FormFieldBlock } from '@payloadcms/plugin-form-builder/types'
 
 export const buildInitialFormState = (fields: FormFieldBlock[]) => {

@@ -1,8 +1,10 @@
 // Tailwind config loaded by globals.css (@config): content paths, dark mode by data-theme, theme
 // extensions, typography and a few custom utilities.
-const plugin = require('tailwindcss/plugin')
+import typography from '@tailwindcss/typography'
+import plugin from 'tailwindcss/plugin'
+
 /** @type {import('tailwindcss').Config} */
-export default {
+const config = {
   content: [
     './pages/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',
@@ -161,7 +163,7 @@ export default {
     hoverOnlyWhenSupported: true,
   },
   plugins: [
-    require('@tailwindcss/typography'),
+    typography,
     plugin(({ matchUtilities, theme }) => {
       matchUtilities(
         {
@@ -178,3 +180,5 @@ export default {
     }),
   ],
 }
+
+export default config

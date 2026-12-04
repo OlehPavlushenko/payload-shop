@@ -1,3 +1,5 @@
+// Three-item grid block (template): one big product tile and two smaller ones beside it (components/Grid/tile),
+// each a link to the product with its title and price.
 import type { Media, Product, ThreeItemGridBlock as ThreeItemGridBlockProps } from '@/payload-types'
 
 import { GridTileImage } from '@/components/Grid/tile'

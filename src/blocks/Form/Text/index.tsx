@@ -15,9 +15,7 @@ import { capitaliseFirstLetter } from '@/utilities/capitaliseFirstLetter'
 export const Text: React.FC<
   TextField & {
     errors: Partial<
-      FieldErrorsImpl<{
-        [x: string]: any
-      }>
+      FieldErrorsImpl<FieldValues>
     >
     register: UseFormRegister<FieldValues>
   }

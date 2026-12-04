@@ -1,21 +1,14 @@
-// @ts-nocheck
+// Deep merge of plain objects (used by fields/link and fields/linkGroup to apply overrides): nested objects are
+// merged key by key, anything else (arrays included) is replaced by the source's value. Plain TypeScript.
 
-/**
- * Simple object check.
- * @param item
- * @returns {boolean}
- */
-export function isObject(item: unknown): boolean {
-  return item && typeof item === 'object' && !Array.isArray(item)
+/** Whether the value is a plain object (not null, not an array). */
+export function isObject(item: unknown): item is Record<string, unknown> {
+  return !!item && typeof item === 'object' && !Array.isArray(item)
 }
 
-/**
- * Deep merge two objects.
- * @param target
- * @param ...sources
- */
+/** `target` with `source` merged into it (a new object; the inputs are not changed). */
 export function deepMerge<T, R>(target: T, source: R): T {
-  const output = { ...target }
+  const output: Record<string, unknown> = { ...(target as object) }
   if (isObject(target) && isObject(source)) {
     Object.keys(source).forEach((key) => {
       if (isObject(source[key])) {
@@ -30,5 +23,5 @@ export function deepMerge<T, R>(target: T, source: R): T {
     })
   }
 
-  return output
+  return output as T
 }

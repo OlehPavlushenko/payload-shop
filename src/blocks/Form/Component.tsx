@@ -1,10 +1,10 @@
 // Form block: renders a form-builder form, posts the submission, shows confirmation or redirects (react-hook-form, RichText).
 'use client'
-import type { Form as FormType } from '@payloadcms/plugin-form-builder/types'
+import type { FormFieldBlock, Form as FormType } from '@payloadcms/plugin-form-builder/types'
 
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useState } from 'react'
-import { useForm, FormProvider } from 'react-hook-form'
+import { useForm, FormProvider, type FieldErrors, type FieldValues, type UseFormReturn } from 'react-hook-form'
 import { RichText } from '@/components/RichText'
 import { Button } from '@/components/ui/button'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
@@ -15,6 +15,9 @@ import { getClientSideURL } from '@/utilities/getURL'
 import { DefaultDocumentIDType } from 'payload'
 
 export type Value = unknown
+
+/** What every field component gets (each reads only its own part): the field's settings, the form, react-hook-form. */
+type FieldProps = FormFieldBlock & UseFormReturn<FieldValues> & { form: FormType; errors: FieldErrors<FieldValues> }
 
 export interface Property {
   [key: string]: Value
@@ -144,8 +147,9 @@ export const FormBlock: React.FC<
                 {formFromProps &&
                   formFromProps.fields &&
                   formFromProps.fields?.map((field, index) => {
-                    const Field: React.FC<any> | undefined =
-                      fields?.[field.blockType as keyof typeof fields]
+                    const Field = fields?.[field.blockType as keyof typeof fields] as
+                      | React.FC<FieldProps>
+                      | undefined
 
                     if (Field) {
                       return (

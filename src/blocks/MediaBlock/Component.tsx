@@ -1,3 +1,5 @@
+// Media block (in pages and posts): an uploaded photo or video (components/Media) or a static image, optionally in
+// the container, with its caption as rich text under it.
 import type { StaticImageData } from 'next/image'
 
 import { cn } from '@/utilities/cn'

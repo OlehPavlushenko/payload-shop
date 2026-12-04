@@ -1,3 +1,5 @@
+// Banner block (rich text inside posts): a rounded box with rich text, tinted by its style (info, error, success,
+// warning). Uses components/RichText.
 import type { BannerBlock as BannerBlockProps } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import React from 'react'
