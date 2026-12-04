@@ -1,7 +1,10 @@
-// The catalogue's compact page header (/shop, /catalog/<slug>, /brands/<slug>, search): breadcrumbs, the h1 (26 px
-// on phones, 32 px on desktops) with the product count beside it, the category's short description (two lines, muted)
-// and its sub-section chips — on the page background, no band, so the filters and the first products come right
-// under it (like Shopify Dawn / Glossier listings). Server component; uses blocks/shared Breadcrumbs and Paragraphs.
+// The catalogue's page header (/shop, /catalog/<slug>, /brands/<slug>, search) on a soft beige band, so it reads
+// apart from the filters and products under it: breadcrumbs, the h1, the category's short description (two lines,
+// muted) and its sub-sections as round photos with a name under each (like stories — not pills, so they don't
+// blend with the filter chips below); the current one ringed in green. A sub-section without a photo gets its
+// initial. Phones: the row scrolls sideways. Server component; uses blocks/shared Breadcrumbs and Paragraphs,
+// next/image.
+import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
@@ -13,45 +16,69 @@ type Props = {
   heading: string
   crumbs: Crumb[]
   text?: string | null
-  chips?: { label: string; url: string; current?: boolean }[] | null
+  chips?: { label: string; url: string; current?: boolean; image?: string | null }[] | null
 }
 
 export function CatalogHeader({ heading, crumbs, text, chips }: Props) {
   return (
-    <header className="container grid gap-1.5 pt-5 pb-2 md:gap-2 md:pt-8 md:pb-6">
-      <Breadcrumbs items={[...crumbs, { label: heading }]} />
-      <h1 className="text-[26px] leading-tight text-heading md:mt-1 md:text-[32px]">{heading}</h1>
-      {text && (
-        <Paragraphs
-          className="line-clamp-2 max-w-[720px] text-[15px] leading-6 text-muted-foreground"
-          text={text}
-        />
-      )}
-      {!!chips?.length && (
-        <nav
-          aria-label="Розділи"
-          className="-mx-[clamp(1rem,4vw,3rem)] mt-2 overflow-x-auto px-[clamp(1rem,4vw,3rem)] [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
-        >
-          <ul className="flex gap-2 py-1 lg:flex-wrap">
-            {chips.map((c) => (
-              <li className="shrink-0" key={c.url}>
-                <Link
-                  aria-current={c.current ? 'page' : undefined}
-                  className={cn(
-                    'inline-flex h-9 items-center rounded-full border px-4 text-sm whitespace-nowrap transition-colors',
-                    c.current
-                      ? 'border-heading bg-heading font-medium text-background'
-                      : 'border-border bg-card text-heading hover:border-heading',
-                  )}
-                  href={c.url}
-                >
-                  {c.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+    <header className="bg-secondary">
+      <div className="container grid gap-1.5 pt-5 pb-6 md:gap-2 md:pt-8 md:pb-9">
+        <Breadcrumbs items={[...crumbs, { label: heading }]} />
+        <h1 className="sec-title md:mt-1">{heading}</h1>
+        {text && (
+          <Paragraphs
+            className="line-clamp-2 max-w-[720px] text-[15px] leading-6 text-muted-foreground"
+            text={text}
+          />
+        )}
+        {!!chips?.length && (
+          <nav
+            aria-label="Розділи"
+            className="-mx-[clamp(1rem,4vw,3rem)] mt-3 overflow-x-auto px-[clamp(1rem,4vw,3rem)] [scrollbar-width:none] md:mt-5 lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+          >
+            <ul className="flex gap-3 py-1 md:gap-5 lg:flex-wrap">
+              {chips.map((c) => (
+                <li className="shrink-0" key={c.url}>
+                  <Link
+                    aria-current={c.current ? 'page' : undefined}
+                    className="group flex w-[86px] flex-col items-center gap-2 text-center md:w-[96px]"
+                    href={c.url}
+                  >
+                    <span
+                      className={cn(
+                        'relative grid size-16 place-items-center overflow-hidden rounded-full bg-card ring-offset-2 ring-offset-secondary transition-shadow md:size-20',
+                        c.current ? 'ring-2 ring-primary' : 'group-hover:ring-2 group-hover:ring-heading/25',
+                      )}
+                    >
+                      {c.image ? (
+                        <Image
+                          alt=""
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.06]"
+                          fill
+                          sizes="80px"
+                          src={c.image}
+                        />
+                      ) : (
+                        <span aria-hidden className="text-xl font-semibold text-heading">
+                          {c.label.slice(0, 1)}
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className={cn(
+                        'line-clamp-2 text-[12px] leading-tight md:text-sm',
+                        c.current ? 'font-semibold text-heading' : 'text-foreground group-hover:text-heading',
+                      )}
+                    >
+                      {c.label}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
     </header>
   )
 }

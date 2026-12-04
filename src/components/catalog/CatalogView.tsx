@@ -14,6 +14,7 @@
 //   «Читати далі», and «Варто знати» on a green band — the category's own questions with the shared FAQ before /
 //   after them (FAQPage JSON-LD); a shop with no shared blocks yet shows the theme's questions on plain pages.
 // Uses the Payload Local API (published products only), blocks/RenderBlocks and components/layout/search.
+import { menuThumbs } from '@/lib/menuThumbs.server'
 import configPromise from '@payload-config'
 import Link from 'next/link'
 import { getPayload, type Where } from 'payload'
@@ -32,17 +33,27 @@ import { ProductCard } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
 import { getCategoryTree } from '@/lib/categoryTree'
 import { brandLogos } from '@/lib/brandLogos.server'
-import { optionsWorthFiltering, productsWithOptions, variantFacets, variantTypesOf } from '@/lib/variantFacets.server'
+import {
+  optionsWorthFiltering,
+  productsWithOptions,
+  variantFacets,
+  variantTypesOf,
+} from '@/lib/variantFacets.server'
 import { resolveFilterConfig } from '@/lib/filterConfig'
 import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
 import { activeFilterCount, filtersWhere, readFilters, saleProductIds } from '@/lib/productFilters'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { Category } from '@/payload-types'
-import { FALLBACK_FAQ, mergeFaq, sharedForCategory, type TextPiece } from '@/lib/sharedContent.server'
+import {
+  FALLBACK_FAQ,
+  mergeFaq,
+  sharedForCategory,
+  type TextPiece,
+} from '@/lib/sharedContent.server'
 
 const PER_PAGE = 16
-const CARD_SIZES = '(min-width: 1024px) calc((100vw - 10rem) / 4), (min-width: 768px) 33vw, calc((100vw - 4rem) / 2)'
-
+const CARD_SIZES =
+  '(min-width: 1024px) calc((100vw - 10rem) / 4), (min-width: 768px) 33vw, calc((100vw - 4rem) / 2)'
 
 type SearchParams = { [key: string]: string | string[] | undefined }
 export type { SearchParams }
@@ -62,7 +73,13 @@ export async function findCategory(slug: string | undefined): Promise<Category |
   return docs[0] ?? null
 }
 
-export async function CatalogView({ params, basePath }: { params: SearchParams; basePath: string }) {
+export async function CatalogView({
+  params,
+  basePath,
+}: {
+  params: SearchParams
+  basePath: string
+}) {
   const q = one(params.q)?.trim()
   const sort = findSort(one(params.sort))
   const page = Math.max(1, Math.min(50, Number(one(params.page)) || 1))
@@ -72,7 +89,8 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
   // The category's own layout split around the grid marker (no marker: all blocks above the grid).
   const layout = (category?.layout ?? []) as Block[]
   const markerAt = layout.findIndex((b) => b.blockType === 'catalogGrid')
-  const marker = markerAt > -1 ? (layout[markerAt] as Extract<Block, { blockType: 'catalogGrid' }>) : null
+  const marker =
+    markerAt > -1 ? (layout[markerAt] as Extract<Block, { blockType: 'catalogGrid' }>) : null
   const above = markerAt > -1 ? layout.slice(0, markerAt) : layout
   const below = markerAt > -1 ? layout.slice(markerAt + 1) : []
   const perPage = marker?.perPage || PER_PAGE
@@ -98,14 +116,27 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
       depth: 0,
       pagination: false,
       where: { and: base },
-      select: { form: true, purpose: true, features: true, categories: true, priceInUAH: true, compareAtPriceInUAH: true, ratingAvg: true, enableVariants: true, inventory: true },
+      select: {
+        form: true,
+        purpose: true,
+        features: true,
+        categories: true,
+        priceInUAH: true,
+        compareAtPriceInUAH: true,
+        ratingAvg: true,
+        enableVariants: true,
+        inventory: true,
+      },
     }),
     // The manager's filter setup (Налаштування → Фільтри каталогу)
     getCachedGlobal('catalog-filters', 0)(),
   ])
   const brandSlugById = new Map(brandDocs.map((b) => [b.id, b.slug]))
   // Colours, sizes… of the products' variants in stock (lib/variantFacets); a type only one product has is no filter
-  const variants = await variantFacets(payload, scope.filter((p) => p.enableVariants).map((p) => p.id))
+  const variants = await variantFacets(
+    payload,
+    scope.filter((p) => p.enableVariants).map((p) => p.id),
+  )
   const filterOptions = optionsWorthFiltering(variants.byProduct, variants.options)
   // «Зі знижкою»: an old price or an automatic promo on the card (the same rule as the card's badge)
   const onSale = saleProductIds(scope, await getPromoBadges())
@@ -124,37 +155,73 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
     rating: p.ratingAvg ?? 0,
   }))
   const logos = await brandLogos(payload)
-  const brandOptions = brandDocs.map((b) => ({ value: b.slug, label: b.title, image: logos.get(b.slug ?? '') }))
+  const brandOptions = brandDocs.map((b) => ({
+    value: b.slug,
+    label: b.title,
+    image: logos.get(b.slug ?? ''),
+  }))
   const filtering = activeFilterCount(selection) > 0
-  const brandProductIds = scope.filter((_, i) => facetProducts[i].brands.some((b) => selection.brand.includes(b))).map((p) => p.id)
-  const where: Where = { and: [...base, ...filtersWhere(selection, brandProductIds, productsWithOptions(variants.byProduct, selection.opt), [...onSale])] }
+  const brandProductIds = scope
+    .filter((_, i) => facetProducts[i].brands.some((b) => selection.brand.includes(b)))
+    .map((p) => p.id)
+  const where: Where = {
+    and: [
+      ...base,
+      ...filtersWhere(
+        selection,
+        brandProductIds,
+        productsWithOptions(variants.byProduct, selection.opt),
+        [...onSale],
+      ),
+    ],
+  }
 
   const cardSelect = {
-      title: true,
-      slug: true,
-      gallery: true,
-      categories: true,
-      priceInUAH: true,
-      compareAtPriceInUAH: true,
-      enableVariants: true,
-      inventory: true,
-      ratingAvg: true,
-      ratingCount: true,
-      createdAt: true,
-      isNew: true,
-    } as const
+    title: true,
+    slug: true,
+    gallery: true,
+    categories: true,
+    priceInUAH: true,
+    compareAtPriceInUAH: true,
+    enableVariants: true,
+    inventory: true,
+    ratingAvg: true,
+    ratingCount: true,
+    createdAt: true,
+    isNew: true,
+  } as const
   // «Найвідповідніші» in a category with its own order (Categories.productOrder): those products first, in that
   // order, then the rest in the catalogue's order
-  const manual = !sort.value && category?.productOrder?.length
-    ? category.productOrder.map((p) => (typeof p === 'object' ? p.id : p))
-    : null
+  const manual =
+    !sort.value && category?.productOrder?.length
+      ? category.productOrder.map((p) => (typeof p === 'object' ? p.id : p))
+      : null
   let products: { docs: Awaited<ReturnType<typeof findCards>>; totalDocs: number }
   async function findCards(ids: number[]) {
-    const { docs } = await payload.find({ collection: 'products', draft: false, overrideAccess: false, depth: 1, pagination: false, where: { id: { in: ids } }, select: cardSelect })
-    return ids.map((id) => docs.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => !!d)
+    const { docs } = await payload.find({
+      collection: 'products',
+      draft: false,
+      overrideAccess: false,
+      depth: 1,
+      pagination: false,
+      where: { id: { in: ids } },
+      select: cardSelect,
+    })
+    return ids
+      .map((id) => docs.find((d) => d.id === id))
+      .filter((d): d is NonNullable<typeof d> => !!d)
   }
   if (manual) {
-    const { docs: all } = await payload.find({ collection: 'products', draft: false, overrideAccess: false, depth: 0, pagination: false, where, sort: [sort.sort, 'id'], select: { title: true } })
+    const { docs: all } = await payload.find({
+      collection: 'products',
+      draft: false,
+      overrideAccess: false,
+      depth: 0,
+      pagination: false,
+      where,
+      sort: [sort.sort, 'id'],
+      select: { title: true },
+    })
     const rank = new Map(manual.map((id, i) => [id, i]))
     const ids = all.map((d) => d.id).sort((x, y) => (rank.get(x) ?? 1e6) - (rank.get(y) ?? 1e6))
     products = { docs: await findCards(ids.slice(0, perPage * page)), totalDocs: ids.length }
@@ -208,16 +275,35 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
     ? {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })),
+        mainEntity: faq.map((q) => ({
+          '@type': 'Question',
+          name: q.question,
+          acceptedAnswer: { '@type': 'Answer', text: q.answer },
+        })),
       }
     : null
+
+  // The sub-sections' photos (the mega menu's, cached)
+  const thumbs = category && !q ? await menuThumbs() : {}
 
   return (
     <>
       <div className="sec sec--flush" data-section="page-header">
         <CatalogHeader
-          chips={category && !q ? tree.subnav(category.slug ?? '') : null}
-          crumbs={q && !category ? [{ label: 'Усі товари', href: '/shop' }] : category ? tree.crumbs(category.slug ?? '').filter((c) => c.href !== '/categories') : []}
+          chips={
+            category && !q
+              ? tree
+                  .subnav(category.slug ?? '')
+                  .map((c) => ({ ...c, image: thumbs[c.url]?.src ?? null }))
+              : null
+          }
+          crumbs={
+            q && !category
+              ? [{ label: 'Усі товари', href: '/shop' }]
+              : category
+                ? tree.crumbs(category.slug ?? '').filter((c) => c.href !== '/categories')
+                : []
+          }
           heading={title}
           text={category?.description}
         />
@@ -225,16 +311,26 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
 
       {above.length > 0 && <RenderBlocks blocks={above} />}
 
-      {/* Right under the compact header (no section gap above) unless the category's own blocks stand between */}
-      <div className={above.length ? 'sec' : 'sec pt-0!'} data-section="catalog">
+      {/* A small gap under the header band (no full section gap) unless the category's own blocks stand between */}
+      <div className={above.length ? 'sec' : 'sec pt-6! md:pt-8!'} data-section="catalog">
         <div className="container">
           {scope.length > 0 ? (
             <CatalogResults
-              filters={{ products: facetProducts, brands: brandOptions, hideBrand: isBrandPage, config: resolveFilterConfig(filterSetup, variantTypesOf(filterOptions)), variantOptions: filterOptions }}
+              filters={{
+                products: facetProducts,
+                brands: brandOptions,
+                hideBrand: isBrandPage,
+                config: resolveFilterConfig(filterSetup, variantTypesOf(filterOptions)),
+                variantOptions: filterOptions,
+              }}
               total={total}
               more={
                 shown < total ? (
-                  <LoadMore href={linkWith({ page: String(page + 1) })} shown={shown} total={total} />
+                  <LoadMore
+                    href={linkWith({ page: String(page + 1) })}
+                    shown={shown}
+                    total={total}
+                  />
                 ) : null
               }
               showDensity={showDensity}
@@ -246,8 +342,12 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
               ))}
               {shown === 0 && filtering && (
                 <li className="col-span-full flex flex-col items-center rounded-[var(--radius)] border border-dashed px-6 py-16 text-center">
-                  <p className="text-lg font-semibold text-heading">За цими фільтрами товарів немає</p>
-                  <p className="mt-2 text-muted-foreground">Приберіть частину фільтрів або почніть спочатку.</p>
+                  <p className="text-lg font-semibold text-heading">
+                    За цими фільтрами товарів немає
+                  </p>
+                  <p className="mt-2 text-muted-foreground">
+                    Приберіть частину фільтрів або почніть спочатку.
+                  </p>
                   <Button asChild className="mt-6" variant="outline">
                     <Link href={basePath}>Очистити фільтри</Link>
                   </Button>
@@ -259,7 +359,9 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
               <p className="text-lg font-semibold text-heading">
                 {q ? `За запитом «${q}» нічого не знайдено` : 'У цій категорії поки немає товарів'}
               </p>
-              <p className="mt-2 text-muted-foreground">Спробуйте інший запит або перегляньте весь каталог.</p>
+              <p className="mt-2 text-muted-foreground">
+                Спробуйте інший запит або перегляньте весь каталог.
+              </p>
               <Button asChild className="mt-6">
                 <Link href="/shop">Усі товари</Link>
               </Button>
@@ -278,8 +380,13 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
                 <div className="space-y-5">
                   {texts.map((t) => (
                     <div key={t.id}>
-                      {t.heading && <h2 className="mb-2 text-base font-semibold text-heading">{t.heading}</h2>}
-                      <Paragraphs className="space-y-3 text-sm leading-5 text-muted-foreground" text={t.text} />
+                      {t.heading && (
+                        <h2 className="mb-2 text-base font-semibold text-heading">{t.heading}</h2>
+                      )}
+                      <Paragraphs
+                        className="space-y-3 text-sm leading-5 text-muted-foreground"
+                        text={t.text}
+                      />
                     </div>
                   ))}
                 </div>
@@ -292,7 +399,12 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
       {faq.length > 0 && (
         <div className="sec sec--band bg-secondary" data-section="faq">
           {faqJsonLd && (
-            <script dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }} type="application/ld+json" />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c'),
+              }}
+              type="application/ld+json"
+            />
           )}
           <FaqBlock
             blockType="faq"
@@ -302,7 +414,11 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
             heading="Варто знати"
             layout="split"
             openFirst
-            questions={faq.map((f, i) => ({ id: f.id ?? String(i), question: f.question, answer: f.answer }))}
+            questions={faq.map((f, i) => ({
+              id: f.id ?? String(i),
+              question: f.question,
+              answer: f.answer,
+            }))}
             text="Відповіді на запитання, які ставлять найчастіше."
           />
         </div>
