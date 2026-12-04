@@ -14,6 +14,7 @@ import { SectionHeading } from '../shared/SectionHeading'
 import { SliderSection } from '../shared/SliderSection'
 
 export const BrandsBlock: React.FC<Props> = ({
+  eyebrow,
   heading,
   linkLabel,
   linkUrl,
@@ -68,6 +69,7 @@ export const BrandsBlock: React.FC<Props> = ({
     return (
       <section className="container">
         <SliderSection
+          eyebrow={eyebrow}
           heading={heading}
           href={linkUrl}
           itemClassName="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/3"
@@ -82,7 +84,7 @@ export const BrandsBlock: React.FC<Props> = ({
 
   return (
     <section className="container">
-      <SectionHeading heading={heading} href={linkUrl} linkLabel={linkLabel} />
+      <SectionHeading eyebrow={eyebrow} heading={heading} href={linkUrl} linkLabel={linkLabel} />
       <ul
         className={cn(
           strip

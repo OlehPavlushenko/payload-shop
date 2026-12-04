@@ -22,6 +22,7 @@ const asMedia = (m: unknown): MediaDoc | null =>
   m && typeof m === 'object' && (m as MediaDoc).url ? (m as MediaDoc) : null
 
 export const CategoryTilesBlock: React.FC<Props> = async ({
+  eyebrow,
   heading,
   linkLabel,
   linkUrl,
@@ -69,7 +70,7 @@ export const CategoryTilesBlock: React.FC<Props> = async ({
   if (layout === 'bento')
     return (
       <section className="container">
-        <SectionHeading heading={heading} href={linkUrl || '/shop'} linkLabel={linkLabel} />
+        <SectionHeading eyebrow={eyebrow} heading={heading} href={linkUrl || '/shop'} linkLabel={linkLabel} />
         <ul className="grid grid-cols-6 gap-2.5 md:gap-4 lg:auto-rows-[minmax(0,260px)] lg:grid-cols-4">
           {tiles.map((tile, i) => (
             <li className={bentoSpan(i, tiles.length)} key={tile.id ?? i}>
@@ -82,7 +83,7 @@ export const CategoryTilesBlock: React.FC<Props> = async ({
 
   return (
     <section className="container">
-      <SectionHeading heading={heading} href={linkUrl || '/shop'} linkLabel={linkLabel} />
+      <SectionHeading eyebrow={eyebrow} heading={heading} href={linkUrl || '/shop'} linkLabel={linkLabel} />
       <ul className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
         {tiles.map((tile, i) => {
           const { count, image } = info[i]

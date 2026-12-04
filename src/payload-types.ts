@@ -1024,6 +1024,10 @@ export interface StoriesBlock {
  * via the `definition` "ShortVideosBlock".
  */
 export interface ShortVideosBlock {
+  /**
+   * Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.
+   */
+  eyebrow?: string | null;
   heading?: string | null;
   text?: string | null;
   /**
@@ -1103,6 +1107,10 @@ export interface TrustBarBlock {
  * via the `definition` "CategoryTilesBlock".
  */
 export interface CategoryTilesBlock {
+  /**
+   * Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.
+   */
+  eyebrow?: string | null;
   heading?: string | null;
   linkLabel?: string | null;
   linkUrl?: string | null;
@@ -1326,6 +1334,10 @@ export interface PromoGridBlock {
  * via the `definition` "BrandsBlock".
  */
 export interface BrandsBlock {
+  /**
+   * Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.
+   */
+  eyebrow?: string | null;
   heading?: string | null;
   linkLabel?: string | null;
   linkUrl?: string | null;
@@ -1408,6 +1420,10 @@ export interface TimelineBlock {
  * via the `definition` "ProductListBlock".
  */
 export interface ProductListBlock {
+  /**
+   * Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.
+   */
+  eyebrow?: string | null;
   heading?: string | null;
   linkLabel?: string | null;
   category: number | Category;
@@ -1744,6 +1760,10 @@ export interface CategoryListBlock {
  * via the `definition` "PostsListBlock".
  */
 export interface PostsListBlock {
+  /**
+   * Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.
+   */
+  eyebrow?: string | null;
   heading?: string | null;
   linkLabel?: string | null;
   limit?: number | null;
@@ -3528,6 +3548,7 @@ export interface PromoGridBlockSelect<T extends boolean = true> {
  * via the `definition` "BrandsBlock_select".
  */
 export interface BrandsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
   heading?: T;
   linkLabel?: T;
   linkUrl?: T;
@@ -3603,6 +3624,7 @@ export interface TimelineBlockSelect<T extends boolean = true> {
  * via the `definition` "ProductListBlock_select".
  */
 export interface ProductListBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
   heading?: T;
   linkLabel?: T;
   category?: T;
@@ -3993,6 +4015,7 @@ export interface StoriesBlockSelect<T extends boolean = true> {
  * via the `definition` "ShortVideosBlock_select".
  */
 export interface ShortVideosBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
   heading?: T;
   text?: T;
   format?: T;
@@ -4054,6 +4077,7 @@ export interface TrustBarBlockSelect<T extends boolean = true> {
  * via the `definition` "CategoryTilesBlock_select".
  */
 export interface CategoryTilesBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
   heading?: T;
   linkLabel?: T;
   linkUrl?: T;
@@ -4095,6 +4119,7 @@ export interface CategoryListBlockSelect<T extends boolean = true> {
  * via the `definition` "PostsListBlock_select".
  */
 export interface PostsListBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
   heading?: T;
   linkLabel?: T;
   limit?: T;

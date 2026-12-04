@@ -5,6 +5,7 @@
 // the full-screen GalleryLightbox; `badge` (e.g. the sale «−N%») sits over the photo's top-left corner.
 // A row with a video (gallery[].video; its image is the cover) plays in the main frame muted, looped, inline, only
 // while it is the shown slide, with a sound button; its thumbnail has a ▶; the lightbox pages through photos only.
+// The main frame is the end of the product card's photo morph (lib/viewTransition, React <ViewTransition>).
 // Uses the embla carousel (ui/carousel), GalleryLightbox, next/image and next/navigation search params.
 'use client'
 
@@ -15,7 +16,9 @@ import { cn } from '@/utilities/cn'
 import { Play, Volume2, VolumeX } from 'lucide-react'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState, ViewTransition } from 'react'
+
+import { productPhotoTransition } from '@/lib/viewTransition'
 
 import { GalleryLightbox } from './GalleryLightbox'
 import { useProductSelection } from './useProductSelection'
@@ -161,6 +164,7 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
       )}
 
       <div className="relative -mx-4 min-w-0 flex-1 md:mx-0">
+        <ViewTransition default="none" name={productPhotoTransition(product.id)} share="morph">
         <Carousel
           aria-label={`Фото: ${title}`}
           className="overflow-hidden bg-secondary md:rounded-[var(--radius)]"
@@ -229,6 +233,7 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
             })}
           </CarouselContent>
         </Carousel>
+        </ViewTransition>
         {badge && <div className="pointer-events-none absolute top-4 left-4">{badge}</div>}
         {items.length > 1 && (
           <span

@@ -13,6 +13,7 @@ import { cn } from '@/utilities/cn'
 import { SectionHeading } from './SectionHeading'
 
 type Props = {
+  eyebrow?: string | null
   heading?: string | null
   linkLabel?: string | null
   href?: string | null
@@ -24,6 +25,7 @@ type Props = {
 }
 
 export function SliderSection({
+  eyebrow,
   heading,
   linkLabel,
   href,
@@ -77,6 +79,7 @@ export function SliderSection({
             </button>
           </div>
         }
+        eyebrow={eyebrow}
         heading={heading}
         href={href}
         linkLabel={linkLabel}

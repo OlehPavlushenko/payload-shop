@@ -10,6 +10,12 @@ export const ProductList: Block = {
   labels: { singular: 'Список товарів', plural: 'Списки товарів' },
   fields: [
     {
+      name: 'eyebrow',
+      type: 'text',
+      label: 'Надзаголовок',
+      admin: { description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.' },
+    },
+    {
       type: 'row',
       fields: [
         { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '50%' } },

@@ -11,6 +11,12 @@ export const PostsList: Block = {
   labels: { singular: 'Статті блогу', plural: 'Статті блогу' },
   fields: [
     {
+      name: 'eyebrow',
+      type: 'text',
+      label: 'Надзаголовок',
+      admin: { description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.' },
+    },
+    {
       type: 'row',
       fields: [
         {

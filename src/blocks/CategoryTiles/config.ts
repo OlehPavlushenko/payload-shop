@@ -11,6 +11,12 @@ export const CategoryTiles: Block = {
   labels: { singular: 'Плитки категорій', plural: 'Плитки категорій' },
   fields: [
     {
+      name: 'eyebrow',
+      type: 'text',
+      label: 'Надзаголовок',
+      admin: { description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.' },
+    },
+    {
       type: 'row',
       fields: [
         { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '40%' } },

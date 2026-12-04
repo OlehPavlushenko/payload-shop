@@ -10,6 +10,12 @@ export const Brands: Block = {
   labels: { singular: 'Бренди', plural: 'Бренди' },
   fields: [
     {
+      name: 'eyebrow',
+      type: 'text',
+      label: 'Надзаголовок',
+      admin: { description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.' },
+    },
+    {
       type: 'row',
       fields: [
         { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '40%' } },

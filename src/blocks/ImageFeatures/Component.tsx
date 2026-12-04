@@ -11,6 +11,7 @@ import type { ImageFeaturesBlock as Props } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 
 import { BlockIcon } from '../shared/icons'
+import { Eyebrow } from '../shared/SectionIntro'
 
 export const ImageFeaturesBlock: React.FC<Props> = (props) => {
   const { eyebrow, heading, text, image, imagePosition, features, buttonLabel, buttonUrl } = props
@@ -21,7 +22,7 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
       <div className={cn('grid items-center gap-8 lg:gap-14', hasImage && 'lg:grid-cols-2')}>
         <div className={cn(imagePosition === 'left' && 'lg:order-2')}>
           {eyebrow && (
-            <p className="mb-3 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">{eyebrow}</p>
+            <Eyebrow className="mb-3">{eyebrow}</Eyebrow>
           )}
           {heading && <h2 className="sec-title text-heading">{heading}</h2>}
           {text && <p className="mt-4 text-foreground">{text}</p>}

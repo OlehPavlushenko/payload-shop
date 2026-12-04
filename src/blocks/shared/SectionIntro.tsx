@@ -1,5 +1,5 @@
-// Section intro of the Loyalty theme (snippets/section-intro): a small uppercase eyebrow, the heading and an
-// optional muted text, left-aligned or centered. Uses ./Paragraphs.
+// Section intro of the Loyalty theme (snippets/section-intro): a small uppercase eyebrow (a green dot before
+// muted text: the green alone is too light for 12px text on beige), the heading and an optional muted text, left-aligned or centered. Uses ./Paragraphs.
 import React from 'react'
 
 import { cn } from '@/utilities/cn'
@@ -19,7 +19,13 @@ type Props = {
 
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn('text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase', className)}>
+    <p
+      className={cn(
+        'inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase',
+        className,
+      )}
+    >
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />
       {children}
     </p>
   )

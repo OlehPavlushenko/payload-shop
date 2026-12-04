@@ -6,6 +6,7 @@
 // at the end, so a manager's own blocks survive. Section rhythm: plain and beige bands alternate down the page —
 // only the FAQ on the band (BANDS), the set builder is the one dark accent, the rest on white. (Bands under
 // «Фаворити» and brands were tried 2026-12-04 and looked heavier: the user turned them down.)
+// Eyebrows (EYEBROWS): a short line over each section heading, set only where the manager left it empty.
 // Also seedCategoryPhotos: lifestyle photos for the category tiles. Payload Local API.
 import type { Payload } from 'payload'
 
@@ -26,6 +27,16 @@ const DROP = (b: Block) =>
 const BANDS = new Set(['faq'])
 // Every section with a «Фон секції» the demo sets: on the band if in BANDS, else plain
 const TONED = new Set(['productList', 'brands', 'faq', 'categoryTiles', 'shortVideos', 'postsList'])
+
+/** The small line over a section heading (a product list: the first one only). */
+const EYEBROWS: Record<string, string> = {
+  categoryTiles: 'Каталог',
+  productList: 'Бестселери',
+  reviewsWall: 'Відгуки',
+  shortVideos: 'Відео',
+  brands: 'Виробники',
+  postsList: 'Блог',
+}
 
 const ORDER = [
   'heroSlider',
@@ -86,6 +97,14 @@ export async function curateDemoHome(
   Object.assign(wall, { source: 'shop', heading: 'Що кажуть покупці', limit: 8 })
   const favourites = layout.findIndex((b) => b.blockType === 'productList')
   layout.splice(favourites > -1 ? favourites + 1 : layout.length, 0, wall)
+  let firstProducts = true
+  for (const b of layout as (Block & { eyebrow?: string | null })[]) {
+    const isFirst = b.blockType !== 'productList' || firstProducts
+    if (b.blockType === 'productList') firstProducts = false
+    if (isFirst && EYEBROWS[b.blockType] && !b.eyebrow) b.eyebrow = EYEBROWS[b.blockType]
+    // The blog's heading says more than «Блог» once the eyebrow says it
+    if (b.blockType === 'postsList' && (!b.heading || b.heading === 'Блог')) b.heading = 'Корисне про здоров’я та дім'
+  }
   await payload.update({
     collection: 'pages',
     id: home.id,

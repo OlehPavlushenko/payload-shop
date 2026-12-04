@@ -1,4 +1,4 @@
-// Section heading row for home blocks: the title on the left; on the right, on its baseline, the «Усі … →» link and an
+// Section heading row for home blocks: the title (with an optional eyebrow over it, ./SectionIntro) on the left; on the right, on its baseline, the «Усі … →» link and an
 // optional slot (slider arrows). Uses next/link and lucide-react.
 import { categoryPath } from '@/lib/categoryPath'
 import { ArrowRight } from 'lucide-react'
@@ -7,7 +7,10 @@ import React from 'react'
 
 import { cn } from '@/utilities/cn'
 
+import { Eyebrow } from './SectionIntro'
+
 type Props = {
+  eyebrow?: string | null
   heading?: string | null
   linkLabel?: string | null
   href?: string | null
@@ -16,11 +19,18 @@ type Props = {
   className?: string
 }
 
-export function SectionHeading({ heading, linkLabel, href, aside, className }: Props) {
+export function SectionHeading({ eyebrow, heading, linkLabel, href, aside, className }: Props) {
   if (!heading && !aside) return null
   return (
     <div className={cn('mb-6 flex items-end justify-between gap-4 md:mb-9', className)}>
-      {heading ? <h2 className="sec-title min-w-0 text-heading">{heading}</h2> : <span />}
+      {heading ? (
+        <div className="grid min-w-0 gap-2.5">
+          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+          <h2 className="sec-title text-heading">{heading}</h2>
+        </div>
+      ) : (
+        <span />
+      )}
       {((linkLabel && href) || aside) && (
         <div className="flex shrink-0 items-center gap-4 pb-1 md:gap-6 md:pb-1.5">
           {linkLabel && href && (

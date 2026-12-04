@@ -37,15 +37,21 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      with the «Усі … →» link on the right; green «+» / «У кошику» on cards. Part 2 done 2026-12-04: trust strip and
      brands with hairlines (brands: as many columns as logos), FAQ as an inset beige card (home and category pages),
      hero as a split (text on a beige panel, the photo whole), catalogue header on a beige band with round
-     sub-section photos, «Про розділ» SEO text under the products. Left: an eyebrow over headings.
+     sub-section photos, «Про розділ» SEO text under the products. Eyebrows over the home section headings (2026-12-04):
+     «Надзаголовок» on product lists, category tiles, brands, blog, videos and the shop reviews; a green dot + muted
+     caps (shared/SectionIntro Eyebrow; the green alone is too light for 12px text on beige).
    - [x] Quick view: short description, feature chips, 3 key specs, stock + delivery, quantity next to «У кошик»
      (2026-12-04).
    - [ ] Bento grid for «Що вам потрібно сьогодні?» or «Фаворити»: one big tile + small ones, mixing a product,
      a review with a photo and a video (instead of rows of equal cards).
    - [ ] Editorial headings: larger display size and one accent word in a serif italic (needs a Cyrillic serif,
      e.g. Playfair Display / Cormorant) — show as a variant first, it changes the brand feel.
-   - [ ] Motion: View Transitions (the card photo grows into the product page photo), scroll-driven reveals in CSS,
-     micro-interactions on «У кошик»; all off with prefers-reduced-motion.
+   - [x] Motion (2026-12-04): the card photo grows into the product page photo (React <ViewTransition> built into
+     Next 16.4, lib/viewTransition: named only on the clicked card, so repeats on a page don't clash; Chrome/Edge/
+     Safari 18+, others just open the page). Already there before: sections rise in on scroll (components/Reveal),
+     «У кошик» flies the photo into the cart and bumps the counter (Cart/flyToCart), buttons press in. All off with
+     prefers-reduced-motion. Chrome's phone emulation aborts the morph («Viewport size changed»): check it on a real
+     phone.
    - [x] Social proof on the home page (2026-12-04): «Що кажуть покупці» right after the favourites — the reviews
      wall with source «Відгуки з магазину» (lib/reviewsWall.server: approved 4–5★, buyers' photos first, ≤2 per
      product, cached, dropped by the Reviews hooks), a slider opening with the green rating card (4,6 · 83 відгуки).

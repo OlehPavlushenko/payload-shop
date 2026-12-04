@@ -14,7 +14,7 @@ import { formatDateTime } from '@/utilities/formatDateTime'
 
 import { SectionHeading } from '../shared/SectionHeading'
 
-export const PostsListBlock: React.FC<Props> = async ({ heading, linkLabel, limit, layout }) => {
+export const PostsListBlock: React.FC<Props> = async ({ eyebrow, heading, linkLabel, limit, layout }) => {
   const payload = await getPayload({ config: configPromise })
   const { docs: posts } = await payload.find({
     collection: 'posts',
@@ -38,7 +38,7 @@ export const PostsListBlock: React.FC<Props> = async ({ heading, linkLabel, limi
     const [first, ...rest] = posts
     return (
       <section className="container">
-        <SectionHeading heading={heading} href="/blog" linkLabel={linkLabel} />
+        <SectionHeading eyebrow={eyebrow} heading={heading} href="/blog" linkLabel={linkLabel} />
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
           <Link className="group block lg:col-span-7" href={`/blog/${first.slug}`}>
             <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-[calc(var(--radius)*1.6)] bg-secondary">
@@ -100,7 +100,7 @@ export const PostsListBlock: React.FC<Props> = async ({ heading, linkLabel, limi
 
   return (
     <section className="container">
-      <SectionHeading heading={heading} href="/blog" linkLabel={linkLabel} />
+      <SectionHeading eyebrow={eyebrow} heading={heading} href="/blog" linkLabel={linkLabel} />
       <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-10 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
         {posts.map((post) => (
           <li className="w-[78%] shrink-0 snap-start md:w-auto" key={post.id}>

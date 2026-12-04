@@ -20,6 +20,8 @@ import type { FaqBlock as Props } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
+import { Eyebrow } from '../shared/SectionIntro'
+
 export const FaqBlock = async ({
   layout,
   openFirst,
@@ -106,11 +108,7 @@ export const FaqBlock = async ({
             !stacked && 'lg:sticky lg:top-6 lg:self-start',
           )}
         >
-          {eyebrow && (
-            <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-              {eyebrow}
-            </p>
-          )}
+          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           {heading && <h2 className="sec-title text-heading">{heading}</h2>}
           {text && (
             <p className={cn('text-muted-foreground', stacked ? 'max-w-[640px]' : 'max-w-md')}>

@@ -16,7 +16,7 @@ import { SliderSection } from '../shared/SliderSection'
 const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 45vw'
 
 export const ProductListBlock: React.FC<Props> = async (props) => {
-  const { heading, linkLabel, category, layout = 'slider', limit, text, image } = props
+  const { eyebrow, heading, linkLabel, category, layout = 'slider', limit, text, image } = props
   const categoryId = typeof category === 'object' ? category?.id : category
   if (!categoryId) return null
 
@@ -94,7 +94,7 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
   if (layout === 'grid') {
     return (
       <section className="container">
-        <SectionHeading heading={heading} href={href} linkLabel={linkLabel} />
+        <SectionHeading eyebrow={eyebrow} heading={heading} href={href} linkLabel={linkLabel} />
         <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 lg:grid-cols-4">
           {products.map((p) => (
             <li key={p.id}>
@@ -108,7 +108,7 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
 
   return (
     <section className="container">
-      <SliderSection heading={heading} href={href} label={heading || 'Товари'} linkLabel={linkLabel}>
+      <SliderSection eyebrow={eyebrow} heading={heading} href={href} label={heading || 'Товари'} linkLabel={linkLabel}>
         {products.map((p) => (
           <ProductCard key={p.id} product={p} sizes={CARD_SIZES} />
         ))}

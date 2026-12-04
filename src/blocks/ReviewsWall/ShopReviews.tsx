@@ -85,9 +85,11 @@ function ReviewCard({ r }: { r: WallReview }) {
 }
 
 export async function ShopReviews({
+  eyebrow,
   heading,
   limit,
 }: {
+  eyebrow?: string | null
   heading?: string | null
   limit?: number | null
 }) {
@@ -97,6 +99,7 @@ export async function ShopReviews({
   return (
     <section className="container">
       <SliderSection
+        eyebrow={eyebrow}
         heading={heading || 'Що кажуть покупці'}
         firstItemClassName="basis-[46%] sm:basis-1/2 lg:basis-1/4"
         itemClassName="basis-[80%] sm:basis-1/2 lg:basis-1/4"

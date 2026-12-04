@@ -23,6 +23,8 @@ import { track } from '@/lib/analytics'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 
+import { Eyebrow } from '../shared/SectionIntro'
+
 export type ShortVideoProduct = {
   id: number
   title: string
@@ -53,11 +55,13 @@ const KEYFRAMES =
 
 export function ShortVideosClient({
   videos,
+  eyebrow,
   heading,
   text,
   format = 'vertical',
 }: {
   videos: ShortVideo[]
+  eyebrow?: string | null
   heading?: string | null
   text?: string | null
   format?: 'vertical' | 'wide'
@@ -103,6 +107,7 @@ export function ShortVideosClient({
       <style>{KEYFRAMES}</style>
       <div className="mb-5 flex items-end justify-between gap-4">
         <div className="min-w-0">
+          {eyebrow && <Eyebrow className="mb-2.5">{eyebrow}</Eyebrow>}
           {heading && <h2 className="sec-title text-heading">{heading}</h2>}
           {text && <p className="mt-1.5 text-muted-foreground">{text}</p>}
         </div>

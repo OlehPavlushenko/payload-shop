@@ -16,6 +16,8 @@
 // Under the eye: «Порівняти» (components/compare). Under the price, for products whose colour photos are tied to
 // options: up to 5 swatches + «+N», the photo or the colour by the shop's setting (hover swaps the main photo, a
 // click opens the product in that colour).
+// Opening the product: the photo of the clicked card grows into the product page's photo (React <ViewTransition>,
+// lib/viewTransition; named only on that click, so the same product twice on a page doesn't clash).
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
@@ -23,7 +25,7 @@ import { Check, Eye, Minus, Plus, Star } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, ViewTransition } from 'react'
 import { toast } from 'sonner'
 
 import { announceCartAdd, CART_ADDED_EVENT, type CartAdded } from '@/components/Cart/cartDrawer'
@@ -38,6 +40,7 @@ import { promoPrice } from '@/lib/discounts/promoBadges'
 import { swatchBackground } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
 import { optionPhotos } from '@/components/product/variantPhotos'
+import { isPlainClick, productPhotoTransition } from '@/lib/viewTransition'
 
 // The quick view window's code loads only when someone opens it
 const QuickView = dynamic(() => import('./QuickView').then((m) => m.QuickView), { ssr: false })
@@ -65,6 +68,8 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const { addItem, isLoading, cart, incrementItem, decrementItem, removeItem } = useCart()
   const [adding, setAdding] = useState(false)
   const [quick, setQuick] = useState(false)
+  // Set by a plain click on a link to the product: names the photo for the morph into the product page
+  const [opening, setOpening] = useState(false)
   // «Новинка» counts its days up to the server's render (the same in the HTML and on hydration, also for a
   // cached page); a clock read once as a fallback
   const renderedAt = useRenderedAt()
@@ -157,7 +162,13 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   }
 
   return (
-    <article className={cn('group flex flex-col', className)}>
+    <article
+      className={cn('group flex flex-col', className)}
+      onClickCapture={(e) => {
+        const a = (e.target as HTMLElement).closest('a')
+        if (a && decodeURI(a.pathname) === href && isPlainClick(e)) setOpening(true)
+      }}
+    >
       <div className="relative">
         <WishlistButton
           className="absolute top-3 right-3 z-10"
@@ -175,6 +186,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
         {/* «Порівняти»: on hover on desktop (or when picked); on phones only once picked */}
         <CompareCardToggle product={{ id: product.id, slug: product.slug ?? '', title: product.title, image: first?.url ?? null }} />
         {quick && <QuickView onClose={() => setQuick(false)} open={quick} productId={product.id} />}
+        <ViewTransition default="none" name={opening ? productPhotoTransition(product.id) : undefined} share="morph">
         <Link
           aria-label={product.title}
           className="relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted"
@@ -222,6 +234,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
           )}
           {soldOut && <span aria-hidden className="absolute inset-0 bg-background/45" />}
         </Link>
+        </ViewTransition>
 
         {!soldOut &&
           (product.enableVariants ? (

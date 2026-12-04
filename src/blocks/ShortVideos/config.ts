@@ -13,6 +13,12 @@ export const ShortVideos: Block = {
   labels: { singular: 'Відео (Reels)', plural: 'Відео (Reels)' },
   fields: [
     {
+      name: 'eyebrow',
+      type: 'text',
+      label: 'Надзаголовок',
+      admin: { description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.' },
+    },
+    {
       type: 'row',
       fields: [
         { name: 'heading', type: 'text', label: 'Заголовок', defaultValue: 'Дивіться в дії', admin: { width: '50%' } },
