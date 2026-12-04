@@ -1,5 +1,6 @@
 // Header button that opens the cart drawer: bag icon, «Кошик» (hidden on phones) and a count badge.
 // The badge sits in reserved space so the button doesn't change width when items are added.
+// Filled in the site's green like «Оформити замовлення» (red stays for discounts); the count is a white dot.
 import { ShoppingBag } from 'lucide-react'
 import React from 'react'
 
@@ -19,7 +20,7 @@ export function OpenCartButton({
       data-cart-button=""
       aria-label={quantity ? `Кошик, товарів: ${quantity}` : 'Кошик'}
       className={cn(
-        'relative inline-flex h-11 items-center gap-2 rounded-[var(--radius)] bg-muted px-3 text-sm font-semibold text-heading transition-colors hover:bg-secondary hover:text-primary sm:px-4',
+        'relative inline-flex h-11 items-center gap-2 rounded-[var(--radius)] bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover sm:px-4',
         className,
       )}
       {...rest}
@@ -30,7 +31,7 @@ export function OpenCartButton({
         aria-hidden
         data-cart-badge=""
         className={cn(
-          'absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground transition-opacity',
+          'absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-background px-1 text-[11px] font-bold text-primary ring-1 ring-primary transition-opacity',
           quantity ? 'opacity-100' : 'opacity-0',
         )}
       >

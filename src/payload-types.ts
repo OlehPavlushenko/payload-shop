@@ -1046,6 +1046,7 @@ export interface ShortVideosBlock {
         id?: string | null;
       }[]
     | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'shortVideos';
@@ -1120,6 +1121,7 @@ export interface CategoryTilesBlock {
         id?: string | null;
       }[]
     | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'categoryTiles';
@@ -1284,6 +1286,7 @@ export interface BrandsBlock {
         id?: string | null;
       }[]
     | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'brands';
@@ -1359,6 +1362,7 @@ export interface ProductListBlock {
   limit?: number | null;
   text?: string | null;
   image?: (number | null) | Media;
+  background?: ('none' | 'secondary' | 'muted') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'productList';
@@ -1435,6 +1439,7 @@ export interface PostsListBlock {
   heading?: string | null;
   linkLabel?: string | null;
   limit?: number | null;
+  background?: ('none' | 'secondary' | 'muted') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'postsList';
@@ -3357,6 +3362,7 @@ export interface BrandsBlockSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  background?: T;
   id?: T;
   blockName?: T;
 }
@@ -3425,6 +3431,7 @@ export interface ProductListBlockSelect<T extends boolean = true> {
   limit?: T;
   text?: T;
   image?: T;
+  background?: T;
   id?: T;
   blockName?: T;
 }
@@ -3724,6 +3731,7 @@ export interface ShortVideosBlockSelect<T extends boolean = true> {
         product?: T;
         id?: T;
       };
+  background?: T;
   id?: T;
   blockName?: T;
 }
@@ -3784,6 +3792,7 @@ export interface CategoryTilesBlockSelect<T extends boolean = true> {
         tint?: T;
         id?: T;
       };
+  background?: T;
   id?: T;
   blockName?: T;
 }
@@ -3836,6 +3845,7 @@ export interface PostsListBlockSelect<T extends boolean = true> {
   heading?: T;
   linkLabel?: T;
   limit?: T;
+  background?: T;
   id?: T;
   blockName?: T;
 }

@@ -1,7 +1,8 @@
 // Brands block (the theme's brands): logo tiles on the beige surface (logos at most 56px tall) linking to each
 // brand's products — 3 per row on phones and up to 6 on desktop, or 3 large ones as a slider with arrows when
 // there are more; muted logos are grey until hovered; the name shows when a logo is missing. Dark theme:
-// logos are inverted with the hue kept. Uses components/Media and ../shared (SectionHeading, SliderSection).
+// logos are inverted with the hue kept. On a
+// band (the block's «Фон секції») the tiles turn white. Uses components/Media and ../shared (SectionHeading, SliderSection).
 import Link from 'next/link'
 import React from 'react'
 
@@ -23,7 +24,7 @@ export const BrandsBlock: React.FC<Props> = ({
   if (!items?.length) return null
   const tiles = items.map((item, i) => {
     const tile = (
-      <span className="relative flex aspect-[3/2] items-center justify-center rounded-[var(--radius)] bg-muted p-4 transition-colors group-hover:bg-[color-mix(in_srgb,var(--muted)_80%,var(--foreground)_6%)]">
+      <span className="relative flex aspect-[3/2] items-center justify-center rounded-[var(--radius)] bg-muted p-4 transition-colors group-hover:bg-[color-mix(in_srgb,var(--muted)_80%,var(--foreground)_6%)] in-[.sec--band]:bg-card in-[.sec--band]:group-hover:bg-card in-[.sec--band]:group-hover:shadow-[0_8px_24px_-14px_rgb(0_0_0/0.25)]">
         {item.logo && typeof item.logo === 'object' ? (
           <span className="relative block h-full max-h-14 w-full">
             <Media

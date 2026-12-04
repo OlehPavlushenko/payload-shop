@@ -2,6 +2,8 @@
 // Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
 
+import { backgroundField } from '../shared/background'
+
 export const PostsList: Block = {
   slug: 'postsList',
   interfaceName: 'PostsListBlock',
@@ -29,5 +31,6 @@ export const PostsList: Block = {
         },
       ],
     },
+    backgroundField,
   ],
 }

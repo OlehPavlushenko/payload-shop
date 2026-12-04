@@ -2,6 +2,7 @@
 // its live product count. Admin labels in Ukrainian; rendered by ./Component.tsx; icon names from ../shared/iconOptions.
 import type { Block } from 'payload'
 
+import { backgroundField } from '../shared/background'
 import { iconOptions } from '../shared/iconOptions'
 
 export const CategoryTiles: Block = {
@@ -62,5 +63,6 @@ export const CategoryTiles: Block = {
         },
       ],
     },
+    backgroundField,
   ],
 }

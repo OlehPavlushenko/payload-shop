@@ -3,8 +3,10 @@
 // builder, «Дивіться в дії», brands, the blog and FAQ. Drops what repeats another section: «Популярні категорії»
 // (the tiles already lead to categories), «Чому варто обрати нас» (the trust strip says it), «Турбота в наборі»
 // (the set builder) and «Суперфуди на сніданок» (a category tile). Blocks the list doesn't know keep their place
-// at the end, so a manager's own blocks survive. The FAQ sits on the soft green band, so it doesn't run into the
-// blog above it. Payload Local API.
+// at the end, so a manager's own blocks survive. Section rhythm: plain and beige bands alternate down the page —
+// only the FAQ on the band (BANDS), the set builder is the one dark accent, the rest on white. (Bands under
+// «Фаворити» and brands were tried 2026-12-04 and looked heavier: the user turned them down.)
+// Payload Local API.
 import type { Payload } from 'payload'
 
 type Block = { blockType: string; heading?: string | null; background?: string | null }
@@ -14,6 +16,11 @@ const DROP = (b: Block) =>
   b.blockType === 'categoryList' ||
   b.blockType === 'imageFeatures' ||
   (b.blockType === 'productList' && /Турбота в наборі|Суперфуди на сніданок/i.test(b.heading ?? ''))
+
+/** The sections on the beige band (a product list: the first one only); every other known section is set to plain. */
+const BANDS = new Set(['faq'])
+// Every section with a «Фон секції» the demo sets: on the band if in BANDS, else plain
+const TONED = new Set(['productList', 'brands', 'faq', 'categoryTiles', 'shortVideos', 'postsList'])
 
 const ORDER = [
   'heroSlider',
@@ -48,10 +55,17 @@ export async function curateDemoHome(
     return i < 0 ? ORDER.length : i
   }
   // Stable sort: equal ranks (e.g. two product lists) keep their order
-  const layout = blocks
+  const layout: Block[] = blocks
     .map((b, i) => ({ b, i }))
     .sort((x, y) => rank(x.b) - rank(y.b) || x.i - y.i)
-    .map((x) => (x.b.blockType === 'faq' ? { ...x.b, background: 'secondary' } : x.b))
+    .map((x) => x.b)
+  let firstList = true
+  for (const b of layout) {
+    if (!TONED.has(b.blockType)) continue
+    const first = b.blockType !== 'productList' || firstList
+    if (b.blockType === 'productList') firstList = false
+    b.background = BANDS.has(b.blockType) && first ? 'secondary' : 'none'
+  }
   await payload.update({
     collection: 'pages',
     id: home.id,

@@ -5,6 +5,8 @@
 // Admin labels in Ukrainian; rendered by ./Component.tsx (server) and ./Component.client.tsx.
 import type { Block } from 'payload'
 
+import { backgroundField } from '../shared/background'
+
 export const ShortVideos: Block = {
   slug: 'shortVideos',
   interfaceName: 'ShortVideosBlock',
@@ -49,5 +51,6 @@ export const ShortVideos: Block = {
         { name: 'product', type: 'relationship', label: 'Товар у відео', relationTo: 'products' },
       ],
     },
+    backgroundField,
   ],
 }

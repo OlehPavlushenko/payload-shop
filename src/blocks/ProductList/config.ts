@@ -2,6 +2,8 @@
 // four products). Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
 
+import { backgroundField } from '../shared/background'
+
 export const ProductList: Block = {
   slug: 'productList',
   interfaceName: 'ProductListBlock',
@@ -61,5 +63,6 @@ export const ProductList: Block = {
       label: 'Зображення банера',
       admin: { condition: (_, s) => s?.layout === 'banner' },
     },
+    backgroundField,
   ],
 }
