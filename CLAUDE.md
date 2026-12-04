@@ -69,6 +69,9 @@ Read this first; it is the hand-off.
 ## Progress
 
 - Plan after the prototype, weak spots and how updates reach clients: docs/ROADMAP.md (keep it ticked).
+- The working plan is the «Work queue (now)» at the top of docs/ROADMAP.md — keep plans and decisions there (the
+  user asked: in files, not in the assistant's memory). Real keys, client domain/VPS, Postgres/S3 wait in «Only when
+  the user says «є клієнт»» — don't start them before that.
 
 - Step 1 done: UAH (`src/lib/currency.ts`), admin + storefront in Ukrainian, countries with UA first (`src/lib/countries.ts`).
 - Step 2 done (catalog): `pnpm shopify:export` → `data/shopify-export.json` (git-ignored), `pnpm shopify:import` (re-runnable,

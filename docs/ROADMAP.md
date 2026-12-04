@@ -3,20 +3,37 @@
 
 # Roadmap and weak spots
 
+## Work queue (now) — the working plan lives here, not in the assistant's memory
+
+Order agreed 2026-12-04. Update this list when something is done or the order changes.
+
+1. [ ] Lint to zero (errors and warnings): 43 react-hooks/set-state-in-effect, 38 no-explicit-any, react-hooks
+   purity/refs/immutability, 4 <a> in the admin Dashboard, tailwind.config require; header comments in 18 src/blocks files.
+2. [ ] Smoke tests (Playwright) replacing the template e2e test — see «Smoke tests» below.
+3. [ ] Admin roles (owner / manager / content editor) — see «Roles» below.
+4. [ ] Then the weak spots and promised features below, by value for a small UA shop.
+
+## Only when the user says «є клієнт» (deliberately last)
+
+Do NOT start these before the user names a real client. Then go through them in order:
+
+- [ ] **Real keys and data**: rotate the shared secrets (Telegram bot, SMTP, Checkbox), real WayForPay and Nova
+  Poshta keys, the shop's bank details, remove the «Демо-магазин» notice, clean test orders №1001–1014 and other
+  test data (test data cleared 2026-12-02: `pnpm clean:test`, run it again before going live).
+- [ ] **Postgres option** (`@payloadcms/db-postgres`): SQLite is fine for a small shop (up to ~2–3 thousand
+  products, a few orders a minute); bigger shops get Postgres. Same code, another adapter + a data move script.
+- [ ] **Media on S3 + CDN** (`@payloadcms/storage-s3`), not on the VPS disk.
+- [ ] The client's own domain, VPS (deploy/README.md), Caddy HTTPS, backups off the server + a real restore test.
+- [ ] Turn «Скоро відкриття» on while the client fills the catalogue, off at launch.
+
 ## Before the first real client (must)
 
 - [x] **Database migrations instead of the dev push** (2026-12-03: baseline in src/migrations, `pnpm migrate`). Today the dev server syncs the SQLite schema itself
   (`push`). On clients' servers that is unsafe. Switch to `payload migrate:create` / `payload migrate` (files in
   `src/migrations`, committed), run migrations on deploy, push only on the developer's machine.
-- [ ] **Postgres option** (`@payloadcms/db-postgres`): SQLite is fine for a small shop (up to ~2–3 thousand
-  products, a few orders a minute); bigger shops get Postgres. Same code, another adapter + a data move script.
 - [x] **Backups** (2026-12-03: deploy/backup.sh, nightly cron in deploy/README.md; off-server copy and a real restore test still to do on the first server): nightly DB dump + media to another place (S3 / Backblaze), restore tested.
-- [ ] **Media on S3 + CDN** (`@payloadcms/storage-s3`), not on the VPS disk.
 - [x] **Deploy kit** (2026-12-03: deploy/ — README, systemd, pm2, Caddyfile, backup.sh, update.sh; .env.example): Docker image or a one-command VPS script (Node, pm2/systemd, Caddy with HTTPS), `.env`
   template, health check.
-- [ ] **Real keys and data**: rotate the shared secrets (Telegram bot, SMTP, Checkbox), real WayForPay and Nova
-  Poshta keys, the shop's bank details, remove the «Демо-магазин» notice, clean test orders №1001–1014 and other
-  test data (test data cleared 2026-12-02: `pnpm clean:test`, run it again before going live).
 - [ ] **Smoke tests** (Playwright): home → category → filter → product → cart → checkout (cash on delivery) →
   thank-you → order in the admin → waybill. Run before every update.
 
