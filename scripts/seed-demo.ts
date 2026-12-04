@@ -9,6 +9,7 @@
 //   of stock and one removed (scripts/lib/demo-variant-edges);
 // - the before / after block, products inside blog articles, the mega menu's promo tiles and the gift cards link
 //   in the footer (scripts/lib/demo-content); all six social links in the footer (scripts/lib/demo-socials);
+// - demo gift certificates GIFT-TEST-0500 / -1000 / -3000 (scripts/lib/demo-gift-cards);
 // - demo discounts (scripts/lib/demo-discounts): automatic −10% on Green Max, 2+1 on toothpastes, free shipping from
 //   2000 ₴, a gift shaker from 1500 ₴, and the code KRASA15;
 // - «Відео (Reels)» on the home page: short clips recorded from product photos (scripts/lib/demo-videos);
@@ -23,6 +24,7 @@ import { seedReviewPhotos } from './lib/demo-review-photos'
 import { seedVariantEdges } from './lib/demo-variant-edges'
 import { applyDemoStock } from './lib/demo-stock'
 import { seedDemoDiscounts } from './lib/demo-discounts'
+import { seedDemoGiftCards } from './lib/demo-gift-cards'
 import { seedDemoVideos } from './lib/demo-videos'
 import { seedDemoRecommendations } from './lib/demo-recommendations'
 import { curateDemoHome, seedCategoryPhotos } from './lib/demo-home'
@@ -324,6 +326,7 @@ payload.logger.info(`demo stock states set on ${await applyDemoStock(payload, ct
 
 // Demo discounts: automatic Green Max −10%, 2+1 on toothpastes, free shipping from 2000 ₴, a gift shaker, KRASA15
 payload.logger.info(await seedDemoDiscounts(payload))
+payload.logger.info(await seedDemoGiftCards(payload))
 
 // «Відео (Reels)» on the home page: clips recorded from product photos (scripts/lib/demo-videos)
 payload.logger.info(await seedDemoVideos(payload, ctx))

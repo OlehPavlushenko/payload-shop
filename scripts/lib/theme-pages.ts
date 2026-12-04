@@ -163,7 +163,9 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
             eyebrow: line(s.eyebrow),
             heading,
             text: paragraphs(s.text)?.replace(/\n\n/g, ' ') ?? null,
-            image: await image(s.image, heading),
+            // The theme's about-us-cta is a blurred backdrop for a text banner — beside features it read as an empty
+            // box, so the photo column gets a real photo
+            image: await image(/about-us-cta/.test(str(s.image) ?? '') ? 'shopify://shop_images/home_about.webp' : s.image, heading),
             imagePosition: str(s.image_position) === 'left' ? 'left' : 'right',
             features: blocks.map((b) => ({
               icon: str(b.settings?.icon) as never,
@@ -248,6 +250,8 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
           alignment: str(s.alignment) === 'center' ? 'center' : 'left',
           size: str(s.text_size) === 'small' ? 'small' : 'regular',
           collapse: s.collapse === true,
+          // «Напишіть нам у Viber чи Telegram…» gets the buttons it talks about
+          contactButtons: /viber|telegram/i.test(str(s.text) ?? '') || undefined,
           background: background(s),
         }
       case 'reviews-wall':
@@ -277,7 +281,8 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
       case 'faq':
         return {
           blockType: 'faq',
-          layout: str(s.layout) === 'stacked' ? 'stacked' : 'split',
+          // One FAQ look across the shop (home, product, category, info pages): split, on the beige card
+          layout: 'split',
           openFirst: s.open_first === true,
           eyebrow: line(s.eyebrow),
           heading: line(s.heading),
@@ -288,7 +293,7 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
             question: line(b.settings?.question) ?? '',
             answer: paragraphs(b.settings?.answer)?.replace(/\n\n/g, ' ') ?? '',
           })),
-          background: background(s),
+          background: 'card',
         }
       case 'trust-bar':
         return {
@@ -370,6 +375,11 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
   for (const t of targets) {
     const layout = (await layoutOf(t.template, t.title)) as PageBlock[]
     if (!layout.length) continue
+    // «Відгуки про нас» shows the shop's real reviews as a wall with a summary, not the theme's typed-in samples
+    if (t.slug === 'reviews-about-us')
+      for (const b of layout)
+        if (b.blockType === 'reviewsWall')
+          Object.assign(b, { source: 'shopWall', limit: 16, text: 'Справжні відгуки покупців — з фото та позначкою перевіреної покупки.' })
     const header = layout.find((b) => b.blockType === 'pageHeader') as Extract<PageBlock, { blockType: 'pageHeader' }> | undefined
     await payload.delete({ collection: 'pages', where: { slug: { equals: t.slug } }, context })
     await payload.create({

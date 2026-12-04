@@ -50,6 +50,13 @@ export const RichTextBlock: Block = {
         },
       ],
     },
+    {
+      // No defaultValue on purpose (a schema default makes the dev push rebuild the table)
+      name: 'contactButtons',
+      type: 'checkbox',
+      label: 'Кнопки «Telegram» і «Viber» під текстом',
+      admin: { description: 'Контакти беруться з футера (соцмережі, телефон).' },
+    },
     backgroundField,
   ],
 }

@@ -20,7 +20,8 @@ export type WallReview = {
   product: { title: string; slug: string; image: Media | null } | null
 }
 
-export type ShopReviews = { avg: number; count: number; items: WallReview[] }
+/** dist: how many reviews gave 5, 4, 3, 2, 1 stars; verified: how many are verified purchases. */
+export type ShopReviews = { avg: number; count: number; dist: number[]; verified: number; items: WallReview[] }
 
 export const getShopReviews = unstable_cache(
   async (limit: number): Promise<ShopReviews> => {
@@ -33,7 +34,7 @@ export const getShopReviews = unstable_cache(
         pagination: false,
         depth: 0,
         overrideAccess: true,
-        select: { rating: true },
+        select: { rating: true, verified: true },
       }),
       payload.find({
         collection: 'reviews',
@@ -54,6 +55,8 @@ export const getShopReviews = unstable_cache(
     ])
     const count = all.docs.length
     const avg = count ? all.docs.reduce((s, r) => s + (r.rating ?? 0), 0) / count : 0
+    const dist = [5, 4, 3, 2, 1].map((n) => all.docs.filter((r) => Math.round(r.rating ?? 0) === n).length)
+    const verified = all.docs.filter((r) => r.verified).length
 
     const photoOf = (r: (typeof best.docs)[number]) => {
       const ph = r.photos?.[0]?.photo
@@ -70,7 +73,15 @@ export const getShopReviews = unstable_cache(
           (b.text?.length ?? 0) - (a.text?.length ?? 0),
       )
     const perProduct = new Map<number, number>()
+    // The same words twice read as fake (demo data repeats texts): each text once
+    const seenText = new Set<string>()
     const picked = ranked
+      .filter((r) => {
+        const key = (r.text ?? '').trim().toLowerCase()
+        if (seenText.has(key)) return false
+        seenText.add(key)
+        return true
+      })
       .filter((r) => {
         const id = typeof r.product === 'object' ? r.product?.id : r.product
         if (!id) return false
@@ -124,7 +135,7 @@ export const getShopReviews = unstable_cache(
           : null,
       }
     })
-    return { avg, count, items }
+    return { avg, count, dist, verified, items }
   },
   ['shop-reviews-wall'],
   { tags: [REVIEWS_WALL_TAG], revalidate: 3600 },

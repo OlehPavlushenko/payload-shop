@@ -1,5 +1,6 @@
 // Footer column: a heading and its content. On phones it is an accordion (closed by default, chevron,
 // a divider line), like the Loyalty theme's footer; from md up it is always open and the heading is plain text.
+// Headings are 15–16 px dark semibold (the tiny grey capitals read as too small beside the links).
 'use client'
 
 import { ChevronDown } from 'lucide-react'
@@ -21,11 +22,11 @@ export function FooterColumn({
 
   return (
     <div className={cn('border-b md:border-0', className)}>
-      <h2 className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+      <h2 className="font-sans text-base font-semibold text-heading md:text-[15px]">
         <button
           aria-controls={id}
           aria-expanded={open}
-          className="flex w-full items-center justify-between py-4 text-left uppercase md:pointer-events-none md:mb-4 md:py-0"
+          className="flex w-full items-center justify-between py-4 text-left md:pointer-events-none md:mb-4 md:py-0"
           onClick={() => setOpen((v) => !v)}
           type="button"
         >

@@ -1375,6 +1375,10 @@ export interface RichTextSectionBlock {
   alignment?: ('left' | 'center') | null;
   size?: ('regular' | 'small') | null;
   collapse?: boolean | null;
+  /**
+   * Контакти беруться з футера (соцмережі, телефон).
+   */
+  contactButtons?: boolean | null;
   background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
@@ -1821,7 +1825,7 @@ export interface ReviewsWallBlock {
   eyebrow?: string | null;
   heading?: string | null;
   text?: string | null;
-  source?: ('manual' | 'shop') | null;
+  source?: ('manual' | 'shop' | 'shopWall') | null;
   limit?: number | null;
   rating?: string | null;
   count?: string | null;
@@ -3601,6 +3605,7 @@ export interface RichTextSectionBlockSelect<T extends boolean = true> {
   alignment?: T;
   size?: T;
   collapse?: T;
+  contactButtons?: T;
   background?: T;
   id?: T;
   blockName?: T;

@@ -19,8 +19,10 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
 
   return (
     <section className="container">
-      <div className={cn('grid items-center gap-8 lg:gap-14', hasImage && 'lg:grid-cols-2')}>
-        <div className={cn(imagePosition === 'left' && 'lg:order-2')}>
+      {/* Desktop: the photo is as tall as the text beside it (at least 420 px), not a tall fixed 7:8 box that
+          outgrew the screen */}
+      <div className={cn('grid items-center gap-8 lg:items-stretch lg:gap-14', hasImage && 'lg:grid-cols-2')}>
+        <div className={cn('lg:self-center lg:py-4', imagePosition === 'left' && 'lg:order-2')}>
           {eyebrow && (
             <Eyebrow className="mb-3">{eyebrow}</Eyebrow>
           )}
@@ -58,7 +60,7 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
         {hasImage && (
           <div
             className={cn(
-              'relative aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-secondary sm:aspect-[3/2] lg:aspect-[7/8]',
+              'relative aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-secondary sm:aspect-[3/2] lg:aspect-auto lg:min-h-[420px]',
               imagePosition === 'left' && 'lg:order-1',
             )}
           >

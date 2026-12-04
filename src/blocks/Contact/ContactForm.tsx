@@ -65,7 +65,7 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
   }
 
   return (
-    <div className="grid content-start gap-6 rounded-[var(--radius)] bg-muted p-6 lg:p-12">
+    <div className="grid content-start gap-5 rounded-[var(--radius)] bg-muted p-5 sm:p-6 lg:p-8">
       <h2 className="text-xl leading-7 text-heading">{heading}</h2>
       {state === 'sent' ? (
         <div aria-live="polite" className="grid gap-2" role="status">
@@ -73,7 +73,7 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
           <p className="text-muted-foreground">Ми відповімо в робочий час — зазвичай протягом дня.</p>
         </div>
       ) : (
-        <form className="grid gap-4 sm:grid-cols-2" noValidate onSubmit={onSubmit}>
+        <form className="grid gap-x-4 gap-y-2 sm:grid-cols-2" noValidate onSubmit={onSubmit}>
           {fields.map((f) => {
             const id = `contact-${f.name}`
             const err = errors[f.name]

@@ -11,7 +11,7 @@ type Props = {
 export const FormError: React.FC<Props> = ({ message, as, className }) => {
   const Element = as || 'p'
   return (
-    <Element aria-live="polite" className={clsx('min-h-5 text-sm leading-5 text-destructive', className)} role={message ? 'alert' : undefined}>
+    <Element aria-live="polite" className={clsx('min-h-[18px] text-[13px] leading-[18px] text-destructive', className)} role={message ? 'alert' : undefined}>
       {message}
     </Element>
   )
