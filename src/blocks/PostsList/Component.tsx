@@ -1,5 +1,7 @@
 // Latest posts block: the newest published blog posts as cards (cover, date, title, excerpt) like /blog —
-// a swipeable row on phones, 2 or 4 columns on larger screens. Uses the Payload Local API, components/Media,
+// a swipeable row on phones, 2 or 4 columns on larger screens. «Головна стаття + список» (layout: featured): the
+// newest big on the left (7 of 12 columns), the next ones as rows with a small cover on the right; phones: the big one
+// on top, the list under it. Uses the Payload Local API, components/Media,
 // utilities/formatDateTime and ../shared/SectionHeading.
 import configPromise from '@payload-config'
 import Link from 'next/link'
@@ -12,7 +14,7 @@ import { formatDateTime } from '@/utilities/formatDateTime'
 
 import { SectionHeading } from '../shared/SectionHeading'
 
-export const PostsListBlock: React.FC<Props> = async ({ heading, linkLabel, limit }) => {
+export const PostsListBlock: React.FC<Props> = async ({ heading, linkLabel, limit, layout }) => {
   const payload = await getPayload({ config: configPromise })
   const { docs: posts } = await payload.find({
     collection: 'posts',
@@ -25,6 +27,76 @@ export const PostsListBlock: React.FC<Props> = async ({ heading, linkLabel, limi
     select: { title: true, slug: true, heroImage: true, excerpt: true, publishedAt: true },
   })
   if (!posts.length) return null
+  const date = (at?: string | null) =>
+    at ? (
+      <time className="text-[13px] text-muted-foreground" dateTime={at}>
+        {formatDateTime({ date: at, format: 'd MMMM yyyy' })}
+      </time>
+    ) : null
+
+  if (layout === 'featured' && posts.length > 1) {
+    const [first, ...rest] = posts
+    return (
+      <section className="container">
+        <SectionHeading heading={heading} href="/blog" linkLabel={linkLabel} />
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+          <Link className="group block lg:col-span-7" href={`/blog/${first.slug}`}>
+            <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-[calc(var(--radius)*1.6)] bg-secondary">
+              {first.heroImage && typeof first.heroImage === 'object' && (
+                <Media
+                  fill
+                  imgClassName="object-cover transition duration-500 group-hover:scale-[1.03]"
+                  resource={first.heroImage}
+                  size="(min-width: 1024px) 55vw, 100vw"
+                />
+              )}
+            </div>
+            {date(first.publishedAt)}
+            <h3 className="mt-2 font-sans text-2xl leading-tight font-semibold tracking-[-0.01em] text-heading group-hover:text-primary md:text-[28px]">
+              {first.title}
+            </h3>
+            {first.excerpt && (
+              <p className="mt-3 line-clamp-2 max-w-[60ch] leading-relaxed text-muted-foreground">
+                {first.excerpt}
+              </p>
+            )}
+          </Link>
+          <ul className="grid content-start divide-y lg:col-span-5">
+            {rest.map((post) => (
+              <li key={post.id}>
+                <Link
+                  className="group flex items-center gap-4 py-4 first:pt-0 md:gap-5 md:py-5"
+                  href={`/blog/${post.slug}`}
+                >
+                  <span className="relative size-22 shrink-0 overflow-hidden rounded-[var(--radius)] bg-secondary md:size-32">
+                    {post.heroImage && typeof post.heroImage === 'object' && (
+                      <Media
+                        fill
+                        imgClassName="object-cover transition duration-500 group-hover:scale-[1.05]"
+                        resource={post.heroImage}
+                        size="128px"
+                      />
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    {date(post.publishedAt)}
+                    <span className="mt-1 line-clamp-2 block text-[16px] leading-snug font-semibold text-heading group-hover:text-primary md:text-[17px]">
+                      {post.title}
+                    </span>
+                    {post.excerpt && (
+                      <span className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground max-md:hidden">
+                        {post.excerpt}
+                      </span>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="container">
@@ -52,7 +124,9 @@ export const PostsListBlock: React.FC<Props> = async ({ heading, linkLabel, limi
                 {post.title}
               </h3>
               {post.excerpt && (
-                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                  {post.excerpt}
+                </p>
               )}
             </Link>
           </li>

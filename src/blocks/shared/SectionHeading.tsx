@@ -1,5 +1,5 @@
-// Section heading row for home blocks: the title with a small «… →» link next to it (as in the Loyalty
-// theme) and an optional slot on the right (slider arrows). Uses next/link and lucide-react.
+// Section heading row for home blocks: the title on the left; on the right, on its baseline, the «Усі … →» link and an
+// optional slot (slider arrows). Uses next/link and lucide-react.
 import { categoryPath } from '@/lib/categoryPath'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
@@ -19,20 +19,22 @@ type Props = {
 export function SectionHeading({ heading, linkLabel, href, aside, className }: Props) {
   if (!heading && !aside) return null
   return (
-    <div className={cn('mb-6 flex items-end justify-between gap-4 md:mb-8', className)}>
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1">
-        {heading && <h2 className="sec-title text-heading">{heading}</h2>}
-        {linkLabel && href && (
-          <Link
-            className="group inline-flex items-center gap-1 text-sm font-semibold text-heading hover:text-primary"
-            href={href}
-          >
-            {linkLabel}
-            <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        )}
-      </div>
-      {aside}
+    <div className={cn('mb-6 flex items-end justify-between gap-4 md:mb-9', className)}>
+      {heading ? <h2 className="sec-title min-w-0 text-heading">{heading}</h2> : <span />}
+      {((linkLabel && href) || aside) && (
+        <div className="flex shrink-0 items-center gap-4 pb-1 md:gap-6 md:pb-1.5">
+          {linkLabel && href && (
+            <Link
+              className="group inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-heading underline decoration-heading/25 underline-offset-[5px] transition-colors hover:text-primary hover:decoration-primary md:text-[15px]"
+              href={href}
+            >
+              {linkLabel}
+              <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          )}
+          {aside}
+        </div>
+      )}
     </div>
   )
 }

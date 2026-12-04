@@ -31,6 +31,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      white; quiz + set builder side by side in one row; categories as a bento of photo tiles; blog 1 big + 3 list;
      larger headings with an eyebrow; trust strip and brands with hairlines instead of fills; FAQ as an inset card;
      hero text without the white card. Rule: one full-width colour band (newsletter), ≤3 inset surfaces.
+     Done 2026-12-04 (new look, part 1): quiz + set builder in one row (RenderBlocks pairs them); categories as a
+     bento («Вигляд: Бенто» on the block; lifestyle photos from the library, scripts/lib/demo-home
+     seedCategoryPhotos); blog as one big post + a list («Головна стаття + список»); section headings 28→44 px
+     with the «Усі … →» link on the right; green «+» / «У кошику» on cards. Next: trust strip and brands with
+     hairlines, FAQ as an inset card, hero text without the white card, an eyebrow over headings.
    - [ ] Quick view: fill the empty middle — short description (2–3 lines), feature chips (Веган, Без цукру…),
      3 key specs, stock + delivery line, quantity next to «У кошик».
    - [ ] Bento grid for «Що вам потрібно сьогодні?» or «Фаворити»: one big tile + small ones, mixing a product,

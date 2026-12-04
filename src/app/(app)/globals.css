@@ -70,12 +70,14 @@
   .sec--flush {
     padding: 0;
   }
-  /* One size for every section heading on the storefront (product rows, intros, FAQ, quiz, videos…):
-     28px on phones up to 40px on wide screens. */
+  /* One size for every section heading on the storefront (product rows, intros, FAQ, quiz, videos…), editorial:
+     28px on phones up to 44px on wide screens, tight lines and tracking. */
   .sec-title {
-    font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2rem);
+    font-size: clamp(1.75rem, 1.15rem + 1.9vw, 2.75rem);
     font-weight: 600;
-    line-height: 1.12;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
   :is(.sec--band, .sec--flush) + .sec:not(.sec--band, .sec--flush),
   .sec:first-child:not(.sec--flush) {

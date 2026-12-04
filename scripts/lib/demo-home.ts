@@ -6,10 +6,10 @@
 // at the end, so a manager's own blocks survive. Section rhythm: plain and beige bands alternate down the page —
 // only the FAQ on the band (BANDS), the set builder is the one dark accent, the rest on white. (Bands under
 // «Фаворити» and brands were tried 2026-12-04 and looked heavier: the user turned them down.)
-// Payload Local API.
+// Also seedCategoryPhotos: lifestyle photos for the category tiles. Payload Local API.
 import type { Payload } from 'payload'
 
-type Block = { blockType: string; heading?: string | null; background?: string | null }
+type Block = { blockType: string; heading?: string | null; background?: string | null; layout?: string | null }
 
 /** Sections left out of the demo home (by block type, or a product list by its heading). */
 const DROP = (b: Block) =>
@@ -66,6 +66,12 @@ export async function curateDemoHome(
     if (b.blockType === 'productList') firstList = false
     b.background = BANDS.has(b.blockType) && first ? 'secondary' : 'none'
   }
+  // The new look (2026-12-04): category tiles as a bento (one big tile), the blog as one big post + a list; the quiz and the set builder already
+  // share a row because they stand next to each other (RenderBlocks)
+  for (const b of layout) {
+    if (b.blockType === 'categoryTiles') b.layout = 'bento'
+    if (b.blockType === 'postsList') b.layout = 'featured'
+  }
   await payload.update({
     collection: 'pages',
     id: home.id,
@@ -75,3 +81,33 @@ export async function curateDemoHome(
   })
   return `home page: ${layout.length} sections (${layout.map((b) => b.blockType).join(', ')})`
 }
+
+/** Lifestyle photos for the home's category tiles (the import's own are packshots on a grey wall), by the
+ *  category's title → a picture already in the media library (theme slides, brand pages). Re-runnable. */
+const CATEGORY_PHOTOS: Record<string, string> = {
+  'Здоров’я': 'theme-about-image-1.webp',
+  Краса: 'theme-slide_1_desk.webp',
+  'Для дому': 'theme-greenmax2.png',
+  Суперфуди: 'theme-1.png',
+}
+
+export async function seedCategoryPhotos(payload: Payload, context: Record<string, unknown>): Promise<string> {
+  let done = 0
+  for (const [title, filename] of Object.entries(CATEGORY_PHOTOS)) {
+    const [cat, media] = await Promise.all([
+      payload.find({ collection: 'categories', where: { title: { equals: title } }, limit: 1, depth: 0, overrideAccess: true }),
+      payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1, depth: 0, overrideAccess: true }),
+    ])
+    if (!cat.docs[0] || !media.docs[0]) continue
+    await payload.update({
+      collection: 'categories',
+      id: cat.docs[0].id,
+      data: { image: media.docs[0].id },
+      overrideAccess: true,
+      context,
+    })
+    done++
+  }
+  return `category photos: ${done} of ${Object.keys(CATEGORY_PHOTOS).length}`
+}
+

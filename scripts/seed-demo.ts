@@ -25,7 +25,7 @@ import { applyDemoStock } from './lib/demo-stock'
 import { seedDemoDiscounts } from './lib/demo-discounts'
 import { seedDemoVideos } from './lib/demo-videos'
 import { seedDemoRecommendations } from './lib/demo-recommendations'
-import { curateDemoHome } from './lib/demo-home'
+import { curateDemoHome, seedCategoryPhotos } from './lib/demo-home'
 
 const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true }
@@ -327,6 +327,8 @@ payload.logger.info(await seedDemoDiscounts(payload))
 payload.logger.info(await seedDemoVideos(payload, ctx))
 // The cart's «Вам також сподобається» list (CheckoutSettings «Рекомендації»)
 payload.logger.info(await seedDemoRecommendations(payload))
+// Lifestyle photos for the home's category tiles (scripts/lib/demo-home)
+payload.logger.info(await seedCategoryPhotos(payload, ctx))
 // The home page's final order and the sections it no longer needs (after every block above is placed)
 payload.logger.info(await curateDemoHome(payload, ctx))
 

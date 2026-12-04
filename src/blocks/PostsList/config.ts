@@ -1,4 +1,5 @@
-// Latest posts block config: heading, link label and how many of the newest published blog posts to show.
+// Latest posts block config: heading, link label, how many of the newest published blog posts to show and the look
+// (equal cards, or the newest big with the next ones as a list).
 // Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
 
@@ -12,7 +13,13 @@ export const PostsList: Block = {
     {
       type: 'row',
       fields: [
-        { name: 'heading', type: 'text', label: 'Заголовок', defaultValue: 'Блог', admin: { width: '40%' } },
+        {
+          name: 'heading',
+          type: 'text',
+          label: 'Заголовок',
+          defaultValue: 'Блог',
+          admin: { width: '40%' },
+        },
         {
           name: 'linkLabel',
           type: 'text',
@@ -29,6 +36,16 @@ export const PostsList: Block = {
           max: 12,
           admin: { width: '20%' },
         },
+      ],
+    },
+    {
+      name: 'layout',
+      type: 'select',
+      label: 'Вигляд',
+      defaultValue: 'grid',
+      options: [
+        { label: 'Рівні картки', value: 'grid' },
+        { label: 'Головна стаття + список', value: 'featured' },
       ],
     },
     backgroundField,

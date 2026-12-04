@@ -2,7 +2,8 @@
 // header, hero slider, trust bar, category tiles, product lists, brands, features, image + text, stats,
 // timeline, promo grid, text, reviews, contact, category list/index, posts, FAQ) get the theme's section
 // rhythm (.sec, or a band with the block's `background`) and rise into view on scroll (components/Reveal); the
-// template's older blocks get a plain margin.
+// template's older blocks get a plain margin. A quiz teaser and a set builder next to each other share one row
+// (5 : 7 on desktop, stacked on phones; `paired` makes both compact).
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { BrandsBlock } from '@/blocks/Brands/Component'
@@ -84,7 +85,11 @@ type AnyBlock = Page['layout'][0] | NonNullable<Category['layout']>[0]
 // Spacing like the Loyalty theme (globals.css .sec): flush blocks sit edge to edge (hero slider, trust bar),
 // bands have their own background and padding on both sides, the rest get the section gap below.
 function sectionClass(block: AnyBlock): string {
-  if (block.blockType === 'heroSlider' || block.blockType === 'trustBar' || block.blockType === 'pageHeader')
+  if (
+    block.blockType === 'heroSlider' ||
+    block.blockType === 'trustBar' ||
+    block.blockType === 'pageHeader'
+  )
     return 'sec sec--flush'
   // Stories right under the hero: a small gap of their own (the «overlap» look rides on the hero's edge)
   if (block.blockType === 'stories') return 'pt-5 pb-8 md:pt-6 md:pb-10'
@@ -97,6 +102,14 @@ function sectionClass(block: AnyBlock): string {
     return 'sec sec--band bg-secondary'
   return 'sec'
 }
+
+const PAIR = ['quizTeaser', 'bundleTeaser']
+const isPair = (a?: AnyBlock, b?: AnyBlock) =>
+  !!a &&
+  !!b &&
+  a.blockType !== b.blockType &&
+  PAIR.includes(a.blockType) &&
+  PAIR.includes(b.blockType)
 
 export const RenderBlocks: React.FC<{
   blocks: AnyBlock[]
@@ -112,6 +125,28 @@ export const RenderBlocks: React.FC<{
       <Fragment>
         {blocks.map((block, index) => {
           const { blockName, blockType } = block
+
+          // Quiz + set builder side by side: the first of the two renders both, the second is skipped
+          const next = blocks[index + 1]
+          const prev = blocks[index - 1]
+          if (isPair(prev, block)) return null
+          if (isPair(block, next)) {
+            const Quiz = sectionComponents.quizTeaser
+            const Bundle = sectionComponents.bundleTeaser
+            const [quiz, bundle] = block.blockType === 'quizTeaser' ? [block, next] : [next, block]
+            return (
+              <Reveal className="sec" data-section="quizBundle" key={block.id ?? index}>
+                <div className="container grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 [&:has(>:only-child)]:grid-cols-1">
+                  {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+                  {/* @ts-ignore - each component takes its own block type */}
+                  <Quiz {...quiz} paired />
+                  {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+                  {/* @ts-ignore - each component takes its own block type */}
+                  <Bundle {...bundle} paired />
+                </div>
+              </Reveal>
+            )
+          }
 
           if (blockType && blockType in sectionComponents) {
             const Section = sectionComponents[blockType as keyof typeof sectionComponents]

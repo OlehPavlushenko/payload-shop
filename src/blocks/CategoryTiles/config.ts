@@ -15,7 +15,23 @@ export const CategoryTiles: Block = {
       fields: [
         { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '40%' } },
         { name: 'linkLabel', type: 'text', label: 'Текст посилання', admin: { width: '30%' } },
-        { name: 'linkUrl', type: 'text', label: 'Посилання', defaultValue: '/shop', admin: { width: '30%' } },
+        {
+          name: 'linkUrl',
+          type: 'text',
+          label: 'Посилання',
+          defaultValue: '/shop',
+          admin: { width: '30%' },
+        },
+      ],
+    },
+    {
+      name: 'layout',
+      type: 'select',
+      label: 'Вигляд',
+      defaultValue: 'grid',
+      options: [
+        { label: 'Рівна сітка (картки з описом)', value: 'grid' },
+        { label: 'Бенто: перша плитка велика, фото на всю плитку', value: 'bento' },
       ],
     },
     {
@@ -28,7 +44,13 @@ export const CategoryTiles: Block = {
         {
           type: 'row',
           fields: [
-            { name: 'title', type: 'text', label: 'Назва', required: true, admin: { width: '50%' } },
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Назва',
+              required: true,
+              admin: { width: '50%' },
+            },
             {
               name: 'category',
               type: 'relationship',
@@ -57,7 +79,9 @@ export const CategoryTiles: Block = {
               label: 'Колір фону',
               admin: { description: 'HEX, напр. #e9efe4', width: '50%' },
               validate: (v: unknown) =>
-                !v || /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(v)) || 'Вкажіть колір у форматі #rrggbb',
+                !v ||
+                /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(v)) ||
+                'Вкажіть колір у форматі #rrggbb',
             },
           ],
         },

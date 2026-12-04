@@ -1106,6 +1106,7 @@ export interface CategoryTilesBlock {
   heading?: string | null;
   linkLabel?: string | null;
   linkUrl?: string | null;
+  layout?: ('grid' | 'bento') | null;
   tiles?:
     | {
         title: string;
@@ -1439,6 +1440,7 @@ export interface PostsListBlock {
   heading?: string | null;
   linkLabel?: string | null;
   limit?: number | null;
+  layout?: ('grid' | 'featured') | null;
   background?: ('none' | 'secondary' | 'muted') | null;
   id?: string | null;
   blockName?: string | null;
@@ -3782,6 +3784,7 @@ export interface CategoryTilesBlockSelect<T extends boolean = true> {
   heading?: T;
   linkLabel?: T;
   linkUrl?: T;
+  layout?: T;
   tiles?:
     | T
     | {
@@ -3845,6 +3848,7 @@ export interface PostsListBlockSelect<T extends boolean = true> {
   heading?: T;
   linkLabel?: T;
   limit?: T;
+  layout?: T;
   background?: T;
   id?: T;
   blockName?: T;
