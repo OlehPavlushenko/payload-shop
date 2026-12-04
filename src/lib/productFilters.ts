@@ -1,6 +1,7 @@
 // Product filters shared by the shop/category page and the search page: the filter fields on Products
 // (form, purpose, features — admin-editable, auto-filled by the Shopify import from title/type/description),
-// plus brand (brand categories), price range, availability, «зі знижкою» (an old price) and rating; the search
+// plus brand (brand categories), price range, availability, «зі знижкою» (an old price above the price, or an
+// automatic promo shown on the card: saleProductIds) and rating; the search
 // page adds its own «Категорія» (?category=, kept in the selection but filtered by the page itself). One place
 // defines the options and labels, reads them from the URL
 // (?form=capsules&purpose=immunity&purpose=detox&brand=biox&min=200&max=900&stock=1&sale=1&rating=4&opt=kolir:chornyi),
@@ -8,6 +9,8 @@
 // Plain TypeScript; used by src/collections/Products (field options), scripts/import-shopify.ts (auto-fill)
 // and the storefront filter UI.
 import type { Where } from 'payload'
+
+import { badgeFor, type PromoBadge } from './discounts/promoBadges'
 
 export type Option = { value: string; label: string; /** A logo (brands). */ image?: string }
 
@@ -180,7 +183,20 @@ export const activeFilterCount = (s: FilterSelection) =>
  * join in Payload's SQL (no row is both ids → nothing found), so the caller resolves the brand choice to
  * product ids from its product list (brandProductIds: the products having any chosen brand).
  */
-export function filtersWhere(s: FilterSelection, brandProductIds: number[], optProductIds: number[] = []): Where[] {
+type SaleCandidate = { id: number; priceInUAH?: number | null; compareAtPriceInUAH?: number | null; categories?: unknown }
+
+/** The products a buyer sees as discounted, by the card's own rule: an old price above the price, or an automatic
+ *  promo badge on the card (−10%, 2+1, «2-й −50%»; lib/discounts/promoBadges badgeFor). */
+export function saleProductIds(products: SaleCandidate[], badges: PromoBadge[] | null | undefined): Set<number> {
+  const out = new Set<number>()
+  for (const p of products) {
+    const onSale = (p.compareAtPriceInUAH ?? 0) > (p.priceInUAH ?? 0)
+    if (onSale || badgeFor(badges, { id: p.id, categories: p.categories, onSale })) out.add(p.id)
+  }
+  return out
+}
+
+export function filtersWhere(s: FilterSelection, brandProductIds: number[], optProductIds: number[] = [], saleIds?: number[]): Where[] {
   const and: Where[] = []
   if (s.form.length) and.push({ form: { in: s.form } })
   if (s.purpose.length) and.push({ or: s.purpose.map((p) => ({ purpose: { contains: p } })) })
@@ -189,8 +205,8 @@ export function filtersWhere(s: FilterSelection, brandProductIds: number[], optP
   if (s.min != null) and.push({ priceInUAH: { greater_than_equal: s.min * 100 } })
   if (s.max != null) and.push({ priceInUAH: { less_than_equal: s.max * 100 } })
   if (s.inStock) and.push({ or: [{ enableVariants: { equals: true } }, { inventory: { greater_than: 0 } }] })
-  // The old price is set only while a product is discounted (the card shows it crossed out when it is higher)
-  if (s.sale) and.push({ compareAtPriceInUAH: { greater_than: 0 } })
+  // Discounted: the page's saleProductIds (old price or a promo badge); without them, any old price
+  if (s.sale) and.push(saleIds ? { id: { in: saleIds.length ? saleIds : [-1] } } : { compareAtPriceInUAH: { greater_than: 0 } })
   if (s.rating) and.push({ ratingAvg: { greater_than_equal: s.rating } })
   // Variant choices are resolved by the page to product ids (lib/variantFacets), like brands
   if (s.opt.length) and.push({ id: { in: optProductIds.length ? optProductIds : [-1] } })

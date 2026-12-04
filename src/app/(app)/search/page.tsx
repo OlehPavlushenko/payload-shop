@@ -24,7 +24,8 @@ import { sorting } from '@/lib/constants'
 import { brandLogos } from '@/lib/brandLogos.server'
 import { resolveFilterConfig } from '@/lib/filterConfig'
 import { productsWithOptions, variantFacets, variantTypesOf } from '@/lib/variantFacets.server'
-import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
+import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
+import { activeFilterCount, filtersWhere, readFilters, saleProductIds } from '@/lib/productFilters'
 import { getCategoryTree } from '@/lib/categoryTree'
 import type { Category } from '@/payload-types'
 import { cn } from '@/utilities/cn'
@@ -119,10 +120,12 @@ export default async function SearchPage({ searchParams }: Props) {
     const variants = await variantFacets(payload, all.filter((p) => p.enableVariants).map((p) => p.id))
     const categoryProductIds = all.filter((p) => slugsOf(p).some((x) => chosen.includes(x))).map((p) => p.id)
 
+    // «Зі знижкою»: an old price or an automatic promo on the card (the same rule as the card's badge)
+    const onSale = saleProductIds(all, await getPromoBadges())
     const where: Where = {
       and: [
         baseWhere,
-        ...filtersWhere(selection, brandProductIds, productsWithOptions(variants.byProduct, selection.opt)),
+        ...filtersWhere(selection, brandProductIds, productsWithOptions(variants.byProduct, selection.opt), [...onSale]),
         ...(chosen.length ? [{ id: { in: categoryProductIds.length ? categoryProductIds : [-1] } }] : []),
       ],
     }
@@ -150,7 +153,7 @@ export default async function SearchPage({ searchParams }: Props) {
         cats: cats.filter((c) => !isBrand(c.slug)).map((c) => c.slug),
         price: p.priceInUAH != null ? Math.round(p.priceInUAH / 100) : null,
         available: !!p.enableVariants || (p.inventory ?? 0) > 0,
-        sale: (p.compareAtPriceInUAH ?? 0) > 0,
+        sale: onSale.has(p.id),
         rating: p.ratingAvg ?? 0,
       }
     })

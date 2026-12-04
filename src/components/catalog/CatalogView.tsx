@@ -34,7 +34,8 @@ import { getCategoryTree } from '@/lib/categoryTree'
 import { brandLogos } from '@/lib/brandLogos.server'
 import { optionsWorthFiltering, productsWithOptions, variantFacets, variantTypesOf } from '@/lib/variantFacets.server'
 import { resolveFilterConfig } from '@/lib/filterConfig'
-import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
+import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
+import { activeFilterCount, filtersWhere, readFilters, saleProductIds } from '@/lib/productFilters'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { Category } from '@/payload-types'
 import { FALLBACK_FAQ, mergeFaq, sharedForCategory, type TextPiece } from '@/lib/sharedContent.server'
@@ -106,6 +107,8 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
   // Colours, sizes… of the products' variants in stock (lib/variantFacets); a type only one product has is no filter
   const variants = await variantFacets(payload, scope.filter((p) => p.enableVariants).map((p) => p.id))
   const filterOptions = optionsWorthFiltering(variants.byProduct, variants.options)
+  // «Зі знижкою»: an old price or an automatic promo on the card (the same rule as the card's badge)
+  const onSale = saleProductIds(scope, await getPromoBadges())
   const facetProducts: FacetProduct[] = scope.map((p) => ({
     opts: variants.byProduct.get(p.id) ?? [],
     form: p.form ?? null,
@@ -117,14 +120,14 @@ export async function CatalogView({ params, basePath }: { params: SearchParams; 
     cats: [],
     price: p.priceInUAH != null ? Math.round(p.priceInUAH / 100) : null,
     available: !!p.enableVariants || (p.inventory ?? 0) > 0,
-    sale: (p.compareAtPriceInUAH ?? 0) > 0,
+    sale: onSale.has(p.id),
     rating: p.ratingAvg ?? 0,
   }))
   const logos = await brandLogos(payload)
   const brandOptions = brandDocs.map((b) => ({ value: b.slug, label: b.title, image: logos.get(b.slug ?? '') }))
   const filtering = activeFilterCount(selection) > 0
   const brandProductIds = scope.filter((_, i) => facetProducts[i].brands.some((b) => selection.brand.includes(b))).map((p) => p.id)
-  const where: Where = { and: [...base, ...filtersWhere(selection, brandProductIds, productsWithOptions(variants.byProduct, selection.opt))] }
+  const where: Where = { and: [...base, ...filtersWhere(selection, brandProductIds, productsWithOptions(variants.byProduct, selection.opt), [...onSale])] }
 
   const cardSelect = {
       title: true,
