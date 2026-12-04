@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react'
 import { ProductCard, type ProductCardData } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
 import { useWishlist, WishlistButton } from '@/components/Wishlist'
+import { useMounted } from '@/utilities/useBrowser'
 
 const FIELDS = [
   'title',
@@ -44,24 +45,20 @@ export function WishlistGrid({ compact = false }: { compact?: boolean }) {
   // In the cabinet's narrower column: at most 3 per row
   const grid = `grid min-h-[320px] grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 ${compact ? '' : 'xl:grid-cols-4'}`
   const items = useWishlist()
-  const [mounted, setMounted] = useState(false)
-  const [products, setProducts] = useState<ProductCardData[] | null>(null)
+  const mounted = useMounted()
+  const [fetched, setFetched] = useState<ProductCardData[] | null>(null)
   const ids = items.map((i) => i.id).join(',')
-
-  useEffect(() => setMounted(true), [])
+  // An empty list needs no request
+  const products = ids ? fetched : []
 
   useEffect(() => {
-    if (!mounted) return
-    if (!ids) {
-      setProducts([])
-      return
-    }
+    if (!mounted || !ids) return
     const ctrl = new AbortController()
     const qs = new URLSearchParams({ depth: '1', limit: '100', 'where[id][in]': ids })
     for (const f of FIELDS) qs.set(`select[${f}]`, 'true')
     fetch(`/api/products?${qs.toString()}`, { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : { docs: [] }))
-      .then((d: { docs: ProductCardData[] }) => setProducts(d.docs))
+      .then((d: { docs: ProductCardData[] }) => setFetched(d.docs))
       .catch(() => {})
     return () => ctrl.abort()
   }, [ids, mounted])

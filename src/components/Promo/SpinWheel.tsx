@@ -11,14 +11,17 @@
 // The prize: its code as a dashed chip, saved for the cart (saveDiscountCode) — «До кошика» opens the cart drawer.
 // Remembered: `bh-wheel-code` (code or «-»), `bh-wheel-prize`, `bh-wheel-opened`, `bh-wheel-launcher-hidden`.
 // Reduced motion: no slides, no spin, no confetti. Auto-open rules: usePopupTrigger. Styles: ./wheel.css.
+// Stored values are read through utilities/useBrowser, the cart's code through lib/useDiscountCode.
 // Parts: ./WheelPanel (the panel, the wheel and the spin), ./Launcher (the gift button), ./wheelMedia.
 'use client'
 
 import { usePathname } from 'next/navigation'
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
-import { DISCOUNT_EVENT, readDiscountCode, saveDiscountCode } from '@/lib/discount'
+import { saveDiscountCode } from '@/lib/discount'
+import { useDiscountCode } from '@/lib/useDiscountCode'
 import type { Promo } from '@/payload-types'
+import { useMounted, useStored, writeStored } from '@/utilities/useBrowser'
 
 import { Launcher } from './Launcher'
 import { BLOCKED_PATHS, store, usePopupTrigger, WHEEL_CODE_KEY } from './usePopupTrigger'
@@ -34,9 +37,9 @@ const OPENED_KEY = 'bh-wheel-opened'
 const HIDDEN_KEY = 'bh-wheel-launcher-hidden'
 const HIDE_DAYS = 7
 
-const readPrize = (): Result | null => {
+const parsePrize = (raw: string | null): Result | null => {
   try {
-    return JSON.parse(store.get(PRIZE_KEY) || 'null')
+    return JSON.parse(raw || 'null')
   } catch {
     return null
   }
@@ -49,34 +52,32 @@ export function SpinWheel({ settings }: Props) {
   const [won, setWon] = useState(() => (typeof window === 'undefined' ? null : store.get(WHEEL_CODE_KEY)))
   const { open, setOpen, close } = usePopupTrigger('wheel', settings.triggers ?? {}, enabled, !!won)
 
-  const [mounted, setMounted] = useState(false)
-  const [result, setResult] = useState<Result | null>(null)
-  const [cartCode, setCartCode] = useState<string | null>(null)
-  const [opened, setOpened] = useState(true)
-  const [hiddenAt, setHiddenAt] = useState(0)
-  useEffect(() => {
-    setMounted(true)
-    setResult(readPrize())
-    setCartCode(readDiscountCode())
-    setOpened(!!store.get(OPENED_KEY))
-    setHiddenAt(Number(store.get(HIDDEN_KEY) || 0))
-    const onCode = (e: Event) => setCartCode((e as CustomEvent<string | null>).detail)
-    window.addEventListener(DISCOUNT_EVENT, onCode)
-    return () => window.removeEventListener(DISCOUNT_EVENT, onCode)
-  }, [])
+  // What this browser remembers (read after hydration; utilities/useBrowser keeps it in memory when storage is blocked)
+  const mounted = useMounted()
+  const prizeRaw = useStored(PRIZE_KEY)
+  const result = useMemo(() => parsePrize(prizeRaw), [prizeRaw])
+  const cartCode = useDiscountCode()
+  const openedStored = useStored(OPENED_KEY)
+  const opened = !mounted || !!openedStored
+  const hiddenAt = Number(useStored(HIDDEN_KEY) || 0)
+  // The page's clock for «hidden for 7 days» (read once; «Більше не показувати» stores a later time anyway)
+  const [now] = useState(Date.now)
 
-  // The panel stays in the DOM while it slides out
+  // The panel stays in the DOM while it slides out (it appears with `open`, adjusted while rendering)
   const [present, setPresent] = useState(false)
+  const [wasOpen, setWasOpen] = useState(false)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (open) setPresent(true)
+  }
   const panel = useRef<HTMLDivElement>(null)
   const launcher = useRef<HTMLButtonElement>(null)
   const returnFocus = useRef<HTMLElement | null>(null)
-  useEffect(() => {
-    if (open) {
-      returnFocus.current = document.activeElement as HTMLElement | null
-      setPresent(true)
-      store.set(OPENED_KEY, '1')
-      setOpened(true)
-    }
+  // Before the panel takes the focus (the layout effect below): where to give it back, and «opened» remembered
+  useLayoutEffect(() => {
+    if (!open) return
+    returnFocus.current = document.activeElement as HTMLElement | null
+    writeStored(OPENED_KEY, '1')
   }, [open])
   useLayoutEffect(() => {
     const el = panel.current
@@ -91,6 +92,7 @@ export function SpinWheel({ settings }: Props) {
     )
   }, [present, open])
 
+  const refocus = useRef(false)
   const hide = useCallback(() => {
     const el = panel.current
     const done = () => {
@@ -109,7 +111,6 @@ export function SpinWheel({ settings }: Props) {
   }, [close])
 
   // Focus goes back to the gift button the panel folded into, or to where the visitor was
-  const refocus = useRef(false)
   useEffect(() => {
     if (present || !refocus.current) return
     refocus.current = false
@@ -136,7 +137,7 @@ export function SpinWheel({ settings }: Props) {
     settings.launcher !== false &&
     !present &&
     !BLOCKED_PATHS.some((p) => pathname.startsWith(p)) &&
-    Date.now() - hiddenAt > HIDE_DAYS * 864e5 &&
+    now - hiddenAt > HIDE_DAYS * 864e5 &&
     (won ? prizeLive : true)
 
   return (
@@ -145,16 +146,14 @@ export function SpinWheel({ settings }: Props) {
         <WheelPanel
           onClose={hide}
           onDismiss={() => {
-            store.set(HIDDEN_KEY, String(Date.now()))
-            setHiddenAt(Date.now())
+            writeStored(HIDDEN_KEY, String(Date.now()))
             hide()
           }}
           onResult={(r) => {
             store.set(WHEEL_CODE_KEY, r.code || '-')
-            store.set(PRIZE_KEY, JSON.stringify(r))
+            writeStored(PRIZE_KEY, JSON.stringify(r))
             if (!r.empty) saveDiscountCode(r.code)
             setWon(r.code || '-')
-            setResult(r)
           }}
           ref={panel}
           result={result}

@@ -65,6 +65,8 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const { addItem, isLoading, cart, incrementItem, decrementItem, removeItem } = useCart()
   const [adding, setAdding] = useState(false)
   const [quick, setQuick] = useState(false)
+  // «Новинка» counts its days up to the card's first render (a clock read once, not on every render)
+  const [now] = useState(Date.now)
   // A swatch under hover: its photo over the main one
   const [preview, setPreview] = useState<string | null>(null)
   const newDays = useNewDays()
@@ -86,7 +88,7 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const promo = usePromoBadge({ id: product.id, categories: product.categories, onSale: percent > 0 })
   // An automatic discount on every unit lowers the card price too (the usual price crossed out)
   const promoted = promoPrice(promo, price)
-  const isNew = !!product.isNew || (!!newDays && !!product.createdAt && Date.now() - Date.parse(product.createdAt) < newDays * 86400_000)
+  const isNew = !!product.isNew || (!!newDays && !!product.createdAt && now - Date.parse(product.createdAt) < newDays * 86400_000)
   const left = !product.enableVariants && !soldOut && (product.inventory ?? 0) <= 5 ? (product.inventory ?? 0) : 0
   // One status badge, by priority: sale → new → few left (the automatic discount's chip may stand under it)
   const status =

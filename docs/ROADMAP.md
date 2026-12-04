@@ -7,8 +7,10 @@
 
 Order agreed 2026-12-04. Update this list when something is done or the order changes.
 
-1. [ ] Lint to zero (errors and warnings): 43 react-hooks/set-state-in-effect, 38 no-explicit-any, react-hooks
-   purity/refs/immutability, 4 <a> in the admin Dashboard, tailwind.config require; header comments in 18 src/blocks files.
+1. [x] Lint to zero (2026-12-04): 111 problems → 0 in our code, no rule turned off (state from useSyncExternalStore
+   hooks in utilities/useBrowser and lib/useDiscountCode, adjusted while rendering or set in fetch callbacks; real
+   types for any; header comments in the 18 src/blocks files). Left: 2 `any` in src/lib/notify.server.ts (owned by the
+   smoke-tests work at the time).
 2. [x] Smoke tests (Playwright) replacing the template e2e test — see «Smoke tests» below (2026-12-04).
 3. [ ] Admin roles (owner / manager / content editor) — see «Roles» below.
 4. [ ] «Look of 2026–27» pass (after lint, so the agents don't edit the same files), shown to the user as screenshots:

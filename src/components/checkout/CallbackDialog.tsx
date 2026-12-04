@@ -6,7 +6,7 @@
 
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Check, Loader2, X } from 'lucide-react'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -27,12 +27,6 @@ export function CallbackDialog({ draftKey, form, items, highlight }: Props) {
   const [phone, setPhone] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (!open) return
-    setName((n) => n || form.fullName.split(' ')[0] || '')
-    setPhone((p) => p || form.phone)
-  }, [open, form.fullName, form.phone])
 
   async function send(e: React.FormEvent) {
     e.preventDefault()
@@ -58,6 +52,11 @@ export function CallbackDialog({ draftKey, form, items, highlight }: Props) {
     <DialogPrimitive.Root
       onOpenChange={(o) => {
         setOpen(o)
+        // Opening: the name and phone already typed in the form, where these are still empty
+        if (o) {
+          setName((n) => n || form.fullName.split(' ')[0] || '')
+          setPhone((p) => p || form.phone)
+        }
         if (!o && state === 'done') setState('idle')
       }}
       open={open}

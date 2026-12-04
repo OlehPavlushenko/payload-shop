@@ -7,13 +7,14 @@
 // Uses the ecommerce plugin's cart actions passed in, lib/attribution and lib/checkout/options.
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { readAttribution } from '@/lib/attribution'
 import { digits, formatPhone, type CheckoutForm } from '@/lib/checkout/options'
 
 const STORE = 'bh-checkout-draft'
 const newKey = () => crypto.randomUUID()
+const noSubscribe = () => () => {}
 
 export type DraftItem = { product: number | null; variant: number | null; quantity: number }
 
@@ -28,7 +29,11 @@ type Args = {
 
 export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCart }: Args) {
   const key = useRef('')
-  const [resuming, setResuming] = useState(false)
+  // The manager's resume link in the address (read in the browser only), and the link already handled
+  const resumeParam = useSyncExternalStore(noSubscribe, () => new URLSearchParams(location.search).get('resume'), () => null)
+  const resumeRef = resumeParam && /^[\w-]{8,64}\.[0-9a-f]{16,64}$/.test(resumeParam) ? resumeParam : null
+  const [handled, setHandled] = useState<string | null>(null)
+  const resuming = !!resumeRef && handled !== resumeRef
 
   useEffect(() => {
     try {
@@ -42,10 +47,12 @@ export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCa
     } catch {
       // not kept
     }
+  }, [])
 
-    const ref = new URLSearchParams(location.search).get('resume')
-    if (!ref || !/^[\w-]{8,64}\.[0-9a-f]{16,64}$/.test(ref)) return
-    setResuming(true)
+  // The resume link: the draft's items replace the cart, its form fills the page, then the address becomes /checkout
+  useEffect(() => {
+    const ref = resumeRef
+    if (!ref) return
     ;(async () => {
       try {
         const d = await (await fetch(`/next/checkout/resume?ref=${encodeURIComponent(ref)}`, { cache: 'no-store' })).json()
@@ -60,11 +67,11 @@ export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCa
         // the link didn't work: the page stays as it was
       } finally {
         history.replaceState(null, '', '/checkout')
-        setResuming(false)
+        setHandled(ref)
       }
     })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per link: the cart actions and setForm change with every render
+  }, [resumeRef])
 
   // Autosave once there's a way to reach the buyer
   const itemsSig = JSON.stringify(items)
@@ -81,7 +88,7 @@ export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCa
       }).catch(() => {})
     }, 1500)
     return () => window.clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- itemsSig stands for items (a new array every render)
   }, [form, itemsSig, ready, resuming])
 
   /** After the order: the next checkout is a new draft. */

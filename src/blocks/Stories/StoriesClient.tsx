@@ -5,45 +5,44 @@
 // the photo with a slow zoom (a square / wide photo is shown whole over its blurred copy, not cropped) or the video (muted autoplay, a sound button), the caption, and a product chip with
 // the price and «У кошик» (the ecommerce plugin's cart; products with variants open their page instead).
 // Tap the left / right third to go back / forward, hold to pause, swipe down to close; arrows, space and Esc
-// on the keyboard. No layout jumps: the circles row has a fixed height. Uses next/link, formatUAH, lib/analytics.
+// on the keyboard. No layout jumps: the circles row has a fixed height. Uses next/link, formatUAH, lib/analytics,
+// utilities/useBrowser (the seen list).
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import Link from 'next/link'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { track } from '@/lib/analytics'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
+import { readStored, useStored, writeStored } from '@/utilities/useBrowser'
 
 export type StoryProduct = { id: number; title: string; slug: string; price: number; old: number | null; image: string | null; variants: boolean }
 export type Story = { id: string; title: string; media: string; video: boolean; tall: boolean; cover: string | null; caption: string; seconds: number; products: StoryProduct[] }
 
 const SEEN_KEY = 'bh-stories-seen'
-const readSeen = (): string[] => {
+const parseSeen = (raw: string | null): string[] => {
   try {
-    return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')
+    const list: unknown = JSON.parse(raw || '[]')
+    return Array.isArray(list) ? list : []
   } catch {
     return []
   }
 }
 
 export function StoriesClient({ stories }: { stories: Story[] }) {
-  const [seen, setSeen] = useState<string[]>([])
+  // The seen stories of this browser (none on the server: every ring starts "new", then the browser's list)
+  const seenRaw = useStored(SEEN_KEY)
+  const seen = useMemo(() => parseSeen(seenRaw), [seenRaw])
   const [open, setOpen] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
 
-  useEffect(() => setSeen(readSeen()), [])
   const markSeen = useCallback((id: string) => {
-    setSeen((s) => {
-      if (s.includes(id)) return s
-      const next = [...s, id].slice(-100)
-      try {
-        localStorage.setItem(SEEN_KEY, JSON.stringify(next))
-      } catch {}
-      return next
-    })
+    const now = parseSeen(readStored(SEEN_KEY))
+    if (now.includes(id)) return
+    writeStored(SEEN_KEY, JSON.stringify([...now, id].slice(-100)))
   }, [])
 
   const show = (i: number) => {
@@ -150,10 +149,14 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
   const holdTimer = useRef<number | null>(null)
   const held = useRef(false)
 
-  // A new story: from the start, counted as seen
+  // A new story: from the start (the bar reset while rendering), counted as seen
+  const [shownId, setShownId] = useState(s.id)
+  if (shownId !== s.id) {
+    setShownId(s.id)
+    setProgress(0)
+  }
   useEffect(() => {
     elapsed.current = 0
-    setProgress(0)
     onSeen(s.id)
   }, [s.id, onSeen])
 

@@ -49,11 +49,14 @@ export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdow
 
   // A new page (a link in the panel was followed): close, and show that page's query in the field. Keyed by the
   // address as text: a re-render or a filter replacing the URL with the same address must not wipe what is typed.
+  // (Adjusted while rendering, not in an effect.)
   const address = `${pathname}?${searchParams.toString()}`
-  useEffect(() => {
+  const [shownOn, setShownOn] = useState(address)
+  if (shownOn !== address) {
+    setShownOn(address)
     setOpen(false)
-    setQuery(pathname === '/search' ? (new URLSearchParams(address.split('?')[1]).get('q') ?? '') : '')
-  }, [address]) // eslint-disable-line react-hooks/exhaustive-deps
+    setQuery(initial)
+  }
 
   const submit = useCallback(
     (e: React.FormEvent) => {

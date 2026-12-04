@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { useMounted } from '@/utilities/useBrowser'
 import { CARRIERS, checkForm, EMPTY_FORM, methodFor, type Carrier, type CheckoutForm, type FormErrors, type PaymentType } from '@/lib/checkout/options'
 
 const STORE = 'bh-checkout-form'
@@ -36,8 +37,11 @@ export function useCheckoutForm({ carriers, payments, user }: Args) {
   const [tried, setTried] = useState(false)
   const [restored, setRestored] = useState(false)
 
-  // The saved form (this device), then the signed-in buyer's name and email where empty
-  useEffect(() => {
+  // The saved form (this device) once the page runs in the browser, then the signed-in buyer's name and email
+  // where empty (both adjusted while rendering, not in effects)
+  const mounted = useMounted()
+  if (mounted && !restored) {
+    setRestored(true)
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) || 'null') as Partial<CheckoutForm> | null
       if (saved) {
@@ -50,13 +54,13 @@ export function useCheckoutForm({ carriers, payments, user }: Args) {
     } catch {
       // storage blocked or broken: start empty
     }
-    setRestored(true)
-  }, [carriers, payments])
+  }
 
-  useEffect(() => {
-    if (!user) return
+  const [filledFor, setFilledFor] = useState<Args['user']>(null)
+  if (restored && user && user !== filledFor) {
+    setFilledFor(user)
     setForm((f) => ({ ...f, fullName: f.fullName || user.name || '', email: f.email || user.email || '' }))
-  }, [user])
+  }
 
   useEffect(() => {
     if (!restored) return

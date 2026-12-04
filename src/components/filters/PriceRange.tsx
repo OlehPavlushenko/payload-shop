@@ -6,7 +6,7 @@
 // (pricePresets, also the quick chips'). Client component, styles in Tailwind (the thumbs in ./filters.css).
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 
 import { cn } from '@/utilities/cn'
 
@@ -51,10 +51,13 @@ const digits = (v: string) => {
 export function PriceRange({ floor, ceil, min, max, onCommit, prices = [], presets: withPresets = true }: Props) {
   const [lo, setLo] = useState<number | undefined>(min)
   const [hi, setHi] = useState<number | undefined>(max)
-  useEffect(() => {
+  // The applied range changed (the URL): the fields follow it (adjusted while rendering, not in an effect)
+  const [appliedRange, setAppliedRange] = useState([min, max])
+  if (appliedRange[0] !== min || appliedRange[1] !== max) {
+    setAppliedRange([min, max])
     setLo(min)
     setHi(max)
-  }, [min, max])
+  }
 
   const span = Math.max(1, ceil - floor)
   const loV = Math.min(Math.max(lo ?? floor, floor), ceil)

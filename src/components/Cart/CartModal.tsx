@@ -63,7 +63,11 @@ export function CartModal() {
   const pathname = usePathname()
 
   // Close on navigation (e.g. a product link or «До каталогу»); open on «У кошик».
-  useEffect(() => setIsOpen(false), [pathname])
+  const [shownOn, setShownOn] = useState(pathname)
+  if (shownOn !== pathname) {
+    setShownOn(pathname)
+    setIsOpen(false)
+  }
   useEffect(() => setDrawerOpen(isOpen), [isOpen])
   // On the checkout page the drawer only edits the cart: its button goes back to the form
   const onCheckout = pathname.startsWith('/checkout')

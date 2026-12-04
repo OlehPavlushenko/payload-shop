@@ -16,7 +16,7 @@ import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Check } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useRef, useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { PriceTag } from './PriceTag'
@@ -62,7 +62,9 @@ export function BoughtTogether({ product, items }: { product: Product; items: Bo
   // The plugin's addItem reads the cart id from its render: call the latest one after each re-render,
   // or the first add (which creates the cart) and the next ones would each make a new cart.
   const addRef = useRef(addItem)
-  addRef.current = addItem
+  useLayoutEffect(() => {
+    addRef.current = addItem
+  })
   const sel = useProductSelection(product)
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [chosen, setChosen] = useState<Record<number, number>>({})

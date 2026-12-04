@@ -43,7 +43,12 @@ export function CartAddedDialog() {
     window.addEventListener(CART_ADDED_EVENT, onAdd)
     return () => window.removeEventListener(CART_ADDED_EVENT, onAdd)
   }, [])
-  useEffect(() => setOpen(false), [pathname])
+  // Another page: the sheet closes (adjusted while rendering)
+  const [shownOn, setShownOn] = useState(pathname)
+  if (shownOn !== pathname) {
+    setShownOn(pathname)
+    setOpen(false)
+  }
 
   return (
     <DialogPrimitive.Root onOpenChange={setOpen} open={open}>

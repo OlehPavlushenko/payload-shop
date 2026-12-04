@@ -31,7 +31,8 @@ type Props = {
 export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeholder, disabled, invalid, describedBy, empty = 'Нічого не знайдено' }: Props) {
   const [open, setOpen] = useState(false)
   const [items, setItems] = useState<Suggestion[]>([])
-  const [loading, setLoading] = useState(false)
+  // The address whose answer came last (loading while the one for the typed text isn't it)
+  const [doneFor, setDoneFor] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const [active, setActive] = useState(-1)
   const [query, setQuery] = useState<string | null>(null)
@@ -40,16 +41,13 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
   const box = useRef<HTMLDivElement>(null)
 
   // Ask when the typed text (query) changes; null = not typed since the last pick
+  const target = query !== null && query.trim().length >= minChars ? url(query.trim()) : null
+  const loading = target !== null && doneFor !== target
+  // Too short to ask: no suggestions (adjusted while rendering, not in an effect)
+  if (query !== null && !target && items.length) setItems([])
   useEffect(() => {
-    if (query === null) return
-    const target = query.trim().length >= minChars ? url(query.trim()) : null
-    if (!target) {
-      setItems([])
-      setLoading(false)
-      return
-    }
+    if (!target) return
     const n = ++run.current
-    setLoading(true)
     const t = window.setTimeout(async () => {
       try {
         const res = await fetch(target)
@@ -65,11 +63,11 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
           setFailed(true)
         }
       } finally {
-        if (n === run.current) setLoading(false)
+        if (n === run.current) setDoneFor(target)
       }
     }, 250)
     return () => window.clearTimeout(t)
-  }, [query, minChars, url])
+  }, [target])
 
   // Close on a click outside
   useEffect(() => {

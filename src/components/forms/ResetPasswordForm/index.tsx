@@ -5,7 +5,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { FieldLabel } from '@/components/forms/FieldLabel'
@@ -25,10 +25,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
-    watch,
   } = useForm<FormData>()
-  const password = useRef('')
-  password.current = watch('password', '')
 
   const onSubmit = useCallback(
     async (data: FormData) => {
@@ -76,7 +73,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           <PasswordInput
             autoComplete="new-password"
             aria-invalid={!!errors.passwordConfirm || undefined} aria-required id="passwordConfirm"
-            {...register('passwordConfirm', { required: 'Повторіть пароль.', validate: (v) => v === password.current || 'Паролі не збігаються' })}
+            {...register('passwordConfirm', { required: 'Повторіть пароль.', validate: (v, values) => v === values.password || 'Паролі не збігаються' })}
           />
           <FormError message={errors.passwordConfirm?.message} />
         </FormItem>

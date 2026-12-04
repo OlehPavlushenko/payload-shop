@@ -7,7 +7,7 @@
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { getSafeRedirect } from 'payload/shared'
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { FieldLabel } from '@/components/forms/FieldLabel'
@@ -23,7 +23,8 @@ type FormData = { email: string; password: string }
 export const LoginForm: React.FC = () => {
   const searchParams = useSearchParams()
   const allParams = searchParams.toString() ? `?${searchParams.toString()}` : ''
-  const redirect = useRef(getSafeRedirect({ fallbackTo: '/account', redirectTo: searchParams.get('redirect') ?? '' }))
+  // Where to go after logging in: fixed when the form opens
+  const [redirect] = useState(() => getSafeRedirect({ fallbackTo: '/account', redirectTo: searchParams.get('redirect') ?? '' }))
   const { login } = useAuth()
   const router = useRouter()
   const [error, setError] = useState<null | string>(null)
@@ -42,7 +43,7 @@ export const LoginForm: React.FC = () => {
       setError(null)
       try {
         await login(data)
-        router.push(redirect.current)
+        router.push(redirect)
       } catch (e) {
         const unverified = e instanceof Error && e.message === 'unverified'
         setUnverified(unverified ? data.email : null)
@@ -50,7 +51,7 @@ export const LoginForm: React.FC = () => {
         setError(unverified ? 'Спершу підтвердіть пошту: ми надіслали лист із посиланням, коли ви реєструвалися.' : 'Невірна пошта або пароль. Спробуйте ще раз.')
       }
     },
-    [login, router],
+    [login, redirect, router],
   )
 
   return (

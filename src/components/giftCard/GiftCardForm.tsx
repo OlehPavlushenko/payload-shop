@@ -5,7 +5,7 @@
 'use client'
 
 import { Gift, Loader2 } from 'lucide-react'
-import React, { useRef, useState } from 'react'
+import React, { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -28,7 +28,8 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
   const [errors, setErrors] = useState<Errors>({})
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
-  const key = useRef(typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now()))
+  // One key per form view, so a double submit makes one certificate
+  const [key] = useState(() => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now())))
   const sum = ownOn ? Math.round(Number(own) || 0) : amount
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }))
 
@@ -49,7 +50,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
       const res = await fetch('/next/gift-card', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...f, amount: sum, key: key.current, company: '' }),
+        body: JSON.stringify({ ...f, amount: sum, key, company: '' }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.ok) {

@@ -7,18 +7,19 @@
 //   working hours; Enter sends, Shift+Enter makes a new line.
 // The thread is kept in this browser (localStorage `bh-chat`: id + token), so a reload continues it. Polls
 // /next/chat every 4 s while open and the tab is visible, every 20 s while closed (to show the unread badge).
-// Uses the ecommerce plugin's useCart, lib/chatHours, lucide icons.
+// Uses the ecommerce plugin's useCart, lib/chatHours, utilities/useBrowser (the kept thread), lucide icons.
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Send, X } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import Script from 'next/script'
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import type { Product } from '@/payload-types'
 import { type ChatHours, workingNow } from '@/lib/chatHours'
 import { cn } from '@/utilities/cn'
+import { useStored, writeStored } from '@/utilities/useBrowser'
 
 export type ChatConfig = ChatHours & { greeting: string; replyTime: string; turnstileKey?: string | null }
 type Msg = { from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null }
@@ -26,22 +27,16 @@ type Thread = { id: string; status: 'open' | 'closed'; messages: Msg[] }
 type Saved = { id: string; token: string }
 
 const KEY = 'bh-chat'
-const load = (): Saved | null => {
+const parseSaved = (raw: string | null): Saved | null => {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) || 'null')
+    const v = JSON.parse(raw || 'null')
     return v?.id && v?.token ? v : null
   } catch {
     return null
   }
 }
-const save = (v: Saved | null) => {
-  try {
-    if (v) localStorage.setItem(KEY, JSON.stringify(v))
-    else localStorage.removeItem(KEY)
-  } catch {
-    // storage blocked: the chat lasts for this page
-  }
-}
+// Blocked storage: utilities/useBrowser keeps it in memory, so the chat lasts for this page
+const save = (v: Saved | null) => writeStored(KEY, v ? JSON.stringify(v) : null)
 const time = (s: string) => new Date(s).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
 const contactOk = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim()) || /^(\+?38)?0\d{9}$/.test(s.replace(/[\s()-]/g, ''))
 
@@ -55,7 +50,9 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
   const path = usePathname()
   const titleId = useId()
   const { cart } = useCart()
-  const [saved, setSaved] = useState<Saved | null>(null)
+  // The thread this browser keeps (none on the server and during hydration)
+  const savedRaw = useStored(KEY)
+  const saved = useMemo(() => parseSaved(savedRaw), [savedRaw])
   const [thread, setThread] = useState<Thread | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -68,28 +65,29 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
   const panel = useRef<HTMLDivElement>(null)
   const working = workingNow(config)
 
-  useEffect(() => setSaved(load()), [])
   useEffect(() => {
     if (open && !saved && !shownAt.current) shownAt.current = Date.now()
   }, [open, saved])
 
-  // Read the thread (also brings managers' Telegram replies in)
-  const poll = useCallback(async () => {
-    if (!saved) return
-    const r = await fetch(`/next/chat?id=${saved.id}&token=${encodeURIComponent(saved.token)}`, { cache: 'no-store' }).catch(() => null)
-    if (!r) return
-    if (r.status === 404) {
-      save(null)
-      setSaved(null)
-      setThread(null)
-      return
-    }
-    const d = (await r.json().catch(() => null)) as { ok?: boolean; thread?: Thread; unread?: number } | null
-    if (d?.ok && d.thread) {
-      setThread(d.thread)
-      onUnread(open ? 0 : (d.unread ?? 0))
-      if (open && (d.unread ?? 0) > 0) void fetch('/next/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'read', id: saved.id, token: saved.token }) })
-    }
+  // Read the thread (also brings managers' Telegram replies in); the state is set in the answer's callbacks
+  const poll = useCallback((): Promise<void> => {
+    if (!saved) return Promise.resolve()
+    type Answer = { ok?: boolean; thread?: Thread; unread?: number } | null
+    return fetch(`/next/chat?id=${saved.id}&token=${encodeURIComponent(saved.token)}`, { cache: 'no-store' })
+      .then(async (r): Promise<Answer | 'gone'> => (r.status === 404 ? 'gone' : ((await r.json().catch(() => null)) as Answer)))
+      .then((d) => {
+        if (d === 'gone') {
+          save(null)
+          setThread(null)
+          return
+        }
+        if (d?.ok && d.thread) {
+          setThread(d.thread)
+          onUnread(open ? 0 : (d.unread ?? 0))
+          if (open && (d.unread ?? 0) > 0) void fetch('/next/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'read', id: saved.id, token: saved.token }) })
+        }
+      })
+      .catch(() => {})
   }, [saved, open, onUnread])
 
   useEffect(() => {
@@ -142,9 +140,8 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
     setBusy(false)
     if (!d?.ok || !d.thread || !d.token) return setError(d?.message || 'Не вдалося надіслати. Спробуйте ще раз.')
     const s = { id: d.thread.id, token: d.token }
-    save(s)
-    setSaved(s)
     setThread(d.thread)
+    save(s)
   }
 
   async function send() {

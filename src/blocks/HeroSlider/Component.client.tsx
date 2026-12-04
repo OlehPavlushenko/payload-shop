@@ -10,7 +10,7 @@
 //   photo, so the block is as tall as the longest one and nothing below jumps. Swipe on touch.
 // - «slide»: the embla carousel sideways.
 // Fixed aspect boxes per breakpoint; a desktop and an optional phone image via <picture> (next/image
-// getImageProps). Uses embla-carousel-react and lucide-react.
+// getImageProps). Uses embla-carousel-react, lucide-react and utilities/useBrowser (reduced motion).
 'use client'
 
 import useEmblaCarousel from 'embla-carousel-react'
@@ -21,6 +21,7 @@ import React from 'react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utilities/cn'
+import { useMediaQuery } from '@/utilities/useBrowser'
 
 export type Slide = {
   id: string
@@ -143,13 +144,12 @@ export function HeroSliderClient({
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per move
   }, [selected])
-  const [playing, setPlaying] = React.useState(autoplay > 0)
+  // Autoplay until the visitor stops it (or asks for less motion: then off until they start it)
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const [playChoice, setPlayChoice] = React.useState<boolean | null>(null)
+  const playing = playChoice ?? (autoplay > 0 && !reduceMotion)
   const [hovered, setHovered] = React.useState(false)
   const [focused, setFocused] = React.useState(false)
-
-  React.useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false)
-  }, [])
 
   React.useEffect(() => {
     if (!api || fade) return
@@ -159,7 +159,7 @@ export function HeroSliderClient({
     return () => {
       api.off('select', onSelect).off('reInit', onSelect)
     }
-  }, [api])
+  }, [api, fade])
 
   // Restart the timer after every slide change so a manual click gets the full interval.
   React.useEffect(() => {
@@ -205,7 +205,7 @@ export function HeroSliderClient({
           }}
           onTouchStart={(e) => {
             touchX.current = e.touches[0].clientX
-            setPlaying(false)
+            setPlayChoice(false)
           }}
         >
           {/* Photos: stacked, the new one fades in over the previous one */}
@@ -336,7 +336,7 @@ export function HeroSliderClient({
               <button
                 aria-label={playing ? 'Зупинити автопрокрутку' : 'Увімкнути автопрокрутку'}
                 className={cn(round, 'size-8 max-lg:[&:not(:focus-visible)]:sr-only lg:bg-transparent lg:backdrop-blur-none')}
-                onClick={() => setPlaying((p) => !p)}
+                onClick={() => setPlayChoice(!playing)}
                 type="button"
               >
                 {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}

@@ -5,7 +5,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import React, { useCallback, useEffect, useRef } from 'react'
+import React, { useCallback, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
@@ -87,10 +87,7 @@ export function PasswordForm() {
     handleSubmit,
     register,
     reset,
-    watch,
   } = useForm<{ password: string; passwordConfirm: string }>({ defaultValues: { password: '', passwordConfirm: '' } })
-  const password = useRef('')
-  password.current = watch('password', '')
 
   const onSubmit = useCallback(
     async (data: { password: string; passwordConfirm: string }) => {
@@ -124,7 +121,7 @@ export function PasswordForm() {
             aria-invalid={!!errors.passwordConfirm || undefined} aria-required id="passwordConfirm"
             {...register('passwordConfirm', {
               required: 'Повторіть пароль.',
-              validate: (v) => v === password.current || 'Паролі не збігаються',
+              validate: (v, values) => v === values.password || 'Паролі не збігаються',
             })}
           />
           <FormError message={errors.passwordConfirm?.message} />

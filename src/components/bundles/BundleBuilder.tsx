@@ -11,7 +11,7 @@
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Check, Plus, X } from 'lucide-react'
 import Link from 'next/link'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
 import { useAddMany } from '@/components/Cart/useAddMany'
@@ -19,6 +19,7 @@ import { track } from '@/lib/analytics'
 import { addClaim, bundlePercent, nextTier, readClaims, updateClaim, type BundleDef } from '@/lib/bundles'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
+import { useMounted } from '@/utilities/useBrowser'
 
 export type BundleProduct = { id: number; title: string; slug: string; image: string | null; price: number; rating: number }
 
@@ -32,7 +33,12 @@ export function BundleBuilder({ def, products, edit }: { def: BundleDef; product
   // The set being edited (its index in the stored claims and its products then), or a set of this builder in the cart
   const [editing, setEditing] = useState<{ index: number; products: number[] } | null>(null)
   const [existing, setExisting] = useState<number | null>(null)
-  useEffect(() => {
+  // Once in the browser (the claims live in localStorage), and again if the builder changes: read the stored sets
+  // (adjusted while rendering, not in an effect)
+  const mounted = useMounted()
+  const [readFor, setReadFor] = useState<{ byId: Map<number, BundleProduct>; max: number; slug: string; edit?: number | null } | null>(null)
+  if (mounted && (!readFor || readFor.byId !== byId || readFor.max !== def.max || readFor.slug !== def.slug || readFor.edit !== edit)) {
+    setReadFor({ byId, max: def.max, slug: def.slug, edit })
     const claims = readClaims()
     const index = edit ?? NaN
     const claim = Number.isInteger(index) ? claims[index] : undefined
@@ -44,7 +50,7 @@ export function BundleBuilder({ def, products, edit }: { def: BundleDef; product
       const k = claims.findIndex((c) => c.slug === def.slug)
       setExisting(k >= 0 ? k : null)
     }
-  }, [byId, def.max, def.slug, edit])
+  }
   const unchanged =
     !!editing && editing.products.length === picked.length && editing.products.every((id) => picked.includes(id))
 

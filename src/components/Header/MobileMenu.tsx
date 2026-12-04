@@ -47,9 +47,13 @@ export function MobileMenu({ menu, thumbs = {} }: Props) {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  useEffect(() => {
+  // Another page (or the same page with other parameters): the menu closes (adjusted while rendering)
+  const address = `${pathname}?${searchParams.toString()}`
+  const [shownOn, setShownOn] = useState(address)
+  if (shownOn !== address) {
+    setShownOn(address)
     setIsOpen(false)
-  }, [pathname, searchParams])
+  }
 
   const linkClass = 'flex min-h-12 items-center text-base font-semibold text-heading'
 

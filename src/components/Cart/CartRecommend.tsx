@@ -4,7 +4,7 @@
 // (useRecommended). «+» adds a simple product to the cart (the drawer shows the new line); a product with
 // variants goes to its page. Both «+» show a «У кошик» / «Обрати варіант» hint on hover. Rendered inside the
 // drawer (so the dialog keeps focus and clicks), absolutely positioned beside it. Uses the ecommerce plugin's
-// useCart, next/image, formatUAH, sonner.
+// useCart, next/image, formatUAH, sonner, utilities/useBrowser.
 'use client'
 
 import type { Media } from '@/payload-types'
@@ -13,43 +13,26 @@ import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Plus, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { toast } from 'sonner'
 
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
+import { useMediaQuery, useStored, writeStored } from '@/utilities/useBrowser'
 
 import { useRecommended } from './useCartExtras'
 
 const KEY = 'cart-recs-hidden'
 
 export function CartRecommend({ inCartIDs, open }: { inCartIDs: number[]; open: boolean }) {
-  const [hidden, setHidden] = useState(true)
-  const [desktop, setDesktop] = useState(false)
-  useEffect(() => {
-    try {
-      setHidden(sessionStorage.getItem(KEY) === '1')
-    } catch {
-      setHidden(false)
-    }
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const on = () => setDesktop(mq.matches)
-    on()
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
+  // Hidden for this visit after «×» (sessionStorage; kept in memory when the storage is blocked); desktops only
+  const hidden = useStored(KEY, 'session') === '1'
+  const desktop = useMediaQuery('(min-width: 1024px)')
   const products = useRecommended(inCartIDs, open && desktop && !hidden)
 
   if (hidden || !desktop || !products.length) return null
 
-  const hide = () => {
-    setHidden(true)
-    try {
-      sessionStorage.setItem(KEY, '1')
-    } catch {
-      // storage blocked: hidden until the page reloads
-    }
-  }
+  const hide = () => writeStored(KEY, '1', 'session')
 
   return (
     <aside

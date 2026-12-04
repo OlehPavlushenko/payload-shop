@@ -69,9 +69,13 @@ export function applyDiscount(rule: DiscountRule, subtotal: number): DiscountRes
 const KEY = 'bh-discount-code'
 export const DISCOUNT_EVENT = 'bh:discount-code'
 
+// The code saved during this page view (undefined: none yet, read the storage), so a blocked storage still works
+let pageCode: string | null | undefined
+
 /** Remember a code for the cart (entered in the drawer, or won in the popup / spin wheel). */
 export function saveDiscountCode(code: string | null) {
   if (typeof window === 'undefined') return
+  pageCode = code ? normalizeCode(code) : null
   try {
     if (code) window.localStorage.setItem(KEY, normalizeCode(code))
     else window.localStorage.removeItem(KEY)
@@ -88,4 +92,9 @@ export function readDiscountCode(): string | null {
   } catch {
     return null
   }
+}
+
+/** The code the cart uses now: the one saved on this page, else the stored one (null on the server). */
+export function currentDiscountCode(): string | null {
+  return pageCode !== undefined ? pageCode : readDiscountCode()
 }

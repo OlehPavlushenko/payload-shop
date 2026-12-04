@@ -60,7 +60,12 @@ export function ProductBuyBox({ product }: { product: Product }) {
   const [buyVisible, setBuyVisible] = useState(true)
 
   // A new variant starts from 1 again; never ask for more than fits in stock.
-  useEffect(() => setQuantity(1), [selectedVariant?.id])
+  const variantId = selectedVariant?.id
+  const [quantityFor, setQuantityFor] = useState(variantId)
+  if (quantityFor !== variantId) {
+    setQuantityFor(variantId)
+    setQuantity(1)
+  }
   const max = Math.max(1, room)
 
   useEffect(() => track('view', product.id), [product.id])

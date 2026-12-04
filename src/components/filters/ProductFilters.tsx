@@ -82,7 +82,12 @@ export function FiltersProvider({ data, children }: { data: FiltersData; childre
   const withCategory = !!data.categories
   const applied = useMemo(() => selectionFrom(new URLSearchParams(key), withCategory), [key, withCategory])
   const [live, setLive] = useState(applied)
-  useEffect(() => setLive(applied), [applied])
+  // A new URL selection replaces the sidebar's (adjusted while rendering, not in an effect)
+  const [liveFor, setLiveFor] = useState(applied)
+  if (liveFor !== applied) {
+    setLiveFor(applied)
+    setLive(applied)
+  }
   const [pending, startTransition] = useTransition()
 
   const go = (s: Sel) => {

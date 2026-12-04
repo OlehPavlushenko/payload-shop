@@ -89,7 +89,12 @@ export function FloatingContactClient({ channels, label, chat }: { channels: Cha
     }
   }, [open])
 
-  useEffect(() => setOpen(false), [path])
+  // Another page: the list folds (adjusted while rendering)
+  const [shownOn, setShownOn] = useState(path)
+  if (shownOn !== path) {
+    setShownOn(path)
+    setOpen(false)
+  }
 
   if (path.startsWith('/checkout') || cookieOpen) return null
 

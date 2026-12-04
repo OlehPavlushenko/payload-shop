@@ -4,12 +4,13 @@
 // The choice is kept in localStorage (`bh-cookie-consent`) and a `cookie_consent` cookie (for the server, one
 // year), and announced with a `cookie-consent` window event. Hidden until there is no saved choice; any
 // CookieSettingsLink (the footer's «Налаштування cookie») opens it again with the preferences shown.
-// Not modal: the page stays usable. Uses React only.
+// Not modal: the page stays usable. Uses utilities/useBrowser (mounted, the saved choice).
 'use client'
 
 import React, { useEffect, useId, useState } from 'react'
 
 import { cn } from '@/utilities/cn'
+import { useMounted, useStored } from '@/utilities/useBrowser'
 
 export type CookieConsent = {
   analytics: boolean
@@ -73,7 +74,11 @@ export function CookieSettingsLink({ className }: { className?: string }) {
 type Props = { heading?: string | null; text?: string | null }
 
 export function CookieBanner({ heading, text }: Props) {
-  const [open, setOpen] = useState(false)
+  // 'auto': shown in the browser while there is no saved choice; then the visitor's own open / close
+  const [shown, setShown] = useState<'auto' | 'open' | 'closed'>('auto')
+  const mounted = useMounted()
+  const undecided = useStored(KEY) === null
+  const open = shown === 'open' || (shown === 'auto' && mounted && undecided)
   const [manage, setManage] = useState(false)
   const [choice, setChoice] = useState<Record<Purpose, boolean>>({
     analytics: false,
@@ -83,8 +88,6 @@ export function CookieBanner({ heading, text }: Props) {
   const id = useId()
 
   useEffect(() => {
-    const saved = readCookieConsent()
-    if (!saved) setOpen(true)
     const reopen = () => {
       const current = readCookieConsent()
       if (current)
@@ -94,7 +97,7 @@ export function CookieBanner({ heading, text }: Props) {
           preferences: current.preferences,
         })
       setManage(true)
-      setOpen(true)
+      setShown('open')
     }
     window.addEventListener(OPEN_EVENT, reopen)
     return () => window.removeEventListener(OPEN_EVENT, reopen)
@@ -104,7 +107,7 @@ export function CookieBanner({ heading, text }: Props) {
 
   const decide = (value: Record<Purpose, boolean>) => {
     saveConsent(value)
-    setOpen(false)
+    setShown('closed')
     setManage(false)
   }
   const btn =

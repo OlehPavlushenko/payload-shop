@@ -24,6 +24,7 @@ import { PriceTag } from '@/components/product/PriceTag'
 import { Button } from '@/components/ui/button'
 import { removeFromWishlist, useWishlist } from '@/components/Wishlist'
 import { cn } from '@/utilities/cn'
+import { useMounted } from '@/utilities/useBrowser'
 
 const FIELDS = ['title', 'slug', 'gallery', 'priceInUAH', 'compareAtPriceInUAH', 'enableVariants', 'inventory']
 
@@ -41,21 +42,21 @@ const ROW = 'grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y
 export function WishlistList() {
   const items = useWishlist()
   const { cart, addItem } = useCart()
-  const [mounted, setMounted] = useState(false)
-  const [products, setProducts] = useState<ProductCardData[] | null>(null)
+  const mounted = useMounted()
+  const [fetched, setFetched] = useState<ProductCardData[] | null>(null)
   const [busy, setBusy] = useState<number | 'all' | null>(null)
   const ids = items.map((i) => i.id).join(',')
 
-  useEffect(() => setMounted(true), [])
+  // An empty list needs no request
+  const products = ids ? fetched : []
   useEffect(() => {
-    if (!mounted) return
-    if (!ids) return setProducts([])
+    if (!mounted || !ids) return
     const ctrl = new AbortController()
     const qs = new URLSearchParams({ depth: '1', limit: '100', 'where[id][in]': ids, 'where[_status][equals]': 'published' })
     for (const f of FIELDS) qs.set(`select[${f}]`, 'true')
     fetch(`/api/products?${qs}`, { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : { docs: [] }))
-      .then((d: { docs: ProductCardData[] }) => setProducts(d.docs))
+      .then((d: { docs: ProductCardData[] }) => setFetched(d.docs))
       .catch(() => {})
     return () => ctrl.abort()
   }, [ids, mounted])

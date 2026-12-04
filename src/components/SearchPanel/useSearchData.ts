@@ -36,8 +36,10 @@ const loadStart = () =>
 export function useSearchData(query: string, active: boolean) {
   const [start, setStart] = useState<SearchStart | null>(null)
   const [live, setLive] = useState<SearchLive | null>(null)
-  const [loading, setLoading] = useState(false)
+  // The query whose answer came last: loading while the typed one isn't it
+  const [doneQ, setDoneQ] = useState<string | null>(null)
   const q = query.trim()
+  const loading = active && !!q && doneQ !== q
 
   useEffect(() => {
     if (!active || start) return
@@ -49,18 +51,14 @@ export function useSearchData(query: string, active: boolean) {
   }, [active, start])
 
   useEffect(() => {
-    if (!active || !q) {
-      setLoading(false)
-      return
-    }
+    if (!active || !q) return
     const ctrl = new AbortController()
-    setLoading(true)
     const timer = window.setTimeout(() => {
       fetch(`/next/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal })
         .then((r) => (r.ok ? (r.json() as Promise<SearchLive>) : null))
         .then((d) => {
           if (d) setLive(d)
-          setLoading(false)
+          setDoneQ(q)
         })
         .catch(() => {})
     }, 250)

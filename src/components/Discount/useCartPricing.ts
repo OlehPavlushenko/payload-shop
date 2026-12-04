@@ -4,13 +4,14 @@
 // typed or won (lib/discount storage: popup, wheel); it is re-priced when the cart, the code or the contacts change
 // (250 ms after the last change; the previous answer stays meanwhile, so nothing blinks). apply() prices the cart
 // with a new code and keeps it when it exists and is on (even if it doesn't apply yet), remove() forgets it.
-// Client hook.
+// Client hook; the code comes from lib/useDiscountCode.
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { DISCOUNT_EVENT, normalizeCode, readDiscountCode, saveDiscountCode } from '@/lib/discount'
+import { normalizeCode, saveDiscountCode } from '@/lib/discount'
 import type { CartPrice } from '@/lib/discounts/cartPricing'
+import { useDiscountCode } from '@/lib/useDiscountCode'
 
 export type PricingItem = { product: number; variant: number | null; quantity: number }
 type Input = { items: PricingItem[]; bundles?: unknown; email?: string; phone?: string }
@@ -30,32 +31,31 @@ async function fetchPrice(input: Input, code: string | null): Promise<CartPrice 
 }
 
 export function useCartPricing(input: Input) {
-  const [code, setCode] = useState<string | null>(null)
+  // The stored code, and codes saved elsewhere on the page (popup, wheel) while it is open
+  const code = useDiscountCode()
   const [priced, setPriced] = useState<CartPrice | null>(null)
   const [pricedKey, setPricedKey] = useState('')
-  const [checking, setChecking] = useState(false)
+  // The last request that finished (answered or not): while it isn't this cart's, the price is being checked
+  const [doneKey, setDoneKey] = useState<string | null>(null)
   const latest = useRef(0)
-
-  // The stored code, and codes saved elsewhere on the page (popup, wheel) while it is open
-  useEffect(() => {
-    setCode(readDiscountCode())
-    const onChange = (e: Event) => setCode((e as CustomEvent<string | null>).detail)
-    window.addEventListener(DISCOUNT_EVENT, onChange)
-    return () => window.removeEventListener(DISCOUNT_EVENT, onChange)
-  }, [])
 
   const key = JSON.stringify([input.items, input.bundles ?? null, input.email ?? '', input.phone ?? '', code])
   const inputRef = useRef(input)
-  inputRef.current = input
+  useEffect(() => {
+    inputRef.current = input
+  })
+
+  // An empty cart has no price (adjusted while rendering, not in an effect)
+  const empty = !input.items.length
+  if (empty && (priced !== null || pricedKey !== key)) {
+    setPriced(null)
+    setPricedKey(key)
+  }
+  const checking = !empty && doneKey !== key
 
   useEffect(() => {
-    if (!input.items.length) {
-      setPriced(null)
-      setPricedKey(key)
-      return
-    }
+    if (empty) return
     const run = ++latest.current
-    setChecking(true)
     const t = window.setTimeout(async () => {
       const r = await fetchPrice(inputRef.current, code)
       if (run !== latest.current) return
@@ -63,10 +63,10 @@ export function useCartPricing(input: Input) {
         setPriced(r)
         setPricedKey(key)
       }
-      setChecking(false)
+      setDoneKey(key)
     }, 250)
     return () => window.clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` already holds the items, the contacts and the code
   }, [key])
 
   const apply = useCallback(async (value: string): Promise<{ ok: boolean; message?: string }> => {

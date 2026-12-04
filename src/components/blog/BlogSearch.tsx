@@ -6,7 +6,7 @@
 // Uses next/navigation, utilities/blog.
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { useId, useRef, useState } from 'react'
 
 import { blogUrl } from '@/utilities/blog'
 import { cn } from '@/utilities/cn'
@@ -27,7 +27,12 @@ export function BlogSearch({ initial = '', posts }: { initial?: string; posts: S
   const [active, setActive] = useState(-1)
   const boxRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => setValue(initial), [initial])
+  // A new search on the page (?q= changed): the field shows it (adjusted while rendering)
+  const [shownInitial, setShownInitial] = useState(initial)
+  if (shownInitial !== initial) {
+    setShownInitial(initial)
+    setValue(initial)
+  }
 
   // Matching articles: in the title or the excerpt, any case (SQLite's LIKE ignores case only for Latin)
   const q = value.trim().toLocaleLowerCase('uk')
