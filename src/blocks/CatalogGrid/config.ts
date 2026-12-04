@@ -25,10 +25,14 @@ export const CatalogGrid: Block = {
           name: 'perPage',
           type: 'number',
           label: 'Товарів за раз',
+          // Kept at 16 in the schema (changing a default makes the dev push rebuild the table); empty → 24 in CatalogView
           defaultValue: 16,
           min: 4,
           max: 48,
-          admin: { width: '50%' },
+          admin: {
+            width: '50%',
+            description: 'На телефоні — половина за раз, решта по кнопці «Показати ще».',
+          },
         },
         {
           name: 'density',

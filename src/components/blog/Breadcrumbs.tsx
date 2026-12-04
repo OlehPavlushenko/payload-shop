@@ -1,7 +1,8 @@
 // Breadcrumbs of the blog pages like the theme's snippets/breadcrumbs: Головна / … / the current page on one
-// line (the current page, not a link, ends in an ellipsis when long), plus their BreadcrumbList JSON-LD.
+// line (the current page, not a link, ends in an ellipsis when long; «Головна» as a house icon, components/HomeCrumb), plus their BreadcrumbList JSON-LD.
 // Uses next/link and utilities/getURL for the absolute URLs in the structured data.
 import Link from 'next/link'
+import { HomeCrumb } from '@/components/HomeCrumb'
 import React from 'react'
 
 import { cn } from '@/utilities/cn'
@@ -25,7 +26,7 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
 
   return (
     <nav aria-label="Хлібні крихти" className={className}>
-      <ol className="flex gap-1 text-sm leading-5">
+      <ol className="flex items-center gap-1 text-sm leading-5">
         {trail.map((c, i) => {
           const last = i === trail.length - 1
           return (
@@ -42,7 +43,9 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
                   /
                 </span>
               )}
-              {c.href && !last ? (
+              {i === 0 && !last ? (
+                <HomeCrumb />
+              ) : c.href && !last ? (
                 <Link className="hover:text-primary" href={c.href}>
                   {c.label}
                 </Link>

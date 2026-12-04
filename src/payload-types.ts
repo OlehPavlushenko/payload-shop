@@ -1299,6 +1299,9 @@ export interface CatalogGridBlock {
    * Вимкніть для сторінки-лендингу з кількома товарами: буде проста сітка.
    */
   filters?: boolean | null;
+  /**
+   * На телефоні — половина за раз, решта по кнопці «Показати ще».
+   */
   perPage?: number | null;
   density?: boolean | null;
   id?: string | null;

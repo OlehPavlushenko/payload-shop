@@ -10,6 +10,7 @@ import configPromise from '@payload-config'
 import { SearchIcon } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { HomeCrumb } from '@/components/HomeCrumb'
 import { getPayload, type Where } from 'payload'
 import React, { Suspense } from 'react'
 
@@ -250,10 +251,8 @@ export default async function SearchPage({ searchParams }: Props) {
         <div className="container py-10 md:py-16">
           <nav aria-label="Хлібні крихти" className="text-sm text-muted-foreground">
             <ol className="flex flex-wrap items-center gap-1.5">
-              <li>
-                <Link className="hover:text-heading" href="/">
-                  Головна
-                </Link>
+              <li className="flex">
+                <HomeCrumb className="hover:text-heading" />
               </li>
               <li aria-hidden>/</li>
               <li aria-current="page" className="text-heading">

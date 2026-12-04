@@ -1,6 +1,7 @@
 // «Відгуки покупців» from the shop's real reviews (the reviews wall with source «Відгуки з магазину»): a slider
-// (shared/SliderSection, arrows in the heading row, swipe on phones) that opens with a green summary card — the
-// average, stars and how many reviews (narrower on phones, so the first review shows beside it) — then the review cards: the buyer's photo (badge
+// (shared/SliderSection, arrows in the heading row, swipe on phones) beside a green summary card that stays put —
+// the average, stars and how many reviews (desktop: the left quarter, full height; phones: a compact strip above
+// the slider) — and the sliding review cards: the buyer's photo (badge
 // «Фото покупця») or the product's photo on beige, stars, the text (5 lines), the name with «Перевірена покупка»,
 // and a link to the product. Server component; uses lib/reviewsWall.server, components/Media, lucide icons.
 import { BadgeCheck, Camera, Star } from 'lucide-react'
@@ -101,31 +102,29 @@ export async function ShopReviews({
       <SliderSection
         eyebrow={eyebrow}
         heading={heading || 'Що кажуть покупці'}
-        firstItemClassName="basis-[46%] sm:basis-1/2 lg:basis-1/4"
-        itemClassName="basis-[80%] sm:basis-1/2 lg:basis-1/4"
-        label="Відгуки покупців"
-      >
-        {[
-          <div
-            className="flex h-full flex-col justify-between gap-6 rounded-[calc(var(--radius)*1.6)] bg-primary p-5 text-primary-foreground md:p-7"
-            key="summary"
-          >
-            <div className="grid gap-3">
-              <p className="text-[44px] leading-none font-bold tracking-tight md:text-[64px]">
-                {score}
-              </p>
-              <Stars className="size-4 md:size-5" value={avg} />
-              <p className="text-sm md:text-base">
-                {count} {pluralUk(count, ['відгук', 'відгуки', 'відгуків'])} покупців
-              </p>
+        fixed={
+          <div className="flex items-center gap-4 rounded-[calc(var(--radius)*1.6)] bg-primary px-5 py-4 text-primary-foreground lg:h-full lg:flex-col lg:items-stretch lg:justify-between lg:gap-6 lg:p-7">
+            <div className="flex items-center gap-4 lg:grid lg:gap-3">
+              <p className="text-[40px] leading-none font-bold tracking-tight lg:text-[64px]">{score}</p>
+              <div className="grid gap-1.5 lg:gap-3">
+                <Stars className="size-4 lg:size-5" value={avg} />
+                <p className="text-sm lg:text-base">
+                  {count} {pluralUk(count, ['відгук', 'відгуки', 'відгуків'])} покупців
+                </p>
+              </div>
             </div>
-            <p className="text-sm leading-6 text-primary-foreground/80 max-sm:hidden">
+            <p className="text-sm leading-6 text-primary-foreground/80 max-lg:hidden">
               Відгуки публікуємо після перевірки. Позначка «Перевірена покупка» — у тих, хто справді
               замовляв товар.
             </p>
-          </div>,
-          ...items.map((r) => <ReviewCard key={r.id} r={r} />),
-        ]}
+          </div>
+        }
+        itemClassName="basis-[80%] sm:basis-1/2 lg:basis-1/3"
+        label="Відгуки покупців"
+      >
+        {items.map((r) => (
+          <ReviewCard key={r.id} r={r} />
+        ))}
       </SliderSection>
     </section>
   )

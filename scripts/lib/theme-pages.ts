@@ -340,7 +340,7 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
       case 'main-collection':
         return {
           blockType: 'catalogGrid',
-          perPage: Number(s.products_per_page) || 16,
+          perPage: Number(s.products_per_page) || 24,
           density: s.show_density !== false,
         }
       default:
@@ -398,6 +398,10 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
       .find((f) => !COLLECTION_PAGES[handle] && existsSync(join(themeDir, 'templates', f)))
     if (!file) continue
     const layout = (await layoutOf(file, handle)).filter((b) => b.blockType !== 'pageHeader') as CategoryBlock[]
+    // The catalogue header is already a beige band: a brand story right under it on beige too merged into one
+    // huge band with an empty gap under the title (2026-12-04), so the first image-text sits on white
+    const first = layout[0] as { blockType?: string; background?: string } | undefined
+    if (first?.blockType === 'imageText') first.background = 'none'
     await payload.update({ collection: 'categories', id: c.id, data: { layout }, context })
     brandDone.push(`${handle} (${file})`)
   }

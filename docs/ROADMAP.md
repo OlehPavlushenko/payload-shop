@@ -47,6 +47,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      them (BentoTiles ReviewTile: past the reviews slider's first 8, the longest; a short one as a large pull quote)
      and a muted looping video (fields «Бенто: відео»; reduced motion → the poster), then a row of four. A missing
      review or video gives its cell to a product. «Що вам потрібно сьогодні?» was already a bento (category tiles).
+     Then (user's remarks, 2026-12-04): phones stop after the bento with a «Дивитися всі» button; the reviews slider's
+     rating card stays put (SliderSection `fixed`); the set builder is a white card (the dark band was too heavy);
+     breadcrumbs start with a house icon (components/HomeCrumb); --section-gap 56px on phones; brand pages like
+     categories (header description, the story on white, «Про бренд» SEO text); the catalogue loads 24 at a time,
+     phones show 12 of each batch until «Показати ще» (catalog/PhoneBatch).
    - [ ] Editorial headings: larger display size and one accent word in a serif italic (needs a Cyrillic serif,
      e.g. Playfair Display / Cormorant) — show as a variant first, it changes the brand feel.
    - [x] Motion (2026-12-04): the card photo grows into the product page photo (React <ViewTransition> built into

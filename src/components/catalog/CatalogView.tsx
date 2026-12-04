@@ -7,8 +7,8 @@
 //   marker show above the grid, the rest below; the marker sets the page size and the density toggle. A layout
 //   that opens with «Герой з пропозицією» is a landing: the header keeps only the breadcrumbs and the hero's
 //   heading is the h1. The grid is #catalog (a hero button can scroll to it).
-// - The grid: «N товарів», sort («Найвідповідніші» = the category's own order, Categories.productOrder), density toggle, ProductCards (4 / 3 / 2 columns), «Завантажити ще» (16 at a
-//   time: ?page=N shows pages 1..N).
+// - The grid: «N товарів», sort («Найвідповідніші» = the category's own order, Categories.productOrder), density toggle, ProductCards (4 / 3 / 2 columns), «Показати ще» (24 at a
+//   time by default: ?page=N shows pages 1..N; phones see half of the newest batch until «Показати ще», ./PhoneBatch).
 // - Filters (components/filters/ProductFilters, lib/productFilters): a left column on desktop, a bottom sheet on
 //   phones — price slider, stock, on sale, rating, brand (not on a brand's own page), form, purpose and
 //   features, variant colours / sizes when 2+ products differ by them; counts come from the category's products (a compact list passed to the browser).
@@ -32,6 +32,8 @@ import { ReadMore } from '@/blocks/shared/ReadMore'
 import { CatalogHeader } from '@/components/catalog/CatalogHeader'
 import { CatalogResults } from '@/components/layout/search/CatalogResults'
 import { LoadMore } from '@/components/layout/search/LoadMore'
+import { Eyebrow } from '@/blocks/shared/SectionIntro'
+import { BatchItem, PhoneBatchProvider } from '@/components/catalog/PhoneBatch'
 import type { FacetProduct } from '@/lib/filters'
 import { findSort } from '@/components/layout/search/sortOptions'
 import { ProductCard } from '@/components/ProductCard'
@@ -56,7 +58,7 @@ import {
   type TextPiece,
 } from '@/lib/sharedContent.server'
 
-const PER_PAGE = 16
+const PER_PAGE = 24
 const CARD_SIZES =
   '(min-width: 1024px) calc((100vw - 10rem) / 4), (min-width: 768px) 33vw, calc((100vw - 4rem) / 2)'
 
@@ -264,6 +266,9 @@ export async function CatalogView({
 
   const total = products.totalDocs
   const shown = products.docs.length
+  // Phones: the newest batch shows its first half until «Показати ще» (./PhoneBatch)
+  const phoneFrom = perPage * (page - 1) + Math.ceil(perPage / 2)
+  const phoneLater = Math.max(0, shown - phoneFrom)
   const ownLayout = layout.length > 0
   // Own FAQ / SEO text + «Спільні блоки» for this category (before / after the own ones); a shop without any
   // shared blocks yet keeps the theme's FAQ on plain category pages
@@ -337,46 +342,48 @@ export async function CatalogView({
             <SectionIntro className="mb-8 md:mb-10" heading={marker.heading} text={marker.text} />
           )}
           {scope.length > 0 ? (
-            <CatalogResults
-              plain={marker?.filters === false}
-              filters={{
-                products: facetProducts,
-                brands: brandOptions,
-                hideBrand: isBrandPage,
-                config: resolveFilterConfig(filterSetup, variantTypesOf(filterOptions)),
-                variantOptions: filterOptions,
-              }}
-              total={total}
-              more={
-                shown < total ? (
-                  <LoadMore
-                    href={linkWith({ page: String(page + 1) })}
-                    shown={shown}
-                    total={total}
-                  />
-                ) : null
-              }
-              showDensity={showDensity}
-            >
-              {products.docs.map((product, i) => (
-                <li key={product.id}>
-                  <ProductCard priority={i < 4} product={product} sizes={CARD_SIZES} />
-                </li>
-              ))}
-              {shown === 0 && filtering && (
-                <li className="col-span-full flex flex-col items-center rounded-[var(--radius)] border border-dashed px-6 py-16 text-center">
-                  <p className="text-lg font-semibold text-heading">
-                    За цими фільтрами товарів немає
-                  </p>
-                  <p className="mt-2 text-muted-foreground">
-                    Приберіть частину фільтрів або почніть спочатку.
-                  </p>
-                  <Button asChild className="mt-6" variant="outline">
-                    <Link href={basePath}>Очистити фільтри</Link>
-                  </Button>
-                </li>
-              )}
-            </CatalogResults>
+            <PhoneBatchProvider later={phoneLater} page={page}>
+              <CatalogResults
+                plain={marker?.filters === false}
+                filters={{
+                  products: facetProducts,
+                  brands: brandOptions,
+                  hideBrand: isBrandPage,
+                  config: resolveFilterConfig(filterSetup, variantTypesOf(filterOptions)),
+                  variantOptions: filterOptions,
+                }}
+                total={total}
+                more={
+                  shown < total || phoneLater > 0 ? (
+                    <LoadMore
+                      href={shown < total ? linkWith({ page: String(page + 1) }) : null}
+                      shown={shown}
+                      total={total}
+                    />
+                  ) : null
+                }
+                showDensity={showDensity}
+              >
+                {products.docs.map((product, i) => (
+                  <BatchItem key={product.id} later={i >= phoneFrom}>
+                    <ProductCard priority={i < 4} product={product} sizes={CARD_SIZES} />
+                  </BatchItem>
+                ))}
+                {shown === 0 && filtering && (
+                  <li className="col-span-full flex flex-col items-center rounded-[var(--radius)] border border-dashed px-6 py-16 text-center">
+                    <p className="text-lg font-semibold text-heading">
+                      За цими фільтрами товарів немає
+                    </p>
+                    <p className="mt-2 text-muted-foreground">
+                      Приберіть частину фільтрів або почніть спочатку.
+                    </p>
+                    <Button asChild className="mt-6" variant="outline">
+                      <Link href={basePath}>Очистити фільтри</Link>
+                    </Button>
+                  </li>
+                )}
+              </CatalogResults>
+            </PhoneBatchProvider>
           ) : (
             <div className="flex flex-col items-center rounded-[var(--radius)] border border-dashed px-6 py-16 text-center">
               <p className="text-lg font-semibold text-heading">
@@ -400,9 +407,7 @@ export async function CatalogView({
           <div className="container">
             <div className="grid gap-5 border-t pt-10 md:pt-14 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-4">
-                <p className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">
-                  Про розділ
-                </p>
+                <Eyebrow>{isBrandPage ? 'Про бренд' : 'Про розділ'}</Eyebrow>
                 <h2 className="mt-2 text-2xl leading-tight font-semibold tracking-tight text-heading text-balance md:text-[28px]">
                   {title}
                 </h2>

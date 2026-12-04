@@ -2,15 +2,17 @@
 // peeking), a 2/4-column grid, or a banner (a tall photo with heading, text and a button beside a 2×2 grid,
 // on a soft green band), or a bento: the first product as a big tile (2×2 on desktop, full width on phones), two
 // small products, a buyer's review of one of them and a video (./BentoTiles; each falls back to a product when
-// missing), then up to four more products in a row. Cards are components/ProductCard. Uses the Payload Local API,
+// missing), then up to four more products in a row (tablets and up; phones get a «Дивитися всі» button instead). Cards are components/ProductCard. Uses the Payload Local API,
 // lib/reviewsWall.server and ../shared.
 import configPromise from '@payload-config'
+import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import React from 'react'
 
 import { Media } from '@/components/Media'
 import { ProductCard, type ProductCardData } from '@/components/ProductCard'
+import { buttonVariants } from '@/components/ui/button'
 import { getShopReviews } from '@/lib/reviewsWall.server'
 import type { Media as MediaDoc, ProductListBlock as Props } from '@/payload-types'
 
@@ -151,9 +153,18 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
             <li key={i}>{React.isValidElement(c) ? c : card(c as ProductCardData)}</li>
           ))}
           {more.slice(0, 4).map((p) => (
-            <li key={p.id}>{card(p)}</li>
+            <li className="max-md:hidden" key={p.id}>
+              {card(p)}
+            </li>
           ))}
         </ul>
+        {/* Phones stop after the bento (the row of four would make it a long canvas): the rest is one tap away */}
+        <Link
+          className={buttonVariants({ variant: 'outline', className: 'mt-8 h-12 w-full md:hidden' })}
+          href={href}
+        >
+          {linkLabel || 'Показати всі'} <ArrowRight aria-hidden className="size-4" />
+        </Link>
       </section>
     )
   }

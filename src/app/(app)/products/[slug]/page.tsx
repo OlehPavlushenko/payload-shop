@@ -30,6 +30,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
+import { HomeCrumb } from '@/components/HomeCrumb'
 import { notFound } from 'next/navigation'
 import React from 'react'
 import { ProductReviews } from '@/components/reviews/ProductReviews'
@@ -205,10 +206,8 @@ export default async function ProductPage({ params }: Args) {
           <div>
             <nav aria-label="Навігаційний ланцюжок" className="mb-4 hidden text-sm text-muted-foreground lg:block">
               <ol className="flex items-center gap-x-1.5 whitespace-nowrap">
-                <li>
-                  <Link className="hover:text-primary" href="/">
-                    Головна
-                  </Link>
+                <li className="flex">
+                  <HomeCrumb />
                 </li>
                 {category?.slug && (
                   <li className="flex shrink-0 items-center gap-x-1.5">

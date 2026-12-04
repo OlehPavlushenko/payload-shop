@@ -1,7 +1,7 @@
 // /wishlist («Обране»): a light-green band with breadcrumbs, the h1 and a line saying the list lives on this
 // device, then the saved products (./WishlistGrid, client — the list is in the browser). Not indexed.
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { HomeCrumb } from '@/components/HomeCrumb'
 import React from 'react'
 
 import { WishlistGrid } from './WishlistGrid'
@@ -15,10 +15,8 @@ export default function WishlistPage() {
         <div className="container py-10 md:py-16">
           <nav aria-label="Хлібні крихти" className="text-sm text-muted-foreground">
             <ol className="flex flex-wrap items-center gap-1.5">
-              <li>
-                <Link className="hover:text-heading" href="/">
-                  Головна
-                </Link>
+              <li className="flex">
+                <HomeCrumb className="hover:text-heading" />
               </li>
               <li aria-hidden>/</li>
               <li aria-current="page" className="text-heading">

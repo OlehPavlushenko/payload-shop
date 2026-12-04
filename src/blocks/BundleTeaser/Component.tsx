@@ -4,7 +4,8 @@
 // the progress bar under them (or the builder's own image). Hidden when the builder is missing or off. Uses the
 // cached Bundles global, the Payload Local API (product photos) and components/Media. `paired` (next to the quiz,
 // RenderBlocks): no container of its own, the text above the set and the button at the bottom (in line with the
-// quiz's), the card fills the row's height.
+// quiz's), the card fills the row's height. A white card with a hairline beside the quiz's beige one:
+// the dark green band looked too heavy there (the user, 2026-12-04).
 import configPromise from '@payload-config'
 import { ArrowRight, Plus } from 'lucide-react'
 import Link from 'next/link'
@@ -32,7 +33,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
   const button = (
     <div className={paired ? 'mt-auto' : undefined}>
       <Link
-        className="inline-flex h-12 items-center gap-2 rounded-[var(--radius)] bg-background px-6 font-semibold text-heading hover:bg-secondary"
+        className="inline-flex h-12 items-center gap-2 rounded-[var(--radius)] bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary-hover"
         href={`/bundle/${b.slug}`}
       >
         {buttonLabel || 'Зібрати набір'} <ArrowRight aria-hidden className="size-4" />
@@ -43,17 +44,17 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
     <div
       className={
         paired
-          ? 'flex h-full flex-col gap-7 overflow-hidden rounded-[calc(var(--radius)*2)] bg-heading p-6 text-background sm:p-10'
-          : 'grid items-center gap-8 overflow-hidden rounded-[calc(var(--radius)*2)] bg-heading p-6 text-background sm:p-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'
+          ? 'flex h-full flex-col gap-7 overflow-hidden rounded-[calc(var(--radius)*2)] border bg-card p-6 text-foreground sm:p-10'
+          : 'grid items-center gap-8 overflow-hidden rounded-[calc(var(--radius)*2)] border bg-card p-6 text-foreground sm:p-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'
       }
     >
       <div className="grid gap-4">
-        <h2 className="sec-title text-background">{heading || b.title}</h2>
-        {b.text && <p className="max-w-[52ch] text-background/80">{b.text}</p>}
+        <h2 className="sec-title text-heading">{heading || b.title}</h2>
+        {b.text && <p className="max-w-[52ch] text-foreground">{b.text}</p>}
         <ul className="flex flex-wrap gap-2">
           {tiers.map((t) => (
-            <li className="rounded-full bg-background/10 px-3 py-1.5 text-sm" key={t.count}>
-              {t.count} шт. <b className="text-[#f1c232]">−{t.percent}%</b>
+            <li className="rounded-full bg-secondary px-3 py-1.5 text-sm text-heading" key={t.count}>
+              {t.count} шт. <b className="text-primary">−{t.percent}%</b>
             </li>
           ))}
         </ul>
@@ -74,7 +75,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
             {Array.from({ length: slots }, (_, i) =>
               i < filled ? (
                 <span
-                  className="relative aspect-square flex-1 overflow-hidden rounded-[calc(var(--radius)*1.2)] bg-background shadow-[0_6px_20px_rgb(0_0_0/0.18)]"
+                  className="relative aspect-square flex-1 overflow-hidden rounded-[calc(var(--radius)*1.2)] bg-card shadow-[0_6px_18px_rgb(0_0_0/0.08)]"
                   key={i}
                 >
                   {photos[i] && (
@@ -88,7 +89,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
                 </span>
               ) : (
                 <span
-                  className="flex aspect-square flex-1 items-center justify-center rounded-[calc(var(--radius)*1.2)] border-2 border-dashed border-background/35 text-background/60"
+                  className="flex aspect-square flex-1 items-center justify-center rounded-[calc(var(--radius)*1.2)] border-2 border-dashed border-primary/35 text-primary/70"
                   key={i}
                 >
                   <Plus className="size-5 sm:size-6" strokeWidth={1.75} />
@@ -96,13 +97,13 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
               ),
             )}
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-background/15">
+          <div className="h-2.5 overflow-hidden rounded-full bg-primary/15">
             <span
-              className="block h-full rounded-full bg-[#f1c232]"
+              className="block h-full rounded-full bg-primary"
               style={{ width: `${Math.round((filled / slots) * 100)}%` }}
             />
           </div>
-          <p className="text-sm text-background/80">Ще 1 товар — і знижка більша</p>
+          <p className="text-sm text-muted-foreground">Ще 1 товар — і знижка більша</p>
         </div>
       )}
       {paired && button}

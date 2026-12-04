@@ -93,8 +93,9 @@
   .sec:first-child:not(.sec--flush) {
     padding-top: var(--section-gap);
   }
-  /* A page that ends on a band: no strip of page background between the band and the newsletter / footer */
-  article:has(> .sec--band:last-child) {
+  /* A page that ends on a section: its own gap (or the band / card edge) is the space before the newsletter /
+     footer, not that plus the page bottom padding */
+  article:has(> .sec:last-child, > .sec--card:last-child) {
     padding-bottom: 0;
   }
   /* A page with a floating bar at the bottom (the buy bar of a product page): its room is under the footer,
@@ -135,7 +136,8 @@
   --chart-5: #7fdcb2;
   --radius: 0.75rem;
   /* The theme keeps ~88-90px between sections on every screen width. */
-  --section-gap: 5.6rem;
+  /* Space between sections: 56px on phones up to 90px on wide screens */
+  --section-gap: clamp(3.5rem, 2rem + 4.5vw, 5.6rem);
   --sidebar: #ffffff;
   --sidebar-foreground: #33403f;
   --sidebar-primary: #507b49;

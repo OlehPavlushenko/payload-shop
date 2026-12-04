@@ -1,6 +1,7 @@
 // Breadcrumbs of the theme's page header: «Головна / … / current», the current page as plain text with
-// aria-current. Uses next/link.
+// aria-current; «Головна» as a house icon (components/HomeCrumb). Uses next/link.
 import Link from 'next/link'
+import { HomeCrumb } from '@/components/HomeCrumb'
 import React from 'react'
 
 export type Crumb = { label: string; href?: string | null }
@@ -14,7 +15,9 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
           const last = i === all.length - 1
           return (
             <li className="flex items-center gap-1.5" key={i}>
-              {last || !c.href ? (
+              {i === 0 && !last ? (
+                <HomeCrumb className="hover:text-heading" />
+              ) : last || !c.href ? (
                 <span aria-current={last ? 'page' : undefined} className="text-heading">
                   {c.label}
                 </span>
