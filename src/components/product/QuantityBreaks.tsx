@@ -1,9 +1,11 @@
-// «Більше — вигідніше» on the product page (the theme's product-quantity-breaks): tiles in a row — «1 шт.» at the
-// usual price and each tier «2 шт. · −10% · 224 ₴ / шт.» — with a «Популярний» badge on the chosen one. Picking a
+// «Більше — вигідніше» on the product page (the theme's product-quantity-breaks): compact two-line tiles in a row —
+// «1 шт.» and its price, each tier «2 шт. [−10%]» over «224 ₴ / шт.» — a small «Хіт» badge on the tier the shop
+// marks as popular, «економія до N%» beside the heading (the tiles used to be three lines with a big badge: too
+// heavy beside the buy button). Picking a
 // tile sets the quantity; the stepper moves the choice along (the highest tier the quantity reaches). Prices
 // follow the chosen variant. With an automatic discount on every unit (`promoted`, e.g. −10% on the brand) a tile
 // shows the better of the two — they don't add up (one product discount per unit, as the cart counts). Nothing when the product has no tiers (lib/quantityBreaks: its own, the shop's or
-// off). «Економія N%» is in the accent colour, not red (red is kept for crossed-out sale prices). Client component;
+// off). The «−N%» chips are in the accent colour, not red (red is kept for crossed-out sale prices). Client component;
 // uses formatUAH and cn.
 'use client'
 
@@ -33,9 +35,14 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
   const popularQty = [{ quantity: 1 }, ...tiers][popular - 1]?.quantity
   const chosen = tiles.reduce((c, t, i) => (quantity >= t.quantity ? i : c), 0)
 
+  const best = Math.max(...tiles.map((t) => (price > 0 ? Math.round((1 - Math.min(eachPrice(price, t.percent), promoted ?? Infinity) / price) * 100) : 0)))
+
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-semibold text-heading">Більше — вигідніше</legend>
+    <fieldset className="flex flex-col">
+      <legend className="mb-2 flex w-full items-baseline justify-between gap-3 text-sm font-semibold text-heading">
+        Більше — вигідніше
+        {best > 0 && <span className="text-xs font-medium text-muted-foreground">економія до {best}%</span>}
+      </legend>
       <div className={cn('grid gap-2', tiles.length === 2 ? 'grid-cols-2' : tiles.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4')}>
         {tiles.map((t, i) => {
           const off = t.quantity > max
@@ -44,7 +51,7 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
           return (
             <label
               className={cn(
-                'relative flex cursor-pointer flex-col gap-0.5 rounded-[var(--radius)] border border-border bg-card px-3 pt-4 pb-3 text-center transition-colors hover:border-primary/60 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
+                'relative flex cursor-pointer flex-col gap-0.5 rounded-[var(--radius)] border border-border bg-card px-2.5 py-2 transition-colors hover:border-primary/60 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
                 chosen === i && 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--primary)]',
                 off && 'cursor-not-allowed opacity-50',
               )}
@@ -60,17 +67,24 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
                 value={t.quantity}
               />
               {t.quantity === popularQty && (
-                <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-primary-foreground">
-                  Популярний
+                <span className="absolute -top-2 right-2 rounded-full bg-primary px-1.5 py-px text-[10px] leading-4 font-semibold whitespace-nowrap text-primary-foreground">
+                  Хіт
                 </span>
               )}
-              <span className="text-[15px] font-semibold text-heading">{t.quantity} шт.</span>
-              <span className={cn('text-xs', saved ? 'font-semibold text-primary' : 'text-muted-foreground')}>
-                {saved ? (t.percent ? `Економія ${saved}%` : `Акція −${saved}%`) : 'Звичайна ціна'}
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-heading">
+                {t.quantity} шт.
+                {saved > 0 && (
+                  <span
+                    className="rounded-full bg-primary/10 px-1.5 text-[11px] leading-[18px] font-semibold text-primary tabular-nums"
+                    title={t.percent ? `Економія ${saved}%` : `Акція −${saved}%`}
+                  >
+                    −{saved}%
+                  </span>
+                )}
               </span>
-              <span className="text-sm text-heading tabular-nums">
+              <span className="text-xs text-muted-foreground tabular-nums">
                 {formatUAH(each)}
-                {t.quantity > 1 && <span className="text-xs text-muted-foreground"> / шт.</span>}
+                {t.quantity > 1 && ' / шт.'}
               </span>
             </label>
           )

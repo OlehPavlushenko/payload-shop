@@ -1,5 +1,5 @@
-// Promo code row for the cart drawer and the checkout: a quiet «Маю промокод» link opens a field + an outline
-// «Застосувати»; an entered
+// Promo code row for the checkout: a quiet «Маю промокод» link opens ./CodeInput (the tag icon inside, «Застосувати»
+// inside the field); an entered
 // code shows as a chip with what it takes («KRASA15 · −148,20 ₴») and a remove button; a code that doesn't apply
 // yet or lost to a better discount shows the engine's text (docs/DISCOUNTS.md §5.3) under it, with the notes
 // («… не діє разом із кодом …»). Messages sit in reserved space, so the drawer doesn't jump.
@@ -13,27 +13,15 @@ import type { CartPricingState } from './useCartPricing'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 
+import { CodeInput } from './CodeInput'
+
 type Props = { state: CartPricingState; notes?: string[]; className?: string }
 
 export function PromoCodeField({ state, notes = [], className }: Props) {
   const { code, status, checking, apply, remove } = state
   const [open, setOpen] = useState(false)
-  const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!value.trim()) return
-    setBusy(true)
-    const r = await apply(value)
-    setBusy(false)
-    if (r.ok) {
-      setValue('')
-      setError(null)
-      setOpen(false)
-    } else setError(r.message ?? null)
-  }
 
   if (code) {
     const applied = !!status?.ok && (status.amount ?? 0) > 0
@@ -79,34 +67,30 @@ export function PromoCodeField({ state, notes = [], className }: Props) {
   }
 
   return (
-    <form className={cn('text-sm', className)} onSubmit={onSubmit}>
-      <div className="flex gap-2">
-        <label className="flex-1">
-          <span className="sr-only">Промокод</span>
-          <input
-            autoFocus
-            autoCapitalize="characters"
-            autoComplete="off"
-            className="h-10 w-full rounded-[var(--radius)] border border-input bg-card px-3 text-heading uppercase placeholder:normal-case placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-            onChange={(e) => {
-              setValue(e.target.value)
-              setError(null)
-            }}
-            placeholder="Промокод"
-            value={value}
-          />
-        </label>
-        <button
-          className="h-10 rounded-[var(--radius)] border border-input bg-card px-4 font-semibold text-heading transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
-          disabled={busy || !value.trim()}
-          type="submit"
-        >
-          {busy ? 'Перевіряємо…' : 'Застосувати'}
-        </button>
-      </div>
-      <p className="mt-1.5 min-h-5 text-xs text-destructive" role="alert">
-        {error}
-      </p>
-    </form>
+    <CodeInput
+      busy={busy}
+      className={className}
+      error={error}
+      icon={<Tag />}
+      label="Промокод"
+      onApply={async (v) => {
+        setBusy(true)
+        const r = await apply(v)
+        setBusy(false)
+        if (r.ok) {
+          setError(null)
+          setOpen(false)
+          return true
+        }
+        setError(r.message ?? null)
+        return false
+      }}
+      onClose={() => {
+        setOpen(false)
+        setError(null)
+      }}
+      onType={() => setError(null)}
+      placeholder="Введіть промокод"
+    />
   )
 }

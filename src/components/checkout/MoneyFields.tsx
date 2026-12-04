@@ -2,7 +2,7 @@
 // - useMoney(total): the bonus rules and balance (GET /next/bonus), the applied gift certificate (POST
 //   /next/gift-card/check) and the arithmetic the server repeats (lib/bonuses: bonuses first, up to the settings'
 //   share; then the certificate, up to what is left) → { bonusUse, giftUse, toPay, earn };
-// - GiftCardField: «Маю сертифікат» (a quiet link) → code field + outline «Застосувати» → a chip «GIFT-… · залишок N ₴»;
+// - GiftCardField: «Маю сертифікат» (a quiet link) → components/Discount/CodeInput (the gift icon inside) → a chip «GIFT-… · залишок N ₴»;
 // - BonusToggle: «Списати N бонусів (= N ₴)» for a logged-in buyer with a balance;
 // - EarnNote: «+N бонусів за це замовлення» (guests: «увійдіть, щоб отримати»).
 // Messages sit in reserved lines (the summary doesn't jump). Client components; formatUAH, lib/bonuses.
@@ -14,6 +14,7 @@ import React, { useEffect, useState } from 'react'
 
 import { bonusEarned, bonusMaxSpend, bonusWord, type BonusSettings } from '@/lib/bonuses'
 import { formatUAH } from '@/lib/currency'
+import { CodeInput } from '@/components/Discount/CodeInput'
 import { cn } from '@/utilities/cn'
 
 type BonusInfo = BonusSettings & { loggedIn: boolean; balance: number }
@@ -69,7 +70,6 @@ type State = ReturnType<typeof useMoney>
 
 export function GiftCardField({ state, className }: { state: State; className?: string }) {
   const [open, setOpen] = useState(false)
-  const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -98,47 +98,27 @@ export function GiftCardField({ state, className }: { state: State; className?: 
   }
 
   return (
-    <form
-      className={cn('text-sm', className)}
-      onSubmit={async (e) => {
-        e.preventDefault()
-        if (!value.trim()) return
+    <CodeInput
+      busy={busy}
+      className={className}
+      error={error}
+      icon={<Gift />}
+      label="Код сертифіката"
+      onApply={async (v) => {
         setBusy(true)
-        const msg = await state.applyGift(value)
+        const msg = await state.applyGift(v)
         setBusy(false)
         setError(msg)
-        if (!msg) setValue('')
+        if (!msg) setOpen(false)
+        return !msg
       }}
-    >
-      <div className="flex gap-2">
-        <label className="flex-1">
-          <span className="sr-only">Код сертифіката</span>
-          <input
-            autoFocus
-            autoCapitalize="characters"
-            autoComplete="off"
-            className="h-10 w-full rounded-[var(--radius)] border border-input bg-card px-3 text-heading uppercase placeholder:normal-case placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-            onChange={(e) => {
-              setValue(e.target.value)
-              setError(null)
-            }}
-            placeholder="GIFT-XXXX-XXXX"
-            value={value}
-          />
-        </label>
-        <button
-          className="relative h-10 rounded-[var(--radius)] border border-input bg-card px-4 font-semibold text-heading transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
-          disabled={busy || !value.trim()}
-          type="submit"
-        >
-          <span className={busy ? 'invisible' : undefined}>Застосувати</span>
-          {busy && <span className="absolute inset-0 grid place-items-center">…</span>}
-        </button>
-      </div>
-      <p className="mt-1.5 min-h-5 text-xs text-destructive" role="alert">
-        {error}
-      </p>
-    </form>
+      onClose={() => {
+        setOpen(false)
+        setError(null)
+      }}
+      onType={() => setError(null)}
+      placeholder="Код сертифіката"
+    />
   )
 }
 

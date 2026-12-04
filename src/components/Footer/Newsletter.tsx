@@ -1,11 +1,11 @@
 // Newsletter band above the footer: heading, text and an email form that creates a Subscribers doc via
 // the REST API (POST /api/subscribers). An already-subscribed email counts as success. Validated like the
-// checkout's fields (our own message instead of the browser's bubble, in a reserved line under the form); the
+// checkout's fields (our own message instead of the browser's bubble, a white chip in a reserved line under the form); the
 // button keeps its width while sending; the thank-you message replaces the form in the same reserved height, so
 // the page doesn't jump. Not shown on sign-in, account and checkout pages (HIDDEN_ON): there it only distracts.
 'use client'
 
-import { Mail } from 'lucide-react'
+import { CircleAlert, Mail } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import React, { useState } from 'react'
 
@@ -48,7 +48,7 @@ export function Newsletter({ heading, text }: Props) {
 
   if (HIDDEN_ON.some((p) => path === p || path.startsWith(`${p}/`))) return null
 
-  const message = invalid ? 'Вкажіть правильний email, напр. name@gmail.com.' : state === 'error' ? 'Не вдалося підписатися. Спробуйте ще раз.' : ''
+  const message = invalid ? 'Перевірте email, напр. name@gmail.com' : state === 'error' ? 'Не вдалося підписатися. Спробуйте ще раз.' : ''
 
   return (
     <section className="bg-primary text-primary-foreground" data-section="newsletter">
@@ -88,9 +88,15 @@ export function Newsletter({ heading, text }: Props) {
               </button>
             </form>
           )}
-          {/* One reserved line for the message: appearing never moves the band */}
-          <p aria-live="polite" className="mt-2 min-h-5 text-sm leading-5 text-primary-foreground" id="newsletter-msg" role={message ? 'alert' : undefined}>
-            {state === 'done' ? '' : message}
+          {/* One reserved line for the message: appearing never moves the band. On the green band plain text was
+              easy to miss, so an error is a small white chip with red text and an icon, under the field's left edge */}
+          <p aria-live="polite" className="mt-2.5 flex min-h-7 w-full justify-start" id="newsletter-msg" role={message ? 'alert' : undefined}>
+            {state !== 'done' && message && (
+              <span className="inline-flex items-center gap-1.5 rounded-2xl bg-card px-3 py-1 text-left text-[13px] leading-5 font-medium text-sale shadow-sm">
+                <CircleAlert aria-hidden className="size-4 shrink-0" />
+                {message}
+              </span>
+            )}
           </p>
         </div>
       </div>
