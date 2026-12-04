@@ -1,17 +1,26 @@
 // FAQ block (the theme's faq): split on desktop (eyebrow, heading, text and a button on the left, questions
 // on the right) or stacked (the intro centered above a narrow column of questions); one column on phones.
 // Questions are an accessible accordion (Radix via components/ui/accordion), one open at a time, the first
-// optionally open. Uses components/ui/button.
-import { ArrowRight, Plus } from 'lucide-react'
+// optionally open. In the split layout the left column ends with a «Консультант на зв'язку» card — the shop's
+// Telegram / Viber from the Footer global (socials, else Viber by the phone) and the block's button as «Усі
+// контакти» — so a buyer with a question that isn't listed has a next step right there. On a band (the block's
+// «Фон секції») the card is white. Uses components/ui/button, the cached Footer global and lucide icons.
+import { ArrowRight, MessageCircle, Plus, Send } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import type { FaqBlock as Props } from '@/payload-types'
 import { cn } from '@/utilities/cn'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
-export const FaqBlock: React.FC<Props> = ({
+export const FaqBlock = async ({
   layout,
   openFirst,
   eyebrow,
@@ -20,26 +29,101 @@ export const FaqBlock: React.FC<Props> = ({
   buttonLabel,
   buttonUrl,
   questions,
-}) => {
+  background,
+}: Props) => {
   if (!questions?.length) return null
   const stacked = layout === 'stacked'
+  const help = stacked ? null : await helpLinks()
+  const onBand = !!background && background !== 'none'
   const first = questions[0]?.id ?? '0'
   return (
     <section className="container">
-      <div className={cn('grid gap-8', stacked ? 'mx-auto max-w-[860px]' : 'lg:grid-cols-[2fr_3fr] lg:gap-16')}>
-        <div className={cn('grid content-start justify-items-start gap-4', stacked && 'justify-items-center text-center', !stacked && 'lg:sticky lg:top-6 lg:self-start')}>
+      <div
+        className={cn(
+          'grid gap-8',
+          stacked ? 'mx-auto max-w-[860px]' : 'lg:grid-cols-[2fr_3fr] lg:gap-16',
+        )}
+      >
+        <div
+          className={cn(
+            'grid content-start justify-items-start gap-4',
+            stacked && 'justify-items-center text-center',
+            !stacked && 'lg:sticky lg:top-6 lg:self-start',
+          )}
+        >
           {eyebrow && (
-            <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">{eyebrow}</p>
+            <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              {eyebrow}
+            </p>
           )}
           {heading && <h2 className="sec-title text-heading">{heading}</h2>}
-          {text && <p className={cn('text-muted-foreground', stacked ? 'max-w-[640px]' : 'max-w-md')}>{text}</p>}
-          {buttonLabel && buttonUrl && (
-            <Button asChild className="bg-transparent" variant="outline">
-              <Link href={buttonUrl}>
-                {buttonLabel}
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
+          {text && (
+            <p className={cn('text-muted-foreground', stacked ? 'max-w-[640px]' : 'max-w-md')}>
+              {text}
+            </p>
+          )}
+          {help && (help.telegram || help.viber) ? (
+            <div
+              className={cn(
+                'mt-2 grid w-full max-w-md gap-4 rounded-[calc(var(--radius)*1.4)] p-5',
+                onBand ? 'bg-card shadow-[0_8px_30px_-20px_rgba(28,42,29,0.35)]' : 'border bg-card',
+              )}
+            >
+              <div className="flex items-center gap-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                  <MessageCircle aria-hidden className="size-5" />
+                </span>
+                <div>
+                  <p className="font-semibold text-heading">Консультант на зв&apos;язку</p>
+                  <p className="text-sm text-muted-foreground">
+                    Підберемо догляд чи програму під ваш запит
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {help.telegram && (
+                  <a
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#229ED9] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                    href={help.telegram}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <Send aria-hidden className="size-4" />
+                    Telegram
+                  </a>
+                )}
+                {help.viber && (
+                  <a
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#7360F2] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                    href={help.viber}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <MessageCircle aria-hidden className="size-4" />
+                    Viber
+                  </a>
+                )}
+                {buttonLabel && buttonUrl && (
+                  <Link
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-heading transition-colors hover:text-primary"
+                    href={buttonUrl}
+                  >
+                    Усі контакти
+                    <ArrowRight aria-hidden className="size-4" />
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : (
+            buttonLabel &&
+            buttonUrl && (
+              <Button asChild className="bg-transparent" variant="outline">
+                <Link href={buttonUrl}>
+                  {buttonLabel}
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+            )
           )}
         </div>
 
@@ -69,4 +153,15 @@ export const FaqBlock: React.FC<Props> = ({
       </div>
     </section>
   )
+}
+
+/** The shop's Telegram and Viber links (Footer global: socials, else Viber by the phone). */
+async function helpLinks() {
+  const footer = await getCachedGlobal('footer', 0)()
+  const social = (p: string) => (footer.socials ?? []).find((x) => x.platform === p)?.url || null
+  const digits = (footer.contacts?.phone ?? '').replace(/\D/g, '')
+  return {
+    telegram: social('telegram'),
+    viber: social('viber') || (digits ? `viber://chat?number=%2B${digits}` : null),
+  }
 }
