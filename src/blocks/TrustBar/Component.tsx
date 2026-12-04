@@ -1,5 +1,7 @@
-// Trust bar block: a full-width soft green band with short promises (icon, title, text), 2 columns on phones
-// and up to 4 in a row on desktop. Uses the TrustBarBlock type and ../shared/icons.
+// Trust bar block: short promises (icon, title, text) in a quiet strip — no fill, hairlines above and below, the
+// icon in a soft green circle. Desktop: up to 4 in a row split by thin lines; phones: one row that scrolls sideways
+// (about 1.5 items show, so it reads as more), ~68 px tall instead of a 2×2 block. Uses the TrustBarBlock type and
+// ../shared/icons.
 import React from 'react'
 
 import type { TrustBarBlock as Props } from '@/payload-types'
@@ -9,11 +11,16 @@ import { BlockIcon } from '../shared/icons'
 export const TrustBarBlock: React.FC<Props> = ({ items }) => {
   if (!items?.length) return null
   return (
-    <section className="bg-secondary">
-      <ul className="container grid grid-cols-2 gap-x-4 gap-y-5 py-6 md:py-8 lg:grid-cols-4 lg:gap-8">
+    <section className="border-y bg-background">
+      <ul className="container flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:overflow-visible">
         {items.map((item) => (
-          <li className="flex items-start gap-3" key={item.id ?? item.title}>
-            <BlockIcon className="mt-0.5 size-5 shrink-0 text-heading" name={item.icon} />
+          <li
+            className="flex w-[240px] shrink-0 snap-start items-center gap-3 py-3.5 pr-5 lg:w-auto lg:border-l lg:px-6 lg:py-5 lg:first:border-l-0 lg:first:pl-0"
+            key={item.id ?? item.title}
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+              <BlockIcon className="size-[18px]" name={item.icon} />
+            </span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-heading">{item.title}</p>
               {item.text && <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">{item.text}</p>}

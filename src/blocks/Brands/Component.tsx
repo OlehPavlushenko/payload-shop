@@ -1,8 +1,8 @@
 // Brands block (the theme's brands): logo tiles on the beige surface (logos at most 56px tall) linking to each
 // brand's products — 3 per row on phones and up to 6 on desktop, or 3 large ones as a slider with arrows when
 // there are more; muted logos are grey until hovered; the name shows when a logo is missing. Dark theme:
-// logos are inverted with the hue kept. On a
-// band (the block's «Фон секції») the tiles turn white. Uses components/Media and ../shared (SectionHeading, SliderSection).
+// logos are inverted with the hue kept. The row of 6 is a strip: logos split by hairlines (no tiles), a soft
+// fill on hover. On a band (the block's «Фон секції») the 3-column tiles turn white. Uses components/Media and ../shared (SectionHeading, SliderSection).
 import Link from 'next/link'
 import React from 'react'
 
@@ -22,11 +22,20 @@ export const BrandsBlock: React.FC<Props> = ({
   muted,
 }) => {
   if (!items?.length) return null
+  // The row of 6 (no slider): a strip of logos split by hairlines, no tiles
+  const strip = !(columns === '3' && items.length > 3) && columns !== '3'
   const tiles = items.map((item, i) => {
     const tile = (
-      <span className="relative flex aspect-[3/2] items-center justify-center rounded-[var(--radius)] bg-muted p-4 transition-colors group-hover:bg-[color-mix(in_srgb,var(--muted)_80%,var(--foreground)_6%)] in-[.sec--band]:bg-card in-[.sec--band]:group-hover:bg-card in-[.sec--band]:group-hover:shadow-[0_8px_24px_-14px_rgb(0_0_0/0.25)]">
+      <span
+        className={cn(
+          'relative flex items-center justify-center transition-colors',
+          strip
+            ? 'h-24 bg-background px-5 group-hover:bg-muted md:h-28 md:px-7'
+            : 'aspect-[3/2] rounded-[var(--radius)] bg-muted p-4 group-hover:bg-[color-mix(in_srgb,var(--muted)_80%,var(--foreground)_6%)] in-[.sec--band]:bg-card in-[.sec--band]:group-hover:bg-card in-[.sec--band]:group-hover:shadow-[0_8px_24px_-14px_rgb(0_0_0/0.25)]',
+        )}
+      >
         {item.logo && typeof item.logo === 'object' ? (
-          <span className="relative block h-full max-h-14 w-full">
+          <span className={cn('relative block h-full w-full', strip ? 'max-h-10 md:max-h-11' : 'max-h-14')}>
             <Media
               fill
               imgClassName={cn(
@@ -76,8 +85,10 @@ export const BrandsBlock: React.FC<Props> = ({
       <SectionHeading heading={heading} href={linkUrl} linkLabel={linkLabel} />
       <ul
         className={cn(
-          'grid gap-3 md:gap-4',
-          columns === '3' ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-3 lg:grid-cols-6',
+          'grid',
+          strip
+            ? 'grid-cols-3 gap-px border-y bg-border lg:grid-cols-6'
+            : 'grid-cols-2 gap-3 md:grid-cols-3 md:gap-4',
         )}
       >
         {tiles.map((t, i) => (

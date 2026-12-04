@@ -64,7 +64,8 @@ export async function curateDemoHome(
     if (!TONED.has(b.blockType)) continue
     const first = b.blockType !== 'productList' || firstList
     if (b.blockType === 'productList') firstList = false
-    b.background = BANDS.has(b.blockType) && first ? 'secondary' : 'none'
+    // The FAQ on a beige rounded card (not a full-width band: the green newsletter band follows it)
+    b.background = BANDS.has(b.blockType) && first ? (b.blockType === 'faq' ? 'card' : 'secondary') : 'none'
   }
   // The new look (2026-12-04): category tiles as a bento (one big tile), the blog as one big post + a list; the quiz and the set builder already
   // share a row because they stand next to each other (RenderBlocks)
@@ -82,13 +83,25 @@ export async function curateDemoHome(
   return `home page: ${layout.length} sections (${layout.map((b) => b.blockType).join(', ')})`
 }
 
-/** Lifestyle photos for the home's category tiles (the import's own are packshots on a grey wall), by the
+/** Lifestyle photos for the home's category tiles and the mega menu (the import's own are packshots), by the
  *  category's title → a picture already in the media library (theme slides, brand pages). Re-runnable. */
 const CATEGORY_PHOTOS: Record<string, string> = {
   'Здоров’я': 'theme-about-image-1.webp',
   Краса: 'theme-slide_1_desk.webp',
   'Для дому': 'theme-greenmax2.png',
   Суперфуди: 'theme-1.png',
+  // Subcategories (the mega menu's thumbnails): the brands' own lifestyle shots
+  Фітокомплекси: 'theme-phyto1.png',
+  Нутрієнти: 'theme-phyto4.png',
+  'Детокс і очищення': 'theme-prohealthy2_1.jpg',
+  'Протеїнові коктейлі': 'theme-prohealthy1_1.jpg',
+  'Здоров’я зубів': 'theme-biox3.png',
+  'Прання та плями': 'theme-greenmax3.png',
+  'Для кухні': 'theme-greenmax2.png',
+  'Ванна та прибирання': 'theme-greenmax1.png',
+  'Догляд за обличчям': 'theme-wm3.png',
+  'Догляд за тілом': 'theme-wm4.png',
+  'Колаген та Anti-Age': 'theme-wm2.png',
 }
 
 export async function seedCategoryPhotos(payload: Payload, context: Record<string, unknown>): Promise<string> {

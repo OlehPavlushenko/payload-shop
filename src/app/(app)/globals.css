@@ -70,6 +70,16 @@
   .sec--flush {
     padding: 0;
   }
+  /* A section on a rounded card inside the page margins (the block's «Бежева картка»): the block's own .container
+     then pads the card's content */
+  .sec--card {
+    width: calc(100% - 2 * clamp(1rem, 4vw, 3rem));
+    max-width: calc(1440px - 2 * clamp(1rem, 4vw, 3rem));
+    margin-inline: auto;
+    margin-bottom: var(--section-gap);
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+    border-radius: calc(var(--radius) * 2.4);
+  }
   /* One size for every section heading on the storefront (product rows, intros, FAQ, quiz, videos…), editorial:
      28px on phones up to 44px on wide screens, tight lines and tracking. */
   .sec-title {

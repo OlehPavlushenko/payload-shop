@@ -4,7 +4,7 @@
 // optionally open. In the split layout the left column ends with a «Консультант на зв'язку» card — the shop's
 // Telegram / Viber from the Footer global (socials, else Viber by the phone) and the block's button as «Усі
 // контакти» — so a buyer with a question that isn't listed has a next step right there. On a band (the block's
-// «Фон секції») the card is white. Uses components/ui/button, the cached Footer global and lucide icons.
+// «Фон секції») the card is white. On phones the card comes under the questions. Uses components/ui/button, the cached Footer global and lucide icons.
 import { ArrowRight, MessageCircle, Plus, Send } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
@@ -36,6 +36,61 @@ export const FaqBlock = async ({
   const help = stacked ? null : await helpLinks()
   const onBand = !!background && background !== 'none'
   const first = questions[0]?.id ?? '0'
+  const hasHelp = !!help && !!(help.telegram || help.viber)
+  // «Консультант на зв'язку»: in the left column on desktop, under the questions on phones
+  const helpCard = hasHelp ? (
+    <div
+      className={cn(
+        'mt-2 grid w-full max-w-md gap-4 rounded-[calc(var(--radius)*1.4)] p-5',
+        onBand ? 'bg-card shadow-[0_8px_30px_-20px_rgba(28,42,29,0.35)]' : 'border bg-card',
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+          <MessageCircle aria-hidden className="size-5" />
+        </span>
+        <div>
+          <p className="font-semibold text-heading">Консультант на зв&apos;язку</p>
+          <p className="text-sm text-muted-foreground">
+            Підберемо догляд чи програму під ваш запит
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {help!.telegram && (
+          <a
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#229ED9] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            href={help!.telegram!}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <Send aria-hidden className="size-4" />
+            Telegram
+          </a>
+        )}
+        {help!.viber && (
+          <a
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#7360F2] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            href={help!.viber!}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <MessageCircle aria-hidden className="size-4" />
+            Viber
+          </a>
+        )}
+        {buttonLabel && buttonUrl && (
+          <Link
+            className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-heading transition-colors hover:text-primary"
+            href={buttonUrl}
+          >
+            Усі контакти
+            <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        )}
+      </div>
+    </div>
+  ) : null
   return (
     <section className="container">
       <div
@@ -62,58 +117,8 @@ export const FaqBlock = async ({
               {text}
             </p>
           )}
-          {help && (help.telegram || help.viber) ? (
-            <div
-              className={cn(
-                'mt-2 grid w-full max-w-md gap-4 rounded-[calc(var(--radius)*1.4)] p-5',
-                onBand ? 'bg-card shadow-[0_8px_30px_-20px_rgba(28,42,29,0.35)]' : 'border bg-card',
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                  <MessageCircle aria-hidden className="size-5" />
-                </span>
-                <div>
-                  <p className="font-semibold text-heading">Консультант на зв&apos;язку</p>
-                  <p className="text-sm text-muted-foreground">
-                    Підберемо догляд чи програму під ваш запит
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {help.telegram && (
-                  <a
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#229ED9] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                    href={help.telegram}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    <Send aria-hidden className="size-4" />
-                    Telegram
-                  </a>
-                )}
-                {help.viber && (
-                  <a
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#7360F2] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                    href={help.viber}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    <MessageCircle aria-hidden className="size-4" />
-                    Viber
-                  </a>
-                )}
-                {buttonLabel && buttonUrl && (
-                  <Link
-                    className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-heading transition-colors hover:text-primary"
-                    href={buttonUrl}
-                  >
-                    Усі контакти
-                    <ArrowRight aria-hidden className="size-4" />
-                  </Link>
-                )}
-              </div>
-            </div>
+          {hasHelp ? (
+            <div className="w-full max-lg:hidden">{helpCard}</div>
           ) : (
             buttonLabel &&
             buttonUrl && (
@@ -150,6 +155,7 @@ export const FaqBlock = async ({
             </AccordionItem>
           ))}
         </Accordion>
+        {helpCard && <div className="lg:hidden">{helpCard}</div>}
       </div>
     </section>
   )

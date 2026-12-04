@@ -1046,7 +1046,7 @@ export interface ShortVideosBlock {
         id?: string | null;
       }[]
     | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'shortVideos';
@@ -1122,7 +1122,7 @@ export interface CategoryTilesBlock {
         id?: string | null;
       }[]
     | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'categoryTiles';
@@ -1229,7 +1229,7 @@ export interface ImageTextBlock {
   text?: string | null;
   buttonLabel?: string | null;
   buttonUrl?: string | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'imageText';
@@ -1264,7 +1264,7 @@ export interface PromoGridBlock {
         id?: string | null;
       }[]
     | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'promoGrid';
@@ -1287,7 +1287,7 @@ export interface BrandsBlock {
         id?: string | null;
       }[]
     | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'brands';
@@ -1305,7 +1305,7 @@ export interface RichTextSectionBlock {
   alignment?: ('left' | 'center') | null;
   size?: ('regular' | 'small') | null;
   collapse?: boolean | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'richTextBlock';
@@ -1326,7 +1326,7 @@ export interface StatsBlock {
         id?: string | null;
       }[]
     | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'stats';
@@ -1346,7 +1346,7 @@ export interface TimelineBlock {
         id?: string | null;
       }[]
     | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'timeline';
@@ -1363,7 +1363,7 @@ export interface ProductListBlock {
   limit?: number | null;
   text?: string | null;
   image?: (number | null) | Media;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'productList';
@@ -1441,7 +1441,7 @@ export interface PostsListBlock {
   linkLabel?: string | null;
   limit?: number | null;
   layout?: ('grid' | 'featured') | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'postsList';
@@ -1465,7 +1465,7 @@ export interface FaqBlock {
         id?: string | null;
       }[]
     | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'faq';
@@ -1490,7 +1490,7 @@ export interface ReviewsWallBlock {
         id?: string | null;
       }[]
     | null;
-  background?: ('none' | 'secondary' | 'muted') | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'reviewsWall';
