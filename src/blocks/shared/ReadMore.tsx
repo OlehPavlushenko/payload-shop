@@ -1,6 +1,7 @@
 // «Читати далі» toggle: the children are clamped to a few lines until expanded; the button sits in its own
 // row from the first render. A text that fits in those lines needs no button: it is dropped once measured
-// (before the visitor can reach it). Used by the rich text block and the catalogue's SEO text.
+// (before the visitor can reach it). With `height` the text is cut by height with a soft fade instead of by
+// lines (for text with subheadings: line-clamp would run the blocks together). Used by the rich text block and the catalogue's SEO text.
 'use client'
 
 import { ChevronDown } from 'lucide-react'
@@ -13,11 +14,14 @@ export function ReadMore({
   lines = 3,
   className,
   center,
+  height,
 }: {
   children: React.ReactNode
   lines?: number
   className?: string
   center?: boolean
+  /** Cut by this height (px) with a fade instead of by lines */
+  height?: number
 }) {
   const [open, setOpen] = useState(false)
   const [fits, setFits] = useState(false)
@@ -32,11 +36,13 @@ export function ReadMore({
     <div className={cn('grid gap-3', center && 'justify-items-center', className)}>
       <div
         className={cn(
-          !open && 'overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical]',
+          !open && 'overflow-hidden',
+          !open && !height && '[display:-webkit-box] [-webkit-box-orient:vertical]',
+          !open && height && !fits && '[mask-image:linear-gradient(to_bottom,#000_65%,transparent)]',
         )}
         id={id}
         ref={box}
-        style={open ? undefined : { WebkitLineClamp: lines }}
+        style={open ? undefined : height ? { maxHeight: height } : { WebkitLineClamp: lines }}
       >
         {children}
       </div>

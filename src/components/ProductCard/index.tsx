@@ -33,7 +33,7 @@ import { CompareCardToggle } from '@/components/compare/CompareCardToggle'
 import { WishlistButton } from '@/components/Wishlist'
 import { discountPercent } from '@/lib/sale'
 import type { Media, Product } from '@/payload-types'
-import { useNewDays, usePromoBadge, useVariantDisplay } from '@/providers/ShopSettings'
+import { useNewDays, usePromoBadge, useRenderedAt, useVariantDisplay } from '@/providers/ShopSettings'
 import { promoPrice } from '@/lib/discounts/promoBadges'
 import { swatchBackground } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
@@ -65,8 +65,11 @@ export function ProductCard({ product, priority, sizes, className }: Props) {
   const { addItem, isLoading, cart, incrementItem, decrementItem, removeItem } = useCart()
   const [adding, setAdding] = useState(false)
   const [quick, setQuick] = useState(false)
-  // «Новинка» counts its days up to the card's first render (a clock read once, not on every render)
-  const [now] = useState(Date.now)
+  // «Новинка» counts its days up to the server's render (the same in the HTML and on hydration, also for a
+  // cached page); a clock read once as a fallback
+  const renderedAt = useRenderedAt()
+  const [clock] = useState(Date.now)
+  const now = renderedAt ?? clock
   // A swatch under hover: its photo over the main one
   const [preview, setPreview] = useState<string | null>(null)
   const newDays = useNewDays()

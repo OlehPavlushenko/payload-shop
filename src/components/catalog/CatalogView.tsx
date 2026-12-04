@@ -375,29 +375,37 @@ export async function CatalogView({
       {texts.length > 0 && (
         <div className="sec" data-section="seo">
           <div className="container">
-            <div className="mx-auto max-w-[72ch] text-center">
-              <ReadMore center>
-                <div className="space-y-5">
-                  {texts.map((t) => (
-                    <div key={t.id}>
-                      {t.heading && (
-                        <h2 className="mb-2 text-base font-semibold text-heading">{t.heading}</h2>
-                      )}
-                      <Paragraphs
-                        className="space-y-3 text-sm leading-5 text-muted-foreground"
-                        text={t.text}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </ReadMore>
+            <div className="grid gap-5 border-t pt-10 md:pt-14 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-4">
+                <p className="text-xs font-semibold tracking-[0.12em] text-primary uppercase">Про розділ</p>
+                <h2 className="mt-2 text-2xl leading-tight font-semibold tracking-tight text-heading text-balance md:text-[28px]">
+                  {title}
+                </h2>
+              </div>
+              <div className="lg:col-span-8">
+                <ReadMore height={210}>
+                  <div className="space-y-5">
+                    {texts.map((t) => (
+                      <div key={t.id}>
+                        {t.heading && (
+                          <h3 className="mb-2 text-base font-semibold text-heading">{t.heading}</h3>
+                        )}
+                        <Paragraphs
+                          className="space-y-2 text-[15px] leading-6 text-muted-foreground [&_h3]:pt-4 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-heading"
+                          text={t.text}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </ReadMore>
+              </div>
             </div>
           </div>
         </div>
       )}
 
       {faq.length > 0 && (
-        <div className="sec sec--band bg-secondary" data-section="faq">
+        <div className="sec sec--card bg-secondary" data-section="faq">
           {faqJsonLd && (
             <script
               dangerouslySetInnerHTML={{
@@ -407,6 +415,7 @@ export async function CatalogView({
             />
           )}
           <FaqBlock
+            background="card"
             blockType="faq"
             buttonLabel="Контакти"
             buttonUrl="/contact"

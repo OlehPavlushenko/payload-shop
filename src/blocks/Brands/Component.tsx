@@ -2,7 +2,7 @@
 // brand's products — 3 per row on phones and up to 6 on desktop, or 3 large ones as a slider with arrows when
 // there are more; muted logos are grey until hovered; the name shows when a logo is missing. Dark theme:
 // logos are inverted with the hue kept. The row of 6 is a strip: logos split by hairlines (no tiles), a soft
-// fill on hover. On a band (the block's «Фон секції») the 3-column tiles turn white. Uses components/Media and ../shared (SectionHeading, SliderSection).
+// fill on hover; as many columns as logos (no empty cell), on phones one row that scrolls sideways. On a band (the block's «Фон секції») the 3-column tiles turn white. Uses components/Media and ../shared (SectionHeading, SliderSection).
 import Link from 'next/link'
 import React from 'react'
 
@@ -85,14 +85,19 @@ export const BrandsBlock: React.FC<Props> = ({
       <SectionHeading heading={heading} href={linkUrl} linkLabel={linkLabel} />
       <ul
         className={cn(
-          'grid',
           strip
-            ? 'grid-cols-3 gap-px border-y bg-border lg:grid-cols-6'
-            : 'grid-cols-2 gap-3 md:grid-cols-3 md:gap-4',
+            ? '-mx-[clamp(1rem,4vw,3rem)] flex snap-x overflow-x-auto border-y [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-(--n) lg:overflow-visible [&::-webkit-scrollbar]:hidden'
+            : 'grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4',
         )}
+        style={strip ? ({ '--n': `repeat(${Math.min(items.length, 6)},minmax(0,1fr))` } as React.CSSProperties) : undefined}
       >
         {tiles.map((t, i) => (
-          <li key={i}>{t}</li>
+          <li
+            className={strip ? 'w-[38%] shrink-0 snap-start border-l first:border-l-0 sm:w-1/4 lg:w-auto' : undefined}
+            key={i}
+          >
+            {t}
+          </li>
         ))}
       </ul>
     </section>

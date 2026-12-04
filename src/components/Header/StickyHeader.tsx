@@ -5,7 +5,8 @@
 // It is `position: sticky`, so it keeps its own place in the page flow and nothing below jumps; only a
 // transform moves it. Stays shown while the search panel is open (<html data-search-open>) or something
 // inside has keyboard focus. A light shadow appears once the page is scrolled. Reduced-motion: no slide animation. Sets
-// --sticky-top on <html> (the header's height + 16 px while it's shown) for sticky columns below it.
+// --sticky-top on <html> (the header's height + 16 px while it's shown) for sticky columns below it, and
+// --header-visible (just the shown height) for the blog's reading line.
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
@@ -58,6 +59,8 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
     const height = ref.current?.offsetHeight ?? 0
     const visible = !scrolled ? 0 : !hidden ? height : keepOffset !== null ? height - keepOffset : 0
     root.style.setProperty('--sticky-top', visible ? `${visible + 16}px` : '24px')
+    // The visible part of the header itself (the article reading line sits right under it)
+    root.style.setProperty('--header-visible', `${visible}px`)
   }, [hidden, scrolled, keepOffset])
 
   const compact = hidden && keepOffset !== null

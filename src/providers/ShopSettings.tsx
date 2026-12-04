@@ -27,6 +27,8 @@ type Settings = {
   delivery?: DeliverySettings | null
   installments?: Installments | null
   newDays?: number | null
+  /** When the server rendered the page (ms): «Новинка» counts days up to it, so the HTML and hydration agree */
+  renderedAt?: number
   bonuses?: BonusSettings | null
   variantDisplay?: VariantDisplay | null
   promoBadges?: PromoBadge[] | null
@@ -62,6 +64,9 @@ export const useInstallments = () => {
 
 /** Days a product counts as «Новинка» (0 = never). */
 export const useNewDays = () => useContext(Ctx).newDays ?? 30
+
+/** The server's render time (a cached page keeps its own), for date checks that must match the HTML. */
+export const useRenderedAt = () => useContext(Ctx).renderedAt
 
 /** The bonus rules, or null when the programme is off. */
 export const useBonusRules = () => {

@@ -3,6 +3,7 @@
 // lib/discounts/promoBadges.server), admin bar, header, footer
 // and the overlays (promo popup, spin wheel, cookie banner: components/Promo). Default metadata: lib/seo; the tab
 // icon is «Іконка сайту (favicon)» from the Header global (fallback /favicon.ico).
+import { renderTime } from '@/utilities/renderTime'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
@@ -96,6 +97,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             }}
             bonuses={bonusSettingsOf(settings.bonuses)}
             newDays={settings.newDays ?? 30}
+            renderedAt={renderTime()}
             variantDisplay={{
               swatch: settings.variantDisplay?.swatch === 'photo' ? 'photo' : 'colour',
               byType: Object.fromEntries(

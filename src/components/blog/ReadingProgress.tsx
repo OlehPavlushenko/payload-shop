@@ -1,5 +1,5 @@
-// Reading progress of an article: a thin accent line along the top edge of the screen, above the sticky header,
-// that fills as the reader goes through the text (where the middle of the screen is inside #<contentId>). Drawn
+// Reading progress of an article: an accent line right under the sticky header (its shown part,
+// --header-visible from Header/StickyHeader; the top edge when it hides) on a faint track, that fills as the reader goes through the text (where the middle of the screen is inside #<contentId>). Drawn
 // with a transform (no layout work), updated once per frame while scrolling; the progressbar role carries the
 // value for screen readers. Client component.
 'use client'
@@ -42,10 +42,10 @@ export function ReadingProgress({ contentId }: { contentId: string }) {
       aria-valuemax={100}
       aria-valuemin={0}
       aria-valuenow={0}
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]"
+      className="pointer-events-none fixed inset-x-0 top-(--header-visible,0px) z-[60] h-1 bg-primary/12 transition-[top] duration-300 motion-reduce:transition-none"
       role="progressbar"
     >
-      <div className="h-full origin-left scale-x-0 bg-primary" ref={bar} />
+      <div className="h-full origin-left rounded-r-full bg-primary" ref={bar} style={{ transform: 'scaleX(0)' }} />
     </div>
   )
 }
