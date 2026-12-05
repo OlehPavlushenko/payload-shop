@@ -100,7 +100,24 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      our own /feeds/prom.xml (57 by SKU / 74 with names, 0 changes), a CSV and an XLSX with changed prices and stock
      (preview, apply, held jump, revert), vitest tests/int/suppliers. Later if asked: several suppliers for one
      product (cheapest in stock wins), supplier SKU ≠ ours (a mapping column), Google Sheets links.
-   - [ ] Global storefront visual and front-end audit (agents, every page, 390 / 768 / 1024 / 1440).
+   - [x] Global storefront visual and front-end audit (2026-12-05): four agents on a production build (:3100, DB copy)
+     — home and chrome, catalogue, product → checkout (3 test orders), content and account (a buyer registered) at
+     390–1680. No sideways scroll, page errors or broken links anywhere. Fixed: the gift button (an edge tab that
+     covered text and, with its invisible label, blocked the filter sidebar) → a round bottom-left button paired
+     with the contact one, lifted above bottom bars (utilities/useFloatingLift); the compare pill in the bottom
+     centre; footer: room at the end for the corner buttons, the bottom bar no longer wraps at 768, the e-mail
+     breaks only after «@»; promo popup waits for the cookie answer; «Додано в кошик» and the drawer's
+     «Рекомендуємо» show the discounted price (automatic discount, «Більше — вигідніше»); a sold-out product page
+     no longer scrolls sideways; courier checkout no longer promises free delivery, thank-you / e-mail payment text
+     per method, Ukrposhta «індекс»; carrier directory down → «Спробувати ще раз» + choose another carrier;
+     registration when the mail server fails says the account exists and offers to resend; contact form keeps its
+     height after sending, checks the phone, «Електронна пошта»; 16 px inputs on phones (no iOS zoom; ui/input 44 px
+     tall there); SMS promises on info pages replaced (ТТН by e-mail / Telegram); blog posts' old /shop?category
+     links; partial stars for 4,6; announcement bar fits at 390; trust bar padding; Esc in desktop search closes it;
+     stronger mega-menu promo gradient; hero heading at 1024; product lists skip sold-out items, the thank-you page
+     skips what was just bought. Left as they are (low or by design): the filter chip row appearing above the grid
+     on phones, the 2–4 s before a product page reacts on a slow device (bundle size; later), the compact sticky
+     header, short demo legal pages, the blog contents rail, the account headings.
    - [ ] Admin review from a manager's view, one style, a Ukrainian manager guide (in the admin and in docs/), then
      targeted refactoring (split the biggest files, remove duplicates; no big-bang rewrite).
 6. [ ] Then the weak spots and promised features below, by value for a small UA shop.

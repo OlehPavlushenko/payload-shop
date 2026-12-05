@@ -31,7 +31,7 @@ export default function NotFound() {
               />
               <input
                 autoComplete="off"
-                className="h-11 w-full rounded-[var(--radius)] border border-input bg-card pr-4 pl-10 text-[15px] text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                className="h-11 w-full rounded-[var(--radius)] border border-input bg-card pr-4 pl-10 text-base text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-[15px]"
                 name="q"
                 placeholder="Знайти продукт"
                 type="search"

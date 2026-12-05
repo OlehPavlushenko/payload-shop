@@ -145,13 +145,14 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
                 <Input autoComplete="given-name" className="h-11" maxLength={60} name="name" placeholder="Олена" required />
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
-                Email (необов’язково)
-                <Input autoComplete="email" className="h-11" name="email" placeholder="Позначимо «Підтверджена покупка»" type="email" />
+                Електронна пошта (необов’язково)
+                <Input autoComplete="email" className="h-11" name="email" placeholder="Та, з якою замовляли" type="email" />
+                <span className="text-xs text-muted-foreground">Позначимо відгук «Підтверджена покупка»</span>
               </label>
               <label className="flex flex-col gap-1.5 text-sm">
                 Відгук *
                 <textarea
-                  className="min-h-28 rounded-[var(--radius)] border border-input bg-card px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="min-h-28 rounded-[var(--radius)] border border-input bg-card px-3 py-2 text-base outline-none sm:text-sm focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   maxLength={2000}
                   name="text"
                   placeholder="Що сподобалось, як допомогло, кому радите"

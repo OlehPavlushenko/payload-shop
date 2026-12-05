@@ -21,6 +21,8 @@ import React, { useState } from 'react'
 import { toast } from 'sonner'
 
 import { formatUAH } from '@/lib/currency'
+import { promoPrice } from '@/lib/discounts/promoBadges'
+import { usePromoBadge } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { useMediaQuery, useStored, writeStored } from '@/utilities/useBrowser'
 
@@ -137,6 +139,10 @@ function Row({ product }: { product: ReturnType<typeof useRecommended>[number] }
   const img = product.gallery?.[0]?.image
   const media = img && typeof img === 'object' ? (img as Media) : null
   const href = `/products/${product.slug}`
+  // The price the card shows: an automatic discount on every unit lowers it (the usual one crossed out)
+  const promo = usePromoBadge({ id: product.id, categories: product.categories })
+  const base = product.priceInUAH ?? 0
+  const promoted = product.enableVariants ? null : promoPrice(promo, base)
 
   async function add() {
     setAdding(true)
@@ -160,7 +166,14 @@ function Row({ product }: { product: ReturnType<typeof useRecommended>[number] }
         </Link>
         <p className="mt-0.5 text-sm font-semibold text-heading tabular-nums">
           {product.enableVariants ? 'від ' : ''}
-          {formatUAH(product.priceInUAH ?? 0)}
+          {promoted != null && promoted < base ? (
+            <>
+              <span className="text-sale">{formatUAH(promoted)}</span>{' '}
+              <s className="text-xs font-normal text-muted-foreground">{formatUAH(base)}</s>
+            </>
+          ) : (
+            formatUAH(base)
+          )}
         </p>
       </div>
       {product.enableVariants ? (

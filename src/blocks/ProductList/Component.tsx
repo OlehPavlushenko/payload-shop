@@ -23,8 +23,9 @@ import { Accent } from '@/components/Accent'
 
 const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 45vw'
 
-export const ProductListBlock: React.FC<Props> = async (props) => {
-  const { eyebrow, heading, linkLabel, category, layout = 'slider', limit, text, image, bento } = props
+// `exclude`: products not to offer (the thank-you page leaves out what was just bought)
+export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async (props) => {
+  const { eyebrow, heading, linkLabel, category, layout = 'slider', limit, text, image, bento, exclude } = props
   const categoryId = typeof category === 'object' ? category?.id : category
   if (!categoryId) return null
 
@@ -32,10 +33,17 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
   const { docs } = await payload.find({
     collection: 'products',
     depth: 1,
-    limit: layout === 'banner' ? Math.min(limit ?? 4, 4) : (limit ?? 8),
+    // A few more than shown: sold-out ones are left out below
+    limit: (layout === 'banner' ? Math.min(limit ?? 4, 4) : (limit ?? 8)) + 6,
     overrideAccess: false,
     pagination: false,
-    where: { and: [{ categories: { in: [categoryId] } }, { _status: { equals: 'published' } }] },
+    where: {
+      and: [
+        { categories: { in: [categoryId] } },
+        { _status: { equals: 'published' } },
+        ...(exclude?.length ? [{ id: { not_in: exclude } }] : []),
+      ],
+    },
     select: {
       title: true,
       slug: true,
@@ -49,7 +57,9 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
       isNew: true,
     },
   })
-  const products = docs as ProductCardData[]
+  // Sold-out products don't fill a showcase (a product with variants may still have some in stock)
+  const shown = layout === 'banner' ? Math.min(limit ?? 4, 4) : (limit ?? 8)
+  const products = (docs as ProductCardData[]).filter((p) => p.enableVariants || (p.inventory ?? 0) > 0).slice(0, shown)
   if (!products.length) return null
 
   const href = categoryHref(category)

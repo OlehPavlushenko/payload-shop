@@ -55,7 +55,7 @@ export function Newsletter({ heading, text }: Props) {
       <div className="container flex flex-col items-center py-14 text-center md:py-16">
         <h2 className="text-2xl leading-8 text-primary-foreground">{heading}</h2>
         {text && <p className="mt-3 max-w-xl text-primary-foreground/85">{text}</p>}
-        <div className="mt-7 flex min-h-[7rem] w-full max-w-lg flex-col items-center sm:min-h-[4.5rem]">
+        <div className="mt-7 flex min-h-[9rem] w-full max-w-lg flex-col items-center sm:min-h-[4.5rem]">
           {state === 'done' ? (
             <p className="flex h-12 items-center text-lg font-semibold" role="status">
               Дякуємо! Ви підписані.

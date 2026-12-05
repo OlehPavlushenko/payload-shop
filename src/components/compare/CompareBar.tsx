@@ -1,5 +1,6 @@
 // The floating «Порівняти (N)» pill (client, in the root layout): shows while 1–4 products are picked — their tiny
-// photos, the link to /compare and «×» to clear. Bottom left; lifted above the product page's buy bar on phones;
+// photos, the link to /compare and «×» to clear. Bottom centre (the corners hold the gift and contact buttons, and a
+// left pill covered the catalogue filters); lifted above the product page's buy bar on phones;
 // hidden on /compare itself and in the checkout; while the cookie banner is open it rises above it (a transform,
 // no layout work). Uses next/navigation and lucide-react.
 'use client'
@@ -38,7 +39,7 @@ export function CompareBar() {
   return (
     <div
       className={cn(
-        'fixed left-3 z-40 flex items-center gap-2 rounded-full border bg-card py-1.5 pr-1.5 pl-2 shadow-[0_12px_32px_-12px_rgb(20_40_20/0.35)] sm:left-5',
+        'fixed inset-x-0 z-40 mx-auto flex w-fit items-center gap-2 rounded-full border bg-card py-1.5 pr-1.5 pl-2 shadow-[0_12px_32px_-12px_rgb(20_40_20/0.35)]',
         product ? 'bottom-[88px] md:bottom-5' : 'bottom-5',
       )}
       role="region"

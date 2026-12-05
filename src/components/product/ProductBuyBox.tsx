@@ -113,7 +113,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
         <StockIndicator product={product} />
         <div className="flex gap-3">
           <QuantityStepper max={max} onChange={setQuantity} value={Math.min(quantity, max)} />
-          <AddToCart className="h-12 flex-1" product={product} quantity={quantity} />
+          <AddToCart className="h-12 min-w-0 flex-1" product={product} quantity={quantity} />
           <WishlistButton
             className="size-12 shrink-0"
             product={{ id: product.id, slug: product.slug, title: product.title, image: thumb?.url ?? undefined }}
@@ -195,7 +195,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
           size="sm"
         />
         <AddToCart
-          className="h-11 shrink-0 rounded-full px-6"
+          className="h-11 min-w-0 shrink rounded-full px-6"
           product={product}
           quantity={quantity}
           size="default"

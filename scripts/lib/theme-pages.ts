@@ -49,8 +49,14 @@ const EXTRA_PAGES = [
 ]
 const CONTACT_FORM_TITLE = 'Напишіть нам'
 
-/** The theme's free-shipping threshold is 2 500 ₴; some pages still say 1000. */
-const fixText = (s: string) => s.replace(/1\s?000\s*(грн|₴)/g, '2 500 ₴')
+/** The theme's free-shipping threshold is 2 500 ₴; some pages still say 1000. The theme promises SMS, which this
+ *  shop doesn't send (the ТТН goes to Telegram and e-mail, bank details are on the thank-you page and in the letter). */
+const fixText = (s: string) =>
+  s
+    .replace(/1\s?000\s*(грн|₴)/g, '2 500 ₴')
+    .replace('Реквізити надішлемо в SMS після оформлення замовлення.', 'Реквізити покажемо одразу після оформлення й надішлемо на пошту.')
+    .replace('надішлемо SMS з номером ТТН', 'надішлемо номер ТТН на пошту й у Telegram')
+    .replace(/^SMS з номером ТТН$/, 'Номер ТТН на пошту й у Telegram')
 
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" }
 /** Theme rich text → paragraphs separated by a blank line, <strong> → **bold**. */
@@ -127,7 +133,7 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
     },
     fields: [
       { blockType: 'text' as const, name: 'name', label: 'Імʼя', width: 50, required: false },
-      { blockType: 'email' as const, name: 'email', label: 'Email', width: 50, required: true },
+      { blockType: 'email' as const, name: 'email', label: 'Електронна пошта', width: 50, required: true },
       { blockType: 'text' as const, name: 'phone', label: 'Телефон', width: 100, required: false },
       { blockType: 'textarea' as const, name: 'message', label: 'Повідомлення', width: 100, required: true },
     ],

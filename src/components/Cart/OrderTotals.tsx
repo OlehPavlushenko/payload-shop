@@ -25,19 +25,29 @@ export function CartGoals({
   threshold,
   hints,
   className,
+  courier,
 }: {
   subtotal: number
   freeByCode: boolean
   threshold?: number
   hints: string[]
   className?: string
+  /** Courier delivery chosen at checkout: free shipping doesn't cover it, so the bar gives way to a note */
+  courier?: boolean
 }) {
   const shop = useFreeShipping()
   const hasBar = freeByCode || !!(threshold && threshold > 0) || !!shop
   if (!hasBar && !hints.length) return null
   return (
     <div className={cn('flex flex-col gap-2.5', className)}>
-      {hasBar && <FreeShipping freeByCode={freeByCode} subtotal={subtotal} threshold={threshold} />}
+      {hasBar &&
+        (courier ? (
+          <p className="text-sm text-muted-foreground">
+            Кур’єрська доставка — за тарифами перевізника. Безкоштовна доставка діє у відділення й поштомат.
+          </p>
+        ) : (
+          <FreeShipping freeByCode={freeByCode} subtotal={subtotal} threshold={threshold} />
+        ))}
       <CartHints hints={hints} />
     </div>
   )

@@ -124,7 +124,9 @@ ${cs.bank?.note ? `<br><span style="color:#bc4749">${esc(cs.bank.note)}</span>` 
         ? 'Оплату отримали — готуємо посилку до відправлення.'
       : type === 'bank'
         ? 'Залишилось оплатити за реквізитами нижче — відправимо, щойно надійдуть кошти.'
-        : 'Оплата — при отриманні у відділенні.'
+        : order.delivery?.method === 'courier'
+          ? 'Оплата — кур’єру при отриманні.'
+          : 'Оплата — при отриманні посилки.'
   const call = order.gift?.recipientEmail
     ? `Сертифікат надіслано на ${order.gift.recipientEmail}.`
     : order.contact?.dontCall

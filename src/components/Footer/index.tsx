@@ -140,8 +140,15 @@ export async function Footer() {
                   {contacts.email && (
                     <li className="flex gap-2.5">
                       <Mail className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      <a className="break-all hover:text-primary" href={`mailto:${contacts.email}`}>
-                        {contacts.email}
+                      {/* A narrow column breaks the address only after «@», never inside a word */}
+                      <a className="min-w-0 [overflow-wrap:anywhere] hover:text-primary" href={`mailto:${contacts.email}`}>
+                        {contacts.email.split('@')[0]}
+                        {contacts.email.includes('@') && (
+                          <>
+                            @<wbr />
+                            {contacts.email.split('@').slice(1).join('@')}
+                          </>
+                        )}
                       </a>
                     </li>
                   )}
@@ -158,8 +165,9 @@ export async function Footer() {
         </HideOnCheckout>
 
         <div className="border-t">
-          <div className="container flex flex-col gap-4 py-6 text-xs text-muted-foreground md:flex-row md:items-center md:gap-6">
-            <p>
+          {/* The bottom padding leaves room for the floating corner buttons (gift, contact) at the page end */}
+          <div className="container flex flex-col items-start gap-x-6 gap-y-1 pt-5 pb-24 text-xs text-muted-foreground md:flex-row md:flex-wrap md:items-center [&>a]:py-2 [&>a]:whitespace-nowrap [&>button]:py-2 [&>button]:whitespace-nowrap">
+            <p className="py-2 whitespace-nowrap">
               © {year} {COMPANY_NAME || siteName}
             </p>
             <Link className="hover:text-heading" href="/terms-and-conditions">
@@ -169,7 +177,7 @@ export async function Footer() {
               Політика конфіденційності
             </Link>
             <CookieSettingsLink className="text-left hover:text-heading" />
-            <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+            <div className="flex flex-wrap items-center gap-2 pt-2 md:ml-auto md:pt-0">
               <PaymentIcons />
               <BackToTop />
             </div>

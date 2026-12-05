@@ -1,6 +1,6 @@
 // One-off, re-runnable: rewrites saved links «/shop?category=<slug>[&…]» to the category's own address
 // (/catalog/<slug> or /brands/<slug>, lib/categoryPath) in the Header, Footer and Promo globals, every page and
-// every category's layout — only those strings change, everything else (a manager's edits) stays. Then asks the
+// every category's layout and blog post — only those strings change, everything else (a manager's edits) stays. Then asks the
 // running storefront to drop its caches. Run: pnpm payload run scripts/migrate-category-links.ts
 import config from '@payload-config'
 import { getPayload } from 'payload'
@@ -34,7 +34,7 @@ for (const slug of ['header', 'footer', 'promo'] as const) {
     console.log(`${slug}: ${changed - before}`)
   }
 }
-for (const collection of ['pages', 'categories'] as const) {
+for (const collection of ['pages', 'categories', 'posts'] as const) {
   const { docs } = await payload.find({ collection, pagination: false, depth: 0, draft: false })
   for (const doc of docs) {
     const before = changed

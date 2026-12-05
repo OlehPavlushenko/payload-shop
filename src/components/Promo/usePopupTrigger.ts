@@ -4,7 +4,7 @@
 // - one popup per visit (sessionStorage `bh-popup-shown`): promo and wheel alternate between visits;
 // - not again for `days` after it was closed, never after the email was given (`bh-subscribed`) or a prize won;
 // - never on cart/checkout/account pages (BLOCKED_PATHS, also used by the wheel's side button), nor while another
-//   dialog (cart drawer, menu, the wheel's side panel) is open; while the visitor
+//   dialog (cart drawer, menu, the wheel's side panel) is open; while the cookie banner waits for an answer, while the visitor
 //   types (a field is focused) or the search panel is open it waits and tries again a few seconds later;
 // - `?promo` / `?wheel` in the address opens it at once (to show it to someone).
 // Browser-only React hook; storage access is wrapped, so blocked storage only means «show as new visitor».
@@ -49,6 +49,8 @@ const otherDialogOpen = () =>
 // Typing somewhere or looking through the search panel: a popup now would take the focus away
 const visitorBusy = () => {
   const a = document.activeElement as HTMLElement | null
+  // The cookie banner still waits for an answer: two overlays at once would hide each other
+  if (document.querySelector('[data-section="cookie-banner"]')) return true
   return 'searchOpen' in document.documentElement.dataset || !!a?.closest('input, textarea, select, [contenteditable="true"]')
 }
 

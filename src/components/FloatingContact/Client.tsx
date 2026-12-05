@@ -1,7 +1,7 @@
 // Floating contact button (client): a round accent button in the bottom-right corner that opens a small list of
 // channels above it (Telegram, Viber, a call, Instagram). It rises above whatever bar is fixed at the bottom of the
-// screen on its side ([data-floating-bottom]: the product's quick-buy bar, the compare bar, the bundle bar, the
-// article contents bar; only while they are position: fixed) by a transform (no layout work), hides while the cookie banner is open and on checkout,
+// screen on its side (utilities/useFloatingLift: [data-floating-bottom] bars) by a transform (no layout work), hides
+// while the cookie banner is open and on checkout,
 // respects the safe area, Esc / click outside close the list, focus goes to the first channel, reduced motion
 // turns the animation off. With the site chat on, «Написати в чат» comes first and opens components/Chat/ChatWindow;
 // unread answers show as a red count on the button. Uses next/navigation and lucide-react icons.
@@ -13,6 +13,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 
 import { ChatWindow, type ChatConfig } from '@/components/Chat/ChatWindow'
 import { cn } from '@/utilities/cn'
+import { useFloatingLift } from '@/utilities/useFloatingLift'
 
 export type Channel = { kind: 'telegram' | 'viber' | 'phone' | 'instagram'; href: string; phone?: string }
 
@@ -30,45 +31,11 @@ export function FloatingContactClient({ channels, label, chat }: { channels: Cha
   const [open, setOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const [unread, setUnread] = useState(0)
-  const [lift, setLift] = useState(0)
-  const [cookieOpen, setCookieOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const listId = useId()
 
   // How high to sit: above any visible bottom bar that reaches our corner; hidden under the cookie banner
-  useEffect(() => {
-    let frame = 0
-    const measure = () => {
-      frame = 0
-      const me = box.current?.getBoundingClientRect()
-      const left = me ? me.left : window.innerWidth - 80
-      let up = 0
-      for (const el of document.querySelectorAll<HTMLElement>('[data-floating-bottom]')) {
-        const r = el.getBoundingClientRect()
-        const cs = getComputedStyle(el)
-        // Only bars fixed to the screen count: on desktops some of them become sticky side panels (the bundle set)
-        if (cs.position !== 'fixed') continue
-        const shown = cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.05 && r.height > 0
-        if (!shown || r.top >= window.innerHeight || r.right < left) continue
-        up = Math.max(up, window.innerHeight - r.top)
-      }
-      setLift(up)
-      setCookieOpen(!!document.querySelector('[data-section=cookie-banner]'))
-    }
-    const later = () => {
-      if (!frame) frame = requestAnimationFrame(measure)
-    }
-    measure()
-    const tick = window.setInterval(later, 500)
-    window.addEventListener('scroll', later, { passive: true })
-    window.addEventListener('resize', later)
-    return () => {
-      window.clearInterval(tick)
-      window.removeEventListener('scroll', later)
-      window.removeEventListener('resize', later)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [path])
+  const { lift, cookieOpen } = useFloatingLift(box, 'right', path)
 
   // Esc and a click outside close the list; opening moves focus to the first channel
   useEffect(() => {

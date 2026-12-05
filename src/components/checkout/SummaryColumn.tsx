@@ -96,6 +96,7 @@ export function SummaryColumn({ cart, pricing, money, total, free, rows, form, t
           </div>
           <CartGoals
             className="rounded-xl bg-muted px-3.5 py-3"
+            courier={form.method === 'courier'}
             freeByCode={!!p?.freeShipping}
             hints={p?.hints ?? []}
             subtotal={total}

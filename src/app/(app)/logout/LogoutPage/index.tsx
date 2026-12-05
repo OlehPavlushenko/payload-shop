@@ -29,7 +29,7 @@ export const LogoutPage: React.FC = () => {
           <h1 aria-live="polite" className="font-heading text-2xl font-bold text-heading">
             {done ? 'Ви вийшли з кабінету' : 'Виходимо…'}
           </h1>
-          <p className="text-[15px] text-muted-foreground">Кошик і обране в цьому браузері збереглися. Повертайтеся!</p>
+          <p className="text-[15px] text-muted-foreground">Кошик у цьому браузері зберігся, а «Обране» — у вашому акаунті. Повертайтеся!</p>
           <div className="mt-2 grid w-full gap-2 sm:grid-cols-2">
             <Button asChild>
               <Link href="/shop">До каталогу</Link>

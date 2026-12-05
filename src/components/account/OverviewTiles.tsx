@@ -21,7 +21,7 @@ export function OverviewTiles({ orders, addresses, email, bonuses }: { orders: n
     ...(bonuses != null
       ? [{ href: '/account/bonuses', icon: Sparkles, title: 'Бонуси', value: String(Math.round(bonuses / 100)), hint: bonuses ? `= ${Math.round(bonuses / 100)} ₴ на наступне замовлення` : 'Нараховуються за кожну покупку' }]
       : []),
-    { href: '/account/addresses', icon: MapPin, title: 'Адреси', value: String(addresses), hint: addresses ? 'Підставляються при оформленні' : 'Додайте — оформлення буде швидшим' },
+    { href: '/account/addresses', icon: MapPin, title: 'Адреси', value: String(addresses), hint: addresses ? 'Підставляються при оформленні' : 'Додайте для швидшого замовлення' },
     { href: '/account/profile', icon: UserRound, title: 'Профіль', value: '', hint: email },
   ]
   return (

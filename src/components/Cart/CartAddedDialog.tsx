@@ -7,6 +7,8 @@
 //   «Продовжити покупки» and «Кошик (N)» (opens the drawer). A light dim without blur; Esc, the cross, a tap on the
 //   dim or a page change close it.
 // The shop has no setting for this yet (it would need a field in «Оформлення замовлення»); this is the default.
+// The price is what the buyer will pay per unit: the automatic discount (usePromoBadge, as on the card) and «Більше —
+// вигідніше» for the line's quantity (lib/quantityBreaks) taken off.
 // Uses Radix Dialog, the ecommerce plugin's useCart, next/image, next/link, formatUAH, lucide icons.
 'use client'
 
@@ -20,6 +22,10 @@ import React, { useEffect, useState } from 'react'
 
 import { orderCta } from '@/components/checkout/orderCta'
 import { formatUAH } from '@/lib/currency'
+import { promoPrice } from '@/lib/discounts/promoBadges'
+import { tiersFor, volumeDiscount } from '@/lib/quantityBreaks'
+import type { Product } from '@/payload-types'
+import { usePromoBadge, useShopVolume } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 
 import { CART_ADDED_EVENT, type CartAdded, markAddedLine, openCartDrawer } from './cartDrawer'
@@ -29,6 +35,23 @@ export function CartAddedDialog() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   const cart = useCart().cart
+  // The added line as the cart holds it: its product (categories, volume rules) and the quantity in the cart
+  const line = item
+    ? cart?.items?.find((l) => {
+        const pid = typeof l.product === 'object' ? l.product?.id : l.product
+        const vid = l.variant && typeof l.variant === 'object' ? l.variant.id : (l.variant ?? undefined)
+        return pid === item.productId && (item.variantId ? vid === item.variantId : !vid)
+      })
+    : undefined
+  const lineProduct = line && typeof line.product === 'object' ? (line.product as Product) : null
+  const promo = usePromoBadge({ id: item?.productId ?? 0, categories: item?.categories ?? lineProduct?.categories })
+  const shopVolume = useShopVolume()
+  const base = item ? (promoPrice(promo, item.price) ?? item.price) : 0
+  const qty = line?.quantity ?? item?.quantity ?? 1
+  const off = item?.productId
+    ? volumeDiscount([{ product: item.productId, price: base, quantity: qty, tiers: tiersFor(lineProduct, shopVolume).tiers }])
+    : 0
+  const unit = qty > 0 ? Math.round((base * qty - off) / qty) : base
   const count = (cart?.items ?? []).reduce((n, i) => n + (i.quantity || 0), 0)
 
   useEffect(() => {
@@ -84,7 +107,7 @@ export function CartAddedDialog() {
               </span>
               <b className="shrink-0 self-start text-[15px] font-semibold text-heading tabular-nums">
                 {item.quantity > 1 && <span className="font-normal text-muted-foreground">{item.quantity} × </span>}
-                {formatUAH(item.price)}
+                {formatUAH(unit)}
               </b>
             </div>
           )}

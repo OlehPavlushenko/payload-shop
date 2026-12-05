@@ -123,7 +123,7 @@ export function deliveryLine(f: Pick<CheckoutForm, 'carrier' | 'method' | 'city'
   if (f.method === 'courier') {
     return `${carrier}, кур’єр: ${f.city}, ${f.street} ${f.house}${f.apartment ? `, кв. ${f.apartment}` : ''}`
   }
-  if (f.carrier === 'ukrposhta') return `${carrier}: ${f.city}, відділення ${f.zip}`
+  if (f.carrier === 'ukrposhta') return `${carrier}: ${f.city}, індекс ${f.zip}`
   return `${carrier}, ${METHODS[f.method].toLowerCase()}: ${f.city}, ${f.point}`
 }
 

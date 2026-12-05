@@ -15,18 +15,16 @@ import { getShopReviews, type WallReview } from '@/lib/reviewsWall.server'
 import { SectionIntro } from '../shared/SectionIntro'
 import { ShowMore } from './ShowMore'
 
+// Five stars filled to the rating (4,6 → four and three fifths): a faint row, the gold row clipped over it
 function Stars({ value, className = 'size-3.5' }: { value: number; className?: string }) {
+  const row = (cls: string) =>
+    Array.from({ length: 5 }, (_, i) => <Star aria-hidden className={`${className} shrink-0 ${cls}`} fill="currentColor" key={i} strokeWidth={0} />)
   return (
-    <span aria-label={`Оцінка ${value} з 5`} className="flex gap-0.5" role="img">
-      {Array.from({ length: 5 }, (_, i) => (
-        <Star
-          aria-hidden
-          className={`${className} ${i < Math.round(value) ? 'text-[#e0a526]' : 'text-border'}`}
-          fill="currentColor"
-          key={i}
-          strokeWidth={0}
-        />
-      ))}
+    <span aria-label={`Оцінка ${value.toLocaleString('uk-UA')} з 5`} className="relative flex w-fit gap-0.5" role="img">
+      {row('text-border')}
+      <span className="absolute inset-y-0 left-0 flex gap-0.5 overflow-hidden" style={{ width: `${Math.max(0, Math.min(100, (value / 5) * 100))}%` }}>
+        {row('text-[#e0a526]')}
+      </span>
     </span>
   )
 }

@@ -157,7 +157,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
     setAdding(true)
     try {
       await addItem({ product: product.id })
-      announceCartAdd({ productId: product.id, title: product.title, image: first?.url ?? null, price: price ?? 0, quantity: 1 })
+      announceCartAdd({ productId: product.id, title: product.title, image: first?.url ?? null, price: price ?? 0, quantity: 1, categories: product.categories })
     } catch {
       toast.error('Не вдалося додати товар. Спробуйте ще раз.')
     } finally {

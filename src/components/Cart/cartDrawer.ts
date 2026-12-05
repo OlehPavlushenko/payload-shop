@@ -13,7 +13,8 @@ export const CART_OPEN_EVENT = 'cart:open'
 export const CART_ADDED_EVENT = 'cart:added'
 export const CART_CLOSE_EVENT = 'cart:close'
 
-export type CartAdded = { productId?: number; variantId?: number; title: string; image?: string | null; options?: string; price: number; quantity: number }
+// categories: for the automatic discount's price in «Додано в кошик» (the cart's own product copy has none)
+export type CartAdded = { productId?: number; variantId?: number; title: string; image?: string | null; options?: string; price: number; quantity: number; categories?: unknown }
 
 let drawerOpen = false
 export const setDrawerOpen = (open: boolean) => {

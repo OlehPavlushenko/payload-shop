@@ -278,7 +278,7 @@ export function HeroSliderClient({
                         {slide.eyebrow}
                       </p>
                     )}
-                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading lg:text-[clamp(2.75rem,1.2rem+2.2vw,4rem)]"><Accent text={slide.heading} /></h2>
+                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading text-balance lg:text-[clamp(2.25rem,0.6rem+2.8vw,4rem)]"><Accent text={slide.heading} /></h2>
                     {slide.text && (
                       <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-lg">{slide.text}</p>
                     )}

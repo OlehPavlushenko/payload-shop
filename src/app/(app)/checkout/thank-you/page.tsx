@@ -2,7 +2,7 @@
 // bh-order-status). The secret token from the link opens it (no sign-in needed). It shows, from the database:
 // paid (card), accepted (cash on delivery), accepted + bank details to pay (bank transfer), waiting for the bank
 // (re-reads itself), or a declined card with «Спробувати ще раз» / «Оплачу при отриманні». Below: the order's
-// lines (as ordered), totals, delivery, recipient and payment, then «Вам також сподобається» (bestsellers).
+// lines (as ordered), totals, delivery, recipient and payment, then «Вам також сподобається» (bestsellers, without what was just bought).
 // Between them: «Статус у Telegram» and «Фіскальний чек» (components/checkout/OrderUpdates) — for buyers without email.
 // A gift certificate purchase says where the code went instead of the delivery words.
 // Uses the Payload Local API, lib/checkout, CheckoutSettings global, OrderActions, ProductList block, formatUAH.
@@ -62,7 +62,7 @@ export default async function ThankYou({ searchParams }: Props) {
 
   const head = {
     paid: { icon: 'ok', title: 'Дякуємо! Замовлення оплачено', text: 'Оплату отримали. Готуємо посилку до відправлення.' },
-    accepted: { icon: 'ok', title: 'Дякуємо! Замовлення прийнято', text: 'Оплата — при отриманні у відділенні.' },
+    accepted: { icon: 'ok', title: 'Дякуємо! Замовлення прийнято', text: order.delivery?.method === 'courier' ? 'Оплата — кур’єру при отриманні.' : 'Оплата — при отриманні посилки.' },
     bank: { icon: 'ok', title: 'Замовлення прийнято', text: 'Залишилось оплатити за реквізитами нижче — відправимо, щойно надійдуть кошти.' },
     waiting: { icon: 'wait', title: 'Чекаємо підтвердження оплати', text: 'Банк ще обробляє платіж. Сторінка оновиться сама.' },
     failed: { icon: 'fail', title: 'Оплата не пройшла', text: 'Замовлення збережене. Спробуйте оплатити ще раз або оберіть оплату при отриманні.' },
@@ -164,7 +164,15 @@ export default async function ThankYou({ searchParams }: Props) {
 
       {hits[0] && (
         <div className="py-14">
-          <ProductListBlock blockType="productList" category={hits[0]} heading="Вам також сподобається" layout="slider" limit={8} linkLabel="Дивитися всі" />
+          <ProductListBlock
+            blockType="productList"
+            category={hits[0]}
+            exclude={(order.items ?? []).map((i) => (typeof i.product === 'object' ? i.product?.id : i.product)).filter((x): x is number => typeof x === 'number')}
+            heading="Вам також сподобається"
+            layout="slider"
+            limit={8}
+            linkLabel="Дивитися всі"
+          />
         </div>
       )}
     </>

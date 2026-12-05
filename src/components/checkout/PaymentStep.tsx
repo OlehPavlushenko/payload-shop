@@ -59,7 +59,7 @@ export function PaymentStep({ state, payments }: Props) {
         </summary>
         <textarea
           aria-label="Коментар до замовлення"
-          className="mt-2 w-full rounded-[var(--radius)] border border-input bg-card px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="mt-2 w-full rounded-[var(--radius)] border border-input bg-card px-3 py-2 text-base outline-none sm:text-sm focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           maxLength={1000}
           onChange={(e) => set('comment', e.target.value)}
           placeholder="Наприклад, зручний час для дзвінка"

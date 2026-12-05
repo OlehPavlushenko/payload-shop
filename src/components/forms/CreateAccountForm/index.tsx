@@ -1,6 +1,7 @@
 // Sign-up form: name, e-mail and a password (show / hide, at least 8 characters), creates a customer via the
 // Payload users API; the account confirms its e-mail first (Users auth.verify), so the form turns into «Перевірте
-// пошту» with the address. Errors in reserved lines (no jumps); the button keeps its width while it works.
+// пошту» with the address and «Надіслати лист ще раз» (/next/auth/resend; a server error after the account is made
+// means the letter failed, so it shows the same screen with that said). Errors in reserved lines (no jumps); the button keeps its width while it works.
 // react-hook-form.
 'use client'
 
@@ -24,6 +25,9 @@ export const CreateAccountForm: React.FC = () => {
   const allParams = searchParams.toString() ? `?${searchParams.toString()}` : ''
   const [error, setError] = useState<null | string>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
+  // The account was made but the letter didn't go (the mail server failed): offer to send it again
+  const [mailFailed, setMailFailed] = useState(false)
+  const [resent, setResent] = useState<'idle' | 'sending' | 'sent'>('idle')
 
   const {
     formState: { errors, isSubmitting },
@@ -39,6 +43,12 @@ export const CreateAccountForm: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         method: 'POST',
       })
+      if (response.status >= 500) {
+        // Payload creates the user before sending the confirmation letter; a server error here is the letter
+        setMailFailed(true)
+        setSentTo(data.email)
+        return
+      }
       if (!response.ok) {
         setError('Не вдалося створити акаунт. Можливо, ця пошта вже зареєстрована — спробуйте увійти.')
         return
@@ -54,10 +64,30 @@ export const CreateAccountForm: React.FC = () => {
         <MailCheck aria-hidden className="size-10 text-primary" strokeWidth={1.5} />
         <h2 className="text-xl font-semibold text-heading">Перевірте пошту</h2>
         <p className="text-sm text-muted-foreground">
-          Ми надіслали лист на <b className="text-heading">{sentTo}</b>. Натисніть у ньому «Підтвердити пошту» — і можна входити. Замовлення на цю
-          адресу зʼявляться в кабінеті.
+          {mailFailed ? 'Акаунт для ' : 'Ми надіслали лист на '}
+          <b className="text-heading">{sentTo}</b>
+          {mailFailed ? ' створено. ' : '. '}
+          Натисніть у листі «Підтвердити пошту» — і можна входити. Замовлення на цю адресу зʼявляться в кабінеті.
         </p>
-        <p className="text-sm text-muted-foreground">Листа немає кілька хвилин? Перевірте «Спам».</p>
+        {mailFailed ? (
+          <p className="text-sm text-muted-foreground">
+            Лист зараз не відправився — поштовий сервер магазину не відповів. Надішліть його ще раз за хвилину.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Листа немає кілька хвилин? Перевірте «Спам».</p>
+        )}
+        <button
+          className="justify-self-start text-sm font-medium text-primary underline-offset-4 hover:underline disabled:opacity-60"
+          disabled={resent !== 'idle'}
+          onClick={async () => {
+            setResent('sending')
+            await fetch('/next/auth/resend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: sentTo }) }).catch(() => {})
+            setResent('sent')
+          }}
+          type="button"
+        >
+          {resent === 'sent' ? 'Надіслали ще раз' : resent === 'sending' ? 'Надсилаю…' : 'Надіслати лист ще раз'}
+        </button>
         <Link className="text-sm font-medium text-primary underline-offset-4 hover:underline" href={`/login${allParams}`}>
           До входу
         </Link>

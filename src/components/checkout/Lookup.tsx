@@ -2,7 +2,7 @@
 // «Відділення / Поштомат». Typing asks the server (debounced; the last answer wins), the list drops over the
 // page (absolute, so nothing moves), arrows + Enter pick, Esc closes. Picking sets both the text and the
 // directory id; typing again clears the id until something is picked. minChars = 0 lists on focus (branches of
-// a city). ARIA combobox pattern. Uses ui/input and cn.
+// a city). When the directory fails, «Спробувати ще раз» asks again. ARIA combobox pattern. Uses ui/input and cn.
 'use client'
 
 import { Loader2 } from 'lucide-react'
@@ -34,6 +34,8 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
   // The address whose answer came last (loading while the one for the typed text isn't it)
   const [doneFor, setDoneFor] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
+  // «Спробувати ще раз» after the carrier's directory failed: the same text is asked again
+  const [attempt, setAttempt] = useState(0)
   const [active, setActive] = useState(-1)
   const [query, setQuery] = useState<string | null>(null)
   const listId = useId()
@@ -67,7 +69,7 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
       }
     }, 250)
     return () => window.clearTimeout(t)
-  }, [target])
+  }, [target, attempt])
 
   // Close on a click outside
   useEffect(() => {
@@ -155,7 +157,26 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
           ))}
           {!items.length && (
             <li className="px-3 py-2.5 text-sm text-muted-foreground" role="presentation">
-              {loading ? 'Шукаємо…' : failed ? 'Довідник перевізника не відповідає. Спробуйте ще раз.' : empty}
+              {loading ? (
+                'Шукаємо…'
+              ) : failed ? (
+                <span className="grid justify-items-start gap-1.5">
+                  <span>Довідник перевізника зараз не відповідає. Спробуйте ще раз або оберіть іншого перевізника.</span>
+                  <button
+                    className="font-medium text-primary underline underline-offset-4"
+                    onClick={() => {
+                      setDoneFor(null)
+                      setAttempt((a) => a + 1)
+                    }}
+                    onMouseDown={(e) => e.preventDefault()}
+                    type="button"
+                  >
+                    Спробувати ще раз
+                  </button>
+                </span>
+              ) : (
+                empty
+              )}
             </li>
           )}
         </ul>

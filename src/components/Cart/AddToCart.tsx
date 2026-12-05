@@ -59,6 +59,7 @@ export function AddToCart({ product, quantity = 1, className, size = 'lg' }: Pro
         options: optionsLabel || undefined,
         price: price ?? 0,
         quantity: count,
+        categories: product.categories,
       })
     } catch {
       toast.error('Не вдалося додати товар. Спробуйте ще раз.')
@@ -75,7 +76,8 @@ export function AddToCart({ product, quantity = 1, className, size = 'lg' }: Pro
       size={size}
       type="button"
     >
-      {soldOut ? 'Немає в наявності' : room <= 0 ? 'Усе вже в кошику' : 'У кошик'}
+      {/* In a narrow row the label shortens with «…» instead of pushing the row wider than the screen */}
+      <span className="min-w-0 truncate">{soldOut ? 'Немає в наявності' : room <= 0 ? 'Усе вже в кошику' : 'У кошик'}</span>
     </Button>
   )
 }

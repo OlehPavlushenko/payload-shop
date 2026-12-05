@@ -168,6 +168,8 @@ function DropdownSearch({
       }}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
+          // Not the browser's own «clear the search field» (its input event would reopen the panel): just close
+          e.preventDefault()
           setOpen(false)
           wrap.current?.querySelector('input')?.focus()
         }

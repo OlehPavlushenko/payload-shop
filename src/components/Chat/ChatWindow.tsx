@@ -180,7 +180,7 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
           </h2>
           <p className="text-xs opacity-85">{working ? `Зазвичай відповідаємо за ${config.replyTime}` : `Зараз не на звʼязку · працюємо ${config.from}:00–${config.to}:00`}</p>
         </div>
-        <button aria-label="Закрити чат" className="grid size-9 place-items-center rounded-full transition-colors hover:bg-white/15" onClick={onClose} type="button">
+        <button aria-label="Закрити чат" className="grid size-11 place-items-center rounded-full transition-colors hover:bg-white/15" onClick={onClose} type="button">
           <X aria-hidden className="size-5" />
         </button>
       </header>

@@ -1,10 +1,11 @@
 // Contact form «Напишіть нам» in a card: the form-builder form's text / email / textarea fields (half-width
 // ones side by side), checked like the checkout's fields (on leaving a field and on submit, messages in reserved
-// lines, the first wrong field focused), sent to /api/form-submissions; the thank-you note replaces the fields in
-// the same card. Client component (useState); uses components/ui (button).
+// lines, the first wrong field focused; a phone needs at least 10 digits), sent to /api/form-submissions; the
+// thank-you note replaces the fields in the same card, which keeps the form's height (nothing below moves). Inputs
+// are 16 px on phones (iOS doesn't zoom in). Client component (useState); uses components/ui (button).
 'use client'
 
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utilities/cn'
@@ -21,17 +22,21 @@ export type ContactField = {
 type Props = { formId: number | string; heading: string; submitLabel: string; fields: ContactField[] }
 
 const control =
-  'w-full rounded-[var(--radius)] border border-input bg-background px-4 text-[15px] text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-destructive'
+  'w-full rounded-[var(--radius)] border border-input bg-background px-4 text-base text-heading sm:text-[15px] placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-destructive'
 
 export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
+  // The form's height when it was sent: the thank-you note keeps it
+  const [sentHeight, setSentHeight] = useState<number | null>(null)
 
   // One field's message, or '' when it's fine
   const check = (f: ContactField, raw: unknown) => {
     const v = String(raw ?? '').trim()
     if (f.required && !v) return 'Заповніть це поле'
     if (f.type === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) return 'Перевірте адресу пошти'
+    if (f.name === 'phone' && v && v.replace(/\D/g, '').length < 10) return 'Перевірте номер телефону'
     return ''
   }
 
@@ -59,6 +64,7 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
           submissionData: fields.map((f) => ({ field: f.name, value: String(data.get(f.name) ?? '').trim() })),
         }),
       })
+      if (res.ok) setSentHeight(formRef.current?.offsetHeight ?? null)
       setState(res.ok ? 'sent' : 'error')
     } catch {
       setState('error')
@@ -69,12 +75,12 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
     <div className="grid content-start gap-5 rounded-[var(--radius)] bg-muted p-5 sm:p-6 lg:p-8">
       <h2 className="text-xl leading-7 text-heading"><Accent text={heading} /></h2>
       {state === 'sent' ? (
-        <div aria-live="polite" className="grid gap-2" role="status">
+        <div aria-live="polite" className="grid content-center gap-2" role="status" style={sentHeight ? { minHeight: sentHeight } : undefined}>
           <p className="font-semibold text-heading">Дякуємо! Повідомлення надіслано.</p>
           <p className="text-muted-foreground">Ми відповімо в робочий час — зазвичай протягом дня.</p>
         </div>
       ) : (
-        <form className="grid gap-x-4 gap-y-2 sm:grid-cols-2" noValidate onSubmit={onSubmit}>
+        <form className="grid gap-x-4 gap-y-2 sm:grid-cols-2" noValidate onSubmit={onSubmit} ref={formRef}>
           {fields.map((f) => {
             const id = `contact-${f.name}`
             const err = errors[f.name]

@@ -252,6 +252,7 @@ export function QuickView({
         options: variant ? optionLabel(variant) : undefined,
         price: price ?? 0,
         quantity: qty,
+        categories: p.categories,
       })
     } catch {
       toast.error('Не вдалося додати товар. Спробуйте ще раз.')

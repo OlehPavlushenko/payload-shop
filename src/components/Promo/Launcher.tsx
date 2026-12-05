@@ -1,12 +1,15 @@
-// The spin wheel's gift button on the left edge (./SpinWheel shows it while the panel is closed): slides in, a «1»
-// until first opened, a gentle wiggle every ~9 s, «Крутнути колесо» on hover; after a win a chip with the prize that
-// reopens the result. Reduced motion: no slide, no wiggle.
+// The spin wheel's gift button (./SpinWheel shows it while the panel is closed): a round button in the bottom-left
+// corner, the contact button's pair (a tab on the left edge covered the first letters of text), lifted above bottom
+// bars like it (utilities/useFloatingLift) and hidden under the cookie banner. Slides in, a «1» until first opened, a gentle wiggle every ~9 s, «Крутнути колесо» on
+// hover; after a win a chip with the prize that reopens the result. Reduced motion: no slide, no wiggle.
 'use client'
 
 import { Gift } from 'lucide-react'
+import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef } from 'react'
 
 import { cn } from '@/utilities/cn'
+import { useFloatingLift } from '@/utilities/useFloatingLift'
 
 import { still, type WheelResult as Result } from './wheelMedia'
 
@@ -22,10 +25,12 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
 ) {
   const box = useRef<HTMLDivElement>(null)
   const icon = useRef<HTMLSpanElement>(null)
+  const path = usePathname()
+  const { lift, cookieOpen } = useFloatingLift(box, 'left', path)
   // Slides in from the edge, then a small wiggle every ~9 s (not while hovered, not for reduced motion)
   useEffect(() => {
     if (still()) return
-    box.current?.animate([{ transform: 'translateX(-120%)' }, { transform: 'none' }], {
+    box.current?.animate([{ translate: '-120% 0' }, { translate: '0 0' }], {
       duration: 500,
       easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
     })
@@ -49,14 +54,23 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
 
   return (
     // z-40: above the page and the sticky header (z-30), under the drawers and dialogs with their dim (z-50)
-    <div className="group/l fixed top-[58%] left-0 z-40 flex items-center lg:top-1/2" ref={box}>
+    <div
+      className={cn(
+        // Only the button takes clicks: the wrapper also holds the (invisible until hover) label beside it
+        'group/l pointer-events-none fixed z-40 flex items-center transition-transform duration-300 motion-reduce:transition-none',
+        'bottom-[max(16px,env(safe-area-inset-bottom,0px))] left-[max(16px,env(safe-area-inset-left,0px))]',
+        cookieOpen && 'hidden',
+      )}
+      ref={box}
+      style={lift ? { transform: `translateY(-${Math.max(0, lift - 16 + 12)}px)` } : undefined}
+    >
       <button
         aria-label={prize ? `Ваш приз ${prize.label}: показати код` : 'Крутнути колесо фортуни'}
         className={cn(
-          'relative flex items-center gap-2 text-white shadow-[0_10px_26px_-8px_rgb(188_71_73/0.65)] transition-[padding,filter] hover:brightness-110',
+          'pointer-events-auto relative flex items-center gap-2 text-white shadow-[0_10px_26px_-8px_rgb(188_71_73/0.65)] transition-[padding,filter] hover:brightness-110',
           prize
-            ? 'h-11 rounded-r-full bg-[#1c2a1d] pr-3.5 pl-3 text-sm font-semibold ring-2 ring-[#e2b33d]/70 sm:h-12 sm:pr-4'
-            : 'size-12 justify-center rounded-r-full bg-gradient-to-br from-[#e07a3a] to-[#bc4749] lg:size-14',
+            ? 'h-12 rounded-full bg-[#1c2a1d] pr-4 pl-3.5 text-sm font-semibold ring-2 ring-[#e2b33d]/70 lg:h-14'
+            : 'size-12 justify-center rounded-full bg-gradient-to-br from-[#e07a3a] to-[#bc4749] lg:size-14',
         )}
         onClick={onOpen}
         ref={ref}

@@ -121,13 +121,13 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
                   <img
                     alt=""
                     className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover/promo:scale-105"
-                    loading="lazy"
-                    src={promoImage.url}
+                    loading="eager"
+                    src={sizedImage(promoImage.url, 640)}
                   />
                 )}
                 <span
                   aria-hidden
-                  className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 via-45% to-black/5"
                 />
                 <span className="absolute inset-x-0 bottom-0 grid gap-1 p-4 text-white">
                   {promo.eyebrow && (
