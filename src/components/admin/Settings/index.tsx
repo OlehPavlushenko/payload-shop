@@ -1,6 +1,6 @@
 // «Налаштування» in the admin (/admin/settings, a custom view; the menu's bottom item): the shop's settings as
 // cards — checkout and delivery (carriers, payments, notifications, receipts), accounts, redirects, site forms,
-// my profile — and, folded below, «Для розробника»: the plugin's and the shop's technical tables (carts,
+// my profile — the marketplace feed addresses (./FeedLinks) and, folded below, «Для розробника»: the plugin's and the shop's technical tables (carts,
 // transactions, addresses, variant tables, checkout drafts, product stats, CSV imports and exports). Server
 // component in DefaultTemplate (the admin's frame); styles in ./index.scss. Each card shows only to the roles that may
 // change it (access/roles); «Для розробника» is the owner's.
@@ -9,6 +9,9 @@ import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 
 import { can, type Job } from '@/access/roles'
+import { siteUrl } from '@/lib/seo'
+
+import { FeedLinks } from './FeedLinks'
 
 import './index.scss'
 
@@ -71,6 +74,13 @@ const TECH = [
   { href: `${C}/exports`, title: 'Експорти (CSV)' },
 ]
 
+const FEEDS = [
+  { file: 'google.xml', title: 'Google Merchant Center', text: 'Google Покупки й реклама товарів. Merchant Center → Товари → Джерела даних → Додати за посиланням.' },
+  { file: 'meta.xml', title: 'Facebook та Instagram', text: 'Каталог Meta (Commerce Manager → Каталог → Джерела даних → Запланований фід): магазин в Instagram, динамічна реклама.' },
+  { file: 'rozetka.xml', title: 'Rozetka', text: 'YML для кабінету продавця Rozetka (Товари → Імпорт → За посиланням).' },
+  { file: 'prom.xml', title: 'Prom.ua', text: 'YML для Prom (Товари та послуги → Імпорт → За посиланням, з регулярним оновленням).' },
+]
+
 export async function Settings({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
   const cards = MAIN.filter((c) => !c.job || can(req.user, c.job))
@@ -96,6 +106,7 @@ export async function Settings({ initPageResult, params, searchParams }: AdminVi
             </a>
           ))}
         </div>
+        {can(req.user, 'content') && <FeedLinks feeds={FEEDS.map((f) => ({ ...f, url: `${siteUrl()}/feeds/${f.file}` }))} />}
         {can(req.user, 'owner') && (
           <details className="shop-settings__tech">
             <summary>Для розробника</summary>

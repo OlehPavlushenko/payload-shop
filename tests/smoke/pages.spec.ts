@@ -1,4 +1,5 @@
-// Smoke 8 — pages (desktop): 404 for a missing address, /sitemap.xml and /robots.txt answer, /blog lists posts.
+// Smoke 8 — pages (desktop): 404 for a missing address, /sitemap.xml and /robots.txt answer, the four marketplace feeds are
+// well-formed XML with offers, /blog lists posts.
 import { expect, test } from './fixtures'
 
 test('missing page answers 404', async ({ page }) => {
@@ -17,6 +18,24 @@ test('sitemap.xml and robots.txt', async ({ request }) => {
   const robots = await request.get('/robots.txt')
   expect(robots.status()).toBe(200)
   expect(await robots.text()).toMatch(/Sitemap:\s*\S+sitemap\.xml/)
+})
+
+test('marketplace feeds are valid XML with products', async ({ page, request }) => {
+  await page.goto('/robots.txt')
+  for (const [file, item] of [['google', 'item'], ['meta', 'item'], ['rozetka', 'offer'], ['prom', 'offer']]) {
+    const res = await request.get(`/feeds/${file}.xml`)
+    expect(res.status(), file).toBe(200)
+    const xml = await res.text()
+    // The browser's XML parser: a parse error gives a <parsererror> document
+    const found = await page.evaluate(
+      ([text, tag]) => {
+        const doc = new DOMParser().parseFromString(text, 'application/xml')
+        return doc.getElementsByTagName('parsererror').length ? -1 : doc.getElementsByTagName(tag).length
+      },
+      [xml, item],
+    )
+    expect(found, file).toBeGreaterThan(0)
+  }
 })
 
 test('blog lists posts', async ({ page }) => {

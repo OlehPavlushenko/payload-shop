@@ -82,7 +82,20 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 4a. [x] Start Box landing («як стати учасником CHOICE», 2026-12-04): /catalog/start-box built from the category's
     own blocks (docs/start-box.md «Що зроблено»), partner discount −30% (the user's fact). Next when the user gives
     them: the real CHOICE referral link (block «Запросіть друга» → «Посилання») and the real sets' contents and prices.
-5. [ ] Then the weak spots and promised features below, by value for a small UA shop.
+5. [ ] Next, agreed with the user 2026-12-05 (in this order):
+   - [x] Marketplace feeds (2026-12-05): /feeds/google.xml (Google Merchant, RSS + g:), /feeds/meta.xml (Facebook /
+     Instagram catalogue, same file), /feeds/rozetka.xml and /feeds/prom.xml (YML) from lib/feeds.server — published
+     products, a variant = an offer grouped by product (item_group_id / group_id, colour and size), old price as
+     sale_price / price_old / oldprice, stock, every photo, brand from the brand category, specs as params; cached an
+     hour, empty while the shop is closed. Addresses with «Копіювати» in Налаштування (owner and content manager).
+     Checked with an XML parser (74 offers, 15 categories); real acceptance waits for a client's Merchant / Rozetka
+     account.
+   - [ ] Supplier price and stock import (YML / CSV / XLSX by URL or file, match by SKU, preview of changes, then
+     apply; tested on our own /feeds/prom.xml + a crafted file with changed prices and stock).
+   - [ ] Global storefront visual and front-end audit (agents, every page, 390 / 768 / 1024 / 1440).
+   - [ ] Admin review from a manager's view, one style, a Ukrainian manager guide (in the admin and in docs/), then
+     targeted refactoring (split the biggest files, remove duplicates; no big-bang rewrite).
+6. [ ] Then the weak spots and promised features below, by value for a small UA shop.
 
 ## Only when the user says «є клієнт» (deliberately last)
 

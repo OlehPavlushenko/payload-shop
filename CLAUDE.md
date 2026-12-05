@@ -190,6 +190,8 @@ Read this first; it is the hand-off.
   (bh-wishlist-owner marks a synced browser list); every change is PUT (debounced); /logout clears the browser copy.
 - Accent words in headings (2026-12-05): «*word*» → Cormorant Garamond italic (components/Accent, .accent in globals.css);
   render new block headings with <Accent text={heading} /> and use plainText() where a heading is plain text.
+- Marketplace feeds (2026-12-05): /feeds/{google,meta,rozetka,prom}.xml (app/(app)/feeds/[file]/route.ts, lib/feeds.server:
+  loadFeed → googleFeed / ymlFeed); addresses in Налаштування (components/admin/Settings/FeedLinks).
 - Data retention (2026-12-04): lib/retention.server, run nightly by the Payload job pruneOldData (payload.config
   jobs, autoRun in the Next process; JOBS_OFF=1 off — the smoke server sets it) and by `pnpm prune`. New
   collections that grow with traffic get a rule there. Admin lists use components/admin/Pager.
