@@ -183,9 +183,9 @@ Do NOT start these before the user names a real client. Then go through them in 
 
 ## Weak spots vs Horoshop / Prom / WooCommerce
 
-- [ ] **Marketplace feeds** (backlog): Rozetka (XML), Prom (YML/XML), Google Merchant (RSS), Facebook/Instagram catalog,
+- [x] (2026-12-05: Google, Meta, Rozetka, Prom, Hotline at /feeds/*.xml; categories mapping still to do) **Marketplace feeds**: Rozetka (XML), Prom (YML/XML), Google Merchant (RSS), Facebook/Instagram catalog,
   Hotline/Price.ua. One `/feeds/<name>.xml` route per format from products + categories mapping in the admin.
-- [ ] **Imports from suppliers**: XML/CSV/YML feed by schedule → prices and stock (and new products as drafts).
+- [x] (2026-12-05: Suppliers, nightly sync by SKU; new products as drafts still to do) **Imports from suppliers**: XML/CSV/YML feed by schedule → prices and stock (and new products as drafts).
 - [ ] **Dropshipping**: (a) the shop sells a supplier's goods — orders marked for the supplier, the waybill with
   the supplier as sender; (b) the shop is the supplier — partner accounts, drop prices, a feed for droppers,
   their orders and payouts.
@@ -200,7 +200,7 @@ Do NOT start these before the user names a real client. Then go through them in 
   «Покупка частинами» and PrivatBank «Оплата частинами» APIs as payment types at checkout (contracts by the client).
 - [ ] **SMS** for buyers without Telegram (SendPulse SMS: paid package + alpha name).
 - [ ] **Multi-language storefront** (uk + en/pl) if a client sells abroad: Payload localization.
-- [ ] **Roles**: manager (orders only), content editor, owner — today every admin can do everything.
+- [x] (2026-12-04, queue item 3) **Roles**: manager (orders only), content editor, owner — today every admin can do everything.
 - [ ] **ecommerce plugin is beta**: watch its releases; our order fields and checkout are our own, the plugin
   mainly gives products/variants/carts.
 
@@ -224,8 +224,8 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] Filters (backlog): horizontal layout («рядок зверху»), the same groups and setup; layout switch in «Фільтри каталогу».
 - [ ] Filters: colour swatches and size/volume chips from product variants (for clothes / cosmetics shops).
 - [x] Blog: reading progress bar on articles (2026-12-02).
-- [ ] Cart: progress «до безкоштовної доставки» exists in the drawer — check it on checkout and the product page.
-- [ ] Admin: shop logo on login and in the header (in progress 2026-12-02), CheckoutSettings split into tabs
+- [x] (2026-12-05: product page counts the cart) Cart: progress «до безкоштовної доставки» exists in the drawer — check it on checkout and the product page.
+- [x] (2026-12-05: CheckoutSettings tabs, category form with «Розділ») Admin: shop logo on login and in the header (in progress 2026-12-02), CheckoutSettings split into tabs
   (Доставка · Оплата · Сповіщення · Чеки), a tidier category form.
 - [x] Account pages, login / register redesigned (2026-12-03).
 - [x] E-mail confirmation on sign-up; guest orders on a confirmed address join the cabinet (2026-12-03).
