@@ -61,6 +61,7 @@ const sections = (c: Counts): Section[] => [
       { href: `${C}/products`, label: 'Усі товари' },
       { href: `${C}/categories`, label: 'Категорії й бренди' },
       { href: `${C}/reviews`, label: 'Відгуки', badge: c.reviews, job: 'reviews' },
+      { href: `${C}/suppliers`, label: 'Постачальники', job: 'content' },
     ],
   },
   {

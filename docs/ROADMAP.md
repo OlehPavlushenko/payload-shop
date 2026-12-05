@@ -90,8 +90,16 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      hour, empty while the shop is closed. Addresses with «Копіювати» in Налаштування (owner and content manager).
      Checked with an XML parser (74 offers, 15 categories); real acceptance waits for a client's Merchant / Rozetka
      account.
-   - [ ] Supplier price and stock import (YML / CSV / XLSX by URL or file, match by SKU, preview of changes, then
-     apply; tested on our own /feeds/prom.xml + a crafted file with changed prices and stock).
+   - [x] Supplier price and stock import (2026-12-05): «Товари → Постачальники» (collections/Suppliers): a price list
+     by URL or an uploaded file — YML, CSV (; , tab) or Excel .xlsx, columns found by usual headers or named; match
+     by SKU (optionally by exact name); price as is or purchase + markup, rounded (гривня / на 9 / десятки); stock
+     as a number or «є / немає» (→ a set number / 0); goods gone from the list → 0 if chosen. The panel
+     (components/admin/SupplierSync) previews first: counts, a table old → new with %, rows not found; a jump over
+     the limit (default 50%) is held as «Перевірте ціну» until ticked. «Оновлювати щодня»: job supplierSync at 05:00,
+     Telegram summary to managers. Links into the server's private network are refused in production. Tested:
+     our own /feeds/prom.xml (57 by SKU / 74 with names, 0 changes), a CSV and an XLSX with changed prices and stock
+     (preview, apply, held jump, revert), vitest tests/int/suppliers. Later if asked: several suppliers for one
+     product (cheapest in stock wins), supplier SKU ≠ ours (a mapping column), Google Sheets links.
    - [ ] Global storefront visual and front-end audit (agents, every page, 390 / 768 / 1024 / 1440).
    - [ ] Admin review from a manager's view, one style, a Ukrainian manager guide (in the admin and in docs/), then
      targeted refactoring (split the biggest files, remove duplicates; no big-bang rewrite).

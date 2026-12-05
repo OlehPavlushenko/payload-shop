@@ -77,6 +77,7 @@ export interface Config {
     'form-submissions': FormSubmission;
     products: Product;
     reviews: Review;
+    suppliers: Supplier;
     categories: Category;
     'gift-cards': GiftCard;
     'bonus-entries': BonusEntry;
@@ -127,6 +128,7 @@ export interface Config {
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
+    suppliers: SuppliersSelect<false> | SuppliersSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     'gift-cards': GiftCardsSelect<false> | GiftCardsSelect<true>;
     'bonus-entries': BonusEntriesSelect<false> | BonusEntriesSelect<true>;
@@ -193,6 +195,7 @@ export interface Config {
   jobs: {
     tasks: {
       pruneOldData: TaskPruneOldData;
+      supplierSync: TaskSupplierSync;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
       inline: {
@@ -2347,6 +2350,69 @@ export interface ReviewPhoto {
   focalY?: number | null;
 }
 /**
+ * Прайси постачальників: магазин сам оновлює ціни й залишки товарів за артикулом. Додайте постачальника, вставте посилання на його прайс (YML, CSV чи Excel) або завантажте файл — і натисніть «Перевірити»: спершу побачите, що зміниться.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suppliers".
+ */
+export interface Supplier {
+  id: number;
+  name: string;
+  /**
+   * YML (як для Prom / Rozetka), CSV або Excel за посиланням. Без посилання — завантажуйте файл вручну в панелі нижче.
+   */
+  sourceUrl?: string | null;
+  format?: ('auto' | 'yml' | 'csv' | 'xlsx') | null;
+  /**
+   * Порожньо — знайдемо самі за звичними назвами: «Артикул», «Назва», «Ціна», «Залишок» / «Наявність».
+   */
+  columns?: {
+    sku?: string | null;
+    name?: string | null;
+    price?: string | null;
+    stock?: string | null;
+  };
+  matchByName?: boolean | null;
+  updatePrice?: boolean | null;
+  priceMode?: ('retail' | 'markup') | null;
+  markup?: number | null;
+  rounding?: ('uah' | 'nine' | 'ten' | 'none') | null;
+  /**
+   * Такі зміни не записуються самі — у панелі їх треба підтвердити окремо (помилка в прайсі не обнулить вам ціну). Порожньо — 50%.
+   */
+  maxJump?: number | null;
+  updateStock?: boolean | null;
+  /**
+   * Коли постачальник не пише кількість. Порожньо — 10 шт.
+   */
+  stockWhenAvailable?: number | null;
+  missing?: ('keep' | 'zero') | null;
+  /**
+   * Підозрілі зміни ціни при цьому чекають вашого підтвердження, а підсумок приходить менеджерам у Telegram.
+   */
+  autoUpdate?: boolean | null;
+  lastRun?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  linked?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Сертифікати з сайту створюються самі після оплати. Суми — у копійках (100000 = 1 000 ₴).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2909,7 +2975,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'pruneOldData' | 'createCollectionExport' | 'createCollectionImport';
+        taskSlug: 'inline' | 'pruneOldData' | 'supplierSync' | 'createCollectionExport' | 'createCollectionImport';
         taskID: string;
         input?:
           | {
@@ -2942,7 +3008,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'pruneOldData' | 'createCollectionExport' | 'createCollectionImport') | null;
+  taskSlug?: ('inline' | 'pruneOldData' | 'supplierSync' | 'createCollectionExport' | 'createCollectionImport') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -2980,6 +3046,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'reviews';
         value: number | Review;
+      } | null)
+    | ({
+        relationTo: 'suppliers';
+        value: number | Supplier;
       } | null)
     | ({
         relationTo: 'categories';
@@ -3518,6 +3588,37 @@ export interface ReviewsSelect<T extends boolean = true> {
         id?: T;
       };
   reply?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suppliers_select".
+ */
+export interface SuppliersSelect<T extends boolean = true> {
+  name?: T;
+  sourceUrl?: T;
+  format?: T;
+  columns?:
+    | T
+    | {
+        sku?: T;
+        name?: T;
+        price?: T;
+        stock?: T;
+      };
+  matchByName?: T;
+  updatePrice?: T;
+  priceMode?: T;
+  markup?: T;
+  rounding?: T;
+  maxJump?: T;
+  updateStock?: T;
+  stockWhenAvailable?: T;
+  missing?: T;
+  autoUpdate?: T;
+  lastRun?: T;
+  linked?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -6087,6 +6188,14 @@ export interface TaskPruneOldData {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSupplierSync".
+ */
+export interface TaskSupplierSync {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskCreateCollectionExport".
  */
 export interface TaskCreateCollectionExport {
@@ -6112,6 +6221,7 @@ export interface TaskCreateCollectionExport {
       | 'gift-cards'
       | 'bonus-entries'
       | 'chat-threads'
+      | 'suppliers'
       | 'redirects'
       | 'forms'
       | 'form-submissions'

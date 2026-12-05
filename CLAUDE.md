@@ -192,6 +192,9 @@ Read this first; it is the hand-off.
   render new block headings with <Accent text={heading} /> and use plainText() where a heading is plain text.
 - Marketplace feeds (2026-12-05): /feeds/{google,meta,rozetka,prom}.xml (app/(app)/feeds/[file]/route.ts, lib/feeds.server:
   loadFeed → googleFeed / ymlFeed); addresses in Налаштування (components/admin/Settings/FeedLinks).
+- Supplier prices and stock (2026-12-05): collection Suppliers (Товари → Постачальники), lib/suppliers (parse.server: YML /
+  CSV / XLSX; sync.server: match by SKU, plan, apply, lastRun; nightly.server: job supplierSync 05:00), panel
+  components/admin/SupplierSync via POST /api/suppliers/:id/preview|apply. Test files: a CSV/XLSX + our /feeds/prom.xml.
 - Data retention (2026-12-04): lib/retention.server, run nightly by the Payload job pruneOldData (payload.config
   jobs, autoRun in the Next process; JOBS_OFF=1 off — the smoke server sets it) and by `pnpm prune`. New
   collections that grow with traffic get a rule there. Admin lists use components/admin/Pager.

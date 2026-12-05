@@ -1,0 +1,48 @@
+// The supplier panel (./index.tsx) on Payload's admin tokens: head with buttons, counts, the changes table, rows we
+// didn't find (folded) and the apply bar. Buttons and notes come from ../OrderPanel/index.scss.
+.sup-panel {
+  display: grid; gap: 14px; margin: 8px 0 24px; padding: 18px 20px; border-radius: 12px;
+  border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-0);
+  &__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; align-items: center;
+    h3 { margin: 0 0 4px; font-size: 17px; }
+    p { margin: 0; max-width: 620px; }
+  }
+}
+.sup-error { background: color-mix(in srgb, var(--theme-error-500) 10%, transparent); color: var(--theme-error-700); }
+.sup-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0;
+  > div { padding: 10px 12px; border-radius: 10px; background: var(--theme-elevation-50); }
+  dt { font-size: 12px; color: var(--theme-elevation-500); }
+  dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .is-main { background: color-mix(in srgb, var(--shop-green, #4a8a42) 12%, transparent); dd { color: var(--shop-green-ink, var(--theme-success-700)); } }
+}
+.sup-table {
+  overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid var(--theme-elevation-150); border-radius: 10px;
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { position: sticky; top: 0; z-index: 1; text-align: left; font-weight: 600; padding: 9px 12px; background: var(--theme-elevation-50); border-bottom: 1px solid var(--theme-elevation-150); white-space: nowrap; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--theme-elevation-100); vertical-align: top; }
+  td:first-child { min-width: 200px; }
+  tr:last-child td { border-bottom: 0; }
+  tr.is-suspicious td { background: color-mix(in srgb, var(--theme-warning-500) 9%, transparent); }
+  > p { margin: 8px 12px; }
+}
+.sup-sku { font-family: var(--font-mono, monospace); font-size: 12px; color: var(--theme-elevation-600); white-space: nowrap; }
+.sup-move {
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+  s { color: var(--theme-elevation-450, var(--theme-elevation-500)); }
+  em { margin-left: 6px; font-style: normal; font-size: 12px; font-weight: 600; }
+  .is-up { color: var(--theme-error-600); }
+  .is-down { color: var(--shop-green-ink, var(--theme-success-600)); }
+  .is-zero { color: var(--theme-error-600); }
+}
+.sup-flag {
+  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  background: color-mix(in srgb, var(--theme-warning-500) 22%, transparent); color: var(--theme-warning-800, var(--theme-text));
+  &--muted { background: var(--theme-elevation-100); color: var(--theme-elevation-600); }
+}
+.sup-missing {
+  summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  p { margin: 8px 0; }
+  ul { margin: 0; padding-left: 18px; font-size: 13px; max-height: 240px; overflow-y: auto; li { margin: 2px 0; } }
+}
+.sup-apply { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding-top: 4px; }

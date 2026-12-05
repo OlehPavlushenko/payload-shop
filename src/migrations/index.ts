@@ -30,6 +30,7 @@ import * as migration_20261204_190629_favourites_bento from './20261204_190629_f
 import * as migration_20261204_202730_jobs_retention from './20261204_202730_jobs_retention';
 import * as migration_20261204_215022_richtext_contact_buttons from './20261204_215022_richtext_contact_buttons';
 import * as migration_20261205_091347_users_wishlist from './20261205_091347_users_wishlist';
+import * as migration_20261205_115403_suppliers from './20261205_115403_suppliers';
 
 export const migrations = [
   {
@@ -190,6 +191,11 @@ export const migrations = [
   {
     up: migration_20261205_091347_users_wishlist.up,
     down: migration_20261205_091347_users_wishlist.down,
-    name: '20261205_091347_users_wishlist'
+    name: '20261205_091347_users_wishlist',
+  },
+  {
+    up: migration_20261205_115403_suppliers.up,
+    down: migration_20261205_115403_suppliers.down,
+    name: '20261205_115403_suppliers'
   },
 ];

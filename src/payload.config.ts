@@ -45,6 +45,7 @@ import { ProductWatches } from '@/collections/ProductWatches'
 import { ChatThreads } from '@/collections/ChatThreads'
 import { ReviewPhotos } from '@/collections/ReviewPhotos'
 import { GiftCards } from '@/collections/GiftCards'
+import { Suppliers } from '@/collections/Suppliers'
 import { BonusEntries } from '@/collections/BonusEntries'
 
 const filename = fileURLToPath(import.meta.url)
@@ -73,7 +74,7 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: ' · Адмінка магазину' },
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, Suppliers],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
   // inbox — each email's preview link is printed in the server log (lib/emails.server).
   email: nodemailerAdapter({
@@ -156,6 +157,18 @@ export default buildConfig({
           const { pruneOldData } = await import('@/lib/retention.server')
           const removed = await pruneOldData(req.payload)
           req.payload.logger.info(`[retention] ${JSON.stringify(removed)}`)
+          return { output: {} }
+        },
+      },
+      {
+        // Suppliers with «Оновлювати щодня»: prices and stock from their lists; managers get the summary in Telegram
+        slug: 'supplierSync',
+        label: 'Оновлення цін і залишків від постачальників',
+        retries: 0,
+        schedule: [{ cron: '0 5 * * *', queue: 'nightly' }],
+        handler: async ({ req }) => {
+          const { syncAllSuppliers } = await import('@/lib/suppliers/nightly.server')
+          await syncAllSuppliers(req.payload)
           return { output: {} }
         },
       },

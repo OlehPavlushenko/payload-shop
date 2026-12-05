@@ -18,6 +18,7 @@ const COLLECTIONS: Record<string, Place> = {
   },
   products: { group: 'Каталог' },
   reviews: { group: 'Каталог' },
+  suppliers: { group: 'Каталог' },
   categories: { group: 'Каталог', label: { singular: 'Категорія', plural: 'Категорії й бренди' } },
   'gift-cards': { group: 'Маркетинг' },
   'bonus-entries': { group: 'Клієнти' },
