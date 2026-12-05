@@ -2,13 +2,14 @@
 // Each story: a title for the circle, a vertical video (mp4 / webm) or a photo (shown with a slow zoom), and up to
 // two products shown as a chip with the price and «У кошик». Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Stories: Block = {
   slug: 'stories',
   interfaceName: 'StoriesBlock',
   labels: { singular: 'Сторіс', plural: 'Сторіс' },
   fields: [
-    { name: 'heading', type: 'text', label: 'Заголовок (необовʼязково)' },
+    { name: 'heading', type: 'text', label: 'Заголовок (необовʼязково)', admin: { description: ACCENT_HINT } },
     {
       name: 'items',
       type: 'array',

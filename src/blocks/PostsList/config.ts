@@ -4,6 +4,7 @@
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const PostsList: Block = {
   slug: 'postsList',
@@ -24,7 +25,7 @@ export const PostsList: Block = {
           type: 'text',
           label: 'Заголовок',
           defaultValue: 'Блог',
-          admin: { width: '40%' },
+          admin: { width: '40%', description: ACCENT_HINT },
         },
         {
           name: 'linkLabel',

@@ -5,6 +5,7 @@ import React from 'react'
 import { cn } from '@/utilities/cn'
 
 import { Paragraphs } from './Paragraphs'
+import { Accent } from '@/components/Accent'
 
 type Props = {
   eyebrow?: string | null
@@ -44,7 +45,7 @@ export function SectionIntro({ eyebrow, heading, text, size = 'h2', align = 'lef
           )}
           id={id}
         >
-          {heading}
+          <Accent text={heading} />
         </h2>
       )}
       {text && <Paragraphs className="mt-1 space-y-3 text-muted-foreground" text={text} />}

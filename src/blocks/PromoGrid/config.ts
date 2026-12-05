@@ -4,13 +4,14 @@
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const PromoGrid: Block = {
   slug: 'promoGrid',
   interfaceName: 'PromoGridBlock',
   labels: { singular: 'Промо-картки', plural: 'Промо-картки' },
   fields: [
-    { name: 'heading', type: 'text', label: 'Заголовок' },
+    { name: 'heading', type: 'text', label: 'Заголовок', admin: { description: ACCENT_HINT } },
     {
       type: 'row',
       fields: [
@@ -52,7 +53,7 @@ export const PromoGrid: Block = {
           type: 'row',
           fields: [
             { name: 'eyebrow', type: 'text', label: 'Надзаголовок', admin: { width: '50%' } },
-            { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '50%' } },
+            { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '50%', description: ACCENT_HINT } },
           ],
         },
         { name: 'text', type: 'text', label: 'Текст' },

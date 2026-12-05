@@ -5,6 +5,7 @@
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const ReviewsWall: Block = {
   slug: 'reviewsWall',
@@ -12,7 +13,7 @@ export const ReviewsWall: Block = {
   labels: { singular: 'Стіна відгуків', plural: 'Стіни відгуків' },
   fields: [
     { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
-    { name: 'heading', type: 'text', label: 'Заголовок' },
+    { name: 'heading', type: 'text', label: 'Заголовок', admin: { description: ACCENT_HINT } },
     { name: 'text', type: 'textarea', label: 'Текст' },
     {
       type: 'row',

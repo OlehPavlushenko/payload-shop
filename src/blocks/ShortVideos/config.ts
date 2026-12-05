@@ -6,6 +6,7 @@
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const ShortVideos: Block = {
   slug: 'shortVideos',
@@ -21,7 +22,7 @@ export const ShortVideos: Block = {
     {
       type: 'row',
       fields: [
-        { name: 'heading', type: 'text', label: 'Заголовок', defaultValue: 'Дивіться в дії', admin: { width: '50%' } },
+        { name: 'heading', type: 'text', label: 'Заголовок', defaultValue: 'Дивіться в дії', admin: { width: '50%', description: ACCENT_HINT } },
         { name: 'text', type: 'text', label: 'Підзаголовок', admin: { width: '50%' } },
       ],
     },

@@ -65,8 +65,10 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      the cabinet as a card (guest: what an account gives; buyer: greeting + Замовлення · Обране · Адреси · Профіль),
      «Допомога з вибором» with the phone, hours, Telegram / Viber. Menu pictures go through Next's optimizer
      (utilities/sizedImage: ~3 KB instead of the 175 KB originals; the desktop mega menu too).
-   - [ ] Editorial headings: larger display size and one accent word in a serif italic (needs a Cyrillic serif,
-     e.g. Playfair Display / Cormorant) — show as a variant first, it changes the brand feel.
+   - [x] Editorial headings (2026-12-05, the user chose Cormorant after a comparison with Playfair / Lora): one
+     accent word in Cormorant Garamond italic 600, dark green — the editor wraps it in asterisks («Фаворити
+     *клієнтів*», components/Accent; plainText() for aria/alt). Demo: the hero slides and four home sections
+     (scripts/lib/demo-home ACCENTS). Heading fields in the admin explain it (blocks/shared/accentHint).
    - [x] Motion (2026-12-04): the card photo grows into the product page photo (React <ViewTransition> built into
      Next 16.4, lib/viewTransition: named only on the clicked card, so repeats on a page don't clash; Chrome/Edge/
      Safari 18+, others just open the page). Already there before: sections rise in on scroll (components/Reveal),

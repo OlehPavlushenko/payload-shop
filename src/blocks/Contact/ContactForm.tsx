@@ -8,6 +8,7 @@ import React, { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utilities/cn'
+import { Accent } from '@/components/Accent'
 
 export type ContactField = {
   type: 'text' | 'email' | 'textarea'
@@ -66,7 +67,7 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
 
   return (
     <div className="grid content-start gap-5 rounded-[var(--radius)] bg-muted p-5 sm:p-6 lg:p-8">
-      <h2 className="text-xl leading-7 text-heading">{heading}</h2>
+      <h2 className="text-xl leading-7 text-heading"><Accent text={heading} /></h2>
       {state === 'sent' ? (
         <div aria-live="polite" className="grid gap-2" role="status">
           <p className="font-semibold text-heading">Дякуємо! Повідомлення надіслано.</p>

@@ -21,6 +21,7 @@ import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import { Eyebrow } from '../shared/SectionIntro'
+import { Accent } from '@/components/Accent'
 
 export const FaqBlock = async ({
   layout,
@@ -109,7 +110,7 @@ export const FaqBlock = async ({
           )}
         >
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          {heading && <h2 className="sec-title text-heading">{heading}</h2>}
+          {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
           {text && (
             <p className={cn('text-muted-foreground', stacked ? 'max-w-[640px]' : 'max-w-md')}>
               {text}

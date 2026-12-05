@@ -7,6 +7,7 @@
 // only the FAQ on the band (BANDS), the set builder is the one dark accent, the rest on white. (Bands under
 // «Фаворити» and brands were tried 2026-12-04 and looked heavier: the user turned them down.)
 // «Фаворити» as a bento (big hit + review + video). Eyebrows (EYEBROWS): a short line over each section heading, set only where the manager left it empty.
+// Accent words (ACCENTS, accentHeadings) on the hero slides and four section headings.
 // Also seedCategoryPhotos: lifestyle photos for the category tiles. Payload Local API.
 import type { Payload } from 'payload'
 
@@ -27,6 +28,28 @@ const DROP = (b: Block) =>
 const BANDS = new Set(['faq'])
 // Every section with a «Фон секції» the demo sets: on the band if in BANDS, else plain
 const TONED = new Set(['productList', 'brands', 'faq', 'categoryTiles', 'shortVideos', 'postsList'])
+
+/** One accent word per hero slide and on four home sections (components/Accent: «*word*» in the serif italic),
+ *  sparingly — the other headings stay plain. Only a heading still as imported is changed. */
+const ACCENTS: Record<string, string> = {
+  'Натуральна косметика для щоденного догляду': 'Натуральна косметика для щоденного *догляду*',
+  'Почніть з готового набору': 'Почніть з готового *набору*',
+  'Суперфуди на кожен день': 'Суперфуди на кожен *день*',
+  'Набори для здоров’я й дому': 'Набори для здоров’я й *дому*',
+  'Що вам потрібно сьогодні?': 'Що вам потрібно *сьогодні*?',
+  'Фаворити клієнтів': 'Фаворити *клієнтів*',
+  'Що кажуть покупці': 'Що кажуть *покупці*',
+  'Корисне про здоров’я та дім': 'Корисне про здоров’я та *дім*',
+}
+
+/** Puts the accent words into the home's headings and hero slides (re-runnable). */
+export function accentHeadings(layout: Record<string, unknown>[]) {
+  for (const b of layout) {
+    if (typeof b.heading === 'string' && ACCENTS[b.heading]) b.heading = ACCENTS[b.heading]
+    for (const s of (b.slides ?? []) as { heading?: string | null }[])
+      if (s.heading && ACCENTS[s.heading]) s.heading = ACCENTS[s.heading]
+  }
+}
 
 /** The small line over a section heading (a product list: the first one only). */
 const EYEBROWS: Record<string, string> = {
@@ -124,6 +147,7 @@ export async function curateDemoHome(
     // The blog's heading says more than «Блог» once the eyebrow says it
     if (b.blockType === 'postsList' && (!b.heading || b.heading === 'Блог')) b.heading = 'Корисне про здоров’я та дім'
   }
+  accentHeadings(layout as unknown as Record<string, unknown>[])
   await payload.update({
     collection: 'pages',
     id: home.id,

@@ -10,6 +10,7 @@ import React from 'react'
 import { cn } from '@/utilities/cn'
 
 import { Eyebrow } from './SectionIntro'
+import { Accent } from '@/components/Accent'
 
 type Props = {
   eyebrow?: string | null
@@ -39,7 +40,7 @@ export function SectionHeading({ eyebrow, heading, linkLabel, href, aside, class
         <div className="grid min-w-0 gap-2.5">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           <div className="flex items-baseline gap-x-7">
-            <h2 className="sec-title min-w-0 text-heading">{heading}</h2>
+            <h2 className="sec-title min-w-0 text-heading"><Accent text={heading} /></h2>
             {link && <span className="shrink-0 max-md:hidden">{link}</span>}
           </div>
         </div>

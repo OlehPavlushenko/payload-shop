@@ -9,6 +9,7 @@ import { cn } from '@/utilities/cn'
 
 import { Breadcrumbs, type Crumb } from '../shared/Breadcrumbs'
 import { Paragraphs } from '../shared/Paragraphs'
+import { Accent } from '@/components/Accent'
 
 type BandProps = {
   heading: string
@@ -28,7 +29,7 @@ export function PageHeaderBand({ heading, text, crumbs = [], chips, children }: 
             <Breadcrumbs items={[...crumbs, { label: heading }]} />
           </div>
         )}
-        <h1 className="text-[36px] leading-[1.1] text-heading min-[1050px]:text-5xl">{heading}</h1>
+        <h1 className="text-[36px] leading-[1.1] text-heading min-[1050px]:text-5xl"><Accent text={heading} /></h1>
         {text && <Paragraphs className="max-w-[640px] space-y-3 text-lg leading-7 text-muted-foreground" text={text} />}
         {!!chips?.length && (
           <nav aria-label="Розділи" className="-mx-[clamp(1rem,4vw,3rem)] mt-3 overflow-x-auto px-[clamp(1rem,4vw,3rem)] lg:mx-0 lg:overflow-visible lg:px-0">

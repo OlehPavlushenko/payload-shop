@@ -24,6 +24,7 @@ import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 
 import { Eyebrow } from '../shared/SectionIntro'
+import { Accent, plainText } from '@/components/Accent'
 
 export type ShortVideoProduct = {
   id: number
@@ -108,7 +109,7 @@ export function ShortVideosClient({
       <div className="mb-5 flex items-end justify-between gap-4">
         <div className="min-w-0">
           {eyebrow && <Eyebrow className="mb-2.5">{eyebrow}</Eyebrow>}
-          {heading && <h2 className="sec-title text-heading">{heading}</h2>}
+          {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
           {text && <p className="mt-1.5 text-muted-foreground">{text}</p>}
         </div>
         <div className="hidden shrink-0 gap-2 md:flex">
@@ -134,7 +135,7 @@ export function ShortVideosClient({
       </div>
 
       <ul
-        aria-label={heading || 'Відео'}
+        aria-label={plainText(heading) || 'Відео'}
         className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden"
         onScroll={updateEdges}
         ref={row}

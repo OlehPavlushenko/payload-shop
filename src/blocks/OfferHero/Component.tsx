@@ -13,6 +13,7 @@ import type { Media as MediaDoc, OfferHeroBlock as Props } from '@/payload-types
 
 import { Paragraphs } from '../shared/Paragraphs'
 import { Eyebrow } from '../shared/SectionIntro'
+import { Accent } from '@/components/Accent'
 
 export function OfferHeroBlock({
   image,
@@ -60,7 +61,7 @@ export function OfferHeroBlock({
         <div className="flex flex-col justify-center gap-5 p-6 md:p-10 lg:order-1 lg:p-14 xl:p-16">
           {eyebrow && <Eyebrow className="text-primary">{eyebrow}</Eyebrow>}
           <Heading className="text-[clamp(2rem,1.3rem+2.6vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.03em] text-balance text-heading">
-            {heading}
+            <Accent text={heading} />
           </Heading>
           {text && (
             <Paragraphs

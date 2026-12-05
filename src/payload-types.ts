@@ -946,7 +946,7 @@ export interface Page {
  */
 export interface PageHeaderBlock {
   /**
-   * Порожньо — назва сторінки.
+   * Порожньо — назва сторінки. Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
    */
   heading?: string | null;
   text?: string | null;
@@ -977,6 +977,9 @@ export interface HeroSliderBlock {
      */
     mobileImage?: (number | null) | Media;
     eyebrow?: string | null;
+    /**
+     * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+     */
     heading: string;
     text?: string | null;
     buttonLabel?: string | null;
@@ -1000,6 +1003,9 @@ export interface HeroSliderBlock {
  * via the `definition` "StoriesBlock".
  */
 export interface StoriesBlock {
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   /**
    * Вертикальне відео (MP4 / WebM, до 30 с) або фото — фото показується з повільним наближенням.
@@ -1031,6 +1037,9 @@ export interface ShortVideosBlock {
    * Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.
    */
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   text?: string | null;
   /**
@@ -1063,6 +1072,9 @@ export interface ShortVideosBlock {
  * via the `definition` "QuizTeaserBlock".
  */
 export interface QuizTeaserBlock {
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   text?: string | null;
   buttonLabel?: string | null;
@@ -1080,6 +1092,9 @@ export interface BundleTeaserBlock {
    * Як у «Набори-конструктори», напр. detox
    */
   builder: string;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   buttonLabel?: string | null;
   id?: string | null;
@@ -1114,6 +1129,9 @@ export interface CategoryTilesBlock {
    * Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.
    */
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   linkLabel?: string | null;
   linkUrl?: string | null;
@@ -1234,6 +1252,9 @@ export interface Category {
 export interface OfferHeroBlock {
   image?: (number | null) | Media;
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading: string;
   text?: string | null;
   points?:
@@ -1276,6 +1297,9 @@ export interface ImageTextBlock {
   imageWidth?: ('small' | 'medium' | 'large') | null;
   ratio?: ('1' | '4/3' | '4/5') | null;
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   /**
    * Абзаци розділяйте порожнім рядком; **жирний**.
@@ -1294,7 +1318,7 @@ export interface ImageTextBlock {
  */
 export interface CatalogGridBlock {
   /**
-   * Необовʼязково, напр. «Оберіть свій Start Box».
+   * Необовʼязково, напр. «Оберіть свій Start Box». Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
    */
   heading?: string | null;
   text?: string | null;
@@ -1316,6 +1340,9 @@ export interface CatalogGridBlock {
  * via the `definition` "PromoGridBlock".
  */
 export interface PromoGridBlock {
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   cardLayout?: ('stacked' | 'overlay') | null;
   ratio?: ('1' | '4/3' | '4/5' | '16/9') | null;
@@ -1323,6 +1350,9 @@ export interface PromoGridBlock {
     | {
         image: number | Media;
         eyebrow?: string | null;
+        /**
+         * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+         */
         heading?: string | null;
         text?: string | null;
         buttonLabel?: string | null;
@@ -1344,6 +1374,9 @@ export interface BrandsBlock {
    * Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.
    */
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   linkLabel?: string | null;
   linkUrl?: string | null;
@@ -1367,6 +1400,9 @@ export interface BrandsBlock {
  * via the `definition` "RichTextSectionBlock".
  */
 export interface RichTextSectionBlock {
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   /**
    * Абзаци розділяйте порожнім рядком; **жирний**.
@@ -1390,6 +1426,9 @@ export interface RichTextSectionBlock {
  */
 export interface StatsBlock {
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   text?: string | null;
   items?:
@@ -1411,6 +1450,9 @@ export interface StatsBlock {
  */
 export interface TimelineBlock {
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   steps?:
     | {
@@ -1434,6 +1476,9 @@ export interface ProductListBlock {
    * Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.
    */
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   linkLabel?: string | null;
   category: number | Category;
@@ -1461,6 +1506,9 @@ export interface ProductListBlock {
  * via the `definition` "BeforeAfterBlock".
  */
 export interface BeforeAfterBlock {
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   before: number | Media;
   after: number | Media;
@@ -1479,6 +1527,9 @@ export interface BeforeAfterBlock {
 export interface ComparisonBlock {
   background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   text?: string | null;
   leftTitle: string;
@@ -1513,6 +1564,9 @@ export interface ComparisonBlock {
  */
 export interface ImageFeaturesBlock {
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   text?: string | null;
   image?: (number | null) | Media;
@@ -1540,6 +1594,9 @@ export interface ImageFeaturesBlock {
 export interface InviteBlock {
   background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   text?: string | null;
   perks?:
@@ -1572,6 +1629,9 @@ export interface InviteBlock {
 export interface LeadFormBlock {
   background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   text?: string | null;
   points?:
@@ -1758,6 +1818,9 @@ export interface Form {
  * via the `definition` "CategoryListBlock".
  */
 export interface CategoryListBlock {
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   linkLabel?: string | null;
   linkUrl?: string | null;
@@ -1784,6 +1847,9 @@ export interface PostsListBlock {
    * Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.
    */
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   linkLabel?: string | null;
   limit?: number | null;
@@ -1801,6 +1867,9 @@ export interface FaqBlock {
   layout?: ('split' | 'stacked') | null;
   openFirst?: boolean | null;
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   text?: string | null;
   buttonLabel?: string | null;
@@ -1823,6 +1892,9 @@ export interface FaqBlock {
  */
 export interface ReviewsWallBlock {
   eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
   heading?: string | null;
   text?: string | null;
   source?: ('manual' | 'shop' | 'shopWall') | null;

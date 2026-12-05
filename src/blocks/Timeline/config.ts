@@ -3,6 +3,7 @@
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Timeline: Block = {
   slug: 'timeline',
@@ -10,7 +11,7 @@ export const Timeline: Block = {
   labels: { singular: 'Етапи (таймлайн)', plural: 'Етапи (таймлайн)' },
   fields: [
     { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
-    { name: 'heading', type: 'text', label: 'Заголовок' },
+    { name: 'heading', type: 'text', label: 'Заголовок', admin: { description: ACCENT_HINT } },
     {
       name: 'steps',
       type: 'array',

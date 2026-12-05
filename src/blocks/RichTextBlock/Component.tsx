@@ -11,6 +11,7 @@ import { cn } from '@/utilities/cn'
 import { helpLinks } from '../Faq/Component'
 import { Paragraphs } from '../shared/Paragraphs'
 import { ReadMore } from '../shared/ReadMore'
+import { Accent } from '@/components/Accent'
 
 export const RichTextSection = async ({ heading, text, alignment, size, collapse, contactButtons }: Props) => {
   if (!heading && !text) return null
@@ -28,7 +29,7 @@ export const RichTextSection = async ({ heading, text, alignment, size, collapse
   return (
     <section className="container">
       <div className={cn('mx-auto grid max-w-[860px] gap-4 [&>div]:max-w-[72ch]', center && 'justify-items-center text-center')}>
-        {heading && <h2 className="sec-title text-heading">{heading}</h2>}
+        {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
         {collapse && (text?.length ?? 0) > 280 ? <ReadMore center={center}>{body}</ReadMore> : body}
         {help && (help.telegram || help.viber) && (
           <div className="mt-2 flex flex-wrap gap-2.5">

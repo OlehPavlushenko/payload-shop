@@ -4,6 +4,7 @@
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const LeadForm: Block = {
   slug: 'leadForm',
@@ -12,7 +13,7 @@ export const LeadForm: Block = {
   fields: [
     backgroundField,
     { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
-    { name: 'heading', type: 'text', label: 'Заголовок' },
+    { name: 'heading', type: 'text', label: 'Заголовок', admin: { description: ACCENT_HINT } },
     { name: 'text', type: 'textarea', label: 'Текст' },
     {
       name: 'points',

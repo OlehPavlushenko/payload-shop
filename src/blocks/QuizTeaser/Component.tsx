@@ -9,6 +9,7 @@ import React from 'react'
 import { Media } from '@/components/Media'
 import type { QuizTeaserBlock as Props } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { Accent } from '@/components/Accent'
 
 export const QuizTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
   heading,
@@ -34,7 +35,7 @@ export const QuizTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
         <p className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
           <Sparkles aria-hidden className="size-4" /> {quiz.title}
         </p>
-        <h2 className="sec-title text-heading">{heading}</h2>
+        <h2 className="sec-title text-heading"><Accent text={heading} /></h2>
         {text && <p className="max-w-[52ch] text-foreground">{text}</p>}
         <div aria-hidden className="mt-1 grid gap-2">
           <p className="text-sm font-semibold text-heading">{quiz.questions[0]?.question}</p>
@@ -59,7 +60,7 @@ export const QuizTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             <Sparkles aria-hidden className="size-4" /> {quiz.title}
           </p>
-          <h2 className="sec-title text-heading">{heading}</h2>
+          <h2 className="sec-title text-heading"><Accent text={heading} /></h2>
           {text && <p className="max-w-[52ch] text-foreground">{text}</p>}
           <div>{button}</div>
         </div>

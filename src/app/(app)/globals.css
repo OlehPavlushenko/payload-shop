@@ -72,7 +72,23 @@
   }
   /* A section on a rounded card inside the page margins (the block's «Бежева картка»): the block's own .container
      then pads the card's content */
-  /* A card right under a flush band (the page header): the section gap above it, not glued to the band */
+  /* The accent word of a heading (components/Accent): a serif italic, a little larger to match the grotesque
+   capitals, in the dark green on section headings and in the text colour inside the hero and dark tiles */
+.accent {
+  font-family: var(--font-accent-family), Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.16em;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  color: var(--accent-ink, #2f6a2a);
+}
+h1 .accent,
+.text-white .accent {
+  color: inherit;
+}
+
+/* A card right under a flush band (the page header): the section gap above it, not glued to the band */
   .sec--flush + .sec--card {
     margin-top: var(--section-gap);
   }

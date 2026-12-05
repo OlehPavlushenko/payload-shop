@@ -3,6 +3,7 @@
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Stats: Block = {
   slug: 'stats',
@@ -10,7 +11,7 @@ export const Stats: Block = {
   labels: { singular: 'Цифри', plural: 'Цифри' },
   fields: [
     { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
-    { name: 'heading', type: 'text', label: 'Заголовок' },
+    { name: 'heading', type: 'text', label: 'Заголовок', admin: { description: ACCENT_HINT } },
     { name: 'text', type: 'textarea', label: 'Текст' },
     {
       name: 'items',

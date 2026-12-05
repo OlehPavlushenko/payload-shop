@@ -5,6 +5,7 @@ import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
 import { iconOptions } from '../shared/iconOptions'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Invite: Block = {
   slug: 'invite',
@@ -13,7 +14,7 @@ export const Invite: Block = {
   fields: [
     backgroundField,
     { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
-    { name: 'heading', type: 'text', label: 'Заголовок' },
+    { name: 'heading', type: 'text', label: 'Заголовок', admin: { description: ACCENT_HINT } },
     { name: 'text', type: 'textarea', label: 'Текст' },
     {
       name: 'perks',

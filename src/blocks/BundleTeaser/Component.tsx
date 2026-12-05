@@ -16,6 +16,7 @@ import { Media } from '@/components/Media'
 import { cleanTiers } from '@/lib/bundles'
 import type { BundleTeaserBlock as Props, Media as MediaDoc } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { Accent } from '@/components/Accent'
 
 export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
   builder,
@@ -49,7 +50,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
       }
     >
       <div className="grid gap-4">
-        <h2 className="sec-title text-heading">{heading || b.title}</h2>
+        <h2 className="sec-title text-heading"><Accent text={heading || b.title} /></h2>
         {b.text && <p className="max-w-[52ch] text-foreground">{b.text}</p>}
         <ul className="flex flex-wrap gap-2">
           {tiers.map((t) => (

@@ -1,6 +1,7 @@
 // Page header block config (the theme's page-header section): a light-green band with breadcrumbs, the
 // page's h1, an intro text and optional chips (links). Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const PageHeader: Block = {
   slug: 'pageHeader',
@@ -11,7 +12,7 @@ export const PageHeader: Block = {
       name: 'heading',
       type: 'text',
       label: 'Заголовок (h1)',
-      admin: { description: 'Порожньо — назва сторінки.' },
+      admin: { description: `Порожньо — назва сторінки. ${ACCENT_HINT}` },
     },
     { name: 'text', type: 'textarea', label: 'Вступний текст' },
     { name: 'breadcrumbs', type: 'checkbox', label: 'Показати хлібні крихти', defaultValue: true },

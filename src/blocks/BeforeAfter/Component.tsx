@@ -5,6 +5,7 @@ import React from 'react'
 import type { BeforeAfterBlock as Props, Media } from '@/payload-types'
 
 import { BeforeAfterSlider } from './Slider'
+import { Accent } from '@/components/Accent'
 
 const doc = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
 
@@ -15,7 +16,7 @@ export const BeforeAfterBlock: React.FC<Props> = ({ heading, before, after, befo
   return (
     <div className="container">
       <figure className="mx-auto grid max-w-[900px] gap-4">
-        {heading && <h2 className="text-center sec-title text-heading">{heading}</h2>}
+        {heading && <h2 className="text-center sec-title text-heading"><Accent text={heading} /></h2>}
         <BeforeAfterSlider after={a} afterLabel={afterLabel} before={b} beforeLabel={beforeLabel} start={start} />
         {caption && <figcaption className="text-center text-sm text-muted-foreground">{caption}</figcaption>}
       </figure>

@@ -8,6 +8,7 @@ import React from 'react'
 import type { Media, Product, StoriesBlock as Props } from '@/payload-types'
 
 import { StoriesClient, type Story } from './StoriesClient'
+import { Accent } from '@/components/Accent'
 
 const url = (m: unknown) => (m && typeof m === 'object' ? ((m as Media).url ?? null) : null)
 const isVideo = (m: unknown) => !!(m && typeof m === 'object' && (m as Media).mimeType?.startsWith('video'))
@@ -58,7 +59,7 @@ export const StoriesBlock: React.FC<Props> = async ({ heading, items }) => {
   if (!stories.length) return null
   return (
     <div className="container">
-      {heading && <h2 className="sec-title mb-5 text-center text-heading">{heading}</h2>}
+      {heading && <h2 className="sec-title mb-5 text-center text-heading"><Accent text={heading} /></h2>}
       <StoriesClient stories={stories} />
     </div>
   )

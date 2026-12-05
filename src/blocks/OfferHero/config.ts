@@ -2,6 +2,7 @@
 // heading, text, ticked points, two buttons and a small note, the photo beside it with a round badge
 // («−30%» · «партнерська ціна»). On a category page it becomes the page's h1. Rendered by ./Component.tsx.
 import type { Block } from 'payload'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const OfferHero: Block = {
   slug: 'offerHero',
@@ -10,7 +11,7 @@ export const OfferHero: Block = {
   fields: [
     { name: 'image', type: 'upload', relationTo: 'media', label: 'Фото' },
     { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
-    { name: 'heading', type: 'text', label: 'Заголовок', required: true },
+    { name: 'heading', type: 'text', label: 'Заголовок', required: true, admin: { description: ACCENT_HINT } },
     { name: 'text', type: 'textarea', label: 'Текст' },
     {
       name: 'points',

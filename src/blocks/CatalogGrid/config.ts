@@ -3,13 +3,14 @@
 // optional heading over the products, and whether the filters show (off: a plain grid, e.g. a landing's few sets).
 // Admin labels in Ukrainian; the shop page (src/app/(app)/shop) renders the grid in its place.
 import type { Block } from 'payload'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const CatalogGrid: Block = {
   slug: 'catalogGrid',
   interfaceName: 'CatalogGridBlock',
   labels: { singular: 'Товари категорії', plural: 'Товари категорії' },
   fields: [
-    { name: 'heading', type: 'text', label: 'Заголовок над товарами', admin: { description: 'Необовʼязково, напр. «Оберіть свій Start Box».' } },
+    { name: 'heading', type: 'text', label: 'Заголовок над товарами', admin: { description: `Необовʼязково, напр. «Оберіть свій Start Box». ${ACCENT_HINT}` } },
     { name: 'text', type: 'textarea', label: 'Текст під заголовком' },
     {
       name: 'filters',

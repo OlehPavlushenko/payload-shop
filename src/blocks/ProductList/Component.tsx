@@ -19,6 +19,7 @@ import type { Media as MediaDoc, ProductListBlock as Props } from '@/payload-typ
 import { categoryHref, SectionHeading } from '../shared/SectionHeading'
 import { SliderSection } from '../shared/SliderSection'
 import { ReviewTile, VideoTile } from './BentoTiles'
+import { Accent } from '@/components/Accent'
 
 const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 45vw'
 
@@ -75,7 +76,7 @@ export const ProductListBlock: React.FC<Props> = async (props) => {
             <span className="relative block p-6 text-white md:p-8">
               {heading && (
                 <span className="block font-heading text-[28px] leading-[1.1] font-bold tracking-[-0.025em] md:text-[32px]">
-                  {heading}
+                  <Accent text={heading} />
                 </span>
               )}
               {text && <span className="mt-3 block max-w-md text-white/85">{text}</span>}

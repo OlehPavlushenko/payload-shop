@@ -13,6 +13,7 @@ import { ProductCard, type ProductCardData } from '@/components/ProductCard'
 import { PriceTag } from '@/components/product/PriceTag'
 import { cardSelect, trimCard } from '@/components/SearchPanel/query'
 import type { Media } from '@/payload-types'
+import { plainText } from '@/components/Accent'
 
 type Props = { heading?: string | null; products?: (number | { id: number })[] | null }
 
@@ -39,8 +40,8 @@ export async function ArticleProductsBlock({ heading, products }: Props) {
     const p = list[0]
     const img = p.gallery?.[0]?.image as Media | undefined
     return (
-      <aside aria-label={heading || 'Товар зі статті'} className={`${RESET} rounded-[calc(var(--radius)*1.4)] border bg-card p-4 sm:p-5`}>
-        {heading && <p className="mb-3 text-sm font-semibold tracking-[0.06em] text-muted-foreground uppercase">{heading}</p>}
+      <aside aria-label={plainText(heading) || 'Товар зі статті'} className={`${RESET} rounded-[calc(var(--radius)*1.4)] border bg-card p-4 sm:p-5`}>
+        {heading && <p className="mb-3 text-sm font-semibold tracking-[0.06em] text-muted-foreground uppercase">{plainText(heading)}</p>}
         <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[112px_minmax(0,1fr)_auto]">
           <Link className="relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted" href={`/products/${p.slug}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -61,8 +62,8 @@ export async function ArticleProductsBlock({ heading, products }: Props) {
   }
 
   return (
-    <aside aria-label={heading || 'Товари зі статті'} className={RESET}>
-      {heading && <p className="mb-3 text-sm font-semibold tracking-[0.06em] text-muted-foreground uppercase">{heading}</p>}
+    <aside aria-label={plainText(heading) || 'Товари зі статті'} className={RESET}>
+      {heading && <p className="mb-3 text-sm font-semibold tracking-[0.06em] text-muted-foreground uppercase">{plainText(heading)}</p>}
       {/* Two side by side; three or four: a sideways row on phones (native scroll), a grid from 640px */}
       <ul className={list.length === 2 ? 'grid grid-cols-2 gap-4' : 'flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible'}>
         {list.map((p) => (

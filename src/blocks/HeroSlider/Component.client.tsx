@@ -27,6 +27,7 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utilities/cn'
 import { useMediaQuery } from '@/utilities/useBrowser'
+import { Accent, plainText } from '@/components/Accent'
 
 export type Slide = {
   id: string
@@ -40,7 +41,7 @@ export type Slide = {
 }
 
 function SlidePicture({ slide, first }: { slide: Slide; first: boolean }) {
-  const common = { alt: slide.image.alt || slide.heading, fill: true as const }
+  const common = { alt: slide.image.alt || plainText(slide.heading), fill: true as const }
   const {
     props: { srcSet: desktop },
   } = getImageProps({ ...common, src: slide.image.url, sizes: '(min-width: 1376px) 1312px, 100vw' })
@@ -277,7 +278,7 @@ export function HeroSliderClient({
                         {slide.eyebrow}
                       </p>
                     )}
-                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading lg:text-[clamp(2.75rem,1.2rem+2.2vw,4rem)]">{slide.heading}</h2>
+                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading lg:text-[clamp(2.75rem,1.2rem+2.2vw,4rem)]"><Accent text={slide.heading} /></h2>
                     {slide.text && (
                       <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-lg">{slide.text}</p>
                     )}
@@ -315,7 +316,7 @@ export function HeroSliderClient({
                         {slide.eyebrow}
                       </p>
                     )}
-                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading lg:text-[clamp(2.5rem,1.3rem+1.6vw,3.25rem)]">{slide.heading}</h2>
+                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading lg:text-[clamp(2.5rem,1.3rem+1.6vw,3.25rem)]"><Accent text={slide.heading} /></h2>
                     {slide.text && (
                       <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-base">
                         {slide.text}

@@ -14,6 +14,7 @@ import { cn } from '@/utilities/cn'
 import { BackgroundVideo } from '../shared/BackgroundVideo'
 import { Paragraphs } from '../shared/Paragraphs'
 import { Eyebrow } from '../shared/SectionIntro'
+import { Accent } from '@/components/Accent'
 
 // Large phones / small tablets (sm, one column) get a wide photo with page margins instead of a screen-tall square
 const ratios: Record<string, string> = {
@@ -62,7 +63,7 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
         )}
         <div className="grid max-w-[520px] justify-items-start gap-4">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          {heading && <h2 className="sec-title text-heading">{heading}</h2>}
+          {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
           <Paragraphs className="space-y-4 text-base leading-6 text-foreground" text={text} />
           {buttonLabel && buttonUrl && (
             <Button asChild className="bg-transparent" variant="outline">

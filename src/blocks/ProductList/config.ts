@@ -4,6 +4,7 @@
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const ProductList: Block = {
   slug: 'productList',
@@ -19,7 +20,7 @@ export const ProductList: Block = {
     {
       type: 'row',
       fields: [
-        { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '50%' } },
+        { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '50%', description: ACCENT_HINT } },
         { name: 'linkLabel', type: 'text', label: 'Текст посилання', admin: { width: '50%' } },
       ],
     },

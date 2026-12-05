@@ -11,6 +11,7 @@ import React from 'react'
 import { Breadcrumbs, type Crumb } from '@/blocks/shared/Breadcrumbs'
 import { Paragraphs } from '@/blocks/shared/Paragraphs'
 import { cn } from '@/utilities/cn'
+import { Accent } from '@/components/Accent'
 
 type Props = {
   heading: string
@@ -31,7 +32,7 @@ export function CatalogHeader({ heading, crumbs, text, chips, compact }: Props) 
     <header className="bg-secondary">
       <div className="container grid gap-1.5 pt-5 pb-6 md:gap-2 md:pt-8 md:pb-9">
         <Breadcrumbs items={[...crumbs, { label: heading }]} />
-        <h1 className="sec-title md:mt-1">{heading}</h1>
+        <h1 className="sec-title md:mt-1"><Accent text={heading} /></h1>
         {text && (
           <Paragraphs
             className="line-clamp-2 max-w-[720px] text-[15px] leading-6 text-muted-foreground"

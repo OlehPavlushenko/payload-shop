@@ -12,6 +12,7 @@ import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/com
 import { cn } from '@/utilities/cn'
 
 import { SectionHeading } from './SectionHeading'
+import { plainText } from '@/components/Accent'
 
 type Props = {
   eyebrow?: string | null
@@ -76,7 +77,7 @@ export function SliderSection({
     'flex size-10 items-center justify-center rounded-full border border-border bg-card text-heading transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-40'
 
   return (
-    <Carousel aria-label={label} opts={{ align: 'start', slidesToScroll: 'auto' }} setApi={setApi}>
+    <Carousel aria-label={plainText(label)} opts={{ align: 'start', slidesToScroll: 'auto' }} setApi={setApi}>
       <SectionHeading
         aside={
           <div className="hidden shrink-0 gap-2 md:flex">

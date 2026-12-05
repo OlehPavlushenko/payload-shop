@@ -12,6 +12,7 @@ import { cn } from '@/utilities/cn'
 
 import { BlockIcon } from '../shared/icons'
 import { Eyebrow } from '../shared/SectionIntro'
+import { Accent } from '@/components/Accent'
 
 export const ImageFeaturesBlock: React.FC<Props> = (props) => {
   const { eyebrow, heading, text, image, imagePosition, features, buttonLabel, buttonUrl } = props
@@ -26,7 +27,7 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
           {eyebrow && (
             <Eyebrow className="mb-3">{eyebrow}</Eyebrow>
           )}
-          {heading && <h2 className="sec-title text-heading">{heading}</h2>}
+          {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
           {text && <p className="mt-4 text-foreground">{text}</p>}
 
           {!!features?.length && (

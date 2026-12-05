@@ -2,13 +2,14 @@
 // their labels, where the divider starts, an optional heading and caption. Used in Pages, category layouts and the
 // product page's extra blocks. Admin labels in Ukrainian; rendered by ./Component.tsx (+ ./Slider.tsx).
 import type { Block } from 'payload'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const BeforeAfter: Block = {
   slug: 'beforeAfter',
   interfaceName: 'BeforeAfterBlock',
   labels: { singular: 'До / після', plural: 'До / після' },
   fields: [
-    { name: 'heading', type: 'text', label: 'Заголовок (необовʼязково)' },
+    { name: 'heading', type: 'text', label: 'Заголовок (необовʼязково)', admin: { description: ACCENT_HINT } },
     {
       type: 'row',
       fields: [

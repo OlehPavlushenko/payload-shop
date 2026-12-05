@@ -1,4 +1,4 @@
-// Root storefront layout: html shell (lang uk), fonts (Inter, Archivo via next/font), theme init, providers (and the
+// Root storefront layout: html shell (lang uk), fonts (Inter, Archivo, the accent Cormorant Garamond via next/font), theme init, providers (and the
 // shop settings from the CheckoutSettings global: free-delivery threshold; the promo badges of automatic discounts,
 // lib/discounts/promoBadges.server), admin bar, header, footer
 // and the overlays (promo popup, spin wheel, cookie banner: components/Promo). Default metadata: lib/seo; the tab
@@ -23,7 +23,7 @@ import { freeShippingKop } from '@/lib/shipping'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { defaultOgImage, ogBase, siteName, siteUrl } from '@/lib/seo'
 import { InitTheme } from '@/providers/Theme/InitTheme'
-import { Archivo, Inter } from 'next/font/google'
+import { Archivo, Cormorant_Garamond, Inter } from 'next/font/google'
 import React from 'react'
 import './globals.css'
 import { bonusSettingsOf } from '@/lib/bonuses'
@@ -39,6 +39,14 @@ const heading = Archivo({
   display: 'swap',
   fallback: ['Arial', 'Helvetica', 'sans-serif'],
   adjustFontFallback: false,
+})
+// The accent word of a heading («Фаворити *клієнтів*», components/Accent): Cormorant Garamond italic 600 — one face
+const accent = Cormorant_Garamond({
+  subsets: ['latin', 'cyrillic'],
+  weight: '600',
+  style: 'italic',
+  variable: '--font-accent-family',
+  display: 'swap',
 })
 
 // The site's base for every relative URL in metadata (canonical, Open Graph), «Сторінка | Магазин» titles, the
@@ -73,7 +81,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const promoBadges = await getPromoBadges()
   return (
     <html
-      className={[sans.variable, heading.variable].join(' ')}
+      className={[sans.variable, heading.variable, accent.variable].join(' ')}
       lang="uk"
       suppressHydrationWarning
     >

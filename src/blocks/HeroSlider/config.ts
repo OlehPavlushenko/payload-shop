@@ -1,6 +1,7 @@
 // Hero slider block config: slides with desktop/phone images, eyebrow, heading, text and a button; autoplay
 // interval. Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
+import { ACCENT_HINT } from '../shared/accentHint'
 
 export const HeroSlider: Block = {
   slug: 'heroSlider',
@@ -37,7 +38,7 @@ export const HeroSlider: Block = {
           ],
         },
         { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
-        { name: 'heading', type: 'text', label: 'Заголовок', required: true },
+        { name: 'heading', type: 'text', label: 'Заголовок', required: true, admin: { description: ACCENT_HINT } },
         { name: 'text', type: 'textarea', label: 'Текст' },
         {
           type: 'row',
