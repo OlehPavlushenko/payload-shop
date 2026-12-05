@@ -43,7 +43,9 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
             )}
           >
             {vid?.url ? (
-              <BackgroundVideo poster={img?.url ?? undefined} src={vid.url}>
+              // The brand's videos carry a coloured strip with the logo along the top (~5% of the frame):
+              // zoomed a little from the bottom edge, the strip falls outside the rounded box
+              <BackgroundVideo className="origin-bottom scale-[1.08]" poster={img?.url ?? undefined} src={vid.url}>
                 {img && (
                   <Media fill imgClassName="object-cover" resource={img} size={`(min-width: 768px) ${col.sizes}, 100vw`} />
                 )}

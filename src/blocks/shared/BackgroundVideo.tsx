@@ -1,13 +1,24 @@
 // Muted looping background video over its poster image (the theme's ly-background-video): the photo shows
 // first; the video loads and plays only when the visitor doesn't ask for reduced motion and Data Saver is
-// off, and fades in with its first frame. Client component; the poster comes from the server as children.
+// off, and fades in with its first frame. `className` adds to the video (ImageText trims the brand strip baked into
+// the top of the imported videos). Client component; the poster comes from the server as children.
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/utilities/cn'
 
-export function BackgroundVideo({ src, poster, children }: { src: string; poster?: string; children?: React.ReactNode }) {
+export function BackgroundVideo({
+  src,
+  poster,
+  className,
+  children,
+}: {
+  src: string
+  poster?: string
+  className?: string
+  children?: React.ReactNode
+}) {
   const ref = useRef<HTMLVideoElement>(null)
   const [play, setPlay] = useState(false)
   const [ready, setReady] = useState(false)
@@ -37,6 +48,7 @@ export function BackgroundVideo({ src, poster, children }: { src: string; poster
           className={cn(
             'absolute inset-0 size-full object-cover transition-opacity duration-500',
             ready ? 'opacity-100' : 'opacity-0',
+            className,
           )}
           loop
           muted

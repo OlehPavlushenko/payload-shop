@@ -380,6 +380,10 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
       for (const b of layout)
         if (b.blockType === 'reviewsWall')
           Object.assign(b, { source: 'shopWall', limit: 16, text: 'Справжні відгуки покупців — з фото та позначкою перевіреної покупки.' })
+    // «Питання та відповіді»: the questions are the page itself — no card under the header band and no second
+    // heading repeating the page's h1 (the text and the consultant card stay)
+    if (t.slug === 'faqs')
+      for (const b of layout) if (b.blockType === 'faq') Object.assign(b, { background: 'none', eyebrow: null, heading: null })
     const header = layout.find((b) => b.blockType === 'pageHeader') as Extract<PageBlock, { blockType: 'pageHeader' }> | undefined
     await payload.delete({ collection: 'pages', where: { slug: { equals: t.slug } }, context })
     await payload.create({

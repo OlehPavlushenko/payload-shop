@@ -72,6 +72,10 @@
   }
   /* A section on a rounded card inside the page margins (the block's «Бежева картка»): the block's own .container
      then pads the card's content */
+  /* A card right under a flush band (the page header): the section gap above it, not glued to the band */
+  .sec--flush + .sec--card {
+    margin-top: var(--section-gap);
+  }
   .sec--card {
     width: calc(100% - 2 * clamp(1rem, 4vw, 3rem));
     max-width: calc(1440px - 2 * clamp(1rem, 4vw, 3rem));
