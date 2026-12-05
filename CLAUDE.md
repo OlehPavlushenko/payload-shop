@@ -185,6 +185,9 @@ Read this first; it is the hand-off.
   use `can(user, job)` / `allow(job)` / `allowField(job)` for any new collection, global, endpoint or admin view
   (views that read with overrideAccess must check the role themselves and render components/admin/NoAccess).
   New menu links in ShopNavClient get a `job`. The old adminOnly / isAdmin / checkRole(['admin']) mean «owner only».
+- «Обране» in the account (2026-12-05): users.wishlist (json, hidden, closed to direct updates) via GET/PUT /next/wishlist;
+  components/Wishlist/WishlistSync (in providers) merges an anonymous list on login, then the account copy wins
+  (bh-wishlist-owner marks a synced browser list); every change is PUT (debounced); /logout clears the browser copy.
 - Data retention (2026-12-04): lib/retention.server, run nightly by the Payload job pruneOldData (payload.config
   jobs, autoRun in the Next process; JOBS_OFF=1 off — the smoke server sets it) and by `pnpm prune`. New
   collections that grow with traffic get a rule there. Admin lists use components/admin/Pager.

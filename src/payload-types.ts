@@ -2068,6 +2068,15 @@ export interface FormBlock {
 export interface User {
   id: number;
   name?: string | null;
+  wishlist?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * Власник — усе, зокрема акаунти й налаштування оплати. Менеджер — замовлення, покупці, чати, відгуки. Контент-менеджер — товари, сторінки, блог, маркетинг (без даних покупців).
    */
@@ -4373,6 +4382,7 @@ export interface SharedContentSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  wishlist?: T;
   roles?: T;
   orders?: T;
   cart?: T;

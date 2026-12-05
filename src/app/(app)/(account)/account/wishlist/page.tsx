@@ -11,7 +11,7 @@ export default function AccountWishlistPage() {
     <>
       <div className="flex flex-col gap-1">
         <h2 className="font-heading text-2xl font-bold text-heading">Обране</h2>
-        <p className="text-sm text-muted-foreground">Товари, які ви зберегли сердечком. Список зберігається на цьому пристрої.</p>
+        <p className="text-sm text-muted-foreground">Товари, які ви зберегли сердечком. Список зберігається у вашому кабінеті — він з вами на будь-якому пристрої.</p>
       </div>
       <WishlistList />
     </>

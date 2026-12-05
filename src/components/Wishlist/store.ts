@@ -1,22 +1,19 @@
 // Wishlist storage in the browser (localStorage `bh-wishlist`, per device), like the theme's saved-list:
 // items { id, slug, title?, image? }, newest first, at most 100. Changes are announced with a
 // `wishlist:change` window event and picked up from other tabs (storage event); when storage is blocked
-// the list lives for this page only. `useWishlist()` is a React hook over it (useSyncExternalStore).
+// the list lives for this page only. `useWishlist()` is a React hook over it (useSyncExternalStore). For a
+// logged-in buyer ./WishlistSync keeps it in step with the account copy (replaceWishlist). Types: lib/wishlist.
 'use client'
 
 import { useSyncExternalStore } from 'react'
 
-export type WishlistItem = {
-  id: number | string
-  slug: string
-  title?: string
-  /** A small image URL, for the toast. */
-  image?: string | null
-}
+import { WISHLIST_MAX as MAX, type WishlistItem } from '@/lib/wishlist'
+
+export type { WishlistItem }
 
 const KEY = 'bh-wishlist'
-const EVENT = 'wishlist:change'
-const MAX = 100
+export const WISHLIST_EVENT = 'wishlist:change'
+const EVENT = WISHLIST_EVENT
 const EMPTY: WishlistItem[] = []
 
 let memory: WishlistItem[] | null = null
@@ -65,6 +62,11 @@ export function toggleWishlist(item: WishlistItem): boolean {
   }
   save([item, ...items].slice(0, MAX))
   return true
+}
+
+/** Puts a whole list in place (the account copy after login). */
+export function replaceWishlist(items: WishlistItem[]) {
+  save(items.slice(0, MAX))
 }
 
 export function removeFromWishlist(id: number | string) {

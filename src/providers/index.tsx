@@ -1,4 +1,6 @@
-// Storefront providers: theme, auth, cart/checkout (ecommerce plugin, UAH from src/lib/currency), toasts.
+// Storefront providers: theme, auth (+ «Обране» kept in the account, Wishlist/WishlistSync), cart/checkout (ecommerce
+// plugin, UAH from src/lib/currency), toasts.
+import { WishlistSync } from '@/components/Wishlist/WishlistSync'
 import { AuthProvider } from '@/providers/Auth'
 import { currenciesConfig } from '@/lib/currency'
 import { EcommerceProvider } from '@payloadcms/plugin-ecommerce/client/react'
@@ -14,6 +16,7 @@ export const Providers: React.FC<{
   return (
     <ThemeProvider>
       <AuthProvider>
+        <WishlistSync />
         <HeaderThemeProvider>
           <SonnerProvider />
           <EcommerceProvider

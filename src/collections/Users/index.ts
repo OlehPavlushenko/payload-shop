@@ -65,6 +65,15 @@ export const Users: CollectionConfig = {
       type: 'text',
       label: 'Ім’я',
     },
+    // The buyer's «Обране» kept with the account, so it survives cleared browser storage and other devices:
+    // [{ id, slug, title?, image? }], newest first, at most 100. Written only by /next/wishlist (overrideAccess).
+    {
+      name: 'wishlist',
+      type: 'json',
+      label: 'Обране',
+      access: { update: () => false },
+      admin: { hidden: true },
+    },
     {
       name: 'roles',
       type: 'select',
