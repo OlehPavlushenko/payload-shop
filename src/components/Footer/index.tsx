@@ -165,8 +165,10 @@ export async function Footer() {
         </HideOnCheckout>
 
         <div className="border-t">
-          {/* The bottom padding leaves room for the floating corner buttons (gift, contact) at the page end */}
-          <div className="container flex flex-col items-start gap-x-6 gap-y-1 pt-5 pb-24 text-xs text-muted-foreground md:flex-row md:flex-wrap md:items-center [&>a]:py-2 [&>a]:whitespace-nowrap [&>button]:py-2 [&>button]:whitespace-nowrap">
+          {/* Room under it for the floating corner buttons (gift, contact) at the page end — only where they would cover
+              it: below 1536 px the content reaches the corners; wider, only while the gift is the wide «Ваш код» pill
+              (globals.css .footer-bottom) */}
+          <div className="footer-bottom container flex flex-col items-start gap-x-6 gap-y-1 pt-5 pb-24 text-xs text-muted-foreground md:flex-row md:flex-wrap md:items-center [&>a]:py-2 [&>a]:whitespace-nowrap [&>button]:py-2 [&>button]:whitespace-nowrap">
             <p className="py-2 whitespace-nowrap">
               © {year} {COMPANY_NAME || siteName}
             </p>

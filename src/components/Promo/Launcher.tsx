@@ -69,7 +69,7 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
         className={cn(
           'pointer-events-auto relative flex items-center gap-2 text-white shadow-[0_10px_26px_-8px_rgb(188_71_73/0.65)] transition-[padding,filter] hover:brightness-110',
           prize
-            ? 'h-12 rounded-full bg-[#1c2a1d] pr-4 pl-3.5 text-sm font-semibold ring-2 ring-[#e2b33d]/70 lg:h-14'
+            ? 'promo-pill h-12 rounded-full bg-[#1c2a1d] pr-4 pl-3.5 text-sm font-semibold ring-2 ring-[#e2b33d]/70 lg:h-14'
             : 'size-12 justify-center rounded-full bg-gradient-to-br from-[#e07a3a] to-[#bc4749] lg:size-14',
         )}
         onClick={onOpen}
