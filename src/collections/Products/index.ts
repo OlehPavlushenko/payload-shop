@@ -144,7 +144,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
   },
   admin: {
     ...defaultCollection?.admin,
-    defaultColumns: ['title', 'priceInUAH', 'inventory', 'categories', '_status'],
+    defaultColumns: ['gallery', 'title', 'priceInUAH', 'inventory', 'categories', '_status'],
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({
@@ -215,6 +215,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                 initCollapsed: true,
                 description: 'Перше фото — головне. Перетягніть рядки, щоб змінити порядок.',
                 components: {
+                  // The list column: the main photo as a thumbnail
+                  Cell: '@/components/admin/GalleryCell#GalleryCell',
                   RowLabel: '@/components/admin/GalleryRowLabel#GalleryRowLabel',
                   // The description + «Завантажити кілька» (many photos / videos at once → new rows)
                   Description: '@/components/admin/GalleryBulkUpload#GalleryBulkUpload',

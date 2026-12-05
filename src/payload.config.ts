@@ -40,6 +40,7 @@ import { Reviews } from '@/collections/Reviews'
 import { SharedContent } from '@/collections/SharedContent'
 import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
+import { tidyColumns } from './plugins/tidyColumns'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { ProductWatches } from '@/collections/ProductWatches'
 import { ChatThreads } from '@/collections/ChatThreads'
@@ -188,7 +189,11 @@ export default buildConfig({
       uk: {
         general: {
           searchBy: 'Пошук: {{label}}',
-          noLabel: '<{{label}}: порожньо>',
+          // An empty cell in admin tables: a quiet dash (Payload's «<Без Розділ>» read like an error)
+          noLabel: '—',
+          // The list header's «Все Товари» / «Сміття» (the trash of deleted products)
+          all: 'Усі',
+          trash: 'Видалені',
           createNewLabel: 'Створити: {{label}}',
           payloadSettings: 'Мова й тема',
         },
@@ -205,7 +210,7 @@ export default buildConfig({
       },
     },
   },
-  plugins: [...plugins, adminLayout],
+  plugins: [...plugins, adminLayout, tidyColumns],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

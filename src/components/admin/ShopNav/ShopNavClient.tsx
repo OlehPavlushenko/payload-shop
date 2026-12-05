@@ -160,6 +160,8 @@ const OWN_CRUMBS: Record<string, { label: string; url?: string }[]> = {
   '/admin/settings': [{ label: 'Налаштування' }],
   '/admin/help': [{ label: 'Довідка' }],
   '/admin/catalog': [{ label: 'Товари', url: `${C}/products` }, { label: 'Категорії й бренди' }],
+  // The plain table of the same page (Payload's list sets no crumbs)
+  [`${C}/categories`]: [{ label: 'Товари', url: `${C}/products` }, { label: 'Категорії й бренди', url: '/admin/catalog' }, { label: 'Таблицею' }],
 }
 
 // Payload's crumb for a collection list that has the shop's own page instead (a category's form → the tree)

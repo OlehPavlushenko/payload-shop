@@ -224,6 +224,11 @@ Read this first; it is the hand-off.
   stock photos where a block's «Ілюстрація замість фото» (blocks/shared/infoVisual) is set; theme:import sets them on
   «Доставка й оплата» and «Контакти». The gift card form groups are numbered steps.
 
+- Admin tables (2026-12-05): plugins/tidyColumns (last plugin) keeps «Колонки» to table-worthy fields (no ui / hidden /
+  conditional / nested / rich text / arrays without a Cell); an empty cell is «—» (i18n noLabel). Products have a
+  photo column (components/admin/GalleryCell), single relationships can use components/admin/RelationCell (Payload's
+  cell showed populated values as empty). The categories table has crumbs and «Деревом | Таблицею» (CategoryViewSwitch).
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get

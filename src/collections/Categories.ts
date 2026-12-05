@@ -61,6 +61,9 @@ export const Categories: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Контент',
+    defaultColumns: ['title', 'kind', 'parent', 'slug'],
+    // The table is the second view of «Категорії й бренди»: a switch back to the tree above it
+    components: { beforeList: ['@/components/admin/CategoryViewSwitch#CategoryViewSwitch'] },
   },
   // The header menu takes its dropdowns from the tree, and its pictures are cached with the Header global's tag
   hooks: {
@@ -126,6 +129,7 @@ export const Categories: CollectionConfig = {
       admin: {
         position: 'sidebar',
         condition: (data) => (data?.kind ?? 'category') === 'category',
+        components: { Cell: '@/components/admin/RelationCell#RelationCell' },
         description: 'Напр. «Фітокомплекси» → «Здоров’я»: від нього хлібні крихти й чипи на сторінці. Порядок — перетягуванням у «Категорії й бренди».',
       },
     },

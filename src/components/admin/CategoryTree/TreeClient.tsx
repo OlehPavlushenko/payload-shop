@@ -258,7 +258,7 @@ export function TreeClient({
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <input aria-label="Пошук" onChange={(e) => setQ(e.target.value)} placeholder="Назва чи адреса" type="search" value={q} />
+          <input aria-label="Знайти в дереві" onChange={(e) => setQ(e.target.value)} placeholder="Знайти категорію чи бренд" title="Фільтрує список нижче за назвою або адресою (slug)" type="search" value={q} />
         </div>
       </div>
 
