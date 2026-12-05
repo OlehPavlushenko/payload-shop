@@ -135,8 +135,9 @@ export function SummaryColumn({ cart, pricing, money, total, free, rows, form, t
           <Button
             aria-disabled={!terms || undefined}
             className={cn(
-              'h-13 w-full text-base font-semibold tabular-nums transition-opacity',
-              !terms && !sending && 'opacity-45 hover:bg-primary',
+              // The shop's red call to action (the user's choice), as before the calmer pass
+              'h-14 w-full rounded-[var(--radius)] bg-sale text-sm font-bold tracking-[0.06em] text-white uppercase tabular-nums shadow-[0_10px_24px_rgb(188_71_73/0.28)] transition-[opacity,background-color,box-shadow] hover:bg-sale/90',
+              !terms && !sending && 'opacity-45 shadow-none hover:bg-sale',
             )}
             size="lg"
             disabled={!!sending}
