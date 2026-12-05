@@ -5360,14 +5360,46 @@ export interface Promo {
  */
 export interface CheckoutSetting {
   id: number;
-  /**
-   * Порожньо — не показувати.
-   */
-  notice?: string | null;
+  carriers?: ('np' | 'ukrposhta' | 'meest' | 'delivery')[] | null;
+  payments?: ('card' | 'cod' | 'bank')[] | null;
   /**
    * Відділення й поштомат; кур’єр завжди платний. 0 — без безкоштовної доставки. Діє в кошику, на сторінці товару, в оформленні й нових замовленнях. Написи «Безкоштовна доставка від …» у верхньому рядку й бігучому рядку — це текст у «Шапка».
    */
   freeShippingFrom?: number | null;
+  quickCities?: string | null;
+  /**
+   * Дата доставки на сторінці товару й у кошику: замовлення до цієї години в робочий день їде того ж дня.
+   */
+  delivery?: {
+    cutoff?: string | null;
+    transitDays?: number | null;
+    workDays?: ('1' | '2' | '3' | '4' | '5' | '6' | '0')[] | null;
+    /**
+     * По одній на рядок: 2026-12-25
+     */
+    holidays?: string | null;
+  };
+  /**
+   * Відправник — акаунт ключа API (ім’я й телефон змінюються в кабінеті НП). Тут — відділення, з якого везете посилки.
+   */
+  novaPoshta?: {
+    city?: string | null;
+    point?: string | null;
+    cityRef?: string | null;
+    pointRef?: string | null;
+    weight?: number | null;
+  };
+  bank?: {
+    receiver?: string | null;
+    iban?: string | null;
+    code?: string | null;
+    note?: string | null;
+  };
+  /**
+   * Порожньо — не показувати.
+   */
+  notice?: string | null;
+  termsLink?: string | null;
   /**
    * Знижка за кількість одного товару. Товар може мати свої сходинки або вимкнути їх.
    */
@@ -5388,27 +5420,6 @@ export interface CheckoutSetting {
      */
     popular?: number | null;
   };
-  termsLink?: string | null;
-  /**
-   * Дата доставки на сторінці товару й у кошику: замовлення до цієї години в робочий день їде того ж дня.
-   */
-  delivery?: {
-    cutoff?: string | null;
-    transitDays?: number | null;
-    workDays?: ('1' | '2' | '3' | '4' | '5' | '6' | '0')[] | null;
-    /**
-     * По одній на рядок: 2026-12-25
-     */
-    holidays?: string | null;
-  };
-  /**
-   * Бейдж «від N ₴/міс» і калькулятор на сторінці товару. Поки інформаційно; підключення банку — окремо.
-   */
-  installments?: {
-    enabled?: boolean | null;
-    maxMonths?: number | null;
-    minSum?: number | null;
-  };
   /**
    * 1 бонус = 1 ₴. Нараховуються зареєстрованим покупцям, стають доступними, коли замовлення «Отримане». Скасування повертає списані й скасовує нараховані.
    */
@@ -5426,6 +5437,14 @@ export interface CheckoutSetting {
     min?: number | null;
     max?: number | null;
     months?: number | null;
+  };
+  /**
+   * Бейдж «від N ₴/міс» і калькулятор на сторінці товару. Поки інформаційно; підключення банку — окремо.
+   */
+  installments?: {
+    enabled?: boolean | null;
+    maxMonths?: number | null;
+    minSum?: number | null;
   };
   variantDisplay?: {
     swatch?: ('colour' | 'photo') | null;
@@ -5445,18 +5464,19 @@ export interface CheckoutSetting {
    * 0 — лише товари з позначкою «Новинка». Після імпорту всі товари «нові» — тоді краще 0.
    */
   newDays?: number | null;
-  quickCities?: string | null;
-  carriers?: ('np' | 'ukrposhta' | 'meest' | 'delivery')[] | null;
-  payments?: ('card' | 'cod' | 'bank')[] | null;
-  /**
-   * Відправник — акаунт ключа API (ім’я й телефон змінюються в кабінеті НП). Тут — відділення, з якого везете посилки.
-   */
-  novaPoshta?: {
-    city?: string | null;
-    point?: string | null;
-    cityRef?: string | null;
-    pointRef?: string | null;
-    weight?: number | null;
+  recommendations?: {
+    /**
+     * Товари для каруселі в кошику, у цьому порядку. Порожньо — хіти продажу. Те, що вже в кошику, і розпродане не показується.
+     */
+    cartUpsell?: (number | Product)[] | null;
+    /**
+     * 2–3 недорогі товари одним кліком: що купують разом із товарами кошика, далі карусель кошика й хіти.
+     */
+    checkoutAddons?: boolean | null;
+    /**
+     * 0 — будь-якої ціни.
+     */
+    addonMaxPrice?: number | null;
   };
   /**
    * Менеджер дізнається одразу: ім’я, телефон, товари, сума й посилання для клієнта.
@@ -5478,6 +5498,7 @@ export interface CheckoutSetting {
     callback?: boolean | null;
     cardDeclined?: boolean | null;
     newOrder?: boolean | null;
+    lowStock?: boolean | null;
   };
   /**
    * ПРРО Checkbox: ключ ліцензії каси й PIN касира вписує розробник у налаштуваннях сервера (раз, під час підключення). Для тесту — тестова каса з кабінету Checkbox.
@@ -5488,26 +5509,6 @@ export interface CheckoutSetting {
      * Вимкніть, якщо чеки за накладений платіж видаєте самі — тоді кнопка «Видати чек» у замовленні.
      */
     codByCarrier?: boolean | null;
-  };
-  bank?: {
-    receiver?: string | null;
-    iban?: string | null;
-    code?: string | null;
-    note?: string | null;
-  };
-  recommendations?: {
-    /**
-     * Товари для каруселі в кошику, у цьому порядку. Порожньо — хіти продажу. Те, що вже в кошику, і розпродане не показується.
-     */
-    cartUpsell?: (number | Product)[] | null;
-    /**
-     * 2–3 недорогі товари одним кліком: що купують разом із товарами кошика, далі карусель кошика й хіти.
-     */
-    checkoutAddons?: boolean | null;
-    /**
-     * 0 — будь-якої ціни.
-     */
-    addonMaxPrice?: number | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -5954,8 +5955,37 @@ export interface PromoSelect<T extends boolean = true> {
  * via the `definition` "checkout-settings_select".
  */
 export interface CheckoutSettingsSelect<T extends boolean = true> {
-  notice?: T;
+  carriers?: T;
+  payments?: T;
   freeShippingFrom?: T;
+  quickCities?: T;
+  delivery?:
+    | T
+    | {
+        cutoff?: T;
+        transitDays?: T;
+        workDays?: T;
+        holidays?: T;
+      };
+  novaPoshta?:
+    | T
+    | {
+        city?: T;
+        point?: T;
+        cityRef?: T;
+        pointRef?: T;
+        weight?: T;
+      };
+  bank?:
+    | T
+    | {
+        receiver?: T;
+        iban?: T;
+        code?: T;
+        note?: T;
+      };
+  notice?: T;
+  termsLink?: T;
   volumeDefault?:
     | T
     | {
@@ -5968,22 +5998,6 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
               id?: T;
             };
         popular?: T;
-      };
-  termsLink?: T;
-  delivery?:
-    | T
-    | {
-        cutoff?: T;
-        transitDays?: T;
-        workDays?: T;
-        holidays?: T;
-      };
-  installments?:
-    | T
-    | {
-        enabled?: T;
-        maxMonths?: T;
-        minSum?: T;
       };
   bonuses?:
     | T
@@ -6001,6 +6015,13 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         max?: T;
         months?: T;
       };
+  installments?:
+    | T
+    | {
+        enabled?: T;
+        maxMonths?: T;
+        minSum?: T;
+      };
   variantDisplay?:
     | T
     | {
@@ -6015,17 +6036,12 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
             };
       };
   newDays?: T;
-  quickCities?: T;
-  carriers?: T;
-  payments?: T;
-  novaPoshta?:
+  recommendations?:
     | T
     | {
-        city?: T;
-        point?: T;
-        cityRef?: T;
-        pointRef?: T;
-        weight?: T;
+        cartUpsell?: T;
+        checkoutAddons?: T;
+        addonMaxPrice?: T;
       };
   notify?:
     | T
@@ -6035,27 +6051,13 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         callback?: T;
         cardDeclined?: T;
         newOrder?: T;
+        lowStock?: T;
       };
   fiscal?:
     | T
     | {
         cardAuto?: T;
         codByCarrier?: T;
-      };
-  bank?:
-    | T
-    | {
-        receiver?: T;
-        iban?: T;
-        code?: T;
-        note?: T;
-      };
-  recommendations?:
-    | T
-    | {
-        cartUpsell?: T;
-        checkoutAddons?: T;
-        addonMaxPrice?: T;
       };
   updatedAt?: T;
   createdAt?: T;

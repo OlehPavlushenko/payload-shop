@@ -45,6 +45,7 @@ import { StatsPanel as StatsPanel_451cb1440e8a48f3d9afb3cc967dd640 } from '@/com
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MediaAltLabel as MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46 } from '@/components/admin/MediaAltLabel'
+import { MyTelegram as MyTelegram_87cb3c362681a08cf4f7e1e1af280292 } from '@/components/admin/NotifySettings'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Page as Page_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -59,8 +60,8 @@ import { ImportPreview as ImportPreview_cdf7e044479f899a31f804427d568b36 } from 
 import { ImportSaveButton as ImportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { VariantOptionsSelector as VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
 import { NewsletterStatus as NewsletterStatus_c8d6edd260148b51b62872c7a26be006 } from '@/components/admin/NewsletterStatus'
-import { VariantTypeSelect as VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b } from '@/components/admin/VariantTypeSelect'
 import { SenderPicker as SenderPicker_379d7a639e8ded7e977defb983d50ace } from '@/components/admin/SenderPicker'
+import { VariantTypeSelect as VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b } from '@/components/admin/VariantTypeSelect'
 import { NotifySettings as NotifySettings_87cb3c362681a08cf4f7e1e1af280292 } from '@/components/admin/NotifySettings'
 import { FilterGroupLabel as FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72 } from '@/components/admin/FilterGroupLabel'
 import { ShopNav as ShopNav_920dc77f4e0c3d1fa8179198e9044632 } from '@/components/admin/ShopNav'
@@ -126,6 +127,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/MediaAltLabel#MediaAltLabel": MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46,
+  "@/components/admin/NotifySettings#MyTelegram": MyTelegram_87cb3c362681a08cf4f7e1e1af280292,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#Page": Page_cdf7e044479f899a31f804427d568b36,
@@ -140,8 +142,8 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ImportSaveButton": ImportSaveButton_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-ecommerce/rsc#VariantOptionsSelector": VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb,
   "@/components/admin/NewsletterStatus#NewsletterStatus": NewsletterStatus_c8d6edd260148b51b62872c7a26be006,
-  "@/components/admin/VariantTypeSelect#VariantTypeSelect": VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b,
   "@/components/admin/SenderPicker#SenderPicker": SenderPicker_379d7a639e8ded7e977defb983d50ace,
+  "@/components/admin/VariantTypeSelect#VariantTypeSelect": VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b,
   "@/components/admin/NotifySettings#NotifySettings": NotifySettings_87cb3c362681a08cf4f7e1e1af280292,
   "@/components/admin/FilterGroupLabel#FilterGroupLabel": FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72,
   "@/components/admin/ShopNav#ShopNav": ShopNav_920dc77f4e0c3d1fa8179198e9044632,

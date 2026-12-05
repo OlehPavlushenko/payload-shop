@@ -79,6 +79,7 @@ const FEEDS = [
   { file: 'meta.xml', title: 'Facebook та Instagram', text: 'Каталог Meta (Commerce Manager → Каталог → Джерела даних → Запланований фід): магазин в Instagram, динамічна реклама.' },
   { file: 'rozetka.xml', title: 'Rozetka', text: 'YML для кабінету продавця Rozetka (Товари → Імпорт → За посиланням).' },
   { file: 'prom.xml', title: 'Prom.ua', text: 'YML для Prom (Товари та послуги → Імпорт → За посиланням, з регулярним оновленням).' },
+  { file: 'hotline.xml', title: 'Hotline', text: 'Прайс для Hotline.ua (кабінет магазину → Прайс-лист → посилання). Лише товари в наявності.' },
 ]
 
 export async function Settings({ initPageResult, params, searchParams }: AdminViewServerProps) {

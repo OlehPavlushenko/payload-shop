@@ -5,8 +5,8 @@
 import Link from 'next/link'
 import type { Payload } from 'payload'
 import React from 'react'
+import { LOW_STOCK } from '@/lib/stock'
 
-const LOW_STOCK = 5
 const C = '/admin/collections'
 
 const ACTIONS = [

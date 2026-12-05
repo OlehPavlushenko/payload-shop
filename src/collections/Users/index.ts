@@ -121,6 +121,15 @@ export const Users: CollectionConfig = {
       options: ROLE_OPTIONS,
     },
     {
+      // A staff member connects their own Telegram for the shop's alerts (own account only; a UI field, no column)
+      name: 'myTelegram',
+      type: 'ui',
+      admin: {
+        condition: (data, _sibling, { user }) => !!user && data?.id === user.id && isStaff(user),
+        components: { Field: '@/components/admin/NotifySettings#MyTelegram' },
+      },
+    },
+    {
       name: 'orders',
       type: 'join',
       label: 'Замовлення',

@@ -43,14 +43,15 @@ export const tg = async <R = TgResult>(method: string, body: object = {}): Promi
   return (await r.json()) as TgAnswer<R>
 }
 
-export type Chat = { id: number; name: string }
-export type NotifyEvent = 'callback' | 'cardDeclined' | 'newOrder'
+/** A connected chat; user = the staff account that connected it from its profile (none: connected by the owner). */
+export type Chat = { id: number; name: string; user?: number }
+export type NotifyEvent = 'callback' | 'cardDeclined' | 'newOrder' | 'lowStock'
 async function settings(payload: Payload) {
   const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
   const n = s.notify ?? {}
   return {
     chats: (Array.isArray(n.telegram) ? n.telegram : []) as Chat[],
-    events: { callback: n.callback !== false, cardDeclined: n.cardDeclined !== false, newOrder: !!n.newOrder },
+    events: { callback: n.callback !== false, cardDeclined: n.cardDeclined !== false, newOrder: !!n.newOrder, lowStock: n.lowStock !== false },
   }
 }
 
@@ -74,13 +75,13 @@ export async function notifyState(payload: Payload) {
 /** The link a manager opens to connect: t.me/<bot>?start=<code>. */
 export async function telegramLink() {
   const bot = BOT() ? (await tg('getMe')).result?.username : null
-  if (!bot) throw new Error('Бот не налаштований: додайте TELEGRAM_BOT_TOKEN у змінні середовища')
+  if (!bot) throw new Error('Telegram-бот ще не налаштований — передайте токен бота розробнику')
   const code = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8)
   return { url: `https://t.me/${bot}?start=${code}`, code }
 }
 
 /** After Start: the chat that sent «/start <code>» is kept; null until they press it. */
-export async function linkTelegram(payload: Payload, code: string): Promise<Chat | null> {
+export async function linkTelegram(payload: Payload, code: string, user?: number): Promise<Chat | null> {
   if (!BOT() || !/^[a-z0-9]{8,32}$/i.test(code)) return null
   const r = await tg<TgUpdate[]>('getUpdates', { allowed_updates: ['message'], timeout: 0 })
   // Buyers' «Start» in the same batch are linked first, then the old updates are let go
@@ -92,9 +93,11 @@ export async function linkTelegram(payload: Payload, code: string): Promise<Chat
   const who: Chat = {
     id: chat.id,
     name: [chat.first_name, chat.last_name].filter(Boolean).join(' ') || chat.title || chat.username || String(chat.id),
+    ...(user ? { user } : {}),
   }
   const s = await settings(payload)
-  if (!s.chats.some((c) => c.id === who.id)) await saveChats(payload, [...s.chats, who])
+  // The same chat again (e.g. now from the manager's own profile) replaces the old record
+  await saveChats(payload, [...s.chats.filter((c) => c.id !== who.id), who])
   await tg('sendMessage', { chat_id: who.id, text: '✅ Готово: сюди приходитимуть «Передзвоніть мені», невдалі оплати й замовлення магазину.' })
   return who
 }
@@ -106,9 +109,25 @@ export async function forgetOldUpdates(updates: { update_id: number; message?: {
   if (old.length) await tg('getUpdates', { offset: Math.max(...old.map((u) => u.update_id)) + 1, timeout: 0 })
 }
 
-export async function unlinkTelegram(payload: Payload, id: number) {
+/** Removes a chat; with user, only that account's own chat. */
+export async function unlinkTelegram(payload: Payload, id: number, user?: number) {
   const s = await settings(payload)
-  await saveChats(payload, s.chats.filter((c) => c.id !== id))
+  await saveChats(payload, s.chats.filter((c) => c.id !== id || (user !== undefined && c.user !== user)))
+}
+
+/** A staff member's own chats and the bot (their profile's «Мій Telegram»). */
+export async function myTelegram(payload: Payload, user: number) {
+  const s = await settings(payload)
+  const bot = BOT() ? ((await tg('getMe').catch(() => null))?.result?.username ?? null) : null
+  return { bot, hasToken: !!BOT(), chats: s.chats.filter((c) => c.user === user) }
+}
+
+/** A test message to one account's own chats. */
+export async function testMyTelegram(payload: Payload, user: number) {
+  const s = await settings(payload)
+  const mine = s.chats.filter((c) => c.user === user)
+  if (!mine.length) throw new Error('Telegram ще не підключено')
+  await Promise.all(mine.map((c) => tg('sendMessage', { chat_id: c.id, text: '🔔 Тест: сповіщення магазину приходять сюди.' })))
 }
 
 

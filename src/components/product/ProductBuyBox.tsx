@@ -4,7 +4,8 @@
 // частинами» (Installments) and «+N бонусів» (BonusLine), option pills, «Більше — вигідніше» tiles
 // (QuantityBreaks: they set the quantity), stock line, quantity + «У кошик» + the wishlist heart, «Отримаєте
 // завтра…» (DeliveryEstimate) or, out of stock, «Повідомити в Telegram» (WatchTelegram), then quiet links
-// «Порівняти» (CompareButton) and «Стежити за ціною», and a compact delivery info card (plain icons, no circles);
+// «Порівняти» (CompareButton) and «Стежити за ціною», and a compact delivery info card (plain icons, no circles;
+// its free-delivery line counts the cart: «Ще N ₴ до безкоштовної доставки», «З цим товаром — доставка безкоштовна»);
 // plus the theme's floating «pill» buy bar (sticky_style
 // pill: back-up arrow, photo, name, chosen options, price, «У кошик») that slides in at the bottom while
 // the main button is out of view, on phones and desktop. Price, stock and button text swap in place, so a
@@ -13,6 +14,8 @@
 'use client'
 
 import type { Product } from '@/payload-types'
+
+import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 
 import { AddToCart, useCartRoom } from '@/components/Cart/AddToCart'
 import { WishlistButton } from '@/components/Wishlist'
@@ -56,6 +59,18 @@ export function ProductBuyBox({ product }: { product: Product }) {
   // The pill bar's photo follows the chosen variant
   const barImage = lineImage(product, selectedVariant ?? null) ?? thumb
   const [quantity, setQuantity] = useState(1)
+  // The free-delivery line counts what is already in the cart (and this product at the chosen quantity)
+  const { cart } = useCart()
+  const inCartSum = cart?.subtotal ?? 0
+  const freeLine = !freeFrom
+    ? 'Доставка за тарифами перевізника'
+    : inCartSum >= freeFrom
+      ? 'Доставка вже безкоштовна'
+      : inCartSum > 0 && inCartSum + (shown ?? 0) * quantity >= freeFrom
+        ? 'З цим товаром — доставка безкоштовна'
+        : inCartSum > 0
+          ? `Ще ${formatUAH(freeFrom - inCartSum)} до безкоштовної доставки`
+          : `Безкоштовна доставка від ${formatUAH(freeFrom)}`
   const buyRef = useRef<HTMLDivElement>(null)
   const [buyVisible, setBuyVisible] = useState(true)
 
@@ -142,7 +157,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
         </InfoRow>
         <InfoRow
           icon={<Gift className="size-[18px]" strokeWidth={1.75} />}
-          title={freeFrom ? `Безкоштовна доставка від ${formatUAH(freeFrom)}` : 'Доставка за тарифами перевізника'}
+          title={freeLine}
         >
           Оплата при отриманні або карткою онлайн
         </InfoRow>

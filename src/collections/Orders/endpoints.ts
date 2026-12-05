@@ -19,6 +19,7 @@
 //   GET  /api/orders/labels/pdf?ids=… → their labels in one PDF
 //   GET  /api/orders/export.csv?tab=&q= → the list's tab and search for Excel (CSV)
 // Uses the Payload Local API, lib/checkout/novaposhta.server and the plugin's orders.
+import { returnStock } from '@/lib/stock.server'
 import { discountRows } from '@/lib/discounts/orderLines'
 import type { Endpoint, PayloadRequest } from 'payload'
 
@@ -165,14 +166,10 @@ const managePost: Endpoint = {
             return fail('Замовлення оплачене карткою: спочатку оформіть «Повернення коштів».', 409)
           }
           // The goods back to stock
-          for (const l of (order.lines ?? []) as OrderLine[]) {
-            const collection = l.variant ? 'variants' : 'products'
-            const id = l.variant ?? l.product
-            const doc = await req.payload.findByID({ collection, id, depth: 0, overrideAccess: true }).catch(() => null)
-            if (doc) {
-              await req.payload.update({ collection, id, data: { inventory: (doc.inventory ?? 0) + l.quantity }, overrideAccess: true })
-            }
-          }
+          await returnStock(
+            req.payload,
+            ((order.lines ?? []) as OrderLine[]).map((l) => ({ collection: l.variant ? 'variants' : 'products', id: (l.variant ?? l.product) as number, qty: l.quantity })),
+          )
           const reason = typeof b.reason === 'string' ? b.reason : 'other'
           // The manager's comment from the cancel window goes into the note
           const comment = typeof b.comment === 'string' ? b.comment.trim().slice(0, 500) : ''

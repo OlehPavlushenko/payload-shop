@@ -36,6 +36,7 @@ import { SetupChecklist } from './SetupChecklist'
 import './index.scss'
 import { refundedSum } from '@/lib/checkout/refund.server'
 import { uahWhole } from '@/lib/admin/format'
+import { LOW_STOCK } from '@/lib/stock'
 
 const PERIODS = [
   { key: '1', label: 'Сьогодні', days: 1 },
@@ -43,7 +44,6 @@ const PERIODS = [
   { key: '30', label: '30 днів', days: 30 },
   { key: '90', label: '90 днів', days: 90 },
 ]
-const LOW_STOCK = 5
 
 const uah = uahWhole
 const pct = (a: number, b: number) => (b ? Math.round(((a - b) / b) * 100) : a ? 100 : 0)

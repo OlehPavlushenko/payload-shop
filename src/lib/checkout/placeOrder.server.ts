@@ -8,7 +8,7 @@
 // delivery comes from the engine (the shop's threshold or a free-shipping discount, after discounts; a courier is
 // always paid); creates the order with the next number (from 1001) and where the buyer came from (lib/attribution),
 // takes the quantities (and the gift) off stock and counts each discount's use.
-// Orders are placed ONE AT A TIME (a process-wide queue: the shop is a single Node process), so the stock check,
+// Orders are placed ONE AT A TIME (lib/stock.server's process-wide queue: the shop is a single Node process), so the stock check,
 // bonuses, a certificate's balance and discount limits can't be spent twice by two buyers at the same moment;
 // stock and uses are taken off what is in the database at that moment (not an earlier copy).
 // Also: orderByToken() for the thank-you page and payment routes, cardPayment() — the WayForPay form for an order.
@@ -27,6 +27,7 @@ import { verifiedBuyerByEmail } from '@/lib/linkGuestOrders.server'
 import { bonusEarned, bonusMaxSpend, bonusSettingsOf } from '@/lib/bonuses'
 import { bonusBalance, recordOrderBonuses } from '@/lib/bonuses.server'
 import { spendGiftCard, usableGiftCard } from '@/lib/giftCards.server'
+import { oneAtATime, takeStock } from '@/lib/stock.server'
 
 export type OrderItemInput = { product: number; variant?: number | null; quantity: number }
 
@@ -108,14 +109,9 @@ export async function createWithNumber(payload: Payload, data: (orderNumber: num
   return null
 }
 
-// The queue: each order waits for the previous one to finish (an error doesn't stop the next)
-let queue: Promise<unknown> = Promise.resolve()
-
-/** Places the order (one at a time: see the queue above). */
+/** Places the order (one at a time, in the same queue as cancellations and refunds: lib/stock.server). */
 export function placeOrder(...args: Parameters<typeof placeOrderNow>): Promise<PlaceResult> {
-  const run = queue.then(() => placeOrderNow(...args))
-  queue = run.catch(() => {})
-  return run
+  return oneAtATime(() => placeOrderNow(...args))
 }
 
 async function placeOrderNow(
@@ -303,22 +299,8 @@ async function placeOrderNow(
   if (!order) return fail(503, 'Не вдалося зберегти замовлення. Спробуйте ще раз.')
 
   // Stock and the code's use, after the order exists (an error here must not lose the order)
-  // Each product / variant once, its quantities summed, taken off what is stored now (an admin's edit meanwhile stays)
-  const byDoc = new Map<string, { collection: 'products' | 'variants'; id: number; qty: number }>()
-  for (const s of stock) {
-    const k = `${s.collection}/${s.id}`
-    const cur = byDoc.get(k)
-    if (cur) cur.qty += s.qty
-    else byDoc.set(k, { ...s })
-  }
-  for (const s of byDoc.values()) {
-    await payload
-      .findByID({ collection: s.collection, id: s.id, depth: 0, overrideAccess: true, draft: false, select: { inventory: true } })
-      .then((d) =>
-        payload.update({ collection: s.collection, id: s.id, data: { inventory: Math.max(0, ((d as { inventory?: number | null }).inventory ?? 0) - s.qty) }, overrideAccess: true }),
-      )
-      .catch((e) => payload.logger.error(`stock ${s.collection}/${s.id}: ${(e as Error).message}`))
-  }
+  // Each product / variant once, taken off what is stored now (an admin's edit meanwhile stays); low → Telegram
+  await takeStock(payload, stock)
   // A generated one-off code: its use and the order
   if (priced.uniqueCode) {
     const c = await payload.findByID({ collection: 'discount-codes', id: priced.uniqueCode, depth: 0, overrideAccess: true }).catch(() => null)

@@ -281,3 +281,50 @@ export function ymlFeed(offers: FeedOffer[], categories: FeedCategory[], market:
     '',
   ].join('\n')
 }
+
+/** Hotline.ua price list (its own XML: <price> → <categories>, <items>). Only goods in stock (Hotline lists offers to
+ * buy now); each variant is its own item with the option in the name. firmId is the shop's number in the Hotline
+ * account — set HOTLINE_FIRM_ID on the server once the shop is registered there (the tag is left out until then). */
+export function hotlineFeed(offers: FeedOffer[], categories: FeedCategory[]): string {
+  const shop = siteName()
+  const used = new Set<number>()
+  const byId = new Map(categories.map((c) => [c.id, c]))
+  const items = offers.filter((o) => o.quantity > 0 && o.categoryId != null)
+  for (const o of items) for (let id = o.categoryId, g = 0; id != null && g < 8; id = byId.get(id)?.parentId ?? null, g++) used.add(id)
+  const cats = categories.filter((c) => used.has(c.id))
+  const firmId = (process.env.HOTLINE_FIRM_ID ?? '').trim()
+  const date = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Kyiv' }).slice(0, 16)
+  const itemXml = items.map((o) => {
+    const tags = [
+      `<id>${x(o.id)}</id>`,
+      `<categoryId>${o.categoryId}</categoryId>`,
+      ...(o.sku ? [`<code>${x(o.sku)}</code>`] : []),
+      `<vendor>${x(o.brand ?? shop)}</vendor>`,
+      `<name>${x(o.title)}</name>`,
+      `<description>${x(o.text.slice(0, 2000))}</description>`,
+      `<url>${x(o.url)}</url>`,
+      ...o.images.map((u) => `<image>${x(u)}</image>`),
+      `<priceRUAH>${money(o.price)}</priceRUAH>`,
+      ...(o.oldPrice ? [`<oldprice>${money(o.oldPrice)}</oldprice>`] : []),
+      '<stock>В наявності</stock>',
+      '<condition>0</condition>',
+      ...o.params.map((p) => `<param name="${x(p.name)}">${x(p.value)}</param>`),
+    ]
+    return `<item>\n  ${tags.join('\n  ')}\n</item>`
+  })
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<price>',
+    `<date>${date}</date>`,
+    `<firmName>${x(shop)}</firmName>`,
+    ...(firmId ? [`<firmId>${x(firmId)}</firmId>`] : []),
+    '<categories>',
+    ...cats.map((c) => `<category><id>${c.id}</id>${c.parentId != null && used.has(c.parentId) ? `<parentId>${c.parentId}</parentId>` : ''}<name>${x(c.title)}</name></category>`),
+    '</categories>',
+    '<items>',
+    ...itemXml,
+    '</items>',
+    '</price>',
+    '',
+  ].join('\n')
+}

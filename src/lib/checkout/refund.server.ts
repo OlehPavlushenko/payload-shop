@@ -12,6 +12,7 @@
 // the order had one, goods back to stock if ticked, the order's refunds log, status «Частково повернене» / «Повернене»
 // and payment «Частково повернуто» / «Гроші повернуто», a letter to the buyer (the Telegram status hook tells a
 // subscribed buyer). Uses the Payload Local API, node:crypto, lib/checkbox.server and lib/checkout/wayforpay.server.
+import { returnStock, type StockItem } from '@/lib/stock.server'
 import { lineValues } from '@/lib/discounts/orderLines'
 import { createHmac, randomUUID } from 'node:crypto'
 import type { Payload } from 'payload'
@@ -198,14 +199,12 @@ async function bonusBack(payload: Payload, order: Order, back: number, voidEarne
 
 async function restock(payload: Payload, order: Order, parts: RefundPart[]) {
   const lines = (order.lines ?? []) as OrderLine[]
+  const items: StockItem[] = []
   for (const p of parts) {
     const l = lines[p.index]
-    if (!l) continue
-    const collection = l.variant ? 'variants' : 'products'
-    const id = l.variant ?? l.product
-    const doc = await payload.findByID({ collection, id, depth: 0, overrideAccess: true }).catch(() => null)
-    if (doc) await payload.update({ collection, id, data: { inventory: (doc.inventory ?? 0) + p.quantity }, overrideAccess: true })
+    if (l) items.push({ collection: l.variant ? 'variants' : 'products', id: (l.variant ?? l.product) as number, qty: p.quantity })
   }
+  await returnStock(payload, items)
 }
 
 export type RefundInput = RefundRequest & { reason?: string; restock?: boolean; method?: string; comment?: string; by?: string }

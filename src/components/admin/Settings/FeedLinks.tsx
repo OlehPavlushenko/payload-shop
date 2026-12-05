@@ -1,5 +1,5 @@
 'use client'
-// «Фіди для маркетплейсів» on the Settings page: the four feed addresses (lib/feeds.server, /feeds/*.xml) with
+// «Фіди для маркетплейсів» on the Settings page: the feed addresses (lib/feeds.server, /feeds/*.xml) with
 // where each one goes, «Відкрити» and «Копіювати» (clipboard; «Скопійовано» swaps in place). Client component.
 import React, { useState } from 'react'
 

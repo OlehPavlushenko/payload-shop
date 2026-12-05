@@ -8,9 +8,10 @@ import type { Product } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 
 import { useProductSelection } from './useProductSelection'
+import { LOW_STOCK } from '@/lib/stock'
 
 /** From this many left the line says «Лише N шт.» (theme setting low_stock). */
-export const LOW_STOCK = 5
+export { LOW_STOCK }
 
 export const StockIndicator: React.FC<{ product: Product }> = ({ product }) => {
   const { inventory } = useProductSelection(product)

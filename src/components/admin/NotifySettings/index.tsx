@@ -1,11 +1,12 @@
 // «Сповіщення менеджерам» in the admin (a UI field of the CheckoutSettings global's notify group): the connected
 // Telegram chats with «Відключити», «Підключити Telegram» (opens the bot link; the page asks every 3 s until the
-// manager presses Start) and «Надіслати тестове». Without TELEGRAM_BOT_TOKEN it says how to set the bot up.
-// Talks to /api/globals/checkout-settings/notify… (globals/notifyEndpoints). Uses @payloadcms/ui toast and the
-// OrderPanel styles.
+// manager presses Start) and «Надіслати тестове». Without the bot token it says how to set the bot up.
+// MyTelegram is the same block for a staff member's own profile (a UI field of Users, own account only): only
+// their chats, «/notify/mine…». Talks to /api/globals/checkout-settings/notify… (globals/notifyEndpoints). Uses
+// @payloadcms/ui toast and the OrderPanel styles.
 'use client'
 
-import { toast } from '@payloadcms/ui'
+import { FieldLabel, toast } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import '../OrderPanel/index.scss'
@@ -13,7 +14,7 @@ import '../OrderPanel/index.scss'
 type State = { bot: string | null; hasToken: boolean; chats: { id: number; name: string }[] }
 const API = '/api/globals/checkout-settings/notify'
 const call = async (path: string, data?: object) => {
-  const r = await fetch(API + path, {
+  const r = await fetch(API + path.replace(/^mine/, '/mine'), {
     method: data ? 'POST' : 'GET',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
@@ -24,12 +25,13 @@ const call = async (path: string, data?: object) => {
   return d
 }
 
-export const NotifySettings: React.FC = () => {
+export const NotifySettings: React.FC<{ mine?: boolean }> = ({ mine = false }) => {
+  const base = mine ? 'mine' : ''
   const [s, setS] = useState<State | null>(null)
   const [waiting, setWaiting] = useState(false)
   const timer = useRef<number | null>(null)
 
-  const load = useCallback(() => call('').then(setS).catch((e) => toast.error(e.message)), [])
+  const load = useCallback(() => call(base).then(setS).catch((e) => toast.error(e.message)), [base])
   useEffect(() => {
     void load()
     return () => {
@@ -39,13 +41,13 @@ export const NotifySettings: React.FC = () => {
 
   async function connect() {
     try {
-      const { url, code } = await call('/link', {})
+      const { url, code } = await call(`${base}/link`, {})
       window.open(url, '_blank', 'noopener')
       setWaiting(true)
       let tries = 0
       timer.current = window.setInterval(async () => {
         tries++
-        const { chat } = await call('/check', { code }).catch(() => ({ chat: null }))
+        const { chat } = await call(`${base}/check`, { code }).catch(() => ({ chat: null }))
         if (chat || tries > 60) {
           if (timer.current) window.clearInterval(timer.current)
           setWaiting(false)
@@ -65,20 +67,27 @@ export const NotifySettings: React.FC = () => {
   if (!s.hasToken) {
     return (
       <p className="op-note" style={{ marginBottom: 16 }}>
-        Telegram-бот ще не налаштований. Створіть бота в @BotFather і передайте його токен розробнику — після цього
-        тут з’явиться кнопка «Підключити Telegram».
+        {mine
+          ? 'Telegram-бот магазину ще не налаштований — попросіть власника.'
+          : 'Telegram-бот ще не налаштований. Створіть бота в @BotFather і передайте його токен розробнику — після цього тут з’явиться кнопка «Підключити Telegram».'}
       </p>
     )
   }
   return (
     <div style={{ display: 'grid', gap: 10, marginBottom: 16 }}>
-      <p className="op-muted">Бот @{s.bot}: кожен менеджер підключає свій Telegram сам.</p>
+      <p className="op-muted">
+        {mine
+          ? s.chats.length
+            ? `Сповіщення магазину приходять вам у Telegram (бот @${s.bot}).`
+            : `Нові замовлення, «Передзвоніть мені», невдалі оплати й чати — одразу у ваш Telegram (бот @${s.bot}).`
+          : `Бот @${s.bot}: кожен менеджер може підключити свій Telegram сам — у «Мій профіль».`}
+      </p>
       {s.chats.length > 0 && (
         <ul style={{ margin: 0, paddingLeft: 18 }}>
           {s.chats.map((c) => (
             <li key={c.id}>
               {c.name}{' '}
-              <button className="op-mini" onClick={() => call('/unlink', { id: c.id }).then(load)} type="button">
+              <button className="op-mini" onClick={() => call(`${base}/unlink`, { id: c.id }).then(load)} type="button">
                 відключити
               </button>
             </li>
@@ -87,10 +96,10 @@ export const NotifySettings: React.FC = () => {
       )}
       <p className="op-row">
         <button className="op-btn op-btn--primary" disabled={waiting} onClick={connect} type="button">
-          {waiting ? 'Чекаємо, поки натиснете Start у Telegram…' : 'Підключити Telegram'}
+          {waiting ? 'Чекаємо, поки натиснете Start у Telegram…' : mine && s.chats.length ? 'Підключити ще один' : 'Підключити Telegram'}
         </button>
         {s.chats.length > 0 && (
-          <button className="op-btn" onClick={() => call('/test', {}).then(() => toast.success('Надіслано'))} type="button">
+          <button className="op-btn" onClick={() => call(`${base}/test`, {}).then(() => toast.success('Надіслано'))} type="button">
             Надіслати тестове
           </button>
         )}
@@ -98,3 +107,11 @@ export const NotifySettings: React.FC = () => {
     </div>
   )
 }
+
+/** The profile's «Мій Telegram» (Users UI field). */
+export const MyTelegram: React.FC = () => (
+  <div className="field-type" style={{ marginBottom: 'var(--spacing-field)' }}>
+    <FieldLabel label="Сповіщення в Telegram" />
+    <NotifySettings mine />
+  </div>
+)

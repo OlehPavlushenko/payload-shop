@@ -24,329 +24,366 @@ export const CheckoutSettings: GlobalConfig = {
   endpoints: notifyEndpoints,
   fields: [
     {
-      name: 'notice',
-      type: 'text',
-      label: 'Примітка над формою',
-      defaultValue: 'Демо-магазин: замовлення тестові, оплата карткою — у тестовому режимі WayForPay.',
-      admin: { description: 'Порожньо — не показувати.' },
-    },
-    {
-      name: 'freeShippingFrom',
-      type: 'number',
-      label: 'Безкоштовна доставка від, ₴',
-      defaultValue: 2500,
-      min: 0,
-      admin: {
-        description:
-          'Відділення й поштомат; кур’єр завжди платний. 0 — без безкоштовної доставки. Діє в кошику, на сторінці товару, в оформленні й нових замовленнях. Написи «Безкоштовна доставка від …» у верхньому рядку й бігучому рядку — це текст у «Шапка».',
-      },
-    },
-    {
-      name: 'volumeDefault',
-      type: 'group',
-      label: 'Більше — вигідніше (для всіх товарів)',
-      admin: { description: 'Знижка за кількість одного товару. Товар може мати свої сходинки або вимкнути їх.' },
-      fields: [{ name: 'enabled', type: 'checkbox', label: 'Увімкнути для всіх товарів', defaultValue: false }, ...volumeTiers('Напр. від 2 шт. −5%, від 3 шт. −10%.')],
-    },
-    { name: 'termsLink', type: 'text', label: 'Сторінка оферти', defaultValue: '/terms-and-conditions' },
-    {
-      name: 'delivery',
-      type: 'group',
-      label: 'Коли відправляємо («Отримаєте завтра»)',
-      admin: { description: 'Дата доставки на сторінці товару й у кошику: замовлення до цієї години в робочий день їде того ж дня.' },
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          type: 'row',
+          label: 'Доставка й оплата',
+          description: 'Перевізники, способи оплати, безкоштовна доставка, звідки й коли відправляємо, реквізити для переказу.',
           fields: [
-            { name: 'cutoff', type: 'text', label: 'Відправляємо замовлення до', defaultValue: '16:00', admin: { width: '33%', placeholder: '16:00' } },
-            { name: 'transitDays', type: 'number', label: 'Днів у дорозі', defaultValue: 1, min: 0, max: 10, admin: { width: '33%' } },
-          ],
-        },
-        {
-          name: 'workDays',
-          type: 'select',
-          label: 'Робочі дні',
-          hasMany: true,
-          defaultValue: ['1', '2', '3', '4', '5', '6'],
-          options: [
-            { value: '1', label: 'Пн' },
-            { value: '2', label: 'Вт' },
-            { value: '3', label: 'Ср' },
-            { value: '4', label: 'Чт' },
-            { value: '5', label: 'Пт' },
-            { value: '6', label: 'Сб' },
-            { value: '0', label: 'Нд' },
-          ],
-        },
-        { name: 'holidays', type: 'textarea', label: 'Вихідні дати', admin: { description: 'По одній на рядок: 2026-12-25' } },
-      ],
-    },
-    {
-      name: 'installments',
-      type: 'group',
-      label: 'Оплата частинами',
-      admin: { description: 'Бейдж «від N ₴/міс» і калькулятор на сторінці товару. Поки інформаційно; підключення банку — окремо.' },
-      fields: [
-        {
-          type: 'row',
-          fields: [
-            { name: 'enabled', type: 'checkbox', label: 'Показувати', defaultValue: true, admin: { width: '33%' } },
-            { name: 'maxMonths', type: 'number', label: 'Найбільше місяців', defaultValue: 10, min: 2, max: 24, admin: { width: '33%' } },
-            { name: 'minSum', type: 'number', label: 'Від суми, ₴', defaultValue: 500, min: 0, admin: { width: '34%' } },
-          ],
-        },
-      ],
-    },
-    {
-      name: 'bonuses',
-      type: 'group',
-      label: 'Бонуси (кешбек)',
-      admin: { description: '1 бонус = 1 ₴. Нараховуються зареєстрованим покупцям, стають доступними, коли замовлення «Отримане». Скасування повертає списані й скасовує нараховані.' },
-      fields: [
-        {
-          type: 'row',
-          fields: [
-            { name: 'enabled', type: 'checkbox', label: 'Увімкнути', defaultValue: true, admin: { width: '33%' } },
-            { name: 'percent', type: 'number', label: 'Нараховувати, % від суми', defaultValue: 3, min: 0, max: 50, admin: { width: '33%' } },
-            { name: 'maxShare', type: 'number', label: 'Можна оплатити бонусами до, %', defaultValue: 30, min: 0, max: 100, admin: { width: '34%' } },
-          ],
-        },
-      ],
-    },
-    {
-      name: 'giftCards',
-      type: 'group',
-      label: 'Подарункові сертифікати',
-      admin: { description: 'Сторінка /gift-card. Лише передоплата карткою; код надсилається отримувачу одразу після оплати.' },
-      fields: [
-        {
-          type: 'row',
-          fields: [
-            { name: 'enabled', type: 'checkbox', label: 'Продавати сертифікати', defaultValue: true, admin: { width: '25%' } },
-            { name: 'amounts', type: 'text', label: 'Номінали, ₴', defaultValue: '500, 1000, 2000', admin: { width: '25%' } },
-            { name: 'min', type: 'number', label: 'Своя сума від, ₴', defaultValue: 200, min: 1, admin: { width: '25%' } },
-            { name: 'max', type: 'number', label: 'до, ₴', defaultValue: 10000, min: 1, admin: { width: '25%' } },
-          ],
-        },
-        { name: 'months', type: 'number', label: 'Діє, місяців', defaultValue: 12, min: 1, max: 60 },
-      ],
-    },
-    // How variants look on the storefront (providers/ShopSettings useVariantDisplay)
-    {
-      name: 'variantDisplay',
-      type: 'group',
-      label: 'Вітрина: варіанти товарів',
-      fields: [
-        {
-          type: 'row',
-          fields: [
-            {
-              name: 'swatch',
-              type: 'select',
-              label: 'Свотчі кольору показують',
-              defaultValue: 'colour',
-              options: [
-                { value: 'colour', label: 'Колір (з «Колір для фільтра» або за назвою)' },
-                { value: 'photo', label: 'Фото варіанта (з галереї; без фото — колір)' },
-              ],
-              admin: { width: '50%' },
-            },
-            {
-              name: 'cardButton',
-              type: 'select',
-              label: 'Кнопка на картці (товар з варіантами)',
-              defaultValue: 'quick',
-              options: [
-                { value: 'quick', label: 'Швидкий вибір у вікні' },
-                { value: 'page', label: 'Перейти на сторінку товару' },
-              ],
-              admin: { width: '50%' },
-            },
-          ],
-        },
-        {
-          name: 'byType',
-          type: 'array',
-          label: 'Інакше для типу варіанта',
-          labels: { singular: 'тип', plural: 'Типи' },
-          admin: { initCollapsed: true, description: 'Напр. «Відтінок» — фото, а «Колір» — кольором.' },
-          fields: [
-            {
-              type: 'row',
-              fields: [
-                { name: 'variantType', type: 'text', label: 'Тип варіанта', admin: { width: '50%', components: { Field: '@/components/admin/VariantTypeSelect#VariantTypeSelect' } } },
-                {
-                  name: 'swatch',
-                  type: 'select',
-                  label: 'Показувати',
-                  defaultValue: 'photo',
-                  options: [
-                    { value: 'colour', label: 'Колір' },
-                    { value: 'photo', label: 'Фото варіанта' },
-                  ],
-                  admin: { width: '50%' },
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    { name: 'newDays', type: 'number', label: 'Бейдж «Новинка»: днів після додавання', defaultValue: 30, min: 0, max: 365, admin: { description: '0 — лише товари з позначкою «Новинка». Після імпорту всі товари «нові» — тоді краще 0.' } },
-    {
-      name: 'quickCities',
-      type: 'text',
-      label: 'Швидкий вибір міст (через кому)',
-      defaultValue: QUICK_CITIES.join(', '),
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'carriers',
-          type: 'select',
-          label: 'Перевізники',
-          hasMany: true,
-          defaultValue: Object.keys(CARRIERS),
-          options: Object.entries(CARRIERS).map(([value, c]) => ({ value, label: c.label })),
-          admin: { width: '50%' },
-        },
-        {
-          name: 'payments',
-          type: 'select',
-          label: 'Способи оплати',
-          hasMany: true,
-          defaultValue: Object.keys(PAYMENTS),
-          options: Object.entries(PAYMENTS).map(([value, p]) => ({ value, label: p.label })),
-          admin: { width: '50%' },
-        },
-      ],
-    },
-    {
-      name: 'novaPoshta',
-      type: 'group',
-      label: 'Нова Пошта: звідки відправляємо',
-      admin: {
-        description:
-          'Відправник — акаунт ключа API (ім’я й телефон змінюються в кабінеті НП). Тут — відділення, з якого везете посилки.',
-      },
-      fields: [
-        { name: 'picker', type: 'ui', admin: { components: { Field: '@/components/admin/SenderPicker#SenderPicker' } } },
-        {
-          type: 'row',
-          fields: [
-            { name: 'city', type: 'text', label: 'Місто', admin: { width: '40%', readOnly: true } },
-            { name: 'point', type: 'text', label: 'Відділення', admin: { width: '60%', readOnly: true } },
-          ],
-        },
-        { name: 'cityRef', type: 'text', admin: { hidden: true } },
-        { name: 'pointRef', type: 'text', admin: { hidden: true } },
-        {
-          name: 'weight',
-          type: 'number',
-          label: 'Вага посилки за замовчуванням, кг',
-          defaultValue: 0.5,
-          min: 0.1,
-          admin: { step: 0.1 },
-        },
-      ],
-    },
-    {
-      name: 'notify',
-      type: 'group',
-      // Managers' Telegram chats and e-mails: not in the public REST/GraphQL answer (the server reads them via the Local API)
-      access: { read: adminOnlyFieldAccess },
-      label: 'Сповіщення менеджерам (Telegram)',
-      admin: { description: 'Менеджер дізнається одразу: ім’я, телефон, товари, сума й посилання для клієнта.' },
-      fields: [
-        { name: 'connect', type: 'ui', admin: { components: { Field: '@/components/admin/NotifySettings#NotifySettings' } } },
-        { name: 'telegram', type: 'json', admin: { hidden: true } },
-        {
-          name: 'emails',
-          type: 'text',
-          label: 'Email менеджерів для нових замовлень (через кому)',
-          admin: { description: 'Лист про кожне нове замовлення. Порожньо — лише Telegram.' },
-        },
-        {
-          type: 'row',
-          fields: [
-            { name: 'callback', type: 'checkbox', label: 'Просять передзвонити', defaultValue: true, admin: { width: '33%' } },
-            { name: 'cardDeclined', type: 'checkbox', label: 'Картка не пройшла', defaultValue: true, admin: { width: '33%' } },
-            { name: 'newOrder', type: 'checkbox', label: 'Кожне нове замовлення', defaultValue: false, admin: { width: '34%' } },
-          ],
-        },
-      ],
-    },
-    {
-      name: 'fiscal',
-      type: 'group',
-      // Cash register settings: admins only in the API (the server reads them via the Local API)
-      access: { read: adminOnlyFieldAccess },
-      label: 'Фіскальні чеки (Checkbox)',
-      admin: {
-        description:
-          'ПРРО Checkbox: ключ ліцензії каси й PIN касира вписує розробник у налаштуваннях сервера (раз, під час підключення). Для тесту — тестова каса з кабінету Checkbox.',
-      },
-      fields: [
-        { name: 'cardAuto', type: 'checkbox', label: 'Видавати чек автоматично при оплаті карткою', defaultValue: true },
-        {
-          name: 'codByCarrier',
-          type: 'checkbox',
-          label: 'Накладений платіж: чек видає перевізник (Нова Пошта «Контроль оплати»)',
-          defaultValue: true,
-          admin: { description: 'Вимкніть, якщо чеки за накладений платіж видаєте самі — тоді кнопка «Видати чек» у замовленні.' },
-        },
-      ],
-    },
-    {
-      name: 'bank',
-      type: 'group',
-      label: 'Реквізити для переказу',
-      fields: [
-        { name: 'receiver', type: 'text', label: 'Отримувач', defaultValue: 'ФОП Демо Магазин (зразок)' },
-        { name: 'iban', type: 'text', label: 'IBAN', defaultValue: 'UA00 0000 0000 0000 0000 0000 0000 0 (демо)' },
-        { name: 'code', type: 'text', label: 'ЄДРПОУ / ІПН', defaultValue: '0000000000' },
-        {
-          name: 'note',
-          type: 'textarea',
-          label: 'Примітка',
-          defaultValue: 'Демо-магазин: реквізити показані як зразок, не переказуйте кошти.',
-        },
-      ],
-    },
-    {
-      name: 'recommendations',
-      type: 'group',
-      label: 'Рекомендації',
-      fields: [
-        {
-          name: 'cartUpsell',
-          type: 'relationship',
-          label: 'Кошик: «Вам також сподобається»',
-          relationTo: 'products',
-          hasMany: true,
-          admin: {
-            description: 'Товари для каруселі в кошику, у цьому порядку. Порожньо — хіти продажу. Те, що вже в кошику, і розпродане не показується.',
+          {
+            type: 'row',
+            fields: [
+              {
+                name: 'carriers',
+                type: 'select',
+                label: 'Перевізники',
+                hasMany: true,
+                defaultValue: Object.keys(CARRIERS),
+                options: Object.entries(CARRIERS).map(([value, c]) => ({ value, label: c.label })),
+                admin: { width: '50%' },
+              },
+              {
+                name: 'payments',
+                type: 'select',
+                label: 'Способи оплати',
+                hasMany: true,
+                defaultValue: Object.keys(PAYMENTS),
+                options: Object.entries(PAYMENTS).map(([value, p]) => ({ value, label: p.label })),
+                admin: { width: '50%' },
+              },
+            ],
           },
+          {
+            name: 'freeShippingFrom',
+            type: 'number',
+            label: 'Безкоштовна доставка від, ₴',
+            defaultValue: 2500,
+            min: 0,
+            admin: {
+              description:
+                'Відділення й поштомат; кур’єр завжди платний. 0 — без безкоштовної доставки. Діє в кошику, на сторінці товару, в оформленні й нових замовленнях. Написи «Безкоштовна доставка від …» у верхньому рядку й бігучому рядку — це текст у «Шапка».',
+            },
+          },
+          {
+            name: 'quickCities',
+            type: 'text',
+            label: 'Швидкий вибір міст (через кому)',
+            defaultValue: QUICK_CITIES.join(', '),
+          },
+          {
+            name: 'delivery',
+            type: 'group',
+            label: 'Коли відправляємо («Отримаєте завтра»)',
+            admin: { description: 'Дата доставки на сторінці товару й у кошику: замовлення до цієї години в робочий день їде того ж дня.' },
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  { name: 'cutoff', type: 'text', label: 'Відправляємо замовлення до', defaultValue: '16:00', admin: { width: '33%', placeholder: '16:00' } },
+                  { name: 'transitDays', type: 'number', label: 'Днів у дорозі', defaultValue: 1, min: 0, max: 10, admin: { width: '33%' } },
+                ],
+              },
+              {
+                name: 'workDays',
+                type: 'select',
+                label: 'Робочі дні',
+                hasMany: true,
+                defaultValue: ['1', '2', '3', '4', '5', '6'],
+                options: [
+                  { value: '1', label: 'Пн' },
+                  { value: '2', label: 'Вт' },
+                  { value: '3', label: 'Ср' },
+                  { value: '4', label: 'Чт' },
+                  { value: '5', label: 'Пт' },
+                  { value: '6', label: 'Сб' },
+                  { value: '0', label: 'Нд' },
+                ],
+              },
+              { name: 'holidays', type: 'textarea', label: 'Вихідні дати', admin: { description: 'По одній на рядок: 2026-12-25' } },
+            ],
+          },
+          {
+            name: 'novaPoshta',
+            type: 'group',
+            label: 'Нова Пошта: звідки відправляємо',
+            admin: {
+              description:
+                'Відправник — акаунт ключа API (ім’я й телефон змінюються в кабінеті НП). Тут — відділення, з якого везете посилки.',
+            },
+            fields: [
+              { name: 'picker', type: 'ui', admin: { components: { Field: '@/components/admin/SenderPicker#SenderPicker' } } },
+              {
+                type: 'row',
+                fields: [
+                  { name: 'city', type: 'text', label: 'Місто', admin: { width: '40%', readOnly: true } },
+                  { name: 'point', type: 'text', label: 'Відділення', admin: { width: '60%', readOnly: true } },
+                ],
+              },
+              { name: 'cityRef', type: 'text', admin: { hidden: true } },
+              { name: 'pointRef', type: 'text', admin: { hidden: true } },
+              {
+                name: 'weight',
+                type: 'number',
+                label: 'Вага посилки за замовчуванням, кг',
+                defaultValue: 0.5,
+                min: 0.1,
+                admin: { step: 0.1 },
+              },
+            ],
+          },
+          {
+            name: 'bank',
+            type: 'group',
+            label: 'Реквізити для переказу',
+            fields: [
+              { name: 'receiver', type: 'text', label: 'Отримувач', defaultValue: 'ФОП Демо Магазин (зразок)' },
+              { name: 'iban', type: 'text', label: 'IBAN', defaultValue: 'UA00 0000 0000 0000 0000 0000 0000 0 (демо)' },
+              { name: 'code', type: 'text', label: 'ЄДРПОУ / ІПН', defaultValue: '0000000000' },
+              {
+                name: 'note',
+                type: 'textarea',
+                label: 'Примітка',
+                defaultValue: 'Демо-магазин: реквізити показані як зразок, не переказуйте кошти.',
+              },
+            ],
+          },
+          {
+            name: 'notice',
+            type: 'text',
+            label: 'Примітка над формою',
+            defaultValue: 'Демо-магазин: замовлення тестові, оплата карткою — у тестовому режимі WayForPay.',
+            admin: { description: 'Порожньо — не показувати.' },
+          },
+          { name: 'termsLink', type: 'text', label: 'Сторінка оферти', defaultValue: '/terms-and-conditions' },
+          ],
         },
         {
-          type: 'row',
+          label: 'Знижки й бонуси',
+          description: '«Більше — вигідніше», бонуси, подарункові сертифікати, оплата частинами.',
           fields: [
-            {
-              name: 'checkoutAddons',
-              type: 'checkbox',
-              label: 'Показувати «Додати до замовлення» на оформленні',
-              defaultValue: true,
-              admin: { width: '50%', description: '2–3 недорогі товари одним кліком: що купують разом із товарами кошика, далі карусель кошика й хіти.' },
+          {
+            name: 'volumeDefault',
+            type: 'group',
+            label: 'Більше — вигідніше (для всіх товарів)',
+            admin: { description: 'Знижка за кількість одного товару. Товар може мати свої сходинки або вимкнути їх.' },
+            fields: [{ name: 'enabled', type: 'checkbox', label: 'Увімкнути для всіх товарів', defaultValue: false }, ...volumeTiers('Напр. від 2 шт. −5%, від 3 шт. −10%.')],
+          },
+          {
+            name: 'bonuses',
+            type: 'group',
+            label: 'Бонуси (кешбек)',
+            admin: { description: '1 бонус = 1 ₴. Нараховуються зареєстрованим покупцям, стають доступними, коли замовлення «Отримане». Скасування повертає списані й скасовує нараховані.' },
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  { name: 'enabled', type: 'checkbox', label: 'Увімкнути', defaultValue: true, admin: { width: '33%' } },
+                  { name: 'percent', type: 'number', label: 'Нараховувати, % від суми', defaultValue: 3, min: 0, max: 50, admin: { width: '33%' } },
+                  { name: 'maxShare', type: 'number', label: 'Можна оплатити бонусами до, %', defaultValue: 30, min: 0, max: 100, admin: { width: '34%' } },
+                ],
+              },
+            ],
+          },
+          {
+            name: 'giftCards',
+            type: 'group',
+            label: 'Подарункові сертифікати',
+            admin: { description: 'Сторінка /gift-card. Лише передоплата карткою; код надсилається отримувачу одразу після оплати.' },
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  { name: 'enabled', type: 'checkbox', label: 'Продавати сертифікати', defaultValue: true, admin: { width: '25%' } },
+                  { name: 'amounts', type: 'text', label: 'Номінали, ₴', defaultValue: '500, 1000, 2000', admin: { width: '25%' } },
+                  { name: 'min', type: 'number', label: 'Своя сума від, ₴', defaultValue: 200, min: 1, admin: { width: '25%' } },
+                  { name: 'max', type: 'number', label: 'до, ₴', defaultValue: 10000, min: 1, admin: { width: '25%' } },
+                ],
+              },
+              { name: 'months', type: 'number', label: 'Діє, місяців', defaultValue: 12, min: 1, max: 60 },
+            ],
+          },
+          {
+            name: 'installments',
+            type: 'group',
+            label: 'Оплата частинами',
+            admin: { description: 'Бейдж «від N ₴/міс» і калькулятор на сторінці товару. Поки інформаційно; підключення банку — окремо.' },
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  { name: 'enabled', type: 'checkbox', label: 'Показувати', defaultValue: true, admin: { width: '33%' } },
+                  { name: 'maxMonths', type: 'number', label: 'Найбільше місяців', defaultValue: 10, min: 2, max: 24, admin: { width: '33%' } },
+                  { name: 'minSum', type: 'number', label: 'Від суми, ₴', defaultValue: 500, min: 0, admin: { width: '34%' } },
+                ],
+              },
+            ],
+          },
+          ],
+        },
+        {
+          label: 'Вітрина',
+          description: 'Як показувати варіанти, бейдж «Новинка», рекомендації в кошику й на оформленні.',
+          fields: [
+          // How variants look on the storefront (providers/ShopSettings useVariantDisplay)
+          {
+            name: 'variantDisplay',
+            type: 'group',
+            label: 'Вітрина: варіанти товарів',
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  {
+                    name: 'swatch',
+                    type: 'select',
+                    label: 'Свотчі кольору показують',
+                    defaultValue: 'colour',
+                    options: [
+                      { value: 'colour', label: 'Колір (з «Колір для фільтра» або за назвою)' },
+                      { value: 'photo', label: 'Фото варіанта (з галереї; без фото — колір)' },
+                    ],
+                    admin: { width: '50%' },
+                  },
+                  {
+                    name: 'cardButton',
+                    type: 'select',
+                    label: 'Кнопка на картці (товар з варіантами)',
+                    defaultValue: 'quick',
+                    options: [
+                      { value: 'quick', label: 'Швидкий вибір у вікні' },
+                      { value: 'page', label: 'Перейти на сторінку товару' },
+                    ],
+                    admin: { width: '50%' },
+                  },
+                ],
+              },
+              {
+                name: 'byType',
+                type: 'array',
+                label: 'Інакше для типу варіанта',
+                labels: { singular: 'тип', plural: 'Типи' },
+                admin: { initCollapsed: true, description: 'Напр. «Відтінок» — фото, а «Колір» — кольором.' },
+                fields: [
+                  {
+                    type: 'row',
+                    fields: [
+                      { name: 'variantType', type: 'text', label: 'Тип варіанта', admin: { width: '50%', components: { Field: '@/components/admin/VariantTypeSelect#VariantTypeSelect' } } },
+                      {
+                        name: 'swatch',
+                        type: 'select',
+                        label: 'Показувати',
+                        defaultValue: 'photo',
+                        options: [
+                          { value: 'colour', label: 'Колір' },
+                          { value: 'photo', label: 'Фото варіанта' },
+                        ],
+                        admin: { width: '50%' },
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+          { name: 'newDays', type: 'number', label: 'Бейдж «Новинка»: днів після додавання', defaultValue: 30, min: 0, max: 365, admin: { description: '0 — лише товари з позначкою «Новинка». Після імпорту всі товари «нові» — тоді краще 0.' } },
+          {
+            name: 'recommendations',
+            type: 'group',
+            label: 'Рекомендації',
+            fields: [
+              {
+                name: 'cartUpsell',
+                type: 'relationship',
+                label: 'Кошик: «Вам також сподобається»',
+                relationTo: 'products',
+                hasMany: true,
+                admin: {
+                  description: 'Товари для каруселі в кошику, у цьому порядку. Порожньо — хіти продажу. Те, що вже в кошику, і розпродане не показується.',
+                },
+              },
+              {
+                type: 'row',
+                fields: [
+                  {
+                    name: 'checkoutAddons',
+                    type: 'checkbox',
+                    label: 'Показувати «Додати до замовлення» на оформленні',
+                    defaultValue: true,
+                    admin: { width: '50%', description: '2–3 недорогі товари одним кліком: що купують разом із товарами кошика, далі карусель кошика й хіти.' },
+                  },
+                  {
+                    name: 'addonMaxPrice',
+                    type: 'number',
+                    label: '«Додати до замовлення»: товари до, ₴',
+                    defaultValue: 700,
+                    min: 0,
+                    admin: { width: '50%', description: '0 — будь-якої ціни.' },
+                  },
+                ],
+              },
+            ],
+          },
+          ],
+        },
+        {
+          label: 'Сповіщення',
+          description: 'Telegram і пошта менеджерів: про що повідомляти.',
+          fields: [
+          {
+            name: 'notify',
+            type: 'group',
+            // Managers' Telegram chats and e-mails: not in the public REST/GraphQL answer (the server reads them via the Local API)
+            access: { read: adminOnlyFieldAccess },
+            label: 'Сповіщення менеджерам (Telegram)',
+            admin: { description: 'Менеджер дізнається одразу: ім’я, телефон, товари, сума й посилання для клієнта.' },
+            fields: [
+              { name: 'connect', type: 'ui', admin: { components: { Field: '@/components/admin/NotifySettings#NotifySettings' } } },
+              { name: 'telegram', type: 'json', admin: { hidden: true } },
+              {
+                name: 'emails',
+                type: 'text',
+                label: 'Email менеджерів для нових замовлень (через кому)',
+                admin: { description: 'Лист про кожне нове замовлення. Порожньо — лише Telegram.' },
+              },
+              {
+                type: 'row',
+                fields: [
+                  { name: 'callback', type: 'checkbox', label: 'Просять передзвонити', defaultValue: true, admin: { width: '25%' } },
+                  { name: 'cardDeclined', type: 'checkbox', label: 'Картка не пройшла', defaultValue: true, admin: { width: '25%' } },
+                  { name: 'newOrder', type: 'checkbox', label: 'Кожне нове замовлення', defaultValue: false, admin: { width: '25%' } },
+                  // No defaultValue on purpose (empty = on): a schema default would rebuild the table on SQLite
+                  { name: 'lowStock', type: 'checkbox', label: 'Товар закінчується (≤ 5 шт.)', admin: { width: '25%' } },
+                ],
+              },
+            ],
+          },
+          ],
+        },
+        {
+          label: 'Фіскальні чеки',
+          description: 'Checkbox: коли видавати чек.',
+          fields: [
+          {
+            name: 'fiscal',
+            type: 'group',
+            // Cash register settings: admins only in the API (the server reads them via the Local API)
+            access: { read: adminOnlyFieldAccess },
+            label: 'Фіскальні чеки (Checkbox)',
+            admin: {
+              description:
+                'ПРРО Checkbox: ключ ліцензії каси й PIN касира вписує розробник у налаштуваннях сервера (раз, під час підключення). Для тесту — тестова каса з кабінету Checkbox.',
             },
-            {
-              name: 'addonMaxPrice',
-              type: 'number',
-              label: '«Додати до замовлення»: товари до, ₴',
-              defaultValue: 700,
-              min: 0,
-              admin: { width: '50%', description: '0 — будь-якої ціни.' },
-            },
+            fields: [
+              { name: 'cardAuto', type: 'checkbox', label: 'Видавати чек автоматично при оплаті карткою', defaultValue: true },
+              {
+                name: 'codByCarrier',
+                type: 'checkbox',
+                label: 'Накладений платіж: чек видає перевізник (Нова Пошта «Контроль оплати»)',
+                defaultValue: true,
+                admin: { description: 'Вимкніть, якщо чеки за накладений платіж видаєте самі — тоді кнопка «Видати чек» у замовленні.' },
+              },
+            ],
+          },
           ],
         },
       ],

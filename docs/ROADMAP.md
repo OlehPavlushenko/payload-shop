@@ -140,6 +140,12 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      views to ui/AdminPage and the shared styles out of OrderPanel; the free-delivery sum in the header text;
      Payload's own document header on phones.
 6. [ ] Then the weak spots and promised features below, by value for a small UA shop.
+   - [x] 2026-12-05: stock changes in one queue (lib/stock.server: checkout, cancel and refund can't overwrite each
+     other) + Telegram «Товар закінчується» at ≤ 5 pcs (switch in Сповіщення; migration low_stock_alert);
+     «Оформлення замовлення» as tabs (Доставка й оплата · Знижки й бонуси · Вітрина · Сповіщення · Фіскальні чеки);
+     every staff member connects their own Telegram in «Мій профіль»; the product page's delivery line counts the
+     cart («Ще N ₴ до безкоштовної доставки»); /feeds/hotline.xml (firmId from HOTLINE_FIRM_ID once registered).
+   - [ ] Categories and brands in the admin: the user finds them confusing (2026-12-05) — go through together.
 
 ## Only when the user says «є клієнт» (deliberately last)
 
