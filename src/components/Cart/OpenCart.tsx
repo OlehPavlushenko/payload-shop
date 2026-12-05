@@ -1,6 +1,6 @@
 // Header button that opens the cart drawer: bag icon, «Кошик» (hidden on phones) and a count badge.
 // The badge sits in reserved space so the button doesn't change width when items are added.
-// Filled in the site's green like «Оформити замовлення» (red stays for discounts); the count is a white dot.
+// Filled in the site's green (green = choosing; red is for discounts and the order buttons, checkout/orderCta); the count is a white dot.
 import { ShoppingBag } from 'lucide-react'
 import React from 'react'
 

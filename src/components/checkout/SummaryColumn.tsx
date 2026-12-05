@@ -17,6 +17,7 @@ import type { CartPricingState } from '@/components/Discount/useCartPricing'
 import { Button } from '@/components/ui/button'
 import type { CheckoutForm } from '@/lib/checkout/options'
 import { formatUAH } from '@/lib/currency'
+import { orderCta } from './orderCta'
 import { cn } from '@/utilities/cn'
 
 import { CallbackDialog } from './CallbackDialog'
@@ -135,8 +136,7 @@ export function SummaryColumn({ cart, pricing, money, total, free, rows, form, t
           <Button
             aria-disabled={!terms || undefined}
             className={cn(
-              // The shop's red call to action (the user's choice), as before the calmer pass
-              'h-14 w-full rounded-[var(--radius)] bg-sale text-sm font-bold tracking-[0.06em] text-white uppercase tabular-nums shadow-[0_10px_24px_rgb(188_71_73/0.28)] transition-[opacity,background-color,box-shadow] hover:bg-sale/90',
+              orderCta,
               !terms && !sending && 'opacity-45 shadow-none hover:bg-sale',
             )}
             size="lg"

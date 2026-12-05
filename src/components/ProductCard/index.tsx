@@ -376,7 +376,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
 // The round quick-add button: white with a dark icon (32 px on phones, 36 px from md)
 const ROUND =
   'group/add absolute right-2.5 bottom-2.5 flex size-8 items-center justify-center rounded-full shadow-[0_2px_10px_rgb(0_0_0/0.14)] transition-[opacity,translate,background-color,color] duration-200 md:right-3 md:bottom-3 md:size-9'
-// Idle: the site's green (like «Кошик» and «Оформити замовлення»; red is for discounts); on desktops (a mouse) hidden until the card is hovered or the button focused, always shown on phones
+// Idle: the site's green (like «Кошик»; red is for discounts and the order buttons); on desktops (a mouse) hidden until the card is hovered or the button focused, always shown on phones
 const REVEAL =
   'bg-primary text-primary-foreground hover:bg-primary-hover [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:translate-y-0! focus-visible:opacity-100!'
 // In the cart (variants): dark green, always shown

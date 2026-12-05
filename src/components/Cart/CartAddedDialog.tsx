@@ -3,7 +3,7 @@
 // - desktop (≥768 px): the cart drawer opens at once and the added line lights up softly (markAddedLine →
 //   CartLine's flash), so the buyer sees the cart itself, its totals and the gift progress;
 // - phones: a compact bottom panel «Додано в кошик» (like Dawn's cart notification): the photo, name, options and
-//   price, «Оформити замовлення» as the main button (the site's primary colour — red is only for sale prices), then
+//   price, «Оформити замовлення» as the main button (the red order button, checkout/orderCta), then
 //   «Продовжити покупки» and «Кошик (N)» (opens the drawer). A light dim without blur; Esc, the cross, a tap on the
 //   dim or a page change close it.
 // The shop has no setting for this yet (it would need a field in «Оформлення замовлення»); this is the default.
@@ -18,7 +18,9 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
+import { orderCta } from '@/components/checkout/orderCta'
 import { formatUAH } from '@/lib/currency'
+import { cn } from '@/utilities/cn'
 
 import { CART_ADDED_EVENT, type CartAdded, markAddedLine, openCartDrawer } from './cartDrawer'
 
@@ -88,7 +90,7 @@ export function CartAddedDialog() {
           )}
 
           <Link
-            className="flex h-12 items-center justify-center rounded-[var(--radius)] bg-primary px-5 text-[15px] font-semibold text-primary-foreground transition-colors outline-none hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className={cn(orderCta, 'flex items-center justify-center px-5 outline-none focus-visible:ring-[3px] focus-visible:ring-sale/30')}
             href="/checkout"
           >
             Оформити замовлення

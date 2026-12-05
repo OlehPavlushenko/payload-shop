@@ -4,7 +4,7 @@
 // with «−N%» on sale, title, options, remove, quantity stepper, line price with the old price crossed out) and the
 // upsell slider «Вам також сподобається». Footer on the tinted surface: no promo code field here (the drawer
 // stays short and doesn't send buyers hunting for codes; the code is entered at checkout), the totals (./OrderTotals: one «Знижки −N ₴» line that opens the list, «Разом», a small
-// «Ви економите N ₴» in the sale red — sale prices + all discounts), «Оформити замовлення», then «Отримаєте у суботу…»
+// «Ви економите N ₴» in the sale red — sale prices + all discounts), «Оформити замовлення» (the red order button, checkout/orderCta), then «Отримаєте у суботу…»
 // (DeliveryEstimate) and «Продовжити покупки» in one row. Red is for discounted prices only.
 // The discounts come from the engine (useCartPricing → POST /next/cart/price, the same as the order): each line
 // shows its own discounts («2+1 на зубні пасти −209 ₴», muted) and its price after them, a gift is a line of its
@@ -23,6 +23,7 @@
 
 import type { Cart, Product, Variant } from '@/payload-types'
 
+import { orderCta } from '@/components/checkout/orderCta'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -167,11 +168,11 @@ export function CartModal() {
               <CartRecommendSheet inCartIDs={productIDs} open={isOpen} />
               <OrderTotals className="mt-1 mb-3" discounts={rows} savings={allSavings} total={total} />
               {onCheckout ? (
-                <Button className="w-full text-base" onClick={() => setIsOpen(false)} size="lg" type="button">
+                <Button className={orderCta} onClick={() => setIsOpen(false)} size="lg" type="button">
                   Продовжити оформлення
                 </Button>
               ) : (
-                <Button asChild className="w-full text-base" size="lg">
+                <Button asChild className={orderCta} size="lg">
                   <Link href="/checkout">Оформити замовлення</Link>
                 </Button>
               )}
