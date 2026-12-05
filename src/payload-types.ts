@@ -5109,6 +5109,13 @@ export interface Header {
           url?: string | null;
           label: string;
         };
+        /**
+         * Для пункту, що веде на розділ (/catalog/…): випадаюче меню будується з дерева категорій у його порядку; посилання нижче йдуть після категорій. Порожньо = увімкнено.
+         */
+        autoChildren?: boolean | null;
+        /**
+         * Для розділу з підпунктами з дерева — лише додаткові посилання (після категорій).
+         */
         children?:
           | {
               link: {
@@ -5737,6 +5744,7 @@ export interface HeaderSelect<T extends boolean = true> {
               url?: T;
               label?: T;
             };
+        autoChildren?: T;
         children?:
           | T
           | {

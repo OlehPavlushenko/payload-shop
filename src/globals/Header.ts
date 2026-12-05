@@ -40,7 +40,7 @@ export const Header: GlobalConfig = {
       type: 'array',
       label: 'Рядок оголошень',
       labels: { singular: 'Оголошення', plural: 'Оголошення' },
-      admin: { description: `Зелений рядок над шапкою; кілька повідомлень змінюють одне одне. ${boldHint}` },
+      admin: { description: `Зелений рядок над шапкою; кілька повідомлень змінюють одне одне. ${boldHint}`, initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
       fields: [
         { name: 'text', type: 'text', label: 'Текст', required: true },
         { name: 'url', type: 'text', label: 'Посилання (необовʼязково)' },
@@ -52,13 +52,25 @@ export const Header: GlobalConfig = {
       type: 'array',
       label: 'Пункти меню',
       labels: { singular: 'Пункт меню', plural: 'Пункти меню' },
+      admin: { initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
       fields: [
         link({ appearances: false }),
+        {
+          // No defaultValue on purpose (empty = on): a schema default would rebuild the table on SQLite
+          name: 'autoChildren',
+          type: 'checkbox',
+          label: 'Підпункти — категорії цього розділу з «Категорії й бренди»',
+          admin: {
+            description:
+              'Для пункту, що веде на розділ (/catalog/…): випадаюче меню будується з дерева категорій у його порядку; посилання нижче йдуть після категорій. Порожньо = увімкнено.',
+          },
+        },
         {
           name: 'children',
           type: 'array',
           label: 'Випадаюче меню',
           labels: { singular: 'Посилання', plural: 'Посилання' },
+          admin: { description: 'Для розділу з підпунктами з дерева — лише додаткові посилання (після категорій).', initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
           fields: [link({ appearances: false })],
           maxRows: 12,
         },
@@ -86,7 +98,7 @@ export const Header: GlobalConfig = {
           label: 'Промо-плитка у меню (необовʼязково)',
           labels: { singular: 'промо-плитку', plural: 'Промо-плитка' },
           maxRows: 1,
-          admin: { description: 'Картинка з підписом праворуч у широкому меню цього пункту, напр. «Хіт тижня».' },
+          admin: { description: 'Картинка з підписом праворуч у широкому меню цього пункту, напр. «Хіт тижня».', initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
           fields: [
             { name: 'image', type: 'upload', label: 'Картинка', relationTo: 'media', required: true },
             {
@@ -123,7 +135,7 @@ export const Header: GlobalConfig = {
       type: 'array',
       label: 'Біжучий рядок',
       labels: { singular: 'Фраза', plural: 'Фрази' },
-      admin: { description: `Переваги магазину під меню. ${boldHint}` },
+      admin: { description: `Переваги магазину під меню. ${boldHint}`, initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
       fields: [{ name: 'text', type: 'text', label: 'Текст', required: true }],
       maxRows: 10,
     },
@@ -132,7 +144,7 @@ export const Header: GlobalConfig = {
       type: 'array',
       label: 'Популярні запити',
       labels: { singular: 'Запит', plural: 'Запити' },
-      admin: { description: 'Підказки під полем пошуку.' },
+      admin: { description: 'Підказки під полем пошуку.', initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
       fields: [{ name: 'term', type: 'text', label: 'Запит', required: true }],
       maxRows: 8,
     },

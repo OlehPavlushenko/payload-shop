@@ -150,7 +150,10 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      (sections → categories, drag or ↑↓ to reorder, product counts, «У меню / Немає в меню»), Бренди (logo tiles),
      Добірки (where each is used); «Упорядкувати меню як у дереві» rebuilds the header dropdowns. The category form
      shows «Розділ» only for a category and offers only sections; «Підбірка» renamed «Добірка (не в меню)».
-     The table stays («Таблицею»: CSV import / export). Later: the header menu built from the tree itself.
+     The table stays («Таблицею»: CSV import / export).
+   - [x] Header menu from the tree (2026-12-05): a section's menu item takes its dropdown from the tree
+     (lib/menuFromTree.server; «Підпункти з дерева», empty = on, migration header_menu_from_tree), its own links
+     after; a category change drops the menu cache. Header / Footer array rows titled (RowTitle) and collapsed.
 
 ## Only when the user says «є клієнт» (deliberately last)
 

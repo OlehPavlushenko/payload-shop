@@ -3,13 +3,13 @@
 // product counts, whether each is in the header menu), Бренди (logo tiles) and Добірки (sets outside the menu and
 // where they are used). Editing (drag, ↑↓, «Упорядкувати меню») only for the content manager and the owner; the
 // manager sees it read-only. The plain table stays at /admin/collections/categories («Таблицею»: import / export).
-// Server component: ../ui/AdminPage, lib/categories/tree.server (loadCatalog), ./TreeClient.
+// Server component: ../ui/AdminPage, lib/categories/tree.server (loadCatalogWithMenu), ./TreeClient.
 import type { AdminViewServerProps } from 'payload'
 import Link from 'next/link'
 import React from 'react'
 
 import { can } from '@/access/roles'
-import { loadCatalog } from '@/lib/categories/tree.server'
+import { loadCatalogWithMenu } from '@/lib/categories/tree.server'
 import { firstParam } from '@/lib/admin/format'
 
 import { AdminPage } from '../ui/AdminPage'
@@ -20,7 +20,7 @@ const TABS: Tab[] = ['catalog', 'brands', 'collections']
 
 export async function CategoryTree(props: AdminViewServerProps) {
   const { req } = props.initPageResult
-  const nodes = await loadCatalog(req.payload)
+  const { nodes, manualMenus } = await loadCatalogWithMenu(req.payload)
   const asked = firstParam(props.searchParams?.tab) as Tab | undefined
   const tab = asked && TABS.includes(asked) ? asked : 'catalog'
   const canEdit = can(req.user, 'content')
@@ -44,7 +44,7 @@ export async function CategoryTree(props: AdminViewServerProps) {
       subtitle="Розділи верхнього меню з їхніми категоріями, бренди й добірки. Порядок змінюється перетягуванням."
       title="Категорії й бренди"
     >
-      <TreeClient canEdit={canEdit} initialTab={tab} nodes={nodes} />
+      <TreeClient canEdit={canEdit} initialTab={tab} manualMenus={manualMenus} nodes={nodes} />
     </AdminPage>
   )
 }

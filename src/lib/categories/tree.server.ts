@@ -4,7 +4,8 @@
 // and which pages use it in a block (fields «category» / «categories»); saveOrder() stores the order of one
 // parent's children (and moves categories under that parent); syncMenu() makes the header menu's dropdowns follow
 // the tree: under a section's top item its categories in the tree's order, missing ones added, other links kept
-// after them. Uses the Payload Local API, lib/categoryPath.
+// after them — only for menu items that keep their own dropdown (the rest follow the tree by themselves,
+// lib/menuFromTree.server). Uses the Payload Local API, lib/categoryPath.
 import type { Payload } from 'payload'
 
 import { categoryPath } from '@/lib/categoryPath'
@@ -35,7 +36,7 @@ const idOf = (v: unknown): number | null =>
   typeof v === 'number' ? v : v && typeof v === 'object' && 'id' in v ? Number((v as { id: number }).id) : null
 
 type MenuLink = { link?: { url?: string | null } | null }
-type NavItem = MenuLink & { id?: string; children?: (MenuLink & { id?: string })[] | null }
+type NavItem = MenuLink & { id?: string; autoChildren?: boolean | null; children?: (MenuLink & { id?: string })[] | null }
 
 /** Ids of the categories a value of a «category» / «categories» field points at. */
 function idsIn(v: unknown): number[] {
@@ -54,7 +55,12 @@ function walk(node: unknown, out: Set<number>) {
   }
 }
 
+/** The tree's nodes plus how many section items of the header menu keep their own dropdown (autoChildren off). */
 export async function loadCatalog(payload: Payload): Promise<CatNode[]> {
+  return (await loadCatalogWithMenu(payload)).nodes
+}
+
+export async function loadCatalogWithMenu(payload: Payload): Promise<{ nodes: CatNode[]; manualMenus: number }> {
   const [cats, products, header, pages] = await Promise.all([
     payload.find({
       collection: 'categories',
@@ -81,8 +87,12 @@ export async function loadCatalog(payload: Payload): Promise<CatNode[]> {
 
   const top = new Set<string>()
   const sub = new Set<string>()
-  for (const item of ((header as { navItems?: NavItem[] } | null)?.navItems ?? [])) {
+  // Section items whose dropdown comes from the tree (lib/menuFromTree.server): all their categories are in the menu
+  const autoTops = new Set<string>()
+  const navItems = (header as { navItems?: NavItem[] } | null)?.navItems ?? []
+  for (const item of navItems) {
     if (item.link?.url) top.add(item.link.url)
+    if (item.link?.url && item.autoChildren !== false) autoTops.add(item.link.url)
     for (const c of item.children ?? []) if (c.link?.url) sub.add(c.link.url)
   }
 
@@ -93,7 +103,10 @@ export async function loadCatalog(payload: Payload): Promise<CatNode[]> {
     for (const id of ids) usedOn.set(id, [...(usedOn.get(id) ?? []), page.title])
   }
 
-  return cats.docs.map((d) => {
+  const sectionHref = new Map(
+    cats.docs.filter((d) => d.kind === 'section').map((d) => [d.id, categoryPath(d.slug ?? '', 'section')]),
+  )
+  const nodes: CatNode[] = cats.docs.map((d) => {
     const kind = (d.kind ?? 'category') as Kind
     const href = categoryPath(d.slug ?? '', kind)
     const img = d.image && typeof d.image === 'object' ? (d.image.url ?? null) : null
@@ -108,11 +121,18 @@ export async function loadCatalog(payload: Payload): Promise<CatNode[]> {
       href,
       products: count.get(d.id)?.all ?? 0,
       live: count.get(d.id)?.live ?? 0,
-      menu: top.has(href) ? 'top' : sub.has(href) ? 'sub' : null,
+      menu: top.has(href)
+        ? 'top'
+        : sub.has(href) || (kind === 'category' && autoTops.has(sectionHref.get(idOf(d.parent) ?? -1) ?? ''))
+          ? 'sub'
+          : null,
       usedOn: usedOn.get(d.id) ?? [],
       landing: Array.isArray(d.layout) && d.layout.length > 0,
     }
   })
+  const sectionUrls = new Set(sectionHref.values())
+  const manualMenus = navItems.filter((i) => i.autoChildren === false && sectionUrls.has(i.link?.url ?? '')).length
+  return { nodes, manualMenus }
 }
 
 /** The order of one parent's children (ids in the new order); categories in the list move under that parent. */
@@ -144,7 +164,8 @@ export async function syncMenu(payload: Payload) {
   let sections = 0
   const navItems = items.map((item) => {
     const section = nodes.find((n) => n.kind === 'section' && n.href === item.link?.url)
-    if (!section) return item
+    // Items with dropdowns from the tree follow it by themselves
+    if (!section || item.autoChildren !== false) return item
     sections++
     const kids = nodes.filter((n) => n.parent === section.id && n.kind === 'category')
     const children = item.children ?? []

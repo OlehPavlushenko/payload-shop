@@ -3,7 +3,8 @@
 // after it) or onto a section card, or drag a section by its header; ↑ ↓ buttons do the same from the keyboard and
 // on phones. Every move is saved at once (POST /api/categories/tree/order: the parent's children in the new order)
 // and shown in place — the drop line is an inset shadow, so nothing moves while dragging. «Упорядкувати меню як у
-// дереві» rebuilds the header menu's dropdowns (POST /api/categories/tree/sync-menu). Read-only without canEdit.
+// дереві» rebuilds the dropdowns of menu items that keep their own list (POST /api/categories/tree/sync-menu); the
+// others follow the tree by themselves (lib/menuFromTree.server). Read-only without canEdit.
 // Uses @payloadcms/ui toast, lucide icons, the OrderPanel / OrdersList admin styles and ./index.scss.
 'use client'
 
@@ -79,7 +80,18 @@ function SiteLink({ n }: { n: CatNode }) {
 
 type Over = { id: number; pos: 'before' | 'after' | 'into' } | null
 
-export function TreeClient({ nodes: initial, canEdit, initialTab }: { nodes: CatNode[]; canEdit: boolean; initialTab: Tab }) {
+export function TreeClient({
+  nodes: initial,
+  canEdit,
+  initialTab,
+  manualMenus,
+}: {
+  nodes: CatNode[]
+  canEdit: boolean
+  initialTab: Tab
+  /** Section items of the header menu that keep their own dropdown (not from the tree). */
+  manualMenus: number
+}) {
   const [nodes, setNodes] = useState(initial)
   const [tab, setTab] = useState<Tab>(initialTab)
   const [q, setQ] = useState('')
@@ -253,15 +265,24 @@ export function TreeClient({ nodes: initial, canEdit, initialTab }: { nodes: Cat
       {tab === 'catalog' && (
         <>
           <p className="cat-tree__note">
-            <span>
-              Верхнє меню сайту зберігається окремо — у{' '}
-              <Link href="/admin/globals/header">«Шапка сайту»</Link>.
-              {notInMenu > 0 ? ` Категорій, яких немає в меню: ${notInMenu}.` : ' Усі категорії є в меню.'}
-            </span>
-            {canEdit && (
-              <button className="op-btn" disabled={syncing} onClick={syncMenu} type="button">
-                {syncing ? 'Оновлюємо…' : 'Упорядкувати меню як у дереві'}
-              </button>
+            {manualMenus === 0 ? (
+              <span>
+                Підпункти верхнього меню беруться звідси: порядок тут — порядок у меню сайту. Самі розділи, назви й промо-плитки — у{' '}
+                <Link href="/admin/globals/header">«Шапка сайту»</Link>.
+              </span>
+            ) : (
+              <>
+                <span>
+                  {manualMenus === 1 ? 'Один розділ' : `Розділів: ${manualMenus}`} у <Link href="/admin/globals/header">«Шапка сайту»</Link> мають
+                  власні підпункти (галочку «Підпункти з дерева» знято).
+                  {notInMenu > 0 ? ` Категорій, яких немає в меню: ${notInMenu}.` : ''}
+                </span>
+                {canEdit && (
+                  <button className="op-btn" disabled={syncing} onClick={syncMenu} type="button">
+                    {syncing ? 'Оновлюємо…' : 'Упорядкувати меню як у дереві'}
+                  </button>
+                )}
+              </>
             )}
           </p>
 

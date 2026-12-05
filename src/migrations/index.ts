@@ -32,6 +32,7 @@ import * as migration_20261204_215022_richtext_contact_buttons from './20261204_
 import * as migration_20261205_091347_users_wishlist from './20261205_091347_users_wishlist';
 import * as migration_20261205_115403_suppliers from './20261205_115403_suppliers';
 import * as migration_20261205_152145_low_stock_alert from './20261205_152145_low_stock_alert';
+import * as migration_20261205_163426_header_menu_from_tree from './20261205_163426_header_menu_from_tree';
 
 export const migrations = [
   {
@@ -202,6 +203,11 @@ export const migrations = [
   {
     up: migration_20261205_152145_low_stock_alert.up,
     down: migration_20261205_152145_low_stock_alert.down,
-    name: '20261205_152145_low_stock_alert'
+    name: '20261205_152145_low_stock_alert',
+  },
+  {
+    up: migration_20261205_163426_header_menu_from_tree.up,
+    down: migration_20261205_163426_header_menu_from_tree.down,
+    name: '20261205_163426_header_menu_from_tree'
   },
 ];

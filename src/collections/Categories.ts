@@ -4,6 +4,7 @@
 // page: story with video, promo photos, other brands); «Типові характеристики» (spec names new products of the
 // category start with) and «Не показувати спільні блоки» (only its own FAQ / texts, no «Спільні блоки»).
 // Admin labels in Ukrainian.
+import { revalidateTag } from 'next/cache'
 import { slugField } from 'payload'
 import type { CollectionConfig, Where } from 'payload'
 
@@ -28,6 +29,16 @@ import { LeadForm } from '@/blocks/LeadForm/config'
 import { OfferHero } from '@/blocks/OfferHero/config'
 import { shopSlugify } from '@/lib/slug'
 
+/** A category changed: the menu (and its cached pictures) is built again on the next page (scripts skip it). */
+function dropMenuCache({ req }: { req: { context: Record<string, unknown> } }) {
+  if (req.context.disableRevalidate) return
+  try {
+    revalidateTag('global_header', { expire: 0 })
+  } catch {
+    // Outside Next (scripts): nothing cached to drop
+  }
+}
+
 export const CATEGORY_KINDS = [
   { value: 'section', label: 'Розділ (верхнє меню)' },
   { value: 'category', label: 'Категорія' },
@@ -50,6 +61,11 @@ export const Categories: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Контент',
+  },
+  // The header menu takes its dropdowns from the tree, and its pictures are cached with the Header global's tag
+  hooks: {
+    afterChange: [dropMenuCache],
+    afterDelete: [dropMenuCache],
   },
   // The «Категорії й бренди» page (components/admin/CategoryTree): order by drag, the header menu after the tree
   endpoints: [

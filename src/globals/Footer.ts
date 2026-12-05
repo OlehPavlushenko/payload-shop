@@ -35,6 +35,7 @@ export const Footer: GlobalConfig = {
       type: 'array',
       label: 'Колонки посилань',
       labels: { singular: 'Колонка', plural: 'Колонки' },
+      admin: { initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
       fields: [
         { name: 'heading', type: 'text', label: 'Заголовок', required: true },
         {
@@ -42,6 +43,7 @@ export const Footer: GlobalConfig = {
           type: 'array',
           label: 'Посилання',
           labels: { singular: 'Посилання', plural: 'Посилання' },
+          admin: { initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
           fields: [link({ appearances: false })],
           maxRows: 10,
         },
@@ -64,6 +66,7 @@ export const Footer: GlobalConfig = {
       type: 'array',
       label: 'Соцмережі',
       labels: { singular: 'Соцмережа', plural: 'Соцмережі' },
+      admin: { initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
       fields: [
         {
           name: 'platform',
