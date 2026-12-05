@@ -5,9 +5,11 @@
 // category start with) and «Не показувати спільні блоки» (only its own FAQ / texts, no «Спільні блоки»).
 // Admin labels in Ukrainian.
 import { slugField } from 'payload'
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
 
-import { allow } from '@/access/roles'
+import { allow, can } from '@/access/roles'
+import { fail, jsonBody } from '@/lib/api.server'
+import { saveOrder, syncMenu } from '@/lib/categories/tree.server'
 import { Brands } from '@/blocks/Brands/config'
 import { CatalogGrid } from '@/blocks/CatalogGrid/config'
 import { ImageText } from '@/blocks/ImageText/config'
@@ -30,7 +32,7 @@ export const CATEGORY_KINDS = [
   { value: 'section', label: 'Розділ (верхнє меню)' },
   { value: 'category', label: 'Категорія' },
   { value: 'brand', label: 'Бренд' },
-  { value: 'collection', label: 'Підбірка' },
+  { value: 'collection', label: 'Добірка (не в меню)' },
 ]
 
 export const Categories: CollectionConfig = {
@@ -49,6 +51,32 @@ export const Categories: CollectionConfig = {
     useAsTitle: 'title',
     group: 'Контент',
   },
+  // The «Категорії й бренди» page (components/admin/CategoryTree): order by drag, the header menu after the tree
+  endpoints: [
+    {
+      path: '/tree/order',
+      method: 'post',
+      handler: async (req) => {
+        if (!can(req.user, 'content')) return fail('Лише для контент-менеджера чи власника', 403)
+        const b = await jsonBody<{ parent: number | null; ids: number[] }>(req)
+        const ids = Array.isArray(b.ids) ? b.ids.map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 500) : []
+        const parent = b.parent == null ? null : Number(b.parent)
+        try {
+          return Response.json({ ok: true, ...(await saveOrder(req.payload, parent, ids)) })
+        } catch (e) {
+          return fail((e as Error).message)
+        }
+      },
+    },
+    {
+      path: '/tree/sync-menu',
+      method: 'post',
+      handler: async (req) => {
+        if (!can(req.user, 'content')) return fail('Лише для контент-менеджера чи власника', 403)
+        return Response.json({ ok: true, ...(await syncMenu(req.payload)) })
+      },
+    },
+  ],
   fields: [
     {
       name: 'title',
@@ -68,25 +96,28 @@ export const Categories: CollectionConfig = {
       options: CATEGORY_KINDS,
       admin: {
         position: 'sidebar',
-        description: 'Бренд — у крихтах «Бренди» і у фільтрі «Бренд»; підбірка (хіти, новинки) — без розділу.',
+        description:
+          'Розділ — пункт верхнього меню. Категорія — всередині розділу. Бренд — сторінка /brands/… і фільтр «Бренд». Добірка — набір товарів поза меню (хіти, лендинг) для блоків на головній і посилань.',
       },
     },
     {
       name: 'parent',
       type: 'relationship',
-      label: 'Батьківська категорія',
+      label: 'Розділ',
       relationTo: 'categories',
-      filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+      // Only a category lives inside a section (sections, brands and collections are top level)
+      filterOptions: ({ id }): Where => (id ? { and: [{ kind: { equals: 'section' } }, { id: { not_equals: id } }] } : { kind: { equals: 'section' } }),
       admin: {
         position: 'sidebar',
-        description: 'Напр. «Фітокомплекси» → «Здоров’я». Від неї будуються хлібні крихти.',
+        condition: (data) => (data?.kind ?? 'category') === 'category',
+        description: 'Напр. «Фітокомплекси» → «Здоров’я»: від нього хлібні крихти й чипи на сторінці. Порядок — перетягуванням у «Категорії й бренди».',
       },
     },
     {
       name: 'sortOrder',
       type: 'number',
       label: 'Порядок',
-      admin: { position: 'sidebar', description: 'Менше — раніше серед сусідніх категорій.' },
+      admin: { position: 'sidebar', description: 'Менше — раніше серед сусідніх. Зручніше перетягувати в «Категорії й бренди».' },
     },
     {
       name: 'image',

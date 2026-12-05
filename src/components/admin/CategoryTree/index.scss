@@ -1,0 +1,90 @@
+// «Категорії й бренди» (CategoryTree): section cards with category rows (grip, picture, title, menu badge, count,
+// site link, ↑↓ in fixed columns, so rows line up and nothing shifts), the drop line as an inset shadow, brand
+// tiles, the collections list; phones: the badge and count go under the title. On the admin tokens, with the
+// OrdersList / OrderPanel shared bits (AdminPage imports them).
+.cat-tree {
+  &__note {
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 0;
+    padding: 12px 16px; border-radius: 12px; background: var(--theme-elevation-50); color: var(--theme-elevation-650); font-size: 13px;
+    a { color: var(--theme-text); }
+  }
+
+  &__section {
+    border: 1px solid var(--theme-elevation-100); border-radius: 14px; background: var(--theme-elevation-0); overflow: hidden;
+    box-shadow: var(--shop-card-shadow);
+    &.is-drop-before { box-shadow: inset 0 3px 0 var(--shop-green, #4a8a42), var(--shop-card-shadow, none); }
+    &.is-drop-after { box-shadow: inset 0 -3px 0 var(--shop-green, #4a8a42), var(--shop-card-shadow, none); }
+    &.is-drop-into { box-shadow: inset 0 0 0 2px var(--shop-green, #4a8a42); }
+    &.is-dragging { opacity: 0.5; }
+    &.is-orphans { border-style: dashed; }
+  }
+
+  &__kids { list-style: none; margin: 0; padding: 0; }
+
+  &__row {
+    display: grid; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px;
+    grid-template-columns: 16px 36px minmax(0, 1fr) 150px 150px 24px 56px;
+    border-top: 1px solid var(--theme-elevation-100); font-size: 14px;
+    &[draggable='true'] { cursor: grab; }
+    &.is-drop-before { box-shadow: inset 0 3px 0 var(--shop-green, #4a8a42); }
+    &.is-drop-after { box-shadow: inset 0 -3px 0 var(--shop-green, #4a8a42); }
+    &.is-dragging { opacity: 0.45; }
+    &--section { border-top: 0; background: var(--theme-elevation-50); font-weight: 600; min-height: 60px; }
+  }
+  .cat-tree__kids:not(.is-flat) > .cat-tree__row { padding-left: 40px; }
+  // Without the grip column (read-only, or rows that can't be dragged)
+  &__row:not([draggable='true']) { grid-template-columns: 36px minmax(0, 1fr) 150px 150px 24px 56px; }
+  .is-flat > &__row { grid-template-columns: 36px minmax(0, 1fr) minmax(0, auto) 150px 24px; border-top: 0; & + & { border-top: 1px solid var(--theme-elevation-100); } }
+  .is-orphans &__row--section { grid-template-columns: minmax(0, 1fr) auto; }
+
+  &__grip { color: var(--theme-elevation-400); }
+  &__thumb {
+    width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: var(--theme-elevation-100);
+    display: grid; place-items: center; font-size: 14px; font-weight: 600; color: var(--theme-elevation-500);
+    &.is-logo { object-fit: contain; background: #fff; padding: 3px; box-sizing: border-box; border: 1px solid var(--theme-elevation-100); }
+  }
+  &__title { color: var(--theme-text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; &:hover { text-decoration: underline; } }
+  &__count { font-size: 13px; color: var(--theme-elevation-650); white-space: nowrap; small { color: var(--theme-elevation-450); font-size: 12px; } }
+  &__site { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--theme-elevation-500); &:hover { background: var(--theme-elevation-100); color: var(--theme-text); } }
+  &__arrows {
+    display: inline-flex; gap: 4px; justify-self: end;
+    button {
+      width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--theme-elevation-150);
+      background: var(--theme-elevation-0); color: var(--theme-elevation-600); cursor: pointer; padding: 0;
+      &:hover:not(:disabled) { border-color: var(--theme-elevation-400); color: var(--theme-text); }
+      &:disabled { opacity: 0.35; cursor: default; }
+    }
+  }
+  &__uses { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  &__empty { margin: 0; padding: 14px 16px 16px 40px; border-top: 1px solid var(--theme-elevation-100); color: var(--theme-elevation-500); font-size: 13px; }
+
+  &__brands {
+    list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    li { position: relative; }
+    .cat-tree__site { position: absolute; top: 8px; right: 8px; }
+  }
+  &__brand {
+    display: grid; justify-items: center; gap: 6px; padding: 18px 12px 14px; border: 1px solid var(--theme-elevation-100); border-radius: 14px;
+    background: var(--theme-elevation-0); color: var(--theme-text); text-decoration: none; box-shadow: var(--shop-card-shadow); text-align: center;
+    .cat-tree__thumb { width: 96px; height: 56px; }
+    &:hover { border-color: var(--theme-elevation-300); }
+  }
+
+  // Phones: the title takes the row, badge and count go under it
+  @media (max-width: 700px) {
+    &__row, &__row:not([draggable='true']), .is-flat > &__row {
+      grid-template-columns: 36px auto minmax(0, 1fr) auto;
+      grid-template-areas: 'pic title title site' 'pic info count arrows';
+      row-gap: 4px; padding: 10px 12px;
+      > .cat-tree__thumb { grid-area: pic; }
+      > .cat-tree__title { grid-area: title; }
+      > .cat-tree__site { grid-area: site; justify-self: end; }
+      > .cat-tree__arrows { grid-area: arrows; }
+      > .op-badge, > .cat-tree__uses { grid-area: info; justify-self: start; justify-content: flex-start; }
+      > .cat-tree__count { grid-area: count; justify-self: end; text-align: right; white-space: normal; }
+    }
+    .cat-tree__kids:not(.is-flat) > .cat-tree__row { padding-left: 24px; }
+    &__grip { display: none; }
+    &__empty { padding-left: 16px; }
+  }
+}

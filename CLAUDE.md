@@ -208,6 +208,10 @@ Read this first; it is the hand-off.
   run if the dev DB's orders/users changed. A production build, not `next dev`: dev reloads pages on any src edit.
   `pnpm test:int` = tests/int (vitest: the OUTBOUND_OFF switch). SMOKE_SKIP_BUILD=1 reuses the last build.
 
+- Categories admin (2026-12-05): «Категорії й бренди» = /admin/catalog (components/admin/CategoryTree: tree, drag order,
+  brands, collections), endpoints POST /api/categories/tree/order and /tree/sync-menu (lib/categories/tree.server).
+  sortOrder drives chips, /categories and the tree; the header menu is still the Header global (synced by the button).
+  Stock: lib/stock.server (oneAtATime queue for checkout / cancel / refund, takeStock / returnStock, low-stock alert).
 - Admin review (2026-12-05): «Довідка» /admin/help = components/admin/Help rendering docs/ADMIN-GUIDE.md (lib/admin/guide;
   keep the guide in step when the admin changes). Shared: lib/api.server (fail, jsonBody, routeId for endpoints),
   lib/admin/format (uahWhole / uahExact, kyivTime, cityShort, firstParam), components/admin/ui/AdminPage (template +

@@ -70,6 +70,7 @@ export default buildConfig({
         analytics: { Component: '@/components/admin/Analytics#Analytics', path: '/analytics' },
         // «Довідка»: docs/ADMIN-GUIDE.md as a page
         help: { Component: '@/components/admin/Help#Help', path: '/help' },
+        catalog: { Component: '@/components/admin/CategoryTree#CategoryTree', path: '/catalog' },
       },
     },
     user: Users.slug,

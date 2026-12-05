@@ -26,7 +26,8 @@ import React, { useEffect } from 'react'
 import type { Job } from '@/access/roles'
 
 type Counts = { fresh: number; waiting: number; reviews: number; chats: number }
-type Sub = { href: string; label: string; badge?: number; job?: Job }
+/** also: other places that count as this link (a category's form for «Категорії й бренди»). */
+type Sub = { href: string; label: string; badge?: number; job?: Job; also?: string[] }
 type Section = {
   href: string
   label: string
@@ -60,7 +61,7 @@ const sections = (c: Counts): Section[] => [
     badge: c.reviews,
     subs: [
       { href: `${C}/products`, label: 'Усі товари' },
-      { href: `${C}/categories`, label: 'Категорії й бренди' },
+      { href: '/admin/catalog', label: 'Категорії й бренди', also: [`${C}/categories`] },
       { href: `${C}/reviews`, label: 'Відгуки', badge: c.reviews, job: 'reviews' },
       { href: `${C}/suppliers`, label: 'Постачальники', job: 'content' },
     ],
@@ -158,7 +159,11 @@ const OWN_CRUMBS: Record<string, { label: string; url?: string }[]> = {
   '/admin/analytics': [{ label: 'Аналітика' }],
   '/admin/settings': [{ label: 'Налаштування' }],
   '/admin/help': [{ label: 'Довідка' }],
+  '/admin/catalog': [{ label: 'Товари', url: `${C}/products` }, { label: 'Категорії й бренди' }],
 }
+
+// Payload's crumb for a collection list that has the shop's own page instead (a category's form → the tree)
+const CRUMB_URL: Record<string, string> = { [`${C}/categories`]: '/admin/catalog' }
 
 // The page one step up from here: Settings for its places, else the section whose sub-link this is
 function parentOf(path: string, list: Section[], settingsOn: boolean) {
@@ -166,7 +171,7 @@ function parentOf(path: string, list: Section[], settingsOn: boolean) {
     return path === '/admin/settings' ? null : { label: 'Налаштування', url: '/admin/settings' }
   for (const s of list) {
     if (under(path, s.href)) continue
-    if ((s.subs ?? []).some((x) => under(path, x.href))) return { label: s.label, url: s.href }
+    if ((s.subs ?? []).some((x) => [x.href, ...(x.also ?? [])].some((h) => under(path, h)))) return { label: s.label, url: s.href }
   }
   return null
 }
@@ -187,6 +192,10 @@ export function ShopNavClient({ counts, jobs }: { counts: Counts; jobs: Job[] })
         setStepNav(own)
       return
     }
+    if (stepNav.some((x) => x.url && CRUMB_URL[x.url])) {
+      setStepNav(stepNav.map((x) => (x.url && CRUMB_URL[x.url] ? { ...x, url: CRUMB_URL[x.url] } : x)))
+      return
+    }
     if (!parent || !stepNav.length || stepNav[0]?.url === parent.url) return
     setStepNav([parent, ...stepNav])
   }, [path, parent?.url, stepNav]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -194,13 +203,13 @@ export function ShopNavClient({ counts, jobs }: { counts: Counts; jobs: Job[] })
   return (
     <div className="shop-nav__list">
       {list.map((s) => {
-        const places = [s.href, ...(s.subs ?? []).map((x) => x.href)]
+        const places = [s.href, ...(s.subs ?? []).flatMap((x) => [x.href, ...(x.also ?? [])])]
         const open = !settingsOn && places.some((h) => under(path, h))
         const Icon = s.icon
         // The deepest sub that matches is the current one
         const current = open
           ? (s.subs ?? [])
-              .filter((x) => under(path, x.href))
+              .filter((x) => [x.href, ...(x.also ?? [])].some((h) => under(path, h)))
               .sort((a, b) => b.href.length - a.href.length)[0]
           : undefined
         return (

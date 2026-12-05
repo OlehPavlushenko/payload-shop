@@ -145,7 +145,12 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      «Оформлення замовлення» as tabs (Доставка й оплата · Знижки й бонуси · Вітрина · Сповіщення · Фіскальні чеки);
      every staff member connects their own Telegram in «Мій профіль»; the product page's delivery line counts the
      cart («Ще N ₴ до безкоштовної доставки»); /feeds/hotline.xml (firmId from HOTLINE_FIRM_ID once registered).
-   - [ ] Categories and brands in the admin: the user finds them confusing (2026-12-05) — go through together.
+   - [x] Categories and brands in the admin (2026-12-05; the user found the flat table confusing): «Категорії й
+     бренди» is a tree page /admin/catalog (components/admin/CategoryTree, lib/categories/tree.server) — tabs Каталог
+     (sections → categories, drag or ↑↓ to reorder, product counts, «У меню / Немає в меню»), Бренди (logo tiles),
+     Добірки (where each is used); «Упорядкувати меню як у дереві» rebuilds the header dropdowns. The category form
+     shows «Розділ» only for a category and offers only sections; «Підбірка» renamed «Добірка (не в меню)».
+     The table stays («Таблицею»: CSV import / export). Later: the header menu built from the tree itself.
 
 ## Only when the user says «є клієнт» (deliberately last)
 

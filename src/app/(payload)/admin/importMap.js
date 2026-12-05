@@ -76,6 +76,7 @@ import { Customers as Customers_f0e3ed8458d5e72a812da4b0eea0c526 } from '@/compo
 import { Recovery as Recovery_e9ad3cc5ea335b86d2d9051dd995967d } from '@/components/admin/Recovery'
 import { Analytics as Analytics_8125a12f0fb1a035238912b1ee8c5989 } from '@/components/admin/Analytics'
 import { Help as Help_b5dd249a946352d1b4041d72fa3b1342 } from '@/components/admin/Help'
+import { CategoryTree as CategoryTree_75f0db122640581209c999c60f330885 } from '@/components/admin/CategoryTree'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -158,5 +159,6 @@ export const importMap = {
   "@/components/admin/Recovery#Recovery": Recovery_e9ad3cc5ea335b86d2d9051dd995967d,
   "@/components/admin/Analytics#Analytics": Analytics_8125a12f0fb1a035238912b1ee8c5989,
   "@/components/admin/Help#Help": Help_b5dd249a946352d1b4041d72fa3b1342,
+  "@/components/admin/CategoryTree#CategoryTree": CategoryTree_75f0db122640581209c999c60f330885,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
