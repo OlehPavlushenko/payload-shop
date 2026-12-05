@@ -22,7 +22,7 @@ import { ShopSettingsProvider } from '@/providers/ShopSettings'
 import { freeShippingKop } from '@/lib/shipping'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { defaultOgImage, ogBase, siteName, siteUrl } from '@/lib/seo'
-import { InitTheme } from '@/providers/Theme/InitTheme'
+import { defaultTheme } from '@/providers/Theme/shared'
 import { Archivo, Cormorant_Garamond, Inter } from 'next/font/google'
 import React from 'react'
 import './globals.css'
@@ -82,12 +82,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html
       className={[sans.variable, heading.variable, accent.variable].join(' ')}
+      data-theme={defaultTheme}
       lang="uk"
       suppressHydrationWarning
     >
-      <head>
-        <InitTheme />
-      </head>
       <body>
         <Providers>
           <ShopSettingsProvider

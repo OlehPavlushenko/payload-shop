@@ -166,6 +166,7 @@ export const RenderBlocks: React.FC<{
                 data-section={blockType}
                 id={blockName ? toKebabCase(blockName) : undefined}
                 key={block.id ?? index}
+                off={blockType === 'stories'}
               >
                 {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                 {/* @ts-ignore - each component takes its own block type */}

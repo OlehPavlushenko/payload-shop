@@ -14,7 +14,7 @@
 // sit in its left corner and the arrows in its right one; so the caption is centred ABOVE that strip (pb) and the
 // hero is never shorter than its caption + the strip (height: the 3:2 photo, at least 500 px; at 1024–1200 px 3:2 alone is too low and the
 // caption ran into the stories and the dots).
-// Fixed aspect boxes per breakpoint; a desktop and an optional phone image via <picture> (next/image
+// Fixed aspect boxes per breakpoint; a desktop and an optional phone image via <picture> (positioned, so the fill image has a positioned parent; next/image
 // getImageProps). Uses embla-carousel-react, lucide-react and utilities/useBrowser (reduced motion).
 'use client'
 
@@ -54,7 +54,7 @@ function SlidePicture({ slide, first }: { slide: Slide; first: boolean }) {
     ...(first ? { fetchPriority: 'high' as const, loading: 'eager' as const } : {}),
   })
   return (
-    <picture>
+    <picture className="absolute inset-0">
       <source
         media="(min-width: 1024px)"
         srcSet={desktop}

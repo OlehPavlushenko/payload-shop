@@ -4,7 +4,8 @@
 // ./CompactCart); scrolling up brings the whole header back. Phones (no menu row) hide it whole.
 // It is `position: sticky`, so it keeps its own place in the page flow and nothing below jumps; only a
 // transform moves it. Stays shown while the search panel is open (<html data-search-open>) or something
-// inside has keyboard focus. A light shadow appears once the page is scrolled. Reduced-motion: no slide animation. Sets
+// inside has keyboard focus. Only the buyer's own scrolling (wheel, touch, keys, the scrollbar) hides it: the browser
+// restoring the scroll on reload or an anchor jump keeps the full header. A light shadow appears once the page is scrolled. Reduced-motion: no slide animation. Sets
 // --sticky-top on <html> (the header's height + 16 px while it's shown) for sticky columns below it, and
 // --header-visible (just the shown height) for the blog's reading line.
 'use client'
@@ -25,6 +26,13 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let last = window.scrollY
     let frame = 0
+    // When the buyer last touched a scrolling input; scroll changes long after that are not theirs
+    let input = 0
+    const touched = () => {
+      input = performance.now()
+    }
+    const inputs = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const
+    inputs.forEach((t) => window.addEventListener(t, touched, { passive: true }))
     const update = () => {
       frame = 0
       const y = window.scrollY
@@ -38,8 +46,11 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
         document.documentElement.dataset.searchOpen !== undefined ||
         // keyboard focus only: a mouse click (or focus coming back after the cart drawer) doesn't pin it
         !!el?.querySelector(':focus-visible')
+      // Momentum scrolling after the finger or wheel stops keeps counting as theirs (each frame renews it)
+      const own = performance.now() - input < 1200
+      if (own) touched()
       if (y <= top + height || busy) setHidden(false)
-      else if (y > last + 6) setHidden(true)
+      else if (y > last + 6 && own) setHidden(true)
       else if (y < last - 6) setHidden(false)
       last = y
     }
@@ -49,6 +60,7 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
+      inputs.forEach((t) => window.removeEventListener(t, touched))
       if (frame) window.cancelAnimationFrame(frame)
     }
   }, [])

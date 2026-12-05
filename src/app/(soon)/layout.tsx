@@ -6,7 +6,7 @@ import { Archivo, Inter } from 'next/font/google'
 import React, { type ReactNode } from 'react'
 
 import { siteName } from '@/lib/seo'
-import { InitTheme } from '@/providers/Theme/InitTheme'
+import { defaultTheme } from '@/providers/Theme/shared'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import '../(app)/globals.css'
@@ -34,10 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function SoonLayout({ children }: { children: ReactNode }) {
   return (
-    <html className={[sans.variable, heading.variable].join(' ')} lang="uk" suppressHydrationWarning>
-      <head>
-        <InitTheme />
-      </head>
+    <html className={[sans.variable, heading.variable].join(' ')} data-theme={defaultTheme} lang="uk" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   )
