@@ -231,6 +231,11 @@ Read this first; it is the hand-off.
   checkbox / radio / date / relationship fields (tidyColumns sets disableBulkEdit on the rest); drafts lists get
   components/admin/BulkStatusGuard (hides «Опублікувати» when every selected row is published, and the reverse).
 
+- Product photos (2026-12-06): brand packshots from choice.ua (transparent 445×380 PNG, the only size there) put on
+  the shop backdrop by scripts/packshot-backdrop.mjs and set as each product's FIRST photo by `pnpm photos:apply [dir]`
+  (files «<product id>.png»; --replace, --undo; the old photos stay behind). 54 products done; sets, Start Boxes, the
+  shaker and Festive Shine keep their photos. Bigger originals from the brand → same two commands.
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get
