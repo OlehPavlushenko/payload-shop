@@ -220,6 +220,10 @@ Read this first; it is the hand-off.
   hryvnias), LinkUrlField (link «Адреса» + catalogue picker), ReviewModeration. Order data is changed only through
   OrderPanel (form fields read-only). Throw ValidationError with `req.t` and labels so the message is Ukrainian.
 
+- Info pictures (2026-12-05): components/InfoVisual (delivery / payment / chat, drawn in em from container units) replace
+  stock photos where a block's «Ілюстрація замість фото» (blocks/shared/infoVisual) is set; theme:import sets them on
+  «Доставка й оплата» and «Контакти». The gift card form groups are numbered steps.
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get

@@ -3,6 +3,8 @@
 // the other. Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
 
+import { infoVisualField } from '../shared/infoVisual'
+
 import { backgroundField } from '../shared/background'
 import { ACCENT_HINT } from '../shared/accentHint'
 
@@ -25,6 +27,7 @@ export const ImageText: Block = {
         },
       ],
     },
+    infoVisualField,
     {
       type: 'row',
       fields: [

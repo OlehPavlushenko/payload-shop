@@ -1297,6 +1297,10 @@ export interface OfferHeroBlock {
 export interface ImageTextBlock {
   image?: (number | null) | Media;
   video?: (number | null) | Media;
+  /**
+   * Порожньо — показується фото. Ілюстрацію видно замість фото, вона пасує до тексту про доставку, оплату чи контакти.
+   */
+  visual?: ('delivery' | 'payment' | 'chat') | null;
   imagePosition?: ('left' | 'right') | null;
   imageWidth?: ('small' | 'medium' | 'large') | null;
   ratio?: ('1' | '4/3' | '4/5') | null;
@@ -1575,6 +1579,10 @@ export interface ImageFeaturesBlock {
   text?: string | null;
   image?: (number | null) | Media;
   imagePosition?: ('right' | 'left') | null;
+  /**
+   * Порожньо — показується фото. Ілюстрацію видно замість фото, вона пасує до тексту про доставку, оплату чи контакти.
+   */
+  visual?: ('delivery' | 'payment' | 'chat') | null;
   features?:
     | {
         icon?:
@@ -1930,6 +1938,10 @@ export interface ContactBlock {
    */
   text?: string | null;
   image?: (number | null) | Media;
+  /**
+   * Порожньо — показується фото. Ілюстрацію видно замість фото, вона пасує до тексту про доставку, оплату чи контакти.
+   */
+  visual?: ('delivery' | 'payment' | 'chat') | null;
   formHeading?: string | null;
   form: number | Form;
   id?: string | null;
@@ -3707,6 +3719,7 @@ export interface OfferHeroBlockSelect<T extends boolean = true> {
 export interface ImageTextBlockSelect<T extends boolean = true> {
   image?: T;
   video?: T;
+  visual?: T;
   imagePosition?: T;
   imageWidth?: T;
   ratio?: T;
@@ -3896,6 +3909,7 @@ export interface ImageFeaturesBlockSelect<T extends boolean = true> {
   text?: T;
   image?: T;
   imagePosition?: T;
+  visual?: T;
   features?:
     | T
     | {
@@ -4406,6 +4420,7 @@ export interface ReviewsWallBlockSelect<T extends boolean = true> {
 export interface ContactBlockSelect<T extends boolean = true> {
   text?: T;
   image?: T;
+  visual?: T;
   formHeading?: T;
   form?: T;
   id?: T;

@@ -173,6 +173,9 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
             // box, so the photo column gets a real photo
             image: await image(/about-us-cta/.test(str(s.image) ?? '') ? 'shopify://shop_images/home_about.webp' : s.image, heading),
             imagePosition: str(s.image_position) === 'left' ? 'left' : 'right',
+            // The theme's stock photos (a woman in the grass beside «Як оплатити») say nothing about delivery or
+            // payment: those sections get a drawn picture that fits (components/InfoVisual)
+            visual: /оплат/i.test(heading) ? 'payment' : /доставк|відправ/i.test(heading) ? 'delivery' : null,
             features: blocks.map((b) => ({
               icon: str(b.settings?.icon) as never,
               title: line(b.settings?.title) ?? '',
@@ -281,6 +284,8 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
         return {
           blockType: 'contact',
           image: await image(s.image, 'Контакти'),
+          // A drawn talk with the manager instead of the theme's product photo (components/InfoVisual)
+          visual: 'chat',
           formHeading: line(s.form_heading) || CONTACT_FORM_TITLE,
           form: formId,
         }

@@ -2,6 +2,8 @@
 // icon features with a button on the other. Admin labels in Ukrainian; rendered by ./Component.tsx.
 import type { Block } from 'payload'
 
+import { infoVisualField } from '../shared/infoVisual'
+
 import { iconOptions } from '../shared/iconOptions'
 import { ACCENT_HINT } from '../shared/accentHint'
 
@@ -30,6 +32,7 @@ export const ImageFeatures: Block = {
         },
       ],
     },
+    infoVisualField,
     {
       name: 'features',
       type: 'array',

@@ -1,10 +1,12 @@
 // Image + features block («Чому варто обрати нас»): eyebrow, heading and text, icon features in two columns
 // and an outline button on one side, a tall rounded photo on the other (left or right; under the text on
-// phones). Uses components/Media, components/ui/button and ../shared/icons.
+// phones); a drawn picture instead of the photo when «Ілюстрація замість фото» is set (components/InfoVisual).
+// Uses components/Media, components/ui/button and ../shared/icons.
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
 
+import { InfoVisual, isInfoVisual } from '@/components/InfoVisual'
 import { Media } from '@/components/Media'
 import { Button } from '@/components/ui/button'
 import type { ImageFeaturesBlock as Props } from '@/payload-types'
@@ -15,8 +17,9 @@ import { Eyebrow } from '../shared/SectionIntro'
 import { Accent } from '@/components/Accent'
 
 export const ImageFeaturesBlock: React.FC<Props> = (props) => {
-  const { eyebrow, heading, text, image, imagePosition, features, buttonLabel, buttonUrl } = props
-  const hasImage = image && typeof image === 'object'
+  const { eyebrow, heading, text, image, imagePosition, features, buttonLabel, buttonUrl, visual } = props
+  const drawn = isInfoVisual(visual) ? visual : null
+  const hasImage = drawn || (image && typeof image === 'object')
 
   return (
     <section className="container">
@@ -65,7 +68,11 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
               imagePosition === 'left' && 'lg:order-1',
             )}
           >
-            <Media fill imgClassName="object-cover" resource={image} size="(min-width: 1024px) 45vw, 100vw" />
+            {drawn ? (
+              <InfoVisual kind={drawn} />
+            ) : (
+              <Media fill imgClassName="object-cover" resource={image ?? undefined} size="(min-width: 1024px) 45vw, 100vw" />
+            )}
           </div>
         )}
       </div>

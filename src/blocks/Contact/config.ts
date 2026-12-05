@@ -4,6 +4,8 @@
 // ./Component.tsx.
 import type { Block } from 'payload'
 
+import { infoVisualField } from '../shared/infoVisual'
+
 export const Contact: Block = {
   slug: 'contact',
   interfaceName: 'ContactBlock',
@@ -16,6 +18,7 @@ export const Contact: Block = {
       admin: { description: 'Контакти й соцмережі беруться з «Підвалу».' },
     },
     { name: 'image', type: 'upload', relationTo: 'media', label: 'Фото під контактами' },
+    infoVisualField,
     { name: 'formHeading', type: 'text', label: 'Заголовок форми', defaultValue: 'Напишіть нам' },
     { name: 'form', type: 'relationship', relationTo: 'forms', label: 'Форма', required: true },
   ],

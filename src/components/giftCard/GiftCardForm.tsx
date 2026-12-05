@@ -18,6 +18,18 @@ type Errors = Partial<Record<'amount' | 'recipientName' | 'recipientEmail' | 'bu
 
 const field = 'grid content-start gap-1.5'
 const label = 'text-sm font-medium text-heading'
+
+/** A group's heading: a numbered step, as on the checkout (the groups were plain field-sized labels). */
+function Step({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <legend className="mb-4 flex items-center gap-3 font-heading text-xl font-semibold tracking-[-0.01em] text-heading">
+      <span aria-hidden className="grid size-8 place-items-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+        {n}
+      </span>
+      {children}
+    </legend>
+  )
+}
 const err = 'min-h-5 text-xs text-destructive'
 
 export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
@@ -68,7 +80,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
 
   return (
     <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
-      <form className="grid gap-7" noValidate onSubmit={pay}>
+      <form className="grid gap-9" noValidate onSubmit={pay}>
         <header className="grid gap-2">
           <h1 className="text-[2.25rem] leading-[1.1]">Подарунковий сертифікат</h1>
           <p className="max-w-[60ch] text-muted-foreground">
@@ -77,7 +89,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
         </header>
 
         <fieldset className="grid gap-3">
-          <legend className={cn(label, 'mb-3')}>Сума</legend>
+          <Step n={1}>Сума</Step>
           <div className="flex flex-wrap gap-2">
             {amounts.map((a) => (
               <button
@@ -122,7 +134,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className={cn(label, 'mb-3')}>Кому</legend>
+          <Step n={2}>Кому</Step>
           <div className={field}>
             <label className={label} htmlFor="gc-rn">
               Імʼя одержувача
@@ -153,7 +165,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-3">
-          <legend className={cn(label, 'mb-3')}>Від кого</legend>
+          <Step n={3}>Від кого</Step>
           <div className={field}>
             <label className={label} htmlFor="gc-bn">
               Ваше імʼя

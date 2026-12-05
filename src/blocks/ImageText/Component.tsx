@@ -1,11 +1,12 @@
 // Image + text block (the theme's image-text, split): a rounded photo or muted looping video (the photo is
 // its poster) on one side — narrow, half or wide — eyebrow, heading, paragraphs and an outline button on the
-// other, vertically centered. Phones: the media edge to edge above the text. Uses components/Media,
+// other, vertically centered. Phones: the media edge to edge above the text. A drawn picture instead (components/InfoVisual) when «Ілюстрація замість фото» is set. Uses components/Media,
 // components/ui/button and ../shared (BackgroundVideo, Paragraphs, SectionIntro).
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
 
+import { InfoVisual, isInfoVisual } from '@/components/InfoVisual'
 import { Media } from '@/components/Media'
 import { Button } from '@/components/ui/button'
 import type { ImageTextBlock as Props, Media as MediaDoc } from '@/payload-types'
@@ -31,7 +32,8 @@ const columns = {
 const doc = (m: unknown): MediaDoc | null => (m && typeof m === 'object' ? (m as MediaDoc) : null)
 
 export const ImageTextBlock: React.FC<Props> = (props) => {
-  const { image, video, imagePosition, imageWidth, ratio, eyebrow, heading, text, buttonLabel, buttonUrl } = props
+  const { image, video, imagePosition, imageWidth, ratio, eyebrow, heading, text, buttonLabel, buttonUrl, visual } = props
+  const drawn = isInfoVisual(visual) ? visual : null
   const img = doc(image)
   const vid = doc(video)
   const right = imagePosition === 'right'
@@ -40,7 +42,7 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
   return (
     <section className="container">
       <div className={cn('grid items-center gap-8 md:gap-12', right ? col.right : col.left)}>
-        {(img || vid) && (
+        {(img || vid || drawn) && (
           <div
             className={cn(
               'relative -mx-[clamp(1rem,4vw,3rem)] max-h-[max(400px,82svh)] overflow-hidden bg-muted sm:mx-0 sm:rounded-[var(--radius)]',
@@ -48,7 +50,9 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
               right && 'md:order-2',
             )}
           >
-            {vid?.url ? (
+            {drawn ? (
+              <InfoVisual kind={drawn} />
+            ) : vid?.url ? (
               // The brand's videos carry a coloured strip with the logo along the top (~5% of the frame):
               // zoomed a little from the bottom edge, the strip falls outside the rounded box
               <BackgroundVideo className="origin-bottom scale-[1.08]" poster={img?.url ?? undefined} src={vid.url}>

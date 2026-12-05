@@ -1,5 +1,5 @@
 // Contact block (the theme's main-contact): the store's phone, email, address and hours with round icons and
-// social links (Footer global), a photo under them; the form «Напишіть нам» in a card beside them (stacked
+// social links (Footer global), a photo under them (or a drawn chat, components/InfoVisual); the form «Напишіть нам» in a card beside them (stacked
 // on phones). The form is a form-builder form read here with the Local API (forms are admin-only to read)
 // and sent by ./ContactForm. Uses getCachedGlobal, components/Media and lucide-react.
 import configPromise from '@payload-config'
@@ -7,6 +7,7 @@ import { Clock, Facebook, Instagram, Mail, MapPin, MessageCircle, Music2, Phone,
 import { getPayload } from 'payload'
 import React from 'react'
 
+import { InfoVisual, isInfoVisual } from '@/components/InfoVisual'
 import { Media } from '@/components/Media'
 import type { ContactBlock as Props, Footer, Form } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -30,7 +31,7 @@ async function loadForm(form: Props['form']): Promise<Form | null> {
   return payload.findByID({ collection: 'forms', id: form, depth: 0, overrideAccess: true }).catch(() => null)
 }
 
-export async function ContactBlock({ text, image, formHeading, form }: Props) {
+export async function ContactBlock({ text, image, formHeading, form, visual }: Props) {
   const [footer, formDoc] = await Promise.all([
     getCachedGlobal('footer', 0)() as Promise<Footer>,
     loadForm(form),
@@ -101,10 +102,17 @@ export async function ContactBlock({ text, image, formHeading, form }: Props) {
               })}
             </ul>
           )}
-          {image && typeof image === 'object' && (
+          {isInfoVisual(visual) ? (
             <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-muted">
-              <Media fill imgClassName="object-cover" resource={image} size="(min-width: 1024px) 40vw, 100vw" />
+              <InfoVisual kind={visual} />
             </div>
+          ) : (
+            image &&
+            typeof image === 'object' && (
+              <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-muted">
+                <Media fill imgClassName="object-cover" resource={image} size="(min-width: 1024px) 40vw, 100vw" />
+              </div>
+            )
           )}
         </div>
         {formDoc && (
