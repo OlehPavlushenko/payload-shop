@@ -189,6 +189,8 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
         return {
           blockType: 'imageText',
           image: await image(s.image, heading),
+          // Stock photos beside «офіційний партнер» / «провідник у світ турботи» → drawn pictures (components/InfoVisual)
+          visual: /офіційн\S* партнер/i.test(heading) ? 'partner' : /провідник/i.test(heading) ? 'range' : null,
           video: await video(s.video, heading),
           imagePosition: str(s.image_position) === 'right' ? 'right' : 'left',
           imageWidth: width === 'small' || width === 'large' ? width : 'medium',

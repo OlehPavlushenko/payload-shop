@@ -51,7 +51,7 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
             )}
           >
             {drawn ? (
-              <InfoVisual kind={drawn} />
+              <InfoVisual kind={drawn} title={heading} />
             ) : vid?.url ? (
               // The brand's videos carry a coloured strip with the logo along the top (~5% of the frame):
               // zoomed a little from the bottom edge, the strip falls outside the rounded box

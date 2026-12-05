@@ -2,14 +2,17 @@
 // parcel with its waybill label and the tracking steps), «payment» (a card, Apple Pay / Google Pay, cash on delivery
 // and the fiscal receipt) and «chat» (a talk with the shop's manager, Telegram / Viber / phone). Picked per block
 // in the admin: field «Ілюстрація замість фото» (blocks/shared/infoVisual) on «Фото з перевагами», «Фото й текст»
-// and «Контакти».
+// and «Контакти». Also «partner» (an official partner certificate with its seal and the way factory → shop → you)
+// and «range» (real products of the first three sections, lib/infoVisual.server — an async server part).
 // Fills its frame (absolute inset-0); everything is sized in em from a font size of the frame's smaller side
 // (container query units), so the drawing scales as one piece from a phone to a wide column. Decorative: one
 // role="img" label. Uses lucide-react icons and the theme's colour tokens.
-import { Check, CreditCard, MapPin, MessageCircle, Package, Phone, Receipt, Send, Truck } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Check, CreditCard, Factory, Heart, MapPin, MessageCircle, Package, Phone, Receipt, Send, Store, Truck } from 'lucide-react'
 import React from 'react'
 
+import { loadRange } from '@/lib/infoVisual.server'
 import { cn } from '@/utilities/cn'
+import { sizedImage } from '@/utilities/sizedImage'
 import { isInfoVisual, type InfoVisualKind } from '@/blocks/shared/infoVisual'
 
 export { isInfoVisual }
@@ -18,9 +21,12 @@ const LABELS: Record<InfoVisualKind, string> = {
   delivery: 'Посилка з накладною і відстеженням',
   payment: 'Оплата карткою, Apple Pay, Google Pay або при отриманні',
   chat: 'Розмова з менеджером магазину',
+  partner: 'Офіційний партнер: від заводу до покупця без посередників',
+  range: 'Товари з розділів магазину',
 }
 
-export function InfoVisual({ kind, className }: { kind: InfoVisualKind; className?: string }) {
+/** `title`: the block's heading — «partner» reads the shop and the brand from it («BioHarmony — офіційний партнер CHOICE»). */
+export function InfoVisual({ kind, className, title }: { kind: InfoVisualKind; className?: string; title?: string | null }) {
   return (
     <div
       aria-label={LABELS[kind]}
@@ -34,6 +40,8 @@ export function InfoVisual({ kind, className }: { kind: InfoVisualKind; classNam
         {kind === 'delivery' && <Delivery />}
         {kind === 'payment' && <Payment />}
         {kind === 'chat' && <Chat />}
+        {kind === 'partner' && <Partner title={title} />}
+        {kind === 'range' && <Range />}
       </div>
     </div>
   )
@@ -216,6 +224,103 @@ function Chat() {
           <Phone className="size-[1.1em] text-primary" /> Дзвінок
         </span>
       </div>
+    </>
+  )
+}
+
+/** «Shop — офіційний партнер Brand …» → { shop, brand }; either may be missing. */
+function partnerNames(title?: string | null) {
+  const plain = (title ?? '').replace(/\*/g, '')
+  const brand = plain.match(/партнер\S*\s+([A-ZА-ЯІЇЄҐ][\w’'&.-]*)/u)?.[1] ?? null
+  const shop = plain.includes('—') ? plain.split('—')[0].trim() || null : null
+  return { shop, brand }
+}
+
+function Partner({ title }: { title?: string | null }) {
+  const { shop, brand } = partnerNames(title)
+  const steps = [
+    { icon: Factory, t: brand ? `Завод ${brand}` : 'Виробник' },
+    { icon: Store, t: shop ?? 'Магазин' },
+    { icon: Heart, t: 'Ви' },
+  ]
+  return (
+    <>
+      {/* The certificate */}
+      <div className="absolute top-[4%] left-1/2 w-[64%] -translate-x-1/2 -rotate-[2deg] rounded-[0.8em] bg-[#fbf9f3] p-[0.6em] shadow-[0_1.8em_3.4em_-1.4em_rgb(31_51_32/0.45)]">
+        <div className="relative rounded-[0.5em] border-[0.12em] border-double border-[#c9a24a]/70 px-[1.4em] pt-[1.3em] pb-[1.5em] text-center">
+          <p className="text-[0.65em] font-semibold tracking-[0.28em] text-[#9a7a2e] uppercase">Сертифікат</p>
+          <p className="mt-[0.5em] font-heading text-[1.35em] leading-[1.15] font-bold tracking-[-0.02em]">{brand ? `Офіційний партнер ${brand} в Україні` : 'Офіційний партнер виробника'}</p>
+          <p className="mt-[0.5em] font-[family-name:var(--font-accent-family)] text-[1.5em] text-primary italic">{shop ?? 'Наш магазин'}</p>
+          <div className="mx-auto mt-[0.9em] flex w-[80%] items-end justify-between text-[0.6em] text-muted-foreground">
+            <span className="w-[40%] border-t border-heading/30 pt-[0.3em]">Виробник</span>
+            <span className="w-[40%] border-t border-heading/30 pt-[0.3em]">Партнер</span>
+          </div>
+          {/* The seal */}
+          <span className="absolute -right-[1.3em] -bottom-[1.4em] grid size-[4.4em] rotate-[12deg] place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f6dc8e,#c9a24a_60%,#a8822f)] text-[#5b4413] shadow-[0_0.6em_1.2em_-0.4em_rgb(90_60_10/0.6)]">
+            <span className="grid size-[82%] place-items-center rounded-full border-[0.1em] border-dashed border-[#7a5a1e]/60 text-center text-[0.55em] leading-tight font-bold tracking-[0.06em] uppercase">
+              GMP
+              <br />
+              ISO
+            </span>
+          </span>
+        </div>
+      </div>
+
+      {/* Factory → shop → you */}
+      <div className={cn(card, 'absolute bottom-[14%] left-1/2 flex w-[92%] -translate-x-1/2 items-center justify-between px-[1.1em] py-[0.9em]')}>
+        {steps.map((s, i) => (
+          <React.Fragment key={s.t}>
+            <span className="flex items-center gap-[0.5em] text-[0.9em] font-semibold">
+              <span className={cn('grid size-[2.1em] place-items-center rounded-full', i === 1 ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary')}>
+                <s.icon className="size-[1.1em]" />
+              </span>
+              {s.t}
+            </span>
+            {i < steps.length - 1 && <ArrowRight className="size-[1.1em] shrink-0 text-muted-foreground" />}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <span className={cn(chip, 'absolute top-[11%] left-[1%] text-[0.85em]')}>
+        <BadgeCheck className="size-[1.15em] text-primary" /> Без посередників
+      </span>
+    </>
+  )
+}
+
+const plural = (n: number) => {
+  const d = n % 10
+  const h = n % 100
+  return d === 1 && h !== 11 ? 'товар' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'товари' : 'товарів'
+}
+
+async function Range() {
+  const { sections, total } = await loadRange()
+  // Three columns, the middle one raised: each a section's two products and its name
+  const lift = ['translate-y-[5%]', '-translate-y-[5%]', 'translate-y-[5%]']
+  return (
+    <>
+      <div className="absolute inset-x-[2%] top-[6%] bottom-[10%] grid grid-cols-3 gap-[0.9em]">
+        {sections.map((s, i) => (
+          <div className={cn('grid content-center gap-[0.6em]', lift[i])} key={s.href}>
+            {s.products.map((p, j) => (
+              <div
+                className={cn(card, 'relative aspect-square overflow-hidden bg-secondary')}
+                key={`${p.image}-${j}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- a small optimised thumbnail (sizedImage) */}
+                <img alt="" className="absolute inset-0 size-full object-cover" loading="lazy" src={sizedImage(p.image, 640)} />
+              </div>
+            ))}
+            <span className={cn(chip, 'justify-self-center text-[0.85em]')}>{s.title}</span>
+          </div>
+        ))}
+      </div>
+      {total > 0 && (
+        <span className={cn(chip, 'absolute bottom-[1%] left-1/2 -translate-x-1/2 bg-primary text-[0.9em] text-primary-foreground')}>
+          {total} {plural(total)} у каталозі
+        </span>
+      )}
     </>
   )
 }

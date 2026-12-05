@@ -1298,9 +1298,9 @@ export interface ImageTextBlock {
   image?: (number | null) | Media;
   video?: (number | null) | Media;
   /**
-   * Порожньо — показується фото. Ілюстрацію видно замість фото, вона пасує до тексту про доставку, оплату чи контакти.
+   * Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас» або асортимент (справжні товари з каталогу).
    */
-  visual?: ('delivery' | 'payment' | 'chat') | null;
+  visual?: ('delivery' | 'payment' | 'chat' | 'partner' | 'range') | null;
   imagePosition?: ('left' | 'right') | null;
   imageWidth?: ('small' | 'medium' | 'large') | null;
   ratio?: ('1' | '4/3' | '4/5') | null;
@@ -1580,9 +1580,9 @@ export interface ImageFeaturesBlock {
   image?: (number | null) | Media;
   imagePosition?: ('right' | 'left') | null;
   /**
-   * Порожньо — показується фото. Ілюстрацію видно замість фото, вона пасує до тексту про доставку, оплату чи контакти.
+   * Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас» або асортимент (справжні товари з каталогу).
    */
-  visual?: ('delivery' | 'payment' | 'chat') | null;
+  visual?: ('delivery' | 'payment' | 'chat' | 'partner' | 'range') | null;
   features?:
     | {
         icon?:
@@ -1939,9 +1939,9 @@ export interface ContactBlock {
   text?: string | null;
   image?: (number | null) | Media;
   /**
-   * Порожньо — показується фото. Ілюстрацію видно замість фото, вона пасує до тексту про доставку, оплату чи контакти.
+   * Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас» або асортимент (справжні товари з каталогу).
    */
-  visual?: ('delivery' | 'payment' | 'chat') | null;
+  visual?: ('delivery' | 'payment' | 'chat' | 'partner' | 'range') | null;
   formHeading?: string | null;
   form: number | Form;
   id?: string | null;
