@@ -9,6 +9,7 @@ import {
   BlocksFeature,
   FixedToolbarFeature,
   HorizontalRuleFeature,
+  UploadFeature,
   InlineToolbarFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
@@ -27,6 +28,7 @@ import type { Post } from '@/payload-types'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { postContentFeatures } from './features'
 import { ArticleProducts } from '@/blocks/ArticleProducts/config'
+import { shopSlugify } from '@/lib/slug'
 
 const revalidatePost: CollectionAfterChangeHook<Post> = ({ doc, previousDoc, req: { context } }) => {
   if (context.disableRevalidate) return doc
@@ -102,6 +104,8 @@ export const Posts: CollectionConfig = {
                 features: ({ rootFeatures }) => [
                   ...postContentFeatures(rootFeatures),
                   HorizontalRuleFeature(),
+                  // A photo inside the text («/» → «Завантаження»), from the media library
+                  UploadFeature({ collections: { media: { fields: [] } } }),
                   // «Товари» inside the article (blocks/ArticleProducts)
                   BlocksFeature({ blocks: [ArticleProducts] }),
                   FixedToolbarFeature(),
@@ -120,9 +124,9 @@ export const Posts: CollectionConfig = {
               descriptionPath: 'meta.description',
               imagePath: 'meta.image',
             }),
-            MetaTitleField({ hasGenerateFn: true }),
-            MetaImageField({ relationTo: 'media' }),
-            MetaDescriptionField({}),
+            MetaTitleField({ hasGenerateFn: true, overrides: { label: 'Заголовок для Google' } }),
+            MetaImageField({ relationTo: 'media', overrides: { label: 'Картинка для соцмереж' } }),
+            MetaDescriptionField({ overrides: { label: 'Опис для Google' } }),
             PreviewField({
               hasGenerateFn: true,
               titlePath: 'meta.title',
@@ -160,7 +164,7 @@ export const Posts: CollectionConfig = {
       label: 'Автор',
       admin: { position: 'sidebar' },
     },
-    slugField(),
+    slugField({ slugify: shopSlugify('posts') }),
   ],
   hooks: {
     afterChange: [revalidatePost],

@@ -10,6 +10,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
+import { uahExact } from '@/lib/admin/format'
 
 type Plan = { goods: number; money: number; gift: number; bonus: number; bonusVoid: number; full: boolean }
 
@@ -26,7 +27,7 @@ const METHODS = [
   { value: 'other', label: 'Інше' },
 ]
 const NOTHING_PICKED = 'Оберіть, що повертаємо.'
-const uah = (kop?: number | null) => `${((kop ?? 0) / 100).toLocaleString('uk-UA', { maximumFractionDigits: 2 })} ₴`
+const uah = uahExact
 
 export function RefundDialog({
   dialog,

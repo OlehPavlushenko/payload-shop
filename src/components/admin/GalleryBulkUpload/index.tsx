@@ -90,12 +90,14 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
       error: f.type.startsWith('video/') && f.size > VIDEO_MAX ? 'більше 50 МБ' : undefined,
     }))
     setJobs((all) => [...all.filter((j) => j.state !== 'done'), ...batch])
+    // Numbered from the rows there now (the form's own count isn't updated until the loop is over)
+    let n = (getDataByPath(path) as unknown[] | undefined)?.length ?? 0
     for (const [i, file] of list.entries()) {
       const job = batch[i]
       if (job.state === 'error') continue
       patch(job.key, { state: 'up' })
       try {
-        const n = ((getDataByPath(path) as unknown[] | undefined)?.length ?? 0) + 1
+        n += 1
         const alt = `${title || 'Товар'} — ${job.kind === 'video' ? 'відео' : 'фото'} ${n}`
         let image: number
         let video: number | null = null
@@ -168,7 +170,7 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
             </li>
           ))}
           {!busy && jobs.some((j) => j.state === 'done') && (
-            <li className="gallery-bulk__save">Не забудьте «Зберегти» товар.</li>
+            <li className="gallery-bulk__save">Не забудьте натиснути «Опублікувати зміни» (або «Зберегти чернетку»).</li>
           )}
         </ul>
       )}

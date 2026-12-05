@@ -14,7 +14,8 @@ import React from 'react'
 
 import {
   CARRIERS,
-  ORDER_STAGES,
+  stageLabel,
+  stageTone,
   PAYMENTS,
   type Carrier,
   type PaymentType,
@@ -25,6 +26,8 @@ import type { Order } from '@/payload-types'
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import { pluralUk } from '@/lib/plural'
 import { recoveryCount } from '@/lib/checkout/drafts.server'
+import { tabWhere } from '@/collections/Orders/listQuery'
+import { kyivMidnight } from '@/lib/analytics.server'
 
 import { can } from '@/access/roles'
 
@@ -32,6 +35,7 @@ import { ContentHome } from './ContentHome'
 import { SetupChecklist } from './SetupChecklist'
 import './index.scss'
 import { refundedSum } from '@/lib/checkout/refund.server'
+import { uahWhole } from '@/lib/admin/format'
 
 const PERIODS = [
   { key: '1', label: 'Сьогодні', days: 1 },
@@ -41,15 +45,10 @@ const PERIODS = [
 ]
 const LOW_STOCK = 5
 
-const uah = (kop: number) => `${Math.round(kop / 100).toLocaleString('uk-UA')} ₴`
+const uah = uahWhole
 const pct = (a: number, b: number) => (b ? Math.round(((a - b) / b) * 100) : a ? 100 : 0)
 const dayKey = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Kyiv' })
-const ordersLink = (conds: Record<string, string>) => {
-  const q = Object.entries(conds)
-    .map(([k, v], i) => `where[or][0][and][${i}]${k}=${encodeURIComponent(v)}`)
-    .join('&')
-  return `/admin/collections/orders?${q}`
-}
+const ordersLink = (tab: string) => `/admin/collections/orders?tab=${tab}`
 
 type Props = {
   payload: Payload
@@ -65,7 +64,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
 
   // Kyiv midnight of the first day of the period
   const now = new Date()
-  const startOfToday = new Date(`${dayKey(now)}T00:00:00+02:00`)
+  const startOfToday = kyivMidnight(dayKey(now))
   const from = new Date(startOfToday.getTime() - (period.days - 1) * 86400_000)
   const prevFrom = new Date(from.getTime() - period.days * 86400_000)
 
@@ -88,54 +87,12 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
         refunds: true,
       },
     }),
-    Promise.all([
-      payload.count({
-        collection: 'orders',
-        overrideAccess: true,
-        where: { status: { equals: 'processing' } },
-      }),
-      payload.count({
-        collection: 'orders',
-        overrideAccess: true,
-        where: {
-          and: [
-            { paymentStatus: { equals: 'failed' } },
-            { status: { not_in: ['cancelled', 'refunded'] } },
-          ],
-        },
-      }),
-      payload.count({
-        collection: 'orders',
-        overrideAccess: true,
-        where: {
-          and: [
-            { 'payment.type': { equals: 'bank' } },
-            { paymentStatus: { equals: 'pending' } },
-            { status: { not_in: ['cancelled', 'refunded'] } },
-          ],
-        },
-      }),
-      payload.count({
-        collection: 'orders',
-        overrideAccess: true,
-        where: {
-          and: [
-            { status: { equals: 'confirmed' } },
-            {
-              or: [
-                { 'delivery.waybill': { exists: false } },
-                { 'delivery.waybill': { equals: '' } },
-              ],
-            },
-          ],
-        },
-      }),
-      payload.count({
-        collection: 'orders',
-        overrideAccess: true,
-        where: { status: { equals: 'shipped' } },
-      }),
-    ]),
+    // The same conditions as the orders list's tabs, so a task's number equals its tab's
+    Promise.all(
+      (['new', 'failed', 'bank', 'ship', 'shipped'] as const).map((key) =>
+        payload.count({ collection: 'orders', overrideAccess: true, where: tabWhere(key) }),
+      ),
+    ),
     payload.find({
       collection: 'products',
       where: {
@@ -187,7 +144,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
   const avg = inCur.length ? revenue / inCur.length : 0
   const prevAvg = inPrev.length ? prevRevenue / inPrev.length : 0
   const paidShare = inCur.length
-    ? Math.round((inCur.filter((o) => o.paymentStatus === 'paid').length / inCur.length) * 100)
+    ? Math.round((inCur.filter((o) => o.paymentStatus === 'paid' || o.status === 'completed').length / inCur.length) * 100)
     : 0
 
   // Revenue by day (bars) and the period before (line)
@@ -252,25 +209,25 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
     {
       n: isNew,
       label: 'Нові — подзвонити й підтвердити',
-      href: ordersLink({ '[status][equals]': 'processing' }),
+      href: ordersLink('new'),
       tone: 'warn',
     },
     {
       n: failed,
       label: 'Оплата карткою не пройшла',
-      href: ordersLink({ '[paymentStatus][equals]': 'failed' }),
+      href: ordersLink('failed'),
       tone: 'bad',
     },
     {
       n: bank,
       label: 'Чекають переказу на рахунок',
-      href: ordersLink({ '[payment.type][equals]': 'bank', '[paymentStatus][equals]': 'pending' }),
+      href: ordersLink('bank'),
       tone: 'warn',
     },
     {
       n: noWaybill,
       label: 'Підтверджені без ТТН — зібрати й відправити',
-      href: ordersLink({ '[status][equals]': 'confirmed' }),
+      href: ordersLink('ship'),
       tone: 'warn',
     },
     {
@@ -282,7 +239,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
     {
       n: shipped,
       label: 'У дорозі',
-      href: ordersLink({ '[status][equals]': 'shipped' }),
+      href: ordersLink('shipped'),
       tone: 'muted',
     },
   ]
@@ -371,7 +328,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
           value={String(inCur.length)}
         />
         <Kpi delta={pct(avg, prevAvg)} label="Середній чек" value={uah(avg)} />
-        <Kpi label="Оплачено онлайн / отримано" value={`${paidShare}%`} />
+        <Kpi hint="Оплачені карткою чи переказом і накладені, які покупець уже забрав" label="Гроші вже отримано" value={`${paidShare}%`} />
       </section>
 
       <div className="shop-dash__row">
@@ -453,9 +410,9 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
                     <td className="shop-dash__num">{uah(o.amount ?? 0)}</td>
                     <td>
                       <span
-                        className={`op-badge op-badge--${o.status === 'processing' ? 'warn' : o.status === 'cancelled' ? 'bad' : o.status === 'completed' ? 'good' : 'muted'}`}
+                        className={`op-badge op-badge--${stageTone(o.status)}`}
                       >
-                        {ORDER_STAGES.find((s) => s.value === o.status)?.label}
+                        {stageLabel(o.status)}
                       </span>
                     </td>
                     <td className="shop-dash__muted">
@@ -528,11 +485,12 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
   )
 }
 
-function Kpi({ label, value, delta }: { label: string; value: string; delta?: number }) {
+function Kpi({ label, value, delta, hint }: { label: string; value: string; delta?: number; hint?: string }) {
   return (
-    <div className="shop-dash__kpi">
+    <div className="shop-dash__kpi" title={hint}>
       <span>{label}</span>
       <b>{value}</b>
+      {hint && delta === undefined && <small>{hint}</small>}
       {delta !== undefined && (
         <small className={delta > 0 ? 'is-up' : delta < 0 ? 'is-down' : ''}>
           {delta > 0 ? '▲' : delta < 0 ? '▼' : '•'} {Math.abs(delta)}% до попереднього

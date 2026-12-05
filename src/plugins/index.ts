@@ -51,14 +51,18 @@ export const plugins: Plugin[] = [
       // The plugin lets any signed-in user (a buyer too) write; only the content job may
       access: { create: allow('content'), update: allow('content'), delete: allow('content') },
       admin: {
-        description: 'Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту).',
+        description: 'Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту): «/old-page» → сторінка, товар чи стаття.',
+        useAsTitle: 'from',
       },
     },
     redirectTypes: ['301', '302'],
-  }),
-  seoPlugin({
-    generateTitle,
-    generateURL,
+    redirectTypeFieldOverride: {
+      options: [
+        { label: '301 — назавжди (для Google: адреса переїхала)', value: '301' },
+        { label: '302 — тимчасово', value: '302' },
+      ],
+      // No defaultValue: changing a field's default makes the dev push rebuild the table (CLAUDE.md)
+    },
   }),
   formBuilderPlugin({
     fields: {
@@ -196,6 +200,12 @@ export const plugins: Plugin[] = [
         }),
       },
     },
+  }),
+  // After the ecommerce plugin: its products must exist when the SEO plugin lists the collections whose
+  // «Згенерувати» / preview it serves (else /api/plugin-seo/generate-* answers 403 on products)
+  seoPlugin({
+    generateTitle,
+    generateURL,
   }),
   // CSV / JSON export and import from the list views (products, categories, orders, subscribers, discounts),
   // run at once — no jobs queue on a small VPS. Last: products and orders exist only after the ecommerce plugin.

@@ -2,7 +2,8 @@
 // (status pending → approved / rejected), with the shop's reply. «Підтверджена покупка» is set when the review's
 // email placed an order with that product. Each change recounts the product's ratingAvg / ratingCount (approved
 // only), which the product page, cards and search snippet (JSON-LD) show. Buyers post through
-// POST /next/reviews (lib/reviews.server); the public reads approved ones only; admins see and edit all. Up to 3
+// POST /next/reviews (lib/reviews.server); the public reads approved ones only; staff moderate them with one click
+// (components/admin/ReviewModeration) and reply; only the owner may change the buyer's own words. Up to 3
 // buyer photos (ReviewPhotos), public exactly while the review is published. The e-mail field is read by admins only.
 import type {
   Access,
@@ -16,6 +17,9 @@ import { revalidateTag } from 'next/cache'
 
 import { allowField, can } from '@/access/roles'
 import { REVIEWS_WALL_TAG } from '@/lib/reviewsWall.server'
+
+// The buyer's rating, name, e-mail and words: the owner may correct them (a typo, personal data), a manager doesn't
+const buyerWords = allowField('owner')
 
 const readApprovedOrAll: Access = ({ req: { user } }) =>
   can(user, 'reviews') ? true : { status: { equals: 'approved' } }
@@ -107,6 +111,8 @@ export const Reviews: CollectionConfig = {
   },
   hooks: { afterChange: [afterChange], afterDelete: [afterDelete] },
   fields: [
+    // «Опублікувати» / «Відхилити» in one click (components/admin/ReviewModeration)
+    { name: 'moderation', type: 'ui', admin: { components: { Field: '@/components/admin/ReviewModeration#ReviewModeration' } } },
     {
       name: 'status',
       type: 'select',
@@ -144,20 +150,21 @@ export const Reviews: CollectionConfig = {
           required: true,
           min: 1,
           max: 5,
+          access: { update: buyerWords },
           admin: { width: '25%' },
         },
-        { name: 'name', type: 'text', label: 'Ім’я', required: true, admin: { width: '35%' } },
+        { name: 'name', type: 'text', label: 'Ім’я', required: true, access: { update: buyerWords }, admin: { width: '35%' } },
         // Never public: approved reviews are readable by anyone, the buyer's e-mail only by admins
         {
           name: 'email',
           type: 'text',
           label: 'Email (не показується)',
-          access: { read: allowField('orders') },
+          access: { read: allowField('orders'), update: buyerWords },
           admin: { width: '40%' },
         },
       ],
     },
-    { name: 'text', type: 'textarea', label: 'Відгук', required: true },
+    { name: 'text', type: 'textarea', label: 'Відгук', required: true, access: { update: buyerWords } },
     {
       name: 'photos',
       type: 'array',

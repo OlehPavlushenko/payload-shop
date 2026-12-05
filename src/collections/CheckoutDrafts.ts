@@ -4,6 +4,7 @@
 // manager works with them in «Незавершені» (/admin/recovery): call, send the resume link (/checkout?resume=…,
 // the same cart and form), mark handled with the outcome. key = the page's id for this checkout, token = the
 // secret of the resume link. Admins only. Uses lib/attribution channels.
+import { routeId } from '@/lib/api.server'
 import type { CollectionConfig, Endpoint } from 'payload'
 
 import { allow, can } from '@/access/roles'
@@ -38,7 +39,8 @@ const handle: Endpoint = {
   handler: async (req) => {
     if (!can(req.user, 'orders')) return Response.json({ ok: false }, { status: 403 })
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { outcome?: string; note?: string; reopen?: boolean; contact?: unknown }
-    const id = Number(req.routeParams?.id)
+    const id = routeId(req)
+    if (!id) return Response.json({ ok: false, message: 'Чернетку не знайдено' }, { status: 404 })
     const contact = b.contact ? readContact(b.contact) : null
     if (b.contact) {
       if (!contact) return Response.json({ ok: false, message: 'Оберіть результат розмови' }, { status: 400 })

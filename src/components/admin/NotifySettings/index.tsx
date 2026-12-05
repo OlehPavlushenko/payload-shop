@@ -65,8 +65,8 @@ export const NotifySettings: React.FC = () => {
   if (!s.hasToken) {
     return (
       <p className="op-note" style={{ marginBottom: 16 }}>
-        Telegram-бот ще не налаштований. Створіть бота в @BotFather і додайте його токен у змінну середовища
-        TELEGRAM_BOT_TOKEN на сервері — тоді тут з’явиться кнопка «Підключити Telegram».
+        Telegram-бот ще не налаштований. Створіть бота в @BotFather і передайте його токен розробнику — після цього
+        тут з’явиться кнопка «Підключити Telegram».
       </p>
     )
   }

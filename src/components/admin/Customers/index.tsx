@@ -17,6 +17,7 @@ import { CHANNELS, type Channel } from '@/lib/attribution'
 
 import '../OrdersList/index.scss'
 import './index.scss'
+import { cityShort, firstParam, uahWhole } from '@/lib/admin/format'
 
 type Buyer = {
   key: string
@@ -34,8 +35,8 @@ type Buyer = {
   bonus?: number
 }
 
-const uah = (kop: number) => `${Math.round(kop / 100).toLocaleString('uk-UA')} ₴`
-const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
+const uah = uahWhole
+const one = firstParam
 
 const PER_PAGE = 25
 
@@ -67,7 +68,7 @@ export async function Customers(props: AdminViewServerProps) {
     b.email = o.customerEmail || b.email
     const uid = typeof o.customer === 'object' ? o.customer?.id : o.customer
     if (uid) b.user = uid
-    b.city = (o.delivery?.city ?? '').replace(/^(м\.|с\.|смт\.?)\s*/i, '').split(',')[0] || b.city
+    b.city = cityShort(o.delivery?.city) || b.city
     b.last = o.createdAt
     if (o.status === 'cancelled' || o.status === 'refunded') b.cancelled++
     else {
@@ -179,7 +180,7 @@ export async function Customers(props: AdminViewServerProps) {
 
         <div className="orders-list__card">
           <div className="orders-list__scroll">
-            <table className="orders-list__plain">
+            <table className="orders-list__plain orders-list__cards">
               <thead>
                 <tr>
                   <th>Покупець</th>
@@ -212,17 +213,17 @@ export async function Customers(props: AdminViewServerProps) {
                         </span>
                       </span>
                     </td>
-                    <td>{b.city}</td>
-                    <td>{b.firstChannel}</td>
-                    <td className="is-num">
+                    <td data-label="Місто">{b.city}</td>
+                    <td data-label="Перший візит">{b.firstChannel}</td>
+                    <td className="is-num" data-label="Замовлень">
                       <b>{b.orders}</b>
                       {b.cancelled > 0 && <small>+{b.cancelled} скас.</small>}
                     </td>
-                    <td className="is-num">
+                    <td className="is-num" data-label="Купив на">
                       <b>{uah(b.spent)}</b>
                       {(b.bonus ?? 0) > 0 && <small>бонусів {Math.round(b.bonus! / 100)}</small>}
                     </td>
-                    <td>{new Date(b.last).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                    <td data-label="Останнє">{new Date(b.last).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                   </tr>
                 ))}
               </tbody>

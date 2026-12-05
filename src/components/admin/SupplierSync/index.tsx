@@ -14,6 +14,7 @@ import { formatUAH } from '@/lib/currency'
 
 import '../OrderPanel/index.scss'
 import './index.scss'
+import { kyivTime } from '@/lib/admin/format'
 
 type Change = {
   key: string
@@ -42,7 +43,7 @@ type Plan = {
 type Run = { at: string; mode: string; source: string; rows: number; matched: number; changed: number; applied: number; held: number; notFound: number; error?: string }
 
 const FORMAT: Record<string, string> = { yml: 'YML', csv: 'CSV', xlsx: 'Excel' }
-const when = (iso: string) => new Date(iso).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+const when = (iso: string) => kyivTime(iso, 'long')
 
 function Price({ c }: { c: Change }) {
   if (c.newPrice == null) return <span className="op-muted">{c.oldPrice != null ? formatUAH(c.oldPrice) : '—'}</span>

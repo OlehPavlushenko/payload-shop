@@ -10,11 +10,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import '../OrderPanel/index.scss'
 import './index.scss'
+import { kyivTime } from '@/lib/admin/format'
 
 type Msg = { from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null }
 type Thread = { name: string; contact: string; status: 'open' | 'closed'; page?: string | null; productTitle?: string | null; cart?: string | null; messages?: Msg[]; needsReply?: boolean }
 
-const when = (s: string) => new Date(s).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const when = (s: string) => kyivTime(s)
 
 export const ChatPanel: React.FC = () => {
   const { id } = useDocumentInfo()

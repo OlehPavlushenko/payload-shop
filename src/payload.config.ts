@@ -54,8 +54,7 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     components: {
-      // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below and the import `BeforeLogin` statement on line 15.
+      // A line above the login form (components/BeforeLogin)
       beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
       // The shop's look: its logo and leaf icon instead of Payload's, Inter for the whole admin (styles: (payload)/custom.scss)
       graphics: { Logo: '@/components/admin/Graphics#ShopLogo', Icon: '@/components/admin/Graphics#ShopIcon' },
@@ -69,9 +68,13 @@ export default buildConfig({
         customers: { Component: '@/components/admin/Customers#Customers', path: '/customers' },
         recovery: { Component: '@/components/admin/Recovery#Recovery', path: '/recovery' },
         analytics: { Component: '@/components/admin/Analytics#Analytics', path: '/analytics' },
+        // «Довідка»: docs/ADMIN-GUIDE.md as a page
+        help: { Component: '@/components/admin/Help#Help', path: '/help' },
       },
     },
     user: Users.slug,
+    // Dates in lists and document headers: «5 грудня 2026, 15:21» (date-fns format)
+    dateFormat: 'd MMMM yyyy, HH:mm',
     meta: { titleSuffix: ' · Адмінка магазину' },
   },
   collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, Suppliers],
@@ -179,6 +182,27 @@ export default buildConfig({
   i18n: {
     fallbackLanguage: 'uk',
     supportedLanguages: { uk, en },
+    // Payload's Ukrainian templates that read badly with our labels («Шукати по Назва», «Створити новий Повідомлення»)
+    translations: {
+      uk: {
+        general: {
+          searchBy: 'Пошук: {{label}}',
+          noLabel: '<{{label}}: порожньо>',
+          createNewLabel: 'Створити: {{label}}',
+          payloadSettings: 'Мова й тема',
+        },
+        fields: { addLabel: 'Додати: {{label}}', addNewLabel: 'Створити: {{label}}' },
+        // The redirects plugin has no Ukrainian
+        'plugin-redirects': {
+          customUrl: 'Своя адреса',
+          documentToRedirect: 'Куди веде',
+          fromUrl: 'Стара адреса (звідки)',
+          internalLink: 'Сторінка, товар чи стаття сайту',
+          redirectType: 'Тип переадресації',
+          toUrlType: 'Куди переадресувати',
+        },
+      },
+    },
   },
   plugins: [...plugins, adminLayout],
   secret: process.env.PAYLOAD_SECRET || '',

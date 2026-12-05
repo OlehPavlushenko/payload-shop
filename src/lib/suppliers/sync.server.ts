@@ -71,8 +71,8 @@ export type RunSummary = {
 }
 
 const MAX_BYTES = 25 * 1024 * 1024
-const norm = (s: string) => s.toLowerCase().replace(/[\s ]+/g, ' ').replace(/[«»"'’ʼ]/g, '').trim()
-const normSku = (s: string) => s.toLowerCase().replace(/[\s ]/g, '')
+const norm = (s?: string | null) => String(s ?? '').toLowerCase().replace(/[\s ]+/g, ' ').replace(/[«»"'’ʼ]/g, '').trim()
+const normSku = (s?: string | null) => String(s ?? '').toLowerCase().replace(/[\s ]/g, '')
 
 /** Private / loopback addresses are refused on a live server (the URL is typed by staff; no reaching the VPS itself). */
 async function assertPublicUrl(raw: string) {
@@ -166,7 +166,7 @@ export async function buildPlan(payload: Payload, s: SupplierDoc, rows: Supplier
   const byName = new Map<string, Target>()
   for (const t of targets) {
     if (t.sku) bySku.set(normSku(t.sku), t)
-    byName.set(norm(t.title), t)
+    if (t.title) byName.set(norm(t.title), t)
   }
   const updatePrice = s.updatePrice !== false
   const updateStock = s.updateStock !== false

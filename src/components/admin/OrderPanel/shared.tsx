@@ -6,8 +6,9 @@
 import { toast } from '@payloadcms/ui'
 import React from 'react'
 
-import { ORDER_STAGES } from '@/lib/checkout/options'
+import { ORDER_STAGES, paymentLabel, paymentTone } from '@/lib/checkout/options'
 import type { Order } from '@/payload-types'
+import { kyivTime, uahExact } from '@/lib/admin/format'
 
 export type Track = { status: string; stage: 'new' | 'way' | 'ready' | 'good' | 'bad'; until: string; place: string }
 export type Data = {
@@ -19,23 +20,15 @@ export type Data = {
   fiscal: boolean
 }
 /** Runs a manage action (POST /api/orders/:id/manage); the page reloads after it unless `reload` is false. */
-export type Act = (action: string, body?: Record<string, unknown>, reload?: boolean) => Promise<unknown>
+export type Act = (action: string, body?: Record<string, unknown>, reload?: boolean, done?: string) => Promise<unknown>
 
-export const uah = (kop?: number | null) =>
-  `${((kop ?? 0) / 100).toLocaleString('uk-UA', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ₴`
+export const uah = uahExact
 export const stage = (v?: string | null) => ORDER_STAGES.find((s) => s.value === v)
-export const date = (s?: string | null) =>
-  s ? new Date(s).toLocaleString('uk-UA', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
+export const date = (s?: string | null) => kyivTime(s, 'long')
 
 export const STEPS = ORDER_STAGES.filter((s) => !['cancelled', 'refunded', 'partiallyRefunded'].includes(s.value))
-export const PAY_STATUS: Record<string, [string, string]> = {
-  paid: ['Оплачено', 'good'],
-  pending: ['Очікує оплати', 'warn'],
-  failed: ['Оплата не пройшла', 'bad'],
-  cod: ['При отриманні', 'muted'],
-  partiallyRefunded: ['Частково повернуто', 'warn'],
-  refunded: ['Гроші повернуто', 'muted'],
-}
+/** The payment state's label and badge tone (lib/checkout/options). */
+export const payStatus = (v?: string | null): [string, string] => [paymentLabel(v), paymentTone(v)]
 export const TRACK_TONE: Record<Track['stage'], string> = { good: 'good', bad: 'bad', ready: 'warn', way: 'muted', new: 'muted' }
 
 // A button label that keeps its width while busy: both texts share one grid cell, the other one invisible

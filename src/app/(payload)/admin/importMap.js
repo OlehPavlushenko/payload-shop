@@ -29,8 +29,11 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { LinkUrlField as LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14 } from '@/components/admin/LinkUrlField'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { ReviewModeration as ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6 } from '@/components/admin/ReviewModeration'
 import { SupplierSync as SupplierSync_832369cebb01c70165aac1a99eee8448 } from '@/components/admin/SupplierSync'
+import { HryvniaField as HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f } from '@/components/admin/HryvniaField'
 import { ChatPanel as ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65 } from '@/components/admin/ChatPanel'
 import { Summary as Summary_d54cc599a7f356facbd1526f4e6854be } from '@/components/admin/Discounts/Summary'
 import { StatsCell as StatsCell_63d699bd5e74ed7a06161b709644c141 } from '@/components/admin/Discounts/StatsCell'
@@ -40,6 +43,7 @@ import { CodesPanel as CodesPanel_93b4570e088b02d35a584f6aa54d257f } from '@/com
 import { CheckPanel as CheckPanel_2529985b0a9de16234bc0cf1ff070253 } from '@/components/admin/Discounts/CheckPanel'
 import { StatsPanel as StatsPanel_451cb1440e8a48f3d9afb3cc967dd640 } from '@/components/admin/Discounts/StatsPanel'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MediaAltLabel as MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46 } from '@/components/admin/MediaAltLabel'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -70,6 +74,7 @@ import { Settings as Settings_ef6c48feef0568882d1e5bb58fd7e1e7 } from '@/compone
 import { Customers as Customers_f0e3ed8458d5e72a812da4b0eea0c526 } from '@/components/admin/Customers'
 import { Recovery as Recovery_e9ad3cc5ea335b86d2d9051dd995967d } from '@/components/admin/Recovery'
 import { Analytics as Analytics_8125a12f0fb1a035238912b1ee8c5989 } from '@/components/admin/Analytics'
+import { Help as Help_b5dd249a946352d1b4041d72fa3b1342 } from '@/components/admin/Help'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -105,8 +110,11 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@/components/admin/LinkUrlField#LinkUrlField": LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
+  "@/components/admin/ReviewModeration#ReviewModeration": ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6,
   "@/components/admin/SupplierSync#SupplierSync": SupplierSync_832369cebb01c70165aac1a99eee8448,
+  "@/components/admin/HryvniaField#HryvniaField": HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f,
   "@/components/admin/ChatPanel#ChatPanel": ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65,
   "@/components/admin/Discounts/Summary#Summary": Summary_d54cc599a7f356facbd1526f4e6854be,
   "@/components/admin/Discounts/StatsCell#StatsCell": StatsCell_63d699bd5e74ed7a06161b709644c141,
@@ -116,6 +124,7 @@ export const importMap = {
   "@/components/admin/Discounts/CheckPanel#CheckPanel": CheckPanel_2529985b0a9de16234bc0cf1ff070253,
   "@/components/admin/Discounts/StatsPanel#StatsPanel": StatsPanel_451cb1440e8a48f3d9afb3cc967dd640,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/MediaAltLabel#MediaAltLabel": MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,
@@ -146,5 +155,6 @@ export const importMap = {
   "@/components/admin/Customers#Customers": Customers_f0e3ed8458d5e72a812da4b0eea0c526,
   "@/components/admin/Recovery#Recovery": Recovery_e9ad3cc5ea335b86d2d9051dd995967d,
   "@/components/admin/Analytics#Analytics": Analytics_8125a12f0fb1a035238912b1ee8c5989,
+  "@/components/admin/Help#Help": Help_b5dd249a946352d1b4041d72fa3b1342,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

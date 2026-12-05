@@ -18,7 +18,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
-import { kyivDay } from '@/lib/analytics.server'
+import { kyivDay, kyivMidnight } from '@/lib/analytics.server'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Media } from '@/payload-types'
 
@@ -26,6 +26,7 @@ import { KpiPanel, ProductsTable, type Kpi, type ProductRow } from './Interactiv
 import '../OrdersList/index.scss'
 import './index.scss'
 import { refundedSum } from '@/lib/checkout/refund.server'
+import { firstParam, uahWhole } from '@/lib/admin/format'
 
 const PERIODS = [
   { key: '7', label: '7 днів', days: 7 },
@@ -42,9 +43,9 @@ const periodDays = (n: number) => {
   }
 }
 
-const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
+const one = firstParam
 const pct = (a: number, b: number) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0)
-const uah = (kop: number) => `${Math.round(kop / 100).toLocaleString('uk-UA')} ₴`
+const uah = uahWhole
 const span = (a: string, b: string) => {
   const f = (d: string, month: boolean) => new Date(`${d}T12:00:00`).toLocaleDateString('uk-UA', month ? { day: 'numeric', month: 'short' } : { day: 'numeric' })
   return a.slice(0, 7) === b.slice(0, 7) ? `${f(a, false)}–${f(b, true)}` : `${f(a, true)} – ${f(b, true)}`
@@ -62,7 +63,7 @@ export async function Analytics(props: AdminViewServerProps) {
   const { days, prevDays } = periodDays(period.days)
   const fromDay = days[0]
   const prevFromDay = prevDays[0]
-  const prevFromIso = new Date(`${prevFromDay}T00:00:00+02:00`).toISOString()
+  const prevFromIso = kyivMidnight(prevFromDay).toISOString()
 
   const [{ docs: allStats }, { docs: allOrders }] = await Promise.all([
     payload.find({ collection: 'product-stats', where: { day: { greater_than_equal: prevFromDay } }, pagination: false, depth: 0, overrideAccess: true }),
@@ -143,11 +144,12 @@ export async function Analytics(props: AdminViewServerProps) {
     { label: 'Оформили замовлення', n: counted.length },
     { label: 'Оплатили або отримали', n: done },
   ]
-  // The step that loses the most (only where the step before had people)
+  // The step that loses the most (only where the step before had people). Not the last one: cash-on-delivery
+  // orders on their way count there only once received, so it is low by nature
   let worst = -1
   let worstRate = 101
   funnel.forEach((f, i) => {
-    if (!i || !funnel[i - 1].n) return
+    if (!i || i === funnel.length - 1 || !funnel[i - 1].n) return
     const r = pct(f.n, funnel[i - 1].n)
     if (r < worstRate) {
       worstRate = r
@@ -264,6 +266,7 @@ export async function Analytics(props: AdminViewServerProps) {
                     {i > 0 && (
                       <small className={i === worst ? 'is-bad' : undefined}>
                         ↓ {pct(f.n, funnel[i - 1].n)}% пройшли далі{i === worst ? ' · найбільша втрата' : ''}
+                        {i === funnel.length - 1 ? ' · накладений платіж рахується, коли покупець забрав посилку' : ''}
                       </small>
                     )}
                     <div>

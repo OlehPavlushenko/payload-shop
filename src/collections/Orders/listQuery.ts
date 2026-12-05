@@ -1,12 +1,17 @@
 // The orders list's tabs and search as Payload queries, shared by the admin list (components/admin/OrdersList) and
 // its Excel export (GET /api/orders/export.csv): tabs by stage (Усі, Нові, Підтверджені, Відправлені, Отримані,
-// Скасовані, Не оплачені, Без ТТН) and a search by order number, name, email, ТТН, city or phone (any form:
+// Скасовані, Не оплачені, Без ТТН; the Dashboard's tasks open «extra» tabs too — Оплата не пройшла, Чекають переказу,
+// Зібрати й відправити — shown in the row only while open, and count from the same conditions) and a search by order number, name, email, ТТН, city or phone (any form:
 // 0671234567, +380…). Plain TypeScript (Payload's Where type).
 import type { Where } from 'payload'
 
 const live: Where = { status: { not_in: ['cancelled', 'refunded'] } }
 
-export const ORDER_TABS: { key: string; label: string; where: Where | null }[] = [
+const noWaybill: Where = { or: [{ 'delivery.waybill': { exists: false } }, { 'delivery.waybill': { equals: '' } }] }
+
+export type OrderTab = { key: string; label: string; where: Where | null; extra?: boolean }
+
+export const ORDER_TABS: OrderTab[] = [
   { key: 'all', label: 'Усі', where: null },
   { key: 'new', label: 'Нові', where: { status: { equals: 'processing' } } },
   { key: 'confirmed', label: 'Підтверджені', where: { status: { equals: 'confirmed' } } },
@@ -17,9 +22,20 @@ export const ORDER_TABS: { key: string; label: string; where: Where | null }[] =
   {
     key: 'nottn',
     label: 'Без ТТН',
-    where: { and: [{ status: { in: ['processing', 'confirmed'] } }, { or: [{ 'delivery.waybill': { exists: false } }, { 'delivery.waybill': { equals: '' } }] }] },
+    where: { and: [{ status: { in: ['processing', 'confirmed'] } }, noWaybill] },
   },
+  // Opened from the Dashboard's «Потребує уваги»
+  { key: 'failed', label: 'Оплата не пройшла', extra: true, where: { and: [live, { paymentStatus: { equals: 'failed' } }] } },
+  {
+    key: 'bank',
+    label: 'Чекають переказу',
+    extra: true,
+    where: { and: [live, { 'payment.type': { equals: 'bank' } }, { paymentStatus: { equals: 'pending' } }] },
+  },
+  { key: 'ship', label: 'Зібрати й відправити', extra: true, where: { and: [{ status: { equals: 'confirmed' } }, noWaybill] } },
 ]
+
+export const tabWhere = (key: string): Where => findTab(key).where ?? {}
 
 export const findTab = (key?: string | null) => ORDER_TABS.find((t) => t.key === key) ?? ORDER_TABS[0]
 

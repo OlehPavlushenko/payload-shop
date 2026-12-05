@@ -241,8 +241,6 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Замовлення з сайту. Відкрийте замовлення: етап, дзвінок покупцю, оплата й ТТН — у панелі зверху.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
  */
@@ -274,6 +272,9 @@ export interface Order {
     cityRef?: string | null;
     pointRef?: string | null;
     free?: boolean | null;
+    /**
+     * Створюється й видаляється в панелі зверху
+     */
     waybill?: string | null;
     waybillRef?: string | null;
   };
@@ -855,6 +856,39 @@ export interface Page {
   id: number;
   title: string;
   publishedOn?: string | null;
+  layout: (
+    | PageHeaderBlock
+    | HeroSliderBlock
+    | StoriesBlock
+    | ShortVideosBlock
+    | QuizTeaserBlock
+    | BundleTeaserBlock
+    | TrustBarBlock
+    | CategoryTilesBlock
+    | ProductListBlock
+    | BrandsBlock
+    | ImageFeaturesBlock
+    | CategoryListBlock
+    | PostsListBlock
+    | FaqBlock
+    | ImageTextBlock
+    | BeforeAfterBlock
+    | StatsBlock
+    | TimelineBlock
+    | PromoGridBlock
+    | RichTextSectionBlock
+    | ReviewsWallBlock
+    | ContactBlock
+    | CategoryIndexBlock
+    | CallToActionBlock
+    | ContentBlock
+    | MediaBlock
+    | ArchiveBlock
+    | CarouselBlock
+    | ThreeItemGridBlock
+    | BannerBlock
+    | FormBlock
+  )[];
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
     richText?: {
@@ -893,39 +927,6 @@ export interface Page {
       | null;
     media?: (number | null) | Media;
   };
-  layout: (
-    | PageHeaderBlock
-    | HeroSliderBlock
-    | StoriesBlock
-    | ShortVideosBlock
-    | QuizTeaserBlock
-    | BundleTeaserBlock
-    | TrustBarBlock
-    | CategoryTilesBlock
-    | ProductListBlock
-    | BrandsBlock
-    | ImageFeaturesBlock
-    | CategoryListBlock
-    | PostsListBlock
-    | FaqBlock
-    | ImageTextBlock
-    | BeforeAfterBlock
-    | StatsBlock
-    | TimelineBlock
-    | PromoGridBlock
-    | RichTextSectionBlock
-    | ReviewsWallBlock
-    | ContactBlock
-    | CategoryIndexBlock
-    | CallToActionBlock
-    | ContentBlock
-    | MediaBlock
-    | ArchiveBlock
-    | CarouselBlock
-    | ThreeItemGridBlock
-    | BannerBlock
-    | FormBlock
-  )[];
   meta?: {
     title?: string | null;
     /**
@@ -987,7 +988,7 @@ export interface HeroSliderBlock {
     text?: string | null;
     buttonLabel?: string | null;
     /**
-     * Напр. /shop?category=krasa
+     * Напр. /catalog/krasa або /products/…
      */
     buttonUrl?: string | null;
     id?: string | null;
@@ -2413,7 +2414,7 @@ export interface Supplier {
   createdAt: string;
 }
 /**
- * Сертифікати з сайту створюються самі після оплати. Суми — у копійках (100000 = 1 000 ₴).
+ * Сертифікати з сайту створюються самі після оплати.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "gift-cards".
@@ -2443,7 +2444,7 @@ export interface GiftCard {
   createdAt: string;
 }
 /**
- * Журнал бонусів покупців. Баланс — сума активних записів. Сума в копійках (+5000 = 50 бонусів).
+ * Журнал бонусів покупців. Баланс — сума активних записів. 1 бонус = 1 ₴; щоб списати, впишіть суму з мінусом (−50).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bonus-entries".
@@ -2684,7 +2685,7 @@ export interface SharedContent {
   createdAt: string;
 }
 /**
- * Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту).
+ * Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту): «/old-page» → сторінка, товар чи стаття.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
@@ -4101,28 +4102,6 @@ export interface SubscribersSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   publishedOn?: T;
-  hero?:
-    | T
-    | {
-        type?: T;
-        richText?: T;
-        links?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    newTab?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                    appearance?: T;
-                  };
-              id?: T;
-            };
-        media?: T;
-      };
   layout?:
     | T
     | {
@@ -4157,6 +4136,28 @@ export interface PagesSelect<T extends boolean = true> {
         threeItemGrid?: T | ThreeItemGridBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+      };
+  hero?:
+    | T
+    | {
+        type?: T;
+        richText?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                    appearance?: T;
+                  };
+              id?: T;
+            };
+        media?: T;
       };
   meta?:
     | T
@@ -5389,7 +5390,7 @@ export interface CheckoutSetting {
   };
   termsLink?: string | null;
   /**
-   * Дата доставки на сторінці товару й у кошику (lib/deliveryEstimate): замовлення до цієї години в робочий день їде того ж дня.
+   * Дата доставки на сторінці товару й у кошику: замовлення до цієї години в робочий день їде того ж дня.
    */
   delivery?: {
     cutoff?: string | null;
@@ -5479,7 +5480,7 @@ export interface CheckoutSetting {
     newOrder?: boolean | null;
   };
   /**
-   * ПРРО Checkbox: ключ ліцензії каси й PIN касира — у змінних сервера CHECKBOX_LICENSE_KEY і CHECKBOX_PIN (або CHECKBOX_LOGIN / CHECKBOX_PASSWORD). Для тесту — тестова каса з кабінету Checkbox.
+   * ПРРО Checkbox: ключ ліцензії каси й PIN касира вписує розробник у налаштуваннях сервера (раз, під час підключення). Для тесту — тестова каса з кабінету Checkbox.
    */
   fiscal?: {
     cardAuto?: boolean | null;

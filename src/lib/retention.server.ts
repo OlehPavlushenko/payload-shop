@@ -4,6 +4,8 @@
 // - Site chats: a year after the last message. Form submissions: a year.
 // - ProductStats: 13 months of daily rows (one row per product per day, so it grows with the catalogue, not with
 //   visitors; 13 months keep «this month vs the same month last year»).
+// - Empty drafts: opening «Створити» on products, posts or pages saves a draft at once (autosave); one never given a
+//   title and untouched for a day is removed.
 // - Never deleted: orders, transactions, reviews, subscribers, customers, discounts, gift cards.
 // Run nightly by the Payload job «pruneOldData» (payload.config jobs) and by `pnpm prune`. Deletes in batches by
 // id through the Local API (hooks run). Uses only payload.
@@ -52,6 +54,19 @@ const RULES: Rule[] = [
     label: 'статистика товарів',
     where: () => ({ day: { less_than: ago(RETENTION_DAYS.productStats).slice(0, 10) } }),
   },
+  ...(['products', 'posts', 'pages'] as const).map(
+    (collection): Rule => ({
+      collection,
+      label: `порожні чернетки (${collection})`,
+      where: (): Where => ({
+        and: [
+          { _status: { equals: 'draft' } },
+          { or: [{ title: { exists: false } }, { title: { equals: '' } }] },
+          { updatedAt: { less_than: ago(1) } },
+        ],
+      }),
+    }),
+  ),
 ]
 
 /** Deletes what is past its time; returns how many of each were removed. */

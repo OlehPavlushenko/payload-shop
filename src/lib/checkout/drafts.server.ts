@@ -3,14 +3,14 @@
 //   lines priced from the database, where the buyer came from (lib/attribution);
 // - requestCallback: «Передзвоніть мені» (name + phone) → the same draft as a callback + a Telegram alert;
 // - resumeDraft: the manager's link /checkout?resume=<key>.<token> → the cart's lines and the form back;
-// - markOrdered: the order came → the draft is closed; if the shop brought the buyer back (they opened the
+// - markOrdered: the order came → the draft is closed, and the buyer's other open drafts (same phone or email); if the shop brought the buyer back (they opened the
 //   resume link, or a manager had called) the order is marked recovered («Повернуто магазином»).
 // Only known form fields are kept (strings cut to size). An existing draft changes only with its token, which the
 // browser holds in an httpOnly cookie (DRAFT_COOKIE, set by the routes when the draft is made or resumed) — a key
 // alone neither updates a draft nor reveals its token.
 // Uses the Payload Local API, lib/checkout/options, lib/attribution, lib/notify.server, lib/http.server.
 import { randomUUID } from 'node:crypto'
-import type { Payload } from 'payload'
+import type { Payload, Where } from 'payload'
 
 import type { Order, Product, Variant } from '@/payload-types'
 import { sourceOf } from '@/lib/attribution'
@@ -21,6 +21,7 @@ import { timingSafeEqualStr } from '@/lib/http.server'
 
 import { cartLinesIn } from './lines'
 import { CARRIERS, digits, formatPhone, METHODS, PAYMENTS, type CheckoutForm } from './options'
+import { cityShort } from '@/lib/admin/format'
 
 const KEY = /^[\w-]{8,64}$/
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -123,7 +124,7 @@ async function upsert(payload: Payload, b: Body, token: string, extra: Record<st
     fullName: String(b.name ?? f.fullName ?? '').trim().slice(0, 120),
     phone: okPhone ? phone : '',
     email: okEmail ? email : '',
-    city: String(f.city ?? '').replace(/^(м\.|с\.|смт\.?)\s*/i, '').split(',')[0].slice(0, 80),
+    city: cityShort(String(f.city ?? '')).slice(0, 80),
     items: lines,
     subtotal: lines.reduce((s, l) => s + l.price * l.quantity, 0),
     form: f,
@@ -183,17 +184,33 @@ export async function resumeDraft(payload: Payload, ref: string) {
 
 /** The order from this checkout: the draft is closed; a buyer the shop brought back marks the order recovered. */
 export async function markOrdered(payload: Payload, key: unknown, order: Order) {
-  if (!KEY.test(String(key ?? ''))) return
-  const d = await byKey(payload, String(key))
-  if (!d || d.state === 'ordered') return
-  await payload.update({ collection: 'checkout-drafts', id: d.id, overrideAccess: true, data: { state: 'ordered', orderNumber: order.orderNumber } })
-  const recovered = d.resumedAt ? 'link' : d.callbackAt || d.handledAt ? 'call' : null
+  // The page's own draft, and the buyer's other open drafts (another tab, phone or day — matched by phone or email):
+  // a buyer who has ordered isn't called about an older attempt
+  const own = KEY.test(String(key ?? '')) ? await byKey(payload, String(key)) : null
+  const phone = order.contact?.phone ?? ''
+  const email = (order.customerEmail ?? '').toLowerCase()
+  const same: Where[] = [...(phone ? [{ phone: { equals: phone } }] : []), ...(email ? [{ email: { equals: email } }] : [])]
+  const { docs: others } = same.length
+    ? await payload.find({
+        collection: 'checkout-drafts',
+        where: { and: [{ state: { in: ['open', 'handled'] } }, { or: same }] },
+        limit: 20,
+        depth: 0,
+        overrideAccess: true,
+      })
+    : { docs: [] }
+  const drafts = [...(own && own.state !== 'ordered' ? [own] : []), ...others.filter((d) => d.id !== own?.id)]
+  if (!drafts.length) return
+  for (const d of drafts) {
+    await payload.update({ collection: 'checkout-drafts', id: d.id, overrideAccess: true, data: { state: 'ordered', orderNumber: order.orderNumber } })
+  }
+  const recovered = drafts.some((d) => d.resumedAt) ? 'link' : drafts.some((d) => d.callbackAt || d.handledAt) ? 'call' : null
   if (recovered) {
     await payload.update({ collection: 'orders', id: order.id, overrideAccess: true, data: { recovery: { ...order.recovery, recovered } } })
   }
 }
 
-/** How many buyers wait in «Незавершені»: open unfinished checkouts and unhandled declined cards (30 days). */
+/** How many buyers wait in «Незавершені»: open unfinished checkouts and unhandled declined / unpaid cards (30 days). */
 export async function recoveryCount(payload: Payload) {
   const since = new Date(Date.now() - 30 * 86400_000).toISOString()
   // Calls set for later («Заплановані») don't count until their time comes
@@ -208,7 +225,9 @@ export async function recoveryCount(payload: Payload) {
         and: [
           { createdAt: { greater_than_equal: since } },
           { status: { not_in: ['cancelled', 'refunded'] } },
-          { paymentStatus: { equals: 'failed' } },
+          // Like the «Незавершені» list: a declined card, or a card order still unpaid after 30 minutes
+          { 'payment.type': { equals: 'card' } },
+          { or: [{ paymentStatus: { equals: 'failed' } }, { and: [{ paymentStatus: { equals: 'pending' } }, { createdAt: { less_than: new Date(Date.now() - 30 * 60_000).toISOString() } }] }] },
           { or: [{ 'recovery.handled': { equals: false } }, { 'recovery.handled': { exists: false } }] },
           due('recovery.callAgainAt'),
         ],

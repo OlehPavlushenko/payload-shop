@@ -128,16 +128,33 @@ export function deliveryLine(f: Pick<CheckoutForm, 'carrier' | 'method' | 'city'
 }
 
 // ── The order's way through the shop (the order's status; the plugin's values kept) ──
+export type Tone = 'good' | 'warn' | 'bad' | 'muted'
+
+// The order's stages with the admin badge's tone
 export const ORDER_STAGES = [
-  { value: 'processing', label: 'Нове', hint: 'Подзвонити й підтвердити' },
-  { value: 'confirmed', label: 'Підтверджене', hint: 'Зібрати й створити ТТН' },
-  { value: 'shipped', label: 'Відправлене', hint: 'Їде до покупця' },
-  { value: 'completed', label: 'Отримане', hint: 'Покупець забрав' },
-  { value: 'partiallyRefunded', label: 'Частково повернене', hint: 'Частину коштів повернули' },
-  { value: 'cancelled', label: 'Скасоване', hint: '' },
-  { value: 'refunded', label: 'Повернене', hint: '' },
-] as const
+  { value: 'processing', label: 'Нове', hint: 'Подзвонити й підтвердити', tone: 'warn' },
+  { value: 'confirmed', label: 'Підтверджене', hint: 'Зібрати й створити ТТН', tone: 'muted' },
+  { value: 'shipped', label: 'Відправлене', hint: 'Їде до покупця', tone: 'muted' },
+  { value: 'completed', label: 'Отримане', hint: 'Покупець забрав', tone: 'good' },
+  { value: 'partiallyRefunded', label: 'Частково повернене', hint: 'Частину коштів повернули', tone: 'warn' },
+  { value: 'cancelled', label: 'Скасоване', hint: '', tone: 'bad' },
+  { value: 'refunded', label: 'Повернене', hint: '', tone: 'bad' },
+] as const satisfies readonly { value: string; label: string; hint: string; tone: Tone }[]
 export const stageLabel = (v?: string | null) => ORDER_STAGES.find((s) => s.value === v)?.label ?? v ?? ''
+export const stageTone = (v?: string | null): Tone => ORDER_STAGES.find((s) => s.value === v)?.tone ?? 'muted'
+
+// The order's payment state (orders.paymentStatus) with the admin badge's tone
+export const PAYMENT_STATUSES = [
+  { value: 'pending', label: 'Очікує оплати', tone: 'warn' },
+  { value: 'paid', label: 'Оплачено', tone: 'good' },
+  { value: 'failed', label: 'Оплата не пройшла', tone: 'bad' },
+  { value: 'cod', label: 'При отриманні', tone: 'muted' },
+  { value: 'partiallyRefunded', label: 'Частково повернуто', tone: 'warn' },
+  { value: 'refunded', label: 'Гроші повернуто', tone: 'muted' },
+] as const satisfies readonly { value: string; label: string; tone: Tone }[]
+const payment = (v?: string | null) => PAYMENT_STATUSES.find((s) => s.value === (v ?? 'pending'))
+export const paymentLabel = (v?: string | null) => payment(v)?.label ?? v ?? ''
+export const paymentTone = (v?: string | null): Tone => payment(v)?.tone ?? 'muted'
 
 export const CANCEL_REASONS = [
   { value: 'customer', label: 'Покупець передумав' },

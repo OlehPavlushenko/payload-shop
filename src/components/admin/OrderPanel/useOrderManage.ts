@@ -1,13 +1,24 @@
 // The order panel's data and actions (client hook): loads GET /api/orders/:id/manage (order, tracking, the buyer's
 // other orders, the sender branch, whether fiscal receipts are on) and runs actions with POST to the same address
-// (`busy` names the running one; a delivery price quote is kept in `price`; a new waybill gets a toast); after an
-// action the page reloads so the form below shows the same data. Uses @payloadcms/ui toast.
+// (`busy` names the running one; a delivery price quote is kept in `price`); after an action the page reloads so the form
+// below shows the same data, and what was done (DONE, or the caller's text) shows as a toast after the reload
+// (sessionStorage). Uses @payloadcms/ui toast.
 'use client'
 
 import { toast } from '@payloadcms/ui'
 import { useCallback, useEffect, useState } from 'react'
 
 import type { Data } from './shared'
+
+const FLASH = 'bh-order-flash'
+// What each action says when it worked
+const DONE: Record<string, string> = {
+  paid: 'Позначено оплаченим',
+  note: 'Нотатку збережено',
+  cancel: 'Замовлення скасовано, товар повернуто на склад',
+  deleteWaybill: 'ТТН прибрано',
+  receipt: 'Фіскальний чек видано',
+}
 
 export function useOrderManage(id: string | number | undefined) {
   const [data, setData] = useState<Data | null>(null)
@@ -32,7 +43,18 @@ export function useOrderManage(id: string | number | undefined) {
     void refresh()
   }, [refresh])
 
-  const act = async (action: string, body: Record<string, unknown> = {}, reload = true) => {
+  // A message from before the reload (the action's result) shows once the page is back
+  useEffect(() => {
+    const flash = sessionStorage.getItem(FLASH)
+    if (flash) {
+      sessionStorage.removeItem(FLASH)
+      // Payload's toaster mounts after this panel: a toast sent right away is lost
+      // (no cleanup: React's dev double effect would cancel it after the flash is already taken)
+      setTimeout(() => toast.success(flash), 600)
+    }
+  }, [])
+
+  const act = async (action: string, body: Record<string, unknown> = {}, reload = true, done?: string) => {
     setBusy(action)
     try {
       const r = await fetch(`/api/orders/${id}/manage`, {
@@ -46,8 +68,11 @@ export function useOrderManage(id: string | number | undefined) {
       if (d.quote) {
         setPrice(`${d.quote.cost} ₴${d.quote.codFee ? ` + ${d.quote.codFee} ₴ за повернення грошей` : ''}`)
       }
-      if (d.waybill) toast.success(`ТТН ${d.waybill.number} створено`)
-      if (reload) window.location.reload()
+      const message = d.waybill ? `ТТН ${d.waybill.number} створено — замовлення «Відправлене»` : (done ?? DONE[action])
+      if (reload) {
+        if (message) sessionStorage.setItem(FLASH, message)
+        window.location.reload()
+      } else if (message) toast.success(message)
       return d
     } catch (e) {
       toast.error((e as Error).message || 'Не вдалося')

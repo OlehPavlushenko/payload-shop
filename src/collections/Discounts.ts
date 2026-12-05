@@ -6,7 +6,7 @@
 // personal e-mail) and which classes it combines with (product / order / shipping) plus a priority. The engine
 // (lib/discounts/engine) picks the best set for the buyer; the checkout (lib/checkout/placeOrder) re-checks
 // everything and counts usage (timesUsed). For an automatic discount the code is just its internal name.
-// Shoppers can't list discounts; POST /api/discounts/validate stays for old clients. Imported from Shopify.
+// Shoppers can't list discounts; the storefront prices carts through /next/cart/price. Imported from Shopify.
 // Admin (docs/DISCOUNTS.md §6): a template first (Знижка на товари / на замовлення / Купи X — отримай Y / Другий
 // товар −P% / Подарунок / Безкоштовна доставка — a virtual field read from «Що дає» and «На що діє», and on save it
 // sets them; components/admin/Discounts/TemplatePicker), then only that template's fields; the live summary in the
@@ -16,59 +16,12 @@
 import { revalidateTag } from 'next/cache'
 import { PROMO_BADGES_TAG } from '@/lib/discounts/promoBadges.server'
 import { amountField } from '@payloadcms/plugin-ecommerce'
-import type { CollectionConfig, Endpoint } from 'payload'
+import { ValidationError, type CollectionConfig, type PayloadRequest } from 'payload'
 
 import { allow } from '@/access/roles'
+import { normalizeCode } from '@/lib/discount'
 import { currenciesConfig, UAH } from '@/lib/currency'
 import { discountAdminEndpoints } from '@/lib/discounts/adminEndpoints'
-import { applyDiscount, normalizeCode, type DiscountResult } from '@/lib/discount'
-import { findActiveDiscount, ruleOf } from '@/lib/discount.server'
-import { cartLinesIn } from '@/lib/checkout/lines'
-import { priceCartOnServer } from '@/lib/discounts/server'
-
-// POST /api/discounts/validate { code, subtotal, items?, bundles? }: with the cart's items the engine prices it
-// (lib/discounts/server — the same as the checkout) and «discount» is what the code and automatic discounts take
-// beyond the built-in «Більше — вигідніше» / набір; without items only the old order-level kinds are answered.
-const validate: Endpoint = {
-  path: '/validate',
-  method: 'post',
-  handler: async (req) => {
-    const body = (await req.json?.().catch(() => null)) as { code?: unknown; subtotal?: unknown; items?: unknown; bundles?: unknown } | null
-    const code = typeof body?.code === 'string' ? normalizeCode(body.code) : ''
-    const subtotal = typeof body?.subtotal === 'number' && body.subtotal >= 0 ? Math.round(body.subtotal) : 0
-    if (!code || code.length > 40) {
-      return Response.json({ valid: false, code, message: 'Введіть промокод.' } satisfies DiscountResult)
-    }
-    const items = cartLinesIn(body?.items)
-    if (items.length) {
-      const priced = await priceCartOnServer(req.payload, { items, code, bundles: body?.bundles })
-      if (!priced.code || (!priced.code.ok && !priced.code.info)) {
-        return Response.json({ valid: false, code, message: priced.code?.message ?? 'Такого промокоду немає. Перевірте написання.' } satisfies DiscountResult)
-      }
-      const r = priced.result
-      const own = r.applied.filter((x) => !x.builtin)
-      const hit = r.applied.find((x) => x.code === code)
-      return Response.json({
-        valid: true,
-        code,
-        title: hit?.title ?? code,
-        type: 'percentage',
-        discount: own.reduce((s, x) => s + x.amount, 0),
-        freeShipping: own.some((x) => x.freeShipping),
-        label: hit ? `−${(hit.amount / 100).toLocaleString('uk-UA')} ₴` : (priced.code.message ?? ''),
-      } satisfies DiscountResult)
-    }
-
-    const d = await findActiveDiscount(req.payload, code)
-    if (!d || d.trigger === 'automatic') {
-      return Response.json({ valid: false, code, message: 'Такого промокоду немає або він уже не діє.' } satisfies DiscountResult)
-    }
-    if (d.type !== 'percentage' && d.type !== 'fixed' && d.type !== 'freeShipping') {
-      return Response.json({ valid: false, code, message: 'Код діє на окремі товари — додайте їх у кошик.' } satisfies DiscountResult)
-    }
-    return Response.json(applyDiscount({ ...ruleOf(d), type: d.type }, subtotal))
-  },
-}
 
 type Template = 'products' | 'order' | 'bxgy' | 'nth' | 'gift' | 'shipping'
 type Data = Record<string, unknown> | undefined
@@ -103,6 +56,24 @@ const BENEFITS: Record<Template, string[]> = {
   shipping: ['freeShipping'],
 }
 const SCOPED: Template[] = ['products', 'bxgy', 'nth']
+
+/** On save: a discount must say how much it gives and what it applies to (an empty one saved as «Активна» before). */
+function checkFilled({ data, req }: { data?: Data; req: PayloadRequest }) {
+  if (!data) return data
+  const t = templateOf(data)
+  const errors: { path: string; message: string; label: string }[] = []
+  const empty = (v: unknown) => (Array.isArray(v) ? v.length === 0 : v === null || v === undefined || v === '' || v === 0)
+  const type = data.type
+  if ((t === 'products' || t === 'order') && type === 'percentage' && empty(data.percent)) errors.push({ path: 'percent', label: 'Відсоток', message: 'Вкажіть відсоток знижки' })
+  if (t === 'nth' && empty(data.percent)) errors.push({ path: 'percent', label: 'Відсоток', message: 'Вкажіть відсоток знижки' })
+  if ((t === 'products' || t === 'order') && (type === 'fixed' || type === 'fixedPerItem') && empty(data.amount)) errors.push({ path: 'amount', label: 'Сума', message: 'Вкажіть суму знижки' })
+  if (t === 'products' && type === 'fixedPrice' && empty(data.fixedPrice)) errors.push({ path: 'fixedPrice', label: 'Ціна за одиницю', message: 'Вкажіть ціну за одиницю' })
+  if (SCOPED.includes(t) && data.appliesTo === 'products' && empty(data.products)) errors.push({ path: 'products', label: 'Товари', message: 'Оберіть товари, на які діє знижка' })
+  if (SCOPED.includes(t) && data.appliesTo === 'categories' && empty(data.categories)) errors.push({ path: 'categories', label: 'Категорії', message: 'Оберіть категорії або бренди' })
+  if (t === 'gift' && empty(data.giftProduct)) errors.push({ path: 'giftProduct', label: 'Подарунок', message: 'Оберіть товар-подарунок' })
+  if (errors.length) throw new ValidationError({ collection: 'discounts', errors }, req.t)
+  return data
+}
 
 /** On save: what it gives and applies to follow the template (a product template never applies to «the order»). */
 function followTemplate({ data }: { data?: Data }) {
@@ -142,9 +113,9 @@ export const Discounts: CollectionConfig = {
   },
   // «Журнал змін»: who changed what and when
   versions: { maxPerDoc: 30 },
-  endpoints: [...discountAdminEndpoints, validate],
+  endpoints: discountAdminEndpoints,
   hooks: {
-    beforeValidate: [followTemplate],
+    beforeValidate: [followTemplate, checkFilled],
     // The storefront's promo badges (lib/discounts/promoBadges.server) follow the change; outside Next: skipped
     afterChange: [dropBadges],
     afterDelete: [dropBadges],

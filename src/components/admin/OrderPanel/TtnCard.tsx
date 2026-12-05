@@ -21,6 +21,8 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
   const d = order.delivery
   const carrier = CARRIERS[(d?.carrier ?? 'np') as Carrier]
   const isNp = d?.carrier === 'np' && d.method !== 'courier'
+  // A received order needs no ТТН any more
+  const closed = cancelled || order.status === 'completed'
   const parcel = { weight: Number(weight || sender.weight) || 0.5, seats: Number(seats) || 1, cod: cod ?? payType === 'cod' }
 
   return (
@@ -70,7 +72,7 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
             </button>
           </div>
         </div>
-      ) : isNp && !cancelled ? (
+      ) : isNp && !closed ? (
         sender.ready ? (
           <div className="op-ttn">
             <p className="op-muted">Відправляємо з: {sender.place}</p>
@@ -108,11 +110,19 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
             </a>
           </p>
         )
+      ) : closed ? (
+        <p className="op-muted">{cancelled ? 'Замовлення скасоване — ТТН не потрібна.' : 'Замовлення отримане без ТТН у системі.'}</p>
       ) : (
         !cancelled && (
           <div className="op-row">
             <input aria-label="Номер ТТН" className="op-input" onChange={(e) => setManual(e.target.value)} placeholder="Номер ТТН" value={manual} />
-            <button className="op-btn" disabled={!!busy || !manual.trim()} onClick={() => act('setWaybill', { number: manual })} type="button">
+            <button
+              className="op-btn"
+              disabled={!!busy || !manual.trim()}
+              onClick={() => act('setWaybill', { number: manual }, true, 'ТТН збережено — замовлення тепер «Відправлене»')}
+              title="Замовлення стане «Відправлене», покупець отримає лист із номером"
+              type="button"
+            >
               Зберегти ТТН
             </button>
           </div>

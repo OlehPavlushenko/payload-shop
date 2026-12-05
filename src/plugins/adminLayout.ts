@@ -3,7 +3,7 @@
 // categories and brands), Маркетинг (discounts, subscribers, popups), Контент (pages, blog, header, footer, media),
 // Налаштування (checkout and delivery, accounts, forms), and «Службове» last for the plugin's tables a manager
 // doesn't open (carts, transactions, addresses, variant tables — still reachable, product and order drawers use
-// them). Collections and globals are reordered to that menu and get Ukrainian names. Payload Plugin, no imports
+// them). Collections and globals are reordered to that menu and get Ukrainian names; documents have no «API» tab. Payload Plugin, no imports
 // besides its types.
 import type { CollectionConfig, Config, GlobalConfig, Plugin } from 'payload'
 
@@ -77,8 +77,11 @@ const placeGlobal = (g: GlobalConfig): GlobalConfig => {
   return { ...g, ...(typeof p.label === 'string' ? { label: p.label } : {}), admin: { ...g.admin, group: p.group } }
 }
 
+// No «API» tab on documents (raw JSON is for developers; they use /api directly)
+const noApiTab = <T extends CollectionConfig | GlobalConfig>(c: T): T => ({ ...c, admin: { ...c.admin, hideAPIURL: true } })
+
 export const adminLayout: Plugin = (config: Config): Config => ({
   ...config,
-  collections: [...(config.collections ?? [])].map(placeCollection).sort((a, b) => rank(a.slug) - rank(b.slug)),
-  globals: (config.globals ?? []).map(placeGlobal),
+  collections: [...(config.collections ?? [])].map(placeCollection).map(noApiTab).sort((a, b) => rank(a.slug) - rank(b.slug)),
+  globals: (config.globals ?? []).map(placeGlobal).map(noApiTab),
 })

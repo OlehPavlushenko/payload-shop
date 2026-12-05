@@ -1,0 +1,23 @@
+// «Довідка» (components/admin/Help): the contents on the left (sticky on wide screens, a row of links on phones),
+// the text in a readable column. Payload's admin tokens.
+.shop-help {
+  &__body { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 32px; align-items: start; }
+  &__toc {
+    position: sticky; top: calc(var(--app-header-height, 56px) + 16px); display: grid; gap: 2px; font-size: 13px;
+    b { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--theme-elevation-500); margin-bottom: 6px; }
+    a { padding: 5px 10px; border-radius: 8px; color: var(--theme-text); text-decoration: none; &:hover { background: var(--theme-elevation-100); } }
+  }
+  &__text {
+    font-size: 15px; line-height: 1.6; color: var(--theme-text);
+    h2 { font-size: 22px; margin: 36px 0 10px; scroll-margin-top: 80px; &:first-child { margin-top: 0; } }
+    h3 { font-size: 16px; margin: 22px 0 6px; }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0 0 14px; padding-left: 22px; display: grid; gap: 6px; }
+    code { font-size: 13px; padding: 1px 5px; border-radius: 5px; background: var(--theme-elevation-100); }
+    a { color: var(--shop-green-ink, var(--theme-success-600)); }
+  }
+  @media (max-width: 900px) {
+    &__body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    &__toc { position: static; display: flex; flex-wrap: wrap; gap: 6px; b { width: 100%; margin: 0; } a { border: 1px solid var(--theme-elevation-150); border-radius: 999px; padding: 4px 10px; } }
+  }
+}

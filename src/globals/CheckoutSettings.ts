@@ -53,7 +53,7 @@ export const CheckoutSettings: GlobalConfig = {
       name: 'delivery',
       type: 'group',
       label: 'Коли відправляємо («Отримаєте завтра»)',
-      admin: { description: 'Дата доставки на сторінці товару й у кошику (lib/deliveryEstimate): замовлення до цієї години в робочий день їде того ж дня.' },
+      admin: { description: 'Дата доставки на сторінці товару й у кошику: замовлення до цієї години в робочий день їде того ж дня.' },
       fields: [
         {
           type: 'row',
@@ -285,7 +285,7 @@ export const CheckoutSettings: GlobalConfig = {
       label: 'Фіскальні чеки (Checkbox)',
       admin: {
         description:
-          'ПРРО Checkbox: ключ ліцензії каси й PIN касира — у змінних сервера CHECKBOX_LICENSE_KEY і CHECKBOX_PIN (або CHECKBOX_LOGIN / CHECKBOX_PASSWORD). Для тесту — тестова каса з кабінету Checkbox.',
+          'ПРРО Checkbox: ключ ліцензії каси й PIN касира вписує розробник у налаштуваннях сервера (раз, під час підключення). Для тесту — тестова каса з кабінету Checkbox.',
       },
       fields: [
         { name: 'cardAuto', type: 'checkbox', label: 'Видавати чек автоматично при оплаті карткою', defaultValue: true },

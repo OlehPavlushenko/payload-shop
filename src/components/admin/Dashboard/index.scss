@@ -121,3 +121,8 @@
   &__muted { color: var(--theme-elevation-500); }
   &__empty { margin: 0; color: var(--theme-elevation-500); font-size: 13px; }
 }
+
+// Phones: only the tasks that have something (zeros would push the numbers down)
+@media (max-width: 700px) {
+  .shop-dash__task.is-zero { display: none; }
+}

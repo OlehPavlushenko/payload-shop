@@ -11,12 +11,12 @@
 // Endpoints: the variants table (./variantsEndpoint).
 import { compareAtPriceField, filterFields, landingField, productFaqField, skuField, specsField, volumeField } from './extraFields'
 import { noSharedField } from '@/collections/SharedContent'
-import type { CollectionBeforeChangeHook } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionBeforeValidateHook } from 'payload'
 import { variantEndpoints } from './variantsEndpoint'
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
-import { slugField, type Field } from 'payload'
+import { slugField, ValidationError, type Field } from 'payload'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { CollectionOverride } from '@payloadcms/plugin-ecommerce/types'
 import {
@@ -36,6 +36,7 @@ import {
 import { DefaultDocumentIDType, Where } from 'payload'
 import { productWatchHook } from '@/lib/productWatch.server'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
+import { shopSlugify } from '@/lib/slug'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
 function tidy(fields: Field[]): Field[] {
@@ -114,6 +115,19 @@ const prefillSpecs: CollectionBeforeChangeHook = async ({ data, operation, origi
   return rows.length ? { ...data, specs: rows } : data
 }
 
+// Publishing from the admin needs a price (or variants), a category and a photo — a product went live at 0 ₴ with
+// none of them. Drafts save as they are; scripts (no signed-in user: imports) aren't checked.
+const readyToPublish: CollectionBeforeValidateHook = ({ data, originalDoc, req }) => {
+  if (!req.user || !data || data._status !== 'published') return data
+  const v = { ...originalDoc, ...data } as Record<string, unknown>
+  const errors: { path: string; message: string; label: string }[] = []
+  if (!v.enableVariants && !(Number(v.priceInUAH) > 0)) errors.push({ path: 'priceInUAH', label: 'Ціна', message: 'Вкажіть ціну (або додайте варіанти) — без ціни товар не можна опублікувати' })
+  if (!Array.isArray(v.categories) || !v.categories.length) errors.push({ path: 'categories', label: 'Категорії', message: 'Оберіть хоча б одну категорію' })
+  if (!Array.isArray(v.gallery) || !v.gallery.length) errors.push({ path: 'gallery', label: 'Фото', message: 'Додайте хоча б одне фото' })
+  if (errors.length) throw new ValidationError({ collection: 'products', errors }, req.t)
+  return data
+}
+
 export const ProductsCollection: CollectionOverride = ({ defaultCollection }) => ({
   ...defaultCollection,
   labels: {
@@ -123,6 +137,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
   endpoints: [...(Array.isArray(defaultCollection.endpoints) ? defaultCollection.endpoints : []), ...variantEndpoints],
   hooks: {
     ...defaultCollection.hooks,
+    beforeValidate: [...(defaultCollection.hooks?.beforeValidate ?? []), readyToPublish],
     beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs],
     // «Повідомити в Telegram»: back in stock / cheaper (lib/productWatch.server)
     afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never],
@@ -305,12 +320,14 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             }),
             MetaTitleField({
               hasGenerateFn: true,
+              overrides: { label: 'Заголовок для Google' },
             }),
             MetaImageField({
               relationTo: 'media',
+              overrides: { label: 'Картинка для соцмереж' },
             }),
 
-            MetaDescriptionField({}),
+            MetaDescriptionField({ overrides: { label: 'Опис для Google' } }),
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,
@@ -385,7 +402,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       hasMany: true,
       relationTo: 'categories',
     },
-    slugField(),
+    slugField({ slugify: shopSlugify('products') }),
     noSharedField,
     {
       name: 'isNew',

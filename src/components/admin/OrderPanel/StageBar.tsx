@@ -8,11 +8,11 @@ import React from 'react'
 import { CANCEL_REASONS } from '@/lib/checkout/options'
 import type { Order } from '@/payload-types'
 
-import { stage, STEPS, type Act } from './shared'
+import { stage, STEPS } from './shared'
 
-type Props = { order: Order; busy: string; act: Act; cancelled: boolean; partly: boolean }
+type Props = { order: Order; busy: string; toStage: (status: string) => void; cancelled: boolean; partly: boolean }
 
-export function StageBar({ order, busy, act, cancelled, partly }: Props) {
+export function StageBar({ order, busy, toStage, cancelled, partly }: Props) {
   if (cancelled || partly) {
     return (
       <div className={`order-panel__cancelled${partly ? ' is-partly' : ''}`}>
@@ -28,7 +28,7 @@ export function StageBar({ order, busy, act, cancelled, partly }: Props) {
         <li className={i < at ? 'is-done' : i === at ? 'is-current' : ''} key={s.value}>
           <button
             disabled={!!busy || i === at}
-            onClick={() => act('stage', { status: s.value })}
+            onClick={() => toStage(s.value)}
             title={i === at ? s.hint : `Перевести в «${s.label}»`}
             type="button"
           >

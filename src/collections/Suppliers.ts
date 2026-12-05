@@ -4,6 +4,7 @@
 // SupplierSync) previews the changes and applies them through the endpoints below; lastRun keeps the last summary,
 // linked the goods matched last time. Products and content managers (job «content») and the owner. Uses
 // lib/suppliers/sync.server.
+import { routeId } from '@/lib/api.server'
 import type { CollectionConfig, Endpoint, PayloadRequest } from 'payload'
 
 import { allow, can } from '@/access/roles'
@@ -14,8 +15,8 @@ const fail = (message: string, status = 400) => Response.json({ ok: false, messa
 /** The supplier, the uploaded file (if any) and the «apply suspicious» tick from a multipart request. */
 async function input(req: PayloadRequest) {
   if (!can(req.user, 'content')) return { error: fail('Немає доступу', 403) }
-  const id = Number(req.routeParams?.id)
-  const s = await req.payload.findByID({ collection: 'suppliers', id, depth: 0, overrideAccess: true }).catch(() => null)
+  const id = routeId(req)
+  const s = id && await req.payload.findByID({ collection: 'suppliers', id, depth: 0, overrideAccess: true }).catch(() => null)
   if (!s) return { error: fail('Постачальника не знайдено', 404) }
   let file: { buf: Buffer; name: string } | undefined
   let includeSuspicious = false

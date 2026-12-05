@@ -9,11 +9,15 @@ import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { publicAccess } from '@/access/publicAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
-import { allowField, can, isStaff, ROLE_OPTIONS } from '@/access/roles'
+import { allowField, can, isStaff, ROLE_OPTIONS, STAFF_ROLES } from '@/access/roles'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
 import { getServerSideURL } from '@/utilities/getURL'
 import { VERIFY_SUBJECT, verifyEmailHTML } from '@/lib/verifyEmail'
+
+// A buyer's orders, carts and addresses: not on staff profiles (they don't buy from this account)
+// Only a saved buyer's form lists their orders, carts and addresses (a new account has none)
+const buyerOnly = (data: Partial<{ id: number; roles: string[] | null }>) => !!data?.id && !(data?.roles ?? []).some((r) => r !== 'customer')
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -29,6 +33,28 @@ export const Users: CollectionConfig = {
     read: ({ req: { user } }) => (can(user, 'orders') ? true : user ? { id: { equals: user.id } } : false),
     unlock: adminOnly,
     update: adminOrSelf,
+  },
+  hooks: {
+    // A staff account made by the owner in the admin needs no confirmation letter: the owner vouches for the address,
+    // and a mail server that is down must not leave a half-made account («Something went wrong»). «Покупець» is
+    // dropped when a staff role is picked.
+    beforeOperation: [
+      ({ args, operation, req }) => {
+        const data = (args as { data?: { roles?: string[] } }).data
+        if (operation !== 'create' || !can(req.user, 'owner') || !data?.roles?.some((r) => STAFF_ROLES.includes(r as never))) return args
+        data.roles = data.roles.filter((r) => r !== 'customer')
+        return { ...args, disableVerificationEmail: true }
+      },
+    ],
+    afterChange: [
+      async ({ doc, operation, req }) => {
+        const staff = (doc.roles ?? []).some((r: string) => STAFF_ROLES.includes(r as never))
+        if (operation === 'create' && staff && !doc._verified && can(req.user, 'owner')) {
+          await req.payload.update({ collection: 'users', id: doc.id, data: { _verified: true }, overrideAccess: true, req })
+        }
+        return doc
+      },
+    ],
   },
   admin: {
     group: 'Користувачі',
@@ -102,7 +128,8 @@ export const Users: CollectionConfig = {
       on: 'customer',
       admin: {
         allowCreate: false,
-        defaultColumns: ['id', 'createdAt', 'total', 'currency', 'items'],
+        condition: buyerOnly,
+        defaultColumns: ['orderNumber', 'createdAt', 'amount', 'status'],
       },
     },
     {
@@ -113,7 +140,8 @@ export const Users: CollectionConfig = {
       on: 'customer',
       admin: {
         allowCreate: false,
-        defaultColumns: ['id', 'createdAt', 'total', 'currency', 'items'],
+        condition: buyerOnly,
+        defaultColumns: ['id', 'createdAt', 'items'],
       },
     },
     {
@@ -124,6 +152,7 @@ export const Users: CollectionConfig = {
       on: 'customer',
       admin: {
         allowCreate: false,
+        condition: buyerOnly,
         defaultColumns: ['id'],
       },
     },

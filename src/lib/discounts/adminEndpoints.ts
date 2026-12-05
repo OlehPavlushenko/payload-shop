@@ -12,6 +12,7 @@
 //   GET  /api/discounts/:id/warnings   → { warnings: string[] }: «може зробити товар безкоштовним», «поєднується з N
 //                                       іншими автоматичними знижками», «подарунка немає в наявності»
 // Uses the Payload Local API, the adapter's drizzle instance (bulk insert), lib/discounts/server, lib/discounts/orderLines.
+import { routeId } from '@/lib/api.server'
 import { randomInt } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-sqlite'
@@ -23,13 +24,14 @@ import type { Discount, Order } from '@/payload-types'
 
 import { lineValues } from './orderLines'
 import { priceCartOnServer } from './server'
+import { kyivFull, uahExact } from '@/lib/admin/format'
 
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const deny = () => Response.json({ message: 'Лише для адміністраторів' }, { status: 403 })
-const idParam = (req: PayloadRequest) => Number(req.routeParams?.id)
+const idParam = (req: PayloadRequest) => routeId(req) ?? 0
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
 const ids = (v: unknown) => (Array.isArray(v) ? v.map(idOf).filter((x): x is number => typeof x === 'number') : [])
-const uah = (k: number) => `${(k / 100).toLocaleString('uk-UA', { maximumFractionDigits: 2 })} ₴`
+const uah = uahExact
 
 async function discountOf(req: PayloadRequest) {
   const id = idParam(req)
@@ -111,7 +113,7 @@ const codesCsv: Endpoint = {
     const d = await discountOf(req)
     if (!d) return new Response('Знижку не знайдено', { status: 404 })
     const { docs } = await req.payload.find({ collection: 'discount-codes', where: { discount: { equals: d.id } }, sort: 'id', pagination: false, depth: 0, overrideAccess: true })
-    const date = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }) : '')
+    const date = kyivFull
     const rows = [['Код', 'Створено', 'Використано', 'Ліміт', 'Замовлення', 'Коли використано'], ...docs.map((c) => [c.code, date(c.createdAt), c.timesUsed ?? 0, c.usageLimit ?? 1, c.lastOrder ?? '', date(c.usedAt)])]
     const csv = '﻿' + rows.map((r) => r.map((v) => String(v)).join(';')).join('\r\n')
     return new Response(csv, {

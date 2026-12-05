@@ -18,7 +18,7 @@ export const BonusEntries: CollectionConfig = {
   },
   admin: {
     defaultColumns: ['customer', 'kind', 'amount', 'status', 'orderNumber', 'createdAt'],
-    description: 'Журнал бонусів покупців. Баланс — сума активних записів. Сума в копійках (+5000 = 50 бонусів).',
+    description: 'Журнал бонусів покупців. Баланс — сума активних записів. 1 бонус = 1 ₴; щоб списати, впишіть суму з мінусом (−50).',
   },
   fields: [
     {
@@ -44,7 +44,7 @@ export const BonusEntries: CollectionConfig = {
           ],
           admin: { width: '34%' },
         },
-        { name: 'amount', type: 'number', label: 'Сума, коп. (+ / −)', required: true, admin: { width: '33%', components: { Cell: '@/components/admin/PriceCell#PriceCell' } } },
+        { name: 'amount', type: 'number', label: 'Сума (+ / −)', required: true, admin: { width: '33%', components: { Field: '@/components/admin/HryvniaField#HryvniaField', Cell: '@/components/admin/PriceCell#PriceCell' } } },
         {
           name: 'status',
           type: 'select',

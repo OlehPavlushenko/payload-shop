@@ -3,10 +3,9 @@
 // chats waiting for an answer, Покупці, Підписники, Повідомлення з сайту) · Маркетинг (Промокоди, Попапи) · Контент (Сторінки, Блог, Медіа, Шапка, Підвал) · Аналітика, and
 // Налаштування at the bottom (/admin/settings, where the technical tables live too). Counts for the badges: new
 // orders, buyers waiting in «Незавершені» (lib/checkout/drafts.server), reviews to moderate. Payload's own
-// NavWrapper and hamburger keep the collapsing and the phone drawer; Logout from @payloadcms/ui. The links follow the
+// NavWrapper and hamburger keep the collapsing and the phone drawer; a «Вийти» link (/admin/logout). The links follow the
 // user's role (access/roles JOBS); counts are read only for the places they see.
 import { NavHamburger, NavWrapper } from '@payloadcms/next/client'
-import { Logout } from '@payloadcms/ui'
 import type { Payload } from 'payload'
 import React from 'react'
 
@@ -50,7 +49,14 @@ export async function ShopNav({ payload, user }: { payload: Payload; user?: unkn
       <nav className="nav__wrap shop-nav">
         <ShopNavClient counts={{ fresh, waiting, reviews, chats }} jobs={jobs} />
         <div className="nav__controls">
-          <Logout />
+          {/* «Вийти» with a word, not only Payload's icon; a full load on purpose (the logout view clears the session) */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a className="shop-nav__logout" href="/admin/logout">
+            <svg aria-hidden fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="18">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+            Вийти
+          </a>
         </div>
       </nav>
       <div className="nav__header">

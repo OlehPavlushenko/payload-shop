@@ -16,6 +16,7 @@ import qrcode from 'qrcode-generator'
 import React, { useMemo, useRef, useState } from 'react'
 
 import { CONTACT_OUTCOMES, DECLINE_REASONS, type ContactEntry, type ContactOutcome } from '@/lib/checkout/contactLog'
+import { kyivTime } from '@/lib/admin/format'
 
 type Props = {
   kind: 'draft' | 'order'
@@ -33,7 +34,7 @@ type Props = {
 }
 
 const SHOP = 'BioHarmony'
-const when = (s: string) => new Date(s).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const when = (s: string) => kyivTime(s)
 const soon = (h: number) => new Date(Date.now() + h * 36e5)
 const tomorrow10 = () => {
   const d = new Date()

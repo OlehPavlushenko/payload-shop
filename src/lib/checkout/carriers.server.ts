@@ -33,21 +33,25 @@ type NpAnswer<T> = { success: boolean; data: T[]; errors?: string[] }
 /** A Nova Poshta API call; T is the shape of the rows this method answers with. */
 export async function np<T = Record<string, unknown>>(modelName: string, calledMethod: string, methodProperties: object, tries = 4): Promise<T[]> {
   const apiKey = process.env.NOVA_POSHTA_API_KEY
-  if (!apiKey) throw new Error('NOVA_POSHTA_API_KEY is not set')
-  const r = await fetch('https://api.novaposhta.ua/v2.0/json/', {
+  // Errors are worded for the manager (they reach the order panel's toast)
+  if (!apiKey) throw new Error('Нова Пошта не підключена: потрібен ключ API Нової Пошти — передайте його розробнику, він впише його на сервері.')
+  const d = (await fetch('https://api.novaposhta.ua/v2.0/json/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ apiKey, modelName, calledMethod, methodProperties }),
     cache: 'no-store',
   })
-  const d = (await r.json()) as NpAnswer<T>
+    .then((r) => r.json())
+    .catch(() => {
+      throw new Error('Нова Пошта зараз не відповідає. Спробуйте ще раз за хвилину.')
+    })) as NpAnswer<T>
   if (d.success) return d.data
   const msg = d.errors?.join(', ') || 'Nova Poshta error'
   if (tries > 1 && /many requests/i.test(msg)) {
     await wait(1200 * (5 - tries))
     return np<T>(modelName, calledMethod, methodProperties, tries - 1)
   }
-  throw new Error(msg)
+  throw new Error(`Нова Пошта відповіла: ${msg}`)
 }
 
 type NpSettlements = { Addresses?: { Warehouses: number; DeliveryCity: string; Present: string }[] }

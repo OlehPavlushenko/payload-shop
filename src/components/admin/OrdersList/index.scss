@@ -1,5 +1,6 @@
 // The orders list (OrdersList, OrdersTable) on Payload's admin tokens; badges and buttons from ../OrderPanel.
-// The .orders-list__* card, tabs, table and empty state are shared by «Незавершені» and «Аналітика».
+// The .orders-list__* card, tabs, table and empty state are shared by «Незавершені» and «Аналітика»; a table with
+// .orders-list__cards turns its rows into cards on phones (no sideways scrolling; a cell's data-label names it).
 @import '../OrderPanel/index.scss';
 
 .orders-list {
@@ -80,4 +81,33 @@
     span { font-size: 13px; }
   }
   &__pages { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: var(--theme-elevation-500); span { display: flex; gap: 8px; } }
+
+  // Phones: each row a card — the main cells stacked on the left, sums on the right, actions across the bottom
+  @media (max-width: 700px) {
+    padding-inline: 12px;
+    table.orders-list__cards {
+      min-width: 0;
+      thead { display: none; }
+      tbody, tr, td { display: block; }
+      tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 14px; border-bottom: 1px solid var(--theme-elevation-100); }
+      tbody tr:last-child { border-bottom: 0; }
+      td { grid-column: 1; padding: 0; border: 0; width: auto !important; }
+      td.is-num { grid-column: 2; grid-row: 1; }
+      td.is-num ~ td.is-num { grid-row: 2; }
+      td.is-actions { grid-column: 1 / -1; padding-top: 6px; }
+      td[data-label]:not(.is-num) { display: flex; gap: 6px; font-size: 13px; }
+      td[data-label]::before { content: attr(data-label); color: var(--theme-elevation-500); font-size: 12px; }
+      td.is-num[data-label]::before { display: block; }
+      td b, td small { white-space: normal; }
+    }
+    // Orders: the tick box on the left of the whole card
+    table.orders-list__cards--orders {
+      tr { grid-template-columns: 24px minmax(0, 1fr) auto; }
+      td { grid-column: 2; }
+      td:first-child { grid-column: 1; grid-row: 1 / span 5; padding-top: 2px; }
+      td.is-num { grid-column: 3; grid-row: 1; }
+      tr.is-new td:first-child { box-shadow: none; }
+      tr.is-new { box-shadow: inset 3px 0 0 var(--theme-warning-500, #e0a100); }
+    }
+  }
 }

@@ -208,6 +208,14 @@ Read this first; it is the hand-off.
   run if the dev DB's orders/users changed. A production build, not `next dev`: dev reloads pages on any src edit.
   `pnpm test:int` = tests/int (vitest: the OUTBOUND_OFF switch). SMOKE_SKIP_BUILD=1 reuses the last build.
 
+- Admin review (2026-12-05): «Довідка» /admin/help = components/admin/Help rendering docs/ADMIN-GUIDE.md (lib/admin/guide;
+  keep the guide in step when the admin changes). Shared: lib/api.server (fail, jsonBody, routeId for endpoints),
+  lib/admin/format (uahWhole / uahExact, kyivTime, cityShort, firstParam), components/admin/ui/AdminPage (template +
+  role check + header for new views), lib/checkout/options (stage / payment labels and tones), Orders/listQuery
+  tabWhere (dashboard tiles = list tabs). Fields: lib/slug (Ukrainian slugs, unique), HryvniaField (kopecks typed as
+  hryvnias), LinkUrlField (link «Адреса» + catalogue picker), ReviewModeration. Order data is changed only through
+  OrderPanel (form fields read-only). Throw ValidationError with `req.t` and labels so the message is Ukrainian.
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get
@@ -228,6 +236,9 @@ Read this first; it is the hand-off.
   re-importable (or add the column + index by hand), restart, re-run the import.
 - Changing a field's `defaultValue` also makes drizzle rebuild the table ("index … already exists", every request
   hangs; seen 2026-12-04 with CatalogGrid perPage). Keep schema defaults and put the new default in code instead.
+- `admin.condition` on a field (or its parent group/array) makes required columns nullable → a table rebuild
+  («index … already exists»). Hide with `admin.hidden` / `readOnly` / a collapsible instead. Check any field change
+  with `PAYLOAD_PUSH=false pnpm -s migrate:create check` («No schema changes detected»).
 - Scripts run with `PAYLOAD_PUSH=false`; only the dev server syncs the schema.
 - Turbopack may keep serving an old globals.css (seen 2026-12-04, even after a restart): stop the dev server,
   delete .next/dev, start again. Check the served rule, not only the source.

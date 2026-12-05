@@ -7,12 +7,12 @@ import React from 'react'
 
 import { PAYMENTS, type PaymentType } from '@/lib/checkout/options'
 
-import { date, Label, PAY_STATUS, uah, type Act, type Data } from './shared'
+import { date, Label, payStatus, uah, type Act, type Data } from './shared'
 
 type Props = Pick<Data, 'order' | 'fiscal'> & { busy: string; act: Act; cancelled: boolean }
 
 export function PaymentCard({ order, fiscal, busy, act, cancelled }: Props) {
-  const pay = PAY_STATUS[order.paymentStatus ?? 'pending']
+  const pay = payStatus(order.paymentStatus)
   const payType = (order.payment?.type ?? 'cod') as PaymentType
   const refunds = order.refunds ?? []
   return (

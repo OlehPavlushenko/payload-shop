@@ -1,5 +1,5 @@
 // The admin menu's links (client part of ./index): each section with an icon and a badge; the open section (the
-// current page is one of its places) shows its sub-links under it, the current one highlighted. Settings sits at
+// current page is one of its places) shows its sub-links under it, the current one highlighted. «Довідка» and Settings sit at
 // the bottom. The breadcrumbs above every page get the section in front («Налаштування / Акаунти / …», «Товари /
 // Відгуки»), so a manager can go one step back. Uses next/navigation (usePathname), next/link, lucide-react icons
 // and Payload's useStepNav. Only the places the user's role works with are shown (`jobs`, access/roles): a section
@@ -8,6 +8,7 @@
 
 import {
   BarChart3,
+  CircleHelp,
   FileText,
   House,
   Megaphone,
@@ -156,6 +157,7 @@ const OWN_CRUMBS: Record<string, { label: string; url?: string }[]> = {
   '/admin/customers': [{ label: 'Клієнти' }, { label: 'Покупці' }],
   '/admin/analytics': [{ label: 'Аналітика' }],
   '/admin/settings': [{ label: 'Налаштування' }],
+  '/admin/help': [{ label: 'Довідка' }],
 }
 
 // The page one step up from here: Settings for its places, else the section whose sub-link this is
@@ -234,6 +236,10 @@ export function ShopNavClient({ counts, jobs }: { counts: Counts; jobs: Job[] })
         )
       })}
       <div className="shop-nav__spacer" />
+      <Link aria-current={under(path, '/admin/help') ? 'page' : undefined} className={`shop-nav__item${under(path, '/admin/help') ? ' is-open' : ''}`} href="/admin/help">
+        <CircleHelp aria-hidden size={18} strokeWidth={1.8} />
+        <span>Довідка</span>
+      </Link>
       <Link
         aria-current={settingsOn ? 'page' : undefined}
         className={`shop-nav__item${settingsOn ? ' is-open' : ''}`}

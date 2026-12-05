@@ -2,7 +2,8 @@
 // below the page's own (h2 24px, h3 20px), lists, links underlined, quotes with a green bar. h2/h3 get the
 // ids of the table of contents (utilities/blog extractHeadings walks the same nodes in the same order) and
 // land below the top edge when jumped to; «Товари» blocks in the text render as product rows / cards
-// (blocks/ArticleProducts). Uses the Lexical JSX renderer of @payloadcms/richtext-lexical.
+// (blocks/ArticleProducts); a photo placed in the text is a rounded full-width image with its alt. Uses the Lexical
+// JSX renderer of @payloadcms/richtext-lexical.
 import type { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
@@ -22,6 +23,15 @@ export function ArticleContent({ data, headings, id, className }: Props) {
     // «Товари» placed in the text (blocks/ArticleProducts)
     blocks: {
       articleProducts: ({ node }) => <ArticleProductsBlock heading={node.fields.heading} products={node.fields.products as never} />,
+    },
+    // A photo from the media library inside the text
+    upload: ({ node }) => {
+      const m = node.value as { url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | number
+      if (typeof m !== 'object' || !m?.url) return null
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img alt={m.alt ?? ''} className="h-auto w-full rounded-[var(--radius)]" height={m.height ?? undefined} loading="lazy" src={m.url} width={m.width ?? undefined} />
+      )
     },
     heading: ({ node, nodesToJSX }) => {
       const children = nodesToJSX({ nodes: node.children })

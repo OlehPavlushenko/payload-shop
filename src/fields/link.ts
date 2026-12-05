@@ -1,4 +1,5 @@
-// Reusable link field: internal page or custom URL, new tab, label, appearance (admin labels in Ukrainian).
+// Reusable link field: a page of the site, or an address — typed, or picked from the catalogue (a category, brand or
+// product: components/admin/LinkUrlField fills «/catalog/…»); new tab, label, appearance (admin labels in Ukrainian).
 import type { Field } from 'payload'
 
 import { deepMerge } from '@/utilities/deepMerge'
@@ -26,6 +27,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
   const linkResult: Field = {
     name: 'link',
     type: 'group',
+    label: 'Посилання',
     admin: {
       hideGutter: true,
     },
@@ -48,7 +50,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
                 value: 'reference',
               },
               {
-                label: 'Власна URL-адреса',
+                label: 'Адреса (категорія, бренд, товар…)',
                 value: 'custom',
               },
             ],
@@ -84,11 +86,13 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
     {
       name: 'url',
       type: 'text',
+      label: 'Адреса',
+      required: true,
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'custom',
+        components: { Field: '@/components/admin/LinkUrlField#LinkUrlField' },
+        placeholder: '/catalog/… або https://…',
       },
-      label: 'URL-адреса',
-      required: true,
     },
   ]
 

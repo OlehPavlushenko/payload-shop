@@ -30,6 +30,8 @@ const altFromFile = (name?: string | null) =>
 export const Media: CollectionConfig = {
   admin: {
     group: 'Контент',
+    // The list's search finds a photo by its description too, not only by the file name
+    listSearchableFields: ['alt', 'filename'],
   },
   slug: 'media',
   labels: {

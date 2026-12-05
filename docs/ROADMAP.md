@@ -82,7 +82,7 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 4a. [x] Start Box landing («як стати учасником CHOICE», 2026-12-04): /catalog/start-box built from the category's
     own blocks (docs/start-box.md «Що зроблено»), partner discount −30% (the user's fact). Next when the user gives
     them: the real CHOICE referral link (block «Запросіть друга» → «Посилання») and the real sets' contents and prices.
-5. [ ] Next, agreed with the user 2026-12-05 (in this order):
+5. [x] Next, agreed with the user 2026-12-05 (in this order):
    - [x] Marketplace feeds (2026-12-05): /feeds/google.xml (Google Merchant, RSS + g:), /feeds/meta.xml (Facebook /
      Instagram catalogue, same file), /feeds/rozetka.xml and /feeds/prom.xml (YML) from lib/feeds.server — published
      products, a variant = an offer grouped by product (item_group_id / group_id, colour and size), old price as
@@ -118,8 +118,27 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      skips what was just bought. Left as they are (low or by design): the filter chip row appearing above the grid
      on phones, the 2–4 s before a product page reacts on a slow device (bundle size; later), the compact sticky
      header, short demo legal pages, the blog contents rail, the account headings.
-   - [ ] Admin review from a manager's view, one style, a Ukrainian manager guide (in the admin and in docs/), then
-     targeted refactoring (split the biggest files, remove duplicates; no big-bang rewrite).
+   - [x] Admin review (2026-12-05): agents walked the admin as manager, content manager and owner, plus a code
+     review; every confirmed bug fixed and click-checked on a production build at 1680 and 390. Guide «Довідка»
+     (/admin/help, components/admin/Help, from docs/ADMIN-GUIDE.md — one text). Orders: a stage can't skip past
+     cancelled / refunded, «Відправлене» without a ТТН asks first, closed orders hide ТТН inputs and «Скасувати» on
+     completed ones, toasts after each action, order data read-only in the form (changes only through the panel),
+     extra tabs from the dashboard tiles (Оплата не пройшла · Чекають переказу · Зібрати й відправити), phone cards
+     for orders / unfinished / buyers, bulk labels only for orders with a Nova Poshta ТТН. Dashboard counts and links
+     match the lists, days count from Kyiv midnight; unfinished checkouts close when the same phone orders.
+     Content: Ukrainian transliterated slugs kept unique (lib/slug), publishing a product needs a price, category
+     and photo, an empty discount can't be saved, link fields get «Обрати з каталогу» (LinkUrlField), sums in
+     hryvnias in gift cards and bonuses (HryvniaField), review buttons Опублікувати / Відхилити, images in blog
+     posts, the SEO preview works on products, redirects and dates in Ukrainian, no API tab. Owner: staff accounts
+     are created without a verification letter; hints say «передайте розробнику» instead of env names. Security:
+     promo code guessing limited (20 codes / 10 min per IP), the dead /api/discounts/validate removed, buyers' words
+     in reviews editable by the owner only. Shared helpers: lib/api.server, lib/admin/format, ui/AdminPage.
+     Left for later: a manager connecting their own Telegram from the profile; row labels in the Header / Footer
+     arrays; block chooser previews; CheckoutSettings as tabs (long form); a few Payload strings still in English
+     («Table»); atomic stock decrement; Customers and discount stats read everything (paginate when a shop grows);
+     split Orders/endpoints.ts and Dashboard; one menu source (adminLayout / ShopNav / Settings); move the other own
+     views to ui/AdminPage and the shared styles out of OrderPanel; the free-delivery sum in the header text;
+     Payload's own document header on phones.
 6. [ ] Then the weak spots and promised features below, by value for a small UA shop.
 
 ## Only when the user says «є клієнт» (deliberately last)

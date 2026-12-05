@@ -4,7 +4,7 @@
 //   it used to be Biox, but Biox is toothpastes too and two offers on the same goods looked messy: the old
 //   AUTO-BIOX10 is removed;
 // - automatic 2+1 on toothpastes (category «Здоров’я зубів»): the cheapest of every three is free;
-// - automatic free shipping from 2000 ₴ (after discounts);
+// - (free shipping is the shop's own threshold in «Оформлення й доставка», not a discount);
 // - automatic gift from 1500 ₴: the Biotech Wave shaker, black 500 ml (a variant in stock), as a 1 ₴ line;
 // - the code KRASA15: −15% on the «Краса» section except «Колаген та Anti-Age» and goods on sale.
 // Categories and products are looked up by slug, so it works after a fresh import. Payload Local API.
@@ -52,7 +52,7 @@ export async function seedDemoDiscounts(payload: Payload) {
     ...(teeth
       ? [{ ...base, code: 'AUTO-PASTE-2PLUS1', title: '2+1 на зубні пасти', trigger: 'automatic', appliesTo: 'categories', categories: [teeth], type: 'bxgy', buyQty: 2, getQty: 1, getPercent: 100, maxUses: 0 }]
       : []),
-    { ...base, code: 'AUTO-FREESHIP-2000', title: 'Безкоштовна доставка від 2000 ₴', trigger: 'automatic', appliesTo: 'order', type: 'freeShipping', minSubtotal: 200000 },
+    // No «free shipping from …» discount here: the shop's own threshold (Оформлення й доставка) is the one place for it
     ...(shaker
       ? [{ ...base, code: 'AUTO-GIFT-SHAKER', title: 'Шейкер у подарунок', trigger: 'automatic', appliesTo: 'order', type: 'gift', giftProduct: [shaker], giftVariant: shakerVariant ? [shakerVariant] : [], minSubtotal: 150000 }]
       : []),

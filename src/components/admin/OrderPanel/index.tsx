@@ -68,6 +68,11 @@ export const OrderPanel: React.FC = () => {
   }
 
   const { order, others } = data
+  // A stage change, with a question before «Відправлене» without a ТТН
+  const toStage = (status: string) => {
+    if (status === 'shipped' && !order.delivery?.waybill && !window.confirm('ТТН ще немає. Позначити замовлення відправленим без ТТН?')) return
+    void act('stage', { status }, true, `Етап: ${stage(status)?.label ?? status}`)
+  }
   const next = NEXT[order.status ?? '']
   const payType = (order.payment?.type ?? 'cod') as PaymentType
   const d = order.delivery
@@ -106,7 +111,7 @@ export const OrderPanel: React.FC = () => {
         </div>
         <div className="order-panel__actions">
           {next && !cancelled && (
-            <button className="op-btn op-btn--primary op-btn--lg" disabled={!!busy} onClick={() => act('stage', { status: next.status })} type="button">
+            <button className="op-btn op-btn--primary op-btn--lg" disabled={!!busy} onClick={() => toStage(next.status)} type="button">
               <Label busy={busy === 'stage'} idle={next.label} working="Зачекайте…" />
             </button>
           )}
@@ -115,7 +120,7 @@ export const OrderPanel: React.FC = () => {
               Повернення коштів
             </button>
           )}
-          {!cancelled && !partly && (
+          {!cancelled && !partly && order.status !== 'completed' && (
             <button className="op-btn op-btn--ghost op-btn--lg" onClick={() => cancelDialog.current?.showModal()} type="button">
               Скасувати
             </button>
@@ -123,7 +128,7 @@ export const OrderPanel: React.FC = () => {
         </div>
       </header>
 
-      <StageBar act={act} busy={busy} cancelled={cancelled} order={order} partly={partly} />
+      <StageBar busy={busy} toStage={toStage} cancelled={cancelled} order={order} partly={partly} />
 
       <div className="order-panel__grid">
         {/* ── Left: goods, delivery ── */}

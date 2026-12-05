@@ -14,7 +14,7 @@ export const GiftCards: CollectionConfig = {
   admin: {
     useAsTitle: 'code',
     defaultColumns: ['code', 'initial', 'balance', 'status', 'recipientEmail', 'expiresAt'],
-    description: 'Сертифікати з сайту створюються самі після оплати. Суми — у копійках (100000 = 1 000 ₴).',
+    description: 'Сертифікати з сайту створюються самі після оплати.',
   },
   fields: [
     {
@@ -38,8 +38,8 @@ export const GiftCards: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'initial', type: 'number', label: 'Номінал, коп.', required: true, min: 0, admin: { width: '50%', components: { Cell: '@/components/admin/PriceCell#PriceCell' } } },
-        { name: 'balance', type: 'number', label: 'Залишок, коп.', required: true, min: 0, admin: { width: '50%', components: { Cell: '@/components/admin/PriceCell#PriceCell' } } },
+        { name: 'initial', type: 'number', label: 'Номінал', required: true, min: 0, admin: { width: '50%', components: { Field: '@/components/admin/HryvniaField#HryvniaField', Cell: '@/components/admin/PriceCell#PriceCell' } } },
+        { name: 'balance', type: 'number', label: 'Залишок', required: true, min: 0, admin: { width: '50%', components: { Field: '@/components/admin/HryvniaField#HryvniaField', Cell: '@/components/admin/PriceCell#PriceCell' } } },
       ],
     },
     {
@@ -62,7 +62,7 @@ export const GiftCards: CollectionConfig = {
           type: 'row',
           fields: [
             { name: 'orderNumber', type: 'number', label: 'Замовлення №', admin: { width: '25%' } },
-            { name: 'amount', type: 'number', label: 'Сума, коп.', admin: { width: '25%' } },
+            { name: 'amount', type: 'number', label: 'Сума', admin: { width: '25%', components: { Field: '@/components/admin/HryvniaField#HryvniaField' } } },
             { name: 'at', type: 'date', label: 'Коли', admin: { width: '25%' } },
             { name: 'returned', type: 'checkbox', label: 'Повернено (скасування)', admin: { width: '25%' } },
           ],

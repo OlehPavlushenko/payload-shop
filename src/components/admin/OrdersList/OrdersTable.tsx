@@ -9,6 +9,8 @@
 import { toast } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
+import { kyivTime, uahExact } from '@/lib/admin/format'
+import { paymentLabel, paymentTone, stageLabel, stageTone } from '@/lib/checkout/options'
 
 export type Row = {
   id: number
@@ -32,27 +34,10 @@ export type Row = {
   status: string
 }
 
-const STAGES: Record<string, [string, string]> = {
-  processing: ['Нове', 'warn'],
-  confirmed: ['Підтверджене', 'muted'],
-  shipped: ['Відправлене', 'muted'],
-  completed: ['Отримане', 'good'],
-  cancelled: ['Скасоване', 'bad'],
-  partiallyRefunded: ['Частково повернене', 'warn'],
-  refunded: ['Повернене', 'bad'],
-}
-const PAID: Record<string, [string, string]> = {
-  paid: ['Оплачено', 'good'],
-  pending: ['Очікує оплати', 'warn'],
-  failed: ['Не пройшла', 'bad'],
-  cod: ['При отриманні', 'muted'],
-  partiallyRefunded: ['Частково повернуто', 'warn'],
-  refunded: ['Гроші повернуто', 'muted'],
-}
 const TRACK: Record<string, string> = { good: 'good', ready: 'warn', bad: 'bad', way: 'muted', new: 'muted' }
 
-const uah = (kop: number) => `${(kop / 100).toLocaleString('uk-UA', { maximumFractionDigits: 2 })} ₴`
-const when = (s: string) => new Date(s).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const uah = uahExact
+const when = (s: string) => kyivTime(s)
 
 export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: string; text: string } }) {
   const router = useRouter()
@@ -90,6 +75,9 @@ export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: str
     }
   }
 
+  // Labels exist only for Nova Poshta waybills
+  const withLabel = rows.filter((r) => picked.has(r.id) && r.isNp && r.waybill).map((r) => r.id)
+
   const open = (id: number) => router.push(`/admin/collections/orders/${id}`)
 
   return (
@@ -117,18 +105,19 @@ export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: str
           Оплачено
         </button>
         <a
-          aria-disabled={!picked.size}
-          className={`op-btn ${picked.size ? '' : 'is-disabled'}`}
-          href={picked.size ? `/api/orders/labels/pdf?ids=${[...picked].join(',')}` : undefined}
+          aria-disabled={!withLabel.length}
+          className={`op-btn ${withLabel.length ? '' : 'is-disabled'}`}
+          href={withLabel.length ? `/api/orders/labels/pdf?ids=${withLabel.join(',')}` : undefined}
           rel="noreferrer"
           target="_blank"
+          title={picked.size && !withLabel.length ? 'Серед вибраних немає замовлень із ТТН Нової Пошти' : undefined}
         >
-          Наклейки PDF
+          Наклейки PDF{withLabel.length && withLabel.length !== picked.size ? ` (${withLabel.length})` : ''}
         </a>
       </div>
 
       <div className="orders-list__scroll">
-        <table>
+        <table className="orders-list__cards orders-list__cards--orders">
           <thead>
             <tr>
               <th>
@@ -149,8 +138,8 @@ export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: str
           </thead>
           <tbody>
             {rows.map((r) => {
-              const stage = STAGES[r.status] ?? [r.status, 'muted']
-              const paid = PAID[r.paymentStatus] ?? [r.paymentStatus, 'muted']
+              const stage = [stageLabel(r.status), stageTone(r.status)]
+              const paid = [paymentLabel(r.paymentStatus), paymentTone(r.paymentStatus)]
               return (
                 <tr className={r.status === 'cancelled' ? 'is-cancelled' : r.status === 'processing' ? 'is-new' : ''} key={r.id} onClick={() => open(r.id)}>
                   <td onClick={(e) => e.stopPropagation()}>
@@ -186,7 +175,7 @@ export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: str
                         {r.track && <span className={`op-badge op-badge--${TRACK[r.track.stage] ?? 'muted'}`}>{r.track.status}</span>}
                       </span>
                     ) : (
-                      r.status !== 'cancelled' && <span className="op-badge op-badge--warn">{r.isNp ? 'ТТН ще немає' : 'Впишіть ТТН'}</span>
+                      ['processing', 'confirmed'].includes(r.status) && <span className="op-badge op-badge--warn">{r.isNp ? 'ТТН ще немає' : 'Впишіть ТТН'}</span>
                     )}
                   </td>
                   <td>

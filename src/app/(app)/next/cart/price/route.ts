@@ -4,15 +4,19 @@
 // best set for the buyer) — so the cart drawer and the checkout show each line's discounts, the summary rows, gifts,
 // free delivery, the code's state and the hints before the order. Prices come from the database; nothing is saved.
 // A logged-in buyer's account and the checkout's email / phone are passed for «first order» and per-buyer limits.
+// Guessing codes is limited: at most 20 different codes per IP in 10 minutes (lib/http.server), then the code waits.
 // Payload Local API.
 import configPromise from '@payload-config'
 import { headers as getHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 
 import { cartLinesIn, giftInfo } from '@/lib/checkout/lines'
+import { ipOf, rateAllowed, rateHit } from '@/lib/http.server'
+import { normalizeCode } from '@/lib/discount'
 import type { CartPrice } from '@/lib/discounts/cartPricing'
 import { priceCartOnServer } from '@/lib/discounts/server'
 
+const TRY_WINDOW = 10 * 60_000
 const NO_STORE = { 'Cache-Control': 'private, no-store' }
 
 export async function POST(req: Request): Promise<Response> {
@@ -20,11 +24,28 @@ export async function POST(req: Request): Promise<Response> {
   const items = cartLinesIn(body?.items)
   const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
+  // A new code counts against the IP's tries; the same code again (each cart change re-prices) doesn't
+  let code = normalizeCode(text(body?.code, 40)) || null
+  let tooMany = false
+  if (code) {
+    const ip = ipOf(req)
+    const seen = `promo-seen:${ip}:${code}`
+    if (rateAllowed(seen, 1, TRY_WINDOW)) {
+      if (rateAllowed(`promo-try:${ip}`, 20, TRY_WINDOW)) {
+        rateHit(`promo-try:${ip}`, TRY_WINDOW)
+        rateHit(seen, TRY_WINDOW)
+      } else {
+        tooMany = true
+        code = null
+      }
+    }
+  }
+
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: await getHeaders() }).catch(() => ({ user: null }))
   const priced = await priceCartOnServer(payload, {
     items,
-    code: text(body?.code, 40) || null,
+    code,
     bundles: body?.bundles,
     customer: { userId: user?.collection === 'users' ? user.id : null, email: text(body?.email, 120) || null, phone: text(body?.phone, 30) || null },
   })
@@ -70,7 +91,11 @@ export async function POST(req: Request): Promise<Response> {
     goods: r.goods,
     freeShipping: r.freeShipping,
     freeShippingFrom: priced.freeShippingFrom,
-    code: priced.code ? { ...priced.code, ...(codeHit ? { amount: codeHit.amount } : {}) } : null,
+    code: tooMany
+      ? { code: text(body?.code, 40), ok: false, message: 'Забагато спроб. Спробуйте промокод за 10 хвилин.' }
+      : priced.code
+        ? { ...priced.code, ...(codeHit ? { amount: codeHit.amount } : {}) }
+        : null,
     notes: r.notes,
     hints: r.hints,
     sets: r.sets,

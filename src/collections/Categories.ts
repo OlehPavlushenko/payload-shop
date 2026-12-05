@@ -24,6 +24,7 @@ import { ImageFeatures } from '@/blocks/ImageFeatures/config'
 import { Invite } from '@/blocks/Invite/config'
 import { LeadForm } from '@/blocks/LeadForm/config'
 import { OfferHero } from '@/blocks/OfferHero/config'
+import { shopSlugify } from '@/lib/slug'
 
 export const CATEGORY_KINDS = [
   { value: 'section', label: 'Розділ (верхнє меню)' },
@@ -57,6 +58,7 @@ export const Categories: CollectionConfig = {
     },
     slugField({
       position: undefined,
+      slugify: shopSlugify('categories'),
     }),
     {
       name: 'kind',

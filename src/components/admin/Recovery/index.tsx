@@ -25,6 +25,7 @@ import { thankYouPath, type OrderLine } from '@/lib/checkout/placeOrder.server'
 import { RecoveryActions } from './RecoveryActions'
 import '../OrdersList/index.scss'
 import './index.scss'
+import { cityShort, firstParam, kyivTime, uahWhole } from '@/lib/admin/format'
 
 type Entry = {
   id: string
@@ -69,15 +70,15 @@ const TABS = [
 ]
 const HOW: Record<string, string> = { call: 'Після дзвінка', link: 'За посиланням', cod: 'Накладений замість картки' }
 
-const uah = (kop: number) => `${Math.round(kop / 100).toLocaleString('uk-UA')} ₴`
-const when = (s: string) => new Date(s).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const uah = uahWhole
+const when = (s: string) => kyivTime(s)
 const ago = (s: string) => {
   const h = Math.floor((Date.now() - new Date(s).getTime()) / 3600_000)
   return h < 1 ? 'менше години' : h < 48 ? `${h} год` : `${Math.floor(h / 24)} дн`
 }
 /** The moment `ms` before this request, as an ISO string for a where clause. */
 const isoAgo = (ms: number) => new Date(Date.now() - ms).toISOString()
-const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
+const one = firstParam
 
 const PER_PAGE = 25
 
@@ -124,8 +125,23 @@ export async function Recovery(props: AdminViewServerProps) {
     }),
   ])
 
+  // A draft whose buyer has ordered since (same phone, another session) isn't waiting for a call any more
+  const phones = [...new Set(drafts.docs.map((d) => d.phone).filter((x): x is string => !!x))]
+  const ordered = phones.length
+    ? await payload.find({
+        collection: 'orders',
+        where: { and: [{ 'contact.phone': { in: phones } }, { createdAt: { greater_than_equal: since } }] },
+        pagination: false,
+        depth: 0,
+        overrideAccess: true,
+        select: { contact: true, createdAt: true },
+      })
+    : { docs: [] }
+  const orderedAfter = (d: (typeof drafts.docs)[number]) =>
+    ordered.docs.some((o) => o.contact?.phone === d.phone && o.createdAt >= d.createdAt)
+
   const entries: Entry[] = [
-    ...drafts.docs.map((d) => ({
+    ...drafts.docs.filter((d) => !orderedAfter(d)).map((d) => ({
       id: `d${d.id}`,
       kind: 'draft' as const,
       docId: d.id,
@@ -155,7 +171,7 @@ export async function Recovery(props: AdminViewServerProps) {
       name: o.contact?.fullName ?? '',
       phone: o.contact?.phone ?? '',
       email: o.customerEmail ?? '',
-      city: (o.delivery?.city ?? '').replace(/^(м\.|с\.|смт\.?)\s*/i, '').split(',')[0],
+      city: cityShort(o.delivery?.city),
       source: [CHANNELS[(o.source?.channel ?? 'direct') as Channel], o.source?.utmCampaign].filter(Boolean).join(' · '),
       items: ((o.lines ?? []) as OrderLine[]).map((l) => `${l.title} × ${l.quantity}`).join(', '),
       sum: o.amount ?? 0,
@@ -205,7 +221,7 @@ export async function Recovery(props: AdminViewServerProps) {
 
         <div className="orders-list__card">
           <div className="orders-list__scroll">
-            <table className="orders-list__plain">
+            <table className="orders-list__plain orders-list__cards">
               <thead>
                 <tr>
                   <th>Що сталося</th>
@@ -241,7 +257,7 @@ export async function Recovery(props: AdminViewServerProps) {
                       <td className="is-num">
                         <b>{uah(e.sum)}</b>
                       </td>
-                      <td>
+                      <td className="is-actions">
                         <RecoveryActions
                           docId={e.docId}
                           email={e.email}

@@ -48,7 +48,7 @@ export const HeroSlider: Block = {
               name: 'buttonUrl',
               type: 'text',
               label: 'Посилання кнопки',
-              admin: { description: 'Напр. /shop?category=krasa', width: '50%' },
+              admin: { description: 'Напр. /catalog/krasa або /products/…', width: '50%' },
             },
           ],
         },

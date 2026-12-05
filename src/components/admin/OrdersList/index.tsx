@@ -13,24 +13,26 @@ import { CHANNELS, type Channel } from '@/lib/attribution'
 import { trackParcels } from '@/lib/checkout/novaposhta.server'
 import { CARRIERS, PAYMENTS, type Carrier, type PaymentType } from '@/lib/checkout/options'
 
-import { findTab, ORDER_TABS, orderWhere } from '@/collections/Orders/listQuery'
+import { findTab, ORDER_TABS, orderWhere, type OrderTab } from '@/collections/Orders/listQuery'
 import { Pager } from '@/components/admin/Pager'
 
 import { OrdersTable, type Row } from './OrdersTable'
 import './index.scss'
+import { cityShort, firstParam } from '@/lib/admin/format'
 
 const PER_PAGE = 25
-const TABS = ORDER_TABS
 
-const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
+const one = firstParam
 
 export async function OrdersList(props: ListViewServerProps) {
   const { payload, searchParams } = props
   const tab = findTab(one(searchParams?.tab))
+  // The Dashboard's extra tabs (Оплата не пройшла, …) appear in the row only while open
+  const TABS = ORDER_TABS.filter((t) => !t.extra || t.key === tab.key)
   const q = (one(searchParams?.q) ?? '').trim().slice(0, 80)
   const page = Math.max(1, Number(one(searchParams?.page)) || 1)
 
-  const where = (t: (typeof TABS)[number]) => orderWhere(t, q)
+  const where = (t: OrderTab) => orderWhere(t, q)
 
   const [counts, result] = await Promise.all([
     Promise.all(TABS.map((t) => payload.count({ collection: 'orders', where: where(t), overrideAccess: true }))),
@@ -61,7 +63,7 @@ export async function OrdersList(props: ListViewServerProps) {
     campaign: o.source?.utmCampaign ?? '',
     carrier: CARRIERS[(o.delivery?.carrier ?? 'np') as Carrier]?.label ?? '',
     isNp: o.delivery?.carrier === 'np' && o.delivery?.method !== 'courier',
-    city: (o.delivery?.city ?? '').replace(/^(м\.|с\.|смт\.?)\s*/i, '').split(',')[0],
+    city: cityShort(o.delivery?.city),
     courier: o.delivery?.method === 'courier',
     free: !!o.delivery?.free,
     waybill: o.delivery?.waybill ?? '',

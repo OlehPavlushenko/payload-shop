@@ -24,23 +24,23 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
     {
       ok: !!process.env.WAYFORPAY_SECRET_KEY && !!process.env.WAYFORPAY_MERCHANT_LOGIN,
       label: 'Оплата карткою (WayForPay)',
-      hint: 'Зараз тестовий мерчант. Додайте WAYFORPAY_MERCHANT_LOGIN і WAYFORPAY_SECRET_KEY з кабінету WayForPay у змінні сервера.',
+      hint: 'Зараз тестовий мерчант. Передайте розробнику логін мерчанта й секретний ключ із кабінету WayForPay — він впише їх на сервері.',
     },
     {
       ok: !!process.env.NOVA_POSHTA_API_KEY && !!cs.novaPoshta?.pointRef,
       label: 'Нова Пошта: ключ і відділення відправлення',
-      hint: process.env.NOVA_POSHTA_API_KEY ? 'Оберіть відділення, з якого відправляєте.' : 'Додайте NOVA_POSHTA_API_KEY з кабінету НП.',
+      hint: process.env.NOVA_POSHTA_API_KEY ? 'Оберіть відділення, з якого відправляєте.' : 'Передайте розробнику ключ API з кабінету Нової Пошти (Налаштування → Безпека).',
       href: '/admin/globals/checkout-settings',
     },
     {
       ok: !!process.env.SMTP_HOST,
       label: 'Пошта для листів покупцям',
-      hint: 'Листи «прийнято» й «відправлено» поки йдуть у тестову скриньку. Додайте SMTP_HOST, SMTP_USER, SMTP_PASS (напр. пароль застосунку Gmail).',
+      hint: 'Листи «прийнято» й «відправлено» поки йдуть у тестову скриньку. Передайте розробнику дані поштової скриньки магазину (напр. Gmail з паролем застосунку).',
     },
     {
       ok: !!process.env.TELEGRAM_BOT_TOKEN && chats > 0,
       label: 'Сповіщення менеджерам у Telegram',
-      hint: process.env.TELEGRAM_BOT_TOKEN ? 'Натисніть «Підключити Telegram» і Start у боті.' : 'Додайте TELEGRAM_BOT_TOKEN від @BotFather.',
+      hint: process.env.TELEGRAM_BOT_TOKEN ? 'Натисніть «Підключити Telegram» і Start у боті.' : 'Створіть бота в @BotFather і передайте розробнику його токен.',
       href: '/admin/globals/checkout-settings',
     },
     {
@@ -52,13 +52,13 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
     {
       ok: !!process.env.SENDPULSE_CLIENT_ID && !!process.env.SENDPULSE_CLIENT_SECRET,
       label: 'Розсилки (SendPulse)',
-      hint: 'Підписники збираються, але ще не йдуть у SendPulse. Додайте SENDPULSE_CLIENT_ID і SENDPULSE_CLIENT_SECRET.',
+      hint: 'Підписники збираються, але ще не йдуть у SendPulse. Передайте розробнику ID і Secret з SendPulse (Налаштування → API).',
       href: '/admin/globals/promo',
     },
     {
       ok: !!process.env.CHECKBOX_LICENSE_KEY && (!!process.env.CHECKBOX_PIN || (!!process.env.CHECKBOX_LOGIN && !!process.env.CHECKBOX_PASSWORD)),
       label: 'Фіскальні чеки (Checkbox)',
-      hint: 'Для оплати карткою потрібен чек ПРРО. Додайте CHECKBOX_LICENSE_KEY, CHECKBOX_LOGIN, CHECKBOX_PASSWORD (каса й касир з кабінету Checkbox).',
+      hint: 'Для оплати карткою потрібен чек ПРРО. Передайте розробнику ключ ліцензії каси й PIN касира з кабінету Checkbox.',
       href: '/admin/globals/checkout-settings',
     },
     { ok: !!contacts?.phone && !!contacts?.email, label: 'Телефон і email магазину', hint: 'Показуються в підвалі й листах.', href: '/admin/globals/footer' },

@@ -45,6 +45,7 @@ import {
 } from '@payloadcms/plugin-seo/fields'
 import { revalidatePage, revalidateDelete } from './hooks/revalidatePage'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
+import { shopSlugify } from '@/lib/slug'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -109,15 +110,12 @@ export const Pages: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          fields: [hero],
-          label: 'Банер',
-        },
-        {
           fields: [
             {
               name: 'layout',
               type: 'blocks',
               label: 'Блоки',
+              labels: { singular: 'Блок', plural: 'Блоки' },
               blocks: [
                 PageHeader,
                 HeroSlider,
@@ -156,6 +154,12 @@ export const Pages: CollectionConfig = {
           ],
           label: 'Вміст',
         },
+        // An old-style banner over the page; the home page and info pages use the blocks in «Вміст» instead
+        {
+          fields: [hero],
+          label: 'Банер (необовʼязково)',
+          description: 'Зазвичай не потрібен: банер головної та шапки інформаційних сторінок — це перші блоки на вкладці «Вміст».',
+        },
         {
           name: 'meta',
           label: 'SEO',
@@ -167,12 +171,14 @@ export const Pages: CollectionConfig = {
             }),
             MetaTitleField({
               hasGenerateFn: true,
+              overrides: { label: 'Заголовок для Google' },
             }),
             MetaImageField({
               relationTo: 'media',
+              overrides: { label: 'Картинка для соцмереж' },
             }),
 
-            MetaDescriptionField({}),
+            MetaDescriptionField({ overrides: { label: 'Опис для Google' } }),
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,
@@ -185,7 +191,7 @@ export const Pages: CollectionConfig = {
         },
       ],
     },
-    slugField(),
+    slugField({ slugify: shopSlugify('pages') }),
   ],
   hooks: {
     afterChange: [revalidatePage],

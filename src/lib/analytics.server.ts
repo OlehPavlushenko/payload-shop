@@ -13,6 +13,14 @@ const STORE_LEVEL = new Set(['visit', 'checkout', 'anyView', 'anyCart'])
 
 export const kyivDay = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Kyiv' })
 
+/** Midnight in Kyiv of a «YYYY-MM-DD» day as a Date (+02:00 in winter, +03:00 in summer). */
+export function kyivMidnight(day: string): Date {
+  const guess = new Date(`${day}T00:00:00Z`)
+  const kyiv = new Date(guess.toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }))
+  const utc = new Date(guess.toLocaleString('en-US', { timeZone: 'UTC' }))
+  return new Date(guess.getTime() - (kyiv.getTime() - utc.getTime()))
+}
+
 export async function record(payload: Payload, events: TrackEvent[]) {
   const day = kyivDay()
   const db = (payload.db as unknown as { drizzle: { run: (q: unknown) => Promise<unknown> } }).drizzle

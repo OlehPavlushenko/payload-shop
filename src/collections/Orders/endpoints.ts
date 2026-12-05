@@ -23,8 +23,9 @@ import { discountRows } from '@/lib/discounts/orderLines'
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { can } from '@/access/roles'
+import { fail, routeId } from '@/lib/api.server'
 import { CHANNELS, type Channel } from '@/lib/attribution'
-import { ORDER_STAGES, PAYMENTS, stageLabel, type PaymentType } from '@/lib/checkout/options'
+import { PAYMENTS, paymentLabel, stageLabel, type PaymentType } from '@/lib/checkout/options'
 
 import { findTab, orderWhere } from './listQuery'
 import {
@@ -44,11 +45,12 @@ import { checkboxConfigured, issueReceipt } from '@/lib/checkbox.server'
 import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
 import { executeRefund, planRefund } from '@/lib/checkout/refund.server'
 
-const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
+const WORK_STAGES: string[] = ['processing', 'confirmed', 'shipped', 'completed']
+
 
 async function load(req: PayloadRequest) {
-  const id = Number(req.routeParams?.id)
-  if (!Number.isInteger(id)) return null
+  const id = routeId(req)
+  if (!id) return null
   return req.payload.findByID({ collection: 'orders', id, depth: 0, overrideAccess: true }).catch(() => null)
 }
 
@@ -107,8 +109,11 @@ const managePost: Endpoint = {
     try {
       switch (b.action) {
         case 'stage': {
+          // Only the working stages (Нове → Підтверджене → Відправлене → Отримане); cancelling and refunds have their
+          // own actions (stock, money), and a cancelled or refunded order doesn't come back by a stage click
           const status = String(b.status)
-          if (!ORDER_STAGES.some((s) => s.value === status) || status === 'cancelled') return fail('Невідомий етап')
+          if (!WORK_STAGES.includes(status)) return fail('Невідомий етап')
+          if (order.status === 'cancelled' || order.status === 'refunded') return fail('Замовлення скасоване або повернене — етап не змінюється.', 409)
           return Response.json({ ok: true, order: await update({ status: status as Order['status'] }) })
         }
         case 'receipt': {
@@ -262,7 +267,11 @@ const bulk: Endpoint = {
           if (order.paymentStatus === 'paid') continue
           await req.payload.update({ collection: 'orders', id, data: { paymentStatus: 'paid' }, overrideAccess: true })
         } else if (b.action === 'waybill') {
-          if (order.delivery?.waybill || order.status === 'cancelled') continue
+          if (order.delivery?.waybill || !['processing', 'confirmed'].includes(order.status ?? '')) continue
+          if (order.delivery?.carrier !== 'np' || order.delivery?.method === 'courier') {
+            failed.push({ number: order.orderNumber, message: 'не Нова Пошта — впишіть номер ТТН у самому замовленні' })
+            continue
+          }
           const w = await createWaybill(req.payload, order, { weight: sender?.weight ?? 0.5, seats: 1, cod: order.payment?.type === 'cod' })
           const shipped = await req.payload.update({
             collection: 'orders',
@@ -347,7 +356,7 @@ const exportCsv: Endpoint = {
       o.delivery?.summary,
       o.delivery?.waybill,
       PAYMENTS[(o.payment?.type ?? 'cod') as PaymentType]?.label,
-      PAY_STATUS[o.paymentStatus ?? 'pending'],
+      paymentLabel(o.paymentStatus),
       ((o.lines ?? []) as OrderLine[]).map((l) => `${l.title}${l.options ? ` (${l.options})` : ''} × ${l.quantity}`).join(', '),
       money(o.totals?.subtotal),
       o.totals?.discountCode,
@@ -365,7 +374,5 @@ const exportCsv: Endpoint = {
     })
   },
 }
-
-const PAY_STATUS: Record<string, string> = { paid: 'Оплачено', pending: 'Очікує оплати', failed: 'Не пройшла', cod: 'При отриманні', partiallyRefunded: 'Частково повернуто', refunded: 'Гроші повернуто' }
 
 export const orderEndpoints: Endpoint[] = [exportCsv, bulk, labels, manageGet, managePost, label]

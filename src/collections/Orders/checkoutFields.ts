@@ -9,7 +9,7 @@
 import type { CollectionConfig, Field, Tab } from 'payload'
 
 import { CHANNELS } from '@/lib/attribution'
-import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENTS } from '@/lib/checkout/options'
+import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENT_STATUSES, PAYMENTS } from '@/lib/checkout/options'
 
 import { orderTelegramHook } from '@/lib/buyerTelegram.server'
 import { orderMoneyHook } from '@/lib/orderMoney.server'
@@ -22,14 +22,6 @@ import { orderEndpoints } from './endpoints'
 const options = (o: Record<string, string | { label: string }>) =>
   Object.entries(o).map(([value, v]) => ({ value, label: typeof v === 'string' ? v : v.label }))
 
-export const PAYMENT_STATUSES = [
-  { value: 'pending', label: 'Очікує оплати' },
-  { value: 'paid', label: 'Оплачено' },
-  { value: 'failed', label: 'Оплата не пройшла' },
-  { value: 'cod', label: 'При отриманні' },
-  { value: 'partiallyRefunded', label: 'Частково повернуто' },
-  { value: 'refunded', label: 'Гроші повернуто' },
-]
 
 const sidebar: Field[] = [
   {
@@ -45,7 +37,7 @@ const sidebar: Field[] = [
     type: 'select',
     label: 'Причина скасування',
     options: CANCEL_REASONS,
-    admin: { position: 'sidebar', condition: (data) => data?.status === 'cancelled' },
+    admin: { position: 'sidebar', readOnly: true, condition: (data) => data?.status === 'cancelled' },
   },
   // Edited in the panel on top (OrderPanel «Нотатка менеджера»)
   { name: 'managerNote', type: 'textarea', label: 'Нотатка менеджера', admin: { position: 'sidebar', hidden: true } },
@@ -81,8 +73,9 @@ const sidebar: Field[] = [
     type: 'select',
     label: 'Оплата',
     defaultValue: 'pending',
-    options: PAYMENT_STATUSES,
-    admin: { position: 'sidebar' },
+    options: PAYMENT_STATUSES.map(({ value, label }) => ({ value, label })),
+    // Set by WayForPay, «Оплачено» and refunds in the panel on top
+    admin: { position: 'sidebar', readOnly: true },
   },
 ]
 
@@ -107,8 +100,8 @@ const giftField: Field = {
 }
 
 const deliveryTab: Tab = {
-  label: 'Усі дані замовлення',
-  description: 'Сирі дані замовлення: покупець, доставка, оплата, суми, звідки прийшов. Зазвичай усе потрібне — у панелі зверху.',
+  label: 'Покупець і доставка',
+  description: 'Тут можна виправити імʼя, телефон чи адресу, якщо покупець попросив, — і натиснути «Зберегти». Етап, оплату й ТТН змінюйте кнопками в панелі зверху.',
   fields: [
     {
       name: 'contact',
@@ -168,12 +161,12 @@ const deliveryTab: Tab = {
         {
           type: 'row',
           fields: [
-            { name: 'cityRef', type: 'text', label: 'Код міста в довіднику', admin: { width: '50%', readOnly: true } },
-            { name: 'pointRef', type: 'text', label: 'Код відділення в довіднику', admin: { width: '50%', readOnly: true } },
+            { name: 'cityRef', type: 'text', label: 'Код міста в довіднику', admin: { width: '50%', readOnly: true, hidden: true } },
+            { name: 'pointRef', type: 'text', label: 'Код відділення в довіднику', admin: { width: '50%', readOnly: true, hidden: true } },
           ],
         },
         { name: 'free', type: 'checkbox', label: 'Безкоштовна доставка (платить магазин)' },
-        { name: 'waybill', type: 'text', label: 'ТТН' },
+        { name: 'waybill', type: 'text', label: 'ТТН', admin: { readOnly: true, description: 'Створюється й видаляється в панелі зверху' } },
         { name: 'waybillRef', type: 'text', admin: { hidden: true } },
       ],
     },
@@ -189,13 +182,13 @@ const deliveryTab: Tab = {
             { name: 'reference', type: 'text', label: 'Платіж WayForPay', admin: { width: '50%', readOnly: true } },
           ],
         },
-        { name: 'log', type: 'textarea', label: 'Відповіді платіжної системи', admin: { readOnly: true } },
+        { name: 'log', type: 'textarea', label: 'Відповіді платіжної системи', admin: { readOnly: true, hidden: true } },
         {
           type: 'row',
           fields: [
-            { name: 'receiptId', type: 'text', label: 'Чек Checkbox (id)', admin: { width: '34%', readOnly: true } },
-            { name: 'receiptFiscalCode', type: 'text', label: 'Фіскальний номер чека', admin: { width: '33%', readOnly: true } },
-            { name: 'receiptUrl', type: 'text', label: 'Посилання на чек', admin: { width: '33%', readOnly: true } },
+            { name: 'receiptId', type: 'text', label: 'Чек Checkbox (id)', admin: { readOnly: true, hidden: true } },
+            { name: 'receiptFiscalCode', type: 'text', label: 'Фіскальний номер чека', admin: { width: '50%', readOnly: true } },
+            { name: 'receiptUrl', type: 'text', label: 'Посилання на чек', admin: { width: '50%', readOnly: true } },
           ],
         },
         { name: 'receiptError', type: 'text', label: 'Помилка чека', admin: { readOnly: true } },
@@ -205,6 +198,9 @@ const deliveryTab: Tab = {
       name: 'totals',
       type: 'group',
       label: 'Суми (копійки)',
+      // Computed when the order is placed (the panel on top shows them in hryvnias); refunds change them through
+      // «Повернення коштів». Data only.
+      admin: { readOnly: true, hidden: true },
       fields: [
         {
           type: 'row',
@@ -246,7 +242,8 @@ const deliveryTab: Tab = {
       type: 'array',
       label: 'Повернення коштів',
       labels: { singular: 'Повернення', plural: 'Повернення' },
-      admin: { readOnly: true, initCollapsed: true, condition: (data) => (data?.refunds?.length ?? 0) > 0 },
+      // Shown in the panel on top (Оплата → повернення). The condition stays: it keeps the columns' nullability.
+      admin: { readOnly: true, hidden: true, condition: (data) => (data?.refunds?.length ?? 0) > 0 },
       fields: [
         {
           type: 'row',
@@ -315,7 +312,8 @@ const deliveryTab: Tab = {
       name: 'source',
       type: 'group',
       label: 'Звідки прийшов покупець',
-      admin: { description: 'Останній візит із мітками (UTM, реклама, інший сайт) за 30 днів до замовлення.' },
+      // Where the buyer came from is shown in the panel on top; here the marks themselves, read-only
+      admin: { readOnly: true, description: 'Останній візит із мітками (UTM, реклама, інший сайт) за 30 днів до замовлення.' },
       fields: [
         {
           type: 'row',
@@ -339,14 +337,15 @@ const deliveryTab: Tab = {
             { name: 'landing', type: 'text', label: 'Сторінка входу', admin: { width: '50%' } },
           ],
         },
-        { name: 'firstVisit', type: 'text', label: 'Перший візит', admin: { readOnly: true } },
+        { name: 'firstVisit', type: 'text', label: 'Перший візит', admin: { readOnly: true, hidden: true } },
       ],
     },
     {
       name: 'lines',
       type: 'json',
       label: 'Рядки замовлення (знімок)',
-      admin: { readOnly: true, description: 'Назва, варіант, ціна й кількість на момент замовлення.' },
+      // The panel on top shows the goods with photos
+      admin: { readOnly: true, hidden: true, description: 'Назва, варіант, ціна й кількість на момент замовлення.' },
     },
   ],
 }
@@ -382,9 +381,14 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
     if ('name' in f && f.name === 'transactions') {
       return { ...f, admin: { ...f.admin, condition: (data) => Array.isArray(data?.transactions) && data.transactions.length > 0 } } as Field
     }
+    // The sum, currency and account are the order's facts: read-only (refunds go through the panel)
+    if ('name' in f && ['amount', 'currency', 'customer', 'customerEmail'].includes(f.name)) {
+      return { ...f, admin: { ...f.admin, readOnly: true } } as Field
+    }
     // The shop's stages instead of the plugin's four (its values kept)
     if ('name' in f && f.name === 'status' && f.type === 'select') {
-      return { ...f, label: 'Етап', options: ORDER_STAGES.map(({ value, label }) => ({ value, label })) }
+      // Changed only by the panel's buttons (cancelling returns the stock, a refund moves money)
+      return { ...f, label: 'Етап', admin: { ...f.admin, readOnly: true }, options: ORDER_STAGES.map(({ value, label }) => ({ value, label })) }
     }
     return f
   })
@@ -395,7 +399,6 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
     labels: { singular: 'Замовлення', plural: 'Замовлення' },
     admin: {
       ...c.admin,
-      description: 'Замовлення з сайту. Відкрийте замовлення: етап, дзвінок покупцю, оплата й ТТН — у панелі зверху.',
       group: 'Магазин',
       useAsTitle: 'orderNumber',
       // The manager's work table instead of the default list (components/admin/OrdersList)
