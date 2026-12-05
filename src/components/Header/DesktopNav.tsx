@@ -19,6 +19,7 @@ import { cmsLinkHref } from '@/components/Link'
 import type { MenuThumb } from '@/lib/menuThumbs.server'
 import type { Header, Media } from '@/payload-types'
 import { cn } from '@/utilities/cn'
+import { sizedImage } from '@/utilities/sizedImage'
 
 import { Thumb } from './MenuThumb'
 
@@ -248,7 +249,7 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
                                   alt={child.link.label}
                                   className="h-11 w-full object-contain"
                                   loading="lazy"
-                                  src={t.src}
+                                  src={sizedImage(t.src, 256)}
                                 />
                               ) : (
                                 <span className="text-sm font-semibold text-heading">

@@ -5,6 +5,7 @@ import React from 'react'
 
 import type { MenuThumb } from '@/lib/menuThumbs.server'
 import { cn } from '@/utilities/cn'
+import { sizedImage } from '@/utilities/sizedImage'
 
 export function Thumb({ thumb, size }: { thumb?: MenuThumb; size: number }) {
   return (
@@ -20,7 +21,7 @@ export function Thumb({ thumb, size }: { thumb?: MenuThumb; size: number }) {
           className={cn('absolute inset-0 size-full', thumb.contain ? 'object-contain p-1.5' : 'object-cover')}
           decoding="async"
           loading="lazy"
-          src={thumb.src}
+          src={sizedImage(thumb.src, size > 64 ? 256 : 128)}
         />
       )}
     </span>

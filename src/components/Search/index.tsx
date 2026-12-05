@@ -1,9 +1,11 @@
 // Header product search, two forms of one search panel (components/SearchPanel):
 // - mode "dropdown" (desktop): the header field itself; focusing it opens a card under it with popular terms,
 //   quick links, categories and «Часто купують»; typing shows live results. Esc / click outside closes it.
-// - mode "sheet" (phones): a button that opens a full-width top sheet (modal <dialog>, so focus stays inside and
-//   Esc closes) with its own input and the same contents; the button looks like a field, or with `trigger="icon"`
-//   is a 44 px magnifier icon (the phone header's logo row).
+// - mode "sheet" (phones): a button that opens a full-screen sheet (modal <dialog>, so focus stays inside and
+//   Esc closes) with its own input — a rounded field with a clear cross and «Скасувати» beside — and the same
+//   contents (categories as round photos from `thumbs`); the button looks like a field, or with `trigger="icon"`
+//   is a 44 px magnifier icon (the phone header's logo row). The phone menu opens it with a `search:open` event.
+// Submitted queries and followed /search?q= links are remembered as recent searches (SearchPanel/recent).
 // Enter goes to the results page /search?q=. While open, <html data-search-open> keeps the sticky header shown.
 // Uses next/navigation, useSearchData (GET /next/search) and PanelBody.
 'use client'
@@ -13,6 +15,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 
 import { PanelBody, searchHref } from '@/components/SearchPanel/PanelBody'
+import { rememberSearch } from '@/components/SearchPanel/recent'
+import type { MenuThumb } from '@/lib/menuThumbs.server'
 import { useSearchData } from '@/components/SearchPanel/useSearchData'
 import { cn } from '@/utilities/cn'
 
@@ -22,6 +26,8 @@ type Props = {
   mode?: 'dropdown' | 'sheet'
   /** Sheet mode: a field-looking button (default) or a magnifier icon. */
   trigger?: 'field' | 'icon'
+  /** Category pictures by path (the phone sheet's category row). */
+  thumbs?: Record<string, MenuThumb>
 }
 
 const PLACEHOLDER = 'Знайти продукт'
@@ -36,7 +42,14 @@ function useOpenFlag(open: boolean) {
   }, [open])
 }
 
-export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdown', trigger = 'field' }) => {
+// A followed «/search?q=…» link inside the panel: remember its query
+const rememberClicked = (e: React.MouseEvent) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="/search?q="]')
+  const q = a ? new URL(a.href).searchParams.get('q') : null
+  if (q) rememberSearch(q)
+}
+
+export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdown', trigger = 'field', thumbs }) => {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -62,6 +75,7 @@ export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdow
     (e: React.FormEvent) => {
       e.preventDefault()
       const q = query.trim()
+      if (q) rememberSearch(q)
       setOpen(false)
       ;(document.activeElement as HTMLElement | null)?.blur()
       router.push(q ? searchHref(q) : '/search')
@@ -70,14 +84,17 @@ export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdow
   )
 
   const body = (
-    <PanelBody
-      compact={mode === 'sheet'}
-      live={live}
-      loading={loading}
-      query={query}
-      start={start}
-      terms={terms}
-    />
+    <div onClickCapture={rememberClicked}>
+      <PanelBody
+        compact={mode === 'sheet'}
+        live={live}
+        loading={loading}
+        query={query}
+        start={start}
+        terms={terms}
+        thumbs={thumbs}
+      />
+    </div>
   )
 
   return mode === 'sheet' ? (
@@ -209,6 +226,13 @@ function SheetSearch({
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
 
+  // The phone menu's search field
+  useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener('search:open', onOpen)
+    return () => window.removeEventListener('search:open', onOpen)
+  }, [setOpen])
+
   useEffect(() => {
     const d = dialog.current
     if (!d) return
@@ -247,43 +271,50 @@ function SheetSearch({
       <dialog
         ref={dialog}
         aria-label="Пошук"
-        className="m-0 h-auto max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain bg-background p-0 text-foreground backdrop:bg-black/40 open:animate-in open:fade-in open:slide-in-from-top-4 open:duration-200 motion-reduce:open:animate-none"
+        className="m-0 h-dvh max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain bg-background p-0 text-foreground backdrop:bg-black/40 open:animate-in open:fade-in open:slide-in-from-top-4 open:duration-200 motion-reduce:open:animate-none"
         onCancel={() => setOpen(false)}
         onClick={(e) => {
           if (e.target === e.currentTarget) setOpen(false)
         }}
       >
         <div className="px-4 pt-3 pb-8">
-          <form
-            role="search"
-            action="/search"
-            className="flex items-center gap-3 border-b-2 border-heading pb-3 transition-colors focus-within:border-primary"
-            onSubmit={submit}
-          >
-            <SearchIcon aria-hidden className="size-6 shrink-0 text-heading" />
-            <input
-              ref={input}
-              aria-controls={panelId}
-              aria-label="Пошук товарів"
-              autoComplete="off"
-              className="h-12 min-w-0 flex-1 bg-transparent text-xl text-heading placeholder:text-muted-foreground focus:outline-none focus-visible:ring-0! focus-visible:ring-offset-0! [&::-webkit-search-cancel-button]:appearance-none"
-              enterKeyHint="search"
-              name="q"
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={PLACEHOLDER}
-              type="search"
-              value={query}
-            />
-            <button
-              aria-label="Закрити"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full text-heading hover:bg-muted"
-              onClick={() => setOpen(false)}
-              type="button"
-            >
-              <X className="size-6" strokeWidth={1.75} />
+          <form role="search" action="/search" className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-background px-4 pt-0 pb-3" onSubmit={submit}>
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">Пошук товарів</span>
+              <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-heading" strokeWidth={1.75} />
+              <input
+                ref={input}
+                aria-controls={panelId}
+                autoComplete="off"
+                className="h-12 w-full rounded-full border border-transparent bg-muted pr-11 pl-11 text-[16px] text-heading transition-colors placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card focus:outline-none focus-visible:ring-0! focus-visible:ring-offset-0! [&::-webkit-search-cancel-button]:appearance-none"
+                enterKeyHint="search"
+                name="q"
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={PLACEHOLDER}
+                type="search"
+                value={query}
+              />
+              {query && (
+                <button
+                  aria-label="Очистити"
+                  className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-heading"
+                  onClick={() => {
+                    setQuery('')
+                    input.current?.focus()
+                  }}
+                  type="button"
+                >
+                  <span className="grid size-5 place-items-center rounded-full bg-muted-foreground/25">
+                    <X aria-hidden className="size-3" strokeWidth={2.5} />
+                  </span>
+                </button>
+              )}
+            </label>
+            <button className="h-11 shrink-0 text-[15px] font-medium text-heading" onClick={() => setOpen(false)} type="button">
+              Скасувати
             </button>
           </form>
-          <div id={panelId} aria-live="polite" className="pt-8">
+          <div id={panelId} aria-live="polite" className="pt-4">
             {open && body}
           </div>
         </div>

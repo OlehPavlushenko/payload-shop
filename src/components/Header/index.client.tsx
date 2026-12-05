@@ -23,7 +23,7 @@ import { CheckoutHeader } from './CheckoutHeader'
 import { HeaderAccount } from './HeaderAccount'
 import { DesktopNav } from './DesktopNav'
 import { Marquee } from './Marquee'
-import { MobileMenu } from './MobileMenu'
+import { MobileMenu, type MenuHelp } from './MobileMenu'
 import { StickyHeader } from './StickyHeader'
 import type { MenuThumb } from '@/lib/menuThumbs.server'
 
@@ -34,6 +34,8 @@ type Props = {
   siteName: string
   /** Mega menu pictures by link path (lib/menuThumbs.server); empty when «Широке меню з фото» is off. */
   thumbs?: Record<string, MenuThumb>
+  /** Contacts for the phone menu's «Допомога». */
+  help?: MenuHelp
 }
 
 function Logo({ logo, siteName }: { logo: Header['logo']; siteName: string }) {
@@ -53,7 +55,7 @@ function Logo({ logo, siteName }: { logo: Header['logo']; siteName: string }) {
   return <span className="font-heading text-2xl font-bold text-heading">{siteName}</span>
 }
 
-export function HeaderClient({ header, phone, siteName, thumbs = {} }: Props) {
+export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Props) {
   const path = usePathname()
   if (path === '/checkout' || path.startsWith('/checkout/')) {
     return (
@@ -77,12 +79,12 @@ export function HeaderClient({ header, phone, siteName, thumbs = {} }: Props) {
             <div className="flex items-center gap-2">
               <div className="md:hidden">
                 <Suspense fallback={<div className="size-11" />}>
-                  <MobileMenu menu={menu} thumbs={thumbs} />
+                  <MobileMenu help={help} logo={<Logo logo={header.logo} siteName={siteName} />} menu={menu} thumbs={thumbs} />
                 </Suspense>
               </div>
               <div className="md:hidden">
                 <Suspense fallback={<div className="size-11" />}>
-                  <Search mode="sheet" terms={terms} trigger="icon" />
+                  <Search mode="sheet" terms={terms} thumbs={thumbs} trigger="icon" />
                 </Suspense>
               </div>
               <Link

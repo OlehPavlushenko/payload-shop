@@ -1,6 +1,8 @@
 // Storefront header (server): reads the cached Header global (logo populated), the mega menu's pictures
 // (lib/menuThumbs.server, when «Широке меню з фото» is on), the shop's phone (Footer global → contacts, shown in
-// the checkout's short header) and the site name, renders HeaderClient. Styles for the running line live in index.css.
+// the checkout's short header), the phone menu's «Допомога» (phone, hours, Telegram / Viber — blocks/Faq helpLinks)
+// and the site name, renders HeaderClient. Styles for the running line live in index.css.
+import { helpLinks } from '@/blocks/Faq/Component'
 import { menuThumbs } from '@/lib/menuThumbs.server'
 import type { Footer } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -13,11 +15,13 @@ export async function Header() {
     getCachedGlobal('header', 1)(),
     getCachedGlobal('footer', 1)() as Promise<Footer>,
   ])
-  const thumbs = header.megaPhotos !== false ? await menuThumbs() : {}
+  const [thumbs, links] = await Promise.all([header.megaPhotos !== false ? menuThumbs() : {}, helpLinks()])
+  const help = { phone: footer.contacts?.phone, hours: footer.contacts?.hours, ...links }
 
   return (
     <HeaderClient
       header={header}
+      help={help}
       phone={footer.contacts?.phone || undefined}
       siteName={process.env.SITE_NAME || 'Магазин'}
       thumbs={thumbs}

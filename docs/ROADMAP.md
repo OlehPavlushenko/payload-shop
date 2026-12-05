@@ -58,8 +58,13 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      categories (header description, the story on white, «Про бренд» SEO text); the catalogue loads 24 at a time,
      phones show 12 of each batch until «Показати ще» (catalog/PhoneBatch).
      Product page: «Що всередині» opens 6 more per press (3 on phones), reviews 5 at a time.
-   - [ ] Mobile search: a separate pass on its usability and look (the user, 2026-12-04).
-   - [ ] Mobile menu: a design pass (the plain «Меню» heading and the account list look unfinished; the user, 2026-12-04) — together with mobile search.
+   - [x] Mobile search (2026-12-05): full-screen sheet, rounded field with a clear cross and «Скасувати», «Ви шукали»
+     (recent searches in the browser, «Очистити»), categories as round photos in a sideways row, quick links as chips.
+   - [x] Mobile menu (2026-12-05): logo + round close, a search field (opens the search sheet), sections with round
+     photos (an icon by name when none), a section opens its own panel (photo tiles, brand logos, the promo card),
+     the cabinet as a card (guest: what an account gives; buyer: greeting + Замовлення · Обране · Адреси · Профіль),
+     «Допомога з вибором» with the phone, hours, Telegram / Viber. Menu pictures go through Next's optimizer
+     (utilities/sizedImage: ~3 KB instead of the 175 KB originals; the desktop mega menu too).
    - [ ] Editorial headings: larger display size and one accent word in a serif italic (needs a Cyrillic serif,
      e.g. Playfair Display / Cormorant) — show as a variant first, it changes the brand feel.
    - [x] Motion (2026-12-04): the card photo grows into the product page photo (React <ViewTransition> built into
