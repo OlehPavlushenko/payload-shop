@@ -32,6 +32,7 @@ import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { LinkUrlField as LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14 } from '@/components/admin/LinkUrlField'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { BulkStatusGuard as BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390 } from '@/components/admin/BulkStatusGuard'
 import { ReviewModeration as ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6 } from '@/components/admin/ReviewModeration'
 import { SupplierSync as SupplierSync_832369cebb01c70165aac1a99eee8448 } from '@/components/admin/SupplierSync'
 import { RelationCell as RelationCell_17dc1e72df05f1c97d20bb947809e028 } from '@/components/admin/RelationCell'
@@ -119,6 +120,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@/components/admin/LinkUrlField#LinkUrlField": LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
+  "@/components/admin/BulkStatusGuard#BulkStatusGuard": BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390,
   "@/components/admin/ReviewModeration#ReviewModeration": ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6,
   "@/components/admin/SupplierSync#SupplierSync": SupplierSync_832369cebb01c70165aac1a99eee8448,
   "@/components/admin/RelationCell#RelationCell": RelationCell_17dc1e72df05f1c97d20bb947809e028,

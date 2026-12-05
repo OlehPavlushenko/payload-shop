@@ -196,6 +196,10 @@ export default buildConfig({
           trash: 'Видалені',
           createNewLabel: 'Створити: {{label}}',
           payloadSettings: 'Мова й тема',
+          // Bulk edit drawer title («Редагування 1 Товар»)
+          editingLabel_one: 'Змінити разом — {{label}}: {{count}}',
+          editingLabel_many: 'Змінити разом — {{label}}: {{count}}',
+          editingLabel_other: 'Змінити разом — {{label}}: {{count}}',
         },
         fields: { addLabel: 'Додати: {{label}}', addNewLabel: 'Створити: {{label}}' },
         // The redirects plugin has no Ukrainian

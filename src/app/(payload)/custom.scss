@@ -256,3 +256,11 @@ html[data-theme='dark'] .template-minimal__wrap { box-shadow: none; }
   .array-field__draggable-rows { gap: 6px; }
   .array-field__row > .collapsible__toggle-wrap { padding-block: 4px; }
 }
+
+// Bulk edit drawer («Редагувати» over selected rows): the two buttons in the narrow sidebar wrapped to two lines
+// each; now one under the other, full width, one line
+.edit-many__document-actions {
+  flex-direction: column;
+  gap: 8px;
+  .btn { width: 100%; margin: 0; white-space: nowrap; }
+}

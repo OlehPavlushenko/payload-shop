@@ -227,7 +227,9 @@ Read this first; it is the hand-off.
 - Admin tables (2026-12-05): plugins/tidyColumns (last plugin) keeps «Колонки» to table-worthy fields (no ui / hidden /
   conditional / nested / rich text / arrays without a Cell); an empty cell is «—» (i18n noLabel). Products have a
   photo column (components/admin/GalleryCell), single relationships can use components/admin/RelationCell (Payload's
-  cell showed populated values as empty). The categories table has crumbs and «Деревом | Таблицею» (CategoryViewSwitch).
+  cell showed populated values as empty). The categories table has crumbs and «Деревом | Таблицею» (CategoryViewSwitch). Bulk «Редагувати» offers only number / select /
+  checkbox / radio / date / relationship fields (tidyColumns sets disableBulkEdit on the rest); drafts lists get
+  components/admin/BulkStatusGuard (hides «Опублікувати» when every selected row is published, and the reverse).
 
 ## Database migrations (since 2026-12-03)
 
