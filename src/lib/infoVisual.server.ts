@@ -1,7 +1,8 @@
 // Data for the «range» info picture (components/InfoVisual): the first three top-menu sections (Categories kind
 // «section», by sortOrder) with two of their products each (a product in two sections shows once) — the best rated, published, with a photo — plus how many
 // products are on the site. Cached for an hour (a product change shows within it). Uses the Payload
-// Local API, next/cache and lib/categoryPath.
+// Local API, next/cache and lib/categoryPath. loadBrands(): the brands (Categories kind «brand», by sortOrder) with
+// their logos, for the «brands» picture, cached the same way.
 import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
@@ -55,3 +56,27 @@ async function load(): Promise<RangeData> {
 }
 
 export const loadRange = unstable_cache(load, ['info-visual-range-2'], { revalidate: 3600 })
+
+export type BrandLogo = { title: string; logo: string; href: string }
+
+async function brands(): Promise<BrandLogo[]> {
+  const payload = await getPayload({ config: configPromise })
+  const found = await payload.find({
+    collection: 'categories',
+    where: { kind: { equals: 'brand' } },
+    pagination: false,
+    depth: 1,
+    overrideAccess: true,
+    sort: ['sortOrder', 'title'],
+    select: { title: true, slug: true, image: true },
+  })
+  return found.docs
+    .map((b) => {
+      const url = b.image && typeof b.image === 'object' ? b.image.url : null
+      return url ? { title: b.title, logo: url, href: categoryPath(b.slug ?? '', 'brand') } : null
+    })
+    .filter((b): b is BrandLogo => !!b)
+    .slice(0, 8)
+}
+
+export const loadBrands = unstable_cache(brands, ['info-visual-brands'], { revalidate: 3600 })

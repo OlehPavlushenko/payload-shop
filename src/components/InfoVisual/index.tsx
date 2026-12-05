@@ -3,14 +3,16 @@
 // and the fiscal receipt) and «chat» (a talk with the shop's manager, Telegram / Viber / phone). Picked per block
 // in the admin: field «Ілюстрація замість фото» (blocks/shared/infoVisual) on «Фото з перевагами», «Фото й текст»
 // and «Контакти». Also «partner» (an official partner certificate with its seal and the way factory → shop → you)
-// and «range» (real products of the first three sections, lib/infoVisual.server — an async server part).
+// and «range» (real products of the first three sections, lib/infoVisual.server — an async server part), «factory»
+// (two plants on a city plan, names in «…» from the block's text, and the stages), «quality» (a batch's control
+// sheet with its stamp) and «brands» (the catalogue's brand logos under the maker's name from the heading).
 // Fills its frame (absolute inset-0); everything is sized in em from a font size of the frame's smaller side
 // (container query units), so the drawing scales as one piece from a phone to a wide column. Decorative: one
 // role="img" label. Uses lucide-react icons and the theme's colour tokens.
-import { ArrowRight, BadgeCheck, Check, CreditCard, Factory, Heart, MapPin, MessageCircle, Package, Phone, Receipt, Send, Store, Truck } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Check, CreditCard, Factory as FactoryIcon, FlaskConical, Heart, Leaf, PackageCheck, ShieldCheck, MapPin, MessageCircle, Package, Phone, Receipt, Send, Store, Truck } from 'lucide-react'
 import React from 'react'
 
-import { loadRange } from '@/lib/infoVisual.server'
+import { loadBrands, loadRange } from '@/lib/infoVisual.server'
 import { cn } from '@/utilities/cn'
 import { sizedImage } from '@/utilities/sizedImage'
 import { isInfoVisual, type InfoVisualKind } from '@/blocks/shared/infoVisual'
@@ -23,10 +25,24 @@ const LABELS: Record<InfoVisualKind, string> = {
   chat: 'Розмова з менеджером магазину',
   partner: 'Офіційний партнер: від заводу до покупця без посередників',
   range: 'Товари з розділів магазину',
+  factory: 'Власні заводи й етапи виробництва',
+  quality: 'Контроль якості кожної партії',
+  brands: 'Бренди виробника',
 }
 
 /** `title`: the block's heading — «partner» reads the shop and the brand from it («BioHarmony — офіційний партнер CHOICE»). */
-export function InfoVisual({ kind, className, title }: { kind: InfoVisualKind; className?: string; title?: string | null }) {
+// `text`: the block's text — «factory» takes the factory names in «…» from it.
+export function InfoVisual({
+  kind,
+  className,
+  title,
+  text,
+}: {
+  kind: InfoVisualKind
+  className?: string
+  title?: string | null
+  text?: string | null
+}) {
   return (
     <div
       aria-label={LABELS[kind]}
@@ -42,6 +58,9 @@ export function InfoVisual({ kind, className, title }: { kind: InfoVisualKind; c
         {kind === 'chat' && <Chat />}
         {kind === 'partner' && <Partner title={title} />}
         {kind === 'range' && <Range />}
+        {kind === 'factory' && <Factory text={text} />}
+        {kind === 'quality' && <Quality />}
+        {kind === 'brands' && <Brands title={title} />}
       </div>
     </div>
   )
@@ -239,7 +258,7 @@ function partnerNames(title?: string | null) {
 function Partner({ title }: { title?: string | null }) {
   const { shop, brand } = partnerNames(title)
   const steps = [
-    { icon: Factory, t: brand ? `Завод ${brand}` : 'Виробник' },
+    { icon: FactoryIcon, t: brand ? `Завод ${brand}` : 'Виробник' },
     { icon: Store, t: shop ?? 'Магазин' },
     { icon: Heart, t: 'Ви' },
   ]
@@ -319,6 +338,126 @@ async function Range() {
       {total > 0 && (
         <span className={cn(chip, 'absolute bottom-[1%] left-1/2 -translate-x-1/2 bg-primary text-[0.9em] text-primary-foreground')}>
           {total} {plural(total)} у каталозі
+        </span>
+      )}
+    </>
+  )
+}
+
+function Factory({ text }: { text?: string | null }) {
+  // Factory names in «…» from the block's text («Фітобіопродукт» виробляє … «Грінмакс» — …)
+  const names = [...(text ?? '').matchAll(/«([^»]{2,24})»/g)].map((m) => m[1]).slice(0, 2)
+  const plants = names.length ? names : ['Завод 1', 'Завод 2']
+  const stages = ['Сировина', 'Виробництво', 'Контроль', 'Пакування']
+  const pins = [
+    { cls: 'top-[16%] left-[10%]', name: plants[0] },
+    { cls: 'top-[34%] right-[6%]', name: plants[1] },
+  ].filter((p) => p.name)
+  return (
+    <>
+      {/* A city plan: streets and a river, bleeding past the drawing to the frame's edges */}
+      <svg className="absolute -inset-x-[40%] -inset-y-[25%] h-[150%] w-[180%]" fill="none" preserveAspectRatio="none" viewBox="0 0 100 100">
+        <path d="M-5 70 C 20 60, 35 80, 55 66 S 85 40, 105 48" stroke="#b9cfe0" strokeLinecap="round" strokeWidth="7" vectorEffect="non-scaling-stroke" />
+        {[18, 38, 58, 78].map((x) => (
+          <path d={`M${x} 0 L${x - 6} 100`} key={`v${x}`} stroke="rgb(31 51 32 / 0.08)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+        ))}
+        {[22, 44, 88].map((y) => (
+          <path d={`M0 ${y} L100 ${y - 5}`} key={`h${y}`} stroke="rgb(31 51 32 / 0.08)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+        ))}
+      </svg>
+      <span className={cn(chip, 'absolute top-[2%] left-1/2 -translate-x-1/2 text-[0.85em]')}>
+        <MapPin className="size-[1.1em] text-primary" /> Київ
+      </span>
+      {pins.map((p, i) => (
+        <div className={cn('absolute flex items-center gap-[0.6em]', p.cls)} key={p.name}>
+          <span className="grid size-[3em] place-items-center rounded-[0.9em] bg-primary text-primary-foreground shadow-[0_0.9em_1.8em_-0.8em_rgb(31_51_32/0.6)]">
+            <FactoryIcon className="size-[1.6em]" />
+          </span>
+          <span className={cn(card, 'px-[0.9em] py-[0.55em] leading-tight')}>
+            <span className="block text-[0.7em] text-muted-foreground">Завод {i + 1}</span>
+            <span className="block font-semibold">{p.name}</span>
+          </span>
+        </div>
+      ))}
+      {/* The stages */}
+      <div className={cn(card, 'absolute inset-x-[3%] bottom-[3%] flex items-center justify-between px-[1em] py-[0.85em]')}>
+        {stages.map((t, i) => (
+          <React.Fragment key={t}>
+            <span className="flex items-center gap-[0.45em] text-[0.85em] font-semibold">
+              <span className="grid size-[1.7em] place-items-center rounded-full bg-primary/10 text-[0.85em] font-bold text-primary">{i + 1}</span>
+              {t}
+            </span>
+            {i < stages.length - 1 && <ArrowRight className="size-[1em] shrink-0 text-muted-foreground" />}
+          </React.Fragment>
+        ))}
+      </div>
+    </>
+  )
+}
+
+function Quality() {
+  const rows = [
+    { icon: Leaf, t: 'Сировина й постачальник' },
+    { icon: FlaskConical, t: 'Склад і дозування' },
+    { icon: ShieldCheck, t: 'Мікробіологія' },
+    { icon: PackageCheck, t: 'Упаковка й маркування' },
+  ]
+  return (
+    <>
+      <div className={cn(card, 'absolute top-[6%] left-1/2 w-[70%] -translate-x-1/2 rotate-[1.5deg] p-[1.3em]')}>
+        <div className="flex items-start justify-between gap-[1em]">
+          <div>
+            <p className="text-[0.68em] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Протокол контролю якості</p>
+            <p className="mt-[0.2em] font-heading text-[1.25em] font-bold tracking-[-0.02em]">Партія № 24-117</p>
+          </div>
+          <span className="grid size-[2.4em] shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+            <FlaskConical className="size-[1.3em]" />
+          </span>
+        </div>
+        <ul className="mt-[0.9em] grid gap-[0.55em]">
+          {rows.map((r) => (
+            <li className="flex items-center gap-[0.7em] rounded-[0.6em] bg-secondary/60 px-[0.8em] py-[0.55em] text-[0.88em]" key={r.t}>
+              <r.icon className="size-[1.15em] shrink-0 text-primary" />
+              <span className="flex-1">{r.t}</span>
+              <span className="grid size-[1.4em] place-items-center rounded-full bg-primary text-primary-foreground">
+                <Check className="size-[0.85em]" strokeWidth={3} />
+              </span>
+            </li>
+          ))}
+        </ul>
+        {/* The stamp */}
+        <span className="absolute -right-[1.2em] -bottom-[1.4em] -rotate-[14deg] rounded-[0.5em] border-[0.18em] border-primary/80 px-[0.8em] py-[0.35em] text-[0.95em] font-black tracking-[0.14em] text-primary/85 uppercase">
+          Перевірено
+        </span>
+      </div>
+      <span className={cn(chip, 'absolute bottom-[4%] left-[6%] text-[0.85em]')}>
+        <BadgeCheck className="size-[1.15em] text-primary" /> GMP · ISO 22716
+      </span>
+    </>
+  )
+}
+
+async function Brands({ title }: { title?: string | null }) {
+  const brands = await loadBrands()
+  // The maker: the first all-capitals Latin word of the heading («Що означає CHOICE» → CHOICE)
+  const maker = (title ?? '').replace(/\*/g, '').match(/\b[A-Z][A-Z0-9]{2,}\b/)?.[0] ?? null
+  return (
+    <>
+      <div className={cn('absolute inset-x-[3%] bottom-[4%] grid grid-cols-3 content-center gap-[0.9em]', maker ? 'top-[20%]' : 'top-[4%]')}>
+        {brands.slice(0, 6).map((b, i) => (
+          <div
+            className={cn(card, 'grid aspect-[3/2] place-items-center bg-white p-[1.1em]', i % 2 === 1 && 'translate-y-[14%]')}
+            key={b.href}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small optimised logo (sizedImage) */}
+            <img alt="" className="max-h-full max-w-full object-contain" loading="lazy" src={sizedImage(b.logo, 384)} />
+          </div>
+        ))}
+      </div>
+      {maker && (
+        <span className={cn(chip, 'absolute top-[4%] left-1/2 -translate-x-1/2 gap-[0.6em] bg-primary text-primary-foreground')}>
+          <span className="text-[0.8em] tracking-[0.1em] uppercase opacity-80">Бренди</span>
+          <span className="text-[1.1em] font-bold tracking-[0.02em]">{maker}</span>
         </span>
       )}
     </>

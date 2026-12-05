@@ -69,7 +69,7 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
             )}
           >
             {drawn ? (
-              <InfoVisual kind={drawn} title={heading} />
+              <InfoVisual kind={drawn} text={typeof text === 'string' ? text : null} title={heading} />
             ) : (
               <Media fill imgClassName="object-cover" resource={image ?? undefined} size="(min-width: 1024px) 45vw, 100vw" />
             )}

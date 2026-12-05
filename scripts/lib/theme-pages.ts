@@ -175,7 +175,15 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
             imagePosition: str(s.image_position) === 'left' ? 'left' : 'right',
             // The theme's stock photos (a woman in the grass beside «Як оплатити») say nothing about delivery or
             // payment: those sections get a drawn picture that fits (components/InfoVisual)
-            visual: /оплат/i.test(heading) ? 'payment' : /доставк|відправ/i.test(heading) ? 'delivery' : null,
+            visual: /оплат/i.test(heading)
+              ? 'payment'
+              : /доставк|відправ/i.test(heading)
+                ? 'delivery'
+                : /виробляємо|якіст/i.test(heading)
+                  ? 'quality'
+                  : /означає/i.test(heading)
+                    ? 'brands'
+                    : null,
             features: blocks.map((b) => ({
               icon: str(b.settings?.icon) as never,
               title: line(b.settings?.title) ?? '',
@@ -190,7 +198,7 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
           blockType: 'imageText',
           image: await image(s.image, heading),
           // Stock photos beside «офіційний партнер» / «провідник у світ турботи» → drawn pictures (components/InfoVisual)
-          visual: /офіційн\S* партнер/i.test(heading) ? 'partner' : /провідник/i.test(heading) ? 'range' : null,
+          visual: /офіційн\S* партнер/i.test(heading) ? 'partner' : /провідник/i.test(heading) ? 'range' : /завод/i.test(heading) ? 'factory' : null,
           video: await video(s.video, heading),
           imagePosition: str(s.image_position) === 'right' ? 'right' : 'left',
           imageWidth: width === 'small' || width === 'large' ? width : 'medium',

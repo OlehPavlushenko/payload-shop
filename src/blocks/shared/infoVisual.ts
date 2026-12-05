@@ -3,10 +3,11 @@
 // value on purpose (a schema default would rebuild the tables in dev); empty means «photo» in code.
 import type { Field } from 'payload'
 
-export type InfoVisualKind = 'delivery' | 'payment' | 'chat' | 'partner' | 'range'
+export const INFO_VISUALS = ['delivery', 'payment', 'chat', 'partner', 'range', 'factory', 'quality', 'brands'] as const
+export type InfoVisualKind = (typeof INFO_VISUALS)[number]
 
 export function isInfoVisual(v: unknown): v is InfoVisualKind {
-  return v === 'delivery' || v === 'payment' || v === 'chat' || v === 'partner' || v === 'range'
+  return (INFO_VISUALS as readonly unknown[]).includes(v)
 }
 
 export const infoVisualField: Field = {
@@ -19,6 +20,9 @@ export const infoVisualField: Field = {
     { label: 'Зв’язок: чат з менеджером', value: 'chat' },
     { label: 'Про нас: офіційний партнер, шлях від заводу', value: 'partner' },
     { label: 'Асортимент: товари з розділів магазину', value: 'range' },
+    { label: 'Виробництво: заводи на мапі й етапи', value: 'factory' },
+    { label: 'Якість: протокол контролю партії', value: 'quality' },
+    { label: 'Бренди: логотипи з каталогу', value: 'brands' },
   ],
-  admin: { description: 'Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас» або асортимент (справжні товари з каталогу).' },
+  admin: { description: 'Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас», асортимент і бренди (справжні товари й логотипи з каталогу), виробництво, якість.' },
 }
