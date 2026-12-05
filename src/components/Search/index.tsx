@@ -19,6 +19,7 @@ import { rememberSearch } from '@/components/SearchPanel/recent'
 import type { MenuThumb } from '@/lib/menuThumbs.server'
 import { useSearchData } from '@/components/SearchPanel/useSearchData'
 import { cn } from '@/utilities/cn'
+import { closeOnLink } from '@/utilities/closeOnLink'
 
 type Props = {
   className?: string
@@ -83,8 +84,19 @@ export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdow
     [query, router],
   )
 
+  // Any link in the panel closes it — also one to the page already open (e.g. «Показати всі результати» on the
+  // same search), where the address doesn't change. After the click is handled, so the link still navigates.
+  const closeAfterLink = closeOnLink(() => {
+    setOpen(false)
+    ;(document.activeElement as HTMLElement | null)?.blur()
+  })
+  const onPanelClick = (e: React.MouseEvent) => {
+    rememberClicked(e)
+    closeAfterLink(e)
+  }
+
   const body = (
-    <div onClickCapture={rememberClicked}>
+    <div onClickCapture={onPanelClick}>
       <PanelBody
         compact={mode === 'sheet'}
         live={live}

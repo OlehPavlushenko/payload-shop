@@ -14,6 +14,7 @@
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Clock, Gift, Heart, MapPin, MenuIcon, Package, Percent, Phone, Search, Send, Sparkles, Tag, User, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { closeOnLink } from '@/utilities/closeOnLink'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { cmsLinkHref } from '@/components/Link'
@@ -140,6 +141,11 @@ export function MobileMenu({ menu, thumbs = {}, logo, help }: Props) {
       </SheetTrigger>
 
       <SheetContent
+        // A link inside closes the menu — also one to the page already open (utilities/closeOnLink)
+        onClickCapture={closeOnLink(() => {
+          setIsOpen(false)
+          setDrilled(false)
+        })}
         side="left"
         className="w-[90vw] max-w-[400px] gap-0 overflow-hidden bg-background p-0 [&>button:last-child]:hidden"
       >

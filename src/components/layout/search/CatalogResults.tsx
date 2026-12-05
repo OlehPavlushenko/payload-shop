@@ -6,7 +6,7 @@
 // ще» cell, `footer` goes under the grid (the search page's page links). While a filter change loads, the grid
 // dims in place. Above the grid the quick chips (one-tap popular filters, by the manager's setup). Client
 // component; the cards come from the server as children. `plain`: no filters, sort or count — just the grid (up
-// to 3 bigger cards a row), for a landing with a few products.
+// to 3 bigger cards a row), for a landing with a few products. A single product (a narrow search) gets no filters.
 'use client'
 
 import React, { useEffect, useState } from 'react'
@@ -64,6 +64,8 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
   const pending = useFiltersPending()
   const live = useLiveTotal(total)
   const noun = filters.noun ?? ['товар', 'товари', 'товарів']
+  // One product (a narrow search): nothing to filter — no empty «Фільтри» column, no button (fixed for the page)
+  const filterable = (filters.products?.length ?? 0) > 1
 
   useEffect(() => {
     try {
@@ -110,11 +112,11 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
     )
 
   return (
-    <div className="grid gap-x-10 lg:grid-cols-[248px_minmax(0,1fr)] lg:items-start">
-      <FilterSidebar />
+    <div className={cn('grid gap-x-10 lg:items-start', filterable && 'lg:grid-cols-[248px_minmax(0,1fr)]')}>
+      {filterable && <FilterSidebar />}
       <div className="min-w-0">
         <div className="sticky top-0 z-[3] -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2">
-          <FilterButton />
+          {filterable && <FilterButton />}
           <p
             aria-live="polite"
             className="hidden text-sm text-muted-foreground tabular-nums sm:block"

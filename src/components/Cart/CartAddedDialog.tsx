@@ -18,6 +18,7 @@ import { Check, ChevronRight, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { closeOnLink } from '@/utilities/closeOnLink'
 import React, { useEffect, useState } from 'react'
 
 import { orderCta } from '@/components/checkout/orderCta'
@@ -81,6 +82,7 @@ export function CartAddedDialog() {
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/25 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          onClickCapture={closeOnLink(() => setOpen(false))}
           className="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-4 rounded-t-2xl bg-card px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgb(0_0_0/0.16)] outline-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300"
         >
           <div className="flex items-center gap-2.5">

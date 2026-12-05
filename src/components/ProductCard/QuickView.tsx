@@ -31,6 +31,7 @@ import { Check, Minus, Plus } from 'lucide-react'
 
 import { DeliveryEstimate } from '@/components/product/DeliveryEstimate'
 import { FEATURE_OPTIONS } from '@/lib/productFilters'
+import { closeOnLink } from '@/utilities/closeOnLink'
 
 type Loaded = { product: Product; variants: Variant[] }
 type Opt = VariantOption & { swatch?: string | null }
@@ -261,7 +262,8 @@ export function QuickView({
 
   return (
     <PopupDialog className="w-[min(92vw,920px)]" labelledBy={titleId} onClose={onClose} open={open}>
-      <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:p-8">
+      {/* «Детальніше про товар» (or any link) closes the window — also on that product's own page */}
+      <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:p-8" onClickCapture={closeOnLink(onClose)}>
         <div className="min-w-0">
           <div
             ref={track}

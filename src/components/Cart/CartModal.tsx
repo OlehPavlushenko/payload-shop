@@ -42,6 +42,7 @@ import { Gift, ShoppingBag, Sparkles, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { closeOnLink } from '@/utilities/closeOnLink'
 import React, { useEffect, useRef, useState } from 'react'
 
 import type { CartItem } from './index'
@@ -110,6 +111,8 @@ export function CartModal() {
       </SheetTrigger>
 
       <SheetContent
+        // A link inside (a product, «Оформити») closes the drawer — also one to the page already open
+        onClickCapture={closeOnLink(() => setIsOpen(false))}
         // Focus the panel itself, not its first button (a ring on «×» of a line looked like a selection)
         onOpenAutoFocus={(e) => {
           e.preventDefault()
