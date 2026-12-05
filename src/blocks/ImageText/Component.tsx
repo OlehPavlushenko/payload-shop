@@ -15,7 +15,12 @@ import { BackgroundVideo } from '../shared/BackgroundVideo'
 import { Paragraphs } from '../shared/Paragraphs'
 import { Eyebrow } from '../shared/SectionIntro'
 
-const ratios: Record<string, string> = { '1': 'aspect-square', '4/3': 'aspect-[4/3]', '4/5': 'aspect-[4/5]' }
+// Large phones / small tablets (sm, one column) get a wide photo with page margins instead of a screen-tall square
+const ratios: Record<string, string> = {
+  '1': 'aspect-square sm:aspect-[16/10] md:aspect-square',
+  '4/3': 'aspect-[4/3] sm:aspect-[16/10] md:aspect-[4/3]',
+  '4/5': 'aspect-[4/5] sm:aspect-[16/10] md:aspect-[4/5]',
+}
 const columns = {
   small: { left: 'md:grid-cols-[2fr_3fr]', right: 'md:grid-cols-[3fr_2fr]', sizes: '40vw' },
   medium: { left: 'md:grid-cols-2', right: 'md:grid-cols-2', sizes: '50vw' },
@@ -37,8 +42,8 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
         {(img || vid) && (
           <div
             className={cn(
-              'relative -mx-[clamp(1rem,4vw,3rem)] max-h-[max(400px,82svh)] overflow-hidden bg-muted md:mx-0 md:rounded-[var(--radius)]',
-              ratios[ratio ?? '1'] ?? 'aspect-square',
+              'relative -mx-[clamp(1rem,4vw,3rem)] max-h-[max(400px,82svh)] overflow-hidden bg-muted sm:mx-0 sm:rounded-[var(--radius)]',
+              ratios[ratio ?? '1'] ?? ratios['1'],
               right && 'md:order-2',
             )}
           >

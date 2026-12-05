@@ -18,7 +18,7 @@
 // click opens the product in that colour).
 // Opening the product: the photo of the clicked card grows into the product page's photo (React <ViewTransition>,
 // lib/viewTransition; named only on that click, so the same product twice on a page doesn't clash).
-// `feature`: the big tile of a bento (blocks/ProductList «Бенто»): square on phones, on desktop the photo stretches to
+// `feature`: the big tile of a bento (blocks/ProductList «Бенто»): square on phones, wide (16:10) on tablets where it spans the row, on desktop the photo stretches to
 // the tile's height; a larger title and price.
 'use client'
 
@@ -195,7 +195,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
           aria-label={product.title}
           className={cn(
             'relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted',
-            feature && 'lg:aspect-auto lg:min-h-[320px] lg:flex-1',
+            feature && 'sm:aspect-[16/10] lg:aspect-auto lg:min-h-[320px] lg:flex-1',
           )}
           href={href}
         >

@@ -7,7 +7,7 @@
 // - list: a small text list (also when photos are off);
 // - auto: brands (all pictures are logos) → logos, up to 5 sub-items → compact, more → wide. A click on a link closes it (the focus is
 // dropped and the panel stays hidden until the pointer leaves), so it doesn't hang open on the next page. Active
-// item underlined in green. `end`: something at the row's right end (the compact header's cart). Uses cmsLinkHref for URLs and next/navigation for the current path.
+// item underlined in green. Panels near the right end move left to stay on screen (keepInView). `end`: something at the row's right end (the compact header's cart). Uses cmsLinkHref for URLs and next/navigation for the current path.
 'use client'
 
 import { ArrowRight, ChevronDown } from 'lucide-react'
@@ -47,11 +47,24 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
     e.currentTarget.blur()
   }
 
+  // A dropdown under an item near the right end would run past the screen: when it opens it moves left just
+  // enough to stay 16px inside the menu row (the row clips sideways, so a hidden panel never widens the page)
+  const keepInView = (e: React.SyntheticEvent<HTMLElement>) => {
+    const panel = e.currentTarget.querySelector<HTMLElement>('[data-menu-panel]')
+    const row = e.currentTarget.closest('nav')
+    if (!panel || !row) return
+    panel.style.translate = ''
+    const box = panel.getBoundingClientRect()
+    const limit = row.getBoundingClientRect().right - 16
+    const shift = Math.min(box.right - limit, box.left - 16)
+    if (shift > 0) panel.style.translate = `${-Math.round(shift)}px 0`
+  }
+
   if (!items.length) return null
 
   return (
-    <nav aria-label="Головне меню" className="relative hidden border-b md:block">
-      <ul className="container flex h-12 items-center gap-8">
+    <nav aria-label="Головне меню" className="relative hidden border-b [overflow-x:clip] md:block">
+      <ul className="container flex h-12 items-center gap-5 lg:gap-8">
         {items.map((item, i) => {
           const href = cmsLinkHref(item.link)
           const children = item.children ?? []
@@ -151,13 +164,15 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
             <li
               key={item.id ?? i}
               className={cn('group h-full', style !== 'wide' && 'relative')}
+              onFocus={keepInView}
+              onMouseEnter={keepInView}
               onMouseLeave={() => setClosed((c) => (c === i ? null : c))}
             >
               <Link
                 href={href || '#'}
                 onClick={close(i)}
                 className={cn(
-                  'flex h-full items-center gap-1 border-b-2 border-transparent pt-0.5 text-[15px] font-medium text-heading transition-colors hover:text-primary',
+                  'flex h-full items-center gap-1 border-b-2 border-transparent pt-0.5 text-[15px] font-medium whitespace-nowrap text-heading transition-colors hover:text-primary',
                   active && 'border-primary text-primary',
                 )}
                 {...(item.link.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
@@ -190,7 +205,7 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
               )}
 
               {style === 'compact' && (
-                <div className={cn(panel, '-left-4 pt-2')}>
+                <div className={cn(panel, '-left-4 pt-2')} data-menu-panel="">
                   <div className="flex gap-4 rounded-[calc(var(--radius)*1.2)] border bg-card p-4 shadow-xl">
                     <div className="grid content-start gap-3">
                       {allLink}
@@ -209,7 +224,7 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
               )}
 
               {style === 'logos' && (
-                <div className={cn(panel, '-left-4 pt-2')}>
+                <div className={cn(panel, '-left-4 pt-2')} data-menu-panel="">
                   <div className="grid w-[min(560px,90vw)] gap-3 rounded-[calc(var(--radius)*1.2)] border bg-card p-4 shadow-xl">
                     {allLink}
                     <ul className="grid grid-cols-3 gap-2">
@@ -253,7 +268,7 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
               )}
 
               {style === 'list' && children.length > 0 && (
-                <div className={cn(panel, 'left-0 pt-2')}>
+                <div className={cn(panel, 'left-0 pt-2')} data-menu-panel="">
                   <ul className="min-w-56 rounded-[var(--radius)] border bg-card p-2 shadow-lg">
                     {children.map((child, j) => {
                       const childHref = cmsLinkHref(child.link)

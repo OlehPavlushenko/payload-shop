@@ -61,11 +61,11 @@ export const PostsListBlock: React.FC<Props> = async ({ eyebrow, heading, linkLa
               </p>
             )}
           </Link>
-          <ul className="grid content-start divide-y lg:col-span-5">
+          <ul className="grid content-start divide-y lg:col-span-5 [&>li:first-child>a]:pt-0">
             {rest.map((post) => (
               <li key={post.id}>
                 <Link
-                  className="group flex items-center gap-4 py-4 first:pt-0 md:gap-5 md:py-5"
+                  className="group flex items-center gap-4 py-4 md:gap-5 md:py-5"
                   href={`/blog/${post.slug}`}
                 >
                   <span className="relative size-22 shrink-0 overflow-hidden rounded-[var(--radius)] bg-secondary md:size-32">

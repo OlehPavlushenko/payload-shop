@@ -99,7 +99,7 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
     return (
       <div>
         <ul
-          className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:gap-x-6"
+          className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:gap-x-6"
           data-density="few"
         >
           {children}
@@ -141,7 +141,7 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
           aria-busy={pending}
           className={cn(
             'grid grid-cols-2 gap-x-4 gap-y-8 transition-opacity lg:gap-x-6 lg:gap-y-12',
-            density === 'few' ? 'md:grid-cols-2 2xl:grid-cols-3' : 'md:grid-cols-3 2xl:grid-cols-4',
+            density === 'few' ? 'md:grid-cols-2 2xl:grid-cols-3' : 'sm:grid-cols-3 2xl:grid-cols-4',
             pending && 'opacity-50',
           )}
           data-density={density}

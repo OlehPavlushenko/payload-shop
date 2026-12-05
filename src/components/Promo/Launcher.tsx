@@ -48,7 +48,8 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
   }, [prize])
 
   return (
-    <div className="group/l fixed top-[58%] left-0 z-[60] flex items-center lg:top-1/2" ref={box}>
+    // z-40: above the page and the sticky header (z-30), under the drawers and dialogs with their dim (z-50)
+    <div className="group/l fixed top-[58%] left-0 z-40 flex items-center lg:top-1/2" ref={box}>
       <button
         aria-label={prize ? `Ваш приз ${prize.label}: показати код` : 'Крутнути колесо фортуни'}
         className={cn(

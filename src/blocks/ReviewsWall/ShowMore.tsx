@@ -23,7 +23,7 @@ export function ShowMore({
   )
   return (
     <>
-      <ul className="columns-1 gap-4 md:columns-2 lg:columns-3">{items}</ul>
+      <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">{items}</ul>
       {shown < total && (
         <Button
           className="mx-auto mt-6 flex md:hidden"

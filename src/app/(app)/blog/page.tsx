@@ -249,10 +249,10 @@ export default async function BlogPage({ searchParams }: Props) {
             )}
           </div>
         ) : (
-          <ul className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((post, i) =>
               featured && i === 0 ? (
-                <li className="col-span-full md:border-b md:pb-12" key={post.id}>
+                <li className="col-span-full sm:border-b sm:pb-12" key={post.id}>
                   <ArticleCard
                     featured
                     headingTag="h2"

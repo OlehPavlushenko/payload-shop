@@ -71,8 +71,9 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
                   Хіт
                 </span>
               )}
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-heading">
-                {t.quantity} шт.
+              {/* In a narrow column (tablet) the badge and «/ шт.» move to the next line whole, never «3 / шт.» split */}
+              <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-semibold text-heading">
+                <span className="whitespace-nowrap">{t.quantity} шт.</span>
                 {saved > 0 && (
                   <span
                     className="rounded-full bg-primary/10 px-1.5 text-[11px] leading-[18px] font-semibold text-primary tabular-nums"
@@ -83,8 +84,8 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
                 )}
               </span>
               <span className="text-xs text-muted-foreground tabular-nums">
-                {formatUAH(each)}
-                {t.quantity > 1 && ' / шт.'}
+                <span className="whitespace-nowrap">{formatUAH(each)}</span>
+                {t.quantity > 1 && <span className="whitespace-nowrap"> / шт.</span>}
               </span>
             </label>
           )
