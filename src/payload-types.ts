@@ -1298,9 +1298,9 @@ export interface ImageTextBlock {
   image?: (number | null) | Media;
   video?: (number | null) | Media;
   /**
-   * Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас», асортимент і бренди (справжні товари й логотипи з каталогу), виробництво, якість.
+   * Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас», асортимент і бренди (справжні товари й логотипи з каталогу), виробництво, якість, пророщування.
    */
-  visual?: ('delivery' | 'payment' | 'chat' | 'partner' | 'range' | 'factory' | 'quality' | 'brands') | null;
+  visual?: ('delivery' | 'payment' | 'chat' | 'partner' | 'range' | 'factory' | 'quality' | 'brands' | 'sprout') | null;
   imagePosition?: ('left' | 'right') | null;
   imageWidth?: ('small' | 'medium' | 'large') | null;
   ratio?: ('1' | '4/3' | '4/5') | null;
@@ -1470,6 +1470,10 @@ export interface TimelineBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Порожньо — ліворуч лише заголовок. Ілюстрація змінюється разом з етапом, до якого докрутив покупець.
+   */
+  visual?: 'growth' | null;
   background?: ('none' | 'secondary' | 'muted' | 'card') | null;
   id?: string | null;
   blockName?: string | null;
@@ -1580,9 +1584,9 @@ export interface ImageFeaturesBlock {
   image?: (number | null) | Media;
   imagePosition?: ('right' | 'left') | null;
   /**
-   * Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас», асортимент і бренди (справжні товари й логотипи з каталогу), виробництво, якість.
+   * Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас», асортимент і бренди (справжні товари й логотипи з каталогу), виробництво, якість, пророщування.
    */
-  visual?: ('delivery' | 'payment' | 'chat' | 'partner' | 'range' | 'factory' | 'quality' | 'brands') | null;
+  visual?: ('delivery' | 'payment' | 'chat' | 'partner' | 'range' | 'factory' | 'quality' | 'brands' | 'sprout') | null;
   features?:
     | {
         icon?:
@@ -1939,9 +1943,9 @@ export interface ContactBlock {
   text?: string | null;
   image?: (number | null) | Media;
   /**
-   * Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас», асортимент і бренди (справжні товари й логотипи з каталогу), виробництво, якість.
+   * Порожньо — показується фото. Ілюстрацію видно замість фото: доставка, оплата, контакти, «про нас», асортимент і бренди (справжні товари й логотипи з каталогу), виробництво, якість, пророщування.
    */
-  visual?: ('delivery' | 'payment' | 'chat' | 'partner' | 'range' | 'factory' | 'quality' | 'brands') | null;
+  visual?: ('delivery' | 'payment' | 'chat' | 'partner' | 'range' | 'factory' | 'quality' | 'brands' | 'sprout') | null;
   formHeading?: string | null;
   form: number | Form;
   id?: string | null;
@@ -3841,6 +3845,7 @@ export interface TimelineBlockSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  visual?: T;
   background?: T;
   id?: T;
   blockName?: T;

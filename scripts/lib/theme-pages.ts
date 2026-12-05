@@ -198,7 +198,7 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
           blockType: 'imageText',
           image: await image(s.image, heading),
           // Stock photos beside «офіційний партнер» / «провідник у світ турботи» → drawn pictures (components/InfoVisual)
-          visual: /офіційн\S* партнер/i.test(heading) ? 'partner' : /провідник/i.test(heading) ? 'range' : /завод/i.test(heading) ? 'factory' : null,
+          visual: /офіційн\S* партнер/i.test(heading) ? 'partner' : /провідник/i.test(heading) ? 'range' : /завод/i.test(heading) ? 'factory' : /патент/i.test(heading) ? 'sprout' : null,
           video: await video(s.video, heading),
           imagePosition: str(s.image_position) === 'right' ? 'right' : 'left',
           imageWidth: width === 'small' || width === 'large' ? width : 'medium',
@@ -234,6 +234,8 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
             title: line(b.settings?.title) ?? '',
             text: line(b.settings?.text),
           })),
+          // «Від зерна до суперфуду»: a grain that sprouts step by step beside the steps (blocks/Timeline/Growth)
+          visual: /зерн/i.test(line(s.heading) ?? '') ? ('growth' as const) : null,
           background: background(s),
         }
       case 'promo-grid': {

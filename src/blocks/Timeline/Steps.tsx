@@ -1,7 +1,8 @@
 // The steps of ./Component on a vertical line: a numbered circle per step («01» or the step's own year / number),
 // the title and the text. As the list scrolls past the middle of the screen the line fills (green over the grey
 // track) and each step it reaches lights up: a filled circle with a soft halo, full-colour text; steps ahead stay
-// muted. Without JS, or with reduced motion, every step is shown lit and the line full. Client component.
+// muted. Without JS, or with reduced motion, every step is shown lit and the line full. Tells the parent how many
+// are lit (onReached, for ./Growth). Client component.
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
@@ -11,7 +12,8 @@ import { useMediaQuery } from '@/utilities/useBrowser'
 
 type Step = { id: string; label: string; title: string; text: string | null }
 
-export function TimelineSteps({ steps }: { steps: Step[] }) {
+/** `onReached`: how many steps are lit (the picture beside follows it); steps.length before measuring. */
+export function TimelineSteps({ steps, onReached }: { steps: Step[]; onReached?: (n: number) => void }) {
   const list = useRef<HTMLOListElement>(null)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   // -1: not measured yet (server, no JS) → everything lit
@@ -50,6 +52,10 @@ export function TimelineSteps({ steps }: { steps: Step[] }) {
       if (frame) cancelAnimationFrame(frame)
     }
   }, [reduced, steps.length])
+
+  useEffect(() => {
+    onReached?.(progress >= 0 && !reduced ? reached : steps.length)
+  }, [reached, progress, reduced, steps.length, onReached])
 
   const live = progress >= 0 && !reduced
   const fill = live ? progress : 1

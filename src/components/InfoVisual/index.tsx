@@ -5,7 +5,8 @@
 // and «Контакти». Also «partner» (an official partner certificate with its seal and the way factory → shop → you)
 // and «range» (real products of the first three sections, lib/infoVisual.server — an async server part), «factory»
 // (two plants on a city plan, names in «…» from the block's text, and the stages), «quality» (a batch's control
-// sheet with its stamp) and «brands» (the catalogue's brand logos under the maker's name from the heading).
+// sheet with its stamp), «brands» (the catalogue's brand logos under the maker's name from the heading) and «sprout»
+// (a grain before and after sprouting, «до ×N» read from the block's text, what grows, a patent seal).
 // Fills its frame (absolute inset-0); everything is sized in em from a font size of the frame's smaller side
 // (container query units), so the drawing scales as one piece from a phone to a wide column. Decorative: one
 // role="img" label. Uses lucide-react icons and the theme's colour tokens.
@@ -28,10 +29,11 @@ const LABELS: Record<InfoVisualKind, string> = {
   factory: 'Власні заводи й етапи виробництва',
   quality: 'Контроль якості кожної партії',
   brands: 'Бренди виробника',
+  sprout: 'Пророщене зерно: у рази більше корисних речовин, технологія захищена патентом',
 }
 
 /** `title`: the block's heading — «partner» reads the shop and the brand from it («BioHarmony — офіційний партнер CHOICE»). */
-// `text`: the block's text — «factory» takes the factory names in «…» from it.
+// `text`: the block's text — «factory» takes the factory names in «…» from it, «sprout» the «до N раз».
 export function InfoVisual({
   kind,
   className,
@@ -61,6 +63,7 @@ export function InfoVisual({
         {kind === 'factory' && <Factory text={text} />}
         {kind === 'quality' && <Quality />}
         {kind === 'brands' && <Brands title={title} />}
+        {kind === 'sprout' && <Sprout text={text} />}
       </div>
     </div>
   )
@@ -460,6 +463,81 @@ async function Brands({ title }: { title?: string | null }) {
           <span className="text-[1.1em] font-bold tracking-[0.02em]">{maker}</span>
         </span>
       )}
+    </>
+  )
+}
+
+// How many times more, from the block's text («до 10 разів»); without a number the badge just says «у рази»
+function timesFrom(text?: string | null) {
+  const m = text?.match(/до\s+(\d{1,3})\s*раз/i)
+  return m ? Number(m[1]) : null
+}
+
+function Grain({ sprouted }: { sprouted?: boolean }) {
+  return (
+    <svg className="h-[7.5em] w-[6em]" viewBox="0 0 80 100">
+      {sprouted && (
+        <>
+          <path d="M40 72 C 38 92, 30 94, 26 99 M40 72 C 43 90, 50 94, 55 99" fill="none" stroke="#b49a6a" strokeLinecap="round" strokeWidth="2" />
+          <path d="M40 62 C 39 44, 42 30, 40 14" fill="none" stroke="#4a8a42" strokeLinecap="round" strokeWidth="3.5" />
+          <path d="M40 38 C 26 34, 18 22, 20 10 C 33 12, 40 24, 40 38 Z" fill="#5f9e52" />
+          <path d="M40 28 C 54 22, 62 10, 60 0 C 47 4, 40 15, 40 28 Z" fill="#4a8a42" />
+        </>
+      )}
+      <ellipse cx="40" cy="70" fill={sprouted ? '#c99a52' : '#b89a6c'} rx="17" ry="11" />
+      <path d="M27 70 Q40 65 53 70" fill="none" stroke="#a87a35" strokeWidth="1.6" />
+    </svg>
+  )
+}
+
+function Sprout({ text }: { text?: string | null }) {
+  const times = timesFrom(text)
+  const grows = ['Вітаміни', 'Амінокислоти', 'Антиоксиданти', 'Фітоферменти']
+  return (
+    <>
+      <div className={cn(card, 'absolute top-[5%] left-1/2 w-[76%] -translate-x-1/2 p-[1.3em]')}>
+        <p className="text-[0.68em] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Корисні речовини в зерні</p>
+        <div className="mt-[0.6em] grid grid-cols-[1fr_auto_1fr] items-end gap-[0.6em] text-center">
+          <div className="grid justify-items-center gap-[0.3em]">
+            <Grain />
+            <span className="text-[0.8em] text-muted-foreground">Звичайне</span>
+          </div>
+          <ArrowRight className="mb-[2.4em] size-[1.4em] text-primary" />
+          <div className="grid justify-items-center gap-[0.3em]">
+            <Grain sprouted />
+            <span className="text-[0.8em] font-semibold">Пророщене</span>
+          </div>
+        </div>
+        {/* One bar before, one after: the scale is the text's own «до N раз» */}
+        <div className="mt-[0.9em] grid gap-[0.5em] text-[0.8em]">
+          <div className="grid grid-cols-[4.5em_1fr] items-center gap-[0.7em]">
+            <span className="text-muted-foreground tabular-nums">×1</span>
+            <span className="h-[0.7em] rounded-full bg-secondary">
+              <span className="block h-full rounded-full bg-muted-foreground/40" style={{ width: `${times ? Math.max(8, 100 / times) : 25}%` }} />
+            </span>
+          </div>
+          <div className="grid grid-cols-[4.5em_1fr] items-center gap-[0.7em]">
+            <span className="font-semibold tabular-nums">{times ? `до ×${times}` : 'у рази'}</span>
+            <span className="h-[0.7em] rounded-full bg-primary" />
+          </div>
+        </div>
+        <div className="mt-[0.9em] flex flex-wrap gap-[0.4em]">
+          {grows.map((g) => (
+            <span className="inline-flex items-center gap-[0.3em] rounded-full bg-primary/10 px-[0.7em] py-[0.3em] text-[0.75em] font-semibold text-primary" key={g}>
+              <Leaf className="size-[1em]" /> {g}
+            </span>
+          ))}
+        </div>
+        <span className="absolute -top-[1.2em] -right-[1.4em] grid size-[4.6em] rotate-[10deg] place-items-center rounded-full bg-primary text-center leading-none text-primary-foreground shadow-[0_0.8em_1.6em_-0.8em_rgb(31_51_32/0.6)]">
+          <span>
+            <span className="block text-[0.65em] font-semibold">до</span>
+            <span className="block font-heading text-[1.5em] font-bold">{times ? `×${times}` : 'у рази'}</span>
+          </span>
+        </span>
+      </div>
+      <span className={cn(chip, 'absolute bottom-[4%] left-[8%] text-[0.85em]')}>
+        <ShieldCheck className="size-[1.15em] text-primary" /> Патент України
+      </span>
     </>
   )
 }

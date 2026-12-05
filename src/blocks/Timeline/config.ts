@@ -1,5 +1,6 @@
 // Timeline block config (the theme's timeline section): eyebrow, heading and steps (year or number, title,
-// text). Admin labels in Ukrainian; rendered by ./Component.tsx.
+// text) and «Ілюстрація зліва» (growth: a grain that sprouts step by step as the page scrolls). Admin labels in
+// Ukrainian; rendered by ./Component.tsx. No default value (empty = no picture), so no table rebuild in dev.
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
@@ -27,6 +28,13 @@ export const Timeline: Block = {
         },
         { name: 'text', type: 'textarea', label: 'Текст' },
       ],
+    },
+    {
+      name: 'visual',
+      type: 'select',
+      label: 'Ілюстрація зліва',
+      options: [{ label: 'Зерно проростає крок за кроком (зерно → паросток → захист → упаковка)', value: 'growth' }],
+      admin: { description: 'Порожньо — ліворуч лише заголовок. Ілюстрація змінюється разом з етапом, до якого докрутив покупець.' },
     },
     backgroundField,
   ],
