@@ -3,8 +3,9 @@
 // the photo on phones; autoplay with a pause button (off for prefers-reduced-motion, paused on hover/focus,
 // stopped for good once the buyer touches it), dots and arrows, ←/→ keys. On phones only the dots show: the pause
 // button and arrows stay in the tab order for the keyboard and screen readers and appear when focused. Two effects (block setting):
-// - «fade» (default): the photos and the text move separately. Photos dissolve — the new one fades in OVER the
-//   previous one, which stays fully visible until it's covered (no dim flash), with a gentle zoom-out. Each slide
+// - «fade» (default): one motion for the photo and the text. The new photo is uncovered over the previous one by an
+//   edge that moves the same way and at the same pace as the caption (no see-through mix of two photos — the old
+//   crossfade looked like a double exposure), then a gentle zoom-out. Each slide
 //   has its own caption card, and the whole card slides like a carousel: the new card pushes the old one out past
 //   the photo's edge, both moving together without overlapping (the direction follows the arrow / dot; Web
 //   Animations API, nothing in the CSS build). On desktop each card is as tall as its text; on phones the captions share one grid cell under the
@@ -66,7 +67,9 @@ function SlidePicture({ slide, first }: { slide: Slide; first: boolean }) {
   )
 }
 
-const FADE_MS = 1100
+// The move (photo edge and caption); the previous photo stays under the new one until it ends
+const MOVE_MS = 760
+const FADE_MS = MOVE_MS
 
 export function HeroSliderClient({
   slides,
@@ -87,14 +90,13 @@ export function HeroSliderClient({
   const [moved, setMoved] = React.useState(false)
   // The slide that was shown before (fade): kept opaque under the incoming one until its fade-in is over
   const [prev, setPrev] = React.useState<number | null>(null)
-  const shown = React.useRef(0)
+  // Set together with the new slide (go), so the old photo never drops out for a frame; cleared when the new photo
+  // has covered it (or by this timer, if there was no animation)
   React.useEffect(() => {
-    if (!fade || shown.current === selected) return
-    setPrev(shown.current)
-    shown.current = selected
-    const t = window.setTimeout(() => setPrev(null), FADE_MS + 100)
+    if (prev === null) return
+    const t = window.setTimeout(() => setPrev(null), FADE_MS * 3)
     return () => window.clearTimeout(t)
-  }, [fade, selected])
+  }, [prev, selected])
   // One way to move for both effects
   const go = React.useCallback(
     (to: number | 'next' | 'prev') => {
@@ -109,6 +111,7 @@ export function HeroSliderClient({
         to === 'next' ? (cur + 1) % slides.length : to === 'prev' ? (cur - 1 + slides.length) % slides.length : to
       if (next === cur) return
       setMoved(true)
+      setPrev(cur)
       setDir(to === 'prev' || (typeof to === 'number' && to < cur) ? -1 : 1)
       setSelected(next)
     },
@@ -117,8 +120,10 @@ export function HeroSliderClient({
   const touchX = React.useRef<number | null>(null)
   // The caption text slides: the old one leaves to one side, the new one comes in from the other
   const captions = React.useRef<(HTMLDivElement | null)[]>([])
+  const photos = React.useRef<(HTMLDivElement | null)[]>([])
   const lastCaption = React.useRef(0)
-  React.useEffect(() => {
+  // Layout effect: the new photo must be clipped before the first paint, or it flashes in whole
+  React.useLayoutEffect(() => {
     const from = lastCaption.current
     lastCaption.current = selected
     if (!fade || !moved || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -127,7 +132,21 @@ export function HeroSliderClient({
     if (!inn) return
     // Like a carousel: the new card pushes the old one out past the photo's edge (both move together, no overlap)
     const dx = dir * (inn.offsetLeft + inn.offsetWidth + 24)
-    const timing = { duration: 760, easing: 'cubic-bezier(0.65, 0, 0.25, 1)' }
+    const timing = { duration: MOVE_MS, easing: 'cubic-bezier(0.65, 0, 0.25, 1)' }
+    // The photo: its edge sweeps in from the same side as the caption, in step with it
+    const photo = photos.current[selected]
+    if (photo) {
+      photo.getAnimations().forEach((a) => a.cancel())
+      photo
+        .animate(
+          [{ clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+          timing,
+        )
+        .finished.then(
+          () => setPrev((p) => (p === from ? null : p)),
+          () => {}, // cancelled by the next move
+        )
+    }
     if (out && out !== inn) {
       out.getAnimations().forEach((a) => a.cancel())
       out.animate(
@@ -214,7 +233,7 @@ export function HeroSliderClient({
             setPlayChoice(false)
           }}
         >
-          {/* Photos: stacked, the new one fades in over the previous one */}
+          {/* Photos: stacked, the new one is uncovered over the previous one */}
           <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-[2/1] lg:ml-[40%] lg:aspect-auto lg:h-[clamp(500px,calc(40vw-38px),640px)] lg:rounded-[var(--radius)] lg:rounded-l-none">
             {slides.map((slide, i) => {
               const current = i === selected
@@ -226,13 +245,15 @@ export function HeroSliderClient({
                   className={cn(
                     'absolute inset-0',
                     current
-                      ? 'z-20 opacity-100 transition-opacity ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none'
+                      ? 'z-20 opacity-100'
                       : under
                         ? 'z-10 opacity-100'
                         : 'z-0 opacity-0',
                   )}
                   key={slide.id}
-                  style={current ? { transitionDuration: `${FADE_MS}ms` } : undefined}
+                  ref={(el) => {
+                    photos.current[i] = el
+                  }}
                 >
                   <div
                     className={cn('absolute inset-0 ease-out motion-reduce:!scale-100 motion-reduce:transition-none', live ? 'scale-100' : 'scale-[1.05]')}
