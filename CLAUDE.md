@@ -220,7 +220,7 @@ Read this first; it is the hand-off.
   low-stock alert). A stock typed in the admin is a change to what the form loaded (lib/stock mergeStock; products'
   virtual hidden field inventoryBase, the variants table sends inventoryBase per row), so a sale isn't undone by «Зберегти».
 - «Історія змін» (2026-12-06): collection ChangeLog, written by lib/changeLog.server trackChanges hooks (products, variants,
-  categories; add a collection = one trackChanges call + the «Історія» edit view). Draft autosaves (?draft=true) are
+  categories, pages, posts, discounts; add a collection = one trackChanges call + the «Історія» edit view). Draft autosaves (?draft=true) are
   skipped, a publish is compared with the published state; the source comes from req.context.changeSource ({kind,
   note}: takeStock / returnStock pass «Замовлення №…»), context.supplierSync, req.user, else «Імпорт / скрипт». Tab =
   components/admin/ChangeHistory. Don't give a Local API call both `req` and its own `context` inside a hook: it

@@ -46,6 +46,7 @@ import {
 import { revalidatePage, revalidateDelete } from './hooks/revalidatePage'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 import { shopSlugify } from '@/lib/slug'
+import { pageHistory } from '@/lib/changeLog.server'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -62,6 +63,7 @@ export const Pages: CollectionConfig = {
   admin: {
     group: 'Контент',
     defaultColumns: ['title', 'slug', 'updatedAt'],
+    components: { views: { edit: { history: { Component: '@/components/admin/ChangeHistory#ChangeHistory', path: '/history', tab: { label: 'Історія', href: '/history', order: 250 } } } } },
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({
@@ -194,7 +196,8 @@ export const Pages: CollectionConfig = {
     slugField({ slugify: shopSlugify('pages') }),
   ],
   hooks: {
-    afterChange: [revalidatePage],
+    beforeChange: [pageHistory.beforeChange],
+    afterChange: [revalidatePage, pageHistory.afterChange],
     afterDelete: [revalidateDelete],
   },
   versions: {

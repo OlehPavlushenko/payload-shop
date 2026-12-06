@@ -9,11 +9,18 @@ import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionS
 
 import { formatUAH } from '@/lib/currency'
 
+// «12.12.2026, 10:00» in Kyiv time (dates of a post or a discount)
+const kyivDate = (iso: string) => {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
 export type ChangeSource = { kind: 'order' | 'supplier' | 'system' | 'admin'; note?: string }
 export type ChangeRow = { label: string; from: string; to: string }
 
-type Kind = 'text' | 'money' | 'int' | 'bool' | 'status' | 'categories' | 'photos' | 'richText'
-export type Tracked = { path: string; label: string; kind?: Kind }
+type Kind = 'text' | 'money' | 'int' | 'number' | 'bool' | 'status' | 'categories' | 'photos' | 'richText' | 'date' | 'blocks' | 'count' | 'media' | 'changed'
+// `labels`: select values in words («percentage» → «Відсоток»)
+export type Tracked = { path: string; label: string; kind?: Kind; labels?: Record<string, string> }
 
 // Where beforeChange leaves the «before» state for afterChange (the operation's req.context)
 const BEFORE = '__changeLogBefore'
@@ -76,6 +83,35 @@ async function diff(payload: Payload, fields: Tracked[], before: unknown, after:
       )
       continue
     }
+    if (kind === 'blocks') {
+      // A page layout: enough to say how many blocks and which ones were added or removed
+      const types = (x: unknown) => (Array.isArray(x) ? x.map((r) => String((r as { blockType?: string })?.blockType ?? '?')) : [])
+      if (JSON.stringify(a ?? []) === JSON.stringify(b ?? [])) continue
+      const at = types(a)
+      const bt = types(b)
+      const n = (k: number) => `${k} ${k % 10 === 1 && k % 100 !== 11 ? 'блок' : [2, 3, 4].includes(k % 10) && ![12, 13, 14].includes(k % 100) ? 'блоки' : 'блоків'}`
+      rows.push(
+        at.join() === bt.join()
+          ? { label: f.label, from: n(at.length), to: 'змінено вміст блоків' }
+          : { label: f.label, from: n(at.length), to: at.length === bt.length ? `${n(bt.length)}, інший порядок` : n(bt.length) },
+      )
+      continue
+    }
+    if (kind === 'changed') {
+      // A whole group (a page's top banner): only that it changed
+      if (JSON.stringify(a ?? null) !== JSON.stringify(b ?? null)) rows.push({ label: f.label, from: '', to: 'змінено' })
+      continue
+    }
+    if (kind === 'count' || kind === 'media') {
+      // A relationship list (products of a discount) or one upload: the count / «змінено»
+      const ids = (x: unknown) => (Array.isArray(x) ? x : x ? [x] : []).map((v) => String(idOf(v)))
+      const ai = ids(a)
+      const bi = ids(b)
+      if (ai.join() === bi.join()) continue
+      if (kind === 'media') rows.push({ label: f.label, from: ai.length ? 'було' : '—', to: bi.length ? (ai.length ? 'інше зображення' : 'додано') : 'прибрано' })
+      else rows.push({ label: f.label, from: String(ai.length), to: String(bi.length) })
+      continue
+    }
     if (kind === 'richText') {
       const at = richText(a)
       const bt = richText(b)
@@ -89,6 +125,9 @@ async function diff(payload: Payload, fields: Tracked[], before: unknown, after:
       if (x === null || x === undefined || x === '') return '—'
       if (kind === 'money') return formatUAH(Number(x))
       if (kind === 'int') return `${Number(x)} шт.`
+      if (kind === 'number') return String(Number(x))
+      if (kind === 'date') return kyivDate(String(x))
+      if (f.labels) return f.labels[String(x)] ?? String(x)
       if (kind === 'bool') return x ? 'так' : 'ні'
       if (kind === 'status') return x === 'published' ? 'опубліковано' : 'чернетка'
       return short(String(x))
@@ -223,5 +262,71 @@ export const categoryHistory = trackChanges({
     { path: 'description', label: 'Опис', kind: 'richText' },
     { path: 'meta.title', label: 'SEO-заголовок' },
     { path: 'meta.description', label: 'SEO-опис' },
+  ],
+})
+
+/** Pages (info pages, the home page): the layout in blocks, not block by block. */
+export const pageHistory = trackChanges({
+  collection: 'pages',
+  drafts: true,
+  title: (d) => String(d.title ?? ''),
+  fields: [
+    { path: '_status', label: 'Статус', kind: 'status' },
+    { path: 'title', label: 'Назва' },
+    { path: 'slug', label: 'Адреса' },
+    { path: 'hero', label: 'Головний банер', kind: 'changed' },
+    { path: 'layout', label: 'Блоки сторінки', kind: 'blocks' },
+    { path: 'meta.title', label: 'SEO-заголовок' },
+    { path: 'meta.description', label: 'SEO-опис' },
+  ],
+})
+
+/** Blog posts. */
+export const postHistory = trackChanges({
+  collection: 'posts',
+  drafts: true,
+  title: (d) => String(d.title ?? ''),
+  fields: [
+    { path: '_status', label: 'Статус', kind: 'status' },
+    { path: 'title', label: 'Назва' },
+    { path: 'slug', label: 'Адреса' },
+    { path: 'excerpt', label: 'Короткий опис' },
+    { path: 'content', label: 'Текст', kind: 'richText' },
+    { path: 'heroImage', label: 'Обкладинка', kind: 'media' },
+    { path: 'publishedAt', label: 'Дата публікації', kind: 'date' },
+    { path: 'authorName', label: 'Автор' },
+    { path: 'tags', label: 'Теги' },
+    { path: 'meta.title', label: 'SEO-заголовок' },
+    { path: 'meta.description', label: 'SEO-опис' },
+  ],
+})
+
+/** Discounts and promo codes (not timesUsed: every order with the code would write a row). */
+export const discountHistory = trackChanges({
+  collection: 'discounts',
+  title: (d) => String(d.title || d.code || ''),
+  fields: [
+    { path: 'active', label: 'Активна', kind: 'bool' },
+    { path: 'code', label: 'Промокод' },
+    { path: 'title', label: 'Назва' },
+    { path: 'trigger', label: 'Як діє', labels: { code: 'Промокодом', automatic: 'Автоматично' } },
+    { path: 'appliesTo', label: 'На що', labels: { order: 'Усе замовлення', all: 'Усі товари', products: 'Вибрані товари', categories: 'Категорії або бренди' } },
+    { path: 'products', label: 'Товари (кількість)', kind: 'count' },
+    { path: 'categories', label: 'Категорії', kind: 'categories' },
+    {
+      path: 'type',
+      label: 'Вигода',
+      labels: { percentage: 'Відсоток', fixed: 'Сума на все', fixedPerItem: 'Сума за одиницю', fixedPrice: 'Ціна за одиницю', bxgy: 'Купи X — отримай Y', nthItem: 'Кожен N-й товар', gift: 'Подарунок', freeShipping: 'Безкоштовна доставка' },
+    },
+    { path: 'percent', label: 'Відсоток', kind: 'number' },
+    { path: 'amount', label: 'Сума знижки', kind: 'money' },
+    { path: 'fixedPrice', label: 'Ціна за одиницю', kind: 'money' },
+    { path: 'minSubtotal', label: 'Мінімальна сума', kind: 'money' },
+    { path: 'minQuantity', label: 'Мінімальна кількість', kind: 'number' },
+    { path: 'startsAt', label: 'Початок', kind: 'date' },
+    { path: 'endsAt', label: 'Кінець', kind: 'date' },
+    { path: 'usageLimit', label: 'Ліміт використань', kind: 'number' },
+    { path: 'perCustomerLimit', label: 'Ліміт на покупця', kind: 'number' },
+    { path: 'priority', label: 'Пріоритет', kind: 'number' },
   ],
 })

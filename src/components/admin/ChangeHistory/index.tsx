@@ -1,4 +1,4 @@
-// «Історія» tab of a product or a category (a document view beside «Версії»): what changed on the shop and who did it,
+// «Історія» tab of a product, category, page, post or discount (a document view beside «Версії»): what changed on the shop and who did it,
 // newest first, grouped by day — «14:32 · Оля (Менеджер) · Ціна: 398 ₴ → 358 ₴ · Залишок: 12 шт. → 20 шт.». A
 // product's history includes its variants (named «Чорний / 500 мл»). Orders, the supplier update and imports are
 // marked as such; «Лише працівники» hides them. 30 a page (../Pager). Reads collections/ChangeLog (written by

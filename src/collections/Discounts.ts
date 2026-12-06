@@ -22,6 +22,7 @@ import { allow } from '@/access/roles'
 import { normalizeCode } from '@/lib/discount'
 import { currenciesConfig, UAH } from '@/lib/currency'
 import { discountAdminEndpoints } from '@/lib/discounts/adminEndpoints'
+import { discountHistory } from '@/lib/changeLog.server'
 
 type Template = 'products' | 'order' | 'bxgy' | 'nth' | 'gift' | 'shipping'
 type Data = Record<string, unknown> | undefined
@@ -110,14 +111,17 @@ export const Discounts: CollectionConfig = {
     group: 'Магазин',
     useAsTitle: 'code',
     defaultColumns: ['code', 'title', 'trigger', 'type', 'active', 'timesUsed', 'results'],
+    // «Історія»: what changed in words (lib/changeLog.server)
+    components: { views: { edit: { history: { Component: '@/components/admin/ChangeHistory#ChangeHistory', path: '/history', tab: { label: 'Історія', href: '/history', order: 250 } } } } },
   },
   // «Журнал змін»: who changed what and when
   versions: { maxPerDoc: 30 },
   endpoints: discountAdminEndpoints,
   hooks: {
     beforeValidate: [followTemplate, checkFilled],
+    beforeChange: [discountHistory.beforeChange],
     // The storefront's promo badges (lib/discounts/promoBadges.server) follow the change; outside Next: skipped
-    afterChange: [dropBadges],
+    afterChange: [dropBadges, discountHistory.afterChange],
     afterDelete: [dropBadges],
   },
   fields: [

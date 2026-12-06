@@ -29,6 +29,7 @@ import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { postContentFeatures } from './features'
 import { ArticleProducts } from '@/blocks/ArticleProducts/config'
 import { shopSlugify } from '@/lib/slug'
+import { postHistory } from '@/lib/changeLog.server'
 
 const revalidatePost: CollectionAfterChangeHook<Post> = ({ doc, previousDoc, req: { context } }) => {
   if (context.disableRevalidate) return doc
@@ -62,6 +63,7 @@ export const Posts: CollectionConfig = {
   admin: {
     group: 'Контент',
     defaultColumns: ['title', 'publishedAt', '_status', 'updatedAt'],
+    components: { views: { edit: { history: { Component: '@/components/admin/ChangeHistory#ChangeHistory', path: '/history', tab: { label: 'Історія', href: '/history', order: 250 } } } } },
     livePreview: {
       url: ({ data, req }) => generatePreviewPath({ slug: data?.slug, collection: 'posts', req }),
     },
@@ -167,7 +169,8 @@ export const Posts: CollectionConfig = {
     slugField({ slugify: shopSlugify('posts') }),
   ],
   hooks: {
-    afterChange: [revalidatePost],
+    beforeChange: [postHistory.beforeChange],
+    afterChange: [revalidatePost, postHistory.afterChange],
     afterDelete: [revalidatePostDelete],
   },
   versions: {

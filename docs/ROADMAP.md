@@ -146,6 +146,7 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
    - [x] 2026-12-06: «Історія змін» — a product's / category's «Історія» tab: who changed what on the shop, in words
      («Ціна: 398 ₴ → 358 ₴», «Залишок 12 → 11 — Замовлення №1014»), staff vs orders / supplier / imports, draft autosaves
      skipped (collections/ChangeLog, lib/changeLog.server, a year kept); products keep 20 versions instead of 100;
+     pages (blocks count / order), posts and discounts (percent, sums, dates; not timesUsed) have the tab too;
      the stock typed in the admin is a change to what was loaded (a sale isn't undone); cart recommendations in one
      place; quiz steps with chips; the newsletter moved into the footer; block chooser previews.
    - [x] 2026-12-05: stock changes in one queue (lib/stock.server: checkout, cancel and refund can't overwrite each
