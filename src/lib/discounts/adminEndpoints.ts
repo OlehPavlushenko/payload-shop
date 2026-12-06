@@ -135,20 +135,24 @@ async function statsFor(payload: Payload, days: number) {
     overrideAccess: true,
     select: { lines: true, totals: true, refunds: true, contact: true, createdAt: true, status: true },
   })) as unknown as { docs: Order[] }
-  // First orders by phone (all time)
-  const { docs: earliest } = (await payload.find({
-    collection: 'orders',
-    where: { status: { not_equals: 'cancelled' } },
-    sort: 'createdAt',
-    pagination: false,
-    depth: 0,
-    overrideAccess: true,
-    select: { contact: true },
-  })) as unknown as { docs: Order[] }
+  // First orders by phone (all time): an order in the period is a buyer's first when it is their earliest one in the
+  // period and the phone has no order before it — only this period's phones are looked up, not every order
   const firstByPhone = new Map<string, number>()
-  for (const o of earliest) {
+  for (const o of [...docs].sort((x, y) => x.createdAt.localeCompare(y.createdAt) || x.id - y.id)) {
     const ph = o.contact?.phone ?? ''
-    if (ph && !firstByPhone.has(ph)) firstByPhone.set(ph, o.id)
+    if (ph && o.status !== 'cancelled' && !firstByPhone.has(ph)) firstByPhone.set(ph, o.id)
+  }
+  const phones = [...firstByPhone.keys()]
+  for (let i = 0; i < phones.length; i += 500) {
+    const { docs: before } = (await payload.find({
+      collection: 'orders',
+      where: { and: [{ 'contact.phone': { in: phones.slice(i, i + 500) } }, { createdAt: { less_than: since } }, { status: { not_equals: 'cancelled' } }] },
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+      select: { contact: true },
+    })) as unknown as { docs: Order[] }
+    for (const o of before) firstByPhone.delete(o.contact?.phone ?? '')
   }
 
   // Per discount key (its id, or «code:NAME» for orders before the engine)
