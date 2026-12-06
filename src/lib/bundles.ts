@@ -30,6 +30,9 @@ export const cleanTiers = (tiers?: { count?: number | null; percent?: number | n
     .filter((t) => t.count >= 2 && t.percent > 0)
     .sort((a, b) => a.count - b.count)
 
+/** A set's discount in kopecks, rounded to whole hryvnias (the shop's prices are whole, so the total stays whole). */
+export const bundleDiscount = (sum: number, percent: number) => Math.round((sum * percent) / 10000) * 100
+
 /** The percent for a set of `count` products. */
 export const bundlePercent = (tiers: BundleTier[], count: number) => tiers.reduce((p, t) => (count >= t.count ? t.percent : p), 0)
 
@@ -71,7 +74,7 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
       sum += l.price
       products.push({ product: id, price: l.price })
     }
-    groups.push({ slug: def.slug, title: def.title, count: picked.length, percent, discount: Math.round((sum * percent) / 100), claim: k, products })
+    groups.push({ slug: def.slug, title: def.title, count: picked.length, percent, discount: bundleDiscount(sum, percent), claim: k, products })
   }
   return { discount: groups.reduce((s, g) => s + g.discount, 0), groups, partial, used }
 }

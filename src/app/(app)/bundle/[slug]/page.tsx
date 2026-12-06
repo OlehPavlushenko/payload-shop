@@ -1,5 +1,6 @@
 // /bundle/<slug> — «Збери свій набір»: the builder from the «Набори-конструктори» global and its allowed products
-// (lib/bundles.server: list + category, published, without variants) with photos and prices, handed to the client
+// (lib/bundles.server: list + category, published, without variants) with photos, prices, stock, a short text (the SEO
+// description, for the quick view) and the category tabs (the shop's categories with 2+ of them), handed to the client
 // builder (components/bundles/BundleBuilder; ?edit=<n> opens a set from the cart for editing). A missing or switched-off builder is a 404. Payload Local API.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
@@ -8,7 +9,7 @@ import { getPayload } from 'payload'
 import React from 'react'
 
 import { PageHeaderBand } from '@/blocks/PageHeader/Component'
-import { BundleBuilder, type BundleProduct } from '@/components/bundles/BundleBuilder'
+import { BundleBuilder, type BundleProduct, type BundleTab } from '@/components/bundles/BundleBuilder'
 import { bundleDefs } from '@/lib/bundles.server'
 import type { Media } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -27,7 +28,7 @@ async function load(slug: string) {
     pagination: false,
     depth: 0,
     overrideAccess: false,
-    select: { title: true, slug: true, gallery: true, priceInUAH: true, compareAtPriceInUAH: true, ratingAvg: true },
+    select: { title: true, slug: true, gallery: true, priceInUAH: true, compareAtPriceInUAH: true, ratingAvg: true, inventory: true, categories: true, meta: { description: true } },
   })
   const ids = docs.map((p) => {
     const i = p.gallery?.[0]?.image
@@ -35,6 +36,7 @@ async function load(slug: string) {
   })
   const { docs: media } = await payload.find({ collection: 'media', where: { id: { in: ids.filter(Boolean) as number[] } }, pagination: false, depth: 0, select: { url: true, filename: true } })
   const urlOf = new Map(media.map((m) => [m.id, (m as Media).url ?? null]))
+  const catIds = (p: (typeof docs)[number]) => (p.categories ?? []).map((c) => (typeof c === 'object' ? c.id : c))
   const products: BundleProduct[] = docs.map((p, i) => ({
     id: p.id,
     title: p.title,
@@ -42,8 +44,21 @@ async function load(slug: string) {
     image: ids[i] ? (urlOf.get(ids[i] as number) ?? null) : null,
     price: p.priceInUAH ?? 0,
     rating: p.ratingAvg ?? 0,
+    inStock: (p.inventory ?? 0) > 0,
+    text: p.meta?.description ?? '',
+    categories: catIds(p),
   }))
-  return { def, text, products }
+  // Tabs: the shop's own categories (not sections, brands or collections) holding 2+ of the products but not all
+  const counts = new Map<number, number>()
+  for (const p of products) for (const c of p.categories) counts.set(c, (counts.get(c) ?? 0) + 1)
+  const candidates = [...counts].filter(([, n]) => n >= 2 && n < products.length).map(([id]) => id)
+  const { docs: cats } = candidates.length
+    ? await payload.find({ collection: 'categories', where: { and: [{ id: { in: candidates } }, { kind: { equals: 'category' } }] }, pagination: false, depth: 0, select: { title: true, sortOrder: true } })
+    : { docs: [] }
+  const tabs: BundleTab[] = cats
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .map((c) => ({ id: c.id, title: c.title, count: counts.get(c.id) ?? 0 }))
+  return { def, text, products, tabs: tabs.length >= 2 ? tabs.slice(0, 8) : [] }
 }
 
 export default async function BundlePage({ params, searchParams }: Args) {
@@ -58,9 +73,10 @@ export default async function BundlePage({ params, searchParams }: Args) {
       <div className="sec sec--flush" data-section="page-header">
         <PageHeaderBand crumbs={[{ label: 'Набори', href: '/catalog/nabori-ta-programi' }]} heading={data.def.title} text={data.text} />
       </div>
-      <div className="sec">
+      {/* A short gap under the header band, so the set panel and its button start on the first screen */}
+      <div className="sec pt-6! md:pt-8!">
         <div className="container">
-          <BundleBuilder def={data.def} edit={edit} key={edit ?? 'new'} products={data.products} />
+          <BundleBuilder def={data.def} edit={edit} key={edit ?? 'new'} products={data.products} tabs={data.tabs} />
         </div>
       </div>
     </>

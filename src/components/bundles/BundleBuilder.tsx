@@ -1,39 +1,65 @@
-// «Збери свій набір» builder (client, /bundle/<slug>): the allowed products as tiles to tap in or out of the set,
-// and a panel with the slots (thumbnails of the chosen ones), «ще 1 товар — і −15%» with a progress bar over the
-// tiers, the total crossed out and after the discount, and «Додати набір у кошик» — the products go into the cart
-// (Cart/useAddMany) and the set is remembered as a claim (lib/bundles), so the cart and the order count its
-// discount. The panel sticks to the bottom on phones and to the side on desktops; its height never changes.
-// Edit mode (?edit=<claim index>, from the cart's «Змінити» / «Доповнити»): the set opens with its products picked
-// and «Зберегти зміни» changes that set — new products go into the cart, removed ones leave it (one unit each) —
-// instead of adding a second set. Without it, a set already in the cart is offered for editing above the button.
+// «Збери свій набір» builder (client, /bundle/<slug>), one page, no wizard. Left: the rules as a ladder of tiers
+// (phones; desktops have it in the panel), category tabs when the products fall into 2+ of the shop's categories,
+// and the products as cards — tap the photo for a quick look (photo, price, short text, link to the product), the
+// full-width button puts the product in the set or takes it out («+ У набір» / «✓ У наборі»); with the set full or
+// the product sold out the button stays, greyed, with the reason. Right on desktops (sticky): the set as a box of
+// slots (thumbnails, × to remove; empty ones numbered), the tier ladder with the reached tiers filled, «Ще 1 товар —
+// і −15% на весь набір», the sum, the discount in hryvnias and the total, and the button. On phones the set is one
+// compact bar at the bottom (mini slots, count and discount, total, button) that opens the full panel as a sheet.
+// «Додати набір у кошик» puts the products in the cart (Cart/useAddMany) and remembers the set as a claim
+// (lib/bundles), so the cart and the order count its discount; then «Набір у кошику ✓» with «До кошика» and «Зібрати
+// ще один». Edit mode (?edit=<claim index>, from the cart's «Змінити»): a banner, the set opens with its products and
+// «Зберегти зміни» changes that set — new products go into the cart, removed ones leave it (one unit each). Without
+// it, a set of this builder already in the cart is offered for editing. The picks survive leaving the page (session
+// storage) until the set is added. Nothing moves when states change: lines and buttons have reserved room.
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { Check, Plus, X } from 'lucide-react'
+import { Check, ChevronUp, Gift, Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import React, { useMemo, useState } from 'react'
 
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
 import { useAddMany } from '@/components/Cart/useAddMany'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { track } from '@/lib/analytics'
-import { addClaim, bundlePercent, nextTier, readClaims, updateClaim, type BundleDef } from '@/lib/bundles'
+import { addClaim, bundleDiscount, bundlePercent, nextTier, readClaims, updateClaim, type BundleDef, type BundleTier } from '@/lib/bundles'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 import { useMounted } from '@/utilities/useBrowser'
 
-export type BundleProduct = { id: number; title: string; slug: string; image: string | null; price: number; rating: number }
+export type BundleProduct = {
+  id: number
+  title: string
+  slug: string
+  image: string | null
+  price: number
+  rating: number
+  inStock: boolean
+  /** A short text for the quick look (the product's SEO description). */
+  text: string
+  categories: number[]
+}
+export type BundleTab = { id: number; title: string; count: number }
 
-export function BundleBuilder({ def, products, edit }: { def: BundleDef; products: BundleProduct[]; edit?: number | null }) {
+const DRAFT = (slug: string) => `bh-bundle-draft-${slug}`
+const items = (n: number) => (n === 1 ? 'товар' : n >= 2 && n <= 4 ? 'товари' : 'товарів')
+
+export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleDef; products: BundleProduct[]; edit?: number | null; tabs?: BundleTab[] }) {
   const [picked, setPicked] = useState<number[]>([])
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle')
   const [added, setAdded] = useState(0)
+  const [tab, setTab] = useState<number | null>(null)
+  const [look, setLook] = useState<BundleProduct | null>(null)
+  const [sheet, setSheet] = useState(false)
   const addMany = useAddMany()
   const { cart, decrementItem } = useCart()
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
   // The set being edited (its index in the stored claims and its products then), or a set of this builder in the cart
   const [editing, setEditing] = useState<{ index: number; products: number[] } | null>(null)
   const [existing, setExisting] = useState<number | null>(null)
-  // Once in the browser (the claims live in localStorage), and again if the builder changes: read the stored sets
+  // Once in the browser (claims and the draft live in browser storage), and again if the builder changes: read them
   // (adjusted while rendering, not in an effect)
   const mounted = useMounted()
   const [readFor, setReadFor] = useState<{ byId: Map<number, BundleProduct>; max: number; slug: string; edit?: number | null } | null>(null)
@@ -49,24 +75,47 @@ export function BundleBuilder({ def, products, edit }: { def: BundleDef; product
     } else {
       const k = claims.findIndex((c) => c.slug === def.slug)
       setExisting(k >= 0 ? k : null)
+      try {
+        const draft = JSON.parse(sessionStorage.getItem(DRAFT(def.slug)) ?? '[]') as unknown
+        if (Array.isArray(draft)) setPicked(draft.filter((id): id is number => typeof id === 'number' && !!byId.get(id)?.inStock).slice(0, def.max))
+      } catch {
+        // no draft
+      }
     }
   }
-  const unchanged =
-    !!editing && editing.products.length === picked.length && editing.products.every((id) => picked.includes(id))
+  const unchanged = !!editing && editing.products.length === picked.length && editing.products.every((id) => picked.includes(id))
 
   const chosen = picked.map((id) => byId.get(id)!).filter(Boolean)
   const count = chosen.length
   const percent = bundlePercent(def.tiers, count)
   const next = nextTier(def.tiers, count)
   const sum = chosen.reduce((s, p) => s + p.price, 0)
-  const total = sum - Math.round((sum * percent) / 100)
+  const discount = bundleDiscount(sum, percent)
+  const total = sum - discount
   const first = def.tiers[0]
-  const full = count >= def.max
   const top = def.tiers[def.tiers.length - 1]
+  const full = count >= def.max
 
+  const savePicks = (list: number[]) => {
+    if (editing) return
+    try {
+      sessionStorage.setItem(DRAFT(def.slug), JSON.stringify(list))
+    } catch {
+      // storage off: the picks just don't survive leaving the page
+    }
+  }
   const toggle = (id: number) => {
     setState('idle')
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= def.max ? p : [...p, id]))
+    setPicked((p) => {
+      const list = p.includes(id) ? p.filter((x) => x !== id) : p.length >= def.max ? p : [...p, id]
+      savePicks(list)
+      return list
+    })
+  }
+  const startOver = () => {
+    setPicked([])
+    savePicks([])
+    setState('idle')
   }
 
   const add = async () => {
@@ -98,8 +147,11 @@ export function BundleBuilder({ def, products, edit }: { def: BundleDef; product
         (n) => setAdded(n),
       )
       addClaim({ slug: def.slug, products: picked })
+      setExisting(readClaims().length - 1)
       for (const id of picked) track('cart', id)
+      savePicks([])
       setState('done')
+      setSheet(false)
       openCartDrawer()
     } catch {
       setState('idle')
@@ -107,148 +159,388 @@ export function BundleBuilder({ def, products, edit }: { def: BundleDef; product
   }
 
   const hint = !count
-    ? `Оберіть ${first.count} товари — і отримайте −${first.percent}%`
+    ? `Від ${first.count} різних товарів — −${first.percent}%`
     : next
-      ? `Ще ${next.count - count} ${next.count - count === 1 ? 'товар' : 'товари'} — і −${next.percent}%`
-      : `Максимальна знижка −${top.percent}%`
-  const progress = Math.min(100, (count / top.count) * 100)
+      ? `Ще ${next.count - count} ${items(next.count - count)} — і −${next.percent}%`
+      : `Максимальна знижка −${top.percent}% ✓`
+
+  const cta = editing
+    ? state === 'done' && unchanged
+      ? 'Зміни збережено ✓'
+      : state === 'busy'
+        ? 'Зберігаємо…'
+        : count < first.count
+          ? `Оберіть ще ${first.count - count}`
+          : unchanged
+            ? 'Без змін'
+            : 'Зберегти зміни'
+    : state === 'busy'
+      ? `Додаємо ${added + 1} з ${count}…`
+      : count < first.count
+        ? `Оберіть ще ${first.count - count}`
+        : 'Додати набір у кошик'
+  const ctaOff = count < first.count || state === 'busy' || (!!editing && unchanged)
+  const done = state === 'done' && !editing
+
+  const shown = tab === null ? products : products.filter((p) => p.categories.includes(tab))
+
+  const summary = (
+    <SetSummary
+      chosen={chosen}
+      count={count}
+      cta={cta}
+      ctaOff={ctaOff}
+      def={def}
+      discount={discount}
+      done={done}
+      editing={!!editing}
+      existing={existing}
+      hint={hint}
+      onAdd={add}
+      onRemove={toggle}
+      onStartOver={startOver}
+      percent={percent}
+      state={state}
+      sum={sum}
+      total={total}
+    />
+  )
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-        {products.map((p) => {
-          const on = picked.includes(p.id)
-          const off = !on && full
-          return (
-            <li key={p.id}>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="flex min-w-0 flex-col gap-5">
+        {editing && (
+          <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[var(--radius)] border border-primary/40 bg-primary/5 px-4 py-3 text-sm text-heading">
+            <span>
+              <b>Ви змінюєте набір із кошика.</b> Додані товари підуть у кошик, прибрані — з нього.
+            </span>
+            <button className="font-medium text-primary hover:underline" onClick={openCartDrawer} type="button">
+              Повернутися в кошик
+            </button>
+          </p>
+        )}
+        {/* The rules first on phones (desktops see them in the panel beside) */}
+        <div className="rounded-[var(--radius)] border bg-card p-4 lg:hidden">
+          <p className="mb-3 text-sm text-muted-foreground">Знижка росте з кожним новим товаром у наборі:</p>
+          <TierLadder count={count} tiers={def.tiers} />
+        </div>
+        {tabs.length > 0 && (
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Категорії">
+            {[{ id: null, title: 'Усі', count: products.length } as { id: number | null; title: string; count: number }, ...tabs].map((t) => (
               <button
-                aria-pressed={on}
+                aria-selected={tab === t.id}
                 className={cn(
-                  'group relative grid w-full gap-2 rounded-[calc(var(--radius)*1.2)] border bg-card p-2.5 text-left transition-colors',
-                  on ? 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'hover:border-primary/60',
-                  off && 'opacity-50',
+                  'h-9 shrink-0 rounded-full border px-4 text-sm whitespace-nowrap transition-colors',
+                  tab === t.id ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading/50',
                 )}
-                disabled={off}
-                onClick={() => toggle(p.id)}
+                key={t.id ?? 'all'}
+                onClick={() => setTab(t.id)}
+                role="tab"
                 type="button"
               >
-                <span className="relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted">
+                {t.title} <span className="opacity-60">{t.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          {shown.map((p) => (
+            <ProductTile full={full} key={p.id} on={picked.includes(p.id)} onLook={() => setLook(p)} onToggle={() => toggle(p.id)} product={p} />
+          ))}
+        </ul>
+      </div>
+
+      {/* Desktops: the set beside the products, sticking under the header (--sticky-top from StickyHeader) */}
+      <aside aria-label="Ваш набір" data-floating-avoid className="sticky top-[var(--sticky-top,24px)] hidden rounded-[calc(var(--radius)*1.6)] border bg-card p-5 transition-[top] duration-300 lg:block">
+        {summary}
+      </aside>
+
+      {/* Phones and tablets: one compact bar; the full set opens as a sheet */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_-18px_rgb(0_0_0/0.35)] lg:hidden"
+        data-floating-bottom
+      >
+        <div className="mx-auto max-w-xl">
+        <p aria-live="polite" className="mb-2 truncate text-xs font-medium text-heading">
+          {done ? 'Набір у кошику ✓' : hint}
+        </p>
+        <div className="flex items-center gap-3">
+          <button aria-label="Показати набір" className="flex min-w-0 flex-1 items-center gap-2.5 text-left" onClick={() => setSheet(true)} type="button">
+            <span className="flex shrink-0 -space-x-2">
+              {Array.from({ length: def.max }, (_, i) => {
+                const p = chosen[i]
+                return p?.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img alt="" className="size-8 rounded-full border-2 border-card bg-muted object-cover" key={i} src={p.image} />
+                ) : (
+                  <span className={cn('size-8 rounded-full border-2', p ? 'border-card bg-primary' : 'border-dashed border-muted-foreground/40 bg-card')} key={i} />
+                )
+              })}
+            </span>
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                {count} з {def.max}
+                {percent > 0 && <b className="ml-1 text-sale">−{percent}%</b>}
+              </span>
+              <b className="text-base text-heading tabular-nums">{formatUAH(total)}</b>
+            </span>
+            <ChevronUp aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          </button>
+          {done ? (
+            <button className="h-11 w-28 shrink-0 rounded-[var(--radius)] border border-primary text-sm font-semibold text-primary" onClick={openCartDrawer} type="button">
+              До кошика
+            </button>
+          ) : (
+            <button
+              className="h-11 w-28 shrink-0 rounded-[var(--radius)] bg-primary text-sm font-semibold text-primary-foreground transition-colors disabled:opacity-60 [@media(hover:hover)]:hover:bg-primary-hover [@media(hover:hover)]:disabled:hover:bg-primary"
+              disabled={ctaOff}
+              onClick={add}
+              type="button"
+            >
+              {count < first.count ? `Ще ${first.count - count}` : editing ? 'Зберегти' : 'У кошик'}
+            </button>
+          )}
+        </div>
+        </div>
+      </div>
+      {/* Room for the phone bar so it never covers the last products */}
+      <div aria-hidden className="h-28 lg:hidden" />
+
+      <Sheet onOpenChange={setSheet} open={sheet}>
+        <SheetContent className="max-h-[88dvh] overflow-y-auto rounded-t-[calc(var(--radius)*1.6)] px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]" side="bottom">
+          <SheetTitle className="sr-only">Ваш набір</SheetTitle>
+          <SheetDescription className="sr-only">Обрані товари, знижка й сума набору.</SheetDescription>
+          <div className="mx-auto w-full max-w-xl">{summary}</div>
+        </SheetContent>
+      </Sheet>
+
+      <Dialog onOpenChange={(o) => !o && setLook(null)} open={!!look}>
+        <DialogContent className="max-w-[min(720px,calc(100%-2rem))] gap-0 overflow-hidden p-0 sm:grid sm:grid-cols-2">
+          {look && (
+            <>
+              <div className="relative aspect-square bg-muted sm:aspect-auto sm:min-h-[340px]">
+                {look.image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img alt="" className="absolute inset-0 size-full object-cover" src={look.image} />
+                )}
+              </div>
+              <div className="flex flex-col gap-3 p-5 sm:p-6">
+                <DialogTitle className="pr-6 font-heading text-xl leading-tight text-heading">{look.title}</DialogTitle>
+                <p className="text-lg font-semibold text-heading tabular-nums">{formatUAH(look.price)}</p>
+                <DialogDescription className="line-clamp-6 text-sm leading-relaxed text-muted-foreground">{look.text || 'Опис — на сторінці товару.'}</DialogDescription>
+                <Link className="text-sm font-medium text-primary hover:underline" href={`/products/${look.slug}`}>
+                  Детальніше про товар →
+                </Link>
+                <div className="mt-auto pt-2">
+                  <TileButton full={full} on={picked.includes(look.id)} onToggle={() => toggle(look.id)} product={look} />
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
+/** The tiers as chips: reached ones filled, the next one outlined, the rest quiet. */
+function TierLadder({ tiers, count }: { tiers: BundleTier[]; count: number }) {
+  const next = nextTier(tiers, count)
+  return (
+    <ol className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${tiers.length}, minmax(0, 1fr))` }}>
+      {tiers.map((t) => {
+        const reached = count >= t.count
+        const isNext = next?.count === t.count
+        return (
+          <li
+            className={cn(
+              'flex flex-col items-center rounded-[var(--radius)] border px-1 py-1.5 text-center transition-colors',
+              reached ? 'border-primary bg-primary text-primary-foreground' : isNext ? 'border-primary text-heading' : 'border-border bg-muted/60 text-muted-foreground',
+            )}
+            key={t.count}
+          >
+            <span className="text-[11px] leading-4 whitespace-nowrap opacity-90">
+              {t.count} {items(t.count)}
+            </span>
+            <b className="text-base leading-6 tabular-nums">−{t.percent}%</b>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+/** The set: slots, ladder, hint, sums and the button (the desktop panel and the phone sheet). */
+function SetSummary(props: {
+  def: BundleDef
+  chosen: BundleProduct[]
+  count: number
+  percent: number
+  sum: number
+  discount: number
+  total: number
+  hint: string
+  cta: string
+  ctaOff: boolean
+  state: 'idle' | 'busy' | 'done'
+  done: boolean
+  editing: boolean
+  existing: number | null
+  onAdd: () => void
+  onRemove: (id: number) => void
+  onStartOver: () => void
+}) {
+  const { def, chosen, count, percent, sum, discount, total, hint, cta, ctaOff, state, done, editing, existing } = props
+  return (
+    <div className="grid gap-4">
+      {/* Room on the right in the phone sheet for its close button */}
+      <div className="flex items-baseline justify-between gap-3 max-lg:pr-8">
+        <h2 className="text-lg font-bold text-heading">{editing ? 'Змінюєте набір' : 'Ваш набір'}</h2>
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {count} з {def.max}
+        </span>
+      </div>
+      <ul className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${def.max}, minmax(0, 1fr))` }}>
+        {Array.from({ length: def.max }, (_, i) => {
+          const p = chosen[i]
+          return (
+            <li className="aspect-square min-w-0" key={i}>
+              {p ? (
+                <button aria-label={`Прибрати «${p.title}»`} className="group relative block size-full overflow-hidden rounded-[var(--radius)] bg-muted ring-1 ring-primary" onClick={() => props.onRemove(p.id)} title={p.title} type="button">
                   {p.image && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img alt="" className="size-full object-cover" loading="lazy" src={p.image} />
+                    <img alt="" className="size-full object-cover" src={p.image} />
                   )}
-                  <span
-                    className={cn(
-                      'absolute right-2 bottom-2 grid size-9 place-items-center rounded-full shadow transition-colors',
-                      on ? 'bg-primary text-primary-foreground' : 'bg-card text-heading group-hover:bg-primary group-hover:text-primary-foreground',
-                    )}
-                  >
-                    {on ? <Check className="size-4" /> : <Plus className="size-4" />}
+                  <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-card/90 text-heading shadow-sm transition-colors group-hover:bg-sale group-hover:text-white">
+                    <X className="size-3" />
                   </span>
+                </button>
+              ) : (
+                <span aria-hidden className="grid size-full place-items-center rounded-[var(--radius)] border-2 border-dashed border-muted-foreground/35 text-xs text-muted-foreground tabular-nums">
+                  {i + 1}
                 </span>
-                <span className="line-clamp-2 min-h-10 text-sm font-medium text-heading">{p.title}</span>
-                <span className="text-sm font-semibold text-heading tabular-nums">{formatUAH(p.price)}</span>
-              </button>
+              )}
             </li>
           )
         })}
       </ul>
-
-      {/* The set: on phones a bar at the bottom of the screen, on desktops a panel beside the products that sticks
-          under the header (--sticky-top from StickyHeader), below it in stacking so it never covers the header */}
-      <aside
-        data-floating-bottom
-        aria-label="Ваш набір"
-        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_-18px_rgb(0_0_0/0.35)] lg:sticky lg:top-[var(--sticky-top,24px)] lg:z-auto lg:transition-[top] lg:duration-300 lg:rounded-[calc(var(--radius)*1.6)] lg:border lg:p-5 lg:shadow-none"
-      >
-        <div className="grid gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-heading">{editing ? 'Змінюєте набір' : 'Ваш набір'}</h2>
-            <span className="text-sm text-muted-foreground tabular-nums">
-              {count} / {def.max}
-            </span>
-          </div>
-          <ul className="flex gap-1.5">
-            {Array.from({ length: def.max }, (_, i) => {
-              const p = chosen[i]
-              return (
-                <li className="aspect-square min-w-0 flex-1" key={i}>
-                  {p ? (
-                    <button aria-label={`Прибрати «${p.title}»`} className="group relative block size-full overflow-hidden rounded-[var(--radius)] bg-muted" onClick={() => toggle(p.id)} type="button">
-                      {p.image && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img alt="" className="size-full object-cover" src={p.image} />
-                      )}
-                      <span className="absolute inset-0 hidden place-items-center bg-black/40 text-white group-hover:grid">
-                        <X className="size-4" />
-                      </span>
-                    </button>
-                  ) : (
-                    <span aria-hidden className="block size-full rounded-[var(--radius)] border-2 border-dashed border-border" />
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-          <div>
-            <p aria-live="polite" className="mb-1.5 text-sm font-medium text-heading">
-              {hint}
-            </p>
-            <div aria-hidden className="relative h-2 rounded-full bg-muted">
-              <span className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-300" style={{ width: `${progress}%` }} />
-              {def.tiers.map((t) => (
-                <span className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-heading" key={t.count} style={{ left: `${(t.count / top.count) * 100}%` }} />
-              ))}
-            </div>
-          </div>
-          <div className="flex items-baseline justify-between gap-3 tabular-nums">
-            <span className="text-sm text-muted-foreground">{percent ? `Знижка −${percent}%` : 'Разом'}</span>
-            <span className="flex items-baseline gap-2">
-              {percent > 0 && <s className="text-sm text-muted-foreground">{formatUAH(sum)}</s>}
-              <b className={cn('text-xl', percent > 0 ? 'text-sale' : 'text-heading')}>{formatUAH(total)}</b>
-            </span>
-          </div>
-          {/* One line reserved: «вже в кошику — змінити» or what the edit mode does (no jump when it appears) */}
-          <p className="-mb-1 h-5 truncate text-xs text-muted-foreground">
-            {editing ? (
-              'Додані — у кошик, прибрані — з кошика'
-            ) : existing !== null && state !== 'done' ? (
-              <>
-                Такий набір уже в кошику ·{' '}
-                <Link className="font-medium text-primary hover:underline" href={`/bundle/${def.slug}?edit=${existing}`}>
-                  змінити його
-                </Link>
-              </>
-            ) : null}
-          </p>
-          <button
-            className="h-12 rounded-[var(--radius)] bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
-            disabled={count < first.count || state === 'busy' || (unchanged && state !== 'done')}
-            onClick={add}
-            type="button"
-          >
-            {editing
-              ? state === 'done' && unchanged
-                ? 'Зміни збережено ✓'
-                : state === 'busy'
-                  ? 'Зберігаємо…'
-                  : count < first.count
-                    ? `Оберіть ще ${first.count - count}`
-                    : unchanged
-                      ? 'Без змін'
-                      : 'Зберегти зміни'
-              : state === 'done'
-                ? 'Набір у кошику ✓'
-                : state === 'busy'
-                  ? `Додаємо ${added + 1} з ${count}…`
-                  : count < first.count
-                    ? `Оберіть ще ${first.count - count}`
-                    : 'Додати набір у кошик'}
-          </button>
+      <TierLadder count={count} tiers={def.tiers} />
+      <p aria-live="polite" className="min-h-10 text-sm font-medium text-heading">
+        {hint}
+        <span className="block text-xs font-normal text-muted-foreground">Знижка на весь набір; рахуються різні товари.</span>
+      </p>
+      <dl className="grid gap-1 border-t pt-3 text-sm tabular-nums">
+        <div className="flex justify-between">
+          <dt className="text-muted-foreground">Товари</dt>
+          <dd>{formatUAH(sum)}</dd>
         </div>
-      </aside>
-      {/* Room for the phone bar so it never covers the last products */}
-      <div aria-hidden className="h-64 lg:hidden" />
+        <div className="flex justify-between">
+          <dt className="text-muted-foreground">Знижка набору{percent ? ` −${percent}%` : ''}</dt>
+          <dd className={discount ? 'font-semibold text-sale' : 'text-muted-foreground'}>{discount ? `−${formatUAH(discount)}` : '—'}</dd>
+        </div>
+        <div className="mt-1 flex items-baseline justify-between">
+          <dt className="font-semibold text-heading">Разом</dt>
+          <dd className="text-xl font-bold text-heading">{formatUAH(total)}</dd>
+        </div>
+      </dl>
+      {/* One line reserved: «вже в кошику — змінити» (no jump when it appears) */}
+      <p className="-my-1 h-5 truncate text-xs text-muted-foreground">
+        {done ? (
+          <>
+            Набір у кошику ✓ ·{' '}
+            <button className="font-medium text-primary hover:underline" onClick={props.onStartOver} type="button">
+              Зібрати ще один
+            </button>
+          </>
+        ) : !editing && existing !== null ? (
+          <>
+            Такий набір уже в кошику ·{' '}
+            <Link className="font-medium text-primary hover:underline" href={`/bundle/${def.slug}?edit=${existing}`}>
+              змінити його
+            </Link>
+          </>
+        ) : null}
+      </p>
+      {/* One h-12 button in every state, so the panel keeps its height */}
+      {done ? (
+        <button className="flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-primary font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground" onClick={openCartDrawer} type="button">
+          <Check className="size-5" /> До кошика
+        </button>
+      ) : (
+        <button
+          className="h-12 rounded-[var(--radius)] bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60 disabled:hover:bg-primary"
+          disabled={ctaOff}
+          onClick={props.onAdd}
+          type="button"
+        >
+          {state === 'done' && editing ? 'Зміни збережено ✓' : cta}
+        </button>
+      )}
+      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Gift aria-hidden className="size-4 shrink-0" />
+        Знижка вже в ціні кошика й замовлення.
+      </p>
     </div>
+  )
+}
+
+function ProductTile({ product: p, on, full, onToggle, onLook }: { product: BundleProduct; on: boolean; full: boolean; onToggle: () => void; onLook: () => void }) {
+  return (
+    <li className={cn('flex flex-col gap-2 rounded-[calc(var(--radius)*1.2)] border bg-card p-2.5 transition-colors', on && 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]')}>
+      <button aria-label={`Швидкий перегляд: ${p.title}`} className="group relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted" onClick={onLook} type="button">
+        {p.image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img alt="" className={cn('size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]', !p.inStock && 'opacity-50')} loading="lazy" src={p.image} />
+        )}
+        {on && (
+          <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+            <Check className="size-3" /> У наборі
+          </span>
+        )}
+        <span className="absolute right-2 bottom-2 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-medium text-heading opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+          Детальніше
+        </span>
+      </button>
+      <span className="line-clamp-3 min-h-15 text-sm leading-5 font-medium text-heading">{p.title}</span>
+      <span className="text-sm font-semibold text-heading tabular-nums">{formatUAH(p.price)}</span>
+      <div className="mt-auto">
+        <TileButton full={full} on={on} onToggle={onToggle} product={p} />
+      </div>
+    </li>
+  )
+}
+
+/** In / out of the set; greyed with the reason when it can't go in. */
+function TileButton({ product, on, full, onToggle }: { product: BundleProduct; on: boolean; full: boolean; onToggle: () => void }) {
+  const blocked = !on && (!product.inStock || full)
+  return (
+    <button
+      aria-pressed={on}
+      className={cn(
+        'flex h-10 w-full items-center justify-center gap-1.5 rounded-[var(--radius)] text-sm font-semibold transition-colors',
+        on
+          ? 'bg-primary text-primary-foreground [@media(hover:hover)]:hover:bg-primary-hover'
+          : blocked
+            ? 'cursor-not-allowed bg-muted text-muted-foreground'
+            : 'border border-primary text-primary hover:bg-primary hover:text-primary-foreground',
+      )}
+      disabled={blocked}
+      onClick={onToggle}
+      type="button"
+    >
+      {on ? (
+        <>
+          <Check className="size-4" /> У наборі
+        </>
+      ) : !product.inStock ? (
+        'Немає в наявності'
+      ) : full ? (
+        'Набір заповнено'
+      ) : (
+        <>
+          <Plus className="size-4" /> У набір
+        </>
+      )}
+    </button>
   )
 }

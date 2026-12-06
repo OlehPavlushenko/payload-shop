@@ -267,7 +267,8 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
         const pct = def.tiers.reduce((p, t) => (picked.length >= t.count ? t.percent : p), 0)
         if (!pct) continue
         const sum = picked.reduce((s, i) => s + lines[i].price, 0)
-        const part = allocate(Math.round((sum * pct) / 100), picked.map((i) => lines[i].price))
+        // Whole hryvnias, as the builder shows it (lib/bundles bundleDiscount)
+        const part = allocate(Math.round((sum * pct) / 10000) * 100, picked.map((i) => lines[i].price))
         picked.forEach((i, n) => {
           left[i]--
           claims[i]++

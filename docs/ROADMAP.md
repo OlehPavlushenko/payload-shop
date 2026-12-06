@@ -313,6 +313,11 @@ design and blocks instead), payment history and payouts, gift cards' balances un
   already); slots src/themes/slots.json linked per client by scripts/theme-link.mjs into src/themes/active (predev,
   prebuild, postinstall, smoke); second demo client clients/demo-clay (Теракота, own card + announcement bar, quiz /
   chat / popups off); `pnpm client:preview <client>` builds it on :3200 with its own DB copy; CLIENT in .env.
+- [x] «Збери свій набір» redesign (2026-12-06, after looking at ~14 shops' builders): tier ladder always visible,
+  category tabs, quick look, «+ У набір» / «✓ У наборі» with reasons when blocked, slots box, discount in hryvnias
+  (set discounts are whole hryvnias now, engine + lib/bundles), compact phone bar + sheet, edit banner, «Зібрати ще
+  один», picks kept in sessionStorage. Ideas not done yet: a gift step (packaging, postcard), a bonus at the top
+  tier, a set type to start from.
 - [ ] Next for modules: more features in the registry (reviews, bonuses, gift cards, recovery, analytics), more
   slots when a client needs them (header, product gallery, checkout summary), section variants in the admin.
 - [ ] **Features as Payload plugins** in a pnpm workspace (`packages/*`), each one a folder with its collections,

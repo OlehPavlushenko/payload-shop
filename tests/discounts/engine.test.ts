@@ -147,7 +147,8 @@ describe('Examples П1–П11', () => {
     })
     const p21 = d({ id: '2+1', scope: scope({ categories: [CAT.detox] }), benefit: { type: 'bxgy', buyQty: 2, getQty: 1, getPercent: 100, maxUses: 0 } })
     const lines = [line(P.norm, 1), line(P.chitosan, 1), line(P.macrosorb, 1), line(P.vegNorm, 1)]
-    assert.equal(sum(totals(run(lines, [bundle]))), 153600 - 23040)
+    // −15% of 1 536 ₴ = 230,40 → whole hryvnias: 230 ₴
+    assert.equal(sum(totals(run(lines, [bundle]))), 153600 - 23000)
     const r = run(lines, [bundle, p21])
     assert.equal(sum(totals(r)), 128700)
     assert.deepEqual(r.applied.map((a) => a.id), ['2+1'])
@@ -232,8 +233,8 @@ describe('Rules', () => {
     })
     const vol = d({ id: 'volume', builtin: 'volume', benefit: { type: 'volume', tiers: { 6: [{ quantity: 2, percent: 5 }] } } })
     const r = run([line(P.omega, 3), line(P.collagen, 1)], [bundle, vol])
-    // Set: Omega 619 + Collagen 1329 −10% = 194.80; the other 2 Omega −5% = 61.90
-    assert.equal(r.productDiscount, 19480 + 6190)
+    // Set: Omega 619 + Collagen 1329 −10% = 194.80 → 195 ₴ (whole hryvnias); the other 2 Omega −5% = 61.90
+    assert.equal(r.productDiscount, 19500 + 6190)
   })
 })
 
