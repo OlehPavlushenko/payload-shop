@@ -102,8 +102,9 @@ Read this first; it is the hand-off.
   Головна · Замовлення (Усі, Незавершені) · Товари (Категорії й бренди, Відгуки) · Клієнти (Покупці, Підписники, Повідомлення) ·
   Маркетинг · Контент · Аналітика, Налаштування at the bottom (/admin/settings = components/admin/Settings, also the
   technical tables under «Для розробника»). Home = views.dashboard (components/admin/Dashboard, no collection cards).
-  «Повернення» was renamed «Незавершені» (/admin/recovery). adminLayout.ts still sets groups/labels (used by search
-  and breadcrumbs). Payload folds the menu at ≤1440 px wide — shoot the admin at 1680.
+  «Повернення» was renamed «Незавершені» (/admin/recovery). The menu is ONE list, lib/admin/menu (sections, settings
+  cards, «Для розробника» tables): ShopNav, components/admin/Settings and plugins/adminLayout (Payload groups, order,
+  global names) read it — a new collection / global / view = one line there. Payload folds the menu at ≤1440 px wide — shoot the admin at 1680.
   Orders list = components/admin/OrdersList (tabs, search, ТТН status, bulk confirm/ТТН/paid/labels via
   /api/orders/bulk and /api/orders/labels/pdf); /admin/customers = components/admin/Customers (buyers by phone).
 - Recovery: the checkout autosaves to CheckoutDrafts once a phone/email is valid (useCheckoutDraft →
@@ -189,7 +190,7 @@ Read this first; it is the hand-off.
 - Admin roles (2026-12-04): src/access/roles.ts — admin «Власник», manager «Менеджер», editor «Контент-менеджер»;
   use `can(user, job)` / `allow(job)` / `allowField(job)` for any new collection, global, endpoint or admin view
   (views that read with overrideAccess must check the role themselves and render components/admin/NoAccess).
-  New menu links in ShopNavClient get a `job`. The old adminOnly / isAdmin / checkRole(['admin']) mean «owner only».
+  New menu links in lib/admin/menu get a `job`. The old adminOnly / isAdmin / checkRole(['admin']) mean «owner only».
 - «Обране» in the account (2026-12-05): users.wishlist (json, hidden, closed to direct updates) via GET/PUT /next/wishlist;
   components/Wishlist/WishlistSync (in providers) merges an anonymous list on login, then the account copy wins
   (bh-wishlist-owner marks a synced browser list); every change is PUT (debounced); /logout clears the browser copy.

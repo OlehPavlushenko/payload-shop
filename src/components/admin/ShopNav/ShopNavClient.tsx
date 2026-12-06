@@ -1,4 +1,4 @@
-// The admin menu's links (client part of ./index): each section with an icon and a badge; the open section (the
+// The admin menu's links (client part of ./index; the list itself is lib/admin/menu): each section with an icon and a badge; the open section (the
 // current page is one of its places) shows its sub-links under it, the current one highlighted. «Довідка» and Settings sit at
 // the bottom. The breadcrumbs above every page get the section in front («Налаштування / Акаунти / …», «Товари /
 // Відгуки»), so a manager can go one step back. Uses next/navigation (usePathname), next/link, lucide-react icons
@@ -24,90 +24,29 @@ import { useStepNav } from '@payloadcms/ui'
 import React, { useEffect } from 'react'
 
 import type { Job } from '@/access/roles'
+import { C, MENU, SETTINGS_PAGES, type Counts, type MenuIcon, type MenuSection, type MenuSub } from '@/lib/admin/menu'
 
-type Counts = { fresh: number; waiting: number; reviews: number; chats: number }
-/** also: other places that count as this link (a category's form for «Категорії й бренди»). */
-type Sub = { href: string; label: string; badge?: number; job?: Job; also?: string[] }
-type Section = {
-  href: string
-  label: string
-  icon: LucideIcon
-  badge?: number
-  subs?: Sub[]
-  also?: string[]
-  job?: Job
+type Sub = Omit<MenuSub, 'badge'> & { badge?: number }
+type Section = Omit<MenuSection, 'icon' | 'badge' | 'subs'> & { icon: LucideIcon; badge?: number; subs?: Sub[] }
+
+const ICONS: Record<MenuIcon, LucideIcon> = {
+  house: House,
+  orders: ShoppingBag,
+  products: Tag,
+  customers: Users,
+  marketing: Megaphone,
+  content: FileText,
+  analytics: BarChart3,
 }
 
-const C = '/admin/collections'
-const G = '/admin/globals'
-
-const sections = (c: Counts): Section[] => [
-  { href: '/admin', label: 'Головна', icon: House },
-  {
-    href: `${C}/orders`,
-    label: 'Замовлення',
-    icon: ShoppingBag,
-    job: 'orders',
-    badge: c.fresh,
-    subs: [
-      { href: `${C}/orders`, label: 'Усі замовлення' },
-      { href: '/admin/recovery', label: 'Незавершені', badge: c.waiting },
-    ],
-  },
-  {
-    href: `${C}/products`,
-    label: 'Товари',
-    icon: Tag,
-    badge: c.reviews,
-    subs: [
-      { href: `${C}/products`, label: 'Усі товари' },
-      { href: '/admin/catalog', label: 'Категорії й бренди', also: [`${C}/categories`] },
-      { href: `${C}/reviews`, label: 'Відгуки', badge: c.reviews, job: 'reviews' },
-      { href: `${C}/suppliers`, label: 'Постачальники', job: 'content' },
-    ],
-  },
-  {
-    href: '/admin/customers',
-    label: 'Клієнти',
-    icon: Users,
-    job: 'orders',
-    badge: c.chats,
-    subs: [
-      { href: `${C}/chat-threads`, label: 'Чати', badge: c.chats },
-      { href: '/admin/customers', label: 'Покупці' },
-      { href: `${C}/subscribers`, label: 'Підписники' },
-      { href: `${C}/form-submissions`, label: 'Повідомлення з сайту' },
-      { href: `${C}/bonus-entries`, label: 'Бонуси' },
-    ],
-  },
-  {
-    href: `${C}/discounts`,
-    label: 'Маркетинг',
-    icon: Megaphone,
-    subs: [
-      { href: `${C}/discounts`, label: 'Знижки й промокоди', job: 'content' },
-      { href: `${C}/gift-cards`, label: 'Подарункові сертифікати', job: 'orders' },
-      { href: `${G}/promo`, label: 'Попапи, колесо, пошук', job: 'content' },
-      { href: `${G}/quiz`, label: 'Підбір за 30 секунд', job: 'content' },
-      { href: `${G}/bundles`, label: 'Набори-конструктори', job: 'content' },
-    ],
-  },
-  {
-    href: `${C}/pages`,
-    label: 'Контент',
-    icon: FileText,
-    job: 'content',
-    subs: [
-      { href: `${C}/pages`, label: 'Сторінки' },
-      { href: `${C}/posts`, label: 'Блог' },
-      { href: `${C}/shared-content`, label: 'Спільні блоки' },
-      { href: `${C}/media`, label: 'Медіа' },
-      { href: `${G}/header`, label: 'Шапка й меню' },
-      { href: `${G}/footer`, label: 'Підвал' },
-    ],
-  },
-  { href: '/admin/analytics', label: 'Аналітика', icon: BarChart3, job: 'analytics' },
-]
+// The menu (lib/admin/menu) with this moment's counts and the icons
+const sections = (c: Counts): Section[] =>
+  MENU.map((s) => ({
+    ...s,
+    icon: ICONS[s.icon],
+    badge: s.badge ? c[s.badge] : undefined,
+    subs: s.subs?.map((x) => ({ ...x, badge: x.badge ? c[x.badge] : undefined })),
+  }))
 
 // The sections and sub-links this user's jobs cover
 function forJobs(list: Section[], jobs: Job[]): Section[] {
@@ -121,27 +60,7 @@ function forJobs(list: Section[], jobs: Job[]): Section[] {
   })
 }
 
-// Settings: its page and every place it links to (the technical tables included)
-const SETTINGS = [
-  '/admin/settings',
-  `${G}/checkout-settings`,
-  `${G}/catalog-filters`,
-  `${G}/store-access`,
-  `${C}/users`,
-  `${C}/redirects`,
-  `${C}/forms`,
-  `${C}/checkout-drafts`,
-  `${C}/exports`,
-  `${C}/imports`,
-  `${C}/product-stats`,
-  `${C}/carts`,
-  `${C}/transactions`,
-  `${C}/addresses`,
-  `${C}/variants`,
-  `${C}/variantTypes`,
-  `${C}/variantOptions`,
-  '/admin/account',
-]
+const SETTINGS = SETTINGS_PAGES
 
 const under = (path: string, href: string) =>
   href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`)

@@ -3,76 +3,18 @@
 // my profile — the marketplace feed addresses (./FeedLinks) and, folded below, «Для розробника»: the plugin's and the shop's technical tables (carts,
 // transactions, addresses, variant tables, checkout drafts, product stats, CSV imports and exports). Server
 // component in DefaultTemplate (the admin's frame); styles in ./index.scss. Each card shows only to the roles that may
-// change it (access/roles); «Для розробника» is the owner's.
+// change it (access/roles); «Для розробника» is the owner's. The cards and tables are listed in lib/admin/menu.
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 
-import { can, type Job } from '@/access/roles'
+import { can } from '@/access/roles'
+import { SETTINGS_CARDS, SETTINGS_TECH } from '@/lib/admin/menu'
 import { siteUrl } from '@/lib/seo'
 
 import { FeedLinks } from './FeedLinks'
 
 import './index.scss'
-
-const C = '/admin/collections'
-
-const MAIN: { href: string; title: string; text: string; job?: Job }[] = [
-  {
-    href: '/admin/globals/checkout-settings',
-    title: 'Оформлення й доставка',
-    text: 'Перевізники, способи оплати, безкоштовна доставка, сповіщення в Telegram, фіскальні чеки, реквізити.',
-    job: 'owner',
-  },
-  {
-    href: '/admin/globals/catalog-filters',
-    title: 'Фільтри каталогу',
-    text: 'Які фільтри бачать покупці, в якому порядку і як: чекбокси, плитки, перемикачі, швидкі чіпи над товарами.',
-    job: 'content',
-  },
-  {
-    href: '/admin/globals/store-access',
-    title: 'Доступ до магазину',
-    text: 'Закрити магазин до запуску: сторінка «Скоро відкриття», пароль для перегляду, зворотний відлік.',
-    job: 'owner',
-  },
-  {
-    href: `${C}/users`,
-    title: 'Акаунти й ролі',
-    text: 'Хто працює в адмінці (власник, менеджер, контент-менеджер) і покупці з особистим кабінетом.',
-    job: 'owner',
-  },
-  {
-    href: `${C}/redirects`,
-    title: 'Переадресації',
-    text: 'Старі адреси сторінок → нові, щоб не губити відвідувачів і позиції в Google.',
-    job: 'content',
-  },
-  {
-    href: `${C}/forms`,
-    title: 'Форми сайту',
-    text: '«Напишіть нам» та інші форми: поля, лист після відправки.',
-    job: 'content',
-  },
-  {
-    href: '/admin/account',
-    title: 'Мій профіль',
-    text: 'Ваше ім’я, пошта, пароль, мова й тема адмінки.',
-  },
-]
-
-const TECH = [
-  { href: `${C}/checkout-drafts`, title: 'Чернетки оформлень' },
-  { href: `${C}/product-stats`, title: 'Статистика товарів (по днях)' },
-  { href: `${C}/carts`, title: 'Кошики' },
-  { href: `${C}/transactions`, title: 'Транзакції' },
-  { href: `${C}/addresses`, title: 'Адреси' },
-  { href: `${C}/variants`, title: 'Варіанти товарів' },
-  { href: `${C}/variantTypes`, title: 'Типи варіантів' },
-  { href: `${C}/variantOptions`, title: 'Значення варіантів' },
-  { href: `${C}/imports`, title: 'Імпорти (CSV)' },
-  { href: `${C}/exports`, title: 'Експорти (CSV)' },
-]
 
 const FEEDS = [
   { file: 'google.xml', title: 'Google Merchant Center', text: 'Google Покупки й реклама товарів. Merchant Center → Товари → Джерела даних → Додати за посиланням.' },
@@ -84,7 +26,7 @@ const FEEDS = [
 
 export async function Settings({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
-  const cards = MAIN.filter((c) => !c.job || can(req.user, c.job))
+  const cards = SETTINGS_CARDS.filter((c) => !c.job || can(req.user, c.job))
   return (
     <DefaultTemplate
       i18n={req.i18n}
@@ -115,7 +57,7 @@ export async function Settings({ initPageResult, params, searchParams }: AdminVi
               Службові таблиці магазину. Звичайно їх не відкривають — дані тут заповнюються самі.
             </p>
             <div className="shop-settings__links">
-              {TECH.map((t) => (
+              {SETTINGS_TECH.map((t) => (
                 <a href={t.href} key={t.href}>
                   {t.title}
                 </a>
