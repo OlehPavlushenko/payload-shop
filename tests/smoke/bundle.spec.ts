@@ -1,4 +1,4 @@
-// Smoke 7 — «Збери свій набір» as a gift (desktop and phone): the /bundle hub → the detox builder, three products, «Зробити
+// Smoke 7 — «Збери свій набір» as a gift (desktop and phone): the /bundle hub → the detox builder, three products (phone: the ready set «Легкий старт»), «Зробити
 // подарунком» → «Подарункова коробка» and a card text → «Додати набір у кошик»; the cart shows the set with
 // «Подарунок» with the card and the box as the set card's last row; checkout with cash on delivery → the
 // thank-you page lists the box and the order's gift note with the card text (contact.giftNote, made on the server).
@@ -15,8 +15,12 @@ test('a bundle set as a gift → packaging and card in the order', async ({ page
   await page.getByRole('link', { name: /детокс-набір/ }).click()
   await page.waitForURL(/\/bundle\/detox$/)
   const main = page.getByRole('main')
-  const adds = main.getByRole('list').getByRole('button', { name: 'У набір', exact: true })
-  for (let i = 0; i < 3; i++) await adds.first().click()
+  // Desktop: three products one by one; phone: the ready set «Легкий старт» (3 products) in one tap
+  if (isPhone(page)) await main.getByRole('button', { name: /Легкий старт/ }).click()
+  else {
+    const adds = main.getByRole('list').getByRole('button', { name: 'У набір', exact: true })
+    for (let i = 0; i < 3; i++) await adds.first().click()
+  }
   await expect(main.getByRole('button', { name: 'У наборі', exact: true })).toHaveCount(3)
 
   // The set panel: beside the products on desktops, a sheet from the phone bar

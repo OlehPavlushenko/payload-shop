@@ -6184,6 +6184,20 @@ export interface Bundle {
               id?: string | null;
             }[]
           | null;
+        /**
+         * Товар без варіантів, який покупець отримує за 1 ₴, коли набір дійшов до останньої сходинки (напр. «зберіть 5 — шейкер у подарунок»). Списується зі складу як звичайний подарунок.
+         */
+        topGift?: (number | Product)[] | null;
+        /**
+         * Підказки «почати з готового» над товарами: покупець бере такий набір одним натиском і може змінити. До 3.
+         */
+        presets?:
+          | {
+              title: string;
+              products?: (number | Product)[] | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -6702,6 +6716,14 @@ export interface BundlesSelect<T extends boolean = true> {
           | {
               count?: T;
               percent?: T;
+              id?: T;
+            };
+        topGift?: T;
+        presets?:
+          | T
+          | {
+              title?: T;
+              products?: T;
               id?: T;
             };
         id?: T;

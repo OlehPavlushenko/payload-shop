@@ -44,7 +44,20 @@ export type Benefit =
   | { type: 'gift'; product: number; variant: number | null; price: number; title: string; options: string; available: boolean }
   | { type: 'freeShipping' }
   | { type: 'volume'; tiers: Record<number, Tier[]> }
-  | { type: 'bundle'; defs: { slug: string; title: string; tiers: BundleTier[]; productIds: number[]; max: number; repeat?: number }[]; claims: BundleClaim[] }
+  | {
+      type: 'bundle'
+      defs: {
+        slug: string
+        title: string
+        tiers: BundleTier[]
+        productIds: number[]
+        max: number
+        repeat?: number
+        /** A gift line (1 ₴) for each set that reaches the last tier; `available` = in stock. */
+        gift?: { product: number; price: number; title: string; available: boolean }
+      }[]
+      claims: BundleClaim[]
+    }
 
 export type EngineDiscount = {
   id: string
@@ -362,6 +375,28 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
     gifts.push({ index: lines.length + gifts.length, product: b.product, variant: b.variant, price: b.price, quantity: 1, gift: true, title: b.title, options: b.options, discounts: amount ? [disc] : [], total: b.price - amount })
     totals.set(d.id, (totals.get(d.id) ?? 0) + amount)
   }
+  // «Збери свій набір»: a set at its builder's last tier brings the builder's gift (one per such set)
+  const bundle = set.find((d) => d.benefit.type === 'bundle' && totals.has(d.id))
+  if (bundle && bundle.benefit.type === 'bundle')
+    for (const s of sets) {
+      const def = bundle.benefit.defs.find((x) => x.slug === s.slug)
+      const top = def?.tiers[def.tiers.length - 1]
+      if (!def?.gift?.available || !top || s.percent < top.percent) continue
+      const amount = Math.max(0, def.gift.price - GIFT_PRICE)
+      gifts.push({
+        index: lines.length + gifts.length,
+        product: def.gift.product,
+        variant: null,
+        price: def.gift.price,
+        quantity: 1,
+        gift: true,
+        title: def.gift.title,
+        options: '',
+        discounts: amount ? [entry(bundle, 'product', amount)] : [],
+        total: def.gift.price - amount,
+      })
+      totals.set(bundle.id, (totals.get(bundle.id) ?? 0) + amount)
+    }
 
   // Order discounts on what is left of the lines (gift lines aside)
   const left = () => lines.map((l, i) => l.price * l.quantity - perLine[i].reduce((s, x) => s + x.amount, 0))

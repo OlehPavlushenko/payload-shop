@@ -21,6 +21,7 @@ import type { Media, Order, Product, Variant } from '@/payload-types'
 import { sourceOf, type Channel } from '@/lib/attribution'
 import type { LineDiscount } from '@/lib/discounts/engine'
 import { priceCartOnServer } from '@/lib/discounts/server'
+import { bundleDefs } from '@/lib/bundles.server'
 import { cartLinesIn, giftInfo } from './lines'
 
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
@@ -258,13 +259,16 @@ async function placeOrderNow(
     gift = { id: g.card.id, code: g.card.code, use: Math.min(g.card.balance ?? 0, afterBonus) }
   }
   const total = afterBonus - (gift?.use ?? 0)
-  // «Зробити подарунком» sets: the set, its packaging (a line of this order) and the card, for the manager
-  const giftNote = r.sets
-    .map((set) => {
-      const g = priced.claims[set.claim]?.gift
+  // «Зробити подарунком» sets: the set, its packaging (a line of this order) and the card, for the manager — also
+  // a set that fell short of its discount (still a gift); its name from the builder
+  const builders = priced.claims.some((c) => c.gift) ? await bundleDefs(payload) : []
+  const giftNote = priced.claims
+    .map((c, k) => {
+      const g = c.gift
       if (!g) return ''
+      const title = r.sets.find((s) => s.claim === k)?.title ?? builders.find((b) => b.slug === c.slug)?.title ?? 'Набір'
       const wrapLine = g.wrap ? lines.find((l) => l.product === g.wrap && !l.gift) : undefined
-      return [`🎁 ${set.title}`, wrapLine ? `пакування: ${wrapLine.title}` : 'без пакування', g.card ? `листівка: «${g.card}»` : 'без листівки'].join('\n')
+      return [`🎁 ${title}`, wrapLine ? `пакування: ${wrapLine.title}` : 'без пакування', g.card ? `листівка: «${g.card}»` : 'без листівки'].join('\n')
     })
     .filter(Boolean)
     .join('\n\n')

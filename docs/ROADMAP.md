@@ -332,6 +332,12 @@ design and blocks instead), payment history and payouts, gift cards' balances un
   variant in the tile; different variants = different items). Claim { products, variants? } paired (lib/bundles
   claimItems / lineFits, shared by the cart and the engine); tiles: toggle, or a − N + stepper + variant select;
   the cart's set card merges the same line into «2 шт.». Demo: Схуднення = repeat 2 + variants (the shaker).
+- [x] Ready sets and a full-set gift (2026-12-06): per builder «Готові набори» (up to 3, «Почати з готового» cards
+  above the products, one tap fills the set) and «Подарунок за повний набір» (a product at 1 ₴ with each set at
+  the last tier: engine gift line, stock and receipt as any gift; badge on the last tier, a line under the ladder,
+  «+ подарунок» in the hint). A set below its first tier keeps its gift mark in the cart and its «Подарунок» note in
+  the order. Demo: presets for all four builders, gifts for Детокс / Краса / Еко-дім.
+- [ ] Bundles later: print the card text on the packing list; a builder's own photo for the /bundle card.
 - [ ] Next for modules: more features in the registry (reviews, bonuses, gift cards, recovery, analytics), more
   slots when a client needs them (header, product gallery, checkout summary), section variants in the admin.
 - [ ] **Features as Payload plugins** in a pnpm workspace (`packages/*`), each one a folder with its collections,

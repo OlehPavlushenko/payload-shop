@@ -4,7 +4,8 @@
 // description, for the quick view) and the category tabs (the shop's categories with 2+ of them), handed to the client
 // builder (components/bundles/BundleBuilder; ?edit=<n> opens a set from the cart for editing); «← Усі набори» leads to /bundle,
 // tabs switch to the other builders (their «Коротка назва»), with the «Зробити
-// подарунком» offer (bundleGift: packaging products and the card) when it is on. A compact header band of its own (no PageHeaderBand: the panel must start on the first screen). A
+// подарунком» offer (bundleGift: packaging products and the card) when it is on, the builder's «Готові набори» (bundlePresets,
+// products on sale only) and its gift for a full set (def.gift, dropped when out of stock). A compact header band of its own (no PageHeaderBand: the panel must start on the first screen). A
 // missing or switched-off builder is a 404. Payload Local API.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
@@ -17,7 +18,7 @@ import Link from 'next/link'
 
 import { Accent } from '@/components/Accent'
 import { BundleBuilder, type BundleProduct, type BundleTab, type BundleVariant } from '@/components/bundles/BundleBuilder'
-import { bundleDefs, bundleGift } from '@/lib/bundles.server'
+import { bundleDefs, bundleGift, bundlePresets } from '@/lib/bundles.server'
 import type { Media } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -116,7 +117,21 @@ async function load(slug: string) {
   const tabs: BundleTab[] = cats
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
     .map((c) => ({ id: c.id, title: c.title, count: counts.get(c.id) ?? 0 }))
-  return { def, text, chips, products, tabs: tabs.length >= 2 ? tabs.slice(0, 8) : [], gift: await bundleGift(payload) }
+  // «Готові набори»: only the builder's products that are on sale now, enough for the first discount
+  const offered = new Set(products.filter((p) => p.inStock).map((p) => p.id))
+  const presets = (await bundlePresets(payload, slug))
+    .map((p) => ({ title: p.title, products: p.products.filter((id) => offered.has(id)).slice(0, def.max) }))
+    .filter((p) => p.products.length >= Math.max(2, def.tiers[0].count))
+  return {
+    // A gift out of stock is not offered (the cart wouldn't add it either)
+    def: def.gift && !def.gift.available ? { ...def, gift: undefined } : def,
+    text,
+    chips,
+    products,
+    tabs: tabs.length >= 2 ? tabs.slice(0, 8) : [],
+    gift: await bundleGift(payload),
+    presets,
+  }
 }
 
 export default async function BundlePage({ params, searchParams }: Args) {
@@ -167,7 +182,7 @@ export default async function BundlePage({ params, searchParams }: Args) {
       </div>
       <div className="sec pt-6! md:pt-8!">
         <div className="container">
-          <BundleBuilder def={data.def} edit={edit} gift={data.gift} key={edit ?? 'new'} products={data.products} tabs={data.tabs} />
+          <BundleBuilder def={data.def} edit={edit} gift={data.gift} key={edit ?? 'new'} presets={data.presets} products={data.products} tabs={data.tabs} />
         </div>
       </div>
     </>

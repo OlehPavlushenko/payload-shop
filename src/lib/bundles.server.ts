@@ -1,6 +1,7 @@
 // The bundle builders for pricing (server): the «Набори-конструктори» global turned into BundleDef[] (lib/bundles) —
 // the allowed products resolved from the list and the category (published; with variants only when the builder takes
-// them), the tiers cleaned, how many units of one product («repeat»).
+// them), the tiers cleaned, how many units of one product («repeat»), the gift for a full set (topGift: price, stock).
+// bundlePresets(): a builder's «Готові набори» for its page.
 // Used by placeOrder and GET /next/bundles; bundleGift() = the «Зробити подарунком» offer for the builder pages. Payload Local API.
 import type { Payload } from 'payload'
 
@@ -16,6 +17,7 @@ type Builder = {
   tiers?: { count?: number | null; percent?: number | null }[] | null
   repeat?: number | null
   variants?: boolean | null
+  topGift?: (number | { id: number })[] | null
 }
 
 const idOf = (v: number | { id: number } | null | undefined) => (v && typeof v === 'object' ? v.id : (v ?? null))
@@ -40,6 +42,30 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
     })
     const tiers = cleanTiers(b.tiers)
     if (!tiers.length) continue
+    // The gift for a full set: a published product without variants, with a price; out of stock = not given
+    const giftId = (b.topGift ?? []).map(idOf).find((x): x is number => !!x)
+    const gp = giftId
+      ? ((await payload.findByID({ collection: 'products', id: giftId, depth: 1, overrideAccess: true }).catch(() => null)) as {
+          id: number
+          title: string
+          _status?: string | null
+          enableVariants?: boolean | null
+          priceInUAH?: number | null
+          inventory?: number | null
+          gallery?: { image?: unknown }[] | null
+        } | null)
+      : null
+    const gimg = gp?.gallery?.[0]?.image
+    const gift =
+      gp && gp._status === 'published' && !gp.enableVariants && gp.priceInUAH
+        ? {
+            product: gp.id,
+            price: gp.priceInUAH,
+            title: gp.title,
+            image: gimg && typeof gimg === 'object' ? ((gimg as { url?: string | null }).url ?? null) : null,
+            available: (gp.inventory ?? 0) > 0,
+          }
+        : undefined
     out.push({
       slug: b.slug!,
       title: b.title!,
@@ -48,6 +74,7 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
       max: Math.max(2, Math.min(8, b.slots ?? 5)),
       repeat: Math.max(1, Math.min(5, b.repeat ?? 1)),
       variants: !!b.variants,
+      ...(gift ? { gift } : {}),
     })
   }
   return out
@@ -92,4 +119,17 @@ export async function bundleGift(payload: Payload): Promise<GiftOffer | null> {
   const card = g.gift.card !== false
   if (!card && !wraps.length) return null
   return { card, wraps }
+}
+
+export type BundlePreset = { title: string; products: number[] }
+
+/** A builder's «Готові набори» (title + products, as saved; the page keeps only the products it offers). */
+export async function bundlePresets(payload: Payload, slug: string): Promise<BundlePreset[]> {
+  const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
+    builders?: { slug?: string | null; presets?: { title?: string | null; products?: (number | { id: number })[] | null }[] | null }[] | null
+  }
+  const b = (g.builders ?? []).find((x) => x.slug === slug)
+  return (b?.presets ?? [])
+    .map((p) => ({ title: p.title ?? '', products: (p.products ?? []).map(idOf).filter((x): x is number => !!x) }))
+    .filter((p) => p.title && p.products.length)
 }

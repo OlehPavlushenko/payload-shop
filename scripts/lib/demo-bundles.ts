@@ -2,7 +2,8 @@
 // section), an eco home set (the «Для дому» section, up to 6 products) and a slimming programme (a product list:
 // protein shakes, fibre, superfoods, the shaker in a colour — up to 2 of one product, variants on; no ready-made boxes). Builders are matched by slug: the admin's other builders
 // and their edits to these stay; a missing one is added; an empty «Коротка назва» gets the demo one; the header gets «Збери
-// набір» → /bundle after «Набори та програми». Uses the Payload Local API.
+// набір» → /bundle after «Набори та програми». Each demo builder also gets «Готові набори» and (detox, beauty, eco
+// home) a «Подарунок за повний набір» when both are still empty. Uses the Payload Local API.
 import type { Payload } from 'payload'
 
 type Seed = { slug: string; title: string; short: string; text: string; category?: string; products?: string[]; slots: number; tiers: [number, number][]; repeat?: number; variants?: boolean }
@@ -65,6 +66,40 @@ const SEEDS: Seed[] = [
 
 type Builder = { id?: string; slug?: string | null; [k: string]: unknown }
 
+/** Ready sets (title → product titles) and the full-set gift per demo builder. */
+const EXTRAS: Record<string, { gift?: string; presets: [string, string[]][] }> = {
+  detox: {
+    gift: 'Пророщені зерна в стіках',
+    presets: [
+      ['Легкий старт', ['Norm, очищення кишківника', 'Macrosorb, сорбент', 'Sanclean, підтримка нирок']],
+      ['Зелена енергія', ['Green Formula, суперфуд з водоростями', 'Vegetable Norm, овочевий суперфуд', 'Immune Formula', 'Chitosan+']],
+      ['Глибоке очищення', ['Norm, очищення кишківника', 'Macrosorb, сорбент', 'Germicid, для мікрофлори кишківника', 'Антипаразитарний фітокомплекс', 'Chitosan+']],
+    ],
+  },
+  beauty: {
+    gift: 'Рідке еко-мило з оливою й ланоліном',
+    presets: [
+      ['Ранок і вечір', ['Денний крем Algae Mix', 'Нічний крем Algae Mix', 'Очищувальний фіто-мус']],
+      ['Душ-SPA', ['Гель для душу Mood Pleasure, ваніль і рожевий перець', 'Гель для душу Mood Creative, базилік і полуниця', 'Медово-цукровий скраб для тіла', 'Цитрусовий соляний скраб для тіла']],
+      ['Anti-age догляд', ['Денний крем Age Control', 'Нічний крем Age Control', 'Денний крем Plant Peptides', 'Нічний крем Plant Peptides', 'Очищувальний фіто-мус']],
+    ],
+  },
+  'eco-home': {
+    gift: 'Еко-засіб для миття овочів і фруктів',
+    presets: [
+      ['Кухня', ['Еко-засіб для посуду', 'Еко-знежирювач і засіб від нагару', 'Еко-засіб для посудомийної машини', 'Універсальний еко-засіб Total Clean']],
+      ['Прання', ['Еко-порошок для білого й кольорового', 'Еко-порошок для дитячого одягу, білого й кольорового', 'Еко-плямовивідник спрей для старих плям', 'Рідке еко-мило з оливою й ланоліном']],
+      ['Весь дім', ['Універсальний еко-засіб Total Clean', 'Еко-засіб для ванної з розпилювачем', 'Еко-засіб від цвілі та грибка', 'Еко-засіб для посуду', 'Еко-порошок для білого й кольорового', 'Рідке еко-мило з оливою й ланоліном']],
+    ],
+  },
+  slim: {
+    presets: [
+      ['Протеїновий старт', ['Mix Protein Slim, протеїновий коктейль', 'Шейкер Biotech Wave', 'Chitosan+']],
+      ['Клітковина й суперфуди', ['Norm, очищення кишківника', 'Green Formula, суперфуд з водоростями', 'Vegetable Norm, овочевий суперфуд', 'Пророщені зерна в стіках']],
+    ],
+  },
+}
+
 export async function seedBundles(payload: Payload, context: Record<string, unknown>): Promise<string> {
   const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as { builders?: Builder[] | null }
   const builders: Builder[] = [...(g.builders ?? [])]
@@ -125,6 +160,22 @@ export async function seedBundles(payload: Payload, context: Record<string, unkn
       variants: !!s.variants,
     })
     added.push(s.slug)
+  }
+  // Ready sets and the full-set gift (only while the builder has neither)
+  const idOf = async (title: string) =>
+    (await payload.find({ collection: 'products', where: { title: { equals: title } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]?.id
+  for (const b of builders) {
+    const x = b.slug ? EXTRAS[b.slug] : undefined
+    if (!x || (b.presets as unknown[] | null)?.length || (b.topGift as unknown[] | null)?.length) continue
+    const presets = []
+    for (const [title, names] of x.presets) {
+      const ids = (await Promise.all(names.map(idOf))).filter((id): id is number => !!id)
+      if (ids.length >= 2) presets.push({ title, products: ids })
+    }
+    b.presets = presets
+    const gift = x.gift ? await idOf(x.gift) : undefined
+    if (gift) b.topGift = [gift]
+    named++
   }
   if (added.length || named) await payload.updateGlobal({ slug: 'bundles', data: { builders } as never, overrideAccess: true, context })
 

@@ -215,7 +215,8 @@ Read this first; it is the hand-off.
   Cart/CartSets takeWraps); placeOrder writes contact.giftNote. /bundle = hub of all builders (app/(app)/bundle/page.tsx);
   builder pages switch between builders by their «Коротка назва» (short). Builders: repeat (units of one product)
   and variants (products with variants): a claim pairs products[i] with variants[i]; lib/bundles claimItems + lineFits
-  are the one rule for the cart and the engine.
+  are the one rule for the cart and the engine. Per builder: presets («Готові набори», bundlePresets) and topGift
+  (def.gift → the engine adds a 1 ₴ gift line per set at the last tier, discounts/engine evaluate()).
 - Smoke tests (2026-12-04): `pnpm test:smoke` (Playwright, tests/smoke, system Chrome; ~2.5 min) before every update —
   home, catalogue + filter, search, product, cart drawer, checkout with cash on delivery (desktop 1440 + phone 390),
   admin confirms the order, 404/sitemap/robots/blog. tests/smoke/server.mjs copies payload-shop.db to data/smoke

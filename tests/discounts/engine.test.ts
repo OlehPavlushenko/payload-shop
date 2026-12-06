@@ -331,6 +331,27 @@ describe('bundle sets: the same product twice, variants', () => {
     const missing = run(lines, [set(1, [25, 25, 6], [101, 103, null])])
     assert.equal(missing.productDiscount, 0)
   })
+  it('a set at the last tier brings the builder gift at 1 ₴, one per set; below it, none', () => {
+    const withGift = (products: number[], available = true) =>
+      d({
+        id: 'bundle',
+        builtin: 'bundle',
+        benefit: {
+          type: 'bundle',
+          defs: [{ slug: 's', title: 'Набір', tiers: [{ count: 2, percent: 5 }, { count: 3, percent: 10 }], productIds: [6, 5, 3], max: 4, gift: { product: 25, price: 28900, title: 'Шейкер', available } }],
+          claims: [{ slug: 's', products }],
+        },
+      })
+    const full = run([line(P.omega, 1), line(P.collagen, 1), line(P.antiAge, 1)], [withGift([6, 5, 3])])
+    const g = full.lines.filter((l) => l.gift)
+    assert.equal(g.length, 1)
+    assert.equal(g[0].product, 25)
+    assert.equal(g[0].total, 100)
+    const two = run([line(P.omega, 1), line(P.collagen, 1)], [withGift([6, 5])])
+    assert.equal(two.lines.filter((l) => l.gift).length, 0)
+    const sold = run([line(P.omega, 1), line(P.collagen, 1), line(P.antiAge, 1)], [withGift([6, 5, 3], false)])
+    assert.equal(sold.lines.filter((l) => l.gift).length, 0)
+  })
   it('cleanClaims keeps products and variants paired', () => {
     const [c] = cleanClaims([{ slug: 's', products: [25, 'x', 6], variants: [101, 7, null] }])
     assert.deepEqual(c, { slug: 's', products: [25, 6], variants: [101, null] })

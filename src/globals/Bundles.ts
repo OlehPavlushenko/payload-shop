@@ -97,6 +97,34 @@ export const Bundles: GlobalConfig = {
             },
           ],
         },
+        {
+          // hasMany (max 1): kept in bundles_rels, no new column on the builders' table
+          name: 'topGift',
+          type: 'relationship',
+          label: 'Подарунок за повний набір',
+          relationTo: 'products',
+          hasMany: true,
+          maxRows: 1,
+          admin: {
+            description:
+              'Товар без варіантів, який покупець отримує за 1 ₴, коли набір дійшов до останньої сходинки (напр. «зберіть 5 — шейкер у подарунок»). Списується зі складу як звичайний подарунок.',
+          },
+        },
+        {
+          name: 'presets',
+          type: 'array',
+          label: 'Готові набори',
+          labels: { singular: 'готовий набір', plural: 'Готові набори' },
+          maxRows: 3,
+          admin: {
+            description: 'Підказки «почати з готового» над товарами: покупець бере такий набір одним натиском і може змінити. До 3.',
+            initCollapsed: true,
+          },
+          fields: [
+            { name: 'title', type: 'text', label: 'Назва', required: true, maxLength: 40, admin: { placeholder: 'Напр. «Ранковий догляд»' } },
+            { name: 'products', type: 'relationship', label: 'Товари', relationTo: 'products', hasMany: true, maxRows: 8 },
+          ],
+        },
       ],
     },
     {

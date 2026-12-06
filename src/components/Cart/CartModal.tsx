@@ -62,6 +62,8 @@ import { useCartDrawer } from './useCartDrawer'
 export function CartModal() {
   const { isOpen, setIsOpen, onCheckout, items, lines, productIDs, totalQuantity, bundleGroups, bundlePartial, p, total, allSavings, rows } =
     useCartDrawer()
+  // Recommendations leave out what is in the cart and what the cart already gives as a gift
+  const recIDs = p?.gifts.length ? [...productIDs, ...p.gifts.map((g) => g.product)] : productIDs
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
@@ -80,7 +82,7 @@ export function CartModal() {
         className="top-2 right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5"
       >
         {/* Beside the drawer on desktop; inside the dialog so it keeps clicks and focus */}
-        <CartRecommend inCartIDs={productIDs} open={isOpen} />
+        <CartRecommend inCartIDs={recIDs} open={isOpen} />
         {/* The drawer's own panel (the content box is transparent so the side panel can stand outside it) */}
         <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-background shadow-lg">
           <SheetHeader className="gap-3 px-5 pt-5 pb-4">
@@ -120,7 +122,7 @@ export function CartModal() {
                 <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
               </ul>
             )}
-            <CartUpsell inCartIDs={productIDs} open={isOpen} />
+            <CartUpsell inCartIDs={recIDs} open={isOpen} />
           </div>
 
           {items.length > 0 && (
@@ -231,7 +233,8 @@ export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
             {gift.title}
           </p>
         )}
-        {gift.options && <p className="mt-0.5 text-xs text-muted-foreground">{gift.options}</p>}
+        {/* The variant, else a plain «у подарунок» (no empty strip under a short title) */}
+        <p className="mt-0.5 text-xs text-muted-foreground">{gift.options || 'у подарунок'}</p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
           {/* Why not 0 ₴: a fiscal register doesn't take a 0 ₴ line */}
           <span className="text-xs leading-tight text-muted-foreground">

@@ -12,7 +12,17 @@
 export type BundleTier = { count: number; percent: number }
 /** repeat: how many units of one product (one variant) a set may hold (1 = only different ones); variants: products
  *  with variants are allowed (the buyer picks one; different variants are different items). */
-export type BundleDef = { slug: string; title: string; tiers: BundleTier[]; productIds: number[]; max: number; repeat?: number; variants?: boolean }
+export type BundleDef = {
+  slug: string
+  title: string
+  tiers: BundleTier[]
+  productIds: number[]
+  max: number
+  repeat?: number
+  variants?: boolean
+  /** «Подарунок за повний набір»: given at 1 ₴ with each set at the last tier (the engine adds the line). */
+  gift?: { product: number; price: number; title: string; image: string | null; available: boolean }
+}
 /** A set the buyer made a gift of: the chosen packaging (a product of the shop, sold as a cart line) and the card text. */
 export type BundleGift = { wrap?: number | null; card?: string }
 /** products[i] with variants[i] (null / missing = no variant) is one unit of the set; a product may repeat. */
@@ -32,7 +42,7 @@ export type BundleGroup = {
   gift?: BundleGift
 }
 /** A set the buyer started but that is below the first tier now (a product left the cart): «ще N — і −X%». */
-export type PartialSet = { slug: string; title: string; claim: number; count: number; need: number; percent: number }
+export type PartialSet = { slug: string; title: string; claim: number; count: number; need: number; percent: number; gift?: boolean }
 
 export const cleanTiers = (tiers?: { count?: number | null; percent?: number | null }[] | null): BundleTier[] =>
   (tiers ?? [])
@@ -96,7 +106,7 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
     const percent = bundlePercent(def.tiers, picked.length)
     if (!percent) {
       const next = nextTier(def.tiers, picked.length)
-      if (picked.length && next) partial.push({ slug: def.slug, title: def.title, claim: k, count: picked.length, need: next.count - picked.length, percent: next.percent })
+      if (picked.length && next) partial.push({ slug: def.slug, title: def.title, claim: k, count: picked.length, need: next.count - picked.length, percent: next.percent, ...(c.gift ? { gift: true } : {}) })
       continue
     }
     let sum = 0

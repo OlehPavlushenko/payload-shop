@@ -15,6 +15,10 @@
 // «Зробити подарунком» (when the «Набори-конструктори» global offers it): a row in the panel opens GiftDialog —
 // packaging (a product of the shop, added to the cart as its own line, its price in «Разом») and the card text; both
 // go into the claim (claim.gift), so the cart shows them and the order carries them to the manager.
+// «Почати з готового»: the builder's ready sets as cards above the products (title, photos, «N товарів · −X%»); a tap
+// puts that set in the panel (variant products: the first variant in stock), the buyer can change it after.
+// A gift for a full set (def.gift): a gift mark on the last tier, a line under the ladder and the hint name it; the
+// cart adds it at 1 ₴ (lib/discounts/engine).
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
@@ -53,6 +57,7 @@ export type BundleVariant = { id: number; label: string; price: number; inStock:
 /** A unit in the set as shown: the product, its variant, the price and the name with the variant. */
 type Unit = BundleItem & { p: BundleProduct; v: BundleVariant | null; price: number; title: string; image: string | null }
 export type BundleTab = { id: number; title: string; count: number }
+export type BundlePresetView = { title: string; products: number[] }
 
 const DRAFT = (slug: string) => `bh-bundle-draft-${slug}`
 const GIFT_DRAFT = (slug: string) => `bh-bundle-gift-${slug}`
@@ -76,12 +81,14 @@ export function BundleBuilder({
   edit,
   tabs = [],
   gift: offer = null,
+  presets = [],
 }: {
   def: BundleDef
   products: BundleProduct[]
   edit?: number | null
   tabs?: BundleTab[]
   gift?: GiftOffer | null
+  presets?: BundlePresetView[]
 }) {
   // The set's units in the order they were added (a product may repeat, a variant product carries its variant)
   const [picked, setPicked] = useState<BundleItem[]>([])
@@ -167,9 +174,11 @@ export function BundleBuilder({
   const next = nextTier(def.tiers, count)
   const sum = chosen.reduce((s, p) => s + p.price, 0)
   const discount = bundleDiscount(sum, percent)
-  const total = sum - discount + (wrap?.price ?? 0)
   const first = def.tiers[0]
   const top = def.tiers[def.tiers.length - 1]
+  // The full-set gift costs 1 ₴ in the cart (a 0 ₴ line can't go on a receipt): counted here too, so the totals match
+  const giftPrice = def.gift && count >= top.count ? 100 : 0
+  const total = sum - discount + (wrap?.price ?? 0) + giftPrice
   const full = count >= def.max
 
   const savePicks = (list: BundleItem[]) => {
@@ -267,13 +276,25 @@ export function BundleBuilder({
     }
   }
 
+  // A ready set: its products, each variant product with its first variant in stock (nothing sold out)
+  const presetItems = (ids: number[]): BundleItem[] =>
+    ids.flatMap((id): BundleItem[] => {
+      const p = byId.get(id)
+      if (!p?.inStock) return []
+      if (!p.variants.length) return [{ product: id, variant: null }]
+      const v = p.variants.find((x) => x.inStock)
+      return v ? [{ product: id, variant: v.id }] : []
+    }).slice(0, def.max)
+  const isPicked = (list: BundleItem[]) => list.length === picked.length && !minus(list, picked).length
+  const topGift = def.gift ?? null
+  const plusGift = (last: boolean) => (topGift && last ? ' + подарунок' : '')
   const hint = !count
     ? repeat > 1
       ? `Від ${first.count} ${items(first.count)} — −${first.percent}%`
       : `Від ${first.count} різних товарів — −${first.percent}%`
     : next
-      ? `Ще ${next.count - count} ${items(next.count - count)} — і −${next.percent}%`
-      : `Максимальна знижка −${top.percent}% ✓`
+      ? `Ще ${next.count - count} ${items(next.count - count)} — і −${next.percent}%${plusGift(next.count === top.count)}`
+      : `Максимальна знижка −${top.percent}%${plusGift(true)} ✓`
 
   const cta = editing
     ? state === 'done' && unchanged
@@ -335,8 +356,75 @@ export function BundleBuilder({
         {/* The rules first on phones (desktops see them in the panel beside) */}
         <div className="rounded-[var(--radius)] border bg-card p-4 lg:hidden">
           <p className="mb-3 text-sm text-muted-foreground">Знижка росте з кожним новим товаром у наборі:</p>
-          <TierLadder count={count} tiers={def.tiers} />
+          <TierLadder count={count} gift={!!topGift} tiers={def.tiers} />
+          {topGift && <TopGiftLine count={count} gift={topGift} top={top.count} />}
         </div>
+        {presets.length > 0 && (
+          <section aria-label="Готові набори" className="grid gap-2.5">
+            <h2 className="text-base font-semibold text-heading">Почати з готового</h2>
+            <ul
+              className={cn(
+                '-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:overflow-visible sm:px-0',
+                presets.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
+              )}
+            >
+              {presets.map((s) => {
+                const list = presetItems(s.products)
+                const on = list.length > 0 && isPicked(list)
+                const sum = list.reduce((t, i) => {
+                  const p = byId.get(i.product)
+                  return t + (p?.variants.find((v) => v.id === i.variant)?.price ?? p?.price ?? 0)
+                }, 0)
+                const pct = bundlePercent(def.tiers, list.length)
+                // The full-set gift's 1 ₴ too, so the card and the panel show the same sum
+                const withGift = def.gift && list.length >= top.count ? 100 : 0
+                return (
+                  <li className="w-[min(78vw,280px)] shrink-0 snap-start sm:w-auto" key={s.title}>
+                    <button
+                      aria-pressed={on}
+                      className={cn(
+                        'grid h-full w-full gap-2 rounded-[var(--radius)] border bg-card p-3 text-left transition-colors',
+                        on ? 'border-primary ring-1 ring-primary' : 'hover:border-heading/40',
+                      )}
+                      onClick={() => change(() => list)}
+                      type="button"
+                    >
+                      {/* Five equal slots in every card (photos line up across the row, up to 40 px); more than 5 → 4 + «+N» */}
+                      <span className="grid min-w-0 grid-cols-[repeat(5,minmax(0,2.5rem))] gap-1">
+                        {list.slice(0, list.length > 5 ? 4 : 5).map((i, k) => {
+                          const p = byId.get(i.product)
+                          const img = p?.variants.find((v) => v.id === i.variant)?.image ?? p?.image
+                          return img ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img alt="" className="aspect-square w-full max-w-10 rounded-[calc(var(--radius)*0.6)] bg-muted object-cover" key={k} src={img} />
+                          ) : (
+                            <span className="aspect-square w-full max-w-10 rounded-[calc(var(--radius)*0.6)] bg-muted" key={k} />
+                          )
+                        })}
+                        {list.length > 5 && (
+                          <span className="grid aspect-square w-full max-w-10 place-items-center rounded-[calc(var(--radius)*0.6)] bg-muted text-xs font-semibold text-heading tabular-nums">
+                            +{list.length - 4}
+                          </span>
+                        )}
+                      </span>
+                      <b className="line-clamp-1 text-sm text-heading">{s.title}</b>
+                      <span className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+                        <span className="whitespace-nowrap">
+                          {list.length} {items(list.length)}
+                          {pct > 0 && <b className="ml-1 text-sale">−{pct}%</b>}
+                          {withGift > 0 && <Gift aria-label="і подарунок" className="ml-1 inline size-3.5 align-[-2px] text-sale" />}
+                        </span>
+                        <span className={cn('font-medium whitespace-nowrap', on ? 'text-primary' : 'text-heading')}>
+                          {on ? 'Обрано ✓' : formatUAH(sum - bundleDiscount(sum, pct) + withGift)}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
         {tabs.length > 0 && (
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Категорії">
             {[{ id: null, title: 'Усі', count: products.length } as { id: number | null; title: string; count: number }, ...tabs].map((t) => (
@@ -496,8 +584,9 @@ export function BundleBuilder({
 }
 
 /** The tiers as chips: reached ones filled, the next one outlined, the rest quiet. */
-function TierLadder({ tiers, count }: { tiers: BundleTier[]; count: number }) {
+function TierLadder({ tiers, count, gift = false }: { tiers: BundleTier[]; count: number; gift?: boolean }) {
   const next = nextTier(tiers, count)
+  const last = tiers[tiers.length - 1]
   return (
     <ol className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${tiers.length}, minmax(0, 1fr))` }}>
       {tiers.map((t) => {
@@ -506,7 +595,7 @@ function TierLadder({ tiers, count }: { tiers: BundleTier[]; count: number }) {
         return (
           <li
             className={cn(
-              'flex flex-col items-center rounded-[var(--radius)] border px-1 py-1.5 text-center transition-colors',
+              'relative flex flex-col items-center rounded-[var(--radius)] border px-1 py-1.5 text-center transition-colors',
               reached ? 'border-primary bg-primary text-primary-foreground' : isNext ? 'border-primary text-heading' : 'border-border bg-muted/60 text-muted-foreground',
             )}
             key={t.count}
@@ -515,10 +604,38 @@ function TierLadder({ tiers, count }: { tiers: BundleTier[]; count: number }) {
               {t.count} {items(t.count)}
             </span>
             <b className="text-base leading-6 tabular-nums">−{t.percent}%</b>
+            {gift && t === last && (
+              <span className="absolute -top-2 -right-1.5 grid size-5 place-items-center rounded-full bg-sale text-white shadow-sm" title="+ подарунок">
+                <Gift aria-label="і подарунок" className="size-3" />
+              </span>
+            )}
           </li>
         )
       })}
     </ol>
+  )
+}
+
+/** «За N товарів — <gift> у подарунок»: the full-set gift under the ladder (✓ once reached; one line, no jump). */
+function TopGiftLine({ gift, count, top }: { gift: NonNullable<BundleDef['gift']>; count: number; top: number }) {
+  const got = count >= top
+  return (
+    <p className="mt-2.5 flex items-center gap-2.5 text-xs leading-4">
+      {gift.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img alt="" className="size-9 shrink-0 rounded-[calc(var(--radius)*0.6)] bg-muted object-cover" src={gift.image} />
+      ) : (
+        <span className="grid size-9 shrink-0 place-items-center rounded-[calc(var(--radius)*0.6)] bg-muted">
+          <Gift aria-hidden className="size-4 text-sale" />
+        </span>
+      )}
+      <span className="grid min-w-0">
+        <span className={cn('truncate', got ? 'font-medium text-primary' : 'text-muted-foreground')}>
+          {got ? 'Подарунок ваш ✓' : `Подарунок за ${top} ${items(top)}:`}
+        </span>
+        <span className="truncate font-medium text-heading">{gift.title}</span>
+      </span>
+    </p>
   )
 }
 
@@ -579,7 +696,10 @@ function SetSummary(props: {
           )
         })}
       </ul>
-      <TierLadder count={count} tiers={def.tiers} />
+      <div>
+        <TierLadder count={count} gift={!!def.gift} tiers={def.tiers} />
+        {def.gift && <TopGiftLine count={count} gift={def.gift} top={def.tiers[def.tiers.length - 1].count} />}
+      </div>
       {/* The hint and one small line under it: the rule, or «у кошику — зібрати ще один / змінити» (same room) */}
       <div className="min-h-10 text-sm font-medium text-heading">
         <p aria-live="polite">{hint}</p>
@@ -612,6 +732,15 @@ function SetSummary(props: {
           <dt className="text-muted-foreground">Знижка набору{percent ? ` −${percent}%` : ''}</dt>
           <dd className={discount ? 'font-semibold text-sale' : 'text-muted-foreground'}>{discount ? `−${formatUAH(discount)}` : '—'}</dd>
         </div>
+        {/* Always there when the builder gives a gift, so reaching it moves nothing */}
+        {def.gift && (
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Подарунок</dt>
+            <dd className={count >= def.tiers[def.tiers.length - 1].count ? 'text-heading' : 'text-muted-foreground'}>
+              {count >= def.tiers[def.tiers.length - 1].count ? `+${formatUAH(100)}` : '—'}
+            </dd>
+          </div>
+        )}
         {/* Always there when packaging is offered, so choosing it moves nothing */}
         {props.gift?.hasWraps && (
           <div className="flex justify-between">

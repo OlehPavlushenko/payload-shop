@@ -294,7 +294,14 @@ function PartialHint({ set }: { set: PartialSet }) {
           <Layers aria-hidden className="size-[18px]" strokeWidth={1.75} />
         </span>
         <p className="min-w-0 flex-1 text-sm leading-snug text-heading">
-          <span className="font-semibold">{set.title}</span>: {set.count} з {set.count + set.need}.{' '}
+          <span className="font-semibold">{set.title}</span>
+          {set.gift && (
+            <span className="ml-1.5 inline-flex items-center gap-1 align-[1px] text-xs font-medium text-primary">
+              <Gift aria-hidden className="size-3.5" />
+              подарунок
+            </span>
+          )}
+          : {set.count} з {set.count + set.need}.{' '}
           <span className="text-muted-foreground">
             Додайте ще {set.need} — і −{set.percent}% на набір.
           </span>
