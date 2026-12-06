@@ -2,7 +2,8 @@
 // - each set the buyer built is a calm card of its own (white, thin border, no tint) — «Набір «…»», «4 товари · −15%», its products
 //   (one unit each at its regular price — the set's discount is one sum in the header; × takes one out),
 //   a footer with what it saves (muted) and «Змінити» (the builder in edit mode: /bundle/<slug>?edit=<claim>, the same set is changed) and «Прибрати набір» (its units leave the cart);
-// - a set that fell below the first tier (a product left the cart) is a dashed hint «ще N — і −X%» with «Доповнити»;
+// - a set that fell below the first tier (a product left the cart) is a dashed hint «ще N — і −X%» with «Доповнити»
+//   and a × in its corner («не збирати»: the set goes, its products stay ordinary lines);
 // - the other units stay ordinary lines (CartLine with `inSets`, so a line partly in a set shows only the rest);
 // - a set made a gift shows «Подарунок» with the card text, and its packaging as the card's last row (one unit of
 //   that line; more units stay an ordinary line; × drops the packaging, the set stays a gift); the card's sums
@@ -289,7 +290,17 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
 function PartialHint({ set }: { set: PartialSet }) {
   return (
     <li className="border-b border-border py-4 last:border-b-0">
-      <div className="flex items-center gap-3 rounded-[14px] border border-dashed border-primary/40 px-3.5 py-3">
+      <div className="relative flex items-center gap-3 rounded-[14px] border border-dashed border-primary/40 px-3.5 py-3">
+        {/* Changed one's mind: the set goes, its products stay in the cart as ordinary lines (each has its bin) */}
+        <button
+          aria-label={`Не збирати «${set.title}» (товари залишаться в кошику)`}
+          className="absolute -top-2.5 -right-2.5 grid size-6 place-items-center rounded-full border bg-card text-muted-foreground shadow-sm transition-colors after:absolute after:-inset-2 hover:border-heading hover:text-heading"
+          onClick={() => removeClaim(set.claim)}
+          title="Не збирати набір — товари залишаться в кошику"
+          type="button"
+        >
+          <X aria-hidden className="size-3.5" />
+        </button>
         <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary">
           <Layers aria-hidden className="size-[18px]" strokeWidth={1.75} />
         </span>
