@@ -1,8 +1,8 @@
-// Is a feature on for this shop? Reads the client's config (clients/bioharmony/client.config.ts — one client for now;
-// docs/ARCHITECTURE.md step 5 picks it by CLIENT) against the list in features/catalog. featureOn() works on the
+// Is a feature on for this shop? Reads the client's config (clients/<CLIENT>/client.config.ts, linked by
+// scripts/theme-link.mjs as src/themes/active/client) against the list in features/catalog. featureOn() works on the
 // server and in the browser (the config has no secrets); featureGate() answers an API route of a feature that is
 // off with 404. FEATURES_OFF=quiz,chat (env, server only) turns features off for a test without editing the config.
-import client from '../../clients/bioharmony/client.config'
+import client from '@/themes/active/client'
 import { FEATURES, type FeatureKey } from '@/features/catalog'
 
 const forcedOff = new Set(

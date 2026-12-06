@@ -13,7 +13,8 @@
 // eye for «Швидкий перегляд» (./QuickView, loaded when first opened). Without variants «+» adds to the cart right
 // away (useCart); with variants it opens the product to choose. Out of stock: a label instead of «+».
 // Under the price: «Купили N разів за тиждень» from real orders (components/social/SocialProof).
-// Under the eye: «Порівняти» (components/compare). Under the price, for products whose colour photos are tied to
+// What the card knows and does (prices, badges, the cart) is ./useProductCard; this file is only its look — a
+// client's theme may replace it (src/themes/slots.json «ProductCard»). Under the eye: «Порівняти» (components/compare). Under the price, for products whose colour photos are tied to
 // options: up to 5 swatches + «+N», the photo or the colour by the shop's setting (hover swaps the main photo, a
 // click opens the product in that colour).
 // Opening the product: the photo of the clicked card grows into the product page's photo (React <ViewTransition>,
@@ -22,39 +23,28 @@
 // the tile's height; a larger title and price.
 'use client'
 
-import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Check, Eye, Minus, Plus, Star } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useEffect, useState, ViewTransition } from 'react'
-import { toast } from 'sonner'
+import React, { useState, ViewTransition } from 'react'
 
-import { announceCartAdd, CART_ADDED_EVENT, type CartAdded } from '@/components/Cart/cartDrawer'
 import { PriceTag } from '@/components/product/PriceTag'
 import { SocialProofLine } from '@/components/social/SocialProof'
 import { CompareCardToggle } from '@/components/compare/CompareCardToggle'
 import { WishlistButton } from '@/components/Wishlist'
-import { discountPercent } from '@/lib/sale'
-import type { Media, Product } from '@/payload-types'
-import { useNewDays, usePromoBadge, useRenderedAt, useVariantDisplay } from '@/providers/ShopSettings'
-import { promoPrice } from '@/lib/discounts/promoBadges'
 import { swatchBackground } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
-import { optionPhotos } from '@/components/product/variantPhotos'
 import { isPlainClick, productPhotoTransition } from '@/lib/viewTransition'
+
+import { useProductCard, type ProductCardData } from './useProductCard'
 
 // The quick view window's code loads only when someone opens it
 const QuickView = dynamic(() => import('./QuickView').then((m) => m.QuickView), { ssr: false })
 
 export const BESTSELLER_CATEGORY = 'hit-products'
 
-export type ProductCardData = Pick<
-  Product,
-  'id' | 'title' | 'slug' | 'gallery' | 'priceInUAH' | 'enableVariants' | 'inventory' | 'categories'
-> &
-  // Optional so callers that don't select it still type-check; select it to show sales.
-  Partial<Pick<Product, 'compareAtPriceInUAH' | 'ratingAvg' | 'ratingCount' | 'createdAt' | 'isNew'>>
+export type { ProductCardData }
 
 type Props = {
   product: ProductCardData
@@ -66,63 +56,13 @@ type Props = {
   feature?: boolean
 }
 
-const media = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
-
 export function ProductCard({ product, priority, sizes, className, feature }: Props) {
-  const { addItem, isLoading, cart, incrementItem, decrementItem, removeItem } = useCart()
-  const [adding, setAdding] = useState(false)
-  const [quick, setQuick] = useState(false)
+  const c = useProductCard(product)
+  const { href, first, second, preview, setPreview, swatches, photoSwatches, soldOut, promo, variantsInCart, justAdded, quick, setQuick, adding } = c
+  const cardButton = c.variantButton
   // Set by a plain click on a link to the product: names the photo for the morph into the product page
   const [opening, setOpening] = useState(false)
-  // «Новинка» counts its days up to the server's render (the same in the HTML and on hydration, also for a
-  // cached page); a clock read once as a fallback
-  const renderedAt = useRenderedAt()
-  const [clock] = useState(Date.now)
-  const now = renderedAt ?? clock
-  // A swatch under hover: its photo over the main one
-  const [preview, setPreview] = useState<string | null>(null)
-  const newDays = useNewDays()
-  const { swatchFor, cardButton } = useVariantDisplay()
-  const photoSwatches = swatchFor() === 'photo'
-
-  // Photos only: a gallery row with a video has a poster with the reel's caption on it, not for the card's hover
-  const images = (product.gallery ?? [])
-    .filter((g) => !(g as { video?: unknown }).video)
-    .map((g) => media(g.image))
-    .filter((m): m is Media => !!m?.url)
-  const [first, second] = images
-  const swatches = product.enableVariants ? optionPhotos(product.gallery).filter((p) => p.label) : []
-  const href = `/products/${product.slug}`
-  const soldOut = !product.enableVariants && (product.inventory ?? 0) <= 0
-  const price = product.priceInUAH
-  const compareAt = product.enableVariants ? null : product.compareAtPriceInUAH
-  const percent = discountPercent(price, compareAt)
-  const promo = usePromoBadge({ id: product.id, categories: product.categories, onSale: percent > 0 })
-  // An automatic discount on every unit lowers the card price too (the usual price crossed out)
-  const promoted = promoPrice(promo, price)
-  const isNew = !!product.isNew || (!!newDays && !!product.createdAt && now - Date.parse(product.createdAt) < newDays * 86400_000)
-  const left = !product.enableVariants && !soldOut && (product.inventory ?? 0) <= 5 ? (product.inventory ?? 0) : 0
-  // One status badge, by priority: sale → new → few left (the automatic discount's chip may stand under it)
-  const status =
-    percent > 0
-      ? { label: `−${percent}%`, className: 'bg-sale text-white' }
-      : isNew
-        ? { label: 'Новинка', className: 'bg-heading text-background' }
-        : left > 0
-          ? { label: `Залишилось ${left}`, className: 'bg-card text-sale shadow-sm' }
-          : null
-
-  // A simple product already in the cart: its line (the «+» becomes «− У кошику: N +»)
-  const line = product.enableVariants
-    ? undefined
-    : (cart?.items ?? []).find((i) => (typeof i.product === 'object' ? i.product?.id : i.product) === product.id)
-  // A product with variants: how many units of all its variants are in the cart (a badge on its «+»)
-  const variantsInCart = product.enableVariants
-    ? (cart?.items ?? []).reduce(
-        (n, i) => n + ((typeof i.product === 'object' ? i.product?.id : i.product) === product.id ? (i.quantity ?? 0) : 0),
-        0,
-      )
-    : 0
+  const status = c.status ? { label: c.status.label, className: STATUS[c.status.kind] } : null
   const inCartBadge =
     variantsInCart > 0 ? (
       <span
@@ -134,36 +74,6 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
     ) : null
   const variantTip = (idle: string) =>
     justAdded ? 'Додано' : variantsInCart > 0 ? `У кошику: ${variantsInCart} — обрати ще` : idle
-  // A product with variants just added somewhere (quick view, product page): a ✓ for a few seconds
-  const [justAdded, setJustAdded] = useState(false)
-  useEffect(() => {
-    if (!product.enableVariants) return
-    let t = 0
-    const on = (e: Event) => {
-      if ((e as CustomEvent<CartAdded>).detail?.productId !== product.id) return
-      setJustAdded(true)
-      window.clearTimeout(t)
-      t = window.setTimeout(() => setJustAdded(false), 3000)
-    }
-    window.addEventListener(CART_ADDED_EVENT, on)
-    return () => {
-      window.removeEventListener(CART_ADDED_EVENT, on)
-      window.clearTimeout(t)
-    }
-  }, [product.enableVariants, product.id])
-
-  async function quickAdd(e: React.MouseEvent) {
-    e.preventDefault()
-    setAdding(true)
-    try {
-      await addItem({ product: product.id })
-      announceCartAdd({ productId: product.id, title: product.title, image: first?.url ?? null, price: price ?? 0, quantity: 1, categories: product.categories })
-    } catch {
-      toast.error('Не вдалося додати товар. Спробуйте ще раз.')
-    } finally {
-      setAdding(false)
-    }
-  }
 
   return (
     <article
@@ -268,27 +178,27 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
                 <Tip text={variantTip('Детальніше')} />
               </Link>
             )
-          ) : line?.id ? (
+          ) : c.inCart ? (
             // In the cart: a stepper growing to the left from the same corner (nothing else moves)
             <div className="absolute right-2.5 bottom-2.5 flex h-8 items-center gap-0.5 rounded-full bg-primary px-0.5 text-primary-foreground shadow-[0_2px_10px_rgb(0_0_0/0.14)] md:right-3 md:bottom-3 md:h-9">
               <button
                 aria-label={`Зменшити: ${product.title}`}
                 className="grid size-7 place-items-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-60 md:size-8"
-                disabled={isLoading}
-                onClick={() => ((line.quantity ?? 0) <= 1 ? removeItem(line.id!) : decrementItem(line.id!))}
+                disabled={c.busy}
+                onClick={c.inCart.dec}
                 type="button"
               >
                 <Minus className="size-3.5 md:size-4" />
               </button>
               <span aria-live="polite" className="px-0.5 text-[13px] font-semibold whitespace-nowrap tabular-nums md:text-sm">
                 <span className="max-sm:sr-only">У кошику: </span>
-                {line.quantity}
+                {c.inCart.quantity}
               </span>
               <button
                 aria-label={`Збільшити: ${product.title}`}
                 className="grid size-7 place-items-center rounded-full transition-colors hover:bg-white/15 disabled:opacity-60 md:size-8"
-                disabled={isLoading || (line.quantity ?? 0) >= (product.inventory ?? 0)}
-                onClick={() => incrementItem(line.id!)}
+                disabled={c.busy || !c.inCart.canAdd}
+                onClick={c.inCart.inc}
                 type="button"
               >
                 <Plus className="size-3.5 md:size-4" />
@@ -298,8 +208,8 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
             <button
               aria-label={`Додати в кошик: ${product.title}`}
               className={cn(ROUND, REVEAL, 'disabled:opacity-70', adding && 'opacity-100!')}
-              disabled={adding || isLoading}
-              onClick={quickAdd}
+              disabled={adding || c.busy}
+              onClick={c.quickAdd}
               type="button"
             >
               <Plus className={cn(ICON, 'transition-transform', adding && 'rotate-90')} strokeWidth={2} />
@@ -320,9 +230,9 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
           </Link>
         </h3>
         <PriceTag
-          compareAt={promoted ? (compareAt ?? price) : compareAt}
+          compareAt={c.shownCompareAt}
           prefix={product.enableVariants ? 'від' : undefined}
-          price={promoted ?? price}
+          price={c.shownPrice}
           size={feature ? 'lg' : 'md'}
         />
         {soldOut && <p className="text-[13px] text-muted-foreground">Немає в наявності</p>}
@@ -379,6 +289,8 @@ const ROUND =
 // Idle: the site's green (like «Кошик»; red is for discounts and the order buttons); on desktops (a mouse) hidden until the card is hovered or the button focused, always shown on phones
 const REVEAL =
   'bg-primary text-primary-foreground hover:bg-primary-hover [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:translate-y-0! focus-visible:opacity-100!'
+// The status badge's colours by kind (useProductCard picks one: sale → new → few left)
+const STATUS = { sale: 'bg-sale text-white', new: 'bg-heading text-background', few: 'bg-card text-sale shadow-sm' } as const
 // In the cart (variants): dark green, always shown
 const IN_CART = 'bg-primary-hover text-primary-foreground hover:bg-primary'
 const ICON = 'size-4 md:size-[18px]'

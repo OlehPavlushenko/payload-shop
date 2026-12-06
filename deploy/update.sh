@@ -24,7 +24,7 @@ pnpm install --frozen-lockfile
 echo "4/6 Database migrations"
 pnpm migrate
 
-echo "5/6 Build"
+echo "5/6 Build (for CLIENT from .env: its modules and own components, scripts/theme-link.mjs)"
 pnpm build
 
 echo "6/6 Restart"

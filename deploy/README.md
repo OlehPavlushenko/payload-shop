@@ -27,7 +27,7 @@ git checkout v1.0.0            # потрібна версія
 cp .env.example .env && nano .env
 ```
 
-У `.env` обовʼязково: `PAYLOAD_SECRET` (`openssl rand -hex 32`), `DATABASE_URL=file:/srv/shop/payload-shop.db`,
+У `.env` обовʼязково: `CLIENT` (тека клієнта в `clients/`: його модулі, тема й свої компоненти), `PAYLOAD_SECRET` (`openssl rand -hex 32`), `DATABASE_URL=file:/srv/shop/payload-shop.db`,
 `NEXT_PUBLIC_SERVER_URL` і `PAYLOAD_PUBLIC_SERVER_URL` (адреса магазину з https). Решта — ключі Нової Пошти,
 WayForPay, Checkbox, пошти, Telegram: порожні вимикають свою функцію або лишають тестовий режим.
 

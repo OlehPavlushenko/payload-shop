@@ -206,7 +206,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
 
       {/* The certificate as it will arrive */}
       <aside aria-label="Так виглядатиме сертифікат" className="lg:sticky lg:top-24">
-        <div className="relative aspect-[1.6] overflow-hidden rounded-[calc(var(--radius)*2)] bg-[linear-gradient(135deg,#4a8a42,#2f6a2a)] p-6 text-white shadow-[0_24px_60px_-20px_rgb(31_51_32/0.55)]">
+        <div className="relative aspect-[1.6] overflow-hidden rounded-[calc(var(--radius)*2)] bg-[linear-gradient(135deg,var(--brand),var(--brand-ink))] p-6 text-white shadow-[0_24px_60px_-20px_rgb(31_51_32/0.55)]">
           <div aria-hidden className="absolute -top-16 -right-16 size-56 rounded-full bg-white/10" />
           <div aria-hidden className="absolute -bottom-20 -left-10 size-48 rounded-full bg-white/5" />
           <div className="relative flex h-full flex-col justify-between">

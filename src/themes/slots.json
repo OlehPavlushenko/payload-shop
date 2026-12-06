@@ -1,0 +1,8 @@
+{
+  "_comment": "Storefront parts a client may replace with its own component (docs/ARCHITECTURE.md steps 3-4). Each slot: the default component (file + export) that the shop uses unless clients/<client>/theme/<Slot>.tsx exists. scripts/theme-link.mjs writes src/themes/active/<Slot>.ts from this list; code imports the slot from @/themes/active/<Slot>.",
+  "ProductCard": { "from": "@/components/ProductCard", "export": "ProductCard", "hook": "@/components/ProductCard/useProductCard", "text": "Картка товару в сітках і каруселях" },
+  "AnnouncementBar": { "from": "@/components/Header/AnnouncementBar", "export": "AnnouncementBar", "text": "Смуга оголошень над шапкою" },
+  "CartDrawer": { "from": "@/components/Cart/CartModal", "export": "CartModal", "hook": "@/components/Cart/useCartDrawer", "text": "Кошик, що висувається збоку" },
+  "ProductBuyBox": { "from": "@/components/product/ProductBuyBox", "export": "ProductBuyBox", "hook": "@/components/product/useBuyBox", "text": "Ціна, варіанти й «У кошик» на сторінці товару" },
+  "Footer": { "from": "@/components/Footer", "export": "Footer", "text": "Підвал сайту" }
+}

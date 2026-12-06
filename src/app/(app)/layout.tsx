@@ -1,4 +1,4 @@
-// Root storefront layout: html shell (lang uk), fonts (Inter, Archivo, the accent Cormorant Garamond via next/font), theme init, providers (and the
+// Root storefront layout: html shell (lang uk), fonts (src/themes/fonts) and the «Тема сайту» CSS (lib/theme), theme init, providers (and the
 // shop settings from the CheckoutSettings global: free-delivery threshold; the promo badges of automatic discounts,
 // lib/discounts/promoBadges.server), admin bar, header, footer
 // and the overlays (promo popup, spin wheel, cookie banner: components/Promo). Default metadata: lib/seo; the tab
@@ -8,7 +8,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
-import { Footer } from '@/components/Footer'
+import { Footer } from '@/themes/active/Footer'
 import { Header } from '@/components/Header'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Overlays } from '@/components/Promo'
@@ -23,31 +23,11 @@ import { freeShippingKop } from '@/lib/shipping'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { defaultOgImage, ogBase, siteName, siteUrl } from '@/lib/seo'
 import { defaultTheme } from '@/providers/Theme/shared'
-import { Archivo, Cormorant_Garamond, Inter } from 'next/font/google'
+import { fontClasses } from '@/themes/fonts'
+import { themeCss } from '@/lib/theme'
 import React from 'react'
 import './globals.css'
 import { bonusSettingsOf } from '@/lib/bonuses'
-
-// Body text: Inter. Headings: Archivo 700 like the BioHarmony theme; Archivo has no Cyrillic, so Cyrillic
-// letters fall back to Arial Bold — exactly what the Shopify store shows. No metric-adjusted fallback face,
-// or the Cyrillic glyphs would be resized.
-const sans = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-sans-family', display: 'swap' })
-const heading = Archivo({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-heading-family',
-  display: 'swap',
-  fallback: ['Arial', 'Helvetica', 'sans-serif'],
-  adjustFontFallback: false,
-})
-// The accent word of a heading («Фаворити *клієнтів*», components/Accent): Cormorant Garamond italic 600 — one face
-const accent = Cormorant_Garamond({
-  subsets: ['latin', 'cyrillic'],
-  weight: '600',
-  style: 'italic',
-  variable: '--font-accent-family',
-  display: 'swap',
-})
 
 // The site's base for every relative URL in metadata (canonical, Open Graph), «Сторінка | Магазин» titles, the
 // shop's description and share image as defaults (lib/seo), Ukrainian locale.
@@ -79,13 +59,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const proof = await getSocialProof()
   // «−10%», «2+1» on cards and «−10% на Biox до неділі» on product pages
   const promoBadges = await getPromoBadges()
+  // «Тема сайту»: the preset's colours, fonts and radius as CSS variables (lib/theme)
+  const css = themeCss(await getCachedGlobal('site-theme', 0)())
   return (
     <html
-      className={[sans.variable, heading.variable, accent.variable].join(' ')}
+      className={fontClasses}
       data-theme={defaultTheme}
       lang="uk"
       suppressHydrationWarning
     >
+      <head>{css ? <style id="site-theme" dangerouslySetInnerHTML={{ __html: css }} /> : null}</head>
       <body>
         <Providers>
           <ShopSettingsProvider

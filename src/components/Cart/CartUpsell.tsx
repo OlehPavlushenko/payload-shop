@@ -7,7 +7,7 @@
 // Uses useRecommended, utilities/useBrowser, ProductCard and ui/carousel (embla).
 'use client'
 
-import { ProductCard } from '@/components/ProductCard'
+import { ProductCard } from '@/themes/active/ProductCard'
 import {
   Carousel,
   CarouselContent,

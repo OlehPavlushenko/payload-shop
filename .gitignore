@@ -53,3 +53,6 @@ public/media
 
 # Buyers' review photos (served through /api/review-photos with access checks)
 /review-photos
+
+# Generated per client by scripts/theme-link.mjs
+/src/themes/active/

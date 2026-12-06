@@ -7,7 +7,8 @@
 
 import type { Product } from '@/payload-types'
 
-import { ProductCard, type ProductCardData } from '@/components/ProductCard'
+import { ProductCard } from '@/themes/active/ProductCard'
+import { type ProductCardData } from '@/components/ProductCard'
 import {
   Carousel,
   CarouselContent,

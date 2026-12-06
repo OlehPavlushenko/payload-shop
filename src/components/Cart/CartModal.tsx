@@ -19,9 +19,11 @@
 // Opens from the header button or CART_OPEN_EVENT (after «У кошик»); on /checkout its button is «Продовжити
 // оформлення» (closes it). While open, «Додано до кошика» stays away (setDrawerOpen). Uses the ecommerce plugin's useCart,
 // ui/sheet, next/image, formatUAH, lib/sale, the shop's free-delivery threshold (useFreeShipping), ./lines and CartUpsell.
+// What the drawer knows (open state, lines, the engine's prices, savings) is ./useCartDrawer; this file is its look —
+// a client's theme may replace it (src/themes/slots.json «CartDrawer»).
 'use client'
 
-import type { Cart, Product, Variant } from '@/payload-types'
+import type { Product, Variant } from '@/payload-types'
 
 import { orderCta } from '@/components/checkout/orderCta'
 import { Button } from '@/components/ui/button'
@@ -37,16 +39,14 @@ import {
 import { formatUAH } from '@/lib/currency'
 import { discountPercent } from '@/lib/sale'
 import { useFreeShipping } from '@/providers/ShopSettings'
-import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Gift, ShoppingBag, Sparkles, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { closeOnLink } from '@/utilities/closeOnLink'
 import React, { useEffect, useRef, useState } from 'react'
 
 import type { CartItem } from './index'
-import { CART_CLOSE_EVENT, CART_OPEN_EVENT, setDrawerOpen, wasJustAdded } from './cartDrawer'
+import { wasJustAdded } from './cartDrawer'
 import { CartRecommend } from './CartRecommend'
 import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
@@ -54,55 +54,14 @@ import { CartGoals, OrderTotals } from './OrderTotals'
 import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
-import { useCartPricing } from '@/components/Discount/useCartPricing'
 import type { CartPrice } from '@/lib/discounts/cartPricing'
 import { DeliveryEstimate } from '@/components/product/DeliveryEstimate'
-import { discountRowsOf, lineImage, lineOptions, pricingItems, useCartLines } from './lines'
+import { lineImage, lineOptions } from './lines'
+import { useCartDrawer } from './useCartDrawer'
 
 export function CartModal() {
-  const cart = useCart().cart as Cart | undefined
-  const [isOpen, setIsOpen] = useState(false)
-  const pathname = usePathname()
-
-  // Close on navigation (e.g. a product link or «До каталогу»); open on «У кошик».
-  const [shownOn, setShownOn] = useState(pathname)
-  if (shownOn !== pathname) {
-    setShownOn(pathname)
-    setIsOpen(false)
-  }
-  useEffect(() => setDrawerOpen(isOpen), [isOpen])
-  // On the checkout page the drawer only edits the cart: its button goes back to the form
-  const onCheckout = pathname.startsWith('/checkout')
-  useEffect(() => {
-    const open = () => setIsOpen(true)
-    const close = () => setIsOpen(false)
-    window.addEventListener(CART_OPEN_EVENT, open)
-    window.addEventListener(CART_CLOSE_EVENT, close)
-    return () => {
-      window.removeEventListener(CART_OPEN_EVENT, open)
-      window.removeEventListener(CART_CLOSE_EVENT, close)
-    }
-  }, [])
-
-  const {
-    items,
-    lines,
-    productIDs,
-    totalQuantity,
-    subtotal,
-    savings,
-    volume,
-    bundle,
-    bundleGroups,
-    bundlePartial,
-    bundleClaims,
-  } = useCartLines(cart)
-  // The engine's prices (the same as the order); until its first answer, the sets and volume counted here
-  const pricing = useCartPricing({ items: pricingItems(lines), bundles: bundleClaims })
-  const p = pricing.priced
-  const total = p ? p.goods : Math.max(0, subtotal - bundle - volume)
-  const allSavings = savings + (p ? p.discountTotal : bundle + volume)
-  const rows = discountRowsOf(p, bundleGroups, volume)
+  const { isOpen, setIsOpen, onCheckout, items, lines, productIDs, totalQuantity, bundleGroups, bundlePartial, p, total, allSavings, rows } =
+    useCartDrawer()
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>

@@ -5,7 +5,9 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "prebuild": "node scripts/theme-link.mjs",
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
+    "predev": "node scripts/theme-link.mjs",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "dev:prod": "cross-env NODE_OPTIONS=--no-deprecation rm -rf .next && pnpm build && pnpm start",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
@@ -31,7 +33,10 @@
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload migrate:create",
     "migrate:status": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload migrate:status",
     "test:discounts": "node --import tsx --test tests/discounts/engine.test.ts",
-    "clean:test": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/clean-test-data.ts"
+    "clean:test": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/clean-test-data.ts",
+    "theme:link": "node scripts/theme-link.mjs",
+    "postinstall": "node scripts/theme-link.mjs",
+    "client:preview": "node scripts/client-preview.mjs"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.94.2",

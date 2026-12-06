@@ -169,6 +169,18 @@ h1 .accent,
   --success: #507b49;
   --warning: #b5540a;
   --error: #b3261e;
+  /* Brand colours of drawings and dark panels (src/themes/presets override them) */
+  --brand: #4a8a42;
+  --brand-ink: #2f6a2a;
+  --accent-ink: #2f6a2a;
+  --ink: #1c2a1d;
+  --cream: #f5f4ef;
+  /* The order buttons (components/checkout/orderCta) */
+  --cta: var(--sale);
+  /* Fonts: the faces of src/themes/fonts; a preset points these at others (lib/theme) */
+  --font-sans-family: var(--ff-inter);
+  --font-heading-family: var(--ff-archivo);
+  --font-accent-family: var(--ff-cormorant);
 }
 
 [data-theme='dark'] {

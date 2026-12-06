@@ -23,8 +23,9 @@ const nextConfig: NextConfig = {
   },
   images: {
     // In dev the media URL is http://localhost:3000/..., a private IP that Next 16 refuses to optimize.
-    // On a client's VPS the URL is the shop's public domain, so this stays off in production.
-    dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production' || process.env.SMOKE_BUILD === '1',
+    // On a client's VPS the URL is the shop's public domain, so this stays off in production (LOCAL_IMAGES=1: a
+    // local production build, scripts/client-preview.mjs).
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production' || process.env.SMOKE_BUILD === '1' || process.env.LOCAL_IMAGES === '1',
     localPatterns: [
       {
         pathname: '/api/media/file/**',

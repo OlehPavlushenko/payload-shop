@@ -273,6 +273,21 @@ Read this first; it is the hand-off.
   for tests. A new feature = one entry there + gates in its routes and components; check `migrate:create check` with
   it on and off.
 
+- Theme (2026-12-06, step 2): presets src/themes/presets (colours light + dark, fonts, radius, grain; «bioharmony» =
+  the globals.css values, a preset lists only changes), fonts src/themes/fonts (every face, variable --ff-<key>;
+  only the default ones preloaded), global «Тема сайту» (site-theme: preset, accent, radius; Налаштування) →
+  lib/theme themeCss → <style id="site-theme"> in both root layouts (html:root beats :root). Client default:
+  client.config `theme`. Use theme variables, not hex: --primary, --heading, --brand / --brand-ink (drawings),
+  --ink (dark panels), --cream. The storefront is light-only (providers/Theme); dark tokens wait.
+
+- Clients and slots (2026-12-06, steps 3–5): a client = clients/<client>/ (client.config.ts + optional theme/<Slot>.tsx);
+  CLIENT in .env (default bioharmony). scripts/theme-link.mjs (predev / prebuild / postinstall / smoke) writes the
+  git-ignored src/themes/active/: per slot of src/themes/slots.json the client's component or the default, and
+  client.ts. Import slot components from @/themes/active/<Slot>, never straight from components/. Logic in hooks
+  (useProductCard, useCartDrawer, useBuyBox) so a client's view reuses it. `pnpm client:preview <client>` = build +
+  start on :3200 with data/clients/<client>/shop.db (relinks the main client after the build). tsc checks only the
+  linked client: run `CLIENT=demo-clay node scripts/theme-link.mjs && pnpm tsc` (then relink) after slot changes.
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get

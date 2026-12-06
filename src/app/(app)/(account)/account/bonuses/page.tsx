@@ -36,7 +36,7 @@ export default async function BonusesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-4 rounded-[var(--radius)] bg-[linear-gradient(135deg,#4a8a42,#2f6a2a)] p-6 text-white md:flex-row md:items-end md:justify-between">
+      <section className="flex flex-col gap-4 rounded-[var(--radius)] bg-[linear-gradient(135deg,var(--brand),var(--brand-ink))] p-6 text-white md:flex-row md:items-end md:justify-between">
         <div>
           <p className="flex items-center gap-2 text-sm opacity-90">
             <Sparkles aria-hidden className="size-4" /> Ваші бонуси

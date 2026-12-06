@@ -2,7 +2,8 @@
 // Uses the embla carousel (ui/carousel) and ProductCard.
 'use client'
 
-import { ProductCard, type ProductCardData } from '@/components/ProductCard'
+import { ProductCard } from '@/themes/active/ProductCard'
+import { type ProductCardData } from '@/components/ProductCard'
 import {
   Carousel,
   CarouselContent,

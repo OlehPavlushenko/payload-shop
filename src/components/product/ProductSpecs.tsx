@@ -22,7 +22,7 @@ export function ProductSpecs({ specs }: { specs: Product['specs'] }) {
         <div className="grid gap-8">
           {groups.map((g) => (
             <div key={g.name || '_'}>
-              {g.name && <h3 className="mb-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">{g.name}</h3>}
+              {g.name && <h3 className="mb-2 font-sans text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">{g.name}</h3>}
               <dl className="divide-y divide-border border-y border-border text-[15px]">
                 {g.rows.map((r, i) => (
                   <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-3" key={r.id ?? i}>

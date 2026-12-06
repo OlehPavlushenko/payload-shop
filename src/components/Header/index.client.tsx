@@ -18,7 +18,7 @@ import { CompactCart } from './CompactCart'
 import { Search } from '@/components/Search'
 import type { Header, Media } from '@/payload-types'
 
-import { AnnouncementBar } from './AnnouncementBar'
+import { AnnouncementBar } from '@/themes/active/AnnouncementBar'
 import { CheckoutHeader } from './CheckoutHeader'
 import { HeaderAccount } from './HeaderAccount'
 import { DesktopNav } from './DesktopNav'

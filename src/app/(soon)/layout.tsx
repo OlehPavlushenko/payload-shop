@@ -1,26 +1,16 @@
 // Root layout of the «Скоро відкриття» page (its own route group, so none of the shop's header, footer, popups or
-// chat render there): html shell (lang uk), the storefront's fonts and styles ((app)/globals.css), light theme, the
-// favicon from the Header global, noindex. Uses next/font, utilities/getGlobals, lib/seo.
+// chat render there): html shell (lang uk), the storefront's fonts (src/themes/fonts), styles ((app)/globals.css) and «Тема сайту» (lib/theme), light theme, the
+// favicon from the Header global, noindex. Uses utilities/getGlobals, lib/seo.
 import type { Metadata } from 'next'
-import { Archivo, Inter } from 'next/font/google'
 import React, { type ReactNode } from 'react'
 
 import { siteName } from '@/lib/seo'
+import { themeCss } from '@/lib/theme'
+import { fontClasses } from '@/themes/fonts'
 import { defaultTheme } from '@/providers/Theme/shared'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import '../(app)/globals.css'
-
-// Same faces as the shop (app/(app)/layout.tsx): Inter for text, Archivo for headings (Cyrillic falls back to Arial Bold)
-const sans = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-sans-family', display: 'swap' })
-const heading = Archivo({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-heading-family',
-  display: 'swap',
-  fallback: ['Arial', 'Helvetica', 'sans-serif'],
-  adjustFontFallback: false,
-})
 
 export async function generateMetadata(): Promise<Metadata> {
   const header = await getCachedGlobal('header', 1)()
@@ -32,9 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function SoonLayout({ children }: { children: ReactNode }) {
+export default async function SoonLayout({ children }: { children: ReactNode }) {
+  const css = themeCss(await getCachedGlobal('site-theme', 0)())
   return (
-    <html className={[sans.variable, heading.variable].join(' ')} data-theme={defaultTheme} lang="uk" suppressHydrationWarning>
+    <html className={fontClasses} data-theme={defaultTheme} lang="uk" suppressHydrationWarning>
+      <head>{css ? <style id="site-theme" dangerouslySetInnerHTML={{ __html: css }} /> : null}</head>
       <body>{children}</body>
     </html>
   )

@@ -13,7 +13,7 @@
   border-radius: 50%;
   overflow: hidden;
   box-shadow:
-    0 0 0 3.2cqw #f5f4ef,
+    0 0 0 3.2cqw var(--cream),
     0 0 0 3.6cqw rgb(0 0 0 / 0.18),
     0 2.6cqw 7cqw rgb(0 0 0 / 0.45);
   will-change: transform;
@@ -61,7 +61,7 @@
   width: 20%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #f5f4ef;
+  background: var(--cream);
   color: #bc4749;
   box-shadow:
     0 0 0 1.4cqw rgb(255 255 255 / 0.25),
@@ -140,5 +140,5 @@
   position: absolute;
   inset: 31%;
   border-radius: 50%;
-  background: #f5f4ef;
+  background: var(--cream);
 }

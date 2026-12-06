@@ -54,7 +54,7 @@ export function LadderBlock({ eyebrow, heading, text, welcome, ranks, period, no
                     className="flex w-full flex-col justify-end rounded-t-xl px-1 pb-3"
                     style={{
                       height: `${110 + (i * 190) / Math.max(1, n - 1)}px`,
-                      background: `rgb(74 138 66 / ${0.12 + (0.3 * i) / Math.max(1, n - 1)})`,
+                      background: `color-mix(in oklab, var(--brand) ${Math.round(12 + (30 * i) / Math.max(1, n - 1))}%, transparent)`,
                     }}
                   >
                     <span className="text-lg font-bold text-heading tabular-nums lg:text-xl">{r.points}</span>

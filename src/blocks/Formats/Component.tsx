@@ -28,7 +28,7 @@ export function FormatsBlock({ eyebrow, heading, text, cards, buttonLabel, butto
           <li
             className={cn(
               'relative flex flex-col rounded-[calc(var(--radius)*1.6)] border bg-card p-5 md:p-6',
-              c.badge && 'border-primary shadow-[0_18px_40px_-28px_rgb(47_106_42/0.6)]',
+              c.badge && 'border-primary shadow-[0_18px_40px_-28px_color-mix(in_oklab,var(--brand-ink)_60%,transparent)]',
             )}
             key={c.id ?? i}
           >

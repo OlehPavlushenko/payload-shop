@@ -305,7 +305,16 @@ design and blocks instead), payment history and payouts, gift cards' balances un
   core · features (registry + client.config) · themes (tokens, section variants, @theme overrides) · clients/.
 - [x] Step 1 (2026-12-06): feature registry src/features/catalog.ts + clients/bioharmony/client.config.ts; quiz, chat,
   feeds, popups switch off without a schema change (plugins/features, lib/features featureOn / featureGate / blockOn);
-  «Налаштування → Для розробника → Модулі магазину» lists them. Next: step 2 (theme tokens).
+  «Налаштування → Для розробника → Модулі магазину» lists them.
+- [x] Step 2 (2026-12-06): theme tokens — presets in src/themes/presets (bioharmony = globals.css, clay «Теракота»),
+  fonts in src/themes/fonts, global «Тема сайту» (preset cards, own accent colour, radius) → lib/theme themeCss in the
+  root layouts; drawings and dark panels use --brand / --brand-ink / --ink / --cream; order buttons --cta.
+- [x] Steps 3–5 (2026-12-06): hooks useProductCard / useCartDrawer / useBuyBox (checkout and filters were split
+  already); slots src/themes/slots.json linked per client by scripts/theme-link.mjs into src/themes/active (predev,
+  prebuild, postinstall, smoke); second demo client clients/demo-clay (Теракота, own card + announcement bar, quiz /
+  chat / popups off); `pnpm client:preview <client>` builds it on :3200 with its own DB copy; CLIENT in .env.
+- [ ] Next for modules: more features in the registry (reviews, bonuses, gift cards, recovery, analytics), more
+  slots when a client needs them (header, product gallery, checkout summary), section variants in the admin.
 - [ ] **Features as Payload plugins** in a pnpm workspace (`packages/*`), each one a folder with its collections,
   endpoints, admin views and storefront components, switched on in `payload.config.ts` per client:
   reviews, spin wheel + popup, recovery («Незавершені»), analytics, admin dashboard, Nova Poshta, WayForPay,

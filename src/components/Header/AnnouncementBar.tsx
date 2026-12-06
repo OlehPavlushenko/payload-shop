@@ -50,7 +50,7 @@ export function AnnouncementBar({ items: all }: Props) {
 
   return (
     <div
-      className="bg-[#1f2a20] text-[#f1ece2]"
+      className="bg-[var(--ink)] text-[var(--cream)]"
       data-section="announcements"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}

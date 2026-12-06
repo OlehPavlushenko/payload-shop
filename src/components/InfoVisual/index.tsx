@@ -49,7 +49,7 @@ export function InfoVisual({
     <div
       aria-label={LABELS[kind]}
       className={cn(
-        'absolute inset-0 grid place-items-center overflow-hidden bg-[radial-gradient(120%_90%_at_85%_10%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_60%),linear-gradient(160deg,#eef0e6,#e4e9da)] [container-type:size]',
+        'absolute inset-0 grid place-items-center overflow-hidden bg-[radial-gradient(120%_90%_at_85%_10%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_60%),linear-gradient(160deg,var(--muted),var(--secondary))] [container-type:size]',
         className,
       )}
       role="img"
@@ -149,7 +149,7 @@ function Payment() {
   return (
     <>
       {/* The card */}
-      <div className="absolute top-[10%] left-[6%] aspect-[1.586] w-[58%] -rotate-[7deg] overflow-hidden rounded-[1.1em] bg-[linear-gradient(135deg,#4a8a42,#2f6a2a)] p-[1.1em] text-white shadow-[0_1.8em_3.2em_-1.4em_rgb(31_51_32/0.6)]">
+      <div className="absolute top-[10%] left-[6%] aspect-[1.586] w-[58%] -rotate-[7deg] overflow-hidden rounded-[1.1em] bg-[linear-gradient(135deg,var(--brand),var(--brand-ink))] p-[1.1em] text-white shadow-[0_1.8em_3.2em_-1.4em_rgb(31_51_32/0.6)]">
         <span className="absolute -top-[30%] -right-[18%] size-[70%] rounded-full bg-white/10" />
         <span className="absolute -bottom-[40%] -left-[10%] size-[60%] rounded-full bg-white/8" />
         <div className="relative flex items-center justify-between">
@@ -479,9 +479,9 @@ function Grain({ sprouted }: { sprouted?: boolean }) {
       {sprouted && (
         <>
           <path d="M40 72 C 38 92, 30 94, 26 99 M40 72 C 43 90, 50 94, 55 99" fill="none" stroke="#b49a6a" strokeLinecap="round" strokeWidth="2" />
-          <path d="M40 62 C 39 44, 42 30, 40 14" fill="none" stroke="#4a8a42" strokeLinecap="round" strokeWidth="3.5" />
+          <path d="M40 62 C 39 44, 42 30, 40 14" fill="none" style={{ stroke: 'var(--brand)' }} strokeLinecap="round" strokeWidth="3.5" />
           <path d="M40 38 C 26 34, 18 22, 20 10 C 33 12, 40 24, 40 38 Z" fill="#5f9e52" />
-          <path d="M40 28 C 54 22, 62 10, 60 0 C 47 4, 40 15, 40 28 Z" fill="#4a8a42" />
+          <path d="M40 28 C 54 22, 62 10, 60 0 C 47 4, 40 15, 40 28 Z" style={{ fill: 'var(--brand)' }} />
         </>
       )}
       <ellipse cx="40" cy="70" fill={sprouted ? '#c99a52' : '#b89a6c'} rx="17" ry="11" />

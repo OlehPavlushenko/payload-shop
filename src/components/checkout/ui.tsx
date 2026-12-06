@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 export function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-4 rounded-[var(--radius)] bg-card p-5 shadow-[0_1px_2px_rgb(31_51_32/0.04),0_8px_24px_rgb(31_51_32/0.06)] md:p-8">
-      <legend className="float-left mb-1 flex w-full items-center gap-3 border-b border-border pb-4 text-lg font-semibold text-heading">
+      <legend className="float-left mb-1 flex w-full items-center gap-3 border-b border-border pb-4 font-heading text-lg font-semibold text-heading">
         <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">{n}</span>
         {title}
       </legend>

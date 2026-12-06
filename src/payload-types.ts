@@ -176,6 +176,7 @@ export interface Config {
     quiz: Quiz;
     bundles: Bundle;
     'store-access': StoreAccess;
+    'site-theme': SiteTheme;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -187,6 +188,7 @@ export interface Config {
     quiz: QuizSelect<false> | QuizSelect<true>;
     bundles: BundlesSelect<false> | BundlesSelect<true>;
     'store-access': StoreAccessSelect<false> | StoreAccessSelect<true>;
+    'site-theme': SiteThemeSelect<false> | SiteThemeSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -6201,6 +6203,29 @@ export interface StoreAccess {
   createdAt?: string | null;
 }
 /**
+ * Кольори, шрифти й заокруглення вітрини. Зміни видно на сайті після збереження (оновіть сторінку).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-theme".
+ */
+export interface SiteTheme {
+  id: number;
+  /**
+   * Готовий набір кольорів (світла й темна тема), шрифтів і заокруглень. Порожньо — набір магазину за замовчуванням.
+   */
+  preset?: ('bioharmony' | 'clay') | null;
+  /**
+   * Кнопки, посилання, акцентні слова. Формат #b5532c. Порожньо — колір набору.
+   */
+  accent?: string | null;
+  /**
+   * Кнопки, картки, поля. Порожньо — як у наборі.
+   */
+  radius?: ('none' | 'small' | 'medium' | 'large') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -6665,6 +6690,18 @@ export interface StoreAccessSelect<T extends boolean = true> {
   text?: T;
   opensAt?: T;
   notifyForm?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-theme_select".
+ */
+export interface SiteThemeSelect<T extends boolean = true> {
+  preset?: T;
+  accent?: T;
+  radius?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

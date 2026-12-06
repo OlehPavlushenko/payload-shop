@@ -52,4 +52,6 @@ export type ClientConfig = {
   /** The shop's name for the developer's notes. */
   name: string
   features: Record<FeatureKey, boolean>
+  /** The theme preset (src/themes/presets) when the «Тема сайту» global has none chosen. */
+  theme?: string
 }

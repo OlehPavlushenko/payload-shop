@@ -93,6 +93,8 @@ if (process.env.SMOKE_SKIP_BUILD !== '1' || !existsSync(path.join(root, '.next/s
   // The build points next-env.d.ts (git-ignored) at .next/smoke; put the main server's version back afterwards
   const nextEnv = path.join(root, 'next-env.d.ts')
   const nextEnvBefore = existsSync(nextEnv) ? readFileSync(nextEnv, 'utf8') : null
+  // The storefront's slots for the client (src/themes/active; CLIENT from the environment or .env)
+  if (spawnSync(process.execPath, [path.join(root, 'scripts/theme-link.mjs')], { cwd: root, env, stdio: 'inherit' }).status !== 0) process.exit(1)
   console.log('[smoke] building into .next/smoke …')
   const build = spawnSync(process.execPath, [nextBin, 'build'], {
     cwd: root,

@@ -44,11 +44,11 @@ export function Growth({ className, stage, total, label }: { className?: string;
             <ellipse cx="200" cy="236" fill="#c99a52" rx="22" ry="13" />
             <path d="M184 236 Q200 230 216 236" fill="none" stroke="#a87a35" strokeWidth="2" />
             {/* Stem and leaves */}
-            <path d="M200 226 C 198 196, 204 168, 200 132" fill="none" stroke="#4a8a42" strokeLinecap="round" strokeWidth="5" />
+            <path d="M200 226 C 198 196, 204 168, 200 132" fill="none" style={{ stroke: 'var(--brand)' }} strokeLinecap="round" strokeWidth="5" />
             <path d="M200 170 C 176 160, 160 140, 162 118 C 186 122, 200 144, 200 170 Z" fill="#5f9e52" />
-            <path d="M200 150 C 226 140, 244 118, 240 96 C 214 102, 200 126, 200 150 Z" fill="#4a8a42" />
+            <path d="M200 150 C 226 140, 244 118, 240 96 C 214 102, 200 126, 200 150 Z" style={{ fill: 'var(--brand)' }} />
             <path d="M200 170 C 184 156, 172 138, 166 124" fill="none" stroke="#3d7436" strokeWidth="1.5" />
-            <path d="M200 150 C 214 136, 228 118, 236 104" fill="none" stroke="#2f6a2a" strokeWidth="1.5" />
+            <path d="M200 150 C 214 136, 228 118, 236 104" fill="none" style={{ stroke: 'var(--brand-ink)' }} strokeWidth="1.5" />
           </g>
 
           {/* 3 — the protective seal around it */}
@@ -64,9 +64,9 @@ export function Growth({ className, stage, total, label }: { className?: string;
           <g className={layer(4)} style={{ transformOrigin: '200px 236px', transform: on(4) ? 'none' : 'translateY(16px)' }}>
             <path d="M152 74 L248 74 L256 236 L144 236 Z" fill="#fbfaf5" stroke="#d9d3c2" strokeWidth="2" />
             <rect fill="#e9e4d6" height="10" rx="2" width="96" x="152" y="74" />
-            <rect fill="#4a8a42" height="84" rx="6" width="80" x="160" y="118" />
-            <path d="M176 186 C 176 160, 196 150, 200 136 C 204 150, 224 160, 224 186 Z" fill="#9cc46a" opacity="0.9" />
-            <path d="M200 186 L200 146" stroke="#2f6a2a" strokeWidth="2" />
+            <rect style={{ fill: 'var(--brand)' }} height="84" rx="6" width="80" x="160" y="118" />
+            <path d="M176 186 C 176 160, 196 150, 200 136 C 204 150, 224 160, 224 186 Z" style={{ fill: 'color-mix(in oklab, var(--brand) 55%, white)' }} opacity="0.9" />
+            <path d="M200 186 L200 146" style={{ stroke: 'var(--brand-ink)' }} strokeWidth="2" />
             <rect fill="#fff" height="6" opacity="0.8" rx="3" width="52" x="174" y="128" />
             {/* Spoon */}
             <g transform="translate(300 222) rotate(-18)">

@@ -83,7 +83,7 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
                       {!done && (
                         <span
                           aria-hidden
-                          className="absolute inset-0 animate-spin rounded-full bg-[conic-gradient(from_210deg,#2f6a2a,#4a8a42,#9cc46a,#e2b33d,#e07a3a,#4a8a42,#2f6a2a)] [animation-duration:7s] motion-reduce:animate-none"
+                          className="absolute inset-0 animate-spin rounded-full bg-[conic-gradient(from_210deg,var(--brand-ink),var(--brand),color-mix(in_oklab,var(--brand)_50%,white),#e2b33d,#e07a3a,var(--brand),var(--brand-ink))] [animation-duration:7s] motion-reduce:animate-none"
                         />
                       )}
                       <span className="relative block size-full overflow-hidden rounded-full border-[3px] border-background bg-muted">

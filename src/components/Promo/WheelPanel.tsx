@@ -192,7 +192,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
               <p className="text-xl text-white">
                 Ваш приз: <strong className="text-[#e2b33d]">{result.label}</strong>
               </p>
-              <div className="rounded-[16px] bg-[#f5f4ef] p-1.5 text-[#1c2a1d]">
+              <div className="rounded-[16px] bg-[var(--cream)] p-1.5 text-[var(--ink)]">
                 <CodeChip code={result.code} />
               </div>
               <p className="text-sm text-[#b9d8ad]">
@@ -205,7 +205,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
           <div className="flex flex-col gap-2 sm:flex-row">
             {!result.empty && (
               <button
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] bg-[#f5f4ef] px-5 font-semibold text-[#1c2a1d] transition-colors hover:bg-white sm:flex-1"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--cream)] px-5 font-semibold text-[var(--ink)] transition-colors hover:bg-white sm:flex-1"
                 onClick={() => {
                   onClose()
                   openCartDrawer()
@@ -233,7 +233,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
             aria-label="Email"
             aria-required
             autoComplete="email"
-            className="h-12 rounded-[var(--radius)] border border-white/15 bg-white px-4 text-[#1c2a1d] placeholder:text-[#5c685a] focus:border-[#e2b33d] focus:ring-2 focus:ring-[#e2b33d]/50 focus:outline-none aria-invalid:border-[#e07a7c]"
+            className="h-12 rounded-[var(--radius)] border border-white/15 bg-white px-4 text-[var(--ink)] placeholder:text-[#5c685a] focus:border-[#e2b33d] focus:ring-2 focus:ring-[#e2b33d]/50 focus:outline-none aria-invalid:border-[#e07a7c]"
             disabled={spinning}
             inputMode="email"
             name="email"
@@ -287,7 +287,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
       aria-labelledby={titleId}
       aria-modal="false"
       className={cn(
-        'fixed z-[70] overflow-hidden bg-[#1c2a1d] text-white shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] outline-none',
+        'fixed z-[70] overflow-hidden bg-[var(--ink)] text-white shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] outline-none',
         'bg-[radial-gradient(120%_80%_at_0%_50%,rgb(74_138_66/0.45),transparent_60%),radial-gradient(60%_50%_at_100%_0%,rgb(226_179_61/0.12),transparent_70%)]',
         // Phone: a bottom sheet; desktop: a panel on the left, full height
         'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[26px] lg:inset-x-auto lg:top-0 lg:left-0 lg:max-h-none lg:w-[min(780px,62vw)] lg:rounded-t-none lg:rounded-r-[32px]',

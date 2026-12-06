@@ -10,21 +10,15 @@
 // pill: back-up arrow, photo, name, chosen options, price, «У кошик») that slides in at the bottom while
 // the main button is out of view, on phones and desktop. Price, stock and button text swap in place, so a
 // variant change doesn't move the page. Uses useProductSelection, AddToCart, QuantityStepper, PriceTag,
-// next/image, lucide icons, formatUAH.
+// next/image, lucide icons, formatUAH. What it knows (prices, stock room, quantity, free-delivery line) is ./useBuyBox;
+// this file is only its look — a client's theme may replace it (src/themes/slots.json «ProductBuyBox»).
 'use client'
 
 import type { Product } from '@/payload-types'
 
-import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-
-import { AddToCart, useCartRoom } from '@/components/Cart/AddToCart'
+import { AddToCart } from '@/components/Cart/AddToCart'
 import { WishlistButton } from '@/components/Wishlist'
 import { CompareButton } from '@/components/compare/CompareButton'
-import { formatUAH } from '@/lib/currency'
-import { tiersFor } from '@/lib/quantityBreaks'
-import { useFreeShipping, usePromoBadge, useShopVolume } from '@/providers/ShopSettings'
-import { promoPrice } from '@/lib/discounts/promoBadges'
-import { lineImage } from '@/components/Cart/lines'
 import { cn } from '@/utilities/cn'
 import { ArrowUp, Gift, ShieldCheck, Tag, Truck } from 'lucide-react'
 import Image from 'next/image'
@@ -38,52 +32,16 @@ import { PriceTag } from './PriceTag'
 import { QuantityBreaks } from './QuantityBreaks'
 import { QuantityStepper } from './QuantityStepper'
 import { StockIndicator } from './StockIndicator'
-import { useProductSelection } from './useProductSelection'
-import { track } from '@/lib/analytics'
 import { VariantSelector } from './VariantSelector'
 import { BonusLine } from './BonusLine'
 import { InCartLine } from './InCartLine'
+import { useBuyBox } from './useBuyBox'
 
 export function ProductBuyBox({ product }: { product: Product }) {
-  const { price, compareAt, optionsLabel, selectedVariant } = useProductSelection(product)
-  const firstImage = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
-  const thumb = typeof firstImage === 'object' ? firstImage : undefined
-  const { room, inventory } = useCartRoom(product)
-  const freeFrom = useFreeShipping()
-  const breaks = tiersFor(product, useShopVolume())
-  const promo = usePromoBadge({ id: product.id, categories: product.categories, onSale: !!compareAt && compareAt > (price ?? 0) })
-  // The price the cart will count (an automatic −10% etc.), the usual one crossed out
-  const promoted = promoPrice(promo, price)
-  const shown = promoted ?? price
-  const crossed = promoted ? (compareAt && compareAt > (price ?? 0) ? compareAt : price) : compareAt
-  // The pill bar's photo follows the chosen variant
-  const barImage = lineImage(product, selectedVariant ?? null) ?? thumb
-  const [quantity, setQuantity] = useState(1)
-  // The free-delivery line counts what is already in the cart (and this product at the chosen quantity)
-  const { cart } = useCart()
-  const inCartSum = cart?.subtotal ?? 0
-  const freeLine = !freeFrom
-    ? 'Доставка за тарифами перевізника'
-    : inCartSum >= freeFrom
-      ? 'Доставка вже безкоштовна'
-      : inCartSum > 0 && inCartSum + (shown ?? 0) * quantity >= freeFrom
-        ? 'З цим товаром — доставка безкоштовна'
-        : inCartSum > 0
-          ? `Ще ${formatUAH(freeFrom - inCartSum)} до безкоштовної доставки`
-          : `Безкоштовна доставка від ${formatUAH(freeFrom)}`
+  const { price, optionsLabel, thumb, room, inventory, breaks, promo, promoted, shown, crossed, barImage, quantity, setQuantity, freeLine, max } =
+    useBuyBox(product)
   const buyRef = useRef<HTMLDivElement>(null)
   const [buyVisible, setBuyVisible] = useState(true)
-
-  // A new variant starts from 1 again; never ask for more than fits in stock.
-  const variantId = selectedVariant?.id
-  const [quantityFor, setQuantityFor] = useState(variantId)
-  if (quantityFor !== variantId) {
-    setQuantityFor(variantId)
-    setQuantity(1)
-  }
-  const max = Math.max(1, room)
-
-  useEffect(() => track('view', product.id), [product.id])
 
   useEffect(() => {
     const el = buyRef.current

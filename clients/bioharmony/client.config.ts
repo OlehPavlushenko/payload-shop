@@ -1,4 +1,4 @@
-// BioHarmony (the demo shop): which features are on (src/features/catalog, docs/ARCHITECTURE.md). Every feature is
+// BioHarmony (the demo shop): which features are on and the default theme preset (src/themes/presets) (src/features/catalog, docs/ARCHITECTURE.md). Every feature is
 // listed — a new one must be decided here. Changing this needs a rebuild and restart; the database stays the same.
 import type { ClientConfig } from '../../src/features/catalog'
 
@@ -10,6 +10,7 @@ const config: ClientConfig = {
     feeds: true,
     popups: true,
   },
+  theme: 'bioharmony',
 }
 
 export default config

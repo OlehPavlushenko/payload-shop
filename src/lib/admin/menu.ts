@@ -97,6 +97,12 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
     job: 'content',
   },
   {
+    href: `${G}/site-theme`,
+    title: 'Тема сайту',
+    text: 'Кольори, шрифти й заокруглення вітрини: готовий набір, свій колір акценту.',
+    job: 'content',
+  },
+  {
     href: `${G}/store-access`,
     title: 'Доступ до магазину',
     text: 'Закрити магазин до запуску: сторінка «Скоро відкриття», пароль для перегляду, зворотний відлік.',

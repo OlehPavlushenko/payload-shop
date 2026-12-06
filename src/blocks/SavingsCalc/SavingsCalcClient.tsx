@@ -123,7 +123,7 @@ export function SavingsCalcClient({ items, discount, starter, button, note }: Pr
             </div>
             <div className="mt-1.5 h-2.5 rounded-full bg-background/20">
               <div
-                className="h-full rounded-full bg-[#9fd38f] transition-[width] duration-300"
+                className="h-full rounded-full bg-[color-mix(in_oklab,var(--brand)_45%,white)] transition-[width] duration-300"
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -136,7 +136,7 @@ export function SavingsCalcClient({ items, discount, starter, button, note }: Pr
           </div>
           <div>
             <p className="text-xs opacity-75">За рік</p>
-            <p className="mt-1 font-heading text-[clamp(28px,20px+1.6vw,40px)] leading-none font-bold tracking-tight text-[#b9e3ab] tabular-nums">
+            <p className="mt-1 font-heading text-[clamp(28px,20px+1.6vw,40px)] leading-none font-bold tracking-tight text-[color-mix(in_oklab,var(--brand)_35%,white)] tabular-nums">
               {formatUAH(year)}
             </p>
           </div>

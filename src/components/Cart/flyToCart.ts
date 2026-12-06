@@ -48,7 +48,7 @@ export function flyToCart(image?: string | null): Promise<void> {
     width: `${size}px`,
     height: `${size}px`,
     borderRadius: '14px',
-    background: image ? `#e7f0e4 center / cover no-repeat url("${image.replace(/"/g, '%22')}")` : 'var(--primary, #4a8a42)',
+    background: image ? `#e7f0e4 center / cover no-repeat url("${image.replace(/"/g, '%22')}")` : 'var(--primary)',
     boxShadow: '0 12px 30px -10px rgb(0 0 0 / 0.35)',
     zIndex: '9999',
     pointerEvents: 'none',
