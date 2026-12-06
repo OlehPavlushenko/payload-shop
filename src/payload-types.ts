@@ -5632,7 +5632,7 @@ export interface Header {
 export interface Footer {
   id: number;
   /**
-   * Зелена смуга над підвалом. Порожній заголовок — смуги немає.
+   * Невелика форма в підвалі, під описом магазину. Порожній заголовок — форми немає.
    */
   newsletter?: {
     heading?: string | null;

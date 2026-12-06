@@ -1,11 +1,13 @@
-// Newsletter band above the footer: heading, text and an email form that creates a Subscribers doc via
+// Newsletter sign-up in the footer's first column (under the shop's description; it was a big green band above the
+// footer, which the owner found too pushy): a small heading, a line of text and one pill field with a round arrow
+// button inside, the email form that creates a Subscribers doc via
 // the REST API (POST /api/subscribers). An already-subscribed email counts as success. Validated like the
-// checkout's fields (our own message instead of the browser's bubble, a white chip in a reserved line under the form); the
-// button keeps its width while sending; the thank-you message replaces the form in the same reserved height, so
+// checkout's fields (our own message instead of the browser bubble, in a reserved line under the field); the
+// button shows a spinner while sending; the thank-you message replaces the form in the same reserved height, so
 // the page doesn't jump. Not shown on sign-in, account and checkout pages (HIDDEN_ON): there it only distracts.
 'use client'
 
-import { CircleAlert, Mail } from 'lucide-react'
+import { ArrowRight, Check, CircleAlert, LoaderCircle, Mail } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import React, { useState } from 'react'
 
@@ -48,58 +50,58 @@ export function Newsletter({ heading, text }: Props) {
 
   if (HIDDEN_ON.some((p) => path === p || path.startsWith(`${p}/`))) return null
 
-  const message = invalid ? 'Перевірте email, напр. name@gmail.com' : state === 'error' ? 'Не вдалося підписатися. Спробуйте ще раз.' : ''
+  // Short enough for one line in the narrow desktop column (the reserved line must not grow)
+  const message = invalid ? 'Перевірте email' : state === 'error' ? 'Не вдалося. Спробуйте ще раз.' : ''
 
   return (
-    <section className="bg-primary text-primary-foreground" data-section="newsletter">
-      <div className="container flex flex-col items-center py-14 text-center md:py-16">
-        <h2 className="text-2xl leading-8 text-primary-foreground">{heading}</h2>
-        {text && <p className="mt-3 max-w-xl text-primary-foreground/85">{text}</p>}
-        <div className="mt-7 flex min-h-[9rem] w-full max-w-lg flex-col items-center sm:min-h-[4.5rem]">
-          {state === 'done' ? (
-            <p className="flex h-12 items-center text-lg font-semibold" role="status">
-              Дякуємо! Ви підписані.
-            </p>
-          ) : (
-            <form className="flex w-full flex-col gap-2 sm:flex-row" noValidate onSubmit={onSubmit}>
-              <label className="relative flex-1 cursor-text">
-                <span className="sr-only">Ваш email</span>
-                <Mail aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  aria-describedby="newsletter-msg"
-                  aria-invalid={invalid || undefined}
-                  aria-required
-                  autoComplete="email"
-                  className="h-12 w-full rounded-[var(--radius)] border-2 border-transparent bg-card pr-4 pl-10 text-heading placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground aria-invalid:border-sale"
-                  inputMode="email"
-                  name="email"
-                  onChange={() => invalid && setInvalid(false)}
-                  placeholder="Ваш email"
-                  type="email"
-                />
-              </label>
-              <button
-                className="relative h-12 rounded-[var(--radius)] bg-card px-6 font-semibold text-heading transition-colors hover:bg-secondary disabled:opacity-60"
-                disabled={state === 'sending'}
-                type="submit"
-              >
-                <span className={state === 'sending' ? 'invisible' : undefined}>Підписатися</span>
-                {state === 'sending' && <span className="absolute inset-0 grid place-items-center">Підписуємо…</span>}
-              </button>
-            </form>
-          )}
-          {/* One reserved line for the message: appearing never moves the band. On the green band plain text was
-              easy to miss, so an error is a small white chip with red text and an icon, under the field's left edge */}
-          <p aria-live="polite" className="mt-2.5 flex min-h-7 w-full justify-start" id="newsletter-msg" role={message ? 'alert' : undefined}>
-            {state !== 'done' && message && (
-              <span className="inline-flex items-center gap-1.5 rounded-2xl bg-card px-3 py-1 text-left text-[13px] leading-5 font-medium text-sale shadow-sm">
-                <CircleAlert aria-hidden className="size-4 shrink-0" />
-                {message}
-              </span>
-            )}
+    <div className="mt-6 max-w-sm" data-section="newsletter">
+      <p className="text-sm font-semibold text-heading">{heading}</p>
+      {text && <p className="mt-1 text-[13px] leading-5 text-muted-foreground text-pretty">{text}</p>}
+      {/* The thank-you line takes the form's place in the same height: nothing below moves */}
+      <div className="mt-3 min-h-11">
+        {state === 'done' ? (
+          <p className="flex h-11 items-center gap-2 text-sm font-semibold text-primary" role="status">
+            <Check aria-hidden className="size-4" /> Дякуємо! Ви підписані.
           </p>
-        </div>
+        ) : (
+          <form className="relative" noValidate onSubmit={onSubmit}>
+            <label className="block cursor-text">
+              <span className="sr-only">Ваш email</span>
+              <Mail aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                aria-describedby="newsletter-msg"
+                aria-invalid={invalid || undefined}
+                aria-required
+                autoComplete="email"
+                className="h-11 w-full rounded-full border border-input bg-background pr-12 pl-10 text-sm text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-sale aria-invalid:focus-visible:ring-sale/40"
+                inputMode="email"
+                name="email"
+                onChange={() => invalid && setInvalid(false)}
+                placeholder="Ваш email"
+                type="email"
+              />
+            </label>
+            <button
+              aria-label="Підписатися"
+              className="absolute top-1 right-1 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+              disabled={state === 'sending'}
+              title="Підписатися"
+              type="submit"
+            >
+              {state === 'sending' ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <ArrowRight aria-hidden className="size-4" />}
+            </button>
+          </form>
+        )}
       </div>
-    </section>
+      {/* One reserved line for the message: appearing never moves the footer */}
+      <p aria-live="polite" className="mt-1.5 flex min-h-5 items-center gap-1.5 text-[13px] leading-5 font-medium text-sale" id="newsletter-msg" role={message ? 'alert' : undefined}>
+        {state !== 'done' && message && (
+          <>
+            <CircleAlert aria-hidden className="size-3.5 shrink-0" />
+            {message}
+          </>
+        )}
+      </p>
+    </div>
   )
 }

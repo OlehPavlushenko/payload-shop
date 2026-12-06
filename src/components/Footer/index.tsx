@@ -1,4 +1,4 @@
-// Site footer: newsletter band, then the shop's logo (Header global), description and social links,
+// Site footer: the shop's logo (Header global), description, the newsletter form (./Newsletter) and social links,
 // up to three link columns and contacts (Footer global); bottom bar with copyright, the offer and privacy links,
 // payment methods and «Нагору» (the storefront is always light, no theme selector). On the checkout one compact line
 // instead (./HideOnCheckout: ©, offer, privacy, cookies, the payment marks and «Нагору»; no corner buttons there). Social links show the networks' own logos (simple-icons, CC0) in the text colour, filled
@@ -19,6 +19,7 @@ import {
 
 import { CookieSettingsLink } from '@/components/CookieBanner'
 import { CMSLink } from '@/components/Link'
+import { cn } from '@/utilities/cn'
 import type { Footer as FooterType, Header, Media } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
@@ -64,11 +65,8 @@ export async function Footer() {
 
   return (
     <footer className="mt-auto">
-      {footer.newsletter?.heading && (
-        <Newsletter heading={footer.newsletter.heading} text={footer.newsletter.text} />
-      )}
-
-      <div data-section="footer">
+      {/* White, with a line on top: the footer reads as its own part after the page's last section */}
+      <div className="border-t bg-card" data-section="footer">
         <HideOnCheckout>
           <div className="container grid grid-cols-1 gap-x-6 pt-12 pb-8 md:grid-cols-2 md:gap-y-10 md:pt-20 md:pb-12 lg:grid-cols-4 lg:gap-8 xl:grid-cols-[1.3fr_0.95fr_0.95fr_0.95fr_1.35fr]">
             <div className="border-b pb-8 md:col-span-2 md:border-0 md:pb-0 lg:col-span-4 xl:col-span-1 xl:pr-4">
@@ -88,8 +86,14 @@ export async function Footer() {
               {footer.about && (
                 <p className="mt-4 max-w-sm text-sm leading-relaxed text-pretty">{footer.about}</p>
               )}
+              {footer.newsletter?.heading && (
+                <Newsletter heading={footer.newsletter.heading} text={footer.newsletter.text} />
+              )}
               {footer.socials && footer.socials.length > 0 && (
-                <ul className="mt-5 flex flex-wrap gap-2 xl:gap-1.5">
+                <ul
+                  className={cn('flex flex-wrap gap-2 xl:gap-1.5', footer.newsletter?.heading ? 'mt-2' : 'mt-5')}
+                  data-floating-avoid
+                >
                   {footer.socials.map((s) => {
                     const icon = socialIcons[s.platform]
                     return (

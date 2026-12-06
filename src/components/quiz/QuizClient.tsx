@@ -1,13 +1,15 @@
 // «Підбір за 30 секунд» (client, /quiz): a start card, then one question per screen (big answer tiles, a progress
-// bar, «Назад»), then the result: the best products for the answers (lib/quiz rankProducts) with «чому саме це»,
+// bar, «Назад»; a picked tile shows its tick for a moment before the next question, the last answer shows «Підбираємо…»;
+// the answers given so far stay above the question as chips, a chip goes back to its question), then the result
+// (the answers again, as chips): the best products for the answers (lib/quiz rankProducts) with «чому саме це»,
 // «Додати все в кошик» (products without variants; the others open their page), and an e-mail form that saves the
 // buyer to Subscribers (source «quiz», POST /api/subscribers) and shows the promo code. The card keeps one height
 // across the steps, so nothing jumps. Uses Cart/useAddMany, formatUAH and cartDrawer.
 'use client'
 
-import { ArrowLeft, Check, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowLeft, Check, LoaderCircle, RotateCcw, Sparkles } from 'lucide-react'
 import Link from 'next/link'
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
 import { useAddMany } from '@/components/Cart/useAddMany'
@@ -33,11 +35,25 @@ export function QuizClient({ title, intro, questions, products, results, promoCo
   const answers = useMemo(() => picked.map((a, i) => questions[i]?.answers[a]).filter((a): a is QuizAnswer => !!a), [picked, questions])
   const ranked = useMemo(() => (done ? rankProducts(products, answers, results) : []), [done, products, answers, results])
 
+  // The picked tile shows its tick for a moment, then the next question (or «Підбираємо…» before the result)
+  const [pending, setPending] = useState(false)
+  const last = step === questions.length - 1
+  useEffect(() => {
+    if (!pending) return
+    const t = window.setTimeout(() => (setPending(false), setStep((s) => s + 1)), last ? 1100 : 450)
+    return () => window.clearTimeout(t)
+  }, [pending, last])
   const choose = (i: number) => {
-    const next = [...picked.slice(0, step), i]
-    setPicked(next)
-    setStep(step + 1)
+    if (pending) return
+    setPicked([...picked.slice(0, step), i])
+    setPending(true)
   }
+  const goTo = (s: number) => {
+    setPending(false)
+    setStep(s)
+  }
+  // What the buyer answered before this step
+  const before = picked.slice(0, Math.max(0, step)).map((a, i) => ({ step: i, label: questions[i]?.answers[a]?.label }))
 
   return (
     <section aria-labelledby="quiz-title" className="mx-auto grid max-w-[880px] gap-6">
@@ -70,7 +86,7 @@ export function QuizClient({ title, intro, questions, products, results, promoCo
                 aria-label="Назад"
                 className="grid size-10 place-items-center rounded-full border text-heading hover:border-heading disabled:invisible"
                 disabled={step === 0}
-                onClick={() => setStep(step - 1)}
+                onClick={() => goTo(step - 1)}
                 type="button"
               >
                 <ArrowLeft className="size-4" />
@@ -82,10 +98,26 @@ export function QuizClient({ title, intro, questions, products, results, promoCo
                 {step + 1}/{questions.length}
               </span>
             </div>
-            <h2 className="text-2xl font-bold text-heading" aria-live="polite">
-              {questions[step].question}
+            {/* The answers so far: one line of a fixed height that scrolls sideways when full, so the question never
+                moves down from step to step; a hint on the first step */}
+            <div className="-mb-2 flex h-8 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
+              {before.length ? (
+                before.map((b) => <AnswerChip key={b.step} label={b.label} onClick={() => goTo(b.step)} />)
+              ) : (
+                <p className="text-sm text-muted-foreground">Оберіть один варіант — далі все підлаштуємо під вас.</p>
+              )}
+            </div>
+            {/* Two lines kept on phones, so the tiles stay put whether the question is one line or two */}
+            <h2 className="min-h-16 text-2xl font-bold text-heading sm:min-h-0" aria-live="polite">
+              {pending && last ? (
+                <span className="inline-flex items-center gap-2 text-primary">
+                  <LoaderCircle aria-hidden className="size-5 animate-spin" /> Підбираємо добірку…
+                </span>
+              ) : (
+                questions[step].question
+              )}
             </h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className={cn('grid gap-3 sm:grid-cols-2', pending && 'pointer-events-none')}>
               {questions[step].answers.map((a, i) => {
                 const on = picked[step] === i
                 return (
@@ -95,11 +127,12 @@ export function QuizClient({ title, intro, questions, products, results, promoCo
                       className={cn(
                         'flex min-h-16 w-full items-center gap-3 rounded-[calc(var(--radius)*1.2)] border px-4 py-3 text-left text-base font-medium text-heading transition-colors',
                         on ? 'border-primary bg-primary/10' : 'bg-background hover:border-primary/60',
+                        pending && !on && 'opacity-50',
                       )}
                       onClick={() => choose(i)}
                       type="button"
                     >
-                      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full border', on ? 'border-primary bg-primary text-primary-foreground' : 'border-input')}>
+                      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full border transition-colors', on ? 'border-primary bg-primary text-primary-foreground' : 'border-input')}>
                         {on && <Check className="size-3.5" />}
                       </span>
                       {a.label}
@@ -111,13 +144,49 @@ export function QuizClient({ title, intro, questions, products, results, promoCo
           </div>
         )}
 
-        {done && <Result promoCode={promoCode} promoText={promoText} ranked={ranked} restart={() => (setPicked([]), setStep(0))} />}
+        {done && (
+          <Result
+            answers={before.map((b) => ({ ...b, onClick: () => goTo(b.step) }))}
+            promoCode={promoCode}
+            promoText={promoText}
+            ranked={ranked}
+            restart={() => (setPicked([]), goTo(0))}
+          />
+        )}
       </div>
     </section>
   )
 }
 
-function Result({ ranked, promoCode, promoText, restart }: { ranked: ReturnType<typeof rankProducts>; promoCode: string; promoText: string; restart: () => void }) {
+// One given answer: a quiet chip with a tick; a click goes back to that question
+function AnswerChip({ label, onClick }: { label?: string; onClick: () => void }) {
+  if (!label) return null
+  return (
+    <button
+      className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-medium whitespace-nowrap text-primary transition-colors hover:bg-primary/15 sm:h-8 sm:text-sm"
+      onClick={onClick}
+      title="Змінити відповідь"
+      type="button"
+    >
+      <Check aria-hidden className="size-3.5" />
+      {label}
+    </button>
+  )
+}
+
+function Result({
+  ranked,
+  answers,
+  promoCode,
+  promoText,
+  restart,
+}: {
+  ranked: ReturnType<typeof rankProducts>
+  answers: { step: number; label?: string; onClick: () => void }[]
+  promoCode: string
+  promoText: string
+  restart: () => void
+}) {
   const addMany = useAddMany()
   const [adding, setAdding] = useState<'idle' | 'busy' | 'done'>('idle')
   const [added, setAdded] = useState(0)
@@ -152,19 +221,32 @@ function Result({ ranked, promoCode, promoText, restart }: { ranked: ReturnType<
   const total = simple.reduce((s, p) => s + p.price, 0)
   return (
     <div className="grid gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-heading">Ваша добірка</h2>
-          <p className="text-sm text-muted-foreground">Підібрали за вашими відповідями</p>
+      <div className="grid gap-3">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-bold text-heading">Ваша добірка</h2>
+            <p className="text-sm text-muted-foreground">Підібрали за вашими відповідями:</p>
+          </div>
+          {/* A round icon button on phones, with its words from sm */}
+          <button
+            aria-label="Пройти ще раз"
+            className="inline-flex size-10 shrink-0 items-center justify-center gap-2 rounded-full border text-sm font-medium text-primary hover:border-primary sm:h-10 sm:w-auto sm:rounded-none sm:border-0 sm:hover:underline"
+            onClick={restart}
+            type="button"
+          >
+            <RotateCcw aria-hidden className="size-4" /> <span className="max-sm:sr-only">Пройти ще раз</span>
+          </button>
         </div>
-        <button className="inline-flex h-10 items-center gap-2 text-sm font-medium text-primary hover:underline" onClick={restart} type="button">
-          <RotateCcw className="size-4" /> Пройти ще раз
-        </button>
+        <div className="flex h-8 items-center gap-2 overflow-x-auto [scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_85%,transparent)]">
+          {answers.map((a) => (
+            <AnswerChip key={a.step} label={a.label} onClick={a.onClick} />
+          ))}
+        </div>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2">
         {ranked.map((p) => (
-          <li key={p.id}>
-            <Link className="group flex gap-3 rounded-[calc(var(--radius)*1.2)] border bg-background p-3 transition-colors hover:border-primary/60" href={`/products/${p.slug}`}>
+          <li className="grid" key={p.id}>
+            <Link className="group flex h-full min-h-[118px] gap-3 rounded-[calc(var(--radius)*1.2)] border bg-background p-3 transition-colors hover:border-primary/60" href={`/products/${p.slug}`}>
               <span className="relative size-20 shrink-0 overflow-hidden rounded-[var(--radius)] bg-muted">
                 {p.image && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -172,7 +254,7 @@ function Result({ ranked, promoCode, promoText, restart }: { ranked: ReturnType<
                 )}
               </span>
               <span className="grid min-w-0 content-start gap-1">
-                <span className="line-clamp-2 font-semibold text-heading group-hover:text-primary">{p.title}</span>
+                <span className="line-clamp-3 font-semibold text-pretty text-heading group-hover:text-primary">{p.title}</span>
                 {p.why && <span className="text-xs text-primary">Чому: {p.why}</span>}
                 <span className="text-sm font-semibold text-heading tabular-nums">
                   {p.variants ? 'від ' : ''}
@@ -190,7 +272,16 @@ function Result({ ranked, promoCode, promoText, restart }: { ranked: ReturnType<
           onClick={addAll}
           type="button"
         >
-          {adding === 'done' ? 'Додано в кошик ✓' : adding === 'busy' ? `Додаємо ${added + 1} з ${simple.length}…` : `Додати все в кошик — ${formatUAH(total)}`}
+          {adding === 'done' ? (
+            'Додано в кошик ✓'
+          ) : adding === 'busy' ? (
+            `Додаємо ${added + 1} з ${simple.length}…`
+          ) : (
+            <>
+              <span className="sm:hidden">Усе в кошик</span>
+              <span className="max-sm:hidden">Додати все в кошик</span> — <span className="whitespace-nowrap">{formatUAH(total)}</span>
+            </>
+          )}
         </button>
       )}
       {promoCode && <EmailPromo code={promoCode} text={promoText} />}
@@ -210,14 +301,14 @@ function EmailPromo({ code, text }: { code: string; text: string }) {
     setState('done')
   }
   return (
-    <div className="rounded-[calc(var(--radius)*1.2)] bg-secondary p-4 sm:p-5">
+    <div className="rounded-[calc(var(--radius)*1.2)] bg-secondary p-4 pb-2 sm:p-5 sm:pb-2.5">
       {state === 'done' ? (
-        <p className="flex flex-wrap items-center gap-2 text-heading" role="status">
+        <p className="flex flex-wrap items-center gap-2 pb-2 text-heading sm:pb-2.5" role="status">
           Ваш промокод: <b className="rounded-md border border-dashed border-primary bg-card px-3 py-1 font-mono tracking-wider text-primary">{code}</b>
           <span className="text-sm text-muted-foreground">— введіть його в кошику.</span>
         </p>
       ) : (
-        <form className="grid gap-3" noValidate onSubmit={submit}>
+        <form className="grid gap-2" noValidate onSubmit={submit}>
           <p className="font-medium text-heading">{text}</p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
@@ -226,7 +317,7 @@ function EmailPromo({ code, text }: { code: string; text: string }) {
               aria-label="Email"
               aria-required
               autoComplete="email"
-              className="h-12 flex-1 rounded-[var(--radius)] border border-input bg-card px-4 text-base focus:border-primary focus:outline-none aria-invalid:border-sale"
+              className="h-12 w-full rounded-[var(--radius)] sm:flex-1 border border-input bg-card px-4 text-base focus:border-primary focus:outline-none aria-invalid:border-sale aria-invalid:focus-visible:ring-sale/40"
               inputMode="email"
               onChange={(e) => (setEmail(e.target.value), setState('idle'))}
               placeholder="Ваш email"
@@ -238,7 +329,7 @@ function EmailPromo({ code, text }: { code: string; text: string }) {
               {state === 'busy' && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
             </button>
           </div>
-          <p aria-live="polite" className="min-h-5 text-sm text-destructive" id="quiz-email-msg">{state === 'error' ? 'Вкажіть правильний email, напр. name@gmail.com.' : ''}</p>
+          <p aria-live="polite" className="min-h-5 text-sm text-destructive" id="quiz-email-msg">{state === 'error' ? 'Перевірте email' : ''}</p>
         </form>
       )}
     </div>

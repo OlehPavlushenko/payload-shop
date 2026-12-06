@@ -3,7 +3,8 @@
 // bar, compare, bundle, article contents), counted only while position: fixed and visible — and above elements in the
 // page marked [data-floating-dodge] while they are on screen (the footer bottom bar) from 1280 px: the buttons rise
 // over it at the page end. Narrower, rising would cover the footer menu, so `atEnd` tells them to step aside (fade out)
-// while that bar is on screen. Returns how many px
+// while that bar is on screen. Elements marked [data-floating-avoid] (the footer's social icons) are never covered:
+// while one is under a button, `atEnd` fades that button out too. Returns how many px
 // such a bar reaches up from the screen's bottom (0 when none) and whether the cookie banner is open (the buttons
 // hide under it). Re-measured on scroll, resize, every 500 ms and on a new page (`key`). React hook.
 'use client'
@@ -38,6 +39,15 @@ export function useFloatingLift(box: RefObject<HTMLElement | null>, side: 'left'
         if (r.height === 0 || r.top >= window.innerHeight || r.bottom <= 0) continue
         if (wide) up = Math.max(up, Math.min(window.innerHeight, window.innerHeight - r.top))
         else end = true
+      }
+      // Something that must stay clickable right under the button (it would cover it): step aside
+      if (me) {
+        for (const el of document.querySelectorAll<HTMLElement>('[data-floating-avoid]')) {
+          const r = el.getBoundingClientRect()
+          const under =
+            r.height > 0 && r.left < me.right && r.right > me.left && r.top < me.bottom && r.bottom > me.top
+          if (under) end = true
+        }
       }
       setLift(up)
       setAtEnd(end)

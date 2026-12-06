@@ -1,4 +1,4 @@
-// Footer global: newsletter band texts, the shop's short description, link columns, contacts and social
+// Footer global: the newsletter form texts, the shop's short description, link columns, contacts and social
 // links. Admin-only edits; the storefront cache is dropped on save (revalidateGlobal).
 import type { GlobalConfig } from 'payload'
 
@@ -18,7 +18,7 @@ export const Footer: GlobalConfig = {
       name: 'newsletter',
       type: 'group',
       label: 'Підписка на розсилку',
-      admin: { description: 'Зелена смуга над підвалом. Порожній заголовок — смуги немає.' },
+      admin: { description: 'Невелика форма в підвалі, під описом магазину. Порожній заголовок — форми немає.' },
       fields: [
         { name: 'heading', type: 'text', label: 'Заголовок' },
         { name: 'text', type: 'textarea', label: 'Текст' },
