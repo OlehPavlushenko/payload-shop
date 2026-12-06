@@ -41,6 +41,7 @@ import { SharedContent } from '@/collections/SharedContent'
 import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
 import { tidyColumns } from './plugins/tidyColumns'
+import { features } from './plugins/features'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { ProductWatches } from '@/collections/ProductWatches'
 import { ChatThreads } from '@/collections/ChatThreads'
@@ -216,7 +217,7 @@ export default buildConfig({
       },
     },
   },
-  plugins: [...plugins, adminLayout, tidyColumns],
+  plugins: [...plugins, features, adminLayout, tidyColumns],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

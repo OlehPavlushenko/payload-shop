@@ -49,12 +49,12 @@ const sections = (c: Counts): Section[] =>
   }))
 
 // The sections and sub-links this user's jobs cover
-function forJobs(list: Section[], jobs: Job[]): Section[] {
+function forJobs(list: Section[], jobs: Job[], off: string[]): Section[] {
   const ok = (job?: Job) => !job || jobs.includes(job)
   return list.flatMap((s) => {
     if (!ok(s.job)) return []
     if (!s.subs) return [s]
-    const subs = s.subs.filter((x) => ok(x.job))
+    const subs = s.subs.filter((x) => ok(x.job) && !(x.feature && off.includes(x.feature)))
     if (!subs.length) return []
     return [{ ...s, subs, href: subs.some((x) => x.href === s.href) ? s.href : subs[0].href }]
   })
@@ -97,9 +97,9 @@ function parentOf(path: string, list: Section[], settingsOn: boolean) {
   return null
 }
 
-export function ShopNavClient({ counts, jobs }: { counts: Counts; jobs: Job[] }) {
+export function ShopNavClient({ counts, jobs, off }: { counts: Counts; jobs: Job[]; off: string[] }) {
   const path = usePathname()
-  const list = forJobs(sections(counts), jobs)
+  const list = forJobs(sections(counts), jobs, off)
   const settingsOn = SETTINGS.some((h) => under(path, h))
 
   // Each Payload view sets its own breadcrumbs; put the parent in front of them (once). The shop's own views set

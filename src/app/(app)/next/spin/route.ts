@@ -13,6 +13,7 @@ import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
 
 import { ipOf, rateAllowed, rateHit } from '@/lib/http.server'
+import { featureGate } from '@/lib/features'
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const PER_IP_DAY = 3
@@ -23,6 +24,8 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const suffix = () => [...randomBytes(5)].map((b) => ALPHABET[b % ALPHABET.length]).join('')
 
 export async function POST(req: NextRequest): Promise<Response> {
+  const off = featureGate('popups')
+  if (off) return off
   const body = (await req.json().catch(() => ({}))) as { email?: unknown }
   const email = String(body.email ?? '')
     .trim()

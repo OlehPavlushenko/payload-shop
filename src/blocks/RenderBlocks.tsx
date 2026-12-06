@@ -54,6 +54,7 @@ import { sectionBackgroundClass } from './shared/background'
 import React, { Fragment } from 'react'
 
 import type { Category, Page } from '../payload-types'
+import { blockOn } from '@/lib/features'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -139,7 +140,9 @@ export const RenderBlocks: React.FC<{
   /** The page's title: the page header block's h1 when its own heading is empty. */
   pageTitle?: string
 }> = (props) => {
-  const { blocks, pageTitle } = props
+  const { pageTitle } = props
+  // Blocks of a feature that is off (lib/features) are left out, so a quiz teaser alone never pairs
+  const blocks = props.blocks?.filter((b) => blockOn(b.blockType))
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 

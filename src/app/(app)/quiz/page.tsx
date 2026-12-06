@@ -1,6 +1,6 @@
 // /quiz — «Підбір за 30 секунд»: the questions from the Quiz global and a compact list of the published products
 // (price, filter fields, rating, photo) for the ranking in the browser (components/quiz/QuizClient, lib/quiz).
-// A switched-off quiz is a 404. Uses the Payload Local API and the cached global.
+// A switched-off quiz (or the «quiz» feature off, lib/features) is a 404. Uses the Payload Local API and the cached global.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -10,9 +10,11 @@ import React from 'react'
 import { QuizClient } from '@/components/quiz/QuizClient'
 import type { QuizProduct } from '@/lib/quiz'
 import type { Media } from '@/payload-types'
+import { featureOn } from '@/lib/features'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 export default async function QuizPage() {
+  if (!featureOn('quiz')) notFound()
   const quiz = await getCachedGlobal('quiz', 0)()
   if (!quiz?.enabled || !quiz.questions?.length) notFound()
   const payload = await getPayload({ config: configPromise })

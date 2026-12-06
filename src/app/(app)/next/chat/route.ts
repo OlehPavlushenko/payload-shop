@@ -10,10 +10,13 @@ import { getPayload } from 'payload'
 
 import { buyerSend, markRead, readThread, startThread } from '@/lib/chat.server'
 import { ipOf, sameOrigin } from '@/lib/http.server'
+import { featureGate } from '@/lib/features'
 
 const answer = (r: { ok: boolean; status?: number } & object) => Response.json(r, { status: r.ok ? 200 : (r.status ?? 400) })
 
 export async function GET(req: NextRequest): Promise<Response> {
+  const off = featureGate('chat')
+  if (off) return off
   const id = req.nextUrl.searchParams.get('id') ?? ''
   const token = req.nextUrl.searchParams.get('token') ?? ''
   const payload = await getPayload({ config: configPromise })
@@ -21,6 +24,8 @@ export async function GET(req: NextRequest): Promise<Response> {
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
+  const off = featureGate('chat')
+  if (off) return off
   if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>
   const payload = await getPayload({ config: configPromise })

@@ -1,0 +1,55 @@
+// The shop's switchable features (docs/ARCHITECTURE.md, step 1): what each one is called in the admin and which parts
+// of the code belong to it. A client turns them on or off in clients/<client>/client.config.ts; lib/features reads
+// that. Turning one off never changes the database: its collections, globals, tabs and blocks stay in the schema (so
+// every client runs the same migrations) and are hidden instead — plugins/features hides them in the admin, the
+// menu (lib/admin/menu `feature`), the block chooser and the parts' tabs or groups; its pages and API answer 404; its storefront parts render
+// nothing. Plain data, safe in the browser.
+
+export const FEATURES = {
+  quiz: {
+    label: 'Підбір за 30 секунд',
+    text: 'Квіз на сторінці /quiz і блок-тизер на сторінках.',
+    globals: ['quiz'],
+    blocks: ['quizTeaser'],
+  },
+  chat: {
+    label: 'Чат на сайті',
+    text: 'Вікно чату в плаваючій кнопці, відповіді з Telegram, «Клієнти → Чати».',
+    collections: ['chat-threads'],
+    parts: [{ global: 'footer', path: 'contactButton.chat' }],
+  },
+  feeds: {
+    label: 'Фіди для маркетплейсів',
+    text: 'XML для Google Merchant, Meta, Rozetka, Prom, Hotline (/feeds/*.xml).',
+  },
+  popups: {
+    label: 'Промо-попап і колесо фортуни',
+    text: 'Попап з підпискою за знижку й колесо з призами (налаштування «Попапи, cookie, пошук»).',
+    parts: [
+      { global: 'promo', path: 'popup' },
+      { global: 'promo', path: 'wheel' },
+    ],
+  },
+} satisfies Record<string, FeatureDef>
+
+export type FeatureDef = {
+  label: string
+  text: string
+  /** Collections that belong to it (hidden in the admin when off). */
+  collections?: string[]
+  /** Globals that belong to it (hidden in the admin when off). */
+  globals?: string[]
+  /** Named tabs or groups of a global that belong to it (hidden when off), by their field path («contactButton.chat»). */
+  parts?: { global: string; path: string }[]
+  /** Layout blocks that belong to it (not offered in the chooser, not rendered when off). */
+  blocks?: string[]
+}
+
+export type FeatureKey = keyof typeof FEATURES
+
+/** What a client's config says: every feature on or off (no default, so a new feature is a decision per client). */
+export type ClientConfig = {
+  /** The shop's name for the developer's notes. */
+  name: string
+  features: Record<FeatureKey, boolean>
+}

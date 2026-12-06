@@ -4,6 +4,7 @@
 // ./Client, with the site chat's settings (components/Chat) first when it is on. Uses the cached Footer global.
 import React from 'react'
 
+import { featureOn } from '@/lib/features'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import type { ChatConfig } from '@/components/Chat/ChatWindow'
@@ -27,7 +28,7 @@ export async function FloatingContact() {
   const channels = order.flatMap((k): Channel[] => (links[k] ? [{ kind: k as Channel['kind'], href: links[k]!, phone: k === 'phone' ? phone : undefined }] : []))
   const c = cfg?.chat
   const chat: ChatConfig | null =
-    c?.enabled === false
+    c?.enabled === false || !featureOn('chat')
       ? null
       : {
           greeting: c?.greeting || 'Вітаємо! Напишіть питання — підкажемо з вибором, доставкою чи оплатою.',

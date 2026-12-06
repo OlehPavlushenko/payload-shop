@@ -303,6 +303,9 @@ design and blocks instead), payment history and payouts, gift cards' balances un
 
 - Proposal 2026-12-06 (the user asked to split the look from the features for ~5 clients): docs/ARCHITECTURE.md —
   core · features (registry + client.config) · themes (tokens, section variants, @theme overrides) · clients/.
+- [x] Step 1 (2026-12-06): feature registry src/features/catalog.ts + clients/bioharmony/client.config.ts; quiz, chat,
+  feeds, popups switch off without a schema change (plugins/features, lib/features featureOn / featureGate / blockOn);
+  «Налаштування → Для розробника → Модулі магазину» lists them. Next: step 2 (theme tokens).
 - [ ] **Features as Payload plugins** in a pnpm workspace (`packages/*`), each one a folder with its collections,
   endpoints, admin views and storefront components, switched on in `payload.config.ts` per client:
   reviews, spin wheel + popup, recovery («Незавершені»), analytics, admin dashboard, Nova Poshta, WayForPay,

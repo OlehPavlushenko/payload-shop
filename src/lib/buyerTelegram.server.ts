@@ -96,7 +96,8 @@ export function linkBuyers(payload: Payload, updates?: Update[]): Promise<number
     // Product «Повідомити в Telegram» starts arrive in the same updates (lib/productWatch.server)
     await (await import('./productWatch.server')).linkWatchers(payload, list).catch((e) => payload.logger.error(`watch link: ${(e as Error).message}`))
     // Managers' replies to the site chat (lib/chat.server)
-    await (await import('./chat.server')).linkChatReplies(payload, list as never).catch((e) => payload.logger.error(`chat replies: ${(e as Error).message}`))
+    if ((await import('./features')).featureOn('chat'))
+      await (await import('./chat.server')).linkChatReplies(payload, list as never).catch((e) => payload.logger.error(`chat replies: ${(e as Error).message}`))
     const linked: number[] = []
     for (const u of list) {
       const m = u.message?.text?.match(/^\/start o(\d+)_([\w-]{16})$/)

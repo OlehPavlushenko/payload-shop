@@ -15,6 +15,7 @@ import { siteUrl } from '@/lib/seo'
 import { FeedLinks } from './FeedLinks'
 
 import './index.scss'
+import { featureList, featureOn } from '@/lib/features'
 
 const FEEDS = [
   { file: 'google.xml', title: 'Google Merchant Center', text: 'Google Покупки й реклама товарів. Merchant Center → Товари → Джерела даних → Додати за посиланням.' },
@@ -38,13 +39,22 @@ export async function Settings(props: AdminViewServerProps) {
             </a>
           ))}
         </div>
-        {can(req.user, 'content') && <FeedLinks feeds={FEEDS.map((f) => ({ ...f, url: `${siteUrl()}/feeds/${f.file}` }))} />}
+        {can(req.user, 'content') && featureOn('feeds') && <FeedLinks feeds={FEEDS.map((f) => ({ ...f, url: `${siteUrl()}/feeds/${f.file}` }))} />}
         {can(req.user, 'owner') && (
           <details className="shop-settings__tech">
             <summary>Для розробника</summary>
-            <p>
-              Службові таблиці магазину. Звичайно їх не відкривають — дані тут заповнюються самі.
-            </p>
+            <h3 className="shop-settings__sub">Модулі магазину</h3>
+            <p>Вмикаються в clients/&lt;клієнт&gt;/client.config.ts (docs/ARCHITECTURE.md). Вимкнений модуль схований в адмінці, а його сторінки відповідають 404.</p>
+            <ul className="shop-settings__features">
+              {featureList().map((f) => (
+                <li key={f.key}>
+                  <b>{f.label}</b> <span className={f.on ? 'is-on' : 'is-off'}>{f.on ? 'увімкнено' : 'вимкнено'}</span>
+                  <small>{f.text}</small>
+                </li>
+              ))}
+            </ul>
+            <h3 className="shop-settings__sub">Службові таблиці</h3>
+            <p>Звичайно їх не відкривають — дані тут заповнюються самі.</p>
             <div className="shop-settings__links">
               {SETTINGS_TECH.map((t) => (
                 <a href={t.href} key={t.href}>

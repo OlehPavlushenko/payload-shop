@@ -3,6 +3,7 @@
 // catalogue, cached an hour (marketplaces fetch them once a few hours). Empty while the shop is closed. Addresses are
 // listed in the admin «Налаштування → Фіди для маркетплейсів».
 import { feedsClosed, googleFeed, hotlineFeed, loadFeed, ymlFeed } from '@/lib/feeds.server'
+import { featureGate } from '@/lib/features'
 
 export const revalidate = 3600
 
@@ -14,6 +15,8 @@ export function generateStaticParams() {
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {
+  const off = featureGate('feeds')
+  if (off) return off
   const { file } = await params
   if (!FILES.includes(file as File)) return new Response('Not found', { status: 404 })
   const { offers, categories } = (await feedsClosed()) ? { offers: [], categories: [] } : await loadFeed()

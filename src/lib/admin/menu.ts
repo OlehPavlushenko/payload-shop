@@ -2,12 +2,13 @@
 // draws them), the «Налаштування» page's cards and its «Для розробника» tables (components/admin/Settings), and the
 // group each collection / global gets in Payload (plugins/adminLayout: search, the default nav, the order). A new
 // collection or global = one line here, in the section a manager would look for it. `job` = who sees it
-// (access/roles); `badge` names a counter ShopNav reads; `also` = other pages that belong to the link.
+// (access/roles); `badge` names a counter ShopNav reads; `also` = other pages that belong to the link; `feature` = shown only while that feature is on (lib/features).
 import type { Job } from '@/access/roles'
+import type { FeatureKey } from '@/features/catalog'
 
 export type Counts = { fresh: number; waiting: number; reviews: number; chats: number }
 export type MenuIcon = 'house' | 'orders' | 'products' | 'customers' | 'marketing' | 'content' | 'analytics'
-export type MenuSub = { href: string; label: string; badge?: keyof Counts; job?: Job; also?: string[] }
+export type MenuSub = { href: string; label: string; badge?: keyof Counts; job?: Job; also?: string[]; feature?: FeatureKey }
 export type MenuSection = { href: string; label: string; icon: MenuIcon; badge?: keyof Counts; job?: Job; subs?: MenuSub[] }
 
 export const C = '/admin/collections'
@@ -45,7 +46,7 @@ export const MENU: MenuSection[] = [
     job: 'orders',
     badge: 'chats',
     subs: [
-      { href: `${C}/chat-threads`, label: 'Чати', badge: 'chats' },
+      { href: `${C}/chat-threads`, label: 'Чати', badge: 'chats', feature: 'chat' },
       { href: '/admin/customers', label: 'Покупці' },
       { href: `${C}/subscribers`, label: 'Підписники' },
       { href: `${C}/form-submissions`, label: 'Повідомлення з сайту' },
@@ -60,7 +61,7 @@ export const MENU: MenuSection[] = [
       { href: `${C}/discounts`, label: 'Знижки й промокоди', job: 'content' },
       { href: `${C}/gift-cards`, label: 'Подарункові сертифікати', job: 'orders' },
       { href: `${G}/promo`, label: 'Попапи, колесо, пошук', job: 'content' },
-      { href: `${G}/quiz`, label: 'Підбір за 30 секунд', job: 'content' },
+      { href: `${G}/quiz`, label: 'Підбір за 30 секунд', job: 'content', feature: 'quiz' },
       { href: `${G}/bundles`, label: 'Набори-конструктори', job: 'content' },
     ],
   },

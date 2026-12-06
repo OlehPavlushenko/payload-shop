@@ -266,6 +266,13 @@ Read this first; it is the hand-off.
   (run from a scratch folder, not a project dependency) and put on the same backdrop by packshot-backdrop.mjs.
   Start Box Multi Brand and Healthy Slim: own photos from the brand's Epicentr listings (sets cut out, close-ups as is).
 
+- Features (2026-12-06, docs/ARCHITECTURE.md step 1): src/features/catalog.ts lists switchable features (quiz, chat,
+  feeds, popups) and what belongs to each; clients/bioharmony/client.config.ts turns them on. Off = hidden, never a
+  schema change: plugins/features (admin.hidden, tab/group conditions set always, block chooser filter), menu subs
+  `feature`, routes `featureGate` / `notFound()`, storefront `featureOn` / `blockOn`. FEATURES_OFF=a,b (server env)
+  for tests. A new feature = one entry there + gates in its routes and components; check `migrate:create check` with
+  it on and off.
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get

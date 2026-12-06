@@ -14,6 +14,7 @@ import { recoveryCount } from '@/lib/checkout/drafts.server'
 
 import { ShopNavClient } from './ShopNavClient'
 import './index.scss'
+import { featureList, featureOn } from '@/lib/features'
 
 export async function ShopNav({ payload, user }: { payload: Payload; user?: unknown }) {
   const jobs = (Object.keys(JOBS) as Job[]).filter((j) => can(user, j))
@@ -35,7 +36,7 @@ export async function ShopNav({ payload, user }: { payload: Payload; user?: unkn
         where: { status: { equals: 'pending' } },
       }),
       // Site chats where the buyer waits for an answer (collections/ChatThreads)
-      orders
+      orders && featureOn('chat')
         ? payload.count({
             collection: 'chat-threads',
             overrideAccess: true,
@@ -47,7 +48,7 @@ export async function ShopNav({ payload, user }: { payload: Payload; user?: unkn
   return (
     <NavWrapper baseClass="nav">
       <nav className="nav__wrap shop-nav">
-        <ShopNavClient counts={{ fresh, waiting, reviews, chats }} jobs={jobs} />
+        <ShopNavClient counts={{ fresh, waiting, reviews, chats }} jobs={jobs} off={featureList().filter((f) => !f.on).map((f) => f.key)} />
         <div className="nav__controls">
           {/* «Вийти» with a word, not only Payload's icon; a full load on purpose (the logout view clears the session) */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
