@@ -40,17 +40,28 @@ export function CartAddedDialog() {
   const line = item
     ? cart?.items?.find((l) => {
         const pid = typeof l.product === 'object' ? l.product?.id : l.product
-        const vid = l.variant && typeof l.variant === 'object' ? l.variant.id : (l.variant ?? undefined)
+        const vid =
+          l.variant && typeof l.variant === 'object' ? l.variant.id : (l.variant ?? undefined)
         return pid === item.productId && (item.variantId ? vid === item.variantId : !vid)
       })
     : undefined
   const lineProduct = line && typeof line.product === 'object' ? (line.product as Product) : null
-  const promo = usePromoBadge({ id: item?.productId ?? 0, categories: item?.categories ?? lineProduct?.categories })
+  const promo = usePromoBadge({
+    id: item?.productId ?? 0,
+    categories: item?.categories ?? lineProduct?.categories,
+  })
   const shopVolume = useShopVolume()
   const base = item ? (promoPrice(promo, item.price) ?? item.price) : 0
   const qty = line?.quantity ?? item?.quantity ?? 1
   const off = item?.productId
-    ? volumeDiscount([{ product: item.productId, price: base, quantity: qty, tiers: tiersFor(lineProduct, shopVolume).tiers }])
+    ? volumeDiscount([
+        {
+          product: item.productId,
+          price: base,
+          quantity: qty,
+          tiers: tiersFor(lineProduct, shopVolume).tiers,
+        },
+      ])
     : 0
   const unit = qty > 0 ? Math.round((base * qty - off) / qty) : base
   const count = (cart?.items ?? []).reduce((n, i) => n + (i.quantity || 0), 0)
@@ -89,7 +100,9 @@ export function CartAddedDialog() {
             <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Check aria-hidden className="size-3.5" strokeWidth={2.6} />
             </span>
-            <DialogPrimitive.Title className="flex-1 text-[15px] font-semibold text-heading">Додано в кошик</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="flex-1 text-[15px] font-semibold text-heading">
+              Додано в кошик
+            </DialogPrimitive.Title>
             <DialogPrimitive.Close
               aria-label="Закрити"
               className="-mr-2 flex size-9 items-center justify-center rounded-full text-heading outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -99,23 +112,41 @@ export function CartAddedDialog() {
           </div>
 
           {item && (
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-start gap-3.5">
               <span className="relative size-16 shrink-0 overflow-hidden rounded-[10px] bg-secondary">
-                {item.image && <Image alt="" className="object-cover" fill loading="eager" sizes="64px" src={item.image} />}
+                {item.image && (
+                  <Image
+                    alt=""
+                    className="object-cover"
+                    fill
+                    loading="eager"
+                    sizes="64px"
+                    src={item.image}
+                  />
+                )}
               </span>
-              <span className="min-w-0 flex-1 text-sm leading-snug">
+              <span className="min-w-0 flex-1 pt-0.5 text-sm leading-snug">
                 <span className="line-clamp-2 font-medium text-heading">{item.title}</span>
-                {item.options && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{item.options}</span>}
+                {item.options && (
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                    {item.options}
+                  </span>
+                )}
               </span>
-              <b className="shrink-0 self-start text-[15px] font-semibold text-heading tabular-nums">
-                {item.quantity > 1 && <span className="font-normal text-muted-foreground">{item.quantity} × </span>}
+              <b className="shrink-0 pt-0.5 text-[15px] font-semibold text-heading tabular-nums">
+                {item.quantity > 1 && (
+                  <span className="font-normal text-muted-foreground">{item.quantity} × </span>
+                )}
                 {formatUAH(unit)}
               </b>
             </div>
           )}
 
           <Link
-            className={cn(orderCta, 'flex items-center justify-center px-5 outline-none focus-visible:ring-[3px] focus-visible:ring-sale/30')}
+            className={cn(
+              orderCta,
+              'flex items-center justify-center px-5 outline-none focus-visible:ring-[3px] focus-visible:ring-sale/30',
+            )}
             href="/checkout"
           >
             Оформити замовлення
@@ -132,7 +163,8 @@ export function CartAddedDialog() {
               }}
               type="button"
             >
-              Кошик{count > 0 && <span className="text-muted-foreground tabular-nums">({count})</span>}
+              Кошик
+              {count > 0 && <span className="text-muted-foreground tabular-nums">({count})</span>}
               <ChevronRight aria-hidden className="size-4" />
             </button>
           </div>

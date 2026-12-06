@@ -19,7 +19,11 @@ import { Field, Step } from './ui'
 import type { CheckoutFormState } from './useCheckoutForm'
 
 /** «м. Київ, Київська обл.» → «Київ» (to look the same city up in another carrier's directory). */
-const cityCore = (name: string) => name.replace(/^(м\.|с\.|смт\.?|сел\.)\s*/i, '').split(',')[0].trim()
+const cityCore = (name: string) =>
+  name
+    .replace(/^(м\.|с\.|смт\.?|сел\.)\s*/i, '')
+    .split(',')[0]
+    .trim()
 
 type Props = {
   state: Pick<CheckoutFormState, 'form' | 'setForm' | 'set' | 'patch' | 'errors'>
@@ -30,26 +34,41 @@ type Props = {
 export function DeliveryStep({ state, carriers, quickCities }: Props) {
   const { form, setForm, set, patch, errors } = state
 
-  const findCity = useCallback(async (carrier: Carrier, name: string): Promise<Suggestion | null> => {
-    if (!CARRIERS[carrier].directory) return null
-    const core = cityCore(name)
-    try {
-      const res = await fetch(`/next/delivery?carrier=${carrier}&list=cities&q=${encodeURIComponent(core)}`)
-      const list = (await res.json()) as Suggestion[]
-      return Array.isArray(list) ? (list.find((c) => cityCore(c.name).toLowerCase() === core.toLowerCase()) ?? null) : null
-    } catch {
-      return null
-    }
-  }, [])
+  const findCity = useCallback(
+    async (carrier: Carrier, name: string): Promise<Suggestion | null> => {
+      if (!CARRIERS[carrier].directory) return null
+      const core = cityCore(name)
+      try {
+        const res = await fetch(
+          `/next/delivery?carrier=${carrier}&list=cities&q=${encodeURIComponent(core)}`,
+        )
+        const list = (await res.json()) as Suggestion[]
+        return Array.isArray(list)
+          ? (list.find((c) => cityCore(c.name).toLowerCase() === core.toLowerCase()) ?? null)
+          : null
+      } catch {
+        return null
+      }
+    },
+    [],
+  )
 
   const chooseCarrier = async (carrier: Carrier) => {
     if (carrier === form.carrier) return
     const city = form.city
-    patch({ carrier, method: methodFor(carrier, form.method), cityRef: '', point: '', pointRef: '', city: city ? cityCore(city) : '' })
+    patch({
+      carrier,
+      method: methodFor(carrier, form.method),
+      cityRef: '',
+      point: '',
+      pointRef: '',
+      city: city ? cityCore(city) : '',
+    })
     // The same city in the new carrier's directory
     if (city && CARRIERS[carrier].directory) {
       const found = await findCity(carrier, city)
-      if (found) setForm((f) => (f.carrier === carrier ? { ...f, city: found.name, cityRef: found.id } : f))
+      if (found)
+        setForm((f) => (f.carrier === carrier ? { ...f, city: found.name, cityRef: found.id } : f))
     }
   }
 
@@ -61,7 +80,11 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
     let live = true
     void findCity(carrierNow, cityNow).then((found) => {
       if (live && found)
-        setForm((f) => (f.carrier === carrierNow && f.city === cityNow && !f.cityRef ? { ...f, city: found.name, cityRef: found.id } : f))
+        setForm((f) =>
+          f.carrier === carrierNow && f.city === cityNow && !f.cityRef
+            ? { ...f, city: found.name, cityRef: found.id }
+            : f,
+        )
     })
     return () => {
       live = false
@@ -69,14 +92,18 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
   }, [carrierNow, cityNow, refNow, findCity, setForm])
 
   const quickCity = async (name: string) => {
-    if (!CARRIERS[form.carrier].directory) return patch({ city: name, cityRef: '', point: '', pointRef: '' })
+    if (!CARRIERS[form.carrier].directory)
+      return patch({ city: name, cityRef: '', point: '', pointRef: '' })
     patch({ city: name, cityRef: '', point: '', pointRef: '' })
     const found = await findCity(form.carrier, name)
     if (found) patch({ city: found.name, cityRef: found.id, point: '', pointRef: '' })
   }
 
   const cityUrl = useCallback(
-    (q: string) => (CARRIERS[form.carrier].directory ? `/next/delivery?carrier=${form.carrier}&list=cities&q=${encodeURIComponent(q)}` : null),
+    (q: string) =>
+      CARRIERS[form.carrier].directory
+        ? `/next/delivery?carrier=${form.carrier}&list=cities&q=${encodeURIComponent(q)}`
+        : null,
     [form.carrier],
   )
   const pointUrl = useCallback(
@@ -94,12 +121,17 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
 
   return (
     <Step n={2} title="Доставка">
-      <div aria-label="Перевізник" className="grid grid-cols-2 gap-2 md:grid-cols-4" role="radiogroup">
+      <div
+        aria-label="Перевізник"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(190px,1fr))]"
+        role="radiogroup"
+      >
         {carriers.map((c) => (
           <label
             className={cn(
-              'relative grid cursor-pointer grid-cols-[40px_1fr] items-center gap-x-3 rounded-[14px] border border-border bg-card p-3 transition-colors hover:border-primary/50 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
-              form.carrier === c && 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--primary)]',
+              'relative grid cursor-pointer grid-cols-[32px_1fr] items-center gap-x-2 rounded-[14px] border border-border bg-card p-2 min-[380px]:grid-cols-[36px_1fr] min-[380px]:gap-x-2.5 min-[380px]:p-2.5 transition-colors sm:grid-cols-[40px_1fr] sm:gap-x-3 sm:p-3 sm:pr-7 hover:border-primary/50 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
+              form.carrier === c &&
+                'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--primary)]',
             )}
             key={c}
           >
@@ -112,11 +144,20 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
               value={c}
             />
             {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-            <img alt="" className="row-span-2 size-10 rounded-[10px] bg-white object-contain" height={40} src={CARRIERS[c].logo} width={40} />
-            <span className="text-sm leading-tight font-semibold text-heading">{CARRIERS[c].label}</span>
-            <small className="text-xs text-muted-foreground">{CARRIERS[c].days}</small>
+            <img
+              alt=""
+              className="row-span-2 size-8 rounded-[10px] border border-border/70 bg-white object-contain min-[380px]:size-9 sm:size-10"
+              height={40}
+              src={CARRIERS[c].logo}
+              width={40}
+            />
+            <span className="self-end text-[13px] leading-tight font-semibold whitespace-nowrap text-heading min-[380px]:text-sm">
+              {CARRIERS[c].label}
+            </span>
+            <small className="self-start text-xs text-muted-foreground">{CARRIERS[c].days}</small>
             {form.carrier === c && (
-              <span className="absolute top-2 right-2 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              // Phones: the border shows the choice; the tick needs the room the name takes there
+              <span className="absolute top-2 right-2 hidden size-4 items-center sm:flex justify-center rounded-full bg-primary text-primary-foreground">
                 <Check className="size-2.5" strokeWidth={4} />
               </span>
             )}
@@ -124,14 +165,20 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
         ))}
       </div>
 
-      <div aria-label="Спосіб доставки" className="flex w-fit max-w-full flex-wrap gap-1 rounded-full bg-muted p-1" role="radiogroup">
+      <div
+        aria-label="Спосіб доставки"
+        className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1 sm:flex sm:w-fit sm:max-w-full sm:flex-wrap"
+        role="radiogroup"
+      >
         {(Object.keys(METHODS) as Method[]).map((m) => {
           const offered = methodFor(form.carrier, m) === m
           return (
             <label
               className={cn(
-                'relative rounded-full px-4 py-2 text-sm transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
-                form.method === m ? 'bg-card font-semibold text-heading shadow-[0_1px_4px_rgb(0_0_0/0.1)]' : 'text-foreground',
+                'relative rounded-full px-1 py-2 text-center text-sm whitespace-nowrap transition-colors sm:px-4 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
+                form.method === m
+                  ? 'bg-card font-semibold text-heading shadow-[0_1px_4px_rgb(0_0_0/0.1)]'
+                  : 'text-foreground',
                 offered ? 'cursor-pointer' : 'cursor-not-allowed opacity-40',
               )}
               key={m}
@@ -177,11 +224,11 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
               />
             )}
           </Field>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {quickCities.map((c) => (
               <button
                 className={cn(
-                  'rounded-full border border-border bg-card px-3 py-1 text-xs transition-colors hover:border-primary',
+                  'rounded-full border border-border bg-card px-2 py-1.5 text-xs leading-none transition-colors hover:border-primary sm:px-2.5',
                   cityCore(form.city) === c && 'border-primary bg-primary text-primary-foreground',
                 )}
                 key={c}
@@ -212,7 +259,9 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
             <Field error={errors.point} id="co-point" label={`${pointLabel} *`}>
               <Lookup
                 disabled={!form.cityRef}
-                empty={form.method === 'postomat' ? 'Поштоматів не знайдено' : 'Відділень не знайдено'}
+                empty={
+                  form.method === 'postomat' ? 'Поштоматів не знайдено' : 'Відділень не знайдено'
+                }
                 id="co-point"
                 invalid={!!errors.point}
                 minChars={0}

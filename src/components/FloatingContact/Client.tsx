@@ -15,18 +15,46 @@ import { ChatWindow, type ChatConfig } from '@/components/Chat/ChatWindow'
 import { cn } from '@/utilities/cn'
 import { useFloatingLift } from '@/utilities/useFloatingLift'
 
-export type Channel = { kind: 'telegram' | 'viber' | 'phone' | 'instagram'; href: string; phone?: string }
+export type Channel = {
+  kind: 'telegram' | 'viber' | 'phone' | 'instagram'
+  href: string
+  phone?: string
+}
 
 const META: Record<Channel['kind'], { label: string; icon: React.ReactNode; tint: string }> = {
-  telegram: { label: 'Telegram', icon: <Send aria-hidden className="size-4" />, tint: 'bg-[#229ed9]' },
-  viber: { label: 'Viber', icon: <MessageCircle aria-hidden className="size-4" />, tint: 'bg-[#7360f2]' },
-  phone: { label: 'Подзвонити', icon: <Phone aria-hidden className="size-4" />, tint: 'bg-primary' },
-  instagram: { label: 'Instagram', icon: <Instagram aria-hidden className="size-4" />, tint: 'bg-[#d62976]' },
+  telegram: {
+    label: 'Telegram',
+    icon: <Send aria-hidden className="size-4" />,
+    tint: 'bg-[#229ed9]',
+  },
+  viber: {
+    label: 'Viber',
+    icon: <MessageCircle aria-hidden className="size-4" />,
+    tint: 'bg-[#7360f2]',
+  },
+  phone: {
+    label: 'Подзвонити',
+    icon: <Phone aria-hidden className="size-4" />,
+    tint: 'bg-primary',
+  },
+  instagram: {
+    label: 'Instagram',
+    icon: <Instagram aria-hidden className="size-4" />,
+    tint: 'bg-[#d62976]',
+  },
 }
 
 const GAP = 12
 
-export function FloatingContactClient({ channels, label, chat }: { channels: Channel[]; label: string; chat: ChatConfig | null }) {
+export function FloatingContactClient({
+  channels,
+  label,
+  chat,
+}: {
+  channels: Channel[]
+  label: string
+  chat: ChatConfig | null
+}) {
   const path = usePathname()
   const [open, setOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
@@ -35,7 +63,7 @@ export function FloatingContactClient({ channels, label, chat }: { channels: Cha
   const listId = useId()
 
   // How high to sit: above any visible bottom bar that reaches our corner; hidden under the cookie banner
-  const { lift, cookieOpen } = useFloatingLift(box, 'right', path)
+  const { lift, cookieOpen, atEnd } = useFloatingLift(box, 'right', path)
 
   // Esc and a click outside close the list; opening moves focus to the first channel
   useEffect(() => {
@@ -67,83 +95,112 @@ export function FloatingContactClient({ channels, label, chat }: { channels: Cha
 
   return (
     <>
-    {chat && <ChatWindow config={chat} onClose={() => setChatOpen(false)} onUnread={setUnread} open={chatOpen} />}
-    <div
-      className="fixed z-[45] flex flex-col items-end gap-3 transition-transform duration-300 motion-reduce:transition-none"
-      ref={box}
-      style={{
-        right: 'max(16px, env(safe-area-inset-right, 0px))',
-        bottom: `calc(max(16px, env(safe-area-inset-bottom, 0px)))`,
-        // Our bottom edge sits 16px above the screen's; a bar reaching higher pushes us GAP above its top
-        transform: `translateY(-${Math.max(0, lift - 16 + GAP)}px)`,
-      }}
-    >
-      <ul
-        aria-label={label}
+      {chat && (
+        <ChatWindow
+          config={chat}
+          onClose={() => setChatOpen(false)}
+          onUnread={setUnread}
+          open={chatOpen}
+        />
+      )}
+      <div
+        // Phones and tablets at the page end: step aside so the footer stays readable (its contacts are right there)
         className={cn(
-          'grid origin-bottom-right gap-2 transition-[opacity,transform] duration-200 motion-reduce:transition-none',
-          open ? 'scale-100 opacity-100' : 'pointer-events-none scale-90 opacity-0',
+          'fixed z-[45] flex flex-col items-end gap-3 transition-[transform,opacity] duration-300 motion-reduce:transition-none',
+          atEnd && !chatOpen && 'pointer-events-none opacity-0',
         )}
-        hidden={!open}
-        id={listId}
-      >
-        {chat && (
-          <li>
-            <button
-              className="flex w-full items-center justify-end gap-3 rounded-full bg-card py-1.5 pr-1.5 pl-4 text-sm font-medium text-heading shadow-[0_10px_30px_-12px_rgb(20_40_20/0.45)] ring-primary outline-none hover:bg-secondary focus-visible:ring-2"
-              onClick={() => {
-                setOpen(false)
-                setChatOpen(true)
-              }}
-              type="button"
-            >
-              Написати в чат
-              <span className="grid size-9 place-items-center rounded-full bg-primary text-white">
-                <MessagesSquare aria-hidden className="size-4" />
-              </span>
-            </button>
-          </li>
-        )}
-        {channels.map((c) => (
-          <li key={c.kind}>
-            <a
-              className="flex items-center justify-end gap-3 rounded-full bg-card py-1.5 pr-1.5 pl-4 text-sm font-medium text-heading shadow-[0_10px_30px_-12px_rgb(20_40_20/0.45)] ring-primary outline-none hover:bg-secondary focus-visible:ring-2"
-              href={c.href}
-              onClick={() => setOpen(false)}
-              rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-              target={c.href.startsWith('http') ? '_blank' : undefined}
-            >
-              <span className="grid text-right leading-tight">
-                {META[c.kind].label}
-                {c.phone && <span className="text-xs font-normal text-muted-foreground tabular-nums">{c.phone}</span>}
-              </span>
-              <span className={cn('grid size-9 place-items-center rounded-full text-white', META[c.kind].tint)}>{META[c.kind].icon}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <button
-        aria-controls={listId}
-        aria-expanded={open}
-        aria-label={open ? 'Закрити' : label}
-        className="relative grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_12px_32px_-10px_rgb(20_40_20/0.6)] transition-transform outline-none hover:scale-105 focus-visible:ring-4 focus-visible:ring-primary/40 motion-reduce:transition-none"
-        onClick={() => {
-          if (chatOpen) return setChatOpen(false)
-          // With only the chat (no other channels) the button opens it straight away
-          if (chat && !channels.length) return setChatOpen(true)
-          setOpen((v) => !v)
+        ref={box}
+        style={{
+          right: 'max(16px, env(safe-area-inset-right, 0px))',
+          bottom: `calc(max(16px, env(safe-area-inset-bottom, 0px)))`,
+          // Our bottom edge sits 16px above the screen's; a bar reaching higher pushes us GAP above its top
+          transform: `translateY(-${Math.max(0, lift - 16 + GAP)}px)`,
         }}
-        title={label}
-        type="button"
       >
-        {open || chatOpen ? <X aria-hidden className="size-6" /> : <MessageCircle aria-hidden className="size-6" />}
-        {unread > 0 && !chatOpen && (
-          <span aria-label={`Нових відповідей: ${unread}`} className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-sale px-1 text-[11px] font-bold text-white">
-            {unread}
-          </span>
-        )}
-      </button>
-    </div>
+        <ul
+          aria-label={label}
+          className={cn(
+            'grid origin-bottom-right gap-2 transition-[opacity,transform] duration-200 motion-reduce:transition-none',
+            open ? 'scale-100 opacity-100' : 'pointer-events-none scale-90 opacity-0',
+          )}
+          hidden={!open}
+          id={listId}
+        >
+          {chat && (
+            <li>
+              <button
+                className="flex w-full items-center justify-end gap-3 rounded-full bg-card py-1.5 pr-1.5 pl-4 text-sm font-medium text-heading shadow-[0_10px_30px_-12px_rgb(20_40_20/0.45)] ring-primary outline-none hover:bg-secondary focus-visible:ring-2"
+                onClick={() => {
+                  setOpen(false)
+                  setChatOpen(true)
+                }}
+                type="button"
+              >
+                Написати в чат
+                <span className="grid size-9 place-items-center rounded-full bg-primary text-white">
+                  <MessagesSquare aria-hidden className="size-4" />
+                </span>
+              </button>
+            </li>
+          )}
+          {channels.map((c) => (
+            <li key={c.kind}>
+              <a
+                className="flex items-center justify-end gap-3 rounded-full bg-card py-1.5 pr-1.5 pl-4 text-sm font-medium text-heading shadow-[0_10px_30px_-12px_rgb(20_40_20/0.45)] ring-primary outline-none hover:bg-secondary focus-visible:ring-2"
+                href={c.href}
+                onClick={() => setOpen(false)}
+                rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                target={c.href.startsWith('http') ? '_blank' : undefined}
+              >
+                <span className="grid text-right leading-tight">
+                  {META[c.kind].label}
+                  {c.phone && (
+                    <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                      {c.phone}
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={cn(
+                    'grid size-9 place-items-center rounded-full text-white',
+                    META[c.kind].tint,
+                  )}
+                >
+                  {META[c.kind].icon}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button
+          aria-controls={listId}
+          aria-expanded={open}
+          aria-label={open ? 'Закрити' : label}
+          className="relative grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_12px_32px_-10px_rgb(20_40_20/0.6)] transition-transform outline-none hover:scale-105 focus-visible:ring-4 focus-visible:ring-primary/40 motion-reduce:transition-none"
+          onClick={() => {
+            if (chatOpen) return setChatOpen(false)
+            // With only the chat (no other channels) the button opens it straight away
+            if (chat && !channels.length) return setChatOpen(true)
+            setOpen((v) => !v)
+          }}
+          title={label}
+          type="button"
+        >
+          {open || chatOpen ? (
+            <X aria-hidden className="size-6" />
+          ) : (
+            <MessageCircle aria-hidden className="size-6" />
+          )}
+          {unread > 0 && !chatOpen && (
+            <span
+              aria-label={`Нових відповідей: ${unread}`}
+              className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-sale px-1 text-[11px] font-bold text-white"
+            >
+              {unread}
+            </span>
+          )}
+        </button>
+      </div>
     </>
   )
 }

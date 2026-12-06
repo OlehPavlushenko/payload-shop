@@ -395,9 +395,3 @@ textarea {
   }
 }
 
-/* Footer bottom bar: on wide screens the corner buttons sit outside the content, so no empty strip under it;
-   the wide prize pill still needs the room (components/Footer, Promo/Launcher) */
-@media (min-width: 1536px) {
-  .footer-bottom { padding-bottom: 1.25rem; }
-  body:has(.promo-pill) .footer-bottom { padding-bottom: 6rem; }
-}

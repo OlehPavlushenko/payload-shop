@@ -84,7 +84,7 @@ export function SummaryColumn({
       ref={columnRef}
     >
       <div className="overflow-hidden rounded-[var(--radius)] bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04),0_8px_24px_rgb(31_51_32/0.06)]">
-        <div className="flex flex-col gap-5 p-5 md:p-6">
+        <div className="flex flex-col gap-5 p-5 md:p-8 lg:p-6">
           {withItems ? (
             <>
               <h2 className="flex items-baseline gap-1.5 text-lg font-bold text-heading">
@@ -143,7 +143,7 @@ export function SummaryColumn({
           />
         </div>
 
-        <div className="flex flex-col gap-3 px-5 pb-5 md:px-6 md:pb-6">
+        <div className="flex flex-col gap-3 px-5 pb-5 md:px-8 md:pb-8 lg:px-6 lg:pb-6">
           <CheckRow checked={terms} onChange={setTerms}>
             Погоджуюсь з умовами{' '}
             <a
@@ -151,7 +151,7 @@ export function SummaryColumn({
               href={termsLink || '/terms-and-conditions'}
               target="_blank"
             >
-              публічної оферти
+              публічної&nbsp;оферти
             </a>
           </CheckRow>
           {/* Looks inactive until the offer is accepted, but still answers a click with «Підтвердіть згоду…»
@@ -193,7 +193,7 @@ export function SummaryColumn({
           />
         </div>
       </div>
-      <ul className="flex flex-col gap-1.5 px-2 text-xs text-muted-foreground">
+      <ul className="flex flex-col gap-1.5 px-2 text-xs text-muted-foreground md:px-8 lg:px-2">
         {[
           'Офіційна продукція CHOICE',
           'Безпечна оплата через WayForPay',

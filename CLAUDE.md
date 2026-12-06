@@ -233,6 +233,12 @@ Read this first; it is the hand-off.
   checkbox / radio / date / relationship fields (tidyColumns sets disableBulkEdit on the rest); drafts lists get
   components/admin/BulkStatusGuard (hides «Опублікувати» when every selected row is published, and the reverse).
 
+- SEO generator (2026-12-06): lib/seo/generate.server (plugin-seo generateTitle / generateDescription / generateURL):
+  templates from the item's data, random variant per click, 50–60 / 100–150 chars. Categories have meta.title /
+  meta.description. lib/seo seoTitle: a title naming the shop or too long for « | shop» is rendered as written.
+- Floating corner buttons rise above in-page elements marked data-floating-dodge (the footer bottom bar) and fixed
+  bars marked data-floating-bottom (utilities/useFloatingLift).
+
 - Product photos (2026-12-06): brand packshots from choice.ua (transparent 445×380 PNG, the only size there) put on
   the shop backdrop by scripts/packshot-backdrop.mjs and set as each product's FIRST photo by `pnpm photos:apply [dir]`
   (files «<product id>.png»; --replace, --undo; the old photos stay behind). 54 products done; sets, Start Boxes, the
@@ -282,6 +288,9 @@ Read this first; it is the hand-off.
 - Answer in **Russian** (they write Russian/Ukrainian).
 - Their remarks are design ideas, not literal specs: design a fitting composition, then look at every variant
   (desktop and phone, light and dark where relevant) before reporting.
+- **Visual check by the visual-qa agent (user, 2026-12-06)**: after any visual change run the project agent
+  `visual-qa` (.claude/agents/visual-qa.md: 360 / 402 / 768 / 1440 px, a checklist, defects with screenshots) and fix
+  what it finds before telling the user it is done — the user kept finding wrapped words, overlaps and empty strips.
 - No layout jumps: states swap into reserved space.
 - Commit when a step is done (message says what the user gets).
   - End the message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.

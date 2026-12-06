@@ -26,7 +26,7 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
   const box = useRef<HTMLDivElement>(null)
   const icon = useRef<HTMLSpanElement>(null)
   const path = usePathname()
-  const { lift, cookieOpen } = useFloatingLift(box, 'left', path)
+  const { lift, cookieOpen, atEnd } = useFloatingLift(box, 'left', path)
   // Slides in from the edge, then a small wiggle every ~9 s (not while hovered, not for reduced motion)
   useEffect(() => {
     if (still()) return
@@ -57,7 +57,9 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
     <div
       className={cn(
         // Only the button takes clicks: the wrapper also holds the (invisible until hover) label beside it
-        'group/l pointer-events-none fixed z-40 flex items-center transition-transform duration-300 motion-reduce:transition-none',
+        'group/l pointer-events-none fixed z-40 flex items-center transition-[transform,opacity] duration-300 motion-reduce:transition-none',
+        // Phones and tablets at the page end: out of the footer's way
+        atEnd && 'opacity-0 [&_button]:pointer-events-none',
         'bottom-[max(16px,env(safe-area-inset-bottom,0px))] left-[max(16px,env(safe-area-inset-left,0px))]',
         cookieOpen && 'hidden',
       )}

@@ -210,7 +210,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   }
 
   return (
-    <section className="bg-muted pt-8 pb-16 md:pt-10">
+    <section className="bg-muted pt-8 pb-10 md:pt-10 lg:pb-16">
       <div className="container">
         <header className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
           <h1 className="font-heading text-[clamp(1.6rem,0.8vw+1.3rem,2rem)] font-bold text-heading">

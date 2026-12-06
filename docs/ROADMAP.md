@@ -207,7 +207,21 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] **ecommerce plugin is beta**: watch its releases; our order fields and checkout are our own, the plugin
   mainly gives products/variants/carts.
 
+- [ ] Bug (visual-qa 2026-12-06): hydration mismatch on /shop — a ProductCard badge «Новинка» in the HTML, «−10%» only
+  on the client: «Новинка» counts days up to ShopSettings renderedAt, which can differ from when the cached product
+  list was rendered (a product at the «Новинка» days boundary). Make the card's «now» come with the list itself.
+
 ## Promised features (the user's ideas)
+- [x] SEO «Згенерувати» for title and description (2026-12-06): products, categories, brands, posts, pages; a new
+  variant per click from the item's own data (lib/seo/generate.server; an AI writer can replace it later).
+- [ ] «Назва для Google Shopping» on products (brand + what + key property + volume, up to 150) with the same
+  generator; the Merchant feed uses it, the description stays factual (no promo words).
+- [ ] AI search: /llms.txt (shop, sections, delivery and payment in plain text); robots.txt already lets AI bots in
+  (rule «*»); keep Product / FAQ JSON-LD and direct FAQ answers.
+- [ ] Shop migration service «з Shopify до нас» (2026-12-06 idea): generalise the BioHarmony import — the client gives
+  a read-only Admin API token; products, variants, photos, collections → categories / brands, SEO, blog, pages;
+  metafields mapped to our fields (the rest → «Характеристики»); metaobjects per type by hand; customers and orders
+  only with the owner's consent; old Shopify URLs → redirects (already there). Also from WooCommerce / Prom (YML/CSV).
 
 - [x] Pre-launch password page «Скоро відкриття» (2026-12-04): Налаштування → Доступ до магазину, countdown,
   «Повідомити про відкриття» → Підписники, preview password / admin pass, noindex while closed. Off by default.

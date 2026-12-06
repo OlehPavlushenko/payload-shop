@@ -118,7 +118,8 @@ export function CartModal() {
           e.preventDefault()
           ;(e.currentTarget as HTMLElement | null)?.focus()
         }}
-        className="top-2 right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5">
+        className="top-2 right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5"
+      >
         {/* Beside the drawer on desktop; inside the dialog so it keeps clicks and focus */}
         <CartRecommend inCartIDs={productIDs} open={isOpen} />
         {/* The drawer's own panel (the content box is transparent so the side panel can stand outside it) */}
@@ -169,9 +170,19 @@ export function CartModal() {
             <div className="border-t border-border bg-muted px-5 pt-2 pb-4">
               {/* Phones: «Рекомендуємо» (a sheet from the bottom), then the totals, then the button */}
               <CartRecommendSheet inCartIDs={productIDs} open={isOpen} />
-              <OrderTotals className="mt-1 mb-3" discounts={rows} savings={allSavings} total={total} />
+              <OrderTotals
+                className="mt-1 mb-3"
+                discounts={rows}
+                savings={allSavings}
+                total={total}
+              />
               {onCheckout ? (
-                <Button className={orderCta} onClick={() => setIsOpen(false)} size="lg" type="button">
+                <Button
+                  className={orderCta}
+                  onClick={() => setIsOpen(false)}
+                  size="lg"
+                  type="button"
+                >
                   Продовжити оформлення
                 </Button>
               ) : (
@@ -206,8 +217,18 @@ export function CartHints({ hints }: { hints: string[] }) {
     <ul aria-live="polite" className="flex flex-col gap-1.5">
       {hints.slice(0, 1).map((h) => (
         <li className="flex items-start gap-2 text-sm text-foreground" key={h}>
-          <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
-          <span>{h}</span>
+          <Sparkles
+            aria-hidden
+            className="mt-0.5 size-4 shrink-0 text-primary"
+            strokeWidth={1.75}
+          />
+          {/* The gift's name stays whole: «Ще 1 311 ₴ — і / Шейкер Biotech Wave у подарунок» */}
+          <span className="text-balance">
+            {h.replace(
+              /(— і )(.+?)( у подарунок)/,
+              (_, a, name, b) => a + name.replace(/ /g, ' ') + b,
+            )}
+          </span>
         </li>
       ))}
     </ul>
@@ -221,28 +242,45 @@ export function CartHints({ hints }: { hints: string[] }) {
  * loads eagerly (lazy loading waited for the drawer's slide-in and left the tile blank on phones).
  */
 export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
-  const href = gift.slug ? `/products/${gift.slug}${gift.variant ? `?variant=${gift.variant}` : ''}` : undefined
+  const href = gift.slug
+    ? `/products/${gift.slug}${gift.variant ? `?variant=${gift.variant}` : ''}`
+    : undefined
   const [broken, setBroken] = useState(false)
   return (
     <li className="flex gap-4 border-b border-border py-4 last:border-b-0">
       <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-secondary text-primary">
         <Gift aria-hidden className="size-7" strokeWidth={1.5} />
         {gift.image && !broken && (
-          <Image alt="" className="object-cover" fill loading="eager" onError={() => setBroken(true)} sizes="80px" src={gift.image} />
+          <Image
+            alt=""
+            className="object-cover"
+            fill
+            loading="eager"
+            onError={() => setBroken(true)}
+            sizes="80px"
+            src={gift.image}
+          />
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         {href ? (
-          <Link className="line-clamp-2 text-[15px] leading-snug font-medium text-heading hover:text-primary" href={href}>
+          <Link
+            className="line-clamp-2 text-[15px] leading-snug font-medium text-heading hover:text-primary"
+            href={href}
+          >
             {gift.title}
           </Link>
         ) : (
-          <p className="line-clamp-2 text-[15px] leading-snug font-medium text-heading">{gift.title}</p>
+          <p className="line-clamp-2 text-[15px] leading-snug font-medium text-heading">
+            {gift.title}
+          </p>
         )}
         {gift.options && <p className="mt-0.5 text-xs text-muted-foreground">{gift.options}</p>}
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
           {/* Why not 0 ₴: a fiscal register doesn't take a 0 ₴ line */}
-          <span className="text-xs leading-tight text-muted-foreground">1 ₴ — символічно, для чека</span>
+          <span className="text-xs leading-tight text-muted-foreground">
+            1 ₴ — символічно, для чека
+          </span>
           <span className="flex flex-col items-end leading-tight tabular-nums">
             <span className="text-[15px] font-semibold text-sale">{formatUAH(gift.total)}</span>
             <s className="text-xs text-muted-foreground">
@@ -271,15 +309,19 @@ export function FreeShipping({
   // No free delivery in the shop (0) and no free-shipping code: no bar
   if (!threshold && !freeByCode) return null
   // A free-shipping code (SPINSHIP) fills the bar like reaching the threshold.
-  const left = freeByCode ? 0 : Math.max(0, threshold - subtotal)
+  // Whole hryvnias, rounded up («ще 1 430 ₴», not «1 429,81 ₴»)
+  const left = freeByCode ? 0 : Math.ceil(Math.max(0, threshold - subtotal) / 100) * 100
   const progress = freeByCode ? 100 : Math.min(100, (subtotal / threshold) * 100)
 
   return (
     <div>
-      <p aria-live="polite" className="mb-2 flex h-5 items-center gap-2 text-sm text-foreground">
-        <Truck className="size-4 shrink-0 text-primary" strokeWidth={1.75} />
+      <p
+        aria-live="polite"
+        className="mb-2 flex min-h-5 items-start gap-2 text-sm leading-5 text-foreground"
+      >
+        <Truck className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
         {left > 0 ? (
-          <span>
+          <span className="text-balance">
             Ще <b className="font-semibold text-heading tabular-nums">{formatUAH(left)}</b> до
             безкоштовної доставки
           </span>
@@ -326,11 +368,14 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
     if (!el || !wasJustAdded(product.id, variant?.id)) return
     el.parentElement?.scrollIntoView({ block: 'nearest' })
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], {
-      delay: 250,
-      duration: 2200,
-      easing: 'ease-out',
-    })
+    el.animate(
+      [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }],
+      {
+        delay: 250,
+        duration: 2200,
+        easing: 'ease-out',
+      },
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const image = lineImage(product, variant)
@@ -341,14 +386,19 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
   const quantity = item.quantity - inSets
   const all = priced?.discounts ?? []
   const discounts = inSets ? all.filter((d) => d.id !== 'bundle') : all
-  const setPart = inSets * price - all.filter((d) => d.id === 'bundle').reduce((s, d) => s + d.amount, 0)
+  const setPart =
+    inSets * price - all.filter((d) => d.id === 'bundle').reduce((s, d) => s + d.amount, 0)
   // After the line's own discounts; crossed out: the old price, or the price when only a discount lowers it
   const lineTotal = priced ? priced.total - (inSets ? setPart : 0) : price * quantity
   const crossed = old ? old * quantity : discounts.length ? price * quantity : null
 
   return (
     <li className="relative flex gap-4 border-b border-border py-4 last:border-b-0">
-      <span aria-hidden className="pointer-events-none absolute -inset-x-2 inset-y-1.5 rounded-xl bg-primary/10 opacity-0" ref={flashRef} />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -inset-x-2 inset-y-1.5 rounded-xl bg-primary/10 opacity-0"
+        ref={flashRef}
+      />
       <div className="relative shrink-0">
         <Link
           aria-hidden
@@ -371,19 +421,24 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <Link
-              className="line-clamp-2 text-[15px] leading-snug font-medium text-heading hover:text-primary"
+              className="line-clamp-3 text-[15px] leading-snug font-medium text-balance text-heading hover:text-primary"
               href={href}
             >
-              {product.title}
+              {/* «Омега 3-6-9» doesn't break at its hyphens */}
+              {product.title.replace(/(\d)-(?=\d)/g, '$1‑')}
             </Link>
             {options && <p className="mt-0.5 text-xs text-muted-foreground">{options}</p>}
             {discounts.map((d) => (
               <p className="mt-0.5 text-xs text-muted-foreground" key={d.id}>
-                {d.title} · −{formatUAH(d.amount)}
+                {d.title}
               </p>
             ))}
           </div>
-          <DeleteItemButton className="-mt-1 -mr-2" count={inSets ? quantity : undefined} item={item} />
+          <DeleteItemButton
+            className="-mt-1 -mr-2"
+            count={inSets ? quantity : undefined}
+            item={item}
+          />
         </div>
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">
@@ -393,9 +448,7 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
             role="group"
           >
             <EditItemQuantityButton item={item} type="minus" />
-            <span className="w-7 text-center text-sm text-heading tabular-nums">
-              {quantity}
-            </span>
+            <span className="w-7 text-center text-sm text-heading tabular-nums">{quantity}</span>
             <EditItemQuantityButton item={item} type="plus" />
           </div>
           <span className="flex flex-col items-end leading-tight tabular-nums">

@@ -29,7 +29,7 @@ export function DeliveryEstimate({ className, compact }: { className?: string; c
         <span>
           Отримаєте{' '}
           <b className="font-semibold text-heading">
-            {e.when}, {e.date}
+            {e.when.replace(/^(у|в|на|до) /, '$1 ')}, {e.date}
           </b>
           {e.orderBy ? `, ${e.orderBy}` : ''}
         </span>

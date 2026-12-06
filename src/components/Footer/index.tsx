@@ -1,7 +1,7 @@
 // Site footer: newsletter band, then the shop's logo (Header global), description and social links,
 // up to three link columns and contacts (Footer global); bottom bar with copyright, the offer and privacy links,
 // payment methods and «Нагору» (the storefront is always light, no theme selector). On the checkout one compact line
-// instead (./HideOnCheckout: ©, offer, privacy, cookies and the payment marks, no «Нагору», no room for corner buttons). Social links show the networks' own logos (simple-icons, CC0) in the text colour, filled
+// instead (./HideOnCheckout: ©, offer, privacy, cookies, the payment marks and «Нагору»; no corner buttons there). Social links show the networks' own logos (simple-icons, CC0) in the text colour, filled
 // with the network's colour on hover. Uses cached globals, lucide icons and simple-icons.
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import Image from 'next/image'
@@ -60,7 +60,7 @@ export async function Footer() {
   const logo = header.logo && typeof header.logo === 'object' ? (header.logo as Media) : null
   const contacts = footer.contacts ?? {}
   const columns = footer.columns ?? []
-  const year = new Date().getFullYear()
+  const copyright = `© ${new Date().getFullYear()} ${COMPANY_NAME || siteName}`
 
   return (
     <footer className="mt-auto">
@@ -70,8 +70,8 @@ export async function Footer() {
 
       <div data-section="footer">
         <HideOnCheckout>
-          <div className="container grid grid-cols-1 gap-x-6 pt-12 pb-8 md:grid-cols-3 md:gap-y-10 md:pt-20 md:pb-12 lg:grid-cols-[1.4fr_repeat(4,1fr)] lg:gap-8">
-            <div className="border-b pb-8 md:col-span-3 md:border-0 md:pb-0 lg:col-span-1 lg:pr-8">
+          <div className="container grid grid-cols-1 gap-x-6 pt-12 pb-8 md:grid-cols-2 md:gap-y-10 md:pt-20 md:pb-12 lg:grid-cols-4 lg:gap-8 xl:grid-cols-[1.3fr_0.95fr_0.95fr_0.95fr_1.35fr]">
+            <div className="border-b pb-8 md:col-span-2 md:border-0 md:pb-0 lg:col-span-4 xl:col-span-1 xl:pr-4">
               <Link aria-label={`${siteName} — на головну`} className="inline-block" href="/">
                 {logo?.url && logo.width && logo.height ? (
                   <Image
@@ -86,17 +86,17 @@ export async function Footer() {
                 )}
               </Link>
               {footer.about && (
-                <p className="mt-4 max-w-sm text-sm leading-relaxed">{footer.about}</p>
+                <p className="mt-4 max-w-sm text-sm leading-relaxed text-pretty">{footer.about}</p>
               )}
               {footer.socials && footer.socials.length > 0 && (
-                <ul className="mt-5 flex flex-wrap gap-2">
+                <ul className="mt-5 flex flex-wrap gap-2 xl:gap-1.5">
                   {footer.socials.map((s) => {
                     const icon = socialIcons[s.platform]
                     return (
                       <li key={s.id ?? s.platform}>
                         <a
                           aria-label={socialNames[s.platform]}
-                          className="flex size-10 items-center justify-center rounded-full border text-heading transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white"
+                          className="flex size-10 items-center justify-center rounded-full border text-heading transition-colors xl:size-8 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white"
                           href={s.url}
                           rel="noopener noreferrer"
                           style={{ '--brand': `#${icon.hex}` } as React.CSSProperties}
@@ -120,7 +120,7 @@ export async function Footer() {
                     <li key={l.id ?? i}>
                       <CMSLink
                         {...l.link}
-                        className="text-foreground transition-colors hover:text-primary"
+                        className="text-foreground transition-colors hover:text-primary xl:whitespace-nowrap"
                       />
                     </li>
                   ))}
@@ -179,48 +179,49 @@ export async function Footer() {
         </HideOnCheckout>
 
         <OnlyOnCheckout>
-          <div className="border-t">
-            <div className="container flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-5 text-xs text-muted-foreground md:justify-between">
-              <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-                <span>
-                  © {year} {COMPANY_NAME || siteName}
-                </span>
-                <Link className="py-1.5 hover:text-heading" href="/terms-and-conditions">
-                  Оферта
-                </Link>
-                <Link className="py-1.5 hover:text-heading" href="/privacy-policy">
-                  Конфіденційність
-                </Link>
-                <CookieSettingsLink className="py-1.5 hover:text-heading" />
-              </p>
-              <PaymentIcons />
-            </div>
-          </div>
+          <BottomBar copyright={copyright} short />
         </OnlyOnCheckout>
         <HideOnCheckout>
-          <div className="border-t">
-            {/* Room under it for the floating corner buttons (gift, contact) at the page end — only where they would cover
-              it: below 1536 px the content reaches the corners; wider, only while the gift is the wide «Ваш код» pill
-              (globals.css .footer-bottom) */}
-            <div className="footer-bottom container flex flex-col items-start gap-x-6 gap-y-1 pt-5 pb-24 text-xs text-muted-foreground md:flex-row md:flex-wrap md:items-center [&>a]:py-2 [&>a]:whitespace-nowrap [&>button]:py-2 [&>button]:whitespace-nowrap">
-              <p className="py-2 whitespace-nowrap">
-                © {year} {COMPANY_NAME || siteName}
-              </p>
-              <Link className="hover:text-heading" href="/terms-and-conditions">
-                Публічна оферта
-              </Link>
-              <Link className="hover:text-heading" href="/privacy-policy">
-                Політика конфіденційності
-              </Link>
-              <CookieSettingsLink className="text-left hover:text-heading" />
-              <div className="flex flex-wrap items-center gap-2 pt-2 md:ml-auto md:pt-0">
-                <PaymentIcons />
-                <BackToTop />
-              </div>
-            </div>
-          </div>
+          <BottomBar copyright={copyright} />
         </HideOnCheckout>
       </div>
     </footer>
+  )
+}
+
+/**
+ * The bottom bar (the same on every page, shorter link names on the checkout). Phones and tablets: payment marks with
+ * «Нагору» at the right edge, then the links in one wrapping row, then ©, all left-aligned; desktop: one row.
+ * data-floating-dodge: the floating corner buttons rise above it on desktops and step aside on phones
+ * (utilities/useFloatingLift), so no empty strip under it.
+ */
+function BottomBar({ copyright, short = false }: { copyright: string; short?: boolean }) {
+  return (
+    <div className="border-t">
+      <div
+        className="container flex flex-col gap-3 py-5 text-xs text-muted-foreground lg:flex-row lg:items-center lg:justify-between"
+        data-floating-dodge
+      >
+        <div className="flex items-center justify-between gap-3 lg:order-last lg:justify-end">
+          <PaymentIcons />
+          <BackToTop />
+        </div>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-x-5">
+          <nav aria-label="Документи" className="flex flex-wrap gap-x-4 sm:order-last">
+            <Link
+              className="py-1.5 whitespace-nowrap hover:text-heading"
+              href="/terms-and-conditions"
+            >
+              {short ? 'Оферта' : 'Публічна оферта'}
+            </Link>
+            <Link className="py-1.5 whitespace-nowrap hover:text-heading" href="/privacy-policy">
+              {short ? 'Конфіденційність' : 'Політика конфіденційності'}
+            </Link>
+            <CookieSettingsLink className="py-1.5 whitespace-nowrap hover:text-heading" />
+          </nav>
+          <p className="py-1.5 whitespace-nowrap">{copyright}</p>
+        </div>
+      </div>
+    </div>
   )
 }

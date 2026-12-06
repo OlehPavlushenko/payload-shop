@@ -40,7 +40,7 @@ export function MobileOrderBar({ cart, priced, total, open, setOpen }: Props) {
       <button
         aria-controls="co-order-panel"
         aria-expanded={open}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left md:px-8"
         onClick={() => setOpen(!open)}
         type="button"
       >
@@ -86,7 +86,7 @@ export function MobileOrderBar({ cart, priced, total, open, setOpen }: Props) {
         inert={!open}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="border-t px-4 pt-4 pb-4">
+          <div className="border-t px-4 pt-4 pb-4 md:px-8">
             <OrderItems cart={cart} limit={false} priced={priced} />
           </div>
         </div>

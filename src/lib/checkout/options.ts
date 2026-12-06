@@ -5,7 +5,7 @@
 
 export const CARRIERS = {
   np: { label: 'Нова Пошта', days: '1–2 дні', logo: '/checkout/np.png', postomat: true, courier: true, directory: true },
-  ukrposhta: { label: 'Укрпошта', days: '3–5 днів', logo: '/checkout/ukrposhta.png', postomat: false, courier: true, directory: false },
+  ukrposhta: { label: 'Укрпошта', days: '3–5 днів', logo: '/checkout/ukrposhta-mark.png', postomat: false, courier: true, directory: false },
   meest: { label: 'Meest', days: '1–3 дні', logo: '/checkout/meest.png', postomat: true, courier: false, directory: true },
   delivery: { label: 'Delivery', days: '2–3 дні', logo: '/checkout/delivery.jpg', postomat: false, courier: false, directory: true },
 } as const
@@ -19,7 +19,7 @@ export const METHODS = {
 export type Method = keyof typeof METHODS
 
 export const PAYMENTS = {
-  card: { label: 'Оплата карткою онлайн', hint: 'Visa, Mastercard, Apple Pay, Google Pay — через WayForPay' },
+  card: { label: 'Оплата карткою онлайн', hint: 'Visa, Mastercard, Apple Pay, Google Pay — через WayForPay' },
   cod: { label: 'Накладений платіж', hint: 'Оплата при отриманні, комісія перевізника ~2% + 20 ₴' },
   bank: { label: 'Переказ на рахунок', hint: 'Реквізити покажемо після оформлення' },
 } as const

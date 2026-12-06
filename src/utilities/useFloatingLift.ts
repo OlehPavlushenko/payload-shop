@@ -1,6 +1,9 @@
 // Floating corner buttons (the contact button bottom-right, the gift button bottom-left on phones) sit above any bar
 // fixed to the bottom of the screen on their side — elements marked [data-floating-bottom] (the product's quick-buy
-// bar, compare, bundle, article contents), counted only while position: fixed and visible. Returns how many px
+// bar, compare, bundle, article contents), counted only while position: fixed and visible — and above elements in the
+// page marked [data-floating-dodge] while they are on screen (the footer bottom bar) from 1280 px: the buttons rise
+// over it at the page end. Narrower, rising would cover the footer menu, so `atEnd` tells them to step aside (fade out)
+// while that bar is on screen. Returns how many px
 // such a bar reaches up from the screen's bottom (0 when none) and whether the cookie banner is open (the buttons
 // hide under it). Re-measured on scroll, resize, every 500 ms and on a new page (`key`). React hook.
 'use client'
@@ -10,6 +13,7 @@ import { useEffect, useState, type RefObject } from 'react'
 export function useFloatingLift(box: RefObject<HTMLElement | null>, side: 'left' | 'right', key: string) {
   const [lift, setLift] = useState(0)
   const [cookieOpen, setCookieOpen] = useState(false)
+  const [atEnd, setAtEnd] = useState(false)
   useEffect(() => {
     let frame = 0
     const measure = () => {
@@ -27,7 +31,16 @@ export function useFloatingLift(box: RefObject<HTMLElement | null>, side: 'left'
         if (side === 'left' && r.left > (me ? me.right : 80)) continue
         up = Math.max(up, window.innerHeight - r.top)
       }
+      const wide = window.innerWidth >= 1280
+      let end = false
+      for (const el of document.querySelectorAll<HTMLElement>('[data-floating-dodge]')) {
+        const r = el.getBoundingClientRect()
+        if (r.height === 0 || r.top >= window.innerHeight || r.bottom <= 0) continue
+        if (wide) up = Math.max(up, Math.min(window.innerHeight, window.innerHeight - r.top))
+        else end = true
+      }
       setLift(up)
+      setAtEnd(end)
       setCookieOpen(!!document.querySelector('[data-section=cookie-banner]'))
     }
     const later = () => {
@@ -44,5 +57,5 @@ export function useFloatingLift(box: RefObject<HTMLElement | null>, side: 'left'
       if (frame) cancelAnimationFrame(frame)
     }
   }, [box, side, key])
-  return { lift, cookieOpen }
+  return { lift, cookieOpen, atEnd }
 }

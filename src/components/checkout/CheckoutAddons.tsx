@@ -1,7 +1,7 @@
 // «Додати до замовлення» in the checkout summary: 2–3 inexpensive products to add in one click (lib/recommendations
 // .server checkoutAddons — what was bought with the cart's products, then the cart's carousel list, then the
 // bestsellers; GET /next/cart/recommend?addons=1). A row: photo 48 px, title, price (old one crossed out) and an
-// outline «+ Додати» of a fixed width that turns into «✓ Додано» in the same place (and back if the product leaves
+// outline «+ Додати» (a round «+» on phones, so the names keep two lines) of a fixed width that turns into «✓ Додано» in the same place (and back if the product leaves
 // the cart). The list is asked once (with the cart as it was then), so rows don't jump around while the buyer adds;
 // three skeleton rows hold the place until it arrives. Hidden when the shop turned it off or there is nothing to
 // offer. Uses the ecommerce plugin's useCart, next/image, formatUAH, sonner.
@@ -30,7 +30,10 @@ export function CheckoutAddons({ inCart, className }: { inCart: number[]; classN
     let live = true
     fetch(`/next/cart/recommend?addons=1&ids=${inCart.join(',')}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { addons?: { enabled: boolean; items: Addon[] } } | null) => live && setItems(d?.addons?.enabled ? d.addons.items : []))
+      .then(
+        (d: { addons?: { enabled: boolean; items: Addon[] } } | null) =>
+          live && setItems(d?.addons?.enabled ? d.addons.items : []),
+      )
       .catch(() => live && setItems([]))
     return () => {
       live = false
@@ -60,23 +63,42 @@ export function CheckoutAddons({ inCart, className }: { inCart: number[]; classN
               const added = inCart.includes(a.id)
               return (
                 <li className="flex items-center gap-3 py-2" key={a.id}>
-                  <Link className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-secondary" href={`/products/${a.slug}`} tabIndex={-1}>
-                    {a.image && <Image alt="" className="object-cover" fill sizes="48px" src={a.image} />}
+                  <Link
+                    className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-secondary"
+                    href={`/products/${a.slug}`}
+                    tabIndex={-1}
+                  >
+                    {a.image && (
+                      <Image alt="" className="object-cover" fill sizes="48px" src={a.image} />
+                    )}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <Link className="truncate text-sm font-medium text-heading hover:text-primary" href={`/products/${a.slug}`}>
+                    <Link
+                      className="line-clamp-2 text-sm leading-snug font-medium text-heading hover:text-primary"
+                      href={`/products/${a.slug}`}
+                    >
                       {a.title}
                     </Link>
                     <span className="text-sm tabular-nums">
-                      <span className={a.compareAt ? 'font-semibold text-sale' : 'text-foreground'}>{formatUAH(a.price)}</span>
-                      {a.compareAt && <s className="ml-1.5 text-xs text-muted-foreground">{formatUAH(a.compareAt)}</s>}
+                      <span className={a.compareAt ? 'font-semibold text-sale' : 'text-foreground'}>
+                        {formatUAH(a.price)}
+                      </span>
+                      {a.compareAt && (
+                        <s className="ml-1.5 text-xs text-muted-foreground">
+                          {formatUAH(a.compareAt)}
+                        </s>
+                      )}
                     </span>
                   </div>
                   <button
-                    aria-label={added ? `${a.title} уже в замовленні` : `Додати до замовлення: ${a.title}`}
+                    aria-label={
+                      added ? `${a.title} уже в замовленні` : `Додати до замовлення: ${a.title}`
+                    }
                     className={cn(
-                      'inline-flex h-9 w-[104px] shrink-0 items-center justify-center gap-1.5 rounded-full border text-sm font-medium transition-colors disabled:opacity-70',
-                      added ? 'border-transparent bg-muted text-heading' : 'border-border bg-card text-heading hover:border-primary hover:text-primary',
+                      'inline-flex size-9 shrink-0 items-center sm:w-[104px] justify-center gap-1.5 rounded-full border text-sm font-medium transition-colors disabled:opacity-70',
+                      added
+                        ? 'border-transparent bg-muted text-heading'
+                        : 'border-border bg-card text-heading hover:border-primary hover:text-primary',
                     )}
                     disabled={added || adding !== null}
                     onClick={() => add(a)}
@@ -87,12 +109,12 @@ export function CheckoutAddons({ inCart, className }: { inCart: number[]; classN
                     ) : added ? (
                       <>
                         <Check aria-hidden className="size-4 text-primary" strokeWidth={2.4} />
-                        Додано
+                        <span className="max-sm:sr-only">Додано</span>
                       </>
                     ) : (
                       <>
                         <Plus aria-hidden className="size-4" />
-                        Додати
+                        <span className="max-sm:sr-only">Додати</span>
                       </>
                     )}
                   </button>
