@@ -140,7 +140,7 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      arrays; block chooser previews; CheckoutSettings as tabs (long form); a few Payload strings still in English
      («Table»); atomic stock decrement; Customers and discount stats read everything (paginate when a shop grows);
      split Orders/endpoints.ts and Dashboard; one menu source (adminLayout / ShopNav / Settings); move the other own
-     views to ui/AdminPage and the shared styles out of OrderPanel; the free-delivery sum in the header text;
+     views to ui/AdminPage and the shared styles out of OrderPanel; the free-delivery sum in the header text (done 2026-12-06: AnnouncementBar follows the setting);
      Payload's own document header on phones.
 6. [ ] Then the weak spots and promised features below, by value for a small UA shop.
    - [x] 2026-12-05: stock changes in one queue (lib/stock.server: checkout, cancel and refund can't overwrite each

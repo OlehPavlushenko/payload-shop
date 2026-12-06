@@ -40,7 +40,7 @@ export const Header: GlobalConfig = {
       type: 'array',
       label: 'Рядок оголошень',
       labels: { singular: 'Оголошення', plural: 'Оголошення' },
-      admin: { description: `Зелений рядок над шапкою; кілька повідомлень змінюють одне одне. ${boldHint}`, initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
+      admin: { description: `Зелений рядок над шапкою; кілька повідомлень змінюють одне одне. ${boldHint} Суму безкоштовної доставки бере з «Оформлення замовлення» (або напишіть {поріг доставки}).`, initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
       fields: [
         { name: 'text', type: 'text', label: 'Текст', required: true },
         { name: 'url', type: 'text', label: 'Посилання (необовʼязково)' },

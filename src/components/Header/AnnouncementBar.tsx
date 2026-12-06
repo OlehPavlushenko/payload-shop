@@ -1,20 +1,40 @@
 // Announcement bar above the header in dark ink (deep green-black, not the button green, so the page carries less
 // green): one message at a time, auto-advancing every 5 s with
 // previous/next arrows. Messages crossfade inside a fixed-height bar, so nothing below moves.
-// Uses renderEmphasis for **bold** words; pauses while hovered and for reduced-motion users.
+// Uses renderEmphasis for **bold** words; pauses while hovered and for reduced-motion users. The free-delivery sum
+// follows the checkout setting («Безкоштовна доставка від»): «{поріг доставки}» in a message, or the sum already
+// written after «безкоштовна доставка … від», becomes the current one; with free delivery off such a message hides.
 'use client'
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
 
+import { formatUAH } from '@/lib/currency'
 import type { Header } from '@/payload-types'
+import { useFreeShipping } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 import { renderEmphasis } from '@/utilities/emphasis'
 
 type Props = { items: NonNullable<Header['announcements']> }
 
-export function AnnouncementBar({ items }: Props) {
+const TOKEN = /\{поріг доставки\}/i
+const WRITTEN = /(безкоштовн\S*\s+доставк[\s\S]*?від\s*)(\d[\d\s ]*\s?₴)/i
+
+/** The message with today's free-delivery sum, or null when it promises free delivery the shop no longer gives. */
+export function withFreeShipping(text: string, threshold: number): string | null {
+  const sum = formatUAH(threshold)
+  if (TOKEN.test(text)) return threshold > 0 ? text.replace(new RegExp(TOKEN.source, 'gi'), sum) : null
+  if (WRITTEN.test(text)) return threshold > 0 ? text.replace(WRITTEN, (_, lead: string) => `${lead}${sum}`) : null
+  return text
+}
+
+export function AnnouncementBar({ items: all }: Props) {
+  const threshold = useFreeShipping()
+  const items = all.flatMap((item) => {
+    const text = withFreeShipping(item.text, threshold)
+    return text === null ? [] : [{ ...item, text }]
+  })
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const count = items.length
