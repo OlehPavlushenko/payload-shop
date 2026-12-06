@@ -218,10 +218,7 @@ Do NOT start these before the user names a real client. Then go through them in 
   generator; the Merchant feed uses it, the description stays factual (no promo words).
 - [x] (2026-12-06: app/llms.txt/route.ts, smoke-tested) AI search: /llms.txt (shop, sections, delivery and payment in plain text); robots.txt already lets AI bots in
   (rule «*»); keep Product / FAQ JSON-LD and direct FAQ answers.
-- [ ] Shop migration service «з Shopify до нас» (2026-12-06 idea): generalise the BioHarmony import — the client gives
-  a read-only Admin API token; products, variants, photos, collections → categories / brands, SEO, blog, pages;
-  metafields mapped to our fields (the rest → «Характеристики»); metaobjects per type by hand; customers and orders
-  only with the owner's consent; old Shopify URLs → redirects (already there). Also from WooCommerce / Prom (YML/CSV).
+- [ ] Shop migration service «з Shopify до нас» — see the section «Shop migration service» below (2026-12-06).
 
 - [x] Pre-launch password page «Скоро відкриття» (2026-12-04): Налаштування → Доступ до магазину, countdown,
   «Повідомити про відкриття» → Підписники, preview password / admin pass, noindex while closed. Off by default.
@@ -251,6 +248,46 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [x] E-mail confirmation on sign-up; guest orders on a confirmed address join the cabinet (2026-12-03).
 - [x] «Надіслати лист ще раз» for an unconfirmed account (/next/auth/resend, 2026-12-03).
 - [x] «Converting circular structure to JSON» on the product form fixed by a plugin-seo patch (2026-12-03).
+
+## Shop migration service («переїзд до нас», user 2026-12-06)
+
+Goal: a shop on Shopify (later WooCommerce, Prom, Horoshop, OpenCart) moves to us in about a day. The typical
+catalogue moves in one run; only the shop's own metaobjects need a short mapping by hand. Sold as a service with
+the shop.
+
+What exists (BioHarmony, one store): scripts/export-shopify.mjs (Admin GraphQL → JSON: products, options, variants
+with prices / stock / SKU, images, HTML descriptions, SEO, collections with product order, blog, pages, menus,
+discount codes, two of its own metafields and one metaobject type) and scripts/import-shopify.ts (Local API:
+re-runnable, images downloaded once, HTML → Lexical, Shopify links rewritten, Shopify paths → ours in redirects.ts).
+It is tied to BioHarmony's metafield names and clears the catalogue first.
+
+Steps:
+1. [ ] **Generic export.** Every metafield of products, variants, collections (namespace.key, type, value) and every
+   metaobject definition with its entries; customers and orders only behind a separate flag. Paged, resumable,
+   progress printed. Token: a read-only custom app in the client's admin (read_products, read_content,
+   read_online_store_navigation; read_customers / read_orders only with the owner's written consent).
+2. [ ] **Mapping file** per shop (data/migrations/<shop>.json, made by a «dry run»): which metafields go to our fields
+   (volume, composition, usage, FAQ, subtitle…), which become «Характеристики» rows, which are dropped; which
+   collections are sections / categories / brands / collections (guessed from the main menu and the vendor field,
+   as scripts/lib/category-tree.ts does now); price currency and rounding. The dry run prints a report: counts,
+   unmapped metafields with examples, products without photos or prices, duplicate slugs.
+3. [ ] **Import into a fresh shop without clearing.** Upsert by the Shopify id kept on each record (products,
+   variants, categories, posts, pages), so a second run only updates; images by hash; HTML → Lexical as now.
+4. [ ] **Metaobjects** (the manual part): each definition → a Payload collection or a block, chosen in the mapping
+   (e.g. ingredients → a collection linked from products; landing sections → our blocks). One small adapter per
+   definition; the common shapes (list of text + image, FAQ, testimonials) as ready adapters.
+5. [ ] **URLs and SEO.** Every old Shopify address (/products/…, /collections/…, /blogs/…/…, /pages/…, and the
+   client's own redirects from Shopify) → our address in «Переадресації», so Google keeps the positions; sitemap
+   resubmitted; meta titles / descriptions carried over (empty → «Згенерувати»).
+6. [ ] **Customers and orders** (optional, with consent): customers → buyers (no passwords: «встановіть пароль»
+   e-mail on the first login), past orders → read-only history in the cabinet and in the analytics.
+7. [ ] **Check list after the move**: counts match, 20 random products compared side by side (price, variants,
+   photos, text), redirects for the 50 most visited old pages tested, feeds valid, smoke tests green.
+8. [ ] Other sources with the same mapping step: WooCommerce (REST API), Prom / Horoshop / Rozetka (YML / XLSX
+   export — lib/suppliers/parse.server already reads YML, CSV and XLSX), OpenCart (CSV).
+
+Not moved: Shopify apps and their data (reviews apps → our Reviews only through their CSV export), themes (our
+design and blocks instead), payment history and payouts, gift cards' balances unless exported by the owner.
 
 ## Modules and themes (after the demo features, before the second client)
 
