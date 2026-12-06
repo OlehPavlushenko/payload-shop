@@ -268,7 +268,7 @@ export function BundleBuilder({
         )}
         {/* The rules first on phones (desktops see them in the panel beside) */}
         <div className="rounded-[var(--radius)] border bg-card p-4 lg:hidden">
-          <p className="mb-3 text-sm text-muted-foreground">Знижка росте з кожним новим товаром у наборі:</p>
+          <p className="mb-3 text-sm text-muted-foreground">Знижка росте з кожним новим товаром у наборі:</p>
           <TierLadder count={count} tiers={def.tiers} />
         </div>
         {tabs.length > 0 && (
@@ -304,10 +304,11 @@ export function BundleBuilder({
 
       {/* Phones and tablets: one compact bar; the full set opens as a sheet */}
       <div
-        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_-18px_rgb(0_0_0/0.35)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card px-[clamp(1rem,4vw,3rem)] pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_-18px_rgb(0_0_0/0.35)] lg:hidden"
         data-floating-bottom
       >
-        <div className="mx-auto max-w-xl">
+        {/* In line with the page (the same side padding as .container) */}
+        <div>
         <p aria-live="polite" className="mb-2 truncate text-xs font-medium text-heading">
           {done ? 'Набір у кошику ✓' : hint}
         </p>

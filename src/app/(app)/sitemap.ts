@@ -1,8 +1,9 @@
 // /sitemap.xml for search engines: the home page, catalogue, brands and categories lists, every published product
-// (with its photos), category, info page and blog post with its last change — once each; service pages (thank-you,
+// (with its photos), category, info page, blog post and the «Збери свій набір» pages (/bundle, /bundle/<slug>) with its last change — once each; service pages (thank-you,
 // wishlist, compare) stay out. The site address is NEXT_PUBLIC_SERVER_URL. Rebuilt at most once an hour. Uses the
 // Payload Local API. Empty while the shop is closed («Доступ до магазину»; its save drops this cache).
 import { getStoreAccess } from '@/lib/storeAccess.server'
+import { bundleDefs } from '@/lib/bundles.server'
 import { categoryPath } from '@/lib/categoryPath'
 import configPromise from '@payload-config'
 import type { MetadataRoute } from 'next'
@@ -26,7 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })
       .then((r) => r.docs as { slug?: string | null; updatedAt: string; kind?: string | null; gallery?: { image?: unknown }[] | null }[])
       .catch(() => [])
-  const [products, categories, pages, posts] = await Promise.all([find('products'), find('categories', false), find('pages'), find('posts')])
+  const [products, categories, pages, posts, bundles] = await Promise.all([find('products'), find('categories', false), find('pages'), find('posts'), bundleDefs(payload).catch(() => [])])
 
   const at = (p: string, d?: string, priority = 0.6, images?: string[]): MetadataRoute.Sitemap[number] => ({
     url: `${base}${p}`,
@@ -49,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     at('/brands', undefined, 0.6),
     at('/categories', undefined, 0.6),
     at('/blog', undefined, 0.6),
+    ...(bundles.length ? [at('/bundle', undefined, 0.7), ...bundles.map((b) => at(`/bundle/${b.slug}`, undefined, 0.7))] : []),
     ...categories.filter((c) => c.slug).map((c) => at(categoryPath(c.slug!, c.kind), c.updatedAt, 0.8)),
     ...products.filter((p) => p.slug).map((p) => at(`/products/${p.slug}`, p.updatedAt, 0.8, photos(p.gallery))),
     ...pages.filter((p) => p.slug && !skip.has(p.slug)).map((p) => at(`/${p.slug}`, p.updatedAt, 0.5)),

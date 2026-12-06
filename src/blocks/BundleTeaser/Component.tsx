@@ -116,8 +116,8 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
 const asMedia = (m: unknown): MediaDoc | null =>
   m && typeof m === 'object' && (m as MediaDoc).url ? (m as MediaDoc) : null
 
-/** Photos of the builder's first `n` published products: its own list in order, then its category. */
-async function bundlePhotos(
+/** Photos of the builder's first `n` published products: its own list in order, then its category (also the /bundle cards). */
+export async function bundlePhotos(
   b: { products?: (number | { id: number })[] | null; category?: number | { id: number } | null },
   n: number,
 ): Promise<(MediaDoc | null)[]> {

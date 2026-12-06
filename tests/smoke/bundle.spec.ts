@@ -1,6 +1,6 @@
-// Smoke 7 — «Збери свій набір» as a gift (desktop and phone): three products into the detox set, «Зробити
+// Smoke 7 — «Збери свій набір» as a gift (desktop and phone): the /bundle hub → the detox builder, three products, «Зробити
 // подарунком» → «Подарункова коробка» and a card text → «Додати набір у кошик»; the cart shows the set with
-// «Подарунок · Подарункова коробка» and the card, the box as its own line; checkout with cash on delivery → the
+// «Подарунок» with the card and the box as the set card's last row; checkout with cash on delivery → the
 // thank-you page lists the box and the order's gift note with the card text (contact.giftNote, made on the server).
 // Needs the demo packaging and the Bundles global's gift on (scripts/lib/demo-gift-wrap, `pnpm seed:demo`).
 import { expect, isPhone, STUB_BRANCH, test } from './fixtures'
@@ -9,7 +9,11 @@ const CARD = 'З днем народження! Смоук'
 
 test('a bundle set as a gift → packaging and card in the order', async ({ page, stubDelivery }) => {
   await stubDelivery()
-  await page.goto('/bundle/detox')
+  // The hub lists the builders; its detox card leads to the builder
+  await page.goto('/bundle')
+  await expect(page.getByRole('heading', { level: 1, name: /Збери свій/ })).toBeVisible()
+  await page.getByRole('link', { name: /детокс-набір/ }).click()
+  await page.waitForURL(/\/bundle\/detox$/)
   const main = page.getByRole('main')
   const adds = main.getByRole('list').getByRole('button', { name: 'У набір', exact: true })
   for (let i = 0; i < 3; i++) await adds.first().click()
@@ -35,7 +39,9 @@ test('a bundle set as a gift → packaging and card in the order', async ({ page
   const set = drawer.getByRole('group', { name: /Набір/ })
   await expect(set.getByText('Подарунок')).toBeVisible()
   await expect(set.getByText(`«${CARD}»`)).toBeVisible()
-  await expect(drawer.getByRole('link', { name: 'Подарункова коробка' })).toBeVisible()
+  // The packaging is the set's own last row, not a separate line
+  await expect(set.getByRole('link', { name: 'Подарункова коробка' })).toBeVisible()
+  await expect(set.getByText(/Пакування · 1 шт\./)).toBeVisible()
 
   await page.goto('/checkout')
   const form = page.getByRole('main')

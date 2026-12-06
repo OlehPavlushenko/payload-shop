@@ -149,4 +149,7 @@ export const removeClaim = (index: number) => writeClaims(readClaims().filter((_
 /** Take one product out of a set (its unit left the cart). */
 export const removeFromClaim = (index: number, product: number) =>
   writeClaims(readClaims().map((c, i) => (i === index ? { ...c, products: c.products.filter((p) => p !== product) } : c)))
+/** Change a set's gift (the cart's «прибрати пакування» keeps the gift and its card). */
+export const setClaimGift = (index: number, gift: BundleGift | undefined) =>
+  writeClaims(readClaims().map((c, i) => (i === index ? { slug: c.slug, products: c.products, ...(gift ? { gift } : {}) } : c)))
 export const clearClaims = () => writeClaims([])

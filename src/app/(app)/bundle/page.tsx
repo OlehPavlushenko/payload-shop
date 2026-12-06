@@ -1,0 +1,118 @@
+// /bundle — «Збери свій набір»: every switched-on builder of the «Набори-конструктори» global as a card (the
+// builder's image or three of its products' photos with a «+» slot, title, text, the tiers «3 шт. −10%», how many
+// products to choose from, «можна подарунком» when the gift is on) linking to /bundle/<slug>. No builders → 404.
+// Uses lib/bundles.server (bundleDefs, bundleGift), bundlePhotos from the BundleTeaser block, the cached Bundles
+// global, components/Media and the page header band.
+import configPromise from '@payload-config'
+import { ArrowRight, Gift, Plus } from 'lucide-react'
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { getPayload } from 'payload'
+import React from 'react'
+
+import { Accent, nbsp } from '@/components/Accent'
+import { Media } from '@/components/Media'
+import { PageHeaderBand } from '@/blocks/PageHeader/Component'
+import { bundlePhotos } from '@/blocks/BundleTeaser/Component'
+import { bundleDefs, bundleGift } from '@/lib/bundles.server'
+import type { Media as MediaDoc } from '@/payload-types'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+
+const items = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'товар' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'товари' : 'товарів')
+
+export default async function BundlesPage() {
+  const payload = await getPayload({ config: configPromise })
+  const [defs, gift, g] = await Promise.all([bundleDefs(payload), bundleGift(payload), getCachedGlobal('bundles', 1)()])
+  const cards = await Promise.all(
+    defs.map(async (d) => {
+      const b = (g.builders ?? []).find((x) => x.slug === d.slug)
+      const image = b?.image && typeof b.image === 'object' ? (b.image as MediaDoc) : null
+      return { def: d, text: b?.text ?? '', image, photos: image || !b ? [] : await bundlePhotos(b, 3) }
+    }),
+  )
+  if (!cards.length) notFound()
+
+  return (
+    <>
+      <div className="sec sec--flush" data-section="page-header">
+        <PageHeaderBand
+          heading="Збери свій набір"
+          text="Оберіть тему, складіть набір із того, що подобається, — і знижка росте з кожним новим товаром. Можна кілька наборів в одному замовленні."
+        />
+      </div>
+      <div className="sec">
+        <div className="container">
+          <ul className="grid gap-5 md:grid-cols-2">
+            {cards.map(({ def, text, image, photos }) => {
+              const top = def.tiers[def.tiers.length - 1]
+              return (
+                <li key={def.slug}>
+                  <Link
+                    className="group flex h-full flex-col overflow-hidden rounded-[calc(var(--radius)*1.6)] border bg-card transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-[0_12px_32px_-18px_rgb(0_0_0/0.35)]"
+                    href={`/bundle/${def.slug}`}
+                  >
+                    {/* The picture: the builder's own image, or a set being built from its products */}
+                    <div aria-hidden className="relative aspect-[5/2] bg-secondary sm:aspect-[3/1]">
+                      {image ? (
+                        <Media fill imgClassName="object-cover" resource={image} size="(min-width: 768px) 45vw, 100vw" />
+                      ) : (
+                        <div className="absolute inset-0 grid grid-cols-4 items-center gap-2.5 px-[6%] pt-10 pb-3 sm:gap-3">
+                          {Array.from({ length: 4 }, (_, i) =>
+                            photos[i] && i < 3 ? (
+                              <span className="relative aspect-square overflow-hidden rounded-[calc(var(--radius)*1.2)] bg-card shadow-[0_6px_18px_rgb(0_0_0/0.08)]" key={i}>
+                                <Media fill imgClassName="object-cover" resource={photos[i]!} size="(min-width: 768px) 11vw, 22vw" />
+                              </span>
+                            ) : (
+                              <span className="grid aspect-square place-items-center rounded-[calc(var(--radius)*1.2)] border-2 border-dashed border-primary/35 text-primary/70" key={i}>
+                                <Plus className="size-6" strokeWidth={1.75} />
+                              </span>
+                            ),
+                          )}
+                        </div>
+                      )}
+                      <span className="absolute top-3 left-3 rounded-full bg-sale px-2.5 py-1 text-xs font-bold text-white">до −{top.percent}%</span>
+                    </div>
+                    <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
+                      <h2 className="font-heading text-2xl leading-tight text-heading">
+                        <Accent text={def.title} />
+                      </h2>
+                      {text && <p className="line-clamp-4 text-sm leading-relaxed text-muted-foreground">{nbsp(text)}</p>}
+                      <ul aria-label="Знижки" className="flex flex-wrap gap-1.5">
+                        {def.tiers.map((t) => (
+                          <li className="rounded-full bg-secondary px-2.5 py-1 text-[13px] whitespace-nowrap text-heading max-[379px]:px-2 max-[379px]:text-xs" key={t.count}>
+                            {t.count} шт. <b className="text-primary">−{t.percent}%</b>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-2">
+                        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                          <span className="whitespace-nowrap">
+                            {def.productIds.length} {items(def.productIds.length)} на вибір
+                          </span>
+                          {gift && (
+                            <span className="flex items-center gap-1 whitespace-nowrap">
+                              <Gift aria-hidden className="size-4 text-primary" /> можна подарунком
+                            </span>
+                          )}
+                        </span>
+                        <span className="inline-flex h-11 items-center gap-2 rounded-[var(--radius)] bg-primary px-5 font-semibold whitespace-nowrap text-primary-foreground transition-colors group-hover:bg-primary-hover">
+                          Зібрати набір <ArrowRight aria-hidden className="size-4" />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </div>
+    </>
+  )
+}
+
+export const metadata: Metadata = {
+  title: 'Збери свій набір',
+  description: 'Набори-конструктори: складіть свій набір косметики, засобів для дому чи програму для схуднення — знижка росте з кожним товаром.',
+}

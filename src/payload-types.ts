@@ -6157,6 +6157,10 @@ export interface Bundle {
          */
         slug: string;
         enabled?: boolean | null;
+        /**
+         * Для перемикача між наборами на їхніх сторінках, напр. «Краса», «Еко-дім». Порожньо — повна назва.
+         */
+        short?: string | null;
         text?: string | null;
         image?: (number | null) | Media;
         category?: (number | null) | Category;
@@ -6677,6 +6681,7 @@ export interface BundlesSelect<T extends boolean = true> {
         title?: T;
         slug?: T;
         enabled?: T;
+        short?: T;
         text?: T;
         image?: T;
         category?: T;

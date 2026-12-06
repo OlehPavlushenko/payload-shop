@@ -36,6 +36,13 @@ export const Bundles: GlobalConfig = {
             { name: 'enabled', type: 'checkbox', label: 'Увімкнено', defaultValue: true, admin: { width: '20%' } },
           ],
         },
+        {
+          name: 'short',
+          type: 'text',
+          label: 'Коротка назва',
+          maxLength: 24,
+          admin: { description: 'Для перемикача між наборами на їхніх сторінках, напр. «Краса», «Еко-дім». Порожньо — повна назва.' },
+        },
         { name: 'text', type: 'textarea', label: 'Опис' },
         { name: 'image', type: 'upload', label: 'Картинка для анонсу', relationTo: 'media' },
         {

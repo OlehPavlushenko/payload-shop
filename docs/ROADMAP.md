@@ -322,6 +322,11 @@ design and blocks instead), payment history and payouts, gift cards' balances un
   refunds as usual), the card text in claim.gift → order contact.giftNote (OrderPanel, manager e-mail, Telegram
   mark, the buyer's order page). Demo: «Подарункова коробка» 79 ₴ and «Крафтовий пакет» 35 ₴ (collection
   «Подарункове пакування»). Smoke: tests/smoke/bundle.spec.ts. Later: print the card text on the packing list.
+  In the cart the packaging is the set card's last row (× drops it, the set stays a gift).
+- [x] Several builders + hub (2026-12-06, the user: shops push cosmetics, home and slimming sets): /bundle lists every
+  builder (cards: photos, tiers, «до −20%», products count, gift), builder pages have crumbs → /bundle and chips
+  between builders («Коротка назва»), sitemap, header «Набори та програми» → «Збери свій набір». Demo builders:
+  Детокс, Краса (beauty), Еко-дім (eco-home, 6 slots), Схуднення (slim, from 2 products) — scripts/lib/demo-bundles.
 - [ ] Next for modules: more features in the registry (reviews, bonuses, gift cards, recovery, analytics), more
   slots when a client needs them (header, product gallery, checkout summary), section variants in the admin.
 - [ ] **Features as Payload plugins** in a pnpm workspace (`packages/*`), each one a folder with its collections,

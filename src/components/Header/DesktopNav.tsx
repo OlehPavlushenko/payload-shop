@@ -65,7 +65,7 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
 
   return (
     <nav aria-label="Головне меню" className="relative hidden border-b [overflow-x:clip] md:block">
-      <ul className="container flex h-12 items-center gap-5 lg:gap-8">
+      <ul className="container flex h-12 items-center gap-4 min-[900px]:gap-5 lg:gap-8">
         {items.map((item, i) => {
           const href = cmsLinkHref(item.link)
           const children = item.children ?? []

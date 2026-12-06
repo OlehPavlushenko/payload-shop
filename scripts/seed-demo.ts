@@ -31,6 +31,7 @@ import { curateDemoHome, seedCategoryPhotos } from './lib/demo-home'
 import { seedCategoryTexts } from './lib/demo-category-texts'
 import { seedStartBox } from './lib/demo-start-box'
 import { seedGiftWrap } from './lib/demo-gift-wrap'
+import { seedBundles } from './lib/demo-bundles'
 
 const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true }
@@ -337,6 +338,7 @@ payload.logger.info(await seedDemoRecommendations(payload))
 payload.logger.info(await seedCategoryPhotos(payload, ctx))
 payload.logger.info(await seedCategoryTexts(payload, ctx))
 payload.logger.info(await seedStartBox(payload, ctx))
+payload.logger.info(await seedBundles(payload, ctx))
 payload.logger.info(`demo gift packaging: ${(await seedGiftWrap(payload, ctx)).length} products`)
 // The home page's final order and the sections it no longer needs (after every block above is placed)
 payload.logger.info(await curateDemoHome(payload, ctx))

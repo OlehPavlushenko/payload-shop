@@ -4,7 +4,9 @@
 //   a footer with what it saves (muted) and «Змінити» (the builder in edit mode: /bundle/<slug>?edit=<claim>, the same set is changed) and «Прибрати набір» (its units leave the cart);
 // - a set that fell below the first tier (a product left the cart) is a dashed hint «ще N — і −X%» with «Доповнити»;
 // - the other units stay ordinary lines (CartLine with `inSets`, so a line partly in a set shows only the rest);
-// - a set made a gift shows «Подарунок · <packaging>» and the card text; «Прибрати набір» takes its packaging too;
+// - a set made a gift shows «Подарунок» with the card text, and its packaging as the card's last row (one unit of
+//   that line; more units stay an ordinary line; × drops the packaging, the set stays a gift); the card's sums
+//   include it; «Прибрати набір» takes the packaging too;
 // - gift lines last, under their own «Подарунок до замовлення» label (not counted in «Кошик (N)»).
 // The sets come from the discounts engine's answer (CartPrice.sets: which line gave each unit and what it got off),
 // so the cards always match the prices; before its first answer, from lib/bundles counted here (the cheapest line
@@ -16,13 +18,13 @@ import type { CartPrice } from '@/lib/discounts/cartPricing'
 import type { BundleGroup, PartialSet } from '@/lib/bundles'
 
 import { formatUAH } from '@/lib/currency'
-import { removeClaim, removeFromClaim } from '@/lib/bundles'
+import { removeClaim, removeFromClaim, setClaimGift } from '@/lib/bundles'
 import { cn } from '@/utilities/cn'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Gift, Layers, Plus, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 
 import { closeCartDrawer } from './cartDrawer'
 import { CartLine, GiftLine, type LineProps } from './CartModal'
@@ -30,6 +32,20 @@ import { lineImage, lineOptions } from './lines'
 
 type Line = Omit<LineProps, 'priced' | 'inSets'>
 type SetRow = { index: number; line: Line; price: number; after: number }
+type SetCardData = { group: BundleGroup; rows: SetRow[]; wrap?: SetRow | null }
+
+/** Each gift set takes one unit of its packaging line into its card (more units stay an ordinary line). */
+function takeWraps(sets: SetCardData[], lines: Line[], taken: number[]) {
+  for (const set of sets) {
+    const id = set.group.gift?.wrap
+    if (!id) continue
+    const idx = lines.findIndex((l, i) => l.product.id === id && !l.variant && (l.item.quantity || 0) - taken[i] > 0)
+    if (idx < 0) continue
+    taken[idx]++
+    set.wrap = { index: idx, line: lines[idx], price: lines[idx].price, after: lines[idx].price }
+  }
+  return sets
+}
 
 /** Split the cart into set cards and the units left as ordinary lines. */
 export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPrice | null) {
@@ -55,9 +71,9 @@ export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPric
         products: rows.map((r) => ({ product: r.line.product.id, price: r.price })),
         gift: groups.find((g) => g.claim === s.claim)?.gift,
       }
-      return { group, rows }
+      return { group, rows } as SetCardData
     })
-    return { sets, taken }
+    return { sets: takeWraps(sets, lines, taken), taken }
   }
   const left = lines.map((l) => l.item.quantity || 0)
   const sets = groups.map((g) => {
@@ -73,9 +89,9 @@ export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPric
       const price = lines[idx].price
       rows.push({ index: idx, line: lines[idx], price, after: Math.round((price * (100 - g.percent)) / 100) })
     }
-    return { group: g, rows }
+    return { group: g, rows } as SetCardData
   })
-  return { sets, taken }
+  return { sets: takeWraps(sets, lines, taken), taken }
 }
 
 /** The cart's items: set cards, then ordinary lines, then gifts (as <li>s of the caller's list). */
@@ -93,8 +109,8 @@ export function CartItems({
   const { sets, taken } = splitCart(lines, groups, priced)
   return (
     <>
-      {sets.map(({ group, rows }) => (
-        <SetCard group={group} key={`set-${group.claim}`} rows={rows} wrap={group.gift?.wrap ? (lines.find((l) => l.product.id === group.gift?.wrap) ?? null) : null} />
+      {sets.map(({ group, rows, wrap }) => (
+        <SetCard group={group} key={`set-${group.claim}`} rows={rows} wrap={wrap ?? null} />
       ))}
       {partial.map((s) => (
         <PartialHint key={`partial-${s.claim}`} set={s} />
@@ -120,10 +136,19 @@ export function CartItems({
   )
 }
 
-function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wrap: Line | null }) {
+function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wrap: SetRow | null }) {
   const { decrementItem, isLoading } = useCart()
   const [busy, setBusy] = useState(false)
-  const full = rows.reduce((s, r) => s + r.price, 0)
+  const cardRef = useRef<HTMLDivElement>(null)
+  // A row's × leaves the DOM: keep the focus on the card and the list where it was (no jump to the top)
+  const keepPlace = () => {
+    const box = cardRef.current?.closest<HTMLElement>('.overflow-y-auto') ?? null
+    const top = box?.scrollTop ?? 0
+    cardRef.current?.focus({ preventScroll: true })
+    return () => requestAnimationFrame(() => box && (box.scrollTop = top))
+  }
+  // The card's sums include its packaging (the set as the buyer pays for it)
+  const full = rows.reduce((s, r) => s + r.price, 0) + (wrap?.price ?? 0)
 
   // One unit of each product leaves the cart, then the set is forgotten
   const removeSet = async () => {
@@ -131,7 +156,7 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
     try {
       for (const r of rows) if (r.line.item.id) await decrementItem(r.line.item.id)
       // Its packaging goes with it
-      if (wrap?.item.id) await decrementItem(wrap.item.id)
+      if (wrap?.line.item.id) await decrementItem(wrap.line.item.id)
       removeClaim(group.claim)
     } finally {
       setBusy(false)
@@ -140,23 +165,30 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
   const removeOne = async (r: SetRow) => {
     if (!r.line.item.id) return
     setBusy(true)
+    const restore = keepPlace()
     try {
       await decrementItem(r.line.item.id)
-      removeFromClaim(group.claim, r.line.product.id)
+      // The packaging: the set stays a gift (with its card), just without it
+      if (r === wrap) setClaimGift(group.claim, group.gift?.card ? { card: group.gift.card } : {})
+      else removeFromClaim(group.claim, r.line.product.id)
     } finally {
       setBusy(false)
+      restore()
     }
   }
 
   return (
-    <li className="border-b border-border py-4 last:border-b-0">
+    // No divider of its own: the card's border separates it (two set cards don't get a line between them)
+    <li className="py-3 first:pt-4">
       <div
         aria-label={`Набір «${group.title}»`}
         className={cn(
-          'rounded-[14px] border border-border bg-card transition-opacity',
+          'rounded-[14px] border border-border bg-card transition-opacity outline-none',
           busy && 'pointer-events-none opacity-60',
         )}
+        ref={cardRef}
         role="group"
+        tabIndex={-1}
       >
         <div className="flex items-start gap-3 px-3.5 pt-3 pb-2.5">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-secondary text-heading">
@@ -182,13 +214,14 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
             <Gift aria-hidden className="mt-px size-3.5 shrink-0 text-primary" />
             <span className="min-w-0">
               <b className="font-semibold">Подарунок</b>
-              {wrap ? ` · ${wrap.product.title}` : ''}
+              {wrap ? '' : ' · без пакування'}
               {group.gift.card && <span className="mt-0.5 line-clamp-2 break-words text-muted-foreground italic">«{group.gift.card}»</span>}
             </span>
           </p>
         )}
         <ul className="mx-3.5 divide-y divide-border border-y border-border">
-          {rows.map((r) => {
+          {[...rows, ...(wrap ? [wrap] : [])].map((r) => {
+            const isWrap = r === wrap
             const image = lineImage(r.line.product, r.line.variant)
             const options = lineOptions(r.line.variant)
             const href = `/products/${r.line.product.slug}${r.line.variant ? `?variant=${r.line.variant.id}` : ''}`
@@ -208,15 +241,15 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
                   </Link>
                   <p className="text-xs text-muted-foreground tabular-nums">
                     {/* The regular price: the set's discount is one sum in its header (per-unit shares would show kopecks) */}
-                    {options ? `${options} · ` : ''}1 шт. · {formatUAH(r.price)}
+                    {isWrap ? 'Пакування · ' : options ? `${options} · ` : ''}1 шт. · {formatUAH(r.price)}
                   </p>
                 </div>
                 <button
-                  aria-label={`Прибрати «${r.line.product.title}» з набору й кошика`}
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-card hover:text-heading focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-40"
+                  aria-label={isWrap ? `Прибрати пакування «${r.line.product.title}»` : `Прибрати «${r.line.product.title}» з набору й кошика`}
+                  className="relative flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none after:absolute after:-inset-1.5 hover:bg-card hover:text-heading focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-40"
                   disabled={isLoading || busy}
                   onClick={() => removeOne(r)}
-                  title="Прибрати з набору"
+                  title={isWrap ? 'Прибрати пакування' : 'Прибрати з набору'}
                   type="button"
                 >
                   <X className="size-3.5" />
