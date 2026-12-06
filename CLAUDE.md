@@ -239,6 +239,7 @@ Read this first; it is the hand-off.
   files kept in data/removed-photos, DB before it: data/backup-before-green-cleanup.db). Products without a CHOICE
   packshot (shaker, Start Box Beauty, eco sets, Festive Shine) were cut out with @imgly/background-removal-node
   (run from a scratch folder, not a project dependency) and put on the same backdrop by packshot-backdrop.mjs.
+  Start Box Multi Brand and Healthy Slim: own photos from the brand's Epicentr listings (sets cut out, close-ups as is).
 
 ## Database migrations (since 2026-12-03)
 
