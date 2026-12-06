@@ -3,7 +3,7 @@
 // last order and the channel they first came from. Sorted by spend or by the last order; a search by name, phone
 // or email (one row with the tabs, like the orders list); 25 a page (../Pager). On top four tiles: buyers, who came back (and the share),
 // the average order, the total. Each buyer with initials and «постійний» for repeat buyers; the name opens their
-// orders. Uses the Payload Local API, DefaultTemplate (the admin's frame), lib/attribution, lib/plural; styles
+// orders. Buyers are counted in the database (lib/customers.server: one page, not every order). Uses the Payload Local API, DefaultTemplate (the admin's frame), lib/attribution, lib/plural; styles
 // from ../OrdersList and ./index.scss.
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
@@ -18,6 +18,7 @@ import { CHANNELS, type Channel } from '@/lib/attribution'
 import '../OrdersList/index.scss'
 import './index.scss'
 import { cityShort, firstParam, uahWhole } from '@/lib/admin/format'
+import { loadBuyers } from '@/lib/customers.server'
 
 type Buyer = {
   key: string
@@ -48,37 +49,17 @@ export async function Customers(props: AdminViewServerProps) {
   const q = (one(searchParams?.q) ?? '').trim().toLowerCase()
   const sort = one(searchParams?.sort) === 'recent' ? 'recent' : 'spent'
 
-  const { docs } = await payload.find({
-    collection: 'orders',
-    pagination: false,
-    depth: 0,
-    overrideAccess: true,
-    sort: 'createdAt',
-    select: { contact: true, customerEmail: true, amount: true, status: true, createdAt: true, delivery: true, source: true, customer: true },
-  })
-
-  const map = new Map<string, Buyer>()
-  for (const o of docs) {
-    const digits = (o.contact?.phone ?? '').replace(/\D/g, '')
-    const key = digits || o.customerEmail || `#${o.id}`
-    const b =
-      map.get(key) ??
-      ({ key, name: '', phone: o.contact?.phone ?? '', email: '', city: '', orders: 0, spent: 0, last: '', firstChannel: CHANNELS[(o.source?.firstChannel ?? o.source?.channel ?? 'direct') as Channel] ?? '', cancelled: 0 } as Buyer)
-    b.name = o.contact?.fullName || b.name
-    b.email = o.customerEmail || b.email
-    const uid = typeof o.customer === 'object' ? o.customer?.id : o.customer
-    if (uid) b.user = uid
-    b.city = cityShort(o.delivery?.city) || b.city
-    b.last = o.createdAt
-    if (o.status === 'cancelled' || o.status === 'refunded') b.cancelled++
-    else {
-      b.orders++
-      b.spent += o.amount ?? 0
-    }
-    map.set(key, b)
-  }
-  // Bonus balances of the buyers with an account (the active ledger entries, collections/BonusEntries)
-  const users = [...new Set([...map.values()].map((b) => b.user).filter((u): u is number => !!u))]
+  const pageWanted = Math.max(1, Number(one(searchParams?.page)) || 1)
+  // Counted in the database (lib/customers.server): one page of buyers and the tiles, not every order
+  const { rows, total, totals } = await loadBuyers(payload, { q, sort, page: pageWanted, perPage: PER_PAGE })
+  const list: Buyer[] = rows.map((r) => ({
+    ...r,
+    city: cityShort(r.city),
+    firstChannel: CHANNELS[r.firstChannel as Channel] ?? '',
+    user: r.user ?? undefined,
+  }))
+  // Bonus balances of this page's buyers with an account (the active ledger entries, collections/BonusEntries)
+  const users = [...new Set(list.map((b) => b.user).filter((u): u is number => !!u))]
   if (users.length) {
     const { docs: entries } = await payload.find({
       collection: 'bonus-entries',
@@ -93,16 +74,9 @@ export async function Customers(props: AdminViewServerProps) {
       const u = typeof e.customer === 'object' ? e.customer.id : e.customer
       sum.set(u, (sum.get(u) ?? 0) + (e.amount ?? 0))
     }
-    for (const b of map.values()) if (b.user) b.bonus = Math.max(0, sum.get(b.user) ?? 0)
+    for (const b of list) if (b.user) b.bonus = Math.max(0, sum.get(b.user) ?? 0)
   }
-  let list = [...map.values()]
-  if (q) list = list.filter((b) => `${b.name} ${b.phone} ${b.phone.replace(/\D/g, '')} ${b.email}`.toLowerCase().includes(q))
-  list.sort((a, b) => (sort === 'recent' ? b.last.localeCompare(a.last) : b.spent - a.spent))
-  const all = [...map.values()]
-  const repeat = all.filter((b) => b.orders > 1).length
-  const buyers = all.filter((b) => b.orders > 0).length
-  const totalSpent = all.reduce((s, b) => s + b.spent, 0)
-  const totalOrders = all.reduce((s, b) => s + b.orders, 0)
+  const { repeat, buyers, spent: totalSpent, orders: totalOrders } = totals
   const initials = (name: string) =>
     (name || '?')
       .split(/\s+/)
@@ -111,8 +85,7 @@ export async function Customers(props: AdminViewServerProps) {
       .join('')
       .toUpperCase()
   const sortLink = (s: string) => `/admin/customers?sort=${s}${q ? `&q=${encodeURIComponent(q)}` : ''}`
-  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE))
-  const page = Math.min(pages, Math.max(1, Number(one(searchParams?.page)) || 1))
+  const page = pageWanted
   const pageLink = (p: number) => `${sortLink(sort)}${p > 1 ? `&page=${p}` : ''}`
 
   return (
@@ -192,7 +165,7 @@ export async function Customers(props: AdminViewServerProps) {
                 </tr>
               </thead>
               <tbody>
-                {list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((b) => (
+                {list.map((b) => (
                   <tr key={b.key}>
                     <td>
                       <span className="customers__who">
@@ -236,7 +209,7 @@ export async function Customers(props: AdminViewServerProps) {
             )}
           </div>
         </div>
-        {list.length > 0 && <Pager href={pageLink} page={page} perPage={PER_PAGE} total={list.length} />}
+        {total > PER_PAGE && <Pager href={pageLink} page={page} perPage={PER_PAGE} total={total} />}
       </div>
     </DefaultTemplate>
   )
