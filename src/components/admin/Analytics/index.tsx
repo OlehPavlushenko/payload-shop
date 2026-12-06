@@ -7,13 +7,13 @@
 // - what to do about it: products looked at but not added to the cart, wanted but not bought, best sellers per view,
 //   the most saved;
 // - every product's interest (views, saved, cart, bought, view → cart and cart → purchase), sorted on the client.
-// Cancelled and refunded orders don't count. Uses the Payload Local API, DefaultTemplate, lib/analytics.server
+// Cancelled and refunded orders don't count. Uses the Payload Local API, ui/AdminPage, lib/analytics.server
 // kyivDay; styles from ../OrdersList and ./index.scss.
-import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 
 import { can } from '@/access/roles'
 import { NoAccess } from '@/components/admin/NoAccess'
+import { AdminPage } from '@/components/admin/ui/AdminPage'
 import Link from 'next/link'
 import React from 'react'
 
@@ -52,9 +52,9 @@ const span = (a: string, b: string) => {
 }
 
 export async function Analytics(props: AdminViewServerProps) {
-  const { initPageResult, params, searchParams } = props
+  const { initPageResult, searchParams } = props
   if (!can(initPageResult.req.user, 'analytics')) return <NoAccess {...props} />
-  const { req, permissions, visibleEntities, locale } = initPageResult
+  const { req } = initPageResult
   const payload = req.payload
   const period = PERIODS.find((p) => p.key === one(searchParams?.period)) ?? PERIODS[1]
   const sort = one(searchParams?.sort) ?? 'views'
@@ -214,38 +214,31 @@ export async function Analytics(props: AdminViewServerProps) {
   const saved = all.filter((r) => r.wishlist > 0).sort((a, b) => b.wishlist - a.wishlist).slice(0, 4)
 
   return (
-    <DefaultTemplate
-      i18n={req.i18n}
-      locale={locale}
-      params={params}
-      payload={payload}
-      permissions={permissions}
-      req={req}
-      searchParams={searchParams}
-      user={req.user ?? undefined}
-      visibleEntities={visibleEntities}
+    <AdminPage
+      actions={
+      <div className="analytics__controls">
+        <span className="analytics__compare">
+          <i /> попередній період
+        </span>
+        <nav aria-label="Період" className="an-seg">
+          {PERIODS.map((p) => (
+            <Link aria-current={p.key === period.key ? 'page' : undefined} href={`/admin/analytics?period=${p.key}`} key={p.key} scroll={false}>
+              {p.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      }
+      className="analytics"
+      job="analytics"
+      props={props}
+      subtitle={
+        <>
+          {span(days[0], days[days.length - 1])} · порівняно з {span(prevDays[0], prevDays[prevDays.length - 1])}
+        </>
+      }
+      title="Аналітика"
     >
-      <div className="orders-list analytics">
-        <header className="analytics__head">
-          <div className="orders-list__head">
-            <h1>Аналітика</h1>
-            <p>
-              {span(days[0], days[days.length - 1])} · порівняно з {span(prevDays[0], prevDays[prevDays.length - 1])}
-            </p>
-          </div>
-          <div className="analytics__controls">
-            <span className="analytics__compare">
-              <i /> попередній період
-            </span>
-            <nav aria-label="Період" className="an-seg">
-              {PERIODS.map((p) => (
-                <Link aria-current={p.key === period.key ? 'page' : undefined} href={`/admin/analytics?period=${p.key}`} key={p.key} scroll={false}>
-                  {p.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-        </header>
 
         <KpiPanel days={days} kpis={kpis} />
 
@@ -328,8 +321,7 @@ export async function Analytics(props: AdminViewServerProps) {
           </header>
           <ProductsTable initial={sort} rows={all} />
         </section>
-      </div>
-    </DefaultTemplate>
+    </AdminPage>
   )
 }
 

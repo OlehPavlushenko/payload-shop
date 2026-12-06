@@ -3,13 +3,13 @@
 // last order and the channel they first came from. Sorted by spend or by the last order; a search by name, phone
 // or email (one row with the tabs, like the orders list); 25 a page (../Pager). On top four tiles: buyers, who came back (and the share),
 // the average order, the total. Each buyer with initials and «постійний» for repeat buyers; the name opens their
-// orders. Buyers are counted in the database (lib/customers.server: one page, not every order). Uses the Payload Local API, DefaultTemplate (the admin's frame), lib/attribution, lib/plural; styles
+// orders. Buyers are counted in the database (lib/customers.server: one page, not every order). Uses the Payload Local API, ui/AdminPage (the admin's frame), lib/attribution, lib/plural; styles
 // from ../OrdersList and ./index.scss.
-import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 
 import { can } from '@/access/roles'
 import { NoAccess } from '@/components/admin/NoAccess'
+import { AdminPage } from '@/components/admin/ui/AdminPage'
 import { Pager } from '@/components/admin/Pager'
 import React from 'react'
 
@@ -42,9 +42,9 @@ const one = firstParam
 const PER_PAGE = 25
 
 export async function Customers(props: AdminViewServerProps) {
-  const { initPageResult, params, searchParams } = props
+  const { initPageResult, searchParams } = props
   if (!can(initPageResult.req.user, 'orders')) return <NoAccess {...props} />
-  const { req, permissions, visibleEntities, locale } = initPageResult
+  const { req } = initPageResult
   const payload = req.payload
   const q = (one(searchParams?.q) ?? '').trim().toLowerCase()
   const sort = one(searchParams?.sort) === 'recent' ? 'recent' : 'spent'
@@ -89,22 +89,7 @@ export async function Customers(props: AdminViewServerProps) {
   const pageLink = (p: number) => `${sortLink(sort)}${p > 1 ? `&page=${p}` : ''}`
 
   return (
-    <DefaultTemplate
-      i18n={req.i18n}
-      locale={locale}
-      params={params}
-      payload={payload}
-      permissions={permissions}
-      req={req}
-      searchParams={searchParams}
-      user={req.user ?? undefined}
-      visibleEntities={visibleEntities}
-    >
-      <div className="orders-list customers">
-        <header className="orders-list__head">
-          <h1>Покупці</h1>
-          <p>Усі, хто замовляв, зібрані із замовлень за телефоном. Натисніть імʼя, щоб побачити його замовлення.</p>
-        </header>
+    <AdminPage className="customers" job="orders" props={props} subtitle="Усі, хто замовляв, зібрані із замовлень за телефоном. Натисніть імʼя, щоб побачити його замовлення." title="Покупці">
 
         <div className="customers__kpis">
           <div>
@@ -210,7 +195,6 @@ export async function Customers(props: AdminViewServerProps) {
           </div>
         </div>
         {total > PER_PAGE && <Pager href={pageLink} page={page} perPage={PER_PAGE} total={total} />}
-      </div>
-    </DefaultTemplate>
+    </AdminPage>
   )
 }

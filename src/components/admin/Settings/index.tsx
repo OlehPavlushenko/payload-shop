@@ -2,9 +2,9 @@
 // cards — checkout and delivery (carriers, payments, notifications, receipts), accounts, redirects, site forms,
 // my profile — the marketplace feed addresses (./FeedLinks) and, folded below, «Для розробника»: the plugin's and the shop's technical tables (carts,
 // transactions, addresses, variant tables, checkout drafts, product stats, CSV imports and exports). Server
-// component in DefaultTemplate (the admin's frame); styles in ./index.scss. Each card shows only to the roles that may
+// component in ui/AdminPage (the admin's frame); styles in ./index.scss. Each card shows only to the roles that may
 // change it (access/roles); «Для розробника» is the owner's. The cards and tables are listed in lib/admin/menu.
-import { DefaultTemplate } from '@payloadcms/next/templates'
+import { AdminPage } from '@/components/admin/ui/AdminPage'
 import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 
@@ -24,23 +24,12 @@ const FEEDS = [
   { file: 'hotline.xml', title: 'Hotline', text: 'Прайс для Hotline.ua (кабінет магазину → Прайс-лист → посилання). Лише товари в наявності.' },
 ]
 
-export async function Settings({ initPageResult, params, searchParams }: AdminViewServerProps) {
-  const { req, permissions, visibleEntities, locale } = initPageResult
+export async function Settings(props: AdminViewServerProps) {
+  const { initPageResult } = props
+  const { req } = initPageResult
   const cards = SETTINGS_CARDS.filter((c) => !c.job || can(req.user, c.job))
   return (
-    <DefaultTemplate
-      i18n={req.i18n}
-      locale={locale}
-      params={params}
-      payload={req.payload}
-      permissions={permissions}
-      req={req}
-      searchParams={searchParams}
-      user={req.user ?? undefined}
-      visibleEntities={visibleEntities}
-    >
-      <div className="shop-settings">
-        <h1>Налаштування</h1>
+    <AdminPage className="shop-settings" job="staff" props={props} title="Налаштування">
         <div className="shop-settings__grid">
           {cards.map((c) => (
             <a className="shop-settings__card" href={c.href} key={c.href}>
@@ -65,7 +54,6 @@ export async function Settings({ initPageResult, params, searchParams }: AdminVi
             </div>
           </details>
         )}
-      </div>
-    </DefaultTemplate>
+    </AdminPage>
   )
 }

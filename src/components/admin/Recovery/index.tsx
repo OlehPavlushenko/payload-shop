@@ -7,12 +7,12 @@
 // (RecoveryActions: the call window — QR to dial, messengers, a ready message, the call's result — the link
 // for the buyer, «Опрацьовано»). Below: «Повернуто магазином» — orders the shop
 // brought back in 30 days (after a call, by the link, cash on delivery instead of the card). Uses the Payload
-// Local API, DefaultTemplate, ../Pager (25 a page), lib/attribution, lib/checkout (drafts.server, placeOrder.server); styles in ./index.scss.
-import { DefaultTemplate } from '@payloadcms/next/templates'
+// Local API, ui/AdminPage, ../Pager (25 a page), lib/attribution, lib/checkout (drafts.server, placeOrder.server); styles in ./index.scss.
 import type { AdminViewServerProps } from 'payload'
 
 import { can } from '@/access/roles'
 import { NoAccess } from '@/components/admin/NoAccess'
+import { AdminPage } from '@/components/admin/ui/AdminPage'
 import { Pager } from '@/components/admin/Pager'
 import React from 'react'
 
@@ -83,9 +83,9 @@ const one = firstParam
 const PER_PAGE = 25
 
 export async function Recovery(props: AdminViewServerProps) {
-  const { initPageResult, params, searchParams } = props
+  const { initPageResult, searchParams } = props
   if (!can(initPageResult.req.user, 'orders')) return <NoAccess {...props} />
-  const { req, permissions, visibleEntities, locale } = initPageResult
+  const { req } = initPageResult
   const payload = req.payload
   const since = isoAgo(30 * 86400_000)
   const halfHourAgo = isoAgo(30 * 60_000)
@@ -194,22 +194,7 @@ export async function Recovery(props: AdminViewServerProps) {
   const backSum = back.reduce((s, o) => s + (o.amount ?? 0), 0)
 
   return (
-    <DefaultTemplate
-      i18n={req.i18n}
-      locale={locale}
-      params={params}
-      payload={payload}
-      permissions={permissions}
-      req={req}
-      searchParams={searchParams}
-      user={req.user ?? undefined}
-      visibleEntities={visibleEntities}
-    >
-      <div className="orders-list recovery">
-        <header className="orders-list__head">
-          <h1>Незавершені замовлення</h1>
-          <p>Ті, хто почав оформлення, але не завершив: подзвоніть або надішліть посилання. За останні 30 днів.</p>
-        </header>
+    <AdminPage className="recovery" job="orders" props={props} subtitle="Ті, хто почав оформлення, але не завершив: подзвоніть або надішліть посилання. За останні 30 днів." title="Незавершені замовлення">
 
         <nav aria-label="Що сталося" className="orders-list__tabs">
           {TABS.map((t) => (
@@ -317,8 +302,7 @@ export async function Recovery(props: AdminViewServerProps) {
             </table>
           )}
         </section>
-      </div>
-    </DefaultTemplate>
+    </AdminPage>
   )
 }
 
