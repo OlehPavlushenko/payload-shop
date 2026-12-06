@@ -74,36 +74,36 @@ export interface Config {
   blocks: {};
   collections: {
     orders: Order;
-    'form-submissions': FormSubmission;
     products: Product;
+    categories: Category;
     reviews: Review;
     suppliers: Supplier;
-    categories: Category;
-    'gift-cards': GiftCard;
-    'bonus-entries': BonusEntry;
     'chat-threads': ChatThread;
-    discounts: Discount;
     subscribers: Subscriber;
+    'form-submissions': FormSubmission;
+    'bonus-entries': BonusEntry;
+    discounts: Discount;
+    'gift-cards': GiftCard;
     pages: Page;
     posts: Post;
-    media: Media;
     'shared-content': SharedContent;
+    media: Media;
     users: User;
     redirects: Redirect;
     forms: Form;
     'checkout-drafts': CheckoutDraft;
-    exports: Export;
-    imports: Import;
     'product-stats': ProductStat;
+    'product-watches': ProductWatch;
+    'review-photos': ReviewPhoto;
     carts: Cart;
     transactions: Transaction;
     addresses: Address;
     variants: Variant;
     variantTypes: VariantType;
     variantOptions: VariantOption;
+    imports: Import;
+    exports: Export;
     'discount-codes': DiscountCode;
-    'review-photos': ReviewPhoto;
-    'product-watches': ProductWatch;
     'change-log': ChangeLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -126,36 +126,36 @@ export interface Config {
   };
   collectionsSelect: {
     orders: OrdersSelect<false> | OrdersSelect<true>;
-    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     suppliers: SuppliersSelect<false> | SuppliersSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
-    'gift-cards': GiftCardsSelect<false> | GiftCardsSelect<true>;
-    'bonus-entries': BonusEntriesSelect<false> | BonusEntriesSelect<true>;
     'chat-threads': ChatThreadsSelect<false> | ChatThreadsSelect<true>;
-    discounts: DiscountsSelect<false> | DiscountsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    'bonus-entries': BonusEntriesSelect<false> | BonusEntriesSelect<true>;
+    discounts: DiscountsSelect<false> | DiscountsSelect<true>;
+    'gift-cards': GiftCardsSelect<false> | GiftCardsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
     'shared-content': SharedContentSelect<false> | SharedContentSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'checkout-drafts': CheckoutDraftsSelect<false> | CheckoutDraftsSelect<true>;
-    exports: ExportsSelect<false> | ExportsSelect<true>;
-    imports: ImportsSelect<false> | ImportsSelect<true>;
     'product-stats': ProductStatsSelect<false> | ProductStatsSelect<true>;
+    'product-watches': ProductWatchesSelect<false> | ProductWatchesSelect<true>;
+    'review-photos': ReviewPhotosSelect<false> | ReviewPhotosSelect<true>;
     carts: CartsSelect<false> | CartsSelect<true>;
     transactions: TransactionsSelect<false> | TransactionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
     variants: VariantsSelect<false> | VariantsSelect<true>;
     variantTypes: VariantTypesSelect<false> | VariantTypesSelect<true>;
     variantOptions: VariantOptionsSelect<false> | VariantOptionsSelect<true>;
+    imports: ImportsSelect<false> | ImportsSelect<true>;
+    exports: ExportsSelect<false> | ExportsSelect<true>;
     'discount-codes': DiscountCodesSelect<false> | DiscountCodesSelect<true>;
-    'review-photos': ReviewPhotosSelect<false> | ReviewPhotosSelect<true>;
-    'product-watches': ProductWatchesSelect<false> | ProductWatchesSelect<true>;
     'change-log': ChangeLogSelect<false> | ChangeLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -2537,25 +2537,6 @@ export interface Transaction {
   createdAt: string;
 }
 /**
- * Що покупці пишуть через форму «Напишіть нам» на сторінці «Контакти» (та інші форми сайту). Нове повідомлення одразу приходить менеджерам у Telegram. Створювати їх вручну не потрібно.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "form-submissions".
- */
-export interface FormSubmission {
-  id: number;
-  form: number | Form;
-  submissionData?:
-    | {
-        field: string;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Нові відгуки чекають на «Опубліковано» — до того їх не видно на сайті.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2675,53 +2656,6 @@ export interface Supplier {
   createdAt: string;
 }
 /**
- * Сертифікати з сайту створюються самі після оплати.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "gift-cards".
- */
-export interface GiftCard {
-  id: number;
-  code: string;
-  status?: ('active' | 'blocked') | null;
-  expiresAt?: string | null;
-  initial: number;
-  balance: number;
-  recipientName?: string | null;
-  recipientEmail?: string | null;
-  message?: string | null;
-  buyerOrder?: number | null;
-  sentAt?: string | null;
-  uses?:
-    | {
-        orderNumber?: number | null;
-        amount?: number | null;
-        at?: string | null;
-        returned?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Журнал бонусів покупців. Баланс — сума активних записів. 1 бонус = 1 ₴; щоб списати, впишіть суму з мінусом (−50).
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "bonus-entries".
- */
-export interface BonusEntry {
-  id: number;
-  customer: number | User;
-  orderNumber?: number | null;
-  kind: 'earned' | 'spent' | 'manual';
-  amount: number;
-  status?: ('pending' | 'active' | 'void') | null;
-  note?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Розмови з вікна чату на сайті. Менеджери відповідають у Telegram (відповіддю на повідомлення бота) або тут.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2759,6 +2693,66 @@ export interface ChatThread {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
+  name?: string | null;
+  phone?: string | null;
+  source?: ('footer' | 'popup' | 'wheel' | 'quiz' | 'coming-soon' | 'checkout' | 'admin') | null;
+  syncedAt?: string | null;
+  syncError?: string | null;
+  /**
+   * Крутив один раз; повторна спроба покаже той самий виграш.
+   */
+  wheel?: {
+    spunAt?: string | null;
+    prize?: string | null;
+    code?: string | null;
+    segment?: number | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Що покупці пишуть через форму «Напишіть нам» на сторінці «Контакти» (та інші форми сайту). Нове повідомлення одразу приходить менеджерам у Telegram. Створювати їх вручну не потрібно.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions".
+ */
+export interface FormSubmission {
+  id: number;
+  form: number | Form;
+  submissionData?:
+    | {
+        field: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Журнал бонусів покупців. Баланс — сума активних записів. 1 бонус = 1 ₴; щоб списати, впишіть суму з мінусом (−50).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bonus-entries".
+ */
+export interface BonusEntry {
+  id: number;
+  customer: number | User;
+  orderNumber?: number | null;
+  kind: 'earned' | 'spent' | 'manual';
+  amount: number;
+  status?: ('pending' | 'active' | 'void') | null;
+  note?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2834,26 +2828,32 @@ export interface Discount {
   createdAt: string;
 }
 /**
+ * Сертифікати з сайту створюються самі після оплати.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers".
+ * via the `definition` "gift-cards".
  */
-export interface Subscriber {
+export interface GiftCard {
   id: number;
-  email: string;
-  name?: string | null;
-  phone?: string | null;
-  source?: ('footer' | 'popup' | 'wheel' | 'quiz' | 'coming-soon' | 'checkout' | 'admin') | null;
-  syncedAt?: string | null;
-  syncError?: string | null;
-  /**
-   * Крутив один раз; повторна спроба покаже той самий виграш.
-   */
-  wheel?: {
-    spunAt?: string | null;
-    prize?: string | null;
-    code?: string | null;
-    segment?: number | null;
-  };
+  code: string;
+  status?: ('active' | 'blocked') | null;
+  expiresAt?: string | null;
+  initial: number;
+  balance: number;
+  recipientName?: string | null;
+  recipientEmail?: string | null;
+  message?: string | null;
+  buyerOrder?: number | null;
+  sentAt?: string | null;
+  uses?:
+    | {
+        orderNumber?: number | null;
+        amount?: number | null;
+        at?: string | null;
+        returned?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3048,40 +3048,36 @@ export interface CheckoutDraft {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "exports".
+ * via the `definition` "product-stats".
  */
-export interface Export {
+export interface ProductStat {
   id: number;
-  name?: string | null;
-  format: 'csv' | 'json';
-  limit?: number | null;
-  page?: number | null;
-  sort?: string | null;
-  sortOrder?: ('asc' | 'desc') | null;
-  drafts?: ('yes' | 'no') | null;
-  selectionToUse?: ('currentSelection' | 'currentFilters' | 'all') | null;
-  fields?: string[] | null;
-  collectionSlug: string;
-  where?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  key: string;
+  day: string;
+  /**
+   * 0 — увесь магазин
+   */
+  product: number;
+  visits?: number | null;
+  views?: number | null;
+  wishlist?: number | null;
+  cart?: number | null;
+  checkout?: number | null;
+}
+/**
+ * Покупці, що чекають на товар або нижчу ціну в Telegram. Заповнюється само.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-watches".
+ */
+export interface ProductWatch {
+  id: number;
+  product: number | Product;
+  kind: 'stock' | 'price';
+  chat: string;
+  price?: number | null;
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3122,21 +3118,40 @@ export interface Import {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-stats".
+ * via the `definition` "exports".
  */
-export interface ProductStat {
+export interface Export {
   id: number;
-  key: string;
-  day: string;
-  /**
-   * 0 — увесь магазин
-   */
-  product: number;
-  visits?: number | null;
-  views?: number | null;
-  wishlist?: number | null;
-  cart?: number | null;
-  checkout?: number | null;
+  name?: string | null;
+  format: 'csv' | 'json';
+  limit?: number | null;
+  page?: number | null;
+  sort?: string | null;
+  sortOrder?: ('asc' | 'desc') | null;
+  drafts?: ('yes' | 'no') | null;
+  selectionToUse?: ('currentSelection' | 'currentFilters' | 'all') | null;
+  fields?: string[] | null;
+  collectionSlug: string;
+  where?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3150,21 +3165,6 @@ export interface DiscountCode {
   timesUsed?: number | null;
   lastOrder?: number | null;
   usedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Покупці, що чекають на товар або нижчу ціну в Telegram. Заповнюється само.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-watches".
- */
-export interface ProductWatch {
-  id: number;
-  product: number | Product;
-  kind: 'stock' | 'price';
-  chat: string;
-  price?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3324,12 +3324,12 @@ export interface PayloadLockedDocument {
         value: number | Order;
       } | null)
     | ({
-        relationTo: 'form-submissions';
-        value: number | FormSubmission;
-      } | null)
-    | ({
         relationTo: 'products';
         value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
       } | null)
     | ({
         relationTo: 'reviews';
@@ -3340,28 +3340,28 @@ export interface PayloadLockedDocument {
         value: number | Supplier;
       } | null)
     | ({
-        relationTo: 'categories';
-        value: number | Category;
+        relationTo: 'chat-threads';
+        value: number | ChatThread;
       } | null)
     | ({
-        relationTo: 'gift-cards';
-        value: number | GiftCard;
+        relationTo: 'subscribers';
+        value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'form-submissions';
+        value: number | FormSubmission;
       } | null)
     | ({
         relationTo: 'bonus-entries';
         value: number | BonusEntry;
       } | null)
     | ({
-        relationTo: 'chat-threads';
-        value: number | ChatThread;
-      } | null)
-    | ({
         relationTo: 'discounts';
         value: number | Discount;
       } | null)
     | ({
-        relationTo: 'subscribers';
-        value: number | Subscriber;
+        relationTo: 'gift-cards';
+        value: number | GiftCard;
       } | null)
     | ({
         relationTo: 'pages';
@@ -3372,12 +3372,12 @@ export interface PayloadLockedDocument {
         value: number | Post;
       } | null)
     | ({
-        relationTo: 'media';
-        value: number | Media;
-      } | null)
-    | ({
         relationTo: 'shared-content';
         value: number | SharedContent;
+      } | null)
+    | ({
+        relationTo: 'media';
+        value: number | Media;
       } | null)
     | ({
         relationTo: 'users';
@@ -3398,6 +3398,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'product-stats';
         value: number | ProductStat;
+      } | null)
+    | ({
+        relationTo: 'product-watches';
+        value: number | ProductWatch;
+      } | null)
+    | ({
+        relationTo: 'review-photos';
+        value: number | ReviewPhoto;
       } | null)
     | ({
         relationTo: 'carts';
@@ -3422,14 +3430,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'variantOptions';
         value: number | VariantOption;
-      } | null)
-    | ({
-        relationTo: 'review-photos';
-        value: number | ReviewPhoto;
-      } | null)
-    | ({
-        relationTo: 'product-watches';
-        value: number | ProductWatch;
       } | null)
     | ({
         relationTo: 'change-log';
@@ -3621,22 +3621,6 @@ export interface OrdersSelect<T extends boolean = true> {
       };
   paymentStatus?: T;
   accessToken?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "form-submissions_select".
- */
-export interface FormSubmissionsSelect<T extends boolean = true> {
-  form?: T;
-  submissionData?:
-    | T
-    | {
-        field?: T;
-        value?: T;
-        id?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3862,59 +3846,6 @@ export interface BeforeAfterBlockSelect<T extends boolean = true> {
   caption?: T;
   id?: T;
   blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "reviews_select".
- */
-export interface ReviewsSelect<T extends boolean = true> {
-  status?: T;
-  verified?: T;
-  product?: T;
-  rating?: T;
-  name?: T;
-  email?: T;
-  text?: T;
-  photos?:
-    | T
-    | {
-        photo?: T;
-        id?: T;
-      };
-  reply?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "suppliers_select".
- */
-export interface SuppliersSelect<T extends boolean = true> {
-  name?: T;
-  sourceUrl?: T;
-  format?: T;
-  columns?:
-    | T
-    | {
-        sku?: T;
-        name?: T;
-        price?: T;
-        stock?: T;
-      };
-  matchByName?: T;
-  updatePrice?: T;
-  priceMode?: T;
-  markup?: T;
-  rounding?: T;
-  maxJump?: T;
-  updateStock?: T;
-  stockWhenAvailable?: T;
-  missing?: T;
-  autoUpdate?: T;
-  lastRun?: T;
-  linked?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4438,42 +4369,54 @@ export interface FitCheckBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "gift-cards_select".
+ * via the `definition` "reviews_select".
  */
-export interface GiftCardsSelect<T extends boolean = true> {
-  code?: T;
+export interface ReviewsSelect<T extends boolean = true> {
   status?: T;
-  expiresAt?: T;
-  initial?: T;
-  balance?: T;
-  recipientName?: T;
-  recipientEmail?: T;
-  message?: T;
-  buyerOrder?: T;
-  sentAt?: T;
-  uses?:
+  verified?: T;
+  product?: T;
+  rating?: T;
+  name?: T;
+  email?: T;
+  text?: T;
+  photos?:
     | T
     | {
-        orderNumber?: T;
-        amount?: T;
-        at?: T;
-        returned?: T;
+        photo?: T;
         id?: T;
       };
+  reply?: T;
   updatedAt?: T;
   createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "bonus-entries_select".
+ * via the `definition` "suppliers_select".
  */
-export interface BonusEntriesSelect<T extends boolean = true> {
-  customer?: T;
-  orderNumber?: T;
-  kind?: T;
-  amount?: T;
-  status?: T;
-  note?: T;
+export interface SuppliersSelect<T extends boolean = true> {
+  name?: T;
+  sourceUrl?: T;
+  format?: T;
+  columns?:
+    | T
+    | {
+        sku?: T;
+        name?: T;
+        price?: T;
+        stock?: T;
+      };
+  matchByName?: T;
+  updatePrice?: T;
+  priceMode?: T;
+  markup?: T;
+  rounding?: T;
+  maxJump?: T;
+  updateStock?: T;
+  stockWhenAvailable?: T;
+  missing?: T;
+  autoUpdate?: T;
+  lastRun?: T;
+  linked?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4504,6 +4447,58 @@ export interface ChatThreadsSelect<T extends boolean = true> {
   token?: T;
   key?: T;
   tgMessages?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  name?: T;
+  phone?: T;
+  source?: T;
+  syncedAt?: T;
+  syncError?: T;
+  wheel?:
+    | T
+    | {
+        spunAt?: T;
+        prize?: T;
+        code?: T;
+        segment?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions_select".
+ */
+export interface FormSubmissionsSelect<T extends boolean = true> {
+  form?: T;
+  submissionData?:
+    | T
+    | {
+        field?: T;
+        value?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bonus-entries_select".
+ */
+export interface BonusEntriesSelect<T extends boolean = true> {
+  customer?: T;
+  orderNumber?: T;
+  kind?: T;
+  amount?: T;
+  status?: T;
+  note?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4557,22 +4552,27 @@ export interface DiscountsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers_select".
+ * via the `definition` "gift-cards_select".
  */
-export interface SubscribersSelect<T extends boolean = true> {
-  email?: T;
-  name?: T;
-  phone?: T;
-  source?: T;
-  syncedAt?: T;
-  syncError?: T;
-  wheel?:
+export interface GiftCardsSelect<T extends boolean = true> {
+  code?: T;
+  status?: T;
+  expiresAt?: T;
+  initial?: T;
+  balance?: T;
+  recipientName?: T;
+  recipientEmail?: T;
+  message?: T;
+  buyerOrder?: T;
+  sentAt?: T;
+  uses?:
     | T
     | {
-        spunAt?: T;
-        prize?: T;
-        code?: T;
-        segment?: T;
+        orderNumber?: T;
+        amount?: T;
+        at?: T;
+        returned?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -4990,25 +4990,6 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  caption?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shared-content_select".
  */
 export interface SharedContentSelect<T extends boolean = true> {
@@ -5032,6 +5013,25 @@ export interface SharedContentSelect<T extends boolean = true> {
   enabled?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  caption?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5245,64 +5245,6 @@ export interface CheckoutDraftsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "exports_select".
- */
-export interface ExportsSelect<T extends boolean = true> {
-  name?: T;
-  format?: T;
-  limit?: T;
-  page?: T;
-  sort?: T;
-  sortOrder?: T;
-  drafts?: T;
-  selectionToUse?: T;
-  fields?: T;
-  collectionSlug?: T;
-  where?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "imports_select".
- */
-export interface ImportsSelect<T extends boolean = true> {
-  collectionSlug?: T;
-  importMode?: T;
-  matchField?: T;
-  status?: T;
-  summary?:
-    | T
-    | {
-        imported?: T;
-        updated?: T;
-        total?: T;
-        issues?: T;
-        issueDetails?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-stats_select".
  */
 export interface ProductStatsSelect<T extends boolean = true> {
@@ -5314,6 +5256,37 @@ export interface ProductStatsSelect<T extends boolean = true> {
   wishlist?: T;
   cart?: T;
   checkout?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-watches_select".
+ */
+export interface ProductWatchesSelect<T extends boolean = true> {
+  product?: T;
+  kind?: T;
+  chat?: T;
+  price?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "review-photos_select".
+ */
+export interface ReviewPhotosSelect<T extends boolean = true> {
+  alt?: T;
+  public?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5441,25 +5414,22 @@ export interface VariantOptionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "discount-codes_select".
+ * via the `definition` "imports_select".
  */
-export interface DiscountCodesSelect<T extends boolean = true> {
-  code?: T;
-  discount?: T;
-  usageLimit?: T;
-  timesUsed?: T;
-  lastOrder?: T;
-  usedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "review-photos_select".
- */
-export interface ReviewPhotosSelect<T extends boolean = true> {
-  alt?: T;
-  public?: T;
+export interface ImportsSelect<T extends boolean = true> {
+  collectionSlug?: T;
+  importMode?: T;
+  matchField?: T;
+  status?: T;
+  summary?:
+    | T
+    | {
+        imported?: T;
+        updated?: T;
+        total?: T;
+        issues?: T;
+        issueDetails?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -5474,13 +5444,43 @@ export interface ReviewPhotosSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-watches_select".
+ * via the `definition` "exports_select".
  */
-export interface ProductWatchesSelect<T extends boolean = true> {
-  product?: T;
-  kind?: T;
-  chat?: T;
-  price?: T;
+export interface ExportsSelect<T extends boolean = true> {
+  name?: T;
+  format?: T;
+  limit?: T;
+  page?: T;
+  sort?: T;
+  sortOrder?: T;
+  drafts?: T;
+  selectionToUse?: T;
+  fields?: T;
+  collectionSlug?: T;
+  where?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-codes_select".
+ */
+export interface DiscountCodesSelect<T extends boolean = true> {
+  code?: T;
+  discount?: T;
+  usageLimit?: T;
+  timesUsed?: T;
+  lastOrder?: T;
+  usedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

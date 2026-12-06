@@ -34,12 +34,12 @@ import { LinkUrlField as LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14 } from '@
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { BulkStatusGuard as BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390 } from '@/components/admin/BulkStatusGuard'
 import { ChangeHistory as ChangeHistory_296a9adfae9bc07457f745570a9212d5 } from '@/components/admin/ChangeHistory'
-import { ReviewModeration as ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6 } from '@/components/admin/ReviewModeration'
-import { SupplierSync as SupplierSync_832369cebb01c70165aac1a99eee8448 } from '@/components/admin/SupplierSync'
 import { RelationCell as RelationCell_17dc1e72df05f1c97d20bb947809e028 } from '@/components/admin/RelationCell'
 import { CategoryViewSwitch as CategoryViewSwitch_d40cbaa7ca2f5426d6499fa231575a42 } from '@/components/admin/CategoryViewSwitch'
-import { HryvniaField as HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f } from '@/components/admin/HryvniaField'
+import { ReviewModeration as ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6 } from '@/components/admin/ReviewModeration'
+import { SupplierSync as SupplierSync_832369cebb01c70165aac1a99eee8448 } from '@/components/admin/SupplierSync'
 import { ChatPanel as ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65 } from '@/components/admin/ChatPanel'
+import { HryvniaField as HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f } from '@/components/admin/HryvniaField'
 import { Summary as Summary_d54cc599a7f356facbd1526f4e6854be } from '@/components/admin/Discounts/Summary'
 import { StatsCell as StatsCell_63d699bd5e74ed7a06161b709644c141 } from '@/components/admin/Discounts/StatsCell'
 import { Empty as Empty_bead5b9ddde90d8a4eaf3b6fd89e899e } from '@/components/admin/Discounts/Empty'
@@ -51,6 +51,10 @@ import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MediaAltLabel as MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46 } from '@/components/admin/MediaAltLabel'
 import { MyTelegram as MyTelegram_87cb3c362681a08cf4f7e1e1af280292 } from '@/components/admin/NotifySettings'
+import { VariantOptionsSelector as VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
+import { CollectionField as CollectionField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { ImportPreview as ImportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { ImportSaveButton as ImportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Page as Page_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -58,12 +62,8 @@ import { SortBy as SortBy_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/p
 import { SortOrder as SortOrder_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { SelectionToUseField as SelectionToUseField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { FieldsToExport as FieldsToExport_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
-import { CollectionField as CollectionField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ExportPreview as ExportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ExportSaveButton as ExportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
-import { ImportPreview as ImportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
-import { ImportSaveButton as ImportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
-import { VariantOptionsSelector as VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
 import { RowTitle as RowTitle_136e5c8465f570da2e9445e764ffffc4 } from '@/components/admin/RowTitle'
 import { NewsletterStatus as NewsletterStatus_c8d6edd260148b51b62872c7a26be006 } from '@/components/admin/NewsletterStatus'
 import { SenderPicker as SenderPicker_379d7a639e8ded7e977defb983d50ace } from '@/components/admin/SenderPicker'
@@ -123,12 +123,12 @@ export const importMap = {
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@/components/admin/BulkStatusGuard#BulkStatusGuard": BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390,
   "@/components/admin/ChangeHistory#ChangeHistory": ChangeHistory_296a9adfae9bc07457f745570a9212d5,
-  "@/components/admin/ReviewModeration#ReviewModeration": ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6,
-  "@/components/admin/SupplierSync#SupplierSync": SupplierSync_832369cebb01c70165aac1a99eee8448,
   "@/components/admin/RelationCell#RelationCell": RelationCell_17dc1e72df05f1c97d20bb947809e028,
   "@/components/admin/CategoryViewSwitch#CategoryViewSwitch": CategoryViewSwitch_d40cbaa7ca2f5426d6499fa231575a42,
-  "@/components/admin/HryvniaField#HryvniaField": HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f,
+  "@/components/admin/ReviewModeration#ReviewModeration": ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6,
+  "@/components/admin/SupplierSync#SupplierSync": SupplierSync_832369cebb01c70165aac1a99eee8448,
   "@/components/admin/ChatPanel#ChatPanel": ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65,
+  "@/components/admin/HryvniaField#HryvniaField": HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f,
   "@/components/admin/Discounts/Summary#Summary": Summary_d54cc599a7f356facbd1526f4e6854be,
   "@/components/admin/Discounts/StatsCell#StatsCell": StatsCell_63d699bd5e74ed7a06161b709644c141,
   "@/components/admin/Discounts/Empty#Empty": Empty_bead5b9ddde90d8a4eaf3b6fd89e899e,
@@ -140,6 +140,10 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/MediaAltLabel#MediaAltLabel": MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46,
   "@/components/admin/NotifySettings#MyTelegram": MyTelegram_87cb3c362681a08cf4f7e1e1af280292,
+  "@payloadcms/plugin-ecommerce/rsc#VariantOptionsSelector": VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb,
+  "@payloadcms/plugin-import-export/rsc#CollectionField": CollectionField_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#ImportPreview": ImportPreview_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#ImportSaveButton": ImportSaveButton_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#Page": Page_cdf7e044479f899a31f804427d568b36,
@@ -147,12 +151,8 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#SortOrder": SortOrder_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#SelectionToUseField": SelectionToUseField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#FieldsToExport": FieldsToExport_cdf7e044479f899a31f804427d568b36,
-  "@payloadcms/plugin-import-export/rsc#CollectionField": CollectionField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ExportPreview": ExportPreview_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ExportSaveButton": ExportSaveButton_cdf7e044479f899a31f804427d568b36,
-  "@payloadcms/plugin-import-export/rsc#ImportPreview": ImportPreview_cdf7e044479f899a31f804427d568b36,
-  "@payloadcms/plugin-import-export/rsc#ImportSaveButton": ImportSaveButton_cdf7e044479f899a31f804427d568b36,
-  "@payloadcms/plugin-ecommerce/rsc#VariantOptionsSelector": VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb,
   "@/components/admin/RowTitle#RowTitle": RowTitle_136e5c8465f570da2e9445e764ffffc4,
   "@/components/admin/NewsletterStatus#NewsletterStatus": NewsletterStatus_c8d6edd260148b51b62872c7a26be006,
   "@/components/admin/SenderPicker#SenderPicker": SenderPicker_379d7a639e8ded7e977defb983d50ace,
