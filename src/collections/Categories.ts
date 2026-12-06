@@ -35,6 +35,7 @@ import { Ladder } from '@/blocks/Ladder/config'
 import { Mentor } from '@/blocks/Mentor/config'
 import { FitCheck } from '@/blocks/FitCheck/config'
 import { shopSlugify } from '@/lib/slug'
+import { categoryHistory } from '@/lib/changeLog.server'
 
 /** A category changed: the menu (and its cached pictures) is built again on the next page (scripts skip it). */
 function dropMenuCache({ req }: { req: { context: Record<string, unknown> } }) {
@@ -70,11 +71,25 @@ export const Categories: CollectionConfig = {
     group: 'Контент',
     defaultColumns: ['title', 'kind', 'parent', 'slug'],
     // The table is the second view of «Категорії й бренди»: a switch back to the tree above it
-    components: { beforeList: ['@/components/admin/CategoryViewSwitch#CategoryViewSwitch'] },
+    components: {
+      beforeList: ['@/components/admin/CategoryViewSwitch#CategoryViewSwitch'],
+      views: {
+        edit: {
+          // «Історія» beside «Версії»: who changed what on the shop (components/admin/ChangeHistory)
+          history: {
+            Component: '@/components/admin/ChangeHistory#ChangeHistory',
+            path: '/history',
+            tab: { label: 'Історія', href: '/history', order: 250 },
+          },
+        },
+      },
+    },
   },
   // The header menu takes its dropdowns from the tree, and its pictures are cached with the Header global's tag
+  // Every change also goes to the category's «Історія» (lib/changeLog.server)
   hooks: {
-    afterChange: [dropMenuCache],
+    beforeChange: [categoryHistory.beforeChange],
+    afterChange: [dropMenuCache, categoryHistory.afterChange],
     afterDelete: [dropMenuCache],
   },
   // The «Категорії й бренди» page (components/admin/CategoryTree): order by drag, the header menu after the tree

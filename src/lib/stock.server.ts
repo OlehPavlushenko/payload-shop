@@ -36,14 +36,21 @@ function merged(items: StockItem[]): StockItem[] {
 
 type StockDoc = { inventory?: number | null; title?: string | null; product?: number | { id: number; title?: string | null } | null }
 
-async function change(payload: Payload, items: StockItem[], sign: 1 | -1) {
+// `note`: what the «Історія змін» shows as the source («Замовлення №1014», «Скасування №1014»: lib/changeLog.server)
+async function change(payload: Payload, items: StockItem[], sign: 1 | -1, note?: string) {
   const low: { title: string; left: number; product: number }[] = []
   for (const s of merged(items)) {
     try {
       const doc = (await payload.findByID({ collection: s.collection, id: s.id, depth: 1, overrideAccess: true, draft: false })) as StockDoc
       const before = doc.inventory ?? 0
       const after = Math.max(0, before + sign * s.qty)
-      await payload.update({ collection: s.collection, id: s.id, data: { inventory: after }, overrideAccess: true })
+      await payload.update({
+        collection: s.collection,
+        id: s.id,
+        data: { inventory: after },
+        overrideAccess: true,
+        context: note ? { changeSource: { kind: 'order', note } } : undefined,
+      })
       if (sign < 0 && before > LOW_STOCK && after <= LOW_STOCK) {
         const product = s.collection === 'products' ? { id: s.id, title: doc.title } : typeof doc.product === 'object' && doc.product ? doc.product : null
         const title = s.collection === 'variants' ? `${product?.title ?? 'Товар'} — ${doc.title ?? ''}`.replace(/ — $/, '') : (doc.title ?? 'Товар')
@@ -66,7 +73,7 @@ async function change(payload: Payload, items: StockItem[], sign: 1 | -1) {
 }
 
 /** Takes the quantities off stock. Call it from inside oneAtATime (placeOrder is). */
-export const takeStock = (payload: Payload, items: StockItem[]) => change(payload, items, -1)
+export const takeStock = (payload: Payload, items: StockItem[], note?: string) => change(payload, items, -1, note)
 
 /** Puts the quantities back (a cancelled or refunded order). Queues itself. */
-export const returnStock = (payload: Payload, items: StockItem[]) => oneAtATime(() => change(payload, items, 1))
+export const returnStock = (payload: Payload, items: StockItem[], note?: string) => oneAtATime(() => change(payload, items, 1, note))

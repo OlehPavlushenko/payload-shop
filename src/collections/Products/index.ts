@@ -38,6 +38,7 @@ import { productWatchHook } from '@/lib/productWatch.server'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 import { shopSlugify } from '@/lib/slug'
 import { mergeStock } from '@/lib/stock'
+import { productHistory } from '@/lib/changeLog.server'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
 function tidy(fields: Field[]): Field[] {
@@ -166,13 +167,26 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
   hooks: {
     ...defaultCollection.hooks,
     beforeValidate: [...(defaultCollection.hooks?.beforeValidate ?? []), readyToPublish],
-    beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs, keepSoldStock],
+    beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs, keepSoldStock, productHistory.beforeChange],
     // «Повідомити в Telegram»: back in stock / cheaper (lib/productWatch.server)
-    afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never],
+    afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never, productHistory.afterChange],
   },
   admin: {
     ...defaultCollection?.admin,
     defaultColumns: ['gallery', 'title', 'priceInUAH', 'inventory', 'categories', '_status'],
+    components: {
+      ...defaultCollection?.admin?.components,
+      views: {
+        edit: {
+          // «Історія» beside «Версії»: who changed what on the shop (components/admin/ChangeHistory)
+          history: {
+            Component: '@/components/admin/ChangeHistory#ChangeHistory',
+            path: '/history',
+            tab: { label: 'Історія', href: '/history', order: 250 },
+          },
+        },
+      },
+    },
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({

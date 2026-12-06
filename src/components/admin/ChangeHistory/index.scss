@@ -1,0 +1,186 @@
+// «Історія» tab (./index.tsx): a filter row, then days with a timeline of changes — time, a coloured source chip, who,
+// and «Ціна 398 ₴ → 358 ₴» rows (old value struck through). Payload's admin colour variables, so light and dark work.
+.change-history {
+  max-width: 920px;
+  padding: calc(var(--base) * 1.5) var(--gutter-h) calc(var(--base) * 3);
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: calc(var(--base) * 1.25);
+  }
+
+  &__lead {
+    max-width: 52ch;
+    margin: 0;
+    color: var(--theme-elevation-600);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  &__tabs {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--theme-elevation-50);
+
+    a {
+      padding: 6px 14px;
+      border-radius: 999px;
+      color: var(--theme-elevation-700);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+
+      &[aria-current='page'] {
+        background: var(--theme-elevation-0);
+        color: var(--theme-text);
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+      }
+    }
+  }
+
+  &__day {
+    margin-top: calc(var(--base) * 1.25);
+
+    h3 {
+      margin: 0 0 8px;
+      color: var(--theme-elevation-600);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--theme-elevation-100);
+      border-radius: 12px;
+      background: var(--theme-elevation-0);
+      overflow: hidden;
+    }
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 16px;
+
+    & + & {
+      border-top: 1px solid var(--theme-elevation-100);
+    }
+  }
+
+  &__time {
+    padding-top: 2px;
+    color: var(--theme-elevation-500);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 0 0 6px;
+    font-size: 14px;
+  }
+
+  &__src {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+
+    &--person {
+      background: rgb(74 138 66 / 0.14);
+      color: #2f6a2a;
+    }
+    &--order {
+      background: rgb(59 130 246 / 0.12);
+      color: #1d4ed8;
+    }
+    &--supplier {
+      background: rgb(217 119 6 / 0.14);
+      color: #92400e;
+    }
+    &--system {
+      background: var(--theme-elevation-100);
+      color: var(--theme-elevation-700);
+    }
+  }
+
+  &__variant {
+    color: var(--theme-elevation-600);
+    font-size: 13px;
+  }
+
+  &__changes {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 8px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+  }
+
+  &__label {
+    min-width: 110px;
+    color: var(--theme-elevation-600);
+  }
+
+  &__from {
+    color: var(--theme-elevation-500);
+    overflow-wrap: anywhere;
+  }
+
+  &__to {
+    color: var(--theme-text);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  &__empty {
+    display: grid;
+    gap: 4px;
+    padding: 32px 16px;
+    border: 1px dashed var(--theme-elevation-150);
+    border-radius: 12px;
+    color: var(--theme-elevation-600);
+    font-size: 13px;
+    text-align: center;
+
+    b {
+      color: var(--theme-text);
+      font-size: 15px;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .change-history__item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .change-history__label {
+    min-width: 0;
+    width: 100%;
+  }
+}

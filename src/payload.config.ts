@@ -47,6 +47,7 @@ import { ChatThreads } from '@/collections/ChatThreads'
 import { ReviewPhotos } from '@/collections/ReviewPhotos'
 import { GiftCards } from '@/collections/GiftCards'
 import { Suppliers } from '@/collections/Suppliers'
+import { ChangeLog } from '@/collections/ChangeLog'
 import { BonusEntries } from '@/collections/BonusEntries'
 
 const filename = fileURLToPath(import.meta.url)
@@ -79,7 +80,7 @@ export default buildConfig({
     dateFormat: 'd MMMM yyyy, HH:mm',
     meta: { titleSuffix: ' · Адмінка магазину' },
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, Suppliers],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, Suppliers, ChangeLog],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
   // inbox — each email's preview link is printed in the server log (lib/emails.server).
   email: nodemailerAdapter({

@@ -104,6 +104,7 @@ export interface Config {
     'discount-codes': DiscountCode;
     'review-photos': ReviewPhoto;
     'product-watches': ProductWatch;
+    'change-log': ChangeLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -155,6 +156,7 @@ export interface Config {
     'discount-codes': DiscountCodesSelect<false> | DiscountCodesSelect<true>;
     'review-photos': ReviewPhotosSelect<false> | ReviewPhotosSelect<true>;
     'product-watches': ProductWatchesSelect<false> | ProductWatchesSelect<true>;
+    'change-log': ChangeLogSelect<false> | ChangeLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -3168,6 +3170,32 @@ export interface ProductWatch {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "change-log".
+ */
+export interface ChangeLog {
+  id: number;
+  collection?: string | null;
+  docId?: number | null;
+  product?: number | null;
+  docTitle?: string | null;
+  user?: (number | null) | User;
+  who?: string | null;
+  source?: ('admin' | 'order' | 'supplier' | 'system') | null;
+  note?: string | null;
+  changes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -3402,6 +3430,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'product-watches';
         value: number | ProductWatch;
+      } | null)
+    | ({
+        relationTo: 'change-log';
+        value: number | ChangeLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -5454,6 +5486,23 @@ export interface ProductWatchesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "change-log_select".
+ */
+export interface ChangeLogSelect<T extends boolean = true> {
+  collection?: T;
+  docId?: T;
+  product?: T;
+  docTitle?: T;
+  user?: T;
+  who?: T;
+  source?: T;
+  note?: T;
+  changes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -6684,6 +6733,7 @@ export interface TaskCreateCollectionExport {
       | 'bonus-entries'
       | 'chat-threads'
       | 'suppliers'
+      | 'change-log'
       | 'redirects'
       | 'forms'
       | 'form-submissions'

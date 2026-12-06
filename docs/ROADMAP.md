@@ -143,6 +143,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      views to ui/AdminPage and the shared styles out of OrderPanel; the free-delivery sum in the header text (done 2026-12-06: AnnouncementBar follows the setting);
      Payload's own document header on phones (done 2026-12-06: title wraps, status wraps).
 6. [ ] Then the weak spots and promised features below, by value for a small UA shop.
+   - [x] 2026-12-06: «Історія змін» — a product's / category's «Історія» tab: who changed what on the shop, in words
+     («Ціна: 398 ₴ → 358 ₴», «Залишок 12 → 11 — Замовлення №1014»), staff vs orders / supplier / imports, draft autosaves
+     skipped (collections/ChangeLog, lib/changeLog.server, a year kept); products keep 20 versions instead of 100;
+     the stock typed in the admin is a change to what was loaded (a sale isn't undone); cart recommendations in one
+     place; quiz steps with chips; the newsletter moved into the footer; block chooser previews.
    - [x] 2026-12-05: stock changes in one queue (lib/stock.server: checkout, cancel and refund can't overwrite each
      other) + Telegram «Товар закінчується» at ≤ 5 pcs (switch in Сповіщення; migration low_stock_alert);
      «Оформлення замовлення» as tabs (Доставка й оплата · Знижки й бонуси · Вітрина · Сповіщення · Фіскальні чеки);

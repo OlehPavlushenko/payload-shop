@@ -300,7 +300,7 @@ async function placeOrderNow(
 
   // Stock and the code's use, after the order exists (an error here must not lose the order)
   // Each product / variant once, taken off what is stored now (an admin's edit meanwhile stays); low → Telegram
-  await takeStock(payload, stock)
+  await takeStock(payload, stock, `Замовлення №${order.orderNumber}`)
   // A generated one-off code: its use and the order
   if (priced.uniqueCode) {
     const c = await payload.findByID({ collection: 'discount-codes', id: priced.uniqueCode, depth: 0, overrideAccess: true }).catch(() => null)

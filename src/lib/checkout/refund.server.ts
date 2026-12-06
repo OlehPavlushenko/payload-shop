@@ -204,7 +204,7 @@ async function restock(payload: Payload, order: Order, parts: RefundPart[]) {
     const l = lines[p.index]
     if (l) items.push({ collection: l.variant ? 'variants' : 'products', id: (l.variant ?? l.product) as number, qty: p.quantity })
   }
-  await returnStock(payload, items)
+  await returnStock(payload, items, `Повернення №${order.orderNumber}`)
 }
 
 export type RefundInput = RefundRequest & { reason?: string; restock?: boolean; method?: string; comment?: string; by?: string }

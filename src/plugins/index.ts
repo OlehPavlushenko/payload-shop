@@ -23,6 +23,7 @@ import { supportedCountries } from '@/lib/countries'
 import { currenciesConfig } from '@/lib/currency'
 import { variantWatchHook } from '@/lib/productWatch.server'
 import { generateDescription, generateTitle, generateURL } from '@/lib/seo/generate.server'
+import { variantHistory } from '@/lib/changeLog.server'
 
 // Products, variants and their option lists: the content job writes (reading stays the plugin's: public / published)
 const catalogWrite = { create: allow('content'), update: allow('content'), delete: allow('content') }
@@ -179,9 +180,11 @@ export const plugins: Plugin[] = [
           access: { ...defaultCollection.access, ...catalogWrite },
           fields: [...defaultCollection.fields, compareAtPriceField(), skuField],
           // A variant back in stock tells the product's «Повідомити в Telegram» watchers (lib/productWatch.server)
+          // and every change goes to its product's «Історія» (lib/changeLog.server)
           hooks: {
             ...defaultCollection.hooks,
-            afterChange: [...(defaultCollection.hooks?.afterChange ?? []), variantWatchHook],
+            beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), variantHistory.beforeChange],
+            afterChange: [...(defaultCollection.hooks?.afterChange ?? []), variantWatchHook, variantHistory.afterChange],
           },
         }),
       },

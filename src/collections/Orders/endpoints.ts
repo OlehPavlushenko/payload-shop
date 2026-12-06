@@ -169,6 +169,7 @@ const managePost: Endpoint = {
           await returnStock(
             req.payload,
             ((order.lines ?? []) as OrderLine[]).map((l) => ({ collection: l.variant ? 'variants' : 'products', id: (l.variant ?? l.product) as number, qty: l.quantity })),
+            `Скасування №${order.orderNumber}`,
           )
           const reason = typeof b.reason === 'string' ? b.reason : 'other'
           // The manager's comment from the cancel window goes into the note
