@@ -3,7 +3,9 @@
 // «Характеристики» («—» where empty). «Лише відмінності» hides rows where every product has the same value. The
 // first column sticks while the table scrolls sideways on phones. On desktops there are always 4 equal columns (so
 // one or two products don't stretch into huge photos): free places show a dashed «Додати товар» tile to the catalogue. Without columns (no ?ids) it opens the list
-// picked in the browser; an empty list gets a way back to the catalogue. Uses the ecommerce plugin's useCart,
+// picked in the browser; an empty list gets a way back to the catalogue. Desktops: the top-left cell holds the
+// count and «Лише відмінності»; once the product cards scroll under the header, a compact row of the products
+// (photo, title, price) sticks under it, in the same columns, so a row far down still says whose value it is. Uses the ecommerce plugin's useCart,
 // components/compare/store, components/Cart (announceCartAdd), PriceTag, Stars.
 'use client'
 
@@ -11,12 +13,13 @@ import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { ArrowRightLeft, Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { announceCartAdd } from '@/components/Cart/cartDrawer'
 import { compareHref, getCompare, removeFromCompare, useCompare } from '@/components/compare/store'
 import { PriceTag } from '@/components/product/PriceTag'
+import { formatUAH } from '@/lib/currency'
 import { Stars } from '@/components/reviews/Stars'
 import { cn } from '@/utilities/cn'
 
@@ -34,6 +37,11 @@ export type CompareColumn = {
 }
 export type CompareRow = { group: string; label: string; values: string[] }
 
+// The first column while the table scrolls sideways (phones): the page colour, also over the gutter on its left so
+// nothing shows through there; desktops don't scroll it, no background
+const STICKY =
+  'sticky left-0 z-[15] border-r bg-background before:absolute before:inset-y-0 before:right-full before:w-[clamp(1rem,4vw,3rem)] before:bg-background lg:border-r-0 lg:bg-transparent lg:before:hidden'
+
 export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows: CompareRow[] }) {
   const router = useRouter()
   const picked = useCompare()
@@ -49,6 +57,33 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
     mq.addEventListener('change', on)
     return () => mq.removeEventListener('change', on)
   }, [])
+
+  // Desktops: the compact product row once the cards have scrolled under the header (a mark after the cards)
+  const mark = useRef<HTMLDivElement>(null)
+  const end = useRef<HTMLDivElement>(null)
+  const [pinned, setPinned] = useState(false)
+  useEffect(() => {
+    if (!wide) return
+    const check = () => {
+      const el = mark.current
+      if (!el) return
+      // --sticky-top keeps 16 px of air under the header; the row sits right on it
+      const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top')) || 16) - 16
+      const bottom = end.current?.getBoundingClientRect().top ?? Infinity
+      // Once the photos are gone (the titles and buttons are the last ~180 px of the cards), until less than about
+      // three rows of the table are left under the pinned row (~80 px tall): at the end of the page the last rows
+      // must not stay hidden under it
+      setPinned(el.getBoundingClientRect().top - 180 < top && bottom > top + 260)
+    }
+    const first = requestAnimationFrame(check)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    return () => {
+      cancelAnimationFrame(first)
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+  }, [wide])
 
   // Opened without ids: show what was picked in this browser
   useEffect(() => {
@@ -96,31 +131,82 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
   const MAX = 4
   const free = Math.max(0, MAX - columns.length)
   const colsPhone = `120px repeat(${columns.length}, 200px)` // fixed: with min-w-max a 1fr column would grow to the photo's own width
-  const colsDesk = `minmax(120px,180px) repeat(${MAX}, minmax(0, 1fr))`
+  const colsDesk = `minmax(120px,200px) repeat(${MAX}, minmax(0, 1fr))`
+  const diffSwitch =
+    // Only when some row is the same for all (otherwise it would hide nothing)
+    columns.length > 1 && rows.some((r) => !differs(r)) ? (
+      <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-heading">
+        <input checked={onlyDiff} className="peer sr-only" onChange={() => setOnlyDiff(!onlyDiff)} role="switch" type="checkbox" />
+        <span aria-hidden className={cn('relative h-6 w-10 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring', onlyDiff ? 'bg-primary' : 'bg-border')}>
+          <span className={cn('absolute top-[3px] left-[3px] size-[18px] rounded-full bg-background shadow transition-transform', onlyDiff && 'translate-x-4')} />
+        </span>
+        Лише відмінності
+      </label>
+    ) : null
   const empty = (key: string, cls: string) =>
     Array.from({ length: free }, (_, i) => <div aria-hidden className={cn('border-l max-lg:hidden', cls)} key={`${key}${i}`} />)
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          {columns.length} з 4 · можна додати ще з каталогу
-        </p>
-        {columns.length > 1 && (
-          <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-heading">
-            <input checked={onlyDiff} className="peer sr-only" onChange={() => setOnlyDiff(!onlyDiff)} role="switch" type="checkbox" />
-            <span aria-hidden className={cn('relative h-6 w-10 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring', onlyDiff ? 'bg-primary' : 'bg-border')}>
-              <span className={cn('absolute top-[3px] left-[3px] size-[18px] rounded-full bg-background shadow transition-transform', onlyDiff && 'translate-x-4')} />
-            </span>
-            Лише відмінності
-          </label>
-        )}
-      </div>
+      {/* Phones: the count and the switch above the table (desktops: in its top-left cell) */}
+      {!wide && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">{columns.length} з 4 · можна додати ще з каталогу</p>
+          {diffSwitch}
+        </div>
+      )}
 
-      <div className="-mx-[clamp(1rem,4vw,3rem)] overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-2 lg:mx-0 lg:px-0">
+      <div className="-mx-[clamp(1rem,4vw,3rem)] overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-2 lg:mx-0 lg:overflow-visible lg:px-0">
+        {/* Desktops: the products in a compact row under the header once their cards have scrolled away (no height
+            of its own: nothing moves when it shows) */}
+        {wide && (
+          <div aria-hidden={!pinned} className="sticky z-20 h-0" style={{ top: 'calc(var(--sticky-top, 16px) - 16px)' }}>
+            <div
+              className={cn(
+                'grid border-b bg-background/95 shadow-[0_10px_24px_-18px_rgb(0_0_0/0.35)] backdrop-blur transition-[opacity,translate] duration-200',
+                pinned ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0',
+              )}
+              inert={!pinned}
+              style={{ gridTemplateColumns: colsDesk }}
+            >
+              <div className="flex items-center py-2.5 pr-3 text-xs text-muted-foreground">
+                {columns.length} з 4
+              </div>
+              {columns.map((c) => (
+                <Link className="flex min-w-0 items-center gap-3 border-l px-4 py-2.5 hover:text-primary" href={`/products/${c.slug}`} key={c.id}>
+                  {c.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img alt="" className="hidden size-11 shrink-0 rounded-[calc(var(--radius)*0.7)] bg-secondary object-cover xl:block" src={c.image} />
+                  ) : (
+                    <span className="hidden size-11 shrink-0 rounded-[calc(var(--radius)*0.7)] bg-secondary xl:block" />
+                  )}
+                  <span className="grid min-w-0">
+                    <span className="line-clamp-2 text-sm leading-5 font-semibold text-heading">{c.title.replace(/(\d)-(?=\d)/g, '$1‑')}</span>
+                    <span className="text-sm text-heading tabular-nums">
+                      {c.variants ? 'від ' : ''}
+                      {formatUAH(c.price)}
+                    </span>
+                  </span>
+                </Link>
+              ))}
+              {Array.from({ length: free }, (_, i) => (
+                <div className="border-l" key={`pin${i}`} />
+              ))}
+            </div>
+          </div>
+        )}
         <div className="grid min-w-max lg:min-w-0" role="table" style={{ gridTemplateColumns: wide ? colsDesk : colsPhone }}>
-          {/* Products */}
-          <div className="sticky left-0 z-10 bg-background" role="columnheader" />
+          {/* Products; desktops: the count and «Лише відмінності» in the corner cell */}
+          <div className={cn(STICKY, 'flex flex-col gap-3 pt-2 pr-3')} role="columnheader">
+            {wide && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  Порівнюємо {columns.length} з 4
+                </p>
+                {diffSwitch}
+              </>
+            )}
+          </div>
           {columns.map((c) => (
             <div className="relative flex flex-col gap-2 border-l px-4 pb-5" key={c.id} role="columnheader">
               <button aria-label={`Прибрати: ${c.title}`} className="absolute top-2 right-3 z-10 flex size-8 items-center justify-center rounded-full bg-card text-muted-foreground shadow-sm hover:text-heading" onClick={() => remove(c.id)} type="button">
@@ -176,10 +262,11 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
             </div>
           ))}
 
+          <div aria-hidden className="col-span-full h-0" ref={mark} />
           {/* Rows by group */}
           {groups.map((g) => (
             <React.Fragment key={g}>
-              <div className="sticky left-0 z-10 border-t bg-background pt-6 pb-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase" role="rowheader">
+              <div className={cn(STICKY, 'border-t pt-6 pb-2 text-[11px] font-semibold tracking-[0.04em] break-words text-muted-foreground uppercase lg:text-xs lg:tracking-[0.08em]')} role="rowheader">
                 {g}
               </div>
               {columns.map((c) => (
@@ -192,7 +279,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
                   const diff = differs(r)
                   return (
                     <React.Fragment key={r.label}>
-                      <div className="sticky left-0 z-10 border-t bg-background py-3 pr-3 text-sm text-muted-foreground" role="rowheader">
+                      <div className={cn(STICKY, 'border-t py-3 pr-3 text-sm text-muted-foreground')} role="rowheader">
                         {r.label}
                       </div>
                       {r.values.map((v, i) => (
@@ -206,6 +293,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
                 })}
             </React.Fragment>
           ))}
+          <div aria-hidden className="col-span-full h-0" ref={end} />
           {!shown.length && (
             <p className="col-span-full border-t py-6 text-center text-sm text-muted-foreground">Ці товари однакові за всіма параметрами.</p>
           )}

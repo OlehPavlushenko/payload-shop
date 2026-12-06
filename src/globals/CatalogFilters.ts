@@ -1,6 +1,7 @@
 // «Фільтри каталогу» global (Налаштування): the manager's setup of the catalogue and search filters — the groups
 // in order (drag rows), each with its look, how many options show first, folded, in the quick chips above the
-// grid, on/off; and what to do with options that have no products under the current choice (grey «0» or hide).
+// grid, on/off; and what to do with options that have no products under the current choice (grey «0» or hide);
+// on desktops a left column or a bar above the grid (layout).
 // An empty list means the built-in defaults (lib/filterConfig). Admin-only edits; the storefront cache is dropped
 // on save (revalidateGlobal).
 import type { GlobalConfig } from 'payload'
@@ -69,6 +70,17 @@ export const CatalogFilters: GlobalConfig = {
           ],
         },
       ],
+    },
+    {
+      // No schema default (a default would rebuild the table): empty = the column (lib/filterConfig)
+      name: 'layout',
+      type: 'radio',
+      label: 'Де фільтри на компʼютері',
+      options: [
+        { value: 'sidebar', label: 'Колонка зліва (зручно, коли груп багато)' },
+        { value: 'top', label: 'Рядок над товарами (більше місця для карток; кожна група — випадаюче вікно)' },
+      ],
+      admin: { description: 'На телефонах і планшетах фільтри завжди відкриваються кнопкою «Фільтри».' },
     },
     {
       name: 'zero',

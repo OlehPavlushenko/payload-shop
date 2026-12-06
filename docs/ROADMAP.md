@@ -245,8 +245,10 @@ Do NOT start these before the user names a real client. Then go through them in 
   2+1, every N-th, gifts, free shipping, the best set for the buyer, per-line split on the order (refunds, Checkbox,
   WayForPay); cart and checkout priced by the same engine, badges; admin templates, one-off codes + CSV, «Перевірити
   на кошику», per-discount results. Left: «магазин платить до N ₴» for shipping, «товари-умова» for gifts.
-- [ ] Filters (backlog): horizontal layout («рядок зверху»), the same groups and setup; layout switch in «Фільтри каталогу».
-- [ ] Filters: colour swatches and size/volume chips from product variants (for clothes / cosmetics shops).
+- [x] Filters: horizontal layout (2026-12-07): «Де фільтри на компʼютері» in «Фільтри каталогу» — column or «рядок над
+  товарами» (components/filters FilterBar: a pill per group with a dropdown, switches as pills, a stable list that greys
+  instead of hiding, «Скинути все» beside the count; full-width grid 4–5 a row). Phones unchanged.
+- [x] Filters: colour swatches and size/volume chips from product variants (done earlier: source «Варіант товару»).
 - [x] Blog: reading progress bar on articles (2026-12-02).
 - [x] Mobile checkout (2026-12-06): the order on top as a collapsible bar (photos, N товарів · sum; opened = editable
   lines), «Підсумок» with codes, totals and the pay button at the end after the steps; checkout header = logo ·

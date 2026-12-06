@@ -10,6 +10,8 @@
 //   все» on top, so the grid never moves; groups fold, long lists show 6 + «Показати ще».
 // - FilterButton (phones and tablets): «Фільтри (N)» opens a bottom sheet with the same groups on a draft, a
 //   sticky footer «Скинути» + «Показати N товарів».
+// - FilterBar (desktop, layout «рядок зверху» in the setup): the same groups as buttons with dropdowns above a
+//   full-width grid, switches as pills; useFilterLayout() tells the results which layout to draw.
 // - ActiveChips: the applied filters above the grid on phones (on desktop they are in the sidebar).
 // - QuickChips: the popular values of the groups marked «у швидких чіпах» (price ranges, «Зі знижкою», top
 //   «Для чого»…) as one row above the grid, a one-tap filter on every screen.
@@ -18,7 +20,7 @@
 // the counts are lib/filters. Uses next/navigation, components/ui/sheet, lib/productFilters.
 'use client'
 
-import { SlidersHorizontal, X } from 'lucide-react'
+import { ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
@@ -38,7 +40,7 @@ import { cn } from '@/utilities/cn'
 import { DEFAULT_FILTERS, type FilterConfig } from '@/lib/filterConfig'
 import type { VariantOpt } from '@/lib/variantFacets.server'
 
-import { CheckRow, Group, ListGroupView, PriceGroup, shownOptions, StarsGroup, SwitchRow } from './FilterGroups'
+import { BareGroups, CheckRow, Group, ListGroupView, PriceGroup, shownOptions, StarsGroup, SwitchRow } from './FilterGroups'
 import { pricePresets } from './PriceRange'
 
 export type FiltersData = {
@@ -160,14 +162,56 @@ const OPTIONS: Record<ListGroup, (d: FiltersData) => Option[] | undefined> = {
 }
 const isList = (src: string): src is ListGroup => src in OPTIONS
 
-function Panel({ s, set, data }: { s: Sel; set: (s: Sel) => void; data: FiltersData }) {
+/** One group as the bar and the column see it: a yes / no switch, or a group with a body. */
+type Entry =
+  | { kind: 'switch'; key: string; label: string; on: boolean; count: number; flip: () => void; display: string }
+  | { kind: 'group'; key: string; label: string; chosen: number; node: React.ReactNode; display: string }
+
+/** The groups to show under this selection, in the manager's order (nothing that would show empty). */
+function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData): Entry[] {
   const c = useCounts(data.products, s)
   const config = data.config ?? DEFAULT_FILTERS
   const toggle = (g: ListGroup, v: string) => set({ ...s, [g]: s[g].includes(v) ? s[g].filter((x) => x !== v) : [...s[g], v] })
   // A yes / no filter is worth showing when chosen or when it narrows the list
   const useful = (count: number, chosen: boolean) => chosen || (count > 0 && count < c.total)
+  const out: Entry[] = []
+  for (const g of config.groups) {
+    if (g.source === 'stock' || g.source === 'sale') {
+      const on = g.source === 'stock' ? s.inStock : s.sale
+      const n = g.source === 'stock' ? c.stock : c.sale
+      if (!useful(n, on)) continue
+      const flip = () => set(g.source === 'stock' ? { ...s, inStock: !s.inStock } : { ...s, sale: !s.sale })
+      out.push({ kind: 'switch', key: g.source, label: g.label, on, count: n, flip, display: g.display })
+    } else if (g.source === 'price') {
+      out.push({ kind: 'group', key: 'price', label: g.label, chosen: s.min != null || s.max != null ? 1 : 0, node: <PriceGroup cfg={g} ceil={c.ceil} floor={c.floor} prices={c.prices} s={s} set={set} />, display: 'slider' })
+    } else if (g.source === 'rating') {
+      if (c.anyRated) out.push({ kind: 'group', key: 'rating', label: g.label, chosen: s.rating ? 1 : 0, node: <StarsGroup cfg={g} counts={{ r4: c.rating4, r3: c.rating3 }} s={s} set={set} />, display: 'stars' })
+    } else if (g.source === 'variant' && g.variantType) {
+      const type = g.variantType
+      const options = (data.variantOptions ?? []).filter((o) => o.type === type).map((o) => ({ value: o.value, label: o.label, swatch: o.swatch }))
+      const chosen = s.opt.filter((o) => typeOf(o) === type).map((o) => o.slice(type.length + 1))
+      const opts = shownOptions(options, c.variant(type), c.variantBase(type), chosen, c.total, config.zero)
+      if (!opts.length) continue
+      const flip = (v: string) => {
+        const key = `${type}:${v}`
+        set({ ...s, opt: s.opt.includes(key) ? s.opt.filter((x) => x !== key) : [...s.opt, key] })
+      }
+      out.push({ kind: 'group', key: `variant:${type}`, label: g.label, chosen: chosen.length, node: <ListGroupView cfg={g} chosenCount={chosen.length} onToggle={flip} opts={opts} />, display: g.display })
+    } else if (isList(g.source)) {
+      const src = g.source
+      const options = OPTIONS[src](data)
+      if (!options) continue
+      const opts = shownOptions(options, c[src], c.base[src], s[src], c.total, config.zero)
+      if (!opts.length) continue
+      out.push({ kind: 'group', key: src, label: g.label, chosen: s[src].length, node: <ListGroupView cfg={g} chosenCount={s[src].length} onToggle={(v) => toggle(src, v)} opts={opts} />, display: g.display })
+    }
+  }
+  return out
+}
 
-  // Neighbouring switches share one block without a heading
+/** The groups one under another (the desktop column and the phone sheet); neighbouring switches share a block. */
+function Panel({ s, set, data }: { s: Sel; set: (s: Sel) => void; data: FiltersData }) {
+  const entries = useEntries(s, set, data)
   const out: React.ReactNode[] = []
   let switches: React.ReactNode[] = []
   const flush = () => {
@@ -180,46 +224,21 @@ function Panel({ s, set, data }: { s: Sel; set: (s: Sel) => void; data: FiltersD
     }
     switches = []
   }
-  for (const g of config.groups) {
-    if (g.source === 'stock' || g.source === 'sale') {
-      const on = g.source === 'stock' ? s.inStock : s.sale
-      const n = g.source === 'stock' ? c.stock : c.sale
-      if (!useful(n, on)) continue
-      const flip = () => set(g.source === 'stock' ? { ...s, inStock: !s.inStock } : { ...s, sale: !s.sale })
-      if (g.display === 'toggle') {
-        switches.push(<SwitchRow checked={on} count={n} key={g.source} label={g.label} onChange={flip} />)
-        continue
-      }
-      flush()
-      out.push(
-        <Group count={on ? 1 : 0} key={g.source} title={g.label}>
-          <CheckRow checked={on} count={n} label={g.label} onChange={flip} />
-        </Group>,
-      )
+  for (const e of entries) {
+    if (e.kind === 'switch' && e.display === 'toggle') {
+      switches.push(<SwitchRow checked={e.on} count={e.count} key={e.key} label={e.label} onChange={e.flip} />)
       continue
     }
     flush()
-    if (g.source === 'price') {
-      out.push(<PriceGroup cfg={g} ceil={c.ceil} floor={c.floor} key="price" prices={c.prices} s={s} set={set} />)
-    } else if (g.source === 'rating') {
-      if (c.anyRated) out.push(<StarsGroup cfg={g} counts={{ r4: c.rating4, r3: c.rating3 }} key="rating" s={s} set={set} />)
-    } else if (g.source === 'variant' && g.variantType) {
-      const type = g.variantType
-      const options = (data.variantOptions ?? []).filter((o) => o.type === type).map((o) => ({ value: o.value, label: o.label, swatch: o.swatch }))
-      const chosen = s.opt.filter((o) => typeOf(o) === type).map((o) => o.slice(type.length + 1))
-      const opts = shownOptions(options, c.variant(type), c.variantBase(type), chosen, c.total, config.zero)
-      const flip = (v: string) => {
-        const key = `${type}:${v}`
-        set({ ...s, opt: s.opt.includes(key) ? s.opt.filter((x) => x !== key) : [...s.opt, key] })
-      }
-      out.push(<ListGroupView cfg={g} chosenCount={chosen.length} key={`variant:${type}`} onToggle={flip} opts={opts} />)
-    } else if (isList(g.source)) {
-      const src = g.source
-      const options = OPTIONS[src](data)
-      if (!options) continue
-      const opts = shownOptions(options, c[src], c.base[src], s[src], c.total, config.zero)
-      out.push(<ListGroupView cfg={g} chosenCount={s[src].length} key={src} onToggle={(v) => toggle(src, v)} opts={opts} />)
-    }
+    out.push(
+      e.kind === 'switch' ? (
+        <Group count={e.on ? 1 : 0} key={e.key} title={e.label}>
+          <CheckRow checked={e.on} count={e.count} label={e.label} onChange={e.flip} />
+        </Group>
+      ) : (
+        <React.Fragment key={e.key}>{e.node}</React.Fragment>
+      ),
+    )
   }
   flush()
   return <>{out}</>
@@ -407,13 +426,127 @@ export function FilterButton() {
   )
 }
 
-/** The applied filters above the grid (phones and tablets; the desktop shows them in the sidebar). */
+/** The applied filters above the grid (phones and tablets; the desktop shows them in the sidebar or the bar). */
 export function ActiveChips() {
   const ctx = useFilters()
   if (!ctx) return null
   const chips = chipsOf(ctx.applied, ctx.data)
   if (!chips.length) return null
   return <ChipList chips={chips} className="mb-4 lg:hidden" onPick={ctx.go} onReset={() => ctx.go({ ...EMPTY })} />
+}
+
+/** How the desktop shows the filters: the left column (default) or a bar of dropdowns above the grid. */
+export const useFilterLayout = () => useFilters()?.data.config?.layout ?? 'sidebar'
+
+/** Desktop, layout «рядок зверху»: one button per group opening its body in a dropdown, then the switches as pills
+ * that flip at once; every change applies at once (like the column), the chosen count on each button. The pills
+ * are the groups the page offers with nothing chosen, so they never come and go while filtering (a group that
+ * has nothing left under the current choice stays, greyed); a dropdown closes on a click outside, Esc or a scroll. */
+export function FilterBar() {
+  const ctx = useFilters()
+  const [open, setOpen] = useState<{ key: string; right: boolean } | null>(null)
+  const bar = useRef<HTMLDivElement>(null)
+  const data = ctx?.data ?? { products: [], brands: [] }
+  const go = ctx?.go ?? (() => {})
+  const live = useEntries(ctx?.live ?? EMPTY, go, data)
+  const base = useEntries(EMPTY, go, data)
+  // Closes on a click outside the bar, Esc (focus back on the button) or once the page scrolls (it would ride over
+  // the sticky header)
+  useEffect(() => {
+    if (!open) return
+    const away = (e: PointerEvent) => {
+      if (!bar.current?.contains(e.target as Node)) setOpen(null)
+    }
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      bar.current?.querySelector<HTMLButtonElement>(`[data-key="${open.key}"]`)?.focus()
+      setOpen(null)
+    }
+    const y = window.scrollY
+    const scroll = () => {
+      if (Math.abs(window.scrollY - y) > 40) setOpen(null)
+    }
+    document.addEventListener('pointerdown', away)
+    document.addEventListener('keydown', esc)
+    window.addEventListener('scroll', scroll, { passive: true })
+    return () => {
+      document.removeEventListener('pointerdown', away)
+      document.removeEventListener('keydown', esc)
+      window.removeEventListener('scroll', scroll)
+    }
+  }, [open])
+  if (!ctx) return null
+  // The stable list (with nothing chosen) plus anything chosen that it lacks; groups first, switches last
+  const keys = [...base.map((e) => e.key), ...live.filter((e) => !base.some((b) => b.key === e.key)).map((e) => e.key)]
+  const items = keys
+    .map((key) => ({ key, now: live.find((e) => e.key === key), was: base.find((e) => e.key === key)! }))
+    .map((x) => ({ ...x, e: x.now ?? x.was }))
+    .sort((a, b) => Number(a.e.kind === 'switch') - Number(b.e.kind === 'switch'))
+  if (!items.length) return null
+  const pill = (on: boolean) =>
+    cn(
+      'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors disabled:cursor-default disabled:opacity-45',
+      on ? 'border-heading bg-heading text-background' : 'bg-card text-heading enabled:hover:border-heading',
+    )
+  // Each look gets a panel that fits it: the price slider and tiles wider, short lists as wide as they need
+  const width = (d: string) => (d === 'slider' ? 'w-[340px]' : d === 'tiles' ? 'w-[400px]' : 'w-max min-w-56 max-w-[420px]')
+  return (
+    <div aria-label="Фільтри" className="hidden min-w-0 flex-wrap items-center gap-2 lg:flex" ref={bar} role="group">
+      {items.map(({ key, now, e }) =>
+        e.kind === 'switch' ? (
+          <button aria-pressed={!!now && now.kind === 'switch' && now.on} className={pill(!!now && now.kind === 'switch' && now.on)} disabled={!now} key={key} onClick={now?.kind === 'switch' ? now.flip : undefined} type="button">
+            {e.label}
+            {now?.kind === 'switch' && now.on && <X aria-hidden className="size-3.5" />}
+          </button>
+        ) : (
+          <div className="relative" key={key}>
+            <button
+              aria-expanded={open?.key === key}
+              className={cn(pill(false), now?.kind === 'group' && (now.chosen > 0 || open?.key === key) && 'border-heading')}
+              data-key={key}
+              disabled={!now}
+              onClick={(ev) => {
+                const box = ev.currentTarget.getBoundingClientRect()
+                setOpen(open?.key === key ? null : { key, right: box.left + 400 > window.innerWidth - 16 })
+              }}
+              title={now ? undefined : 'Немає варіантів при поточному виборі'}
+              type="button"
+            >
+              {e.label}
+              {now?.kind === 'group' && now.chosen > 0 && (
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-heading px-1 text-[11px] font-semibold text-background">{now.chosen}</span>
+              )}
+              <ChevronDown aria-hidden className={cn('size-4 text-muted-foreground transition-transform', open?.key === key && 'rotate-180')} />
+            </button>
+            {open?.key === key && now?.kind === 'group' && (
+              <div
+                aria-label={e.label}
+                className={cn(
+                  'absolute top-full z-30 mt-2 max-h-[min(70vh,520px)] overflow-y-auto overscroll-contain rounded-[calc(var(--radius)*1.4)] border bg-card p-4 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.35)]',
+                  width(now.display),
+                  open.right ? 'right-0' : 'left-0',
+                )}
+                role="dialog"
+              >
+                <BareGroups.Provider value>{now.node}</BareGroups.Provider>
+              </div>
+            )}
+          </div>
+        ),
+      )}
+    </div>
+  )
+}
+
+/** «Скинути все» beside «N товарів» under the top bar (a row that is always there: appearing moves nothing). */
+export function ResetFilters({ className }: { className?: string }) {
+  const ctx = useFilters()
+  if (!ctx || activeFilterCount(ctx.live) === 0) return null
+  return (
+    <button className={cn('px-1 text-sm font-medium text-primary underline-offset-4 hover:underline', className)} onClick={() => ctx.go({ ...EMPTY })} type="button">
+      Скинути все
+    </button>
+  )
 }
 
 /** «N товарів» that follows the sidebar at once (the server count lags until the page loads). */

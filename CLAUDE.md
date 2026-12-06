@@ -167,7 +167,7 @@ Read this first; it is the hand-off.
 - Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
   the group looks; PriceRange = slider + histogram + ranges). Groups, order and looks come from the global «Фільтри каталогу»
   (lib/filterConfig, globals/CatalogFilters; Налаштування). Counts are linked (each group against the other choices); zero
-  options grey (or hidden by the setting), options that change nothing hide. Layout «рядок зверху» is planned (same groups).
+  options grey (or hidden by the setting), options that change nothing hide. Desktop layout (setting): the column or «рядок зверху» = FilterBar (pill + dropdown per group, BareGroups draws bodies without headings; useEntries is the one list for both).
 - A new collection adds a column to payload_locked_documents_rels: drop that (empty) table with the server stopped
   before restarting, or the dev server may hang after the push —
   restart it (the data is fine).

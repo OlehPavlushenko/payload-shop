@@ -6,6 +6,7 @@
 // - «В наявності» / «Зі знижкою» as switches or checkboxes, rating as stars (one choice), price as the slider
 //   with a histogram of the products' prices and ready ranges (./PriceRange).
 // The pieces (Group, Fold, CheckRow) and lucide icons for «Для чого» and «Форма випуску» tiles live here too.
+// Inside BareGroups (the top bar's dropdowns) a group draws only its body: the bar's button is its heading.
 'use client'
 
 import {
@@ -34,7 +35,7 @@ import {
   Wheat,
   Zap,
 } from 'lucide-react'
-import React, { useState } from 'react'
+import React, { createContext, useContext, useState } from 'react'
 
 import type { FilterGroupConfig } from '@/lib/filterConfig'
 import type { FilterSelection, Option } from '@/lib/productFilters'
@@ -272,7 +273,12 @@ export function PriceGroup({ cfg, s, set, floor, ceil, prices }: { cfg: FilterGr
 }
 
 // ── Pieces ──────────────────────────────────────────────────────────────────────────────────────────
+/** True inside a top-bar dropdown: groups draw their body only. */
+export const BareGroups = createContext(false)
+
 export function Group({ title, count, collapsed, children }: { title: string; count: number; collapsed?: boolean; children: React.ReactNode }) {
+  const bare = useContext(BareGroups)
+  if (bare) return <div>{children}</div>
   return (
     <details className="group/f border-b last:border-b-0" open={!collapsed}>
       <summary className="flex cursor-pointer list-none items-center gap-2 py-3.5 text-sm font-semibold text-heading select-none [&::-webkit-details-marker]:hidden">

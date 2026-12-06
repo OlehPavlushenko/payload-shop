@@ -7,16 +7,21 @@
 // dims in place. Above the grid the quick chips (one-tap popular filters, by the manager's setup). Client
 // component; the cards come from the server as children. `plain`: no filters, sort or count — just the grid (up
 // to 3 bigger cards a row), for a landing with a few products. A single product (a narrow search) gets no filters.
+// With «рядок зверху» in the setup the desktop shows FilterBar (dropdown per group) in the toolbar instead of the
+// column, and the grid takes the full width (one more card a row).
 'use client'
 
 import React, { useEffect, useState } from 'react'
 
 import {
   ActiveChips,
+  FilterBar,
   FilterButton,
   FiltersProvider,
   FilterSidebar,
   QuickChips,
+  ResetFilters,
+  useFilterLayout,
   useFiltersPending,
   useLiveTotal,
   type FiltersData,
@@ -66,6 +71,8 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
   const noun = filters.noun ?? ['товар', 'товари', 'товарів']
   // One product (a narrow search): nothing to filter — no empty «Фільтри» column, no button (fixed for the page)
   const filterable = (filters.products?.length ?? 0) > 1
+  // «Рядок зверху» (the setup): the groups as a bar above a full-width grid on desktops, one more card a row
+  const top = useFilterLayout() === 'top'
 
   useEffect(() => {
     try {
@@ -112,17 +119,29 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
     )
 
   return (
-    <div className={cn('grid gap-x-10 lg:items-start', filterable && 'lg:grid-cols-[248px_minmax(0,1fr)]')}>
-      {filterable && <FilterSidebar />}
+    <div className={cn('grid gap-x-10 lg:items-start', filterable && !top && 'lg:grid-cols-[248px_minmax(0,1fr)]')}>
+      {filterable && !top && <FilterSidebar />}
       <div className="min-w-0">
-        <div className="sticky top-0 z-[3] -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2">
+        <div
+          className={cn(
+            'sticky top-0 z-[3] -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2',
+            // The bar on a row of its own (full width), the count and the sort under it
+            top && 'lg:flex-wrap lg:gap-y-3',
+          )}
+        >
           {filterable && <FilterButton />}
+          {filterable && top && (
+            <div className="hidden w-full lg:block">
+              <FilterBar />
+            </div>
+          )}
           <p
             aria-live="polite"
             className="hidden text-sm text-muted-foreground tabular-nums sm:block"
           >
             {live} {pluralUk(live, noun)}
           </p>
+          {filterable && top && <ResetFilters className="hidden lg:inline-flex" />}
           <div className="ml-auto flex items-center gap-3">
             <SortSelect />
             {showDensity && (
@@ -137,13 +156,16 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
             )}
           </div>
         </div>
-        <QuickChips />
+        {/* With the bar on desktops the quick chips would repeat it: phones and tablets only then */}
+        <QuickChips className={top ? 'lg:hidden' : undefined} />
         <ActiveChips />
         <ul
           aria-busy={pending}
           className={cn(
             'grid grid-cols-2 gap-x-4 gap-y-8 transition-opacity lg:gap-x-6 lg:gap-y-12',
-            density === 'few' ? 'md:grid-cols-2 2xl:grid-cols-3' : 'sm:grid-cols-3 2xl:grid-cols-4',
+            density === 'few'
+              ? cn('md:grid-cols-2 2xl:grid-cols-3', top && 'lg:grid-cols-3 2xl:grid-cols-4')
+              : cn('sm:grid-cols-3 2xl:grid-cols-4', top && 'lg:grid-cols-4 2xl:grid-cols-5'),
             pending && 'opacity-50',
           )}
           data-density={density}

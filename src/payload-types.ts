@@ -6065,6 +6065,10 @@ export interface CatalogFilter {
       }[]
     | null;
   /**
+   * На телефонах і планшетах фільтри завжди відкриваються кнопкою «Фільтри».
+   */
+  layout?: ('sidebar' | 'top') | null;
+  /**
    * Те, що нічого не змінює (напр. «В наявності», коли в наявності все), ховається завжди.
    */
   zero?: ('grey' | 'hide') | null;
@@ -6656,6 +6660,7 @@ export interface CatalogFiltersSelect<T extends boolean = true> {
         enabled?: T;
         id?: T;
       };
+  layout?: T;
   zero?: T;
   updatedAt?: T;
   createdAt?: T;
