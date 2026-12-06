@@ -259,6 +259,10 @@ export interface Order {
      */
     telegramChat?: string | null;
     comment?: string | null;
+    /**
+     * Набір як подарунок: пакування й текст листівки (з «Збери свій набір»).
+     */
+    giftNote?: string | null;
   };
   delivery?: {
     carrier?: ('np' | 'ukrposhta' | 'meest' | 'delivery') | null;
@@ -3492,6 +3496,7 @@ export interface OrdersSelect<T extends boolean = true> {
         dontCall?: T;
         telegramChat?: T;
         comment?: T;
+        giftNote?: T;
       };
   delivery?:
     | T
@@ -6170,6 +6175,17 @@ export interface Bundle {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Покупець може оформити набір як подарунок: обрати пакування й написати текст листівки. Текст бачить менеджер у замовленні.
+   */
+  gift?: {
+    enabled?: boolean | null;
+    card?: boolean | null;
+    /**
+     * Звичайні товари магазину (напр. «Подарункова коробка»): їхня ціна й залишок рахуються як у будь-якого товару. Порожньо — лише листівка.
+     */
+    wraps?: (number | Product)[] | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -6674,6 +6690,13 @@ export interface BundlesSelect<T extends boolean = true> {
               id?: T;
             };
         id?: T;
+      };
+  gift?:
+    | T
+    | {
+        enabled?: T;
+        card?: T;
+        wraps?: T;
       };
   updatedAt?: T;
   createdAt?: T;

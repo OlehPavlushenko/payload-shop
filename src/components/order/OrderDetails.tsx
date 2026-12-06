@@ -125,6 +125,7 @@ export function OrderDetails({ order, title = 'Ваше замовлення' }:
         </Info>
       </div>
       {order.contact?.comment && <p className="mt-4 rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">💬 {order.contact.comment}</p>}
+      {order.contact?.giftNote && <p className="mt-4 rounded-lg bg-muted px-4 py-3 text-sm whitespace-pre-line text-muted-foreground">{order.contact.giftNote}</p>}
     </div>
   )
 }

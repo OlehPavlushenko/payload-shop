@@ -127,6 +127,12 @@ const deliveryTab: Tab = {
           },
         },
         { name: 'comment', type: 'textarea', label: 'Коментар покупця' },
+        {
+          name: 'giftNote',
+          type: 'textarea',
+          label: 'Подарунок',
+          admin: { readOnly: true, description: 'Набір як подарунок: пакування й текст листівки (з «Збери свій набір»).' },
+        },
       ],
     },
     {

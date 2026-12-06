@@ -4,11 +4,15 @@
 // counted from the cart's real lines: each product in a claim takes one unit of that product in the cart (a unit
 // counts in one set only), products not allowed or not in the cart drop out, and a set below the first tier gets
 // nothing (such a set is reported as partial, for «ще N — і −X%»). Units in a set leave «Більше — вигідніше» (lib/quantityBreaks), so nothing is discounted twice.
+// A set can be a gift (claim.gift): the packaging is an ordinary product line in the cart (its own price and stock), the
+// card text goes with the order to the manager (lib/checkout/placeOrder.server giftNote).
 // The same pure functions price the cart drawer, the checkout and the order on the server. Amounts in kopecks.
 
 export type BundleTier = { count: number; percent: number }
 export type BundleDef = { slug: string; title: string; tiers: BundleTier[]; productIds: number[]; max: number }
-export type BundleClaim = { slug: string; products: number[] }
+/** A set the buyer made a gift of: the chosen packaging (a product of the shop, sold as a cart line) and the card text. */
+export type BundleGift = { wrap?: number | null; card?: string }
+export type BundleClaim = { slug: string; products: number[]; gift?: BundleGift }
 export type BundleLine = { product: number; price: number; quantity: number }
 export type BundleGroup = {
   slug: string
@@ -20,6 +24,7 @@ export type BundleGroup = {
   claim: number
   /** The products in the set with the unit price each one was counted at. */
   products: { product: number; price: number }[]
+  gift?: BundleGift
 }
 /** A set the buyer started but that is below the first tier now (a product left the cart): «ще N — і −X%». */
 export type PartialSet = { slug: string; title: string; claim: number; count: number; need: number; percent: number }
@@ -74,7 +79,7 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
       sum += l.price
       products.push({ product: id, price: l.price })
     }
-    groups.push({ slug: def.slug, title: def.title, count: picked.length, percent, discount: bundleDiscount(sum, percent), claim: k, products })
+    groups.push({ slug: def.slug, title: def.title, count: picked.length, percent, discount: bundleDiscount(sum, percent), claim: k, products, ...(c.gift ? { gift: c.gift } : {}) })
   }
   return { discount: groups.reduce((s, g) => s + g.discount, 0), groups, partial, used }
 }
@@ -86,10 +91,43 @@ export const bundleNote = (groups: BundleGroup[]) => groups.map((g) => `${g.titl
 export const CLAIMS_KEY = 'bh-bundles'
 export const CLAIMS_EVENT = 'bundles:change'
 
+export const CARD_MAX = 200
+
+/** A postcard text as kept: no control characters (line breaks stay, at most 4), trimmed, up to CARD_MAX. */
+export const cleanCard = (v: unknown) =>
+  typeof v === 'string'
+    ? v
+        .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '')
+        .replace(/\n{2,}/g, '\n')
+        .split('\n')
+        .slice(0, 5)
+        .join('\n')
+        .trim()
+        .slice(0, CARD_MAX)
+    : ''
+
+/** Claims from the browser or a request body, cut to known fields and sizes (the server trusts nothing else). */
+export function cleanClaims(v: unknown): BundleClaim[] {
+  return (Array.isArray(v) ? v : [])
+    .filter((c): c is BundleClaim => !!c && typeof (c as BundleClaim).slug === 'string' && Array.isArray((c as BundleClaim).products))
+    .slice(0, 10)
+    .map((c) => {
+      const out: BundleClaim = { slug: c.slug.slice(0, 40), products: c.products.map(Number).filter(Number.isInteger).slice(0, 8) }
+      const g = c.gift && typeof c.gift === 'object' ? c.gift : null
+      if (g) {
+        const wrap = Number(g.wrap)
+        const card = cleanCard(g.card)
+        if (Number.isInteger(wrap) && wrap > 0) out.gift = { wrap }
+        if (card) out.gift = { ...out.gift, card }
+        if (!out.gift) out.gift = {}
+      }
+      return out
+    })
+}
+
 export function readClaims(): BundleClaim[] {
   try {
-    const v = JSON.parse(localStorage.getItem(CLAIMS_KEY) || '[]')
-    return Array.isArray(v) ? v.filter((c) => c && typeof c.slug === 'string' && Array.isArray(c.products)).slice(0, 10) : []
+    return cleanClaims(JSON.parse(localStorage.getItem(CLAIMS_KEY) || '[]'))
   } catch {
     return []
   }

@@ -1,7 +1,8 @@
 // /bundle/<slug> — «Збери свій набір»: the builder from the «Набори-конструктори» global and its allowed products
 // (lib/bundles.server: list + category, published, without variants) with photos, prices, stock, a short text (the SEO
 // description, for the quick view) and the category tabs (the shop's categories with 2+ of them), handed to the client
-// builder (components/bundles/BundleBuilder; ?edit=<n> opens a set from the cart for editing). A missing or switched-off builder is a 404. Payload Local API.
+// builder (components/bundles/BundleBuilder; ?edit=<n> opens a set from the cart for editing), with the «Зробити
+// подарунком» offer (bundleGift: packaging products and the card) when it is on. A missing or switched-off builder is a 404. Payload Local API.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -10,7 +11,7 @@ import React from 'react'
 
 import { PageHeaderBand } from '@/blocks/PageHeader/Component'
 import { BundleBuilder, type BundleProduct, type BundleTab } from '@/components/bundles/BundleBuilder'
-import { bundleDefs } from '@/lib/bundles.server'
+import { bundleDefs, bundleGift } from '@/lib/bundles.server'
 import type { Media } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
@@ -58,7 +59,7 @@ async function load(slug: string) {
   const tabs: BundleTab[] = cats
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
     .map((c) => ({ id: c.id, title: c.title, count: counts.get(c.id) ?? 0 }))
-  return { def, text, products, tabs: tabs.length >= 2 ? tabs.slice(0, 8) : [] }
+  return { def, text, products, tabs: tabs.length >= 2 ? tabs.slice(0, 8) : [], gift: await bundleGift(payload) }
 }
 
 export default async function BundlePage({ params, searchParams }: Args) {
@@ -76,7 +77,7 @@ export default async function BundlePage({ params, searchParams }: Args) {
       {/* A short gap under the header band, so the set panel and its button start on the first screen */}
       <div className="sec pt-6! md:pt-8!">
         <div className="container">
-          <BundleBuilder def={data.def} edit={edit} key={edit ?? 'new'} products={data.products} tabs={data.tabs} />
+          <BundleBuilder def={data.def} edit={edit} gift={data.gift} key={edit ?? 'new'} products={data.products} tabs={data.tabs} />
         </div>
       </div>
     </>

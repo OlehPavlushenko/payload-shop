@@ -2,7 +2,7 @@
 // a set (a list and / or a category; products with variants are left out), how many slots, and the discount tiers
 // by how many different products are in the set. The discount is real at checkout (lib/bundles,
 // lib/checkout/placeOrder.server). A home teaser: the «Набір-конструктор» block. Admin-only edits; the storefront
-// cache is dropped on save (revalidateGlobal).
+// cache is dropped on save (revalidateGlobal). «Подарунок»: packaging to choose (products of the shop) and a free card.
 import type { GlobalConfig } from 'payload'
 
 import { allow } from '@/access/roles'
@@ -63,6 +63,32 @@ export const Bundles: GlobalConfig = {
               ],
             },
           ],
+        },
+      ],
+    },
+    {
+      name: 'gift',
+      type: 'group',
+      label: 'Подарунок',
+      admin: {
+        description:
+          'Покупець може оформити набір як подарунок: обрати пакування й написати текст листівки. Текст бачить менеджер у замовленні.',
+      },
+      fields: [
+        { name: 'enabled', type: 'checkbox', label: 'Пропонувати «Зробити подарунком»' },
+        { name: 'card', type: 'checkbox', label: 'Листівка з побажанням (безкоштовно)' },
+        {
+          // hasMany: kept in bundles_rels (no new column on the global's table)
+          name: 'wraps',
+          type: 'relationship',
+          label: 'Пакування на вибір',
+          relationTo: 'products',
+          hasMany: true,
+          maxRows: 3,
+          admin: {
+            description:
+              'Звичайні товари магазину (напр. «Подарункова коробка»): їхня ціна й залишок рахуються як у будь-якого товару. Порожньо — лише листівка.',
+          },
         },
       ],
     },

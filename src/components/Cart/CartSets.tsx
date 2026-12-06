@@ -1,9 +1,10 @@
 // The cart's lines grouped by «Збери свій набір» sets (shared by the cart drawer and the checkout summary):
 // - each set the buyer built is a calm card of its own (white, thin border, no tint) — «Набір «…»», «4 товари · −15%», its products
-//   (one unit each, the price after the set's percent with the regular price crossed out, × takes one out),
+//   (one unit each at its regular price — the set's discount is one sum in the header; × takes one out),
 //   a footer with what it saves (muted) and «Змінити» (the builder in edit mode: /bundle/<slug>?edit=<claim>, the same set is changed) and «Прибрати набір» (its units leave the cart);
 // - a set that fell below the first tier (a product left the cart) is a dashed hint «ще N — і −X%» with «Доповнити»;
 // - the other units stay ordinary lines (CartLine with `inSets`, so a line partly in a set shows only the rest);
+// - a set made a gift shows «Подарунок · <packaging>» and the card text; «Прибрати набір» takes its packaging too;
 // - gift lines last, under their own «Подарунок до замовлення» label (not counted in «Кошик (N)»).
 // The sets come from the discounts engine's answer (CartPrice.sets: which line gave each unit and what it got off),
 // so the cards always match the prices; before its first answer, from lib/bundles counted here (the cheapest line
@@ -52,6 +53,7 @@ export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPric
         discount,
         claim: s.claim,
         products: rows.map((r) => ({ product: r.line.product.id, price: r.price })),
+        gift: groups.find((g) => g.claim === s.claim)?.gift,
       }
       return { group, rows }
     })
@@ -92,7 +94,7 @@ export function CartItems({
   return (
     <>
       {sets.map(({ group, rows }) => (
-        <SetCard group={group} key={`set-${group.claim}`} rows={rows} />
+        <SetCard group={group} key={`set-${group.claim}`} rows={rows} wrap={group.gift?.wrap ? (lines.find((l) => l.product.id === group.gift?.wrap) ?? null) : null} />
       ))}
       {partial.map((s) => (
         <PartialHint key={`partial-${s.claim}`} set={s} />
@@ -118,7 +120,7 @@ export function CartItems({
   )
 }
 
-function SetCard({ group, rows }: { group: BundleGroup; rows: SetRow[] }) {
+function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wrap: Line | null }) {
   const { decrementItem, isLoading } = useCart()
   const [busy, setBusy] = useState(false)
   const full = rows.reduce((s, r) => s + r.price, 0)
@@ -128,6 +130,8 @@ function SetCard({ group, rows }: { group: BundleGroup; rows: SetRow[] }) {
     setBusy(true)
     try {
       for (const r of rows) if (r.line.item.id) await decrementItem(r.line.item.id)
+      // Its packaging goes with it
+      if (wrap?.item.id) await decrementItem(wrap.item.id)
       removeClaim(group.claim)
     } finally {
       setBusy(false)
@@ -159,7 +163,7 @@ function SetCard({ group, rows }: { group: BundleGroup; rows: SetRow[] }) {
             <Layers aria-hidden className="size-4" strokeWidth={1.75} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-sm leading-snug font-semibold text-heading">{group.title}</p>
+            <p className="line-clamp-2 text-sm leading-snug font-semibold text-heading">{group.title.replace(/-/g, '\u2011')}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {group.count} {group.count < 5 ? 'товари' : 'товарів'} у наборі · −{group.percent}%
             </p>
@@ -173,6 +177,16 @@ function SetCard({ group, rows }: { group: BundleGroup; rows: SetRow[] }) {
           </span>
         </div>
 
+        {group.gift && (
+          <p className="mx-3.5 mb-2.5 flex items-start gap-2 rounded-[9px] bg-secondary px-2.5 py-2 text-xs text-heading">
+            <Gift aria-hidden className="mt-px size-3.5 shrink-0 text-primary" />
+            <span className="min-w-0">
+              <b className="font-semibold">Подарунок</b>
+              {wrap ? ` · ${wrap.product.title}` : ''}
+              {group.gift.card && <span className="mt-0.5 line-clamp-2 break-words text-muted-foreground italic">«{group.gift.card}»</span>}
+            </span>
+          </p>
+        )}
         <ul className="mx-3.5 divide-y divide-border border-y border-border">
           {rows.map((r) => {
             const image = lineImage(r.line.product, r.line.variant)
@@ -189,12 +203,12 @@ function SetCard({ group, rows }: { group: BundleGroup; rows: SetRow[] }) {
                   {image?.url && <Image alt="" className="object-cover" fill sizes="44px" src={image.url} />}
                 </Link>
                 <div className="min-w-0 flex-1">
-                  <Link className="line-clamp-1 text-sm font-medium text-heading hover:text-primary" href={href}>
+                  <Link className="line-clamp-2 text-sm leading-snug font-medium text-heading hover:text-primary" href={href}>
                     {r.line.product.title}
                   </Link>
                   <p className="text-xs text-muted-foreground tabular-nums">
-                    {options ? `${options} · ` : ''}1 шт. · <span className="font-medium text-heading">{formatUAH(r.after)}</span>{' '}
-                    <s>{formatUAH(r.price)}</s>
+                    {/* The regular price: the set's discount is one sum in its header (per-unit shares would show kopecks) */}
+                    {options ? `${options} · ` : ''}1 шт. · {formatUAH(r.price)}
                   </p>
                 </div>
                 <button

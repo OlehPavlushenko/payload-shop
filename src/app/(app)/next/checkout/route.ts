@@ -81,6 +81,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           ['Доставка', order.delivery?.summary],
           ['Оплата', order.payment?.type === 'card' ? 'картка' : order.payment?.type === 'bank' ? 'переказ' : 'при отриманні'],
           ['Сума', formatUAH(order.amount ?? 0)],
+          ...(order.contact?.giftNote ? [['Подарунок', 'так — див. листівку в замовленні'] as [string, string]] : []),
         ],
         buttons: [['Відкрити замовлення', `${siteUrl()}/admin/collections/orders/${order.id}`]],
       })

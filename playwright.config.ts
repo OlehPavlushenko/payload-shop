@@ -36,7 +36,7 @@ export default defineConfig({
     { name: 'desktop', testIgnore: /admin\.spec/, use: { ...chrome, viewport: { width: 1440, height: 900 } } },
     {
       name: 'phone',
-      testMatch: /(home|product|checkout|landing)\.spec/,
+      testMatch: /(home|product|checkout|landing|bundle)\.spec/,
       use: { ...chrome, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
     },
     {

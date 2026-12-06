@@ -168,7 +168,7 @@ export async function managerNewOrder(payload: Payload, order: Order) {
   const html = layout(
     s,
     `Нове замовлення №${order.orderNumber} · ${formatUAH(order.amount ?? 0)}`,
-    linesTable(order) + infoBlock(order) + (order.contact?.comment ? p(`💬 ${esc(order.contact.comment)}`) : '') + button(`${siteUrl()}/admin/collections/orders/${order.id}`, 'Відкрити в адмінці'),
+    linesTable(order) + infoBlock(order) + (order.contact?.comment ? p(`💬 ${esc(order.contact.comment)}`) : '') + (order.contact?.giftNote ? p(esc(order.contact.giftNote).replace(/\n/g, '<br>')) : '') + button(`${siteUrl()}/admin/collections/orders/${order.id}`, 'Відкрити в адмінці'),
   )
   await send(payload, to, `Нове замовлення №${order.orderNumber} — ${formatUAH(order.amount ?? 0)}`, html)
 }

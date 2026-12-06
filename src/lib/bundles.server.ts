@@ -1,6 +1,6 @@
 // The bundle builders for pricing (server): the «Набори-конструктори» global turned into BundleDef[] (lib/bundles) —
 // the allowed products resolved from the list and the category (published, without variants), the tiers cleaned.
-// Used by placeOrder and GET /next/bundles. Payload Local API.
+// Used by placeOrder and GET /next/bundles; bundleGift() = the «Зробити подарунком» offer for the builder pages. Payload Local API.
 import type { Payload } from 'payload'
 
 import { cleanTiers, type BundleDef } from './bundles'
@@ -39,4 +39,45 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
     out.push({ slug: b.slug!, title: b.title!, tiers, productIds: docs.map((d) => d.id), max: Math.max(2, Math.min(8, b.slots ?? 5)) })
   }
   return out
+}
+
+export type GiftWrap = { id: number; title: string; price: number; image: string | null; inStock: boolean; text: string }
+export type GiftOffer = { card: boolean; wraps: GiftWrap[] }
+
+/** «Зробити подарунком» for the builder pages: the free card and the packaging products (published, priced), or null when off. */
+export async function bundleGift(payload: Payload): Promise<GiftOffer | null> {
+  const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
+    gift?: { enabled?: boolean | null; card?: boolean | null; wraps?: (number | { id: number })[] | null } | null
+  }
+  if (!g.gift?.enabled) return null
+  const ids = (g.gift.wraps ?? []).map(idOf).filter((x): x is number => !!x)
+  const wraps: GiftWrap[] = []
+  if (ids.length) {
+    const { docs } = await payload.find({
+      collection: 'products',
+      where: { and: [{ id: { in: ids } }, { _status: { equals: 'published' } }, { enableVariants: { not_equals: true } }] } as never,
+      pagination: false,
+      depth: 1,
+      overrideAccess: true,
+      select: { title: true, priceInUAH: true, inventory: true, gallery: true, meta: { description: true } },
+    })
+    for (const id of ids) {
+      const d = docs.find((x) => x.id === id) as
+        | { id: number; title: string; priceInUAH?: number | null; inventory?: number | null; gallery?: { image?: unknown }[] | null; meta?: { description?: string | null } | null }
+        | undefined
+      if (!d || !d.priceInUAH) continue
+      const img = d.gallery?.[0]?.image
+      wraps.push({
+        id: d.id,
+        title: d.title,
+        price: d.priceInUAH,
+        image: img && typeof img === 'object' ? ((img as { url?: string | null }).url ?? null) : null,
+        inStock: (d.inventory ?? 0) > 0,
+        text: d.meta?.description ?? '',
+      })
+    }
+  }
+  const card = g.gift.card !== false
+  if (!card && !wraps.length) return null
+  return { card, wraps }
 }

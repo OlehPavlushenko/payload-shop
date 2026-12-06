@@ -1,0 +1,61 @@
+// Smoke 7 — «Збери свій набір» as a gift (desktop and phone): three products into the detox set, «Зробити
+// подарунком» → «Подарункова коробка» and a card text → «Додати набір у кошик»; the cart shows the set with
+// «Подарунок · Подарункова коробка» and the card, the box as its own line; checkout with cash on delivery → the
+// thank-you page lists the box and the order's gift note with the card text (contact.giftNote, made on the server).
+// Needs the demo packaging and the Bundles global's gift on (scripts/lib/demo-gift-wrap, `pnpm seed:demo`).
+import { expect, isPhone, STUB_BRANCH, test } from './fixtures'
+
+const CARD = 'З днем народження! Смоук'
+
+test('a bundle set as a gift → packaging and card in the order', async ({ page, stubDelivery }) => {
+  await stubDelivery()
+  await page.goto('/bundle/detox')
+  const main = page.getByRole('main')
+  const adds = main.getByRole('list').getByRole('button', { name: 'У набір', exact: true })
+  for (let i = 0; i < 3; i++) await adds.first().click()
+  await expect(main.getByRole('button', { name: 'У наборі', exact: true })).toHaveCount(3)
+
+  // The set panel: beside the products on desktops, a sheet from the phone bar
+  if (isPhone(page)) await page.getByRole('button', { name: 'Показати набір' }).click()
+  const panel = isPhone(page) ? page.getByRole('dialog', { name: 'Ваш набір' }) : page.getByRole('complementary', { name: 'Ваш набір' })
+  await panel.getByRole('button', { name: /Зробити подарунком/ }).click()
+
+  const gift = page.getByRole('dialog', { name: 'Зробити набір подарунком' })
+  await expect(gift).toBeVisible()
+  await gift.getByText('Подарункова коробка', { exact: true }).click()
+  await gift.getByRole('textbox', { name: /Текст листівки/ }).fill(CARD)
+  await gift.getByRole('button', { name: 'Готово' }).click()
+  await expect(gift).toBeHidden()
+  await expect(panel.getByRole('button', { name: /Це подарунок/ })).toContainText('Подарункова коробка + листівка')
+  await expect(panel.getByText('+79 ₴')).toBeVisible()
+
+  await panel.getByRole('button', { name: 'Додати набір у кошик' }).click()
+  const drawer = page.getByRole('dialog', { name: /^Кошик \(\d+\)/ })
+  await expect(drawer).toBeVisible()
+  const set = drawer.getByRole('group', { name: /Набір/ })
+  await expect(set.getByText('Подарунок')).toBeVisible()
+  await expect(set.getByText(`«${CARD}»`)).toBeVisible()
+  await expect(drawer.getByRole('link', { name: 'Подарункова коробка' })).toBeVisible()
+
+  await page.goto('/checkout')
+  const form = page.getByRole('main')
+  await form.getByRole('textbox', { name: /Ім’я та прізвище/ }).fill('Смоук Подарунок')
+  await form.getByRole('textbox', { name: /Телефон/ }).pressSequentially('671234568')
+  await form.getByRole('textbox', { name: /Email/ }).fill('smoke-gift@example.test')
+  const delivery = form.getByRole('group', { name: /Доставка/ })
+  await delivery.getByRole('button', { name: 'Київ', exact: true }).click()
+  const branch = delivery.getByRole('combobox', { name: /Відділення/ })
+  await expect(branch).toBeEnabled()
+  await branch.click()
+  await page.getByRole('option', { name: STUB_BRANCH.name }).click()
+  await form.getByRole('radio', { name: /Накладений платіж/ }).check()
+  const terms = form.getByRole('checkbox', { name: /публічної оферти/ })
+  if (!(await terms.isChecked())) await terms.check()
+  await form.getByRole('button', { name: 'Підтвердити замовлення' }).click()
+
+  await page.waitForURL(/\/checkout\/thank-you\?/)
+  const done = page.getByRole('main')
+  await expect(done.getByRole('link', { name: 'Подарункова коробка' }).first()).toBeVisible()
+  await expect(done.getByText(`листівка: «${CARD}»`)).toBeVisible()
+  await expect(done.getByText('пакування: Подарункова коробка')).toBeVisible()
+})

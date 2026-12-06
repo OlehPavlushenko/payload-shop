@@ -1,12 +1,13 @@
 // Scenario tests of the discounts engine (docs/DISCOUNTS.md §4 and §7.3): the worked examples П1–П11 with exact
 // kopecks per line, the combinations and best-for-buyer rules, BXGY / gift / thresholds, the stored per-line split
 // read by refunds and receipts, and randomised carts (the lines always add up, nothing goes below 0).
-// Run: `pnpm test:discounts` (node:test + tsx). Uses src/lib/discounts/engine and src/lib/discounts/orderLines.
+// Also the set claims' gift cleaning (lib/bundles cleanClaims). Run: `pnpm test:discounts` (node:test + tsx). Uses src/lib/discounts/engine and src/lib/discounts/orderLines.
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import { allocate, priceCart, type EngineDiscount, type EngineLine, type Scope } from '../../src/lib/discounts/engine'
 import { lineValues, receiptOffs } from '../../src/lib/discounts/orderLines'
+import { CARD_MAX, cleanCard, cleanClaims } from '../../src/lib/bundles'
 
 // ── Catalogue of the examples (prices in kopecks) ──
 const CAT = { krasa: 10, health: 20, detox: 21, home: 30, biox: 90, paste: 40 }
@@ -274,5 +275,22 @@ describe('Random carts', () => {
       assert.equal(sum(real.map((l) => l.total)), gross - r.discountTotal)
       assert.equal(sum(r.applied.map((a) => a.amount)), r.discountTotal)
     }
+  })
+})
+
+// ── «Зробити подарунком»: what the server keeps of a set's gift from the request body ──
+describe('bundle claims from the browser (lib/bundles cleanClaims)', () => {
+  it('keeps the packaging id and a cleaned card text, drops the rest', () => {
+    const [c] = cleanClaims([{ slug: 'detox', products: [1, '2', 'x'], gift: { wrap: '66', card: '  Привіт\u0000!\n\n\nЛюблю  ', price: 0 }, extra: 1 }])
+    assert.deepEqual(c, { slug: 'detox', products: [1, 2], gift: { wrap: 66, card: 'Привіт!\nЛюблю' } })
+  })
+  it('a gift without packaging or text stays a gift; bad packaging ids are dropped', () => {
+    assert.deepEqual(cleanClaims([{ slug: 's', products: [], gift: { wrap: -3, card: 5 } }])[0].gift, {})
+    assert.equal(cleanClaims([{ slug: 's', products: [] }])[0].gift, undefined)
+  })
+  it('cuts the card at CARD_MAX and to five lines, and at most 10 claims', () => {
+    assert.equal(cleanCard('я'.repeat(500)).length, CARD_MAX)
+    assert.equal(cleanCard('1\n2\n3\n4\n5\n6\n7').split('\n').length, 5)
+    assert.equal(cleanClaims(Array.from({ length: 15 }, () => ({ slug: 's', products: [] }))).length, 10)
   })
 })

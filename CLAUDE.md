@@ -209,6 +209,9 @@ Read this first; it is the hand-off.
 - Data retention (2026-12-04): lib/retention.server, run nightly by the Payload job pruneOldData (payload.config
   jobs, autoRun in the Next process; JOBS_OFF=1 off — the smoke server sets it) and by `pnpm prune`. New
   collections that grow with traffic get a rule there. Admin lists use components/admin/Pager.
+- Set as a gift (2026-12-06): Bundles global group gift (enabled, card, wraps = packaging products, hasMany → bundles_rels);
+  lib/bundles.server bundleGift; components/bundles/GiftDialog; claim.gift { wrap, card } (lib/bundles cleanClaims /
+  cleanCard — the server keeps nothing else); the packaging is an ordinary cart line; placeOrder writes contact.giftNote.
 - Smoke tests (2026-12-04): `pnpm test:smoke` (Playwright, tests/smoke, system Chrome; ~2.5 min) before every update —
   home, catalogue + filter, search, product, cart drawer, checkout with cash on delivery (desktop 1440 + phone 390),
   admin confirms the order, 404/sitemap/robots/blog. tests/smoke/server.mjs copies payload-shop.db to data/smoke

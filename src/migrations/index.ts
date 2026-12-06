@@ -41,6 +41,7 @@ import * as migration_20261206_104403_product_shopping_title from './20261206_10
 import * as migration_20261206_133106_change_log from './20261206_133106_change_log';
 import * as migration_20261206_153322_feature_parts from './20261206_153322_feature_parts';
 import * as migration_20261206_160945_site_theme from './20261206_160945_site_theme';
+import * as migration_20261206_180446_bundle_gift from './20261206_180446_bundle_gift';
 
 export const migrations = [
   {
@@ -256,6 +257,11 @@ export const migrations = [
   {
     up: migration_20261206_160945_site_theme.up,
     down: migration_20261206_160945_site_theme.down,
-    name: '20261206_160945_site_theme'
+    name: '20261206_160945_site_theme',
+  },
+  {
+    up: migration_20261206_180446_bundle_gift.up,
+    down: migration_20261206_180446_bundle_gift.down,
+    name: '20261206_180446_bundle_gift'
   },
 ];

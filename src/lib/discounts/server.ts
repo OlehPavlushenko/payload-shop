@@ -10,7 +10,7 @@
 import type { Payload, Where } from 'payload'
 
 import { bundleDefs } from '@/lib/bundles.server'
-import type { BundleClaim } from '@/lib/bundles'
+import { cleanClaims, type BundleClaim } from '@/lib/bundles'
 import { normalizeCode } from '@/lib/discount'
 import { tiersFor } from '@/lib/quantityBreaks'
 import { freeShippingKop } from '@/lib/shipping'
@@ -215,6 +215,8 @@ export type CartPricing = {
   uniqueCode: number | null
   /** The «Збери свій набір» note for the order («Детокс-набір: 4 шт. −15%»). */
   bundleTitle: string
+  /** The claims as the engine saw them (its sets point into this list by index), gifts included. */
+  claims: BundleClaim[]
   freeShippingFrom: number
 }
 
@@ -323,10 +325,7 @@ export async function priceCartOnServer(
       combines: { product: true, order: true, shipping: true },
       priority: 0,
     })
-  const claims: BundleClaim[] = (Array.isArray(input.bundles) ? input.bundles : [])
-    .filter((c): c is BundleClaim => !!c && typeof (c as BundleClaim).slug === 'string' && Array.isArray((c as BundleClaim).products))
-    .map((c) => ({ slug: c.slug.slice(0, 40), products: c.products.map(Number).filter(Number.isInteger).slice(0, 8) }))
-    .slice(0, 10)
+  const claims: BundleClaim[] = cleanClaims(input.bundles)
   let bundleTitle = ''
   if (claims.length) {
     const defs = await bundleDefs(payload)
@@ -365,6 +364,7 @@ export async function priceCartOnServer(
     used,
     uniqueCode: codeApplied ? uniqueCode : null,
     bundleTitle,
+    claims,
     freeShippingFrom: Number.isFinite(freeShippingFrom) ? freeShippingFrom : 0,
   }
 }

@@ -116,6 +116,7 @@ $radius: 14px;
   a { font-size: 20px; font-weight: 700; color: var(--theme-text); text-decoration: none; letter-spacing: 0.01em; &:hover { color: var(--shop-green-ink, var(--theme-success-600)); } }
 }
 .op-quote { margin: 0; padding: 10px 12px; border-left: 3px solid var(--shop-green, var(--theme-success-500)); border-radius: 0 10px 10px 0; background: var(--theme-elevation-50); font-size: 14px; }
+.op-quote--gift { white-space: pre-line; border-left-color: var(--theme-warning-500); }
 .op-others {
   padding-top: 10px; border-top: 1px solid var(--theme-elevation-100);
   ul { list-style: none; padding: 0; display: grid; gap: 4px; margin-top: 6px; }

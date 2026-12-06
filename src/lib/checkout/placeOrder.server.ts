@@ -7,7 +7,8 @@
 // (lib/giftCards.server: what is left on it, up to the sum) — «amount» is what is left to pay (0 → paid); free
 // delivery comes from the engine (the shop's threshold or a free-shipping discount, after discounts; a courier is
 // always paid); creates the order with the next number (from 1001) and where the buyer came from (lib/attribution),
-// takes the quantities (and the gift) off stock and counts each discount's use.
+// takes the quantities (and the gift) off stock and counts each discount's use. A set made a gift (claim.gift) puts
+// its packaging and card text in contact.giftNote (the packaging itself is an ordinary line).
 // Orders are placed ONE AT A TIME (lib/stock.server's process-wide queue: the shop is a single Node process), so the stock check,
 // bonuses, a certificate's balance and discount limits can't be spent twice by two buyers at the same moment;
 // stock and uses are taken off what is in the database at that moment (not an earlier copy).
@@ -257,6 +258,16 @@ async function placeOrderNow(
     gift = { id: g.card.id, code: g.card.code, use: Math.min(g.card.balance ?? 0, afterBonus) }
   }
   const total = afterBonus - (gift?.use ?? 0)
+  // «Зробити подарунком» sets: the set, its packaging (a line of this order) and the card, for the manager
+  const giftNote = r.sets
+    .map((set) => {
+      const g = priced.claims[set.claim]?.gift
+      if (!g) return ''
+      const wrapLine = g.wrap ? lines.find((l) => l.product === g.wrap && !l.gift) : undefined
+      return [`🎁 ${set.title}`, wrapLine ? `пакування: ${wrapLine.title}` : 'без пакування', g.card ? `листівка: «${g.card}»` : 'без листівки'].join('\n')
+    })
+    .filter(Boolean)
+    .join('\n\n')
   const free = form.method !== 'courier' && r.freeShipping
 
   // ── The order (a unique number: on a clash with a parallel order, the next one) ──
@@ -272,7 +283,7 @@ async function placeOrderNow(
     currency: 'UAH',
     // Nothing left to pay (bonuses / a certificate covered it): paid already
     paymentStatus: total === 0 ? 'paid' : form.payment === 'cod' ? 'cod' : 'pending',
-    contact: { fullName: form.fullName, phone: form.phone, dontCall: form.dontCall, comment: form.comment },
+    contact: { fullName: form.fullName, phone: form.phone, dontCall: form.dontCall, comment: form.comment, giftNote },
     delivery: {
       carrier: form.carrier,
       method: form.method,

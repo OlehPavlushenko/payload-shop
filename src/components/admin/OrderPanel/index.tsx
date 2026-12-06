@@ -256,6 +256,7 @@ export const OrderPanel: React.FC = () => {
               {order.contact?.dontCall && <span className="op-badge op-badge--warn">Просить не телефонувати</span>}
             </div>
             {order.contact?.comment && <blockquote className="op-quote">{order.contact.comment}</blockquote>}
+            {order.contact?.giftNote && <blockquote className="op-quote op-quote--gift">{order.contact.giftNote}</blockquote>}
             {others.length > 0 && (
               <div className="op-others">
                 <p className="op-muted">Інші замовлення цього телефону</p>

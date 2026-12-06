@@ -12,10 +12,13 @@
 // «Зберегти зміни» changes that set — new products go into the cart, removed ones leave it (one unit each). Without
 // it, a set of this builder already in the cart is offered for editing. The picks survive leaving the page (session
 // storage) until the set is added. Nothing moves when states change: lines and buttons have reserved room.
+// «Зробити подарунком» (when the «Набори-конструктори» global offers it): a row in the panel opens GiftDialog —
+// packaging (a product of the shop, added to the cart as its own line, its price in «Разом») and the card text; both
+// go into the claim (claim.gift), so the cart shows them and the order carries them to the manager.
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { Check, ChevronUp, Gift, Plus, X } from 'lucide-react'
+import { Check, ChevronRight, ChevronUp, Gift, Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import React, { useMemo, useState } from 'react'
 
@@ -24,7 +27,10 @@ import { useAddMany } from '@/components/Cart/useAddMany'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { track } from '@/lib/analytics'
-import { addClaim, bundleDiscount, bundlePercent, nextTier, readClaims, updateClaim, type BundleDef, type BundleTier } from '@/lib/bundles'
+import { addClaim, bundleDiscount, bundlePercent, nextTier, readClaims, updateClaim, type BundleClaim, type BundleDef, type BundleGift, type BundleTier } from '@/lib/bundles'
+import type { GiftOffer } from '@/lib/bundles.server'
+
+import { GiftDialog } from './GiftDialog'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 import { useMounted } from '@/utilities/useBrowser'
@@ -44,10 +50,27 @@ export type BundleProduct = {
 export type BundleTab = { id: number; title: string; count: number }
 
 const DRAFT = (slug: string) => `bh-bundle-draft-${slug}`
+const GIFT_DRAFT = (slug: string) => `bh-bundle-gift-${slug}`
+const sameGift = (a: BundleGift | null, b: BundleGift | null) => (a?.wrap ?? null) === (b?.wrap ?? null) && (a?.card ?? '') === (b?.card ?? '') && !!a === !!b
 const items = (n: number) => (n === 1 ? 'товар' : n >= 2 && n <= 4 ? 'товари' : 'товарів')
 
-export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleDef; products: BundleProduct[]; edit?: number | null; tabs?: BundleTab[] }) {
+export function BundleBuilder({
+  def,
+  products,
+  edit,
+  tabs = [],
+  gift: offer = null,
+}: {
+  def: BundleDef
+  products: BundleProduct[]
+  edit?: number | null
+  tabs?: BundleTab[]
+  gift?: GiftOffer | null
+}) {
   const [picked, setPicked] = useState<number[]>([])
+  // The set as a gift (null: not a gift); the dialog that sets it
+  const [gift, setGift] = useState<BundleGift | null>(null)
+  const [giftOpen, setGiftOpen] = useState(false)
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle')
   const [added, setAdded] = useState(0)
   const [tab, setTab] = useState<number | null>(null)
@@ -57,7 +80,7 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
   const { cart, decrementItem } = useCart()
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
   // The set being edited (its index in the stored claims and its products then), or a set of this builder in the cart
-  const [editing, setEditing] = useState<{ index: number; products: number[] } | null>(null)
+  const [editing, setEditing] = useState<{ index: number; products: number[]; gift: BundleGift | null } | null>(null)
   const [existing, setExisting] = useState<number | null>(null)
   // Once in the browser (claims and the draft live in browser storage), and again if the builder changes: read them
   // (adjusted while rendering, not in an effect)
@@ -70,20 +93,25 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
     const claim = Number.isInteger(index) ? claims[index] : undefined
     if (claim && claim.slug === def.slug) {
       const own = claim.products.filter((id) => byId.has(id)).slice(0, def.max)
-      setEditing({ index, products: own })
+      setEditing({ index, products: own, gift: claim.gift ?? null })
       setPicked(own)
+      setGift(offer ? (claim.gift ?? null) : null)
     } else {
       const k = claims.findIndex((c) => c.slug === def.slug)
       setExisting(k >= 0 ? k : null)
       try {
         const draft = JSON.parse(sessionStorage.getItem(DRAFT(def.slug)) ?? '[]') as unknown
         if (Array.isArray(draft)) setPicked(draft.filter((id): id is number => typeof id === 'number' && !!byId.get(id)?.inStock).slice(0, def.max))
+        const g = offer ? (JSON.parse(sessionStorage.getItem(GIFT_DRAFT(def.slug)) ?? 'null') as BundleGift | null) : null
+        if (g && typeof g === 'object') setGift({ wrap: offer?.wraps.some((w) => w.id === g.wrap && w.inStock) ? g.wrap : null, card: typeof g.card === 'string' ? g.card : '' })
       } catch {
         // no draft
       }
     }
   }
-  const unchanged = !!editing && editing.products.length === picked.length && editing.products.every((id) => picked.includes(id))
+  const unchanged =
+    !!editing && editing.products.length === picked.length && editing.products.every((id) => picked.includes(id)) && sameGift(editing.gift, gift)
+  const wrap = gift?.wrap ? (offer?.wraps.find((w) => w.id === gift.wrap) ?? null) : null
 
   const chosen = picked.map((id) => byId.get(id)!).filter(Boolean)
   const count = chosen.length
@@ -91,7 +119,7 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
   const next = nextTier(def.tiers, count)
   const sum = chosen.reduce((s, p) => s + p.price, 0)
   const discount = bundleDiscount(sum, percent)
-  const total = sum - discount
+  const total = sum - discount + (wrap?.price ?? 0)
   const first = def.tiers[0]
   const top = def.tiers[def.tiers.length - 1]
   const full = count >= def.max
@@ -112,11 +140,23 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
       return list
     })
   }
+  const saveGift = (g: BundleGift | null) => {
+    setGift(g)
+    setState('idle')
+    if (editing) return
+    try {
+      sessionStorage.setItem(GIFT_DRAFT(def.slug), JSON.stringify(g))
+    } catch {
+      // storage off
+    }
+  }
   const startOver = () => {
     setPicked([])
     savePicks([])
+    saveGift(null)
     setState('idle')
   }
+  const claimOf = (): BundleClaim => ({ slug: def.slug, products: picked, ...(gift ? { gift: { ...(wrap ? { wrap: wrap.id } : {}), ...(gift.card ? { card: gift.card } : {}) } } : {}) })
 
   const add = async () => {
     setState('busy')
@@ -125,6 +165,11 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
         const gone = editing.products.filter((id) => !picked.includes(id))
         const fresh = picked.filter((id) => !editing.products.includes(id))
         // A removed product leaves the cart one unit (its cheapest line, as the set counted it)
+        // The packaging changed: the old one leaves the cart, the new one joins it
+        const oldWrap = editing.gift?.wrap ?? null
+        const newWrap = wrap?.id ?? null
+        if (oldWrap && oldWrap !== newWrap) gone.push(oldWrap)
+        if (newWrap && oldWrap !== newWrap) fresh.push(newWrap)
         for (const id of gone) {
           const line = (cart?.items ?? [])
             .filter((it) => (typeof it.product === 'object' ? it.product?.id : it.product) === id)
@@ -135,18 +180,19 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
           fresh.map((product) => ({ product })),
           (n) => setAdded(n),
         )
-        updateClaim(editing.index, { slug: def.slug, products: picked })
+        const claim = claimOf()
+        updateClaim(editing.index, claim)
         for (const id of fresh) track('cart', id)
-        setEditing({ index: editing.index, products: picked })
+        setEditing({ index: editing.index, products: picked, gift: claim.gift ?? null })
         setState('done')
         openCartDrawer()
         return
       }
       await addMany(
-        picked.map((product) => ({ product })),
+        [...picked, ...(wrap ? [wrap.id] : [])].map((product) => ({ product })),
         (n) => setAdded(n),
       )
-      addClaim({ slug: def.slug, products: picked })
+      addClaim(claimOf())
       setExisting(readClaims().length - 1)
       for (const id of picked) track('cart', id)
       savePicks([])
@@ -175,7 +221,7 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
             ? 'Без змін'
             : 'Зберегти зміни'
     : state === 'busy'
-      ? `Додаємо ${added + 1} з ${count}…`
+      ? `Додаємо ${Math.min(added + 1, count + (wrap ? 1 : 0))} з ${count + (wrap ? 1 : 0)}…`
       : count < first.count
         ? `Оберіть ще ${first.count - count}`
         : 'Додати набір у кошик'
@@ -195,6 +241,7 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
       done={done}
       editing={!!editing}
       existing={existing}
+      gift={offer ? { on: !!gift, wrap, card: gift?.card ?? '', hasWraps: offer.wraps.length > 0, open: () => setGiftOpen(true) } : null}
       hint={hint}
       onAdd={add}
       onRemove={toggle}
@@ -266,7 +313,7 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
         </p>
         <div className="flex items-center gap-3">
           <button aria-label="Показати набір" className="flex min-w-0 flex-1 items-center gap-2.5 text-left" onClick={() => setSheet(true)} type="button">
-            <span className="flex shrink-0 -space-x-2">
+            <span className="flex shrink-0 -space-x-2 max-[379px]:-space-x-3.5">
               {Array.from({ length: def.max }, (_, i) => {
                 const p = chosen[i]
                 return p?.image ? (
@@ -281,10 +328,11 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
               <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                 {count} з {def.max}
                 {percent > 0 && <b className="ml-1 text-sale">−{percent}%</b>}
+                {gift && <Gift aria-label="Подарунок" className="ml-1.5 inline size-3.5 align-[-2px] text-primary" />}
               </span>
-              <b className="text-base text-heading tabular-nums">{formatUAH(total)}</b>
+              <b className="text-base whitespace-nowrap text-heading tabular-nums">{formatUAH(total)}</b>
             </span>
-            <ChevronUp aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <ChevronUp aria-hidden className="size-4 shrink-0 text-muted-foreground max-[379px]:hidden" />
           </button>
           {done ? (
             <button className="h-11 w-28 shrink-0 rounded-[var(--radius)] border border-primary text-sm font-semibold text-primary" onClick={openCartDrawer} type="button">
@@ -304,7 +352,7 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
         </div>
       </div>
       {/* Room for the phone bar so it never covers the last products */}
-      <div aria-hidden className="h-28 lg:hidden" />
+      <div aria-hidden className="h-44 lg:hidden" />
 
       <Sheet onOpenChange={setSheet} open={sheet}>
         <SheetContent className="max-h-[88dvh] overflow-y-auto rounded-t-[calc(var(--radius)*1.6)] px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]" side="bottom">
@@ -313,6 +361,19 @@ export function BundleBuilder({ def, products, edit, tabs = [] }: { def: BundleD
           <div className="mx-auto w-full max-w-xl">{summary}</div>
         </SheetContent>
       </Sheet>
+
+      {offer && (
+        <GiftDialog
+          gift={gift}
+          offer={offer}
+          onOpenChange={setGiftOpen}
+          onSave={(g) => {
+            saveGift(g)
+            setGiftOpen(false)
+          }}
+          open={giftOpen}
+        />
+      )}
 
       <Dialog onOpenChange={(o) => !o && setLook(null)} open={!!look}>
         <DialogContent className="max-w-[min(720px,calc(100%-2rem))] gap-0 overflow-hidden p-0 sm:grid sm:grid-cols-2">
@@ -386,13 +447,15 @@ function SetSummary(props: {
   done: boolean
   editing: boolean
   existing: number | null
+  /** «Зробити подарунком» (null: the shop doesn't offer it). */
+  gift: { on: boolean; wrap: { title: string; price: number } | null; card: string; hasWraps: boolean; open: () => void } | null
   onAdd: () => void
   onRemove: (id: number) => void
   onStartOver: () => void
 }) {
   const { def, chosen, count, percent, sum, discount, total, hint, cta, ctaOff, state, done, editing, existing } = props
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {/* Room on the right in the phone sheet for its close button */}
       <div className="flex items-baseline justify-between gap-3 max-lg:pr-8">
         <h2 className="text-lg font-bold text-heading">{editing ? 'Змінюєте набір' : 'Ваш набір'}</h2>
@@ -425,10 +488,29 @@ function SetSummary(props: {
         })}
       </ul>
       <TierLadder count={count} tiers={def.tiers} />
-      <p aria-live="polite" className="min-h-10 text-sm font-medium text-heading">
-        {hint}
-        <span className="block text-xs font-normal text-muted-foreground">Знижка на весь набір; рахуються різні товари.</span>
-      </p>
+      {/* The hint and one small line under it: the rule, or «у кошику — зібрати ще один / змінити» (same room) */}
+      <div className="min-h-10 text-sm font-medium text-heading">
+        <p aria-live="polite">{hint}</p>
+        <p className="h-4 truncate text-xs leading-4 font-normal text-muted-foreground">
+          {done ? (
+            <>
+              Набір у кошику ✓ ·{' '}
+              <button className="font-medium text-primary hover:underline" onClick={props.onStartOver} type="button">
+                Зібрати ще один
+              </button>
+            </>
+          ) : !editing && existing !== null ? (
+            <>
+              Такий набір уже в кошику ·{' '}
+              <Link className="font-medium text-primary hover:underline" href={`/bundle/${def.slug}?edit=${existing}`}>
+                змінити його
+              </Link>
+            </>
+          ) : (
+            'Знижка на весь набір; рахуються різні товари.'
+          )}
+        </p>
+      </div>
       <dl className="grid gap-1 border-t pt-3 text-sm tabular-nums">
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Товари</dt>
@@ -438,29 +520,18 @@ function SetSummary(props: {
           <dt className="text-muted-foreground">Знижка набору{percent ? ` −${percent}%` : ''}</dt>
           <dd className={discount ? 'font-semibold text-sale' : 'text-muted-foreground'}>{discount ? `−${formatUAH(discount)}` : '—'}</dd>
         </div>
+        {/* Always there when packaging is offered, so choosing it moves nothing */}
+        {props.gift?.hasWraps && (
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Пакування</dt>
+            <dd className={props.gift.wrap ? 'text-heading' : 'text-muted-foreground'}>{props.gift.wrap ? `+${formatUAH(props.gift.wrap.price)}` : '—'}</dd>
+          </div>
+        )}
         <div className="mt-1 flex items-baseline justify-between">
           <dt className="font-semibold text-heading">Разом</dt>
           <dd className="text-xl font-bold text-heading">{formatUAH(total)}</dd>
         </div>
       </dl>
-      {/* One line reserved: «вже в кошику — змінити» (no jump when it appears) */}
-      <p className="-my-1 h-5 truncate text-xs text-muted-foreground">
-        {done ? (
-          <>
-            Набір у кошику ✓ ·{' '}
-            <button className="font-medium text-primary hover:underline" onClick={props.onStartOver} type="button">
-              Зібрати ще один
-            </button>
-          </>
-        ) : !editing && existing !== null ? (
-          <>
-            Такий набір уже в кошику ·{' '}
-            <Link className="font-medium text-primary hover:underline" href={`/bundle/${def.slug}?edit=${existing}`}>
-              змінити його
-            </Link>
-          </>
-        ) : null}
-      </p>
       {/* One h-12 button in every state, so the panel keeps its height */}
       {done ? (
         <button className="flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-primary font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground" onClick={openCartDrawer} type="button">
@@ -476,11 +547,41 @@ function SetSummary(props: {
           {state === 'done' && editing ? 'Зміни збережено ✓' : cta}
         </button>
       )}
-      <p className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Gift aria-hidden className="size-4 shrink-0" />
-        Знижка вже в ціні кошика й замовлення.
-      </p>
+      {props.gift ? (
+        <GiftRow {...props.gift} />
+      ) : (
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Gift aria-hidden className="size-4 shrink-0" />
+          Знижка вже в ціні кошика й замовлення.
+        </p>
+      )}
     </div>
+  )
+}
+
+/** The gift row under the button: one height whether the set is a gift or not. */
+function GiftRow({ on, wrap, card, hasWraps, open }: NonNullable<Parameters<typeof SetSummary>[0]['gift']>) {
+  const what = on ? [wrap?.title, card ? 'листівка' : ''].filter(Boolean).join(' + ') || 'без пакування й листівки' : hasWraps ? 'пакування й листівка' : 'листівка з побажанням'
+  return (
+    <button
+      className={cn(
+        'flex h-12 w-full min-w-0 items-center gap-3 rounded-[var(--radius)] border px-3 text-left transition-colors',
+        on ? 'border-primary/50 bg-primary/5 hover:bg-primary/10' : 'border-dashed border-muted-foreground/40 hover:border-primary hover:bg-primary/5',
+      )}
+      onClick={open}
+      type="button"
+    >
+      <Gift aria-hidden className="size-5 shrink-0 text-primary" />
+      <span className="flex min-w-0 flex-1 flex-col leading-tight">
+        <span className="text-sm font-semibold text-heading">{on ? 'Це подарунок' : 'Зробити подарунком'}</span>
+        <span className="truncate text-xs text-muted-foreground">{what}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-primary">
+        {/* The word only in the phone sheet: the desktop panel needs the room for what was chosen */}
+        <span className="lg:sr-only">{on ? 'Змінити' : 'Обрати'}</span>
+        <ChevronRight aria-hidden className="size-3.5" />
+      </span>
+    </button>
   )
 }
 
