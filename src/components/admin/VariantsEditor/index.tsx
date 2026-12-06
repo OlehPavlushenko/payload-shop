@@ -2,7 +2,8 @@
 // as chips (Об’єм: 250 мл · 500 мл; Колір: Білий · Чорний), and a table of every combination — on sale or not,
 // price, old (crossed-out) price, stock and SKU — with «Ціна для всіх» / «Залишок для всіх» to fill the column.
 // «Зберегти варіанти» stores it all at once through /api/products/:id/variant-matrix (collections/Products/
-// variantsEndpoint: the plugin's variant types, options and variants behind) and reloads the form. A new product
+// variantsEndpoint: the plugin's variant types, options and variants behind) and reloads the form. The stock column
+// counts as a change to what was loaded (an order placed meanwhile isn't undone). A new product
 // must be saved first. Uses @payloadcms/ui (useDocumentInfo, toast) and the OrderPanel styles.
 'use client'
 
@@ -35,6 +36,8 @@ export const VariantsEditor: React.FC = () => {
   const [saving, setSaving] = useState(false)
   const [drafts, setDrafts] = useState<Record<number, string>>({})
   const [fill, setFill] = useState({ price: '', inventory: '' })
+  // The stock each row showed when loaded: sent back, so the server applies the typed number as a change to it
+  const [bases, setBases] = useState<Record<string, number>>({})
 
   useEffect(() => {
     if (!id) return
@@ -48,6 +51,7 @@ export const VariantsEditor: React.FC = () => {
           c[keyOf(v.values)] = { price: toUah(v.price), compareAt: toUah(v.compareAt), inventory: String(v.inventory ?? 0), sku: v.sku ?? '', active: v.active }
         }
         setCells(c)
+        setBases(Object.fromEntries((d.variants ?? []).map((v) => [keyOf(v.values), v.inventory ?? 0])))
         setHadVariants((d.variants ?? []).length > 0)
         setLoaded(true)
       })
@@ -74,7 +78,7 @@ export const VariantsEditor: React.FC = () => {
         options,
         rows: rows.map((values) => {
           const c = cell(values)
-          return { values, price: toKop(c.price), compareAt: c.compareAt ? toKop(c.compareAt) : null, inventory: Number(c.inventory) || 0, sku: c.sku, active: c.active }
+          return { values, price: toKop(c.price), compareAt: c.compareAt ? toKop(c.compareAt) : null, inventory: Number(c.inventory) || 0, inventoryBase: bases[keyOf(values)] ?? null, sku: c.sku, active: c.active }
         }),
       }
       const r = await fetch(`/api/products/${id}/variant-matrix`, {

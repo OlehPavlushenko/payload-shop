@@ -216,7 +216,9 @@ Read this first; it is the hand-off.
 - Categories admin (2026-12-05): «Категорії й бренди» = /admin/catalog (components/admin/CategoryTree: tree, drag order,
   brands, collections), endpoints POST /api/categories/tree/order and /tree/sync-menu (lib/categories/tree.server).
   sortOrder drives chips, /categories and the tree; the header menu is still the Header global (synced by the button).
-  Stock: lib/stock.server (oneAtATime queue for checkout / cancel / refund, takeStock / returnStock, low-stock alert).
+  Stock: lib/stock.server (oneAtATime queue for checkout / cancel / refund / supplier sync, takeStock / returnStock,
+  low-stock alert). A stock typed in the admin is a change to what the form loaded (lib/stock mergeStock; products'
+  virtual hidden field inventoryBase, the variants table sends inventoryBase per row), so a sale isn't undone by «Зберегти».
 - Admin review (2026-12-05): «Довідка» /admin/help = components/admin/Help rendering docs/ADMIN-GUIDE.md (lib/admin/guide;
   keep the guide in step when the admin changes). Shared: lib/api.server (fail, jsonBody, routeId for endpoints),
   lib/admin/format (uahWhole / uahExact, kyivTime, cityShort, firstParam), components/admin/ui/AdminPage (template +

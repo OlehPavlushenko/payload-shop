@@ -11,6 +11,7 @@ import type { Endpoint, Payload } from 'payload'
 
 import { can } from '@/access/roles'
 import { fail, routeId } from '@/lib/api.server'
+import { mergeStock } from '@/lib/stock'
 
 const slug = (s: string) =>
   s
@@ -28,7 +29,8 @@ const exists = (payload: Payload, id: number) =>
   payload.count({ collection: 'products', where: { id: { equals: id } }, overrideAccess: true }).then((r) => r.totalDocs > 0)
 
 type Option = { name: string; values: string[] }
-type Row = { values: string[]; price: number; compareAt?: number | null; inventory: number; sku?: string; active: boolean }
+// inventoryBase: the stock the editor showed for that row (the typed stock counts as a change to it: lib/stock mergeStock)
+type Row = { values: string[]; price: number; compareAt?: number | null; inventory: number; inventoryBase?: number | null; sku?: string; active: boolean }
 
 async function read(payload: Payload, productId: number) {
   const product = await payload.findByID({ collection: 'products', id: productId, depth: 0, overrideAccess: true, draft: true })
@@ -127,12 +129,14 @@ const saveMatrix: Endpoint = {
           priceInUAHEnabled: true,
           priceInUAH: Math.max(0, Math.round(Number(r.price) || 0)),
           compareAtPriceInUAH: Number(r.compareAt) > 0 ? Math.round(Number(r.compareAt)) : null,
-          inventory: Math.max(0, Math.round(Number(r.inventory) || 0)),
+          inventory: 0,
           sku: String(r.sku ?? '').slice(0, 64),
           _status: r.active ? ('published' as const) : ('draft' as const),
         }
         const was = byKey.get(key(r.values))
         if (!was && !r.active) continue
+        // An order placed while the table was open is not undone by saving it
+        data.inventory = mergeStock(was?.inventory ?? 0, Number(r.inventory) || 0, was ? r.inventoryBase : null)
         const saved = was
           ? await p.update({ collection: 'variants', id: was.id, data, overrideAccess: true })
           : await p.create({ collection: 'variants', data, overrideAccess: true })

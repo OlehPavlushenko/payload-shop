@@ -37,6 +37,7 @@ import { DefaultDocumentIDType, Where } from 'payload'
 import { productWatchHook } from '@/lib/productWatch.server'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 import { shopSlugify } from '@/lib/slug'
+import { mergeStock } from '@/lib/stock'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
 function tidy(fields: Field[]): Field[] {
@@ -101,6 +102,29 @@ function priceRow(fields: Field[], extra: { compareAt: Field; sku: Field }): Fie
   return [...rest, ...(pulled.priceInUAHEnabled ? [pulled.priceInUAHEnabled] : []), { type: 'row', fields: row }]
 }
 
+/**
+ * «Залишок» saved from the form counts as a change to what the form showed (lib/stock mergeStock): an order placed
+ * while the product was open is not undone by «Зберегти». inventoryBase is a virtual hidden field — the stock as the
+ * form loaded it (filled on read for signed-in staff, never stored).
+ */
+const inventoryBaseField: Field = {
+  name: 'inventoryBase',
+  type: 'number',
+  virtual: true,
+  admin: { hidden: true, disableBulkEdit: true, disableListColumn: true, disableListFilter: true },
+  hooks: {
+    afterRead: [({ req, siblingData }) => (req.user ? ((siblingData?.inventory as number | null | undefined) ?? 0) : undefined)],
+  },
+}
+
+const keepSoldStock: CollectionBeforeChangeHook = ({ data, operation, originalDoc }) => {
+  const base = data.inventoryBase
+  delete data.inventoryBase
+  if (operation !== 'update' || typeof data.inventory !== 'number' || !originalDoc) return data
+  data.inventory = mergeStock(originalDoc.inventory ?? 0, data.inventory, base)
+  return data
+}
+
 type SpecRow = { name: string; value?: string | null; unit?: string | null; group?: string | null }
 
 /** A new product (or one whose categories change while it has no specs) gets the names from its categories' «Типові характеристики». */
@@ -138,7 +162,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
   hooks: {
     ...defaultCollection.hooks,
     beforeValidate: [...(defaultCollection.hooks?.beforeValidate ?? []), readyToPublish],
-    beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs],
+    beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs, keepSoldStock],
     // «Повідомити в Telegram»: back in stock / cheaper (lib/productWatch.server)
     afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never],
   },
@@ -292,6 +316,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               ],
             },
             ...priceRow(tidy(defaultCollection.fields), { compareAt: compareAtPriceField(), sku: skuField }),
+            inventoryBaseField,
             {
               name: 'variantsEditor',
               type: 'ui',

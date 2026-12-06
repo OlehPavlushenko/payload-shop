@@ -9,6 +9,8 @@ import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
 import type { Payload } from 'payload'
 
+import { oneAtATime } from '@/lib/stock.server'
+
 import { parseSupplierFile, type Columns, type Format, type SupplierRow } from './parse.server'
 
 export type SupplierDoc = {
@@ -247,13 +249,16 @@ export async function applyPlan(payload: Payload, plan: Plan, includeSuspicious:
     if (c.newPrice != null && c.kind === 'variant') (data as Record<string, unknown>).priceInUAHEnabled = true
     if (c.newStock != null) data.inventory = c.newStock
     try {
-      await payload.update({
-        collection: c.kind === 'product' ? 'products' : 'variants',
-        id: c.id,
-        data: data as never,
-        overrideAccess: true,
-        context: { supplierSync: true, disableRevalidate: true },
-      })
+      // In the stock queue (lib/stock.server), one row at a time: a checkout taking stock never interleaves with it
+      await oneAtATime(() =>
+        payload.update({
+          collection: c.kind === 'product' ? 'products' : 'variants',
+          id: c.id,
+          data: data as never,
+          overrideAccess: true,
+          context: { supplierSync: true, disableRevalidate: true },
+        }),
+      )
       applied++
     } catch (e) {
       failed++

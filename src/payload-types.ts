@@ -518,6 +518,7 @@ export interface Product {
    * Без варіантів; у варіантів — свій.
    */
   inventory?: number | null;
+  inventoryBase?: number | null;
   /**
    * Блоки під товаром: «Чому обирають», «Як приймати», «Що всередині», склад тощо. Порожні — не показуються.
    */
@@ -3630,6 +3631,7 @@ export interface ProductsSelect<T extends boolean = true> {
   compareAtPriceInUAH?: T;
   sku?: T;
   inventory?: T;
+  inventoryBase?: T;
   landing?:
     | T
     | {
