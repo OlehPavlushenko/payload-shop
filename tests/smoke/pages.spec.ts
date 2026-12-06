@@ -1,4 +1,4 @@
-// Smoke 8 — pages (desktop): 404 for a missing address, /sitemap.xml and /robots.txt answer, the five marketplace feeds are
+// Smoke 8 — pages (desktop): 404 for a missing address, /sitemap.xml, /robots.txt and /llms.txt answer, the five marketplace feeds are
 // well-formed XML with offers, /blog lists posts.
 import { expect, test } from './fixtures'
 
@@ -18,6 +18,14 @@ test('sitemap.xml and robots.txt', async ({ request }) => {
   const robots = await request.get('/robots.txt')
   expect(robots.status()).toBe(200)
   expect(await robots.text()).toMatch(/Sitemap:\s*\S+sitemap\.xml/)
+
+  // The shop for AI search: sections with links, delivery and payment
+  const llms = await request.get('/llms.txt')
+  expect(llms.status()).toBe(200)
+  const text = await llms.text()
+  expect(text).toMatch(/^# /)
+  expect(text).toContain('/catalog/')
+  expect(text).toContain('## Доставка й оплата')
 })
 
 test('marketplace feeds are valid XML with products', async ({ page, request }) => {

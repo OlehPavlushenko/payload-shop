@@ -330,6 +330,15 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             }),
 
             MetaDescriptionField({ hasGenerateFn: true, overrides: { label: 'Опис для Google' } }),
+            {
+              name: 'shoppingTitle',
+              type: 'text',
+              label: 'Назва для Google Shopping',
+              admin: {
+                description:
+                  'Для фіда Google Merchant і Meta: бренд + що це + головна властивість + обʼєм, до 150 символів, без «знижка» й «безкоштовна доставка». Порожнє — зберемо автоматично з бренду, назви, підзаголовка й обʼєму.',
+              },
+            },
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,

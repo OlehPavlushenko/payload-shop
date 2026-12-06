@@ -16,6 +16,8 @@ export type FeedOffer = {
   id: string
   groupId: string | null
   title: string
+  /** Google Shopping / Meta title: the product's «Назва для Google Shopping» or brand + name + what it is + volume. */
+  shoppingTitle: string
   text: string
   html: string
   url: string
@@ -59,6 +61,25 @@ const mediaUrl = (m: unknown) => (m && typeof m === 'object' ? ((m as Media).url
 export const feedsClosed = async () => !!(await getStoreAccess().catch(() => null))?.closed
 
 /** The published catalogue as offers (a product with variants gives one offer per variant, grouped) + its categories. */
+/**
+ * Google Merchant's title rule: brand + what the product is + its key property + volume, up to 150 characters, no
+ * promo words («CHOICE Anti-Age Code, комплекс антиоксидантів, 60 капсул»). The subtitle's first clause says what it is.
+ */
+export function shoppingTitle(p: { title: string; brand?: string | null; subtitle?: string | null; volume?: string | null }): string {
+  const parts: string[] = []
+  const name = p.brand && !p.title.toLowerCase().includes(p.brand.toLowerCase()) ? `${p.brand} ${p.title}` : p.title
+  parts.push(name)
+  const what = (p.subtitle ?? '').split(/[.,;:(]|\s[—–-]\s/)[0]?.trim()
+  if (what && what.length <= 70 && !name.toLowerCase().includes(what.toLowerCase())) {
+    parts.push(/^\p{Lu}[\p{Lu}\d-]/u.test(what) ? what : what.charAt(0).toLowerCase() + what.slice(1))
+  }
+  const volume = p.volume?.trim()
+  if (volume && !name.includes(volume)) parts.push(volume)
+  let out = parts.join(', ')
+  while (out.length > 150 && parts.length > 1) out = (parts.splice(parts.length - 2, 1), parts.join(', '))
+  return out.slice(0, 150)
+}
+
 export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: FeedCategory[] }> {
   const payload = await getPayload({ config: configPromise })
   const [productsRes, categoriesRes, typesRes] = await Promise.all([
@@ -130,6 +151,7 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
       categoryPath: main ? chain(main.id) : [],
     }
     const url = absUrl(`/products/${p.slug}`)
+    const shopping = p.meta?.shoppingTitle?.trim() || shoppingTitle({ title: p.title, brand, subtitle: p.landing?.subtitle, volume: p.landing?.volume })
 
     const variants = p.enableVariants
       ? (p.variants?.docs ?? []).filter((v): v is Variant => typeof v === 'object' && !!v && v._status !== 'draft')
@@ -153,6 +175,7 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
           id: `${p.id}-${v.id}`,
           groupId: String(p.id),
           title: `${p.title} — ${opts.map((o) => o.label).join(', ') || v.title || ''}`.replace(/ — $/, ''),
+          shoppingTitle: [shopping, ...opts.map((o) => o.label)].join(', ').slice(0, 150),
           url: `${url}?variant=${v.id}`,
           images: [...new Set([...own, ...photos])].slice(0, 10),
           price: price / 100,
@@ -171,6 +194,7 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
       id: String(p.id),
       groupId: null,
       title: p.title,
+      shoppingTitle: shopping,
       url,
       images: photos.slice(0, 10),
       price: p.priceInUAH / 100,
@@ -197,7 +221,7 @@ export function googleFeed(offers: FeedOffer[]): string {
     const size = o.params.find((p) => isSize(p.name))?.value
     const tags = [
       `<g:id>${x(o.id)}</g:id>`,
-      `<g:title>${x(o.title.slice(0, 150))}</g:title>`,
+      `<g:title>${x(o.shoppingTitle.slice(0, 150))}</g:title>`,
       `<g:description>${x(o.text)}</g:description>`,
       `<g:link>${x(o.url)}</g:link>`,
       ...(o.images[0] ? [`<g:image_link>${x(o.images[0])}</g:image_link>`] : []),

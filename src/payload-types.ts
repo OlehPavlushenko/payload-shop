@@ -611,6 +611,10 @@ export interface Product {
      */
     image?: (number | null) | Media;
     description?: string | null;
+    /**
+     * Для фіда Google Merchant і Meta: бренд + що це + головна властивість + обʼєм, до 150 символів, без «знижка» й «безкоштовна доставка». Порожнє — зберемо автоматично з бренду, назви, підзаголовка й обʼєму.
+     */
+    shoppingTitle?: string | null;
   };
   /**
    * Знижка за кількість одного товару: плитки «1 шт · 2 шт −10% · 3 шт −15%» на сторінці товару.
@@ -3711,6 +3715,7 @@ export interface ProductsSelect<T extends boolean = true> {
         title?: T;
         image?: T;
         description?: T;
+        shoppingTitle?: T;
       };
   volume?:
     | T
