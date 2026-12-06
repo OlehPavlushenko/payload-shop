@@ -301,6 +301,8 @@ design and blocks instead), payment history and payouts, gift cards' balances un
 
 ## Modules and themes (after the demo features, before the second client)
 
+- Proposal 2026-12-06 (the user asked to split the look from the features for ~5 clients): docs/ARCHITECTURE.md —
+  core · features (registry + client.config) · themes (tokens, section variants, @theme overrides) · clients/.
 - [ ] **Features as Payload plugins** in a pnpm workspace (`packages/*`), each one a folder with its collections,
   endpoints, admin views and storefront components, switched on in `payload.config.ts` per client:
   reviews, spin wheel + popup, recovery («Незавершені»), analytics, admin dashboard, Nova Poshta, WayForPay,
