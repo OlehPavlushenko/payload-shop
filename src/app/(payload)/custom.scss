@@ -264,3 +264,25 @@ html[data-theme='dark'] .template-minimal__wrap { box-shadow: none; }
   gap: 8px;
   .btn { width: 100%; margin: 0; white-space: nowrap; }
 }
+
+// Phones: Payload cut the document title to one line («Суперфуди взимку: як підт…») and let the status row
+// (Статус · Востаннє змінено · Створено) run off the screen behind a fade. Now the title wraps to three lines in a
+// smaller size, and the status items wrap under each other
+@media (max-width: 768px) {
+  .doc-header__title {
+    white-space: normal;
+    font-size: 24px;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+  .doc-controls__meta {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    overflow: visible;
+    &::after { display: none; }
+    li { white-space: nowrap; }
+  }
+  .doc-controls__content { overflow: visible; }
+}

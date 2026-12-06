@@ -182,6 +182,9 @@ Read this first; it is the hand-off.
 - plugin-seo is patched (patches/@payloadcms__plugin-seo@3.94.2.patch): its snippet preview stringified the form state,
   whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
   Re-check the patch when updating Payload.
+- richtext-lexical is patched too (patches/@payloadcms__richtext-lexical@3.94.2.patch): the table feature had English
+  hard-coded («Table», «Insert row above», «Delete table»…) — Ukrainian strings in dist/exports/client/index.js (the
+  bundle the import map loads) and labels for the «Нова таблиця» fields. Re-check it when updating Payload.
 
 - Admin roles (2026-12-04): src/access/roles.ts — admin «Власник», manager «Менеджер», editor «Контент-менеджер»;
   use `can(user, job)` / `allow(job)` / `allowField(job)` for any new collection, global, endpoint or admin view

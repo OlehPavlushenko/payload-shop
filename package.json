@@ -121,7 +121,8 @@
       "sharp"
     ],
     "patchedDependencies": {
-      "@payloadcms/plugin-seo@3.94.2": "patches/@payloadcms__plugin-seo@3.94.2.patch"
+      "@payloadcms/plugin-seo@3.94.2": "patches/@payloadcms__plugin-seo@3.94.2.patch",
+      "@payloadcms/richtext-lexical@3.94.2": "patches/@payloadcms__richtext-lexical@3.94.2.patch"
     }
   }
 }
