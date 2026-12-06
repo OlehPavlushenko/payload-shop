@@ -337,7 +337,9 @@ design and blocks instead), payment history and payouts, gift cards' balances un
   the last tier: engine gift line, stock and receipt as any gift; badge on the last tier, a line under the ladder,
   «+ подарунок» in the hint). A set below its first tier keeps its gift mark in the cart and its «Подарунок» note in
   the order. Demo: presets for all four builders, gifts for Детокс / Краса / Еко-дім.
-- [ ] Bundles later: print the card text on the packing list; a builder's own photo for the /bundle card.
+- [x] Printing for bundles (2026-12-06): OrderPanel «Пакувальний лист» (A4: goods as checkboxes, gifts, comment, the
+  gift note) and «Надрукувати листівку (A6)» from contact.giftNote (components/admin/OrderPanel/print). A builder's
+  own photo for the /bundle card already existed (builder «image»); the hub's last tier shows «+ 🎁» for a full-set gift.
 - [ ] Next for modules: more features in the registry (reviews, bonuses, gift cards, recovery, analytics), more
   slots when a client needs them (header, product gallery, checkout summary), section variants in the admin.
 - [ ] **Features as Payload plugins** in a pnpm workspace (`packages/*`), each one a folder with its collections,

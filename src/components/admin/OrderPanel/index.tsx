@@ -15,7 +15,8 @@
 // Parts: ./useOrderManage (data and actions through /api/orders/:id/manage, collections/Orders/endpoints; after an
 // action the page reloads so the form below shows the same data), ./StageBar, ./TtnCard, ./PaymentCard,
 // ./CancelDialog, ./RefundDialog, ./shared. While it loads a skeleton of the panel's size holds the place, buttons
-// keep their width while busy. Uses @payloadcms/ui useDocumentInfo; styles in ./index.scss.
+// keep their width while busy. «Пакувальний лист» (goods card) and «Надрукувати листівку» (the gift note) print
+// through ./print. Uses @payloadcms/ui useDocumentInfo; styles in ./index.scss.
 'use client'
 
 import { useDocumentInfo } from '@payloadcms/ui'
@@ -29,6 +30,7 @@ import { discountRows } from '@/lib/discounts/orderLines'
 import { CancelDialog } from './CancelDialog'
 import { PaymentCard } from './PaymentCard'
 import { RefundDialog } from './RefundDialog'
+import { cardTexts, printCards, printPacking } from './print'
 import { copy, date, Label, stage, uah } from './shared'
 import { StageBar } from './StageBar'
 import { TtnCard } from './TtnCard'
@@ -136,6 +138,25 @@ export const OrderPanel: React.FC = () => {
           <section className="op-card">
             <h3>
               Товари <span>{lines.reduce((s, l) => s + l.quantity, 0)} шт.</span>
+              <button
+                className="op-mini op-print"
+                onClick={() =>
+                  printPacking({
+                    orderNumber: order.orderNumber ?? '',
+                    createdAt: order.createdAt,
+                    name: order.contact?.fullName ?? '',
+                    phone,
+                    delivery: d?.summary ?? '',
+                    waybill: d?.waybill,
+                    comment: order.contact?.comment,
+                    giftNote: order.contact?.giftNote,
+                    lines,
+                  })
+                }
+                type="button"
+              >
+                Пакувальний лист
+              </button>
             </h3>
             <ul className="op-lines">
               {lines.map((l, i) => (
@@ -256,7 +277,16 @@ export const OrderPanel: React.FC = () => {
               {order.contact?.dontCall && <span className="op-badge op-badge--warn">Просить не телефонувати</span>}
             </div>
             {order.contact?.comment && <blockquote className="op-quote">{order.contact.comment}</blockquote>}
-            {order.contact?.giftNote && <blockquote className="op-quote op-quote--gift">{order.contact.giftNote}</blockquote>}
+            {order.contact?.giftNote && (
+              <blockquote className="op-quote op-quote--gift">
+                {order.contact.giftNote}
+                {cardTexts(order.contact.giftNote).length > 0 && (
+                  <button className="op-mini op-quote__action" onClick={() => printCards(cardTexts(order.contact?.giftNote), order.orderNumber ?? '')} type="button">
+                    {cardTexts(order.contact.giftNote).length > 1 ? 'Надрукувати листівки' : 'Надрукувати листівку'} (A6)
+                  </button>
+                )}
+              </blockquote>
+            )}
             {others.length > 0 && (
               <div className="op-others">
                 <p className="op-muted">Інші замовлення цього телефону</p>

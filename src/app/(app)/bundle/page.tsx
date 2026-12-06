@@ -1,6 +1,6 @@
 // /bundle — «Збери свій набір»: every switched-on builder of the «Набори-конструктори» global as a card (the
 // builder's image or three of its products' photos with a «+» slot, title, text, the tiers «3 шт. −10%», how many
-// products to choose from, «можна подарунком» when the gift is on) linking to /bundle/<slug>. No builders → 404.
+// products to choose from, «можна подарунком» when the gift is on; the last tier «+ 🎁» when a full set brings a gift) linking to /bundle/<slug>. No builders → 404.
 // Uses lib/bundles.server (bundleDefs, bundleGift), bundlePhotos from the BundleTeaser block, the cached Bundles
 // global, components/Media and the page header band.
 import configPromise from '@payload-config'
@@ -82,6 +82,11 @@ export default async function BundlesPage() {
                         {def.tiers.map((t) => (
                           <li className="rounded-full bg-secondary px-2.5 py-1 text-[13px] whitespace-nowrap text-heading max-[379px]:px-2 max-[379px]:text-xs" key={t.count}>
                             {t.count} шт. <b className="text-primary">−{t.percent}%</b>
+                            {t === top && def.gift?.available && (
+                              <>
+                                {' '}+ <Gift aria-label="подарунок" className="inline size-3.5 align-[-2px] text-sale" />
+                              </>
+                            )}
                           </li>
                         ))}
                       </ul>
