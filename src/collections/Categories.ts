@@ -27,6 +27,12 @@ import { ImageFeatures } from '@/blocks/ImageFeatures/config'
 import { Invite } from '@/blocks/Invite/config'
 import { LeadForm } from '@/blocks/LeadForm/config'
 import { OfferHero } from '@/blocks/OfferHero/config'
+import { SelfCheck } from '@/blocks/SelfCheck/config'
+import { SavingsCalc } from '@/blocks/SavingsCalc/config'
+import { Formats } from '@/blocks/Formats/config'
+import { Ladder } from '@/blocks/Ladder/config'
+import { Mentor } from '@/blocks/Mentor/config'
+import { FitCheck } from '@/blocks/FitCheck/config'
 import { shopSlugify } from '@/lib/slug'
 
 /** A category changed: the menu (and its cached pictures) is built again on the next page (scripts skip it). */
@@ -198,6 +204,12 @@ export const Categories: CollectionConfig = {
         ImageFeatures,
         Invite,
         LeadForm,
+        SelfCheck,
+        SavingsCalc,
+        Formats,
+        Ladder,
+        Mentor,
+        FitCheck,
       ],
     },
   ],

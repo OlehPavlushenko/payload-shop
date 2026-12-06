@@ -6,7 +6,7 @@ import type { Page } from '@playwright/test'
 import { expect, isPhone } from './fixtures'
 
 /** A simple product (no variants) with a stable slug in the imported BioHarmony catalogue. */
-export const PRODUCT = { slug: 'macrosorb-sorbent', title: 'Macrosorb, сорбент', price: '289 ₴' }
+export const PRODUCT = { slug: 'macrosorb-sorbent', title: 'Macrosorb, сорбент', price: '280 ₴' }
 
 export async function addProductToCart(page: Page) {
   await page.goto(`/products/${PRODUCT.slug}`)

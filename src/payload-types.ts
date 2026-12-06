@@ -1244,6 +1244,12 @@ export interface Category {
         | ImageFeaturesBlock
         | InviteBlock
         | LeadFormBlock
+        | SelfCheckBlock
+        | SavingsCalcBlock
+        | FormatsBlock
+        | LadderBlock
+        | MentorBlock
+        | FitCheckBlock
       )[]
     | null;
   updatedAt: string;
@@ -1828,6 +1834,234 @@ export interface Form {
     | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SelfCheckBlock".
+ */
+export interface SelfCheckBlock {
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
+  heading?: string | null;
+  text?: string | null;
+  items?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Напр. «Натисніть на те, що про вас».
+   */
+  idle?: string | null;
+  /**
+   * {n} — скільки вибрано, {total} — скільки всього. Напр. «{n} з {total} — вам точно варто дочитати».
+   */
+  result?: string | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'selfCheck';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SavingsCalcBlock".
+ */
+export interface SavingsCalcBlock {
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
+  heading?: string | null;
+  text?: string | null;
+  discount: number;
+  starter?: (number | null) | Product;
+  items?:
+    | {
+        product: number | Product;
+        qty?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  note?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'savingsCalc';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormatsBlock".
+ */
+export interface FormatsBlock {
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
+  heading?: string | null;
+  text?: string | null;
+  cards?:
+    | {
+        icon?:
+          | ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag' | 'tag')
+          | null;
+        title: string;
+        /**
+         * Напр. «Найчастіше».
+         */
+        badge?: string | null;
+        text?: string | null;
+        needs?: string | null;
+        gets?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'formats';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LadderBlock".
+ */
+export interface LadderBlock {
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
+  heading?: string | null;
+  text?: string | null;
+  welcome?: {
+    title?: string | null;
+    /**
+     * Напр. «80 балів 3 місяці поспіль після активації».
+     */
+    condition?: string | null;
+    gift?: string | null;
+    text?: string | null;
+    image?: (number | null) | Media;
+  };
+  ranks?:
+    | {
+        name: string;
+        points?: string | null;
+        /**
+         * Напр. «3 міс.»
+         */
+        months?: string | null;
+        gift?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Напр. «1 березня 2026 — 28 лютого 2027».
+   */
+  period?: string | null;
+  note?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ladder';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MentorBlock".
+ */
+export interface MentorBlock {
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
+  heading?: string | null;
+  photo?: (number | null) | Media;
+  name: string;
+  role?: string | null;
+  /**
+   * Напр. «Відповідаю протягом години».
+   */
+  responds?: string | null;
+  quote?: string | null;
+  facts?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  telegram?: string | null;
+  viber?: string | null;
+  phone?: string | null;
+  /**
+   * Напр. «Уже маєте наставника в CHOICE? Пишіть йому».
+   */
+  note?: string | null;
+  storiesTitle?: string | null;
+  stories?:
+    | {
+        name: string;
+        city?: string | null;
+        /**
+         * Напр. «з 2024».
+         */
+        since?: string | null;
+        text: string;
+        /**
+         * Напр. «Для себе», «Команда».
+         */
+        tag?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mentor';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FitCheckBlock".
+ */
+export interface FitCheckBlock {
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
+  heading?: string | null;
+  text?: string | null;
+  yesTitle?: string | null;
+  yes?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  noTitle?: string | null;
+  no?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  promiseTitle?: string | null;
+  promises?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'fitCheck';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3687,6 +3921,12 @@ export interface CategoriesSelect<T extends boolean = true> {
         imageFeatures?: T | ImageFeaturesBlockSelect<T>;
         invite?: T | InviteBlockSelect<T>;
         leadForm?: T | LeadFormBlockSelect<T>;
+        selfCheck?: T | SelfCheckBlockSelect<T>;
+        savingsCalc?: T | SavingsCalcBlockSelect<T>;
+        formats?: T | FormatsBlockSelect<T>;
+        ladder?: T | LadderBlockSelect<T>;
+        mentor?: T | MentorBlockSelect<T>;
+        fitCheck?: T | FitCheckBlockSelect<T>;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -3970,6 +4210,180 @@ export interface LeadFormBlockSelect<T extends boolean = true> {
   formTitle?: T;
   note?: T;
   showContacts?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SelfCheckBlock_select".
+ */
+export interface SelfCheckBlockSelect<T extends boolean = true> {
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  items?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  idle?: T;
+  result?: T;
+  buttonLabel?: T;
+  buttonUrl?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SavingsCalcBlock_select".
+ */
+export interface SavingsCalcBlockSelect<T extends boolean = true> {
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  discount?: T;
+  starter?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        qty?: T;
+        id?: T;
+      };
+  buttonLabel?: T;
+  buttonUrl?: T;
+  note?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormatsBlock_select".
+ */
+export interface FormatsBlockSelect<T extends boolean = true> {
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  cards?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        badge?: T;
+        text?: T;
+        needs?: T;
+        gets?: T;
+        id?: T;
+      };
+  buttonLabel?: T;
+  buttonUrl?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LadderBlock_select".
+ */
+export interface LadderBlockSelect<T extends boolean = true> {
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  welcome?:
+    | T
+    | {
+        title?: T;
+        condition?: T;
+        gift?: T;
+        text?: T;
+        image?: T;
+      };
+  ranks?:
+    | T
+    | {
+        name?: T;
+        points?: T;
+        months?: T;
+        gift?: T;
+        id?: T;
+      };
+  period?: T;
+  note?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MentorBlock_select".
+ */
+export interface MentorBlockSelect<T extends boolean = true> {
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  photo?: T;
+  name?: T;
+  role?: T;
+  responds?: T;
+  quote?: T;
+  facts?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  telegram?: T;
+  viber?: T;
+  phone?: T;
+  note?: T;
+  storiesTitle?: T;
+  stories?:
+    | T
+    | {
+        name?: T;
+        city?: T;
+        since?: T;
+        text?: T;
+        tag?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FitCheckBlock_select".
+ */
+export interface FitCheckBlockSelect<T extends boolean = true> {
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  yesTitle?: T;
+  yes?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  noTitle?: T;
+  no?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  promiseTitle?: T;
+  promises?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }

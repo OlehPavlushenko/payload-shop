@@ -1,0 +1,80 @@
+// «Формати співпраці» block: cards side by side (1 column on phones, 2 on tablets, up to 4 on desktop) — an icon in
+// a soft circle, the title with an optional badge, the text, then «Що потрібно» / «Що отримуєте» under a line;
+// one common button below. Uses ../shared (SectionIntro, BlockIcon) and components/ui/button.
+import { ArrowRight } from 'lucide-react'
+import Link from 'next/link'
+import React from 'react'
+
+import { Button } from '@/components/ui/button'
+import type { FormatsBlock as Props } from '@/payload-types'
+import { cn } from '@/utilities/cn'
+
+import { BlockIcon } from '../shared/icons'
+import { SectionIntro } from '../shared/SectionIntro'
+
+export function FormatsBlock({ eyebrow, heading, text, cards, buttonLabel, buttonUrl }: Props) {
+  if (!cards?.length) return null
+  return (
+    <section className="container">
+      <SectionIntro align="center" className="mb-8 md:mb-12" eyebrow={eyebrow} heading={heading} text={text} />
+      <ul
+        className={cn(
+          'grid gap-4 md:grid-cols-2 lg:gap-5',
+          cards.length >= 4 && 'xl:grid-cols-4',
+          cards.length === 3 && 'lg:grid-cols-3',
+        )}
+      >
+        {cards.map((c, i) => (
+          <li
+            className={cn(
+              'relative flex flex-col rounded-[calc(var(--radius)*1.6)] border bg-card p-5 md:p-6',
+              c.badge && 'border-primary shadow-[0_18px_40px_-28px_rgb(47_106_42/0.6)]',
+            )}
+            key={c.id ?? i}
+          >
+            {c.badge && (
+              <span className="absolute -top-3 left-5 rounded-full bg-primary px-3 py-1 text-[11px] font-semibold text-primary-foreground">
+                {c.badge}
+              </span>
+            )}
+            <span className="grid size-11 place-items-center rounded-full bg-primary/10 text-primary">
+              <BlockIcon className="size-5" name={c.icon} />
+            </span>
+            <h3 className="mt-4 text-lg font-semibold text-heading">{c.title}</h3>
+            {c.text && <p className="mt-2 text-sm leading-6 text-foreground/80">{c.text}</p>}
+            {(c.needs || c.gets) && (
+              <dl className="mt-auto grid gap-3 border-t pt-4 text-sm leading-5">
+                {c.needs && (
+                  <div>
+                    <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      Що потрібно
+                    </dt>
+                    <dd className="mt-1 text-heading">{c.needs}</dd>
+                  </div>
+                )}
+                {c.gets && (
+                  <div>
+                    <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      Що отримуєте
+                    </dt>
+                    <dd className="mt-1 font-medium text-primary">{c.gets}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+          </li>
+        ))}
+      </ul>
+      {buttonLabel && buttonUrl && (
+        <div className="mt-8 text-center md:mt-10">
+          <Button asChild size="lg">
+            <Link href={buttonUrl}>
+              {buttonLabel}
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </Button>
+        </div>
+      )}
+    </section>
+  )
+}

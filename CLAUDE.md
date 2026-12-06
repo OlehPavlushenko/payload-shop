@@ -177,6 +177,8 @@ Read this first; it is the hand-off.
   header keeps the breadcrumbs), Comparison, Invite (share link + QR), LeadForm (form-builder form in a card, Telegram
   alert), ImageFeatures; the CatalogGrid marker has a heading and «Фільтри» off (plain grid). Anchors: #catalog, a
   block's «Назва блоку» (latin) as its id. Example: /catalog/start-box (docs/start-box.md, scripts/lib/demo-start-box.ts).
+  Partnership blocks (2026-12-06): SelfCheck, SavingsCalc (partner price = retail − %, whole hryvnias), Formats, Ladder,
+  Mentor, FitCheck — category layouts only.
 - plugin-seo is patched (patches/@payloadcms__plugin-seo@3.94.2.patch): its snippet preview stringified the form state,
   whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
   Re-check the patch when updating Payload.

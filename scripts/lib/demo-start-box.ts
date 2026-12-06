@@ -1,8 +1,10 @@
 // Demo Start Box landing (`pnpm seed:demo`, re-runnable): the «Заявка на партнерство CHOICE» form (Telegram alert
 // via lib/formNotify.server), two more sets beside «Start Box Beauty Complex» (Healthy Slim, Multi Brand — demo
-// prices, photos from the media library), and the start-box category's own layout: offer hero (−30%) → 3 steps →
-// buyer ↔ partner → the sets (catalog grid) → what a partner gets → invite a friend → sign-up form; plus its
-// honest FAQ. Facts from docs/start-box.md: every number is a block field, editable in the admin. Uses the
+// prices, their own photos from the media library), and the start-box category's own layout: offer hero (−30%) →
+// «Впізнаєте себе?» → 3 steps → savings calculator → buyer ↔ partner → the sets (catalog grid) → formats → welcome
+// programme and qualifications → CHOICE in numbers → mentor and team stories → who it suits → invite a friend →
+// sign-up form; plus its honest FAQ. Facts from docs/start-box.md; the mentor, stories and the programme are demo
+// texts (the user asked for a believable demo). Every number is a block field, editable in the admin. Uses the
 // Payload Local API.
 import type { Payload } from 'payload'
 
@@ -109,10 +111,11 @@ const SETS = [
     price: 249000,
     compareAt: 359000,
     photos: [
-      'shopify-29567881740354.png',
-      'shopify-29567881773122.jpg',
-      'shopify-29567881805890.jpg',
-      'shopify-29567881838658.jpg',
+      'photo-start-box-healthy-slim.png',
+      'photo-start-box-healthy-slim-box.png',
+      'photo-start-box-healthy-slim-2.jpg',
+      'photo-start-box-healthy-slim-3.jpg',
+      'photo-start-box-healthy-slim-4.jpg',
     ],
     text: [
       'HEALTHY SLIM — стартовий набір для контролю ваги й енергії: протеїновий коктейль Mix Protein Slim, детокс-підтримка і фітокомплекс на курс.',
@@ -124,7 +127,11 @@ const SETS = [
     title: 'Start Box Multi Brand',
     price: 279000,
     compareAt: 389000,
-    photos: ['theme-slide_3_desktop.webp', 'theme-slide_3_mobile.webp'],
+    photos: [
+      'photo-start-box-multi-brand.png',
+      'photo-start-box-multi-brand-2.png',
+      'photo-start-box-multi-brand-3.jpg',
+    ],
     text: [
       'MULTI BRAND — знайомство з усіма брендами CHOICE в одній коробці: Collagen Active, Omega Complex+, LymDrain & Detox та інші хіти.',
       'Набір закриває перше (активаційне) замовлення в CHOICE: далі ви купуєте продукти за партнерською ціною. Склад наборів змінюється між випусками — актуальний уточнюйте в консультанта.',
@@ -191,6 +198,18 @@ async function upsertSets(payload: Payload, context: Record<string, unknown>): P
   return done
 }
 
+/** The savings calculator's products (slug, pieces a month to start with). */
+const CALC: [string, number][] = [
+  ['kolagen-active-morskyi-kolagen', 1],
+  ['omega-complex-plus-omega-3-6-9', 1],
+  ['eko-zasib-dlia-posudu', 2],
+  ['eko-poroshok-dlia-biloho-i-kolorovoho', 1],
+  ['zubna-pasta-z-hidroksyapatytom-kaltsiiu', 1],
+  ['khlorofil-krapli', 0],
+  ['mix-protein-control-shake', 0],
+  ['gel-dlia-dushu-mood-creative-bazylik-i-polunytsia', 0],
+]
+
 const FAQ = [
   {
     question: 'Це мережевий маркетинг?',
@@ -205,7 +224,7 @@ const FAQ = [
   {
     question: 'Чи є обовʼязковий мінімум щомісяця?',
     answer:
-      'Обовʼязкового мінімуму немає. Бонуси й програми CHOICE (наприклад, Welcome-програма) нараховуються за активність — замовлення на 80 балів на місяць, — але це за бажанням.',
+      'Обовʼязкового мінімуму немає. 80 балів щомісяця — це умова Welcome-подарунка й бонусів, а не вимога: купуєте, коли потрібно.',
   },
   {
     question: 'Як отримати знижку 30%?',
@@ -241,22 +260,34 @@ export async function seedStartBox(
   if (!cat) return 'start box: no start-box category'
   const formId = await upsertForm(payload)
   const sets = await upsertSets(payload, context)
-  const [hero, benefits] = await Promise.all([
-    mediaId(payload, 'shopify-29567890325570.jpg'),
-    mediaId(payload, 'theme-home_about.webp'),
+  const [hero, mentorPhoto, welcomeGift] = await Promise.all([
+    mediaId(payload, 'photo-start-box-beauty-complex-2.png'),
+    mediaId(payload, 'photo-start-box-healthy-slim-3.jpg'),
+    mediaId(payload, 'photo-eko-nabir-chysta-kukhnia.png'),
   ])
+  const bySlug = async (slugs: string[]) => {
+    const r = await payload.find({
+      collection: 'products',
+      where: { slug: { in: slugs } },
+      limit: slugs.length,
+      depth: 0,
+      overrideAccess: true,
+    })
+    return new Map(r.docs.map((d) => [d.slug as string, d.id as number]))
+  }
+  const calc = await bySlug([...CALC.map((c) => c[0]), 'start-box-healthy-slim'])
 
   const layout = [
     {
       blockType: 'offerHero',
       image: hero,
-      eyebrow: 'Start Box · CHOICE',
-      heading: 'Купуйте CHOICE на 30% дешевше вже з першого замовлення',
-      text: 'Станьте партнером CHOICE — це безкоштовно. Перше замовлення закриває один набір Start Box, а далі всі продукти для вас за партнерською ціною.',
+      eyebrow: 'Start Box · партнерство CHOICE',
+      heading: 'Купуйте CHOICE на 30% дешевше — і *діліться* цим з іншими',
+      text: 'Станьте партнером CHOICE безкоштовно. Перше замовлення закриває один набір Start Box, далі весь каталог для вас за партнерською ціною. А якщо захочете — радьте продукти й будуйте свою команду з наставником.',
       points: [
         { text: 'Знижка 30% на весь каталог для себе й родини' },
         { text: 'Без обовʼязкових продажів і щомісячних мінімумів' },
-        { text: 'Консультант допоможе з реєстрацією і першим замовленням' },
+        { text: 'Наставник допоможе з реєстрацією, першим замовленням і командою' },
       ],
       badgeValue: '−30%',
       badgeLabel: 'партнерська ціна',
@@ -267,6 +298,22 @@ export async function seedStartBox(
       note: 'Реєстрація безкоштовна. Умови встановлює CHOICE.',
     },
     {
+      blockType: 'selfCheck',
+      eyebrow: 'Впізнаєте себе?',
+      heading: 'Партнерство — це про *вас*, якщо…',
+      text: 'Натисніть на те, що про вас.',
+      items: [
+        { text: 'Ви вже купуєте CHOICE або інші натуральні засоби щомісяця' },
+        { text: 'Хочеться платити менше за вітаміни, догляд і побутову хімію для всієї родини' },
+        { text: 'Друзі часто питають, що ви пʼєте, чим доглядаєте шкіру чи миєте посуд' },
+        { text: 'Шукаєте справу з дому у власному темпі — без офісу й начальника' },
+      ],
+      idle: 'Оберіть хоча б одне — і ми підкажемо, з чого почати.',
+      result: '{n} з {total} — вам точно варто дочитати: нижче порахуємо вашу економію.',
+      buttonLabel: 'Порахувати економію',
+      buttonUrl: '#ekonomiia',
+    },
+    {
       blockType: 'timeline',
       eyebrow: 'Як це працює',
       heading: 'Три кроки до партнерської ціни',
@@ -274,7 +321,7 @@ export async function seedStartBox(
         {
           year: '01',
           title: 'Залиште заявку',
-          text: 'Консультант напише вам і надішле посилання для реєстрації в кабінеті CHOICE — телефон і SMS, дві хвилини.',
+          text: 'Наставник напише вам і надішле посилання для реєстрації в кабінеті CHOICE — телефон і SMS, дві хвилини.',
         },
         {
           year: '02',
@@ -289,8 +336,21 @@ export async function seedStartBox(
       ],
     },
     {
+      blockType: 'savingsCalc',
+      blockName: 'ekonomiia',
+      background: 'secondary',
+      eyebrow: 'Калькулятор',
+      heading: 'Скільки ви *зекономите* за рік',
+      text: 'Вкажіть, що купуєте щомісяця, — порахуємо різницю між роздрібною і партнерською ціною.',
+      discount: 30,
+      starter: calc.get('start-box-healthy-slim') ?? null,
+      items: CALC.flatMap(([slug, qty]) => (calc.get(slug) ? [{ product: calc.get(slug), qty }] : [])),
+      buttonLabel: 'Хочу партнерську ціну',
+      buttonUrl: '#zaiavka',
+      note: 'Розрахунок лише за знижкою на ваші власні покупки. Ціни — з нашого каталогу; знижку встановлює CHOICE.',
+    },
+    {
       blockType: 'comparison',
-      background: 'card',
       eyebrow: 'Покупець чи партнер',
       heading: 'Що змінюється, коли ви в команді',
       text: 'Партнером можна бути «для себе»: ті самі продукти, лише дешевше.',
@@ -302,9 +362,9 @@ export async function seedStartBox(
       rows: [
         { label: 'Ціна на продукти', left: 'роздрібна', right: '−30%' },
         { label: 'Акції й подарунки для партнерів', left: '-', right: '+' },
-        { label: 'Бонуси за активність', left: '-', right: '+' },
+        { label: 'Welcome-подарунок новачку', left: '-', right: '+' },
         { label: 'Наставник і навчання', left: '-', right: '+' },
-        { label: 'Дохід з рекомендацій', left: '-', right: 'за бажанням' },
+        { label: 'Бонуси з покупок команди', left: '-', right: 'за бажанням' },
         { label: 'Обовʼязкові продажі чи мінімум', left: 'немає', right: 'немає' },
       ],
       buttonLabel: 'Стати партнером',
@@ -320,36 +380,149 @@ export async function seedStartBox(
       density: false,
     },
     {
-      blockType: 'imageFeatures',
-      image: benefits,
-      imagePosition: 'left',
-      eyebrow: 'Що отримує партнер',
-      heading: 'Більше, ніж знижка',
-      text: 'Партнерство — це спільнота людей, які дбають про здоровʼя, і підтримка на кожному кроці.',
-      features: [
+      blockType: 'formats',
+      eyebrow: 'Формати',
+      heading: 'Оберіть, як вам *зручно*',
+      text: 'Можна почати з покупок для себе, а далі вирішити, чи цікаво більше. Формат легко змінити будь-коли.',
+      cards: [
         {
-          icon: 'tag',
-          title: 'Партнерська ціна',
-          text: '−30% на весь каталог CHOICE для себе й родини.',
-        },
-        {
-          icon: 'gift',
-          title: 'Акції й подарунки',
-          text: 'Закриті пропозиції для партнерів і Welcome-програма для новачків.',
+          icon: 'heart',
+          title: 'Для себе й родини',
+          badge: 'Найчастіше',
+          text: 'Купуєте улюблені продукти дешевше — і все. Жодних зобовʼязань.',
+          needs: 'Перше замовлення на 80 балів (Start Box)',
+          gets: '−30% на весь каталог',
         },
         {
           icon: 'chat',
-          title: 'Наставник і навчання',
-          text: 'Допоможемо підібрати продукти й розберемося з кабінетом разом.',
+          title: 'Радити друзям',
+          text: 'Ділитеся посиланням із тими, кому продукти справді підходять. Наставник допоможе їм зареєструватися.',
+          needs: 'Ваше посилання з кабінету',
+          gets: 'Бонуси CHOICE з покупок друзів',
         },
         {
-          icon: 'heart',
-          title: 'Гнучко, у вашому темпі',
-          text: 'Купуйте, коли потрібно. Будувати команду — тільки якщо захочете.',
+          icon: 'bag',
+          title: 'Своя точка чи онлайн-магазин',
+          text: 'Продаєте за роздрібною ціною, купуєте за партнерською. Підкажемо з асортиментом і вітриною.',
+          needs: 'Невеликий запас ходових продуктів',
+          gets: 'Різниця між цінами + бонуси',
+        },
+        {
+          icon: 'star',
+          title: 'Своя команда',
+          text: 'Навчаєте новачків і ростете разом із ними. Для тих, кому подобається працювати з людьми.',
+          needs: 'Час і бажання допомагати іншим',
+          gets: 'Кваліфікації, подарунки, бонуси з обороту',
         },
       ],
-      buttonLabel: 'Залишити заявку',
+      buttonLabel: 'Обговорити свій формат',
       buttonUrl: '#zaiavka',
+    },
+    {
+      blockType: 'ladder',
+      background: 'secondary',
+      eyebrow: 'Мотиваційна програма',
+      heading: 'Подарунок на старті й *визнання* на кожному рівні',
+      text: 'CHOICE відзначає активних партнерів: новачкам — Welcome Box, тим, хто будує команду, — подарунки за кваліфікації.',
+      welcome: {
+        title: 'Welcome 2026',
+        condition: 'Замовлення на 80 балів щомісяця перші 3 місяці після активації',
+        gift: 'Welcome Box GREEN MAX — 3 еко-засоби для кухні',
+        text: 'Знежирювач, універсальний засіб Total Clean і засіб для посуду. Отримати можна протягом 6 місяців після SMS.',
+        image: welcomeGift,
+      },
+      ranks: [
+        { name: 'Лідер Групи', points: '1 400', months: '3 міс.', gift: 'Набір мерчу CHOICE' },
+        { name: 'Лідер Мережі', points: '2 400', months: '3 міс.', gift: 'Кільцева LED-лампа' },
+        { name: 'Бізнес-Організатор', points: '4 000', months: '4 міс.', gift: 'Бездротові навушники' },
+        { name: 'Лідер Організації', points: '7 800', months: '4 міс.', gift: 'Смарт-годинник' },
+        { name: 'Майстер', points: '15 600', months: '6 міс.', gift: 'Ноутбук' },
+      ],
+      period: 'Програма діє з 1 березня 2026 до 28 лютого 2027 року',
+      note: 'Оборот — сума балів вашої команди за місяць. Умови встановлює CHOICE, актуальні — у кабінеті партнера. Подарунки — визнання від компанії, а не обіцянка доходу.',
+    },
+    {
+      blockType: 'stats',
+      eyebrow: 'CHOICE у цифрах',
+      heading: 'Українська компанія з *власним* виробництвом',
+      items: [
+        { value: '20+', label: 'років на ринку', note: 'з 2004 року' },
+        { value: 'GMP', label: 'власний завод у Києві', note: 'стандарт ISO 22716' },
+        { value: '6', label: 'брендів', note: 'від нутрієнтів до еко-побуту' },
+        { value: '150+', label: 'офісів партнерів', note: 'по всій Україні' },
+      ],
+    },
+    {
+      blockType: 'mentor',
+      eyebrow: 'Ваш наставник',
+      heading: 'Поруч на кожному *кроці*',
+      photo: mentorPhoto,
+      name: 'Олена Коваль',
+      role: 'Лідер Організації CHOICE',
+      responds: 'Зазвичай відповідаю протягом години',
+      quote:
+        'Я прийшла в CHOICE як покупець — хотіла дешевше купувати колаген і засоби для дому. Тепер допомагаю іншим зробити так само: підберу продукти, покажу кабінет і буду на звʼязку.',
+      facts: [
+        { value: '6', label: 'років у CHOICE' },
+        { value: '120+', label: 'партнерів у команді' },
+        { value: '4,9', label: 'оцінка від новачків' },
+      ],
+      note: 'Уже маєте наставника в CHOICE? Пишіть йому — не реєструйтесь повторно за нашим посиланням.',
+      storiesTitle: 'Історії команди',
+      stories: [
+        {
+          name: 'Ірина Мельник',
+          city: 'Львів',
+          since: 'у команді з 2024',
+          tag: 'Для себе й родини',
+          text: 'Купувала Collagen Active і порошки в роздріб. Тепер беру те саме для всієї родини зі знижкою — за рік вийшло помітно.',
+        },
+        {
+          name: 'Андрій Савчук',
+          city: 'Київ',
+          since: 'у команді з 2023',
+          tag: 'Радити друзям',
+          text: 'Порадив протеїн колегам із залу — вони теж зареєструвались. Мені бонуси, їм знижка, і ніхто нічого не «впарює».',
+        },
+        {
+          name: 'Марія Гнатюк',
+          city: 'Вінниця',
+          since: 'у команді з 2022',
+          tag: 'Онлайн-магазин',
+          text: 'Маю невеликий інстаграм-магазин еко-побуту. Партнерська ціна дала запас по маржі, а наставниця допомогла з асортиментом.',
+        },
+        {
+          name: 'Оксана Лисенко',
+          city: 'Дніпро',
+          since: 'у команді з 2021',
+          tag: 'Своя команда',
+          text: 'Почала з Start Box для себе, а за два роки зібрала команду з 40 людей. Найцінніше — спільнота й навчання.',
+        },
+      ],
+    },
+    {
+      blockType: 'fitCheck',
+      eyebrow: 'Чесно',
+      heading: 'Кому *підійде*, а кому ні',
+      yesTitle: 'Підійде, якщо ви',
+      yes: [
+        { text: 'Регулярно купуєте вітаміни, догляд чи еко-побут' },
+        { text: 'Хочете платити менше без зайвих зобовʼязань' },
+        { text: 'Любите радити те, що перевірили на собі' },
+        { text: 'Готові вчитися, якщо захочете будувати команду' },
+      ],
+      noTitle: 'Не підійде, якщо ви',
+      no: [
+        { text: 'Чекаєте гарантованого доходу без зусиль' },
+        { text: 'Не користуєтесь продуктами самі' },
+        { text: 'Хочете «закинути» гроші й забути' },
+      ],
+      promiseTitle: 'Чого ми не обіцяємо',
+      promises: [
+        { text: 'Мільйонів, машин і квартир' },
+        { text: 'Доходу без роботи з людьми' },
+        { text: 'Незмінних умов — їх встановлює CHOICE' },
+      ],
     },
     {
       blockType: 'invite',
@@ -367,7 +540,7 @@ export async function seedStartBox(
         {
           icon: 'chat',
           title: 'Ми все пояснимо',
-          text: 'Консультант відповість на питання друга, щоб вам не доводилось.',
+          text: 'Наставник відповість на питання друга, щоб вам не доводилось.',
         },
       ],
       shareText: 'Дивись: CHOICE на 30% дешевше, без обовʼязкових продажів',
@@ -378,7 +551,7 @@ export async function seedStartBox(
       blockName: 'zaiavka',
       eyebrow: 'Заявка',
       heading: 'Станьте партнером за 2 хвилини',
-      text: 'Залиште контакти — консультант напише вам, надішле посилання для реєстрації й допоможе обрати Start Box.',
+      text: 'Залиште контакти — наставник напише вам, надішле посилання для реєстрації й допоможе обрати Start Box.',
       points: [
         { text: 'Безкоштовно, без внесків' },
         { text: 'Відповімо протягом дня' },

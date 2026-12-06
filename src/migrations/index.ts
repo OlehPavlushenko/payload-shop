@@ -35,6 +35,7 @@ import * as migration_20261205_152145_low_stock_alert from './20261205_152145_lo
 import * as migration_20261205_163426_header_menu_from_tree from './20261205_163426_header_menu_from_tree';
 import * as migration_20261205_183323_info_visuals from './20261205_183323_info_visuals';
 import * as migration_20261205_200443_timeline_visual from './20261205_200443_timeline_visual';
+import * as migration_20261206_091436_landing_partner_blocks from './20261206_091436_landing_partner_blocks';
 
 export const migrations = [
   {
@@ -220,6 +221,11 @@ export const migrations = [
   {
     up: migration_20261205_200443_timeline_visual.up,
     down: migration_20261205_200443_timeline_visual.down,
-    name: '20261205_200443_timeline_visual'
+    name: '20261205_200443_timeline_visual',
+  },
+  {
+    up: migration_20261206_091436_landing_partner_blocks.up,
+    down: migration_20261206_091436_landing_partner_blocks.down,
+    name: '20261206_091436_landing_partner_blocks'
   },
 ];

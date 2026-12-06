@@ -1,7 +1,8 @@
 // Renders a page's (or a category's) `layout` blocks by blockType. The storefront section blocks (page
 // header, hero slider, trust bar, category tiles, product lists, brands, features, image + text, stats,
 // timeline, promo grid, text, reviews, contact, category list/index, posts, FAQ; the landing blocks: offer hero,
-// comparison, invite a friend, sign-up form) get the theme's section
+// comparison, invite a friend, sign-up form, self-check, savings calculator, formats, welcome +
+// ranks, mentor, who it suits) get the theme's section
 // rhythm (.sec, or a band with the block's `background`) and rise into view on scroll (components/Reveal); the
 // template's older blocks get a plain margin. A quiz teaser and a set builder next to each other share one row
 // (5 : 7 on desktop, stacked on phones; `paired` makes both compact).
@@ -37,6 +38,12 @@ import { ComparisonBlock } from '@/blocks/Comparison/Component'
 import { InviteBlock } from '@/blocks/Invite/Component'
 import { LeadFormBlock } from '@/blocks/LeadForm/Component'
 import { OfferHeroBlock } from '@/blocks/OfferHero/Component'
+import { SelfCheckBlock } from '@/blocks/SelfCheck/Component'
+import { SavingsCalcBlock } from '@/blocks/SavingsCalc/Component'
+import { FormatsBlock } from '@/blocks/Formats/Component'
+import { LadderBlock } from '@/blocks/Ladder/Component'
+import { MentorBlock } from '@/blocks/Mentor/Component'
+import { FitCheckBlock } from '@/blocks/FitCheck/Component'
 import { TimelineBlock } from '@/blocks/Timeline/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
 import { TrustBarBlock } from '@/blocks/TrustBar/Component'
@@ -87,6 +94,12 @@ const sectionComponents = {
   comparison: ComparisonBlock,
   invite: InviteBlock,
   leadForm: LeadFormBlock,
+  selfCheck: SelfCheckBlock,
+  savingsCalc: SavingsCalcBlock,
+  formats: FormatsBlock,
+  ladder: LadderBlock,
+  mentor: MentorBlock,
+  fitCheck: FitCheckBlock,
 }
 
 type AnyBlock = Page['layout'][0] | NonNullable<Category['layout']>[0]
