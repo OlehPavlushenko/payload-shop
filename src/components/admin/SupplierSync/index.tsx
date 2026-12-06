@@ -3,7 +3,7 @@
 // the record's limit marked «Перевірте») and the rows we didn't find — then «Застосувати» writes it (suspicious
 // prices only with their own tick). The last run's summary on top. Uses the saved settings (asks to save first),
 // POST /api/suppliers/:id/preview|apply (collections/Suppliers), @payloadcms/ui (useDocumentInfo, useFormFields,
-// useFormModified, toast), formatUAH; styles in ./index.scss and the OrderPanel buttons.
+// useFormModified, toast), formatUAH; styles in ./index.scss and the shared admin controls (ui/controls.scss).
 'use client'
 
 import { toast, useDocumentInfo, useFormFields, useFormModified } from '@payloadcms/ui'
@@ -12,7 +12,7 @@ import React, { useRef, useState } from 'react'
 
 import { formatUAH } from '@/lib/currency'
 
-import '../OrderPanel/index.scss'
+import '../ui/controls.scss'
 import './index.scss'
 import { kyivTime } from '@/lib/admin/format'
 

@@ -1,7 +1,7 @@
 // Admin home (Dashboard) styles on Payload's admin tokens, so light and dark themes both work; cards, KPI tiles
 // and the period switch look like «Аналітика» (white cards with a hairline border on the paper page). The badges
-// come from ../OrderPanel/index.scss.
-@import '../OrderPanel/index.scss';
+// come from ../ui/controls.scss.
+@import '../ui/controls.scss';
 
 .shop-dash {
   display: grid;

@@ -1,5 +1,5 @@
 // The supplier panel (./index.tsx) on Payload's admin tokens: head with buttons, counts, the changes table, rows we
-// didn't find (folded) and the apply bar. Buttons and notes come from ../OrderPanel/index.scss.
+// didn't find (folded) and the apply bar. Buttons and notes come from ../ui/controls.scss.
 .sup-panel {
   display: grid; gap: 14px; margin: 8px 0 24px; padding: 18px 20px; border-radius: 12px;
   border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-0);

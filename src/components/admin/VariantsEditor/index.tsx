@@ -4,13 +4,13 @@
 // «Зберегти варіанти» stores it all at once through /api/products/:id/variant-matrix (collections/Products/
 // variantsEndpoint: the plugin's variant types, options and variants behind) and reloads the form. The stock column
 // counts as a change to what was loaded (an order placed meanwhile isn't undone). A new product
-// must be saved first. Uses @payloadcms/ui (useDocumentInfo, toast) and the OrderPanel styles.
+// must be saved first. Uses @payloadcms/ui (useDocumentInfo, toast) and the shared admin controls (ui/controls.scss).
 'use client'
 
 import { toast, useDocumentInfo } from '@payloadcms/ui'
 import React, { useEffect, useMemo, useState } from 'react'
 
-import '../OrderPanel/index.scss'
+import '../ui/controls.scss'
 import './index.scss'
 
 type Option = { name: string; values: string[] }

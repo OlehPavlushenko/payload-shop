@@ -8,7 +8,7 @@
 import { toast, useDocumentInfo } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import '../OrderPanel/index.scss'
+import '../ui/controls.scss'
 import './index.scss'
 import { kyivTime } from '@/lib/admin/format'
 

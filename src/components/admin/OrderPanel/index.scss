@@ -1,8 +1,7 @@
-// Styles of the order's manager panel (OrderPanel) and the admin's shared bits (.op-btn, .op-badge, .op-card,
-// .op-row… used by the orders list, dashboard, «Незавершені», settings widgets), on Payload's admin tokens
-// (--theme-elevation-*, --theme-success/error/warning-*) and the shop accent (--shop-green from custom.scss), so
-// they follow the admin's light and dark themes. Cards: white on the paper page, 14px radius, a soft shadow —
-// the same as Analytics and «Незавершені».
+// Styles of the order's manager panel (OrderPanel): head, stage stepper, goods and sums, delivery and ТТН, buyer,
+// loading skeleton, refunds. Cards, buttons, badges, notes and the dialog are the admin's shared controls
+// (../ui/controls.scss, imported here). Payload's admin tokens, light and dark.
+@import '../ui/controls.scss';
 $radius: 14px;
 
 .order-panel {
@@ -62,19 +61,6 @@ $radius: 14px;
   @media (max-width: 700px) { grid-template-columns: 1fr 1fr; &__text small { display: none; } }
 }
 
-// ── Cards ──
-.op-card {
-  padding: 18px 20px; border-radius: $radius; background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-100);
-  box-shadow: var(--shop-card-shadow, none); display: grid; gap: 10px; align-content: start; min-width: 0;
-  h3 {
-    margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--theme-elevation-550);
-    display: flex; gap: 8px; align-items: center;
-    span { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--theme-elevation-450); }
-  }
-  p { margin: 0; line-height: 1.45; }
-  &--wide { grid-column: 1 / -1; }
-  ul { margin: 0; }
-}
 
 // Goods
 .op-lines {
@@ -136,81 +122,6 @@ $radius: 14px;
   li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; font-size: 13px; span { color: var(--theme-elevation-550); } }
 }
 
-// Note
-.op-textarea {
-  width: 100%; box-sizing: border-box; min-height: 76px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--theme-elevation-200);
-  background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); font: inherit; font-size: 14px; resize: vertical;
-  &:focus { outline: none; border-color: var(--shop-green, var(--theme-success-500)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop-green, #4a8a42) 20%, transparent); }
-}
-
-// ── Shared bits ──
-.op-strong { font-weight: 600; }
-.op-big { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.op-muted { color: var(--theme-elevation-500); font-size: 13px; }
-.op-note { padding: 10px 12px; border-radius: 10px; background: var(--theme-elevation-50); font-size: 13px; color: var(--theme-elevation-700); }
-.op-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; &--tight { gap: 6px; } }
-.op-link { color: var(--shop-green-ink, var(--theme-success-600)); text-decoration: underline; text-underline-offset: 2px; }
-.op-mini { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: var(--theme-elevation-500); cursor: pointer; text-decoration: underline; &:hover { color: var(--theme-text); } }
-.op-fields {
-  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
-  label { display: grid; gap: 4px; font-size: 13px; color: var(--theme-elevation-600); }
-  input:not([type='checkbox']) { width: 90px; }
-}
-.op-fields input:not([type='checkbox']), .op-input {
-  height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--theme-elevation-200); box-sizing: border-box;
-  background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); font: inherit; font-size: 14px;
-  &:focus { outline: none; border-color: var(--shop-green, var(--theme-success-500)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop-green, #4a8a42) 20%, transparent); }
-}
-.op-input--wide { width: 100%; }
-.op-check { display: flex !important; grid-auto-flow: column; align-items: center; gap: 6px !important; height: 36px; }
-
-.op-badge {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-  width: fit-content; box-sizing: border-box; white-space: nowrap; text-transform: none; letter-spacing: 0; line-height: 1.4;
-  &--good { background: var(--theme-success-100); color: var(--theme-success-750); }
-  &--warn { background: var(--theme-warning-100); color: var(--theme-warning-750); }
-  &--bad { background: var(--theme-error-100); color: var(--theme-error-750); }
-  &--muted { background: var(--theme-elevation-100); color: var(--theme-elevation-650); }
-}
-
-.op-chip {
-  display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--theme-elevation-200);
-  background: var(--theme-elevation-0); color: var(--theme-text); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer;
-  &:hover { border-color: var(--theme-elevation-500); }
-  &.is-on { background: var(--theme-text); border-color: var(--theme-text); color: var(--theme-elevation-0); }
-}
-
-.op-btn {
-  display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border-radius: 8px;
-  border: 1px solid var(--theme-elevation-200); background: var(--theme-elevation-0); color: var(--theme-text);
-  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; width: fit-content; white-space: nowrap;
-  &:hover:not(:disabled) { border-color: var(--theme-elevation-500); }
-  &:disabled { opacity: 0.55; cursor: default; }
-  &--lg { height: 40px; padding: 0 18px; font-size: 14px; }
-  &--primary { background: var(--shop-green, var(--theme-success-500)); border-color: var(--shop-green, var(--theme-success-500)); color: #fff; &:hover:not(:disabled) { filter: brightness(0.94); border-color: var(--shop-green, var(--theme-success-600)); } }
-  &--danger { background: var(--theme-error-500); border-color: var(--theme-error-500); color: #fff; &:hover:not(:disabled) { filter: brightness(0.94); border-color: var(--theme-error-500); } }
-  &--ghost { background: transparent; }
-}
-
-// Dark theme: the accent is light there, so dark text on it
-[data-theme='dark'] .op-btn--primary { color: #10200e; }
-
-// Busy labels keep the button's width (OrderPanel Label)
-.op-swap { display: inline-grid; > span { grid-area: 1 / 1; text-align: center; } }
-
-// ── The cancel window (native <dialog>, like «Незавершені» → Подзвонити) ──
-.op-dialog {
-  width: min(520px, calc(100vw - 24px)); padding: 0; border: 0; border-radius: 18px; background: var(--theme-elevation-0); color: var(--theme-text);
-  box-shadow: 0 30px 80px -20px rgb(20 40 20 / 0.45);
-  &::backdrop { background: rgb(20 28 20 / 0.45); backdrop-filter: blur(2px); }
-  &[open] { animation: op-in 0.16s ease-out; }
-  &__box { display: grid; gap: 16px; padding: 22px 24px 24px; }
-  &__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; h2 { margin: 0; font-size: 19px; } }
-  &__x { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--theme-elevation-100); color: var(--theme-text); font-size: 22px; line-height: 1; cursor: pointer; &:hover { background: var(--theme-elevation-150); } }
-  &__hint { display: block; margin-bottom: 8px; font-size: 13px; color: var(--theme-elevation-550); }
-  &__foot { justify-content: flex-end; }
-}
-@keyframes op-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
 
 // Loading skeleton of the panel
 .op-skel { display: block; border-radius: $radius; background: var(--theme-elevation-100); animation: op-pulse 1.4s ease-in-out infinite; }
@@ -253,6 +164,4 @@ $radius: 14px;
   li > span { display: grid; gap: 2px; font-size: 14px; }
   small { color: var(--theme-elevation-500); font-size: 12px; }
 }
-.op-note--warn { color: var(--theme-warning-700, #a86500); }
-.op-note--bad { color: var(--theme-error-600); }
 .order-panel__cancelled.is-partly { background: var(--theme-warning-100, #fdf1dc); color: var(--theme-warning-800, #7a4a00); }

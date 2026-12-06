@@ -3,13 +3,13 @@
 // manager presses Start) and «Надіслати тестове». Without the bot token it says how to set the bot up.
 // MyTelegram is the same block for a staff member's own profile (a UI field of Users, own account only): only
 // their chats, «/notify/mine…». Talks to /api/globals/checkout-settings/notify… (globals/notifyEndpoints). Uses
-// @payloadcms/ui toast and the OrderPanel styles.
+// @payloadcms/ui toast and the shared admin controls (ui/controls.scss).
 'use client'
 
 import { FieldLabel, toast } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
-import '../OrderPanel/index.scss'
+import '../ui/controls.scss'
 
 type State = { bot: string | null; hasToken: boolean; chats: { id: number; name: string }[] }
 const API = '/api/globals/checkout-settings/notify'

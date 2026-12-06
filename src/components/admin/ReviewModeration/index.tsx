@@ -7,7 +7,7 @@
 import { toast, useField, useForm } from '@payloadcms/ui'
 import React, { useState } from 'react'
 
-import '../OrderPanel/index.scss'
+import '../ui/controls.scss'
 
 const STATES: Record<string, [string, string]> = {
   pending: ['На перевірці — на сайті ще не видно', 'warn'],

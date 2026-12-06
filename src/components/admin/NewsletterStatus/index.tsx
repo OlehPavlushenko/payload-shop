@@ -1,13 +1,13 @@
 // «Розсилка (SendPulse)» in the Promo global (a UI field): whether SendPulse is connected, the address book and how
 // many contacts it holds, «Надіслати всіх підписників» (those not yet there) and a link to write a campaign in
 // SendPulse. Without the keys it says where to get them. Talks to /api/subscribers/newsletter(/sync)
-// (collections/Subscribers). Uses @payloadcms/ui toast and the OrderPanel styles.
+// (collections/Subscribers). Uses @payloadcms/ui toast and the shared admin controls (ui/controls.scss).
 'use client'
 
 import { toast } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useState } from 'react'
 
-import '../OrderPanel/index.scss'
+import '../ui/controls.scss'
 
 type State = { configured: boolean; ok?: boolean; error?: string; name?: string; total?: number; active?: number }
 

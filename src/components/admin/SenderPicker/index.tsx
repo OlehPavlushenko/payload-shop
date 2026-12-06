@@ -1,13 +1,13 @@
 // «Звідки відправляємо» in the admin (a UI field in the CheckoutSettings global's novaPoshta group): pick the
 // shop's Nova Poshta city, then its branch, from the carrier directory (/next/delivery); the choice is written
 // into the group's city / point / cityRef / pointRef fields, saved with the global. Also shows the API key's
-// sender account. Uses @payloadcms/ui useField and the OrderPanel styles.
+// sender account. Uses @payloadcms/ui useField and the shared admin controls (ui/controls.scss).
 'use client'
 
 import { useField } from '@payloadcms/ui'
 import React, { useEffect, useState } from 'react'
 
-import '../OrderPanel/index.scss'
+import '../ui/controls.scss'
 
 type Place = { id: string; name: string; hint?: string }
 

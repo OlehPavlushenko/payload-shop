@@ -1,7 +1,7 @@
-// The orders list (OrdersList, OrdersTable) on Payload's admin tokens; badges and buttons from ../OrderPanel.
+// The orders list (OrdersList, OrdersTable) on Payload's admin tokens; badges and buttons from ../ui/controls.scss.
 // The .orders-list__* card, tabs, table and empty state are shared by «Незавершені» and «Аналітика»; a table with
 // .orders-list__cards turns its rows into cards on phones (no sideways scrolling; a cell's data-label names it).
-@import '../OrderPanel/index.scss';
+@import '../ui/controls.scss';
 
 .orders-list {
   padding: calc(var(--base) * 1.5) var(--gutter-h, calc(var(--base) * 3)) calc(var(--base) * 3);

@@ -5,7 +5,7 @@
 // and shown in place — the drop line is an inset shadow, so nothing moves while dragging. «Упорядкувати меню як у
 // дереві» rebuilds the dropdowns of menu items that keep their own list (POST /api/categories/tree/sync-menu); the
 // others follow the tree by themselves (lib/menuFromTree.server). Read-only without canEdit.
-// Uses @payloadcms/ui toast, lucide icons, the OrderPanel / OrdersList admin styles and ./index.scss.
+// Uses @payloadcms/ui toast, lucide icons, the shared admin styles (ui/controls via OrdersList) and ./index.scss.
 'use client'
 
 import { toast } from '@payloadcms/ui'

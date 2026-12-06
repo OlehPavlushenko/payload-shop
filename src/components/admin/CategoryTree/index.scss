@@ -1,7 +1,7 @@
 // «Категорії й бренди» (CategoryTree): section cards with category rows (grip, picture, title, menu badge, count,
 // site link, ↑↓ in fixed columns, so rows line up and nothing shifts), the drop line as an inset shadow, brand
 // tiles, the collections list; phones: the badge and count go under the title. On the admin tokens, with the
-// OrdersList / OrderPanel shared bits (AdminPage imports them).
+// OrdersList and ui/controls shared bits (AdminPage imports them).
 .cat-tree {
   &__note {
     display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 0;
