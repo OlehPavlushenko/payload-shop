@@ -275,6 +275,8 @@ Read this first; it is the hand-off.
 - **Shopify is gone (user, 2026-12-06).** The design and data were moved once; the shop lives in Payload now. Don't
   suggest Shopify, re-importing from it or fixing things there; content (photos, products) is edited in our admin.
   The shopify:* / theme:import scripts are history (only for rebuilding a fresh demo DB).
+- **Prices = the official choice.ua prices (user, 2026-12-06).** 53 products were set to them (old prices in
+  data/prices-before-choice.json); when CHOICE changes a price, ours follows.
 - Answer in **Russian** (they write Russian/Ukrainian).
 - Their remarks are design ideas, not literal specs: design a fitting composition, then look at every variant
   (desktop and phone, light and dark where relevant) before reporting.
