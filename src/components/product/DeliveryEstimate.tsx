@@ -27,8 +27,9 @@ export function DeliveryEstimate({ className, compact }: { className?: string; c
       <Truck aria-hidden className={cn('shrink-0 text-primary', compact ? 'size-4' : 'size-[18px]')} strokeWidth={1.75} />
       {e ? (
         <span>
-          Отримаєте{' '}
-          <b className="font-semibold text-heading">
+          {/* The short footer line (compact) on a narrow phone: just «у середу, 9 грудня», on one line */}
+          <span className={cn(compact && 'max-[420px]:sr-only')}>Отримаєте </span>
+          <b className={cn('font-semibold text-heading', compact && 'whitespace-nowrap')}>
             {e.when.replace(/^(у|в|на|до) /, '$1 ')}, {e.date}
           </b>
           {e.orderBy ? `, ${e.orderBy}` : ''}

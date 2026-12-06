@@ -11,8 +11,8 @@
 // own (GiftLine, 1 ₴, under «Подарунок до замовлення» — not counted in «Кошик (N)»); the line just added with «У кошик»
 // lights up once (wasJustAdded); until the first answer the sets and «Більше — вигідніше» are counted here (lib/bundles,
 // lib/quantityBreaks).
-// On desktop a «Рекомендуємо» panel slides out from under the drawer to its left (CartRecommend); on phones a
-// «Рекомендуємо · N» row in the footer opens it as a sheet from the bottom (CartRecommendSheet).
+// Recommendations are one list in one place: on desktop the «Рекомендуємо» panel that slides out from under the drawer
+// to its left (CartRecommend), on phones and tablets the «Вам також сподобається» carousel under the lines (CartUpsell).
 // Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports CartLine, FreeShipping, GiftLine
 // and CartHints (the lines' data and discount rows are in ./lines). The lines are drawn by
 // ./CartSets (CartItems): «Збери свій набір» sets as cards of their own, then the other lines, then gifts.
@@ -47,7 +47,7 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import type { CartItem } from './index'
 import { CART_CLOSE_EVENT, CART_OPEN_EVENT, setDrawerOpen, wasJustAdded } from './cartDrawer'
-import { CartRecommend, CartRecommendSheet } from './CartRecommend'
+import { CartRecommend } from './CartRecommend'
 import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
 import { CartGoals, OrderTotals } from './OrderTotals'
@@ -161,15 +161,12 @@ export function CartModal() {
                 <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
               </ul>
             )}
-            <div className="border-t border-border">
-              <CartUpsell inCartIDs={productIDs} />
-            </div>
+            <CartUpsell inCartIDs={productIDs} open={isOpen} />
           </div>
 
           {items.length > 0 && (
-            <div className="border-t border-border bg-muted px-5 pt-2 pb-4">
-              {/* Phones: «Рекомендуємо» (a sheet from the bottom), then the totals, then the button */}
-              <CartRecommendSheet inCartIDs={productIDs} open={isOpen} />
+            <div className="relative border-t border-border bg-muted px-5 pt-3 pb-4 shadow-[0_-14px_20px_-16px_rgb(20_40_20/0.35)]">
+              {/* The soft shadow on top: what scrolls under the footer (the carousel's cards) is cut on purpose */}
               <OrderTotals
                 className="mt-1 mb-3"
                 discounts={rows}
@@ -223,7 +220,7 @@ export function CartHints({ hints }: { hints: string[] }) {
             strokeWidth={1.75}
           />
           {/* The gift's name stays whole: «Ще 1 311 ₴ — і / Шейкер Biotech Wave у подарунок» */}
-          <span className="text-balance">
+          <span className="text-pretty">
             {h.replace(
               /(— і )(.+?)( у подарунок)/,
               (_, a, name, b) => a + name.replace(/ /g, ' ') + b,

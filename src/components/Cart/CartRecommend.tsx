@@ -5,16 +5,15 @@
 // (useRecommended). «+» adds a simple product to the cart (the drawer shows the new line); a product with
 // variants goes to its page. Both «+» show a «У кошик» / «Обрати варіант» hint on hover. Rendered inside the
 // drawer (so the dialog keeps focus and clicks), absolutely positioned beside it.
-// Phones and tablets (CartRecommendSheet): a «Рекомендуємо · N» row at the top of the drawer's footer; a tap slides
-// a sheet up from the drawer's bottom to 60 % of its height (same rows, a handle, «×», a dimmed backdrop that closes
-// it). It never opens by itself: it would cover the lines and «Оформити замовлення». Uses the ecommerce plugin's
+// Phones and tablets get the same list as a carousel inside the drawer (./CartUpsell). Products: the shop's picks
+// first («Рекомендації → Кошик»). Uses the ecommerce plugin's
 // useCart, next/image, formatUAH, sonner, utilities/useBrowser.
 'use client'
 
 import type { Media } from '@/payload-types'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { ChevronUp, Plus, Sparkles, X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useState } from 'react'
@@ -28,7 +27,9 @@ import { useMediaQuery, useStored, writeStored } from '@/utilities/useBrowser'
 
 import { useRecommended } from './useCartExtras'
 
-const KEY = 'cart-recs-hidden'
+/** sessionStorage key: «×» hid the panel for this visit (then the drawer shows its own carousel: ./CartUpsell) */
+export const RECS_HIDDEN_KEY = 'cart-recs-hidden'
+const KEY = RECS_HIDDEN_KEY
 
 export function CartRecommend({ inCartIDs, open }: { inCartIDs: number[]; open: boolean }) {
   // Hidden for this visit after «×» (sessionStorage; kept in memory when the storage is blocked); desktops only
@@ -67,72 +68,6 @@ export function CartRecommend({ inCartIDs, open }: { inCartIDs: number[]; open: 
   )
 }
 
-/** Phones and tablets (< 1024 px): the trigger row in the drawer's footer and the bottom sheet. The sheet is
- *  positioned against the drawer's panel (its nearest positioned ancestor). */
-export function CartRecommendSheet({ inCartIDs, open }: { inCartIDs: number[]; open: boolean }) {
-  const phone = useMediaQuery('(max-width: 1023.98px)')
-  const products = useRecommended(inCartIDs, open && phone)
-  const [shown, setShown] = useState(false)
-  if (!open && shown) setShown(false)
-  if (!phone || !products.length) return null
-
-  return (
-    <>
-      <button
-        aria-controls="cart-recs-sheet"
-        aria-expanded={shown}
-        className="-mx-5 -mt-2 mb-1 flex w-[calc(100%+2.5rem)] items-center gap-2 border-b border-border px-5 py-2.5 text-left text-sm font-semibold text-heading transition-colors hover:bg-background/60"
-        onClick={() => setShown(true)}
-        type="button"
-      >
-        <Sparkles aria-hidden className="size-4 text-primary" />
-        Рекомендуємо до замовлення
-        <span className="font-normal text-muted-foreground tabular-nums">· {products.length}</span>
-        <ChevronUp aria-hidden className="ml-auto size-4 text-muted-foreground" />
-      </button>
-      {/* Backdrop over the drawer and the sheet itself; kept mounted so both slide / fade both ways */}
-      <div
-        aria-hidden
-        className={cn(
-          'absolute inset-0 z-20 bg-heading/35 transition-opacity duration-300 motion-reduce:transition-none',
-          shown ? 'opacity-100' : 'pointer-events-none opacity-0',
-        )}
-        onClick={() => setShown(false)}
-      />
-      <aside
-        aria-hidden={!shown}
-        aria-labelledby="cart-recs-sheet-title"
-        className={cn(
-          'absolute inset-x-0 bottom-0 z-30 flex h-[60%] flex-col rounded-t-2xl bg-background shadow-[0_-12px_40px_-16px_rgb(20_40_20/0.45)] transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-          shown ? 'visible translate-y-0' : 'invisible translate-y-full',
-        )}
-        id="cart-recs-sheet"
-        inert={!shown}
-      >
-        <span aria-hidden className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border" />
-        <div className="flex items-center justify-between gap-3 px-5 pt-2 pb-2">
-          <h2 className="font-sans text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase" id="cart-recs-sheet-title">
-            Рекомендуємо
-          </h2>
-          <button
-            aria-label="Закрити рекомендації"
-            className="grid size-9 place-items-center rounded-full text-heading transition-colors hover:bg-muted"
-            onClick={() => setShown(false)}
-            type="button"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
-          {products.map((p) => (
-            <Row key={p.id} product={p} />
-          ))}
-        </ul>
-      </aside>
-    </>
-  )
-}
-
 function Row({ product }: { product: ReturnType<typeof useRecommended>[number] }) {
   const { addItem, isLoading } = useCart()
   const [adding, setAdding] = useState(false)
@@ -161,7 +96,7 @@ function Row({ product }: { product: ReturnType<typeof useRecommended>[number] }
         {media?.url && <Image alt="" className="object-cover" fill sizes="64px" src={media.url} />}
       </Link>
       <div className="min-w-0 flex-1">
-        <Link className="line-clamp-2 text-sm leading-snug font-medium text-heading hover:text-primary" href={href}>
+        <Link className="line-clamp-2 text-sm leading-snug font-medium text-balance text-heading hover:text-primary" href={href}>
           {product.title}
         </Link>
         <p className="mt-0.5 text-sm font-semibold text-heading tabular-nums">

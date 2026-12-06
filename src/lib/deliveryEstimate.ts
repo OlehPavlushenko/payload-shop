@@ -65,7 +65,7 @@ export function estimateDelivery(s: DeliverySettings | null | undefined, now = n
   const mm = String(cutoff % 60).padStart(2, '0')
   return {
     when,
-    date: `${arrive.getUTCDate()} ${MONTHS[arrive.getUTCMonth()]}`,
+    date: `${arrive.getUTCDate()} ${MONTHS[arrive.getUTCMonth()]}`, // «9 грудня» never split over two lines
     orderBy: shipsToday ? `якщо замовите до ${hh}:${mm}` : null,
   }
 }

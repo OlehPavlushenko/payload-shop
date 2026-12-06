@@ -1,17 +1,15 @@
 // Data the cart drawer needs beyond what the ecommerce plugin's cart query brings (the provider's populate
 // in src/providers doesn't select compareAtPriceInUAH): the old sale prices of the products and variants in
-// the cart, the upsell products (the shop's list from CheckoutSettings «Рекомендації → Кошик», else the bestsellers —
-// GET /next/cart/recommend, asked once per page) and the «Рекомендуємо» side panel
-// (the cart products' «Схожі товари» first, then the bestsellers, minus the cart, the drawer's upsell carousel —
-// so the two never show the same product — and sold-out ones). All come from
-// the Payload REST API (public read of published products/variants); the upsell is fetched once on mount, so it
-// is ready before the drawer opens. Uses React state/effects and the ProductCard data shape.
+// the cart and the ONE list of recommendations (useRecommended: the shop's picks from CheckoutSettings «Рекомендації →
+// Кошик» — GET /next/cart/recommend, asked once per page — then the cart products' «Схожі товари», then the bestsellers;
+// minus the cart and sold-out ones), shown beside the drawer on desktop and as a carousel in it on phones. All come
+// from the Payload REST API (public read of published products/variants). Uses React state/effects and the ProductCard data shape.
 'use client'
 
 import type { ProductCardData } from '@/components/ProductCard'
 import type { Product, Variant } from '@/payload-types'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 /** The cart carousel's product ids in order (asked once per page; lib/recommendations.server upsellIDs). */
 let upsellRequest: Promise<number[]> | null = null
@@ -86,30 +84,8 @@ export function useCompareAtPrices(productIDs: number[], variantIDs: number[]) {
   return prices
 }
 
-/** The upsell products in the theme's order, minus those already in the cart and sold-out ones. */
-export function useUpsellProducts(inCartIDs: number[]) {
-  const [products, setProducts] = useState<ProductCardData[]>([])
-
-  useEffect(() => {
-    getUpsellIDs().then(async (ids) => {
-      if (!ids.length) return
-      const docs = await get<Product>(`/api/products?${query({ id: ids }, CARD_FIELDS, 1)}`)
-      const byId = new Map(docs.map((d) => [d.id, d]))
-      setProducts(ids.map((id) => byId.get(id)).filter((p): p is Product => !!p))
-    })
-  }, [])
-
-  return useMemo(
-    () =>
-      products.filter(
-        (p) => !inCartIDs.includes(p.id) && (p.enableVariants || (p.inventory ?? 0) > 0),
-      ),
-    [products, inCartIDs],
-  )
-}
-
-/** «Рекомендуємо» beside the open drawer: the cart products' «Схожі товари», then the bestsellers (category
- * hit-products); without what's in the cart, in the drawer's upsell carousel (getUpsellIDs) or sold out; up to `limit`. Fetched when `active` turns on. */
+/** The cart's recommendations: the shop's picks (getUpsellIDs), the cart products' «Схожі товари», then the
+ * bestsellers (category hit-products); without what's in the cart or sold out; up to `limit`. Fetched when `active` turns on. */
 export function useRecommended(inCartIDs: number[], active: boolean, limit = 10) {
   const [products, setProducts] = useState<ProductCardData[]>([])
   const key = inCartIDs.join(',')
@@ -127,13 +103,13 @@ export function useRecommended(inCartIDs: number[], active: boolean, limit = 10)
       const hitDocs = hits[0]
         ? await get<Product>(`/api/products?${query({ categories: [hits[0].id] }, ['title'])}&sort=-ratingCount`)
         : []
-      const order = [...new Set([...related, ...hitDocs.map((d) => d.id)])].filter((id) => !inCartIDs.includes(id))
+      const order = [...new Set([...upsell, ...related, ...hitDocs.map((d) => d.id)])].filter((id) => !inCartIDs.includes(id))
       if (!order.length) return live && setProducts([])
       const cards = await get<Product>(`/api/products?${query({ id: order.slice(0, 40) }, [...CARD_FIELDS, 'ratingAvg'], 1)}`)
       const byId = new Map(cards.map((c) => [c.id, c]))
       const list = order
         .map((id) => byId.get(id))
-        .filter((p): p is Product => !!p && !upsell.includes(p.id) && (!!p.enableVariants || (p.inventory ?? 0) > 0))
+        .filter((p): p is Product => !!p && (!!p.enableVariants || (p.inventory ?? 0) > 0))
         .slice(0, limit)
       if (live) setProducts(list)
     })()
