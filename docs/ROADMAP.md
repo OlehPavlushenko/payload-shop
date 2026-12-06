@@ -227,6 +227,9 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] Filters (backlog): horizontal layout («рядок зверху»), the same groups and setup; layout switch in «Фільтри каталогу».
 - [ ] Filters: colour swatches and size/volume chips from product variants (for clothes / cosmetics shops).
 - [x] Blog: reading progress bar on articles (2026-12-02).
+- [x] Mobile checkout (2026-12-06): the order on top as a collapsible bar (photos, N товарів · sum; opened = editable
+  lines), «Підсумок» with codes, totals and the pay button at the end after the steps; checkout header = logo ·
+  «Безпечне оформлення» · phone (no exit link: «Продовжити покупки» sits under the lines); compact one-line footer.
 - [x] (2026-12-05: product page counts the cart) Cart: progress «до безкоштовної доставки» exists in the drawer — check it on checkout and the product page.
 - [x] (2026-12-05: CheckoutSettings tabs, category form with «Розділ») Admin: shop logo on login and in the header (in progress 2026-12-02), CheckoutSettings split into tabs
   (Доставка · Оплата · Сповіщення · Чеки), a tidier category form.

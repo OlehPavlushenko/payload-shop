@@ -134,11 +134,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUser(meUser || null)
           setStatus(meUser ? 'loggedIn' : undefined)
         } else {
-          throw new Error('Не вдалося завантажити дані акаунта.')
+          setUser(null)
         }
       } catch {
+        // No connection or the request was cut off (a page change, the dev server rebuilding): browse as a guest,
+        // the next page load asks again — no uncaught error
         setUser(null)
-        throw new Error('Не вдалося завантажити дані акаунта.')
       }
     }
 

@@ -1,7 +1,9 @@
 // The checkout page, laid out like BioHarmony's bh-checkout (loyalty-theme/sections/bh-checkout.liquid): a soft
-// page with white step cards on the left — 1 «Контактні дані» (here), 2 «Доставка» (./DeliveryStep), 3 «Оплата»
-// (./PaymentStep) — and one sticky card on the right (./SummaryColumn: lines, goals, add-ons, codes, totals, the
-// offer checkbox and the confirm button). The shop's notice («Демо-магазин…») is a small grey line by the title.
+// page with white step cards — 1 «Контактні дані» (here), 2 «Доставка» (./DeliveryStep), 3 «Оплата» (./PaymentStep).
+// Desktop: one sticky card on the right (./SummaryColumn: lines, goals, add-ons, codes, totals, the offer checkbox and
+// the confirm button). Phones and tablets (below 1024 px): the order on top as a collapsible bar with photos and the
+// sum (./MobileOrderBar: the lines when opened), the steps, then «Підсумок» at the end (the same card without lines:
+// «N товарів · Змінити» opens the bar). One layout is rendered at a time (utilities/useBrowser useMediaQuery). The shop's notice («Демо-магазин…») is a small grey line by the title.
 // The form's state is ./useCheckoutForm (kept on this device, a signed-in buyer's name and email fill in; errors
 // beside each label, nothing moves). On «Підтвердити» the order goes to POST /next/checkout; card → the page posts
 // WayForPay's fields to its payment page; else → the thank-you page. The cart and the used promo code are cleared
@@ -24,14 +26,20 @@ import { Input } from '@/components/ui/input'
 import { track } from '@/lib/analytics'
 import { readAttribution } from '@/lib/attribution'
 import { clearClaims } from '@/lib/bundles'
-import { formatPhone, type Carrier, type CheckoutForm, type PaymentType } from '@/lib/checkout/options'
+import {
+  formatPhone,
+  type Carrier,
+  type CheckoutForm,
+  type PaymentType,
+} from '@/lib/checkout/options'
 import { postToPayment } from '@/lib/checkout/postToPayment'
-import { formatUAH } from '@/lib/currency'
 import { saveDiscountCode } from '@/lib/discount'
 import type { Cart } from '@/payload-types'
 import { useAuth } from '@/providers/Auth'
+import { useMediaQuery } from '@/utilities/useBrowser'
 
 import { DeliveryStep } from './DeliveryStep'
+import { MobileOrderBar } from './MobileOrderBar'
 import { useMoney } from './MoneyFields'
 import { PaymentStep } from './PaymentStep'
 import { SummaryColumn } from './SummaryColumn'
@@ -47,9 +55,20 @@ export type CheckoutSettingsProps = {
   payments: PaymentType[]
 }
 
-const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : null)
+const idOf = (v: unknown) =>
+  v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : null
 
-const FIELD_ORDER: (keyof CheckoutForm)[] = ['fullName', 'email', 'phone', 'city', 'point', 'zip', 'street', 'house', 'payment']
+const FIELD_ORDER: (keyof CheckoutForm)[] = [
+  'fullName',
+  'email',
+  'phone',
+  'city',
+  'point',
+  'zip',
+  'street',
+  'house',
+  'payment',
+]
 
 export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) {
   const router = useRouter()
@@ -57,9 +76,15 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const { cart: rawCart, clearCart, isLoading, addItem } = useCart()
   const cart = rawCart as Cart | undefined
   const cartLines = useCartLines(cart)
-  const { items, lines, totalQuantity, subtotal, volume, bundle, bundleGroups, bundleClaims } = cartLines
+  const { items, lines, subtotal, volume, bundle, bundleGroups, bundleClaims } = cartLines
+  const desktop = useMediaQuery('(min-width: 1024px)')
+  const [orderOpen, setOrderOpen] = useState(false)
 
-  const formState = useCheckoutForm({ carriers: settings.carriers, payments: settings.payments, user })
+  const formState = useCheckoutForm({
+    carriers: settings.carriers,
+    payments: settings.payments,
+    user,
+  })
   const { form, setForm, set, setErrors, errors, check, restored } = formState
   // The engine's prices (as the order will count them); the contacts once they look complete
   const pricing = useCartPricing({
@@ -77,11 +102,22 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const [message, setMessage] = useState<string | null>(null)
   const honeypot = useRef<HTMLInputElement>(null)
   const key = useRef<string>('')
-  const draftItems = items.map((i) => ({ product: idOf(i.product), variant: idOf(i.variant), quantity: i.quantity }))
+  const draftItems = items.map((i) => ({
+    product: idOf(i.product),
+    variant: idOf(i.variant),
+    quantity: i.quantity,
+  }))
   useEffect(() => {
     if (items.length) track('checkout')
   }, [items.length])
-  const draft = useCheckoutDraft({ form, items: draftItems, ready: restored, setForm, addItem, clearCart })
+  const draft = useCheckoutDraft({
+    form,
+    items: draftItems,
+    ready: restored,
+    setForm,
+    addItem,
+    clearCart,
+  })
   // A key for this order (the server answers a repeated submit once)
   useEffect(() => {
     key.current = crypto.randomUUID()
@@ -91,7 +127,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const total = goods
   const free = form.method !== 'courier' && !!p?.freeShipping
   // The code goes with the order only when it applies or lost to a better discount (else the server refuses it)
-  const codeToSend = pricing.status && (pricing.status.ok || pricing.status.info) ? pricing.status.code : null
+  const codeToSend =
+    pricing.status && (pricing.status.ok || pricing.status.info) ? pricing.status.code : null
   const rows = discountRowsOf(p, bundleGroups, volume)
   // Bonuses and a gift certificate pay part of it (./MoneyFields; the server recounts)
   const money = useMoney(total)
@@ -176,7 +213,9 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
     <section className="bg-muted pt-8 pb-16 md:pt-10">
       <div className="container">
         <header className="mb-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-          <h1 className="font-heading text-[clamp(1.6rem,0.8vw+1.3rem,2rem)] font-bold text-heading">Оформлення замовлення</h1>
+          <h1 className="font-heading text-[clamp(1.6rem,0.8vw+1.3rem,2rem)] font-bold text-heading">
+            Оформлення замовлення
+          </h1>
           {settings.notice && (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Info aria-hidden className="size-3.5 shrink-0" />
@@ -185,30 +224,44 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           )}
         </header>
 
-        <a
-          className="mb-4 flex items-center justify-between gap-3 rounded-[var(--radius)] bg-card px-4 py-3 text-sm shadow-sm lg:hidden"
-          href="#co-summary"
-        >
-          <span>
-            Ваше замовлення: {totalQuantity} шт. · <b className="text-heading tabular-nums">{formatUAH(total)}</b>
-          </span>
-          <span className="text-primary">Переглянути ↓</span>
-        </a>
+        {!desktop && (
+          <MobileOrderBar
+            cart={cartLines}
+            open={orderOpen}
+            priced={p}
+            setOpen={setOrderOpen}
+            total={money.toPay}
+          />
+        )}
 
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
-          <form className="flex min-w-0 flex-col gap-6" id="checkout-form" noValidate onSubmit={submit}>
+          <form
+            className="flex min-w-0 flex-col gap-6"
+            id="checkout-form"
+            noValidate
+            onSubmit={submit}
+          >
             {/* 1. Contacts */}
             <Step n={1} title="Контактні дані">
               {user ? (
                 <p className="text-sm text-muted-foreground">
-                  Ви увійшли як <b className="text-heading">{user.email}</b>. Замовлення з’явиться у вашому{' '}
-                  <Link className="text-primary underline underline-offset-2" href="/orders">кабінеті</Link>.
+                  Ви увійшли як <b className="text-heading">{user.email}</b>. Замовлення з’явиться у
+                  вашому{' '}
+                  <Link className="text-primary underline underline-offset-2" href="/orders">
+                    кабінеті
+                  </Link>
+                  .
                 </p>
               ) : (
                 <p className="text-sm text-muted-foreground">
                   Вже купували у нас?{' '}
-                  <Link className="text-primary underline underline-offset-2" href="/login?redirect=/checkout">Увійдіть</Link> — замовлення
-                  збережеться в кабінеті.
+                  <Link
+                    className="text-primary underline underline-offset-2"
+                    href="/login?redirect=/checkout"
+                  >
+                    Увійдіть
+                  </Link>{' '}
+                  — замовлення збережеться в кабінеті.
                 </p>
               )}
               <div className="grid gap-4 md:grid-cols-2">
@@ -258,11 +311,24 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                   Хочу отримувати знижки й новини на email
                 </CheckRow>
               </div>
-              <p className="text-xs text-muted-foreground">Збережемо введені дані, щоб допомогти, якщо оформлення не вдасться завершити.</p>
-              <input aria-hidden autoComplete="off" className="absolute -left-[9999px] size-px opacity-0" name="company" ref={honeypot} tabIndex={-1} />
+              <p className="text-xs text-muted-foreground">
+                Збережемо введені дані, щоб допомогти, якщо оформлення не вдасться завершити.
+              </p>
+              <input
+                aria-hidden
+                autoComplete="off"
+                className="absolute -left-[9999px] size-px opacity-0"
+                name="company"
+                ref={honeypot}
+                tabIndex={-1}
+              />
             </Step>
 
-            <DeliveryStep carriers={settings.carriers} quickCities={settings.quickCities} state={formState} />
+            <DeliveryStep
+              carriers={settings.carriers}
+              quickCities={settings.quickCities}
+              state={formState}
+            />
             <PaymentStep payments={settings.payments} state={formState} />
           </form>
 
@@ -282,6 +348,13 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
             terms={terms}
             termsLink={settings.termsLink}
             total={total}
+            withItems={desktop}
+            onEditItems={() => {
+              setOrderOpen(true)
+              document
+                .getElementById('co-order')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }}
           />
         </div>
       </div>

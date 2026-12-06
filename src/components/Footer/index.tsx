@@ -1,13 +1,21 @@
 // Site footer: newsletter band, then the shop's logo (Header global), description and social links,
 // up to three link columns and contacts (Footer global); bottom bar with copyright, the offer and privacy links,
-// payment methods and «Нагору» (the storefront is always light, no theme selector). On the checkout only the bottom
-// bar stays (./HideOnCheckout). Social links show the networks' own logos (simple-icons, CC0) in the text colour, filled
+// payment methods and «Нагору» (the storefront is always light, no theme selector). On the checkout one compact line
+// instead (./HideOnCheckout: ©, offer, privacy, cookies and the payment marks, no «Нагору», no room for corner buttons). Social links show the networks' own logos (simple-icons, CC0) in the text colour, filled
 // with the network's colour on hover. Uses cached globals, lucide icons and simple-icons.
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
-import { siFacebook, siInstagram, siTelegram, siTiktok, siViber, siYoutube, type SimpleIcon } from 'simple-icons'
+import {
+  siFacebook,
+  siInstagram,
+  siTelegram,
+  siTiktok,
+  siViber,
+  siYoutube,
+  type SimpleIcon,
+} from 'simple-icons'
 
 import { CookieSettingsLink } from '@/components/CookieBanner'
 import { CMSLink } from '@/components/Link'
@@ -16,13 +24,16 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import { BackToTop } from './BackToTop'
 import { FooterColumn } from './FooterColumn'
-import { HideOnCheckout } from './HideOnCheckout'
+import { HideOnCheckout, OnlyOnCheckout } from './HideOnCheckout'
 import { Newsletter } from './Newsletter'
 import { PaymentIcons } from './PaymentIcons'
 
 const { COMPANY_NAME, SITE_NAME } = process.env
 
-const socialIcons: Record<'facebook' | 'instagram' | 'telegram' | 'tiktok' | 'viber' | 'youtube', SimpleIcon> = {
+const socialIcons: Record<
+  'facebook' | 'instagram' | 'telegram' | 'tiktok' | 'viber' | 'youtube',
+  SimpleIcon
+> = {
   facebook: siFacebook,
   instagram: siInstagram,
   telegram: siTelegram,
@@ -141,7 +152,10 @@ export async function Footer() {
                     <li className="flex gap-2.5">
                       <Mail className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                       {/* A narrow column breaks the address only after «@», never inside a word */}
-                      <a className="min-w-0 [overflow-wrap:anywhere] hover:text-primary" href={`mailto:${contacts.email}`}>
+                      <a
+                        className="min-w-0 [overflow-wrap:anywhere] hover:text-primary"
+                        href={`mailto:${contacts.email}`}
+                      >
                         {contacts.email.split('@')[0]}
                         {contacts.email.includes('@') && (
                           <>
@@ -164,27 +178,48 @@ export async function Footer() {
           </div>
         </HideOnCheckout>
 
-        <div className="border-t">
-          {/* Room under it for the floating corner buttons (gift, contact) at the page end — only where they would cover
-              it: below 1536 px the content reaches the corners; wider, only while the gift is the wide «Ваш код» pill
-              (globals.css .footer-bottom) */}
-          <div className="footer-bottom container flex flex-col items-start gap-x-6 gap-y-1 pt-5 pb-24 text-xs text-muted-foreground md:flex-row md:flex-wrap md:items-center [&>a]:py-2 [&>a]:whitespace-nowrap [&>button]:py-2 [&>button]:whitespace-nowrap">
-            <p className="py-2 whitespace-nowrap">
-              © {year} {COMPANY_NAME || siteName}
-            </p>
-            <Link className="hover:text-heading" href="/terms-and-conditions">
-              Публічна оферта
-            </Link>
-            <Link className="hover:text-heading" href="/privacy-policy">
-              Політика конфіденційності
-            </Link>
-            <CookieSettingsLink className="text-left hover:text-heading" />
-            <div className="flex flex-wrap items-center gap-2 pt-2 md:ml-auto md:pt-0">
+        <OnlyOnCheckout>
+          <div className="border-t">
+            <div className="container flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-5 text-xs text-muted-foreground md:justify-between">
+              <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+                <span>
+                  © {year} {COMPANY_NAME || siteName}
+                </span>
+                <Link className="py-1.5 hover:text-heading" href="/terms-and-conditions">
+                  Оферта
+                </Link>
+                <Link className="py-1.5 hover:text-heading" href="/privacy-policy">
+                  Конфіденційність
+                </Link>
+                <CookieSettingsLink className="py-1.5 hover:text-heading" />
+              </p>
               <PaymentIcons />
-              <BackToTop />
             </div>
           </div>
-        </div>
+        </OnlyOnCheckout>
+        <HideOnCheckout>
+          <div className="border-t">
+            {/* Room under it for the floating corner buttons (gift, contact) at the page end — only where they would cover
+              it: below 1536 px the content reaches the corners; wider, only while the gift is the wide «Ваш код» pill
+              (globals.css .footer-bottom) */}
+            <div className="footer-bottom container flex flex-col items-start gap-x-6 gap-y-1 pt-5 pb-24 text-xs text-muted-foreground md:flex-row md:flex-wrap md:items-center [&>a]:py-2 [&>a]:whitespace-nowrap [&>button]:py-2 [&>button]:whitespace-nowrap">
+              <p className="py-2 whitespace-nowrap">
+                © {year} {COMPANY_NAME || siteName}
+              </p>
+              <Link className="hover:text-heading" href="/terms-and-conditions">
+                Публічна оферта
+              </Link>
+              <Link className="hover:text-heading" href="/privacy-policy">
+                Політика конфіденційності
+              </Link>
+              <CookieSettingsLink className="text-left hover:text-heading" />
+              <div className="flex flex-wrap items-center gap-2 pt-2 md:ml-auto md:pt-0">
+                <PaymentIcons />
+                <BackToTop />
+              </div>
+            </div>
+          </div>
+        </HideOnCheckout>
       </div>
     </footer>
   )
