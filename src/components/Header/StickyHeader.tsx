@@ -4,7 +4,7 @@
 // ./CompactCart); scrolling up brings the whole header back. Phones (no menu row) hide it whole.
 // It is `position: sticky`, so it keeps its own place in the page flow and nothing below jumps; only a
 // transform moves it. Stays shown while the search panel is open (<html data-search-open>) or something
-// inside has keyboard focus. Only the buyer's own scrolling (wheel, touch, keys, the scrollbar) hides it: the browser
+// inside has keyboard focus. Only the buyer's own scrolling (wheel, touch, keys, the scrollbar) hides or shows it: the browser
 // restoring the scroll on reload or an anchor jump keeps the full header. A light shadow appears once the page is scrolled. Reduced-motion: no slide animation. Sets
 // --sticky-top on <html> (the header's height + 16 px while it's shown) for sticky columns below it, and
 // --header-visible (just the shown height) for the blog's reading line.
@@ -51,7 +51,9 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
       if (own) touched()
       if (y <= top + height || busy) setHidden(false)
       else if (y > last + 6 && own) setHidden(true)
-      else if (y < last - 6) setHidden(false)
+      // Scrolling up brings it back only when the buyer did it: the browser nudging the page by itself (scroll
+      // anchoring while a slider or a lazy block changes) made the header jump in and out
+      else if (y < last - 6 && own) setHidden(false)
       last = y
     }
     const onScroll = () => {

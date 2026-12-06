@@ -210,7 +210,8 @@ export function HeroSliderClient({
     <div
       aria-label="Головні пропозиції"
       aria-roledescription="carousel"
-      className="relative"
+      // Not a scroll anchor: swapping slides must never make the browser nudge the page (the header reacts to that)
+      className="relative [overflow-anchor:none]"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false)
       }}
