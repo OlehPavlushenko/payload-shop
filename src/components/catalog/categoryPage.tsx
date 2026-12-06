@@ -8,7 +8,7 @@ import React from 'react'
 
 import { JsonLd } from '@/components/JsonLd'
 import { categoryPath } from '@/lib/categoryPath'
-import { absUrl, breadcrumbLd, defaultOgImage, listingRobots } from '@/lib/seo'
+import { absUrl, breadcrumbLd, defaultOgImage, listingRobots, seoTitle } from '@/lib/seo'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getCategoryTree } from '@/lib/categoryTree'
 
@@ -21,17 +21,18 @@ export async function categoryMetadata({ params, searchParams }: CategoryPagePro
   const category = await findCategory(slug)
   if (!category) return {}
   const path = categoryPath(slug, category.kind)
-  const description = category.description || `${category.title}: натуральні продукти з доставкою по Україні.`
+  const description = category.meta?.description || category.description || `${category.title}: натуральні продукти з доставкою по Україні.`
+  const title = category.meta?.title || category.title
   const image = category.image && typeof category.image === 'object' && category.image.url ? category.image : null
   // Filters, sorting and «load more» pages repeat this page: kept out of the index, the clean URL is canonical
   const robots = listingRobots(await searchParams)
   return {
-    title: category.title,
+    title: seoTitle(category.meta?.title, category.title),
     description,
     alternates: { canonical: path },
     ...(robots ? { robots } : {}),
     openGraph: mergeOpenGraph({
-      title: category.title,
+      title,
       description,
       url: absUrl(path),
       images: image ? [{ url: absUrl(image.url), alt: image.alt || category.title }] : await defaultOgImage(),

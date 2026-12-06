@@ -329,7 +329,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               overrides: { label: 'Картинка для соцмереж' },
             }),
 
-            MetaDescriptionField({ overrides: { label: 'Опис для Google' } }),
+            MetaDescriptionField({ hasGenerateFn: true, overrides: { label: 'Опис для Google' } }),
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,

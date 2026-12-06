@@ -1,10 +1,11 @@
 // Categories collection: product categories with title, slug, a kind (section / category / brand / collection),
-// a parent category (breadcrumbs: Головна / Здоров’я / Фітокомплекси, brands under «Бренди»), image, short description, SEO text, an FAQ
+// a parent category (breadcrumbs: Головна / Здоров’я / Фітокомплекси, brands under «Бренди»), image, short description, SEO text, Google title and description (meta, «Згенерувати»), an FAQ
 // shown on the category page and an optional own layout (blocks around the product grid, e.g. a brand
 // page: story with video, promo photos, other brands); «Типові характеристики» (spec names new products of the
 // category start with) and «Не показувати спільні блоки» (only its own FAQ / texts, no «Спільні блоки»).
 // Admin labels in Ukrainian.
 import { revalidateTag } from 'next/cache'
+import { MetaDescriptionField, MetaTitleField, OverviewField, PreviewField } from '@payloadcms/plugin-seo/fields'
 import { slugField } from 'payload'
 import type { CollectionConfig, Where } from 'payload'
 
@@ -163,6 +164,19 @@ export const Categories: CollectionConfig = {
       type: 'textarea',
       label: 'SEO-текст',
       admin: { description: 'Довший текст під товарами, згорнутий до кількох рядків.' },
+    },
+    {
+      // Google title and description (plugin-seo fields with «Згенерувати», lib/seo/generate.server); empty → the
+      // category name and «Короткий опис». The share picture is the category's image
+      name: 'meta',
+      type: 'group',
+      label: 'SEO (як у Google)',
+      fields: [
+        OverviewField({ titlePath: 'meta.title', descriptionPath: 'meta.description' }),
+        MetaTitleField({ hasGenerateFn: true, overrides: { label: 'Заголовок для Google' } }),
+        MetaDescriptionField({ hasGenerateFn: true, overrides: { label: 'Опис для Google' } }),
+        PreviewField({ hasGenerateFn: true, titlePath: 'meta.title', descriptionPath: 'meta.description' }),
+      ],
     },
     {
       name: 'productOrder',

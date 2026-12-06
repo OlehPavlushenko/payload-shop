@@ -4,7 +4,7 @@
 // shop name as its whole title. Uses lib/seo.
 import type { Metadata } from 'next'
 
-import { absUrl, defaultOgImage, siteName } from '@/lib/seo'
+import { absUrl, defaultOgImage, seoTitle, siteName } from '@/lib/seo'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import type { Page, Post, Product } from '../payload-types'
@@ -20,7 +20,7 @@ export const generateMeta = async (args: { doc: Page | Post | Product | null; pa
   const description = doc?.meta?.description || (await getCachedGlobal('footer', 0)()).about || undefined
 
   return {
-    ...(home ? { title: { absolute: doc?.meta?.title || siteName() } } : { title }),
+    ...(home ? { title: { absolute: doc?.meta?.title || siteName() } } : { title: seoTitle(doc?.meta?.title, doc?.title || siteName()) }),
     description,
     ...(path ? { alternates: { canonical: path } } : {}),
     openGraph: mergeOpenGraph({

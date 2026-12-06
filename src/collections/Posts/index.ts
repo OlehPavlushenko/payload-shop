@@ -126,7 +126,7 @@ export const Posts: CollectionConfig = {
             }),
             MetaTitleField({ hasGenerateFn: true, overrides: { label: 'Заголовок для Google' } }),
             MetaImageField({ relationTo: 'media', overrides: { label: 'Картинка для соцмереж' } }),
-            MetaDescriptionField({ overrides: { label: 'Опис для Google' } }),
+            MetaDescriptionField({ hasGenerateFn: true, overrides: { label: 'Опис для Google' } }),
             PreviewField({
               hasGenerateFn: true,
               titlePath: 'meta.title',

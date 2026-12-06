@@ -38,7 +38,7 @@ import { Stars } from '@/components/reviews/Stars'
 import { pluralUk } from '@/lib/plural'
 import { Metadata } from 'next'
 import { JsonLd } from '@/components/JsonLd'
-import { absUrl, breadcrumbLd, ogBase } from '@/lib/seo'
+import { absUrl, breadcrumbLd, ogBase, seoTitle } from '@/lib/seo'
 
 type Args = {
   params: Promise<{
@@ -81,7 +81,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       },
       index: canIndex,
     },
-    title: product.meta?.title || product.title,
+    title: seoTitle(product.meta?.title, product.title),
   }
 }
 

@@ -4,14 +4,11 @@
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import type { CollectionConfig, Plugin } from 'payload'
-import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 
-import { Page, Product } from '@/payload-types'
-import { getServerSideURL } from '@/utilities/getURL'
 import { formSubmissionNotify } from '@/lib/formNotify.server'
 import { ProductsCollection } from '@/collections/Products'
 import { compareAtPriceField, skuField } from '@/collections/Products/extraFields'
@@ -25,21 +22,10 @@ import { ordersOverride } from '@/collections/Orders/checkoutFields'
 import { supportedCountries } from '@/lib/countries'
 import { currenciesConfig } from '@/lib/currency'
 import { variantWatchHook } from '@/lib/productWatch.server'
-
-const siteName = process.env.SITE_NAME || 'Магазин'
+import { generateDescription, generateTitle, generateURL } from '@/lib/seo/generate.server'
 
 // Products, variants and their option lists: the content job writes (reading stays the plugin's: public / published)
 const catalogWrite = { create: allow('content'), update: allow('content'), delete: allow('content') }
-
-const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | ${siteName}` : siteName
-}
-
-const generateURL: GenerateURL<Product | Page> = ({ doc }) => {
-  const url = getServerSideURL()
-
-  return doc?.slug ? `${url}/${doc.slug}` : url
-}
 
 export const plugins: Plugin[] = [
   // Redirects a manager adds in the admin («Переадресації»: from an old address to a page, product, post or URL);
@@ -205,6 +191,7 @@ export const plugins: Plugin[] = [
   // «Згенерувати» / preview it serves (else /api/plugin-seo/generate-* answers 403 on products)
   seoPlugin({
     generateTitle,
+    generateDescription,
     generateURL,
   }),
   // CSV / JSON export and import from the list views (products, categories, orders, subscribers, discounts),

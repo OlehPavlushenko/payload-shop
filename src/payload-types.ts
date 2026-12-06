@@ -1196,6 +1196,10 @@ export interface Category {
    * Довший текст під товарами, згорнутий до кількох рядків.
    */
   seoText?: string | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
   /**
    * Перетягніть, щоб задати, які товари показувати першими. Товари категорії, яких тут немає, йдуть після них.
    */
@@ -3887,6 +3891,12 @@ export interface CategoriesSelect<T extends boolean = true> {
   image?: T;
   description?: T;
   seoText?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   productOrder?: T;
   faq?:
     | T

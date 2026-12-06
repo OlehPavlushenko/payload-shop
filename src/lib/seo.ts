@@ -12,6 +12,17 @@ export const siteName = () => process.env.SITE_NAME || 'Магазин'
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 export const absUrl = (path?: string | null) => (!path ? siteUrl() : /^https?:\/\//.test(path) ? path : `${siteUrl()}${path.startsWith('/') ? '' : '/'}${path}`)
 
+/**
+ * The page title from an SEO field: as is when it already names the shop or the « | shop» suffix would push it past
+ * 60 characters (what the admin preview shows is what Google gets), else with the layout's « | shop» template.
+ */
+export function seoTitle(meta: string | null | undefined, fallback: string): Metadata['title'] {
+  const t = meta?.trim()
+  if (!t) return fallback
+  const shop = siteName()
+  return t.includes(shop) || t.length + 3 + shop.length > 60 ? { absolute: t } : t
+}
+
 /** Open Graph fields every page shares (Next replaces a parent's openGraph as a whole, so pages spread this in). */
 export const ogBase = () => ({ siteName: siteName(), locale: 'uk_UA', type: 'website' as const })
 
