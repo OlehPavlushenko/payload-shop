@@ -1,5 +1,6 @@
 // /bundle/<slug> — «Збери свій набір»: the builder from the «Набори-конструктори» global and its allowed products
-// (lib/bundles.server: list + category, published, without variants) with photos, prices, stock, a short text (the SEO
+// (lib/bundles.server: list + category, published; with variants when the builder takes them — their variants with
+// price and stock, the product's price «від» the cheapest) with photos, prices, stock, a short text (the SEO
 // description, for the quick view) and the category tabs (the shop's categories with 2+ of them), handed to the client
 // builder (components/bundles/BundleBuilder; ?edit=<n> opens a set from the cart for editing); «← Усі набори» leads to /bundle,
 // tabs switch to the other builders (their «Коротка назва»), with the «Зробити
@@ -15,7 +16,7 @@ import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 
 import { Accent } from '@/components/Accent'
-import { BundleBuilder, type BundleProduct, type BundleTab } from '@/components/bundles/BundleBuilder'
+import { BundleBuilder, type BundleProduct, type BundleTab, type BundleVariant } from '@/components/bundles/BundleBuilder'
 import { bundleDefs, bundleGift } from '@/lib/bundles.server'
 import type { Media } from '@/payload-types'
 import { cn } from '@/utilities/cn'
@@ -41,26 +42,70 @@ async function load(slug: string) {
     pagination: false,
     depth: 0,
     overrideAccess: false,
-    select: { title: true, slug: true, gallery: true, priceInUAH: true, compareAtPriceInUAH: true, ratingAvg: true, inventory: true, categories: true, meta: { description: true } },
+    select: { title: true, slug: true, gallery: true, priceInUAH: true, compareAtPriceInUAH: true, ratingAvg: true, inventory: true, categories: true, enableVariants: true, meta: { description: true } },
   })
-  const ids = docs.map((p) => {
-    const i = p.gallery?.[0]?.image
-    return typeof i === 'object' ? i?.id : i
+  // Variants of the products that have them (the builder takes such products only when «Товари з варіантами» is on)
+  const withVariants = docs.filter((p) => p.enableVariants).map((p) => p.id)
+  const { docs: vdocs } = withVariants.length
+    ? await payload.find({
+        collection: 'variants',
+        where: { and: [{ product: { in: withVariants } }, { _status: { equals: 'published' } }] },
+        pagination: false,
+        depth: 0,
+        overrideAccess: false,
+        select: { title: true, product: true, priceInUAH: true, inventory: true, options: true },
+      })
+    : { docs: [] }
+  const idOf = (x: unknown) => (x && typeof x === 'object' ? (x as { id: number }).id : (x as number | null | undefined)) ?? null
+  // A variant's photo: the gallery image tied to one of its options (as the cart shows it: Cart/lines lineImage)
+  const variantImage = (p: (typeof docs)[number], v: (typeof vdocs)[number]) => {
+    const opts = (v.options ?? []).map(idOf)
+    return idOf(p.gallery?.find((g) => opts.includes(idOf(g.variantOption)))?.image)
+  }
+  const variantsOf = (p: (typeof docs)[number]): BundleVariant[] =>
+    vdocs
+      .filter((v) => idOf(v.product) === p.id && v.priceInUAH)
+      .map((v) => {
+        const img = variantImage(p, v)
+        return {
+          id: v.id,
+          // «Шейкер — Синій — 700 мл» → «Синій / 700 мл» (the options, written as the cart writes them)
+          label: (v.title ?? '').startsWith(`${p.title} — `) ? (v.title ?? '').slice(p.title.length + 3).replace(/ — /g, ' / ') : (v.title ?? ''),
+          price: v.priceInUAH ?? 0,
+          inStock: (v.inventory ?? 0) > 0,
+          image: img ? (urlOf.get(img) ?? null) : null,
+        }
+      })
+  const ids = docs.map((p) => idOf(p.gallery?.[0]?.image))
+  const variantImages = docs.flatMap((p) => (p.enableVariants ? (p.gallery ?? []).filter((g) => g.variantOption).map((g) => idOf(g.image)) : []))
+  const { docs: media } = await payload.find({
+    collection: 'media',
+    where: { id: { in: [...ids, ...variantImages].filter(Boolean) as number[] } },
+    pagination: false,
+    depth: 0,
+    select: { url: true, filename: true },
   })
-  const { docs: media } = await payload.find({ collection: 'media', where: { id: { in: ids.filter(Boolean) as number[] } }, pagination: false, depth: 0, select: { url: true, filename: true } })
   const urlOf = new Map(media.map((m) => [m.id, (m as Media).url ?? null]))
   const catIds = (p: (typeof docs)[number]) => (p.categories ?? []).map((c) => (typeof c === 'object' ? c.id : c))
-  const products: BundleProduct[] = docs.map((p, i) => ({
-    id: p.id,
-    title: p.title,
-    slug: p.slug ?? '',
-    image: ids[i] ? (urlOf.get(ids[i] as number) ?? null) : null,
-    price: p.priceInUAH ?? 0,
-    rating: p.ratingAvg ?? 0,
-    inStock: (p.inventory ?? 0) > 0,
-    text: p.meta?.description ?? '',
-    categories: catIds(p),
-  }))
+  const products: BundleProduct[] = docs.flatMap((p, i) => {
+    const variants = p.enableVariants ? variantsOf(p) : []
+    // A product with variants but none priced can't go in
+    if (p.enableVariants && !variants.length) return []
+    return [
+      {
+        id: p.id,
+        title: p.title,
+        slug: p.slug ?? '',
+        image: ids[i] ? (urlOf.get(ids[i] as number) ?? null) : null,
+        price: variants.length ? Math.min(...variants.map((v) => v.price)) : (p.priceInUAH ?? 0),
+        rating: p.ratingAvg ?? 0,
+        inStock: variants.length ? variants.some((v) => v.inStock) : (p.inventory ?? 0) > 0,
+        text: p.meta?.description ?? '',
+        categories: catIds(p),
+        variants,
+      },
+    ]
+  })
   // Tabs: the shop's own categories (not sections, brands or collections) holding 2+ of the products but not all
   const counts = new Map<number, number>()
   for (const p of products) for (const c of p.categories) counts.set(c, (counts.get(c) ?? 0) + 1)

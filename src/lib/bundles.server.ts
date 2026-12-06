@@ -1,5 +1,6 @@
 // The bundle builders for pricing (server): the «Набори-конструктори» global turned into BundleDef[] (lib/bundles) —
-// the allowed products resolved from the list and the category (published, without variants), the tiers cleaned.
+// the allowed products resolved from the list and the category (published; with variants only when the builder takes
+// them), the tiers cleaned, how many units of one product («repeat»).
 // Used by placeOrder and GET /next/bundles; bundleGift() = the «Зробити подарунком» offer for the builder pages. Payload Local API.
 import type { Payload } from 'payload'
 
@@ -13,6 +14,8 @@ type Builder = {
   category?: number | { id: number } | null
   products?: (number | { id: number })[] | null
   tiers?: { count?: number | null; percent?: number | null }[] | null
+  repeat?: number | null
+  variants?: boolean | null
 }
 
 const idOf = (v: number | { id: number } | null | undefined) => (v && typeof v === 'object' ? v.id : (v ?? null))
@@ -28,7 +31,8 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
     if (!or.length) continue
     const { docs } = await payload.find({
       collection: 'products',
-      where: { and: [{ _status: { equals: 'published' } }, { enableVariants: { not_equals: true } }, { or }] } as never,
+      // Products with variants only when the builder takes them (the buyer then picks a variant)
+      where: { and: [{ _status: { equals: 'published' } }, ...(b.variants ? [] : [{ enableVariants: { not_equals: true } }]), { or }] } as never,
       pagination: false,
       depth: 0,
       overrideAccess: true,
@@ -36,7 +40,15 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
     })
     const tiers = cleanTiers(b.tiers)
     if (!tiers.length) continue
-    out.push({ slug: b.slug!, title: b.title!, tiers, productIds: docs.map((d) => d.id), max: Math.max(2, Math.min(8, b.slots ?? 5)) })
+    out.push({
+      slug: b.slug!,
+      title: b.title!,
+      tiers,
+      productIds: docs.map((d) => d.id),
+      max: Math.max(2, Math.min(8, b.slots ?? 5)),
+      repeat: Math.max(1, Math.min(5, b.repeat ?? 1)),
+      variants: !!b.variants,
+    })
   }
   return out
 }

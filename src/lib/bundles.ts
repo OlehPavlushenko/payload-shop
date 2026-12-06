@@ -1,19 +1,24 @@
 // «Збери свій набір» (bundle builders, globals/Bundles): the discount for a set the buyer put together. A builder
-// lists the products allowed in it and tiers by how many different products are in the set (e.g. 3 → −10%,
-// 4 → −15%, 5 → −20%). The buyer's set is a claim kept in the browser ({ slug, products }); the discount is
-// counted from the cart's real lines: each product in a claim takes one unit of that product in the cart (a unit
-// counts in one set only), products not allowed or not in the cart drop out, and a set below the first tier gets
+// lists the products allowed in it and tiers by how many units are in the set (e.g. 3 → −10%, 4 → −15%, 5 → −20%);
+// by default each product once, or up to `repeat` units of one product, and with `variants` products with variants
+// too (a unit = product + the chosen variant). The buyer's set is a claim kept in the browser ({ slug, products,
+// variants? }, claimItems); the discount is counted from the cart's real lines: each unit takes one unit of a fitting
+// cart line, the cheapest (a unit counts in one set only), products not allowed or not in the cart drop out, and a set below the first tier gets
 // nothing (such a set is reported as partial, for «ще N — і −X%»). Units in a set leave «Більше — вигідніше» (lib/quantityBreaks), so nothing is discounted twice.
 // A set can be a gift (claim.gift): the packaging is an ordinary product line in the cart (its own price and stock), the
 // card text goes with the order to the manager (lib/checkout/placeOrder.server giftNote).
 // The same pure functions price the cart drawer, the checkout and the order on the server. Amounts in kopecks.
 
 export type BundleTier = { count: number; percent: number }
-export type BundleDef = { slug: string; title: string; tiers: BundleTier[]; productIds: number[]; max: number }
+/** repeat: how many units of one product (one variant) a set may hold (1 = only different ones); variants: products
+ *  with variants are allowed (the buyer picks one; different variants are different items). */
+export type BundleDef = { slug: string; title: string; tiers: BundleTier[]; productIds: number[]; max: number; repeat?: number; variants?: boolean }
 /** A set the buyer made a gift of: the chosen packaging (a product of the shop, sold as a cart line) and the card text. */
 export type BundleGift = { wrap?: number | null; card?: string }
-export type BundleClaim = { slug: string; products: number[]; gift?: BundleGift }
-export type BundleLine = { product: number; price: number; quantity: number }
+/** products[i] with variants[i] (null / missing = no variant) is one unit of the set; a product may repeat. */
+export type BundleClaim = { slug: string; products: number[]; variants?: (number | null)[]; gift?: BundleGift }
+export type BundleItem = { product: number; variant: number | null }
+export type BundleLine = { product: number; variant?: number | null; price: number; quantity: number }
 export type BundleGroup = {
   slug: string
   title: string
@@ -22,8 +27,8 @@ export type BundleGroup = {
   discount: number
   /** The claim's index in the stored list (to edit or drop it from the cart). */
   claim: number
-  /** The products in the set with the unit price each one was counted at. */
-  products: { product: number; price: number }[]
+  /** The units in the set with the unit price each one was counted at. */
+  products: { product: number; variant: number | null; price: number }[]
   gift?: BundleGift
 }
 /** A set the buyer started but that is below the first tier now (a product left the cart): «ще N — і −X%». */
@@ -44,14 +49,33 @@ export const bundlePercent = (tiers: BundleTier[], count: number) => tiers.reduc
 /** The next tier after `count`, for «ще N — і −X%». */
 export const nextTier = (tiers: BundleTier[], count: number) => tiers.find((t) => t.count > count) ?? null
 
+export const itemKey = (i: BundleItem) => `${i.product}:${i.variant ?? 0}`
+
+/** A claim's units as its builder allows them: allowed products only, each product / variant at most `repeat` times
+ *  (1: different ones only), at most `max` units. Shared by the cart (applyBundles) and the discounts engine. */
+export function claimItems(c: BundleClaim, def: Pick<BundleDef, 'productIds' | 'max' | 'repeat'>): BundleItem[] {
+  const repeat = Math.max(1, Math.min(5, def.repeat ?? 1))
+  const seen = new Map<string, number>()
+  const out: BundleItem[] = []
+  c.products.forEach((product, i) => {
+    if (out.length >= def.max || !def.productIds.includes(product)) return
+    const item = { product, variant: c.variants?.[i] ?? null }
+    const n = seen.get(itemKey(item)) ?? 0
+    if (n >= repeat) return
+    seen.set(itemKey(item), n + 1)
+    out.push(item)
+  })
+  return out
+}
+
+/** Does a cart line give a unit for this item (the same product; the same variant when the item has one)? */
+export const lineFits = (l: { product: number; variant?: number | null }, i: BundleItem) =>
+  l.product === i.product && (i.variant === null || (l.variant ?? null) === i.variant)
+
 /** Sets in the cart: their discount and how many units of each product they used. */
 export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: BundleLine[]) {
-  const left = new Map<number, { qty: number; price: number }>()
-  for (const l of lines) {
-    const x = left.get(l.product)
-    // The cheapest line of a product prices its unit in a set (variants of one product)
-    left.set(l.product, { qty: (x?.qty ?? 0) + l.quantity, price: x ? Math.min(x.price, l.price) : l.price })
-  }
+  // Units left on each line; an item takes the cheapest fitting line
+  const left = lines.map((l) => l.quantity)
   const used = new Map<number, number>()
   const groups: BundleGroup[] = []
   const partial: PartialSet[] = []
@@ -59,10 +83,15 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
     const def = defs.find((d) => d.slug === c.slug)
     if (!def) continue
     const picked: number[] = []
-    for (const id of [...new Set(c.products)].slice(0, def.max)) {
-      const l = left.get(id)
-      if (!def.productIds.includes(id) || !l || l.qty <= 0) continue
-      picked.push(id)
+    const take = left.slice()
+    for (const item of claimItems(c, def)) {
+      const i = lines
+        .map((_, k) => k)
+        .filter((k) => take[k] > 0 && lineFits(lines[k], item))
+        .sort((a, b) => lines[a].price - lines[b].price)[0]
+      if (i === undefined) continue
+      take[i]--
+      picked.push(i)
     }
     const percent = bundlePercent(def.tiers, picked.length)
     if (!percent) {
@@ -72,12 +101,12 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
     }
     let sum = 0
     const products: BundleGroup['products'] = []
-    for (const id of picked) {
-      const l = left.get(id)!
-      l.qty -= 1
-      used.set(id, (used.get(id) ?? 0) + 1)
+    for (const i of picked) {
+      const l = lines[i]
+      left[i]--
+      used.set(l.product, (used.get(l.product) ?? 0) + 1)
       sum += l.price
-      products.push({ product: id, price: l.price })
+      products.push({ product: l.product, variant: l.variant ?? null, price: l.price })
     }
     groups.push({ slug: def.slug, title: def.title, count: picked.length, percent, discount: bundleDiscount(sum, percent), claim: k, products, ...(c.gift ? { gift: c.gift } : {}) })
   }
@@ -112,7 +141,13 @@ export function cleanClaims(v: unknown): BundleClaim[] {
     .filter((c): c is BundleClaim => !!c && typeof (c as BundleClaim).slug === 'string' && Array.isArray((c as BundleClaim).products))
     .slice(0, 10)
     .map((c) => {
-      const out: BundleClaim = { slug: c.slug.slice(0, 40), products: c.products.map(Number).filter(Number.isInteger).slice(0, 8) }
+      // Products and their variants stay paired (a bad product drops its variant too)
+      const pairs = c.products
+        .map((p, i) => [Number(p), c.variants?.[i] == null ? null : Number(c.variants[i])] as const)
+        .filter(([p, v]) => Number.isInteger(p) && (v === null || (Number.isInteger(v) && v > 0)))
+        .slice(0, 8)
+      const out: BundleClaim = { slug: c.slug.slice(0, 40), products: pairs.map(([p]) => p) }
+      if (pairs.some(([, v]) => v !== null)) out.variants = pairs.map(([, v]) => v)
       const g = c.gift && typeof c.gift === 'object' ? c.gift : null
       if (g) {
         const wrap = Number(g.wrap)
@@ -146,9 +181,21 @@ export const updateClaim = (index: number, claim: BundleClaim) =>
   writeClaims(readClaims().map((c, i) => (i === index ? claim : c)))
 /** Drop a set (by its index in the stored list) — the cart drawer's «Прибрати набір». */
 export const removeClaim = (index: number) => writeClaims(readClaims().filter((_, i) => i !== index))
-/** Take one product out of a set (its unit left the cart). */
-export const removeFromClaim = (index: number, product: number) =>
-  writeClaims(readClaims().map((c, i) => (i === index ? { ...c, products: c.products.filter((p) => p !== product) } : c)))
+/** Take one unit of a product (that variant, if given) out of a set: its unit left the cart. */
+export function removeFromClaim(index: number, product: number, variant: number | null = null) {
+  writeClaims(
+    readClaims().map((c, i) => {
+      if (i !== index) return c
+      // That variant's unit first, else a unit of the product without a variant
+      const exact = c.products.findIndex((p, k) => p === product && (c.variants?.[k] ?? null) === variant)
+      const at = exact >= 0 ? exact : c.products.findIndex((p, k) => p === product && (variant === null || (c.variants?.[k] ?? null) === null))
+      if (at < 0) return c
+      const products = c.products.filter((_, k) => k !== at)
+      const variants = c.variants?.filter((_, k) => k !== at)
+      return { ...c, products, ...(variants?.some((v) => v !== null) ? { variants } : { variants: undefined }) }
+    }),
+  )
+}
 /** Change a set's gift (the cart's «прибрати пакування» keeps the gift and its card). */
 export const setClaimGift = (index: number, gift: BundleGift | undefined) =>
   writeClaims(readClaims().map((c, i) => (i === index ? { slug: c.slug, products: c.products, ...(gift ? { gift } : {}) } : c)))

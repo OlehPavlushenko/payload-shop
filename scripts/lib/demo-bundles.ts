@@ -1,11 +1,11 @@
 // Demo «Збери свій набір» builders beside «детокс» (`pnpm seed:demo`, re-runnable): a beauty set (the «Краса»
 // section), an eco home set (the «Для дому» section, up to 6 products) and a slimming programme (a product list:
-// protein shakes, fibre, superfoods — no ready-made boxes). Builders are matched by slug: the admin's other builders
+// protein shakes, fibre, superfoods, the shaker in a colour — up to 2 of one product, variants on; no ready-made boxes). Builders are matched by slug: the admin's other builders
 // and their edits to these stay; a missing one is added; an empty «Коротка назва» gets the demo one; the header gets «Збери
 // набір» → /bundle after «Набори та програми». Uses the Payload Local API.
 import type { Payload } from 'payload'
 
-type Seed = { slug: string; title: string; short: string; text: string; category?: string; products?: string[]; slots: number; tiers: [number, number][] }
+type Seed = { slug: string; title: string; short: string; text: string; category?: string; products?: string[]; slots: number; tiers: [number, number][]; repeat?: number; variants?: boolean }
 
 const SEEDS: Seed[] = [
   {
@@ -49,7 +49,11 @@ const SEEDS: Seed[] = [
       'Пророщені зерна в стіках',
       'Macrosorb, сорбент',
       'Germicid, для мікрофлори кишківника',
+      'Шейкер Biotech Wave',
     ],
+    // Two packs of the same shake for a month; the shaker in its colour
+    repeat: 2,
+    variants: true,
     slots: 4,
     tiers: [
       [2, 5],
@@ -80,6 +84,20 @@ export async function seedBundles(payload: Payload, context: Record<string, unkn
       b.text = SEEDS.find((x) => x.slug === 'slim')!.text
       named++
     }
+  // Builders made before repeats and variants existed get the demo's (only when never set)
+  for (const b of builders) {
+    const seed = SEEDS.find((x) => x.slug === b.slug)
+    if (!seed?.repeat || b.repeat != null) continue
+    b.repeat = seed.repeat
+    b.variants = !!seed.variants
+    const have = ((b.products as (number | { id: number })[] | null) ?? []).map((x) => (typeof x === 'object' ? x.id : x))
+    for (const title of seed.products ?? []) {
+      const { docs } = await payload.find({ collection: 'products', where: { title: { equals: title } }, limit: 1, depth: 0, overrideAccess: true })
+      if (docs[0] && !have.includes(docs[0].id)) have.push(docs[0].id)
+    }
+    b.products = have
+    named++
+  }
   for (const s of SEEDS) {
     if (builders.some((b) => b.slug === s.slug)) continue
     let category: number | null = null
@@ -103,6 +121,8 @@ export async function seedBundles(payload: Payload, context: Record<string, unkn
       slots: s.slots,
       products,
       tiers: s.tiers.map(([count, percent]) => ({ count, percent })),
+      repeat: s.repeat ?? null,
+      variants: !!s.variants,
     })
     added.push(s.slug)
   }

@@ -6167,6 +6167,14 @@ export interface Bundle {
         slots?: number | null;
         products?: (number | Product)[] | null;
         /**
+         * Порожньо або 1 — лише різні товари (знижка за різноманіття). 2–5 — можна кілька однакових (напр. 2 упаковки протеїну на місяць); знижка рахує всі штуки.
+         */
+        repeat?: number | null;
+        /**
+         * Покупець обирає варіант прямо в наборі; різні варіанти одного товару — різні позиції. Вимкнено — такі товари в набір не потрапляють.
+         */
+        variants?: boolean | null;
+        /**
          * Напр. 3 товари → −10%, 4 → −15%, 5 → −20%.
          */
         tiers?:
@@ -6687,6 +6695,8 @@ export interface BundlesSelect<T extends boolean = true> {
         category?: T;
         slots?: T;
         products?: T;
+        repeat?: T;
+        variants?: T;
         tiers?:
           | T
           | {

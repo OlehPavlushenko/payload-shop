@@ -54,6 +54,32 @@ export const Bundles: GlobalConfig = {
         },
         { name: 'products', type: 'relationship', label: 'Або / і окремі товари', relationTo: 'products', hasMany: true },
         {
+          type: 'row',
+          fields: [
+            {
+              // No defaultValue (a schema default on SQLite rebuilds the table): empty = 1
+              name: 'repeat',
+              type: 'number',
+              label: 'Один товар — до N шт. у наборі',
+              min: 1,
+              max: 5,
+              admin: {
+                width: '50%',
+                description: 'Порожньо або 1 — лише різні товари (знижка за різноманіття). 2–5 — можна кілька однакових (напр. 2 упаковки протеїну на місяць); знижка рахує всі штуки.',
+              },
+            },
+            {
+              name: 'variants',
+              type: 'checkbox',
+              label: 'Товари з варіантами (колір, смак, обʼєм)',
+              admin: {
+                width: '50%',
+                description: 'Покупець обирає варіант прямо в наборі; різні варіанти одного товару — різні позиції. Вимкнено — такі товари в набір не потрапляють.',
+              },
+            },
+          ],
+        },
+        {
           name: 'tiers',
           type: 'array',
           label: 'Знижки',

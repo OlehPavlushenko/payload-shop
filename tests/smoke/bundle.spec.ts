@@ -41,7 +41,7 @@ test('a bundle set as a gift → packaging and card in the order', async ({ page
   await expect(set.getByText(`«${CARD}»`)).toBeVisible()
   // The packaging is the set's own last row, not a separate line
   await expect(set.getByRole('link', { name: 'Подарункова коробка' })).toBeVisible()
-  await expect(set.getByText(/Пакування · 1 шт\./)).toBeVisible()
+  await expect(set.getByText(/Пакування · 79/)).toBeVisible()
 
   await page.goto('/checkout')
   const form = page.getByRole('main')

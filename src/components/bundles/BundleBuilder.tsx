@@ -18,7 +18,7 @@
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { Check, ChevronRight, ChevronUp, Gift, Plus, X } from 'lucide-react'
+import { Check, ChevronRight, ChevronUp, Gift, Minus, Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import React, { useMemo, useState } from 'react'
 
@@ -27,7 +27,7 @@ import { useAddMany } from '@/components/Cart/useAddMany'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { track } from '@/lib/analytics'
-import { addClaim, bundleDiscount, bundlePercent, nextTier, readClaims, updateClaim, type BundleClaim, type BundleDef, type BundleGift, type BundleTier } from '@/lib/bundles'
+import { addClaim, bundleDiscount, bundlePercent, itemKey, nextTier, readClaims, updateClaim, type BundleClaim, type BundleDef, type BundleGift, type BundleItem, type BundleTier } from '@/lib/bundles'
 import type { GiftOffer } from '@/lib/bundles.server'
 
 import { GiftDialog } from './GiftDialog'
@@ -46,11 +46,27 @@ export type BundleProduct = {
   /** A short text for the quick look (the product's SEO description). */
   text: string
   categories: number[]
+  /** Its variants when the builder takes products with variants (price = the cheapest, «від»). */
+  variants: BundleVariant[]
 }
+export type BundleVariant = { id: number; label: string; price: number; inStock: boolean; image: string | null }
+/** A unit in the set as shown: the product, its variant, the price and the name with the variant. */
+type Unit = BundleItem & { p: BundleProduct; v: BundleVariant | null; price: number; title: string; image: string | null }
 export type BundleTab = { id: number; title: string; count: number }
 
 const DRAFT = (slug: string) => `bh-bundle-draft-${slug}`
 const GIFT_DRAFT = (slug: string) => `bh-bundle-gift-${slug}`
+/** a minus b, counting repeats (what an edit added or took away). */
+const minus = (a: BundleItem[], b: BundleItem[]) => {
+  const left = new Map<string, number>()
+  for (const i of b) left.set(itemKey(i), (left.get(itemKey(i)) ?? 0) + 1)
+  return a.filter((i) => {
+    const n = left.get(itemKey(i)) ?? 0
+    if (n > 0) left.set(itemKey(i), n - 1)
+    return n === 0
+  })
+}
+const toItems = (c: { products: number[]; variants?: (number | null)[] }): BundleItem[] => c.products.map((product, i) => ({ product, variant: c.variants?.[i] ?? null }))
 const sameGift = (a: BundleGift | null, b: BundleGift | null) => (a?.wrap ?? null) === (b?.wrap ?? null) && (a?.card ?? '') === (b?.card ?? '') && !!a === !!b
 const items = (n: number) => (n === 1 ? 'товар' : n >= 2 && n <= 4 ? 'товари' : 'товарів')
 
@@ -67,7 +83,9 @@ export function BundleBuilder({
   tabs?: BundleTab[]
   gift?: GiftOffer | null
 }) {
-  const [picked, setPicked] = useState<number[]>([])
+  // The set's units in the order they were added (a product may repeat, a variant product carries its variant)
+  const [picked, setPicked] = useState<BundleItem[]>([])
+  const repeat = Math.max(1, def.repeat ?? 1)
   // The set as a gift (null: not a gift); the dialog that sets it
   const [gift, setGift] = useState<BundleGift | null>(null)
   const [giftOpen, setGiftOpen] = useState(false)
@@ -80,7 +98,7 @@ export function BundleBuilder({
   const { cart, decrementItem } = useCart()
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
   // The set being edited (its index in the stored claims and its products then), or a set of this builder in the cart
-  const [editing, setEditing] = useState<{ index: number; products: number[]; gift: BundleGift | null } | null>(null)
+  const [editing, setEditing] = useState<{ index: number; items: BundleItem[]; gift: BundleGift | null } | null>(null)
   const [existing, setExisting] = useState<number | null>(null)
   // Once in the browser (claims and the draft live in browser storage), and again if the builder changes: read them
   // (adjusted while rendering, not in an effect)
@@ -92,8 +110,10 @@ export function BundleBuilder({
     const index = edit ?? NaN
     const claim = Number.isInteger(index) ? claims[index] : undefined
     if (claim && claim.slug === def.slug) {
-      const own = claim.products.filter((id) => byId.has(id)).slice(0, def.max)
-      setEditing({ index, products: own, gift: claim.gift ?? null })
+      const own = toItems(claim)
+        .filter((i) => byId.has(i.product))
+        .slice(0, def.max)
+      setEditing({ index, items: own, gift: claim.gift ?? null })
       setPicked(own)
       setGift(offer ? (claim.gift ?? null) : null)
     } else {
@@ -101,7 +121,19 @@ export function BundleBuilder({
       setExisting(k >= 0 ? k : null)
       try {
         const draft = JSON.parse(sessionStorage.getItem(DRAFT(def.slug)) ?? '[]') as unknown
-        if (Array.isArray(draft)) setPicked(draft.filter((id): id is number => typeof id === 'number' && !!byId.get(id)?.inStock).slice(0, def.max))
+        // Units in stock now (an older draft is a list of product ids)
+        if (Array.isArray(draft))
+          setPicked(
+            draft
+              .map((x) => (typeof x === 'number' ? { product: x, variant: null } : (x as BundleItem)))
+              .filter((i) => {
+                const p = i && byId.get(i.product)
+                if (!p) return false
+                if (!p.variants.length) return i.variant === null && p.inStock
+                return p.variants.some((v) => v.id === i.variant && v.inStock)
+              })
+              .slice(0, def.max),
+          )
         const g = offer ? (JSON.parse(sessionStorage.getItem(GIFT_DRAFT(def.slug)) ?? 'null') as BundleGift | null) : null
         if (g && typeof g === 'object') setGift({ wrap: offer?.wraps.some((w) => w.id === g.wrap && w.inStock) ? g.wrap : null, card: typeof g.card === 'string' ? g.card : '' })
       } catch {
@@ -110,11 +142,27 @@ export function BundleBuilder({
     }
   }
   const unchanged =
-    !!editing && editing.products.length === picked.length && editing.products.every((id) => picked.includes(id)) && sameGift(editing.gift, gift)
+    !!editing && editing.items.length === picked.length && !minus(editing.items, picked).length && sameGift(editing.gift, gift)
   const wrap = gift?.wrap ? (offer?.wraps.find((w) => w.id === gift.wrap) ?? null) : null
 
-  const chosen = picked.map((id) => byId.get(id)!).filter(Boolean)
+  const chosen: Unit[] = picked.flatMap((i) => {
+    const p = byId.get(i.product)
+    if (!p) return []
+    const v = i.variant ? (p.variants.find((x) => x.id === i.variant) ?? null) : null
+    return [{ ...i, p, v, price: v?.price ?? p.price, title: v ? `${p.title} · ${v.label}` : p.title, image: v?.image ?? p.image }]
+  })
   const count = chosen.length
+  // The variant each variant product's tile (and its quick look) offers: the one last put in the set, else the
+  // buyer's pick, else the first in stock
+  const [choice, setChoice] = useState<Record<number, number>>({})
+  const variantFor = (p: BundleProduct) => {
+    if (!p.variants.length) return null
+    const last = [...picked].reverse().find((i) => i.product === p.id)?.variant
+    return choice[p.id] ?? last ?? p.variants.find((v) => v.inStock)?.id ?? null
+  }
+  const lookVariant = look ? (look.variants.find((v) => v.id === variantFor(look)) ?? null) : null
+  const unitsOf = (product: number, variant?: number | null) =>
+    picked.filter((i) => i.product === product && (variant === undefined || i.variant === variant)).length
   const percent = bundlePercent(def.tiers, count)
   const next = nextTier(def.tiers, count)
   const sum = chosen.reduce((s, p) => s + p.price, 0)
@@ -124,7 +172,7 @@ export function BundleBuilder({
   const top = def.tiers[def.tiers.length - 1]
   const full = count >= def.max
 
-  const savePicks = (list: number[]) => {
+  const savePicks = (list: BundleItem[]) => {
     if (editing) return
     try {
       sessionStorage.setItem(DRAFT(def.slug), JSON.stringify(list))
@@ -132,14 +180,24 @@ export function BundleBuilder({
       // storage off: the picks just don't survive leaving the page
     }
   }
-  const toggle = (id: number) => {
+  const change = (f: (p: BundleItem[]) => BundleItem[]) => {
     setState('idle')
     setPicked((p) => {
-      const list = p.includes(id) ? p.filter((x) => x !== id) : p.length >= def.max ? p : [...p, id]
+      const list = f(p)
       savePicks(list)
       return list
     })
   }
+  // One more unit (that variant): while the set has room and the builder allows that many of it
+  const addUnit = (product: number, variant: number | null) =>
+    change((p) => (p.length >= def.max || p.filter((i) => i.product === product && i.variant === variant).length >= repeat ? p : [...p, { product, variant }]))
+  const removeAt = (index: number) => change((p) => p.filter((_, k) => k !== index))
+  // The product's last added unit (the tile's «−» / «✓ У наборі»)
+  const removeLast = (product: number) =>
+    change((p) => {
+      const k = p.map((i) => i.product).lastIndexOf(product)
+      return k < 0 ? p : p.filter((_, n) => n !== k)
+    })
   const saveGift = (g: BundleGift | null) => {
     setGift(g)
     setState('idle')
@@ -156,45 +214,50 @@ export function BundleBuilder({
     saveGift(null)
     setState('idle')
   }
-  const claimOf = (): BundleClaim => ({ slug: def.slug, products: picked, ...(gift ? { gift: { ...(wrap ? { wrap: wrap.id } : {}), ...(gift.card ? { card: gift.card } : {}) } } : {}) })
+  const claimOf = (): BundleClaim => ({
+    slug: def.slug,
+    products: picked.map((i) => i.product),
+    ...(picked.some((i) => i.variant !== null) ? { variants: picked.map((i) => i.variant) } : {}),
+    ...(gift ? { gift: { ...(wrap ? { wrap: wrap.id } : {}), ...(gift.card ? { card: gift.card } : {}) } } : {}) })
 
   const add = async () => {
     setState('busy')
     try {
       if (editing) {
-        const gone = editing.products.filter((id) => !picked.includes(id))
-        const fresh = picked.filter((id) => !editing.products.includes(id))
-        // A removed product leaves the cart one unit (its cheapest line, as the set counted it)
+        // Units taken out leave the cart (one unit of a fitting line each), new ones join it
+        const gone = minus(editing.items, picked)
+        const fresh = minus(picked, editing.items)
         // The packaging changed: the old one leaves the cart, the new one joins it
         const oldWrap = editing.gift?.wrap ?? null
         const newWrap = wrap?.id ?? null
-        if (oldWrap && oldWrap !== newWrap) gone.push(oldWrap)
-        if (newWrap && oldWrap !== newWrap) fresh.push(newWrap)
-        for (const id of gone) {
+        if (oldWrap && oldWrap !== newWrap) gone.push({ product: oldWrap, variant: null })
+        if (newWrap && oldWrap !== newWrap) fresh.push({ product: newWrap, variant: null })
+        const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number | null | undefined))
+        for (const g of gone) {
           const line = (cart?.items ?? [])
-            .filter((it) => (typeof it.product === 'object' ? it.product?.id : it.product) === id)
+            .filter((it) => idOf(it.product) === g.product && (g.variant === null || idOf(it.variant) === g.variant))
             .sort((a, b) => (a.quantity ?? 0) - (b.quantity ?? 0))[0]
           if (line?.id) await decrementItem(line.id)
         }
         await addMany(
-          fresh.map((product) => ({ product })),
+          fresh.map((i) => ({ product: i.product, ...(i.variant ? { variant: i.variant } : {}) })),
           (n) => setAdded(n),
         )
         const claim = claimOf()
         updateClaim(editing.index, claim)
-        for (const id of fresh) track('cart', id)
-        setEditing({ index: editing.index, products: picked, gift: claim.gift ?? null })
+        for (const i of fresh) track('cart', i.product)
+        setEditing({ index: editing.index, items: picked, gift: claim.gift ?? null })
         setState('done')
         openCartDrawer()
         return
       }
       await addMany(
-        [...picked, ...(wrap ? [wrap.id] : [])].map((product) => ({ product })),
+        [...picked, ...(wrap ? [{ product: wrap.id, variant: null }] : [])].map((i) => ({ product: i.product, ...(i.variant ? { variant: i.variant } : {}) })),
         (n) => setAdded(n),
       )
       addClaim(claimOf())
       setExisting(readClaims().length - 1)
-      for (const id of picked) track('cart', id)
+      for (const i of picked) track('cart', i.product)
       savePicks([])
       setState('done')
       setSheet(false)
@@ -205,7 +268,9 @@ export function BundleBuilder({
   }
 
   const hint = !count
-    ? `Від ${first.count} різних товарів — −${first.percent}%`
+    ? repeat > 1
+      ? `Від ${first.count} ${items(first.count)} — −${first.percent}%`
+      : `Від ${first.count} різних товарів — −${first.percent}%`
     : next
       ? `Ще ${next.count - count} ${items(next.count - count)} — і −${next.percent}%`
       : `Максимальна знижка −${top.percent}% ✓`
@@ -244,7 +309,8 @@ export function BundleBuilder({
       gift={offer ? { on: !!gift, wrap, card: gift?.card ?? '', hasWraps: offer.wraps.length > 0, open: () => setGiftOpen(true) } : null}
       hint={hint}
       onAdd={add}
-      onRemove={toggle}
+      onRemove={removeAt}
+      repeat={repeat}
       onStartOver={startOver}
       percent={percent}
       state={state}
@@ -292,7 +358,21 @@ export function BundleBuilder({
         )}
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
           {shown.map((p) => (
-            <ProductTile full={full} key={p.id} on={picked.includes(p.id)} onLook={() => setLook(p)} onToggle={() => toggle(p.id)} product={p} />
+            <ProductTile
+              controls={{
+                full,
+                repeat,
+                units: unitsOf(p.id),
+                unitsOf: (v) => unitsOf(p.id, v),
+                onAdd: (v) => addUnit(p.id, v),
+                onRemove: () => removeLast(p.id),
+                variant: variantFor(p),
+                onVariant: (v) => setChoice((c) => ({ ...c, [p.id]: v })),
+              }}
+              key={p.id}
+              onLook={() => setLook(p)}
+              product={p}
+            />
           ))}
         </ul>
       </div>
@@ -381,20 +461,30 @@ export function BundleBuilder({
           {look && (
             <>
               <div className="relative aspect-square bg-muted sm:aspect-auto sm:min-h-[340px]">
-                {look.image && (
+                {(lookVariant?.image ?? look.image) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" className="absolute inset-0 size-full object-cover" src={look.image} />
+                  <img alt="" className="absolute inset-0 size-full object-cover" src={(lookVariant?.image ?? look.image)!} />
                 )}
               </div>
               <div className="flex flex-col gap-3 p-5 sm:p-6">
                 <DialogTitle className="pr-6 font-heading text-xl leading-tight text-heading">{look.title}</DialogTitle>
-                <p className="text-lg font-semibold text-heading tabular-nums">{formatUAH(look.price)}</p>
+                <p className="text-lg font-semibold text-heading tabular-nums">{formatUAH(lookVariant?.price ?? look.price)}</p>
                 <DialogDescription className="line-clamp-6 text-sm leading-relaxed text-muted-foreground">{look.text || 'Опис — на сторінці товару.'}</DialogDescription>
                 <Link className="text-sm font-medium text-primary hover:underline" href={`/products/${look.slug}`}>
                   Детальніше про товар →
                 </Link>
                 <div className="mt-auto pt-2">
-                  <TileButton full={full} on={picked.includes(look.id)} onToggle={() => toggle(look.id)} product={look} />
+                  <TileControls
+                    full={full}
+                    onAdd={(v) => addUnit(look.id, v)}
+                    onRemove={() => removeLast(look.id)}
+                    product={look}
+                    repeat={repeat}
+                    onVariant={(v) => setChoice((c) => ({ ...c, [look.id]: v }))}
+                    units={unitsOf(look.id)}
+                    unitsOf={(v) => unitsOf(look.id, v)}
+                    variant={variantFor(look)}
+                  />
                 </div>
               </div>
             </>
@@ -435,8 +525,9 @@ function TierLadder({ tiers, count }: { tiers: BundleTier[]; count: number }) {
 /** The set: slots, ladder, hint, sums and the button (the desktop panel and the phone sheet). */
 function SetSummary(props: {
   def: BundleDef
-  chosen: BundleProduct[]
+  chosen: Unit[]
   count: number
+  repeat: number
   percent: number
   sum: number
   discount: number
@@ -451,7 +542,7 @@ function SetSummary(props: {
   /** «Зробити подарунком» (null: the shop doesn't offer it). */
   gift: { on: boolean; wrap: { title: string; price: number } | null; card: string; hasWraps: boolean; open: () => void } | null
   onAdd: () => void
-  onRemove: (id: number) => void
+  onRemove: (index: number) => void
   onStartOver: () => void
 }) {
   const { def, chosen, count, percent, sum, discount, total, hint, cta, ctaOff, state, done, editing, existing } = props
@@ -470,7 +561,7 @@ function SetSummary(props: {
           return (
             <li className="aspect-square min-w-0" key={i}>
               {p ? (
-                <button aria-label={`Прибрати «${p.title}»`} className="group relative block size-full overflow-hidden rounded-[var(--radius)] bg-muted ring-1 ring-primary" onClick={() => props.onRemove(p.id)} title={p.title} type="button">
+                <button aria-label={`Прибрати «${p.title}»`} className="group relative block size-full overflow-hidden rounded-[var(--radius)] bg-muted ring-1 ring-primary" onClick={() => props.onRemove(i)} title={p.title} type="button">
                   {p.image && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img alt="" className="size-full object-cover" src={p.image} />
@@ -508,7 +599,7 @@ function SetSummary(props: {
               </Link>
             </>
           ) : (
-            'Знижка на весь набір; рахуються різні товари.'
+            props.repeat > 1 ? 'Знижка на весь набір; рахуються всі штуки.' : 'Знижка на весь набір; рахуються різні товари.'
           )}
         </p>
       </div>
@@ -586,17 +677,34 @@ function GiftRow({ on, wrap, card, hasWraps, open }: NonNullable<Parameters<type
   )
 }
 
-function ProductTile({ product: p, on, full, onToggle, onLook }: { product: BundleProduct; on: boolean; full: boolean; onToggle: () => void; onLook: () => void }) {
+type Controls = {
+  full: boolean
+  repeat: number
+  /** Units of this product in the set (any variant). */
+  units: number
+  /** Units of one variant (null: the product without variants). */
+  unitsOf: (variant: number | null) => number
+  onAdd: (variant: number | null) => void
+  onRemove: () => void
+  /** The variant offered (null: no variants) and its change. */
+  variant: number | null
+  onVariant: (variant: number) => void
+}
+
+function ProductTile({ product: p, controls, onLook }: { product: BundleProduct; controls: Controls; onLook: () => void }) {
+  const on = controls.units > 0
+  const v = p.variants.find((x) => x.id === controls.variant) ?? null
+  const image = v?.image ?? p.image
   return (
-    <li className={cn('flex flex-col gap-2 rounded-[calc(var(--radius)*1.2)] border bg-card p-2.5 transition-colors', on && 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]')}>
+    <li className={cn('flex min-w-0 flex-col gap-2 rounded-[calc(var(--radius)*1.2)] border bg-card p-2.5 transition-colors', on && 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]')}>
       <button aria-label={`Швидкий перегляд: ${p.title}`} className="group relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted" onClick={onLook} type="button">
-        {p.image && (
+        {image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img alt="" className={cn('size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]', !p.inStock && 'opacity-50')} loading="lazy" src={p.image} />
+          <img alt="" className={cn('size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]', !p.inStock && 'opacity-50')} loading="lazy" src={image} />
         )}
         {on && (
           <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
-            <Check className="size-3" /> У наборі
+            <Check className="size-3" /> У наборі{controls.units > 1 ? ` · ${controls.units}` : ''}
           </span>
         )}
         <span className="absolute right-2 bottom-2 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-medium text-heading opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -604,45 +712,110 @@ function ProductTile({ product: p, on, full, onToggle, onLook }: { product: Bund
         </span>
       </button>
       <span className="line-clamp-3 min-h-15 text-sm leading-5 font-medium text-heading">{p.title}</span>
-      <span className="text-sm font-semibold text-heading tabular-nums">{formatUAH(p.price)}</span>
-      <div className="mt-auto">
-        <TileButton full={full} on={on} onToggle={onToggle} product={p} />
+      {/* The offered variant's price (variant products), else the product's */}
+      <span className="text-sm font-semibold text-heading tabular-nums">{formatUAH(v?.price ?? p.price)}</span>
+      <div className="mt-auto min-w-0">
+        <TileControls product={p} {...controls} />
       </div>
     </li>
   )
 }
 
-/** In / out of the set; greyed with the reason when it can't go in. */
-function TileButton({ product, on, full, onToggle }: { product: BundleProduct; on: boolean; full: boolean; onToggle: () => void }) {
-  const blocked = !on && (!product.inStock || full)
+/** The variant to add (a select, for products with variants) and the button: «+ У набір» / «✓ У наборі» when each
+ *  product goes in once, a − N + stepper when the builder takes repeats or variants; greyed with the reason when it
+ *  can't go in. One height in every state. */
+function TileControls({ product, full, repeat, units, unitsOf, onAdd, onRemove, variant, onVariant }: Controls & { product: BundleProduct }) {
+  const chosen = product.variants.find((v) => v.id === variant) ?? null
+  const inStock = product.variants.length ? !!chosen?.inStock : product.inStock
+  const atLimit = unitsOf(product.variants.length ? variant : null) >= repeat
+  const canAdd = inStock && !full && !atLimit
+  const simple = repeat === 1 && !product.variants.length
+  const reason = !inStock ? 'Немає в наявності' : full ? 'Набір заповнено' : atLimit ? (repeat === 1 ? 'Цей варіант уже в наборі' : `Не більше ${repeat} шт.`) : ''
+
   return (
-    <button
-      aria-pressed={on}
-      className={cn(
-        'flex h-10 w-full items-center justify-center gap-1.5 rounded-[var(--radius)] text-sm font-semibold transition-colors',
-        on
-          ? 'bg-primary text-primary-foreground [@media(hover:hover)]:hover:bg-primary-hover'
-          : blocked
-            ? 'cursor-not-allowed bg-muted text-muted-foreground'
-            : 'border border-primary text-primary hover:bg-primary hover:text-primary-foreground',
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
+      {product.variants.length > 0 && (
+        <select
+          aria-label={`Варіант: ${product.title}`}
+          className="h-9 w-full max-w-full min-w-0 truncate rounded-[var(--radius)] border bg-card pr-1 pl-2 text-xs text-heading sm:text-sm"
+          onChange={(e) => onVariant(Number(e.target.value))}
+          value={variant ?? ''}
+        >
+          {product.variants.map((v) => (
+            <option disabled={!v.inStock} key={v.id} value={v.id}>
+              {/* The price is on the tile's price line (the closed select keeps room for the size) */}
+              {v.label}
+              {v.inStock ? '' : ' (немає)'}
+            </option>
+          ))}
+        </select>
       )}
-      disabled={blocked}
-      onClick={onToggle}
-      type="button"
-    >
-      {on ? (
-        <>
-          <Check className="size-4" /> У наборі
-        </>
-      ) : !product.inStock ? (
-        'Немає в наявності'
-      ) : full ? (
-        'Набір заповнено'
+      {simple ? (
+        <button
+          aria-pressed={units > 0}
+          className={cn(
+            'flex h-10 w-full items-center justify-center gap-1.5 rounded-[var(--radius)] text-sm font-semibold transition-colors',
+            units > 0
+              ? 'bg-primary text-primary-foreground [@media(hover:hover)]:hover:bg-primary-hover'
+              : !canAdd
+                ? 'cursor-not-allowed bg-muted text-muted-foreground'
+                : 'border border-primary text-primary hover:bg-primary hover:text-primary-foreground',
+          )}
+          disabled={!units && !canAdd}
+          onClick={() => (units > 0 ? onRemove() : onAdd(null))}
+          type="button"
+        >
+          {units > 0 ? (
+            <>
+              <Check className="size-4" /> У наборі
+            </>
+          ) : (
+            reason || (
+              <>
+                <Plus className="size-4" /> У набір
+              </>
+            )
+          )}
+        </button>
+      ) : units > 0 ? (
+        // − N +: «+» adds the chosen variant, «−» takes the last added unit of this product out
+        <div className="flex h-10 items-center justify-between gap-1 rounded-[var(--radius)] bg-primary text-primary-foreground">
+          <button aria-label={`Прибрати одну: ${product.title}`} className="grid h-full w-9 shrink-0 place-items-center rounded-l-[var(--radius)] hover:bg-primary-hover sm:w-10" onClick={onRemove} type="button">
+            <Minus className="size-4" />
+          </button>
+          {/* Phones: just «× 2» (the photo's badge says «У наборі») */}
+          <span className="min-w-0 truncate text-sm font-semibold tabular-nums" title={reason || undefined}>
+            <span className="sm:hidden">× {units}</span>
+            <span className="max-sm:hidden">У наборі: {units}</span>
+          </span>
+          <button
+            aria-label={`Додати ще: ${product.title}${chosen ? `, ${chosen.label}` : ''}`}
+            className="grid h-full w-9 shrink-0 place-items-center rounded-r-[var(--radius)] hover:bg-primary-hover disabled:opacity-40 disabled:hover:bg-transparent sm:w-10"
+            disabled={!canAdd}
+            onClick={() => onAdd(product.variants.length ? variant : null)}
+            title={reason || undefined}
+            type="button"
+          >
+            <Plus className="size-4" />
+          </button>
+        </div>
       ) : (
-        <>
-          <Plus className="size-4" /> У набір
-        </>
+        <button
+          className={cn(
+            'flex h-10 w-full items-center justify-center gap-1.5 rounded-[var(--radius)] text-sm font-semibold transition-colors',
+            canAdd ? 'border border-primary text-primary hover:bg-primary hover:text-primary-foreground' : 'cursor-not-allowed bg-muted text-muted-foreground',
+          )}
+          disabled={!canAdd}
+          onClick={() => onAdd(product.variants.length ? variant : null)}
+          type="button"
+        >
+          {reason || (
+            <>
+              <Plus className="size-4" /> У набір
+            </>
+          )}
+        </button>
       )}
-    </button>
+    </div>
   )
 }

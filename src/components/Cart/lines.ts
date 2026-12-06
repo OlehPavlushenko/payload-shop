@@ -54,7 +54,7 @@ export function useCartLines(cart: Cart | undefined) {
   )
   // «Збери свій набір» (lib/bundles): the buyer's sets, as the order will count them
   const sets = useBundleDiscount(
-    lines.map((l) => ({ product: l.product.id, price: l.price, quantity: l.item.quantity || 0 })),
+    lines.map((l) => ({ product: l.product.id, variant: l.variant?.id ?? null, price: l.price, quantity: l.item.quantity || 0 })),
   )
   // «Більше — вигідніше» (lib/quantityBreaks) on the units outside the sets, as the order will count it
   const shopVolume = useShopVolume()

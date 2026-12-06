@@ -213,7 +213,9 @@ Read this first; it is the hand-off.
   lib/bundles.server bundleGift; components/bundles/GiftDialog; claim.gift { wrap, card } (lib/bundles cleanClaims /
   cleanCard — the server keeps nothing else); the packaging is an ordinary cart line (shown as the set card's last row,
   Cart/CartSets takeWraps); placeOrder writes contact.giftNote. /bundle = hub of all builders (app/(app)/bundle/page.tsx);
-  builder pages switch between builders by their «Коротка назва» (short).
+  builder pages switch between builders by their «Коротка назва» (short). Builders: repeat (units of one product)
+  and variants (products with variants): a claim pairs products[i] with variants[i]; lib/bundles claimItems + lineFits
+  are the one rule for the cart and the engine.
 - Smoke tests (2026-12-04): `pnpm test:smoke` (Playwright, tests/smoke, system Chrome; ~2.5 min) before every update —
   home, catalogue + filter, search, product, cart drawer, checkout with cash on delivery (desktop 1440 + phone 390),
   admin confirms the order, 404/sitemap/robots/blog. tests/smoke/server.mjs copies payload-shop.db to data/smoke

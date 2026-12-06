@@ -294,3 +294,45 @@ describe('bundle claims from the browser (lib/bundles cleanClaims)', () => {
     assert.equal(cleanClaims(Array.from({ length: 15 }, () => ({ slug: 's', products: [] }))).length, 10)
   })
 })
+
+// ── «Збери свій набір» with repeats and variants (lib/bundles claimItems in the engine) ──
+describe('bundle sets: the same product twice, variants', () => {
+  const set = (repeat: number | undefined, products: number[], variants?: (number | null)[]) =>
+    d({
+      id: 'bundle',
+      builtin: 'bundle',
+      benefit: {
+        type: 'bundle',
+        defs: [{ slug: 's', title: 'Набір', tiers: [{ count: 3, percent: 10 }], productIds: [6, 5, 25], max: 4, repeat }],
+        claims: [{ slug: 's', products, variants }],
+      },
+    })
+  const shaker = (variant: number, price = 50000): EngineLine => ({ product: 25, variant, price, quantity: 1, categories: [], onSale: false })
+
+  it('repeat 1: a product twice counts once (2 different < 3 → nothing)', () => {
+    const r = run([line(P.omega, 2), line(P.collagen, 1)], [set(1, [6, 6, 5])])
+    assert.equal(r.productDiscount, 0)
+  })
+  it('repeat 2: two Omega + Collagen make the 3-unit tier', () => {
+    const r = run([line(P.omega, 2), line(P.collagen, 1)], [set(2, [6, 6, 5])])
+    // 619 + 619 + 1329 = 2567 −10% = 256.70 → 257 ₴
+    assert.equal(r.productDiscount, 25700)
+    assert.equal(r.sets[0].lines.length, 3)
+  })
+  it('repeat 2 needs the units in the cart: one Omega line of 1 gives one unit', () => {
+    const r = run([line(P.omega, 1), line(P.collagen, 1)], [set(2, [6, 6, 5])])
+    assert.equal(r.productDiscount, 0)
+  })
+  it('variants: each unit takes its own variant line; a missing variant drops out', () => {
+    const lines = [shaker(101), shaker(102, 52000), line(P.omega, 1)]
+    const ok = run(lines, [set(1, [25, 25, 6], [101, 102, null])])
+    // 500 + 520 + 619 = 1639 −10% = 163.90 → 164 ₴
+    assert.equal(ok.productDiscount, 16400)
+    const missing = run(lines, [set(1, [25, 25, 6], [101, 103, null])])
+    assert.equal(missing.productDiscount, 0)
+  })
+  it('cleanClaims keeps products and variants paired', () => {
+    const [c] = cleanClaims([{ slug: 's', products: [25, 'x', 6], variants: [101, 7, null] }])
+    assert.deepEqual(c, { slug: 's', products: [25, 6], variants: [101, null] })
+  })
+})

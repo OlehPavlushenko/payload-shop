@@ -14,6 +14,8 @@
 // Also explains itself: why a code didn't apply (exact Ukrainian texts of §5.3), notes when a discount lost to a
 // better one, and progress hints («2+1 на зубні пасти: додайте ще 1 товар з акції — і найдешевший безкоштовно»). Plain TypeScript, no I/O.
 
+import { claimItems, lineFits, type BundleClaim } from '../bundles'
+
 export type DClass = 'product' | 'order' | 'shipping'
 export type Combines = { product: boolean; order: boolean; shipping: boolean }
 
@@ -42,7 +44,7 @@ export type Benefit =
   | { type: 'gift'; product: number; variant: number | null; price: number; title: string; options: string; available: boolean }
   | { type: 'freeShipping' }
   | { type: 'volume'; tiers: Record<number, Tier[]> }
-  | { type: 'bundle'; defs: { slug: string; title: string; tiers: BundleTier[]; productIds: number[]; max: number }[]; claims: { slug: string; products: number[] }[] }
+  | { type: 'bundle'; defs: { slug: string; title: string; tiers: BundleTier[]; productIds: number[]; max: number; repeat?: number }[]; claims: BundleClaim[] }
 
 export type EngineDiscount = {
   id: string
@@ -251,18 +253,21 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
       break
     }
     case 'bundle': {
-      // Each product in a claimed set takes one free unit (its cheapest line); below the first tier, nothing
+      // Each unit of a claimed set (lib/bundles claimItems: product + variant, repeats as the builder allows) takes one
+      // free unit of a fitting line (the cheapest); below the first tier, nothing
       const left = free.slice()
       const sets: BundleSet[] = []
       for (const [k, c] of b.claims.slice(0, 10).entries()) {
         const def = b.defs.find((x) => x.slug === c.slug)
         if (!def) continue
         const picked: number[] = []
-        for (const id of [...new Set(c.products)].slice(0, def.max)) {
-          if (!def.productIds.includes(id)) continue
-          const cands = lines.map((l, i) => i).filter((i) => lines[i].product === id && left[i] > 0 && inScope(d.scope, lines[i]))
+        const take = left.slice()
+        for (const item of claimItems(c, def)) {
+          const cands = lines.map((l, i) => i).filter((i) => lineFits(lines[i], item) && take[i] > 0 && inScope(d.scope, lines[i]))
           if (!cands.length) continue
-          picked.push(cands.sort((x, y) => lines[x].price - lines[y].price)[0])
+          const i = cands.sort((x, y) => lines[x].price - lines[y].price)[0]
+          take[i]--
+          picked.push(i)
         }
         const pct = def.tiers.reduce((p, t) => (picked.length >= t.count ? t.percent : p), 0)
         if (!pct) continue

@@ -68,7 +68,7 @@ export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPric
         percent: s.percent,
         discount,
         claim: s.claim,
-        products: rows.map((r) => ({ product: r.line.product.id, price: r.price })),
+        products: rows.map((r) => ({ product: r.line.product.id, variant: r.line.variant?.id ?? null, price: r.price })),
         gift: groups.find((g) => g.claim === s.claim)?.gift,
       }
       return { group, rows } as SetCardData
@@ -78,10 +78,10 @@ export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPric
   const left = lines.map((l) => l.item.quantity || 0)
   const sets = groups.map((g) => {
     const rows: SetRow[] = []
-    for (const { product } of g.products) {
+    for (const { product, variant } of g.products) {
       const idx = lines
         .map((_, i) => i)
-        .filter((i) => lines[i].product.id === product && left[i] > 0)
+        .filter((i) => lines[i].product.id === product && (variant === null || lines[i].variant?.id === variant) && left[i] > 0)
         .sort((a, b) => lines[a].price - lines[b].price)[0]
       if (idx === undefined) continue
       left[idx]--
@@ -170,7 +170,7 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
       await decrementItem(r.line.item.id)
       // The packaging: the set stays a gift (with its card), just without it
       if (r === wrap) setClaimGift(group.claim, group.gift?.card ? { card: group.gift.card } : {})
-      else removeFromClaim(group.claim, r.line.product.id)
+      else removeFromClaim(group.claim, r.line.product.id, r.line.variant?.id ?? null)
     } finally {
       setBusy(false)
       restore()
@@ -220,8 +220,10 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
           </p>
         )}
         <ul className="mx-3.5 divide-y divide-border border-y border-border">
-          {[...rows, ...(wrap ? [wrap] : [])].map((r) => {
+          {/* Units of the same line (a product twice in the set) are one row «2 шт.»; × takes one out */}
+          {[...rows.filter((r, k) => rows.findIndex((x) => x.index === r.index) === k), ...(wrap ? [wrap] : [])].map((r) => {
             const isWrap = r === wrap
+            const qty = isWrap ? 1 : rows.filter((x) => x.index === r.index).length
             const image = lineImage(r.line.product, r.line.variant)
             const options = lineOptions(r.line.variant)
             const href = `/products/${r.line.product.slug}${r.line.variant ? `?variant=${r.line.variant.id}` : ''}`
@@ -239,9 +241,13 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
                   <Link className="line-clamp-2 text-sm leading-snug font-medium text-heading hover:text-primary" href={href}>
                     {r.line.product.title}
                   </Link>
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    {/* The regular price: the set's discount is one sum in its header (per-unit shares would show kopecks) */}
-                    {isWrap ? 'Пакування · ' : options ? `${options} · ` : ''}1 шт. · {formatUAH(r.price)}
+                  {/* The regular price: the set's discount is one sum in its header (per-unit shares would show kopecks);
+                      the variant on its own line, «2 × 1 685 ₴» for repeats */}
+                  {options && !isWrap && <p className="text-xs text-muted-foreground">{options}</p>}
+                  <p className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                    {isWrap ? 'Пакування · ' : ''}
+                    {qty > 1 ? `${qty} × ` : ''}
+                    {formatUAH(r.price)}
                   </p>
                 </div>
                 <button
