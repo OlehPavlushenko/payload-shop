@@ -139,7 +139,7 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      Left for later: a manager connecting their own Telegram from the profile; row labels in the Header / Footer
      arrays; block chooser previews; CheckoutSettings as tabs (long form); a few Payload strings still in English
      («Table» — done 2026-12-06, editor patch); stock without lost updates (done 2026-12-06: the admin form and the variants table save the stock as a change to what they loaded — lib/stock mergeStock — and the supplier sync writes through the stock queue; one Node process is assumed, a second one would need a DB-level decrement); Customers and discount stats read everything (paginate when a shop grows; Customers done 2026-12-06: lib/customers.server groups orders by phone in SQL, one page at a time; discount stats: only the period's orders + a lookup of its phones before it, not every order);
-     split Orders/endpoints.ts and Dashboard; one menu source (adminLayout / ShopNav / Settings — done 2026-12-06: lib/admin/menu); move the other own
+     split Orders/endpoints.ts and Dashboard (done 2026-12-06: Orders/endpoints/{manage,bulk,export}, Dashboard/data.server); one menu source (adminLayout / ShopNav / Settings — done 2026-12-06: lib/admin/menu); move the other own
      views to ui/AdminPage and the shared styles out of OrderPanel; the free-delivery sum in the header text (done 2026-12-06: AnnouncementBar follows the setting);
      Payload's own document header on phones (done 2026-12-06: title wraps, status wraps).
 6. [ ] Then the weak spots and promised features below, by value for a small UA shop.

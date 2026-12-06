@@ -1,4 +1,4 @@
-// Admin endpoints behind the order's manager panel (components/admin/OrderPanel), admins only:
+// The order's manager panel (components/admin/OrderPanel), staff with the «orders» job:
 //   GET  /api/orders/:id/manage   → { order, track, others, sender, trackUrl }: the order, where its parcel is
 //                                    (Nova Poshta), the buyer's other orders (same phone), the sender's branch
 //   POST /api/orders/:id/manage   { action, … } → { ok, order? , quote? , message? }:
@@ -15,30 +15,14 @@
 //        deleteWaybill               the ТТН deleted at Nova Poshta (before it's handed in) → «confirmed»
 //        setWaybill { number }       a number typed by hand (courier, other carriers)
 //   GET  /api/orders/:id/label    → the ТТН label (PDF, 100×100 mm)
-//   POST /api/orders/bulk         { ids, action: confirm | paid | waybill } for ticked rows of the orders list
-//   GET  /api/orders/labels/pdf?ids=… → their labels in one PDF
-//   GET  /api/orders/export.csv?tab=&q= → the list's tab and search for Excel (CSV)
-// Uses the Payload Local API, lib/checkout/novaposhta.server and the plugin's orders.
+// Uses the Payload Local API, lib/checkout/novaposhta.server, refund.server, checkbox.server, stock.server, emails.server.
 import { returnStock } from '@/lib/stock.server'
-import { discountRows } from '@/lib/discounts/orderLines'
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { can } from '@/access/roles'
 import { fail, routeId } from '@/lib/api.server'
-import { CHANNELS, type Channel } from '@/lib/attribution'
-import { PAYMENTS, paymentLabel, stageLabel, type PaymentType } from '@/lib/checkout/options'
 
-import { findTab, orderWhere } from './listQuery'
-import {
-  createWaybill,
-  deleteWaybill,
-  forgetTrack,
-  labelPdf,
-  quote,
-  readSender,
-  trackParcels,
-  trackUrl,
-} from '@/lib/checkout/novaposhta.server'
+import { createWaybill, deleteWaybill, forgetTrack, labelPdf, quote, readSender, trackParcels, trackUrl } from '@/lib/checkout/novaposhta.server'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
 import { orderShipped } from '@/lib/emails.server'
@@ -236,141 +220,4 @@ const label: Endpoint = {
   },
 }
 
-// ── Many orders at once (the orders list's ticked rows) ──
-const idsOf = (v: unknown) =>
-  (Array.isArray(v) ? v : String(v ?? '').split(','))
-    .map(Number)
-    .filter((n) => Number.isInteger(n) && n > 0)
-    .slice(0, 50)
-
-/** POST /api/orders/bulk { ids, action: confirm | paid | waybill } → { ok, done, failed: [{ number, message }] } */
-const bulk: Endpoint = {
-  path: '/bulk',
-  method: 'post',
-  handler: async (req) => {
-    if (!can(req.user, 'orders')) return fail('Немає доступу до замовлень', 403)
-    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
-    const ids = idsOf(b.ids)
-    const failed: { number: number | null | undefined; message: string }[] = []
-    let done = 0
-    const sender = b.action === 'waybill' ? await readSender(req.payload) : null
-    for (const id of ids) {
-      const order = await req.payload.findByID({ collection: 'orders', id, depth: 0, overrideAccess: true }).catch(() => null)
-      if (!order) continue
-      try {
-        if (b.action === 'confirm') {
-          if (order.status !== 'processing') continue
-          await req.payload.update({ collection: 'orders', id, data: { status: 'confirmed' }, overrideAccess: true })
-        } else if (b.action === 'paid') {
-          if (order.paymentStatus === 'paid') continue
-          await req.payload.update({ collection: 'orders', id, data: { paymentStatus: 'paid' }, overrideAccess: true })
-        } else if (b.action === 'waybill') {
-          if (order.delivery?.waybill || !['processing', 'confirmed'].includes(order.status ?? '')) continue
-          if (order.delivery?.carrier !== 'np' || order.delivery?.method === 'courier') {
-            failed.push({ number: order.orderNumber, message: 'не Нова Пошта — впишіть номер ТТН у самому замовленні' })
-            continue
-          }
-          const w = await createWaybill(req.payload, order, { weight: sender?.weight ?? 0.5, seats: 1, cod: order.payment?.type === 'cod' })
-          const shipped = await req.payload.update({
-            collection: 'orders',
-            id,
-            overrideAccess: true,
-            data: {
-              delivery: { ...order.delivery, waybill: w.number, waybillRef: w.ref },
-              status: order.status === 'processing' || order.status === 'confirmed' ? 'shipped' : order.status,
-            },
-          })
-          void orderShipped(req.payload, shipped)
-        } else return fail('Невідома дія')
-        done++
-      } catch (e) {
-        failed.push({ number: order.orderNumber, message: (e as Error).message })
-      }
-    }
-    return Response.json({ ok: true, done, failed })
-  },
-}
-
-/** GET /api/orders/labels/pdf?ids=1,2,3 → the Nova Poshta labels of those orders in one PDF */
-const labels: Endpoint = {
-  path: '/labels/pdf',
-  method: 'get',
-  handler: async (req) => {
-    if (!can(req.user, 'orders')) return fail('Немає доступу до замовлень', 403)
-    const ids = idsOf(new URL(req.url ?? '', 'http://x').searchParams.get('ids'))
-    const { docs } = await req.payload.find({
-      collection: 'orders',
-      where: { and: [{ id: { in: ids } }, { 'delivery.carrier': { equals: 'np' } }] },
-      depth: 0,
-      limit: 50,
-      overrideAccess: true,
-      select: { delivery: true },
-    })
-    const numbers = docs.map((o) => o.delivery?.waybill).filter((n): n is string => !!n)
-    if (!numbers.length) return fail('У вибраних замовлень немає ТТН Нової Пошти', 404)
-    try {
-      const pdf = await labelPdf(numbers)
-      return new Response(new Uint8Array(pdf), {
-        headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="ttn-labels.pdf"' },
-      })
-    } catch (e) {
-      return fail((e as Error).message, 502)
-    }
-  },
-}
-
-/**
- * GET /api/orders/export.csv?tab=&q= → the orders list's tab and search as a CSV for Excel: «;» between columns and
- * a UTF-8 BOM (so Ukrainian Excel opens it right), one row per order with the manager's columns.
- */
-const exportCsv: Endpoint = {
-  path: '/export.csv',
-  method: 'get',
-  handler: async (req) => {
-    if (!can(req.user, 'orders')) return fail('Немає доступу до замовлень', 403)
-    const sp = new URL(req.url ?? '', 'http://x').searchParams
-    const { docs } = await req.payload.find({
-      collection: 'orders',
-      where: orderWhere(findTab(sp.get('tab')), (sp.get('q') ?? '').trim().slice(0, 80)),
-      sort: '-createdAt',
-      pagination: false,
-      depth: 0,
-      overrideAccess: true,
-    })
-    const cell = (v: unknown) => {
-      const s = String(v ?? '')
-      return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-    }
-    const money = (k?: number | null) => ((k ?? 0) / 100).toFixed(2).replace('.', ',')
-    const head = ['№', 'Дата', 'Етап', 'Покупець', 'Телефон', 'Email', 'Місто', 'Доставка', 'ТТН', 'Оплата', 'Стан оплати', 'Товари', 'Сума товарів', 'Промокод', 'Знижки', 'Сума знижок', 'До сплати', 'Канал', 'Кампанія', 'Коментар']
-    const rows = docs.map((o) => [
-      o.orderNumber,
-      new Date(o.createdAt).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }),
-      stageLabel(o.status),
-      o.contact?.fullName,
-      o.contact?.phone,
-      o.customerEmail,
-      o.delivery?.city,
-      o.delivery?.summary,
-      o.delivery?.waybill,
-      PAYMENTS[(o.payment?.type ?? 'cod') as PaymentType]?.label,
-      paymentLabel(o.paymentStatus),
-      ((o.lines ?? []) as OrderLine[]).map((l) => `${l.title}${l.options ? ` (${l.options})` : ''} × ${l.quantity}`).join(', '),
-      money(o.totals?.subtotal),
-      o.totals?.discountCode,
-      discountRows(o.totals).map((r) => r.label).join(', '),
-      money(discountRows(o.totals).reduce((s, r) => s + r.amount, 0)),
-      money(o.amount),
-      CHANNELS[(o.source?.channel ?? 'direct') as Channel],
-      o.source?.utmCampaign,
-      o.contact?.comment,
-    ])
-    const csv = '﻿' + [head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n')
-    const date = new Date().toISOString().slice(0, 10)
-    return new Response(csv, {
-      headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="orders-${date}.csv"` },
-    })
-  },
-}
-
-export const orderEndpoints: Endpoint[] = [exportCsv, bulk, labels, manageGet, managePost, label]
+export const manageEndpoints: Endpoint[] = [manageGet, managePost, label]
