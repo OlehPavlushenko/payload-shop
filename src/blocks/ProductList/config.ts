@@ -8,6 +8,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const ProductList: Block = {
   slug: 'productList',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/productList.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'ProductListBlock',
   labels: { singular: 'Список товарів', plural: 'Списки товарів' },
   fields: [

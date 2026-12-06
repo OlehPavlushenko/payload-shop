@@ -8,6 +8,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Mentor: Block = {
   slug: 'mentor',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/mentor.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'MentorBlock',
   labels: { singular: 'Наставник і команда', plural: 'Наставник і команда' },
   fields: [

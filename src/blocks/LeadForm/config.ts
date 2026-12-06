@@ -8,6 +8,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const LeadForm: Block = {
   slug: 'leadForm',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/leadForm.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'LeadFormBlock',
   labels: { singular: 'Заявка (форма)', plural: 'Заявка (форма)' },
   fields: [

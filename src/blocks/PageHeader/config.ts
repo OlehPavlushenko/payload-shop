@@ -5,6 +5,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const PageHeader: Block = {
   slug: 'pageHeader',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/pageHeader.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'PageHeaderBlock',
   labels: { singular: 'Шапка сторінки', plural: 'Шапки сторінок' },
   fields: [

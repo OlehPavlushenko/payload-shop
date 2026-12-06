@@ -6,6 +6,9 @@ import { iconOptions } from '../shared/iconOptions'
 
 export const TrustBar: Block = {
   slug: 'trustBar',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/trustBar.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'TrustBarBlock',
   labels: { singular: 'Смуга переваг', plural: 'Смуги переваг' },
   fields: [

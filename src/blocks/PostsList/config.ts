@@ -8,6 +8,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const PostsList: Block = {
   slug: 'postsList',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/postsList.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'PostsListBlock',
   labels: { singular: 'Статті блогу', plural: 'Статті блогу' },
   fields: [

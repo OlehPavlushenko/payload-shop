@@ -8,6 +8,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const RichTextBlock: Block = {
   slug: 'richTextBlock',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/richTextBlock.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'RichTextSectionBlock',
   labels: { singular: 'Текст', plural: 'Тексти' },
   fields: [

@@ -5,6 +5,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const BundleTeaser: Block = {
   slug: 'bundleTeaser',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/bundleTeaser.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'BundleTeaserBlock',
   labels: { singular: 'Набір-конструктор', plural: 'Набори-конструктори' },
   fields: [

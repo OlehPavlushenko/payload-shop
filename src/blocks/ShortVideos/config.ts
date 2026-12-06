@@ -10,6 +10,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const ShortVideos: Block = {
   slug: 'shortVideos',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/shortVideos.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'ShortVideosBlock',
   labels: { singular: 'Відео (Reels)', plural: 'Відео (Reels)' },
   fields: [

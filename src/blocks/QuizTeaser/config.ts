@@ -5,6 +5,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const QuizTeaser: Block = {
   slug: 'quizTeaser',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/quizTeaser.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'QuizTeaserBlock',
   labels: { singular: 'Підбір (квіз)', plural: 'Підбір (квіз)' },
   fields: [

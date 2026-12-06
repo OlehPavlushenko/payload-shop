@@ -7,6 +7,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Stats: Block = {
   slug: 'stats',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/stats.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'StatsBlock',
   labels: { singular: 'Цифри', plural: 'Цифри' },
   fields: [

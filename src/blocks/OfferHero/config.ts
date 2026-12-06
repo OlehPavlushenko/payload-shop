@@ -6,6 +6,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const OfferHero: Block = {
   slug: 'offerHero',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/offerHero.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'OfferHeroBlock',
   labels: { singular: 'Герой з пропозицією', plural: 'Герой з пропозицією' },
   fields: [

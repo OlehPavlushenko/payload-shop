@@ -9,6 +9,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const SavingsCalc: Block = {
   slug: 'savingsCalc',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/savingsCalc.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'SavingsCalcBlock',
   labels: { singular: 'Калькулятор економії', plural: 'Калькулятори економії' },
   fields: [

@@ -8,6 +8,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Ladder: Block = {
   slug: 'ladder',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/ladder.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'LadderBlock',
   labels: { singular: 'Welcome і кваліфікації', plural: 'Welcome і кваліфікації' },
   fields: [

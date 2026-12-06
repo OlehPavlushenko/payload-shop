@@ -8,6 +8,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const CategoryTiles: Block = {
   slug: 'categoryTiles',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/categoryTiles.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'CategoryTilesBlock',
   labels: { singular: 'Плитки категорій', plural: 'Плитки категорій' },
   fields: [

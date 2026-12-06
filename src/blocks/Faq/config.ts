@@ -8,6 +8,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Faq: Block = {
   slug: 'faq',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/faq.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'FaqBlock',
   labels: { singular: 'Часті запитання', plural: 'Часті запитання' },
   fields: [

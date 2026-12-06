@@ -8,6 +8,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Timeline: Block = {
   slug: 'timeline',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/timeline.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'TimelineBlock',
   labels: { singular: 'Етапи (таймлайн)', plural: 'Етапи (таймлайн)' },
   fields: [

@@ -6,6 +6,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Stories: Block = {
   slug: 'stories',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/stories.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'StoriesBlock',
   labels: { singular: 'Сторіс', plural: 'Сторіс' },
   fields: [

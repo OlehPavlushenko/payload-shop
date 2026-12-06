@@ -9,6 +9,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const ReviewsWall: Block = {
   slug: 'reviewsWall',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/reviewsWall.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'ReviewsWallBlock',
   labels: { singular: 'Стіна відгуків', plural: 'Стіни відгуків' },
   fields: [

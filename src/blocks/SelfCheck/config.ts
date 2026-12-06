@@ -8,6 +8,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const SelfCheck: Block = {
   slug: 'selfCheck',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/selfCheck.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'SelfCheckBlock',
   labels: { singular: 'Впізнаєте себе?', plural: 'Впізнаєте себе?' },
   fields: [

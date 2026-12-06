@@ -9,6 +9,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Invite: Block = {
   slug: 'invite',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/invite.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'InviteBlock',
   labels: { singular: 'Запросіть друга', plural: 'Запросіть друга' },
   fields: [

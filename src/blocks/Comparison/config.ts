@@ -9,6 +9,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Comparison: Block = {
   slug: 'comparison',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/comparison.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'ComparisonBlock',
   labels: { singular: 'Порівняння', plural: 'Порівняння' },
   fields: [

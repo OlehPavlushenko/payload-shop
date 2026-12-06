@@ -10,6 +10,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const ImageText: Block = {
   slug: 'imageText',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/imageText.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'ImageTextBlock',
   labels: { singular: 'Фото / відео з текстом', plural: 'Фото / відео з текстом' },
   fields: [

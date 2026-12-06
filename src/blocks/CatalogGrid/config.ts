@@ -7,6 +7,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const CatalogGrid: Block = {
   slug: 'catalogGrid',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/catalogGrid.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'CatalogGridBlock',
   labels: { singular: 'Товари категорії', plural: 'Товари категорії' },
   fields: [

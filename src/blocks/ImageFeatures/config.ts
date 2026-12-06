@@ -9,6 +9,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const ImageFeatures: Block = {
   slug: 'imageFeatures',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/imageFeatures.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'ImageFeaturesBlock',
   labels: { singular: 'Фото з перевагами', plural: 'Фото з перевагами' },
   fields: [

@@ -6,6 +6,9 @@ import type { Block } from 'payload'
 
 export const CategoryIndex: Block = {
   slug: 'categoryIndex',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/categoryIndex.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'CategoryIndexBlock',
   labels: { singular: 'Усі категорії (список)', plural: 'Усі категорії (список)' },
   fields: [

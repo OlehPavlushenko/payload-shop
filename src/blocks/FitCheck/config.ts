@@ -16,6 +16,9 @@ const list = (name: string, label: string) => ({
 
 export const FitCheck: Block = {
   slug: 'fitCheck',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/fitCheck.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'FitCheckBlock',
   labels: { singular: 'Кому підійде', plural: 'Кому підійде' },
   fields: [

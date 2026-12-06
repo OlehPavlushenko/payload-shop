@@ -8,6 +8,9 @@ import { infoVisualField } from '../shared/infoVisual'
 
 export const Contact: Block = {
   slug: 'contact',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/contact.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'ContactBlock',
   labels: { singular: 'Контакти з формою', plural: 'Контакти з формою' },
   fields: [

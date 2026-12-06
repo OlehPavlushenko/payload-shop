@@ -7,6 +7,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const Brands: Block = {
   slug: 'brands',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/brands.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'BrandsBlock',
   labels: { singular: 'Бренди', plural: 'Бренди' },
   fields: [

@@ -8,6 +8,9 @@ import { iconOptions } from '../shared/iconOptions'
 
 export const Formats: Block = {
   slug: 'formats',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/formats.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'FormatsBlock',
   labels: { singular: 'Формати співпраці', plural: 'Формати співпраці' },
   fields: [

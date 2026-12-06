@@ -5,6 +5,9 @@ import { ACCENT_HINT } from '../shared/accentHint'
 
 export const HeroSlider: Block = {
   slug: 'heroSlider',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/heroSlider.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'HeroSliderBlock',
   labels: { singular: 'Слайдер-банер', plural: 'Слайдери-банери' },
   fields: [

@@ -66,6 +66,9 @@ const columnFields: Field[] = [
 
 export const Content: Block = {
   slug: 'content',
+  // Picture in the admin's block chooser (scripts/block-previews.mjs)
+  imageURL: '/block-previews/content.webp',
+  imageAltText: 'Як виглядає блок на сайті',
   interfaceName: 'ContentBlock',
   labels: {
     plural: 'Текстові блоки',
