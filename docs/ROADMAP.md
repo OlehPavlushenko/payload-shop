@@ -143,6 +143,10 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      views to ui/AdminPage (done 2026-12-06: Покупці, Незавершені, Аналітика, Налаштування) and the shared styles out of OrderPanel (done 2026-12-06: components/admin/ui/controls.scss); the free-delivery sum in the header text (done 2026-12-06: AnnouncementBar follows the setting);
      Payload's own document header on phones (done 2026-12-06: title wraps, status wraps).
 6. [ ] Then the weak spots and promised features below, by value for a small UA shop.
+   - [x] 2026-12-06: «Нове замовлення» in the admin for phone / Instagram / Viber / Telegram buyers: product search,
+     a known phone fills the name and the last delivery, the carrier's directory, the server's sums with the shop's
+     discounts, «already agreed» → «Підтверджене», the order page link to send (card payment). Next: editing an
+     order's goods after the call (add / remove / quantity, stock and sums follow).
    - [x] 2026-12-06: «Історія змін» — a product's / category's «Історія» tab: who changed what on the shop, in words
      («Ціна: 398 ₴ → 358 ₴», «Залишок 12 → 11 — Замовлення №1014»), staff vs orders / supplier / imports, draft autosaves
      skipped (collections/ChangeLog, lib/changeLog.server, a year kept); products keep 20 versions instead of 100;

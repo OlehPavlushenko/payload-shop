@@ -22,7 +22,7 @@ export const MENU: MenuSection[] = [
     job: 'orders',
     badge: 'fresh',
     subs: [
-      { href: `${C}/orders`, label: 'Усі замовлення' },
+      { href: `${C}/orders`, label: 'Усі замовлення', also: ['/admin/orders/new'] },
       { href: '/admin/recovery', label: 'Незавершені', badge: 'waiting' },
     ],
   },

@@ -3,10 +3,11 @@
 // Підтверджені, Відправлені, Отримані, Скасовані, plus Не оплачені and Без ТТН — a search by number, name, phone,
 // email or ТТН (one row with the tabs), 25 orders a page, each row with the buyer and phone, where they came from, delivery with the ТТН
 // and where the parcel is (Nova Poshta, kept 10 minutes), payment and its status, the sum and the stage. Rows
-// are ticked for one action on all (OrdersTable: confirm, ТТН, paid, labels in one PDF); «Експорт в Excel» downloads
+// are ticked for one action on all (OrdersTable: confirm, ТТН, paid, labels in one PDF); «+ Нове замовлення» opens ../NewOrder (a phone / messenger order); «Експорт в Excel» downloads
 // the tab and search as a CSV (collections/Orders/endpoints). Tabs and search: collections/Orders/listQuery. Uses the Payload Local
 // API, lib/checkout (options, novaposhta.server), lib/attribution; styles in ./index.scss.
 import type { ListViewServerProps } from 'payload'
+import Link from 'next/link'
 import React from 'react'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
@@ -90,9 +91,14 @@ export async function OrdersList(props: ListViewServerProps) {
           <h1>Замовлення</h1>
           <p>Натисніть на номер, щоб відкрити замовлення: етап, дзвінок, оплата, ТТН.</p>
         </div>
-        <a className="op-btn" href={`/api/orders/export.csv?${new URLSearchParams({ tab: tab.key, q })}`}>
-          Експорт в Excel ({result.totalDocs})
-        </a>
+        <div className="op-row">
+          <a className="op-btn" href={`/api/orders/export.csv?${new URLSearchParams({ tab: tab.key, q })}`}>
+            Експорт в Excel ({result.totalDocs})
+          </a>
+          <Link className="op-btn op-btn--primary" href="/admin/orders/new">
+            + Нове замовлення
+          </Link>
+        </div>
       </header>
 
       <div className="orders-list__bar">

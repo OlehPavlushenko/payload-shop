@@ -35,6 +35,15 @@ export const CHANNELS = {
 } as const
 export type Channel = keyof typeof CHANNELS
 
+/** Where a buyer wrote from when a manager takes the order in the admin («Нове замовлення»), with the button's word. */
+export const MANUAL_CHANNELS: { value: Channel; label: string }[] = [
+  { value: 'phone', label: 'Дзвінок' },
+  { value: 'social', label: 'Instagram / Facebook' },
+  { value: 'viber', label: 'Viber' },
+  { value: 'telegram', label: 'Telegram' },
+  { value: 'direct', label: 'Інше' },
+]
+
 const host = (url?: string) => {
   try {
     return new URL(url ?? '').host.replace(/^www\./, '')

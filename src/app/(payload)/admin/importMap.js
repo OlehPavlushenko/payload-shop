@@ -80,6 +80,7 @@ import { Dashboard as Dashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/compo
 import { Settings as Settings_ef6c48feef0568882d1e5bb58fd7e1e7 } from '@/components/admin/Settings'
 import { Customers as Customers_f0e3ed8458d5e72a812da4b0eea0c526 } from '@/components/admin/Customers'
 import { Recovery as Recovery_e9ad3cc5ea335b86d2d9051dd995967d } from '@/components/admin/Recovery'
+import { NewOrder as NewOrder_4d9a5fbd659481c2e9203a255d976151 } from '@/components/admin/NewOrder'
 import { Analytics as Analytics_8125a12f0fb1a035238912b1ee8c5989 } from '@/components/admin/Analytics'
 import { Help as Help_b5dd249a946352d1b4041d72fa3b1342 } from '@/components/admin/Help'
 import { CategoryTree as CategoryTree_75f0db122640581209c999c60f330885 } from '@/components/admin/CategoryTree'
@@ -169,6 +170,7 @@ export const importMap = {
   "@/components/admin/Settings#Settings": Settings_ef6c48feef0568882d1e5bb58fd7e1e7,
   "@/components/admin/Customers#Customers": Customers_f0e3ed8458d5e72a812da4b0eea0c526,
   "@/components/admin/Recovery#Recovery": Recovery_e9ad3cc5ea335b86d2d9051dd995967d,
+  "@/components/admin/NewOrder#NewOrder": NewOrder_4d9a5fbd659481c2e9203a255d976151,
   "@/components/admin/Analytics#Analytics": Analytics_8125a12f0fb1a035238912b1ee8c5989,
   "@/components/admin/Help#Help": Help_b5dd249a946352d1b4041d72fa3b1342,
   "@/components/admin/CategoryTree#CategoryTree": CategoryTree_75f0db122640581209c999c60f330885,

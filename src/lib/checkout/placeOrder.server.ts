@@ -11,12 +11,13 @@
 // Orders are placed ONE AT A TIME (lib/stock.server's process-wide queue: the shop is a single Node process), so the stock check,
 // bonuses, a certificate's balance and discount limits can't be spent twice by two buyers at the same moment;
 // stock and uses are taken off what is in the database at that moment (not an earlier copy).
+// A manager's order from the admin passes `staff` (channel, already confirmed, who): same prices, stock and discounts.
 // Also: orderByToken() for the thank-you page and payment routes, cardPayment() — the WayForPay form for an order.
 // Uses the Payload Local API, lib/discounts, lib/checkout/wayforpay.server.
 import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 
 import type { Media, Order, Product, Variant } from '@/payload-types'
-import { sourceOf } from '@/lib/attribution'
+import { sourceOf, type Channel } from '@/lib/attribution'
 import type { LineDiscount } from '@/lib/discounts/engine'
 import { priceCartOnServer } from '@/lib/discounts/server'
 import { cartLinesIn, giftInfo } from './lines'
@@ -110,6 +111,9 @@ export async function createWithNumber(payload: Payload, data: (orderNumber: num
 }
 
 /** Places the order (one at a time, in the same queue as cancellations and refunds: lib/stock.server). */
+/** How a manager's order differs: where the buyer wrote from, whether it's already agreed, who took it. */
+export type StaffOrder = { channel: Channel; confirmed: boolean; by: string }
+
 export function placeOrder(...args: Parameters<typeof placeOrderNow>): Promise<PlaceResult> {
   return oneAtATime(() => placeOrderNow(...args))
 }
@@ -128,9 +132,14 @@ async function placeOrderNow(
     giftCode?: string | null
   },
   userId?: number | null,
+  /** An order a manager takes in the admin (phone, Instagram, Viber…; collections/Orders/endpoints/manual). Never
+   * from the request body: the public checkout can't set it. */
+  staff?: StaffOrder,
 ): Promise<PlaceResult> {
   const form = cleanForm(body.form)
   const errors = checkForm(form)
+  // A manager may know only the first name
+  if (staff && form.fullName && errors.fullName) delete errors.fullName
   if (Object.keys(errors).length) return fail(400, 'Перевірте виділені поля', errors)
 
   // ── Lines, priced from the database ──
@@ -258,7 +267,7 @@ async function placeOrderNow(
     items: lines.map((l) => ({ product: l.product, variant: l.variant ?? undefined, quantity: l.quantity })),
     customer: userId ?? owner ?? undefined,
     customerEmail: form.email || undefined,
-    status: 'processing',
+    status: staff?.confirmed ? 'confirmed' : 'processing',
     amount: total,
     currency: 'UAH',
     // Nothing left to pay (bonuses / a certificate covered it): paid already
@@ -293,7 +302,7 @@ async function placeOrderNow(
       giftCardCode: gift?.code ?? '',
       giftCard: gift?.use ?? 0,
     },
-    source: sourceOf(body.attribution),
+    source: staff ? { channel: staff.channel, firstChannel: staff.channel, utmSource: 'manager', utmMedium: staff.by } : sourceOf(body.attribution),
     lines,
   }))
   if (!order) return fail(503, 'Не вдалося зберегти замовлення. Спробуйте ще раз.')

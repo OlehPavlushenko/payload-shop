@@ -107,6 +107,11 @@ Read this first; it is the hand-off.
   global names) read it — a new collection / global / view = one line there. Payload folds the menu at ≤1440 px wide — shoot the admin at 1680.
   Orders list = components/admin/OrdersList (tabs, search, ТТН status, bulk confirm/ТТН/paid/labels via
   /api/orders/bulk and /api/orders/labels/pdf); /admin/customers = components/admin/Customers (buyers by phone).
+- «Нове замовлення» (2026-12-06): /admin/orders/new = components/admin/NewOrder (phone / messenger orders; «+ Нове
+  замовлення» on the orders list). Endpoints collections/Orders/endpoints/manual (products search, buyer by phone,
+  preview = priceCartOnServer, create = placeOrder with the 4th `staff` param — channel from MANUAL_CHANNELS
+  (lib/attribution), confirmed, manager in source.utmMedium; never from the body, the public checkout can't set it).
+  Cyrillic LIKE in SQLite is case-sensitive: search with the typed / lower / Capitalised / UPPER forms.
 - Recovery: the checkout autosaves to CheckoutDrafts once a phone/email is valid (useCheckoutDraft →
   /next/checkout/draft), «Передзвоніть мені» → /next/checkout/callback, resume link /checkout?resume=<key>.<token>;
   /admin/recovery = components/admin/Recovery (drafts + declined/unpaid card orders, call card, «Повернуто
