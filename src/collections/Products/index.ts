@@ -159,6 +159,10 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     plural: 'Товари',
   },
   endpoints: [...(Array.isArray(defaultCollection.endpoints) ? defaultCollection.endpoints : []), ...variantEndpoints],
+  // «Версії»: every save keeps a full copy (orders' stock changes, reviews' rating recount and imports too), and the
+  // plugin's default was 100 per product, kept forever. The last 20 are enough to see and undo recent edits; Payload
+  // drops the oldest on each save.
+  versions: { ...(typeof defaultCollection.versions === 'object' ? defaultCollection.versions : {}), maxPerDoc: 20 },
   hooks: {
     ...defaultCollection.hooks,
     beforeValidate: [...(defaultCollection.hooks?.beforeValidate ?? []), readyToPublish],
