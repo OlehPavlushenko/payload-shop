@@ -365,24 +365,31 @@ export async function CatalogView({
                 }
                 showDensity={showDensity}
               >
-                {products.docs.map((product, i) => (
-                  <BatchItem key={product.id} later={i >= phoneFrom}>
-                    <ProductCard priority={i < 4} product={product} sizes={CARD_SIZES} />
-                  </BatchItem>
-                ))}
-                {shown === 0 && filtering && (
-                  <li className="col-span-full flex flex-col items-center rounded-[var(--radius)] border border-dashed px-6 py-16 text-center">
-                    <p className="text-lg font-semibold text-heading">
-                      За цими фільтрами товарів немає
-                    </p>
-                    <p className="mt-2 text-muted-foreground">
-                      Приберіть частину фільтрів або почніть спочатку.
-                    </p>
-                    <Button asChild className="mt-6" variant="outline">
-                      <Link href={basePath}>Очистити фільтри</Link>
-                    </Button>
-                  </li>
-                )}
+                {/* One keyed list (cards + the empty cell): a server-made mix of a list and a lone element
+                    trips React's key check when the page re-renders */}
+                {[
+                  ...products.docs.map((product, i) => (
+                    <BatchItem key={product.id} later={i >= phoneFrom}>
+                      <ProductCard priority={i < 4} product={product} sizes={CARD_SIZES} />
+                    </BatchItem>
+                  )),
+                  shown === 0 && filtering && (
+                    <li
+                      key="empty"
+                      className="col-span-full flex flex-col items-center rounded-[var(--radius)] border border-dashed px-6 py-16 text-center"
+                    >
+                      <p className="text-lg font-semibold text-heading">
+                        За цими фільтрами товарів немає
+                      </p>
+                      <p className="mt-2 text-muted-foreground">
+                        Приберіть частину фільтрів або почніть спочатку.
+                      </p>
+                      <Button asChild className="mt-6" variant="outline">
+                        <Link href={basePath}>Очистити фільтри</Link>
+                      </Button>
+                    </li>
+                  ),
+                ]}
               </CatalogResults>
             </PhoneBatchProvider>
           ) : (

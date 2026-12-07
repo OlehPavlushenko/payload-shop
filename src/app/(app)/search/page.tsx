@@ -220,7 +220,11 @@ async function Results({
         </p>
         {pick?.note && (
           <p className="mt-3 flex max-w-md items-start gap-2.5 rounded-[var(--radius)] border border-primary/25 bg-primary/5 px-4 py-3 text-left text-[15px] text-heading">
-            <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.8} />
+            <Sparkles
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-primary"
+              strokeWidth={1.8}
+            />
             {pick.note}
           </p>
         )}
@@ -264,20 +268,26 @@ async function Results({
             showDensity={false}
             total={products.totalDocs}
           >
-            {products.docs.map((product, i) => (
-              <li key={product.id}>
-                <ProductCard priority={i < 4} product={product} />
-              </li>
-            ))}
-            {products.docs.length === 0 && (
-              <li className="col-span-full rounded-[var(--radius)] bg-muted px-6 py-12 text-center">
-                <p className="font-semibold text-heading">
-                  {filtered
-                    ? 'З такими фільтрами нічого немає. Спробуйте послабити їх.'
-                    : 'Нічого не знайдено.'}
-                </p>
-              </li>
-            )}
+            {/* One keyed list (see components/catalog/CatalogView) */}
+            {[
+              ...products.docs.map((product, i) => (
+                <li key={product.id}>
+                  <ProductCard priority={i < 4} product={product} />
+                </li>
+              )),
+              products.docs.length === 0 && (
+                <li
+                  className="col-span-full rounded-[var(--radius)] bg-muted px-6 py-12 text-center"
+                  key="empty"
+                >
+                  <p className="font-semibold text-heading">
+                    {filtered
+                      ? 'З такими фільтрами нічого немає. Спробуйте послабити їх.'
+                      : 'Нічого не знайдено.'}
+                  </p>
+                </li>
+              ),
+            ]}
           </CatalogResults>
         </Suspense>
       </>
