@@ -78,7 +78,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
    - [x] Social proof on the home page (2026-12-04): «Що кажуть покупці» right after the favourites — the reviews
      wall with source «Відгуки з магазину» (lib/reviewsWall.server: approved 4–5★, buyers' photos first, ≤2 per
      product, cached, dropped by the Reviews hooks), a slider opening with the green rating card (4,6 · 83 відгуки).
-   - [ ] Later: AI assistant in the chat / search (seam lib/chat/ai.server), «Для вас» personal row from history.
+   - [x] AI assistant in the chat (2026-12-07): lib/chat/ai.server answers from the catalogue (prices, stock, actives,
+     links), the page's product, delivery & payment, contacts; hands orders / returns / complaints to a manager; stops
+     once a human writes, ≤ 8 answers per thread; 🤖 copy to the managers' Telegram; «пише…» and product links in the
+     window; popups wait while the chat is open. Footer chat «AI-помічник» (on in the demo). ≈ $0.0005 per answer on Haiku.
+   - [ ] Later: AI in the site search, «Для вас» personal row from history.
 4a. [x] Start Box landing («як стати учасником CHOICE», 2026-12-04): /catalog/start-box built from the category's
     own blocks (docs/start-box.md «Що зроблено»), partner discount −30% (the user's fact). Next when the user gives
     them: the real CHOICE referral link (block «Запросіть друга» → «Посилання») and the real sets' contents and prices.

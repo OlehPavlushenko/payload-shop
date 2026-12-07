@@ -27,6 +27,8 @@ export async function FloatingContact() {
   const order = cfg?.channels?.length ? cfg.channels : ['telegram', 'viber', 'phone', 'instagram']
   const channels = order.flatMap((k): Channel[] => (links[k] ? [{ kind: k as Channel['kind'], href: links[k]!, phone: k === 'phone' ? phone : undefined }] : []))
   const c = cfg?.chat
+  // «AI-помічник» answers only when it's on here, AI is on in «Штучний інтелект» and the server has the key
+  const aiOn = c?.ai === true && Boolean(process.env.ANTHROPIC_API_KEY) && Boolean((await getCachedGlobal('ai-settings', 0)().catch(() => null))?.enabled)
   const chat: ChatConfig | null =
     c?.enabled === false || !featureOn('chat')
       ? null
@@ -37,6 +39,7 @@ export async function FloatingContact() {
           to: c?.hoursTo ?? 20,
           days: (c?.days?.length ? c.days : ['1', '2', '3', '4', '5', '6']) as string[],
           turnstileKey: process.env.TURNSTILE_SITE_KEY || null,
+          ai: aiOn,
         }
   if (!channels.length && !chat) return null
   return <FloatingContactClient channels={channels} chat={chat} label={cfg?.label || 'Напишіть нам'} />

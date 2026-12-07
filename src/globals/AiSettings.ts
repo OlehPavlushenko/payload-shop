@@ -12,6 +12,8 @@ import type { Endpoint, GlobalConfig, PayloadRequest } from 'payload'
 import { allow, can } from '@/access/roles'
 import { AI_MODELS, DEFAULT_LIMIT_USD } from '@/lib/ai/models'
 
+import { revalidateGlobal } from './revalidateGlobal'
+
 const owner =
   (fn: (req: PayloadRequest) => Promise<object>, job: 'owner' | 'content' = 'owner'): Endpoint['handler'] =>
   async (req) => {
@@ -88,6 +90,8 @@ export const AiSettings: GlobalConfig = {
       'Claude від Anthropic пише SEO-заголовки й описи за кнопкою «Згенерувати». Тут — яка модель працює, скільки дозволено витратити за місяць і скільки вже витрачено. Ключ доступу зберігається лише на сервері (ANTHROPIC_API_KEY).',
   },
   endpoints,
+  // The storefront reads «enabled» through getCachedGlobal (the chat's «AI-помічник»): saving drops that copy
+  hooks: { afterChange: [revalidateGlobal] },
   fields: [
     { name: 'spend', type: 'ui', admin: { components: { Field: '@/components/admin/AiSpend#AiSpend' } } },
     {

@@ -6,7 +6,7 @@
 // them, so a reply may be read again — each one is added once by its «chat:message» key). Managers can also answer
 // in the admin (mirrored to Telegram). Bot protection: honeypot, minimum fill time, rate limits per IP and per
 // thread, length limits, no links in the first message, bot user agents refused, Cloudflare Turnstile when
-// TURNSTILE_SECRET is set. The AI assistant seam: lib/chat/ai.server (not used yet). Payload Local API, node:crypto.
+// TURNSTILE_SECRET is set. The AI assistant (lib/chat/ai.server) answers when the chat setting «AI-помічник» is on. Payload Local API, node:crypto.
 // OUTBOUND_OFF=1 (smoke tests): Telegram is blocked inside notify.server tg, Turnstile is skipped.
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import type { Payload } from 'payload'
@@ -38,7 +38,7 @@ export function normalizeContact(raw: string): string | null {
 }
 
 // ── Settings (the Footer global's contact button → chat) ──
-export type ChatSettings = { enabled: boolean; greeting: string; replyTime: string; from: number; to: number; days: string[] }
+export type ChatSettings = { enabled: boolean; greeting: string; replyTime: string; from: number; to: number; days: string[]; ai: boolean }
 export async function chatSettings(payload: Payload): Promise<ChatSettings> {
   const f = await payload.findGlobal({ slug: 'footer', depth: 0, overrideAccess: true })
   const c = f.contactButton?.chat ?? {}
@@ -49,6 +49,7 @@ export async function chatSettings(payload: Payload): Promise<ChatSettings> {
     from: c.hoursFrom ?? 9,
     to: c.hoursTo ?? 20,
     days: (c.days?.length ? c.days : ['1', '2', '3', '4', '5', '6']) as string[],
+    ai: c.ai === true,
   }
 }
 
@@ -223,6 +224,7 @@ export async function buyerSend(payload: Payload, key: string, token: string, ra
       tgMessages: [...((Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]), ...refs],
     },
   })
+  void answerWithAIIfOn(payload, next)
   return { ok: true, thread: view(next) }
 }
 
@@ -337,9 +339,30 @@ async function pullTelegram(payload: Payload) {
   await (await import('./buyerTelegram.server')).linkBuyers(payload).catch(() => [])
 }
 
-// The AI assistant seam (lib/chat/ai.server): off for now
+// The AI assistant (lib/chat/ai.server), when the chat's «AI-помічник» is on: its answer goes into the thread (the
+// thread still waits for a manager: needsReply stays) and, marked 🤖, to the managers' Telegram under the thread
 async function answerWithAIIfOn(payload: Payload, t: ChatThread) {
-  const { answerWithAI } = await import('./chat/ai.server')
-  const text = await answerWithAI(payload, t).catch(() => null)
-  if (text) await addManagerMessage(payload, t, text, 'AI-помічник')
+  if (!(await chatSettings(payload)).ai) return
+  const { answerWithAI, AI_NAME } = await import('./chat/ai.server')
+  const a = await answerWithAI(payload, t).catch((e) => {
+    payload.logger.warn(`chat AI failed: ${(e as Error).message}`)
+    return null
+  })
+  if (!a) return
+  const fresh = await payload.findByID({ collection: 'chat-threads', id: t.id, depth: 0, overrideAccess: true })
+  // The buyer wrote again or a manager answered while the assistant was thinking: the newer turn answers
+  if ((fresh.messages ?? []).length !== (t.messages ?? []).length) return
+  const now = new Date().toISOString()
+  const refs = await postToManagers(payload, fresh, `🤖 <b>${AI_NAME}</b>${a.handoff ? ' (передав вам)' : ''}: ${esc(a.text)}`)
+  await payload.update({
+    collection: 'chat-threads',
+    id: t.id,
+    overrideAccess: true,
+    data: {
+      lastMessageAt: now,
+      unreadBuyer: (fresh.unreadBuyer ?? 0) + 1,
+      messages: [...(fresh.messages ?? []), { from: 'manager', text: a.text, at: now, by: AI_NAME }],
+      tgMessages: [...((Array.isArray(fresh.tgMessages) ? fresh.tgMessages : []) as TgRef[]), ...refs],
+    },
+  })
 }

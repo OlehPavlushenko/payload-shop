@@ -4,7 +4,8 @@
 //   honeypot field and the time the form was open go along (bot protection), plus Cloudflare Turnstile when the
 //   shop set TURNSTILE_SITE_KEY. The page and the cart go with the first message as context.
 // - Then the conversation: bubbles with times, the manager's name, «Зазвичай відповідаємо за …», a note outside
-//   working hours; Enter sends, Shift+Enter makes a new line.
+//   working hours; Enter sends, Shift+Enter makes a new line. With «AI-помічник» on (config.ai): «пише…» while it
+//   answers (polling every 1.5 s then), and [Назва](/products/…) in answers become links.
 // The thread is kept in this browser (localStorage `bh-chat`: id + token), so a reload continues it. Polls
 // /next/chat every 4 s while open and the tab is visible, every 20 s while closed (to show the unread badge).
 // Uses the ecommerce plugin's useCart, lib/chatHours, utilities/useBrowser (the kept thread), lucide icons.
@@ -21,7 +22,7 @@ import { type ChatHours, workingNow } from '@/lib/chatHours'
 import { cn } from '@/utilities/cn'
 import { useStored, writeStored } from '@/utilities/useBrowser'
 
-export type ChatConfig = ChatHours & { greeting: string; replyTime: string; turnstileKey?: string | null }
+export type ChatConfig = ChatHours & { greeting: string; replyTime: string; turnstileKey?: string | null; ai?: boolean }
 type Msg = { from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null }
 type Thread = { id: string; status: 'open' | 'closed'; messages: Msg[] }
 type Saved = { id: string; token: string }
@@ -38,6 +39,21 @@ const parseSaved = (raw: string | null): Saved | null => {
 // Blocked storage: utilities/useBrowser keeps it in memory, so the chat lasts for this page
 const save = (v: Saved | null) => writeStored(KEY, v ? JSON.stringify(v) : null)
 const time = (s: string) => new Date(s).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+const AI_NAME = 'AI-помічник'
+/** «[Назва](/products/slug)» in an answer → a link (only the site's own paths and https). */
+function withLinks(text: string): React.ReactNode {
+  const parts = text.split(/(\[[^\]\n]{1,120}\]\((?:\/[a-z0-9/_-]{1,120}|https:\/\/[^\s)]{1,300})\))/gi)
+  return parts.map((p, i) => {
+    const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(p)
+    return m ? (
+      <a className="font-semibold underline underline-offset-2" href={m[2]} key={i}>
+        {m[1]}
+      </a>
+    ) : (
+      p
+    )
+  })
+}
 const contactOk = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim()) || /^(\+?38)?0\d{9}$/.test(s.replace(/[\s()-]/g, ''))
 
 declare global {
@@ -64,6 +80,15 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
   const list = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const working = workingNow(config)
+  // «AI-помічник пише…» after the buyer's message, until an answer comes (or 30 s)
+  const [aiWait, setAiWait] = useState(false)
+  const waitForAI = useCallback((th: Thread) => {
+    if (!config.ai || th.messages.some((m) => m.from === 'manager' && m.by !== AI_NAME)) return
+    setAiWait(true)
+    window.setTimeout(() => setAiWait(false), 30_000)
+  }, [config.ai])
+  const lastFrom = thread?.messages[thread.messages.length - 1]?.from
+  const typing = aiWait && lastFrom === 'buyer'
 
   useEffect(() => {
     if (open && !saved && !shownAt.current) shownAt.current = Date.now()
@@ -93,10 +118,10 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
   useEffect(() => {
     if (!saved) return
     void poll()
-    const every = open ? 4000 : 20000
+    const every = typing ? 1500 : open ? 4000 : 20000
     const t = window.setInterval(() => document.visibilityState === 'visible' && void poll(), every)
     return () => window.clearInterval(t)
-  }, [saved, open, poll])
+  }, [saved, open, poll, typing])
 
   // New messages: keep the end in view
   useEffect(() => {
@@ -141,6 +166,7 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
     if (!d?.ok || !d.thread || !d.token) return setError(d?.message || 'Не вдалося надіслати. Спробуйте ще раз.')
     const s = { id: d.thread.id, token: d.token }
     setThread(d.thread)
+    waitForAI(d.thread)
     save(s)
   }
 
@@ -155,6 +181,7 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
     if (!d?.ok || !d.thread) return setError(d?.message || 'Не вдалося надіслати.')
     setText('')
     setThread(d.thread)
+    waitForAI(d.thread)
   }
 
   const bad = (ok: boolean) => touched && !ok
@@ -164,12 +191,14 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
     <div
       aria-labelledby={titleId}
       aria-modal="false"
+      // An open chat counts as an open dialog: the promo popup and the spin wheel wait (Promo/usePopupTrigger)
       className={cn(
         'fixed z-[46] flex flex-col overflow-hidden bg-card shadow-[0_24px_60px_-18px_rgb(20_40_20/0.5)] transition-[opacity,transform] duration-200 motion-reduce:transition-none',
         'inset-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:inset-auto sm:right-[max(16px,env(safe-area-inset-right))] sm:bottom-[92px] sm:h-[min(520px,calc(100dvh-120px))] sm:w-[360px] sm:rounded-[calc(var(--radius)*1.4)] sm:border sm:pt-0 sm:pb-0',
         open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0',
       )}
       hidden={!open}
+      data-state={open ? 'open' : 'closed'}
       ref={panel}
       role="dialog"
     >
@@ -242,11 +271,17 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
                       m.from === 'buyer' ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md border bg-card text-heading',
                     )}
                   >
-                    {m.text}
+                    {m.from === 'manager' ? withLinks(m.text) : m.text}
                   </p>
                   <span className="px-1 text-[10px] text-muted-foreground tabular-nums">{time(m.at)}</span>
                 </div>
               ),
+            )}
+            {typing && (
+              <div className="flex flex-col items-start gap-0.5 self-start">
+                <span className="px-1 text-[11px] text-muted-foreground">{AI_NAME}</span>
+                <p className="rounded-2xl rounded-bl-md border bg-card px-3 py-2 text-sm text-muted-foreground">пише…</p>
+              </div>
             )}
           </div>
           <div className="border-t bg-card p-3">

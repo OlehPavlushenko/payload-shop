@@ -300,7 +300,7 @@ Read this first; it is the hand-off.
   ANTHROPIC_API_KEY server-only); global «Штучний інтелект» (ai-settings: enabled, model, monthlyLimitUsd; owner) chooses
   the model from lib/ai/models (prices; demo = Haiku 5.5), every call → collection ai-usage (tokens, $), panel
   components/admin/AiSpend. A new AI use = a task in TASK_LABELS + askAI with a template fallback. Used by the SEO generator
-  and lib/ai/writers.server (FAQ, category intro, article draft; buttons components/admin/AiWriters; endpoints
+  and lib/ai/writers.server (FAQ, category intro, article draft; the chat assistant lib/chat/ai.server, Footer chat «ai»; buttons components/admin/AiWriters; endpoints
   /api/globals/ai-settings/faq|intro|article, job content). Global «Пошукові системи й ШІ» (search-engines): AI bots in
   robots.txt, Google/Bing verification, llms.txt intro; IndexNow (lib/indexNow.server, hook on products / categories /
   posts / pages, real domain only).
