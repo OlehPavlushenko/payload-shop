@@ -1,6 +1,6 @@
 // Stock changes that must not overlap: the shop is one Node process, so a process-wide queue (oneAtATime) runs
 // checkouts, cancellations and refunds one after another — a cancel that puts goods back can't overwrite a checkout
-// taking them off at the same moment. takeStock (called by placeOrder, already inside the queue) and returnStock
+// taking them off at the same moment. takeStock / putBackStock (placeOrder, the order edit: already inside the queue) and returnStock
 // (cancel, refund; it queues itself) read what is stored now and write the new number. When a product or variant
 // drops to LOW_STOCK pieces or fewer, the managers get one Telegram alert (event «lowStock» in «Оформлення й
 // доставка → Сповіщення»). Uses the Payload Local API, lib/stock (LOW_STOCK), lib/notify.server.
@@ -74,6 +74,9 @@ async function change(payload: Payload, items: StockItem[], sign: 1 | -1, note?:
 
 /** Takes the quantities off stock. Call it from inside oneAtATime (placeOrder is). */
 export const takeStock = (payload: Payload, items: StockItem[], note?: string) => change(payload, items, -1, note)
+
+/** Puts the quantities back from inside oneAtATime (an edited order that holds fewer pieces now). */
+export const putBackStock = (payload: Payload, items: StockItem[], note?: string) => change(payload, items, 1, note)
 
 /** Puts the quantities back (a cancelled or refunded order). Queues itself. */
 export const returnStock = (payload: Payload, items: StockItem[], note?: string) => oneAtATime(() => change(payload, items, 1, note))

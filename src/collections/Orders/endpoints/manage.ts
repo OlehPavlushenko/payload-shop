@@ -14,6 +14,7 @@
 //        waybill { weight, seats, cod } the ТТН made at Nova Poshta → the order is «shipped»
 //        deleteWaybill               the ТТН deleted at Nova Poshta (before it's handed in) → «confirmed»
 //        setWaybill { number }       a number typed by hand (courier, other carriers)
+//        editPlan { items } / edit { items }  «Змінити товари»: the preview / the change (lib/checkout/editOrder.server)
 //   GET  /api/orders/:id/label    → the ТТН label (PDF, 100×100 mm)
 // Uses the Payload Local API, lib/checkout/novaposhta.server, refund.server, checkbox.server, stock.server, emails.server.
 import { returnStock } from '@/lib/stock.server'
@@ -29,6 +30,7 @@ import { orderShipped } from '@/lib/emails.server'
 import { checkboxConfigured, issueReceipt } from '@/lib/checkbox.server'
 import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
 import { executeRefund, planRefund } from '@/lib/checkout/refund.server'
+import { applyEdit, planEdit } from '@/lib/checkout/editOrder.server'
 
 const WORK_STAGES: string[] = ['processing', 'confirmed', 'shipped', 'completed']
 
@@ -182,6 +184,16 @@ const managePost: Endpoint = {
             status: order.status === 'shipped' ? 'confirmed' : order.status,
           })
           return Response.json({ ok: true, order: next })
+        }
+        case 'editPlan': {
+          // «Змінити товари»: the new lines and sums, nothing changes yet (lib/checkout/editOrder.server)
+          const r = await planEdit(req.payload, order, b.items)
+          return r.ok ? Response.json({ ok: true, plan: r.plan }) : fail(r.message, 409)
+        }
+        case 'edit': {
+          const user = req.user as { email?: string; name?: string } | null
+          const r = await applyEdit(req.payload, order.id, b.items, user?.name || user?.email || 'менеджер')
+          return r.ok ? Response.json({ ok: true, order: r.order, plan: r.plan }) : fail(r.message, 409)
         }
         case 'setWaybill': {
           const number = String(b.number ?? '').replace(/\s/g, '').slice(0, 40)

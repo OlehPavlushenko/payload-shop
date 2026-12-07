@@ -112,6 +112,9 @@ Read this first; it is the hand-off.
   preview = priceCartOnServer, create = placeOrder with the 4th `staff` param — channel from MANUAL_CHANNELS
   (lib/attribution), confirmed, manager in source.utmMedium; never from the body, the public checkout can't set it).
   Cyrillic LIKE in SQLite is case-sensitive: search with the typed / lower / Capitalised / UPPER forms.
+  «Змінити товари» (2026-12-07): OrderPanel/EditDialog → manage actions editPlan / edit → lib/checkout/editOrder.server
+  (shares linesFromDb / splitDiscounts / heldBy with placeOrder; stock by the difference inside oneAtATime with
+  takeStock / putBackStock — never returnStock there, it queues itself). Blocked once paid / ТТН / receipt / refund.
 - Recovery: the checkout autosaves to CheckoutDrafts once a phone/email is valid (useCheckoutDraft →
   /next/checkout/draft), «Передзвоніть мені» → /next/checkout/callback, resume link /checkout?resume=<key>.<token>;
   /admin/recovery = components/admin/Recovery (drafts + declined/unpaid card orders, call card, «Повернуто

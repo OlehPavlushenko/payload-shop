@@ -4,7 +4,7 @@
 //   (a window: the reason as chips, a comment into the manager's note, the goods go back to stock); under it the
 //   stage stepper Нове → Підтверджене → Відправлене → Отримане (click a step to move there), or a red line with
 //   the cancel reason;
-// - left: the goods (photos, options, quantity × price) with the money breakdown (goods, «Більше — вигідніше»,
+// - left: the goods (photos, options, quantity × price; «Змінити товари» = ./EditDialog before the ТТН / payment) with the money breakdown (goods, «Більше — вигідніше»,
 //   promo code, delivery, total), then delivery: the carrier's logo, the address, and the waybill — the Nova
 //   Poshta ТТН with its status, label PDF, tracking, delete; or weight / places / cash on delivery, the price
 //   beforehand and «Створити ТТН»; a number typed by hand for other carriers;
@@ -28,6 +28,7 @@ import type { PaymentType } from '@/lib/checkout/options'
 import { discountRows } from '@/lib/discounts/orderLines'
 
 import { CancelDialog } from './CancelDialog'
+import { EditDialog } from './EditDialog'
 import { PaymentCard } from './PaymentCard'
 import { RefundDialog } from './RefundDialog'
 import { cardTexts, printCards, printPacking } from './print'
@@ -49,6 +50,7 @@ export const OrderPanel: React.FC = () => {
   const [note, setNote] = useState<string | null>(null)
   const cancelDialog = useRef<HTMLDialogElement>(null)
   const refundDialog = useRef<HTMLDialogElement>(null)
+  const editDialog = useRef<HTMLDialogElement>(null)
 
   if (!id) return null
   if (!data) {
@@ -84,6 +86,9 @@ export const OrderPanel: React.FC = () => {
   const canRefund =
     !cancelled && (order.paymentStatus === 'paid' || partly || (order.payment?.type === 'cod' && order.status === 'completed'))
   const refunds = order.refunds ?? []
+  // «Змінити товари»: before the ТТН, payment, receipt or a refund (the server checks the same: editOrder.server)
+  const editable =
+    (order.status === 'processing' || order.status === 'confirmed') && !order.delivery?.waybill && order.paymentStatus !== 'paid' && !order.payment?.receiptUrl && !refunds.length
   const refundedMoney = refunds.reduce((s, r) => s + (r.money ?? 0) + (r.gift ?? 0) + (r.bonus ?? 0), 0)
   const phone = order.contact?.phone ?? ''
   const digits = phone.replace(/\D/g, '')
@@ -138,8 +143,13 @@ export const OrderPanel: React.FC = () => {
           <section className="op-card">
             <h3>
               Товари <span>{lines.reduce((s, l) => s + l.quantity, 0)} шт.</span>
+              {editable && (
+                <button className="op-mini op-print" onClick={() => editDialog.current?.showModal()} type="button">
+                  Змінити товари
+                </button>
+              )}
               <button
-                className="op-mini op-print"
+                className={`op-mini${editable ? '' : ' op-print'}`}
                 onClick={() =>
                   printPacking({
                     orderNumber: order.orderNumber ?? '',
@@ -343,6 +353,7 @@ export const OrderPanel: React.FC = () => {
           paidByCard={order.paymentStatus === 'paid' && payType === 'card'}
         />
       )}
+      {editable && <EditDialog dialog={editDialog} order={order} />}
       {canRefund && <RefundDialog dialog={refundDialog} onDone={() => window.location.reload()} order={order} />}
     </div>
   )

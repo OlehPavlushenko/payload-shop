@@ -169,3 +169,12 @@ $radius: 14px;
 // Print links: «Пакувальний лист» at the right of the goods heading, «Надрукувати листівку» under the gift note
 .op-print { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
 .op-quote__action { display: block; margin-top: 8px; white-space: normal; }
+// «Змінити товари» (./EditDialog): the refund dialog's list and sums, a remove cross, the search with its results
+.op-edit {
+  &__remove { margin-left: 4px; color: var(--theme-error-500) !important; }
+  &__search { display: grid; gap: 6px; }
+  &__found {
+    list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 220px; overflow-y: auto;
+    li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--theme-elevation-50); }
+  }
+}

@@ -1,0 +1,176 @@
+// Changing the goods of an order after the call («Змінити товари» in components/admin/OrderPanel → POST
+// /api/orders/:id/manage { action: 'editPlan' | 'edit', items }): add, remove, change quantities. Prices come from the
+// database again and the discounts engine runs again (automatic discounts, «Більше — вигідніше», a gift); the order's
+// promo code stays applied whatever its limits say now (the order already used it: lib/discounts/server `include`).
+// Bonuses and certificate money already spent stay as they were; bonuses to earn follow the new sum. Stock follows
+// the difference (pieces the order already holds count as available). Only while nothing irreversible happened:
+// not cancelled / shipped / received, no ТТН, not paid, no receipt, no refund. A set discount («Збери свій набір»)
+// isn't rebuilt — the preview warns. Runs in the stock queue (lib/stock.server oneAtATime) like the checkout.
+// Uses placeOrder.server (linesFromDb, splitDiscounts, heldBy), lib/discounts/server, lib/bonuses, stock.server.
+import type { Payload } from 'payload'
+
+import type { Discount, Order } from '@/payload-types'
+import { bonusEarned, bonusSettingsOf } from '@/lib/bonuses'
+import { priceCartOnServer } from '@/lib/discounts/server'
+import { oneAtATime, putBackStock, takeStock, type StockItem } from '@/lib/stock.server'
+
+import { heldBy, linesFromDb, splitDiscounts, type OrderItemInput, type OrderLine } from './placeOrder.server'
+
+export type EditPlan = {
+  lines: OrderLine[]
+  subtotal: number
+  discountTotal: number
+  amount: number
+  /** What changes against the order now: + more to pay, − less. */
+  difference: number
+  warnings: string[]
+}
+
+/** Why this order can't be edited now, or null. */
+export function editBlock(o: Order): string | null {
+  if (o.status === 'cancelled' || o.status === 'refunded') return 'Замовлення скасоване.'
+  if (o.status === 'shipped' || o.status === 'completed') return 'Замовлення вже відправлене — товари не змінити.'
+  if (o.delivery?.waybill) return 'Вже є ТТН: спершу видаліть її, потім змінюйте товари.'
+  if (o.paymentStatus === 'paid') return 'Замовлення оплачене — змінити товари можна через повернення коштів або нове замовлення.'
+  if (o.payment?.receiptUrl) return 'Вже виданий фіскальний чек.'
+  if ((o.refunds ?? []).length) return 'По замовленню вже було повернення.'
+  return null
+}
+
+const cleanItems = (v: unknown): OrderItemInput[] =>
+  (Array.isArray(v) ? v : [])
+    .map((i) => ({
+      product: Number((i as OrderItemInput)?.product),
+      variant: (i as OrderItemInput)?.variant ? Number((i as OrderItemInput).variant) : null,
+      quantity: Math.min(999, Math.max(1, Math.round(Number((i as OrderItemInput)?.quantity) || 1))),
+    }))
+    .filter((i) => Number.isInteger(i.product) && i.product > 0)
+    .slice(0, 50)
+
+/** The order's promo code as a discount document, to keep it applied (one-off codes → their discount). */
+async function codeDiscount(payload: Payload, code: string | null | undefined): Promise<Discount | undefined> {
+  if (!code) return undefined
+  const own = await payload.find({ collection: 'discounts', where: { code: { equals: code } }, limit: 1, depth: 0, overrideAccess: true })
+  if (own.docs[0]) return own.docs[0]
+  const oneOff = await payload.find({ collection: 'discount-codes', where: { code: { equals: code } }, limit: 1, depth: 1, overrideAccess: true })
+  const d = oneOff.docs[0]?.discount
+  return d && typeof d === 'object' ? (d as Discount) : undefined
+}
+
+type Computed = { ok: false; message: string } | { ok: true; plan: EditPlan; stock: StockItem[]; totals: Order['totals']; earned: number }
+
+async function compute(payload: Payload, order: Order, rawItems: unknown): Promise<Computed> {
+  const block = editBlock(order)
+  if (block) return { ok: false, message: block }
+  const wanted = cleanItems(rawItems)
+  if (!wanted.length) return { ok: false, message: 'У замовленні має лишитися хоча б один товар. Щоб відмовитися від усього — «Скасувати».' }
+  const held = heldBy(order)
+  const built = await linesFromDb(payload, wanted, held)
+  if (!built.ok) return { ok: false, message: built.message }
+  const { lines, stock } = built
+  const t = order.totals ?? {}
+  const include = await codeDiscount(payload, t.discountCode)
+  const priced = await priceCartOnServer(payload, {
+    items: lines.map((l) => ({ product: l.product, variant: l.variant, quantity: l.quantity })),
+    customer: { userId: typeof order.customer === 'object' ? order.customer?.id : order.customer, email: order.customerEmail, phone: order.contact?.phone },
+    include,
+  })
+  const r = priced.result
+  await splitDiscounts(payload, lines, stock, r, held)
+  const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
+  const sumOf = (pick: (a: (typeof r.applied)[number]) => boolean) => r.applied.filter(pick).reduce((s, a) => s + a.amount, 0)
+  const volume = sumOf((a) => a.builtin === 'volume')
+  const discount = r.discountTotal - volume
+  const goods = Math.max(0, r.goods)
+  const spent = (t.bonusSpent ?? 0) + (t.giftCard ?? 0)
+  if (goods < spent) return { ok: false, message: 'Сума товарів стала меншою за вже оплачене бонусами чи сертифікатом. Приберіть менше або скасуйте замовлення.' }
+  const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+  const earned = order.customer ? bonusEarned(goods - (t.bonusSpent ?? 0), bonusSettingsOf(settings.bonuses)) : 0
+  const amount = goods - spent
+  const warnings: string[] = []
+  if ((t.bundleDiscount ?? 0) > 0) warnings.push('Знижка набору («Збери свій набір») не перераховується: товари рахуються окремо.')
+  if (t.discountCode && include && !r.applied.some((a) => a.code || (a.id && a.id === `d${include.id}`)))
+    warnings.push(`Промокод ${t.discountCode} на ці товари не діє.`)
+  // Stock: the difference against what the order holds now
+  const next = new Map<string, StockItem>()
+  for (const s of stock) {
+    const k = `${s.collection}/${s.id}`
+    const cur = next.get(k)
+    if (cur) cur.qty += s.qty
+    else next.set(k, { ...s })
+  }
+  const delta: StockItem[] = []
+  for (const k of new Set([...next.keys(), ...held.keys()])) {
+    const [collection, id] = k.split('/') as [StockItem['collection'], string]
+    const d = (next.get(k)?.qty ?? 0) - (held.get(k) ?? 0)
+    if (d) delta.push({ collection, id: Number(id), qty: d })
+  }
+  return {
+    ok: true,
+    plan: { lines, subtotal, discountTotal: r.discountTotal, amount, difference: amount - (order.amount ?? 0), warnings },
+    stock: delta,
+    earned,
+    totals: {
+      ...t,
+      subtotal,
+      volumeDiscount: volume,
+      discountCode: r.applied.some((a) => a.code || (include && a.id === `d${include.id}`)) ? (t.discountCode ?? '') : '',
+      discount,
+      bundleDiscount: 0,
+      bundleNote: '',
+      applied: r.applied,
+      discountTotal: r.discountTotal,
+      bonusEarned: earned,
+    },
+  }
+}
+
+/** The preview: new lines and sums, nothing changes. */
+export async function planEdit(payload: Payload, order: Order, items: unknown) {
+  const c = await compute(payload, order, items)
+  return c.ok ? { ok: true as const, plan: c.plan } : c
+}
+
+/** The edit itself, in the stock queue: lines, sums, stock, bonuses to earn. */
+export function applyEdit(payload: Payload, orderId: number, items: unknown, who: string) {
+  return oneAtATime(async () => {
+    const order = await payload.findByID({ collection: 'orders', id: orderId, depth: 0, overrideAccess: true })
+    const c = await compute(payload, order, items)
+    if (!c.ok) return c
+    const note = `Зміна замовлення №${order.orderNumber}`
+    const more = c.stock.filter((s) => s.qty > 0)
+    const less = c.stock.filter((s) => s.qty < 0).map((s) => ({ ...s, qty: -s.qty }))
+    if (more.length) await takeStock(payload, more, note)
+    if (less.length) await putBackStock(payload, less, note)
+    const lines = c.plan.lines
+    const managerNote = [order.managerNote, `${new Date().toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' })} ${who}: змінено товари, сума ${(order.amount ?? 0) / 100} → ${c.plan.amount / 100} ₴`]
+      .filter(Boolean)
+      .join('\n')
+    const updated = await payload.update({
+      collection: 'orders',
+      id: order.id,
+      overrideAccess: true,
+      context: { moneySkip: true },
+      data: {
+        lines,
+        items: lines.filter((l) => !l.gift).map((l) => ({ product: l.product, variant: l.variant ?? undefined, quantity: l.quantity })),
+        amount: c.plan.amount,
+        totals: c.totals,
+        managerNote,
+      } as never,
+    })
+    // Bonuses to earn follow the new sum (still pending until «Отримане»)
+    if (order.customer) {
+      const pending = await payload.find({
+        collection: 'bonus-entries',
+        where: { and: [{ orderNumber: { equals: order.orderNumber } }, { kind: { equals: 'earned' } }, { status: { equals: 'pending' } }] },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+      const e = pending.docs[0]
+      if (e && e.amount !== c.earned) await payload.update({ collection: 'bonus-entries', id: e.id, overrideAccess: true, data: c.earned > 0 ? { amount: c.earned } : { status: 'void' } })
+    }
+    return { ok: true as const, order: updated, plan: c.plan }
+  })
+}

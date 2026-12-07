@@ -3,7 +3,7 @@
 // subscribe to someone else's order). The bot has no webhook: linkBuyers() reads the waiting «/start …» messages
 // (getUpdates) when the page asks (/next/checkout/telegram), when a manager connects, and before any status
 // message — keeps the chat on the order (contact.telegramChat) and answers with the order's state now.
-// orderTelegramHook (orders afterChange) then sends what changed: paid, confirmed, shipped with the ТТН and
+// orderTelegramHook (orders afterChange) then sends what changed: the goods edited, paid, confirmed, shipped with the ТТН and
 // tracking, received, cancelled, the fiscal receipt. The same read also links product watches (lib/productWatch.server)
 // and brings managers' replies to the site chat (lib/chat.server).
 // Public pages poll through linkBuyersThrottled (one Telegram read per 2 s at most).
@@ -17,7 +17,7 @@ import type { Order } from '@/payload-types'
 import { formatUAH } from './currency'
 import { siteUrl } from './checkout/drafts.server'
 import { PAYMENTS, stageLabel, type PaymentType } from './checkout/options'
-import { thankYouPath } from './checkout/placeOrder.server'
+import { thankYouPath, type OrderLine } from './checkout/placeOrder.server'
 import { timingSafeEqualStr } from './http.server'
 import { BOT, forgetOldUpdates, outboundOff, tg } from './notify.server'
 import { esc } from './html'
@@ -159,6 +159,9 @@ function changes(prev: Order, o: Order) {
     ].filter(Boolean)
     out.push(`💸 Повернули кошти: <b>${back.join(' + ') || '—'}</b>.`)
   }
+  // The goods changed after the call (lib/checkout/editOrder.server)
+  const goods = (x: Order) => JSON.stringify(((x.lines ?? []) as OrderLine[]).map((l) => [l.product, l.variant ?? null, l.quantity]))
+  if (goods(o) !== goods(prev)) out.push(`✏️ Склад замовлення змінено. До сплати: <b>${esc(formatUAH(o.amount ?? 0))}</b>.`)
   if (o.paymentStatus === 'paid' && prev.paymentStatus !== 'paid') out.push(`💳 Оплату отримали: <b>${esc(formatUAH(o.amount ?? 0))}</b>.`)
   if (o.status === 'confirmed' && prev.status === 'processing') out.push('✅ Замовлення підтверджене — збираємо посилку.')
   if (ttn && ttn !== prev.delivery?.waybill) {

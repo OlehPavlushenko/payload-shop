@@ -51,6 +51,108 @@ export type OrderLine = {
   gift?: boolean
 }
 
+export type StockLine = { collection: 'products' | 'variants'; id: number; qty: number }
+const stockKey = (collection: StockLine['collection'], id: number) => `${collection}/${id}`
+
+/** What an order holds now, per product / variant (an edit may reuse those pieces: they are already off stock). */
+export function heldBy(order: Pick<Order, 'lines'>): Map<string, number> {
+  const held = new Map<string, number>()
+  for (const l of (order.lines ?? []) as OrderLine[]) {
+    const k = stockKey(l.variant ? 'variants' : 'products', (l.variant ?? l.product) as number)
+    held.set(k, (held.get(k) ?? 0) + l.quantity)
+  }
+  return held
+}
+
+/**
+ * The wanted items as order lines priced from the database, each checked against stock (plus `held`: pieces an
+ * edited order already holds), and what to take off stock. Shared by the checkout and the order edit.
+ */
+export async function linesFromDb(
+  payload: Payload,
+  wanted: OrderItemInput[],
+  held: Map<string, number> = new Map(),
+): Promise<{ ok: true; lines: OrderLine[]; stock: StockLine[] } | { ok: false; status: number; message: string }> {
+  const fail = (status: number, message: string) => ({ ok: false as const, status, message })
+  const products = await payload.find({
+    collection: 'products',
+    where: { id: { in: [...new Set(wanted.map((i) => i.product))] } },
+    limit: 100,
+    depth: 1,
+    overrideAccess: true,
+    draft: false,
+  })
+  const variantIds = wanted.map((i) => i.variant).filter((v): v is number => !!v)
+  const variants = variantIds.length
+    ? await payload.find({
+        collection: 'variants',
+        where: { id: { in: [...new Set(variantIds)] } },
+        limit: 100,
+        depth: 1,
+        overrideAccess: true,
+        draft: false,
+      })
+    : { docs: [] as Variant[] }
+
+  const lines: OrderLine[] = []
+  // What to take off stock: quantities, taken off the stored inventory once the order exists
+  const stock: StockLine[] = []
+  for (const w of wanted) {
+    const p = products.docs.find((d) => d.id === w.product) as Product | undefined
+    if (!p || p._status !== 'published') return fail(409, 'Один із товарів більше не продається. Оновіть кошик.')
+    const v = w.variant ? (variants.docs.find((d) => d.id === w.variant) as Variant | undefined) : undefined
+    if (p.enableVariants && (!v || idOf(v.product) !== p.id)) return fail(409, `Оберіть варіант для «${p.title}».`)
+    const price = (v ? v.priceInUAH : p.priceInUAH) ?? 0
+    if (price <= 0) return fail(409, `«${p.title}» зараз без ціни. Напишіть нам.`)
+    const inventory = ((v ? v.inventory : p.inventory) ?? 0) + (held.get(stockKey(v ? 'variants' : 'products', v ? v.id : p.id)) ?? 0)
+    const already = lines.filter((l) => l.product === p.id && l.variant === (v?.id ?? null)).reduce((s, l) => s + l.quantity, 0)
+    if (inventory < already + w.quantity) {
+      return fail(409, inventory > 0 ? `«${p.title}»: у наявності лише ${inventory} шт.` : `«${p.title}» закінчився.`)
+    }
+    stock.push({ collection: v ? 'variants' : 'products', id: v ? v.id : p.id, qty: w.quantity })
+    const media = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : null)
+    lines.push({
+      product: p.id,
+      variant: v?.id ?? null,
+      title: p.title,
+      options: (v?.options ?? []).map((o) => (typeof o === 'object' ? o.label : '')).filter(Boolean).join(' / '),
+      slug: p.slug ?? '',
+      image: media(p.gallery?.[0]?.image)?.url ?? null,
+      price,
+      quantity: w.quantity,
+    })
+  }
+
+  return { ok: true, lines, stock }
+}
+
+type Priced = Awaited<ReturnType<typeof priceCartOnServer>>['result']
+
+/** The engine's split onto the lines (discounts, total); a gift line appended, onto stock while one is left. */
+export async function splitDiscounts(payload: Payload, lines: OrderLine[], stock: StockLine[], r: Priced, held: Map<string, number> = new Map()) {
+  r.lines.forEach((rl, k) => {
+    if (rl.gift) {
+      lines.push({ product: rl.product, variant: rl.variant, title: rl.title ?? 'Подарунок', options: rl.options ?? '', slug: '', image: null, price: rl.price, quantity: 1, gift: true, discounts: rl.discounts, total: rl.total })
+      return
+    }
+    lines[k].discounts = rl.discounts
+    lines[k].total = rl.total
+  })
+  for (const g of r.lines.filter((l) => l.gift)) {
+    // The gift's link and photo for the order page and e-mails
+    const gp = await giftInfo(payload, g.product)
+    const gl = lines.find((l) => l.gift && l.product === g.product)
+    if (gp && gl) {
+      gl.slug = gp.slug
+      gl.image = gp.image
+    }
+    const coll = g.variant ? 'variants' : 'products'
+    const doc = (await payload.findByID({ collection: coll, id: (g.variant ?? g.product) as number, depth: 0, overrideAccess: true }).catch(() => null)) as { inventory?: number | null } | null
+    const taken = stock.filter((s) => s.collection === coll && s.id === (g.variant ?? g.product)).reduce((n, s) => n + s.qty, 0)
+    if ((doc?.inventory ?? 0) + (held.get(stockKey(coll, (g.variant ?? g.product) as number)) ?? 0) - taken - 1 >= 0) stock.push({ collection: coll, id: (g.variant ?? g.product) as number, qty: 1 })
+  }
+}
+
 export type PlaceResult =
   | { ok: true; order: Order }
   | { ok: false; status: number; message: string; errors?: FormErrors }
@@ -148,54 +250,9 @@ async function placeOrderNow(
   const wanted = cartLinesIn(body.items)
   if (!wanted.length) return fail(400, 'Кошик порожній')
 
-  const products = await payload.find({
-    collection: 'products',
-    where: { id: { in: [...new Set(wanted.map((i) => i.product))] } },
-    limit: 100,
-    depth: 1,
-    overrideAccess: true,
-    draft: false,
-  })
-  const variantIds = wanted.map((i) => i.variant).filter((v): v is number => !!v)
-  const variants = variantIds.length
-    ? await payload.find({
-        collection: 'variants',
-        where: { id: { in: [...new Set(variantIds)] } },
-        limit: 100,
-        depth: 1,
-        overrideAccess: true,
-        draft: false,
-      })
-    : { docs: [] as Variant[] }
-
-  const lines: OrderLine[] = []
-  // What to take off stock: quantities, taken off the stored inventory once the order exists
-  const stock: { collection: 'products' | 'variants'; id: number; qty: number }[] = []
-  for (const w of wanted) {
-    const p = products.docs.find((d) => d.id === w.product) as Product | undefined
-    if (!p || p._status !== 'published') return fail(409, 'Один із товарів більше не продається. Оновіть кошик.')
-    const v = w.variant ? (variants.docs.find((d) => d.id === w.variant) as Variant | undefined) : undefined
-    if (p.enableVariants && (!v || idOf(v.product) !== p.id)) return fail(409, `Оберіть варіант для «${p.title}».`)
-    const price = (v ? v.priceInUAH : p.priceInUAH) ?? 0
-    if (price <= 0) return fail(409, `«${p.title}» зараз без ціни. Напишіть нам.`)
-    const inventory = (v ? v.inventory : p.inventory) ?? 0
-    const already = lines.filter((l) => l.product === p.id && l.variant === (v?.id ?? null)).reduce((s, l) => s + l.quantity, 0)
-    if (inventory < already + w.quantity) {
-      return fail(409, inventory > 0 ? `«${p.title}»: у наявності лише ${inventory} шт.` : `«${p.title}» закінчився.`)
-    }
-    stock.push({ collection: v ? 'variants' : 'products', id: v ? v.id : p.id, qty: w.quantity })
-    const media = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : null)
-    lines.push({
-      product: p.id,
-      variant: v?.id ?? null,
-      title: p.title,
-      options: (v?.options ?? []).map((o) => (typeof o === 'object' ? o.label : '')).filter(Boolean).join(' / '),
-      slug: p.slug ?? '',
-      image: media(p.gallery?.[0]?.image)?.url ?? null,
-      price,
-      quantity: w.quantity,
-    })
-  }
+  const built = await linesFromDb(payload, wanted)
+  if (!built.ok) return fail(built.status, built.message)
+  const { lines, stock } = built
 
   // ── Discounts (lib/discounts): the engine on these lines, with the buyer's contacts known ──
   const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
@@ -210,27 +267,7 @@ async function placeOrderNow(
   if (priced.code && !priced.code.ok && !priced.code.info) return fail(409, `${priced.code.message} Приберіть код або введіть інший.`)
   const r = priced.result
   // Each line with its split; a gift line after them (sold at 1 ₴, taken off stock too)
-  r.lines.forEach((rl, k) => {
-    if (rl.gift) {
-      lines.push({ product: rl.product, variant: rl.variant, title: rl.title ?? 'Подарунок', options: rl.options ?? '', slug: '', image: null, price: rl.price, quantity: 1, gift: true, discounts: rl.discounts, total: rl.total })
-      return
-    }
-    lines[k].discounts = rl.discounts
-    lines[k].total = rl.total
-  })
-  for (const g of r.lines.filter((l) => l.gift)) {
-    // The gift's link and photo for the order page and e-mails
-    const gp = await giftInfo(payload, g.product)
-    const gl = lines.find((l) => l.gift && l.product === g.product)
-    if (gp && gl) {
-      gl.slug = gp.slug
-      gl.image = gp.image
-    }
-    const coll = g.variant ? 'variants' : 'products'
-    const doc = (await payload.findByID({ collection: coll, id: (g.variant ?? g.product) as number, depth: 0, overrideAccess: true }).catch(() => null)) as { inventory?: number | null } | null
-    const taken = stock.filter((s) => s.collection === coll && s.id === (g.variant ?? g.product)).reduce((n, s) => n + s.qty, 0)
-    if ((doc?.inventory ?? 0) - taken - 1 >= 0) stock.push({ collection: coll, id: (g.variant ?? g.product) as number, qty: 1 })
-  }
+  await splitDiscounts(payload, lines, stock, r)
   const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const sumOf = (pick: (a: (typeof r.applied)[number]) => boolean) => r.applied.filter(pick).reduce((s, a) => s + a.amount, 0)
   const volume = sumOf((a) => a.builtin === 'volume')
