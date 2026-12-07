@@ -1,0 +1,22 @@
+// «✨ ШІ» helpers in the edit forms (components/admin/AiWriters): a button with a muted line, the article card.
+.ai-writer {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+  justify-items: start;
+
+  &--article { justify-items: stretch; margin-bottom: 24px; }
+  // In a category it follows other fields: group it with «Варто знати» below, not with the field above
+  &--categories { margin-top: 28px; margin-bottom: 4px; }
+  &--article .op-row { flex-wrap: nowrap; }
+  &__topic { flex: 1; min-width: 0; }
+  @media (max-width: 600px) {
+    &--article .op-row { flex-wrap: wrap; }
+    &--article .op-btn { width: 100%; }
+  }
+}
+
+// A disabled primary button in the dark theme: muted grey like Payload's «Зберегти», not dark text on green
+[data-theme='dark'] .ai-writer .op-btn--primary:disabled {
+  background: var(--theme-elevation-150); border-color: var(--theme-elevation-150); color: var(--theme-elevation-500);
+}

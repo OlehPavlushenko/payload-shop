@@ -1,8 +1,8 @@
 // /llms.txt: the shop in plain Markdown for AI search (ChatGPT, Perplexity, Google AI answers; llmstxt.org): what the
-// shop is (Footer «about»), its sections with their categories, the brands, delivery and payment (the carriers and
+// shop is («Опис магазину для ШІ» from «Пошукові системи й ШІ», else the Footer «about»), its sections with their categories, the brands, delivery and payment (the carriers and
 // payment types switched on in «Оформлення замовлення», the free-delivery sum), the info pages and contacts — every
 // item a full link. Built from the admin data on each request (cached 1 h). While the shop is closed («Доступ до
-// магазину») it answers 404. Must live at the app root, like robots.txt.
+// магазину») or AI assistants are blocked there it answers 404. Must live at the app root, like robots.txt.
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
@@ -19,6 +19,8 @@ export async function GET() {
   const base = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
   const name = process.env.SITE_NAME || 'Магазин'
   const payload = await getPayload({ config: configPromise })
+  const se = await payload.findGlobal({ slug: 'search-engines', depth: 0 }).catch(() => null)
+  if (se?.aiBots === 'block') return new Response('Not found', { status: 404 })
   const [footer, settings, cats, pages, posts] = await Promise.all([
     payload.findGlobal({ slug: 'footer', depth: 0 }),
     payload.findGlobal({ slug: 'checkout-settings', depth: 0 }),
@@ -32,7 +34,8 @@ export async function GET() {
   const parentOf = (c: (typeof cats.docs)[number]) => (typeof c.parent === 'object' && c.parent ? c.parent.id : (c.parent as number | null | undefined))
 
   const out: string[] = [`# ${name}`, '']
-  if (footer.about) out.push(`> ${one(footer.about)}`, '')
+  const intro = one(se?.llmsIntro) || one(footer.about)
+  if (intro) out.push(`> ${intro}`, '')
 
   out.push('## Каталог', '', item('Усі товари', '/shop'), item('Усі категорії', '/categories'))
   const sections = cats.docs.filter((c) => c.kind === 'section')

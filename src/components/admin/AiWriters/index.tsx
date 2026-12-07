@@ -1,0 +1,149 @@
+// «✨ ШІ» helpers in the edit forms (UI fields), so Google's AI answers have short, factual text to quote:
+// - AiFaqButton (products «Питання», categories «Варто знати»): Claude suggests 6 questions with answers from the
+//   saved page's data; they are added as rows below for a person to read, fix and save.
+// - AiIntroButton (categories, above «Короткий опис»): a 2–3 sentence answer-style intro put into that field.
+// - AiArticle (blog posts): «Тема / питання читача» → Claude writes this post as a draft (answer first, sections,
+//   links to the shop's products), then the page reloads with it.
+// Talks to /api/globals/ai-settings/faq | intro | article (globals/AiSettings → lib/ai/writers.server). Uses
+// @payloadcms/ui (useDocumentInfo, useForm, useField, toast) and the shared admin controls (ui/controls.scss).
+'use client'
+
+import { toast, useDocumentInfo, useField, useForm } from '@payloadcms/ui'
+import React, { useState } from 'react'
+
+import '../ui/controls.scss'
+import './index.scss'
+
+async function call<T>(path: string, data: object): Promise<T> {
+  const r = await fetch(`/api/globals/ai-settings/${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  const d = await r.json().catch(() => ({ ok: false, message: 'Немає звʼязку із сервером' }))
+  if (!d.ok) throw new Error(d.message || 'Не вдалося')
+  return d as T
+}
+
+function Busy({ busy, idle, working }: { busy: boolean; idle: string; working: string }) {
+  return (
+    <span className="op-swap">
+      <span style={{ visibility: busy ? 'hidden' : 'visible' }}>{idle}</span>
+      <span style={{ visibility: busy ? 'visible' : 'hidden' }}>{working}</span>
+    </span>
+  )
+}
+
+export const AiFaqButton: React.FC<{ path?: string }> = ({ path }) => {
+  const { id, collectionSlug } = useDocumentInfo()
+  const { addFieldRow } = useForm()
+  const [busy, setBusy] = useState(false)
+  // The array sits next to this UI field: «…aiFaq» → «…faq»
+  const arrayPath = (path ?? 'aiFaq').replace(/aiFaq$/, 'faq')
+
+  async function run() {
+    setBusy(true)
+    try {
+      const { items } = await call<{ items: { question: string; answer: string }[] }>('faq', { collection: collectionSlug, id })
+      for (const it of items) {
+        addFieldRow({
+          path: arrayPath,
+          schemaPath: arrayPath,
+          subFieldState: {
+            question: { initialValue: it.question, value: it.question, valid: true },
+            answer: { initialValue: it.answer, value: it.answer, valid: true },
+          },
+        })
+      }
+      toast.success(`Додано ${items.length} питань у кінець списку — перечитайте, виправте й збережіть`)
+    } catch (e) {
+      toast.error((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className={`ai-writer ai-writer--faq ai-writer--${collectionSlug}`}>
+      <button className="op-btn" disabled={busy || !id} onClick={run} type="button">
+        <Busy busy={busy} idle="✨ Запропонувати питання (ШІ)" working="Claude пише питання…" />
+      </button>
+      <p className="op-muted">
+        {id
+          ? `Питання й відповіді з даних збереженої ${collectionSlug === 'categories' ? 'категорії' : 'картки товару'} — такі блоки Google бере у відповіді ШІ.`
+          : 'Спершу збережіть сторінку.'}
+      </p>
+    </div>
+  )
+}
+
+export const AiIntroButton: React.FC = () => {
+  const { id } = useDocumentInfo()
+  const { setValue } = useField<string>({ path: 'description' })
+  const [busy, setBusy] = useState(false)
+
+  async function run() {
+    setBusy(true)
+    try {
+      const { text } = await call<{ text: string }>('intro', { id })
+      setValue(text)
+      toast.success('Короткий опис написано — перечитайте й збережіть')
+    } catch (e) {
+      toast.error((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="ai-writer">
+      <button className="op-btn" disabled={busy || !id} onClick={run} type="button">
+        <Busy busy={busy} idle="✨ Написати короткий опис (ШІ)" working="Claude пише…" />
+      </button>
+      <p className="op-muted">2–3 речення: що це за розділ і як вибрати — готова відповідь для Google.</p>
+    </div>
+  )
+}
+
+export const AiArticle: React.FC = () => {
+  const { id } = useDocumentInfo()
+  const [topic, setTopic] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function run() {
+    setBusy(true)
+    try {
+      await call<{ title: string }>('article', { id, topic })
+      toast.success('Чернетку написано — відкриваємо')
+      window.location.reload()
+    } catch (e) {
+      toast.error((e as Error).message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="ai-writer ai-writer--article op-card">
+      <h3>✨ Чернетка статті з ШІ</h3>
+      <p className="op-muted">
+        Напишіть питання, яке люди шукають у Google («Як приймати NMN?», «Чим відрізняється колаген 1 і 3 типу?»). Claude
+        напише відповідь-статтю з посиланнями на ваші товари й збереже її чернеткою; текст і SEO-поля замінюються. Перечитайте
+        перед публікацією.
+      </p>
+      <div className="op-row">
+        <input
+          className="op-input ai-writer__topic"
+          disabled={busy}
+          maxLength={300}
+          onChange={(e) => setTopic(e.target.value)}
+          placeholder="Тема або питання читача"
+          value={topic}
+        />
+        <button className="op-btn op-btn--primary" disabled={busy || !id || topic.trim().length < 5} onClick={run} type="button">
+          <Busy busy={busy} idle="Написати чернетку" working="Пишемо (до хвилини)…" />
+        </button>
+      </div>
+    </div>
+  )
+}

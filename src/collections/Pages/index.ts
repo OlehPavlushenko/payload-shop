@@ -47,6 +47,7 @@ import { revalidatePage, revalidateDelete } from './hooks/revalidatePage'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 import { shopSlugify } from '@/lib/slug'
 import { pageHistory } from '@/lib/changeLog.server'
+import { indexNowHook } from '@/lib/indexNow.server'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -197,7 +198,7 @@ export const Pages: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [pageHistory.beforeChange],
-    afterChange: [revalidatePage, pageHistory.afterChange],
+    afterChange: [revalidatePage, pageHistory.afterChange, indexNowHook],
     afterDelete: [revalidateDelete],
   },
   versions: {

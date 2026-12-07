@@ -343,6 +343,11 @@ async function aiWrite(args: { req: PayloadRequest }, c: Ctx, what: 'title' | 'd
   return text.length >= r.min - 10 && text.length <= r.max + 10 ? text : null
 }
 
+/** The page's facts as lines (lib/ai/writers.server feeds them to the FAQ / intro / article writers). */
+export async function seoFacts(args: { collectionConfig?: { slug: string }; doc: unknown; req: PayloadRequest }): Promise<string> {
+  return facts(await loadCtx(args))
+}
+
 export const generateTitle: GenerateTitle = async (args) => {
   const c = await loadCtx(args as never)
   return (await aiWrite(args as never, c, 'title')) ?? choose(titleCandidates(c), TITLE, c.current.title)

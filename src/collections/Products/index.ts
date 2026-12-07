@@ -39,6 +39,7 @@ import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 import { shopSlugify } from '@/lib/slug'
 import { mergeStock } from '@/lib/stock'
 import { productHistory } from '@/lib/changeLog.server'
+import { indexNowHook } from '@/lib/indexNow.server'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
 function tidy(fields: Field[]): Field[] {
@@ -169,7 +170,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     beforeValidate: [...(defaultCollection.hooks?.beforeValidate ?? []), readyToPublish],
     beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs, keepSoldStock, productHistory.beforeChange],
     // «Повідомити в Telegram»: back in stock / cheaper (lib/productWatch.server)
-    afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never, productHistory.afterChange],
+    afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never, productHistory.afterChange, indexNowHook],
   },
   admin: {
     ...defaultCollection?.admin,
@@ -352,7 +353,10 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         },
         {
           label: 'Питання',
-          fields: [productFaqField],
+          fields: [
+            { name: 'aiFaq', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiFaqButton' } } },
+            productFaqField,
+          ],
         },
         {
           name: 'meta',

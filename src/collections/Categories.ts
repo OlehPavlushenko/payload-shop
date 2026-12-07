@@ -36,6 +36,7 @@ import { Mentor } from '@/blocks/Mentor/config'
 import { FitCheck } from '@/blocks/FitCheck/config'
 import { shopSlugify } from '@/lib/slug'
 import { categoryHistory } from '@/lib/changeLog.server'
+import { indexNowHook } from '@/lib/indexNow.server'
 
 /** A category changed: the menu (and its cached pictures) is built again on the next page (scripts skip it). */
 function dropMenuCache({ req }: { req: { context: Record<string, unknown> } }) {
@@ -89,7 +90,7 @@ export const Categories: CollectionConfig = {
   // Every change also goes to the category's «Історія» (lib/changeLog.server)
   hooks: {
     beforeChange: [categoryHistory.beforeChange],
-    afterChange: [dropMenuCache, categoryHistory.afterChange],
+    afterChange: [dropMenuCache, categoryHistory.afterChange, indexNowHook],
     afterDelete: [dropMenuCache],
   },
   // The «Категорії й бренди» page (components/admin/CategoryTree): order by drag, the header menu after the tree
@@ -168,6 +169,7 @@ export const Categories: CollectionConfig = {
       relationTo: 'media',
       admin: { description: 'Для плиток і списків категорій.' },
     },
+    { name: 'aiIntro', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiIntroButton' } } },
     {
       name: 'description',
       type: 'textarea',
@@ -205,6 +207,7 @@ export const Categories: CollectionConfig = {
           'Перетягніть, щоб задати, які товари показувати першими. Товари категорії, яких тут немає, йдуть після них.',
       },
     },
+    { name: 'aiFaq', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiFaqButton' } } },
     { ...productFaqField, label: 'Варто знати (питання під товарами)', admin: { ...productFaqField.admin, description: 'Власні питання категорії. Спільні для багатьох категорій — у «Контент → Спільні блоки».' } },
     specTemplateField,
     noSharedField,

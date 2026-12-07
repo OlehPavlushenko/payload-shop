@@ -30,6 +30,7 @@ import { postContentFeatures } from './features'
 import { ArticleProducts } from '@/blocks/ArticleProducts/config'
 import { shopSlugify } from '@/lib/slug'
 import { postHistory } from '@/lib/changeLog.server'
+import { indexNowHook } from '@/lib/indexNow.server'
 
 const revalidatePost: CollectionAfterChangeHook<Post> = ({ doc, previousDoc, req: { context } }) => {
   if (context.disableRevalidate) return doc
@@ -85,6 +86,7 @@ export const Posts: CollectionConfig = {
         {
           label: 'Вміст',
           fields: [
+            { name: 'aiArticle', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiArticle' } } },
             {
               name: 'heroImage',
               type: 'upload',
@@ -170,7 +172,7 @@ export const Posts: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [postHistory.beforeChange],
-    afterChange: [revalidatePost, postHistory.afterChange],
+    afterChange: [revalidatePost, postHistory.afterChange, indexNowHook],
     afterDelete: [revalidatePostDelete],
   },
   versions: {

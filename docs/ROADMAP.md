@@ -181,6 +181,16 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
   «Журнал ШІ» (ai-usage, 13 months). lib/ai.server askAI() is the one door (key server-only, OUTBOUND_OFF blocks it).
   First use: SEO «Згенерувати» (Claude writes from the page's facts, templates when off / over the limit / failing).
   Next AI uses: the chat assistant (lib/chat/ai.server), product descriptions, review replies.
+- [x] **AI search («Огляд від ШІ» in Google, ChatGPT, Perplexity)** (2026-12-07): writers lib/ai/writers.server —
+  «✨ Запропонувати питання (ШІ)» on products and categories (6 FAQ rows from the saved data, added to the form),
+  «✨ Написати короткий опис (ШІ)» for categories (answer-style intro), «✨ Чернетка статті з ШІ» in posts (answer
+  first, H2 sections, links to fitting products found by name and actives, meta; saved as a draft; ≈ $0.003 on
+  Haiku). Global «Пошукові системи й ШІ» (globals/SearchEngines): AI bots allowed / blocked (own robots.txt group),
+  Google / Bing verification meta, llms.txt intro; IndexNow (lib/indexNow.server: publish → Bing in 15 s, key at
+  /indexnow-key.txt, only on a real domain). BlogPosting without an author names the shop. Demo: one draft article
+  «Як приймати NMN і з чим його поєднувати». Found by the FAQ writer: Anti-Age Code says «60 капсул» in the text but
+  «30» in the specs — the user should check.
+  Later: Search Console on the client's domain (AI Overviews show in its numbers), more answer articles.
 
 ## Only when the user says «є клієнт» (deliberately last)
 

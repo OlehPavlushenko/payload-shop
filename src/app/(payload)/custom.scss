@@ -152,9 +152,13 @@ html[data-theme='dark'] .btn--style-primary {
   a { color: var(--theme-elevation-600); text-decoration: none; }
   a:hover { color: var(--theme-text); }
   // A long last crumb («Налаштування / Штучний інтелект») ends with «…» instead of pushing the avatar off a phone
+  // (separators and the other crumbs keep their size; the current one keeps at least ~8 letters)
   min-width: 0; overflow: hidden;
-  > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  > * { flex-shrink: 0; }
+  > :last-child { flex-shrink: 1; min-width: min(8em, 40vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+// Radio circles stay round when a long label wraps
+.radio-input__styled-radio { flex-shrink: 0; }
 .app-header__step-nav-wrapper { min-width: 0; overflow: hidden; }
 .app-header__account { flex-shrink: 0; }
 .render-title, .collection-list__header h1, .doc-header__title { font-weight: 600; letter-spacing: -0.015em; }

@@ -180,6 +180,7 @@ export interface Config {
     'store-access': StoreAccess;
     'site-theme': SiteTheme;
     'ai-settings': AiSetting;
+    'search-engines': SearchEngine;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -193,6 +194,7 @@ export interface Config {
     'store-access': StoreAccessSelect<false> | StoreAccessSelect<true>;
     'site-theme': SiteThemeSelect<false> | SiteThemeSelect<true>;
     'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
+    'search-engines': SearchEnginesSelect<false> | SearchEnginesSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -6336,6 +6338,33 @@ export interface AiSetting {
   createdAt?: string | null;
 }
 /**
+ * Як магазин бачать Google, Bing і ШІ-асистенти (ChatGPT, Gemini, Perplexity, Claude): дозволи для ботів, коди підтвердження сайту, опис для ШІ.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-engines".
+ */
+export interface SearchEngine {
+  id: number;
+  /**
+   * Відповіді ШІ в самому Google («Огляд від ШІ») беруться з звичайного індексу Google і від цього не залежать. Порожньо — дозволено.
+   */
+  aiBots?: ('allow' | 'block') | null;
+  /**
+   * Search Console → Додати ресурс → «Тег HTML»: значення content="…".
+   */
+  googleVerification?: string | null;
+  /**
+   * Bing Webmaster → «Мета-тег»: значення content="…" (msvalidate.01).
+   */
+  bingVerification?: string | null;
+  /**
+   * 2–4 речення: що продаєте, кому, чим відрізняєтесь, доставка й оплата. ШІ-асистенти читають це першим. Порожньо — береться «Про магазин» з підвалу.
+   */
+  llmsIntro?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -6843,6 +6872,19 @@ export interface AiSettingsSelect<T extends boolean = true> {
   enabled?: T;
   model?: T;
   monthlyLimitUsd?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-engines_select".
+ */
+export interface SearchEnginesSelect<T extends boolean = true> {
+  aiBots?: T;
+  googleVerification?: T;
+  bingVerification?: T;
+  llmsIntro?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

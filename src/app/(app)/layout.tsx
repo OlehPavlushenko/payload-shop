@@ -43,8 +43,15 @@ export async function generateMetadata(): Promise<Metadata> {
         apple: [{ url: fav.url! }],
       }
     : { icon: [{ url: '/favicon.ico', sizes: '32x32' }] }
+  // Site verification for Google Search Console and Bing Webmaster Tools («Пошукові системи й ШІ»)
+  const se = await getCachedGlobal('search-engines', 0)().catch(() => null)
+  const verification: Metadata['verification'] =
+    se?.googleVerification || se?.bingVerification
+      ? { ...(se.googleVerification ? { google: se.googleVerification.trim() } : {}), ...(se.bingVerification ? { other: { 'msvalidate.01': se.bingVerification.trim() } } : {}) }
+      : undefined
   return {
     icons,
+    verification,
     metadataBase: new URL(siteUrl()),
     title: { default: siteName(), template: `%s | ${siteName()}` },
     description,

@@ -25,6 +25,7 @@ import { GalleryRowLabel as GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb } f
 import { PriceCell as PriceCell_5f4598cde5ccff61871e267c42cb1c7e } from '@/components/admin/PriceCell'
 import { VariantsEditor as VariantsEditor_deac095a89e820fd5ac57f550c009afa } from '@/components/admin/VariantsEditor'
 import { SpecRowLabel as SpecRowLabel_2401ad8df3caa00d9f06ed00043d2244 } from '@/components/admin/SpecRowLabel'
+import { AiFaqButton as AiFaqButton_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -35,6 +36,7 @@ import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloa
 import { BulkStatusGuard as BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390 } from '@/components/admin/BulkStatusGuard'
 import { ChangeHistory as ChangeHistory_296a9adfae9bc07457f745570a9212d5 } from '@/components/admin/ChangeHistory'
 import { RelationCell as RelationCell_17dc1e72df05f1c97d20bb947809e028 } from '@/components/admin/RelationCell'
+import { AiIntroButton as AiIntroButton_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { CategoryViewSwitch as CategoryViewSwitch_d40cbaa7ca2f5426d6499fa231575a42 } from '@/components/admin/CategoryViewSwitch'
 import { ReviewModeration as ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6 } from '@/components/admin/ReviewModeration'
 import { SupplierSync as SupplierSync_832369cebb01c70165aac1a99eee8448 } from '@/components/admin/SupplierSync'
@@ -47,6 +49,7 @@ import { TemplatePicker as TemplatePicker_8b016d40a32ea78a73a5065548be288d } fro
 import { CodesPanel as CodesPanel_93b4570e088b02d35a584f6aa54d257f } from '@/components/admin/Discounts/CodesPanel'
 import { CheckPanel as CheckPanel_2529985b0a9de16234bc0cf1ff070253 } from '@/components/admin/Discounts/CheckPanel'
 import { StatsPanel as StatsPanel_451cb1440e8a48f3d9afb3cc967dd640 } from '@/components/admin/Discounts/StatsPanel'
+import { AiArticle as AiArticle_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MediaAltLabel as MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46 } from '@/components/admin/MediaAltLabel'
@@ -72,6 +75,7 @@ import { NotifySettings as NotifySettings_87cb3c362681a08cf4f7e1e1af280292 } fro
 import { FilterGroupLabel as FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72 } from '@/components/admin/FilterGroupLabel'
 import { ThemePresets as ThemePresets_81bbe54381f61464b860450d840e4946 } from '@/components/admin/ThemePresets'
 import { AiSpend as AiSpend_ee984485e632c3e2212de409a97dad11 } from '@/components/admin/AiSpend'
+import { SearchStatus as SearchStatus_37d2dc888efa1bf79c0dce31767e4810 } from '@/components/admin/SearchStatus'
 import { ShopNav as ShopNav_920dc77f4e0c3d1fa8179198e9044632 } from '@/components/admin/ShopNav'
 import { ShopIcon as ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/components/admin/Graphics'
 import { ShopLogo as ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/components/admin/Graphics'
@@ -117,6 +121,7 @@ export const importMap = {
   "@/components/admin/PriceCell#PriceCell": PriceCell_5f4598cde5ccff61871e267c42cb1c7e,
   "@/components/admin/VariantsEditor#VariantsEditor": VariantsEditor_deac095a89e820fd5ac57f550c009afa,
   "@/components/admin/SpecRowLabel#SpecRowLabel": SpecRowLabel_2401ad8df3caa00d9f06ed00043d2244,
+  "@/components/admin/AiWriters#AiFaqButton": AiFaqButton_7742595e8a3e507b4ef892fc5b8710d5,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
@@ -127,6 +132,7 @@ export const importMap = {
   "@/components/admin/BulkStatusGuard#BulkStatusGuard": BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390,
   "@/components/admin/ChangeHistory#ChangeHistory": ChangeHistory_296a9adfae9bc07457f745570a9212d5,
   "@/components/admin/RelationCell#RelationCell": RelationCell_17dc1e72df05f1c97d20bb947809e028,
+  "@/components/admin/AiWriters#AiIntroButton": AiIntroButton_7742595e8a3e507b4ef892fc5b8710d5,
   "@/components/admin/CategoryViewSwitch#CategoryViewSwitch": CategoryViewSwitch_d40cbaa7ca2f5426d6499fa231575a42,
   "@/components/admin/ReviewModeration#ReviewModeration": ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6,
   "@/components/admin/SupplierSync#SupplierSync": SupplierSync_832369cebb01c70165aac1a99eee8448,
@@ -139,6 +145,7 @@ export const importMap = {
   "@/components/admin/Discounts/CodesPanel#CodesPanel": CodesPanel_93b4570e088b02d35a584f6aa54d257f,
   "@/components/admin/Discounts/CheckPanel#CheckPanel": CheckPanel_2529985b0a9de16234bc0cf1ff070253,
   "@/components/admin/Discounts/StatsPanel#StatsPanel": StatsPanel_451cb1440e8a48f3d9afb3cc967dd640,
+  "@/components/admin/AiWriters#AiArticle": AiArticle_7742595e8a3e507b4ef892fc5b8710d5,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/MediaAltLabel#MediaAltLabel": MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46,
@@ -164,6 +171,7 @@ export const importMap = {
   "@/components/admin/FilterGroupLabel#FilterGroupLabel": FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72,
   "@/components/admin/ThemePresets#ThemePresets": ThemePresets_81bbe54381f61464b860450d840e4946,
   "@/components/admin/AiSpend#AiSpend": AiSpend_ee984485e632c3e2212de409a97dad11,
+  "@/components/admin/SearchStatus#SearchStatus": SearchStatus_37d2dc888efa1bf79c0dce31767e4810,
   "@/components/admin/ShopNav#ShopNav": ShopNav_920dc77f4e0c3d1fa8179198e9044632,
   "@/components/admin/Graphics#ShopIcon": ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6,
   "@/components/admin/Graphics#ShopLogo": ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6,

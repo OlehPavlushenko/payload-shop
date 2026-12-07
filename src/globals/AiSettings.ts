@@ -4,6 +4,8 @@
 // only the server's ANTHROPIC_API_KEY — never stored here. Endpoints under /api/globals/ai-settings:
 //   GET  /spend → lib/ai.server aiSpend()
 //   POST /test  → a one-line call with the chosen model (costs a fraction of a cent)
+// and, for content editors, the writers for search (lib/ai/writers.server; components/admin/AiWriters):
+//   POST /faq { collection, id } → { items }, /intro { id } → { text }, /article { id, topic } → { title }
 // No schema defaults (lib/ai/models DEFAULT_MODEL / DEFAULT_LIMIT_USD apply while empty).
 import type { Endpoint, GlobalConfig, PayloadRequest } from 'payload'
 
@@ -11,9 +13,9 @@ import { allow, can } from '@/access/roles'
 import { AI_MODELS, DEFAULT_LIMIT_USD } from '@/lib/ai/models'
 
 const owner =
-  (fn: (req: PayloadRequest) => Promise<object>): Endpoint['handler'] =>
+  (fn: (req: PayloadRequest) => Promise<object>, job: 'owner' | 'content' = 'owner'): Endpoint['handler'] =>
   async (req) => {
-    if (!can(req.user, 'owner')) return Response.json({ ok: false, message: 'Лише для власника' }, { status: 403 })
+    if (!can(req.user, job)) return Response.json({ ok: false, message: job === 'owner' ? 'Лише для власника' : 'Немає доступу' }, { status: 403 })
     try {
       return Response.json({ ok: true, ...(await fn(req)) })
     } catch (e) {
@@ -21,7 +23,39 @@ const owner =
     }
   }
 
+const body = async (req: PayloadRequest) => ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
+const idOf = (v: unknown) => {
+  const n = Number(v)
+  if (!Number.isInteger(n) || n <= 0) throw new Error('Спершу збережіть сторінку')
+  return n
+}
+
 const endpoints: Endpoint[] = [
+  // The writers for search (lib/ai/writers.server), for whoever edits content
+  {
+    path: '/faq',
+    method: 'post',
+    handler: owner(async (req) => {
+      const b = await body(req)
+      const collection = b.collection === 'categories' ? 'categories' : 'products'
+      return { items: await (await import('@/lib/ai/writers.server')).suggestFaq(req, collection, idOf(b.id)) }
+    }, 'content'),
+  },
+  {
+    path: '/intro',
+    method: 'post',
+    handler: owner(async (req) => ({ text: await (await import('@/lib/ai/writers.server')).writeIntro(req, idOf((await body(req)).id)) }), 'content'),
+  },
+  {
+    path: '/article',
+    method: 'post',
+    handler: owner(async (req) => {
+      const b = await body(req)
+      const topic = String(b.topic ?? '').trim().slice(0, 300)
+      if (topic.length < 5) throw new Error('Напишіть тему або питання читача')
+      return (await import('@/lib/ai/writers.server')).writeArticle(req, idOf(b.id), topic)
+    }, 'content'),
+  },
   {
     path: '/spend',
     method: 'get',

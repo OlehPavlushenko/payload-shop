@@ -36,6 +36,7 @@ import { Bundles } from '@/globals/Bundles'
 import { StoreAccess } from '@/globals/StoreAccess'
 import { SiteTheme } from '@/globals/SiteTheme'
 import { AiSettings } from '@/globals/AiSettings'
+import { SearchEngines } from '@/globals/SearchEngines'
 import { AiUsage } from '@/collections/AiUsage'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
@@ -153,7 +154,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings],
+  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines],
   // Nightly clean-up (lib/retention.server): carts, unfinished checkouts, chats, form submissions and daily product
   // stats past their time. Scheduled at 03:30 server time, run by the in-process runner (a long-running Next server
   // on the VPS); JOBS_OFF=1 turns the runner off (e.g. the smoke-test server). `pnpm prune` runs it by hand.

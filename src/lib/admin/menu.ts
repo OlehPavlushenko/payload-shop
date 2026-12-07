@@ -121,9 +121,15 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
     job: 'content',
   },
   {
+    href: `${G}/search-engines`,
+    title: 'Пошукові системи й ШІ',
+    text: 'Google, Bing і ШІ-асистенти: дозволи для ботів, коди підтвердження сайту, опис магазину для ШІ (llms.txt).',
+    job: 'content',
+  },
+  {
     href: `${G}/ai-settings`,
     title: 'Штучний інтелект',
-    text: 'Claude для SEO-текстів: модель, ліміт на місяць і скільки вже витрачено.',
+    text: 'Claude для текстів і SEO: модель, ліміт на місяць і скільки вже витрачено.',
     job: 'owner',
   },
   { href: `${C}/forms`, title: 'Форми сайту', text: '«Напишіть нам» та інші форми: поля, лист після відправки.', job: 'content' },

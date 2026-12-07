@@ -11,10 +11,13 @@ import type { Payload } from 'payload'
 import { AI_MODELS, DEFAULT_LIMIT_USD, DEFAULT_MODEL, costUsd, modelById } from '@/lib/ai/models'
 import { logBlocked, outboundOff } from '@/lib/notify.server'
 
-export type AiTask = 'seo-title' | 'seo-description' | 'test'
+export type AiTask = 'seo-title' | 'seo-description' | 'faq' | 'intro' | 'article' | 'test'
 export const TASK_LABELS: Record<AiTask, string> = {
   'seo-title': 'SEO-заголовок',
   'seo-description': 'SEO-опис',
+  faq: 'Питання й відповіді',
+  intro: 'Короткий опис категорії',
+  article: 'Чернетка статті',
   test: 'Перевірка звʼязку',
 }
 
@@ -107,6 +110,8 @@ type Ask = {
   maxTokens?: number
   effort?: 'low' | 'medium' | 'high'
   userId?: number | null
+  /** A JSON schema: the answer is JSON in that shape (structured outputs). */
+  schema?: Record<string, unknown>
 }
 export type AiAnswer = { ok: true; text: string; model: string; usd: number } | { ok: false; reason: string }
 
@@ -140,9 +145,9 @@ export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
       max_tokens: a.maxTokens ?? 2000,
       system: a.system,
       messages: [{ role: 'user', content: a.prompt }],
-      output_config: { effort: a.effort ?? 'low' },
+      output_config: { effort: a.effort ?? 'low', ...(a.schema ? { format: { type: 'json_schema' as const, schema: a.schema } } : {}) },
       ...(fallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
-    })
+    }, { timeout: 120_000 })
     const model = res.model || s.model
     const u = res.usage
     const usdCost = costUsd(model, {
