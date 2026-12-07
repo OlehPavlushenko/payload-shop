@@ -244,6 +244,8 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] **Media on S3 + CDN** (`@payloadcms/storage-s3`), not on the VPS disk.
 - [ ] The client's own domain, VPS (deploy/README.md), Caddy HTTPS, backups off the server + a real restore test.
 - [ ] Turn «Скоро відкриття» on while the client fills the catalogue, off at launch.
+- [ ] Google Merchant live test (the user 2026-12-07: «проверим, когда перейдём на хостинг»): service account key,
+  `pnpm merchant:register`, «Надіслати всі товари» on the real domain (docs/google-merchant.md).
 
 ## Before the first real client (must)
 
