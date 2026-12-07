@@ -26,18 +26,14 @@ import {
   OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
-import {
-  FixedToolbarFeature,
-  HeadingFeature,
-  HorizontalRuleFeature,
-  InlineToolbarFeature,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { DefaultDocumentIDType, Where } from 'payload'
 import { productWatchHook } from '@/lib/productWatch.server'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 import { shopSlugify } from '@/lib/slug'
 import { mergeStock } from '@/lib/stock'
+
+import { productContentFeatures } from './features'
 import { productHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 
@@ -231,21 +227,12 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         {
           label: 'Основне',
           fields: [
+            { name: 'aiDescription', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiDescription' } } },
             {
               name: 'description',
               type: 'richText',
               label: 'Опис',
-              editor: lexicalEditor({
-                features: ({ rootFeatures }) => {
-                  return [
-                    ...rootFeatures,
-                    HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
-                    FixedToolbarFeature(),
-                    InlineToolbarFeature(),
-                    HorizontalRuleFeature(),
-                  ]
-                },
-              }),
+              editor: lexicalEditor({ features: ({ rootFeatures }) => productContentFeatures(rootFeatures) }),
               required: false,
             },
             {

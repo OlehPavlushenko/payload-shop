@@ -5,7 +5,8 @@
 //   GET  /spend → lib/ai.server aiSpend()
 //   POST /test  → a one-line call with the chosen model (costs a fraction of a cent)
 // and, for content editors, the writers for search (lib/ai/writers.server; components/admin/AiWriters):
-//   POST /faq { collection, id } → { items }, /intro { id } → { text }, /article { id, topic } → { title }
+//   POST /faq { collection, id } → { items }, /intro { id } → { text }, /article { id, topic } → { title },
+//   /description { id } (product draft) → {}, and for whoever answers reviews /review-reply { id } → { text }
 // No schema defaults (lib/ai/models DEFAULT_MODEL / DEFAULT_LIMIT_USD apply while empty).
 import type { Endpoint, GlobalConfig, PayloadRequest } from 'payload'
 
@@ -15,7 +16,7 @@ import { AI_MODELS, DEFAULT_LIMIT_USD } from '@/lib/ai/models'
 import { revalidateGlobal } from './revalidateGlobal'
 
 const owner =
-  (fn: (req: PayloadRequest) => Promise<object>, job: 'owner' | 'content' = 'owner'): Endpoint['handler'] =>
+  (fn: (req: PayloadRequest) => Promise<object>, job: 'owner' | 'content' | 'reviews' = 'owner'): Endpoint['handler'] =>
   async (req) => {
     if (!can(req.user, job)) return Response.json({ ok: false, message: job === 'owner' ? 'Лише для власника' : 'Немає доступу' }, { status: 403 })
     try {
@@ -57,6 +58,19 @@ const endpoints: Endpoint[] = [
       if (topic.length < 5) throw new Error('Напишіть тему або питання читача')
       return (await import('@/lib/ai/writers.server')).writeArticle(req, idOf(b.id), topic)
     }, 'content'),
+  },
+  {
+    path: '/description',
+    method: 'post',
+    handler: owner(async (req) => {
+      await (await import('@/lib/ai/writers.server')).writeProductDescription(req, idOf((await body(req)).id))
+      return {}
+    }, 'content'),
+  },
+  {
+    path: '/review-reply',
+    method: 'post',
+    handler: owner(async (req) => ({ text: await (await import('@/lib/ai/writers.server')).writeReviewReply(req, idOf((await body(req)).id)) }), 'reviews'),
   },
   {
     path: '/spend',

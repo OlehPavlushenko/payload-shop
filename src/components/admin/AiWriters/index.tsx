@@ -4,11 +4,14 @@
 // - AiIntroButton (categories, above «Короткий опис»): a 2–3 sentence answer-style intro put into that field.
 // - AiArticle (blog posts): «Тема / питання читача» → Claude writes this post as a draft (answer first, sections,
 //   links to the shop's products), then the page reloads with it.
-// Talks to /api/globals/ai-settings/faq | intro | article (globals/AiSettings → lib/ai/writers.server). Uses
+// - AiDescription (products, above «Опис»): Claude writes the description from the saved card's facts into the
+//   product's draft, then the page reloads with it (the site changes only on «Опублікувати»).
+// - AiReviewReply (reviews, above «Відповідь магазину»): a draft reply put into that field for a person to read.
+// Talks to /api/globals/ai-settings/faq | intro | article | description | review-reply (globals/AiSettings → lib/ai/writers.server). Uses
 // @payloadcms/ui (useDocumentInfo, useForm, useField, toast) and the shared admin controls (ui/controls.scss).
 'use client'
 
-import { toast, useDocumentInfo, useField, useForm } from '@payloadcms/ui'
+import { toast, useDocumentInfo, useField, useForm, useFormModified } from '@payloadcms/ui'
 import React, { useState } from 'react'
 
 import '../ui/controls.scss'
@@ -144,6 +147,67 @@ export const AiArticle: React.FC = () => {
           <Busy busy={busy} idle="Написати чернетку" working="Пишемо (до хвилини)…" />
         </button>
       </div>
+    </div>
+  )
+}
+
+export const AiDescription: React.FC = () => {
+  const { id } = useDocumentInfo()
+  const modified = useFormModified()
+  const [busy, setBusy] = useState(false)
+
+  async function run() {
+    if (modified && !window.confirm('Є незбережені зміни — вони пропадуть. Спершу збережіть товар. Писати опис зараз?')) return
+    setBusy(true)
+    try {
+      await call('description', { id })
+      toast.success('Опис написано в чернетку — відкриваємо')
+      window.location.reload()
+    } catch (e) {
+      toast.error((e as Error).message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="ai-writer">
+      <button className="op-btn" disabled={busy || !id} onClick={run} type="button">
+        <Busy busy={busy} idle="✨ Написати опис (ШІ)" working="Claude пише опис…" />
+      </button>
+      <p className="op-muted">
+        {id
+          ? 'З даних збереженої картки (склад, як приймати, характеристики); теперішній опис замінюється в чернетці — на сайті зміниться після «Опублікувати».'
+          : 'Спершу збережіть товар.'}
+      </p>
+    </div>
+  )
+}
+
+export const AiReviewReply: React.FC = () => {
+  const { id } = useDocumentInfo()
+  const { value, setValue } = useField<string>({ path: 'reply' })
+  const [busy, setBusy] = useState(false)
+
+  async function run() {
+    if (value?.trim() && !window.confirm('Замінити теперішню відповідь чернеткою від ШІ?')) return
+    setBusy(true)
+    try {
+      const { text } = await call<{ text: string }>('review-reply', { id })
+      setValue(text)
+      toast.success('Чернетку відповіді вставлено — перечитайте й збережіть')
+    } catch (e) {
+      toast.error((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="ai-writer">
+      <button className="op-btn" disabled={busy || !id} onClick={run} type="button">
+        <Busy busy={busy} idle="✨ Чернетка відповіді (ШІ)" working="Claude пише…" />
+      </button>
+      <p className="op-muted">За оцінкою й текстом відгуку та даними товару. Знижок і повернень ШІ не обіцяє — це вирішуєте ви.</p>
     </div>
   )
 }

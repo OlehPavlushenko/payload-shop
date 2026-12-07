@@ -305,7 +305,8 @@ Read this first; it is the hand-off.
   components/admin/AiSpend. A new AI use = a task in TASK_LABELS + askAI with a template fallback. Used by the SEO generator
   and lib/ai/writers.server (FAQ, category intro, article draft; the chat assistant lib/chat/ai.server, Footer chat «ai»; smart search lib/ai/search.server on /search, ai-settings
   smartSearch; both read lib/ai/catalogue.server; buttons components/admin/AiWriters; endpoints
-  /api/globals/ai-settings/faq|intro|article, job content). Global «Пошукові системи й ШІ» (search-engines): AI bots in
+  /api/globals/ai-settings/faq|intro|article|description, job content; review-reply, job reviews; product description
+  editor features in collections/Products/features). Global «Пошукові системи й ШІ» (search-engines): AI bots in
   robots.txt, Google/Bing verification, llms.txt intro; IndexNow (lib/indexNow.server, hook on products / categories /
   posts / pages, real domain only).
 

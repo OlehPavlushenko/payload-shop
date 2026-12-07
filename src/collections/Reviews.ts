@@ -182,6 +182,7 @@ export const Reviews: CollectionConfig = {
         },
       ],
     },
+    { name: 'aiReply', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiReviewReply' } } },
     {
       name: 'reply',
       type: 'textarea',

@@ -100,7 +100,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      (Unsplash License, no other brands in frame; originals git-ignored in data/blog-photos), the product cover
      stays as a fallback. Later: «Підібрати фото» in the post form (Unsplash API, free key). Tags: posts keep «Теми»; product tags wait (categories, brands and filters
      cover it) — revisit at 15+ articles with one shared «Тема» for posts and products.
-   - [ ] Later: AI replies to reviews (draft for the manager), product description writer.
+   - [x] AI replies to reviews and product descriptions (2026-12-07): «✨ Чернетка відповіді (ШІ)» on a review puts
+     2–4 sentences into «Відповідь магазину» (thanks + a tip from the product, or sorry + how to reach the shop; no
+     refunds or gifts promised); «✨ Написати опис (ШІ)» writes Основне → Опис from the saved card into the product's
+     draft (published on «Опублікувати зміни»). lib/ai/writers.server writeReviewReply / writeProductDescription,
+     tasks review-reply / description, endpoints /api/globals/ai-settings/review-reply (job reviews) | /description.
 4a. [x] Start Box landing («як стати учасником CHOICE», 2026-12-04): /catalog/start-box built from the category's
     own blocks (docs/start-box.md «Що зроблено»), partner discount −30% (the user's fact). Next when the user gives
     them: the real CHOICE referral link (block «Запросіть друга» → «Посилання») and the real sets' contents and prices.
