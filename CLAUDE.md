@@ -161,7 +161,7 @@ Read this first; it is the hand-off.
   chat.linkChatReplies; idempotent by chat:message) or in «Клієнти → Чати» (components/admin/ChatPanel). Bot guards:
   honeypot, ≥2 s fill, rate limits, no links first, Turnstile if TURNSTILE_* set. Settings: Footer → contact
   button → chat. AI seam: lib/chat/ai.server (returns null).
-- Recommendations (lib/recommendations.server): cart carousel = CheckoutSettings «Рекомендації → Кошик» (else hits; GET
+- Recommendations (lib/recommendations.server; «Для вас» block = blocks/ForYou + /next/for-you forYouIDs, browser history only): cart carousel = CheckoutSettings «Рекомендації → Кошик» (else hits; GET
   /next/cart/recommend); «Часто купують разом» = product «Купують разом» → co-purchases from orders (cached, tag
   `recommendations`) → «Схожі товари» → same category; checkout «Додати до замовлення» (components/checkout/CheckoutAddons).
 - Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
@@ -247,6 +247,9 @@ Read this first; it is the hand-off.
   hryvnias), LinkUrlField (link «Адреса» + catalogue picker), ReviewModeration. Order data is changed only through
   OrderPanel (form fields read-only). Throw ValidationError with `req.t` and labels so the message is Ukrainian.
 
+- Category tiles «Бенто без фото» (layout bentoIcons): the tile's icon (blocks/shared/icons, category icons added) as a
+  badge and a big drawing in a deeper tone of the tint (utilities/tone deeperTone: computed in JS, CSS relative oklch
+  loses the hue of pastels in Chrome).
 - Info pictures (2026-12-05): components/InfoVisual (delivery / payment / chat, drawn in em from container units) replace
   stock photos where a block's «Ілюстрація замість фото» (blocks/shared/infoVisual) is set; theme:import sets them on
   «Доставка й оплата» and «Контакти». The gift card form groups are numbered steps.
@@ -305,6 +308,13 @@ Read this first; it is the hand-off.
   /api/globals/ai-settings/faq|intro|article, job content). Global «Пошукові системи й ШІ» (search-engines): AI bots in
   robots.txt, Google/Bing verification, llms.txt intro; IndexNow (lib/indexNow.server, hook on products / categories /
   posts / pages, real domain only).
+
+- Blog pictures (2026-12-07): posts.heroImage «Головне фото» (16:9, article) + posts.coverImage «Обкладинка для списків»
+  (4:3; utilities/blog postPicture = cover ?? hero for cards). components/admin/BlogCover → POST /api/posts/:id/cover
+  (collections/Posts/coverEndpoint) → lib/blog/cover.server renderCover: products from their catalogue photos (the
+  packshot-backdrop gradient divided out → white, multiplied onto the tint), list cover = lead product only. No icons
+  (the user disliked them). Never import react-dom/server in the server graph (Next build error).
+  Turbopack panic «exit code 0xc0000142» on a .scss = a Windows spawn failure cached by Turbopack: stop, delete .next/dev.
 
 ## Database migrations (since 2026-12-03)
 

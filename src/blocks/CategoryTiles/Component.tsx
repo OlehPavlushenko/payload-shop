@@ -4,7 +4,10 @@
 // photo, the name and the count) so the whole block fits in ~200 px. The photo is the category's own, else the
 // first photo of its first published product. «Бенто» (layout: bento): the first tile big (2×2 of a 4-column grid),
 // the rest around it, the photo filling each tile and the name on a small frosted plate in the bottom corner — the description on the big
-// one only; phones: the big tile full width, the rest in a row under it. Uses the Payload Local API, components/Media, ../shared, lib/plural.
+// one only; phones: the big tile full width, the rest in a row under it. «Бенто без фото» (bentoIcons): the same
+// grid with no photos — each tile's colour, a soft light in the corner, the tile's icon in a white badge and drawn
+// big in a darker tone of the colour as a watermark leaning out of the corner; the big tile also lists its
+// sub-categories as tags. Uses the Payload Local API, components/Media, ../shared (BlockIcon), lib/plural, lib/categoryTree.
 import configPromise from '@payload-config'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
@@ -12,10 +15,13 @@ import { getPayload, type Where } from 'payload'
 import React from 'react'
 
 import { Media } from '@/components/Media'
+import { getCategoryTree } from '@/lib/categoryTree'
 import { pluralUk } from '@/lib/plural'
 import type { CategoryTilesBlock as Props, Media as MediaDoc } from '@/payload-types'
 import { cn } from '@/utilities/cn'
+import { deeperTone } from '@/utilities/tone'
 
+import { BlockIcon } from '../shared/icons'
 import { categoryHref, SectionHeading } from '../shared/SectionHeading'
 
 const asMedia = (m: unknown): MediaDoc | null =>
@@ -43,6 +49,7 @@ export const CategoryTilesBlock: React.FC<Props> = async ({
       const [{ totalDocs }, image] = await Promise.all([
         payload.count({ collection: 'products', overrideAccess: false, where: published }),
         (async () => {
+          if (layout === 'bentoIcons') return null
           const own = asMedia(cat?.image)
           if (own) return own
           if (typeof cat?.image === 'number') {
@@ -67,23 +74,51 @@ export const CategoryTilesBlock: React.FC<Props> = async ({
     }),
   )
 
-  if (layout === 'bento')
+  if (layout === 'bento' || layout === 'bentoIcons') {
+    const icons = layout === 'bentoIcons'
+    // The big tile's sub-categories (tags under its badge)
+    const tree = icons ? await getCategoryTree() : null
+    const kidsOf = (category: Tile['category']) => {
+      const id = typeof category === 'object' ? category?.id : category
+      return tree
+        ? tree.nodes.filter((n) => n.parent === id && n.kind !== 'brand').map((n) => n.title)
+        : []
+    }
     return (
       <section className="container">
-        <SectionHeading eyebrow={eyebrow} heading={heading} href={linkUrl || '/shop'} linkLabel={linkLabel} />
+        <SectionHeading
+          eyebrow={eyebrow}
+          heading={heading}
+          href={linkUrl || '/shop'}
+          linkLabel={linkLabel}
+        />
         <ul className="grid grid-cols-6 gap-2.5 md:gap-4 lg:auto-rows-[minmax(0,260px)] lg:grid-cols-4">
           {tiles.map((tile, i) => (
             <li className={bentoSpan(i, tiles.length)} key={tile.id ?? i}>
-              <BentoTile big={i === 0} count={info[i].count} image={info[i].image} tile={tile} />
+              <BentoTile
+                big={i === 0}
+                count={info[i].count}
+                icons={icons}
+                image={info[i].image}
+                tags={icons && i === 0 ? kidsOf(tile.category) : []}
+                tile={tile}
+                wide={isWide(i, tiles.length)}
+              />
             </li>
           ))}
         </ul>
       </section>
     )
+  }
 
   return (
     <section className="container">
-      <SectionHeading eyebrow={eyebrow} heading={heading} href={linkUrl || '/shop'} linkLabel={linkLabel} />
+      <SectionHeading
+        eyebrow={eyebrow}
+        heading={heading}
+        href={linkUrl || '/shop'}
+        linkLabel={linkLabel}
+      />
       <ul className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
         {tiles.map((tile, i) => {
           const { count, image } = info[i]
@@ -149,8 +184,12 @@ function bentoSpan(i: number, n: number): string {
   if (i === 0) return 'col-span-6 lg:col-span-2 lg:row-span-2'
   const rest = n - 1
   const phone = rest % 3 === 0 ? 'col-span-2' : 'col-span-3'
-  const wide = n === 3 || (n === 4 && i === 1)
-  return cn(phone, wide ? 'lg:col-span-2' : 'lg:col-span-1')
+  return cn(phone, isWide(i, n) ? 'lg:col-span-2' : 'lg:col-span-1')
+}
+
+/** Is tile i of n two cells wide on desktop (not the big first one)? */
+function isWide(i: number, n: number): boolean {
+  return i > 0 && (n === 3 || (n === 4 && i === 1))
 }
 
 function BentoTile({
@@ -158,11 +197,20 @@ function BentoTile({
   image,
   count,
   big,
+  icons = false,
+  tags = [],
+  wide = false,
 }: {
   tile: Tile
   image: MediaDoc | null
   count: number
   big: boolean
+  /** No photo: the icon on the tile's colour (layout «bentoIcons») */
+  icons?: boolean
+  /** Sub-category names shown as tags (the big icon tile) */
+  tags?: string[]
+  /** Two cells wide on desktop (see bentoSpan) */
+  wide?: boolean
 }) {
   return (
     <Link
@@ -174,7 +222,61 @@ function BentoTile({
       href={categoryHref(tile.category)}
       style={tile.tint ? ({ '--tint': tile.tint } as React.CSSProperties) : undefined}
     >
-      {image && (
+      {icons && (
+        <>
+          {/* Soft light from the top-left corner, so the flat colour has depth */}
+          <span
+            aria-hidden
+            className="absolute inset-0 bg-[radial-gradient(130%_100%_at_0%_0%,rgb(255_255_255/0.6),transparent_62%)]"
+          />
+          {/* The icon drawn big in a darker tone of the tile's colour, leaning out of the corner */}
+          <BlockIcon
+            className={cn(
+              'pointer-events-none absolute -rotate-12 text-[color-mix(in_oklab,var(--tint,var(--secondary))_78%,var(--heading))] transition-transform duration-700 ease-out group-hover:scale-105 group-hover:-rotate-6 motion-reduce:transition-none',
+              big
+                ? // Right of the name plate (phones / tablets), filling the tile on desktop
+                  'right-[-6%] bottom-[4%] size-[62%] lg:right-[-2%] lg:bottom-[-6%] lg:size-[min(88%,480px)]'
+                : wide
+                  ? // A wide tile: sized by its height, set in from the edge, so no empty strip in the middle
+                    'top-[-8%] right-[-6%] size-[70%] lg:top-auto lg:right-[7%] lg:bottom-[-30%] lg:aspect-square lg:h-[128%] lg:w-auto'
+                  : // Small tiles: the top-right corner, above the name plate at the bottom
+                    'top-[-8%] right-[-6%] size-[70%]',
+            )}
+            name={tile.icon}
+            strokeWidth={big ? 0.55 : 0.75}
+            // A deeper tone of the tile's own hue (the class above when there is no colour)
+            style={tile.tint ? { color: deeperTone(tile.tint) } : undefined}
+          />
+          <span
+            className={cn(
+              'relative flex flex-col items-start',
+              big ? 'm-4 gap-4 md:m-6' : 'm-3 max-md:hidden lg:m-4',
+            )}
+          >
+            <span
+              className={cn(
+                'grid shrink-0 place-items-center rounded-full bg-card/85 text-heading shadow-[0_6px_16px_-8px_rgb(0_0_0/0.25)]',
+                big ? 'size-11 md:size-14' : 'size-10',
+              )}
+            >
+              <BlockIcon className={big ? 'size-5 md:size-6' : 'size-[18px]'} name={tile.icon} />
+            </span>
+            {tags.length > 0 && (
+              <span className="flex max-w-[34rem] flex-wrap gap-1.5 max-md:hidden">
+                {tags.slice(0, 6).map((t) => (
+                  <span
+                    className="rounded-full bg-card/70 px-3 py-1 text-[13px] text-heading backdrop-blur-sm"
+                    key={t}
+                  >
+                    {t}
+                  </span>
+                ))}
+              </span>
+            )}
+          </span>
+        </>
+      )}
+      {!icons && image && (
         <Media
           fill
           imgClassName="object-cover transition duration-700 group-hover:scale-[1.04]"
@@ -185,8 +287,10 @@ function BentoTile({
       {/* The name on a small frosted plate in the corner: readable on any photo, covers little of it */}
       <span
         className={cn(
-          'absolute bottom-0 left-0 flex max-w-[calc(100%-1rem)] items-center gap-3 rounded-[var(--radius)] bg-card/88 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)] backdrop-blur-md',
-          big ? 'm-3 py-3 pr-3 pl-4 md:m-5 md:py-3.5 md:pr-3.5 md:pl-5' : 'm-2 px-2.5 py-1.5 md:m-3 md:py-2.5 md:pr-2.5 md:pl-4',
+          'absolute bottom-0 left-0 flex max-w-[calc(100%-0.75rem)] items-center md:max-w-[calc(100%-1.5rem)] gap-3 rounded-[var(--radius)] bg-card/88 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)] backdrop-blur-md',
+          big
+            ? 'm-3 py-3 pr-3 pl-4 md:m-5 md:py-3.5 md:pr-3.5 md:pl-5'
+            : 'm-1.5 px-2 py-1.5 md:m-3 md:py-2.5 md:pr-2.5 md:pl-4',
         )}
       >
         <span className="flex min-w-0 flex-col">
@@ -198,8 +302,13 @@ function BentoTile({
           >
             {tile.title}
           </span>
-          <span className={cn('mt-0.5 text-xs text-muted-foreground md:text-[13px]', !big && 'max-md:hidden')}>
-            {big && tile.text ? <span className="max-md:hidden">{tile.text} · </span> : null}
+          <span
+            className={cn(
+              'mt-0.5 text-xs text-muted-foreground md:text-[13px]',
+              !big && 'max-md:hidden',
+            )}
+          >
+            {big && tile.text && !tags.length ? <span className="max-md:hidden">{tile.text} · </span> : null}
             {count} {pluralUk(count, ['товар', 'товари', 'товарів'])}
           </span>
         </span>

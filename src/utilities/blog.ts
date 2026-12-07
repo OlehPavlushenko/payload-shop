@@ -1,7 +1,9 @@
 // Blog helpers on a post's Lexical rich text (plain TypeScript, no dependencies): the plain text, the
 // reading time (~200 words a minute, at least 1, like the theme's snippets/reading-time), the h2/h3
 // headings with anchor ids for the table of contents, the date line, Ukrainian plurals and the
-// blog URL with topics (?tag=…, several combine) and search (?q=…).
+// blog URL with topics (?tag=…, several combine) and search (?q=…); the picture for lists (postPicture).
+import type { Media } from '@/payload-types'
+
 import { formatDateTime } from './formatDateTime'
 
 type LexicalNode = { type?: string; tag?: string; text?: string; children?: LexicalNode[] }
@@ -83,4 +85,16 @@ export function blogUrl({ tags = [], q }: { tags?: string[]; q?: string }): stri
 /** The topics after a click on `tag`: added when it isn't chosen, removed when it is. */
 export function toggleTag(chosen: string[], tag: string): string[] {
   return chosen.includes(tag) ? chosen.filter((t) => t !== tag) : [...chosen, tag]
+}
+
+/** The picture for a post in lists and cards: its 4:3 list cover, else its main picture. */
+export function postPicture(post: { coverImage?: unknown; heroImage?: unknown }): Media | null {
+  for (const m of [post.coverImage, post.heroImage]) if (m && typeof m === 'object' && (m as Media).url) return m as Media
+  return null
+}
+
+/** The wide (16:9) picture for a post: its main picture, else the list cover. */
+export function postHeroPicture(post: { coverImage?: unknown; heroImage?: unknown }): Media | null {
+  for (const m of [post.heroImage, post.coverImage]) if (m && typeof m === 'object' && (m as Media).url) return m as Media
+  return null
 }

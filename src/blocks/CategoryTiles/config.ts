@@ -1,5 +1,5 @@
 // Category tiles block config («Що вам потрібно сьогодні?»): photo tiles (category photo on a tint) that link to a category and show
-// its live product count. Admin labels in Ukrainian; rendered by ./Component.tsx; icon names from ../shared/iconOptions.
+// its live product count; «Бенто без фото» draws each tile's icon on its colour instead of a photo. Admin labels in Ukrainian; rendered by ./Component.tsx; icon names from ../shared/iconOptions.
 import type { Block } from 'payload'
 
 import { backgroundField } from '../shared/background'
@@ -42,6 +42,7 @@ export const CategoryTiles: Block = {
       options: [
         { label: 'Рівна сітка (картки з описом)', value: 'grid' },
         { label: 'Бенто: перша плитка велика, фото на всю плитку', value: 'bento' },
+        { label: 'Бенто без фото: іконка на кольорі плитки', value: 'bentoIcons' },
       ],
     },
     {

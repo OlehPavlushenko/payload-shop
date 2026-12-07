@@ -10,6 +10,9 @@
 // - «Додати до замовлення» on the checkout (checkoutAddons): 2–3 inexpensive in-stock products without variants that
 //   aren't in the cart — co-purchases of the cart's products, then the cart list, then the bestsellers; up to the
 //   global's price limit (more expensive ones only when nothing cheaper is left).
+// - «Для вас» (forYouIDs, blocks/ForYou): for what a buyer viewed and saved (browser history), each of those products'
+//   «Часто купують разом» list, weighted by how recent the view was and by rank; the viewed products themselves and the
+//   cart are left out; the bestsellers fill up a short list.
 // Payload Local API, next/cache. Pure counting in pairsFromOrders (testable without a database).
 import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
@@ -163,4 +166,71 @@ export async function checkoutAddons(inCart: number[], count = 3): Promise<{ ena
       }
     }),
   }
+}
+
+/** «Для вас»: products for a buyer who viewed `viewed` (newest first) and saved `saved`; not those, not `skip` (the cart).
+ *  Strong signals first — the manager's «Купують разом», real co-purchases, «Схожі товари» — then the narrowest
+ *  categories the seeds are in (sub-categories, not whole sections like «Здоровʼя», which would bring toothpaste
+ *  for a collagen viewer), then the bestsellers. Each seed weighs by how recent its view was. */
+export async function forYouIDs(viewed: number[], saved: number[], skip: number[], limit = 8): Promise<number[]> {
+  const payload = await getPayload({ config: configPromise })
+  const seeds = [...new Set([...viewed.slice(0, 8), ...saved.slice(0, 6)])]
+  if (!seeds.length) return []
+  const [{ docs }, { docs: cats }, co] = await Promise.all([
+    payload.find({
+      collection: 'products',
+      where: { and: [{ id: { in: seeds } }, { _status: { equals: 'published' } }] },
+      pagination: false,
+      depth: 0,
+      select: { boughtTogether: true, relatedProducts: true, categories: true },
+    }),
+    payload.find({ collection: 'categories', pagination: false, depth: 0, select: { kind: true, parent: true } }),
+    getCoPurchases(),
+  ])
+  // Leaf categories: ordinary ones (not brands or collections like «Хіти продажів») with no sub-categories
+  const parents = new Set(cats.map((c) => idOf(c.parent)).filter(Boolean))
+  const leaf = new Set(cats.filter((c) => (c.kind ?? 'category') === 'category' && !parents.has(c.id)).map((c) => c.id))
+
+  const leaveOut = new Set([...seeds, ...skip, ...(await packagingIDs(payload))])
+  const score = new Map<number, number>()
+  const add = (id: number, points: number) => {
+    if (id && !leaveOut.has(id)) score.set(id, (score.get(id) ?? 0) + points)
+  }
+  const near = new Map<number, number>() // leaf category → weight
+  for (const product of docs) {
+    const v = viewed.indexOf(product.id)
+    const weight = v >= 0 ? 1 / (v + 1) : 0.4 // a saved product counts like a view from a while ago
+    ;(product.boughtTogether ?? []).map(idOf).forEach((id, r) => add(id, weight * (3 / (r + 1))))
+    // A pair bought together once may be chance; it counts once it repeats
+    ;(co[product.id] ?? []).forEach(([id, n], r) => add(id, weight * (n >= 2 ? (2 * Math.min(n, 4)) / (r + 1) : 0.15)))
+    ;(product.relatedProducts ?? []).map(idOf).forEach((id, r) => add(id, weight * (1.5 / (r + 1))))
+    for (const c of (product.categories ?? []).map(idOf)) if (leaf.has(c)) near.set(c, (near.get(c) ?? 0) + weight)
+  }
+  if (near.size) {
+    const { docs: same } = await payload.find({
+      collection: 'products',
+      where: { and: [{ categories: { in: [...near.keys()] } }, { _status: { equals: 'published' } }] },
+      pagination: false,
+      depth: 0,
+      select: { categories: true },
+    })
+    // A small, precise category («Колаген та Anti-Age») says more than a big one («Нутрієнти»); matches add up
+    const size = new Map<number, number>()
+    for (const p of same) for (const c of (p.categories ?? []).map(idOf)) if (near.has(c)) size.set(c, (size.get(c) ?? 0) + 1)
+    for (const p of same) {
+      const w = (p.categories ?? []).map(idOf).reduce((sum, c) => sum + (near.get(c) ?? 0) / Math.sqrt(size.get(c) ?? 1), 0)
+      add(p.id, 2 * w)
+    }
+  }
+  const out = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id)
+  if (out.length < limit) for (const id of await hitIDs(payload)) if (!leaveOut.has(id) && !out.includes(id)) out.push(id)
+  return out.slice(0, limit + 6)
+}
+
+/** Gift packaging (Bundles global → gift wraps): ordinary products in the catalogue, but never worth recommending. */
+export async function packagingIDs(payload: Payload): Promise<number[]> {
+  const g = (await payload.findGlobal({ slug: 'bundles', depth: 0 }).catch(() => null)) as {
+    gift?: { wraps?: unknown[] | null } | null
+  } | null
+  return (g?.gift?.wraps ?? []).map(idOf).filter((x): x is number => typeof x === 'number' && x > 0)
 }

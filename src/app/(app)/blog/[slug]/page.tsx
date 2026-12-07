@@ -107,7 +107,7 @@ export default async function PostPage({ params }: Args) {
           <h1 className="text-[2.25rem] leading-[1.1] lg:text-[clamp(2.25rem,1.625rem+2.4vw,3rem)]">
             {post.title}
           </h1>
-          <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground [&>*+*]:before:me-3 [&>*+*]:before:content-['·']">
+          <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground [&>*]:whitespace-nowrap [&>*:not(:last-child)]:after:ms-3 [&>*:not(:last-child)]:after:content-['·']">
             {post.authorName && <span>Автор: {post.authorName}</span>}
             {post.publishedAt && (
               <time dateTime={post.publishedAt}>{postDate(post.publishedAt)}</time>
@@ -275,6 +275,7 @@ async function queryRelated(post: Post) {
       title: true,
       slug: true,
       heroImage: true,
+      coverImage: true,
       excerpt: true,
       publishedAt: true,
       tags: true,

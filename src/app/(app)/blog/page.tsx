@@ -41,9 +41,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   }
 }
 
-// Spans for the «Завантажити ще» cell: the columns left in the last row (a full row when it is full)
-const SPAN_MD = ['md:col-span-2', 'md:col-span-1']
-const SPAN_LG = ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-1']
+// Spans for the «Завантажити ще» cell: the columns left in the last row (2 columns from sm, 3 from md; a full row when it is full)
+const SPAN_SM = ['sm:col-span-2', 'sm:col-span-1']
+const SPAN_MD = ['md:col-span-3', 'md:col-span-2', 'md:col-span-1']
 
 const chip = (active: boolean) =>
   cn(
@@ -77,6 +77,7 @@ export default async function BlogPage({ searchParams }: Props) {
       title: true,
       slug: true,
       heroImage: true,
+      coverImage: true,
       excerpt: true,
       publishedAt: true,
       tags: true,
@@ -104,7 +105,8 @@ export default async function BlogPage({ searchParams }: Props) {
   const isSearch = Boolean(q)
   const isFiltered = chosen.length > 0
   const featured = !isSearch && !isFiltered
-  const shown = Math.min(found.length, page * PER_PAGE)
+  // With the big featured post on top a step shows it plus PER_PAGE cards
+  const shown = Math.min(found.length, page * PER_PAGE + (featured ? 1 : 0))
   const visible = found.slice(0, shown)
   const hasMore = shown < found.length
   const cards = featured ? visible.length - 1 : visible.length
@@ -249,7 +251,7 @@ export default async function BlogPage({ searchParams }: Props) {
             )}
           </div>
         ) : (
-          <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 md:grid-cols-3">
             {visible.map((post, i) =>
               featured && i === 0 ? (
                 <li className="col-span-full sm:border-b sm:pb-12" key={post.id}>
@@ -278,8 +280,8 @@ export default async function BlogPage({ searchParams }: Props) {
               <li
                 className={cn(
                   'col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-[var(--radius)] border border-dashed px-3 py-6',
-                  SPAN_MD[cards % 2],
-                  SPAN_LG[cards % 3],
+                  SPAN_SM[cards % 2],
+                  SPAN_MD[cards % 3],
                 )}
               >
                 <p aria-live="polite" className="text-sm text-muted-foreground">

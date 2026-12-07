@@ -1,5 +1,5 @@
-// Posts collection (the shop blog): title, cover image, excerpt, rich text with headings/links/lists,
-// author and date, SEO tab, drafts with autosave. Revalidates /blog and the post page on change.
+// Posts collection (the shop blog): title, main picture and list cover (both can be drawn from the article's products,
+// components/admin/BlogCover + ./coverEndpoint), excerpt, rich text, author and date, SEO tab, drafts with autosave. Revalidates /blog and the post page on change.
 // The rich text features are shared with scripts/import-shopify.ts (postContentFeatures) so imported
 // HTML only produces nodes this editor knows.
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig } from 'payload'
@@ -31,6 +31,7 @@ import { ArticleProducts } from '@/blocks/ArticleProducts/config'
 import { shopSlugify } from '@/lib/slug'
 import { postHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
+import { coverEndpoint, coverOptionsEndpoint } from './coverEndpoint'
 
 const revalidatePost: CollectionAfterChangeHook<Post> = ({ doc, previousDoc, req: { context } }) => {
   if (context.disableRevalidate) return doc
@@ -51,6 +52,8 @@ const revalidatePostDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { con
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
+  // «Обкладинка з товарів статті» (components/admin/BlogCover)
+  endpoints: [coverOptionsEndpoint, coverEndpoint],
   labels: {
     singular: 'Стаття',
     plural: 'Блог',
@@ -87,11 +90,25 @@ export const Posts: CollectionConfig = {
           label: 'Вміст',
           fields: [
             { name: 'aiArticle', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiArticle' } } },
+            { name: 'blogCover', type: 'ui', admin: { components: { Field: '@/components/admin/BlogCover#BlogCover' } } },
             {
-              name: 'heroImage',
-              type: 'upload',
-              label: 'Обкладинка',
-              relationTo: 'media',
+              type: 'row',
+              fields: [
+                {
+                  name: 'heroImage',
+                  type: 'upload',
+                  label: 'Головне фото',
+                  relationTo: 'media',
+                  admin: { width: '50%', description: 'Широке (16:9): угорі статті й у соцмережах.' },
+                },
+                {
+                  name: 'coverImage',
+                  type: 'upload',
+                  label: 'Обкладинка для списків',
+                  relationTo: 'media',
+                  admin: { width: '50%', description: '4:3, у картках блогу й на головній. Порожньо — береться головне фото.' },
+                },
+              ],
             },
             {
               name: 'excerpt',

@@ -1,6 +1,26 @@
 // Icon renderer for home blocks (trust bar, category tiles, features): maps the Loyalty theme's icon names
 // (see ./iconOptions) to lucide-react icons.
 import {
+  Apple,
+  Baby,
+  Brain,
+  Coffee,
+  Droplets,
+  Dumbbell,
+  FlaskConical,
+  Flower2,
+  HandHeart,
+  HeartPulse,
+  House,
+  Moon,
+  Pill,
+  Salad,
+  Sparkles,
+  SprayCan,
+  Sprout,
+  Sun,
+  WashingMachine,
+  Wheat,
   Check,
   Gift,
   Heart,
@@ -28,9 +48,39 @@ const icons: Record<string, LucideIcon> = {
   return: RotateCcw,
   bag: ShoppingBag,
   tag: Tag,
+  heartPulse: HeartPulse,
+  sparkles: Sparkles,
+  home: House,
+  sprout: Sprout,
+  wheat: Wheat,
+  pill: Pill,
+  droplet: Droplets,
+  flower: Flower2,
+  apple: Apple,
+  salad: Salad,
+  dumbbell: Dumbbell,
+  brain: Brain,
+  sun: Sun,
+  moon: Moon,
+  flask: FlaskConical,
+  baby: Baby,
+  coffee: Coffee,
+  handHeart: HandHeart,
+  washing: WashingMachine,
+  spray: SprayCan,
 }
 
-export function BlockIcon({ name, className }: { name?: string | null; className?: string }) {
+export function BlockIcon({
+  name,
+  className,
+  strokeWidth = 1.75,
+  style,
+}: {
+  name?: string | null
+  className?: string
+  strokeWidth?: number
+  style?: React.CSSProperties
+}) {
   const Icon = (name && icons[name]) || Check
-  return <Icon aria-hidden className={className} strokeWidth={1.75} />
+  return <Icon aria-hidden className={className} strokeWidth={strokeWidth} style={style} />
 }

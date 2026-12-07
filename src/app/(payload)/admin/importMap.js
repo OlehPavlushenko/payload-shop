@@ -50,6 +50,7 @@ import { CodesPanel as CodesPanel_93b4570e088b02d35a584f6aa54d257f } from '@/com
 import { CheckPanel as CheckPanel_2529985b0a9de16234bc0cf1ff070253 } from '@/components/admin/Discounts/CheckPanel'
 import { StatsPanel as StatsPanel_451cb1440e8a48f3d9afb3cc967dd640 } from '@/components/admin/Discounts/StatsPanel'
 import { AiArticle as AiArticle_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
+import { BlogCover as BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5 } from '@/components/admin/BlogCover'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MediaAltLabel as MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46 } from '@/components/admin/MediaAltLabel'
@@ -146,6 +147,7 @@ export const importMap = {
   "@/components/admin/Discounts/CheckPanel#CheckPanel": CheckPanel_2529985b0a9de16234bc0cf1ff070253,
   "@/components/admin/Discounts/StatsPanel#StatsPanel": StatsPanel_451cb1440e8a48f3d9afb3cc967dd640,
   "@/components/admin/AiWriters#AiArticle": AiArticle_7742595e8a3e507b4ef892fc5b8710d5,
+  "@/components/admin/BlogCover#BlogCover": BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/MediaAltLabel#MediaAltLabel": MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46,

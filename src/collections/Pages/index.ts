@@ -19,6 +19,7 @@ import { HeroSlider } from '@/blocks/HeroSlider/config'
 import { ImageFeatures } from '@/blocks/ImageFeatures/config'
 import { PostsList } from '@/blocks/PostsList/config'
 import { ProductList } from '@/blocks/ProductList/config'
+import { ForYou } from '@/blocks/ForYou/config'
 import { TrustBar } from '@/blocks/TrustBar/config'
 import { Stories } from '@/blocks/Stories/config'
 import { ShortVideos } from '@/blocks/ShortVideos/config'
@@ -129,6 +130,7 @@ export const Pages: CollectionConfig = {
                 TrustBar,
                 CategoryTiles,
                 ProductList,
+                ForYou,
                 Brands,
                 ImageFeatures,
                 CategoryList,

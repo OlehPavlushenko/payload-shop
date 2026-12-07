@@ -143,7 +143,12 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
                 </span>
               )}
               {promo && (
-                <span className="rounded-[6px] bg-sale px-1.5 py-0.5 text-[11px] leading-4 font-semibold text-white md:px-2 md:text-xs" title={promo.text}>
+                // The tooltip says «до неділі / сьогодні» from the clock: a page rendered earlier (cache) may differ by a day
+                <span
+                  className="rounded-[6px] bg-sale px-1.5 py-0.5 text-[11px] leading-4 font-semibold text-white md:px-2 md:text-xs"
+                  suppressHydrationWarning
+                  title={promo.text}
+                >
                   {promo.short}
                 </span>
               )}

@@ -885,6 +885,7 @@ export interface Page {
     | TrustBarBlock
     | CategoryTilesBlock
     | ProductListBlock
+    | ForYouBlock
     | BrandsBlock
     | ImageFeaturesBlock
     | CategoryListBlock
@@ -1132,7 +1133,39 @@ export interface TrustBarBlock {
   items?:
     | {
         icon?:
-          | ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag' | 'tag')
+          | (
+              | 'truck'
+              | 'gift'
+              | 'shield'
+              | 'chat'
+              | 'heart'
+              | 'leaf'
+              | 'star'
+              | 'check'
+              | 'return'
+              | 'bag'
+              | 'tag'
+              | 'heartPulse'
+              | 'sparkles'
+              | 'home'
+              | 'sprout'
+              | 'wheat'
+              | 'pill'
+              | 'droplet'
+              | 'flower'
+              | 'apple'
+              | 'salad'
+              | 'dumbbell'
+              | 'brain'
+              | 'sun'
+              | 'moon'
+              | 'flask'
+              | 'baby'
+              | 'coffee'
+              | 'handHeart'
+              | 'washing'
+              | 'spray'
+            )
           | null;
         title: string;
         text?: string | null;
@@ -1158,14 +1191,46 @@ export interface CategoryTilesBlock {
   heading?: string | null;
   linkLabel?: string | null;
   linkUrl?: string | null;
-  layout?: ('grid' | 'bento') | null;
+  layout?: ('grid' | 'bento' | 'bentoIcons') | null;
   tiles?:
     | {
         title: string;
         category: number | Category;
         text?: string | null;
         icon?:
-          | ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag' | 'tag')
+          | (
+              | 'truck'
+              | 'gift'
+              | 'shield'
+              | 'chat'
+              | 'heart'
+              | 'leaf'
+              | 'star'
+              | 'check'
+              | 'return'
+              | 'bag'
+              | 'tag'
+              | 'heartPulse'
+              | 'sparkles'
+              | 'home'
+              | 'sprout'
+              | 'wheat'
+              | 'pill'
+              | 'droplet'
+              | 'flower'
+              | 'apple'
+              | 'salad'
+              | 'dumbbell'
+              | 'brain'
+              | 'sun'
+              | 'moon'
+              | 'flask'
+              | 'baby'
+              | 'coffee'
+              | 'handHeart'
+              | 'washing'
+              | 'spray'
+            )
           | null;
         /**
          * HEX, напр. #e9efe4
@@ -1619,7 +1684,39 @@ export interface ImageFeaturesBlock {
   features?:
     | {
         icon?:
-          | ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag' | 'tag')
+          | (
+              | 'truck'
+              | 'gift'
+              | 'shield'
+              | 'chat'
+              | 'heart'
+              | 'leaf'
+              | 'star'
+              | 'check'
+              | 'return'
+              | 'bag'
+              | 'tag'
+              | 'heartPulse'
+              | 'sparkles'
+              | 'home'
+              | 'sprout'
+              | 'wheat'
+              | 'pill'
+              | 'droplet'
+              | 'flower'
+              | 'apple'
+              | 'salad'
+              | 'dumbbell'
+              | 'brain'
+              | 'sun'
+              | 'moon'
+              | 'flask'
+              | 'baby'
+              | 'coffee'
+              | 'handHeart'
+              | 'washing'
+              | 'spray'
+            )
           | null;
         title: string;
         text?: string | null;
@@ -1647,7 +1744,39 @@ export interface InviteBlock {
   perks?:
     | {
         icon?:
-          | ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag' | 'tag')
+          | (
+              | 'truck'
+              | 'gift'
+              | 'shield'
+              | 'chat'
+              | 'heart'
+              | 'leaf'
+              | 'star'
+              | 'check'
+              | 'return'
+              | 'bag'
+              | 'tag'
+              | 'heartPulse'
+              | 'sparkles'
+              | 'home'
+              | 'sprout'
+              | 'wheat'
+              | 'pill'
+              | 'droplet'
+              | 'flower'
+              | 'apple'
+              | 'salad'
+              | 'dumbbell'
+              | 'brain'
+              | 'sun'
+              | 'moon'
+              | 'flask'
+              | 'baby'
+              | 'coffee'
+              | 'handHeart'
+              | 'washing'
+              | 'spray'
+            )
           | null;
         title: string;
         text?: string | null;
@@ -1933,7 +2062,39 @@ export interface FormatsBlock {
   cards?:
     | {
         icon?:
-          | ('truck' | 'gift' | 'shield' | 'chat' | 'heart' | 'leaf' | 'star' | 'check' | 'return' | 'bag' | 'tag')
+          | (
+              | 'truck'
+              | 'gift'
+              | 'shield'
+              | 'chat'
+              | 'heart'
+              | 'leaf'
+              | 'star'
+              | 'check'
+              | 'return'
+              | 'bag'
+              | 'tag'
+              | 'heartPulse'
+              | 'sparkles'
+              | 'home'
+              | 'sprout'
+              | 'wheat'
+              | 'pill'
+              | 'droplet'
+              | 'flower'
+              | 'apple'
+              | 'salad'
+              | 'dumbbell'
+              | 'brain'
+              | 'sun'
+              | 'moon'
+              | 'flask'
+              | 'baby'
+              | 'coffee'
+              | 'handHeart'
+              | 'washing'
+              | 'spray'
+            )
           | null;
         title: string;
         /**
@@ -2085,6 +2246,23 @@ export interface FitCheckBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'fitCheck';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ForYouBlock".
+ */
+export interface ForYouBlock {
+  eyebrow?: string | null;
+  /**
+   * Одне слово можна виділити курсивом: візьміть його в зірочки — «Фаворити *клієнтів*».
+   */
+  heading?: string | null;
+  newEyebrow?: string | null;
+  newHeading?: string | null;
+  background?: ('none' | 'secondary' | 'muted' | 'card') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'forYou';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2876,7 +3054,14 @@ export interface GiftCard {
 export interface Post {
   id: number;
   title: string;
+  /**
+   * Широке (16:9): угорі статті й у соцмережах.
+   */
   heroImage?: (number | null) | Media;
+  /**
+   * 4:3, у картках блогу й на головній. Порожньо — береться головне фото.
+   */
+  coverImage?: (number | null) | Media;
   /**
    * Показується в списку статей.
    */
@@ -4630,6 +4815,7 @@ export interface PagesSelect<T extends boolean = true> {
         trustBar?: T | TrustBarBlockSelect<T>;
         categoryTiles?: T | CategoryTilesBlockSelect<T>;
         productList?: T | ProductListBlockSelect<T>;
+        forYou?: T | ForYouBlockSelect<T>;
         brands?: T | BrandsBlockSelect<T>;
         imageFeatures?: T | ImageFeaturesBlockSelect<T>;
         categoryList?: T | CategoryListBlockSelect<T>;
@@ -4836,6 +5022,19 @@ export interface CategoryTilesBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ForYouBlock_select".
+ */
+export interface ForYouBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  newEyebrow?: T;
+  newHeading?: T;
+  background?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CategoryListBlock_select".
  */
 export interface CategoryListBlockSelect<T extends boolean = true> {
@@ -5004,6 +5203,7 @@ export interface FormBlockSelect<T extends boolean = true> {
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
   heroImage?: T;
+  coverImage?: T;
   excerpt?: T;
   content?: T;
   meta?:

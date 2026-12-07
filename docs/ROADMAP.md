@@ -87,7 +87,18 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      its pick replaces the results in its order with «✨ … · підібрав ШІ», or explains why nothing fits. Cached 6 h per
      query, 15 new questions/hour per IP; the header panel offers «✨ Підібрати за змістом запиту». ai-settings
      «Розумний пошук на сайті» (on in the demo). ≈ $0.001 per new query on Haiku.
-   - [ ] Later: «Для вас» personal row from history.
+   - [x] «Для вас» (2026-12-07): page block ForYou — the server renders «Новинки» (isNew first, gift packaging out),
+     the browser swaps in the same place a personal row from recently-viewed + wishlist (GET /next/for-you,
+     lib/recommendations.server forYouIDs: manager links, repeated co-purchases, «Схожі», narrow sub-categories
+     weighted by size; the cart left out). No AI, no data stored. On the demo home after the reviews wall.
+   - [x] Blog pictures (2026-12-07): posts have «Головне фото» (16:9, article page) and «Обкладинка для списків» (4:3,
+     cards; falls back to the main one). «Обкладинка з товарів статті» draws both from the article's products
+     (catalogue photos with their backdrop divided out, standing big on the section tint, no frames or icons — the
+     user found icons and small fanned cards weak in thumbnails; the list cover shows the lead product only;
+     lib/blog/cover.server, sharp, no AI).
+     The 5 demo posts got such covers. Tags: posts keep «Теми»; product tags wait (categories, brands and filters
+     cover it) — revisit at 15+ articles with one shared «Тема» for posts and products.
+   - [ ] Later: AI replies to reviews (draft for the manager), product description writer.
 4a. [x] Start Box landing («як стати учасником CHOICE», 2026-12-04): /catalog/start-box built from the category's
     own blocks (docs/start-box.md «Що зроблено»), partner discount −30% (the user's fact). Next when the user gives
     them: the real CHOICE referral link (block «Запросіть друга» → «Посилання») and the real sets' contents and prices.

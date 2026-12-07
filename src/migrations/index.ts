@@ -49,6 +49,8 @@ import * as migration_20261206_221224_filters_layout from './20261206_221224_fil
 import * as migration_20261207_094802_ai_settings from './20261207_094802_ai_settings';
 import * as migration_20261207_105749_search_engines from './20261207_105749_search_engines';
 import * as migration_20261207_124743_smart_search from './20261207_124743_smart_search';
+import * as migration_20261207_145348_for_you_block from './20261207_145348_for_you_block';
+import * as migration_20261207_153554_post_cover from './20261207_153554_post_cover';
 
 export const migrations = [
   {
@@ -304,6 +306,16 @@ export const migrations = [
   {
     up: migration_20261207_124743_smart_search.up,
     down: migration_20261207_124743_smart_search.down,
-    name: '20261207_124743_smart_search'
+    name: '20261207_124743_smart_search',
+  },
+  {
+    up: migration_20261207_145348_for_you_block.up,
+    down: migration_20261207_145348_for_you_block.down,
+    name: '20261207_145348_for_you_block',
+  },
+  {
+    up: migration_20261207_153554_post_cover.up,
+    down: migration_20261207_153554_post_cover.down,
+    name: '20261207_153554_post_cover'
   },
 ];

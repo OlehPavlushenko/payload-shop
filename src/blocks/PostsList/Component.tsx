@@ -9,6 +9,7 @@ import { getPayload } from 'payload'
 import React from 'react'
 
 import { Media } from '@/components/Media'
+import { postHeroPicture, postPicture } from '@/utilities/blog'
 import type { PostsListBlock as Props } from '@/payload-types'
 import { formatDateTime } from '@/utilities/formatDateTime'
 
@@ -24,7 +25,7 @@ export const PostsListBlock: React.FC<Props> = async ({ eyebrow, heading, linkLa
     pagination: false,
     sort: '-publishedAt',
     where: { _status: { equals: 'published' } },
-    select: { title: true, slug: true, heroImage: true, excerpt: true, publishedAt: true },
+    select: { title: true, slug: true, heroImage: true, coverImage: true, excerpt: true, publishedAt: true },
   })
   if (!posts.length) return null
   const date = (at?: string | null) =>
@@ -42,12 +43,12 @@ export const PostsListBlock: React.FC<Props> = async ({ eyebrow, heading, linkLa
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
           <Link className="group block lg:col-span-7" href={`/blog/${first.slug}`}>
             <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-[calc(var(--radius)*1.6)] bg-secondary">
-              {first.heroImage && typeof first.heroImage === 'object' && (
+              {postHeroPicture(first) && (
                 <Media
                   fill
                   imgClassName="object-cover transition duration-500 group-hover:scale-[1.03]"
-                  resource={first.heroImage}
-                  size="(min-width: 1024px) 55vw, 100vw"
+                  resource={postHeroPicture(first)!}
+                  size="(min-width: 1024px) 60vw, 100vw"
                 />
               )}
             </div>
@@ -68,13 +69,13 @@ export const PostsListBlock: React.FC<Props> = async ({ eyebrow, heading, linkLa
                   className="group flex items-center gap-4 py-4 md:gap-5 md:py-5"
                   href={`/blog/${post.slug}`}
                 >
-                  <span className="relative size-22 shrink-0 overflow-hidden rounded-[var(--radius)] bg-secondary md:size-32">
-                    {post.heroImage && typeof post.heroImage === 'object' && (
+                  <span className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[var(--radius)] bg-secondary md:w-36">
+                    {postPicture(post) && (
                       <Media
                         fill
                         imgClassName="object-cover transition duration-500 group-hover:scale-[1.05]"
-                        resource={post.heroImage}
-                        size="128px"
+                        resource={postPicture(post)!}
+                        size="(min-width: 768px) 288px, 192px"
                       />
                     )}
                   </span>
@@ -106,11 +107,11 @@ export const PostsListBlock: React.FC<Props> = async ({ eyebrow, heading, linkLa
           <li className="w-[78%] shrink-0 snap-start md:w-auto" key={post.id}>
             <Link className="group block" href={`/blog/${post.slug}`}>
               <div className="relative mb-4 aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-secondary">
-                {post.heroImage && typeof post.heroImage === 'object' && (
+                {postPicture(post) && (
                   <Media
                     fill
                     imgClassName="object-cover transition duration-500 group-hover:scale-[1.03]"
-                    resource={post.heroImage}
+                    resource={postPicture(post)!}
                     size="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 80vw"
                   />
                 )}

@@ -1,4 +1,4 @@
-// Article card like the theme's snippets/article-card: cover (3:2), "date · N хв читання", title, excerpt,
+// Article card like the theme's snippets/article-card: the list cover (coverImage, else the main picture; 3:2), "date · N хв читання", title, excerpt,
 // up to three topic tags (links of their own that add/remove the topic on /blog) and "Читати далі →".
 // The title's link covers the whole card (::after) so the tags can sit above it (no link inside a link).
 // "featured": the blog's newest post — image beside the text from 768px, a bigger title.
@@ -8,12 +8,12 @@ import React from 'react'
 
 import { Media } from '@/components/Media'
 import type { Post } from '@/payload-types'
-import { blogUrl, postDate, readingTime, toggleTag } from '@/utilities/blog'
+import { blogUrl, postDate, postPicture, readingTime, toggleTag } from '@/utilities/blog'
 import { cn } from '@/utilities/cn'
 
 export type CardPost = Pick<
   Post,
-  'id' | 'title' | 'slug' | 'heroImage' | 'excerpt' | 'publishedAt' | 'tags' | 'content'
+  'id' | 'title' | 'slug' | 'heroImage' | 'coverImage' | 'excerpt' | 'publishedAt' | 'tags' | 'content'
 >
 
 type Props = {
@@ -40,6 +40,7 @@ export function ArticleCard({
 }: Props) {
   const tags = (post.tags ?? []).filter(Boolean).slice(0, 3)
   const minutes = readingTime(post.content as never)
+  const picture = postPicture(post)
 
   return (
     <article
@@ -51,17 +52,17 @@ export function ArticleCard({
     >
       <div
         className={cn(
-          'relative aspect-[3/2] overflow-hidden rounded-[var(--radius)] bg-muted',
+          'relative aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-muted',
           featured ? 'mb-1 md:mb-0' : 'mb-1',
         )}
       >
-        {post.heroImage && typeof post.heroImage === 'object' && (
+        {picture && (
           <Media
             htmlElement={null}
             fill
             imgClassName="object-cover transition-[scale] duration-500 ease-out group-hover:scale-[1.04]"
             priority={priority}
-            resource={post.heroImage}
+            resource={picture}
             size={sizes}
           />
         )}
