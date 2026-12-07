@@ -248,7 +248,7 @@ Do NOT start these before the user names a real client. Then go through them in 
 
 - [x] (2026-12-05: Google, Meta, Rozetka, Prom, Hotline at /feeds/*.xml; categories mapping still to do) **Marketplace feeds**: Rozetka (XML), Prom (YML/XML), Google Merchant (RSS), Facebook/Instagram catalog,
   Hotline/Price.ua. One `/feeds/<name>.xml` route per format from products + categories mapping in the admin.
-- [x] (2026-12-05: Suppliers, nightly sync by SKU; new products as drafts still to do) **Imports from suppliers**: XML/CSV/YML feed by schedule → prices and stock (and new products as drafts).
+- [x] (2026-12-05: Suppliers, nightly sync by SKU; 2026-12-07: new products as drafts — name, SKU, price by the rule, stock, description, up to 5 photos, category / brand by name, 50 a run, lib/suppliers/create.server) **Imports from suppliers**: XML/CSV/YML feed by schedule → prices and stock (and new products as drafts).
 - [ ] **Dropshipping**: (a) the shop sells a supplier's goods — orders marked for the supplier, the waybill with
   the supplier as sender; (b) the shop is the supplier — partner accounts, drop prices, a feed for droppers,
   their orders and payouts.

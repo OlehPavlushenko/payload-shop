@@ -1,4 +1,5 @@
-// Reading a supplier's price list into plain rows { sku, name, price, oldPrice, stock, available }: YML
+// Reading a supplier's price list into plain rows { sku, name, price, oldPrice, stock, available, and for new
+// products: description, pictures, vendor, category }: YML
 // (yml_catalog offers — what Prom / Rozetka exports and most UA suppliers send; fast-xml-parser), CSV (any of ; , tab
 // delimiters, a header row; csv-parse) and XLSX (the first sheet, a header row; read-excel-file). Column names are
 // found by common Ukrainian / Russian / English headers («Артикул», «Ціна», «Залишок»…) unless the supplier record
@@ -16,10 +17,15 @@ export type SupplierRow = {
   /** Units in stock, or null when the list gives only availability */
   stock: number | null
   available: boolean | null
+  /** For creating new products: the text (may be HTML), photo URLs, brand and the supplier's category name */
+  description?: string | null
+  pictures?: string[]
+  vendor?: string | null
+  category?: string | null
 }
 
 export type Format = 'auto' | 'yml' | 'csv' | 'xlsx'
-export type Columns = { sku?: string | null; name?: string | null; price?: string | null; stock?: string | null }
+export type Columns = { sku?: string | null; name?: string | null; price?: string | null; stock?: string | null; description?: string | null; image?: string | null; vendor?: string | null; category?: string | null }
 
 /** «1 329,00 грн», "1329.5", 1329 → a number of hryvnias, or null. */
 export function money(v: unknown): number | null {
@@ -76,6 +82,13 @@ function fromYml(buf: Buffer): SupplierRow[] {
   const shop = ((doc.yml_catalog as Record<string, unknown> | undefined)?.shop ?? (doc.shop as unknown)) as Record<string, unknown> | undefined
   const offers = ((shop?.offers as Record<string, unknown> | undefined)?.offer ?? []) as Record<string, unknown>[]
   if (!shop) throw new Error('Це не YML: немає <yml_catalog><shop>…</shop>.')
+  const cats = ((shop.categories as Record<string, unknown> | undefined)?.category ?? []) as unknown
+  const catName = new Map<string, string>()
+  for (const c of (Array.isArray(cats) ? cats : [cats]) as Record<string, unknown>[]) {
+    const id = c && typeof c === 'object' ? String(c['@id'] ?? '') : ''
+    const name = text(c)
+    if (id && name) catName.set(id, name)
+  }
   return offers.map((o) => {
     const qty = o.quantity_in_stock ?? o.stock_quantity ?? o.quantity ?? o.count
     const st = stockOf(text(qty))
@@ -88,6 +101,10 @@ function fromYml(buf: Buffer): SupplierRow[] {
       oldPrice: money(text(o.oldprice) ?? text(o.price_old) ?? text(o.old_price)),
       stock: st.stock,
       available: st.stock != null ? st.stock > 0 && available !== false : available,
+      description: text(o.description_ua) ?? text(o.description) ?? null,
+      pictures: ((o.picture ?? []) as unknown[]).map((p) => text(p)).filter((u): u is string => !!u && /^https?:\/\//i.test(u)),
+      vendor: text(o.vendor) ?? null,
+      category: catName.get(String(text(o.categoryId) ?? '')) ?? null,
     }
   })
 }
@@ -97,6 +114,10 @@ const ALIASES: Record<keyof Columns, RegExp> = {
   name: /^(назва|найменування|наименование|название|товар|name|title|product)$/i,
   price: /^(ціна|цена|роздрібна ціна|розничная цена|ціна роздрібна|цена розничная|ціна, грн|цена, грн|price|retail price|ціна \(грн\)|цена \(грн\))$/i,
   stock: /^(залишок|остаток|кількість|количество|к-сть|наявність|наличие|склад|stock|qty|quantity|available)$/i,
+  description: /^(опис|описание|опис товару|описание товара|description)$/i,
+  vendor: /^(бренд|виробник|производитель|торгова марка|торговая марка|brand|vendor|manufacturer)$/i,
+  category: /^(категорія|категория|розділ|раздел|група|группа|category)$/i,
+  image: /^(фото|зображення|зображення товару|изображение|изображения|картинка|посилання на фото|ссылка на фото|image|images|picture|photo|image url)$/i,
 }
 
 function fromTable(rows: unknown[][], columns: Columns): SupplierRow[] {
@@ -109,7 +130,7 @@ function fromTable(rows: unknown[][], columns: Columns): SupplierRow[] {
     if (named) return head.findIndex((h) => h.toLowerCase() === named.toLowerCase())
     return head.findIndex((h) => ALIASES[k].test(h))
   }
-  const at = { sku: find('sku'), name: find('name'), price: find('price'), stock: find('stock') }
+  const at = { sku: find('sku'), name: find('name'), price: find('price'), stock: find('stock'), description: find('description'), image: find('image'), vendor: find('vendor'), category: find('category') }
   if (at.sku < 0 && at.name < 0) throw new Error(`Не знайдено стовпця з артикулом чи назвою. Заголовки файлу: ${head.filter(Boolean).join(', ')}.`)
   if (at.price < 0 && at.stock < 0) throw new Error(`Не знайдено стовпців ціни чи залишку. Заголовки файлу: ${head.filter(Boolean).join(', ')}.`)
   return rows
@@ -123,6 +144,11 @@ function fromTable(rows: unknown[][], columns: Columns): SupplierRow[] {
         price: at.price >= 0 ? money(r[at.price]) : null,
         oldPrice: null,
         ...st,
+        description: at.description >= 0 ? text(r[at.description]) : null,
+        vendor: at.vendor >= 0 ? text(r[at.vendor]) : null,
+        category: at.category >= 0 ? text(r[at.category]) : null,
+        // Several photo links in one cell: separated by commas, semicolons or spaces
+        pictures: at.image >= 0 ? (text(r[at.image]) ?? '').split(/[\s,;]+/).filter((u) => /^https?:\/\//i.test(u)) : [],
       }
     })
 }

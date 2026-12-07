@@ -2804,6 +2804,8 @@ export interface Supplier {
     name?: string | null;
     price?: string | null;
     stock?: string | null;
+    description?: string | null;
+    image?: string | null;
   };
   matchByName?: boolean | null;
   updatePrice?: boolean | null;
@@ -2820,6 +2822,10 @@ export interface Supplier {
    */
   stockWhenAvailable?: number | null;
   missing?: ('keep' | 'zero') | null;
+  /**
+   * Позиції, яких немає в магазині (за артикулом і назвою), стануть чернетками: назва, артикул, ціна за правилом вище, залишок, опис, до 5 фото, категорія чи бренд, якщо така назва вже є. На сайті вони не зʼявляться, доки ви їх не перевірите й не опублікуєте. До 50 за раз.
+   */
+  createNew?: boolean | null;
   /**
    * Підозрілі зміни ціни при цьому чекають вашого підтвердження, а підсумок приходить менеджерам у Telegram.
    */
@@ -4623,6 +4629,8 @@ export interface SuppliersSelect<T extends boolean = true> {
         name?: T;
         price?: T;
         stock?: T;
+        description?: T;
+        image?: T;
       };
   matchByName?: T;
   updatePrice?: T;
@@ -4633,6 +4641,7 @@ export interface SuppliersSelect<T extends boolean = true> {
   updateStock?: T;
   stockWhenAvailable?: T;
   missing?: T;
+  createNew?: T;
   autoUpdate?: T;
   lastRun?: T;
   linked?: T;

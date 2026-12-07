@@ -51,6 +51,7 @@ import * as migration_20261207_105749_search_engines from './20261207_105749_sea
 import * as migration_20261207_124743_smart_search from './20261207_124743_smart_search';
 import * as migration_20261207_145348_for_you_block from './20261207_145348_for_you_block';
 import * as migration_20261207_153554_post_cover from './20261207_153554_post_cover';
+import * as migration_20261207_173240_supplier_new_products from './20261207_173240_supplier_new_products';
 
 export const migrations = [
   {
@@ -316,6 +317,11 @@ export const migrations = [
   {
     up: migration_20261207_153554_post_cover.up,
     down: migration_20261207_153554_post_cover.down,
-    name: '20261207_153554_post_cover'
+    name: '20261207_153554_post_cover',
+  },
+  {
+    up: migration_20261207_173240_supplier_new_products.up,
+    down: migration_20261207_173240_supplier_new_products.down,
+    name: '20261207_173240_supplier_new_products'
   },
 ];

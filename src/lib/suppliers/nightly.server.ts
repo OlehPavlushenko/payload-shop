@@ -17,11 +17,12 @@ export async function syncAllSuppliers(payload: Payload) {
     const { summary } = await runSupplier(payload, s, { mode: 'auto' })
     changed += summary.applied
     payload.logger.info(`[suppliers] ${s.name}: ${JSON.stringify(summary)}`)
-    if (summary.applied || summary.held || summary.error) {
+    if (summary.applied || summary.held || summary.created || summary.error) {
       await notify(payload, null, {
         title: summary.error && !summary.applied ? `Постачальник «${s.name}»: прайс не оновився` : `Постачальник «${s.name}»: ціни й залишки оновлено`,
         lines: [
           ['Змінено товарів', summary.applied || null],
+          ['Нові товари (чернетки — перевірте й опублікуйте)', summary.created || null],
           ['Чекають підтвердження (велика зміна ціни)', summary.held || null],
           ['Не знайдено в магазині', summary.notFound || null],
           ['Помилка', summary.error],

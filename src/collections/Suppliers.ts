@@ -2,7 +2,7 @@
 // (format, column names for CSV / Excel), how to turn its prices into ours (as is, or a markup, rounded) and stock
 // rules; «Оновлювати щодня» lets the nightly job «supplierSync» apply it at 05:00. The panel (components/admin/
 // SupplierSync) previews the changes and applies them through the endpoints below; lastRun keeps the last summary,
-// linked the goods matched last time. Products and content managers (job «content») and the owner. Uses
+// linked the goods matched last time. «Нові товари»: rows that match nothing can become draft products. Products and content managers (job «content») and the owner. Uses
 // lib/suppliers/sync.server.
 import { routeId } from '@/lib/api.server'
 import type { CollectionConfig, Endpoint, PayloadRequest } from 'payload'
@@ -42,7 +42,9 @@ const preview: Endpoint = {
     const { plan, summary } = await runSupplier(req.payload, i.s, { mode: 'preview', file: i.file })
     if (!plan) return fail(summary.error || 'Не вдалося прочитати прайс')
     // The table shows the first 500 changes; the counts are for all of them
-    return Response.json({ ok: true, ...plan, changes: plan.changes.slice(0, 500), total: plan.changes.length, notFound: plan.notFound.slice(0, 100), notFoundTotal: plan.notFound.length })
+    // New products without the raw row (description, photo links): the preview needs only what it shows
+    const newProducts = plan.newProducts.map(({ row: _row, ...p }) => p)
+    return Response.json({ ok: true, ...plan, newProducts, changes: plan.changes.slice(0, 500), total: plan.changes.length, notFound: plan.notFound.slice(0, 100), notFoundTotal: plan.notFound.length })
   },
 }
 
@@ -53,7 +55,7 @@ const apply: Endpoint = {
     const i = await input(req)
     if ('error' in i) return i.error!
     const { summary } = await runSupplier(req.payload, i.s, { mode: 'manual', file: i.file, includeSuspicious: i.includeSuspicious })
-    if (summary.applied) {
+    if (summary.applied || summary.created) {
       try {
         const { revalidatePath } = await import('next/cache')
         revalidatePath('/', 'layout')
@@ -124,6 +126,8 @@ export const Suppliers: CollectionConfig = {
                 { name: 'name', type: 'text', label: 'Назва', admin: { width: '25%' } },
                 { name: 'price', type: 'text', label: 'Ціна', admin: { width: '25%' } },
                 { name: 'stock', type: 'text', label: 'Залишок', admin: { width: '25%' } },
+                { name: 'description', type: 'text', label: 'Опис (для нових товарів)', admin: { width: '50%' } },
+                { name: 'image', type: 'text', label: 'Фото (для нових товарів)', admin: { width: '50%' } },
               ],
             },
           ],
@@ -213,6 +217,21 @@ export const Suppliers: CollectionConfig = {
               admin: { width: '50%' },
             },
           ],
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: 'Нові товари',
+      fields: [
+        {
+          name: 'createNew',
+          type: 'checkbox',
+          label: 'Створювати нові товари з прайсу чернетками',
+          admin: {
+            description:
+              'Позиції, яких немає в магазині (за артикулом і назвою), стануть чернетками: назва, артикул, ціна за правилом вище, залишок, опис, до 5 фото, категорія чи бренд, якщо така назва вже є. На сайті вони не зʼявляться, доки ви їх не перевірите й не опублікуєте. До 50 за раз.',
+          },
         },
       ],
     },

@@ -3,6 +3,7 @@
 // the new price (as is, or a markup on the supplier's price, rounded the chosen way) and stock, and either return the
 // plan (preview in the admin) or write it. Safety: a price that jumps more than the allowed % is held back as
 // «підозріла» until confirmed; goods matched last time but missing from the list now can be set to 0 (by the record).
+// With «Створювати нові товари» on, rows that match nothing become draft products (./create.server).
 // Each run's summary goes to suppliers.lastRun. Used by collections/Suppliers endpoints and the nightly job
 // «supplierSync» (payload.config). Prices are kept in kopecks. Uses the Local API; server only.
 import { lookup } from 'node:dns/promises'
@@ -11,6 +12,7 @@ import type { Payload } from 'payload'
 
 import { oneAtATime } from '@/lib/stock.server'
 
+import { categoryIndex, createDraft, MAX_NEW, type NewProduct } from './create.server'
 import { parseSupplierFile, type Columns, type Format, type SupplierRow } from './parse.server'
 
 export type SupplierDoc = {
@@ -28,6 +30,7 @@ export type SupplierDoc = {
   updateStock?: boolean | null
   stockWhenAvailable?: number | null
   missing?: 'keep' | 'zero' | null
+  createNew?: boolean | null
   linked?: unknown
 }
 
@@ -57,6 +60,9 @@ export type Plan = {
   notFound: { sku: string | null; name: string | null; price: number | null }[]
   /** Rows without a usable price (when prices are updated) */
   noPrice: number
+  /** Draft products to create (with «Створювати нові товари»), at most MAX_NEW; newMore = how many wait for the next run */
+  newProducts: NewProduct[]
+  newMore: number
 }
 
 export type RunSummary = {
@@ -69,6 +75,7 @@ export type RunSummary = {
   applied: number
   held: number
   notFound: number
+  created?: number
   error?: string
 }
 
@@ -77,7 +84,7 @@ const norm = (s?: string | null) => String(s ?? '').toLowerCase().replace(/[\s 
 const normSku = (s?: string | null) => String(s ?? '').toLowerCase().replace(/[\s ]/g, '')
 
 /** Private / loopback addresses are refused on a live server (the URL is typed by staff; no reaching the VPS itself). */
-async function assertPublicUrl(raw: string) {
+export async function assertPublicUrl(raw: string) {
   let url: URL
   try {
     url = new URL(raw)
@@ -176,6 +183,9 @@ export async function buildPlan(payload: Payload, s: SupplierDoc, rows: Supplier
   const whenAvailable = s.stockWhenAvailable ?? 10
   const changes: Change[] = []
   const notFound: Plan['notFound'] = []
+  const fresh: NewProduct[] = []
+  const freshKeys = new Set<string>()
+  const cats = s.createNew ? await categoryIndex(payload) : null
   const seen = new Set<string>()
   let unchanged = 0
   let noPrice = 0
@@ -183,6 +193,17 @@ export async function buildPlan(payload: Payload, s: SupplierDoc, rows: Supplier
     const t = (r.sku && bySku.get(normSku(r.sku))) || (s.matchByName && r.name ? byName.get(norm(r.name)) : undefined)
     if (!t) {
       if (r.sku || r.name) notFound.push({ sku: r.sku, name: r.name, price: r.price })
+      // A new product: needs a name and a price, and no product (or earlier row) with the same name or SKU
+      const name = r.name?.trim()
+      const k1 = r.sku ? `s:${normSku(r.sku)}` : ''
+      const k2 = `n:${norm(name)}`
+      if (cats && name && r.price != null && r.price > 0 && !byName.has(norm(name)) && !(k1 && freshKeys.has(k1)) && !freshKeys.has(k2)) {
+        if (k1) freshKeys.add(k1)
+        freshKeys.add(k2)
+        const stock = r.stock ?? (r.available === false ? 0 : r.available === true ? whenAvailable : 0)
+        const categories = [r.category, r.vendor].map((n) => cats.get(norm(n))?.title).filter((x): x is string => !!x)
+        fresh.push({ sku: r.sku, name, price: retailPrice(s, r.price), stock, photos: Math.min(5, r.pictures?.length ?? 0), categories, row: r })
+      }
       continue
     }
     if (seen.has(t.key)) continue // the first row for a product wins
@@ -229,7 +250,7 @@ export async function buildPlan(payload: Payload, s: SupplierDoc, rows: Supplier
       changes.push({ key, kind: t.kind, id: t.id, productId: t.productId, title: t.title, sku: t.sku, oldPrice: t.price, newPrice: null, oldStock: t.stock, newStock: 0, suspicious: false, missing: true })
     }
   }
-  return { format, rows: rows.length, matched: seen.size, unchanged, changes, notFound, noPrice, seen: [...seen] }
+  return { format, rows: rows.length, matched: seen.size, unchanged, changes, notFound, noPrice, newProducts: fresh.slice(0, MAX_NEW), newMore: Math.max(0, fresh.length - MAX_NEW), seen: [...seen] }
 }
 
 /** Writes the changes (suspicious ones only when confirmed). Returns how many were written and held back. */
@@ -268,6 +289,26 @@ export async function applyPlan(payload: Payload, plan: Plan, includeSuspicious:
   return { applied, held, failed }
 }
 
+/** Creates the plan's new products as drafts. Returns how many were made and the keys to remember them by. */
+export async function createNewProducts(payload: Payload, plan: Plan): Promise<{ created: number; failed: number; keys: string[] }> {
+  if (!plan.newProducts.length) return { created: 0, failed: 0, keys: [] }
+  const cats = await categoryIndex(payload)
+  let created = 0
+  let failed = 0
+  const keys: string[] = []
+  for (const p of plan.newProducts) {
+    try {
+      const id = await createDraft(payload, p, cats, assertPublicUrl)
+      keys.push(`p:${id}`)
+      created++
+    } catch (e) {
+      failed++
+      payload.logger.error(`supplier sync: new product «${p.name}»: ${(e as Error).message}`)
+    }
+  }
+  return { created, failed, keys }
+}
+
 /** Reads the list (file given, or the record's URL), plans and — unless only previewing — applies; records lastRun. */
 export async function runSupplier(
   payload: Payload,
@@ -287,9 +328,12 @@ export async function runSupplier(
       const r = await applyPlan(payload, plan, !!opts.includeSuspicious)
       summary.applied = r.applied
       summary.held = r.held
-      if (r.failed) summary.error = `Не вдалося записати ${r.failed} змін (подробиці в журналі сервера).`
+      const n = await createNewProducts(payload, plan)
+      summary.created = n.created
+      const failed = r.failed + n.failed
+      if (failed) summary.error = `Не вдалося записати ${failed} змін (подробиці в журналі сервера).`
       // Remember what this supplier covers, for «немає в прайсі → 0» next time
-      await payload.update({ collection: 'suppliers', id: s.id, data: { linked: seen, lastRun: summary } as never, overrideAccess: true, context: { supplierSync: true } })
+      await payload.update({ collection: 'suppliers', id: s.id, data: { linked: [...seen, ...n.keys], lastRun: summary } as never, overrideAccess: true, context: { supplierSync: true } })
     }
     return { plan, summary }
   } catch (e) {

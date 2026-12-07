@@ -1,7 +1,8 @@
 // The supplier panel (./index.tsx) on Payload's admin tokens: head with buttons, counts, the changes table, rows we
 // didn't find (folded) and the apply bar. Buttons and notes come from ../ui/controls.scss.
 .sup-panel {
-  display: grid; gap: 14px; margin: 8px 0 24px; padding: 18px 20px; border-radius: 12px;
+  // minmax(0, 1fr): a wide table scrolls inside its box instead of pushing the page wider than a phone
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 8px 0 24px; padding: 18px 20px; border-radius: 12px;
   border: 1px solid var(--theme-elevation-150); background: var(--theme-elevation-0);
   &__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; align-items: center;
     h3 { margin: 0 0 4px; font-size: 17px; }
@@ -46,3 +47,6 @@
   ul { margin: 0; padding-left: 18px; font-size: 13px; max-height: 240px; overflow-y: auto; li { margin: 2px 0; } }
 }
 .sup-apply { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding-top: 4px; }
+
+// «Нові товари — стануть чернетками» above its table
+.sup-new__title { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
