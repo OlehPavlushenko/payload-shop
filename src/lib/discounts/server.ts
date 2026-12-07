@@ -160,6 +160,12 @@ async function toEngine(payload: Payload, d: Discount, cats: Awaited<ReturnType<
   }
 }
 
+/** «o***@gmail.com»: enough for the buyer to recognise their own address, not the whole of it. */
+function maskEmail(email: string): string {
+  const [name, domain] = email.trim().split('@')
+  return domain ? `${name.slice(0, 1)}***@${domain}` : '***'
+}
+
 /** Orders of this buyer that count (not cancelled, not refunded). */
 function buyerWhere(c: Customer): Where[] {
   return [
@@ -175,7 +181,7 @@ async function eligible(payload: Payload, d: Discount, c: Customer, strict: bool
   const who = buyerWhere(c)
   if (d.onlyEmail) {
     const mail = (c.email ?? '').trim().toLowerCase()
-    if ((strict || mail) && mail !== d.onlyEmail.trim().toLowerCase()) return `Промокод ${code} виданий для іншої пошти.`
+    if ((strict || mail) && mail !== d.onlyEmail.trim().toLowerCase()) return `Промокод ${code} виданий для пошти ${maskEmail(d.onlyEmail)} — вкажіть її в контактах.`
   }
   if (d.eligibility === 'loggedIn' && !c.userId) return `Код ${code} діє для зареєстрованих покупців — увійдіть у кабінет.`
   if (d.eligibility === 'firstOrder' && who.length) {

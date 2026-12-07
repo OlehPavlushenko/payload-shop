@@ -3,13 +3,15 @@
 // top half peeking above the form. «Крутити» → POST /next/spin decides the prize on the server; the disc (Web
 // Animations) turns ~5 s and stops with that segment at the pointer, which ticks against the pegs on the way; a win
 // bursts confetti (./confetti). The prize: its code as a dashed chip (./PopupDialog CodeChip), «До кошика» opens the
-// cart drawer. Texts and segments from the Promo global (wheel). Styles: ./wheel.css.
+// cart drawer. Texts and segments from the Promo global (wheel). Styles: ./wheel.css. A logged-in buyer: the e-mail field holds
+// the account e-mail (read-only); the prize names the address its personal code works with.
 'use client'
 
 import { Gift, ShoppingBag, X } from 'lucide-react'
 import React, { useEffect, useId, useRef, useState } from 'react'
 
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
+import { useAuth } from '@/providers/Auth'
 import type { Promo } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 
@@ -36,6 +38,8 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
   const n = segments.length
   const step = 360 / n
   const titleId = useId()
+  const { user } = useAuth()
+  const account = user?.email ?? ''
   const [spinning, setSpinning] = useState(false)
   const [error, setError] = useState('')
   const spin = useRef<HTMLDivElement>(null)
@@ -198,7 +202,13 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
               <p className="text-sm text-[#b9d8ad]">
                 {result.already ? 'Цей email уже з нами — ось ваш приз. ' : ''}
                 Код застосовано до кошика — знижка буде при оформленні.
-                {result.code.includes('-') && ' Код особистий: діє 14 днів і лише з цим email.'}
+                {result.code.includes('-') && (
+                  <>
+                    {' '}Код особистий: діє 14 днів і лише з поштою{' '}
+                    <strong className="font-semibold break-all text-white">{result.email || 'яку ви вказали'}</strong>
+                    {' '}— вкажіть її при оформленні.
+                  </>
+                )}
               </p>
             </>
           )}
@@ -238,9 +248,14 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
             inputMode="email"
             name="email"
             placeholder="Ваш email"
+            readOnly={!!account}
             required
             type="email"
+            {...(account ? { value: account } : {})}
           />
+          {account && (
+            <p className="-mt-1 text-xs text-white/60">Код привʼяжемо до пошти вашого кабінету.</p>
+          )}
           <button
             aria-busy={spinning}
             className="h-[52px] rounded-[var(--radius)] bg-gradient-to-r from-[#e07a3a] to-[#bc4749] px-6 font-bold tracking-[0.05em] text-white uppercase shadow-[0_12px_28px_-8px_rgb(188_71_73/0.6)] transition-[filter] hover:brightness-110 disabled:opacity-80"

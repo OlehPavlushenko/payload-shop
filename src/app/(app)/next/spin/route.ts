@@ -1,4 +1,5 @@
-// POST /next/spin { email }: the spin-to-win draw, decided on the server (the page only animates to it).
+// POST /next/spin { email }: the spin-to-win draw, decided on the server (the page only animates to it). A logged-in
+// buyer always spins with the account e-mail (the personal code is checked against it at checkout); the answer names it.
 // - One spin per address: the result is kept on the subscriber (Subscribers.wheel: when, prize, personal code); a
 //   second spin with the same e-mail returns it (`already: true`) — no new discount.
 // - A prize is a personal code made from the segment's code (Promo global wheel.segments): e.g. WHEEL10-K7Q2M
@@ -27,14 +28,17 @@ export async function POST(req: NextRequest): Promise<Response> {
   const off = featureGate('popups')
   if (off) return off
   const body = (await req.json().catch(() => ({}))) as { email?: unknown }
-  const email = String(body.email ?? '')
+  const payload = await getPayload({ config: configPromise })
+  // A logged-in buyer spins with the account's e-mail (the checkout checks the code against it), whatever was typed
+  const { user } = await payload.auth({ headers: req.headers }).catch(() => ({ user: null }))
+  const account = user?.collection === 'users' && user.email ? user.email : ''
+  const email = String(account || body.email || '')
     .trim()
     .toLowerCase()
   if (!EMAIL.test(email) || email.length > 200) {
     return Response.json({ error: 'Вкажіть правильний email' }, { status: 400 })
   }
 
-  const payload = await getPayload({ config: configPromise })
   const promo = await payload.findGlobal({ slug: 'promo', depth: 0 })
   const segments = promo.wheel?.segments ?? []
   if (!promo.wheel?.enabled || segments.length < 2) {
@@ -47,7 +51,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (sub?.wheel?.spunAt) {
     const index = sub.wheel.segment ?? 0
     const seg = segments[index]
-    return Response.json({ index, code: sub.wheel.code ?? '', label: sub.wheel.prize ?? seg?.label ?? '', empty: !sub.wheel.code, already: true })
+    return Response.json({ index, code: sub.wheel.code ?? '', label: sub.wheel.prize ?? seg?.label ?? '', empty: !sub.wheel.code, already: true, email })
   }
 
   const ipKey = `spin:${ipOf(req)}`
@@ -117,5 +121,5 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
   rateHit(ipKey, 86400_000)
 
-  return Response.json({ index: pick.index, code, label: pick.label, empty: !!pick.empty, already: false })
+  return Response.json({ index: pick.index, code, label: pick.label, empty: !!pick.empty, already: false, email })
 }

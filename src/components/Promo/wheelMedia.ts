@@ -1,7 +1,8 @@
 // Shared by the spin wheel's parts (./SpinWheel, ./WheelPanel, ./Launcher): the /next/spin answer type and the
 // media checks (reduced motion, the desktop layout from 1024 px). No imports.
 
-export type WheelResult = { index: number; code: string; label: string; empty: boolean; already: boolean }
+/** `email`: the address the code is tied to (a logged-in buyer's account e-mail). */
+export type WheelResult = { index: number; code: string; label: string; empty: boolean; already: boolean; email?: string }
 
 /** The visitor asked for less motion (no slides, no spin, no confetti). */
 export const still = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
