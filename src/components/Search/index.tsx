@@ -12,7 +12,7 @@
 
 import { SearchIcon, X } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { PanelBody, searchHref } from '@/components/SearchPanel/PanelBody'
 import { rememberSearch } from '@/components/SearchPanel/recent'
@@ -161,6 +161,23 @@ function DropdownSearch({
   submit,
 }: PartProps) {
   const wrap = useRef<HTMLDivElement>(null)
+  // The panel is centred on the field; where the field sits off-centre (tablets) it is nudged back inside the
+  // screen with a 1rem margin (--panel-shift), before paint so it never shows cut off
+  const [shift, setShift] = useState(0)
+  useLayoutEffect(() => {
+    if (!open) return
+    const place = () => {
+      const r = wrap.current?.getBoundingClientRect()
+      if (!r) return
+      const vw = document.documentElement.clientWidth
+      const w = Math.min(880, vw - 32)
+      const left = r.left + r.width / 2 - w / 2
+      setShift(Math.round(Math.min(Math.max(left, 16), vw - 16 - w) - left))
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -218,7 +235,8 @@ function DropdownSearch({
         aria-label="Пошук"
         aria-live="polite"
         hidden={!open}
-        className="absolute top-full left-[calc(50%-min(440px,50vw-1rem))] z-40 mt-2 max-h-[calc(100dvh-140px)] w-[min(880px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-[calc(var(--radius)*1.4)] border bg-card p-6 shadow-[0_24px_60px_-12px_rgb(20_40_20/0.25)] animate-in fade-in slide-in-from-top-2 duration-150 motion-reduce:animate-none"
+        style={{ '--panel-shift': `${shift}px` } as React.CSSProperties}
+        className="absolute top-full left-[calc(50%-min(440px,50vw-1rem)+var(--panel-shift,0px))] z-40 mt-2 max-h-[calc(100dvh-140px)] w-[min(880px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-[calc(var(--radius)*1.4)] border bg-card p-6 shadow-[0_24px_60px_-12px_rgb(20_40_20/0.25)] animate-in fade-in slide-in-from-top-2 duration-150 motion-reduce:animate-none"
       >
         {open && body}
       </div>

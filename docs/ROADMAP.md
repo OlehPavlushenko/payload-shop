@@ -82,7 +82,12 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      links), the page's product, delivery & payment, contacts; hands orders / returns / complaints to a manager; stops
      once a human writes, ≤ 8 answers per thread; 🤖 copy to the managers' Telegram; «пише…» and product links in the
      window; popups wait while the chat is open. Footer chat «AI-помічник» (on in the demo). ≈ $0.0005 per answer on Haiku.
-   - [ ] Later: AI in the site search, «Для вас» personal row from history.
+   - [x] Smart site search (2026-12-07): lib/ai/search.server — a sentence-like query or an empty plain match on /search
+     goes to Claude with the catalogue (lib/ai/catalogue.server: price, stock, sections, actives, shared with the chat);
+     its pick replaces the results in its order with «✨ … · підібрав ШІ», or explains why nothing fits. Cached 6 h per
+     query, 15 new questions/hour per IP; the header panel offers «✨ Підібрати за змістом запиту». ai-settings
+     «Розумний пошук на сайті» (on in the demo). ≈ $0.001 per new query on Haiku.
+   - [ ] Later: «Для вас» personal row from history.
 4a. [x] Start Box landing («як стати учасником CHOICE», 2026-12-04): /catalog/start-box built from the category's
     own blocks (docs/start-box.md «Що зроблено»), partner discount −30% (the user's fact). Next when the user gives
     them: the real CHOICE referral link (block «Запросіть друга» → «Посилання») and the real sets' contents and prices.

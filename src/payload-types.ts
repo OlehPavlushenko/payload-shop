@@ -6327,6 +6327,10 @@ export interface AiSetting {
    */
   enabled?: boolean | null;
   /**
+   * Покупець пише своїми словами («щось для суглобів до 1000 грн», «подарунок мамі для шкіри») — ШІ підбирає товари за змістом, складом і ціною. Працює, коли звичайний пошук нічого не знайшов або запит схожий на речення; однакові запити відповідаються з памʼяті 6 годин.
+   */
+  smartSearch?: boolean | null;
+  /**
    * Ціна — за мільйон токенів на вході / на виході (≈ 700 тис. слів). Один SEO-заголовок на Haiku коштує соті частки цента.
    */
   model?: ('claude-haiku-5-5' | 'claude-sonnet-5-5' | 'claude-opus-5-5') | null;
@@ -6870,6 +6874,7 @@ export interface SiteThemeSelect<T extends boolean = true> {
  */
 export interface AiSettingsSelect<T extends boolean = true> {
   enabled?: T;
+  smartSearch?: T;
   model?: T;
   monthlyLimitUsd?: T;
   updatedAt?: T;

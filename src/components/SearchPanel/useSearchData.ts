@@ -22,6 +22,8 @@ export type SearchLive = {
   products: ProductCardData[]
   categories: { id: number; title: string; slug: string }[]
   suggestions: string[]
+  /** The /search page will ask the AI for this query («Розумний пошук», lib/ai/search.server) */
+  smart?: boolean
 }
 
 let startCache: Promise<SearchStart | null> | null = null

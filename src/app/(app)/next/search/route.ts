@@ -1,6 +1,7 @@
 // GET /next/search: data for the header search panel (components/SearchPanel).
 // - without ?q: the start state — «Часто купують» products, the categories list and quick links (Promo global → search);
-// - with ?q=<text>: live results — up to 10 products, matching categories and popular-term suggestions.
+// - with ?q=<text>: live results — up to 10 products, matching categories and popular-term suggestions, and
+//   `smart` when the /search page would ask the AI for this query (the panel then offers «Підібрати за змістом»).
 // Product gallery is trimmed to two small images so the JSON stays light. Uses the Payload Local API
 // (published products only) and the cached Header/Promo globals.
 import { categoryPath } from '@/lib/categoryPath'
@@ -16,6 +17,7 @@ import {
   trimCard,
 } from '@/components/SearchPanel/query'
 import type { Category } from '@/payload-types'
+import { smartSearchOn, wantsSmartSearch } from '@/lib/ai/search.server'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 const LIVE_LIMIT = 10
@@ -94,5 +96,6 @@ export async function GET(req: NextRequest): Promise<Response> {
     products: docs.map(trimCard),
     categories: categories.map((c) => ({ id: c.id, title: c.title, slug: c.slug, href: categoryPath(c.slug ?? '', c.kind) })),
     suggestions,
+    smart: wantsSmartSearch(q, totalDocs) && (await smartSearchOn()),
   })
 }

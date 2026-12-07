@@ -4,11 +4,13 @@
 // filters of components/filters — price, stock, sale, rating, brand, category, form, purpose, features; the
 // same URL format as the shop page plus ?category=), the result count, sort and a grid of ProductCards with
 // page links (24 per page). Nothing found / no query: a message box and
-// «Популярне зараз» (best sellers). Matching: components/SearchPanel/query. Uses the Payload Local API.
+// «Популярне зараз» (best sellers). Matching: components/SearchPanel/query; a sentence-like query or an empty
+// plain match asks lib/ai/search.server («Розумний пошук», when on) and shows its pick with a «підібрав ШІ» line. Uses the Payload Local API.
 import { categoryPath } from '@/lib/categoryPath'
 import configPromise from '@payload-config'
-import { SearchIcon } from 'lucide-react'
+import { SearchIcon, Sparkles } from 'lucide-react'
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 import { HomeCrumb } from '@/components/HomeCrumb'
 import { getPayload, type Where } from 'payload'
@@ -29,9 +31,10 @@ import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
 import { activeFilterCount, filtersWhere, readFilters, saleProductIds } from '@/lib/productFilters'
 import { getCategoryTree } from '@/lib/categoryTree'
 import type { Category } from '@/payload-types'
+import { smartSearch, smartSearchOn, wantsSmartSearch } from '@/lib/ai/search.server'
+import { ipOf } from '@/lib/http.server'
 import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
-
 
 const PER_PAGE = 24
 
@@ -47,149 +50,189 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return { title: q ? `Пошук: ${q}` : 'Пошук', robots: { index: false } }
 }
 
-export default async function SearchPage({ searchParams }: Props) {
-  const params = await searchParams
-  const q = (one(params.q) ?? '').trim().slice(0, 80)
+/** Results for a query: the plain match, or the AI pick (lib/ai/search.server) when the query reads like a sentence
+ *  or the plain match is empty; filters, sort, pages, «Популярне зараз» when nothing is found. */
+async function Results({
+  q,
+  params,
+  plainWhere,
+  plainCount,
+  ip,
+}: {
+  q: string
+  params: SearchParams
+  plainWhere: Where
+  plainCount: number
+  ip: string
+}) {
   const payload = await getPayload({ config: configPromise })
-
+  const pick = wantsSmartSearch(q, plainCount) ? await smartSearch(payload, q, ip) : null
   let body: React.ReactNode
   let popular = false
+  // The AI pick replaces the plain match (its products, in its order) when there is one
+  const smart = pick && pick.slugs.length ? pick : null
+  const baseWhere: Where = smart
+    ? { and: [{ _status: { equals: 'published' } }, { slug: { in: smart.slugs } }] }
+    : plainWhere
+  // Everything the query matches (≤ a few hundred): counts for the filters.
+  const { docs: all } = await payload.find({
+    collection: 'products',
+    depth: 1,
+    pagination: false,
+    overrideAccess: false,
+    where: baseWhere,
+    select: {
+      categories: true,
+      priceInUAH: true,
+      compareAtPriceInUAH: true,
+      ratingAvg: true,
+      enableVariants: true,
+      inventory: true,
+      form: true,
+      purpose: true,
+      features: true,
+    },
+  })
 
-  if (!q) {
+  const selection = readFilters(params)
+  const chosen = many(params.category)
+  const explicitSort = sorting.some((s) => s.slug === one(params.sort))
+  const sort = explicitSort ? one(params.sort)! : 'title'
+  const page = Math.max(1, Number(one(params.page)) || 1)
+
+  // Category counts over the matches; brand categories become the «Бренд» group, the rest «Категорія».
+  const counts = new Map<string, { slug: string; title: string; count: number; id: number }>()
+  for (const p of all) {
+    for (const c of p.categories ?? []) {
+      if (!c || typeof c !== 'object') continue
+      const cat = c as Category
+      const entry = counts.get(cat.slug) ?? {
+        slug: cat.slug,
+        title: cat.title,
+        count: 0,
+        id: cat.id,
+      }
+      entry.count++
+      counts.set(cat.slug, entry)
+    }
+  }
+  const tree = await getCategoryTree()
+  const isBrand = (slug: string) => tree.bySlug.get(slug)?.kind === 'brand'
+  // Brand and category choices as product ids (two conditions on «categories» would share one SQL join)
+  const slugsOf = (p: (typeof all)[number]) =>
+    (p.categories ?? []).map((c) => (c && typeof c === 'object' ? (c as Category).slug : ''))
+  const brandProductIds = all
+    .filter((p) => slugsOf(p).some((x) => selection.brand.includes(x)))
+    .map((p) => p.id)
+  const variants = await variantFacets(
+    payload,
+    all.filter((p) => p.enableVariants).map((p) => p.id),
+  )
+  const categoryProductIds = all
+    .filter((p) => slugsOf(p).some((x) => chosen.includes(x)))
+    .map((p) => p.id)
+
+  // «Зі знижкою»: an old price or an automatic promo on the card (the same rule as the card's badge)
+  const onSale = saleProductIds(all, await getPromoBadges())
+  const where: Where = {
+    and: [
+      baseWhere,
+      ...filtersWhere(
+        selection,
+        brandProductIds,
+        productsWithOptions(variants.byProduct, selection.opt),
+        [...onSale],
+      ),
+      ...(chosen.length
+        ? [{ id: { in: categoryProductIds.length ? categoryProductIds : [-1] } }]
+        : []),
+    ],
+  }
+  const products = await payload.find({
+    collection: 'products',
+    depth: 1,
+    limit: PER_PAGE,
+    page,
+    sort,
+    overrideAccess: false,
+    where,
+    select: cardSelect,
+  })
+  // Without a chosen sort the AI pick keeps its own order (best first; ≤ 12, so one page)
+  if (smart && !explicitSort) {
+    // …and what's out of stock goes last (the card shows it greyed)
+    const rank = (p: (typeof products.docs)[number]) =>
+      smart.slugs.indexOf(p.slug ?? '') + (!p.enableVariants && (p.inventory ?? 0) <= 0 ? 100 : 0)
+    products.docs.sort((a, b) => rank(a) - rank(b))
+  }
+
+  const filtered = activeFilterCount(selection) > 0 || chosen.length > 0
+  // The filters' compact product list: counts and the price range are computed in the browser
+  const facetProducts: FacetProduct[] = all.map((p) => {
+    const cats = (p.categories ?? []).filter((c): c is Category => !!c && typeof c === 'object')
+    return {
+      opts: variants.byProduct.get(p.id) ?? [],
+      form: p.form ?? null,
+      purpose: (p.purpose ?? []) as string[],
+      features: (p.features ?? []) as string[],
+      brands: cats.filter((c) => isBrand(c.slug)).map((c) => c.slug),
+      cats: cats.filter((c) => !isBrand(c.slug)).map((c) => c.slug),
+      price: p.priceInUAH != null ? Math.round(p.priceInUAH / 100) : null,
+      available: !!p.enableVariants || (p.inventory ?? 0) > 0,
+      sale: onSale.has(p.id),
+      rating: p.ratingAvg ?? 0,
+    }
+  })
+  const logos = await brandLogos(payload)
+  const filterData: FiltersData = {
+    products: facetProducts,
+    brands: [...counts.values()]
+      .filter((c) => isBrand(c.slug))
+      .sort((a, b) => b.count - a.count)
+      .map((c) => ({ value: c.slug, label: c.title, image: logos.get(c.slug) })),
+    categories: [...counts.values()]
+      .filter((c) => !isBrand(c.slug))
+      .sort((a, b) => b.count - a.count)
+      .map((c) => ({ value: c.slug, label: c.title })),
+    noun: ['результат', 'результати', 'результатів'],
+    config: resolveFilterConfig(
+      await getCachedGlobal('catalog-filters', 0)(),
+      variantTypesOf(variants.options),
+    ),
+    variantOptions: variants.options,
+  }
+  const pageHref = (n: number) => {
+    const next = new URLSearchParams()
+    for (const [k, v] of Object.entries(params))
+      for (const x of many(v)) if (k !== 'page') next.append(k, x)
+    if (n > 1) next.set('page', String(n))
+    return `/search?${next.toString()}`
+  }
+
+  if (!all.length) {
     popular = true
     body = (
       <div className="flex flex-col items-center rounded-[var(--radius)] bg-muted px-6 py-12 text-center">
         <SearchIcon aria-hidden className="size-7 text-heading" strokeWidth={1.6} />
-        <p className="mt-4 text-lg font-bold text-heading">Що ви шукаєте?</p>
-        <p className="mt-2 text-muted-foreground">
-          Введіть назву продукту, категорію чи бренд або почніть з популярної категорії.
+        <p className="mt-4 max-w-md text-lg font-bold text-balance text-heading">
+          Нічого не знайшли за запитом «{q.replace(/(\d) (?=грн|₴)/g, '$1\u00a0')}».
+          {!pick?.note && ' Перевірте написання або спробуйте інше слово.'}
         </p>
+        {pick?.note && (
+          <p className="mt-3 flex max-w-md items-start gap-2.5 rounded-[var(--radius)] border border-primary/25 bg-primary/5 px-4 py-3 text-left text-[15px] text-heading">
+            <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.8} />
+            {pick.note}
+          </p>
+        )}
+        <Button asChild className="mt-6">
+          <Link href="/shop">Усі товари</Link>
+        </Button>
       </div>
     )
   } else {
-    const matchedCategories = await matchingCategories(payload, q, 10)
-    const baseWhere = productWhere(
-      q,
-      matchedCategories.map((c) => c.id),
-    )
-    // Everything the query matches (≤ a few hundred): counts for the filters.
-    const { docs: all } = await payload.find({
-      collection: 'products',
-      depth: 1,
-      pagination: false,
-      overrideAccess: false,
-      where: baseWhere,
-      select: {
-        categories: true,
-        priceInUAH: true,
-        compareAtPriceInUAH: true,
-        ratingAvg: true,
-        enableVariants: true,
-        inventory: true,
-        form: true,
-        purpose: true,
-        features: true,
-      },
-    })
-
-    const selection = readFilters(params)
-    const chosen = many(params.category)
-    const sort = sorting.some((s) => s.slug === one(params.sort)) ? one(params.sort)! : 'title'
-    const page = Math.max(1, Number(one(params.page)) || 1)
-
-    // Category counts over the matches; brand categories become the «Бренд» group, the rest «Категорія».
-    const counts = new Map<string, { slug: string; title: string; count: number; id: number }>()
-    for (const p of all) {
-      for (const c of p.categories ?? []) {
-        if (!c || typeof c !== 'object') continue
-        const cat = c as Category
-        const entry = counts.get(cat.slug) ?? {
-          slug: cat.slug,
-          title: cat.title,
-          count: 0,
-          id: cat.id,
-        }
-        entry.count++
-        counts.set(cat.slug, entry)
-      }
-    }
-    const tree = await getCategoryTree()
-    const isBrand = (slug: string) => tree.bySlug.get(slug)?.kind === 'brand'
-    // Brand and category choices as product ids (two conditions on «categories» would share one SQL join)
-    const slugsOf = (p: (typeof all)[number]) => (p.categories ?? []).map((c) => (c && typeof c === 'object' ? (c as Category).slug : ''))
-    const brandProductIds = all.filter((p) => slugsOf(p).some((x) => selection.brand.includes(x))).map((p) => p.id)
-    const variants = await variantFacets(payload, all.filter((p) => p.enableVariants).map((p) => p.id))
-    const categoryProductIds = all.filter((p) => slugsOf(p).some((x) => chosen.includes(x))).map((p) => p.id)
-
-    // «Зі знижкою»: an old price or an automatic promo on the card (the same rule as the card's badge)
-    const onSale = saleProductIds(all, await getPromoBadges())
-    const where: Where = {
-      and: [
-        baseWhere,
-        ...filtersWhere(selection, brandProductIds, productsWithOptions(variants.byProduct, selection.opt), [...onSale]),
-        ...(chosen.length ? [{ id: { in: categoryProductIds.length ? categoryProductIds : [-1] } }] : []),
-      ],
-    }
-    const products = await payload.find({
-      collection: 'products',
-      depth: 1,
-      limit: PER_PAGE,
-      page,
-      sort,
-      overrideAccess: false,
-      where,
-      select: cardSelect,
-    })
-
-    const filtered = activeFilterCount(selection) > 0 || chosen.length > 0
-    // The filters' compact product list: counts and the price range are computed in the browser
-    const facetProducts: FacetProduct[] = all.map((p) => {
-      const cats = (p.categories ?? []).filter((c): c is Category => !!c && typeof c === 'object')
-      return {
-        opts: variants.byProduct.get(p.id) ?? [],
-        form: p.form ?? null,
-        purpose: (p.purpose ?? []) as string[],
-        features: (p.features ?? []) as string[],
-        brands: cats.filter((c) => isBrand(c.slug)).map((c) => c.slug),
-        cats: cats.filter((c) => !isBrand(c.slug)).map((c) => c.slug),
-        price: p.priceInUAH != null ? Math.round(p.priceInUAH / 100) : null,
-        available: !!p.enableVariants || (p.inventory ?? 0) > 0,
-        sale: onSale.has(p.id),
-        rating: p.ratingAvg ?? 0,
-      }
-    })
-    const logos = await brandLogos(payload)
-    const filterData: FiltersData = {
-      products: facetProducts,
-      brands: [...counts.values()].filter((c) => isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title, image: logos.get(c.slug) })),
-      categories: [...counts.values()].filter((c) => !isBrand(c.slug)).sort((a, b) => b.count - a.count).map((c) => ({ value: c.slug, label: c.title })),
-      noun: ['результат', 'результати', 'результатів'],
-      config: resolveFilterConfig(await getCachedGlobal('catalog-filters', 0)(), variantTypesOf(variants.options)),
-      variantOptions: variants.options,
-    }
-    const pageHref = (n: number) => {
-      const next = new URLSearchParams()
-      for (const [k, v] of Object.entries(params))
-        for (const x of many(v)) if (k !== 'page') next.append(k, x)
-      if (n > 1) next.set('page', String(n))
-      return `/search?${next.toString()}`
-    }
-
-    if (!all.length) {
-      popular = true
-      body = (
-        <div className="flex flex-col items-center rounded-[var(--radius)] bg-muted px-6 py-12 text-center">
-          <SearchIcon aria-hidden className="size-7 text-heading" strokeWidth={1.6} />
-          <p className="mt-4 max-w-md text-lg font-bold text-heading">
-            Нічого не знайшли за запитом «{q}». Перевірте написання або спробуйте інше слово.
-          </p>
-          <Button asChild className="mt-6">
-            <Link href="/shop">Усі товари</Link>
-          </Button>
-        </div>
-      )
-    } else {
-      body = (
+    body = (
+      <>
+        {smart && <SmartNote note={smart.note} />}
         <Suspense fallback={null}>
           <CatalogResults
             filters={filterData}
@@ -229,14 +272,110 @@ export default async function SearchPage({ searchParams }: Props) {
             {products.docs.length === 0 && (
               <li className="col-span-full rounded-[var(--radius)] bg-muted px-6 py-12 text-center">
                 <p className="font-semibold text-heading">
-                  {filtered ? 'З такими фільтрами нічого немає. Спробуйте послабити їх.' : 'Нічого не знайдено.'}
+                  {filtered
+                    ? 'З такими фільтрами нічого немає. Спробуйте послабити їх.'
+                    : 'Нічого не знайдено.'}
                 </p>
               </li>
             )}
           </CatalogResults>
         </Suspense>
-      )
-    }
+      </>
+    )
+  }
+
+  return (
+    <>
+      <div className="container py-10 md:py-14" data-section="search-results">
+        {body}
+      </div>
+      {popular && <PopularNow />}
+    </>
+  )
+}
+
+/** The line above an AI pick: what was chosen, and that AI did it. */
+function SmartNote({ note }: { note: string }) {
+  return (
+    <p className="mb-5 flex items-start gap-2.5 rounded-[var(--radius)] border border-primary/25 bg-primary/5 px-3.5 py-2.5 text-[14px] leading-snug text-pretty text-heading sm:px-4 sm:py-3 sm:text-[15px]">
+      <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.8} />
+      <span>
+        {note || 'Підібрано за змістом запиту'}
+        <span className="mt-0.5 block text-xs text-muted-foreground sm:text-[13px]">
+          Підібрав ШІ — склад перевіряйте на сторінці товару
+        </span>
+      </span>
+    </p>
+  )
+}
+
+/** While the AI picks: the same place the results will take, so nothing jumps. */
+function SmartWait() {
+  return (
+    <div className="container min-h-[60vh] py-10 md:py-14" data-section="search-results">
+      <p
+        aria-live="polite"
+        className="flex items-center gap-2.5 rounded-[var(--radius)] border border-primary/25 bg-primary/5 px-4 py-3 text-[15px] text-heading"
+      >
+        <Sparkles
+          aria-hidden
+          className="size-4 shrink-0 animate-pulse text-primary"
+          strokeWidth={1.8}
+        />
+        Підбираємо товари за змістом запиту…
+      </p>
+      <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <li className="aspect-[3/4] animate-pulse rounded-[var(--radius)] bg-muted" key={i} />
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export default async function SearchPage({ searchParams }: Props) {
+  const params = await searchParams
+  const q = (one(params.q) ?? '').trim().slice(0, 80)
+  const payload = await getPayload({ config: configPromise })
+
+  let results: React.ReactNode
+  if (!q) {
+    results = (
+      <>
+        <div className="container py-10 md:py-14" data-section="search-results">
+          <div className="flex flex-col items-center rounded-[var(--radius)] bg-muted px-6 py-12 text-center">
+            <SearchIcon aria-hidden className="size-7 text-heading" strokeWidth={1.6} />
+            <p className="mt-4 text-lg font-bold text-heading">Що ви шукаєте?</p>
+            <p className="mt-2 text-muted-foreground">
+              Введіть назву продукту, категорію чи бренд або почніть з популярної категорії.
+            </p>
+          </div>
+        </div>
+        <PopularNow />
+      </>
+    )
+  } else {
+    const matchedCategories = await matchingCategories(payload, q, 10)
+    const plainWhere = productWhere(
+      q,
+      matchedCategories.map((c) => c.id),
+    )
+    const plainCount = (
+      await payload.count({ collection: 'products', overrideAccess: false, where: plainWhere })
+    ).totalDocs
+    // A sentence-like query may wait a few seconds for the AI: show where the results will be meanwhile
+    const mayWait = wantsSmartSearch(q, plainCount) && (await smartSearchOn())
+    results = (
+      <Suspense fallback={mayWait ? <SmartWait /> : <div className="min-h-[60vh]" />} key={q}>
+        <Results
+          ip={ipOf({ headers: await headers() })}
+          params={params}
+          plainCount={plainCount}
+          plainWhere={plainWhere}
+          q={q}
+        />
+      </Suspense>
+    )
   }
 
   // Chips before a search: the search panel's categories (Promo global → search).
@@ -309,10 +448,7 @@ export default async function SearchPage({ searchParams }: Props) {
         </div>
       </section>
 
-      <div className="container py-10 md:py-14" data-section="search-results">
-        {body}
-      </div>
-      {popular && <PopularNow />}
+      {results}
     </>
   )
 }

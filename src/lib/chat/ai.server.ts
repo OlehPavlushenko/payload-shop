@@ -10,6 +10,7 @@ import type { Payload } from 'payload'
 
 import type { ChatThread } from '@/payload-types'
 import { askAI } from '@/lib/ai.server'
+import { catalogueLines } from '@/lib/ai/catalogue.server'
 import { CARRIERS, PAYMENTS } from '@/lib/checkout/options'
 
 export const AI_NAME = 'AI-помічник'
@@ -52,26 +53,6 @@ async function shopFacts(payload: Payload): Promise<string> {
   return lines.filter(Boolean).join('\n')
 }
 
-async function catalogue(payload: Payload): Promise<string> {
-  const { docs } = await payload.find({
-    collection: 'products',
-    where: { _status: { equals: 'published' } },
-    limit: 200,
-    depth: 0,
-    sort: 'title',
-    overrideAccess: true,
-    select: { title: true, slug: true, priceInUAH: true, inventory: true, enableVariants: true, landing: true },
-  })
-  return docs
-    .map((p) => {
-      const l = (p.landing ?? {}) as Doc
-      const actives = Array.isArray(l.actives) ? (l.actives as Doc[]).map((a) => one(a.name)).filter(Boolean).slice(0, 5).join(', ') : ''
-      const out = !p.enableVariants && typeof p.inventory === 'number' && p.inventory <= 0
-      return `- [${p.title}](/products/${p.slug}) ${Math.round((p.priceInUAH ?? 0) / 100)} грн${out ? ', НЕМАЄ В НАЯВНОСТІ' : ''}${one(l.subtitle) ? ` — ${one(l.subtitle)}` : ''}${actives ? ` [містить: ${actives}]` : ''}`
-    })
-    .join('\n')
-}
-
 /** The product the buyer opened the chat on: its description blocks for detailed questions. */
 async function productFacts(payload: Payload, title?: string | null): Promise<string> {
   if (!title) return ''
@@ -111,7 +92,7 @@ export async function answerWithAI(payload: Payload, thread: ChatThread): Promis
   if (msgs.some((m) => m.from === 'manager' && m.by !== AI_NAME)) return null
   if (msgs.filter((m) => m.by === AI_NAME).length >= MAX_ANSWERS) return null
 
-  const [facts, list, product] = await Promise.all([shopFacts(payload), catalogue(payload), productFacts(payload, thread.productTitle)])
+  const [facts, list, product] = await Promise.all([shopFacts(payload), catalogueLines(payload), productFacts(payload, thread.productTitle)])
   const transcript = msgs
     .slice(-12)
     .map((m) => `${m.from === 'buyer' ? 'Покупець' : m.from === 'system' ? 'Система' : m.by || 'Менеджер'}: ${m.text}`)

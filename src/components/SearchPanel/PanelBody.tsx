@@ -3,13 +3,14 @@
 //   categories and quick links on the left and «Часто купують» on the right. The phone sheet (compact) shows the
 //   categories as a row of round photos (menu pictures, `thumbs`) and the quick links as chips.
 // - Typed query: suggestion chips, matching categories, found products and «Показати всі результати (N)», or a
-//   not-found line with the popular terms.
+//   not-found line with the popular terms. A sentence-like query (live.smart) gets «✨ Підібрати за змістом запиту»
+//   instead: the /search page then asks the AI (lib/ai/search.server).
 // Products are compact rows (photo, title with the typed words in bold, price) in two columns — everything
 // visible at once, no sideways track. Skeleton rows (the links column too) keep the height while data loads. Uses PriceTag and
 // next/image; data from useSearchData.
 'use client'
 
-import { ArrowRight, History, SearchIcon } from 'lucide-react'
+import { ArrowRight, History, SearchIcon, Sparkles } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
@@ -234,6 +235,26 @@ function CategoryRow({ heading, items, thumbs }: { heading: string; items: { id:
   )
 }
 
+/** «Показати всі результати (N)», or «✨ Підібрати за змістом запиту» when /search will ask the AI. */
+function AllResultsLink({ live }: { live: SearchLive }) {
+  return (
+    <Link
+      className="flex h-11 items-center justify-center gap-2 rounded-[var(--radius)] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+      href={searchHref(live.q)}
+    >
+      {live.smart ? (
+        <>
+          <Sparkles aria-hidden className="size-4" />
+          Підібрати за змістом запиту
+        </>
+      ) : (
+        <>Показати всі результати ({live.total})</>
+      )}
+      <ArrowRight aria-hidden className="size-4" />
+    </Link>
+  )
+}
+
 export function PanelBody({ query, terms, start, live, loading, compact, thumbs = {} }: Props) {
   const recent = useRecentSearches()
   const q = query.trim()
@@ -346,23 +367,18 @@ export function PanelBody({ query, terms, start, live, loading, compact, thumbs 
             <ProductList heading={`Товари · ${live.total}`} products={live.products.slice(0, 8)} query={q} />
           ) : (
             <div className="grid gap-5">
-              <p className="text-[15px] text-heading">
-                Нічого не знайшли за запитом «{live.q}». Перевірте написання або спробуйте інше слово.
+              <p className="text-[15px] text-pretty text-heading">
+                {live.smart
+                  ? `За назвою нічого не знайшли за запитом «${live.q}» — підберемо товари за змістом.`
+                  : `Нічого не знайшли за запитом «${live.q}». Перевірте написання або спробуйте інше слово.`}
               </p>
+              {live.smart && <AllResultsLink live={live} />}
               {terms.length > 0 && <Chips heading="Часто шукають" items={terms} />}
             </div>
           )}
         </div>
       </div>
-      {found && (
-        <Link
-          className="flex h-11 items-center justify-center gap-2 rounded-[var(--radius)] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-          href={searchHref(live.q)}
-        >
-          Показати всі результати ({live.total})
-          <ArrowRight aria-hidden className="size-4" />
-        </Link>
-      )}
+      {found && <AllResultsLink live={live} />}
     </div>
   )
 }
