@@ -43,6 +43,7 @@ import { AiUsage } from '@/collections/AiUsage'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
 import { Reviews } from '@/collections/Reviews'
+import { SmsLog } from '@/collections/SmsLog'
 import { SharedContent } from '@/collections/SharedContent'
 import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
@@ -90,7 +91,7 @@ export default buildConfig({
     dateFormat: 'd MMMM yyyy, HH:mm',
     meta: { titleSuffix: ' · Адмінка магазину' },
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, Suppliers, ChangeLog, AiUsage],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, Suppliers, ChangeLog, AiUsage, SmsLog],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
   // inbox — each email's preview link is printed in the server log (lib/emails.server).
   email: nodemailerAdapter({

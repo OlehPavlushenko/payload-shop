@@ -12,6 +12,7 @@ import { CHANNELS } from '@/lib/attribution'
 import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENT_STATUSES, PAYMENTS } from '@/lib/checkout/options'
 
 import { orderTelegramHook } from '@/lib/buyerTelegram.server'
+import { orderSmsHook } from '@/lib/smsOrders.server'
 import { orderMoneyHook } from '@/lib/orderMoney.server'
 import { SOCIAL_PROOF_TAG } from '@/lib/socialProof.server'
 import { RECOMMENDATIONS_TAG } from '@/lib/recommendations.server'
@@ -415,7 +416,7 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
     // The subscribed buyer hears of each change in Telegram (lib/buyerTelegram.server); money hooks: a paid certificate
     // is issued, a cancelled order gives back its bonuses and certificate money, «Отримане» makes earned bonuses
     // usable (lib/orderMoney.server)
-    hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), orderMoneyHook as never, orderTelegramHook as never, refreshSocialProof as never] },
+    hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), orderMoneyHook as never, orderTelegramHook as never, orderSmsHook as never, refreshSocialProof as never] },
     fields: [panel, ...fields, giftField, ...sidebar],
   }
 }

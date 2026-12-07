@@ -285,7 +285,9 @@ Do NOT start these before the user names a real client. Then go through them in 
   «Покупка частинами» and PrivatBank «Оплата частинами» APIs as payment types at checkout (contracts by the client).
   Backlog (user 2026-12-07): labour-heavy — each bank: contract, test keys, its own payment flow, callbacks, refunds;
   about 4–6 days per bank. Start when a client asks and has the contract.
-- [ ] **SMS** for buyers without Telegram (user 2026-12-07: «предварительно настроить, это важно»; in progress).
+- [x] **SMS** for buyers without Telegram (2026-12-07, user: «предварительно настроить, это важно»): TurboSMS or
+  SendPulse, events placed / shipped / cancelled, texts, «only without Telegram», test SMS, «Журнал SMS». Demo
+  settings on; real sending needs the client's paid package, alpha name and key (with «є клієнт»).
 - [ ] **Multi-language storefront** (uk + en/pl) if a client sells abroad: Payload localization.
 - [x] (2026-12-04, queue item 3) **Roles**: manager (orders only), content editor, owner — today every admin can do everything.
 - [ ] **ecommerce plugin is beta**: watch its releases; our order fields and checkout are our own, the plugin

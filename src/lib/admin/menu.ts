@@ -155,6 +155,7 @@ export const SETTINGS_TECH: { href: string; title: string }[] = [
   { href: `${C}/variantTypes`, title: 'Типи варіантів' },
   { href: `${C}/variantOptions`, title: 'Значення варіантів' },
   { href: `${C}/ai-usage`, title: 'Журнал ШІ (виклики Claude)' },
+  { href: `${C}/sms-log`, title: 'Журнал SMS' },
   { href: `${C}/imports`, title: 'Імпорти (CSV)' },
   { href: `${C}/exports`, title: 'Експорти (CSV)' },
 ]

@@ -20,6 +20,7 @@ import { markOrdered, siteUrl } from '@/lib/checkout/drafts.server'
 import { formatUAH } from '@/lib/currency'
 import { notify } from '@/lib/notify.server'
 import { managerNewOrder, orderPlaced } from '@/lib/emails.server'
+import { smsOrderPlaced } from '@/lib/smsOrders.server'
 
 type Answer = { status: number; body: Record<string, unknown> }
 const answers = new Map<string, { at: number; promise: Promise<Answer> }>()
@@ -62,7 +63,10 @@ export async function POST(req: NextRequest): Promise<Response> {
       await markOrdered(payload, body.draftKey, order).catch((e) => console.error('draft close:', e.message))
       // Emails: the buyer's confirmation (a card order: once it's paid) and the managers' copy
       // (or already paid: bonuses / a gift certificate covered the whole sum)
-      if (order.payment?.type !== 'card' || order.paymentStatus === 'paid') void orderPlaced(payload, order)
+      if (order.payment?.type !== 'card' || order.paymentStatus === 'paid') {
+        void orderPlaced(payload, order)
+        smsOrderPlaced(payload, order)
+      }
       void managerNewOrder(payload, order)
       // «Хочу отримувати знижки» with an email → the newsletter (Subscribers → SendPulse)
       if (body.form?.subscribe && order.customerEmail) {

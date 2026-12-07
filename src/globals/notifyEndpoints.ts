@@ -5,9 +5,10 @@
 //   POST /notify/check     { code } → { chat | null }: connected yet?
 //   POST /notify/unlink    { id }
 //   POST /notify/test      → a test message to every chat
+//   GET  /sms, POST /sms/test { phone } → the buyers' SMS provider state, balance, last messages; a test SMS
 // and for every staff member's own Telegram (their profile, components/admin/NotifySettings MyTelegram):
 //   GET /notify/mine, POST /notify/mine/link | check { code } | unlink { id } (own chat only) | test
-// Uses lib/notify.server.
+// Uses lib/notify.server, lib/sms.server.
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { can } from '@/access/roles'
@@ -42,6 +43,29 @@ export const notifyEndpoints: Endpoint[] = [
     handler: guard(async (req) => {
       await notify(req.payload, null, { title: '🔔 Тестове сповіщення магазину', lines: [['Усе працює', 'так']] })
       return {}
+    }),
+  },
+  // «SMS покупцям» (components/admin/SmsPanel): the provider's state and balance, the last messages, a test SMS
+  {
+    path: '/sms',
+    method: 'get',
+    handler: guard(async (req) => {
+      const { providerKeySet, providerOf, smsBalance, smsSettings } = await import('@/lib/sms.server')
+      const s = await smsSettings(req.payload)
+      const provider = providerOf(s)
+      const last = await req.payload.find({ collection: 'sms-log', sort: '-createdAt', limit: 8, depth: 0, overrideAccess: true })
+      return { provider, keySet: providerKeySet(provider), balance: await smsBalance(s), last: last.docs }
+    }),
+  },
+  {
+    path: '/sms/test',
+    method: 'post',
+    handler: guard(async (req) => {
+      const { sendSms } = await import('@/lib/sms.server')
+      const b = await body(req)
+      const r = await sendSms(req.payload, { phone: String(b.phone ?? ''), text: 'Тестове SMS від магазину: усе працює.', event: 'test' })
+      if (!r.ok) throw new Error(r.error || 'Не надіслано')
+      return { id: r.id }
     }),
   },
 ]

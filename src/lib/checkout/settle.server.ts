@@ -17,6 +17,7 @@ import { issueReceipt } from '@/lib/checkbox.server'
 import { siteUrl } from './drafts.server'
 import { thankYouPath } from './placeOrder.server'
 import { answerSigned, PENDING, wfpCreds, type WfpAnswer } from './wayforpay.server'
+import { smsOrderPlaced } from '@/lib/smsOrders.server'
 
 export type Settled = { order: Order | null; status: 'ok' | 'pending' | 'fail' | 'invalid' | 'mismatch' }
 
@@ -90,6 +91,7 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   // Paid now (the first time): the buyer's confirmation email
   if (status === 'ok' && !paid) {
     void orderPlaced(payload, updated)
+    smsOrderPlaced(payload, updated)
     // The fiscal receipt for the card payment (Checkbox), if switched on
     void payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }).then((s) => {
       // A gift certificate is a prepayment: its receipt is issued when it pays for goods (lib/checkbox.server)

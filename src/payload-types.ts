@@ -102,6 +102,7 @@ export interface Config {
     variantTypes: VariantType;
     variantOptions: VariantOption;
     'ai-usage': AiUsage;
+    'sms-log': SmsLog;
     imports: Import;
     exports: Export;
     'discount-codes': DiscountCode;
@@ -155,6 +156,7 @@ export interface Config {
     variantTypes: VariantTypesSelect<false> | VariantTypesSelect<true>;
     variantOptions: VariantOptionsSelect<false> | VariantOptionsSelect<true>;
     'ai-usage': AiUsageSelect<false> | AiUsageSelect<true>;
+    'sms-log': SmsLogSelect<false> | SmsLogSelect<true>;
     imports: ImportsSelect<false> | ImportsSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
     'discount-codes': DiscountCodesSelect<false> | DiscountCodesSelect<true>;
@@ -3320,6 +3322,24 @@ export interface AiUsage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-log".
+ */
+export interface SmsLog {
+  id: number;
+  phone?: string | null;
+  text?: string | null;
+  event?: ('placed' | 'shipped' | 'cancelled' | 'test') | null;
+  orderNumber?: number | null;
+  provider?: string | null;
+  parts?: number | null;
+  status?: ('sent' | 'failed') | null;
+  messageId?: string | null;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "imports".
  */
 export interface Import {
@@ -3688,6 +3708,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'ai-usage';
         value: number | AiUsage;
+      } | null)
+    | ({
+        relationTo: 'sms-log';
+        value: number | SmsLog;
       } | null)
     | ({
         relationTo: 'change-log';
@@ -5714,6 +5738,23 @@ export interface AiUsageSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sms-log_select".
+ */
+export interface SmsLogSelect<T extends boolean = true> {
+  phone?: T;
+  text?: T;
+  event?: T;
+  orderNumber?: T;
+  provider?: T;
+  parts?: T;
+  status?: T;
+  messageId?: T;
+  error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "imports_select".
  */
 export interface ImportsSelect<T extends boolean = true> {
@@ -6306,6 +6347,27 @@ export interface CheckoutSetting {
     cardDeclined?: boolean | null;
     newOrder?: boolean | null;
     lowStock?: boolean | null;
+  };
+  /**
+   * Для покупців без Telegram: «прийнято», «відправлено» з ТТН, «скасовано». Потрібен сервіс розсилки (TurboSMS або SendPulse) з оплаченим пакетом і зареєстрованим імʼям відправника.
+   */
+  sms?: {
+    enabled?: boolean | null;
+    provider?: ('turbosms' | 'sendpulse') | null;
+    /**
+     * Латиницею, до 11 знаків; таке, як зареєстроване в сервісі.
+     */
+    sender?: string | null;
+    placed?: boolean | null;
+    shipped?: boolean | null;
+    cancelled?: boolean | null;
+    /**
+     * Крім «прийнято»: на сторінці подяки Telegram ще не підключений.
+     */
+    onlyNoTelegram?: boolean | null;
+    placedText?: string | null;
+    shippedText?: string | null;
+    cancelledText?: string | null;
   };
   /**
    * ПРРО Checkbox: ключ ліцензії каси й PIN касира вписує розробник у налаштуваннях сервера (раз, під час підключення). Для тесту — тестова каса з кабінету Checkbox.
@@ -7037,6 +7099,20 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         newOrder?: T;
         lowStock?: T;
       };
+  sms?:
+    | T
+    | {
+        enabled?: T;
+        provider?: T;
+        sender?: T;
+        placed?: T;
+        shipped?: T;
+        cancelled?: T;
+        onlyNoTelegram?: T;
+        placedText?: T;
+        shippedText?: T;
+        cancelledText?: T;
+      };
   fiscal?:
     | T
     | {
@@ -7300,6 +7376,7 @@ export interface TaskCreateCollectionExport {
       | 'suppliers'
       | 'change-log'
       | 'ai-usage'
+      | 'sms-log'
       | 'redirects'
       | 'forms'
       | 'form-submissions'

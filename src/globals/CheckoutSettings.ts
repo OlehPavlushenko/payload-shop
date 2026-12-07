@@ -327,7 +327,7 @@ export const CheckoutSettings: GlobalConfig = {
         },
         {
           label: 'Сповіщення',
-          description: 'Telegram і пошта менеджерів: про що повідомляти.',
+          description: 'Telegram і пошта менеджерів, SMS покупцям: про що повідомляти.',
           fields: [
           {
             name: 'notify',
@@ -353,6 +353,71 @@ export const CheckoutSettings: GlobalConfig = {
                   { name: 'newOrder', type: 'checkbox', label: 'Кожне нове замовлення', defaultValue: false, admin: { width: '25%' } },
                   // No defaultValue on purpose (empty = on): a schema default would rebuild the table on SQLite
                   { name: 'lowStock', type: 'checkbox', label: 'Товар закінчується (≤ 5 шт.)', admin: { width: '25%' } },
+                ],
+              },
+            ],
+          },
+          {
+            // Buyers' SMS (lib/sms.server, lib/smsOrders.server). No schema defaults (SQLite would rebuild the table):
+            // empty = off, empty texts = lib/sms SMS_DEFAULTS
+            name: 'sms',
+            type: 'group',
+            access: { read: adminOnlyFieldAccess },
+            label: 'SMS покупцям',
+            admin: {
+              description:
+                'Для покупців без Telegram: «прийнято», «відправлено» з ТТН, «скасовано». Потрібен сервіс розсилки (TurboSMS або SendPulse) з оплаченим пакетом і зареєстрованим імʼям відправника.',
+            },
+            fields: [
+              { name: 'panel', type: 'ui', admin: { components: { Field: '@/components/admin/SmsPanel' } } },
+              {
+                type: 'row',
+                fields: [
+                  { name: 'enabled', type: 'checkbox', label: 'Надсилати SMS', admin: { width: '25%' } },
+                  {
+                    name: 'provider',
+                    type: 'select',
+                    label: 'Сервіс',
+                    options: [
+                      { value: 'turbosms', label: 'TurboSMS' },
+                      { value: 'sendpulse', label: 'SendPulse' },
+                    ],
+                    admin: { width: '35%', placeholder: 'TurboSMS' },
+                  },
+                  {
+                    name: 'sender',
+                    type: 'text',
+                    label: 'Імʼя відправника',
+                    maxLength: 11,
+                    admin: { width: '40%', placeholder: 'BioHarmony', description: 'Латиницею, до 11 знаків; таке, як зареєстроване в сервісі.' },
+                  },
+                ],
+              },
+              {
+                type: 'row',
+                fields: [
+                  { name: 'placed', type: 'checkbox', label: 'Замовлення прийнято', admin: { width: '25%' } },
+                  { name: 'shipped', type: 'checkbox', label: 'Відправлено (ТТН)', admin: { width: '25%' } },
+                  { name: 'cancelled', type: 'checkbox', label: 'Скасовано', admin: { width: '20%' } },
+                  {
+                    name: 'onlyNoTelegram',
+                    type: 'checkbox',
+                    label: 'Лише тим, хто не підключив Telegram',
+                    admin: { width: '30%', description: 'Крім «прийнято»: на сторінці подяки Telegram ще не підключений.' },
+                  },
+                ],
+              },
+              {
+                type: 'collapsible',
+                label: 'Тексти повідомлень',
+                admin: {
+                  initCollapsed: true,
+                  description: 'Порожньо — стандартний текст. Підстановки: {number} — номер, {sum} — сума, {ttn} — ТТН, {link} — сторінка замовлення. Кирилиця: 70 знаків — одна SMS, довше — 67 знаків на кожну.',
+                },
+                fields: [
+                  { name: 'placedText', type: 'textarea', label: 'Прийнято', admin: { placeholder: 'Замовлення №{number} прийнято, {sum}. Статус: {link}' } },
+                  { name: 'shippedText', type: 'textarea', label: 'Відправлено', admin: { placeholder: 'Замовлення №{number} відправлено, ТТН {ttn}. (+ сума при отриманні, якщо накладений платіж)' } },
+                  { name: 'cancelledText', type: 'textarea', label: 'Скасовано', admin: { placeholder: 'Замовлення №{number} скасовано. Якщо це помилка, зателефонуйте нам.' } },
                 ],
               },
             ],

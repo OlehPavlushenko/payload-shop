@@ -49,6 +49,9 @@ async function sp<T>(method: string, path: string, body?: object): Promise<T> {
   return d
 }
 
+/** Any SendPulse API call with the shop's token (lib/sms.server sends SMS through it). */
+export const sendpulseRequest = sp
+
 /** The shop's address book id: kept in the Promo global, made on first use. */
 async function bookId(payload: Payload): Promise<number> {
   const promo = await payload.findGlobal({ slug: 'promo', depth: 0, overrideAccess: true })

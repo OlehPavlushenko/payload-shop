@@ -151,7 +151,10 @@ Read this first; it is the hand-off.
   keeps the chat in orders.contact.telegramChat) and «Фіскальний чек» (waits for receiptUrl). orderTelegramHook
   (orders afterChange) sends paid / confirmed / ТТН / received / cancelled / receipt. getUpdates offsets are confirmed
   only for updates older than 10 min (notify.forgetOldUpdates), so manager and buyer «Start» don't eat each other.
-  SMS for buyers without Telegram: later, via SendPulse SMS (paid package + alpha name).
+  SMS to buyers (2026-12-07): lib/sms.server (TurboSMS — TURBOSMS_TOKEN, or SendPulse — the newsletter keys; phones →
+  380XXXXXXXXX; every attempt → collection sms-log, a year) + lib/smsOrders.server (placed beside the «прийнято»
+  e-mail, shipped / cancelled from orderSmsHook; «Лише тим, хто не підключив Telegram»). Settings CheckoutSettings.sms
+  (no schema defaults; empty texts = SMS_DEFAULTS), panel components/admin/SmsPanel (GET/POST …/checkout-settings/sms).
 - Product form: tabs Основне (description, photos with GalleryRowLabel, price, old price, SKU, VariantsEditor) · Опис для
   сторінки · Питання · SEO · Додатково; the plugin's enableVariants/variantTypes/variants are hidden — variants are
   edited as options + a table via /api/products/:id/variant-matrix (collections/Products/variantsEndpoint.ts).

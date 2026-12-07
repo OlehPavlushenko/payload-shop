@@ -19,6 +19,7 @@ import { placeOrder, thankYouPath, type OrderItemInput } from '@/lib/checkout/pl
 import { priceCartOnServer } from '@/lib/discounts/server'
 import { orderPlaced } from '@/lib/emails.server'
 import type { Media, Variant } from '@/payload-types'
+import { smsOrderPlaced } from '@/lib/smsOrders.server'
 
 const deny = () => fail('Немає доступу до замовлень', 403)
 const itemsOf = (v: unknown): (OrderItemInput & { variant: number | null })[] =>
@@ -169,6 +170,7 @@ const create: Endpoint = {
     // An unfinished checkout with the same phone closes; the buyer's «прийнято» (a card order: once it's paid)
     await markOrdered(req.payload, undefined, order).catch((e) => req.payload.logger.error(`draft close: ${(e as Error).message}`))
     if (order.customerEmail && (order.payment?.type !== 'card' || order.paymentStatus === 'paid')) void orderPlaced(req.payload, order)
+    if (order.payment?.type !== 'card' || order.paymentStatus === 'paid') smsOrderPlaced(req.payload, order)
     return Response.json({ ok: true, id: order.id, number: order.orderNumber, link: `${siteUrl()}${thankYouPath(order)}`, channel: CHANNELS[channel] })
   },
 }

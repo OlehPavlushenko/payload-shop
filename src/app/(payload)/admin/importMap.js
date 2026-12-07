@@ -76,6 +76,7 @@ import { NewsletterStatus as NewsletterStatus_c8d6edd260148b51b62872c7a26be006 }
 import { SenderPicker as SenderPicker_379d7a639e8ded7e977defb983d50ace } from '@/components/admin/SenderPicker'
 import { VariantTypeSelect as VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b } from '@/components/admin/VariantTypeSelect'
 import { NotifySettings as NotifySettings_87cb3c362681a08cf4f7e1e1af280292 } from '@/components/admin/NotifySettings'
+import { default as default_c4da23bdc482b07c482d28b8a7b13730 } from '@/components/admin/SmsPanel'
 import { FilterGroupLabel as FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72 } from '@/components/admin/FilterGroupLabel'
 import { ThemePresets as ThemePresets_81bbe54381f61464b860450d840e4946 } from '@/components/admin/ThemePresets'
 import { AiSpend as AiSpend_ee984485e632c3e2212de409a97dad11 } from '@/components/admin/AiSpend'
@@ -178,6 +179,7 @@ export const importMap = {
   "@/components/admin/SenderPicker#SenderPicker": SenderPicker_379d7a639e8ded7e977defb983d50ace,
   "@/components/admin/VariantTypeSelect#VariantTypeSelect": VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b,
   "@/components/admin/NotifySettings#NotifySettings": NotifySettings_87cb3c362681a08cf4f7e1e1af280292,
+  "@/components/admin/SmsPanel#default": default_c4da23bdc482b07c482d28b8a7b13730,
   "@/components/admin/FilterGroupLabel#FilterGroupLabel": FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72,
   "@/components/admin/ThemePresets#ThemePresets": ThemePresets_81bbe54381f61464b860450d840e4946,
   "@/components/admin/AiSpend#AiSpend": AiSpend_ee984485e632c3e2212de409a97dad11,
