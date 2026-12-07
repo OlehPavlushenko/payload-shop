@@ -275,8 +275,14 @@ Do NOT start these before the user names a real client. Then go through them in 
   (from the sync, by SKU), an order line «від постачальника» → the supplier gets the order (e-mail / Telegram /
   their API), the waybill from the supplier's Nova Poshta key as sender, the supplier's stock separate from ours.
   Estimate: (a) 4–6 days, (b) 8–12 days, plus a test with the real supplier.
-- [ ] **Big catalogues**: filter counts on the server (SQL group by) instead of the compact list in the browser
-  when a category has thousands of products; a search engine (Meilisearch / Typesense) past ~10 thousand.
+- [x] **Big catalogues** (2026-12-07): from 600 products in a category / search (lib/catalog/scope.server
+  SERVER_FACETS_FROM, FACETS_SERVER_FROM in .env) the filter counts are made on the server — the page sends the
+  counts for its selection, the filters ask GET /next/catalog/facets for the others (the sheet's «Показати N»), the
+  last counts stay on screen meanwhile. 20 000 products: 70 ms, a 3 KB answer instead of a ~2 MB list. Smaller
+  catalogues keep the instant in-browser counts. Smoke: catalog.spec has a phone sheet test; run the suite with
+  FACETS_SERVER_FROM=1 to test the server path on the demo.
+- [ ] Past ~30 thousand products or for typo-tolerant search: a search engine (Meilisearch / Typesense) — when a
+  client has such a catalogue.
 - [ ] **Warehouses and stock** (backlog with dropshipping, same trigger — a real client with two places / a supplier;
   estimate 5–8 days; decide together with dropshipping — what is sold from our own stock,
   what from a supplier's): several warehouses / pickup points with their own stock, stock per variant, reserve on

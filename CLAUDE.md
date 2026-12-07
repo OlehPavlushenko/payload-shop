@@ -171,7 +171,9 @@ Read this first; it is the hand-off.
   /next/cart/recommend); «Часто купують разом» = product «Купують разом» → co-purchases from orders (cached, tag
   `recommendations`) → «Схожі товари» → same category; checkout «Додати до замовлення» (components/checkout/CheckoutAddons).
 - Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
-  the group looks; PriceRange = slider + histogram + ranges). Groups, order and looks come from the global «Фільтри каталогу»
+  the group looks; PriceRange = slider + histogram + ranges). Big catalogues (≥ SERVER_FACETS_FROM = 600, lib/catalog/scope.server):
+  the page sends counts (lib/filters toFacetCounts), others come from GET /next/catalog/facets; test the path with
+  FACETS_SERVER_FROM=1 pnpm test:smoke. Groups, order and looks come from the global «Фільтри каталогу»
   (lib/filterConfig, globals/CatalogFilters; Налаштування). Counts are linked (each group against the other choices); zero
   options grey (or hidden by the setting), options that change nothing hide. Desktop layout (setting): the column or «рядок зверху» = FilterBar (pill + dropdown per group, BareGroups draws bodies without headings; useEntries is the one list for both).
 - A new collection adds a column to payload_locked_documents_rels: drop that (empty) table with the server stopped

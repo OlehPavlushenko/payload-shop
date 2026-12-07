@@ -3,7 +3,7 @@
 // - FiltersProvider: the selection lives in the URL (shareable, «Назад» works; lib/productFilters format plus the
 //   search page's ?category=), changes go there with router.push({ scroll: false }) and back to page 1; a
 //   pending flag dims the grid meanwhile. Counts are computed in the browser over the page's products (a compact
-//   list from the server), each group against all the other chosen filters (so the groups are linked): an option
+//   list from the server; a big catalogue sends the counts instead and the rest come from /next/catalog/facets), each group against all the other chosen filters (so the groups are linked): an option
 //   shows how many products it would leave; options that would leave nothing, or change nothing (every product
 //   shown already has it, e.g. «В наявності» when all are in stock), hide, and a group with nothing left hides.
 // - FilterSidebar (desktop, left column): every change applies at once; «Ви обрали» chips with × and «Скинути
@@ -26,7 +26,7 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState,
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { pluralUk } from '@/lib/plural'
-import { countFacets, EMPTY_SELECTION as EMPTY, matches, selectionFrom, toQuery, typeOf, type FacetProduct, type ListGroup } from '@/lib/filters'
+import { countFacets, EMPTY_SELECTION as EMPTY, fromFacetCounts, selectionFrom, toQuery, typeOf, type Counts, type FacetCounts, type FacetProduct, type ListGroup } from '@/lib/filters'
 import {
   activeFilterCount,
   FEATURE_OPTIONS,
@@ -44,7 +44,13 @@ import { BareGroups, CheckRow, Group, ListGroupView, PriceGroup, shownOptions, S
 import { pricePresets } from './PriceRange'
 
 export type FiltersData = {
-  products: FacetProduct[]
+  /** The compact product list: counts are computed in the browser. */
+  products?: FacetProduct[]
+  /** A big catalogue instead: the counts for the URL's selection, and where to ask for others. */
+  counts?: FacetCounts
+  /** The selection `counts` were made for (lib/filters toQuery on an empty base). */
+  countsFor?: string
+  countsUrl?: string
   brands: Option[]
   /** A brand's own page: no brand group. */
   hideBrand?: boolean
@@ -59,6 +65,7 @@ export type FiltersData = {
 }
 
 type Sel = FilterSelection
+const NO_DATA: FiltersData = { products: [], brands: [] }
 const NOUN: [string, string, string] = ['товар', 'товари', 'товарів']
 
 // ── Shared state ────────────────────────────────────────────────────────────────────────────────────
@@ -102,9 +109,49 @@ export function FiltersProvider({ data, children }: { data: FiltersData; childre
 }
 
 // ── Counts and chips ────────────────────────────────────────────────────────────────────────────────
-/** The counts for these products under this selection (lib/filters countFacets), recounted when either changes. */
-function useCounts(products: FacetProduct[], s: Sel) {
-  return useMemo(() => countFacets(products, s), [products, s])
+/** Server counts already asked for, by query (a big catalogue; shared by the column, the sheet and the total). */
+const asked = new Map<string, Promise<Counts | null>>()
+function askCounts(url: string): Promise<Counts | null> {
+  let p = asked.get(url)
+  if (!p) {
+    p = fetch(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: FacetCounts | null) => (j ? fromFacetCounts(j) : null))
+      .catch(() => null)
+    if (asked.size > 60) asked.clear()
+    asked.set(url, p)
+    p.then((c) => c === null && asked.delete(url))
+  }
+  return p
+}
+
+/** The counts under this selection, recounted when it changes: in the browser over the compact product list, or
+ * (a big catalogue) the server's — the page's own for the URL's selection, else asked from countsUrl; the last
+ * counts stay on screen until the new ones come (nothing jumps). */
+function useCounts(data: FiltersData, s: Sel): Counts {
+  const local = useMemo(() => (data.products ? countFacets(data.products, s) : null), [data.products, s])
+  const own = useMemo(() => (data.counts ? fromFacetCounts(data.counts) : null), [data.counts])
+  const query = toQuery(new URLSearchParams(), s)
+  const mine = !local && own && query === (data.countsFor ?? '')
+  const url = !local && !mine && data.countsUrl ? `${data.countsUrl}${query ? '&' + query : ''}` : null
+  const [got, setGot] = useState<{ url: string; counts: Counts } | null>(null)
+  useEffect(() => {
+    if (!url) return
+    let on = true
+    const t = setTimeout(() => {
+      askCounts(url).then((c) => {
+        if (on && c) setGot({ url, counts: c })
+      })
+    }, 120)
+    return () => {
+      on = false
+      clearTimeout(t)
+    }
+  }, [url])
+  if (local) return local
+  if (mine) return own
+  if (got && got.url === url) return got.counts
+  return got?.counts ?? own ?? countFacets([], s)
 }
 
 type Chip = { key: string; label: string; next: Sel }
@@ -169,7 +216,7 @@ type Entry =
 
 /** The groups to show under this selection, in the manager's order (nothing that would show empty). */
 function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData): Entry[] {
-  const c = useCounts(data.products, s)
+  const c = useCounts(data, s)
   const config = data.config ?? DEFAULT_FILTERS
   const toggle = (g: ListGroup, v: string) => set({ ...s, [g]: s[g].includes(v) ? s[g].filter((x) => x !== v) : [...s[g], v] })
   // A yes / no filter is worth showing when chosen or when it narrows the list
@@ -248,7 +295,7 @@ function Panel({ s, set, data }: { s: Sel; set: (s: Sel) => void; data: FiltersD
 export function QuickChips({ className }: { className?: string }) {
   const ctx = useFilters()
   const s = ctx?.live ?? EMPTY
-  const c = useCounts(ctx?.data.products ?? [], s)
+  const c = useCounts(ctx?.data ?? NO_DATA, s)
   if (!ctx) return null
   const { data, go } = ctx
   const config = data.config ?? DEFAULT_FILTERS
@@ -361,7 +408,7 @@ export function FilterButton() {
   const ctx = useFilters()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Sel>(ctx?.applied ?? EMPTY)
-  const c = useCounts(ctx?.data.products ?? [], draft)
+  const c = useCounts(ctx?.data ?? NO_DATA, draft)
   if (!ctx) return null
   const { applied, go, data } = ctx
   const n = activeFilterCount(applied)
@@ -552,7 +599,6 @@ export function ResetFilters({ className }: { className?: string }) {
 /** «N товарів» that follows the sidebar at once (the server count lags until the page loads). */
 export function useLiveTotal(fallback: number) {
   const ctx = useFilters()
-  const live = ctx?.live
-  const products = ctx?.data.products
-  return useMemo(() => (live && products ? products.filter((p) => matches(p, live)).length : fallback), [live, products, fallback])
+  const c = useCounts(ctx?.data ?? NO_DATA, ctx?.live ?? EMPTY)
+  return ctx ? c.total : fallback
 }

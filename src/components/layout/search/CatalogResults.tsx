@@ -70,7 +70,7 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
   const live = useLiveTotal(total)
   const noun = filters.noun ?? ['товар', 'товари', 'товарів']
   // One product (a narrow search): nothing to filter — no empty «Фільтри» column, no button (fixed for the page)
-  const filterable = (filters.products?.length ?? 0) > 1
+  const filterable = !!filters.counts || (filters.products?.length ?? 0) > 1
   // «Рядок зверху» (the setup): the groups as a bar above a full-width grid on desktops, one more card a row
   const top = useFilterLayout() === 'top'
 

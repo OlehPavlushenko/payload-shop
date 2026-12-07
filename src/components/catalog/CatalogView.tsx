@@ -40,15 +40,11 @@ import { ProductCard } from '@/themes/active/ProductCard'
 import { Button } from '@/components/ui/button'
 import { getCategoryTree } from '@/lib/categoryTree'
 import { brandLogos } from '@/lib/brandLogos.server'
-import {
-  optionsWorthFiltering,
-  productsWithOptions,
-  variantFacets,
-  variantTypesOf,
-} from '@/lib/variantFacets.server'
+import { productsWithOptions, variantTypesOf } from '@/lib/variantFacets.server'
+import { catalogScope, scopeWhere, SERVER_FACETS_FROM } from '@/lib/catalog/scope.server'
+import { toFacetCounts, toQuery } from '@/lib/filters'
 import { resolveFilterConfig } from '@/lib/filterConfig'
-import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
-import { activeFilterCount, filtersWhere, readFilters, saleProductIds } from '@/lib/productFilters'
+import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { Category } from '@/payload-types'
 import {
@@ -67,6 +63,13 @@ export type { SearchParams }
 type Block = NonNullable<Category['layout']>[number]
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined)
+/** Where a big catalogue's filters ask for counts (app/(app)/next/catalog/facets). */
+const facetsUrl = (slug: string | undefined, q: string | undefined) => {
+  const p = new URLSearchParams()
+  if (slug) p.set('in', slug)
+  if (q) p.set('q', q)
+  return `/next/catalog/facets?${p}`
+}
 
 export async function findCategory(slug: string | undefined): Promise<Category | null> {
   if (!slug) return null
@@ -103,64 +106,24 @@ export async function CatalogView({
   const perPage = marker?.perPage || PER_PAGE
   const showDensity = marker ? marker.density !== false : true
 
-  const base: Where[] = [
-    { _status: { equals: 'published' } },
-    ...(q ? [{ or: [{ title: { like: q } }, { description: { like: q } }] }] : []),
-    ...(categorySlug ? [{ categories: { contains: category?.id ?? -1 } }] : []),
-  ]
+  const base: Where[] = scopeWhere(categorySlug ? (category?.id ?? null) : undefined, q)
 
   const payload = await getPayload({ config: configPromise })
   const selection = readFilters(params)
   const tree = await getCategoryTree()
   const brandDocs = tree.brands
   const isBrandPage = !!categorySlug && tree.bySlug.get(categorySlug)?.kind === 'brand'
-  const [{ docs: scope }, filterSetup] = await Promise.all([
-    // Every product of this category / search, for the filter counts and the price range.
-    payload.find({
-      collection: 'products',
-      draft: false,
-      overrideAccess: false,
-      depth: 0,
-      pagination: false,
-      where: { and: base },
-      select: {
-        form: true,
-        purpose: true,
-        features: true,
-        categories: true,
-        priceInUAH: true,
-        compareAtPriceInUAH: true,
-        ratingAvg: true,
-        enableVariants: true,
-        inventory: true,
-      },
-    }),
+  const [scope, filterSetup] = await Promise.all([
+    // Every product of this category / search as the filters see it (lib/catalog/scope.server)
+    catalogScope(payload, categorySlug ? (category?.id ?? null) : undefined, q),
     // The manager's filter setup (Налаштування → Фільтри каталогу)
     getCachedGlobal('catalog-filters', 0)(),
   ])
-  const brandSlugById = new Map(brandDocs.map((b) => [b.id, b.slug]))
-  // Colours, sizes… of the products' variants in stock (lib/variantFacets); a type only one product has is no filter
-  const variants = await variantFacets(
-    payload,
-    scope.filter((p) => p.enableVariants).map((p) => p.id),
-  )
-  const filterOptions = optionsWorthFiltering(variants.byProduct, variants.options)
-  // «Зі знижкою»: an old price or an automatic promo on the card (the same rule as the card's badge)
-  const onSale = saleProductIds(scope, await getPromoBadges())
-  const facetProducts: FacetProduct[] = scope.map((p) => ({
-    opts: variants.byProduct.get(p.id) ?? [],
-    form: p.form ?? null,
-    purpose: (p.purpose ?? []) as string[],
-    features: (p.features ?? []) as string[],
-    brands: (p.categories ?? [])
-      .map((c) => brandSlugById.get(typeof c === 'object' ? c.id : c))
-      .filter((b): b is string => !!b),
-    cats: [],
-    price: p.priceInUAH != null ? Math.round(p.priceInUAH / 100) : null,
-    available: !!p.enableVariants || (p.inventory ?? 0) > 0,
-    sale: onSale.has(p.id),
-    rating: p.ratingAvg ?? 0,
-  }))
+  const filterOptions = scope.options
+  const onSale = scope.onSale
+  // A big catalogue counts the filters on the server (/next/catalog/facets): the browser gets counts, not products
+  const serverCounts = scope.products.length >= SERVER_FACETS_FROM
+  const facetProducts: FacetProduct[] = scope.products
   const logos = await brandLogos(payload)
   const brandOptions = brandDocs.map((b) => ({
     value: b.slug,
@@ -168,8 +131,8 @@ export async function CatalogView({
     image: logos.get(b.slug ?? ''),
   }))
   const filtering = activeFilterCount(selection) > 0
-  const brandProductIds = scope
-    .filter((_, i) => facetProducts[i].brands.some((b) => selection.brand.includes(b)))
+  const brandProductIds = scope.products
+    .filter((p) => p.brands.some((b) => selection.brand.includes(b)))
     .map((p) => p.id)
   const where: Where = {
     and: [
@@ -177,7 +140,7 @@ export async function CatalogView({
       ...filtersWhere(
         selection,
         brandProductIds,
-        productsWithOptions(variants.byProduct, selection.opt),
+        productsWithOptions(scope.byProduct, selection.opt),
         [...onSale],
       ),
     ],
@@ -341,12 +304,18 @@ export async function CatalogView({
           {marker?.heading && (
             <SectionIntro className="mb-8 md:mb-10" heading={marker.heading} text={marker.text} />
           )}
-          {scope.length > 0 ? (
+          {scope.products.length > 0 ? (
             <PhoneBatchProvider later={phoneLater} page={page}>
               <CatalogResults
                 plain={marker?.filters === false}
                 filters={{
-                  products: facetProducts,
+                  ...(serverCounts
+                    ? {
+                        counts: toFacetCounts(facetProducts, selection),
+                        countsFor: toQuery(new URLSearchParams(), selection),
+                        countsUrl: facetsUrl(categorySlug, q),
+                      }
+                    : { products: facetProducts }),
                   brands: brandOptions,
                   hideBrand: isBrandPage,
                   config: resolveFilterConfig(filterSetup, variantTypesOf(filterOptions)),

@@ -2,7 +2,9 @@
 // FacetProduct (one product as the filters see it), matches (does a product pass a selection, optionally ignoring
 // one group — for linked counts), selectionFrom / toQuery (the selection ⇄ the URL, lib/productFilters format plus
 // the search page's ?category=) and countFacets (how many products each option would leave, against every other
-// choice; the price range and the total). No React; uses lib/productFilters.
+// choice; the price range and the total). Big catalogues count on the server: toFacetCounts makes a JSON-safe copy of
+// the counts (prices sampled), fromFacetCounts turns it back into what countFacets returns. No React; uses
+// lib/productFilters.
 import { readFilters, type FilterSelection } from '@/lib/productFilters'
 
 /** One product as the filters see it (price in UAH). */
@@ -127,5 +129,65 @@ export function countFacets(products: FacetProduct[], s: Sel) {
     floor: all.length ? Math.floor(Math.min(...all)) : 0,
     ceil: all.length ? Math.ceil(Math.max(...all)) : 0,
     total: products.filter((p) => matches(p, s)).length,
+  }
+}
+
+/** What the filters read: countFacets' result (local) or fromFacetCounts' (counted on the server). */
+export type Counts = ReturnType<typeof countFacets>
+
+type Tally = Record<string, number>
+/** The counts as JSON (a big catalogue's server sends this instead of every product). */
+export type FacetCounts = {
+  brand: Tally; category: Tally; form: Tally; purpose: Tally; features: Tally
+  base: { brand: Tally; category: Tally; form: Tally; purpose: Tally; features: Tally }
+  variant: Record<string, Tally>
+  variantBase: Record<string, Tally>
+  stock: number; sale: number; rating4: number; rating3: number
+  prices: number[]; allPrices: number[]
+  anyRated: boolean; floor: number; ceil: number; total: number
+}
+
+const PRICE_SAMPLE = 240
+/** At most PRICE_SAMPLE prices spread evenly over the sorted list: the histogram and the ready ranges keep their
+ * shape, the answer stays small. */
+function samplePrices(prices: number[]) {
+  if (prices.length <= PRICE_SAMPLE) return prices
+  const sorted = [...prices].sort((a, b) => a - b)
+  return Array.from({ length: PRICE_SAMPLE }, (_, i) => sorted[Math.floor((i * (sorted.length - 1)) / (PRICE_SAMPLE - 1))])
+}
+const plain = (m: Map<string, number>): Tally => Object.fromEntries(m)
+const mapOf = (t: Tally | undefined) => new Map(Object.entries(t ?? {}))
+
+/** countFacets as JSON, for the variant types the page filters by. */
+export function toFacetCounts(products: FacetProduct[], s: Sel): FacetCounts {
+  const c = countFacets(products, s)
+  const types = [...new Set(products.flatMap((p) => p.opts.map(typeOf)))]
+  return {
+    brand: plain(c.brand), category: plain(c.category), form: plain(c.form), purpose: plain(c.purpose), features: plain(c.features),
+    base: {
+      brand: plain(c.base.brand), category: plain(c.base.category), form: plain(c.base.form),
+      purpose: plain(c.base.purpose), features: plain(c.base.features),
+    },
+    variant: Object.fromEntries(types.map((t) => [t, plain(c.variant(t))])),
+    variantBase: Object.fromEntries(types.map((t) => [t, plain(c.variantBase(t))])),
+    stock: c.stock, sale: c.sale, rating4: c.rating4, rating3: c.rating3,
+    prices: samplePrices(c.prices), allPrices: samplePrices(c.allPrices),
+    anyRated: c.anyRated, floor: c.floor, ceil: c.ceil, total: c.total,
+  }
+}
+
+/** The server's counts in the shape the filters read. */
+export function fromFacetCounts(f: FacetCounts): Counts {
+  return {
+    brand: mapOf(f.brand), category: mapOf(f.category), form: mapOf(f.form), purpose: mapOf(f.purpose), features: mapOf(f.features),
+    base: {
+      brand: mapOf(f.base.brand), category: mapOf(f.base.category), form: mapOf(f.base.form),
+      purpose: mapOf(f.base.purpose), features: mapOf(f.base.features),
+    },
+    variant: (t: string) => mapOf(f.variant[t]),
+    variantBase: (t: string) => mapOf(f.variantBase[t]),
+    stock: f.stock, sale: f.sale, rating4: f.rating4, rating3: f.rating3,
+    prices: f.prices, allPrices: f.allPrices,
+    anyRated: f.anyRated, floor: f.floor, ceil: f.ceil, total: f.total,
   }
 }
