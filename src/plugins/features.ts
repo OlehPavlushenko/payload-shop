@@ -1,6 +1,7 @@
 // Hides what belongs to a switched-off feature (features/catalog, lib/features) in the admin without changing the
 // database, so every client has the same schema and runs the same migrations:
-// - its collections and globals: admin.hidden (gone from the menu, search and links; data stays);
+// - its collections and globals: admin.hidden as a function (the owner switches apps while the server runs; gone
+//   from the menu, search and links; data stays);
 // - its tabs or groups inside a global or a collection (`parts`): admin.condition — set for every client, on or off, so the
 //   generated schema never depends on the switch;
 // - its layout blocks: every blocks field gets filterOptions that leave them out of the chooser (a block already on
@@ -76,7 +77,7 @@ const placeCollection = (c: CollectionConfig): CollectionConfig => {
   return {
     ...c,
     fields: withBlockFilter(parts.length ? withParts(c.fields, parts) : c.fields),
-    ...(owner ? { admin: { ...c.admin, hidden: !featureOn(owner) || c.admin?.hidden === true } } : {}),
+    ...(owner ? { admin: { ...c.admin, hidden: () => !featureOn(owner) || c.admin?.hidden === true } } : {}),
   }
 }
 
@@ -86,7 +87,7 @@ const placeGlobal = (g: GlobalConfig): GlobalConfig => {
   return {
     ...g,
     fields: withBlockFilter(parts.length ? withParts(g.fields, parts) : g.fields),
-    ...(owner ? { admin: { ...g.admin, hidden: !featureOn(owner) || g.admin?.hidden === true } } : {}),
+    ...(owner ? { admin: { ...g.admin, hidden: () => !featureOn(owner) || g.admin?.hidden === true } } : {}),
   }
 }
 

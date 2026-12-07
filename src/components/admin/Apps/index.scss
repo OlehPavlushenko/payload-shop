@@ -1,0 +1,48 @@
+// «Додатки» (components/admin/Apps) on Payload's admin tokens: one card per app — text on the left, the switch with its
+// state on the right; on phones the switch goes under the text. The «set up» link keeps its line when the app is off
+// (dimmed), so switching moves nothing.
+.shop-apps {
+  max-width: 900px;
+  gap: 20px;
+
+  &__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  &__card {
+    display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 12px 20px; align-items: start; padding: 18px 20px;
+    border-radius: 12px; background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-150);
+    box-shadow: var(--shop-card-shadow, none);
+  }
+  &__text {
+    display: grid; gap: 6px; min-width: 0;
+    b { font-size: 15px; }
+    span { font-size: 13px; line-height: 1.5; color: var(--theme-elevation-600); }
+  }
+  &__manage {
+    justify-self: start; margin-top: 2px; font-size: 13px; font-weight: 600; text-decoration: none;
+    color: var(--theme-elevation-400); pointer-events: none;
+    &[data-on] { color: var(--shop-green, var(--theme-success-600)); pointer-events: auto; }
+    &[data-on]:hover { text-decoration: underline; }
+  }
+
+  &__switch {
+    display: grid; justify-items: end; gap: 6px;
+    small { min-width: 96px; text-align: right; font-size: 12px; font-weight: 600; color: var(--theme-elevation-500); }
+    small[data-on] { color: var(--shop-green, var(--theme-success-600)); }
+    em { max-width: 128px; font-style: normal; font-size: 12px; color: var(--theme-error-500); text-align: right; }
+  }
+  &__toggle {
+    position: relative; width: 46px; height: 26px; margin: 0; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--theme-elevation-250); transition: background 0.15s;
+    span {
+      position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform 0.15s;
+    }
+    &[aria-checked='true'] { background: var(--shop-green, var(--theme-success-500)); span { transform: translateX(20px); } }
+    &:disabled { opacity: 0.6; cursor: progress; }
+    &:focus-visible { outline: 2px solid var(--theme-elevation-800); outline-offset: 2px; }
+  }
+
+  @media (max-width: 560px) {
+    &__card { grid-template-columns: minmax(0, 1fr); }
+    &__switch { grid-auto-flow: column; justify-content: start; align-items: center; justify-items: start; small { text-align: left; min-width: 0; } }
+  }
+}

@@ -37,6 +37,7 @@ import { StoreAccess } from '@/globals/StoreAccess'
 import { SiteTheme } from '@/globals/SiteTheme'
 import { AiSettings } from '@/globals/AiSettings'
 import { SearchEngines } from '@/globals/SearchEngines'
+import { loadAppChoices, ShopApps } from '@/globals/ShopApps'
 import { AiUsage } from '@/collections/AiUsage'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
@@ -72,6 +73,8 @@ export default buildConfig({
         // «Головна»: what needs attention, numbers, latest orders (instead of Payload's collection cards)
         dashboard: { Component: '@/components/admin/Dashboard#Dashboard' },
         settings: { Component: '@/components/admin/Settings#Settings', path: '/settings' },
+        // «Налаштування → Додатки»: the owner switches the shop's apps (features/catalog)
+        apps: { Component: '@/components/admin/Apps#Apps', path: '/apps' },
         customers: { Component: '@/components/admin/Customers#Customers', path: '/customers' },
         recovery: { Component: '@/components/admin/Recovery#Recovery', path: '/recovery' },
         newOrder: { Component: '@/components/admin/NewOrder#NewOrder', path: '/orders/new' },
@@ -154,7 +157,9 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines],
+  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines, ShopApps],
+  // The owner's «Додатки» choices into memory (lib/features featureOn is synchronous)
+  onInit: loadAppChoices,
   // Nightly clean-up (lib/retention.server): carts, unfinished checkouts, chats, form submissions and daily product
   // stats past their time. Scheduled at 03:30 server time, run by the in-process runner (a long-running Next server
   // on the VPS); JOBS_OFF=1 turns the runner off (e.g. the smoke-test server). `pnpm prune` runs it by hand.

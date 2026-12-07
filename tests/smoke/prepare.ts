@@ -1,10 +1,12 @@
 // Smoke tests, step 2 of the server start (run by tests/smoke/server.mjs with `payload run`, DATABASE_URL = the
 // copy in data/smoke): makes the copy safe and testable — managers' Telegram chats and e-mails emptied, automatic
-// fiscal receipts off, the shop open (no coming-soon page) — and creates the test admin, manager and content manager
+// fiscal receipts off, the shop open (no coming-soon page), every app («Додатки») on so all of them are tested — and creates the test admin, manager and content manager
 // (tests/smoke/env.ts).
 // Never runs against the dev DB: it refuses any DATABASE_URL outside data/smoke. Payload Local API, hooks skipped.
 import config from '@payload-config'
 import { getPayload } from 'payload'
+
+import { FEATURES } from '@/features/catalog'
 
 import { SMOKE_ADMIN, SMOKE_STAFF } from './env'
 
@@ -24,6 +26,7 @@ await payload.updateGlobal({
   data: { notify: { ...cs.notify, telegram: [], emails: '' }, fiscal: { ...cs.fiscal, cardAuto: false } },
 })
 await payload.updateGlobal({ slug: 'store-access', overrideAccess: true, context, data: { closed: false } })
+await payload.updateGlobal({ slug: 'shop-apps', overrideAccess: true, context, data: { enabled: Object.fromEntries(Object.keys(FEATURES).map((k) => [k, true])) } })
 
 await payload.delete({ collection: 'users', where: { email: { equals: SMOKE_ADMIN.email } }, overrideAccess: true, context })
 await payload.create({

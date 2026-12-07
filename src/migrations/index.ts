@@ -53,6 +53,7 @@ import * as migration_20261207_145348_for_you_block from './20261207_145348_for_
 import * as migration_20261207_153554_post_cover from './20261207_153554_post_cover';
 import * as migration_20261207_173240_supplier_new_products from './20261207_173240_supplier_new_products';
 import * as migration_20261207_174941_feed_marketplace_categories from './20261207_174941_feed_marketplace_categories';
+import * as migration_20261207_182304_shop_apps from './20261207_182304_shop_apps';
 
 export const migrations = [
   {
@@ -328,6 +329,11 @@ export const migrations = [
   {
     up: migration_20261207_174941_feed_marketplace_categories.up,
     down: migration_20261207_174941_feed_marketplace_categories.down,
-    name: '20261207_174941_feed_marketplace_categories'
+    name: '20261207_174941_feed_marketplace_categories',
+  },
+  {
+    up: migration_20261207_182304_shop_apps.up,
+    down: migration_20261207_182304_shop_apps.down,
+    name: '20261207_182304_shop_apps'
   },
 ];

@@ -6,6 +6,7 @@
 // change it (access/roles); «Для розробника» is the owner's. The cards and tables are listed in lib/admin/menu.
 import { AdminPage } from '@/components/admin/ui/AdminPage'
 import type { AdminViewServerProps } from 'payload'
+import Link from 'next/link'
 import React from 'react'
 
 import { can } from '@/access/roles'
@@ -44,11 +45,14 @@ export async function Settings(props: AdminViewServerProps) {
           <details className="shop-settings__tech">
             <summary>Для розробника</summary>
             <h3 className="shop-settings__sub">Модулі магазину</h3>
-            <p>Вмикаються в clients/&lt;клієнт&gt;/client.config.ts (docs/ARCHITECTURE.md). Вимкнений модуль схований в адмінці, а його сторінки відповідають 404.</p>
+            <p>
+              Які модулі пропонуються цьому магазину — clients/&lt;клієнт&gt;/client.config.ts (docs/ARCHITECTURE.md); вмикає їх власник у{' '}
+              <Link href="/admin/apps">«Додатки»</Link>. Вимкнений модуль схований в адмінці, а його сторінки відповідають 404.
+            </p>
             <ul className="shop-settings__features">
               {featureList().map((f) => (
                 <li key={f.key}>
-                  <b>{f.label}</b> <span className={f.on ? 'is-on' : 'is-off'}>{f.on ? 'увімкнено' : 'вимкнено'}</span>
+                  <b>{f.label}</b> <span className={f.on ? 'is-on' : 'is-off'}>{!f.offered ? 'не пропонується' : f.on ? 'увімкнено' : 'вимкнено'}</span>
                   <small>{f.text}</small>
                 </li>
               ))}

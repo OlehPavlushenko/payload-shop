@@ -13,7 +13,7 @@ export function FeedLinks({ feeds }: { feeds: Feed[] }) {
       setTimeout(() => setCopied((c) => (c === url ? null : c)), 1600)
     })
   return (
-    <section className="shop-settings__feeds">
+    <section className="shop-settings__feeds" id="feeds">
       <h2>Фіди для маркетплейсів</h2>
       <p>
         Посилання на товари магазину для Google Покупок, Facebook та Instagram, Rozetka і Prom. Вставте посилання в кабінеті

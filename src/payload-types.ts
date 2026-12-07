@@ -181,6 +181,7 @@ export interface Config {
     'site-theme': SiteTheme;
     'ai-settings': AiSetting;
     'search-engines': SearchEngine;
+    'shop-apps': ShopApp;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -195,6 +196,7 @@ export interface Config {
     'site-theme': SiteThemeSelect<false> | SiteThemeSelect<true>;
     'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
     'search-engines': SearchEnginesSelect<false> | SearchEnginesSelect<true>;
+    'shop-apps': ShopAppsSelect<false> | ShopAppsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -6600,6 +6602,24 @@ export interface SearchEngine {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shop-apps".
+ */
+export interface ShopApp {
+  id: number;
+  enabled?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -7120,6 +7140,16 @@ export interface SearchEnginesSelect<T extends boolean = true> {
   googleVerification?: T;
   bingVerification?: T;
   llmsIntro?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shop-apps_select".
+ */
+export interface ShopAppsSelect<T extends boolean = true> {
+  enabled?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

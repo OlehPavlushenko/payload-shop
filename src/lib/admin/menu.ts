@@ -85,6 +85,12 @@ export const MENU: MenuSection[] = [
 /** «Налаштування» (/admin/settings): the cards. */
 export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: Job }[] = [
   {
+    href: '/admin/apps',
+    title: 'Додатки',
+    text: 'Що ввімкнено в магазині: чат, квіз, попапи й колесо, фіди для маркетплейсів. Увімкнути чи вимкнути — одним перемикачем.',
+    job: 'owner',
+  },
+  {
     href: `${G}/checkout-settings`,
     title: 'Оформлення й доставка',
     text: 'Перевізники, способи оплати, безкоштовна доставка, сповіщення в Telegram, фіскальні чеки, реквізити.',

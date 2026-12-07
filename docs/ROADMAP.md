@@ -196,6 +196,13 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
    - [x] Header menu from the tree (2026-12-05): a section's menu item takes its dropdown from the tree
      (lib/menuFromTree.server; «Підпункти з дерева», empty = on, migration header_menu_from_tree), its own links
      after; a category change drops the menu cache. Header / Footer array rows titled (RowTitle) and collapsed.
+6. [ ] Agreed with the user 2026-12-07 (the user: XML feeds not for the release now; Google Merchant through its API
+   «как в Shopify»):
+   - [x] «Додатки» (2026-12-07): the developer offers apps per client (client.config), the owner switches them in
+     «Налаштування → Додатки» (Wix-like; global shop-apps). Feeds default off; the code stays.
+   - [ ] Google Merchant via the Merchant API: a service account of ours, the owner adds its e-mail in Merchant Center
+     and types the Merchant ID → product changes pushed at once (price, stock, photos), statuses / rejections pulled
+     into the admin. Test account: the user's own Merchant Center (BioHarmony).
 
 ## Big product decisions (backlog) — the user: «пока держим», decide later
 

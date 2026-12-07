@@ -1,7 +1,10 @@
-// Is a feature on for this shop? Reads the client's config (clients/<CLIENT>/client.config.ts, linked by
-// scripts/theme-link.mjs as src/themes/active/client) against the list in features/catalog. featureOn() works on the
-// server and in the browser (the config has no secrets); featureGate() answers an API route of a feature that is
-// off with 404. FEATURES_OFF=quiz,chat (env, server only) turns features off for a test without editing the config.
+// Is a feature («додаток») on for this shop? Two levels (features/catalog): the client's config offers it
+// (clients/<CLIENT>/client.config.ts, linked by scripts/theme-link.mjs as src/themes/active/client) and the owner's
+// choice in «Налаштування → Додатки» (global shop-apps) switches it, else its defaultOn. The owner's choice is kept in
+// memory (globalThis, shared by the admin and the storefront bundles of the one server process): loaded by
+// payload.config onInit and set again when the global is saved (globals/ShopApps). featureOn() is synchronous and
+// server-side; featureGate() answers an API route of a feature that is off with 404. FEATURES_OFF=quiz,chat (env)
+// turns features off for a test without editing anything.
 import client from '@/themes/active/client'
 import { FEATURES, type FeatureKey } from '@/features/catalog'
 
@@ -14,8 +17,27 @@ const forcedOff = new Set(
 
 export const clientConfig = client
 
+type Choices = Partial<Record<FeatureKey, boolean>>
+const store = globalThis as typeof globalThis & { __shopApps?: Choices }
+
+/** The owner's choices (from the shop-apps global): what was switched, the rest follows defaultOn. */
+export function setAppChoices(value: unknown) {
+  const out: Choices = {}
+  if (value && typeof value === 'object') {
+    for (const k of Object.keys(FEATURES) as FeatureKey[]) {
+      const v = (value as Record<string, unknown>)[k]
+      if (typeof v === 'boolean') out[k] = v
+    }
+  }
+  store.__shopApps = out
+}
+
+/** Offered to this shop by its config (the owner can see and switch it). */
+export const featureOffered = (key: FeatureKey) => client.features[key] === true && !forcedOff.has(key)
+
 export function featureOn(key: FeatureKey): boolean {
-  return client.features[key] === true && !forcedOff.has(key)
+  if (!featureOffered(key)) return false
+  return store.__shopApps?.[key] ?? FEATURES[key].defaultOn
 }
 
 /** For an API route of a feature: a 404 Response when it is off, else null. */
@@ -23,9 +45,9 @@ export function featureGate(key: FeatureKey): Response | null {
   return featureOn(key) ? null : Response.json({ error: 'Not found' }, { status: 404 })
 }
 
-/** Every feature with its label and state (the Settings page lists them). */
+/** Every feature with its label and state («Додатки», the developer's list). */
 export const featureList = () =>
-  (Object.keys(FEATURES) as FeatureKey[]).map((key) => ({ key, label: FEATURES[key].label, text: FEATURES[key].text, on: featureOn(key) }))
+  (Object.keys(FEATURES) as FeatureKey[]).map((key) => ({ key, label: FEATURES[key].label, text: FEATURES[key].text, offered: featureOffered(key), on: featureOn(key) }))
 
 const offBlocks = () => new Set((Object.keys(FEATURES) as FeatureKey[]).filter((k) => !featureOn(k)).flatMap((k) => (FEATURES[k] as { blocks?: string[] }).blocks ?? []))
 

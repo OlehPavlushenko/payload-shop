@@ -286,7 +286,10 @@ Read this first; it is the hand-off.
   schema change: plugins/features (admin.hidden, tab/group conditions set always, block chooser filter), menu subs
   `feature`, routes `featureGate` / `notFound()`, storefront `featureOn` / `blockOn`. FEATURES_OFF=a,b (server env)
   for tests. A new feature = one entry there + gates in its routes and components; check `migrate:create check` with
-  it on and off.
+  it on and off. «Додатки» (2026-12-07): client.config = what a shop is OFFERED; the owner switches offered ones in
+  /admin/apps (components/admin/Apps, global shop-apps json, POST /api/globals/shop-apps/toggle), else `defaultOn`
+  (feeds default off). The choice lives in memory (lib/features setAppChoices, loaded by payload.config onInit), so
+  admin.hidden is a function. Smoke prepare turns every app on.
 
 - Theme (2026-12-06, step 2): presets src/themes/presets (colours light + dark, fonts, radius, grain; «bioharmony» =
   the globals.css values, a preset lists only changes), fonts src/themes/fonts (every face, variable --ff-<key>;
