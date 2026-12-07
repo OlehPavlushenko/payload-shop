@@ -265,19 +265,27 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [x] (2026-12-05: Google, Meta, Rozetka, Prom, Hotline at /feeds/*.xml; categories mapping 2026-12-07) **Marketplace feeds**: Rozetka (XML), Prom (YML/XML), Google Merchant (RSS), Facebook/Instagram catalog,
   Hotline/Price.ua. One `/feeds/<name>.xml` route per format from products + categories mapping in the admin.
 - [x] (2026-12-05: Suppliers, nightly sync by SKU; 2026-12-07: new products as drafts — name, SKU, price by the rule, stock, description, up to 5 photos, category / brand by name, 50 a run, lib/suppliers/create.server) **Imports from suppliers**: XML/CSV/YML feed by schedule → prices and stock (and new products as drafts).
-- [ ] **Dropshipping**: (a) the shop sells a supplier's goods — orders marked for the supplier, the waybill with
+- [ ] **Dropshipping** (backlog, user 2026-12-07: «заложить, делать когда будет реальный поставщик для теста»):
+  (a) the shop sells a supplier's goods — orders marked for the supplier, the waybill with
   the supplier as sender; (b) the shop is the supplier — partner accounts, drop prices, a feed for droppers,
-  their orders and payouts.
+  their orders and payouts. Groundwork already there: Suppliers (prices, stock, new products from their lists),
+  stock in one queue (lib/stock.server), Nova Poshta waybills. Plan when a supplier appears: product → supplier link
+  (from the sync, by SKU), an order line «від постачальника» → the supplier gets the order (e-mail / Telegram /
+  their API), the waybill from the supplier's Nova Poshta key as sender, the supplier's stock separate from ours.
+  Estimate: (a) 4–6 days, (b) 8–12 days, plus a test with the real supplier.
 - [ ] **Big catalogues**: filter counts on the server (SQL group by) instead of the compact list in the browser
   when a category has thousands of products; a search engine (Meilisearch / Typesense) past ~10 thousand.
-- [ ] **Warehouses and stock** (backlog; decide together with dropshipping — what is sold from our own stock,
+- [ ] **Warehouses and stock** (backlog with dropshipping, same trigger — a real client with two places / a supplier;
+  estimate 5–8 days; decide together with dropshipping — what is sold from our own stock,
   what from a supplier's): several warehouses / pickup points with their own stock, stock per variant, reserve on
   order (now stock is taken off when the order is placed and returned on cancel), incoming goods and write-offs
   with history, low-stock alerts to Telegram (the home page already lists «Закінчуються»), stock sync from the
   supplier's feed for dropship goods, and later accounting exports (1C / BAS, Dilovod, KeyCRM).
 - [ ] **«Оплата частинами» for real**: today a badge + calculator (CheckoutSettings.installments). Real: monobank
   «Покупка частинами» and PrivatBank «Оплата частинами» APIs as payment types at checkout (contracts by the client).
-- [ ] **SMS** for buyers without Telegram (SendPulse SMS: paid package + alpha name).
+  Backlog (user 2026-12-07): labour-heavy — each bank: contract, test keys, its own payment flow, callbacks, refunds;
+  about 4–6 days per bank. Start when a client asks and has the contract.
+- [ ] **SMS** for buyers without Telegram (user 2026-12-07: «предварительно настроить, это важно»; in progress).
 - [ ] **Multi-language storefront** (uk + en/pl) if a client sells abroad: Payload localization.
 - [x] (2026-12-04, queue item 3) **Roles**: manager (orders only), content editor, owner — today every admin can do everything.
 - [ ] **ecommerce plugin is beta**: watch its releases; our order fields and checkout are our own, the plugin
@@ -328,6 +336,24 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [x] «Converting circular structure to JSON» on the product form fixed by a plugin-seo patch (2026-12-03).
 
 ## Shop migration service («переїзд до нас», user 2026-12-06)
+
+**Backlog (user 2026-12-07):** a real client's shop is needed to test it, so nothing is built before that. Later it
+can be an app in «Додатки» («Переїзд»: paste the old shop's address / keys → dry run → report → import).
+
+**What to answer a client (estimate, development time, our side):**
+
+| Source | What moves | Time |
+|---|---|---|
+| Shopify, typical (≤ 500 products, no metaobjects) | products, variants, photos, categories, SEO, blog, pages, old URLs → 301 | 1–2 days |
+| Shopify with metafields / metaobjects, custom sections | + mapping of own fields and sections to our blocks | 3–5 days |
+| WooCommerce (REST API) | products, variations, attributes, categories, photos, posts, URLs | 2–3 days |
+| Prom / Horoshop / Rozetka (YML / XLSX export) | products, prices, stock, photos, categories (no blog / pages there) | 1–2 days |
+| OpenCart (DB dump or export module) | products, options, categories, photos | 2–3 days |
+| Customers and orders (any, with consent) | buyers by phone / e-mail, order history | +1–2 days |
+
+Plus design of the info pages from scratch when the old ones are theme sections (+1–2 days), and the check list
+after the move (counts, 20 random products side by side, redirects of the 50 most visited pages) — included above.
+Generic first (items below), the first real migration takes about +50%.
 
 Goal: a shop on Shopify (later WooCommerce, Prom, Horoshop, OpenCart) moves to us in about a day. The typical
 catalogue moves in one run; only the shop's own metaobjects need a short mapping by hand. Sold as a service with
