@@ -168,6 +168,20 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      (lib/menuFromTree.server; «Підпункти з дерева», empty = on, migration header_menu_from_tree), its own links
      after; a category change drops the menu cache. Header / Footer array rows titled (RowTitle) and collapsed.
 
+## Big product decisions (backlog) — the user: «пока держим», decide later
+
+- [ ] **Postgres instead of SQLite** — on the same VPS (no extra cost; a 4 GB RAM VPS is enough for shop + Postgres)
+  or a managed Postgres ($15–25/month). Needed only for a big catalogue or many orders a minute (see below).
+- [ ] **Photos on S3-compatible storage + CDN** — Cloudflare R2 (10 GB free, then $0.015/GB, no traffic fees) or
+  Backblaze B2 + Cloudflare. Pays off when media outgrow the VPS disk or several servers share them; also an
+  off-server copy of the photos. Both are a per-client choice at «є клієнт», not for the demo.
+- [x] **AI settings** (2026-12-07): «Налаштування → Штучний інтелект» (globals/AiSettings): on/off, model (Haiku 5.5
+  for the demo / Sonnet 5.5 / Opus 5.5 with prices), monthly limit in $, the spend panel (components/admin/AiSpend:
+  month / today / last month, by task, by model, latest calls, «Перевірити звʼязок»); every call logged in
+  «Журнал ШІ» (ai-usage, 13 months). lib/ai.server askAI() is the one door (key server-only, OUTBOUND_OFF blocks it).
+  First use: SEO «Згенерувати» (Claude writes from the page's facts, templates when off / over the limit / failing).
+  Next AI uses: the chat assistant (lib/chat/ai.server), product descriptions, review replies.
+
 ## Only when the user says «є клієнт» (deliberately last)
 
 Do NOT start these before the user names a real client. Then go through them in order:

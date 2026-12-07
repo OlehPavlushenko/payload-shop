@@ -1,0 +1,86 @@
+// «Штучний інтелект» global (Налаштування, owner only): Claude on/off, which model (Haiku 5.5 — the cheapest, for
+// the demo; Sonnet 5.5; Opus 5.5), the monthly limit in dollars, and the spend panel (components/admin/AiSpend:
+// this month / today / last month, by task and by model, the latest calls, «Перевірити звʼязок»). The key itself is
+// only the server's ANTHROPIC_API_KEY — never stored here. Endpoints under /api/globals/ai-settings:
+//   GET  /spend → lib/ai.server aiSpend()
+//   POST /test  → a one-line call with the chosen model (costs a fraction of a cent)
+// No schema defaults (lib/ai/models DEFAULT_MODEL / DEFAULT_LIMIT_USD apply while empty).
+import type { Endpoint, GlobalConfig, PayloadRequest } from 'payload'
+
+import { allow, can } from '@/access/roles'
+import { AI_MODELS, DEFAULT_LIMIT_USD } from '@/lib/ai/models'
+
+const owner =
+  (fn: (req: PayloadRequest) => Promise<object>): Endpoint['handler'] =>
+  async (req) => {
+    if (!can(req.user, 'owner')) return Response.json({ ok: false, message: 'Лише для власника' }, { status: 403 })
+    try {
+      return Response.json({ ok: true, ...(await fn(req)) })
+    } catch (e) {
+      return Response.json({ ok: false, message: (e as Error).message }, { status: 400 })
+    }
+  }
+
+const endpoints: Endpoint[] = [
+  {
+    path: '/spend',
+    method: 'get',
+    handler: owner(async (req) => (await import('@/lib/ai.server')).aiSpend(req.payload)),
+  },
+  {
+    path: '/test',
+    method: 'post',
+    handler: owner(async (req) => {
+      const { askAI } = await import('@/lib/ai.server')
+      const r = await askAI(req.payload, {
+        task: 'test',
+        system: 'Ти помічник українського інтернет-магазину. Відповідай українською, одним коротким реченням.',
+        prompt: 'Привітайся з власником магазину і скажи, що звʼязок працює.',
+        maxTokens: 400,
+        userId: Number(req.user?.id) || null,
+      })
+      if (!r.ok) throw new Error(r.reason)
+      return { text: r.text, model: r.model, usd: r.usd }
+    }),
+  },
+]
+
+export const AiSettings: GlobalConfig = {
+  slug: 'ai-settings',
+  label: 'Штучний інтелект',
+  access: { read: allow('owner'), update: allow('owner') },
+  admin: {
+    description:
+      'Claude від Anthropic пише SEO-заголовки й описи за кнопкою «Згенерувати». Тут — яка модель працює, скільки дозволено витратити за місяць і скільки вже витрачено. Ключ доступу зберігається лише на сервері (ANTHROPIC_API_KEY).',
+  },
+  endpoints,
+  fields: [
+    { name: 'spend', type: 'ui', admin: { components: { Field: '@/components/admin/AiSpend#AiSpend' } } },
+    {
+      name: 'enabled',
+      type: 'checkbox',
+      label: 'Увімкнути ШІ',
+      admin: { description: 'Якщо вимкнути — «Згенерувати» пише за шаблонами, як раніше, і нічого не витрачає.' },
+    },
+    {
+      name: 'model',
+      type: 'radio',
+      label: 'Модель',
+      options: AI_MODELS.map((m) => ({ label: `${m.label} — $${m.input} / $${m.output} за 1 млн токенів`, value: m.id })),
+      admin: {
+        layout: 'vertical',
+        description: 'Ціна — за мільйон токенів на вході / на виході (≈ 700 тис. слів). Один SEO-заголовок на Haiku коштує соті частки цента.',
+      },
+    },
+    {
+      name: 'monthlyLimitUsd',
+      type: 'number',
+      label: 'Ліміт на місяць, $',
+      min: 0,
+      admin: {
+        description: `Коли витрати за календарний місяць дійдуть до ліміту, ШІ зупиниться до 1-го числа (кнопки працюватимуть за шаблонами). Порожньо — $${DEFAULT_LIMIT_USD}.`,
+        placeholder: String(DEFAULT_LIMIT_USD),
+      },
+    },
+  ],
+}

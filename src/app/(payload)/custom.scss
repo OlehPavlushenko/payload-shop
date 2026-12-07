@@ -151,7 +151,12 @@ html[data-theme='dark'] .btn--style-primary {
   .step-nav__home { width: auto !important; min-width: 24px; overflow: visible; display: inline-flex; align-items: center; }
   a { color: var(--theme-elevation-600); text-decoration: none; }
   a:hover { color: var(--theme-text); }
+  // A long last crumb («Налаштування / Штучний інтелект») ends with «…» instead of pushing the avatar off a phone
+  min-width: 0; overflow: hidden;
+  > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+.app-header__step-nav-wrapper { min-width: 0; overflow: hidden; }
+.app-header__account { flex-shrink: 0; }
 .render-title, .collection-list__header h1, .doc-header__title { font-weight: 600; letter-spacing: -0.015em; }
 
 // ── List views: the search bar and the table as one white card ───────────────────────────────────────

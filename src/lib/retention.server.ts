@@ -2,7 +2,7 @@
 // - Guest carts and carts already bought: 30 days after the last change (a signed-in buyer's open cart stays).
 // - Unfinished checkouts (CheckoutDrafts: names and phones): 90 days — «Незавершені» is worked within days.
 // - Site chats: a year after the last message. Form submissions: a year.
-// - «Історія змін» (ChangeLog): a year.
+// - «Історія змін» (ChangeLog): a year. «Журнал ШІ» (ai-usage): 13 months (this month vs a year ago).
 // - ProductStats: 13 months of daily rows (one row per product per day, so it grows with the catalogue, not with
 //   visitors; 13 months keep «this month vs the same month last year»).
 // - Empty drafts: opening «Створити» on products, posts or pages saves a draft at once (autosave); one never given a
@@ -22,6 +22,7 @@ export const RETENTION_DAYS = {
   formSubmissions: 365,
   productStats: 400,
   changeLog: 365,
+  aiUsage: 400,
 } as const
 
 type Rule = { collection: CollectionSlug; where: () => Where; label: string }
@@ -55,6 +56,11 @@ const RULES: Rule[] = [
     collection: 'change-log',
     label: 'історія змін',
     where: () => ({ createdAt: { less_than: ago(RETENTION_DAYS.changeLog) } }),
+  },
+  {
+    collection: 'ai-usage',
+    label: 'журнал ШІ',
+    where: () => ({ createdAt: { less_than: ago(RETENTION_DAYS.aiUsage) } }),
   },
   {
     collection: 'product-stats',

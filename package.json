@@ -39,6 +39,7 @@
     "client:preview": "node scripts/client-preview.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@payloadcms/admin-bar": "3.94.2",
     "@payloadcms/db-sqlite": "3.94.2",
     "@payloadcms/email-nodemailer": "3.94.2",

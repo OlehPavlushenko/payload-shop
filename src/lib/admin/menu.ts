@@ -120,6 +120,12 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
     text: 'Старі адреси сторінок → нові, щоб не губити відвідувачів і позиції в Google.',
     job: 'content',
   },
+  {
+    href: `${G}/ai-settings`,
+    title: 'Штучний інтелект',
+    text: 'Claude для SEO-текстів: модель, ліміт на місяць і скільки вже витрачено.',
+    job: 'owner',
+  },
   { href: `${C}/forms`, title: 'Форми сайту', text: '«Напишіть нам» та інші форми: поля, лист після відправки.', job: 'content' },
   { href: '/admin/account', title: 'Мій профіль', text: 'Ваше ім’я, пошта, пароль, мова й тема адмінки.' },
 ]
@@ -136,6 +142,7 @@ export const SETTINGS_TECH: { href: string; title: string }[] = [
   { href: `${C}/variants`, title: 'Варіанти товарів' },
   { href: `${C}/variantTypes`, title: 'Типи варіантів' },
   { href: `${C}/variantOptions`, title: 'Значення варіантів' },
+  { href: `${C}/ai-usage`, title: 'Журнал ШІ (виклики Claude)' },
   { href: `${C}/imports`, title: 'Імпорти (CSV)' },
   { href: `${C}/exports`, title: 'Експорти (CSV)' },
 ]

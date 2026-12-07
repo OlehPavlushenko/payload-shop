@@ -2,8 +2,9 @@
 // title (50–60 characters) and description (100–150) for products, categories, brands, blog posts and pages, built from
 // what the document already says — name, brand, category, price, volume, rating, product count, its own texts.
 // Every click gives a different variant (random template and lead sentence, never the value already in the field),
-// so a manager clicks until the length checks are green and the text reads well. No AI yet: an AI writer can replace
-// pickTitle / pickDescription later. Also the preview URL per collection. Uses the Payload Local API and utilities/blog.
+// so a manager clicks until the length checks are green and the text reads well. When «Налаштування → Штучний
+// інтелект» is on, Claude (lib/ai.server) writes each variant from the same facts; if it is off, over the limit or
+// fails, the templates answer. Also the preview URL per collection. Uses the Payload Local API and utilities/blog.
 import type { GenerateDescription, GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import type { PayloadRequest, Where } from 'payload'
 
@@ -302,14 +303,54 @@ function descriptionCandidates(c: Ctx): string[] {
   return out
 }
 
+const KIND_UK: Record<Kind, string> = { product: 'товар', category: 'категорія товарів', brand: 'бренд', post: 'стаття блогу', page: 'інформаційна сторінка', home: 'головна сторінка магазину' }
+
+/** What the AI writer knows about the page: the same facts the templates use. */
+function facts(c: Ctx): string {
+  const lines = [
+    `Магазин: ${site()} (Україна, доставка по Україні)`,
+    `Тип сторінки: ${KIND_UK[c.kind]}`,
+    `Назва: ${c.name}`,
+    c.brand && `Бренд: ${c.brand}`,
+    c.category && `Категорія: ${c.category}`,
+    c.price && `Ціна: ${uah(c.price)} грн`,
+    c.minPrice && `Ціни від: ${uah(c.minPrice)} грн`,
+    c.count && `Товарів: ${c.count}`,
+    c.volume && `Обʼєм / кількість: ${c.volume}`,
+    c.rating && `Рейтинг: ${c.rating.avg.toFixed(1)} з 5 (${c.rating.count} відгуків)`,
+    c.sections?.length && `Розділи: ${c.sections.join(', ')}`,
+    c.sentences.length && `Текст сторінки: ${c.sentences.slice(0, 6).join(' ').slice(0, 1200)}`,
+  ]
+  return lines.filter(Boolean).join('\n')
+}
+
+/** One AI variant (lib/ai.server) when «Штучний інтелект» is on; null → the templates write it. */
+async function aiWrite(args: { req: PayloadRequest }, c: Ctx, what: 'title' | 'description'): Promise<string | null> {
+  const r = what === 'title' ? TITLE : DESCRIPTION
+  const current = what === 'title' ? c.current.title : c.current.description
+  const { askAI } = await import('@/lib/ai.server')
+  const res = await askAI(args.req.payload, {
+    task: what === 'title' ? 'seo-title' : 'seo-description',
+    system:
+      'Ти SEO-копірайтер українського інтернет-магазину. Пишеш живою українською мовою, без кліше, без вигаданих фактів (лише те, що є в даних), без лапок і емодзі. Відповідай лише готовим текстом, одним рядком.',
+    prompt: `${facts(c)}\n\nНапиши ${what === 'title' ? 'meta title (заголовок для Google)' : 'meta description (опис для Google): що це, чим корисне, заклик купити'} довжиною ${r.min}–${r.max} символів.${current ? ` Не повторюй поточний варіант: «${current}».` : ''}`,
+    maxTokens: 1500,
+    userId: Number((args.req.user as { id?: number } | null)?.id) || null,
+  })
+  if (!res.ok) return null
+  const text = res.text.split('\n')[0].replace(/^[«"'„“]+|[»"'”]+$/g, '').replace(/\s+/g, ' ').trim()
+  // A little outside the range is fine (the length checks show it); far off → the templates
+  return text.length >= r.min - 10 && text.length <= r.max + 10 ? text : null
+}
+
 export const generateTitle: GenerateTitle = async (args) => {
   const c = await loadCtx(args as never)
-  return choose(titleCandidates(c), TITLE, c.current.title)
+  return (await aiWrite(args as never, c, 'title')) ?? choose(titleCandidates(c), TITLE, c.current.title)
 }
 
 export const generateDescription: GenerateDescription = async (args) => {
   const c = await loadCtx(args as never)
-  return choose(descriptionCandidates(c), DESCRIPTION, c.current.description)
+  return (await aiWrite(args as never, c, 'description')) ?? choose(descriptionCandidates(c), DESCRIPTION, c.current.description)
 }
 
 /** The page's real address for the snippet preview. */

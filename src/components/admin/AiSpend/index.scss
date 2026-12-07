@@ -1,0 +1,65 @@
+// The «Штучний інтелект» spend panel (components/admin/AiSpend): status row, three tiles with the limit bar, the
+// by-task / by-model cards and the latest calls. Payload tokens, light and dark.
+.ai-spend {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 28px;
+
+  &__status { min-height: 36px; }
+  &__test { margin-left: auto; }
+  @media (max-width: 600px) { & &__test { margin-left: 0; width: 100%; } }
+  .op-card h3 { white-space: nowrap; }
+
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    @media (max-width: 700px) { grid-template-columns: 1fr 1fr; > :first-child { grid-column: 1 / -1; } }
+    @media (max-width: 380px) { grid-template-columns: 1fr; }
+  }
+
+  &__bar {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--theme-elevation-100);
+    overflow: hidden;
+    span { display: block; height: 100%; border-radius: inherit; transition: width 0.3s; }
+    &--good span { background: var(--shop-green, var(--theme-success-500)); }
+    &--warn span { background: var(--theme-warning-500); }
+    &--bad span { background: var(--theme-error-500); }
+  }
+
+  &__groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    @media (max-width: 700px) { grid-template-columns: 1fr; }
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    td { padding: 6px 0; border-top: 1px solid var(--theme-elevation-100); vertical-align: middle; }
+    td + td { padding-left: 12px; }
+    td:not(:first-child) { width: 1%; }
+    tr:first-child td { border-top: 0; }
+  }
+  // Latest calls: what + cost on one line, when · model · tokens under it (fits a phone)
+  &__calls {
+    list-style: none; padding: 0; margin: 0; font-size: 13px; max-width: 720px;
+    li {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0;
+      border-top: 1px solid var(--theme-elevation-100);
+      &:first-child { border-top: 0; padding-top: 0; }
+    }
+  }
+  &__task { font-weight: 500; }
+  &__meta { grid-column: 1 / -1; font-size: 12px; }
+  &__num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+}
+
+// The model choice (Payload radio group of this global): rows tall enough to tap on a phone
+.radio-group:has(#field-model-claude-haiku-5-5) .radio-input { min-height: 40px; align-items: center; }
+// The limit holds a few digits: no page-wide input
+#field-monthlyLimitUsd { max-width: 240px; }

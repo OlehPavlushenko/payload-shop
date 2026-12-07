@@ -1,0 +1,185 @@
+// The shop's one door to Claude (server only: the ANTHROPIC_API_KEY never leaves the server). askAI() reads the
+// «Штучний інтелект» global (on/off, model, monthly limit in $), refuses when AI is off, the key is missing, the
+// month's spend has reached the limit or outside calls are off (OUTBOUND_OFF in tests), otherwise calls the Messages
+// API with the chosen model and writes a row to «Журнал ШІ» (ai-usage: task, model, tokens, cost) — refusals and
+// errors too, so the owner sees what happened. aiSpend() sums that log for the admin panel.
+// Opus and Sonnet calls carry the server-side refusal fallback (another model answers if one declines).
+// Uses @anthropic-ai/sdk, the Payload Local API, lib/ai/models (prices) and lib/notify.server (outboundOff).
+import Anthropic from '@anthropic-ai/sdk'
+import type { Payload } from 'payload'
+
+import { AI_MODELS, DEFAULT_LIMIT_USD, DEFAULT_MODEL, costUsd, modelById } from '@/lib/ai/models'
+import { logBlocked, outboundOff } from '@/lib/notify.server'
+
+export type AiTask = 'seo-title' | 'seo-description' | 'test'
+export const TASK_LABELS: Record<AiTask, string> = {
+  'seo-title': 'SEO-заголовок',
+  'seo-description': 'SEO-опис',
+  test: 'Перевірка звʼязку',
+}
+
+export type AiSettingsState = { enabled: boolean; model: string; limitUsd: number; hasKey: boolean }
+
+const hasKey = () => Boolean(process.env.ANTHROPIC_API_KEY)
+
+export async function aiSettings(payload: Payload): Promise<AiSettingsState> {
+  const g = (await payload.findGlobal({ slug: 'ai-settings', overrideAccess: true, depth: 0 }).catch(() => null)) as {
+    enabled?: boolean | null
+    model?: string | null
+    monthlyLimitUsd?: number | null
+  } | null
+  const model = AI_MODELS.some((m) => m.id === g?.model) ? (g!.model as string) : DEFAULT_MODEL
+  const limit = typeof g?.monthlyLimitUsd === 'number' && g.monthlyLimitUsd >= 0 ? g.monthlyLimitUsd : DEFAULT_LIMIT_USD
+  return { enabled: Boolean(g?.enabled), model, limitUsd: limit, hasKey: hasKey() }
+}
+
+const monthStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), 1)
+
+type Row = { task?: string | null; model?: string | null; costUsd?: number | null; ok?: boolean | null; inputTokens?: number | null; outputTokens?: number | null; createdAt: string; error?: string | null }
+
+async function rowsSince(payload: Payload, since: Date): Promise<Row[]> {
+  const r = await payload.find({
+    collection: 'ai-usage',
+    where: { createdAt: { greater_than_equal: since.toISOString() } },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: { task: true, model: true, costUsd: true, ok: true, inputTokens: true, outputTokens: true, error: true, createdAt: true },
+    sort: '-createdAt',
+  })
+  return r.docs as Row[]
+}
+
+/** Dollars spent since the 1st of this month. */
+export async function monthSpend(payload: Payload): Promise<number> {
+  return (await rowsSince(payload, monthStart())).reduce((s, r) => s + (r.costUsd ?? 0), 0)
+}
+
+/** For the admin panel: this month, last month, today, by task, by model, the latest calls. */
+export async function aiSpend(payload: Payload) {
+  const now = new Date()
+  const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const rows = await rowsSince(payload, prevStart)
+  const thisMonth = rows.filter((r) => new Date(r.createdAt) >= monthStart(now))
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const sum = (rs: Row[]) => rs.reduce((s, r) => s + (r.costUsd ?? 0), 0)
+  const group = (key: 'task' | 'model') => {
+    const m = new Map<string, { calls: number; usd: number }>()
+    for (const r of thisMonth) {
+      const k = r[key] ?? '—'
+      const g = m.get(k) ?? { calls: 0, usd: 0 }
+      g.calls++
+      g.usd += r.costUsd ?? 0
+      m.set(k, g)
+    }
+    return [...m.entries()].map(([k, v]) => ({ key: k, ...v })).sort((a, b) => b.usd - a.usd)
+  }
+  return {
+    settings: await aiSettings(payload),
+    month: { usd: sum(thisMonth), calls: thisMonth.length, failed: thisMonth.filter((r) => !r.ok).length },
+    prevMonth: (() => {
+      const rs = rows.filter((r) => new Date(r.createdAt) < monthStart(now))
+      return { usd: sum(rs), calls: rs.length }
+    })(),
+    today: (() => {
+      const rs = thisMonth.filter((r) => new Date(r.createdAt) >= dayStart)
+      return { usd: sum(rs), calls: rs.length }
+    })(),
+    byTask: group('task').map((g) => ({ ...g, label: TASK_LABELS[g.key as AiTask] ?? g.key })),
+    byModel: group('model').map((g) => ({ ...g, label: modelById(g.key).id === g.key ? modelById(g.key).label : g.key })),
+    latest: thisMonth.slice(0, 8).map((r) => ({
+      at: r.createdAt,
+      task: TASK_LABELS[r.task as AiTask] ?? r.task,
+      model: r.model,
+      tokens: (r.inputTokens ?? 0) + (r.outputTokens ?? 0),
+      usd: r.costUsd ?? 0,
+      ok: Boolean(r.ok),
+      error: r.error ?? null,
+    })),
+  }
+}
+
+type Ask = {
+  task: AiTask
+  system: string
+  prompt: string
+  /** Default 2000: short texts; thinking counts too. */
+  maxTokens?: number
+  effort?: 'low' | 'medium' | 'high'
+  userId?: number | null
+}
+export type AiAnswer = { ok: true; text: string; model: string; usd: number } | { ok: false; reason: string }
+
+let client: Anthropic | null = null
+const anthropic = () => (client ??= new Anthropic())
+
+async function log(payload: Payload, data: Record<string, unknown>) {
+  await payload.create({ collection: 'ai-usage', data: data as never, overrideAccess: true }).catch((e) => {
+    payload.logger.error({ err: e }, 'ai-usage log failed')
+  })
+}
+
+export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
+  const s = await aiSettings(payload)
+  if (!s.enabled) return { ok: false, reason: 'ШІ вимкнено в «Налаштування → Штучний інтелект»' }
+  if (!s.hasKey) return { ok: false, reason: 'Немає ключа ANTHROPIC_API_KEY на сервері' }
+  if (outboundOff()) {
+    logBlocked(`Claude ${s.model}: ${a.task}`)
+    return { ok: false, reason: 'Зовнішні виклики вимкнено (OUTBOUND_OFF)' }
+  }
+  const spent = await monthSpend(payload)
+  if (spent >= s.limitUsd) {
+    await log(payload, { task: a.task, model: s.model, ok: false, costUsd: 0, error: 'Ліміт на місяць вичерпано', userId: a.userId ?? null })
+    return { ok: false, reason: `Ліміт на місяць ($${s.limitUsd}) вичерпано` }
+  }
+
+  const fallback = s.model !== 'claude-haiku-5-5'
+  try {
+    const res = await anthropic().beta.messages.create({
+      model: s.model,
+      max_tokens: a.maxTokens ?? 2000,
+      system: a.system,
+      messages: [{ role: 'user', content: a.prompt }],
+      output_config: { effort: a.effort ?? 'low' },
+      ...(fallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
+    })
+    const model = res.model || s.model
+    const u = res.usage
+    const usdCost = costUsd(model, {
+      input: u.input_tokens ?? 0,
+      output: u.output_tokens ?? 0,
+      cacheRead: u.cache_read_input_tokens ?? 0,
+      cacheWrite: u.cache_creation_input_tokens ?? 0,
+    })
+    const text = res.content
+      .map((b) => (b.type === 'text' ? b.text : ''))
+      .join('')
+      .trim()
+    const refused = res.stop_reason === 'refusal'
+    const ok = !refused && text.length > 0
+    await log(payload, {
+      task: a.task,
+      model,
+      inputTokens: (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0),
+      outputTokens: u.output_tokens ?? 0,
+      costUsd: usdCost,
+      ok,
+      error: refused ? 'Модель відмовилась відповідати' : ok ? null : 'Порожня відповідь',
+      userId: a.userId ?? null,
+    })
+    return ok ? { ok: true, text, model, usd: usdCost } : { ok: false, reason: refused ? 'Модель відмовилась відповідати' : 'Порожня відповідь' }
+  } catch (e) {
+    const reason =
+      e instanceof Anthropic.AuthenticationError
+        ? 'Ключ ANTHROPIC_API_KEY не підійшов'
+        : e instanceof Anthropic.PermissionDeniedError
+          ? 'Ключ не має доступу до цієї моделі'
+          : e instanceof Anthropic.RateLimitError
+            ? 'Забагато запитів — спробуйте за хвилину'
+            : e instanceof Anthropic.APIError
+              ? `Помилка Claude API ${e.status ?? ''}: ${e.message}`.trim()
+              : `Немає звʼязку з Claude: ${(e as Error).message}`
+    await log(payload, { task: a.task, model: s.model, ok: false, costUsd: 0, error: reason.slice(0, 300), userId: a.userId ?? null })
+    return { ok: false, reason }
+  }
+}

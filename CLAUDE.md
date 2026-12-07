@@ -296,6 +296,11 @@ Read this first; it is the hand-off.
   start on :3200 with data/clients/<client>/shop.db (relinks the main client after the build). tsc checks only the
   linked client: run `CLIENT=demo-clay node scripts/theme-link.mjs && pnpm tsc` (then relink) after slot changes.
 
+- AI (2026-12-07): lib/ai.server askAI(payload, {task, system, prompt}) is the only way to call Claude (@anthropic-ai/sdk,
+  ANTHROPIC_API_KEY server-only); global «Штучний інтелект» (ai-settings: enabled, model, monthlyLimitUsd; owner) chooses
+  the model from lib/ai/models (prices; demo = Haiku 5.5), every call → collection ai-usage (tokens, $), panel
+  components/admin/AiSpend. A new AI use = a task in TASK_LABELS + askAI with a template fallback. Used by the SEO generator.
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get

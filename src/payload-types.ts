@@ -101,6 +101,7 @@ export interface Config {
     variants: Variant;
     variantTypes: VariantType;
     variantOptions: VariantOption;
+    'ai-usage': AiUsage;
     imports: Import;
     exports: Export;
     'discount-codes': DiscountCode;
@@ -153,6 +154,7 @@ export interface Config {
     variants: VariantsSelect<false> | VariantsSelect<true>;
     variantTypes: VariantTypesSelect<false> | VariantTypesSelect<true>;
     variantOptions: VariantOptionsSelect<false> | VariantOptionsSelect<true>;
+    'ai-usage': AiUsageSelect<false> | AiUsageSelect<true>;
     imports: ImportsSelect<false> | ImportsSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
     'discount-codes': DiscountCodesSelect<false> | DiscountCodesSelect<true>;
@@ -177,6 +179,7 @@ export interface Config {
     bundles: Bundle;
     'store-access': StoreAccess;
     'site-theme': SiteTheme;
+    'ai-settings': AiSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -189,6 +192,7 @@ export interface Config {
     bundles: BundlesSelect<false> | BundlesSelect<true>;
     'store-access': StoreAccessSelect<false> | StoreAccessSelect<true>;
     'site-theme': SiteThemeSelect<false> | SiteThemeSelect<true>;
+    'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -3087,6 +3091,23 @@ export interface ProductWatch {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage".
+ */
+export interface AiUsage {
+  id: number;
+  task?: string | null;
+  model?: string | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  costUsd?: number | null;
+  ok?: boolean | null;
+  error?: string | null;
+  userId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "imports".
  */
 export interface Import {
@@ -3436,6 +3457,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'variantOptions';
         value: number | VariantOption;
+      } | null)
+    | ({
+        relationTo: 'ai-usage';
+        value: number | AiUsage;
       } | null)
     | ({
         relationTo: 'change-log';
@@ -5421,6 +5446,22 @@ export interface VariantOptionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage_select".
+ */
+export interface AiUsageSelect<T extends boolean = true> {
+  task?: T;
+  model?: T;
+  inputTokens?: T;
+  outputTokens?: T;
+  costUsd?: T;
+  ok?: T;
+  error?: T;
+  userId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "imports_select".
  */
 export interface ImportsSelect<T extends boolean = true> {
@@ -6272,6 +6313,29 @@ export interface SiteTheme {
   createdAt?: string | null;
 }
 /**
+ * Claude від Anthropic пише SEO-заголовки й описи за кнопкою «Згенерувати». Тут — яка модель працює, скільки дозволено витратити за місяць і скільки вже витрачено. Ключ доступу зберігається лише на сервері (ANTHROPIC_API_KEY).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-settings".
+ */
+export interface AiSetting {
+  id: number;
+  /**
+   * Якщо вимкнути — «Згенерувати» пише за шаблонами, як раніше, і нічого не витрачає.
+   */
+  enabled?: boolean | null;
+  /**
+   * Ціна — за мільйон токенів на вході / на виході (≈ 700 тис. слів). Один SEO-заголовок на Haiku коштує соті частки цента.
+   */
+  model?: ('claude-haiku-5-5' | 'claude-sonnet-5-5' | 'claude-opus-5-5') | null;
+  /**
+   * Коли витрати за календарний місяць дійдуть до ліміту, ШІ зупиниться до 1-го числа (кнопки працюватимуть за шаблонами). Порожньо — $10.
+   */
+  monthlyLimitUsd?: number | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -6773,6 +6837,18 @@ export interface SiteThemeSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-settings_select".
+ */
+export interface AiSettingsSelect<T extends boolean = true> {
+  enabled?: T;
+  model?: T;
+  monthlyLimitUsd?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats_select".
  */
 export interface PayloadJobsStatsSelect<T extends boolean = true> {
@@ -6836,6 +6912,7 @@ export interface TaskCreateCollectionExport {
       | 'chat-threads'
       | 'suppliers'
       | 'change-log'
+      | 'ai-usage'
       | 'redirects'
       | 'forms'
       | 'form-submissions'
