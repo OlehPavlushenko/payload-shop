@@ -38,6 +38,7 @@ import { SiteTheme } from '@/globals/SiteTheme'
 import { AiSettings } from '@/globals/AiSettings'
 import { SearchEngines } from '@/globals/SearchEngines'
 import { loadAppChoices, ShopApps } from '@/globals/ShopApps'
+import { GoogleMerchant } from '@/globals/GoogleMerchant'
 import { AiUsage } from '@/collections/AiUsage'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
@@ -157,7 +158,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines, ShopApps],
+  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines, ShopApps, GoogleMerchant],
   // The owner's «Додатки» choices into memory (lib/features featureOn is synchronous)
   onInit: loadAppChoices,
   // Nightly clean-up (lib/retention.server): carts, unfinished checkouts, chats, form submissions and daily product
@@ -186,6 +187,18 @@ export default buildConfig({
         handler: async ({ req }) => {
           const { syncAllSuppliers } = await import('@/lib/suppliers/nightly.server')
           await syncAllSuppliers(req.payload)
+          return { output: {} }
+        },
+      },
+      {
+        // Google Merchant Center (app «merchant»): the whole catalogue again + Google's statuses (lib/merchant)
+        slug: 'merchantSync',
+        label: 'Звірка товарів з Google Merchant Center',
+        retries: 0,
+        schedule: [{ cron: '30 5 * * *', queue: 'nightly' }],
+        handler: async ({ req }) => {
+          const { merchantNightly } = await import('@/lib/merchant/sync.server')
+          await merchantNightly(req.payload)
           return { output: {} }
         },
       },

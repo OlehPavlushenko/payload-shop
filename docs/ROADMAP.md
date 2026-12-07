@@ -200,9 +200,13 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
    «как в Shopify»):
    - [x] «Додатки» (2026-12-07): the developer offers apps per client (client.config), the owner switches them in
      «Налаштування → Додатки» (Wix-like; global shop-apps). Feeds default off; the code stays.
-   - [ ] Google Merchant via the Merchant API: a service account of ours, the owner adds its e-mail in Merchant Center
-     and types the Merchant ID → product changes pushed at once (price, stock, photos), statuses / rejections pulled
-     into the admin. Test account: the user's own Merchant Center (BioHarmony).
+   - [x] Google Merchant via the Merchant API (2026-12-07, code done; a live test waits for the user's service account
+     key): app «merchant», global google-merchant + components/admin/MerchantPanel, lib/merchant (api.server: JWT
+     token, products_v1 productInputs insert / delete, datasources_v1; sync.server: offers from loadFeed, push ~10 s
+     after a product / variant change, nightly job merchantSync 05:30, statuses with Google's reasons). Docs say a
+     service account only works for its OWN Merchant Center, so one small Google Cloud project per shop (docs/
+     google-merchant.md, `pnpm merchant:register` once). One login for many shops = an OAuth app with Google's
+     verification — only if ever needed.
 
 ## Big product decisions (backlog) — the user: «пока держим», decide later
 

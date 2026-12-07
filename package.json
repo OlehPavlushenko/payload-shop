@@ -28,6 +28,7 @@
     "import:all": "pnpm shopify:import && pnpm theme:import",
     "photos:apply": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false JOBS_OFF=1 payload run scripts/product-photos.ts",
     "prune": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false JOBS_OFF=1 payload run scripts/prune.ts",
+    "merchant:register": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false JOBS_OFF=1 payload run scripts/merchant-register.ts",
     "seed:demo": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/seed-demo.ts",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload migrate:create",

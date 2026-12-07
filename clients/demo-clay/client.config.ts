@@ -9,6 +9,7 @@ const config: ClientConfig = {
     quiz: false,
     chat: false,
     feeds: true,
+    merchant: true,
     popups: false,
   },
   theme: 'clay',

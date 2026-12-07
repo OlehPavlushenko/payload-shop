@@ -8,6 +8,7 @@ const config: ClientConfig = {
     quiz: true,
     chat: true,
     feeds: true,
+    merchant: true,
     popups: true,
   },
   theme: 'bioharmony',

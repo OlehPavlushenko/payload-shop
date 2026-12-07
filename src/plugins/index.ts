@@ -22,6 +22,7 @@ import { ordersOverride } from '@/collections/Orders/checkoutFields'
 import { supportedCountries } from '@/lib/countries'
 import { currenciesConfig } from '@/lib/currency'
 import { variantWatchHook } from '@/lib/productWatch.server'
+import { merchantDeleteHook, merchantHook } from '@/lib/merchant/sync.server'
 import { generateDescription, generateTitle, generateURL } from '@/lib/seo/generate.server'
 import { variantHistory } from '@/lib/changeLog.server'
 
@@ -184,7 +185,8 @@ export const plugins: Plugin[] = [
           hooks: {
             ...defaultCollection.hooks,
             beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), variantHistory.beforeChange],
-            afterChange: [...(defaultCollection.hooks?.afterChange ?? []), variantWatchHook, variantHistory.afterChange],
+            afterChange: [...(defaultCollection.hooks?.afterChange ?? []), variantWatchHook, variantHistory.afterChange, merchantHook],
+            afterDelete: [...(defaultCollection.hooks?.afterDelete ?? []), merchantDeleteHook],
           },
         }),
       },

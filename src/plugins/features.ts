@@ -53,18 +53,19 @@ function withParts(fields: Field[], parts: { path: string[]; key: FeatureKey }[]
         ...f,
         tabs: f.tabs.map((t) => {
           const hit = 'name' in t && t.name ? parts.filter((p) => p.path[depth] === t.name) : []
-          const done = hit.find((p) => p.path.length === depth + 1)
+          const done = hit.filter((p) => p.path.length === depth + 1).map((p) => p.key)
           const inner = hit.length ? withParts(t.fields, hit, depth + 1) : t.fields
-          return done ? { ...t, fields: inner, admin: { ...t.admin, condition: () => featureOn(done.key) } } : { ...t, fields: inner }
+          return done.length ? { ...t, fields: inner, admin: { ...t.admin, condition: () => done.some(featureOn) } } : { ...t, fields: inner }
         }),
       }
     }
     if (!('name' in f) || !f.name) return f
     const hit = parts.filter((p) => p.path[depth] === f.name)
     if (!hit.length) return f
-    const done = hit.find((p) => p.path.length === depth + 1)
+    // A part listed by several features shows while any of them is on
+    const done = hit.filter((p) => p.path.length === depth + 1).map((p) => p.key)
     const next = 'fields' in f && Array.isArray(f.fields) ? { ...f, fields: withParts(f.fields, hit, depth + 1) } : f
-    return (done ? { ...next, admin: { ...next.admin, condition: () => featureOn(done.key) } } : next) as Field
+    return (done.length ? { ...next, admin: { ...next.admin, condition: () => done.some(featureOn) } } : next) as Field
   })
 }
 

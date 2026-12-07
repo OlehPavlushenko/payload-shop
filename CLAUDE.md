@@ -289,7 +289,13 @@ Read this first; it is the hand-off.
   it on and off. «Додатки» (2026-12-07): client.config = what a shop is OFFERED; the owner switches offered ones in
   /admin/apps (components/admin/Apps, global shop-apps json, POST /api/globals/shop-apps/toggle), else `defaultOn`
   (feeds default off). The choice lives in memory (lib/features setAppChoices, loaded by payload.config onInit), so
-  admin.hidden is a function. Smoke prepare turns every app on.
+  admin.hidden is a function. Smoke prepare turns every app on. A part (tab / group) listed by several features shows
+  while any is on.
+- Google Merchant Center (2026-12-07, app «merchant»): lib/merchant/api.server (service account key
+  GOOGLE_SERVICE_ACCOUNT_FILE / _JSON, JWT → token, Merchant API products_v1, Ukrainian errors) + sync.server
+  (loadFeed offers → productInputs, merchantHook on products / variants pushes ~10 s later, `sent` per product for
+  deletes, nightly job merchantSync, refreshStatus). Global google-merchant (panel components/admin/MerchantPanel).
+  Setup per shop: docs/google-merchant.md. A service account = the shop's own Merchant Center only.
 
 - Theme (2026-12-06, step 2): presets src/themes/presets (colours light + dark, fonts, radius, grain; «bioharmony» =
   the globals.css values, a preset lists only changes), fonts src/themes/fonts (every face, variable --ff-<key>;

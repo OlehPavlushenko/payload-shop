@@ -36,6 +36,7 @@ import { mergeStock } from '@/lib/stock'
 import { productContentFeatures } from './features'
 import { productHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
+import { merchantDeleteHook, merchantHook } from '@/lib/merchant/sync.server'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
 function tidy(fields: Field[]): Field[] {
@@ -166,7 +167,9 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     beforeValidate: [...(defaultCollection.hooks?.beforeValidate ?? []), readyToPublish],
     beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs, keepSoldStock, productHistory.beforeChange],
     // «Повідомити в Telegram»: back in stock / cheaper (lib/productWatch.server)
-    afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never, productHistory.afterChange, indexNowHook],
+    // … and to Google Merchant Center when that app is connected (lib/merchant)
+    afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never, productHistory.afterChange, indexNowHook, merchantHook],
+    afterDelete: [...(defaultCollection.hooks?.afterDelete ?? []), merchantDeleteHook],
   },
   admin: {
     ...defaultCollection?.admin,

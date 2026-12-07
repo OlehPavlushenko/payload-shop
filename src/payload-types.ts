@@ -182,6 +182,7 @@ export interface Config {
     'ai-settings': AiSetting;
     'search-engines': SearchEngine;
     'shop-apps': ShopApp;
+    'google-merchant': GoogleMerchant;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -197,6 +198,7 @@ export interface Config {
     'ai-settings': AiSettingsSelect<false> | AiSettingsSelect<true>;
     'search-engines': SearchEnginesSelect<false> | SearchEnginesSelect<true>;
     'shop-apps': ShopAppsSelect<false> | ShopAppsSelect<true>;
+    'google-merchant': GoogleMerchantSelect<false> | GoogleMerchantSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -208,6 +210,7 @@ export interface Config {
     tasks: {
       pruneOldData: TaskPruneOldData;
       supplierSync: TaskSupplierSync;
+      merchantSync: TaskMerchantSync;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
       inline: {
@@ -3499,7 +3502,13 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'pruneOldData' | 'supplierSync' | 'createCollectionExport' | 'createCollectionImport';
+        taskSlug:
+          | 'inline'
+          | 'pruneOldData'
+          | 'supplierSync'
+          | 'merchantSync'
+          | 'createCollectionExport'
+          | 'createCollectionImport';
         taskID: string;
         input?:
           | {
@@ -3532,7 +3541,16 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'pruneOldData' | 'supplierSync' | 'createCollectionExport' | 'createCollectionImport') | null;
+  taskSlug?:
+    | (
+        | 'inline'
+        | 'pruneOldData'
+        | 'supplierSync'
+        | 'merchantSync'
+        | 'createCollectionExport'
+        | 'createCollectionImport'
+      )
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -6619,6 +6637,46 @@ export interface ShopApp {
   createdAt?: string | null;
 }
 /**
+ * Товари магазину в Google: безкоштовні покази в Google Покупках і реклама товарів. Зміни ціни й наявності надходять у Google за кілька секунд.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "google-merchant".
+ */
+export interface GoogleMerchant {
+  id: number;
+  merchantId?: string | null;
+  dataSource?: string | null;
+  sent?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  lastPush?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -7156,6 +7214,20 @@ export interface ShopAppsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "google-merchant_select".
+ */
+export interface GoogleMerchantSelect<T extends boolean = true> {
+  merchantId?: T;
+  dataSource?: T;
+  sent?: T;
+  status?: T;
+  lastPush?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats_select".
  */
 export interface PayloadJobsStatsSelect<T extends boolean = true> {
@@ -7187,6 +7259,14 @@ export interface TaskPruneOldData {
  * via the `definition` "TaskSupplierSync".
  */
 export interface TaskSupplierSync {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskMerchantSync".
+ */
+export interface TaskMerchantSync {
   input?: unknown;
   output?: unknown;
 }

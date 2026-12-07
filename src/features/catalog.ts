@@ -31,6 +31,14 @@ export const FEATURES = {
     manage: { href: '/admin/settings#feeds', label: 'Посилання для майданчиків' },
     parts: [{ collection: 'categories', path: 'marketplaces' }],
   },
+  merchant: {
+    label: 'Google Merchant Center',
+    text: 'Товари магазину в Google Покупках і рекламі: зміни ціни й наявності надходять у Google за кілька секунд, а тут видно, які товари Google показує, а які відхилив і чому.',
+    defaultOn: false,
+    manage: { href: '/admin/globals/google-merchant', label: 'Підключити й переглянути статуси' },
+    globals: ['google-merchant'],
+    parts: [{ collection: 'categories', path: 'marketplaces' }],
+  },
   popups: {
     label: 'Промо-попап і колесо фортуни',
     text: 'Попап з підпискою за знижку й колесо з призами (налаштування «Попапи, cookie, пошук»).',

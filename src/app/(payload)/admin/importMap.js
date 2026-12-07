@@ -80,6 +80,7 @@ import { FilterGroupLabel as FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72 }
 import { ThemePresets as ThemePresets_81bbe54381f61464b860450d840e4946 } from '@/components/admin/ThemePresets'
 import { AiSpend as AiSpend_ee984485e632c3e2212de409a97dad11 } from '@/components/admin/AiSpend'
 import { SearchStatus as SearchStatus_37d2dc888efa1bf79c0dce31767e4810 } from '@/components/admin/SearchStatus'
+import { default as default_9ee7e495b2ff96c89a637c42c4183cd3 } from '@/components/admin/MerchantPanel'
 import { ShopNav as ShopNav_920dc77f4e0c3d1fa8179198e9044632 } from '@/components/admin/ShopNav'
 import { ShopIcon as ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/components/admin/Graphics'
 import { ShopLogo as ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/components/admin/Graphics'
@@ -181,6 +182,7 @@ export const importMap = {
   "@/components/admin/ThemePresets#ThemePresets": ThemePresets_81bbe54381f61464b860450d840e4946,
   "@/components/admin/AiSpend#AiSpend": AiSpend_ee984485e632c3e2212de409a97dad11,
   "@/components/admin/SearchStatus#SearchStatus": SearchStatus_37d2dc888efa1bf79c0dce31767e4810,
+  "@/components/admin/MerchantPanel#default": default_9ee7e495b2ff96c89a637c42c4183cd3,
   "@/components/admin/ShopNav#ShopNav": ShopNav_920dc77f4e0c3d1fa8179198e9044632,
   "@/components/admin/Graphics#ShopIcon": ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6,
   "@/components/admin/Graphics#ShopLogo": ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6,
