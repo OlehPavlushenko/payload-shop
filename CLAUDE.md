@@ -28,7 +28,8 @@ Read this first; it is the hand-off.
   - Categories, Pages (blocks), Media, Users;
   - (the template seed endpoint was removed 2026-12-04; demo data: `pnpm seed:demo`, the empty-DB home placeholder is src/lib/homeStatic.ts);
   - the storefront in `src/app/(app)`.
-- Local git (separate repo, as the user asked). No GitHub remote yet; create one (private) only when the user says.
+- Git: private GitHub repo https://github.com/OlehPavlushenko/payload-shop (origin, branch main-new, pushed 2026-12-07 at
+  the user's request). Push only when the user asks; the DB and media are not in git (back them up separately).
 - `pnpm dev` runs it on http://localhost:3000 (`/admin` for the admin). The user may run it themselves.
 
 ## The plan (user's words: "только главное", check it works and how it looks; all local)
