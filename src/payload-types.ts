@@ -1285,6 +1285,20 @@ export interface Category {
     description?: string | null;
   };
   /**
+   * Куди віднести товари цієї категорії в Google Merchant, Prom і Rozetka. Порожнє поле — береться з розділу вище, тож досить задати розділи й уточнити окремі категорії.
+   */
+  marketplaces?: {
+    google?: number | null;
+    /**
+     * portal_category_id з довідника Prom (кабінет → Товари → Імпорт → категорії).
+     */
+    prom?: string | null;
+    /**
+     * Номер категорії Rozetka, який дає менеджер маркетплейсу.
+     */
+    rozetka?: string | null;
+  };
+  /**
    * Перетягніть, щоб задати, які товари показувати першими. Товари категорії, яких тут немає, йдуть після них.
    */
   productOrder?: (number | Product)[] | null;
@@ -4091,6 +4105,13 @@ export interface CategoriesSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
+      };
+  marketplaces?:
+    | T
+    | {
+        google?: T;
+        prom?: T;
+        rozetka?: T;
       };
   productOrder?: T;
   faq?:

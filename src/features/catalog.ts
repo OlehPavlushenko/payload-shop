@@ -21,6 +21,7 @@ export const FEATURES = {
   feeds: {
     label: 'Фіди для маркетплейсів',
     text: 'XML для Google Merchant, Meta, Rozetka, Prom, Hotline (/feeds/*.xml).',
+    parts: [{ collection: 'categories', path: 'marketplaces' }],
   },
   popups: {
     label: 'Промо-попап і колесо фортуни',
@@ -39,11 +40,14 @@ export type FeatureDef = {
   collections?: string[]
   /** Globals that belong to it (hidden in the admin when off). */
   globals?: string[]
-  /** Named tabs or groups of a global that belong to it (hidden when off), by their field path («contactButton.chat»). */
-  parts?: { global: string; path: string }[]
+  /** Named tabs or groups of a global or a collection that belong to it (hidden when off), by their field path
+   * («contactButton.chat»). */
+  parts?: PartDef[]
   /** Layout blocks that belong to it (not offered in the chooser, not rendered when off). */
   blocks?: string[]
 }
+
+export type PartDef = { path: string } & ({ global: string; collection?: undefined } | { collection: string; global?: undefined })
 
 export type FeatureKey = keyof typeof FEATURES
 

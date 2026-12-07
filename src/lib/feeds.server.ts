@@ -1,7 +1,8 @@
 // Product feeds for marketplaces and ads: one loader of the published catalogue (products and their variants as
 // flat offers: price, old price, stock, photos, brand, category, plain-text and HTML description, options as params)
 // and two writers on top of it — Google Merchant RSS 2.0 with the g: namespace (Meta's Facebook/Instagram catalogue
-// reads the same file) and YML (yml_catalog) for Rozetka and Prom. Served by src/app/(app)/feeds/*/route.ts, cached
+// reads the same file) and YML (yml_catalog) for Rozetka and Prom. Marketplace categories come from the category's
+// «Категорії маркетплейсів» (or the nearest parent's): g:google_product_category, Prom portal_category_id, Rozetka rz_id. Served by src/app/(app)/feeds/*/route.ts, cached
 // an hour. Prices are stored in kopecks; URLs are absolute (NEXT_PUBLIC_SERVER_URL). Uses the Payload Local API with
 // public access (drafts stay out). Server only.
 import configPromise from '@payload-config'
@@ -29,10 +30,14 @@ export type FeedOffer = {
   sku: string | null
   categoryId: number | null
   categoryPath: string[]
+  /** Google product taxonomy id of the main category (or its nearest parent with one). */
+  googleCategory: number | null
+  /** Prom portal_category_id, the same way. */
+  promCategory: string | null
   params: { name: string; value: string }[]
 }
 
-export type FeedCategory = { id: number; parentId: number | null; title: string; url: string }
+export type FeedCategory = { id: number; parentId: number | null; title: string; url: string; /** Rozetka rz_id (own or inherited). */ rozetkaId: string | null }
 
 type LexNode = { type?: string; text?: string; children?: LexNode[]; tag?: string }
 
@@ -106,20 +111,29 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
         landing: true,
       },
     }),
-    payload.find({ collection: 'categories', pagination: false, overrideAccess: false, depth: 0, select: { title: true, slug: true, kind: true, parent: true } }),
+    payload.find({ collection: 'categories', pagination: false, overrideAccess: false, depth: 0, select: { title: true, slug: true, kind: true, parent: true, marketplaces: true } }),
     // Option types («Колір», «Об’єм») sit one level deeper than depth 2 reaches
     payload.find({ collection: 'variantTypes', pagination: false, overrideAccess: false, depth: 0, select: { label: true } }),
   ])
   const typeLabel = new Map((typesRes.docs as Pick<VariantType, 'id' | 'label'>[]).map((t) => [t.id, t.label]))
 
-  const cats = categoriesRes.docs as Pick<Category, 'id' | 'title' | 'slug' | 'kind' | 'parent'>[]
+  const cats = categoriesRes.docs as Pick<Category, 'id' | 'title' | 'slug' | 'kind' | 'parent' | 'marketplaces'>[]
   const byId = new Map(cats.map((c) => [c.id, c]))
   const parentOf = (c: (typeof cats)[number]) => (c.parent == null ? null : typeof c.parent === 'object' ? c.parent.id : c.parent)
+  /** A marketplace category: the category's own, else the nearest parent's. */
+  const mapped = <K extends 'google' | 'prom' | 'rozetka'>(id: number | null, key: K) => {
+    for (let c = id == null ? undefined : byId.get(id), guard = 0; c && guard < 8; c = byId.get(parentOf(c) ?? -1), guard++) {
+      const v = c.marketplaces?.[key]
+      if (v != null && String(v).trim() !== '') return v as NonNullable<NonNullable<Category['marketplaces']>[K]>
+    }
+    return null
+  }
   // Marketplace trees: sections and categories only (brands and collections are labels, not places in a tree)
   const isTree = (c?: (typeof cats)[number]) => !!c && (c.kind === 'category' || c.kind === 'section' || !c.kind)
   const categories: FeedCategory[] = cats.filter(isTree).map((c) => {
     const p = parentOf(c)
-    return { id: c.id, parentId: p != null && isTree(byId.get(p)) ? p : null, title: c.title, url: absUrl(categoryPath(c.slug ?? '', c.kind)) }
+    const rz = mapped(c.id, 'rozetka')
+    return { id: c.id, parentId: p != null && isTree(byId.get(p)) ? p : null, title: c.title, url: absUrl(categoryPath(c.slug ?? '', c.kind)), rozetkaId: rz ? String(rz).trim() : null }
   })
   const chain = (id: number): string[] => {
     const names: string[] = []
@@ -149,6 +163,12 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
       brand,
       categoryId: main?.id ?? null,
       categoryPath: main ? chain(main.id) : [],
+      // A brand or collection may carry one too (a product only in «Start Box»): the main category first
+      googleCategory: mapped(main?.id ?? null, 'google') ?? productCats.map((c) => mapped(c.id, 'google')).find((v) => v != null) ?? null,
+      promCategory: (() => {
+        const v = mapped(main?.id ?? null, 'prom') ?? productCats.map((c) => mapped(c.id, 'prom')).find((x) => x != null)
+        return v ? String(v).trim() : null
+      })(),
     }
     const url = absUrl(`/products/${p.slug}`)
     const shopping = p.meta?.shoppingTitle?.trim() || shoppingTitle({ title: p.title, brand, subtitle: p.landing?.subtitle, volume: p.landing?.volume })
@@ -234,6 +254,7 @@ export function googleFeed(offers: FeedOffer[]): string {
       ...(o.sku ? [`<g:mpn>${x(o.sku)}</g:mpn>`] : []),
       '<g:identifier_exists>no</g:identifier_exists>',
       '<g:condition>new</g:condition>',
+      ...(o.googleCategory ? [`<g:google_product_category>${o.googleCategory}</g:google_product_category>`] : []),
       ...(o.categoryPath.length ? [`<g:product_type>${x(o.categoryPath.join(' > '))}</g:product_type>`] : []),
       ...(o.groupId ? [`<g:item_group_id>${x(o.groupId)}</g:item_group_id>`] : []),
       ...(color ? [`<g:color>${x(color)}</g:color>`] : []),
@@ -274,6 +295,7 @@ export function ymlFeed(offers: FeedOffer[], categories: FeedCategory[], market:
         ...(o.oldPrice ? [market === 'rozetka' ? `<price_old>${money(o.oldPrice)}</price_old>` : `<oldprice>${money(o.oldPrice)}</oldprice>`] : []),
         '<currencyId>UAH</currencyId>',
         `<categoryId>${o.categoryId}</categoryId>`,
+        ...(market === 'prom' && o.promCategory ? [`<portal_category_id>${x(o.promCategory)}</portal_category_id>`] : []),
         ...o.images.map((u) => `<picture>${x(u)}</picture>`),
         `<vendor>${x(o.brand ?? shop)}</vendor>`,
         ...(o.sku ? [`<vendorCode>${x(o.sku)}</vendorCode>`] : []),
@@ -295,7 +317,10 @@ export function ymlFeed(offers: FeedOffer[], categories: FeedCategory[], market:
     `<url>${x(absUrl('/'))}</url>`,
     '<currencies><currency id="UAH" rate="1"/></currencies>',
     '<categories>',
-    ...cats.map((c) => `<category id="${c.id}"${c.parentId != null && used.has(c.parentId) ? ` parentId="${c.parentId}"` : ''}>${x(c.title)}</category>`),
+    ...cats.map(
+      (c) =>
+        `<category id="${c.id}"${c.parentId != null && used.has(c.parentId) ? ` parentId="${c.parentId}"` : ''}${market === 'rozetka' && c.rozetkaId ? ` rz_id="${x(c.rozetkaId)}"` : ''}>${x(c.title)}</category>`,
+    ),
     '</categories>',
     '<offers>',
     ...offerXml,

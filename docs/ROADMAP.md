@@ -118,7 +118,10 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      sale_price / price_old / oldprice, stock, every photo, brand from the brand category, specs as params; cached an
      hour, empty while the shop is closed. Addresses with «Копіювати» in Налаштування (owner and content manager).
      Checked with an XML parser (74 offers, 15 categories); real acceptance waits for a client's Merchant / Rozetka
-     account.
+     account. Category mapping (2026-12-07): Categories «Категорії маркетплейсів» (marketplaces.google / prom /
+     rozetka, inherited from the nearest parent) → g:google_product_category, Prom portal_category_id, Rozetka
+     category rz_id; Google picker over the official taxonomy (en-US, ids are universal). Demo: BioHarmony sections
+     and categories mapped to Google; Prom / Rozetka numbers wait for a client's accounts.
    - [x] Supplier price and stock import (2026-12-05): «Товари → Постачальники» (collections/Suppliers): a price list
      by URL or an uploaded file — YML, CSV (; , tab) or Excel .xlsx, columns found by usual headers or named; match
      by SKU (optionally by exact name); price as is or purchase + markup, rounded (гривня / на 9 / десятки); stock
@@ -246,7 +249,7 @@ Do NOT start these before the user names a real client. Then go through them in 
 
 ## Weak spots vs Horoshop / Prom / WooCommerce
 
-- [x] (2026-12-05: Google, Meta, Rozetka, Prom, Hotline at /feeds/*.xml; categories mapping still to do) **Marketplace feeds**: Rozetka (XML), Prom (YML/XML), Google Merchant (RSS), Facebook/Instagram catalog,
+- [x] (2026-12-05: Google, Meta, Rozetka, Prom, Hotline at /feeds/*.xml; categories mapping 2026-12-07) **Marketplace feeds**: Rozetka (XML), Prom (YML/XML), Google Merchant (RSS), Facebook/Instagram catalog,
   Hotline/Price.ua. One `/feeds/<name>.xml` route per format from products + categories mapping in the admin.
 - [x] (2026-12-05: Suppliers, nightly sync by SKU; 2026-12-07: new products as drafts — name, SKU, price by the rule, stock, description, up to 5 photos, category / brand by name, 50 a run, lib/suppliers/create.server) **Imports from suppliers**: XML/CSV/YML feed by schedule → prices and stock (and new products as drafts).
 - [ ] **Dropshipping**: (a) the shop sells a supplier's goods — orders marked for the supplier, the waybill with

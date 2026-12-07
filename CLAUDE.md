@@ -202,7 +202,10 @@ Read this first; it is the hand-off.
 - Accent words in headings (2026-12-05): «*word*» → Cormorant Garamond italic (components/Accent, .accent in globals.css);
   render new block headings with <Accent text={heading} /> and use plainText() where a heading is plain text.
 - Marketplace feeds (2026-12-05): /feeds/{google,meta,rozetka,prom}.xml (app/(app)/feeds/[file]/route.ts, lib/feeds.server:
-  loadFeed → googleFeed / ymlFeed); addresses in Налаштування (components/admin/Settings/FeedLinks).
+  loadFeed → googleFeed / ymlFeed); addresses in Налаштування (components/admin/Settings/FeedLinks). Marketplace
+  categories (2026-12-07): Categories marketplaces.google / prom / rozetka (inherited from the parent; feature part of
+  «feeds» — features `parts` work for collections too), Google picker components/admin/GoogleCategoryField over
+  lib/feeds/googleTaxonomy.server (bundled google-taxonomy.en-US.txt).
 - Supplier prices and stock (2026-12-05): collection Suppliers (Товари → Постачальники), lib/suppliers (parse.server: YML /
   CSV / XLSX; sync.server: match by SKU, plan, apply, lastRun; nightly.server: job supplierSync 05:00), panel
   components/admin/SupplierSync via POST /api/suppliers/:id/preview|apply. «Створювати нові товари» (createNew): unmatched

@@ -1,7 +1,7 @@
 // Hides what belongs to a switched-off feature (features/catalog, lib/features) in the admin without changing the
 // database, so every client has the same schema and runs the same migrations:
 // - its collections and globals: admin.hidden (gone from the menu, search and links; data stays);
-// - its tabs or groups inside a global (`parts`): admin.condition — set for every client, on or off, so the
+// - its tabs or groups inside a global or a collection (`parts`): admin.condition — set for every client, on or off, so the
 //   generated schema never depends on the switch;
 // - its layout blocks: every blocks field gets filterOptions that leave them out of the chooser (a block already on
 //   a page stays allowed, so the page still saves; the storefront skips it — blocks/RenderBlocks).
@@ -44,7 +44,7 @@ function withBlockFilter(fields: Field[]): Field[] {
   })
 }
 
-/** A global's named tab or group at `path` («contactButton.chat») gets a condition: shown while the feature is on. */
+/** A global's or collection's named tab or group at `path` («contactButton.chat») gets a condition: shown while the feature is on. */
 function withParts(fields: Field[], parts: { path: string[]; key: FeatureKey }[], depth = 0): Field[] {
   return fields.map((f) => {
     if (f.type === 'tabs') {
@@ -67,18 +67,22 @@ function withParts(fields: Field[], parts: { path: string[]; key: FeatureKey }[]
   })
 }
 
+const partsOf = (where: 'global' | 'collection', slug: string) =>
+  keys.flatMap((k) => (def(k).parts ?? []).filter((p) => p[where] === slug).map((p) => ({ path: p.path.split('.'), key: k })))
+
 const placeCollection = (c: CollectionConfig): CollectionConfig => {
   const owner = ownerOf('collections', c.slug)
+  const parts = partsOf('collection', c.slug)
   return {
     ...c,
-    fields: withBlockFilter(c.fields),
+    fields: withBlockFilter(parts.length ? withParts(c.fields, parts) : c.fields),
     ...(owner ? { admin: { ...c.admin, hidden: !featureOn(owner) || c.admin?.hidden === true } } : {}),
   }
 }
 
 const placeGlobal = (g: GlobalConfig): GlobalConfig => {
   const owner = ownerOf('globals', g.slug)
-  const parts = keys.flatMap((k) => (def(k).parts ?? []).filter((p) => p.global === g.slug).map((p) => ({ path: p.path.split('.'), key: k })))
+  const parts = partsOf('global', g.slug)
   return {
     ...g,
     fields: withBlockFilter(parts.length ? withParts(g.fields, parts) : g.fields),

@@ -2,7 +2,9 @@
 // a parent category (breadcrumbs: Головна / Здоров’я / Фітокомплекси, brands under «Бренди»), image, short description, SEO text, Google title and description (meta, «Згенерувати»), an FAQ
 // shown on the category page and an optional own layout (blocks around the product grid, e.g. a brand
 // page: story with video, promo photos, other brands); «Типові характеристики» (spec names new products of the
-// category start with) and «Не показувати спільні блоки» (only its own FAQ / texts, no «Спільні блоки»).
+// category start with) and «Не показувати спільні блоки» (only its own FAQ / texts, no «Спільні блоки»);
+// «Категорії маркетплейсів» (Google / Prom / Rozetka category of the feeds, inherited by sub-categories; feature
+// «feeds»; picker search GET /api/categories/google-taxonomy, lib/feeds/googleTaxonomy.server).
 // Admin labels in Ukrainian.
 import { revalidateTag } from 'next/cache'
 import { MetaDescriptionField, MetaTitleField, OverviewField, PreviewField } from '@payloadcms/plugin-seo/fields'
@@ -12,6 +14,7 @@ import type { CollectionConfig, Where } from 'payload'
 import { allow, can } from '@/access/roles'
 import { fail, jsonBody } from '@/lib/api.server'
 import { saveOrder, syncMenu } from '@/lib/categories/tree.server'
+import { searchTaxonomy, taxonomyPath } from '@/lib/feeds/googleTaxonomy.server'
 import { Brands } from '@/blocks/Brands/config'
 import { CatalogGrid } from '@/blocks/CatalogGrid/config'
 import { ImageText } from '@/blocks/ImageText/config'
@@ -118,6 +121,18 @@ export const Categories: CollectionConfig = {
         return Response.json({ ok: true, ...(await syncMenu(req.payload)) })
       },
     },
+    {
+      // The Google category picker: ?q=words (or an id) → matches; ?id=N → that entry's path
+      path: '/google-taxonomy',
+      method: 'get',
+      handler: async (req) => {
+        if (!can(req.user, 'content')) return fail('Лише для контент-менеджера чи власника', 403)
+        const url = new URL(req.url ?? '', 'http://x')
+        const id = Number(url.searchParams.get('id'))
+        if (id) return Response.json({ path: taxonomyPath(id) })
+        return Response.json({ results: searchTaxonomy((url.searchParams.get('q') ?? '').slice(0, 80)) })
+      },
+    },
   ],
   fields: [
     {
@@ -193,6 +208,43 @@ export const Categories: CollectionConfig = {
         MetaTitleField({ hasGenerateFn: true, overrides: { label: 'Заголовок для Google' } }),
         MetaDescriptionField({ hasGenerateFn: true, overrides: { label: 'Опис для Google' } }),
         PreviewField({ hasGenerateFn: true, titlePath: 'meta.title', descriptionPath: 'meta.description' }),
+      ],
+    },
+    {
+      // Marketplace categories for the feeds (lib/feeds.server): empty → the parent category's, so setting a section
+      // covers everything under it. Feature «feeds» (hidden when off)
+      name: 'marketplaces',
+      type: 'group',
+      label: 'Категорії маркетплейсів (для фідів)',
+      admin: {
+        description:
+          'Куди віднести товари цієї категорії в Google Merchant, Prom і Rozetka. Порожнє поле — береться з розділу вище, ' +
+          'тож досить задати розділи й уточнити окремі категорії.',
+      },
+      fields: [
+        {
+          name: 'google',
+          type: 'number',
+          label: 'Google (google_product_category)',
+          admin: { components: { Field: '@/components/admin/GoogleCategoryField' } },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'prom',
+              type: 'text',
+              label: 'Prom: номер категорії порталу',
+              admin: { width: '50%', description: 'portal_category_id з довідника Prom (кабінет → Товари → Імпорт → категорії).' },
+            },
+            {
+              name: 'rozetka',
+              type: 'text',
+              label: 'Rozetka: номер категорії (rz_id)',
+              admin: { width: '50%', description: 'Номер категорії Rozetka, який дає менеджер маркетплейсу.' },
+            },
+          ],
+        },
       ],
     },
     {

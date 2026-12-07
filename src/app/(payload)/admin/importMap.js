@@ -38,6 +38,7 @@ import { BulkStatusGuard as BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390 } f
 import { ChangeHistory as ChangeHistory_296a9adfae9bc07457f745570a9212d5 } from '@/components/admin/ChangeHistory'
 import { RelationCell as RelationCell_17dc1e72df05f1c97d20bb947809e028 } from '@/components/admin/RelationCell'
 import { AiIntroButton as AiIntroButton_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
+import { default as default_3ebaf9d54d8072ccd8bf40ec6fc6c51d } from '@/components/admin/GoogleCategoryField'
 import { CategoryViewSwitch as CategoryViewSwitch_d40cbaa7ca2f5426d6499fa231575a42 } from '@/components/admin/CategoryViewSwitch'
 import { ReviewModeration as ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6 } from '@/components/admin/ReviewModeration'
 import { AiReviewReply as AiReviewReply_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
@@ -137,6 +138,7 @@ export const importMap = {
   "@/components/admin/ChangeHistory#ChangeHistory": ChangeHistory_296a9adfae9bc07457f745570a9212d5,
   "@/components/admin/RelationCell#RelationCell": RelationCell_17dc1e72df05f1c97d20bb947809e028,
   "@/components/admin/AiWriters#AiIntroButton": AiIntroButton_7742595e8a3e507b4ef892fc5b8710d5,
+  "@/components/admin/GoogleCategoryField#default": default_3ebaf9d54d8072ccd8bf40ec6fc6c51d,
   "@/components/admin/CategoryViewSwitch#CategoryViewSwitch": CategoryViewSwitch_d40cbaa7ca2f5426d6499fa231575a42,
   "@/components/admin/ReviewModeration#ReviewModeration": ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6,
   "@/components/admin/AiWriters#AiReviewReply": AiReviewReply_7742595e8a3e507b4ef892fc5b8710d5,
