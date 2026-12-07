@@ -4,7 +4,7 @@
 // - CodesRow: «Маю промокод» and «Маю сертифікат» side by side as small links; an opened field or an applied chip
 //   takes the whole width;
 // - OrderTotals: «Товари», one «Знижки −N ₴» line that opens the list (set, −10% на Green Max, gift, promo code…),
-//   payments (bonuses, gift card), «Доставка», a rule, «Разом» large and a small «Ви економите N ₴» under it.
+//   payments (bonuses, gift card), «Доставка», a rule (only under such lines), «Разом» large, a small «Ви економите N ₴» before the sum on the same line.
 //   Red is kept for discounted prices only; the amounts here are plain. The details open below the line (on a click).
 // Uses FreeShipping and CartHints from ./CartModal, the shop's free-delivery threshold (useFreeShipping), formatUAH,
 // lucide-react.
@@ -91,6 +91,8 @@ export function OrderTotals({
   const [open, setOpen] = useState(false)
   const listId = useId()
   const off = discounts.reduce((s, r) => s + r.amount, 0)
+  // The rule over «Разом» separates it from the lines above; with none (a plain cart) it would be an empty strip
+  const above = goods !== undefined || off > 0 || payments.length > 0 || !!delivery
 
   return (
     <dl className={cn('flex flex-col gap-2 text-sm', className)}>
@@ -130,14 +132,17 @@ export function OrderTotals({
         </Line>
       ))}
       {delivery && <Line label="Доставка">{delivery}</Line>}
-      <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-border pt-3">
+      {/* «Разом», then the savings in small type right before the sum, on one line: the row's height is the same
+          with or without savings, so nothing moves and no empty line hangs under the sum */}
+      <div className={cn('flex items-baseline justify-between gap-4', above && 'mt-1 border-t border-border pt-3')}>
         <dt className="font-semibold text-heading">{totalLabel}</dt>
-        <dd className="text-2xl font-bold text-heading tabular-nums">{formatUAH(total)}</dd>
+        <dd className="flex items-baseline gap-3 text-right">
+          {savings > 0 && (
+            <span className="text-xs font-semibold text-sale tabular-nums">Ви економите {formatUAH(savings)}</span>
+          )}
+          <span className="text-2xl font-bold text-heading tabular-nums">{formatUAH(total)}</span>
+        </dd>
       </div>
-      {/* Always there: the savings swap in without moving the button below */}
-      <p className="-mt-1 min-h-4 text-right text-xs font-semibold text-sale tabular-nums">
-        {savings > 0 ? `Ви економите ${formatUAH(savings)}` : ''}
-      </p>
       {after}
     </dl>
   )

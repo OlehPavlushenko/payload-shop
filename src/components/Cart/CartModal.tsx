@@ -79,7 +79,7 @@ export function CartModal() {
           e.preventDefault()
           ;(e.currentTarget as HTMLElement | null)?.focus()
         }}
-        className="top-2 right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5"
+        className="top-2 right-2 bottom-2 h-auto outline-none focus-visible:outline-none w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5"
       >
         {/* Beside the drawer on desktop; inside the dialog so it keeps clicks and focus */}
         <CartRecommend inCartIDs={recIDs} open={isOpen} />
@@ -129,7 +129,7 @@ export function CartModal() {
             <div className="relative border-t border-border bg-muted px-5 pt-3 pb-4 shadow-[0_-14px_20px_-16px_rgb(20_40_20/0.35)]">
               {/* The soft shadow on top: what scrolls under the footer (the carousel's cards) is cut on purpose */}
               <OrderTotals
-                className="mt-1 mb-3"
+                className="mb-3"
                 discounts={rows}
                 savings={allSavings}
                 total={total}
@@ -180,11 +180,11 @@ export function CartHints({ hints }: { hints: string[] }) {
             className="mt-0.5 size-4 shrink-0 text-primary"
             strokeWidth={1.75}
           />
-          {/* The gift's name stays whole: «Ще 1 311 ₴ — і / Шейкер Biotech Wave у подарунок» */}
+          {/* The gift's name and «у подарунок» stay whole: «Ще 1 311 ₴ — і / Шейкер Biotech Wave у подарунок» */}
           <span className="text-pretty">
             {h.replace(
               /(— і )(.+?)( у подарунок)/,
-              (_, a, name, b) => a + name.replace(/ /g, ' ') + b,
+              (_, a, name, b) => a + name.replace(/ /g, ' ') + b.replace(/ /g, ' '),
             )}
           </span>
         </li>

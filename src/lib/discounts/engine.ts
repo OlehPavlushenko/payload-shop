@@ -257,7 +257,8 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
         const pct = tiers.reduce((p, t) => (qty >= t.quantity ? t.percent : p), 0)
         if (!pct) continue
         const sum = idx.reduce((s, i) => s + lines[i].price * free[i], 0)
-        const part = allocate(Math.round((sum * pct) / 100), idx.map((i) => lines[i].price * free[i]))
+        // Whole hryvnias, like the sets (no «−18,90 ₴» next to whole prices)
+        const part = allocate(Math.round((sum * pct) / 10000) * 100, idx.map((i) => lines[i].price * free[i]))
         idx.forEach((i, k) => {
           claims[i] = free[i]
           amounts[i] = part[k]

@@ -45,7 +45,8 @@ export function volumeDiscount(lines: VolumeLine[]) {
   let discount = 0
   for (const p of byProduct.values()) {
     const pct = percentFor(p.tiers, p.qty)
-    if (pct) discount += Math.round((p.sum * pct) / 100)
+    // Whole hryvnias, as the order engine counts it (lib/discounts/engine «volume»)
+    if (pct) discount += Math.round((p.sum * pct) / 10000) * 100
   }
   return discount
 }
