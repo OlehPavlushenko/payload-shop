@@ -242,7 +242,7 @@ async function Results({
             filters={filterData}
             footer={
               products.totalPages > 1 && (
-                <nav aria-label="Сторінки" className="mt-12 flex justify-center">
+                <nav key="pages" aria-label="Сторінки" className="mt-12 flex justify-center">
                   <ul className="flex flex-wrap items-center gap-2">
                     {Array.from({ length: products.totalPages }, (_, i) => i + 1).map((n) => (
                       <li key={n}>

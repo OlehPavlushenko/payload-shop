@@ -96,7 +96,9 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      (catalogue photos with their backdrop divided out, standing big on the section tint, no frames or icons — the
      user found icons and small fanned cards weak in thumbnails; the list cover shows the lead product only;
      lib/blog/cover.server, sharp, no AI).
-     The 5 demo posts got such covers. Tags: posts keep «Теми»; product tags wait (categories, brands and filters
+     The user then said product covers don't look like a blog: the 5 demo posts now have free Unsplash photos
+     (Unsplash License, no other brands in frame; originals git-ignored in data/blog-photos), the product cover
+     stays as a fallback. Later: «Підібрати фото» in the post form (Unsplash API, free key). Tags: posts keep «Теми»; product tags wait (categories, brands and filters
      cover it) — revisit at 15+ articles with one shared «Тема» for posts and products.
    - [ ] Later: AI replies to reviews (draft for the manager), product description writer.
 4a. [x] Start Box landing («як стати учасником CHOICE», 2026-12-04): /catalog/start-box built from the category's

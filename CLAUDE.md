@@ -313,7 +313,8 @@ Read this first; it is the hand-off.
   (4:3; utilities/blog postPicture = cover ?? hero for cards). components/admin/BlogCover → POST /api/posts/:id/cover
   (collections/Posts/coverEndpoint) → lib/blog/cover.server renderCover: products from their catalogue photos (the
   packshot-backdrop gradient divided out → white, multiplied onto the tint), list cover = lead product only. No icons
-  (the user disliked them). Never import react-dom/server in the server graph (Next build error).
+  (the user disliked them). Demo posts use free Unsplash photos (the user: blog pictures should look like a blog,
+  not a product on a colour); the product cover is a fallback. Never import react-dom/server in the server graph (Next build error).
   Turbopack panic «exit code 0xc0000142» on a .scss = a Windows spawn failure cached by Turbopack: stop, delete .next/dev.
 
 ## Database migrations (since 2026-12-03)

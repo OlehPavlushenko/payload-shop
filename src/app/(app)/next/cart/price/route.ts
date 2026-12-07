@@ -47,7 +47,13 @@ export async function POST(req: Request): Promise<Response> {
     items,
     code,
     bundles: body?.bundles,
-    customer: { userId: user?.collection === 'users' ? user.id : null, email: text(body?.email, 120) || null, phone: text(body?.phone, 30) || null },
+    // A logged-in buyer without a typed e-mail: the account's, as the checkout will use it, so a code issued for
+    // another address isn't counted here and refused there
+    customer: {
+      userId: user?.collection === 'users' ? user.id : null,
+      email: text(body?.email, 120) || (user?.collection === 'users' ? user.email : null) || null,
+      phone: text(body?.phone, 30) || null,
+    },
   })
   const r = priced.result
 
