@@ -209,6 +209,19 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      service account only works for its OWN Merchant Center, so one small Google Cloud project per shop (docs/
      google-merchant.md, `pnpm merchant:register` once). One login for many shops = an OAuth app with Google's
      verification — only if ever needed.
+   - [x] More apps in «Додатки» (2026-12-07): «Відгуки покупців» (reviews off = the rating reads empty everywhere via
+     field hooks on products.ratingAvg / ratingCount, a save keeps the stored value; ProductReviews, the reviews
+     wall and bento review tile, POST /next/reviews, the menu link and badge off) and «Незавершені оформлення»
+     (draft autosave, «Передзвоніть мені», /next/checkout/draft|callback|resume 404, /admin/recovery says it's off,
+     recoveryCount 0). «Вбудовані можливості» on the same page: bonuses, gift cards, «Більше — вигідніше»,
+     installments info, SMS — their switch IS their own CheckoutSettings `enabled` (features/catalog SETTING_APPS,
+     lib/settingApps.server), so there is one switch, not two. Bundles («Збери набір») wait: they are inside the
+     order engine.
+   - [ ] **«Тема сайту» as a real theme editor** (user 2026-12-07: «по суті нічого не можна зробити в темі», later):
+     today only a preset, the accent and the radius. Wanted (Shopify «Customize»-like): colours by role (background,
+     cards, text, buttons, sale), fonts for headings / text from a list, button shape and style, logo and favicon
+     here, the header / product card / footer variants (see «Layout variants»), and a live preview of the shop next
+     to the settings instead of «save and reload».
 
 ## Big product decisions (backlog) — the user: «пока держим», decide later
 

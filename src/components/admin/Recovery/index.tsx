@@ -11,7 +11,9 @@
 import type { AdminViewServerProps } from 'payload'
 
 import { can } from '@/access/roles'
+import Link from 'next/link'
 import { NoAccess } from '@/components/admin/NoAccess'
+import { featureOn } from '@/lib/features'
 import { AdminPage } from '@/components/admin/ui/AdminPage'
 import { Pager } from '@/components/admin/Pager'
 import React from 'react'
@@ -85,6 +87,14 @@ const PER_PAGE = 25
 export async function Recovery(props: AdminViewServerProps) {
   const { initPageResult, searchParams } = props
   if (!can(initPageResult.req.user, 'orders')) return <NoAccess {...props} />
+  if (!featureOn('recovery'))
+    return (
+      <AdminPage className="recovery" job="orders" props={props} title="Незавершені замовлення">
+        <p>
+          Додаток «Незавершені» вимкнено. Увімкнути: <Link href="/admin/apps">Налаштування → Додатки</Link>.
+        </p>
+      </AdminPage>
+    )
   const { req } = initPageResult
   const payload = req.payload
   const since = isoAgo(30 * 86400_000)

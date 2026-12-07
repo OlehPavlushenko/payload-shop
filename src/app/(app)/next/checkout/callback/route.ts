@@ -3,6 +3,7 @@
 // requestCallback) → { ok, message? }. An existing draft needs this browser's «bh-draft» cookie; a new one sets it.
 // Same-origin only; at most 3 requests per 10 minutes per IP (each one pings the managers' Telegram).
 // Uses lib/http.server and the Payload Local API.
+import { featureGate } from '@/lib/features'
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
@@ -11,6 +12,8 @@ import { draftTokenOf, requestCallback } from '@/lib/checkout/drafts.server'
 import { ipOf, rateLimit, sameOrigin } from '@/lib/http.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
+  const off = featureGate('recovery')
+  if (off) return off
   if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
   if (!rateLimit(`callback:${ipOf(req)}`, 3, 10 * 60_000)) {
     return Response.json({ ok: false, message: 'Запит уже надіслано — ми зателефонуємо. Або наберіть нас самі.' }, { status: 429 })

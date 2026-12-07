@@ -25,9 +25,11 @@ type Args = {
   setForm: (f: (cur: CheckoutForm) => CheckoutForm) => void
   addItem: (item: { product: number; variant?: number }, quantity?: number) => Promise<unknown>
   clearCart: () => Promise<unknown>
+  /** The app «Незавершені» on: autosave the draft (resume links work either way while it is on). */
+  enabled?: boolean
 }
 
-export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCart }: Args) {
+export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCart, enabled = true }: Args) {
   const key = useRef('')
   // The manager's resume link in the address (read in the browser only), and the link already handled
   const resumeParam = useSyncExternalStore(noSubscribe, () => new URLSearchParams(location.search).get('resume'), () => null)
@@ -76,7 +78,7 @@ export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCa
   // Autosave once there's a way to reach the buyer
   const itemsSig = JSON.stringify(items)
   useEffect(() => {
-    if (!ready || resuming || !items.length) return
+    if (!enabled || !ready || resuming || !items.length) return
     const reachable = digits(formatPhone(form.phone)).length === 12 || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())
     if (!reachable) return
     const t = window.setTimeout(() => {
@@ -89,7 +91,7 @@ export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCa
     }, 1500)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- itemsSig stands for items (a new array every render)
-  }, [form, itemsSig, ready, resuming])
+  }, [form, itemsSig, ready, resuming, enabled])
 
   /** After the order: the next checkout is a new draft. */
   const reset = useCallback(() => {

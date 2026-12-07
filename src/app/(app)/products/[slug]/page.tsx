@@ -34,6 +34,7 @@ import { HomeCrumb } from '@/components/HomeCrumb'
 import { notFound } from 'next/navigation'
 import React from 'react'
 import { ProductReviews } from '@/components/reviews/ProductReviews'
+import { featureOn } from '@/lib/features'
 import { Stars } from '@/components/reviews/Stars'
 import { pluralUk } from '@/lib/plural'
 import { Metadata } from 'next'
@@ -274,7 +275,7 @@ export default async function ProductPage({ params }: Args) {
 
       <RelatedProducts products={related} />
       <RecentlyViewed productID={product.id} />
-      <ProductReviews productId={product.id} title={product.title} />
+      {featureOn('reviews') && <ProductReviews productId={product.id} title={product.title} />}
       <ProductFaq faq={mergeFaq(product.faq, shared)} />
       {/* The floating buy bar's room is under the footer (globals.css: body:has([data-floating-bottom])) */}
     </React.Fragment>

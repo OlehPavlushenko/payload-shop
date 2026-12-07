@@ -10,6 +10,8 @@ const config: ClientConfig = {
     feeds: true,
     merchant: true,
     popups: true,
+    reviews: true,
+    recovery: true,
   },
   theme: 'bioharmony',
 }

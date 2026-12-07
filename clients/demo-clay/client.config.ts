@@ -11,6 +11,8 @@ const config: ClientConfig = {
     feeds: true,
     merchant: true,
     popups: false,
+    reviews: true,
+    recovery: true,
   },
   theme: 'clay',
 }

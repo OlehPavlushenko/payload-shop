@@ -1,10 +1,12 @@
 // /checkout: the one-page checkout (components/checkout/CheckoutPage) with the shop's settings from the
-// CheckoutSettings global (notice, offer link, quick cities, carriers and payment types on offer). Not indexed.
+// CheckoutSettings global (notice, offer link, quick cities, carriers and payment types on offer) and whether the app
+// «Незавершені» is on (draft autosave, «Передзвоніть мені»). Not indexed.
 import type { Metadata } from 'next'
 import React from 'react'
 
 import { CheckoutPage } from '@/components/checkout/CheckoutPage'
 import type { Carrier, PaymentType } from '@/lib/checkout/options'
+import { featureOn } from '@/lib/features'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 export default async function Checkout() {
@@ -20,6 +22,7 @@ export default async function Checkout() {
           .filter(Boolean),
         carriers: (s.carriers?.length ? s.carriers : ['np']) as Carrier[],
         payments: (s.payments?.length ? s.payments : ['cod']) as PaymentType[],
+        recovery: featureOn('recovery'),
       }}
     />
   )

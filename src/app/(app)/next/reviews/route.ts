@@ -5,10 +5,13 @@ import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
+import { featureGate } from '@/lib/features'
 import { ipOf, sameOrigin } from '@/lib/http.server'
 import { submitReview, type ReviewFile } from '@/lib/reviews.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
+  const off = featureGate('reviews')
+  if (off) return off
   if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
   let body: Record<string, unknown> | null = null
   const files: ReviewFile[] = []

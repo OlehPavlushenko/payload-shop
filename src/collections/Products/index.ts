@@ -7,12 +7,21 @@
 // - «Опис для сторінки» (the landing), «Характеристики» (name / value rows, prefilled for a new product from its
 //   category's «Типові характеристики» — prefillSpecs), «Питання» (FAQ), «SEO»;
 // - «Додатково»: «Більше — вигідніше», catalogue filters, similar products, extra page blocks;
-// - sidebar: categories, slug, rating (from reviews), «Не показувати спільні блоки» (collections/SharedContent).
+// - sidebar: categories, slug, rating (from reviews; empty while the app «Відгуки» is off), «Не показувати спільні блоки» (collections/SharedContent).
 // Endpoints: the variants table (./variantsEndpoint).
 import { compareAtPriceField, filterFields, landingField, productFaqField, skuField, specsField, volumeField } from './extraFields'
 import { noSharedField } from '@/collections/SharedContent'
 import type { CollectionBeforeChangeHook, CollectionBeforeValidateHook } from 'payload'
 import { variantEndpoints } from './variantsEndpoint'
+import { featureOn } from '@/lib/features'
+import type { FieldHook } from 'payload'
+
+// The app «Відгуки» off: the rating reads as empty everywhere (cards, filters, compare, JSON-LD), and a save that
+// comes back with the emptied value keeps the stored one, so turning the app on again brings the stars back
+const ratingHooks: { afterRead: FieldHook[]; beforeChange: FieldHook[] } = {
+  afterRead: [({ value }) => (featureOn('reviews') ? value : null)],
+  beforeChange: [({ value, previousValue }) => (!featureOn('reviews') && value == null ? previousValue : value)],
+}
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
@@ -462,8 +471,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       type: 'row',
       admin: { position: 'sidebar', condition: (data) => (data?.ratingCount ?? 0) > 0 },
       fields: [
-        { name: 'ratingAvg', type: 'number', label: 'Оцінка', admin: { readOnly: true, width: '50%', description: 'З відгуків.' } },
-        { name: 'ratingCount', type: 'number', label: 'Відгуків', admin: { readOnly: true, width: '50%' } },
+        { name: 'ratingAvg', type: 'number', label: 'Оцінка', hooks: ratingHooks, admin: { readOnly: true, width: '50%', description: 'З відгуків.' } },
+        { name: 'ratingCount', type: 'number', label: 'Відгуків', hooks: ratingHooks, admin: { readOnly: true, width: '50%' } },
       ],
     },
   ],

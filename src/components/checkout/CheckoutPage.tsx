@@ -53,6 +53,8 @@ export type CheckoutSettingsProps = {
   quickCities: string[]
   carriers: Carrier[]
   payments: PaymentType[]
+  /** The app «Незавершені» (draft autosave, «Передзвоніть мені»). */
+  recovery?: boolean
 }
 
 const idOf = (v: unknown) =>
@@ -117,6 +119,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
     setForm,
     addItem,
     clearCart,
+    enabled: settings.recovery !== false,
   })
   // A key for this order (the server answers a repeated submit once)
   useEffect(() => {
@@ -347,6 +350,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
             setTerms={setTerms}
             terms={terms}
             termsLink={settings.termsLink}
+            callback={settings.recovery !== false}
             total={total}
             withItems={desktop}
             onEditItems={() => {

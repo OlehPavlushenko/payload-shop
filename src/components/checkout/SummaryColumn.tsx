@@ -46,6 +46,8 @@ type Props = {
   draftKey: string
   draftItems: DraftItem[]
   termsLink?: string | null
+  /** The app «Незавершені» on: «Передзвоніть мені» under the button. */
+  callback?: boolean
   /** The column's element (CheckoutPage keeps it sticky with ./ui useStickyFit). */
   columnRef: React.Ref<HTMLElement>
   /** Desktop: the lines in the card; phones: they are in the top bar, the card shows «Змінити» instead. */
@@ -69,6 +71,7 @@ export function SummaryColumn({
   draftKey,
   draftItems,
   termsLink,
+  callback = true,
   columnRef,
   withItems,
   onEditItems,
@@ -185,12 +188,14 @@ export function SummaryColumn({
           >
             {message}
           </p>
-          <CallbackDialog
-            draftKey={draftKey}
-            form={form}
-            highlight={!!message}
-            items={draftItems}
-          />
+          {callback && (
+            <CallbackDialog
+              draftKey={draftKey}
+              form={form}
+              highlight={!!message}
+              items={draftItems}
+            />
+          )}
         </div>
       </div>
       <ul className="flex flex-col gap-1.5 px-2 text-xs text-muted-foreground md:px-8 lg:px-2">

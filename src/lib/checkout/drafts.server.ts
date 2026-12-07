@@ -9,6 +9,7 @@
 // browser holds in an httpOnly cookie (DRAFT_COOKIE, set by the routes when the draft is made or resumed) — a key
 // alone neither updates a draft nor reveals its token.
 // Uses the Payload Local API, lib/checkout/options, lib/attribution, lib/notify.server, lib/http.server.
+import { featureOn } from '@/lib/features'
 import { randomUUID } from 'node:crypto'
 import type { Payload, Where } from 'payload'
 
@@ -212,6 +213,7 @@ export async function markOrdered(payload: Payload, key: unknown, order: Order) 
 
 /** How many buyers wait in «Незавершені»: open unfinished checkouts and unhandled declined / unpaid cards (30 days). */
 export async function recoveryCount(payload: Payload) {
+  if (!featureOn('recovery')) return 0
   const since = new Date(Date.now() - 30 * 86400_000).toISOString()
   // Calls set for later («Заплановані») don't count until their time comes
   const nowIso = new Date().toISOString()

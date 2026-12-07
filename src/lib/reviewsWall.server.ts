@@ -2,6 +2,7 @@
 // the average and count of all approved reviews, and the best recent ones — 4–5 stars with text, those with a
 // buyer's photo first — each with its product (title, link, first photo). Cached (tag REVIEWS_WALL_TAG, an hour);
 // the Reviews hooks drop the cache when a review changes. Uses the Payload Local API and next/cache.
+import { featureOn } from '@/lib/features'
 import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
@@ -23,7 +24,7 @@ export type WallReview = {
 /** dist: how many reviews gave 5, 4, 3, 2, 1 stars; verified: how many are verified purchases. */
 export type ShopReviews = { avg: number; count: number; dist: number[]; verified: number; items: WallReview[] }
 
-export const getShopReviews = unstable_cache(
+const cachedShopReviews = unstable_cache(
   async (limit: number): Promise<ShopReviews> => {
     const payload = await getPayload({ config: configPromise })
     const approved = { status: { equals: 'approved' } }
@@ -140,3 +141,8 @@ export const getShopReviews = unstable_cache(
   ['shop-reviews-wall'],
   { tags: [REVIEWS_WALL_TAG], revalidate: 3600 },
 )
+
+const NO_REVIEWS: ShopReviews = { avg: 0, count: 0, dist: [0, 0, 0, 0, 0], verified: 0, items: [] }
+/** The shop's approved reviews (cached); none while the app «Відгуки» is off. */
+export const getShopReviews = (limit: number): Promise<ShopReviews> =>
+  featureOn('reviews') ? cachedShopReviews(limit) : Promise.resolve(NO_REVIEWS)

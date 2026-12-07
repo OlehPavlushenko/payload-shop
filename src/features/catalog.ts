@@ -39,6 +39,21 @@ export const FEATURES = {
     globals: ['google-merchant'],
     parts: [{ collection: 'categories', path: 'marketplaces' }],
   },
+  reviews: {
+    label: 'Відгуки покупців',
+    text: 'Відгуки з фото й зірками на сторінці товару, рейтинг на картках і в пошуку Google, стіна відгуків про магазин, модерація й відповіді в адмінці.',
+    defaultOn: true,
+    manage: { href: '/admin/collections/reviews', label: 'Відгуки на перевірці' },
+    collections: ['reviews', 'review-photos'],
+    blocks: ['reviewsWall'],
+  },
+  recovery: {
+    label: 'Незавершені оформлення',
+    text: 'Оформлення зберігається, щойно покупець ввів телефон чи e-mail; кнопка «Передзвоніть мені»; сповіщення в Telegram і сторінка «Незавершені» з посиланням, що відновлює кошик.',
+    defaultOn: true,
+    manage: { href: '/admin/recovery', label: 'Незавершені' },
+    collections: ['checkout-drafts'],
+  },
   popups: {
     label: 'Промо-попап і колесо фортуни',
     text: 'Попап з підпискою за знижку й колесо з призами (налаштування «Попапи, cookie, пошук»).',
@@ -50,6 +65,64 @@ export const FEATURES = {
     ],
   },
 } satisfies Record<string, FeatureDef>
+
+/** Built-in abilities that already have an «on» setting of their own (a group's `enabled` in a global): «Додатки»
+ * lists them too, and its switch writes that same setting, so there is one switch, not two. Every shop has them
+ * (no client.config entry); their code reads the setting as before. */
+export const SETTING_APPS = {
+  bonuses: {
+    label: 'Бонуси (кешбек)',
+    text: 'Зареєстровані покупці отримують бонуси з кожного замовлення й оплачують ними частину наступних. Баланс у кабінеті.',
+    global: 'checkout-settings',
+    group: 'bonuses',
+    schemaDefault: true,
+    manage: { href: '/admin/globals/checkout-settings', label: 'Відсоток і правила' },
+  },
+  giftCards: {
+    label: 'Подарункові сертифікати',
+    text: 'Сторінка /gift-card: покупець оплачує сертифікат карткою, отримувач одразу отримує код і розраховується ним на оформленні.',
+    global: 'checkout-settings',
+    group: 'giftCards',
+    schemaDefault: true,
+    manage: { href: '/admin/collections/gift-cards', label: 'Видані сертифікати' },
+  },
+  volume: {
+    label: 'Більше — вигідніше',
+    text: 'Знижка за кількість одного товару для всього магазину (напр. 2 шт. −5%, 3 шт. −10%): плитки на сторінці товару, знижка в кошику.',
+    global: 'checkout-settings',
+    group: 'volumeDefault',
+    schemaDefault: false,
+    manage: { href: '/admin/globals/checkout-settings', label: 'Сходинки знижки' },
+  },
+  installments: {
+    label: 'Оплата частинами (інформація)',
+    text: 'Бейдж «від N ₴/міс» і калькулятор на сторінці товару. Оплата через банк підключається окремо.',
+    global: 'checkout-settings',
+    group: 'installments',
+    schemaDefault: true,
+    manage: { href: '/admin/globals/checkout-settings', label: 'Місяці й сума' },
+  },
+  sms: {
+    label: 'SMS покупцям',
+    text: 'SMS про прийняте, відправлене (з ТТН) і скасоване замовлення через TurboSMS або SendPulse.',
+    global: 'checkout-settings',
+    group: 'sms',
+    schemaDefault: false,
+    manage: { href: '/admin/globals/checkout-settings', label: 'Тексти, відправник, тест' },
+  },
+} satisfies Record<string, SettingAppDef>
+
+export type SettingAppDef = {
+  label: string
+  text: string
+  global: 'checkout-settings'
+  /** The group whose `enabled` checkbox is the switch. */
+  group: string
+  /** The checkbox's schema default (an untouched setting reads as this). */
+  schemaDefault: boolean
+  manage?: { href: string; label: string }
+}
+export type SettingAppKey = keyof typeof SETTING_APPS
 
 export type FeatureDef = {
   label: string

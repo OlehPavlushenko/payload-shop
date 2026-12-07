@@ -30,11 +30,13 @@ export async function ShopNav({ payload, user }: { payload: Payload; user?: unkn
           })
         : none,
       orders ? recoveryCount(payload) : 0,
-      payload.count({
-        collection: 'reviews',
-        overrideAccess: true,
-        where: { status: { equals: 'pending' } },
-      }),
+      featureOn('reviews')
+        ? payload.count({
+            collection: 'reviews',
+            overrideAccess: true,
+            where: { status: { equals: 'pending' } },
+          })
+        : none,
       // Site chats where the buyer waits for an answer (collections/ChatThreads)
       orders && featureOn('chat')
         ? payload.count({

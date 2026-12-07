@@ -24,7 +24,7 @@ export const MENU: MenuSection[] = [
     badge: 'fresh',
     subs: [
       { href: `${C}/orders`, label: 'Усі замовлення', also: ['/admin/orders/new'] },
-      { href: '/admin/recovery', label: 'Незавершені', badge: 'waiting' },
+      { href: '/admin/recovery', label: 'Незавершені', badge: 'waiting', feature: 'recovery' },
     ],
   },
   {
@@ -35,7 +35,7 @@ export const MENU: MenuSection[] = [
     subs: [
       { href: `${C}/products`, label: 'Усі товари' },
       { href: '/admin/catalog', label: 'Категорії й бренди', also: [`${C}/categories`] },
-      { href: `${C}/reviews`, label: 'Відгуки', badge: 'reviews', job: 'reviews' },
+      { href: `${C}/reviews`, label: 'Відгуки', badge: 'reviews', job: 'reviews', feature: 'reviews' },
       { href: `${C}/suppliers`, label: 'Постачальники', job: 'content' },
     ],
   },
