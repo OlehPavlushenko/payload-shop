@@ -297,7 +297,8 @@ Read this first; it is the hand-off.
   for tests. A new feature = one entry there + gates in its routes and components; check `migrate:create check` with
   it on and off. «Додатки» (2026-12-07): client.config = what a shop is OFFERED; the owner switches offered ones in
   /admin/apps (components/admin/Apps, global shop-apps json, POST /api/globals/shop-apps/toggle), else `defaultOn`
-  (feeds default off). Also reviews (rating read empty by field hooks) and recovery; «Вбудовані можливості» =
+  (feeds default off). Also reviews (rating read empty by field hooks), recovery and bundles (bundleDefs empty);
+  a feature's `paths` drop header / footer links to it while off (pathOn); «Вбудовані можливості» =
   features/catalog SETTING_APPS (bonuses, gift cards, volume, installments, SMS) switch their own CheckoutSettings
   `enabled` (lib/settingApps.server). The choice lives in memory (lib/features setAppChoices, loaded by payload.config onInit), so
   admin.hidden is a function. Smoke prepare turns every app on. A part (tab / group) listed by several features shows

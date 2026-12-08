@@ -62,7 +62,7 @@ export const MENU: MenuSection[] = [
       { href: `${C}/gift-cards`, label: 'Подарункові сертифікати', job: 'orders' },
       { href: `${G}/promo`, label: 'Попапи, колесо, пошук', job: 'content' },
       { href: `${G}/quiz`, label: 'Підбір за 30 секунд', job: 'content', feature: 'quiz' },
-      { href: `${G}/bundles`, label: 'Набори-конструктори', job: 'content' },
+      { href: `${G}/bundles`, label: 'Набори-конструктори', job: 'content', feature: 'bundles' },
     ],
   },
   {

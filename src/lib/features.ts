@@ -51,5 +51,15 @@ export const featureList = () =>
 
 const offBlocks = () => new Set((Object.keys(FEATURES) as FeatureKey[]).filter((k) => !featureOn(k)).flatMap((k) => (FEATURES[k] as { blocks?: string[] }).blocks ?? []))
 
+const offPaths = () => (Object.keys(FEATURES) as FeatureKey[]).filter((k) => !featureOn(k)).flatMap((k) => (FEATURES[k] as { paths?: string[] }).paths ?? [])
+
+/** Does a link lead somewhere that is on? False for an address of a feature that is off (/bundle, /bundle/…, /quiz):
+ * the header and footer menus leave such links out. */
+export function pathOn(url: string | null | undefined) {
+  if (!url) return true
+  const path = url.replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]
+  return !offPaths().some((p) => path === p || path.startsWith(p + '/'))
+}
+
 /** Is a layout block shown? False for the blocks of a feature that is off (RenderBlocks leaves them out). */
 export const blockOn = (blockType: string | null | undefined) => !blockType || !offBlocks().has(blockType)

@@ -15,6 +15,7 @@ export const FEATURES = {
     manage: { href: '/admin/globals/quiz', label: 'Питання й результати' },
     globals: ['quiz'],
     blocks: ['quizTeaser'],
+    paths: ['/quiz'],
   },
   chat: {
     label: 'Чат на сайті',
@@ -38,6 +39,15 @@ export const FEATURES = {
     manage: { href: '/admin/globals/google-merchant', label: 'Підключити й переглянути статуси' },
     globals: ['google-merchant'],
     parts: [{ collection: 'categories', path: 'marketplaces' }],
+  },
+  bundles: {
+    label: 'Збери набір',
+    text: 'Покупець складає свій набір зі знижкою за кількість (сторінки /bundle), готові набори, подарунок за повний набір, «Зробити подарунком» з пакуванням і листівкою, блок-тизер на сторінках.',
+    defaultOn: true,
+    manage: { href: '/admin/globals/bundles', label: 'Набори-конструктори' },
+    globals: ['bundles'],
+    blocks: ['bundleTeaser'],
+    paths: ['/bundle'],
   },
   reviews: {
     label: 'Відгуки покупців',
@@ -141,6 +151,8 @@ export type FeatureDef = {
   parts?: PartDef[]
   /** Layout blocks that belong to it (not offered in the chooser, not rendered when off). */
   blocks?: string[]
+  /** Its storefront addresses: menu links (header, footer) to them are left out while it is off (lib/features pathOn). */
+  paths?: string[]
 }
 
 export type PartDef = { path: string } & ({ global: string; collection?: undefined } | { collection: string; global?: undefined })

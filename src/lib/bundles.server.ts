@@ -3,6 +3,7 @@
 // them), the tiers cleaned, how many units of one product («repeat»), the gift for a full set (topGift: price, stock).
 // bundlePresets(): a builder's «Готові набори» for its page.
 // Used by placeOrder and GET /next/bundles; bundleGift() = the «Зробити подарунком» offer for the builder pages. Payload Local API.
+import { featureOn } from '@/lib/features'
 import type { Payload } from 'payload'
 
 import { cleanTiers, type BundleDef } from './bundles'
@@ -23,6 +24,8 @@ type Builder = {
 const idOf = (v: number | { id: number } | null | undefined) => (v && typeof v === 'object' ? v.id : (v ?? null))
 
 export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
+  // The app «Збери набір» off: no builders anywhere — the pages 404, the cart and the order count no sets
+  if (!featureOn('bundles')) return []
   const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as { builders?: Builder[] | null }
   const builders = (g.builders ?? []).filter((b) => b.enabled !== false && b.slug && b.title)
   const out: BundleDef[] = []
@@ -88,7 +91,7 @@ export async function bundleGift(payload: Payload): Promise<GiftOffer | null> {
   const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
     gift?: { enabled?: boolean | null; card?: boolean | null; wraps?: (number | { id: number })[] | null } | null
   }
-  if (!g.gift?.enabled) return null
+  if (!g.gift?.enabled || !featureOn('bundles')) return null
   const ids = (g.gift.wraps ?? []).map(idOf).filter((x): x is number => !!x)
   const wraps: GiftWrap[] = []
   if (ids.length) {

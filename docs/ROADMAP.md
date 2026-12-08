@@ -215,8 +215,10 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      (draft autosave, «Передзвоніть мені», /next/checkout/draft|callback|resume 404, /admin/recovery says it's off,
      recoveryCount 0). «Вбудовані можливості» on the same page: bonuses, gift cards, «Більше — вигідніше»,
      installments info, SMS — their switch IS their own CheckoutSettings `enabled` (features/catalog SETTING_APPS,
-     lib/settingApps.server), so there is one switch, not two. Bundles («Збери набір») wait: they are inside the
-     order engine.
+     lib/settingApps.server), so there is one switch, not two. «Збери набір» (2026-12-08): bundleDefs / bundleGift
+     return nothing while it is off, so the /bundle pages 404 and neither the cart nor the order counts a set; the
+     teaser block, the admin link and the global hide. Features got `paths`: header and footer links to an app that
+     is off are left out (lib/features pathOn; /quiz too).
    - [ ] **«Тема сайту» as a real theme editor** (user 2026-12-07: «по суті нічого не можна зробити в темі», later):
      today only a preset, the accent and the radius. Wanted (Shopify «Customize»-like): colours by role (background,
      cards, text, buttons, sale), fonts for headings / text from a list, button shape and style, logo and favicon

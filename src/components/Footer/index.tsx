@@ -3,6 +3,7 @@
 // payment methods and «Нагору» (the storefront is always light, no theme selector). On the checkout one compact line
 // instead (./HideOnCheckout: ©, offer, privacy, cookies, the payment marks and «Нагору»; no corner buttons there). Social links show the networks' own logos (simple-icons, CC0) in the text colour, filled
 // with the network's colour on hover. Uses cached globals, lucide icons and simple-icons.
+import { pathOn } from '@/lib/features'
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -60,7 +61,8 @@ export async function Footer() {
   const siteName = SITE_NAME || 'Магазин'
   const logo = header.logo && typeof header.logo === 'object' ? (header.logo as Media) : null
   const contacts = footer.contacts ?? {}
-  const columns = footer.columns ?? []
+  // Links to an app that is off (/bundle, /quiz…) are left out (lib/features pathOn)
+  const columns = (footer.columns ?? []).map((c) => ({ ...c, links: c.links?.filter((l) => pathOn(l.link?.url)) }))
   const copyright = `© ${new Date().getFullYear()} ${COMPANY_NAME || siteName}`
 
   return (
