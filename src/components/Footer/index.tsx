@@ -62,7 +62,10 @@ export async function Footer() {
   const logo = header.logo && typeof header.logo === 'object' ? (header.logo as Media) : null
   const contacts = footer.contacts ?? {}
   // Links to an app that is off (/bundle, /quiz…) are left out (lib/features pathOn)
-  const columns = (footer.columns ?? []).map((c) => ({ ...c, links: c.links?.filter((l) => pathOn(l.link?.url)) }))
+  const columns = (footer.columns ?? []).map((c) => ({
+    ...c,
+    links: c.links?.filter((l) => pathOn(l.link?.url)),
+  }))
   const copyright = `© ${new Date().getFullYear()} ${COMPANY_NAME || siteName}`
 
   return (
@@ -70,53 +73,69 @@ export async function Footer() {
       {/* White, with a line on top: the footer reads as its own part after the page's last section */}
       <div className="border-t bg-card" data-section="footer">
         <HideOnCheckout>
-          <div className="container grid grid-cols-1 gap-x-6 pt-12 pb-8 md:grid-cols-2 md:gap-y-10 md:pt-20 md:pb-12 lg:grid-cols-4 lg:gap-8 xl:grid-cols-[1.3fr_0.95fr_0.95fr_0.95fr_1.35fr]">
-            <div className="border-b pb-8 md:col-span-2 md:border-0 md:pb-0 lg:col-span-4 xl:col-span-1 xl:pr-4">
-              <Link aria-label={`${siteName} — на головну`} className="inline-block" href="/">
-                {logo?.url && logo.width && logo.height ? (
-                  <Image
-                    alt={logo.alt || siteName}
-                    className="h-12 w-auto"
-                    height={logo.height}
-                    src={logo.url}
-                    width={logo.width}
-                  />
-                ) : (
-                  <span className="font-heading text-2xl font-bold text-heading">{siteName}</span>
+          <div data-floating-avoid className="container grid grid-cols-1 gap-x-6 pt-12 pb-8 md:grid-cols-2 md:gap-y-10 md:pt-20 md:pb-12 lg:grid-cols-4 lg:gap-8 xl:grid-cols-[1.3fr_0.95fr_0.95fr_0.95fr_1.35fr]">
+            {/* data-floating-avoid on this grid: the gift button fades out while it would cover any footer link,
+                the newsletter field or the social icons (utilities/useFloatingLift) */}
+            <div className="border-b pb-8 md:col-span-2 md:grid md:grid-cols-2 md:gap-x-10 md:border-0 md:pb-0 lg:col-span-4 xl:col-span-1 xl:block xl:pr-4">
+              {/* Tablets and small desktops: the logo with the text on the left, the newsletter and socials on the
+                  right (stacked, the right half of the row was empty); wide desktops and phones: one column */}
+              <div>
+                <Link aria-label={`${siteName} — на головну`} className="inline-block" href="/">
+                  {logo?.url && logo.width && logo.height ? (
+                    <Image
+                      alt={logo.alt || siteName}
+                      className="h-12 w-auto"
+                      height={logo.height}
+                      src={logo.url}
+                      width={logo.width}
+                    />
+                  ) : (
+                    <span className="font-heading text-2xl font-bold text-heading">{siteName}</span>
+                  )}
+                </Link>
+                {footer.about && (
+                  <p className="mt-4 max-w-sm text-sm leading-relaxed text-pretty">
+                    {footer.about}
+                  </p>
                 )}
-              </Link>
-              {footer.about && (
-                <p className="mt-4 max-w-sm text-sm leading-relaxed text-pretty">{footer.about}</p>
-              )}
-              {footer.newsletter?.heading && (
-                <Newsletter heading={footer.newsletter.heading} text={footer.newsletter.text} />
-              )}
-              {footer.socials && footer.socials.length > 0 && (
-                <ul
-                  className={cn('flex flex-wrap gap-2 xl:gap-1.5', footer.newsletter?.heading ? 'mt-2' : 'mt-5')}
-                  data-floating-avoid
-                >
-                  {footer.socials.map((s) => {
-                    const icon = socialIcons[s.platform]
-                    return (
-                      <li key={s.id ?? s.platform}>
-                        <a
-                          aria-label={socialNames[s.platform]}
-                          className="flex size-10 items-center justify-center rounded-full border text-heading transition-colors xl:size-8 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white"
-                          href={s.url}
-                          rel="noopener noreferrer"
-                          style={{ '--brand': `#${icon.hex}` } as React.CSSProperties}
-                          target="_blank"
-                        >
-                          <svg aria-hidden className="size-[18px] fill-current" viewBox="0 0 24 24">
-                            <path d={icon.path} />
-                          </svg>
-                        </a>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
+              </div>
+              <div className="md:[&>*:first-child]:mt-0 xl:[&>*:first-child]:mt-6">
+                {footer.newsletter?.heading && (
+                  <Newsletter heading={footer.newsletter.heading} text={footer.newsletter.text} />
+                )}
+                {footer.socials && footer.socials.length > 0 && (
+                  <ul
+                    className={cn(
+                      'flex flex-wrap gap-2 xl:gap-1.5',
+                      footer.newsletter?.heading ? 'mt-2' : 'mt-5',
+                    )}
+                  >
+                    {footer.socials.map((s) => {
+                      const icon = socialIcons[s.platform]
+                      return (
+                        <li key={s.id ?? s.platform}>
+                          <a
+                            aria-label={socialNames[s.platform]}
+                            className="flex size-10 items-center justify-center rounded-full border text-heading transition-colors xl:size-8 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white"
+                            href={s.url}
+                            rel="noopener noreferrer"
+                            style={{ '--brand': `#${icon.hex}` } as React.CSSProperties}
+                            target="_blank"
+                          >
+                            <svg
+                              aria-hidden
+                              className="size-[18px] fill-current"
+                              viewBox="0 0 24 24"
+                            >
+                              <path d={icon.path} />
+                            </svg>
+                          </a>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </div>
             </div>
 
             {columns.map((col) => (

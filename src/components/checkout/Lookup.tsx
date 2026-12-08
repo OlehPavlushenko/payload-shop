@@ -126,6 +126,9 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
         }}
         placeholder={placeholder}
         role="combobox"
+        // Street names aren't typos: no red squiggles under «вул. Пирогівського»; a long branch shows whole on hover
+        spellCheck={false}
+        title={value || undefined}
         value={value}
       />
       {loading && (

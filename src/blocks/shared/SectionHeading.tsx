@@ -1,6 +1,6 @@
 // Section heading row for home blocks: the title (with an optional eyebrow over it, ./SectionIntro) on the left
 // with the «Дивитися всі →» link right after it on its baseline (desktop: the link belongs to the title, the far
-// right is for the slider arrows); on phones the link sits at the right end of the row. Optional slot `aside`
+// right is for the slider arrows); on phones a short «Усі →» sits at the right end of the row. Optional slot `aside`
 // (slider arrows) at the right. Uses next/link and lucide-react.
 import { categoryPath } from '@/lib/categoryPath'
 import { ArrowRight } from 'lucide-react'
@@ -49,7 +49,18 @@ export function SectionHeading({ eyebrow, heading, linkLabel, href, aside, class
       )}
       {(link || aside) && (
         <div className="flex shrink-0 items-center gap-4 pb-1 md:gap-6 md:pb-1.5">
-          {link && <span className={heading ? 'md:hidden' : undefined}>{link}</span>}
+          {/* Phones: a short «Усі →» so a two-word title («Популярне зараз») stays on one line at 360 px */}
+          {link && heading && linkLabel && href && (
+            <Link
+              aria-label={linkLabel}
+              className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-heading underline decoration-heading/25 underline-offset-[5px] md:hidden"
+              href={href}
+            >
+              Усі
+              <ArrowRight aria-hidden className="size-3.5" />
+            </Link>
+          )}
+          {link && !heading && link}
           {aside}
         </div>
       )}

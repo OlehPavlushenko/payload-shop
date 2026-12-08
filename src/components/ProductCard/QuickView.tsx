@@ -428,9 +428,10 @@ export function QuickView({
                             aria-pressed={on}
                             className={cn(
                               'h-9 rounded-full border px-3.5 text-sm transition-colors',
+                              // The product page's look: the chosen size in the accent green
                               on
-                                ? 'border-heading bg-heading text-background'
-                                : 'bg-card text-heading hover:border-heading',
+                                ? 'border-primary bg-primary font-medium text-primary-foreground'
+                                : 'border-border bg-card text-heading hover:border-primary',
                               !can && !on && 'text-muted-foreground line-through opacity-60',
                             )}
                             key={o.id}

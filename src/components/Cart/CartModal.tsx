@@ -43,6 +43,7 @@ import { Gift, ShoppingBag, Sparkles, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { closeOnLink } from '@/utilities/closeOnLink'
+import { tieNumbers } from '@/utilities/tieNumbers'
 import React, { useEffect, useRef, useState } from 'react'
 
 import type { CartItem } from './index'
@@ -180,16 +181,23 @@ export function CartHints({ hints }: { hints: string[] }) {
             className="mt-0.5 size-4 shrink-0 text-primary"
             strokeWidth={1.75}
           />
-          {/* The gift's name and «у подарунок» stay whole: «Ще 1 311 ₴ — і / Шейкер Biotech Wave у подарунок» */}
-          <span className="text-pretty">
-            {h.replace(
-              /(— і )(.+?)( у подарунок)/,
-              (_, a, name, b) => a + name.replace(/ /g, ' ') + b.replace(/ /g, ' '),
-            )}
-          </span>
+          {/* «Ще 1 311 ₴ до подарунка: Шейкер Biotech Wave» — the sum stays with «до», the name whole on its own
+              (the engine's «Ще 1 311 ₴ — і Шейкер … у подарунок» broke after «і» in the narrow drawer) */}
+          <span className="text-pretty">{hintText(h)}</span>
         </li>
       ))}
     </ul>
+  )
+}
+
+function hintText(h: string): React.ReactNode {
+  const m = h.match(/^Ще (.+?) — і (.+?) у подарунок\.?$/)
+  if (!m) return tieNumbers(h)
+  return (
+    <>
+      Ще {tieNumbers(m[1])}{' '}до подарунка:{' '}
+      <strong className="font-semibold whitespace-nowrap text-heading">{m[2]}</strong>
+    </>
   )
 }
 
@@ -281,8 +289,9 @@ export function FreeShipping({
         <Truck className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
         {left > 0 ? (
           <span className="text-balance">
-            Ще <b className="font-semibold text-heading tabular-nums">{formatUAH(left)}</b> до
-            безкоштовної доставки
+            Ще <b className="font-semibold text-heading tabular-nums">{formatUAH(left)}</b>{' '}
+            {/* «до безкоштовної доставки» moves down whole: never «Ще 2 311 ₴ до / безкоштовної доставки» */}
+            <span className="whitespace-nowrap">до безкоштовної доставки</span>
           </span>
         ) : (
           <span>

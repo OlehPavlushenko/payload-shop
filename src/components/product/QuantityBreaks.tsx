@@ -84,7 +84,8 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
                 )}
               </span>
               <span className="text-xs text-muted-foreground tabular-nums">
-                <span className="whitespace-nowrap">{formatUAH(each)}</span>
+                {/* Whole hryvnias: «1 877,20 ₴ / шт.» didn't fit a phone tile; the cart counts the exact sum */}
+                <span className="whitespace-nowrap">{formatUAH(Math.round(each / 100) * 100)}</span>
                 {t.quantity > 1 && <span className="whitespace-nowrap"> / шт.</span>}
               </span>
             </label>

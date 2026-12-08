@@ -12,7 +12,8 @@ export const StatsBlock: React.FC<Props> = ({ eyebrow, heading, text, items }) =
   const cols = Math.min(items.length, 4)
   return (
     <section className="container">
-      <SectionIntro className="mb-8" eyebrow={eyebrow} heading={heading} size="h3" text={text} />
+      {/* A section heading like the others (the small h3 size read as a caption between big headings) */}
+      <SectionIntro className="mb-8 md:mb-10" eyebrow={eyebrow} heading={heading} text={text} />
       <ul
         className={cn(
           'grid grid-cols-2 gap-x-4 gap-y-8 lg:gap-6',

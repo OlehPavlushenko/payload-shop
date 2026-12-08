@@ -14,7 +14,7 @@ import { cn } from '@/utilities/cn'
 
 import { BlockIcon } from '../shared/icons'
 import { Eyebrow } from '../shared/SectionIntro'
-import { Accent } from '@/components/Accent'
+import { Accent, nbsp } from '@/components/Accent'
 
 export const ImageFeaturesBlock: React.FC<Props> = (props) => {
   const { eyebrow, heading, text, image, imagePosition, features, buttonLabel, buttonUrl, visual } = props
@@ -31,7 +31,7 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
             <Eyebrow className="mb-3">{eyebrow}</Eyebrow>
           )}
           {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
-          {text && <p className="mt-4 text-foreground">{text}</p>}
+          {text && <p className="mt-4 text-foreground">{nbsp(text)}</p>}
 
           {!!features?.length && (
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-7">
@@ -44,7 +44,7 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
                     <h3 className="font-sans text-base font-semibold tracking-normal text-heading md:text-[17px]">
                       {f.title}
                     </h3>
-                    {f.text && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{f.text}</p>}
+                    {f.text && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{nbsp(f.text)}</p>}
                   </div>
                 </li>
               ))}
@@ -66,6 +66,8 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
             className={cn(
               'relative aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-secondary sm:aspect-[3/2] lg:aspect-auto lg:min-h-[420px]',
               imagePosition === 'left' && 'lg:order-1',
+              // A drawing (InfoVisual) on a phone shrank its labels to 6–7 px: unreadable, so phones show the text only
+              drawn && 'max-sm:hidden',
             )}
           >
             {drawn ? (

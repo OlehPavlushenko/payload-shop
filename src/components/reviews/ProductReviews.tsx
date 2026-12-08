@@ -6,6 +6,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 
+import { cn } from '@/utilities/cn'
 import { pluralUk } from '@/lib/plural'
 
 import { ReviewForm } from './ReviewForm'
@@ -42,8 +43,9 @@ export async function ProductReviews({ productId, title }: { productId: number; 
 
   return (
     <section className="sec" data-section="reviews" id="reviews">
-      <div className="container grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-14">
-        <div className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
+      {/* No reviews yet: one column (an empty right half sat beside a narrow text column) */}
+      <div className={cn('container grid gap-8', count > 0 && 'lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-14')}>
+        <div className={cn('flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start', count === 0 && 'max-w-2xl')}>
           <h2 className="font-heading text-[clamp(1.8rem,1.2vw+1.4rem,2.4rem)] font-bold text-heading">Відгуки</h2>
           {count > 0 ? (
             <>
@@ -69,7 +71,7 @@ export async function ProductReviews({ productId, title }: { productId: number; 
               </ul>
             </>
           ) : (
-            <p className="text-muted-foreground">Ще ніхто не залишив відгук. Будьте першим — це допоможе іншим покупцям.</p>
+            <p className="max-w-xl text-muted-foreground">Ще ніхто не залишив відгук. Будьте першим — це допоможе іншим покупцям.</p>
           )}
           <div>
             <ReviewForm productId={productId} productTitle={title} />

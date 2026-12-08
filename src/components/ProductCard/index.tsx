@@ -19,7 +19,7 @@
 // click opens the product in that colour).
 // Opening the product: the photo of the clicked card grows into the product page's photo (React <ViewTransition>,
 // lib/viewTransition; named only on that click, so the same product twice on a page doesn't clash).
-// `feature`: the big tile of a bento (blocks/ProductList «Бенто»): square on phones, wide (16:10) on tablets where it spans the row, on desktop the photo stretches to
+// `feature`: the big tile of a bento (blocks/ProductList «Бенто»): square on phones, wide (16:10) on small tablets where it spans the row, from 768 px (2 × 2 cell) the photo stretches to
 // the tile's height; a larger title and price.
 'use client'
 
@@ -83,7 +83,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
         if (a && decodeURI(a.pathname) === href && isPlainClick(e)) setOpening(true)
       }}
     >
-      <div className={cn('relative', feature && 'flex flex-col lg:min-h-0 lg:flex-1')}>
+      <div className={cn('relative', feature && 'flex flex-col md:min-h-0 md:flex-1')}>
         <WishlistButton
           className="absolute top-3 right-3 z-10"
           product={{ id: product.id, slug: product.slug, title: product.title, image: first?.url ?? undefined }}
@@ -105,7 +105,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
           aria-label={product.title}
           className={cn(
             'relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted',
-            feature && 'sm:aspect-[16/10] lg:aspect-auto lg:min-h-[320px] lg:flex-1',
+            feature && 'sm:aspect-[16/10] md:aspect-auto md:min-h-[320px] md:flex-1',
           )}
           href={href}
         >

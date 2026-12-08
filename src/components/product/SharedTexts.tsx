@@ -11,15 +11,22 @@ export function SharedTexts({ pieces }: { pieces: TextPiece[] }) {
   if (!pieces.length) return null
   return (
     <section aria-label="Корисно знати" className="container py-10 md:py-12">
-      <div className="mx-auto grid max-w-3xl gap-8">
-        {pieces.map((p) => (
-          <div key={p.id}>
-            {p.heading && <h2 className="mb-3 text-xl leading-tight text-heading md:text-2xl">{p.heading}</h2>}
-            <ReadMore>
-              <Paragraphs className="space-y-3 text-[15px] leading-6 text-muted-foreground" text={p.text} />
-            </ReadMore>
-          </div>
-        ))}
+      <div className="mx-auto max-w-[1120px]">
+        <div className="grid max-w-3xl gap-8">
+          {pieces.map((p) => (
+            <div key={p.id}>
+              {p.heading && (
+                <h2 className="mb-3 text-xl leading-tight text-heading md:text-2xl">{p.heading}</h2>
+              )}
+              <ReadMore>
+                <Paragraphs
+                  className="space-y-3 text-[15px] leading-6 text-muted-foreground"
+                  text={p.text}
+                />
+              </ReadMore>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )

@@ -68,6 +68,7 @@ async function Results({
   const payload = await getPayload({ config: configPromise })
   const pick = wantsSmartSearch(q, plainCount) ? await smartSearch(payload, q, ip) : null
   let body: React.ReactNode
+  let listed = false
   let popular = false
   // The AI pick replaces the plain match (its products, in its order) when there is one
   const smart = pick && pick.slugs.length ? pick : null
@@ -234,6 +235,7 @@ async function Results({
       </div>
     )
   } else {
+    listed = true
     body = (
       <>
         {smart && <SmartNote note={smart.note} />}
@@ -296,7 +298,12 @@ async function Results({
 
   return (
     <>
-      <div className="container py-10 md:py-14" data-section="search-results">
+      {/* With results, phones and tablets start with the white filter bar right under the header band (a strip of
+          page background sat between them) */}
+      <div
+        className={cn('container pb-10 md:pb-14', listed ? 'max-lg:pt-0 lg:pt-14' : 'pt-10 md:pt-14')}
+        data-section="search-results"
+      >
         {body}
       </div>
       {popular && <PopularNow />}
@@ -307,7 +314,7 @@ async function Results({
 /** The line above an AI pick: what was chosen, and that AI did it. */
 function SmartNote({ note }: { note: string }) {
   return (
-    <p className="mb-5 flex items-start gap-2.5 rounded-[var(--radius)] border border-primary/25 bg-primary/5 px-3.5 py-2.5 text-[14px] leading-snug text-pretty text-heading sm:px-4 sm:py-3 sm:text-[15px]">
+    <p className="mb-5 flex items-start gap-2.5 rounded-[var(--radius)] max-lg:mt-5 border border-primary/25 bg-primary/5 px-3.5 py-2.5 text-[14px] leading-snug text-pretty text-heading sm:px-4 sm:py-3 sm:text-[15px]">
       <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.8} />
       <span>
         {note || 'Підібрано за змістом запиту'}

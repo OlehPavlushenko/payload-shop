@@ -218,7 +218,7 @@ function Card({ v, onOpen, wide }: { v: ShortVideo; onOpen: () => void; wide: bo
   if (wide)
     return (
       <li
-        className="shrink-0 basis-[86%] snap-start sm:basis-[58%] md:basis-[calc((100%-2*16px)/3)]"
+        className="shrink-0 basis-[86%] snap-start sm:basis-[46%] lg:basis-[calc((100%-2*16px)/3)]"
         ref={box}
       >
         <div className="group flex h-full flex-col overflow-hidden rounded-[calc(var(--radius)*1.4)] border bg-card transition-shadow hover:shadow-[0_10px_30px_-18px_rgba(28,42,29,0.35)]">

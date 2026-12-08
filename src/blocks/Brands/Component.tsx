@@ -1,5 +1,5 @@
 // Brands block (the theme's brands): logo tiles on the beige surface (logos at most 56px tall) linking to each
-// brand's products — 3 per row on phones and up to 6 on desktop, or 3 large ones as a slider with arrows when
+// brand's products (large tiles: a bigger logo with the brand's name under it) — 3 per row on phones and up to 6 on desktop, or 3 large ones as a slider with arrows when
 // there are more; muted logos are grey until hovered; the name shows when a logo is missing. Dark theme:
 // logos are inverted with the hue kept. The row of 6 is a strip: logos split by hairlines (no tiles), a soft
 // fill on hover; as many columns as logos (no empty cell), on phones one row that scrolls sideways. On a band (the block's «Фон секції») the 3-column tiles turn white. Uses components/Media and ../shared (SectionHeading, SliderSection).
@@ -32,11 +32,11 @@ export const BrandsBlock: React.FC<Props> = ({
           'relative flex items-center justify-center transition-colors',
           strip
             ? 'h-24 bg-background px-5 group-hover:bg-muted md:h-28 md:px-7'
-            : 'aspect-[3/2] rounded-[var(--radius)] bg-muted p-4 group-hover:bg-[color-mix(in_srgb,var(--muted)_80%,var(--foreground)_6%)] in-[.sec--band]:bg-card in-[.sec--band]:group-hover:bg-card in-[.sec--band]:group-hover:shadow-[0_8px_24px_-14px_rgb(0_0_0/0.25)]',
+            : 'aspect-[3/2] flex-col gap-2 rounded-[var(--radius)] bg-muted p-4 lg:aspect-[2/1] lg:gap-3 group-hover:bg-[color-mix(in_srgb,var(--muted)_80%,var(--foreground)_6%)] in-[.sec--band]:bg-card in-[.sec--band]:group-hover:bg-card in-[.sec--band]:group-hover:shadow-[0_8px_24px_-14px_rgb(0_0_0/0.25)]',
         )}
       >
         {item.logo && typeof item.logo === 'object' ? (
-          <span className={cn('relative block h-full w-full', strip ? 'max-h-10 md:max-h-11' : 'max-h-14')}>
+          <span className={cn('relative block w-full', strip ? 'h-full max-h-10 md:max-h-11' : 'h-12 max-w-[75%] sm:h-16 lg:h-20')}>
             <Media
               fill
               imgClassName={cn(
@@ -53,6 +53,12 @@ export const BrandsBlock: React.FC<Props> = ({
           </span>
         ) : (
           <span className="text-center font-heading text-lg text-heading">{item.name}</span>
+        )}
+        {/* Large tiles: the brand's name under a bigger logo (a small logo alone left the tile looking empty) */}
+        {!strip && item.logo && typeof item.logo === 'object' && item.name && (
+          <span className="text-sm font-medium text-muted-foreground transition-colors group-hover:text-heading">
+            {item.name}
+          </span>
         )}
       </span>
     )

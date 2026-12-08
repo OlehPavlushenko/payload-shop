@@ -157,9 +157,10 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
     return (
       <section className="container">
         <SectionHeading eyebrow={eyebrow} heading={heading} href={href} linkLabel={linkLabel} />
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4 lg:grid-cols-4 lg:gap-x-6">
-          <li className="col-span-2 lg:row-span-2">
-            <ProductCard feature priority={false} product={feature} sizes="(min-width: 1024px) 50vw, 100vw" />
+        {/* Tablets: 3 columns, the feature card 2 × 2 (in 2 columns it filled the width with a 640 px photo) */}
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4 lg:grid-cols-4 lg:gap-x-6">
+          <li className="col-span-2 md:row-span-2">
+            <ProductCard feature priority={false} product={feature} sizes="(min-width: 1024px) 50vw, (min-width: 768px) 66vw, 100vw" />
           </li>
           {cells.map((c, i) => (
             <li key={i}>{React.isValidElement(c) ? c : card(c as ProductCardData)}</li>

@@ -107,7 +107,7 @@ export default async function PostPage({ params }: Args) {
           <h1 className="text-[2.25rem] leading-[1.1] lg:text-[clamp(2.25rem,1.625rem+2.4vw,3rem)]">
             {post.title}
           </h1>
-          <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground [&>*]:whitespace-nowrap [&>*:not(:last-child)]:after:ms-3 [&>*:not(:last-child)]:after:content-['·']">
+          <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground [&>*]:whitespace-nowrap sm:[&>*:not(:last-child)]:after:ms-3 sm:[&>*:not(:last-child)]:after:content-['·']">
             {post.authorName && <span>Автор: {post.authorName}</span>}
             {post.publishedAt && (
               <time dateTime={post.publishedAt}>{postDate(post.publishedAt)}</time>
@@ -204,7 +204,7 @@ export default async function PostPage({ params }: Args) {
                 </svg>
               </Link>
             </div>
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-x-5 gap-y-8 md:grid-cols-3 lg:gap-x-6">
               {related.map((p) => (
                 <li key={p.id}>
                   <ArticleCard post={p} showExcerpt={false} />

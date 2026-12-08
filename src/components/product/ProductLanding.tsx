@@ -46,14 +46,64 @@ const title = 'mb-6 text-[22px] leading-[1.15] md:text-[28px]'
 const cardTitle = 'mb-3 text-lg leading-[1.15] md:text-[21px]'
 
 /** A short UPPERCASE line in the data is a small heading inside a list (like the theme). */
-const isHead = (t: string) => t === t.toUpperCase() && t.length < 40 && /\p{Lu}/u.test(t)
+const isHead = (t: string) => t === t.toUpperCase() && t.length < 60 && /\p{Lu}/u.test(t)
+
+/** A composition typed as one long sentence («Склад однієї порції, 9 г: колаген (5000 мг), гліцин (1000 мг), …»)
+ *  becomes a list: the part before the colon a small heading, each ingredient its own item (commas inside brackets
+ *  stay). One long item can't flow into the second column, so the card's right half stayed empty. */
+export function splitComposition(items: string[]): string[] {
+  return items.flatMap((t) => {
+    if (t.length < 200) return [t]
+    const colon = t.indexOf(':')
+    const head = colon > 0 && colon < 60 ? t.slice(0, colon).trim() : ''
+    const body = head ? t.slice(colon + 1) : t
+    const parts: string[] = []
+    let depth = 0
+    let cur = ''
+    const chars = [...body]
+    for (const [i, ch] of chars.entries()) {
+      if (ch === '(') depth++
+      if (ch === ')') depth = Math.max(0, depth - 1)
+      // A missing comma: «ананаса (800 мг) метилсульфонілметан» — a new name right after a closed bracket
+      if (ch === ' ' && depth === 0 && chars[i - 1] === ')' && /\p{Ll}/u.test(chars[i + 1] ?? '')) {
+        parts.push(cur)
+        cur = ''
+        continue
+      }
+      if (ch === ',' && depth === 0) {
+        parts.push(cur)
+        cur = ''
+      } else cur += ch
+    }
+    parts.push(cur)
+    const raw = parts.map((x) => x.trim().replace(/\.$/, '')).filter(Boolean)
+    // Pieces that belong to the one before: «…ацероли, що містить 25 % вітаміну C» and a sub-list «комплекс
+    // екстрактів: сливи, абрикоса, …, ягід обліпихи (28 мг)» (short names up to the one with the amount)
+    const clean: string[] = []
+    let open = false
+    for (const x of raw) {
+      const last = clean.length - 1
+      if (last >= 0 && (/^(що|який|яка|які|у тому числі|в тому числі)\s/i.test(x) || open)) {
+        clean[last] += `, ${x}`
+        if (open && x.includes('(')) open = false
+        continue
+      }
+      clean.push(x)
+      open = x.includes(':') && !x.includes('(')
+    }
+    if (clean.length < 4) return [t]
+    return [...(head ? [head.toUpperCase()] : []), ...clean]
+  })
+}
 
 function List({ items, cols }: { items: string[]; cols?: boolean }) {
   return (
     <ul
       className={cn(
         'list-disc pl-[18px] leading-relaxed marker:text-muted-foreground',
-        cols || items.length > 8 ? 'gap-x-10 md:columns-2 [&>li]:mb-1.5 [&>li]:break-inside-avoid' : 'grid gap-1.5',
+        cols || items.length > 8
+          ? 'gap-x-10 md:columns-2 [&>li]:mb-1.5 [&>li]:break-inside-avoid'
+          : 'grid gap-1.5',
       )}
     >
       {items.map((t, i) =>
@@ -77,26 +127,29 @@ export function ProductLanding({ product }: { product: Product }) {
   const lead = leadOf(product.description, l?.purpose)
   const hasLanding = Boolean(
     l &&
-      (l.purpose ||
-        l.benefits?.length ||
-        l.usage?.length ||
-        l.actives?.length ||
-        l.composition?.length),
+    (l.purpose ||
+      l.benefits?.length ||
+      l.usage?.length ||
+      l.actives?.length ||
+      l.composition?.length),
   )
 
   if (!hasLanding) {
     if (!lead) return null
     return (
       <section aria-labelledby="description-title" className="container py-12 md:py-16">
-        <div className="mx-auto max-w-[780px]">
-          <h2 className={title} id="description-title">
-            Опис
-          </h2>
-          <RichText
-            className="mx-0 max-w-none text-[15px] leading-relaxed text-foreground"
-            data={lead}
-            enableGutter={false}
-          />
+        {/* The left edge of the other sections (1120 px box), the text at a reading width */}
+        <div className="mx-auto max-w-[1120px]">
+          <div className="max-w-[780px]">
+            <h2 className={title} id="description-title">
+              Опис
+            </h2>
+            <RichText
+              className="mx-0 max-w-none text-[15px] leading-relaxed text-foreground"
+              data={lead}
+              enableGutter={false}
+            />
+          </div>
         </div>
       </section>
     )
@@ -105,7 +158,7 @@ export function ProductLanding({ product }: { product: Product }) {
   const benefits = texts(l?.benefits)
   const usage = texts(l?.usage)
   const actives = (l?.actives ?? []).filter((a) => a.name)
-  const composition = texts(l?.composition)
+  const composition = splitComposition(texts(l?.composition))
   const cautions = texts(l?.cautions)
   const results = texts(l?.results)
   const freeFrom = texts(l?.freeFrom)
@@ -120,7 +173,12 @@ export function ProductLanding({ product }: { product: Product }) {
   const purpose = l?.purpose || product.title
   const compositionWide = composition.join(' ').length > 500
   const hasFacts =
-    composition.length || cautions.length || results.length || freeFrom.length || tips.length || storage.length
+    composition.length ||
+    cautions.length ||
+    results.length ||
+    freeFrom.length ||
+    tips.length ||
+    storage.length
 
   return (
     <section aria-label="Про товар" className="container py-12 md:py-16">
@@ -178,12 +236,7 @@ export function ProductLanding({ product }: { product: Product }) {
             )}
             <div>
               <h3 className={title}>Чому обирають</h3>
-              <ul
-                className={cn(
-                  'grid',
-                  !second && 'md:grid-cols-2 md:gap-x-10',
-                )}
-              >
+              <ul className={cn('grid', !second && 'md:grid-cols-2 md:gap-x-10')}>
                 {benefits.map((b, i) => (
                   <li
                     className="flex items-start gap-3.5 border-t border-border py-3.5 text-base leading-normal text-heading last:border-b md:text-[17px]"
@@ -206,10 +259,16 @@ export function ProductLanding({ product }: { product: Product }) {
         {usage.length > 0 && (
           <div className="rounded-[20px] bg-muted p-[clamp(1.25rem,3vw,2.25rem)]">
             <h3 className={title}>{care ? 'Як використовувати' : 'Як приймати'}</h3>
-            <ol className="flex flex-wrap gap-4">
+            {/* Even rows: 4 steps are 2 × 2 (3 + 1 left the last one stretched across), 3 or 5+ fill rows of 3 */}
+            <ol
+              className={cn(
+                'grid gap-4',
+                usage.length === 2 || usage.length === 4 ? 'md:grid-cols-2' : usage.length > 1 && 'md:grid-cols-2 lg:grid-cols-3',
+              )}
+            >
               {usage.map((s, i) => (
                 <li
-                  className="flex flex-[1_1_280px] items-start gap-3.5 rounded-2xl bg-background p-6"
+                  className="flex items-start gap-3.5 rounded-2xl bg-background p-6"
                   key={i}
                 >
                   <span

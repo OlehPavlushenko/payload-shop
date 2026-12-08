@@ -8,6 +8,7 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import type { FormatsBlock as Props } from '@/payload-types'
 import { cn } from '@/utilities/cn'
+import { nbsp } from '@/components/Accent'
 
 import { BlockIcon } from '../shared/icons'
 import { SectionIntro } from '../shared/SectionIntro'
@@ -20,6 +21,7 @@ export function FormatsBlock({ eyebrow, heading, text, cards, buttonLabel, butto
       <ul
         className={cn(
           'grid gap-4 md:grid-cols-2 lg:gap-5',
+          // Each card is a subgrid of 4 rows (icon, title, text, details): the dividers line up across a row
           cards.length >= 4 && 'xl:grid-cols-4',
           cards.length === 3 && 'lg:grid-cols-3',
         )}
@@ -27,7 +29,7 @@ export function FormatsBlock({ eyebrow, heading, text, cards, buttonLabel, butto
         {cards.map((c, i) => (
           <li
             className={cn(
-              'relative flex flex-col rounded-[calc(var(--radius)*1.6)] border bg-card p-5 md:p-6',
+              'relative row-span-4 grid grid-rows-subgrid gap-y-0 rounded-[calc(var(--radius)*1.6)] border bg-card p-5 md:p-6',
               c.badge && 'border-primary shadow-[0_18px_40px_-28px_color-mix(in_oklab,var(--brand-ink)_60%,transparent)]',
             )}
             key={c.id ?? i}
@@ -37,19 +39,19 @@ export function FormatsBlock({ eyebrow, heading, text, cards, buttonLabel, butto
                 {c.badge}
               </span>
             )}
-            <span className="grid size-11 place-items-center rounded-full bg-primary/10 text-primary">
+            <span className="grid size-11 place-items-center self-start rounded-full bg-primary/10 text-primary">
               <BlockIcon className="size-5" name={c.icon} />
             </span>
             <h3 className="mt-4 text-lg font-semibold text-heading">{c.title}</h3>
-            {c.text && <p className="mt-2 text-sm leading-6 text-foreground/80">{c.text}</p>}
-            {(c.needs || c.gets) && (
-              <dl className="mt-auto grid gap-3 border-t pt-4 text-sm leading-5">
+            <p className="mt-2 text-sm leading-6 text-foreground/80">{c.text ? nbsp(c.text) : null}</p>
+            {c.needs || c.gets ? (
+              <dl className="mt-5 grid content-start gap-3 border-t pt-4 text-sm leading-5">
                 {c.needs && (
                   <div>
                     <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                       Що потрібно
                     </dt>
-                    <dd className="mt-1 text-heading">{c.needs}</dd>
+                    <dd className="mt-1 text-heading">{nbsp(c.needs)}</dd>
                   </div>
                 )}
                 {c.gets && (
@@ -57,10 +59,12 @@ export function FormatsBlock({ eyebrow, heading, text, cards, buttonLabel, butto
                     <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                       Що отримуєте
                     </dt>
-                    <dd className="mt-1 font-medium text-primary">{c.gets}</dd>
+                    <dd className="mt-1 font-medium text-primary">{nbsp(c.gets)}</dd>
                   </div>
                 )}
               </dl>
+            ) : (
+              <span />
             )}
           </li>
         ))}

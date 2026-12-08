@@ -48,6 +48,8 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
               'relative -mx-[clamp(1rem,4vw,3rem)] max-h-[max(400px,82svh)] overflow-hidden bg-muted sm:mx-0 sm:rounded-[var(--radius)]',
               ratios[ratio ?? '1'] ?? ratios['1'],
               right && 'md:order-2',
+              // A drawing's labels shrink to 6–7 px on a phone: the text only there
+              drawn && 'max-sm:hidden',
             )}
           >
             {drawn ? (
@@ -70,7 +72,7 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
           {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
           <Paragraphs className="space-y-4 text-base leading-6 text-foreground" text={text} />
           {buttonLabel && buttonUrl && (
-            <Button asChild className="bg-transparent" variant="outline">
+            <Button asChild className="border-heading/25 bg-transparent hover:border-heading" variant="outline">
               <Link href={buttonUrl}>
                 {buttonLabel}
                 <ArrowRight aria-hidden />

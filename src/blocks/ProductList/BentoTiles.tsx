@@ -37,8 +37,8 @@ export function ReviewTile({ review }: { review: WallReview }) {
       <blockquote
         className={`line-clamp-5 text-sm leading-6 text-heading md:line-clamp-6 ${
           review.text.length < 110
-            ? 'md:text-2xl md:leading-9 md:font-medium md:tracking-[-0.01em]'
-            : 'md:text-lg md:leading-8'
+            ? 'md:text-lg md:leading-7 md:font-medium lg:text-2xl lg:leading-9 lg:tracking-[-0.01em]'
+            : 'md:text-base md:leading-7 lg:text-lg lg:leading-8'
         }`}
       >
         {review.text}

@@ -10,6 +10,10 @@ import type { LadderBlock as Props, Media as MediaDoc } from '@/payload-types'
 
 import { SectionIntro } from '../shared/SectionIntro'
 
+
+/** «Бізнес-Організатор» never breaks at its hyphen (a no-break hyphen, U+2011). */
+const noBreakHyphen = (t?: string | null) => (t ?? '').replace(/-/g, '‑')
+
 export function LadderBlock({ eyebrow, heading, text, welcome, ranks, period, note }: Props) {
   const n = ranks?.length ?? 0
   if (!n && !welcome?.title) return null
@@ -60,7 +64,7 @@ export function LadderBlock({ eyebrow, heading, text, welcome, ranks, period, no
                     <span className="text-lg font-bold text-heading tabular-nums lg:text-xl">{r.points}</span>
                     <span className="text-[11px] text-foreground/70">балів</span>
                   </div>
-                  <p className="mt-2 min-h-8 text-[13px] leading-4 font-semibold text-heading">{r.name}</p>
+                  <p className="mt-2 min-h-8 text-[13px] leading-4 font-semibold text-heading">{noBreakHyphen(r.name)}</p>
                   {r.months && <p className="mt-1 text-[11px] text-muted-foreground">утримати {r.months}</p>}
                 </li>
               ))}
@@ -69,7 +73,7 @@ export function LadderBlock({ eyebrow, heading, text, welcome, ranks, period, no
               {ranks!.map((r, i) => (
                 <li className="relative pb-5 last:pb-0" key={r.id ?? i}>
                   <span className="absolute top-1.5 -left-[27px] size-3 rounded-full border-2 border-card bg-primary" />
-                  <p className="text-[15px] font-semibold text-heading">{r.name}</p>
+                  <p className="text-[15px] font-semibold text-heading">{noBreakHyphen(r.name)}</p>
                   <p className="text-sm text-foreground/80">
                     <span className="font-semibold tabular-nums">{r.points}</span> балів
                     {r.months ? ` · утримати ${r.months}` : ''}

@@ -27,7 +27,7 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
    checkouts after 90, chats and form submissions after a year, daily product stats after 13 months
    (lib/retention.server). Orders, reviews, subscribers, customers are kept. Admin lists page by 25 with a shared
    components/admin/Pager (Замовлення, Покупці, Незавершені), the analytics products table by 20.
-4. [ ] «Look of 2026–27» pass (after lint, so the agents don't edit the same files), shown to the user as screenshots:
+4. [x] «Look of 2026–27» pass (after lint, so the agents don't edit the same files), shown to the user as screenshots:
    - [x] Real videos instead of photo collages; the «Відео» block gets a wide 16:9 format (2026-12-04).
    - [x] Sections don't run into each other: the FAQ on a band with a «Консультант на зв'язку» card (2026-12-04).
    - [~] Section rhythm (2026-12-04): full-width beige bands under «Фаворити» and brands were tried and turned down
@@ -105,6 +105,12 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      refunds or gifts promised); «✨ Написати опис (ШІ)» writes Основне → Опис from the saved card into the product's
      draft (published on «Опублікувати зміни»). lib/ai/writers.server writeReviewReply / writeProductDescription,
      tasks review-reply / description, endpoints /api/globals/ai-settings/review-reply (job reviews) | /description.
+   - [x] Visual QA pass over the whole storefront (2026-12-08, three visual-qa rounds at 360 / 402 / 768 / 1440): whole
+     hryvnias in «Більше — вигідніше», the chosen variant's photo in «Купують разом», numbers / «Нова Пошта» / Latin
+     names never split (utilities/tieNumbers, applied by Accent nbsp), product sections on one 1120 px edge, long
+     «Склад» split into ingredients (ProductLanding splitComposition), the phone filter sheet keeps its groups while
+     open (useEntries `keep`), gift-card preview under the heading, tablet bento 3 columns, footer intro in two
+     columns, the gift button fades over the whole footer, drawings hidden on phones, hero captions centred.
 4a. [x] Start Box landing («як стати учасником CHOICE», 2026-12-04): /catalog/start-box built from the category's
     own blocks (docs/start-box.md «Що зроблено»), partner discount −30% (the user's fact). Next when the user gives
     them: the real CHOICE referral link (block «Запросіть друга» → «Посилання») and the real sets' contents and prices.

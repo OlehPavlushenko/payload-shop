@@ -138,12 +138,12 @@ export const FaqBlock = async ({
           type="single"
         >
           {questions.map((q, i) => (
-            <AccordionItem className="border-b" key={q.id ?? i} value={q.id ?? String(i)}>
+            <AccordionItem className="border-b in-[.sec--card]:border-heading/15" key={q.id ?? i} value={q.id ?? String(i)}>
               <AccordionTrigger className="group items-center py-[18px] text-left font-sans text-base font-semibold text-heading hover:no-underline hover:text-primary [&>svg:last-child]:hidden">
                 {q.question}
                 <span
                   aria-hidden
-                  className="ml-4 flex size-7 shrink-0 items-center justify-center rounded-full border text-heading transition-[transform,background-color,color] duration-200 group-data-[state=open]:rotate-45 group-data-[state=open]:border-heading group-data-[state=open]:bg-heading group-data-[state=open]:text-background"
+                  className="ml-4 flex size-7 shrink-0 items-center justify-center rounded-full border text-heading in-[.sec--card]:border-heading/25 transition-[transform,background-color,color] duration-200 group-data-[state=open]:rotate-45 group-data-[state=open]:border-heading group-data-[state=open]:bg-heading group-data-[state=open]:text-background"
                 >
                   <Plus className="size-3.5" />
                 </span>

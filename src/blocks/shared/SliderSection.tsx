@@ -80,7 +80,8 @@ export function SliderSection({
     <Carousel aria-label={plainText(label)} opts={{ align: 'start', slidesToScroll: 'auto' }} setApi={setApi}>
       <SectionHeading
         aside={
-          <div className="hidden shrink-0 gap-2 md:flex">
+          // Arrows only when the cards overflow (one viewed product had two dead arrows); invisible keeps the row height
+          <div className={cn('hidden shrink-0 gap-2 md:flex', !canPrev && !canNext && 'invisible')}>
             <button
               aria-label="Попередні"
               className={arrow}

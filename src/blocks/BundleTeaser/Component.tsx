@@ -52,9 +52,16 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
       <div className="grid gap-4">
         <h2 className="sec-title text-heading"><Accent text={heading || b.title} /></h2>
         {b.text && <p className="max-w-[52ch] text-foreground">{b.text}</p>}
-        <ul className="flex flex-wrap gap-2">
+        {/* Phones: equal steps, the count over the discount (in one row they wrapped 2 + 1); wider: pills in a row */}
+        <ul
+          className="grid w-full gap-2 self-stretch sm:flex sm:w-auto sm:flex-wrap sm:self-auto"
+          style={{ gridTemplateColumns: `repeat(${Math.min(tiers.length, 4)}, minmax(0, 1fr))` }}
+        >
           {tiers.map((t) => (
-            <li className="rounded-full bg-secondary px-3 py-1.5 text-sm text-heading" key={t.count}>
+            <li
+              className="flex flex-col items-center rounded-[var(--radius)] bg-secondary px-2 py-1.5 text-sm whitespace-nowrap text-heading sm:block sm:rounded-full sm:px-3"
+              key={t.count}
+            >
               {t.count} шт. <b className="text-primary">−{t.percent}%</b>
             </li>
           ))}
@@ -72,11 +79,15 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
         </div>
       ) : (
         <div aria-hidden className="grid gap-4">
-          <div className="flex gap-2 sm:gap-2.5">
+          {/* Equal columns: flex-1 slots grew by their content (the «+» ones wider) and ran into the card's padding */}
+          <div
+            className="grid gap-2 sm:gap-2.5"
+            style={{ gridTemplateColumns: `repeat(${slots}, minmax(0, 1fr))` }}
+          >
             {Array.from({ length: slots }, (_, i) =>
               i < filled ? (
                 <span
-                  className="relative aspect-square flex-1 overflow-hidden rounded-[calc(var(--radius)*1.2)] bg-card shadow-[0_6px_18px_rgb(0_0_0/0.08)]"
+                  className="relative aspect-square overflow-hidden rounded-[calc(var(--radius)*1.2)] bg-card shadow-[0_6px_18px_rgb(0_0_0/0.08)]"
                   key={i}
                 >
                   {photos[i] && (
@@ -90,7 +101,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
                 </span>
               ) : (
                 <span
-                  className="flex aspect-square flex-1 items-center justify-center rounded-[calc(var(--radius)*1.2)] border-2 border-dashed border-primary/35 text-primary/70"
+                  className="flex aspect-square items-center justify-center rounded-[calc(var(--radius)*1.2)] border-2 border-dashed border-primary/35 text-primary/70"
                   key={i}
                 >
                   <Plus className="size-5 sm:size-6" strokeWidth={1.75} />

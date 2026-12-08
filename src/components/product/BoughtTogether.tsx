@@ -21,6 +21,7 @@ import { toast } from 'sonner'
 
 import { PriceTag } from './PriceTag'
 import { useProductSelection } from './useProductSelection'
+import { optionPhotos } from './variantPhotos'
 
 export type BoughtVariant = {
   id: number
@@ -71,6 +72,9 @@ export function BoughtTogether({ product, items }: { product: Product; items: Bo
   const [adding, setAdding] = useState(false)
 
   const firstImage = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
+  // The chosen variant's own photo (the blue shaker for «Синій»), else the product's first photo
+  const chosenIDs = (sel.selectedVariant?.options ?? []).map((o) => String(typeof o === 'object' ? o.id : o))
+  const variantPhoto = optionPhotos(product.gallery).find((p) => chosenIDs.includes(String(p.optionId)))
 
   const rows: Row[] = [
     {
@@ -79,7 +83,7 @@ export function BoughtTogether({ product, items }: { product: Product; items: Bo
       variant: sel.selectedVariant?.id,
       title: product.title,
       href: `/products/${product.slug}`,
-      image: typeof firstImage === 'object' ? firstImage?.url : null,
+      image: variantPhoto?.url ?? (typeof firstImage === 'object' ? firstImage?.url : null),
       price: sel.price,
       compareAt: sel.compareAt,
       available: sel.inventory > 0,

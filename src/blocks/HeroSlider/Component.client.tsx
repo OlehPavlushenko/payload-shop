@@ -281,7 +281,9 @@ export function HeroSliderClient({
                     aria-label={`${i + 1} з ${slides.length}`}
                     aria-roledescription="slide"
                     className={cn(
-                      'flex flex-col items-start [grid-area:1/1]',
+                      // Phones: the cell is as tall as the longest caption; a shorter one sits in its middle, so the spare
+                      // room splits above and below instead of one empty band
+                      'flex flex-col items-start justify-center [grid-area:1/1]',
                       current
                         ? 'z-10 lg:pointer-events-auto'
                         : under
@@ -302,7 +304,7 @@ export function HeroSliderClient({
                     )}
                     <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading text-balance lg:text-[clamp(2.25rem,0.6rem+2.8vw,4rem)]"><Accent text={slide.heading} /></h2>
                     {slide.text && (
-                      <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-lg">{slide.text}</p>
+                      <p className="mt-3 text-lg text-pretty text-muted-foreground lg:mt-4 lg:text-lg">{slide.text}</p>
                     )}
                     {slide.buttonLabel && slide.buttonUrl && (
                       <Button asChild className="mt-7 h-12 px-8 text-base">

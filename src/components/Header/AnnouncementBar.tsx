@@ -55,12 +55,12 @@ export function AnnouncementBar({ items: all }: Props) {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="container flex h-8 items-center gap-2 text-[12px] min-[420px]:text-[13px] sm:text-sm">
+      <div className="container flex h-8 items-center gap-1 text-[11.5px] min-[380px]:gap-2 min-[380px]:text-[12px] min-[420px]:text-[13px] sm:text-sm">
         {count > 1 && (
           <button
             type="button"
             aria-label="Попереднє оголошення"
-            className="shrink-0 opacity-70 hover:opacity-100"
+            className="-mx-2 grid size-8 shrink-0 place-items-center opacity-70 hover:opacity-100"
             onClick={() => setIndex((i) => (i - 1 + count) % count)}
           >
             <ChevronLeft className="size-4" />
@@ -94,7 +94,7 @@ export function AnnouncementBar({ items: all }: Props) {
           <button
             type="button"
             aria-label="Наступне оголошення"
-            className="shrink-0 opacity-70 hover:opacity-100"
+            className="-mx-2 grid size-8 shrink-0 place-items-center opacity-70 hover:opacity-100"
             onClick={() => setIndex((i) => (i + 1) % count)}
           >
             <ChevronRight className="size-4" />

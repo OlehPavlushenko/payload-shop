@@ -288,7 +288,8 @@ export async function CatalogView({
       </div>
 
       {hero && (
-        <div className="sec" data-section="offerHero">
+        // Right under the breadcrumbs: a small gap, not a whole section gap (an empty band sat there)
+        <div className="sec pt-4! md:pt-6!" data-section="offerHero">
           <OfferHeroBlock {...hero} asH1 />
         </div>
       )}
@@ -296,7 +297,7 @@ export async function CatalogView({
 
       {/* A small gap under the header band (no full section gap) unless the category's own blocks stand between */}
       <div
-        className={cn(above.length ? 'sec' : 'sec pt-6! md:pt-8!', 'scroll-mt-6')}
+        className={cn(above.length ? 'sec' : 'sec pt-0! lg:pt-8!', 'scroll-mt-6')}
         data-section="catalog"
         id="catalog"
       >

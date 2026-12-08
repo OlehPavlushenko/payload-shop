@@ -16,6 +16,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel'
+import { cn } from '@/utilities/cn'
 import React, { useEffect, useState } from 'react'
 
 const KEY = 'recently-viewed'
@@ -79,7 +80,13 @@ export function RecentlyViewed({ productID }: { productID: number }) {
           <h2 className="text-2xl md:text-3xl" id="recent-title">
             Ви переглядали
           </h2>
-          <div className="hidden gap-2 md:flex">
+          {/* Arrows only when the cards overflow the row (3 on tablets, 4 / 5 on desktops) */}
+          <div
+            className={cn(
+              'hidden gap-2',
+              products.length > 5 ? 'md:flex' : products.length > 4 ? 'md:flex xl:hidden' : products.length > 3 && 'md:flex lg:hidden',
+            )}
+          >
             <CarouselPrevious className="static size-10 translate-y-0" />
             <CarouselNext className="static size-10 translate-y-0" />
           </div>

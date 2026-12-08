@@ -40,7 +40,7 @@ import { cn } from '@/utilities/cn'
 import { DEFAULT_FILTERS, type FilterConfig } from '@/lib/filterConfig'
 import type { VariantOpt } from '@/lib/variantFacets.server'
 
-import { BareGroups, CheckRow, Group, ListGroupView, PriceGroup, shownOptions, StarsGroup, SwitchRow } from './FilterGroups'
+import { BareGroups, CheckRow, Group, ListGroupView, PriceGroup, shownOptions, StarsGroup, SwitchRow, type Opt } from './FilterGroups'
 import { pricePresets } from './PriceRange'
 
 export type FiltersData = {
@@ -178,7 +178,7 @@ function ChipList({ chips, onPick, onReset, className }: { chips: Chip[]; onPick
   return (
     <ul className={cn('flex flex-wrap items-center gap-1.5', className)}>
       {chips.map((c) => (
-        <li key={c.key}>
+        <li className="shrink-0" key={c.key}>
           <button
             aria-label={`Прибрати фільтр «${c.label}»`}
             className="inline-flex h-8 items-center gap-1 rounded-full border bg-card pr-2 pl-3 text-[13px] text-heading transition-colors hover:border-heading"
@@ -190,7 +190,7 @@ function ChipList({ chips, onPick, onReset, className }: { chips: Chip[]; onPick
           </button>
         </li>
       ))}
-      <li>
+      <li className="shrink-0">
         <button className="h-8 px-1.5 text-[13px] font-medium text-primary underline-offset-4 hover:underline" onClick={onReset} type="button">
           Скинути все
         </button>
@@ -215,29 +215,47 @@ type Entry =
   | { kind: 'group'; key: string; label: string; chosen: number; node: React.ReactNode; display: string }
 
 /** The groups to show under this selection, in the manager's order (nothing that would show empty). */
-function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData): Entry[] {
+/** `keep` (the phone sheet): the choice when the sheet opened — groups and options shown then stay while it is open
+ *  (counts follow the current choice), so a tap never removes what is above the finger and the list doesn't jump. */
+function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData, keep?: Sel): Entry[] {
   const c = useCounts(data, s)
+  const k = useCounts(data, keep ?? s)
+  // Options shown now or when the sheet opened, with the current counts
+  const union = (now: Opt[], then: Opt[], options: { value: string }[]) => {
+    if (!keep) return now
+    const seen = new Set([...now, ...then].map((o) => o.value))
+    const byNow = new Map(now.map((o) => [o.value, o]))
+    const byThen = new Map(then.map((o) => [o.value, o]))
+    return options
+      .filter((o) => seen.has(o.value))
+      .map((o) => byNow.get(o.value) ?? { ...byThen.get(o.value)!, count: 0, chosen: false })
+  }
   const config = data.config ?? DEFAULT_FILTERS
   const toggle = (g: ListGroup, v: string) => set({ ...s, [g]: s[g].includes(v) ? s[g].filter((x) => x !== v) : [...s[g], v] })
   // A yes / no filter is worth showing when chosen or when it narrows the list
   const useful = (count: number, chosen: boolean) => chosen || (count > 0 && count < c.total)
+  const usefulThen = (count: number) => !!keep && count > 0 && count < k.total
   const out: Entry[] = []
   for (const g of config.groups) {
     if (g.source === 'stock' || g.source === 'sale') {
       const on = g.source === 'stock' ? s.inStock : s.sale
       const n = g.source === 'stock' ? c.stock : c.sale
-      if (!useful(n, on)) continue
+      if (!useful(n, on) && !usefulThen(g.source === 'stock' ? k.stock : k.sale)) continue
       const flip = () => set(g.source === 'stock' ? { ...s, inStock: !s.inStock } : { ...s, sale: !s.sale })
       out.push({ kind: 'switch', key: g.source, label: g.label, on, count: n, flip, display: g.display })
     } else if (g.source === 'price') {
-      out.push({ kind: 'group', key: 'price', label: g.label, chosen: s.min != null || s.max != null ? 1 : 0, node: <PriceGroup cfg={g} ceil={c.ceil} floor={c.floor} prices={c.prices} s={s} set={set} />, display: 'slider' })
+      out.push({ kind: 'group', key: 'price', label: g.label, chosen: s.min != null || s.max != null ? 1 : 0, node: keep && c.ceil <= c.floor ? <PriceGroup cfg={g} ceil={k.ceil} floor={k.floor} prices={k.prices} s={s} set={set} /> : <PriceGroup cfg={g} ceil={c.ceil} floor={c.floor} prices={c.prices} s={s} set={set} />, display: 'slider' })
     } else if (g.source === 'rating') {
       if (c.anyRated) out.push({ kind: 'group', key: 'rating', label: g.label, chosen: s.rating ? 1 : 0, node: <StarsGroup cfg={g} counts={{ r4: c.rating4, r3: c.rating3 }} s={s} set={set} />, display: 'stars' })
     } else if (g.source === 'variant' && g.variantType) {
       const type = g.variantType
       const options = (data.variantOptions ?? []).filter((o) => o.type === type).map((o) => ({ value: o.value, label: o.label, swatch: o.swatch }))
       const chosen = s.opt.filter((o) => typeOf(o) === type).map((o) => o.slice(type.length + 1))
-      const opts = shownOptions(options, c.variant(type), c.variantBase(type), chosen, c.total, config.zero)
+      const opts = union(
+        shownOptions(options, c.variant(type), c.variantBase(type), chosen, c.total, config.zero),
+        keep ? shownOptions(options, k.variant(type), k.variantBase(type), [], k.total, config.zero) : [],
+        options,
+      )
       if (!opts.length) continue
       const flip = (v: string) => {
         const key = `${type}:${v}`
@@ -248,7 +266,11 @@ function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData): Entry[] {
       const src = g.source
       const options = OPTIONS[src](data)
       if (!options) continue
-      const opts = shownOptions(options, c[src], c.base[src], s[src], c.total, config.zero)
+      const opts = union(
+        shownOptions(options, c[src], c.base[src], s[src], c.total, config.zero),
+        keep ? shownOptions(options, k[src], k.base[src], keep[src], k.total, config.zero) : [],
+        options,
+      )
       if (!opts.length) continue
       out.push({ kind: 'group', key: src, label: g.label, chosen: s[src].length, node: <ListGroupView cfg={g} chosenCount={s[src].length} onToggle={(v) => toggle(src, v)} opts={opts} />, display: g.display })
     }
@@ -257,8 +279,8 @@ function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData): Entry[] {
 }
 
 /** The groups one under another (the desktop column and the phone sheet); neighbouring switches share a block. */
-function Panel({ s, set, data }: { s: Sel; set: (s: Sel) => void; data: FiltersData }) {
-  const entries = useEntries(s, set, data)
+function Panel({ s, set, data, keep }: { s: Sel; set: (s: Sel) => void; data: FiltersData; keep?: Sel }) {
+  const entries = useEntries(s, set, data, keep)
   const out: React.ReactNode[] = []
   let switches: React.ReactNode[] = []
   const flush = () => {
@@ -433,19 +455,29 @@ export function FilterButton() {
           {n || 0}
         </span>
       </button>
-      <SheetContent className="max-h-[88dvh] gap-0 rounded-t-2xl p-0" side="bottom">
+      {/* A fixed height: groups that stop mattering after a tap hide, and a shrinking sheet slid the list under the finger */}
+      <SheetContent className="h-[88dvh] gap-0 rounded-t-2xl p-0" side="bottom">
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-border" aria-hidden />
         <div className="flex items-center gap-2 border-b px-5 pt-2 pb-3 pr-12">
           <SheetTitle className="text-base font-semibold text-heading">Фільтри</SheetTitle>
           <SheetDescription className="sr-only">Оберіть властивості товарів, щоб звузити список.</SheetDescription>
         </div>
-        {chipsOf(draft, data).length > 0 && (
-          <div className="border-b px-5 py-3">
-            <ChipList chips={chipsOf(draft, data)} onPick={setDraft} onReset={() => setDraft({ ...EMPTY })} />
-          </div>
-        )}
+        {/* The chosen filters: one row that is always there and scrolls sideways — when it appeared on the first tap,
+            the list moved 56 px and the option slid from under the finger */}
+        <div className="flex h-14 shrink-0 items-center border-b px-5">
+          {chipsOf(draft, data).length > 0 ? (
+            <ChipList
+              chips={chipsOf(draft, data)}
+              className="-mx-5 flex-nowrap overflow-x-auto px-5 whitespace-nowrap [scrollbar-width:none]"
+              onPick={setDraft}
+              onReset={() => setDraft({ ...EMPTY })}
+            />
+          ) : (
+            <p className="text-[13px] text-muted-foreground">Нічого не обрано — позначте, що вам потрібно</p>
+          )}
+        </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5">
-          <Panel data={data} s={draft} set={setDraft} />
+          <Panel data={data} keep={applied} s={draft} set={setDraft} />
         </div>
         <div className="grid grid-cols-[auto_1fr] gap-3 border-t bg-background px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button

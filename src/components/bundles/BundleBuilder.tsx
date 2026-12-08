@@ -596,7 +596,8 @@ function TierLadder({ tiers, count, gift = false }: { tiers: BundleTier[]; count
           <li
             className={cn(
               'relative flex flex-col items-center rounded-[var(--radius)] border px-1 py-1.5 text-center transition-colors',
-              reached ? 'border-primary bg-primary text-primary-foreground' : isNext ? 'border-primary text-heading' : 'border-border bg-muted/60 text-muted-foreground',
+              // Reached: filled; the next goal: a dashed outline (a solid one read as «chosen» with nothing picked)
+              reached ? 'border-primary bg-primary text-primary-foreground' : isNext ? 'border-dashed border-primary/70 bg-primary/5 text-heading' : 'border-border bg-muted/60 text-muted-foreground',
             )}
             key={t.count}
           >

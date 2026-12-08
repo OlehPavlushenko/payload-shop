@@ -7,6 +7,7 @@
 import { ArrowRight, Minus, Plus } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { tieNumbers } from '@/utilities/tieNumbers'
 import React, { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -146,7 +147,7 @@ export function SavingsCalcClient({ items, discount, starter, button, note }: Pr
             + <span className="font-semibold tabular-nums">{formatUAH(starter.saving)}</span> вигоди вже на
             першому замовленні —{' '}
             <Link className="underline underline-offset-2" href={`/products/${starter.slug}`}>
-              {starter.title}
+              {tieNumbers(starter.title)}
             </Link>
           </p>
         )}
@@ -158,7 +159,7 @@ export function SavingsCalcClient({ items, discount, starter, button, note }: Pr
             </Link>
           </Button>
         )}
-        {note && <p className="mt-4 text-xs leading-5 opacity-70">{note}</p>}
+        {note && <p className="mt-4 text-xs leading-5 opacity-70">{tieNumbers(note)}</p>}
       </div>
     </div>
   )
