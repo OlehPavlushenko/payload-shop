@@ -79,6 +79,7 @@ export default buildConfig({
         settings: { Component: '@/components/admin/Settings#Settings', path: '/settings' },
         // «Налаштування → Додатки»: the owner switches the shop's apps (features/catalog)
         apps: { Component: '@/components/admin/Apps#Apps', path: '/apps' },
+        theme: { Component: '@/components/admin/ThemeEditor#ThemeEditor', path: '/theme' },
         customers: { Component: '@/components/admin/Customers#Customers', path: '/customers' },
         recovery: { Component: '@/components/admin/Recovery#Recovery', path: '/recovery' },
         newOrder: { Component: '@/components/admin/NewOrder#NewOrder', path: '/orders/new' },

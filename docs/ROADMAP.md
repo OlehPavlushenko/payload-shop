@@ -241,11 +241,12 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      offered apps move from client.config.ts (needs a rebuild) to the database, edited by the developer in the client's
      admin; client.config stays as the default for a new shop. Later, with several clients: one hub of the
      developer's, each shop pulls its offered apps by a signed key.
-   - [ ] **«Тема сайту» as a real theme editor** (user 2026-12-07: «по суті нічого не можна зробити в темі», later):
-     today only a preset, the accent and the radius. Wanted (Shopify «Customize»-like): colours by role (background,
-     cards, text, buttons, sale), fonts for headings / text from a list, button shape and style, logo and favicon
-     here, the header / product card / footer variants (see «Layout variants»), and a live preview of the shop next
-     to the settings instead of «save and reload».
+   - [x] **«Тема сайту» as a real theme editor** (user 2026-12-07: «по суті нічого не можна зробити в темі»; done
+     2026-12-08): /admin/theme = components/admin/ThemeEditor — presets, accent + 10 colour roles, heading / text /
+     accent-word fonts (14 faces with Cyrillic), radius, grain, logo and favicon, contrast warnings, and the storefront
+     live in a frame (components/ThemePreview gets the unsaved CSS by postMessage; desktop / phone, 4 pages).
+     Still open: button shape (84 pill buttons vs 190 radius-based — needs a token pass first) and the header /
+     product card / footer variants (see «Layout variants»).
 
 ## Big product decisions (backlog) — the user: «пока держим», decide later
 

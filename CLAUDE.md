@@ -325,6 +325,10 @@ Read this first; it is the hand-off.
   lib/theme themeCss → <style id="site-theme"> in both root layouts (html:root beats :root). Client default:
   client.config `theme`. Use theme variables, not hex: --primary, --heading, --brand / --brand-ink (drawings),
   --ink (dark panels), --cream. The storefront is light-only (providers/Theme); dark tokens wait.
+  Theme editor (2026-12-08): /admin/theme = components/admin/ThemeEditor (job content; site-theme colors by
+  COLOR_ROLES, fonts from FONT_CHOICES, grain; Header logo / favicon). Live preview: the storefront in an iframe with
+  ?theme-preview=1 → components/ThemePreview (in the (app) layout) takes themeCss(draft) by postMessage into
+  <style id="site-theme-preview">. A new font = next/font in themes/fonts (preload:false) + FontKey + FONT_CHOICES.
 
 - Clients and slots (2026-12-06, steps 3–5): a client = clients/<client>/ (client.config.ts + optional theme/<Slot>.tsx);
   CLIENT in .env (default bioharmony). scripts/theme-link.mjs (predev / prebuild / postinstall / smoke) writes the

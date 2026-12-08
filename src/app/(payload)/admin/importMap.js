@@ -93,6 +93,7 @@ import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d
 import { Dashboard as Dashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/components/admin/Dashboard'
 import { Settings as Settings_ef6c48feef0568882d1e5bb58fd7e1e7 } from '@/components/admin/Settings'
 import { Apps as Apps_902adc42f720379dc053dcda31c523cb } from '@/components/admin/Apps'
+import { ThemeEditor as ThemeEditor_7920f8f1b656fed45820f83ff039ef9c } from '@/components/admin/ThemeEditor'
 import { Customers as Customers_f0e3ed8458d5e72a812da4b0eea0c526 } from '@/components/admin/Customers'
 import { Recovery as Recovery_e9ad3cc5ea335b86d2d9051dd995967d } from '@/components/admin/Recovery'
 import { NewOrder as NewOrder_4d9a5fbd659481c2e9203a255d976151 } from '@/components/admin/NewOrder'
@@ -198,6 +199,7 @@ export const importMap = {
   "@/components/admin/Dashboard#Dashboard": Dashboard_0e7b23c75ea046975e1784ba01f82886,
   "@/components/admin/Settings#Settings": Settings_ef6c48feef0568882d1e5bb58fd7e1e7,
   "@/components/admin/Apps#Apps": Apps_902adc42f720379dc053dcda31c523cb,
+  "@/components/admin/ThemeEditor#ThemeEditor": ThemeEditor_7920f8f1b656fed45820f83ff039ef9c,
   "@/components/admin/Customers#Customers": Customers_f0e3ed8458d5e72a812da4b0eea0c526,
   "@/components/admin/Recovery#Recovery": Recovery_e9ad3cc5ea335b86d2d9051dd995967d,
   "@/components/admin/NewOrder#NewOrder": NewOrder_4d9a5fbd659481c2e9203a255d976151,

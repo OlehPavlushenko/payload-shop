@@ -6641,6 +6641,41 @@ export interface SiteTheme {
    * Кнопки, картки, поля. Порожньо — як у наборі.
    */
   radius?: ('none' | 'small' | 'medium' | 'large') | null;
+  /**
+   * Свій колір для кожної ролі. Порожньо — колір набору.
+   */
+  colors?: {
+    background?: string | null;
+    band?: string | null;
+    card?: string | null;
+    text?: string | null;
+    heading?: string | null;
+    muted?: string | null;
+    border?: string | null;
+    cta?: string | null;
+    sale?: string | null;
+    ink?: string | null;
+  };
+  fonts?: {
+    heading?:
+      | (
+          | 'inter'
+          | 'manrope'
+          | 'montserrat'
+          | 'rubik'
+          | 'nunito'
+          | 'archivo'
+          | 'unbounded'
+          | 'comfortaa'
+          | 'lora'
+          | 'playfair'
+          | 'ptSerif'
+        )
+      | null;
+    body?: ('inter' | 'manrope' | 'montserrat' | 'rubik' | 'nunito' | 'lora' | 'ptSerif') | null;
+    accent?: ('cormorant' | 'loraItalic' | 'playfairItalic') | null;
+  };
+  grain?: ('on' | 'off') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -7355,6 +7390,28 @@ export interface SiteThemeSelect<T extends boolean = true> {
   preset?: T;
   accent?: T;
   radius?: T;
+  colors?:
+    | T
+    | {
+        background?: T;
+        band?: T;
+        card?: T;
+        text?: T;
+        heading?: T;
+        muted?: T;
+        border?: T;
+        cta?: T;
+        sale?: T;
+        ink?: T;
+      };
+  fonts?:
+    | T
+    | {
+        heading?: T;
+        body?: T;
+        accent?: T;
+      };
+  grain?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

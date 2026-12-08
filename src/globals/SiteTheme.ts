@@ -1,12 +1,14 @@
 // «Тема сайту» global (Налаштування): the storefront's look without code — a preset from src/themes/presets
-// (colours for light and dark mode, fonts, corner radius, paper grain), optionally an own accent colour and corner
-// radius. Empty = the client's default (client.config `theme`). lib/theme turns it into CSS variables in the root
-// layouts; saving drops the cached copy (revalidateGlobal). Preview cards: components/admin/ThemePresets.
+// (colours for light and dark mode, fonts, corner radius, paper grain), then the owner's own changes: the accent,
+// colours by role (themes/presets COLOR_ROLES), the heading / text / accent-word fonts, the radius and the grain.
+// Empty = the preset's value; no preset = the client's default (client.config `theme`). lib/theme turns it into CSS
+// variables in the root layouts; saving drops the cached copy (revalidateGlobal). Edited on the theme editor page
+// /admin/theme (components/admin/ThemeEditor, live preview); this form stays as the plain fallback.
 import type { GlobalConfig } from 'payload'
 
 import { allow } from '@/access/roles'
 import { isHex } from '@/lib/theme'
-import { PRESETS, RADII } from '@/themes/presets'
+import { COLOR_ROLES, FONT_CHOICES, PRESETS, RADII } from '@/themes/presets'
 
 import { revalidateGlobal } from './revalidateGlobal'
 
@@ -46,6 +48,37 @@ export const SiteTheme: GlobalConfig = {
           admin: { description: 'Кнопки, картки, поля. Порожньо — як у наборі.', width: '50%' },
           options: Object.entries(RADII).map(([value, r]) => ({ value, label: r.label })),
         },
+      ],
+    },
+    {
+      name: 'colors',
+      type: 'group',
+      label: 'Кольори',
+      admin: { description: 'Свій колір для кожної ролі. Порожньо — колір набору.' },
+      fields: COLOR_ROLES.map((r) => ({
+        name: r.key,
+        type: 'text' as const,
+        label: r.label,
+        validate: (v: string | null | undefined) => !v || isHex(v) || 'Колір у форматі #rrggbb',
+      })),
+    },
+    {
+      name: 'fonts',
+      type: 'group',
+      label: 'Шрифти',
+      fields: [
+        { name: 'heading', type: 'select', label: 'Заголовки', options: FONT_CHOICES.filter((f) => f.roles.includes('heading')).map((f) => ({ value: f.key, label: f.label })) },
+        { name: 'body', type: 'select', label: 'Текст', options: FONT_CHOICES.filter((f) => f.roles.includes('body')).map((f) => ({ value: f.key, label: f.label })) },
+        { name: 'accent', type: 'select', label: 'Акцентні слова', options: FONT_CHOICES.filter((f) => f.roles.includes('accent')).map((f) => ({ value: f.key, label: f.label })) },
+      ],
+    },
+    {
+      name: 'grain',
+      type: 'select',
+      label: 'Папірна текстура фону',
+      options: [
+        { value: 'on', label: 'Так' },
+        { value: 'off', label: 'Ні' },
       ],
     },
   ],

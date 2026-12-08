@@ -19,6 +19,7 @@ import { getSocialProof } from '@/lib/socialProof.server'
 import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
 import { Providers } from '@/providers'
 import { AdPixels } from '@/components/AdPixels'
+import { ThemePreview } from '@/components/ThemePreview'
 import { ShopSettingsProvider } from '@/providers/ShopSettings'
 import { freeShippingKop } from '@/lib/shipping'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -109,6 +110,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <AdminBar />
           <LivePreviewListener />
           <AdPixels />
+          <ThemePreview />
 
           <Header />
           <main>{children}</main>

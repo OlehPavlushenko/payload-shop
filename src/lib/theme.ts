@@ -1,11 +1,37 @@
 // The storefront theme as CSS (docs/ARCHITECTURE.md step 2): the «Тема сайту» global's choice (preset, own accent
-// colour, corner radius) over the client's default preset (client.config `theme`) → one <style> the root layouts
+// colour, colours by role, fonts, corner radius, grain) over the client's default preset (client.config `theme`) →
+// one <style> the root layouts
 // put in <head>. Its selectors (html:root, html[data-theme='dark']) outrank globals.css's :root, so a preset only
 // lists what it changes. Pure: themes/presets, themes/fonts (variable names only), lib/features (client config).
-import { PRESETS, RADII, type PresetKey, type RadiusKey, type ThemePreset, type Tokens } from '@/themes/presets'
+import { BASE_FONTS, COLOR_ROLES, FONT_CHOICES, PRESETS, RADII, type FontKey, type PresetKey, type RadiusKey, type ThemePreset, type Tokens } from '@/themes/presets'
 import { clientConfig } from '@/lib/features'
 
-export type ThemeChoice = { preset?: string | null; accent?: string | null; radius?: string | null }
+export type ThemeChoice = {
+  preset?: string | null
+  accent?: string | null
+  radius?: string | null
+  colors?: Partial<Record<string, string | null>> | null
+  fonts?: { heading?: string | null; body?: string | null; accent?: string | null } | null
+  grain?: string | null
+}
+
+const isFont = (k: unknown): k is FontKey => typeof k === 'string' && FONT_CHOICES.some((f) => f.key === k)
+
+/** Dark text on a light colour, white on a dark one (WCAG relative luminance). */
+export function inkOn(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#1a1a1a' : '#ffffff'
+}
+
+/** WCAG contrast of two #rrggbb colours (1–21). */
+export function contrast(a: string, b: string) {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m)
+  return (x + 0.05) / (y + 0.05)
+}
 
 const HEX = /^#[0-9a-f]{6}$/i
 export const isHex = (v: string) => HEX.test(v.trim())
@@ -57,6 +83,7 @@ const accentTokens = (c: string, dark: boolean): Tokens =>
         'brand-ink': `color-mix(in oklab, ${c} 72%, black)`,
         'accent-ink': `color-mix(in oklab, ${c} 72%, black)`,
         'chart-1': c,
+        'primary-foreground': inkOn(c),
       }
 
 /** The CSS for the theme choice (empty for the default preset with nothing overridden). */
@@ -64,11 +91,24 @@ export function themeCss(choice: ThemeChoice | null | undefined): string {
   const { preset } = presetOf(choice)
   const accent = choice?.accent && isHex(choice.accent) ? choice.accent.trim() : null
   const radius = choice?.radius && choice.radius in RADII ? RADII[choice.radius as RadiusKey].value : preset.radius
-  const fonts = preset.fonts
+  const own = choice?.fonts ?? {}
+  const base = preset.fonts ?? BASE_FONTS
+  const fonts = {
+    sans: isFont(own.body) ? own.body : base.sans,
+    heading: isFont(own.heading) ? own.heading : base.heading,
+    accent: isFont(own.accent) ? own.accent : base.accent,
+  }
+  const fontsChanged = fonts.sans !== BASE_FONTS.sans || fonts.heading !== BASE_FONTS.heading || fonts.accent !== BASE_FONTS.accent
+  // Colours by role: each sets its CSS variables (themes/presets COLOR_ROLES)
+  const roleTokens: Tokens = {}
+  for (const r of COLOR_ROLES) {
+    const v = choice?.colors?.[r.key]
+    if (v && isHex(v)) for (const t of r.tokens) roleTokens[t] = v.trim()
+  }
   const light: Tokens = {
-    ...withSidebar({ ...preset.light, ...(accent ? accentTokens(accent, false) : {}) }),
+    ...withSidebar({ ...preset.light, ...(accent ? accentTokens(accent, false) : {}), ...roleTokens }),
     ...(radius ? { radius } : {}),
-    ...(fonts
+    ...(fontsChanged
       ? {
           'font-sans-family': `var(${fontVarName(fonts.sans)})`,
           'font-heading-family': `var(${fontVarName(fonts.heading)})`,
@@ -79,7 +119,8 @@ export function themeCss(choice: ThemeChoice | null | undefined): string {
   const dark = withSidebar({ ...preset.dark, ...(accent ? accentTokens(accent, true) : {}) })
   const css = [block('html:root', light), block("html[data-theme='dark']", dark)]
   // No paper grain: the light page, bands and cards get flat colour
-  if (preset.grain === false)
+  const grain = choice?.grain === 'on' ? true : choice?.grain === 'off' ? false : preset.grain !== false
+  if (!grain)
     css.push("html:not([data-theme='dark']) body,html:not([data-theme='dark']) .sec--band,html:not([data-theme='dark']) .sec--card{background-image:none}")
   return css.filter(Boolean).join('\n')
 }

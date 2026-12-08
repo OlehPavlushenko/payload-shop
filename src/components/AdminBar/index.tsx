@@ -45,6 +45,7 @@ export const AdminBar: React.FC<{
 
   return (
     <div
+      data-admin-bar
       className={cn('py-2 bg-black text-white', {
         block: show,
         hidden: !show,

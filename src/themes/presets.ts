@@ -2,7 +2,21 @@
 // data. «bioharmony» is the default and adds nothing (src/app/(app)/globals.css holds its values); another preset
 // lists only what it changes. The «Тема сайту» global picks a preset and may override the accent colour and the
 // radius; lib/theme turns the choice into CSS variables. Fonts are keys of src/themes/fonts. Plain data.
-export type FontKey = 'inter' | 'archivo' | 'cormorant' | 'manrope' | 'lora' | 'loraItalic'
+export type FontKey =
+  | 'inter'
+  | 'archivo'
+  | 'cormorant'
+  | 'manrope'
+  | 'lora'
+  | 'loraItalic'
+  | 'montserrat'
+  | 'rubik'
+  | 'nunito'
+  | 'playfair'
+  | 'playfairItalic'
+  | 'unbounded'
+  | 'ptSerif'
+  | 'comfortaa'
 
 /** CSS variables without the «--» (background, primary, …), for the light and the dark mode. */
 export type Tokens = Record<string, string>
@@ -106,3 +120,63 @@ export const RADII = {
 } as const
 
 export type RadiusKey = keyof typeof RADII
+
+/** Fonts the owner may pick in the theme editor (all with Cyrillic), by what they suit. */
+export const FONT_CHOICES: { key: FontKey; label: string; roles: ('heading' | 'body' | 'accent')[] }[] = [
+  { key: 'inter', label: 'Inter — нейтральний, дуже читабельний', roles: ['body', 'heading'] },
+  { key: 'manrope', label: 'Manrope — сучасний, округлий', roles: ['body', 'heading'] },
+  { key: 'montserrat', label: 'Montserrat — геометричний, впевнений', roles: ['body', 'heading'] },
+  { key: 'rubik', label: 'Rubik — мʼякий, дружній', roles: ['body', 'heading'] },
+  { key: 'nunito', label: 'Nunito — заокруглений, легкий', roles: ['body', 'heading'] },
+  { key: 'archivo', label: 'Archivo — щільний для заголовків (кирилиця — Arial)', roles: ['heading'] },
+  { key: 'unbounded', label: 'Unbounded — широкий, сміливий', roles: ['heading'] },
+  { key: 'comfortaa', label: 'Comfortaa — круглий, легковажний', roles: ['heading'] },
+  { key: 'lora', label: 'Lora — з засічками, теплий', roles: ['heading', 'body'] },
+  { key: 'playfair', label: 'Playfair Display — з засічками, елегантний', roles: ['heading'] },
+  { key: 'ptSerif', label: 'PT Serif — з засічками, класичний', roles: ['heading', 'body'] },
+  { key: 'cormorant', label: 'Cormorant Garamond курсив — каліграфічний', roles: ['accent'] },
+  { key: 'loraItalic', label: 'Lora курсив', roles: ['accent'] },
+  { key: 'playfairItalic', label: 'Playfair Display курсив', roles: ['accent'] },
+]
+
+/** The shop's default fonts (globals.css) for the presets that don't name their own. */
+export const BASE_FONTS: { sans: FontKey; heading: FontKey; accent: FontKey } = { sans: 'inter', heading: 'archivo', accent: 'cormorant' }
+
+/** Colours the owner may change one by one, with the CSS variables each one sets. */
+export const COLOR_ROLES = [
+  { key: 'background', label: 'Фон сторінки', tokens: ['background'] },
+  { key: 'band', label: 'Фон смуг і шапок розділів', tokens: ['cream', 'muted', 'secondary', 'accent'] },
+  { key: 'card', label: 'Картки й вікна', tokens: ['card', 'popover'] },
+  { key: 'text', label: 'Текст', tokens: ['foreground', 'card-foreground', 'popover-foreground'] },
+  { key: 'heading', label: 'Заголовки', tokens: ['heading', 'secondary-foreground', 'accent-foreground'] },
+  { key: 'muted', label: 'Другорядний текст', tokens: ['muted-foreground'] },
+  { key: 'border', label: 'Лінії й рамки', tokens: ['border', 'input'] },
+  { key: 'cta', label: 'Кнопка оформлення замовлення', tokens: ['cta'] },
+  { key: 'sale', label: 'Знижка й стара ціна', tokens: ['sale'] },
+  { key: 'ink', label: 'Темні панелі', tokens: ['ink'] },
+] as const
+
+export type ColorRole = (typeof COLOR_ROLES)[number]['key']
+
+/** The light colours of the default look (same as globals.css :root), shown when a role isn't set. */
+export const BASE_COLORS: Record<ColorRole | 'accent', string> = {
+  background: '#ffffff',
+  band: '#f5f4ef',
+  card: '#ffffff',
+  text: '#33403f',
+  heading: '#1f3320',
+  muted: '#5c685a',
+  border: '#e3e8df',
+  cta: '#bc4749',
+  sale: '#bc4749',
+  ink: '#1c2a1d',
+  accent: '#507b49',
+}
+
+/** A preset's value for a role (its first token), else the base one. */
+export function presetColor(preset: ThemePreset, role: ColorRole | 'accent'): string {
+  if (role === 'accent') return preset.light.primary ?? BASE_COLORS.accent
+  const r = COLOR_ROLES.find((c) => c.key === role)!
+  const v = preset.light[r.tokens[0]]
+  return v && /^#[0-9a-f]{6}$/i.test(v) ? v : BASE_COLORS[role]
+}

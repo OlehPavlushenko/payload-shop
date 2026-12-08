@@ -2,7 +2,7 @@
 // shop's --font-sans-family / --font-heading-family / --font-accent-family at them (lib/theme). Every face is
 // declared here so any preset can use it; the browser downloads only the faces the page uses, and only the
 // default preset's are preloaded. Used by the storefront and «Скоро відкриття» root layouts.
-import { Archivo, Cormorant_Garamond, Inter, Lora, Manrope } from 'next/font/google'
+import { Archivo, Comfortaa, Cormorant_Garamond, Inter, Lora, Manrope, Montserrat, Nunito, PT_Serif, Playfair_Display, Rubik, Unbounded } from 'next/font/google'
 
 import type { FontKey } from './presets'
 
@@ -25,7 +25,18 @@ const manrope = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--ff-manrop
 const lora = Lora({ subsets: ['latin', 'cyrillic'], weight: ['600', '700'], variable: '--ff-lora', display: 'swap', preload: false })
 const loraItalic = Lora({ subsets: ['latin', 'cyrillic'], weight: '600', style: 'italic', variable: '--ff-lora-italic', display: 'swap', preload: false })
 
-const FONTS: Record<FontKey, { variable: string }> = { inter, archivo, cormorant, manrope, lora, loraItalic }
+// Choices of the theme editor (themes/presets FONT_CHOICES): never preloaded, the browser fetches a face only when the
+// theme uses it
+const montserrat = Montserrat({ subsets: ['latin', 'cyrillic'], variable: '--ff-montserrat', display: 'swap', preload: false })
+const rubik = Rubik({ subsets: ['latin', 'cyrillic'], variable: '--ff-rubik', display: 'swap', preload: false })
+const nunito = Nunito({ subsets: ['latin', 'cyrillic'], variable: '--ff-nunito', display: 'swap', preload: false })
+const playfair = Playfair_Display({ subsets: ['latin', 'cyrillic'], variable: '--ff-playfair', display: 'swap', preload: false })
+const playfairItalic = Playfair_Display({ subsets: ['latin', 'cyrillic'], style: 'italic', weight: '600', variable: '--ff-playfair-italic', display: 'swap', preload: false })
+const unbounded = Unbounded({ subsets: ['latin', 'cyrillic'], variable: '--ff-unbounded', display: 'swap', preload: false })
+const ptSerif = PT_Serif({ subsets: ['latin', 'cyrillic'], weight: ['400', '700'], variable: '--ff-pt-serif', display: 'swap', preload: false })
+const comfortaa = Comfortaa({ subsets: ['latin', 'cyrillic'], variable: '--ff-comfortaa', display: 'swap', preload: false })
+
+const FONTS: Record<FontKey, { variable: string }> = { inter, archivo, cormorant, manrope, lora, loraItalic, montserrat, rubik, nunito, playfair, playfairItalic, unbounded, ptSerif, comfortaa }
 
 /** Classes for <html>: every font's variable. */
 export const fontClasses = Object.values(FONTS)

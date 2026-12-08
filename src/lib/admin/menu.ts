@@ -105,9 +105,9 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
     job: 'content',
   },
   {
-    href: `${G}/site-theme`,
+    href: '/admin/theme',
     title: 'Тема сайту',
-    text: 'Кольори, шрифти й заокруглення вітрини: готовий набір, свій колір акценту.',
+    text: 'Вигляд вітрини з живим переглядом: готовий набір, свої кольори, шрифти, кути, логотип та іконка.',
     job: 'content',
   },
   {
