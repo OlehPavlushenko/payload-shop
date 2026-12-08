@@ -33,23 +33,23 @@ describe('files', () => {
     const { format, rows } = await parseSupplierFile(Buffer.from(csv), 'price.csv', 'auto', {})
     expect(format).toBe('csv')
     expect(rows).toEqual([
-      { sku: 'A-1', name: 'Крем', price: 219, oldPrice: null, stock: 15, available: true },
-      { sku: 'A-2', name: 'Спрей', price: 249, oldPrice: null, stock: null, available: false },
+      { sku: 'A-1', name: 'Крем', price: 219, oldPrice: null, stock: 15, available: true, description: null, pictures: [], vendor: null, category: null },
+      { sku: 'A-2', name: 'Спрей', price: 249, oldPrice: null, stock: null, available: false, description: null, pictures: [], vendor: null, category: null },
     ])
   })
   it('says which headers it saw when the SKU column is missing', async () => {
     await expect(parseSupplierFile(Buffer.from('Колонка1;Колонка2\nx;y\n'), 'a.csv', 'auto', {})).rejects.toThrow(/Колонка1, Колонка2/)
   })
-  it('YML offers (Prom / Rozetka tags)', async () => {
-    const yml = `<?xml version="1.0"?><yml_catalog><shop><offers>
-      <offer id="1" available="true"><price>329.00</price><oldprice>399</oldprice><vendorCode>B-1</vendorCode><quantity_in_stock>7</quantity_in_stock><name>Шейкер</name></offer>
+  it('YML offers (Prom / Rozetka tags), with what new products need: category, brand, photos, text', async () => {
+    const yml = `<?xml version="1.0"?><yml_catalog><shop><categories><category id="5">Аксесуари</category></categories><offers>
+      <offer id="1" available="true"><price>329.00</price><oldprice>399</oldprice><vendorCode>B-1</vendorCode><quantity_in_stock>7</quantity_in_stock><name>Шейкер</name><categoryId>5</categoryId><vendor>Biotech</vendor><picture>https://example.com/a.jpg</picture><picture>not-a-url</picture><description_ua>Для коктейлів</description_ua></offer>
       <offer id="2" available="false"><price>99</price><vendorCode>B-2</vendorCode><name_ua>Кришка</name_ua></offer>
     </offers></shop></yml_catalog>`
     const { format, rows } = await parseSupplierFile(Buffer.from(yml), 'feed', 'auto', {})
     expect(format).toBe('yml')
     expect(rows).toEqual([
-      { sku: 'B-1', name: 'Шейкер', price: 329, oldPrice: 399, stock: 7, available: true },
-      { sku: 'B-2', name: 'Кришка', price: 99, oldPrice: null, stock: null, available: false },
+      { sku: 'B-1', name: 'Шейкер', price: 329, oldPrice: 399, stock: 7, available: true, description: 'Для коктейлів', pictures: ['https://example.com/a.jpg'], vendor: 'Biotech', category: 'Аксесуари' },
+      { sku: 'B-2', name: 'Кришка', price: 99, oldPrice: null, stock: null, available: false, description: null, pictures: [], vendor: null, category: null },
     ])
   })
 })
