@@ -24,6 +24,7 @@ import { discountRowsOf, pricingItems, useCartLines } from '@/components/Cart/li
 import { useCartPricing } from '@/components/Discount/useCartPricing'
 import { Input } from '@/components/ui/input'
 import { track } from '@/lib/analytics'
+import { adEvent } from '@/lib/ads/browser'
 import { readAttribution } from '@/lib/attribution'
 import { clearClaims } from '@/lib/bundles'
 import {
@@ -110,7 +111,18 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
     quantity: i.quantity,
   }))
   useEffect(() => {
-    if (items.length) track('checkout')
+    if (!items.length) return
+    track('checkout')
+    adEvent(
+      'checkout',
+      items.map((i) => {
+        const p = i.product as { id: number; title: string; priceInUAH?: number | null }
+        const v = typeof i.variant === 'object' && i.variant ? (i.variant as { id: number; priceInUAH?: number | null }) : null
+        return { id: p.id, variant: v?.id, title: p.title, price: v?.priceInUAH ?? p.priceInUAH ?? 0, quantity: i.quantity }
+      }),
+    )
+    // once when the page opens with goods, not on every quantity change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.length])
   const draft = useCheckoutDraft({
     form,

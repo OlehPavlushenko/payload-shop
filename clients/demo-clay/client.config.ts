@@ -10,6 +10,7 @@ const config: ClientConfig = {
     chat: false,
     feeds: true,
     merchant: true,
+    ads: true,
     popups: false,
     bundles: true,
     reviews: true,

@@ -64,6 +64,13 @@ export const FEATURES = {
     manage: { href: '/admin/recovery', label: 'Незавершені' },
     collections: ['checkout-drafts'],
   },
+  ads: {
+    label: 'Реклама й конверсії',
+    text: 'Google Analytics 4, Google Ads і піксель Meta на сайті, а покупки — ще й прямо з сервера (Conversions API, Measurement Protocol, розширені конверсії, серверний GTM): реклама бачить продажі, навіть коли блокувальник чи iOS ріжуть піксель.',
+    defaultOn: false,
+    manage: { href: '/admin/globals/ad-tracking', label: 'Підключити рекламні кабінети' },
+    globals: ['ad-tracking'],
+  },
   popups: {
     label: 'Промо-попап і колесо фортуни',
     text: 'Попап з підпискою за знижку й колесо з призами (налаштування «Попапи, cookie, пошук»).',

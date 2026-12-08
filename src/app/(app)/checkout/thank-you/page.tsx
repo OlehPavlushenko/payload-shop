@@ -3,6 +3,7 @@
 // paid (card), accepted (cash on delivery), accepted + bank details to pay (bank transfer), waiting for the bank
 // (re-reads itself), or a declined card with «Спробувати ще раз» / «Оплачу при отриманні». Below: the order's
 // lines (as ordered), totals, delivery, recipient and payment, then «Вам також сподобається» (bestsellers, without what was just bought).
+// The ad pixels' purchase (app «ads», components/AdPixels/Purchase) once the order counts as a sale.
 // Between them: «Статус у Telegram» and «Фіскальний чек» (components/checkout/OrderUpdates) — for buyers without email.
 // A gift certificate purchase says where the code went instead of the delivery words.
 // Uses the Payload Local API, lib/checkout, CheckoutSettings global, OrderActions, ProductList block, formatUAH.
@@ -17,6 +18,8 @@ import React from 'react'
 import { ProductListBlock } from '@/blocks/ProductList/Component'
 import { PaymentRetry, WaitForPayment } from '@/components/checkout/OrderActions'
 import { OrderUpdates, type ReceiptState } from '@/components/checkout/OrderUpdates'
+import { AdPurchase } from '@/components/AdPixels/Purchase'
+import { featureOn } from '@/lib/features'
 import { OrderDetails } from '@/components/order/OrderDetails'
 import { Button } from '@/components/ui/button'
 import type { PaymentType } from '@/lib/checkout/options'
@@ -97,6 +100,22 @@ export default async function ThankYou({ searchParams }: Props) {
   return (
     <>
       {state === 'waiting' && <WaitForPayment />}
+      {featureOn('ads') && (state === 'paid' || state === 'accepted' || state === 'bank') && (
+        <AdPurchase
+          email={order.customerEmail}
+          items={((order.lines as { product: number; variant: number | null; title: string; options?: string; price: number; quantity: number }[] | null) ?? []).map((l) => ({
+            id: l.product,
+            variant: l.variant,
+            title: l.title,
+            options: l.options,
+            price: l.price,
+            quantity: l.quantity,
+          }))}
+          number={order.orderNumber!}
+          phone={order.contact?.phone}
+          total={order.amount ?? 0}
+        />
+      )}
       <section className="bg-muted pt-10 pb-14 md:pt-14">
         <div className="container flex max-w-3xl flex-col gap-6">
           <div className="flex flex-col items-center gap-3 rounded-[var(--radius)] bg-card px-5 py-10 text-center shadow-sm md:px-10">

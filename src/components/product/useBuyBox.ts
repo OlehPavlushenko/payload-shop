@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react'
 import { useCartRoom } from '@/components/Cart/AddToCart'
 import { lineImage } from '@/components/Cart/lines'
 import { track } from '@/lib/analytics'
+import { adEvent } from '@/lib/ads/browser'
 import { formatUAH } from '@/lib/currency'
 import { promoPrice } from '@/lib/discounts/promoBadges'
 import { tiersFor } from '@/lib/quantityBreaks'
@@ -57,7 +58,12 @@ export function useBuyBox(product: Product) {
   }
   const max = Math.max(1, room)
 
-  useEffect(() => track('view', product.id), [product.id])
+  useEffect(() => {
+    track('view', product.id)
+    adEvent('view', [{ id: product.id, title: product.title, price: product.priceInUAH ?? 0 }])
+    // once per product, not per variant
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id])
 
   return { price, compareAt, optionsLabel, selectedVariant, thumb, room, inventory, breaks, promo, promoted, shown, crossed, barImage, quantity, setQuantity, freeLine, max }
 }

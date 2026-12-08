@@ -56,6 +56,7 @@ import * as migration_20261207_174941_feed_marketplace_categories from './202612
 import * as migration_20261207_182304_shop_apps from './20261207_182304_shop_apps';
 import * as migration_20261207_183836_google_merchant from './20261207_183836_google_merchant';
 import * as migration_20261207_190837_sms_buyers from './20261207_190837_sms_buyers';
+import * as migration_20261208_165805_ad_tracking from './20261208_165805_ad_tracking';
 
 export const migrations = [
   {
@@ -346,6 +347,11 @@ export const migrations = [
   {
     up: migration_20261207_190837_sms_buyers.up,
     down: migration_20261207_190837_sms_buyers.down,
-    name: '20261207_190837_sms_buyers'
+    name: '20261207_190837_sms_buyers',
+  },
+  {
+    up: migration_20261208_165805_ad_tracking.up,
+    down: migration_20261208_165805_ad_tracking.down,
+    name: '20261208_165805_ad_tracking'
   },
 ];

@@ -5,6 +5,7 @@
 //   card       → { ok, payment: { action, fields } } — the page posts them to WayForPay
 //   cod / bank → { ok, redirect } — the thank-you page (number + secret token)
 //   error      → { ok: false, message, errors? } with 400 / 409 / 5xx
+// App «ads»: the browser's cookie choice and ids go on the order, the sale to GA4 / Meta from the server (lib/ads/server).
 // Closes the page's unfinished checkout (draftKey, lib/checkout/drafts.server) and tells the managers (newOrder).
 // Nothing left to pay (bonuses / a gift certificate covered it) → straight to the thank-you page.
 // Uses lib/checkout/placeOrder.server and the Payload Local API (the signed-in user becomes the order's customer).
@@ -21,6 +22,8 @@ import { formatUAH } from '@/lib/currency'
 import { notify } from '@/lib/notify.server'
 import { managerNewOrder, orderPlaced } from '@/lib/emails.server'
 import { smsOrderPlaced } from '@/lib/smsOrders.server'
+import { adContextOf, sendPurchase } from '@/lib/ads/server'
+import { featureOn } from '@/lib/features'
 
 type Answer = { status: number; body: Record<string, unknown> }
 const answers = new Map<string, { at: number; promise: Promise<Answer> }>()
@@ -58,7 +61,15 @@ export async function POST(req: NextRequest): Promise<Response> {
       const { user } = await payload.auth({ headers: await getHeaders() })
       const r = await placeOrder(payload, body, user?.collection === 'users' ? user.id : null)
       if (!r.ok) return { status: r.status, body: { ok: false, message: r.message, errors: r.errors } }
-      const { order } = r
+      let { order } = r
+      // App «ads»: keep the browser's cookie choice and ids for the server-side purchase (lib/ads/server)
+      if (featureOn('ads')) {
+        const last = (body.attribution as { last?: { fbclid?: string; gclid?: string } } | undefined)?.last
+        const ads = adContextOf(req.headers, { fbclid: last?.fbclid, gclid: last?.gclid, page: req.headers.get('referer') ?? undefined })
+        order = await payload
+          .update({ collection: 'orders', id: order.id, overrideAccess: true, data: { ads }, context: { disableRevalidate: true } })
+          .catch(() => order)
+      }
       // The unfinished checkout closes; a buyer the shop brought back marks the order recovered; managers hear of it
       await markOrdered(payload, body.draftKey, order).catch((e) => console.error('draft close:', e.message))
       // Emails: the buyer's confirmation (a card order: once it's paid) and the managers' copy
@@ -66,6 +77,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       if (order.payment?.type !== 'card' || order.paymentStatus === 'paid') {
         void orderPlaced(payload, order)
         smsOrderPlaced(payload, order)
+        void sendPurchase(payload, order)
       }
       void managerNewOrder(payload, order)
       // «Хочу отримувати знижки» with an email → the newsletter (Subscribers → SendPulse)

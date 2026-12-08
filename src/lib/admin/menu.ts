@@ -63,6 +63,7 @@ export const MENU: MenuSection[] = [
       { href: `${G}/promo`, label: 'Попапи, колесо, пошук', job: 'content' },
       { href: `${G}/quiz`, label: 'Підбір за 30 секунд', job: 'content', feature: 'quiz' },
       { href: `${G}/bundles`, label: 'Набори-конструктори', job: 'content', feature: 'bundles' },
+      { href: `${G}/ad-tracking`, label: 'Реклама й конверсії', job: 'owner', feature: 'ads' },
     ],
   },
   {

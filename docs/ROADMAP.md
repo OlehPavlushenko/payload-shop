@@ -225,6 +225,13 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      return nothing while it is off, so the /bundle pages 404 and neither the cart nor the order counts a set; the
      teaser block, the admin link and the global hide. Features got `paths`: header and footer links to an app that
      is off are left out (lib/features pathOn; /quiz too).
+   - [x] **«Реклама й конверсії»** (2026-12-08, the user's idea: sell it as «магазин, який не губить продажі через
+     блокувальники й iOS»): app «ads», global ad-tracking — GA4, Google Ads (Enhanced Conversions), Meta pixel, an
+     optional server GTM; the purchase also goes from the server (GA4 Measurement Protocol, Meta Conversions API,
+     deduplicated by the order number), only with the cookie choice; docs/ads-tracking.md. Live test with a client's
+     accounts («є клієнт»). Later if asked: TikTok Events API, Google Ads offline upload via the Ads API.
+     AI features asked together (semantic search, SEO / descriptions in the admin) were already there: lib/ai/search,
+     the SEO generator, AiWriters — show them in the sales pitch.
    - [ ] **«Тема сайту» as a real theme editor** (user 2026-12-07: «по суті нічого не можна зробити в темі», later):
      today only a preset, the accent and the radius. Wanted (Shopify «Customize»-like): colours by role (background,
      cards, text, buttons, sale), fonts for headings / text from a list, button shape and style, logo and favicon

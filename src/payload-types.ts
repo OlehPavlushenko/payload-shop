@@ -185,6 +185,7 @@ export interface Config {
     'search-engines': SearchEngine;
     'shop-apps': ShopApp;
     'google-merchant': GoogleMerchant;
+    'ad-tracking': AdTracking;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -201,6 +202,7 @@ export interface Config {
     'search-engines': SearchEnginesSelect<false> | SearchEnginesSelect<true>;
     'shop-apps': ShopAppsSelect<false> | ShopAppsSelect<true>;
     'google-merchant': GoogleMerchantSelect<false> | GoogleMerchantSelect<true>;
+    'ad-tracking': AdTrackingSelect<false> | AdTrackingSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -407,6 +409,15 @@ export interface Order {
    * Назва, варіант, ціна й кількість на момент замовлення.
    */
   lines?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  ads?:
     | {
         [k: string]: unknown;
       }
@@ -3854,6 +3865,7 @@ export interface OrdersSelect<T extends boolean = true> {
         firstVisit?: T;
       };
   lines?: T;
+  ads?: T;
   items?:
     | T
     | {
@@ -6739,6 +6751,66 @@ export interface GoogleMerchant {
   createdAt?: string | null;
 }
 /**
+ * Покупки потрапляють у Google Analytics, Google Ads і Meta прямо з сервера магазину — їх не губить блокувальник реклами чи iOS. Працює лише для відвідувачів, які погодились на cookies.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ad-tracking".
+ */
+export interface AdTracking {
+  id: number;
+  ga4?: {
+    /**
+     * Analytics → Адміністратор → Потоки даних → ваш сайт → «Ідентифікатор вимірювання».
+     */
+    measurementId?: string | null;
+    /**
+     * Там само → «Секрети API Measurement Protocol» → Створити. Покупки йдуть із сервера.
+     */
+    apiSecret?: string | null;
+  };
+  googleAds?: {
+    /**
+     * Google Ads → Цілі → Конверсії → «Покупка» → Налаштування тегу → «AW-…».
+     */
+    conversionId?: string | null;
+    /**
+     * Частина після «/» у send_to («AW-123456789/AbCdEf…»). Увімкніть у Google Ads «Розширені конверсії» (тег Google).
+     */
+    purchaseLabel?: string | null;
+  };
+  meta?: {
+    /**
+     * Events Manager → Джерела даних → ваш піксель → число під назвою.
+     */
+    pixelId?: string | null;
+    /**
+     * Events Manager → піксель → Налаштування → Conversions API → «Створити маркер доступу».
+     */
+    accessToken?: string | null;
+    /**
+     * Events Manager → «Тестування подій» (TEST…). Поки заповнений, покупки з сервера йдуть як тестові — очистіть після перевірки.
+     */
+    testCode?: string | null;
+  };
+  serverGtm?: {
+    /**
+     * Необов’язково. Напр. https://data.вашмагазин.ua — серверний контейнер Google Tag Manager на піддомені магазину (Stape, Google Cloud). Теги Google тоді завантажуються й надсилають дані через нього.
+     */
+    url?: string | null;
+  };
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -7298,6 +7370,40 @@ export interface GoogleMerchantSelect<T extends boolean = true> {
   sent?: T;
   status?: T;
   lastPush?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ad-tracking_select".
+ */
+export interface AdTrackingSelect<T extends boolean = true> {
+  ga4?:
+    | T
+    | {
+        measurementId?: T;
+        apiSecret?: T;
+      };
+  googleAds?:
+    | T
+    | {
+        conversionId?: T;
+        purchaseLabel?: T;
+      };
+  meta?:
+    | T
+    | {
+        pixelId?: T;
+        accessToken?: T;
+        testCode?: T;
+      };
+  serverGtm?:
+    | T
+    | {
+        url?: T;
+      };
+  stats?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

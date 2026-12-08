@@ -1,0 +1,27 @@
+// «Реклама й конверсії» panel (./index.tsx) on Payload's admin tokens: three account cards in a row (one on phones)
+// with a status dot and the server's counts, a note on what the server does, «Перевірити» and its answer lines.
+.ad-panel {
+  display: grid; gap: 14px; max-width: 980px; margin-bottom: 24px;
+  &--loading { min-height: 180px; color: var(--theme-elevation-500); }
+  &__intro { margin: 0; font-size: 13px; line-height: 1.55; color: var(--theme-elevation-650); }
+  &__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; @media (max-width: 800px) { grid-template-columns: 1fr; } }
+  &__card {
+    display: grid; align-content: start; gap: 6px; padding: 14px 16px; border-radius: 12px;
+    background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-150);
+    b { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--theme-elevation-650); }
+    i { width: 8px; height: 8px; border-radius: 50%; background: var(--theme-elevation-300); flex: none; }
+    &[data-tone='ok'] i { background: var(--shop-green, #2f6a2a); }
+    &[data-tone='half'] i { background: #c98a00; }
+    &[data-tone='bad'] i { background: var(--theme-error-500, #b3261e); }
+  }
+  &__err { color: var(--theme-error-500, #b3261e) !important; overflow-wrap: anywhere; }
+  &__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--theme-elevation-200); cursor: pointer;
+    background: var(--theme-elevation-50); color: var(--theme-text); font: inherit; font-size: 13px; white-space: nowrap;
+    &:hover:not(:disabled) { border-color: var(--shop-green, var(--theme-elevation-400)); }
+    &:disabled { opacity: 0.6; cursor: default; }
+  }
+  &__answer { min-height: 20px; margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12.5px; color: var(--theme-elevation-700); }
+}

@@ -6,6 +6,7 @@
 //   сподобається»: the drawer itself shows the line); first the photo flies into the header cart (./flyToCart);
 // - markAddedLine / wasJustAdded: the drawer's line of the product just added lights up softly once.
 import { track } from '@/lib/analytics'
+import { adEvent } from '@/lib/ads/browser'
 
 import { flyToCart } from './flyToCart'
 
@@ -31,6 +32,7 @@ export function closeCartDrawer() {
 
 export function announceCartAdd(item: CartAdded) {
   if (item.productId) track('cart', item.productId)
+  if (item.productId) adEvent('cart', [{ id: item.productId, variant: item.variantId, title: item.title, options: item.options, price: item.price, quantity: item.quantity }])
   if (typeof window === 'undefined') return
   void flyToCart(item.image).then(() => {
     if (!drawerOpen) window.dispatchEvent(new CustomEvent(CART_ADDED_EVENT, { detail: item }))

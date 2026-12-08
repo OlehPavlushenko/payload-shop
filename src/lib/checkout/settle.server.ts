@@ -12,6 +12,7 @@ import type { Order } from '@/payload-types'
 import { formatUAH } from '@/lib/currency'
 import { notify } from '@/lib/notify.server'
 import { orderPlaced } from '@/lib/emails.server'
+import { sendPurchase } from '@/lib/ads/server'
 import { issueReceipt } from '@/lib/checkbox.server'
 
 import { siteUrl } from './drafts.server'
@@ -92,6 +93,8 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   if (status === 'ok' && !paid) {
     void orderPlaced(payload, updated)
     smsOrderPlaced(payload, updated)
+    // The sale to GA4 / Meta from the server (app «ads»)
+    void sendPurchase(payload, updated)
     // The fiscal receipt for the card payment (Checkbox), if switched on
     void payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }).then((s) => {
       // A gift certificate is a prepayment: its receipt is issued when it pays for goods (lib/checkbox.server)

@@ -354,6 +354,13 @@ const deliveryTab: Tab = {
       // The panel on top shows the goods with photos
       admin: { readOnly: true, hidden: true, description: 'Назва, варіант, ціна й кількість на момент замовлення.' },
     },
+    {
+      // App «ads»: the buyer's cookie choice and browser ids until the purchase goes to GA4 / Meta (lib/ads/server)
+      name: 'ads',
+      type: 'json',
+      access: { read: () => false, update: () => false },
+      admin: { readOnly: true, hidden: true },
+    },
   ],
 }
 
