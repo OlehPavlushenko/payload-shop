@@ -20,7 +20,7 @@ export async function ShopNav({ payload, user }: { payload: Payload; user?: unkn
   const jobs = (Object.keys(JOBS) as Job[]).filter((j) => can(user, j))
   const orders = jobs.includes('orders')
   const none = { totalDocs: 0 }
-  const [{ totalDocs: fresh }, waiting, { totalDocs: reviews }, { totalDocs: chats }] =
+  const [{ totalDocs: fresh }, waiting, { totalDocs: reviews }, { totalDocs: chats }, { totalDocs: remarks }] =
     await Promise.all([
       orders
         ? payload.count({
@@ -45,12 +45,14 @@ export async function ShopNav({ payload, user }: { payload: Payload; user?: unkn
             where: { and: [{ status: { equals: 'open' } }, { needsReply: { equals: true } }] },
           })
         : none,
+      // New remarks on the site nobody has taken yet (collections/Remarks)
+      jobs.includes('remarks') ? payload.count({ collection: 'remarks', overrideAccess: true, where: { status: { equals: 'new' } } }) : none,
     ])
 
   return (
     <NavWrapper baseClass="nav">
       <nav className="nav__wrap shop-nav">
-        <ShopNavClient counts={{ fresh, waiting, reviews, chats }} jobs={jobs} off={featureList().filter((f) => !f.on).map((f) => f.key)} />
+        <ShopNavClient counts={{ fresh, waiting, reviews, chats, remarks }} jobs={jobs} off={featureList().filter((f) => !f.on).map((f) => f.key)} />
         <div className="nav__controls">
           {/* «Вийти» with a word, not only Payload's icon; a full load on purpose (the logout view clears the session) */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

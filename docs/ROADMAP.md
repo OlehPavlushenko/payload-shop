@@ -252,7 +252,7 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 
 ## Next after «Купують разом» (user 2026-12-08: «примитивный конструктор как в Shopify»)
 
-- [ ] **QA role + on-page remarks** (user 2026-12-08, first: «даю комусь сайт, він пише й коментує по ходу, що ок, що
+- [x] **QA role + on-page remarks** (done 2026-12-08: role «Тестувальник», collection remarks, storefront layer components/Remarks, /admin/remarks; later: a screenshot with the remark) (user 2026-12-08, first: «даю комусь сайт, він пише й коментує по ходу, що ок, що
   ні»): role «Тестувальник» (no orders / buyers / money); a «Зауваження» button on the storefront for testers and the
   owner — click a spot → text (+ the page, screen size, device, element) → collection «Зауваження» (нове / в роботі /
   виправлено / не баг, replies), a list page in the admin and a Telegram alert. Marker.io / BugHerd-like, built in.

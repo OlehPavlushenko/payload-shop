@@ -8,4 +8,5 @@ export const SMOKE_STAFF = {
   manager: { email: 'smoke-manager@example.test', password: 'smoke-test-password-2' },
   editor: { email: 'smoke-editor@example.test', password: 'smoke-test-password-3' },
   developer: { email: 'smoke-developer@example.test', password: 'smoke-test-password-4' },
+  tester: { email: 'smoke-tester@example.test', password: 'smoke-test-password-5' },
 }

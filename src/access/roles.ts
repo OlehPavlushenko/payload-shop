@@ -9,22 +9,25 @@
 //                                 the shop up — which apps the shop is offered («Додатки»), integrations (ads, Google
 //                                 Merchant), the move from another platform, the version; never orders, buyers, money,
 //                                 analytics, staff accounts or the technical tables with buyers' data.
+//   tester «Тестувальник»      — someone the owner gives the site to check: leaves remarks on the storefront pages
+//                                 (components/Remarks) and follows them in «Зауваження»; sees drafts, nothing else.
 // A user may have several roles (their jobs add up). Uses Payload's Access / FieldAccess types.
 import type { Access, FieldAccess } from 'payload'
 
-export type Role = 'admin' | 'manager' | 'editor' | 'developer' | 'customer'
+export type Role = 'admin' | 'manager' | 'editor' | 'developer' | 'tester' | 'customer'
 /** setup = setting the shop up (apps, integrations, the move); develop = offering apps to this shop (developer only). */
-export type Job = 'owner' | 'orders' | 'content' | 'reviews' | 'staff' | 'analytics' | 'setup' | 'develop'
+export type Job = 'owner' | 'orders' | 'content' | 'reviews' | 'staff' | 'analytics' | 'setup' | 'develop' | 'remarks'
 
 export const ROLE_OPTIONS: { value: Role; label: string }[] = [
   { value: 'admin', label: 'Власник (усе)' },
   { value: 'manager', label: 'Менеджер (замовлення й клієнти)' },
   { value: 'editor', label: 'Контент-менеджер (товари, контент, маркетинг)' },
   { value: 'developer', label: 'Розробник (налаштування й додатки, без замовлень і клієнтів)' },
+  { value: 'tester', label: 'Тестувальник (зауваження на сайті, більше нічого)' },
   { value: 'customer', label: 'Покупець' },
 ]
 
-export const STAFF_ROLES: Role[] = ['admin', 'manager', 'editor', 'developer']
+export const STAFF_ROLES: Role[] = ['admin', 'manager', 'editor', 'developer', 'tester']
 
 /** Which roles do each job. */
 export const JOBS: Record<Job, Role[]> = {
@@ -36,6 +39,7 @@ export const JOBS: Record<Job, Role[]> = {
   staff: STAFF_ROLES,
   setup: ['admin', 'developer'],
   develop: ['developer'],
+  remarks: STAFF_ROLES,
 }
 
 const rolesOf = (user: unknown): string[] => {

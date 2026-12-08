@@ -1,0 +1,106 @@
+// «Зауваження»: what a tester (or any staff member) noted on a storefront page — the text, the page, the place
+// (lib/remarks RemarkPin), the screen and device, who wrote it, the status (Нове → В роботі → Виправлено / Не баг)
+// and a thread of replies. Written from the storefront layer (components/Remarks) over the REST API, followed on
+// /admin/remarks (components/admin/Remarks). The author and reply names are set here from the signed-in user; a new
+// remark sends a Telegram alert to the shop's connected chats (lib/notify.server). Job «remarks» (access/roles).
+import type { CollectionConfig } from 'payload'
+
+import { allow } from '@/access/roles'
+import { notify } from '@/lib/notify.server'
+import { REMARK_STATUSES, remarkLink, type RemarkReply } from '@/lib/remarks'
+import { getServerSideURL } from '@/utilities/getURL'
+
+const nameOf = (user: unknown) => {
+  const u = user as { name?: string | null; email?: string | null } | null
+  return u?.name || u?.email || 'Хтось із команди'
+}
+
+export const Remarks: CollectionConfig = {
+  slug: 'remarks',
+  labels: { singular: 'Зауваження', plural: 'Зауваження' },
+  admin: {
+    group: 'Зауваження',
+    useAsTitle: 'text',
+    defaultColumns: ['text', 'status', 'path', 'authorName', 'createdAt'],
+  },
+  defaultSort: '-createdAt',
+  access: {
+    read: allow('remarks'),
+    create: allow('remarks'),
+    update: allow('remarks'),
+    delete: allow('owner'),
+  },
+  hooks: {
+    beforeChange: [
+      ({ data, operation, originalDoc, req }) => {
+        if (operation === 'create') {
+          data.author = req.user?.id ?? null
+          data.authorName = nameOf(req.user)
+          data.status = 'new'
+        }
+        // A new reply gets its author and time here (the browser sends only the text)
+        const before = new Set(((originalDoc?.replies ?? []) as RemarkReply[]).map((r) => r.id).filter(Boolean))
+        if (Array.isArray(data.replies)) {
+          data.replies = (data.replies as RemarkReply[])
+            .filter((r) => r && typeof r.text === 'string' && r.text.trim())
+            .map((r) =>
+              r.id && before.has(r.id)
+                ? r
+                : { ...r, text: r.text.trim().slice(0, 2000), authorName: nameOf(req.user), at: new Date().toISOString() },
+            )
+        }
+        return data
+      },
+    ],
+    afterChange: [
+      async ({ doc, operation, req }) => {
+        if (operation !== 'create') return doc
+        await notify(req.payload, null, {
+          title: '📝 Нове зауваження до сайту',
+          lines: [
+            ['Сторінка', doc.path],
+            ['Від', doc.authorName],
+            ['Пристрій', doc.device],
+            ['Текст', String(doc.text ?? '').slice(0, 500)],
+          ],
+          buttons: [
+            ['Показати на сторінці', `${getServerSideURL()}${remarkLink(doc)}`],
+            ['Усі зауваження', `${getServerSideURL()}/admin/remarks`],
+          ],
+        })
+        return doc
+      },
+    ],
+  },
+  fields: [
+    { name: 'text', type: 'textarea', label: 'Зауваження', required: true, maxLength: 2000 },
+    {
+      name: 'status',
+      type: 'select',
+      label: 'Стан',
+      defaultValue: 'new',
+      index: true,
+      options: REMARK_STATUSES.map(({ value, label }) => ({ value, label })),
+      admin: { position: 'sidebar' },
+    },
+    { name: 'path', type: 'text', label: 'Сторінка', required: true, index: true, admin: { description: 'Адреса без домену: /products/…' } },
+    { name: 'url', type: 'text', label: 'Повна адреса', admin: { readOnly: true } },
+    { name: 'pin', type: 'json', label: 'Місце на сторінці', admin: { hidden: true } },
+    { name: 'viewportWidth', type: 'number', label: 'Ширина екрана', admin: { readOnly: true, position: 'sidebar' } },
+    { name: 'viewportHeight', type: 'number', label: 'Висота екрана', admin: { readOnly: true, position: 'sidebar' } },
+    { name: 'device', type: 'text', label: 'Пристрій', admin: { readOnly: true, position: 'sidebar' } },
+    { name: 'author', type: 'relationship', relationTo: 'users', label: 'Автор', admin: { readOnly: true, position: 'sidebar' } },
+    { name: 'authorName', type: 'text', label: 'Від кого', admin: { readOnly: true, position: 'sidebar' } },
+    {
+      name: 'replies',
+      type: 'array',
+      label: 'Відповіді',
+      labels: { singular: 'Відповідь', plural: 'Відповіді' },
+      fields: [
+        { name: 'text', type: 'textarea', label: 'Текст', required: true },
+        { name: 'authorName', type: 'text', label: 'Від кого', admin: { readOnly: true } },
+        { name: 'at', type: 'date', label: 'Коли', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+      ],
+    },
+  ],
+}

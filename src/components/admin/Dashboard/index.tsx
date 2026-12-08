@@ -6,9 +6,10 @@
 //   the period before, and revenue by day (bars; the period before as a faint line);
 // - the latest orders, best sellers, payment types and cities, and channels (where buyers came from, lib/attribution).
 // Cancelled orders don't count. While the shop is closed («Доступ до магазину») a banner on top links to the setting.
-// By role (access/roles): a content manager gets ./ContentHome instead (no orders or money); the setup checklist and
+// By role (access/roles): a tester goes to «Зауваження»; a content manager gets ./ContentHome instead (no orders or money); the setup checklist and
 // the «closed» banner are the owner's. The numbers come from ./data.server; this file draws them (lib/checkout/options, next/link; ./index.scss).
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import type { Payload } from 'payload'
 import React from 'react'
 
@@ -36,6 +37,8 @@ type Props = {
 }
 
 export async function Dashboard({ payload, searchParams, user }: Props) {
+  // A tester's home is their remarks
+  if (!can(user, 'orders') && !can(user, 'content')) redirect('/admin/remarks')
   if (!can(user, 'orders')) return <ContentHome name={user?.name} payload={payload} />
   const owner = can(user, 'owner')
   const { avg, channelList, cityList, days, inCur, inPrev, low, max, paidShare, pays, period, prevAvg, prevRevenue, prevSeries, recent, revenue, series, tasks, topList, urgent } = await loadDashboard(

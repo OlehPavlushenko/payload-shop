@@ -1,0 +1,58 @@
+// «Зауваження» admin page (components/admin/Remarks): the cards, status buttons and the reply thread. The frame,
+// tabs and header come from ../OrdersList/index.scss (ui/AdminPage).
+.remarks {
+  &__site {
+    display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 10px;
+    background: var(--theme-text); color: var(--theme-bg, #fff); font-weight: 600; font-size: 14px; text-decoration: none;
+    &:hover { opacity: 0.88; }
+  }
+  &__filter { margin: 0; font-size: 13px; color: var(--theme-elevation-600); code { font-size: 12.5px; } a { margin-left: 6px; color: inherit; } }
+  &__empty { margin: 0; padding: 40px 16px; text-align: center; color: var(--theme-elevation-500); border: 1px dashed var(--theme-elevation-150); border-radius: 14px; }
+  &__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); align-items: start; }
+  &__card {
+    display: grid; gap: 8px; padding: 16px; border: 1px solid var(--theme-elevation-100); border-radius: 14px;
+    background: var(--theme-elevation-0); box-shadow: var(--shop-card-shadow);
+    border-left: 4px solid #d4351c;
+    &[data-status='progress'] { border-left-color: #d99a00; }
+    &[data-status='fixed'] { border-left-color: #2f8a4c; }
+    &[data-status='wontfix'] { border-left-color: var(--theme-elevation-300); }
+  }
+  &__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 13px; }
+  &__num { font-weight: 700; }
+  &__page { color: var(--theme-text); font-weight: 600; text-decoration: none; word-break: break-all; &:hover { text-decoration: underline; } }
+  &__same { margin-left: auto; color: var(--theme-elevation-500); font-size: 12px; }
+  &__text { margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-line; }
+  &__meta { margin: 0; font-size: 12.5px; color: var(--theme-elevation-500); }
+  &__status {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;
+    button {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--theme-elevation-200); background: none;
+      color: var(--theme-elevation-650); font-size: 12px; font-weight: 600; cursor: pointer;
+      &:hover:not(:disabled) { border-color: var(--theme-elevation-500); }
+      &:disabled { opacity: 0.55; cursor: default; }
+      &[aria-pressed='true'] { border-color: transparent; opacity: 1; }
+      &[aria-pressed='true'][data-tone='red'] { background: #fde2dd; color: #8f2312; }
+      &[aria-pressed='true'][data-tone='amber'] { background: #fdf0c8; color: #7a5400; }
+      &[aria-pressed='true'][data-tone='green'] { background: #d8f0df; color: #1d5e32; }
+      &[aria-pressed='true'][data-tone='grey'] { background: var(--theme-elevation-100); color: var(--theme-elevation-700); }
+    }
+  }
+  &__replies {
+    list-style: none; margin: 4px 0 0; padding: 10px 0 0; border-top: 1px solid var(--theme-elevation-100); display: grid; gap: 8px;
+    small { color: var(--theme-elevation-500); font-size: 12px; }
+    p { margin: 2px 0 0; font-size: 14px; line-height: 1.45; white-space: pre-line; }
+  }
+  &__reply {
+    display: flex; gap: 8px; margin-top: 4px;
+    input {
+      flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--theme-elevation-200);
+      background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); font-size: 14px;
+    }
+    button {
+      height: 36px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--theme-text); color: var(--theme-bg, #fff);
+      font-weight: 600; font-size: 13px; cursor: pointer;
+      &:disabled { opacity: 0.45; cursor: default; }
+    }
+  }
+  &__error { margin: 0; color: var(--theme-error-600, #b42318); font-size: 13px; }
+}

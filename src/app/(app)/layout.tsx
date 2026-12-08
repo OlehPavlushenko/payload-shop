@@ -1,6 +1,6 @@
 // Root storefront layout: html shell (lang uk), fonts (src/themes/fonts) and the «Тема сайту» CSS (lib/theme), theme init, providers (and the
 // shop settings from the CheckoutSettings global: free-delivery threshold; the promo badges of automatic discounts,
-// lib/discounts/promoBadges.server), admin bar, header, footer
+// lib/discounts/promoBadges.server), admin bar, header, footer, the team's «Зауваження» layer (components/Remarks, staff only)
 // and the overlays (promo popup, spin wheel, cookie banner: components/Promo). Default metadata: lib/seo; the tab
 // icon is «Іконка сайту (favicon)» from the Header global (fallback /favicon.ico).
 import { renderTime } from '@/utilities/renderTime'
@@ -20,6 +20,7 @@ import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
 import { Providers } from '@/providers'
 import { AdPixels } from '@/components/AdPixels'
 import { ThemePreview } from '@/components/ThemePreview'
+import { Remarks } from '@/components/Remarks'
 import { ShopSettingsProvider } from '@/providers/ShopSettings'
 import { freeShippingKop } from '@/lib/shipping'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -120,6 +121,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <Overlays />
           <FloatingContact />
           <CompareBar />
+          <Remarks />
           </SocialProofProvider>
           </ShopSettingsProvider>
         </Providers>

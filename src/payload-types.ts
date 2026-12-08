@@ -107,6 +107,7 @@ export interface Config {
     exports: Export;
     'discount-codes': DiscountCode;
     'change-log': ChangeLog;
+    remarks: Remark;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -161,6 +162,7 @@ export interface Config {
     exports: ExportsSelect<false> | ExportsSelect<true>;
     'discount-codes': DiscountCodesSelect<false> | DiscountCodesSelect<true>;
     'change-log': ChangeLogSelect<false> | ChangeLogSelect<true>;
+    remarks: RemarksSelect<false> | RemarksSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -2653,9 +2655,9 @@ export interface User {
     | boolean
     | null;
   /**
-   * Власник — усе, зокрема акаунти й налаштування оплати. Менеджер — замовлення, покупці, чати, відгуки. Контент-менеджер — товари, сторінки, блог, маркетинг (без даних покупців).
+   * Власник — усе, зокрема акаунти й налаштування оплати. Менеджер — замовлення, покупці, чати, відгуки. Контент-менеджер — товари, сторінки, блог, маркетинг (без даних покупців). Тестувальник — лише зауваження на сторінках сайту.
    */
-  roles?: ('admin' | 'manager' | 'editor' | 'developer' | 'customer')[] | null;
+  roles?: ('admin' | 'manager' | 'editor' | 'developer' | 'tester' | 'customer')[] | null;
   orders?: {
     docs?: (number | Order)[];
     hasNextPage?: boolean;
@@ -3482,6 +3484,44 @@ export interface ChangeLog {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "remarks".
+ */
+export interface Remark {
+  id: number;
+  text: string;
+  status?: ('new' | 'progress' | 'fixed' | 'wontfix') | null;
+  /**
+   * Адреса без домену: /products/…
+   */
+  path: string;
+  url?: string | null;
+  pin?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  viewportWidth?: number | null;
+  viewportHeight?: number | null;
+  device?: string | null;
+  author?: (number | null) | User;
+  authorName?: string | null;
+  replies?:
+    | {
+        text: string;
+        authorName?: string | null;
+        at?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -3743,6 +3783,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'change-log';
         value: number | ChangeLog;
+      } | null)
+    | ({
+        relationTo: 'remarks';
+        value: number | Remark;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -5877,6 +5921,32 @@ export interface ChangeLogSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "remarks_select".
+ */
+export interface RemarksSelect<T extends boolean = true> {
+  text?: T;
+  status?: T;
+  path?: T;
+  url?: T;
+  pin?: T;
+  viewportWidth?: T;
+  viewportHeight?: T;
+  device?: T;
+  author?: T;
+  authorName?: T;
+  replies?:
+    | T
+    | {
+        text?: T;
+        authorName?: T;
+        at?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -7637,6 +7707,7 @@ export interface TaskCreateCollectionExport {
       | 'change-log'
       | 'ai-usage'
       | 'sms-log'
+      | 'remarks'
       | 'redirects'
       | 'forms'
       | 'form-submissions'

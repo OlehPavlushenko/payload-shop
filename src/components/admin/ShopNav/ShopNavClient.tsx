@@ -10,6 +10,7 @@ import {
   BarChart3,
   CircleHelp,
   FileText,
+  MessageSquareWarning,
   House,
   Megaphone,
   Settings,
@@ -37,6 +38,7 @@ const ICONS: Record<MenuIcon, LucideIcon> = {
   marketing: Megaphone,
   content: FileText,
   analytics: BarChart3,
+  remarks: MessageSquareWarning,
 }
 
 // The menu (lib/admin/menu) with this moment's counts and the icons
@@ -81,6 +83,7 @@ const OWN_CRUMBS: Record<string, { label: string; url?: string }[]> = {
   '/admin/apps': [{ label: 'Налаштування', url: '/admin/settings' }, { label: 'Додатки' }],
   '/admin/orders/new': [{ label: 'Замовлення', url: `${C}/orders` }, { label: 'Нове замовлення' }],
   '/admin/help': [{ label: 'Довідка' }],
+  '/admin/remarks': [{ label: 'Зауваження' }],
   '/admin/catalog': [{ label: 'Товари', url: `${C}/products` }, { label: 'Категорії й бренди' }],
   // The plain table of the same page (Payload's list sets no crumbs)
   [`${C}/categories`]: [{ label: 'Товари', url: `${C}/products` }, { label: 'Категорії й бренди', url: '/admin/catalog' }, { label: 'Таблицею' }],

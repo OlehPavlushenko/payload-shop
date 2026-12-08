@@ -6,8 +6,8 @@
 import type { Job } from '@/access/roles'
 import type { FeatureKey } from '@/features/catalog'
 
-export type Counts = { fresh: number; waiting: number; reviews: number; chats: number }
-export type MenuIcon = 'house' | 'orders' | 'products' | 'customers' | 'marketing' | 'content' | 'analytics'
+export type Counts = { fresh: number; waiting: number; reviews: number; chats: number; remarks: number }
+export type MenuIcon = 'house' | 'orders' | 'products' | 'customers' | 'marketing' | 'content' | 'analytics' | 'remarks'
 export type MenuSub = { href: string; label: string; badge?: keyof Counts; job?: Job; also?: string[]; feature?: FeatureKey }
 export type MenuSection = { href: string; label: string; icon: MenuIcon; badge?: keyof Counts; job?: Job; subs?: MenuSub[] }
 
@@ -82,6 +82,8 @@ export const MENU: MenuSection[] = [
     ],
   },
   { href: '/admin/analytics', label: 'Аналітика', icon: 'analytics', job: 'analytics' },
+  // What testers and the team noted on the site (collections/Remarks, components/Remarks); badge = new ones
+  { href: '/admin/remarks', label: 'Зауваження', icon: 'remarks', job: 'remarks', badge: 'remarks' },
 ]
 
 /** «Налаштування» (/admin/settings): the cards. */

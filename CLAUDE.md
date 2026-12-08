@@ -177,6 +177,11 @@ Read this first; it is the hand-off.
   CheckoutSettings.together.percent (empty = none), products.noSetDiscount excluded; the claim together-<product id>
   is priced by lib/together.server togetherDefs beside bundleDefs (not gated by the bundles app); /bundle/together-<id>
   → the product's #together. Demo data: `pnpm demo:together`.
+- «Зауваження» (2026-12-08): role tester «Тестувальник» (job remarks = every staff role; a tester's /admin → /admin/remarks).
+  Collection remarks (text, status new/progress/fixed/wontfix, path, pin json = CSS path + fx/fy in the element + page
+  point, screen, device, authorName, replies; author / reply names set in its hook; Telegram alert on create). Storefront:
+  components/Remarks (gate: staff only, not in frames; ./Layer is its own chunk: right-edge tab, picker, pins, ?remark=<id>),
+  REST /api/remarks. Admin: components/admin/Remarks (tabs, cards, status, replies), menu badge = new ones.
 - Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
   the group looks; PriceRange = slider + histogram + ranges). Big catalogues (≥ SERVER_FACETS_FROM = 600, lib/catalog/scope.server):
   the page sends counts (lib/filters toFacetCounts), others come from GET /next/catalog/facets; test the path with
