@@ -186,6 +186,7 @@ export interface Config {
     'shop-apps': ShopApp;
     'google-merchant': GoogleMerchant;
     'ad-tracking': AdTracking;
+    'shop-import': ShopImport;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -203,6 +204,7 @@ export interface Config {
     'shop-apps': ShopAppsSelect<false> | ShopAppsSelect<true>;
     'google-merchant': GoogleMerchantSelect<false> | GoogleMerchantSelect<true>;
     'ad-tracking': AdTrackingSelect<false> | AdTrackingSelect<true>;
+    'shop-import': ShopImportSelect<false> | ShopImportSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -728,6 +730,7 @@ export interface Product {
    * Лише власні питання й тексти, без «Спільних блоків».
    */
   noShared?: boolean | null;
+  importKey?: string | null;
   /**
    * Бейдж «Новинка» на картці. Також ставиться сам для товарів, доданих за останні дні (Оформлення замовлення → «Новинка»).
    */
@@ -1274,6 +1277,7 @@ export interface Category {
    */
   generateSlug?: boolean | null;
   slug: string;
+  importKey?: string | null;
   /**
    * Розділ — пункт верхнього меню. Категорія — всередині розділу. Бренд — сторінка /brands/… і фільтр «Бренд». Добірка — набір товарів поза меню (хіти, лендинг) для блоків на головній і посилань.
    */
@@ -4060,6 +4064,7 @@ export interface ProductsSelect<T extends boolean = true> {
   generateSlug?: T;
   slug?: T;
   noShared?: T;
+  importKey?: T;
   isNew?: T;
   ratingAvg?: T;
   ratingCount?: T;
@@ -4150,6 +4155,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
   generateSlug?: T;
   slug?: T;
+  importKey?: T;
   kind?: T;
   parent?: T;
   sortOrder?: T;
@@ -6811,6 +6817,26 @@ export interface AdTracking {
   createdAt?: string | null;
 }
 /**
+ * Товари, фото, варіанти, характеристики й категорії зі старого магазину (Prom, Horoshop, Rozetka, WooCommerce) — і переадресації зі старих адрес, щоб не втратити позиції в Google.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shop-import".
+ */
+export interface ShopImport {
+  id: number;
+  state?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -7404,6 +7430,16 @@ export interface AdTrackingSelect<T extends boolean = true> {
         url?: T;
       };
   stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shop-import_select".
+ */
+export interface ShopImportSelect<T extends boolean = true> {
+  state?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

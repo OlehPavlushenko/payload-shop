@@ -232,6 +232,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      accounts («є клієнт»). Later if asked: TikTok Events API, Google Ads offline upload via the Ads API.
      AI features asked together (semantic search, SEO / descriptions in the admin) were already there: lib/ai/search,
      the SEO generator, AiWriters — show them in the sales pitch.
+   - [ ] **Developer level** (user 2026-12-08: «я супер юзер: включаю клієнту віджети, але не бачу його замовлень»):
+     role «Розробник» in every shop (apps, integrations, logs, version — no orders, buyers, money, analytics); the
+     offered apps move from client.config.ts (needs a rebuild) to the database, edited by the developer in the client's
+     admin; client.config stays as the default for a new shop. Later, with several clients: one hub of the
+     developer's, each shop pulls its offered apps by a signed key.
    - [ ] **«Тема сайту» as a real theme editor** (user 2026-12-07: «по суті нічого не можна зробити в темі», later):
      today only a preset, the accent and the radius. Wanted (Shopify «Customize»-like): colours by role (background,
      cards, text, buttons, sale), fonts for headings / text from a list, button shape and style, logo and favicon
@@ -377,11 +382,14 @@ Do NOT start these before the user names a real client. Then go through them in 
 
 **Backlog (user 2026-12-07):** a real client's shop is needed to test it, so nothing is built before that. Later it
 can be an app in «Додатки» («Переїзд»: paste the old shop's address / keys → dry run → report → import).
-Draft (2026-12-08, parked on the local branch `wip/migration`, untested): lib/migration/read.server — Prom YML / XLSX,
-Horoshop, WooCommerce CSV and any table → one catalogue (variants from group ids / differing characteristics,
-categories, old URLs); proxy lets old «.html» / «.php» addresses be redirected. Next when a client moves: plan
-(dry-run report), apply (upsert by a kept import key, photos, variants via the variant-matrix logic, redirects),
-an admin page.
+Done 2026-12-08 for Prom / Horoshop / Rozetka / WooCommerce / any table (the user: «та делай, пускай будет»): app
+«migration», global shop-import (components/admin/ShopImportPanel: file or feed address → report → «Перенести» in the
+background with progress), lib/migration (read.server: formats → one catalogue; import.server: plan + run, upsert by
+importKey / SKU / title, sections + categories + brands, photos, variants via saveVariantMatrix, specs, 301
+redirects; the proxy now redirects old «.html» / «.php» addresses). Tests: tests/int/migration.int.spec.ts, smoke
+tests/smoke/apps.admin.spec.ts; checked on our own Prom YML into a DB copy (61 products, 230 photos, re-run = 61
+updated, no copies). Still open below: Shopify (metafields / metaobjects), customers and orders, blog / pages, the
+check list after a real move.
 
 **What to answer a client (estimate, development time, our side):**
 

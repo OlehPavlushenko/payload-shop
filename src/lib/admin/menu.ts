@@ -37,6 +37,7 @@ export const MENU: MenuSection[] = [
       { href: '/admin/catalog', label: 'Категорії й бренди', also: [`${C}/categories`] },
       { href: `${C}/reviews`, label: 'Відгуки', badge: 'reviews', job: 'reviews', feature: 'reviews' },
       { href: `${C}/suppliers`, label: 'Постачальники', job: 'content' },
+      { href: `${G}/shop-import`, label: 'Переїзд з іншої платформи', job: 'owner', feature: 'migration' },
     ],
   },
   {

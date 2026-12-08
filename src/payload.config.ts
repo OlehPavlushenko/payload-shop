@@ -40,6 +40,7 @@ import { SearchEngines } from '@/globals/SearchEngines'
 import { loadAppChoices, ShopApps } from '@/globals/ShopApps'
 import { GoogleMerchant } from '@/globals/GoogleMerchant'
 import { AdTracking } from '@/globals/AdTracking'
+import { ShopImport } from '@/globals/ShopImport'
 import { AiUsage } from '@/collections/AiUsage'
 import { CheckoutDrafts } from '@/collections/CheckoutDrafts'
 import { ProductStats } from '@/collections/ProductStats'
@@ -160,7 +161,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines, ShopApps, GoogleMerchant, AdTracking],
+  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines, ShopApps, GoogleMerchant, AdTracking, ShopImport],
   // The owner's «Додатки» choices into memory (lib/features featureOn is synchronous)
   onInit: loadAppChoices,
   // Nightly clean-up (lib/retention.server): carts, unfinished checkouts, chats, form submissions and daily product

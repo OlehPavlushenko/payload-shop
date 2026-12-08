@@ -461,6 +461,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     },
     slugField({ slugify: shopSlugify('products') }),
     noSharedField,
+    // «Переїзд» (lib/migration): the old shop's id of this product, so a second import updates instead of duplicating
+    { name: 'importKey', type: 'text', index: true, admin: { hidden: true } },
     {
       name: 'isNew',
       type: 'checkbox',

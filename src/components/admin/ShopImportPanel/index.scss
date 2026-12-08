@@ -1,0 +1,44 @@
+// «Переїзд з іншої платформи» panel (./index.tsx) on Payload's admin tokens: the source box (file or feed address),
+// the report as number tiles (two columns on phones) with lists under them, the options and «Перенести», the
+// progress bar in a reserved box, the result.
+.shop-import {
+  display: grid; gap: 14px; max-width: 980px; margin-bottom: 24px;
+  &--loading { min-height: 220px; color: var(--theme-elevation-500); }
+  &__box {
+    display: grid; gap: 10px; padding: 18px 20px; border-radius: 12px;
+    background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-150);
+    > b { font-size: 15px; }
+    p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--theme-elevation-650); }
+  }
+  &__source {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    input[type='url'] { flex: 1 1 260px; min-width: 0; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--theme-elevation-200); background: var(--theme-input-bg); color: var(--theme-text); font: inherit; font-size: 13px; }
+    input[type='file'] { font-size: 13px; max-width: 100%; }
+  }
+  &__or { font-size: 12.5px; color: var(--theme-elevation-500); }
+  button {
+    height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--theme-elevation-200); cursor: pointer;
+    background: var(--theme-elevation-50); color: var(--theme-text); font: inherit; font-size: 13px; white-space: nowrap;
+    &:hover:not(:disabled) { border-color: var(--shop-green, var(--theme-elevation-400)); }
+    &:disabled { opacity: 0.6; cursor: default; }
+  }
+  &__go { background: var(--shop-green, #2f6a2a) !important; border-color: transparent !important; color: #fff !important; font-weight: 600; }
+  &__stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    span { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--theme-elevation-50); font-size: 12.5px; color: var(--theme-elevation-600); }
+    em { font-style: normal; font-size: 22px; font-weight: 700; color: var(--theme-text); }
+    @media (max-width: 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  &__list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 12.5px; color: var(--theme-elevation-700); }
+  &__sample {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--theme-elevation-100); }
+    th { color: var(--theme-elevation-500); font-weight: 500; }
+    @media (max-width: 640px) { th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4) { display: none; } }
+  }
+  &__opts { display: grid; gap: 6px; font-size: 13px; label { display: flex; gap: 8px; align-items: flex-start; } input { margin-top: 3px; } }
+  &__bar { height: 8px; border-radius: 99px; background: var(--theme-elevation-100); overflow: hidden; i { display: block; height: 100%; background: var(--shop-green, #2f6a2a); transition: width 0.4s; } }
+  &__note { min-height: 20px; margin: 0; font-size: 13px; }
+  &__err { color: var(--theme-error-500, #b3261e); }
+  &__ok { color: var(--shop-green, #2f6a2a); }
+}

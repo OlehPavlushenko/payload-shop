@@ -28,9 +28,9 @@ const MAX_ROWS = 200
 const exists = (payload: Payload, id: number) =>
   payload.count({ collection: 'products', where: { id: { equals: id } }, overrideAccess: true }).then((r) => r.totalDocs > 0)
 
-type Option = { name: string; values: string[] }
+export type Option = { name: string; values: string[] }
 // inventoryBase: the stock the editor showed for that row (the typed stock counts as a change to it: lib/stock mergeStock)
-type Row = { values: string[]; price: number; compareAt?: number | null; inventory: number; inventoryBase?: number | null; sku?: string; active: boolean }
+export type Row = { values: string[]; price: number; compareAt?: number | null; inventory: number; inventoryBase?: number | null; sku?: string; active: boolean }
 
 async function read(payload: Payload, productId: number) {
   const product = await payload.findByID({ collection: 'products', id: productId, depth: 0, overrideAccess: true, draft: true })
@@ -71,6 +71,66 @@ async function read(payload: Payload, productId: number) {
   return { product, options, variants: rows }
 }
 
+
+/** Saves a product's variants from plain names (the table above, or lib/migration's import): types and options by
+ * name, one variant per active row, gone rows deleted unless an order has them, the product's price = the lowest. */
+export async function saveVariantMatrix(p: Payload, productId: number, options: Option[], rows: Row[]) {
+  // Types and their options by name (shared across products)
+  const typeIds: number[] = []
+  const optionId = new Map<string, number>() // «type index / value» → option id
+  for (const [i, o] of options.entries()) {
+    const { docs } = await p.find({ collection: 'variantTypes', where: { label: { equals: o.name } }, limit: 1, depth: 0, overrideAccess: true })
+    const type = docs[0] ?? (await p.create({ collection: 'variantTypes', data: { label: o.name, name: slug(o.name) }, overrideAccess: true }))
+    typeIds.push(type.id)
+    const { docs: existing } = await p.find({ collection: 'variantOptions', where: { variantType: { equals: type.id } }, pagination: false, depth: 0, overrideAccess: true })
+    for (const v of o.values) {
+      const found = existing.find((e) => e.label.trim().toLowerCase() === v.toLowerCase())
+      const opt = found ?? (await p.create({ collection: 'variantOptions', data: { label: v, value: slug(v), variantType: type.id }, overrideAccess: true }))
+      optionId.set(`${i}/${v.toLowerCase()}`, opt.id)
+    }
+  }
+  await p.update({ collection: 'products', id: productId, overrideAccess: true, data: { enableVariants: options.length > 0, variantTypes: typeIds } })
+
+  // Variants: active rows published, switched-off rows kept as drafts (same id: orders and carts still point to
+  // them, and switching back on brings the same variant back); rows gone from the matrix are deleted unless an
+  // order has them (then a draft)
+  const current = await read(p, productId)
+  const byKey = new Map(current.variants.map((v) => [key(v.values), v]))
+  const keep = new Set<number>()
+  for (const r of rows) {
+    const ids = r.values.map((v, i) => optionId.get(`${i}/${String(v).trim().toLowerCase()}`)).filter((x): x is number => !!x)
+    if (ids.length !== options.length) continue
+    const data = {
+      product: productId,
+      options: ids,
+      priceInUAHEnabled: true,
+      priceInUAH: Math.max(0, Math.round(Number(r.price) || 0)),
+      compareAtPriceInUAH: Number(r.compareAt) > 0 ? Math.round(Number(r.compareAt)) : null,
+      inventory: 0,
+      sku: String(r.sku ?? '').slice(0, 64),
+      _status: r.active ? ('published' as const) : ('draft' as const),
+    }
+    const was = byKey.get(key(r.values))
+    if (!was && !r.active) continue
+    // An order placed while the table was open is not undone by saving it
+    data.inventory = mergeStock(was?.inventory ?? 0, Number(r.inventory) || 0, was ? r.inventoryBase : null)
+    const saved = was
+      ? await p.update({ collection: 'variants', id: was.id, data, overrideAccess: true })
+      : await p.create({ collection: 'variants', data, overrideAccess: true })
+    keep.add(saved.id)
+  }
+  for (const v of current.variants) {
+    if (keep.has(v.id)) continue
+    const { totalDocs } = await p.count({ collection: 'orders', where: { 'items.variant': { equals: v.id } }, overrideAccess: true })
+    if (totalDocs) await p.update({ collection: 'variants', id: v.id, data: { _status: 'draft' }, overrideAccess: true })
+    else await p.delete({ collection: 'variants', id: v.id, overrideAccess: true })
+  }
+
+  // The product's own price = the lowest variant price («від …» in the catalogue)
+  const prices = rows.filter((r) => r.active).map((r) => Math.round(Number(r.price) || 0)).filter((x) => x > 0)
+  if (prices.length) await p.update({ collection: 'products', id: productId, overrideAccess: true, data: { priceInUAHEnabled: true, priceInUAH: Math.min(...prices) } })
+}
+
 const getMatrix: Endpoint = {
   path: '/:id/variant-matrix',
   method: 'get',
@@ -96,62 +156,8 @@ const saveMatrix: Endpoint = {
       .filter((o) => o.name && o.values.length)
       .slice(0, 3)
     const rows = (b.rows ?? []).filter((r) => Array.isArray(r.values) && r.values.length === options.length).slice(0, MAX_ROWS)
-    const p = req.payload
     try {
-      // Types and their options by name (shared across products)
-      const typeIds: number[] = []
-      const optionId = new Map<string, number>() // «type index / value» → option id
-      for (const [i, o] of options.entries()) {
-        const { docs } = await p.find({ collection: 'variantTypes', where: { label: { equals: o.name } }, limit: 1, depth: 0, overrideAccess: true })
-        const type = docs[0] ?? (await p.create({ collection: 'variantTypes', data: { label: o.name, name: slug(o.name) }, overrideAccess: true }))
-        typeIds.push(type.id)
-        const { docs: existing } = await p.find({ collection: 'variantOptions', where: { variantType: { equals: type.id } }, pagination: false, depth: 0, overrideAccess: true })
-        for (const v of o.values) {
-          const found = existing.find((e) => e.label.trim().toLowerCase() === v.toLowerCase())
-          const opt = found ?? (await p.create({ collection: 'variantOptions', data: { label: v, value: slug(v), variantType: type.id }, overrideAccess: true }))
-          optionId.set(`${i}/${v.toLowerCase()}`, opt.id)
-        }
-      }
-      await p.update({ collection: 'products', id: productId, overrideAccess: true, data: { enableVariants: options.length > 0, variantTypes: typeIds } })
-
-      // Variants: active rows published, switched-off rows kept as drafts (same id: orders and carts still point to
-      // them, and switching back on brings the same variant back); rows gone from the matrix are deleted unless an
-      // order has them (then a draft)
-      const current = await read(p, productId)
-      const byKey = new Map(current.variants.map((v) => [key(v.values), v]))
-      const keep = new Set<number>()
-      for (const r of rows) {
-        const ids = r.values.map((v, i) => optionId.get(`${i}/${String(v).trim().toLowerCase()}`)).filter((x): x is number => !!x)
-        if (ids.length !== options.length) continue
-        const data = {
-          product: productId,
-          options: ids,
-          priceInUAHEnabled: true,
-          priceInUAH: Math.max(0, Math.round(Number(r.price) || 0)),
-          compareAtPriceInUAH: Number(r.compareAt) > 0 ? Math.round(Number(r.compareAt)) : null,
-          inventory: 0,
-          sku: String(r.sku ?? '').slice(0, 64),
-          _status: r.active ? ('published' as const) : ('draft' as const),
-        }
-        const was = byKey.get(key(r.values))
-        if (!was && !r.active) continue
-        // An order placed while the table was open is not undone by saving it
-        data.inventory = mergeStock(was?.inventory ?? 0, Number(r.inventory) || 0, was ? r.inventoryBase : null)
-        const saved = was
-          ? await p.update({ collection: 'variants', id: was.id, data, overrideAccess: true })
-          : await p.create({ collection: 'variants', data, overrideAccess: true })
-        keep.add(saved.id)
-      }
-      for (const v of current.variants) {
-        if (keep.has(v.id)) continue
-        const { totalDocs } = await p.count({ collection: 'orders', where: { 'items.variant': { equals: v.id } }, overrideAccess: true })
-        if (totalDocs) await p.update({ collection: 'variants', id: v.id, data: { _status: 'draft' }, overrideAccess: true })
-        else await p.delete({ collection: 'variants', id: v.id, overrideAccess: true })
-      }
-
-      // The product's own price = the lowest variant price («від …» in the catalogue)
-      const prices = rows.filter((r) => r.active).map((r) => Math.round(Number(r.price) || 0)).filter((x) => x > 0)
-      if (prices.length) await p.update({ collection: 'products', id: productId, overrideAccess: true, data: { priceInUAHEnabled: true, priceInUAH: Math.min(...prices) } })
+      await saveVariantMatrix(req.payload, productId, options, rows)
       return Response.json({ ok: true, saved: rows.filter((r) => r.active).length })
     } catch (e) {
       return fail((e as Error).message, 500)

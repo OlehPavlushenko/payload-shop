@@ -145,6 +145,8 @@ export const Categories: CollectionConfig = {
       position: undefined,
       slugify: shopSlugify('categories'),
     }),
+    // «Переїзд» (lib/migration): the old shop's id of this category or brand, so a second import finds it
+    { name: 'importKey', type: 'text', index: true, admin: { hidden: true } },
     {
       name: 'kind',
       type: 'select',

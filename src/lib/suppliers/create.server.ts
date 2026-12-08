@@ -38,7 +38,7 @@ export async function categoryIndex(payload: Payload): Promise<Map<string, { id:
 }
 
 /** Photo → a Media id (null when it can't be fetched or isn't an image). `checkUrl` refuses private addresses. */
-async function photo(payload: Payload, url: string, alt: string, checkUrl: (u: string) => Promise<URL>): Promise<number | null> {
+export async function photo(payload: Payload, url: string, alt: string, checkUrl: (u: string) => Promise<URL>): Promise<number | null> {
   try {
     const u = await checkUrl(url)
     const res = await fetch(u, { signal: AbortSignal.timeout(20_000), redirect: 'follow', headers: { 'User-Agent': 'ShopPriceSync/1.0' } })
@@ -56,7 +56,7 @@ async function photo(payload: Payload, url: string, alt: string, checkUrl: (u: s
 }
 
 /** The supplier's description (HTML or plain text) → the product editor's rich text. */
-async function richText(payload: Payload, raw: string | null | undefined) {
+export async function richText(payload: Payload, raw: string | null | undefined) {
   const t = String(raw ?? '').trim()
   if (!t) return undefined
   const html = /<[a-z][\s\S]*>/i.test(t) ? t : t.split(/\n{2,}|\r\n\r\n/).map((p) => `<p>${p.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!)}</p>`).join('')

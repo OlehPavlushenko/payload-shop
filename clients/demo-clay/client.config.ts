@@ -11,6 +11,7 @@ const config: ClientConfig = {
     feeds: true,
     merchant: true,
     ads: true,
+    migration: true,
     popups: false,
     bundles: true,
     reviews: true,

@@ -71,6 +71,13 @@ export const FEATURES = {
     manage: { href: '/admin/globals/ad-tracking', label: 'Підключити рекламні кабінети' },
     globals: ['ad-tracking'],
   },
+  migration: {
+    label: 'Переїзд з іншої платформи',
+    text: 'Товари з фото, варіантами й характеристиками, категорії та бренди з Prom, Horoshop, Rozetka чи WooCommerce одним файлом або посиланням на фід — і переадресації зі старих адрес, щоб не втратити позиції в Google.',
+    defaultOn: false,
+    manage: { href: '/admin/globals/shop-import', label: 'Перенести товари' },
+    globals: ['shop-import'],
+  },
   popups: {
     label: 'Промо-попап і колесо фортуни',
     text: 'Попап з підпискою за знижку й колесо з призами (налаштування «Попапи, cookie, пошук»).',

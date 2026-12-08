@@ -313,6 +313,10 @@ Read this first; it is the hand-off.
   pixel + CAPI token + test code, server GTM url); components/AdPixels loads tags after the cookie choice (public ids
   only), lib/ads/browser adEvent / adPurchase (thank-you); lib/ads/server: adContextOf at checkout → orders.ads
   (hidden), sendPurchase on placed (cash/bank) or paid (card), once; docs/ads-tracking.md.
+- Shop move (2026-12-08, app «migration»): global shop-import (owner; panel components/admin/ShopImportPanel; file in
+  data/imports/source.bin), lib/migration read.server (YML / Prom / Horoshop / WooCommerce / table → catalogue) and
+  import.server (planImport report, runImport in the background: importKey on products / categories, variants via
+  collections/Products/variantsEndpoint saveVariantMatrix, photos via lib/suppliers/create.server, 301 redirects).
 - Theme (2026-12-06, step 2): presets src/themes/presets (colours light + dark, fonts, radius, grain; «bioharmony» =
   the globals.css values, a preset lists only changes), fonts src/themes/fonts (every face, variable --ff-<key>;
   only the default ones preloaded), global «Тема сайту» (site-theme: preset, accent, radius; Налаштування) →
