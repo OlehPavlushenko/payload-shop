@@ -41,8 +41,9 @@ async function loadAccess(origin: string) {
 }
 
 export async function proxy(req: NextRequest) {
-  // Files (images, scripts, robots.txt…) are never redirected
-  if (/\.[a-z0-9]+$/i.test(req.nextUrl.pathname)) return NextResponse.next()
+  // Files (images, scripts, robots.txt…) are never redirected; old shops' page addresses (Prom «/p123-name.html»,
+  // OpenCart «index.php») are pages, so they may be
+  if (/\.[a-z0-9]+$/i.test(req.nextUrl.pathname) && !/\.(html?|php|aspx?)$/i.test(req.nextUrl.pathname)) return NextResponse.next()
   // «Скоро відкриття»: the page itself is always reachable
   if (req.nextUrl.pathname === '/coming-soon') return NextResponse.next()
   if (Date.now() - access.at > 30_000) {
