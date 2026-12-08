@@ -1,6 +1,7 @@
-// Is a feature («додаток») on for this shop? Two levels (features/catalog): the client's config offers it
-// (clients/<CLIENT>/client.config.ts, linked by scripts/theme-link.mjs as src/themes/active/client) and the owner's
-// choice in «Налаштування → Додатки» (global shop-apps) switches it, else its defaultOn. The owner's choice is kept in
+// Is a feature («додаток») on for this shop? Two levels (features/catalog): the developer offers it — in the shop's
+// own admin («Додатки», role «Розробник», global shop-apps `offered`), else the client's config as the default
+// (clients/<CLIENT>/client.config.ts, linked by scripts/theme-link.mjs as src/themes/active/client) — and the owner's
+// choice in «Налаштування → Додатки» (global shop-apps `enabled`) switches it, else its defaultOn. The owner's choice is kept in
 // memory (globalThis, shared by the admin and the storefront bundles of the one server process): loaded by
 // payload.config onInit and set again when the global is saved (globals/ShopApps). featureOn() is synchronous and
 // server-side; featureGate() answers an API route of a feature that is off with 404. FEATURES_OFF=quiz,chat (env)
@@ -18,10 +19,9 @@ const forcedOff = new Set(
 export const clientConfig = client
 
 type Choices = Partial<Record<FeatureKey, boolean>>
-const store = globalThis as typeof globalThis & { __shopApps?: Choices }
+const store = globalThis as typeof globalThis & { __shopApps?: Choices; __shopOffered?: Choices }
 
-/** The owner's choices (from the shop-apps global): what was switched, the rest follows defaultOn. */
-export function setAppChoices(value: unknown) {
+const choicesOf = (value: unknown): Choices => {
   const out: Choices = {}
   if (value && typeof value === 'object') {
     for (const k of Object.keys(FEATURES) as FeatureKey[]) {
@@ -29,11 +29,21 @@ export function setAppChoices(value: unknown) {
       if (typeof v === 'boolean') out[k] = v
     }
   }
-  store.__shopApps = out
+  return out
 }
 
-/** Offered to this shop by its config (the owner can see and switch it). */
-export const featureOffered = (key: FeatureKey) => client.features[key] === true && !forcedOff.has(key)
+/** The developer's offer (shop-apps `offered`): what was set; the rest follows the client's config. */
+export function setOffered(value: unknown) {
+  store.__shopOffered = choicesOf(value)
+}
+
+/** The owner's choices (from the shop-apps global): what was switched, the rest follows defaultOn. */
+export function setAppChoices(value: unknown) {
+  store.__shopApps = choicesOf(value)
+}
+
+/** Offered to this shop by the developer, else by its config (the owner can see and switch it). */
+export const featureOffered = (key: FeatureKey) => !forcedOff.has(key) && (store.__shopOffered?.[key] ?? client.features[key] === true)
 
 export function featureOn(key: FeatureKey): boolean {
   if (!featureOffered(key)) return false

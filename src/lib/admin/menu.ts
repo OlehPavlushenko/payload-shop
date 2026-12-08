@@ -37,7 +37,7 @@ export const MENU: MenuSection[] = [
       { href: '/admin/catalog', label: 'Категорії й бренди', also: [`${C}/categories`] },
       { href: `${C}/reviews`, label: 'Відгуки', badge: 'reviews', job: 'reviews', feature: 'reviews' },
       { href: `${C}/suppliers`, label: 'Постачальники', job: 'content' },
-      { href: `${G}/shop-import`, label: 'Переїзд з іншої платформи', job: 'owner', feature: 'migration' },
+      { href: `${G}/shop-import`, label: 'Переїзд з іншої платформи', job: 'setup', feature: 'migration' },
     ],
   },
   {
@@ -64,7 +64,7 @@ export const MENU: MenuSection[] = [
       { href: `${G}/promo`, label: 'Попапи, колесо, пошук', job: 'content' },
       { href: `${G}/quiz`, label: 'Підбір за 30 секунд', job: 'content', feature: 'quiz' },
       { href: `${G}/bundles`, label: 'Набори-конструктори', job: 'content', feature: 'bundles' },
-      { href: `${G}/ad-tracking`, label: 'Реклама й конверсії', job: 'owner', feature: 'ads' },
+      { href: `${G}/ad-tracking`, label: 'Реклама й конверсії', job: 'setup', feature: 'ads' },
     ],
   },
   {
@@ -90,7 +90,7 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
     href: '/admin/apps',
     title: 'Додатки',
     text: 'Що ввімкнено в магазині: відгуки, набори, бонуси, сертифікати, чат, квіз, SMS та інше. Увімкнути чи вимкнути — одним перемикачем.',
-    job: 'owner',
+    job: 'setup',
   },
   {
     href: `${G}/checkout-settings`,

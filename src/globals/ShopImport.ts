@@ -17,7 +17,7 @@ type Handler = (req: PayloadRequest) => Promise<Response>
 const owner =
   (fn: Handler): Handler =>
   async (req) => {
-    if (!can(req.user, 'owner')) return fail('Лише для власника', 403)
+    if (!can(req.user, 'setup')) return fail('Лише для власника чи розробника', 403)
     try {
       return await fn(req)
     } catch (e) {
@@ -48,7 +48,7 @@ async function load(name: string) {
 export const ShopImport: GlobalConfig = {
   slug: 'shop-import',
   label: 'Переїзд з іншої платформи',
-  access: { read: allow('owner'), update: allow('owner') },
+  access: { read: allow('setup'), update: allow('setup') },
   admin: {
     description: 'Товари, фото, варіанти, характеристики й категорії зі старого магазину (Prom, Horoshop, Rozetka, WooCommerce) — і переадресації зі старих адрес, щоб не втратити позиції в Google.',
   },

@@ -16,7 +16,7 @@ type Handler = (req: PayloadRequest) => Promise<Response>
 const owner =
   (fn: Handler): Handler =>
   async (req) => {
-    if (!can(req.user, 'owner')) return fail('Лише для власника', 403)
+    if (!can(req.user, 'setup')) return fail('Лише для власника чи розробника', 403)
     try {
       return await fn(req)
     } catch (e) {
@@ -27,7 +27,7 @@ const owner =
 export const AdTracking: GlobalConfig = {
   slug: 'ad-tracking',
   label: 'Реклама й конверсії',
-  access: { read: allow('owner'), update: allow('owner') },
+  access: { read: allow('setup'), update: allow('setup') },
   admin: {
     description:
       'Покупки потрапляють у Google Analytics, Google Ads і Meta прямо з сервера магазину — їх не губить блокувальник реклами чи iOS. Працює лише для відвідувачів, які погодились на cookies.',

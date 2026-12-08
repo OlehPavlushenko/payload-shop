@@ -41,7 +41,7 @@ export async function Settings(props: AdminViewServerProps) {
           ))}
         </div>
         {can(req.user, 'content') && featureOn('feeds') && <FeedLinks feeds={FEEDS.map((f) => ({ ...f, url: `${siteUrl()}/feeds/${f.file}` }))} />}
-        {can(req.user, 'owner') && (
+        {can(req.user, 'setup') && (
           <details className="shop-settings__tech">
             <summary>Для розробника</summary>
             <p className="shop-settings__version">
@@ -50,8 +50,9 @@ export async function Settings(props: AdminViewServerProps) {
             </p>
             <h3 className="shop-settings__sub">Модулі магазину</h3>
             <p>
-              Які модулі пропонуються цьому магазину — clients/&lt;клієнт&gt;/client.config.ts (docs/ARCHITECTURE.md); вмикає їх власник у{' '}
-              <Link href="/admin/apps">«Додатки»</Link>. Вимкнений модуль схований в адмінці, а його сторінки відповідають 404.
+              Які модулі пропонуються цьому магазину, вирішує розробник (роль «Розробник») у <Link href="/admin/apps">«Додатки»</Link>; без
+              його вибору — clients/&lt;клієнт&gt;/client.config.ts (docs/ARCHITECTURE.md). Вмикає запропоновані власник там само. Вимкнений
+              модуль схований в адмінці, а його сторінки відповідають 404.
             </p>
             <ul className="shop-settings__features">
               {featureList().map((f) => (
@@ -61,6 +62,8 @@ export async function Settings(props: AdminViewServerProps) {
                 </li>
               ))}
             </ul>
+{can(req.user, 'owner') && (
+              <>
             <h3 className="shop-settings__sub">Службові таблиці</h3>
             <p>Звичайно їх не відкривають — дані тут заповнюються самі.</p>
             <div className="shop-settings__links">
@@ -70,6 +73,8 @@ export async function Settings(props: AdminViewServerProps) {
                 </a>
               ))}
             </div>
+              </>
+            )}
           </details>
         )}
     </AdminPage>

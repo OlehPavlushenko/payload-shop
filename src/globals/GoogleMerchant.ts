@@ -12,7 +12,7 @@ type Handler = (req: PayloadRequest) => Promise<Response>
 const owner =
   (fn: Handler): Handler =>
   async (req) => {
-    if (!can(req.user, 'owner')) return fail('Лише для власника', 403)
+    if (!can(req.user, 'setup')) return fail('Лише для власника чи розробника', 403)
     try {
       return await fn(req)
     } catch (e) {
@@ -23,7 +23,7 @@ const owner =
 export const GoogleMerchant: GlobalConfig = {
   slug: 'google-merchant',
   label: 'Google Merchant Center',
-  access: { read: allow('owner'), update: allow('owner') },
+  access: { read: allow('setup'), update: allow('setup') },
   admin: {
     description: 'Товари магазину в Google: безкоштовні покази в Google Покупках і реклама товарів. Зміни ціни й наявності надходять у Google за кілька секунд.',
   },

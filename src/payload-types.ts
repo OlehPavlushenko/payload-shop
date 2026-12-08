@@ -2643,7 +2643,7 @@ export interface User {
   /**
    * Власник — усе, зокрема акаунти й налаштування оплати. Менеджер — замовлення, покупці, чати, відгуки. Контент-менеджер — товари, сторінки, блог, маркетинг (без даних покупців).
    */
-  roles?: ('admin' | 'manager' | 'editor' | 'customer')[] | null;
+  roles?: ('admin' | 'manager' | 'editor' | 'developer' | 'customer')[] | null;
   orders?: {
     docs?: (number | Order)[];
     hasNextPage?: boolean;
@@ -6713,6 +6713,15 @@ export interface ShopApp {
     | number
     | boolean
     | null;
+  offered?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -7382,6 +7391,7 @@ export interface SearchEnginesSelect<T extends boolean = true> {
  */
 export interface ShopAppsSelect<T extends boolean = true> {
   enabled?: T;
+  offered?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

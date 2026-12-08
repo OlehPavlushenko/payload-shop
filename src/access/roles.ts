@@ -5,29 +5,37 @@
 //                                 gift cards, reviews; sees products but doesn't change them;
 //   editor  «Контент-менеджер» — products and categories, reviews, pages, blog, media, header/footer, marketing
 //                                 (discounts, popups, quiz, sets), catalogue filters, redirects; no buyers' data.
+//   developer «Розробник»      — the shop's developer (us): what a content manager does without reviews, plus setting
+//                                 the shop up — which apps the shop is offered («Додатки»), integrations (ads, Google
+//                                 Merchant), the move from another platform, the version; never orders, buyers, money,
+//                                 analytics, staff accounts or the technical tables with buyers' data.
 // A user may have several roles (their jobs add up). Uses Payload's Access / FieldAccess types.
 import type { Access, FieldAccess } from 'payload'
 
-export type Role = 'admin' | 'manager' | 'editor' | 'customer'
-export type Job = 'owner' | 'orders' | 'content' | 'reviews' | 'staff' | 'analytics'
+export type Role = 'admin' | 'manager' | 'editor' | 'developer' | 'customer'
+/** setup = setting the shop up (apps, integrations, the move); develop = offering apps to this shop (developer only). */
+export type Job = 'owner' | 'orders' | 'content' | 'reviews' | 'staff' | 'analytics' | 'setup' | 'develop'
 
 export const ROLE_OPTIONS: { value: Role; label: string }[] = [
   { value: 'admin', label: 'Власник (усе)' },
   { value: 'manager', label: 'Менеджер (замовлення й клієнти)' },
   { value: 'editor', label: 'Контент-менеджер (товари, контент, маркетинг)' },
+  { value: 'developer', label: 'Розробник (налаштування й додатки, без замовлень і клієнтів)' },
   { value: 'customer', label: 'Покупець' },
 ]
 
-export const STAFF_ROLES: Role[] = ['admin', 'manager', 'editor']
+export const STAFF_ROLES: Role[] = ['admin', 'manager', 'editor', 'developer']
 
 /** Which roles do each job. */
 export const JOBS: Record<Job, Role[]> = {
   owner: ['admin'],
   orders: ['admin', 'manager'],
-  content: ['admin', 'editor'],
+  content: ['admin', 'editor', 'developer'],
   reviews: ['admin', 'manager', 'editor'],
   analytics: ['admin', 'manager', 'editor'],
   staff: STAFF_ROLES,
+  setup: ['admin', 'developer'],
+  develop: ['developer'],
 }
 
 const rolesOf = (user: unknown): string[] => {

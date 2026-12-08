@@ -232,7 +232,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      accounts («є клієнт»). Later if asked: TikTok Events API, Google Ads offline upload via the Ads API.
      AI features asked together (semantic search, SEO / descriptions in the admin) were already there: lib/ai/search,
      the SEO generator, AiWriters — show them in the sales pitch.
-   - [ ] **Developer level** (user 2026-12-08: «я супер юзер: включаю клієнту віджети, але не бачу його замовлень»):
+   - [x] **Developer level** (done 2026-12-08: role developer «Розробник» = content + jobs setup / develop; «Додатки» shows
+     him every app with «Запропоновано»; shop-apps `offered` overrides client.config; ads, Merchant, the move are
+     `setup` (owner + developer); smoke roles.spec checks he reads no orders / buyers / subscribers / analytics.
+     No global refactor was needed: the registry + client.config + owner's choice already split core and apps. Hub
+     still later.) (user 2026-12-08: «я супер юзер: включаю клієнту віджети, але не бачу його замовлень»):
      role «Розробник» in every shop (apps, integrations, logs, version — no orders, buyers, money, analytics); the
      offered apps move from client.config.ts (needs a rebuild) to the database, edited by the developer in the client's
      admin; client.config stays as the default for a new shop. Later, with several clients: one hub of the

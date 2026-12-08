@@ -1,5 +1,5 @@
 // «Додатки» (components/admin/Apps) on Payload's admin tokens: one card per app — text on the left, the switch with its
-// state on the right; on phones the switch goes under the text. The «set up» link keeps its line when the app is off
+// state on the right (the developer sees two: «Запропоновано» and «Увімкнено»); on phones the switch goes under the text. The «set up» link keeps its line when the app is off
 // (dimmed), so switching moves nothing.
 .shop-apps {
   max-width: 900px;
@@ -8,7 +8,7 @@
   &__heading { margin: 8px 0 0; font-size: 17px; font-weight: 600; }
   &__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
   &__card {
-    display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 12px 20px; align-items: start; padding: 18px 20px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; align-items: start; padding: 18px 20px;
     border-radius: 12px; background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-150);
     box-shadow: var(--shop-card-shadow, none);
   }
@@ -24,9 +24,12 @@
     &[data-on]:hover { text-decoration: underline; }
   }
 
+  &__switches { display: flex; gap: 18px; align-items: flex-start; }
+  &__switch[data-mode='offer'] small[data-on] { color: var(--theme-elevation-800); }
+  &__dev { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--theme-elevation-50); font-size: 13px; line-height: 1.5; color: var(--theme-elevation-700); max-width: 860px; }
   &__switch {
     display: grid; justify-items: end; gap: 6px;
-    small { min-width: 96px; text-align: right; font-size: 12px; font-weight: 600; color: var(--theme-elevation-500); }
+    small { min-width: 112px; text-align: right; font-size: 12px; font-weight: 600; color: var(--theme-elevation-500); }
     small[data-on] { color: var(--shop-green, var(--theme-success-600)); }
     em { max-width: 128px; font-style: normal; font-size: 12px; color: var(--theme-error-500); text-align: right; }
   }
@@ -44,6 +47,7 @@
 
   @media (max-width: 560px) {
     &__card { grid-template-columns: minmax(0, 1fr); }
+    &__switches { flex-direction: column; gap: 8px; }
     &__switch { grid-auto-flow: column; justify-content: start; align-items: center; justify-items: start; small { text-align: left; min-width: 0; } }
   }
 }

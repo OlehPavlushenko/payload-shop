@@ -1,11 +1,13 @@
-// «Налаштування → Додатки» (/admin/apps, a custom view, owner only): the apps this shop is offered (features/catalog
-// filtered by the client's config, lib/features) as cards — what it gives, a switch, and where to set it up once on.
-// Apps the developer didn't offer this shop aren't listed. Under them «Вбудовані можливості»: bonuses, gift cards and
+// «Налаштування → Додатки» (/admin/apps, a custom view, owner and developer): the apps this shop is offered
+// (features/catalog filtered by the developer's offer / the client's config, lib/features) as cards — what it gives, a
+// switch, and where to set it up once on. The owner doesn't see apps that weren't offered; the developer (role
+// «Розробник») sees every app with a second switch «Запропоновано цьому магазину». Under them «Вбудовані можливості»: bonuses, gift cards and
 // the like, whose switch is their own setting (lib/settingApps.server). Server component in ui/AdminPage; the switch is ./AppSwitch
 // (POST /api/globals/shop-apps/toggle). Styles in ./index.scss.
 import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 
+import { can } from '@/access/roles'
 import { AdminPage } from '@/components/admin/ui/AdminPage'
 import { FEATURES } from '@/features/catalog'
 import { featureList } from '@/lib/features'
@@ -15,9 +17,9 @@ import { AppSwitch } from './AppSwitch'
 
 import './index.scss'
 
-type Card = { key: string; label: string; text: string; on: boolean; manage?: { href: string; label: string }; setting?: boolean }
+type Card = { key: string; label: string; text: string; on: boolean; manage?: { href: string; label: string }; setting?: boolean; offered?: boolean }
 
-function CardList({ cards }: { cards: Card[] }) {
+function CardList({ cards, develop }: { cards: Card[]; develop?: boolean }) {
   return (
     <ul className="shop-apps__list">
       {cards.map((a) => (
@@ -31,7 +33,11 @@ function CardList({ cards }: { cards: Card[] }) {
               </a>
             )}
           </div>
-          <AppSwitch app={a.key} label={a.label} on={a.on} setting={a.setting} />
+          <div className="shop-apps__switches">
+            {develop && a.offered !== undefined && <AppSwitch app={a.key} label={`${a.label}: запропонувати`} mode="offer" on={a.offered} />}
+            {/* Not offered: the switch stays in its place, greyed (no jump when the offer changes) */}
+            <AppSwitch app={a.key} disabled={develop && a.offered === false} label={a.label} on={a.on} setting={a.setting} />
+          </div>
         </li>
       ))}
     </ul>
@@ -39,20 +45,27 @@ function CardList({ cards }: { cards: Card[] }) {
 }
 
 export async function Apps(props: AdminViewServerProps) {
+  const develop = can(props.initPageResult.req.user, 'develop')
   const apps: Card[] = featureList()
-    .filter((f) => f.offered)
+    .filter((f) => develop || f.offered)
     .map((f) => ({ ...f, manage: FEATURES[f.key].manage }))
   const builtIn: Card[] = (await settingApps(props.initPageResult.req.payload)).map((a) => ({ ...a, setting: true }))
   return (
     <AdminPage
       className="shop-apps"
-      job="owner"
+      job="setup"
       props={props}
       subtitle="Додаткові можливості магазину. Вимкнений додаток зникає з сайту й адмінки, а його дані й налаштування зберігаються — увімкніть знову, і все повернеться."
       title="Додатки"
     >
       <h2 className="shop-apps__heading">Підключувані додатки</h2>
-      {apps.length ? <CardList cards={apps} /> : <p>Для цього магазину додатків немає.</p>}
+      {develop && (
+        <p className="shop-apps__dev">
+          Ви розробник: лівий перемикач пропонує додаток цьому магазину (власник бачить лише запропоновані), правий — вмикає
+          його. Зняти пропозицію = вимкнути; дані додатка зберігаються.
+        </p>
+      )}
+      {apps.length ? <CardList cards={apps} develop={develop} /> : <p>Для цього магазину додатків немає.</p>}
       <h2 className="shop-apps__heading">Вбудовані можливості</h2>
       <CardList cards={builtIn} />
     </AdminPage>

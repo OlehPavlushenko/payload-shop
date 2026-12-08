@@ -201,7 +201,9 @@ Read this first; it is the hand-off.
   hard-coded («Table», «Insert row above», «Delete table»…) — Ukrainian strings in dist/exports/client/index.js (the
   bundle the import map loads) and labels for the «Нова таблиця» fields. Re-check it when updating Payload.
 
-- Admin roles (2026-12-04): src/access/roles.ts — admin «Власник», manager «Менеджер», editor «Контент-менеджер»;
+- Admin roles (2026-12-04): src/access/roles.ts — admin «Власник», manager «Менеджер», editor «Контент-менеджер»,
+  developer «Розробник» (2026-12-08: content + jobs `setup` (owner too: apps, ads, Merchant, the move) and `develop`
+  (offers apps: shop-apps `offered` overrides client.config); never orders, buyers, money, analytics);
   use `can(user, job)` / `allow(job)` / `allowField(job)` for any new collection, global, endpoint or admin view
   (views that read with overrideAccess must check the role themselves and render components/admin/NoAccess).
   New menu links in lib/admin/menu get a `job`. The old adminOnly / isAdmin / checkRole(['admin']) mean «owner only».
