@@ -10,6 +10,7 @@
 import type { Payload, Where } from 'payload'
 
 import { bundleDefs } from '@/lib/bundles.server'
+import { togetherDefs } from '@/lib/together.server'
 import { cleanClaims, type BundleClaim } from '@/lib/bundles'
 import { normalizeCode } from '@/lib/discount'
 import { tiersFor } from '@/lib/quantityBreaks'
@@ -334,9 +335,10 @@ export async function priceCartOnServer(
   const claims: BundleClaim[] = cleanClaims(input.bundles)
   let bundleTitle = ''
   if (claims.length) {
-    const defs = await bundleDefs(payload)
+    // «Збери набір» builders and «Купують разом» sets from product pages (lib/together.server)
+    const defs = [...(await bundleDefs(payload)), ...(await togetherDefs(payload, claims))]
     const used = defs.filter((d) => claims.some((c) => c.slug === d.slug))
-    bundleTitle = used.map((d) => d.title).join(', ') || 'Збери свій набір'
+    bundleTitle = [...new Set(used.map((d) => d.title))].join(', ') || 'Збери свій набір'
     if (used.length)
       candidates.push({
         id: 'bundle',

@@ -250,13 +250,48 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      data-card (lib/theme themeAttrs), CSS at the end of globals.css, previewed live. Then the product page (photos
      right / two even columns: data-product) and a dark footer (data-footer: local colour variables on .site-footer).
 
+## Next after «Купують разом» (user 2026-12-08: «примитивный конструктор как в Shopify»)
+
+- [ ] **QA role + on-page remarks** (user 2026-12-08, first: «даю комусь сайт, він пише й коментує по ходу, що ок, що
+  ні»): role «Тестувальник» (no orders / buyers / money); a «Зауваження» button on the storefront for testers and the
+  owner — click a spot → text (+ the page, screen size, device, element) → collection «Зауваження» (нове / в роботі /
+  виправлено / не баг, replies), a list page in the admin and a Telegram alert. Marker.io / BugHerd-like, built in.
+
+- [ ] **Teach the chat AI** (user 2026-12-08: «відповідає зовсім тупо, як навчити?»; it runs on Haiku 5.5 with
+  catalogue lines + delivery facts only). No fine-tuning: a «База знань» collection (question → answer, free texts:
+  contraindications, how to take, returns) read first; «Зберегти як відповідь» on a manager's chat reply (admin
+  ChatPanel and Telegram) → a Q&A entry; an admin test page (ask → see the answer → «Виправити» saves it); 👍/👎 on AI
+  answers in the chat history; the viewed product's usage / actives / supply / reviews in the context; a model setting
+  for the chat (Sonnet for quality).
+- [ ] **AI quiz picks** (user 2026-12-08, a paid app): the quiz block's «Підбір за допомогою ШІ» — after the answers
+  the AI picks from the catalogue with «чому саме вам» per product; the rule-based result stays as the fallback; an
+  app in «Додатки» (offered by the developer).
+- [ ] **Scale test: 10k+ products** (user 2026-12-08: «м'який перехід від простого сайту до 10 тис.+, архітектура вже має
+  бути»). A test catalogue: Open Beauty Facts / Open Food Facts exports (open data, ODbL, photos included — cosmetics
+  and supplements) through our «Переїзд» importer (tests the importer too), topped up by a generator (`pnpm seed:scale
+  10000`: variants, filters, categories, reused photos) — into a separate DB (data/scale/shop.db), never the dev one.
+  Then measure: catalogue + filters (server facets ≥ 600 already), search, product page, admin lists, import time,
+  sitemap / feeds, nightly jobs; fix what is slow. The steps a client pays for stay switches, not rewrites: SQLite →
+  Postgres, media → S3 + CDN, search → Meilisearch / Typesense (all listed under «є клієнт»).
+- [ ] **A/B tests («Експерименти»)** (user 2026-12-08: «тести й гіпотези — що це, як впровадити, як юзати»). An app:
+  collection «Експерименти» (hypothesis text, what changes: a block variant / a setting such as the set discount 0 vs
+  10 % / a heading text / the theme option; split 50/50; goal: add to cart, checkout, order, revenue per visitor;
+  start / stop). The visitor gets a sticky variant (cookie bh-ab, set in src/proxy.ts so the server renders it — no
+  flash); lib/analytics events and orders carry the variant; a results page: visitors, conversion and revenue per
+  variant, the chance B is better (Bayesian), «зарано» until ~2 weeks and enough orders; «Застосувати переможця».
+  Owner rule shown in the admin: one test per page at a time, write the hypothesis first, don't stop on day 2.
+- [ ] **Page builder in the theme editor**: a «Сторінки» tab on /admin/theme — pick a page (Головна, a category landing,
+  an info page), its sections (Pages / Categories layout blocks) as a list: drag to reorder, eye to hide, click to edit
+  the section's fields; the storefront frame beside it updates live (Payload Live Preview for pages, or our ThemePreview
+  frame + a draft render). Add a section from the block chooser with previews. Header / footer as fixed sections.
+
 ## What sells (research 2026-12-08, the user: «иногда кажется реклама только важна, а не сайт»)
 
 Leading DTC beauty / supplement shops (Huel, Grüns, Seed, AG1, The Ordinary, Makeup.com.ua) + Baymard / Spiegel /
 Klaviyo / Deloitte UA data. Ads decide how many come; the page, checkout and repeat orders decide what one buyer costs
 (CAC = CPC ÷ conversion: 1.5% → 2.5% = −40% per sale; Google prices clicks by landing page quality, Meta by predicted
 conversion). For consumables the profit is the 2nd–5th order. To do, by value:
-- [ ] «Купують разом» redesign — 4 variants shown to the user (canvas «Часто купують разом — варіанти блоку»): A bundle
+- [x] «Купують разом» redesign (2026-12-08: variant A built — set discount setting, «Без знижки за комплект», «Вистачає на», category «Доповнюють») — 4 variants shown to the user (canvas «Часто купують разом — варіанти блоку»): A bundle
   with «+» photos and −X% total, B routine steps, C compact «+» tiles, D preset set in the buy box. Picks must be
   logical (a kids toothpaste beside a protein kills trust — Baymard): the product's own «Купують разом» first, then
   category logic, co-purchases last. A bundle price needs the discount engine (placeOrder).

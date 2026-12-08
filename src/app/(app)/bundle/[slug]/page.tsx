@@ -6,10 +6,10 @@
 // tabs switch to the other builders (their «Коротка назва»), with the «Зробити
 // подарунком» offer (bundleGift: packaging products and the card) when it is on, the builder's «Готові набори» (bundlePresets,
 // products on sale only) and its gift for a full set (def.gift, dropped when out of stock). A compact header band of its own (no PageHeaderBand: the panel must start on the first screen). A
-// missing or switched-off builder is a 404. Payload Local API.
+// missing or switched-off builder is a 404. /bundle/together-<product id> (a «Купують разом» set) → its product page #together. Payload Local API.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
 
@@ -19,6 +19,7 @@ import Link from 'next/link'
 import { Accent } from '@/components/Accent'
 import { BundleBuilder, type BundleProduct, type BundleTab, type BundleVariant } from '@/components/bundles/BundleBuilder'
 import { bundleDefs, bundleGift, bundlePresets } from '@/lib/bundles.server'
+import { TOGETHER_PREFIX } from '@/lib/together.server'
 import type { Media } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -136,6 +137,14 @@ async function load(slug: string) {
 
 export default async function BundlePage({ params, searchParams }: Args) {
   const { slug } = await params
+  // A «Купують разом» set (lib/together.server) has no builder: the cart's «Змінити» leads to its product's block
+  if (slug.startsWith(TOGETHER_PREFIX)) {
+    const id = Number(slug.slice(TOGETHER_PREFIX.length))
+    const payload = await getPayload({ config: configPromise })
+    const product = Number.isInteger(id) ? await payload.findByID({ collection: 'products', id, depth: 0, select: { slug: true }, disableErrors: true, overrideAccess: false }) : null
+    if (!product?.slug) notFound()
+    redirect(`/products/${product.slug}#together`)
+  }
   // ?edit=<n>: the cart's «Змінити» — the builder changes that set instead of adding another
   const raw = (await searchParams)?.edit
   const edit = raw !== undefined && /^\d+$/.test(raw) ? Number(raw) : null

@@ -559,6 +559,10 @@ export interface Product {
   landing?: {
     subtitle?: string | null;
     volume?: string | null;
+    /**
+     * Напр. «15 днів», «25 прань». Видно під назвою й у «Купують разом».
+     */
+    supply?: string | null;
     purpose?: string | null;
     benefits?:
       | {
@@ -716,6 +720,10 @@ export interface Product {
    * Ручна пара для блоку «Часто купують разом» (до 4, порядок — як тут). Порожньо — рахуємо із замовлень.
    */
   boughtTogether?: (number | Product)[] | null;
+  /**
+   * Товар показується в «Купують разом», але знижка за комплект на нього не діє (напр. мала націнка або товар постачальника).
+   */
+  noSetDiscount?: boolean | null;
   /**
    * Необов’язково: банер, текст чи медіа під описом товару.
    */
@@ -1286,6 +1294,10 @@ export interface Category {
    * Напр. «Фітокомплекси» → «Здоров’я»: від нього хлібні крихти й чипи на сторінці. Порядок — перетягуванням у «Категорії й бренди».
    */
   parent?: (number | null) | Category;
+  /**
+   * Категорії, з яких підбирати «Часто купують разом» до товарів цієї (напр. протеїни → колаген, шейкери).
+   */
+  complements?: (number | Category)[] | null;
   /**
    * Менше — раніше серед сусідніх. Зручніше перетягувати в «Категорії й бренди».
    */
@@ -3952,6 +3964,7 @@ export interface ProductsSelect<T extends boolean = true> {
     | {
         subtitle?: T;
         volume?: T;
+        supply?: T;
         purpose?: T;
         benefits?:
           | T
@@ -4052,6 +4065,7 @@ export interface ProductsSelect<T extends boolean = true> {
   features?: T;
   relatedProducts?: T;
   boughtTogether?: T;
+  noSetDiscount?: T;
   layout?:
     | T
     | {
@@ -4158,6 +4172,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   importKey?: T;
   kind?: T;
   parent?: T;
+  complements?: T;
   sortOrder?: T;
   image?: T;
   description?: T;
@@ -6286,6 +6301,12 @@ export interface CheckoutSetting {
      */
     popular?: number | null;
   };
+  together?: {
+    /**
+     * Коли покупець додає товар разом із запропонованими (від 2 товарів). Порожньо або 0 — без знижки, блок лише підбирає комплект. Товари з «Без знижки за комплект» не знижуються.
+     */
+    percent?: number | null;
+  };
   /**
    * 1 бонус = 1 ₴. Нараховуються зареєстрованим покупцям, стають доступними, коли замовлення «Отримане». Скасування повертає списані й скасовує нараховані.
    */
@@ -7206,6 +7227,11 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
               id?: T;
             };
         popular?: T;
+      };
+  together?:
+    | T
+    | {
+        percent?: T;
       };
   bonuses?:
     | T

@@ -3,8 +3,8 @@
 //   one order (orders.lines). Cached (tag `recommendations`, dropped when an order is placed or changes —
 //   collections/Orders — and every hour anyway).
 // - «Часто купують разом» on a product page (boughtTogetherIDs): the product's own «Купують разом» picks first
-//   (the manager's choice wins), then the co-purchases (most frequent first), then «Схожі товари», then the same
-//   categories.
+//   (the manager's choice wins), then its categories' «Доповнюють» categories, then co-purchases that fit (a shared or
+//   complementing category, or a strong habit), then «Схожі товари», then the same category.
 // - The cart's «Вам також сподобається» list (upsellIDs): the CheckoutSettings global «Рекомендації → Кошик», in its
 //   order; empty — the bestsellers (category hit-products, by reviews).
 // - «Додати до замовлення» on the checkout (checkoutAddons): 2–3 inexpensive in-stock products without variants that
@@ -77,29 +77,83 @@ async function hitIDs(payload: Payload): Promise<number[]> {
   return docs.map((d) => d.id)
 }
 
-/** The ids for «Часто купують разом» of a product, best first (not the product itself). */
+/** Co-bought this many times, a pair counts even across unrelated categories (a real habit, not chance). */
+const STRONG_PAIR = 5
+
+type CatInfo = { kind: string; complements: number[] }
+
+async function categoryInfo(payload: Payload): Promise<Map<number, CatInfo>> {
+  const { docs } = await payload.find({
+    collection: 'categories',
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: { kind: true, complements: true },
+  })
+  return new Map(docs.map((c) => [c.id, { kind: c.kind ?? 'category', complements: (c.complements ?? []).map(idOf).filter(Boolean) }]))
+}
+
+/**
+ * The ids for «Часто купують разом» of a product, best first (not the product itself). A set must make sense — one odd
+ * item makes buyers distrust the whole block (Baymard) — so: the product's own «Купують разом» picks; products of the
+ * categories its categories list as «Доповнюють» (co-bought ones first, then by reviews); co-purchases that share a
+ * category or a complement with it, or were bought together at least STRONG_PAIR times; «Схожі товари»; the same
+ * category (sections and brands are too wide to count).
+ */
 export async function boughtTogetherIDs(product: Pick<Product, 'id' | 'boughtTogether' | 'relatedProducts' | 'categories'>, limit = 8): Promise<number[]> {
   const out: number[] = []
   const add = (ids: number[]) => {
     for (const id of ids) if (id && id !== product.id && !out.includes(id) && out.length < limit) out.push(id)
   }
   add((product.boughtTogether ?? []).map(idOf))
+  if (out.length >= limit) return out
+
+  const payload = await getPayload({ config: configPromise })
+  const cats = await categoryInfo(payload)
+  const all = (product.categories ?? []).map(idOf).filter(Boolean)
+  const own = all.filter((id) => cats.get(id)?.kind === 'category')
+  const comp = [...new Set(own.flatMap((id) => cats.get(id)?.complements ?? []))].filter((id) => !own.includes(id))
   const co = (await getCoPurchases())[product.id] ?? []
-  add(co.map(([id]) => id))
+  const coCount = new Map(co)
+  const published = { _status: { equals: 'published' } } as const
+
+  if (comp.length) {
+    const { docs } = await payload.find({
+      collection: 'products',
+      where: { and: [{ id: { not_equals: product.id } }, { categories: { in: comp } }, published] },
+      sort: '-ratingCount',
+      limit: 12,
+      depth: 0,
+      select: { title: true },
+    })
+    add(docs.map((d) => d.id).sort((a, b) => (coCount.get(b) ?? 0) - (coCount.get(a) ?? 0)))
+  }
+
+  if (co.length && out.length < limit) {
+    const { docs } = await payload.find({
+      collection: 'products',
+      where: { and: [{ id: { in: co.map(([id]) => id) } }, published] },
+      pagination: false,
+      depth: 0,
+      select: { categories: true },
+    })
+    const near = new Set([...own, ...comp])
+    const fits = new Set(docs.filter((d) => (d.categories ?? []).map(idOf).some((c) => near.has(c))).map((d) => d.id))
+    add(co.filter(([id, n]) => fits.has(id) || n >= STRONG_PAIR).map(([id]) => id))
+  }
+
   add((product.relatedProducts ?? []).map(idOf))
-  if (out.length < limit) {
-    const cats = (product.categories ?? []).map(idOf).filter(Boolean)
-    if (cats.length) {
-      const payload = await getPayload({ config: configPromise })
-      const { docs } = await payload.find({
-        collection: 'products',
-        where: { and: [{ id: { not_equals: product.id } }, { categories: { in: cats } }, { _status: { equals: 'published' } }] },
-        limit: 12,
-        depth: 0,
-        select: { title: true },
-      })
-      add(docs.map((d) => d.id))
-    }
+  const same = own.length ? own : all
+  if (out.length < limit && same.length) {
+    const { docs } = await payload.find({
+      collection: 'products',
+      where: { and: [{ id: { not_equals: product.id } }, { categories: { in: same } }, published] },
+      sort: '-ratingCount',
+      limit: 12,
+      depth: 0,
+      select: { title: true },
+    })
+    add(docs.map((d) => d.id))
   }
   return out
 }

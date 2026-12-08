@@ -1,19 +1,22 @@
-// «Часто купують разом» in the buy box, like the theme's bought_together block: this product (its variant
-// follows the picker) and up to 2 others, each with a checkbox, photo, title and price (a product with
-// variants gets a select of its in-stock variants, the cheapest first — like the theme's variant select);
-// the running total «Разом: …» and one outline button «Додати N у кошик» that adds one of each checked
-// item, then opens the cart drawer. Out-of-stock items are unchecked and disabled. Fixed-size rows, so
-// checking or switching variants doesn't move anything. Uses the ecommerce plugin's useCart,
-// useProductSelection, PriceTag, openCartDrawer, next/image, sonner.
+// «Часто купують разом» in the buy box (variant A of the design canvas): the product (its variant follows the picker)
+// and up to 2 others — their photos in a row joined by «+» (an unchecked one fades), then a checklist with each one's
+// variant select, «вистачає на …» and price; the total, and with the shop's set discount (CheckoutSettings «Комплект
+// "Часто купують разом"», `percent`) the old sum crossed, «−10% разом» and the saving on the one filled button. Products
+// marked «Без знижки за комплект» are offered but not discounted. The button adds one of each checked item, and with a
+// discount also a claim { slug: together-<product id> } (lib/bundles, like «Збери набір») that the server checks
+// against its own picks (lib/together.server) before the discount applies; then opens the cart drawer. Out-of-stock
+// items are unchecked and disabled. Fixed-size rows and a reserved hint line, so nothing moves. Uses the ecommerce
+// plugin's useCart, useProductSelection, PriceTag, openCartDrawer, next/image, sonner.
 'use client'
 
 import type { Product } from '@/payload-types'
 
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
+import { bundleDiscount, readClaims, writeClaims } from '@/lib/bundles'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
-import { Check } from 'lucide-react'
+import { Check, Plus } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useLayoutEffect, useRef, useState } from 'react'
@@ -41,6 +44,10 @@ export type BoughtItem = {
   inventory: number
   /** In-stock variants, cheapest first; empty for a product without variants. */
   variants: BoughtVariant[]
+  /** «Вистачає на» (product landing.supply), e.g. «15 днів». */
+  supply?: string | null
+  /** «Без знижки за комплект». */
+  noDiscount?: boolean
 }
 
 type Row = {
@@ -56,9 +63,29 @@ type Row = {
   current?: boolean
   variantLabel?: string
   variants?: BoughtVariant[]
+  supply?: string | null
+  noDiscount?: boolean
 }
 
-export function BoughtTogether({ product, items }: { product: Product; items: BoughtItem[] }) {
+const goods = (n: number) =>
+  n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'товари' : 'товарів'
+
+export function BoughtTogether({
+  product,
+  items,
+  percent = 0,
+  supply,
+  noDiscount,
+}: {
+  product: Product
+  items: BoughtItem[]
+  /** The shop's set discount, % (0 = none). */
+  percent?: number
+  /** This product's «Вистачає на». */
+  supply?: string | null
+  /** This product is «Без знижки за комплект». */
+  noDiscount?: boolean
+}) {
   const { addItem, isLoading } = useCart()
   // The plugin's addItem reads the cart id from its render: call the latest one after each re-render,
   // or the first add (which creates the cart) and the next ones would each make a new cart.
@@ -71,10 +98,16 @@ export function BoughtTogether({ product, items }: { product: Product; items: Bo
   const [chosen, setChosen] = useState<Record<number, number>>({})
   const [adding, setAdding] = useState(false)
 
-  const firstImage = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
+  const firstImage = product.gallery?.find(
+    (g) => typeof g.image === 'object' && g.image?.url,
+  )?.image
   // The chosen variant's own photo (the blue shaker for «Синій»), else the product's first photo
-  const chosenIDs = (sel.selectedVariant?.options ?? []).map((o) => String(typeof o === 'object' ? o.id : o))
-  const variantPhoto = optionPhotos(product.gallery).find((p) => chosenIDs.includes(String(p.optionId)))
+  const chosenIDs = (sel.selectedVariant?.options ?? []).map((o) =>
+    String(typeof o === 'object' ? o.id : o),
+  )
+  const variantPhoto = optionPhotos(product.gallery).find((p) =>
+    chosenIDs.includes(String(p.optionId)),
+  )
 
   const rows: Row[] = [
     {
@@ -89,6 +122,8 @@ export function BoughtTogether({ product, items }: { product: Product; items: Bo
       available: sel.inventory > 0,
       current: true,
       variantLabel: sel.optionsLabel || undefined,
+      supply,
+      noDiscount,
     },
     ...items.map((item): Row => {
       const v = item.variants.find((x) => x.id === chosen[item.id]) ?? item.variants[0]
@@ -103,6 +138,8 @@ export function BoughtTogether({ product, items }: { product: Product; items: Bo
         compareAt: v ? v.compareAt : item.compareAt,
         available: v ? v.inventory > 0 : item.inventory > 0,
         variants: item.variants.length > 1 ? item.variants : undefined,
+        supply: item.supply,
+        noDiscount: item.noDiscount,
       }
     }),
   ]
@@ -111,6 +148,16 @@ export function BoughtTogether({ product, items }: { product: Product; items: Bo
   const isOn = (r: Row) => r.available && (checked[r.key] ?? r.available)
   const picked = rows.filter(isOn)
   const total = picked.reduce((sum, r) => sum + (r.price ?? 0), 0)
+  // The set discount: from 2 discountable products (the server counts the same way, lib/together.server)
+  const setRows = picked.filter((r) => !r.noDiscount)
+  const saving =
+    percent > 0 && setRows.length >= 2
+      ? bundleDiscount(
+          setRows.reduce((sum, r) => sum + (r.price ?? 0), 0),
+          percent,
+        )
+      : 0
+  const discountable = percent > 0 && rows.filter((r) => r.available && !r.noDiscount).length >= 2
 
   async function addAll() {
     setAdding(true)
@@ -118,6 +165,18 @@ export function BoughtTogether({ product, items }: { product: Product; items: Bo
       for (const r of picked) {
         await addRef.current({ product: r.product, variant: r.variant })
         await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+      }
+      if (saving) {
+        // One claim per main product: a new press replaces the old set
+        const slug = `together-${product.id}`
+        writeClaims([
+          ...readClaims().filter((c) => c.slug !== slug),
+          {
+            slug,
+            products: picked.map((r) => r.product),
+            variants: picked.map((r) => r.variant ?? null),
+          },
+        ])
       }
       openCartDrawer()
     } catch {
@@ -130,89 +189,141 @@ export function BoughtTogether({ product, items }: { product: Product; items: Bo
   if (!items.length) return null
 
   return (
-    <section aria-labelledby="bought-together-title">
+    <section aria-labelledby="bought-together-title" className="scroll-mt-28" id="together">
       <h2
         className="mb-3 font-sans text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase"
         id="bought-together-title"
       >
-        Часто купують разом
+        {discountable ? 'Разом вигідніше' : 'Часто купують разом'}
       </h2>
-      <div className="rounded-[var(--radius)] border border-border bg-card px-4 sm:px-5">
-        <ul className="flex flex-col gap-4 py-4">
-          {rows.map((r) => (
-            <li className="flex items-center gap-3" key={r.key}>
-              <label className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center">
-                <input
-                  checked={isOn(r)}
-                  className="peer size-5 cursor-pointer appearance-none rounded-[6px] border border-input bg-card outline-none transition-colors checked:border-primary checked:bg-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={!r.available}
-                  onChange={(e) => setChecked((c) => ({ ...c, [r.key]: e.target.checked }))}
-                  type="checkbox"
-                />
-                <Check
-                  aria-hidden
-                  className="pointer-events-none absolute size-3.5 text-primary-foreground opacity-0 peer-checked:opacity-100"
-                  strokeWidth={3}
-                />
-                <span className="sr-only">Додати «{r.title}»</span>
-              </label>
+      <div className="rounded-[var(--radius)] border border-border bg-card p-4 sm:p-5">
+        {/* The set at a glance: photos joined by «+», an unchecked one faded */}
+        <div aria-hidden className="mb-4 flex items-center justify-center gap-1.5 sm:gap-2">
+          {rows.map((r, i) => (
+            <React.Fragment key={r.key}>
+              {i > 0 && <Plus className="size-4 shrink-0 text-muted-foreground" strokeWidth={2} />}
               <Link
-                aria-hidden
-                className="relative size-14 shrink-0 overflow-hidden rounded-[10px] bg-secondary"
+                className={cn(
+                  'relative aspect-square w-full max-w-[112px] min-w-0 overflow-hidden rounded-[10px] bg-secondary transition-opacity',
+                  !isOn(r) && 'opacity-35',
+                )}
                 href={r.href}
                 tabIndex={-1}
               >
-                {r.image && <Image alt="" className="object-cover" fill sizes="56px" src={r.image} />}
+                {r.image && (
+                  <Image alt="" className="object-cover" fill sizes="112px" src={r.image} />
+                )}
               </Link>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <Link
-                  className="line-clamp-2 text-[13px] leading-snug text-heading hover:text-primary"
-                  href={r.href}
-                >
-                  {r.current && <b className="font-semibold">Цей товар: </b>}
-                  {r.title}
-                  {r.current && r.variantLabel && (
-                    <span className="text-muted-foreground"> · {r.variantLabel}</span>
+            </React.Fragment>
+          ))}
+        </div>
+        <ul className="flex flex-col gap-3">
+          {rows.map((r) => (
+            <li className="flex flex-col gap-0.5" key={r.key}>
+              {/* The product of this page, named above its row so the checkbox and price stay level with the title */}
+              {r.current && (
+                <span className="pl-9 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                  Цей товар
+                </span>
+              )}
+              <div className="flex items-start gap-3">
+                <label className="relative mt-px flex size-6 shrink-0 cursor-pointer items-center justify-center">
+                  <input
+                    checked={isOn(r)}
+                    className="peer size-5 cursor-pointer appearance-none rounded-[6px] border border-input bg-card outline-none transition-colors checked:border-primary checked:bg-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={!r.available}
+                    onChange={(e) => setChecked((c) => ({ ...c, [r.key]: e.target.checked }))}
+                    type="checkbox"
+                  />
+                  <Check
+                    aria-hidden
+                    className="pointer-events-none absolute size-3.5 text-primary-foreground opacity-0 peer-checked:opacity-100"
+                    strokeWidth={3}
+                  />
+                  <span className="sr-only">Додати «{r.title}»</span>
+                </label>
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <Link
+                    className="line-clamp-2 text-[14px] leading-snug text-balance text-heading hover:text-primary"
+                    href={r.href}
+                  >
+                    {r.title}
+                    {r.current && r.variantLabel && (
+                      <span className="text-muted-foreground"> · {r.variantLabel}</span>
+                    )}
+                  </Link>
+                  {(r.variants || r.supply || !r.available) && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      {r.variants && (
+                        <select
+                          aria-label={`Варіант: ${r.title}`}
+                          className="h-8 w-auto max-w-full rounded-[8px] border border-input bg-card px-2 text-base text-heading outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:h-8 sm:text-xs"
+                          onChange={(e) =>
+                            setChosen((c) => ({ ...c, [r.product]: Number(e.target.value) }))
+                          }
+                          value={r.variant}
+                        >
+                          {r.variants.map((v) => (
+                            <option key={v.id} value={v.id}>
+                              {v.label}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      {r.supply && (
+                        <span className="text-xs text-muted-foreground">
+                          Вистачає на {r.supply}
+                        </span>
+                      )}
+                      {!r.available && (
+                        <span className="text-xs text-muted-foreground">Немає в наявності</span>
+                      )}
+                    </div>
                   )}
-                </Link>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {r.variants && (
-                    <select
-                      aria-label={`Варіант: ${r.title}`}
-                      className="h-9 max-w-full rounded-[8px] border border-input bg-card px-2 text-base sm:h-8 sm:text-xs text-heading outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                      onChange={(e) =>
-                        setChosen((c) => ({ ...c, [r.product]: Number(e.target.value) }))
-                      }
-                      value={r.variant}
-                    >
-                      {r.variants.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.label}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  <PriceTag compareAt={r.compareAt} price={r.price} size="sm" />
                 </div>
+                <PriceTag
+                  className="shrink-0 justify-end"
+                  compareAt={r.compareAt}
+                  price={r.price}
+                  size="sm"
+                />
               </div>
             </li>
           ))}
         </ul>
-        <div className="flex items-center justify-between gap-3 border-t border-border py-4">
-          <p aria-live="polite" className="text-sm text-foreground">
-            Разом:{' '}
-            <strong className="text-base font-semibold text-heading tabular-nums">{formatUAH(total)}</strong>
-          </p>
-          <button
-            className={cn(
-              'h-11 shrink-0 rounded-[var(--btn-radius)] border border-border bg-card px-5 text-sm font-medium text-heading outline-none transition-colors hover:border-heading focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50',
+        <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
+          <div aria-live="polite" className="flex min-h-7 items-baseline gap-x-2 whitespace-nowrap">
+            <span className="text-sm text-foreground">Разом:</span>
+            <strong className="text-xl font-semibold text-heading tabular-nums">
+              {formatUAH(total - saving)}
+            </strong>
+            {saving > 0 && (
+              <>
+                <s className="text-sm text-muted-foreground tabular-nums">{formatUAH(total)}</s>
+                <span className="rounded-full bg-sale px-2 py-0.5 text-xs font-semibold text-white">
+                  −{percent}%
+                </span>
+              </>
             )}
+          </div>
+          <button
+            className="h-12 w-full rounded-[var(--btn-radius)] bg-primary px-4 text-sm font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
             disabled={!picked.length || adding || isLoading}
             onClick={addAll}
             type="button"
           >
-            {picked.length === 1 ? 'У кошик' : `Додати ${picked.length} у кошик`}
+            {picked.length === 1
+              ? 'У кошик'
+              : `Додати ${picked.length} ${goods(picked.length)}${saving ? ` · економія ${formatUAH(saving)}` : ''}`}
           </button>
+          {/* Reserved line: what the discount needs (no jump when it appears) */}
+          {discountable && (
+            <p className="min-h-8 text-xs text-balance text-muted-foreground sm:min-h-4">
+              {saving
+                ? 'Знижка за комплект діє й у кошику.'
+                : `Від 2 товарів разом — −${percent}% за комплект.`}
+            </p>
+          )}
         </div>
       </div>
     </section>

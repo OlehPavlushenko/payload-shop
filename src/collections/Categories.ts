@@ -174,6 +174,18 @@ export const Categories: CollectionConfig = {
       },
     },
     {
+      name: 'complements',
+      type: 'relationship',
+      label: 'Доповнюють',
+      relationTo: 'categories',
+      hasMany: true,
+      filterOptions: ({ id }): Where => (id ? { and: [{ kind: { equals: 'category' } }, { id: { not_equals: id } }] } : { kind: { equals: 'category' } }),
+      admin: {
+        position: 'sidebar',
+        description: 'Категорії, з яких підбирати «Часто купують разом» до товарів цієї (напр. протеїни → колаген, шейкери).',
+      },
+    },
+    {
       name: 'sortOrder',
       type: 'number',
       label: 'Порядок',

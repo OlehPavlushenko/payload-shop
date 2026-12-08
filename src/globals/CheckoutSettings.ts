@@ -169,6 +169,24 @@ export const CheckoutSettings: GlobalConfig = {
             fields: [{ name: 'enabled', type: 'checkbox', label: 'Увімкнути для всіх товарів', defaultValue: false }, ...volumeTiers('Напр. від 2 шт. −5%, від 3 шт. −10%.')],
           },
           {
+            name: 'together',
+            type: 'group',
+            label: 'Комплект «Часто купують разом»',
+            fields: [
+              {
+                name: 'percent',
+                type: 'number',
+                label: 'Знижка за комплект, %',
+                min: 0,
+                max: 50,
+                admin: {
+                  description:
+                    'Коли покупець додає товар разом із запропонованими (від 2 товарів). Порожньо або 0 — без знижки, блок лише підбирає комплект. Товари з «Без знижки за комплект» не знижуються.',
+                },
+              },
+            ],
+          },
+          {
             name: 'bonuses',
             type: 'group',
             label: 'Бонуси (кешбек)',

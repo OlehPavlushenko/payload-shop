@@ -437,6 +437,15 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               relationTo: 'products',
             },
             {
+              name: 'noSetDiscount',
+              type: 'checkbox',
+              label: 'Без знижки за комплект',
+              admin: {
+                description:
+                  'Товар показується в «Купують разом», але знижка за комплект на нього не діє (напр. мала націнка або товар постачальника).',
+              },
+            },
+            {
               name: 'layout',
               type: 'blocks',
               label: 'Додаткові блоки на сторінці товару',

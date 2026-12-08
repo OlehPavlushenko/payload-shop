@@ -1,5 +1,5 @@
 // Product page: on desktop the gallery on the left (sticky under the header, --sticky-top; sale badge, zoom
-// lightbox, video) and the buy column on the right — breadcrumbs, brand, title, rating, the subtitle and volume chip,
+// lightbox, video) and the buy column on the right — breadcrumbs, brand, title, rating, the subtitle, volume and «Вистачає на» chips,
 // the buy box (price, a quiet installments · bonuses line, option pills, stock, quantity, «У кошик», compare and price
 // watch as quiet links, delivery info, floating pill bar) and «Часто купують разом» under it, out of the first
 // screen. On phones the gallery comes first, right under the header, then brand, title, rating and price;
@@ -14,6 +14,7 @@ import type { Category, Media, Product, Variant } from '@/payload-types'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import type { ProductCardData } from '@/components/ProductCard'
 import { boughtTogetherIDs } from '@/lib/recommendations.server'
+import { togetherPercent } from '@/lib/together.server'
 import { BoughtTogether, type BoughtItem } from '@/components/product/BoughtTogether'
 import { Gallery } from '@/components/product/Gallery'
 import { ProductBuyBox } from '@/themes/active/ProductBuyBox'
@@ -174,7 +175,8 @@ export default async function ProductPage({ params }: Args) {
 
   const category = product.categories?.find((c): c is Category => typeof c === 'object')
   const related = await queryRelatedProducts(product)
-  const boughtTogether = await queryBoughtTogether(product)
+  const [boughtTogether, setPercent] = await Promise.all([queryBoughtTogether(product), getPayload({ config: configPromise }).then(togetherPercent)])
+  const supply = product.landing?.supply
   const subtitle = product.landing?.subtitle
   const shared = await sharedForProduct(product)
   const volume = product.landing?.volume
@@ -248,18 +250,27 @@ export default async function ProductPage({ params }: Args) {
             {/* «Купили N разів за тиждень» from real orders (nothing below the admin's thresholds) */}
             <SocialProofLine className="mb-3" id={product.id} variant="page" />
             {/* The theme's bh_sub block: the subtitle and the volume chip */}
-            {(subtitle || volume) && (
+            {(subtitle || volume || supply) && (
               <p className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] leading-snug text-muted-foreground md:text-base">
                 {subtitle && <span>{subtitle}</span>}
                 {volume && (
                   <span className="rounded-full bg-muted px-3 py-0.5 text-sm text-heading">{volume}</span>
+                )}
+                {supply && (
+                  <span className="rounded-full bg-muted px-3 py-0.5 text-sm text-heading">Вистачає на {supply}</span>
                 )}
               </p>
             )}
             <ProductBuyBox product={product} />
             {boughtTogether.length > 0 && (
               <div className="mt-10">
-                <BoughtTogether items={boughtTogether} product={product} />
+                <BoughtTogether
+                  items={boughtTogether}
+                  noDiscount={product.noSetDiscount === true}
+                  percent={setPercent}
+                  product={product}
+                  supply={product.landing?.supply}
+                />
               </div>
             )}
           </div>
@@ -354,6 +365,8 @@ async function queryBoughtTogether(product: Product): Promise<BoughtItem[]> {
       enableVariants: true,
       inventory: true,
       variants: true,
+      landing: { supply: true },
+      noSetDiscount: true,
     },
     populate: {
       variants: { title: true, priceInUAH: true, compareAtPriceInUAH: true, inventory: true },
@@ -391,6 +404,8 @@ async function queryBoughtTogether(product: Product): Promise<BoughtItem[]> {
       compareAt: p.compareAtPriceInUAH,
       inventory: p.inventory ?? 0,
       variants,
+      supply: p.landing?.supply,
+      noDiscount: p.noSetDiscount === true,
     })
     if (items.length === 2) break
   }

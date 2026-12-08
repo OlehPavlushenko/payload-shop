@@ -52,8 +52,14 @@ export const landingField: GroupField = {
     {
       type: 'row',
       fields: [
-        { name: 'subtitle', type: 'text', label: 'Підзаголовок', admin: { width: '70%' } },
-        { name: 'volume', type: 'text', label: 'Обʼєм / фасування', admin: { width: '30%' } },
+        { name: 'subtitle', type: 'text', label: 'Підзаголовок', admin: { width: '50%' } },
+        { name: 'volume', type: 'text', label: 'Обʼєм / фасування', admin: { width: '25%' } },
+        {
+          name: 'supply',
+          type: 'text',
+          label: 'Вистачає на',
+          admin: { width: '25%', description: 'Напр. «15 днів», «25 прань». Видно під назвою й у «Купують разом».' },
+        },
       ],
     },
     { name: 'purpose', type: 'textarea', label: 'Для чого (вступ)' },

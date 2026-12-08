@@ -171,6 +171,12 @@ Read this first; it is the hand-off.
 - Recommendations (lib/recommendations.server; «Для вас» block = blocks/ForYou + /next/for-you forYouIDs, browser history only): cart carousel = CheckoutSettings «Рекомендації → Кошик» (else hits; GET
   /next/cart/recommend); «Часто купують разом» = product «Купують разом» → co-purchases from orders (cached, tag
   `recommendations`) → «Схожі товари» → same category; checkout «Додати до замовлення» (components/checkout/CheckoutAddons).
+- «Купують разом» (2026-12-08, variant A): components/product/BoughtTogether (photos + «+», checklist, «Вистачає на»
+  = products.landing.supply, one button «Додати N товари · економія»). Picks: lib/recommendations boughtTogetherIDs (own
+  list → Categories.complements → co-purchases sharing a category → related → same leaf). Set discount
+  CheckoutSettings.together.percent (empty = none), products.noSetDiscount excluded; the claim together-<product id>
+  is priced by lib/together.server togetherDefs beside bundleDefs (not gated by the bundles app); /bundle/together-<id>
+  → the product's #together. Demo data: `pnpm demo:together`.
 - Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
   the group looks; PriceRange = slider + histogram + ranges). Big catalogues (≥ SERVER_FACETS_FROM = 600, lib/catalog/scope.server):
   the page sends counts (lib/filters toFacetCounts), others come from GET /next/catalog/facets; test the path with

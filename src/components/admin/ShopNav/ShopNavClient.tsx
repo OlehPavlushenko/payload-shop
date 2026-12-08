@@ -77,6 +77,9 @@ const OWN_CRUMBS: Record<string, { label: string; url?: string }[]> = {
   '/admin/customers': [{ label: 'Клієнти' }, { label: 'Покупці' }],
   '/admin/analytics': [{ label: 'Аналітика' }],
   '/admin/settings': [{ label: 'Налаштування' }],
+  '/admin/theme': [{ label: 'Налаштування', url: '/admin/settings' }, { label: 'Тема сайту' }],
+  '/admin/apps': [{ label: 'Налаштування', url: '/admin/settings' }, { label: 'Додатки' }],
+  '/admin/orders/new': [{ label: 'Замовлення', url: `${C}/orders` }, { label: 'Нове замовлення' }],
   '/admin/help': [{ label: 'Довідка' }],
   '/admin/catalog': [{ label: 'Товари', url: `${C}/products` }, { label: 'Категорії й бренди' }],
   // The plain table of the same page (Payload's list sets no crumbs)
