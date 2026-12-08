@@ -70,7 +70,7 @@ export async function Footer() {
   const copyright = `© ${new Date().getFullYear()} ${COMPANY_NAME || siteName}`
 
   return (
-    <footer className="mt-auto">
+    <footer className="site-footer mt-auto">
       {/* White, with a line on top: the footer reads as its own part after the page's last section */}
       <div className="border-t bg-card" data-section="footer">
         <HideOnCheckout>
@@ -81,7 +81,7 @@ export async function Footer() {
               {/* Tablets and small desktops: the logo with the text on the left, the newsletter and socials on the
                   right (stacked, the right half of the row was empty); wide desktops and phones: one column */}
               <div>
-                <Link aria-label={`${siteName} — на головну`} className="inline-block" href="/">
+                <Link aria-label={`${siteName} — на головну`} className="footer-logo inline-block" href="/">
                   {logo?.url && logo.width && logo.height ? (
                     <Image
                       alt={logo.alt || siteName}

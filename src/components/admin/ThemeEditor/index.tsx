@@ -39,6 +39,8 @@ export async function ThemeEditor(props: AdminViewServerProps) {
           buttons: theme.buttons ?? null,
           headerLayout: theme.headerLayout ?? null,
           cardStyle: theme.cardStyle ?? null,
+          productLayout: theme.productLayout ?? null,
+          footerStyle: theme.footerStyle ?? null,
           colors: Object.fromEntries(Object.entries(theme.colors ?? {}).filter(([k]) => k !== 'id')) as Record<string, string | null>,
           fonts: { heading: theme.fonts?.heading ?? null, body: theme.fonts?.body ?? null, accent: theme.fonts?.accent ?? null },
           grain: theme.grain ?? null,

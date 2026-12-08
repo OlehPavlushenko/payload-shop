@@ -1,11 +1,13 @@
 'use client'
 // Live preview of the theme editor (components/admin/ThemeEditor): when the storefront runs inside the editor's frame
 // (same origin, opened with ?theme-preview=1 — remembered for the tab, so links inside the frame keep it), it takes the
-// unsaved theme's CSS and layout attributes (data-header / data-card on html) from the editor by postMessage and puts it in <style id="site-theme-preview">, switching the
+// unsaved theme's CSS and layout attributes (lib/theme THEME_ATTRS on html) from the editor by postMessage and puts it in <style id="site-theme-preview">, switching the
 // saved <style id="site-theme"> off meanwhile. Tells the editor «ready» after every page load, so the CSS follows
 // navigation; hides the admin bar there (the owner looks at the shop as a buyer). Elsewhere it does nothing. Renders nothing.
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
+
+import { THEME_ATTRS } from '@/lib/theme'
 
 const KEY = 'bh-theme-preview'
 
@@ -38,7 +40,7 @@ export function ThemePreview() {
 [data-admin-bar]{display:none!important}`
       document.getElementById('site-theme')?.setAttribute('media', 'not all')
       // Layout variants (lib/theme themeAttrs): set the chosen ones, drop the others
-      for (const name of ['data-header', 'data-card']) {
+      for (const name of THEME_ATTRS) {
         const v = data.attrs?.[name]
         if (v) document.documentElement.setAttribute(name, v)
         else document.documentElement.removeAttribute(name)

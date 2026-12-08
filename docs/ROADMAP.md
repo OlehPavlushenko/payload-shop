@@ -247,8 +247,29 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      live in a frame (components/ThemePreview gets the unsaved CSS by postMessage; desktop / phone, 4 pages).
      Then (2026-12-08): button shape (--btn-radius on the 37 storefront buttons + ui/button; chips and inputs keep
      their own), header «логотип по центру» and product cards «у рамці» / «текст по центру» — html data-header /
-     data-card (lib/theme themeAttrs), CSS at the end of globals.css, previewed live. Still open: footer variants,
-     product page layouts (see «Layout variants»).
+     data-card (lib/theme themeAttrs), CSS at the end of globals.css, previewed live. Then the product page (photos
+     right / two even columns: data-product) and a dark footer (data-footer: local colour variables on .site-footer).
+
+## What sells (research 2026-12-08, the user: «иногда кажется реклама только важна, а не сайт»)
+
+Leading DTC beauty / supplement shops (Huel, Grüns, Seed, AG1, The Ordinary, Makeup.com.ua) + Baymard / Spiegel /
+Klaviyo / Deloitte UA data. Ads decide how many come; the page, checkout and repeat orders decide what one buyer costs
+(CAC = CPC ÷ conversion: 1.5% → 2.5% = −40% per sale; Google prices clicks by landing page quality, Meta by predicted
+conversion). For consumables the profit is the 2nd–5th order. To do, by value:
+- [ ] «Купують разом» redesign — 4 variants shown to the user (canvas «Часто купують разом — варіанти блоку»): A bundle
+  with «+» photos and −X% total, B routine steps, C compact «+» tiles, D preset set in the buy box. Picks must be
+  logical (a kids toothpaste beside a protein kills trust — Baymard): the product's own «Купують разом» first, then
+  category logic, co-purchases last. A bundle price needs the discount engine (placeOrder).
+- [ ] Reviews with photos asked 10–14 days after delivery (Telegram / SMS), a bonus for a photo; 5–10 reviews per product
+  first (Spiegel: +270% purchase likelihood at 5 reviews).
+- [ ] Reorder reminders for consumables: «закінчується курс» in Telegram / Viber / SMS on day ~25 of a 30-day pack,
+  one-click repeat, a bonus on the 2nd order (better than subscriptions: ~26% churn at the first renewal in wellness).
+- [ ] Buy box like the leaders: a «Курс на 30/60/90 днів» option marked «Найвигідніше», price per day, a gift on the
+  first order instead of a deep discount; a guarantee line next to the button; «що очікувати: 7 / 14 / 30 день».
+- [ ] Cash on delivery guardrails (refusals 30–44% in UA; each 150–300 ₴): optional prepayment, a limit, a confirm
+  message for risky orders; track the refusal rate.
+- [x] Already there: free-delivery line, NP branches / postomats, server ad events, Telegram order updates, quantity
+  tiers, bundles, quiz, installments info.
 
 ## Big product decisions (backlog) — the user: «пока держим», decide later
 
@@ -501,7 +522,8 @@ design and blocks instead), payment history and payouts, gift cards' balances un
 - [ ] **Theme layer**: the storefront reads design tokens (colours, fonts, radius, shadows, spacing) from a
   «Тема» global instead of fixed values in globals.css; **presets** to start from — BioHarmony (paper + green),
   Мінімал (white + black), Бʼюті (nude + rose), Техніка (dark + blue) — each still editable.
-- [ ] **Layout variants** per section, chosen in the admin: header (logo left / centred / with search), product
+- [x] **Layout variants** (2026-12-08, the theme editor «Макет»: header, product card, product page, footer — see the
+  theme editor item above; more variants = one attribute value + CSS) per section, chosen in the admin: header (logo left / centred / with search), product
   card (classic / overlay / compact), product page (gallery left / sticky / full-width), filters (column / row
   on top), footer. Blocks of the home page already are this kind of building set.
 - [x] One «core» repository (2026-12-08): clients are folders (clients/<client>/, config + own theme components), not

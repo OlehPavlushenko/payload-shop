@@ -1,5 +1,5 @@
 // Smoke 9 — the theme editor (/admin/theme, components/admin/ThemeEditor): the storefront loads in the preview frame,
-// a typed accent colour and the layout variants (header, card, button shape) reach the frame before saving (components/ThemePreview), a bad contrast is warned about,
+// a typed accent colour and the layout variants (header, card, product page, footer, button shape) reach the frame before saving (components/ThemePreview), a bad contrast is warned about,
 // and «Зберегти» puts the colour into the storefront's own theme CSS. Runs on the smoke DB copy (admin project).
 // Screenshots: data/smoke/shots/admin-theme*.png.
 import { SMOKE_ADMIN } from './env'
@@ -37,8 +37,12 @@ test('admin theme editor: live preview, contrast warning, save', async ({ page }
   await page.getByRole('radio', { name: 'Логотип по центру' }).click()
   await page.getByRole('radio', { name: 'У рамці' }).click()
   await page.getByRole('radio', { name: 'Округлі' }).click()
+  await page.getByRole('radio', { name: 'Фото праворуч' }).click()
+  await page.getByRole('radio', { name: 'Темний підвал' }).click()
   await expect(frame.locator('html')).toHaveAttribute('data-header', 'centered')
   await expect(frame.locator('html')).toHaveAttribute('data-card', 'framed')
+  await expect(frame.locator('html')).toHaveAttribute('data-product', 'reverse')
+  await expect(frame.locator('html')).toHaveAttribute('data-footer', 'dark')
   await expect
     .poll(() => frame.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--btn-radius').trim()))
     .toBe('999px')

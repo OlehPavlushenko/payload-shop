@@ -6684,6 +6684,14 @@ export interface SiteTheme {
    */
   cardStyle?: ('framed' | 'centered') | null;
   /**
+   * Порожньо — фото ліворуч, широкі.
+   */
+  productLayout?: ('reverse' | 'even') | null;
+  /**
+   * Порожньо — світлий.
+   */
+  footerStyle?: 'dark' | null;
+  /**
    * Порожньо — як заокруглення кутів.
    */
   buttons?: ('pill' | 'square') | null;
@@ -7425,6 +7433,8 @@ export interface SiteThemeSelect<T extends boolean = true> {
       };
   headerLayout?: T;
   cardStyle?: T;
+  productLayout?: T;
+  footerStyle?: T;
   buttons?: T;
   grain?: T;
   updatedAt?: T;

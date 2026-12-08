@@ -15,6 +15,8 @@ export type ThemeChoice = {
   buttons?: string | null
   headerLayout?: string | null
   cardStyle?: string | null
+  productLayout?: string | null
+  footerStyle?: string | null
   grain?: string | null
 }
 
@@ -89,11 +91,16 @@ const accentTokens = (c: string, dark: boolean): Tokens =>
         'primary-foreground': inkOn(c),
       }
 
-/** Layout variants as attributes of <html> (globals.css styles html[data-header] / html[data-card]). */
-export function themeAttrs(choice: ThemeChoice | null | undefined): { 'data-header'?: string; 'data-card'?: string } {
+/** The <html> attributes the layout variants use (the preview resets all of them). */
+export const THEME_ATTRS = ['data-header', 'data-card', 'data-product', 'data-footer'] as const
+
+/** Layout variants as attributes of <html> (styled at the end of globals.css). */
+export function themeAttrs(choice: ThemeChoice | null | undefined): Partial<Record<(typeof THEME_ATTRS)[number], string>> {
   return {
     ...(choice?.headerLayout === 'centered' ? { 'data-header': 'centered' } : {}),
     ...(choice?.cardStyle === 'framed' || choice?.cardStyle === 'centered' ? { 'data-card': choice.cardStyle } : {}),
+    ...(choice?.productLayout === 'reverse' || choice?.productLayout === 'even' ? { 'data-product': choice.productLayout } : {}),
+    ...(choice?.footerStyle === 'dark' ? { 'data-footer': 'dark' } : {}),
   }
 }
 

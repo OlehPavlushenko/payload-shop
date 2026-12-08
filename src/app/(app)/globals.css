@@ -443,3 +443,36 @@ html[data-card='framed'] .product-card__info { flex: 1; padding: 10px 6px 6px; }
 /* Product card with centred text */
 html[data-card='centered'] .product-card__info { align-items: center; text-align: center; }
 html[data-card='centered'] .product-card__info > * { justify-content: center; }
+/* Product page: the photos on the right, or two even columns (desktop; phones stay one column) */
+@media (min-width: 768px) {
+  html[data-product='reverse'] .product-gallery { order: 2; }
+}
+@media (min-width: 1024px) {
+  html[data-product='reverse'] .product-main { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  html[data-product='even'] .product-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+/* Photos on the right: the thumbnails on the outer edge; narrower photo columns get smaller thumbnails */
+html[data-product='reverse'] .gallery-row { flex-direction: row-reverse; }
+@media (max-width: 1279px) {
+  html[data-product='reverse'] .gallery-thumbs,
+  html[data-product='even'] .gallery-thumbs { width: 3.5rem; }
+}
+/* Dark footer: the colours of the dark panels; the footer parts keep their own classes and read these variables */
+html[data-footer='dark'] .site-footer {
+  --card: var(--ink);
+  --background: var(--ink);
+  --popover: var(--ink);
+  --foreground: rgb(255 255 255 / 0.86);
+  --heading: #ffffff;
+  --muted-foreground: rgb(255 255 255 / 0.62);
+  --border: rgb(255 255 255 / 0.14);
+  --input: rgb(255 255 255 / 0.24);
+  --muted: rgb(255 255 255 / 0.08);
+  --primary: color-mix(in oklab, var(--brand) 55%, white);
+  /* Text on the light green (the subscribe button) is dark */
+  --primary-foreground: var(--ink);
+  background: var(--ink);
+  color: var(--foreground);
+}
+html[data-footer='dark'] .footer-logo img { filter: brightness(0) invert(1); }
+html[data-footer='dark'] .site-footer .pay-dark { outline: 1px solid var(--border); }

@@ -193,8 +193,8 @@ export default async function ProductPage({ params }: Args) {
       <div className="container pt-3 pb-4 md:pt-6 lg:pt-8">
         {/* Phone: photos, then the buy column. Tablet (md): two equal columns, so the price and «У кошик» are on the
             first screen. Desktop: photos left (sticky, with thumbnails), the buy column right. */}
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-10 xl:gap-x-14">
-          <div className="mb-5 md:mb-0">
+        <div className="product-main grid grid-cols-[minmax(0,1fr)] gap-x-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-10 xl:gap-x-14">
+          <div className="product-gallery mb-5 md:mb-0">
             <div className="md:sticky md:top-[var(--sticky-top,24px)] md:transition-[top] md:duration-300">
               <Gallery
                 badge={<SaleBadge product={product} />}

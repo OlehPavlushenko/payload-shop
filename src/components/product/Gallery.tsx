@@ -121,9 +121,9 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
   }
 
   return (
-    <div className="flex gap-4">
+    <div className="gallery-row flex gap-4">
       {items.length > 1 && (
-        <div className="relative hidden w-20 shrink-0 lg:block">
+        <div className="gallery-thumbs relative hidden w-20 shrink-0 lg:block">
         <ul
           aria-label="Фото товару"
           className="absolute inset-0 flex flex-col gap-3 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

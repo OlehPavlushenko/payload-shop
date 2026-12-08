@@ -1,7 +1,7 @@
 // «Тема сайту» global (Налаштування): the storefront's look without code — a preset from src/themes/presets
 // (colours for light and dark mode, fonts, corner radius, paper grain), then the owner's own changes: the accent,
 // colours by role (themes/presets COLOR_ROLES), the heading / text / accent-word fonts, the radius, the button shape,
-// the header and product card variants (html data-header / data-card, styled in globals.css) and the grain.
+// the header, product card, product page and footer variants (html data-header / data-card / data-product / data-footer, styled in globals.css) and the grain.
 // Empty = the preset's value; no preset = the client's default (client.config `theme`). lib/theme turns it into CSS
 // variables in the root layouts; saving drops the cached copy (revalidateGlobal). Edited on the theme editor page
 // /admin/theme (components/admin/ThemeEditor, live preview); this form stays as the plain fallback.
@@ -93,6 +93,28 @@ export const SiteTheme: GlobalConfig = {
             { value: 'centered', label: 'Текст по центру' },
           ],
         },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'productLayout',
+          type: 'select',
+          label: 'Сторінка товару',
+          admin: { description: 'Порожньо — фото ліворуч, широкі.', width: '50%' },
+          options: [
+            { value: 'reverse', label: 'Фото праворуч' },
+            { value: 'even', label: 'Дві рівні колонки' },
+          ],
+        },
+        {
+          name: 'footerStyle',
+          type: 'select',
+          label: 'Підвал',
+          admin: { description: 'Порожньо — світлий.', width: '50%' },
+          options: [{ value: 'dark', label: 'Темний' }],
+        },
+      ],
+    },
       ],
     },
     {

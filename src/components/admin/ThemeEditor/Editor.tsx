@@ -32,10 +32,15 @@ type Draft = {
   buttons: string | null
   headerLayout: string | null
   cardStyle: string | null
+  productLayout: string | null
+  footerStyle: string | null
   colors: Record<string, string | null>
   fonts: { heading: string | null; body: string | null; accent: string | null }
   grain: string | null
 }
+
+/** The shape and layout choices («Лише набір» clears them with the colours). */
+const LOOK_KEYS = ['buttons', 'headerLayout', 'cardStyle', 'productLayout', 'footerStyle'] as const
 
 type Props = {
   initial: Draft
@@ -210,7 +215,10 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
   // The frame gets the CSS on every change and after every page load inside it («ready» from ThemePreview)
   const send = useCallback(
     () =>
-      frame.current?.contentWindow?.postMessage({ type: 'theme-preview', css, attrs }, location.origin),
+      frame.current?.contentWindow?.postMessage(
+        { type: 'theme-preview', css, attrs },
+        location.origin,
+      ),
     [css, attrs],
   )
   useEffect(() => {
@@ -341,6 +349,7 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
     draft.accent ||
     draft.radius ||
     draft.grain ||
+    LOOK_KEYS.some((k) => draft[k]) ||
     Object.values(draft.colors).some(Boolean) ||
     Object.values(draft.fonts).some(Boolean)
   )
@@ -473,8 +482,8 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
           <section className="theme-editor__section">
             <h2>Макет</h2>
             <p className="theme-editor__hint">
-              Шапка на компʼютері (на телефоні логотип і так по центру) і вигляд картки товару в
-              каталозі.
+              Шапка, картка товару в каталозі, сторінка товару (на телефоні — в одну колонку) і
+              підвал.
             </p>
             <div className="theme-editor__segment" role="radiogroup" aria-label="Шапка">
               {(
@@ -506,6 +515,43 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
                   aria-checked={draft.cardStyle === v}
                   key={l}
                   onClick={() => set({ cardStyle: v })}
+                  role="radio"
+                  type="button"
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+            <div className="theme-editor__segment" role="radiogroup" aria-label="Сторінка товару">
+              {(
+                [
+                  [null, 'Фото ліворуч'],
+                  ['reverse', 'Фото праворуч'],
+                  ['even', 'Рівні колонки'],
+                ] as const
+              ).map(([v, l]) => (
+                <button
+                  aria-checked={draft.productLayout === v}
+                  key={l}
+                  onClick={() => set({ productLayout: v })}
+                  role="radio"
+                  type="button"
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+            <div className="theme-editor__segment" role="radiogroup" aria-label="Підвал">
+              {(
+                [
+                  [null, 'Світлий підвал'],
+                  ['dark', 'Темний підвал'],
+                ] as const
+              ).map(([v, l]) => (
+                <button
+                  aria-checked={draft.footerStyle === v}
+                  key={l}
+                  onClick={() => set({ footerStyle: v })}
                   role="radio"
                   type="button"
                 >
@@ -550,6 +596,7 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
                     accent: null,
                     radius: null,
                     grain: null,
+                    ...Object.fromEntries(LOOK_KEYS.map((k) => [k, null])),
                     colors: {},
                     fonts: { heading: null, body: null, accent: null },
                   })
