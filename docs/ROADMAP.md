@@ -377,6 +377,11 @@ Do NOT start these before the user names a real client. Then go through them in 
 
 **Backlog (user 2026-12-07):** a real client's shop is needed to test it, so nothing is built before that. Later it
 can be an app in «Додатки» («Переїзд»: paste the old shop's address / keys → dry run → report → import).
+Draft (2026-12-08, parked on the local branch `wip/migration`, untested): lib/migration/read.server — Prom YML / XLSX,
+Horoshop, WooCommerce CSV and any table → one catalogue (variants from group ids / differing characteristics,
+categories, old URLs); proxy lets old «.html» / «.php» addresses be redirected. Next when a client moves: plan
+(dry-run report), apply (upsert by a kept import key, photos, variants via the variant-matrix logic, redirects),
+an admin page.
 
 **What to answer a client (estimate, development time, our side):**
 
