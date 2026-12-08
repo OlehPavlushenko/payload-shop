@@ -42,7 +42,7 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
                   </span>
                   <div className="sm:mt-4">
                     <h3 className="font-sans text-base font-semibold tracking-normal text-heading md:text-[17px]">
-                      {f.title}
+                      {nbsp(f.title)}
                     </h3>
                     {f.text && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{nbsp(f.text)}</p>}
                   </div>

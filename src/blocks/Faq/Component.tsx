@@ -2,8 +2,8 @@
 // on the right) or stacked (the intro centered above a narrow column of questions); one column on phones.
 // Questions are an accessible accordion (Radix via components/ui/accordion), one open at a time, the first
 // optionally open. In the split layout the left column ends with a «Консультант на зв'язку» card — the shop's
-// Telegram / Viber from the Footer global (socials, else Viber by the phone) and the block's button as «Усі
-// контакти» — so a buyer with a question that isn't listed has a next step right there. On a band (the block's
+// Telegram / Viber from the Footer global (socials, else Viber by the phone) and the block's button as an outlined «Усі
+// контакти» pill (lines up with the others when it wraps) — so a buyer with a question that isn't listed has a next step right there. On a band (the block's
 // «Фон секції») the card is white. On phones the card comes under the questions. Uses components/ui/button, the cached Footer global and lucide icons.
 import { ArrowRight, MessageCircle, Plus, Send } from 'lucide-react'
 import Link from 'next/link'
@@ -44,7 +44,7 @@ export const FaqBlock = async ({
   const helpCard = hasHelp ? (
     <div
       className={cn(
-        'mt-2 grid w-full max-w-md gap-4 rounded-[calc(var(--radius)*1.4)] p-5',
+        'mt-2 grid w-full gap-4 lg:max-w-md rounded-[calc(var(--radius)*1.4)] p-5',
         onBand ? 'bg-card shadow-[0_8px_30px_-20px_rgba(28,42,29,0.35)]' : 'border bg-card',
       )}
     >
@@ -54,7 +54,7 @@ export const FaqBlock = async ({
         </span>
         <div>
           <p className="font-semibold text-heading">Консультант на зв&apos;язку</p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-balance text-muted-foreground">
             Підберемо догляд чи програму під ваш запит
           </p>
         </div>
@@ -84,7 +84,7 @@ export const FaqBlock = async ({
         )}
         {buttonLabel && buttonUrl && (
           <Link
-            className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-heading transition-colors hover:text-primary"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-heading/25 px-4 text-sm font-semibold text-heading transition-colors hover:border-primary hover:text-primary"
             href={buttonUrl}
           >
             Усі контакти
@@ -112,8 +112,8 @@ export const FaqBlock = async ({
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
           {text && (
-            <p className={cn('text-muted-foreground', stacked ? 'max-w-[640px]' : 'max-w-md')}>
-              {text}
+            <p className={cn('text-pretty text-muted-foreground', stacked ? 'max-w-[640px]' : 'max-w-md')}>
+              <Accent text={text} />
             </p>
           )}
           {hasHelp ? (

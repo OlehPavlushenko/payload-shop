@@ -21,6 +21,7 @@ import {
 import { CookieSettingsLink } from '@/components/CookieBanner'
 import { CMSLink } from '@/components/Link'
 import { cn } from '@/utilities/cn'
+import { tieNumbers } from '@/utilities/tieNumbers'
 import type { Footer as FooterType, Header, Media } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
@@ -95,7 +96,7 @@ export async function Footer() {
                 </Link>
                 {footer.about && (
                   <p className="mt-4 max-w-sm text-sm leading-relaxed text-pretty">
-                    {footer.about}
+                    {tieNumbers(footer.about)}
                   </p>
                 )}
               </div>
