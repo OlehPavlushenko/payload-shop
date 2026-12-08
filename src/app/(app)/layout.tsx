@@ -26,7 +26,7 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import { defaultOgImage, ogBase, siteName, siteUrl } from '@/lib/seo'
 import { defaultTheme } from '@/providers/Theme/shared'
 import { fontClasses } from '@/themes/fonts'
-import { themeCss } from '@/lib/theme'
+import { themeAttrs, themeCss } from '@/lib/theme'
 import React from 'react'
 import './globals.css'
 import { bonusSettingsOf } from '@/lib/bonuses'
@@ -69,9 +69,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // «−10%», «2+1» on cards and «−10% на Biox до неділі» on product pages
   const promoBadges = await getPromoBadges()
   // «Тема сайту»: the preset's colours, fonts and radius as CSS variables (lib/theme)
-  const css = themeCss(await getCachedGlobal('site-theme', 0)())
+  const theme = await getCachedGlobal('site-theme', 0)()
+  const css = themeCss(theme)
   return (
     <html
+      {...themeAttrs(theme)}
       className={fontClasses}
       data-theme={defaultTheme}
       lang="uk"

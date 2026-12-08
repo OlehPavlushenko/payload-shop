@@ -75,8 +75,8 @@ export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Pro
 
       <StickyHeader>
         <div data-section="header">
-          <div className="container grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2.5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8 md:py-4">
-            <div className="flex items-center gap-2">
+          <div className="header-row container grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2.5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8 md:py-4">
+            <div className="header-start flex items-center gap-2">
               <div className="md:hidden">
                 <Suspense fallback={<div className="size-11" />}>
                   <MobileMenu help={help} logo={<Logo logo={header.logo} siteName={siteName} />} menu={menu} thumbs={thumbs} />
@@ -104,11 +104,11 @@ export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Pro
               <Logo logo={header.logo} siteName={siteName} />
             </Link>
 
-            <Suspense fallback={<div className="hidden h-11 md:block" />}>
-              <Search className="mx-auto hidden max-w-2xl md:block" mode="dropdown" terms={terms} />
+            <Suspense fallback={<div className="header-search hidden h-11 md:block" />}>
+              <Search className="header-search mx-auto hidden max-w-2xl md:block" mode="dropdown" terms={terms} />
             </Suspense>
 
-            <div className="flex items-center justify-end gap-1 md:gap-1.5">
+            <div className="header-end flex items-center justify-end gap-1 md:gap-1.5">
               <HeaderAccount />
               <Suspense fallback={<OpenCartButton />}>
                 <Cart />

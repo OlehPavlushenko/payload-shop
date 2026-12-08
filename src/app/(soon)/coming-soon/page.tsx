@@ -45,7 +45,7 @@ export default async function ComingSoonPage() {
           // A full page load: the shop has its own root layout
           // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a
-            className="mt-8 inline-flex h-12 items-center rounded-[var(--radius)] bg-primary px-7 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+            className="mt-8 inline-flex h-12 items-center rounded-[var(--btn-radius)] bg-primary px-7 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
             href="/"
           >
             Перейти до магазину

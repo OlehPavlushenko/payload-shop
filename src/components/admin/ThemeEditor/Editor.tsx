@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { PresetCards } from '@/components/admin/ThemePresets'
-import { contrast, isHex, presetOf, themeCss, type ThemeChoice } from '@/lib/theme'
+import { contrast, isHex, presetOf, themeAttrs, themeCss, type ThemeChoice } from '@/lib/theme'
 import {
   BASE_FONTS,
   COLOR_ROLES,
@@ -29,6 +29,9 @@ type Draft = {
   preset: string | null
   accent: string | null
   radius: string | null
+  buttons: string | null
+  headerLayout: string | null
+  cardStyle: string | null
   colors: Record<string, string | null>
   fonts: { heading: string | null; body: string | null; accent: string | null }
   grain: string | null
@@ -198,6 +201,7 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
 
   const { preset } = presetOf(draft as ThemeChoice)
   const css = useMemo(() => themeCss(draft as ThemeChoice), [draft])
+  const attrs = useMemo(() => themeAttrs(draft as ThemeChoice), [draft])
   const dirty =
     JSON.stringify(draft) !== JSON.stringify(saved) ||
     pics.logo?.id !== savedPics.logo?.id ||
@@ -206,8 +210,8 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
   // The frame gets the CSS on every change and after every page load inside it («ready» from ThemePreview)
   const send = useCallback(
     () =>
-      frame.current?.contentWindow?.postMessage({ type: 'theme-preview', css }, location.origin),
-    [css],
+      frame.current?.contentWindow?.postMessage({ type: 'theme-preview', css, attrs }, location.origin),
+    [css, attrs],
   )
   useEffect(() => {
     send()
@@ -394,7 +398,7 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
           </section>
 
           <section className="theme-editor__section">
-            <h2>Кути й фон</h2>
+            <h2>Кути, кнопки й фон</h2>
             <div
               className="theme-editor__segment"
               role="radiogroup"
@@ -421,6 +425,26 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
                 </button>
               ))}
             </div>
+            <div className="theme-editor__segment" role="radiogroup" aria-label="Форма кнопок">
+              {(
+                [
+                  [null, 'Кнопки як кути'],
+                  ['pill', 'Округлі'],
+                  ['square', 'Прямі'],
+                ] as const
+              ).map(([v, l]) => (
+                <button
+                  aria-checked={draft.buttons === v}
+                  key={l}
+                  onClick={() => set({ buttons: v })}
+                  role="radio"
+                  type="button"
+                >
+                  <i data-shape={v ?? 'radius'} />
+                  {l}
+                </button>
+              ))}
+            </div>
             <div
               className="theme-editor__segment"
               role="radiogroup"
@@ -437,6 +461,51 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
                   aria-checked={draft.grain === v}
                   key={l}
                   onClick={() => set({ grain: v })}
+                  role="radio"
+                  type="button"
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="theme-editor__section">
+            <h2>Макет</h2>
+            <p className="theme-editor__hint">
+              Шапка на компʼютері (на телефоні логотип і так по центру) і вигляд картки товару в
+              каталозі.
+            </p>
+            <div className="theme-editor__segment" role="radiogroup" aria-label="Шапка">
+              {(
+                [
+                  [null, 'Логотип ліворуч'],
+                  ['centered', 'Логотип по центру'],
+                ] as const
+              ).map(([v, l]) => (
+                <button
+                  aria-checked={draft.headerLayout === v}
+                  key={l}
+                  onClick={() => set({ headerLayout: v })}
+                  role="radio"
+                  type="button"
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+            <div className="theme-editor__segment" role="radiogroup" aria-label="Картка товару">
+              {(
+                [
+                  [null, 'Картка без рамки'],
+                  ['framed', 'У рамці'],
+                  ['centered', 'Текст по центру'],
+                ] as const
+              ).map(([v, l]) => (
+                <button
+                  aria-checked={draft.cardStyle === v}
+                  key={l}
+                  onClick={() => set({ cardStyle: v })}
                   role="radio"
                   type="button"
                 >

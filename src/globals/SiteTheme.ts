@@ -1,6 +1,7 @@
 // «Тема сайту» global (Налаштування): the storefront's look without code — a preset from src/themes/presets
 // (colours for light and dark mode, fonts, corner radius, paper grain), then the owner's own changes: the accent,
-// colours by role (themes/presets COLOR_ROLES), the heading / text / accent-word fonts, the radius and the grain.
+// colours by role (themes/presets COLOR_ROLES), the heading / text / accent-word fonts, the radius, the button shape,
+// the header and product card variants (html data-header / data-card, styled in globals.css) and the grain.
 // Empty = the preset's value; no preset = the client's default (client.config `theme`). lib/theme turns it into CSS
 // variables in the root layouts; saving drops the cached copy (revalidateGlobal). Edited on the theme editor page
 // /admin/theme (components/admin/ThemeEditor, live preview); this form stays as the plain fallback.
@@ -70,6 +71,38 @@ export const SiteTheme: GlobalConfig = {
         { name: 'heading', type: 'select', label: 'Заголовки', options: FONT_CHOICES.filter((f) => f.roles.includes('heading')).map((f) => ({ value: f.key, label: f.label })) },
         { name: 'body', type: 'select', label: 'Текст', options: FONT_CHOICES.filter((f) => f.roles.includes('body')).map((f) => ({ value: f.key, label: f.label })) },
         { name: 'accent', type: 'select', label: 'Акцентні слова', options: FONT_CHOICES.filter((f) => f.roles.includes('accent')).map((f) => ({ value: f.key, label: f.label })) },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'headerLayout',
+          type: 'select',
+          label: 'Шапка на компʼютері',
+          admin: { description: 'Порожньо — логотип ліворуч, пошук посередині.', width: '50%' },
+          options: [{ value: 'centered', label: 'Логотип по центру' }],
+        },
+        {
+          name: 'cardStyle',
+          type: 'select',
+          label: 'Картка товару',
+          admin: { description: 'Порожньо — фото й текст без рамки.', width: '50%' },
+          options: [
+            { value: 'framed', label: 'У рамці' },
+            { value: 'centered', label: 'Текст по центру' },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'buttons',
+      type: 'select',
+      label: 'Форма кнопок',
+      admin: { description: 'Порожньо — як заокруглення кутів.' },
+      options: [
+        { value: 'pill', label: 'Округлі' },
+        { value: 'square', label: 'Прямі' },
       ],
     },
     {

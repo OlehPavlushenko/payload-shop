@@ -14,7 +14,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const field =
   'h-12 w-full rounded-[var(--radius)] border bg-card pr-4 pl-10 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-sale'
 const button =
-  'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[var(--radius)] bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-70'
+  'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[var(--btn-radius)] bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-70'
 
 export function Countdown({ to }: { to: string }) {
   const end = new Date(to).getTime()

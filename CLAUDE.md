@@ -329,6 +329,9 @@ Read this first; it is the hand-off.
   COLOR_ROLES, fonts from FONT_CHOICES, grain; Header logo / favicon). Live preview: the storefront in an iframe with
   ?theme-preview=1 → components/ThemePreview (in the (app) layout) takes themeCss(draft) by postMessage into
   <style id="site-theme-preview">. A new font = next/font in themes/fonts (preload:false) + FontKey + FONT_CHOICES.
+  Buttons: rounded-[var(--btn-radius)] (theme buttons pill / square), not --radius. Layout variants = attributes on
+  <html> (themeAttrs: data-header centered, data-card framed / centered) styled at the end of globals.css on hook
+  classes (.header-row/-start/-search/-end/-nav, .product-card, .product-card__info); the preview sets them live.
 
 - Clients and slots (2026-12-06, steps 3–5): a client = clients/<client>/ (client.config.ts + optional theme/<Slot>.tsx);
   CLIENT in .env (default bioharmony). scripts/theme-link.mjs (predev / prebuild / postinstall / smoke) writes the

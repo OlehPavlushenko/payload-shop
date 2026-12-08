@@ -6675,6 +6675,18 @@ export interface SiteTheme {
     body?: ('inter' | 'manrope' | 'montserrat' | 'rubik' | 'nunito' | 'lora' | 'ptSerif') | null;
     accent?: ('cormorant' | 'loraItalic' | 'playfairItalic') | null;
   };
+  /**
+   * Порожньо — логотип ліворуч, пошук посередині.
+   */
+  headerLayout?: 'centered' | null;
+  /**
+   * Порожньо — фото й текст без рамки.
+   */
+  cardStyle?: ('framed' | 'centered') | null;
+  /**
+   * Порожньо — як заокруглення кутів.
+   */
+  buttons?: ('pill' | 'square') | null;
   grain?: ('on' | 'off') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -7411,6 +7423,9 @@ export interface SiteThemeSelect<T extends boolean = true> {
         body?: T;
         accent?: T;
       };
+  headerLayout?: T;
+  cardStyle?: T;
+  buttons?: T;
   grain?: T;
   updatedAt?: T;
   createdAt?: T;

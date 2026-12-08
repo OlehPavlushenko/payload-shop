@@ -100,7 +100,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
         </span>
         <h2 className="text-xl font-semibold text-heading">{picked.length ? 'Відкриваємо…' : 'Тут поки порожньо'}</h2>
         <p className="text-muted-foreground">Натисніть «Порівняти» на картці або сторінці товару — до 4 товарів, і вони зʼявляться тут поруч.</p>
-        <Link className="inline-flex h-11 items-center rounded-[var(--radius)] bg-primary px-5 font-medium text-primary-foreground hover:bg-primary-hover" href="/shop">
+        <Link className="inline-flex h-11 items-center rounded-[var(--btn-radius)] bg-primary px-5 font-medium text-primary-foreground hover:bg-primary-hover" href="/shop">
           До каталогу
         </Link>
       </div>
@@ -232,12 +232,12 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
                 )}
               </span>
               {c.variants ? (
-                <Link className="inline-flex h-10 items-center justify-center rounded-[var(--radius)] border bg-card px-3 text-sm font-medium text-heading hover:border-primary hover:text-primary" href={`/products/${c.slug}`}>
+                <Link className="inline-flex h-10 items-center justify-center rounded-[var(--btn-radius)] border bg-card px-3 text-sm font-medium text-heading hover:border-primary hover:text-primary" href={`/products/${c.slug}`}>
                   Обрати варіант
                 </Link>
               ) : (
                 <button
-                  className="relative inline-flex h-10 items-center justify-center rounded-[var(--radius)] bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+                  className="relative inline-flex h-10 items-center justify-center rounded-[var(--btn-radius)] bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
                   disabled={!c.inStock || adding === c.id}
                   onClick={() => add(c)}
                   type="button"

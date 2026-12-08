@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 import React, { type ReactNode } from 'react'
 
 import { siteName } from '@/lib/seo'
-import { themeCss } from '@/lib/theme'
+import { themeAttrs, themeCss } from '@/lib/theme'
 import { fontClasses } from '@/themes/fonts'
 import { defaultTheme } from '@/providers/Theme/shared'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -23,9 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SoonLayout({ children }: { children: ReactNode }) {
-  const css = themeCss(await getCachedGlobal('site-theme', 0)())
+  const theme = await getCachedGlobal('site-theme', 0)()
+  const css = themeCss(theme)
   return (
-    <html className={fontClasses} data-theme={defaultTheme} lang="uk" suppressHydrationWarning>
+    <html {...themeAttrs(theme)} className={fontClasses} data-theme={defaultTheme} lang="uk" suppressHydrationWarning>
       <head>{css ? <style id="site-theme" dangerouslySetInnerHTML={{ __html: css }} /> : null}</head>
       <body>{children}</body>
     </html>

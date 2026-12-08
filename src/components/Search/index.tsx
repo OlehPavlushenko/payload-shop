@@ -148,7 +148,7 @@ type PartProps = {
 }
 
 const fieldClass =
-  'h-11 w-full rounded-[var(--radius)] border border-input bg-card pr-4 pl-10 text-sm text-heading transition-colors placeholder:text-muted-foreground hover:border-muted-foreground/40 focus:border-primary focus:outline-none [&::-webkit-search-cancel-button]:appearance-none'
+  'h-11 w-full rounded-[var(--btn-radius)] border border-input bg-card pr-4 pl-10 text-sm text-heading transition-colors placeholder:text-muted-foreground hover:border-muted-foreground/40 focus:border-primary focus:outline-none [&::-webkit-search-cancel-button]:appearance-none'
 
 function DropdownSearch({
   body,

@@ -77,7 +77,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
 
   return (
     <article
-      className={cn('group flex flex-col', feature && 'h-full', className)}
+      className={cn('product-card group flex flex-col', feature && 'h-full', className)}
       onClickCapture={(e) => {
         const a = (e.target as HTMLElement).closest('a')
         if (a && decodeURI(a.pathname) === href && isPlainClick(e)) setOpening(true)
@@ -223,7 +223,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
           ))}
       </div>
 
-      <div className="flex flex-col gap-1 pt-2.5 md:pt-3">
+      <div className="product-card__info flex flex-col gap-1 pt-2.5 md:pt-3">
         <h3
           className={cn(
             'line-clamp-2 font-sans text-sm leading-5 font-medium tracking-normal text-foreground md:text-[15px]',

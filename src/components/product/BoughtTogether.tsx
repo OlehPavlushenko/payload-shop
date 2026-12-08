@@ -205,7 +205,7 @@ export function BoughtTogether({ product, items }: { product: Product; items: Bo
           </p>
           <button
             className={cn(
-              'h-11 shrink-0 rounded-[var(--radius)] border border-border bg-card px-5 text-sm font-medium text-heading outline-none transition-colors hover:border-heading focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50',
+              'h-11 shrink-0 rounded-[var(--btn-radius)] border border-border bg-card px-5 text-sm font-medium text-heading outline-none transition-colors hover:border-heading focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50',
             )}
             disabled={!picked.length || adding || isLoading}
             onClick={addAll}

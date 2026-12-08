@@ -245,8 +245,10 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
      2026-12-08): /admin/theme = components/admin/ThemeEditor — presets, accent + 10 colour roles, heading / text /
      accent-word fonts (14 faces with Cyrillic), radius, grain, logo and favicon, contrast warnings, and the storefront
      live in a frame (components/ThemePreview gets the unsaved CSS by postMessage; desktop / phone, 4 pages).
-     Still open: button shape (84 pill buttons vs 190 radius-based — needs a token pass first) and the header /
-     product card / footer variants (see «Layout variants»).
+     Then (2026-12-08): button shape (--btn-radius on the 37 storefront buttons + ui/button; chips and inputs keep
+     their own), header «логотип по центру» and product cards «у рамці» / «текст по центру» — html data-header /
+     data-card (lib/theme themeAttrs), CSS at the end of globals.css, previewed live. Still open: footer variants,
+     product page layouts (see «Layout variants»).
 
 ## Big product decisions (backlog) — the user: «пока держим», decide later
 

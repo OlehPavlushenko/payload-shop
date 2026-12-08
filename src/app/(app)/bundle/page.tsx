@@ -101,7 +101,7 @@ export default async function BundlesPage() {
                             </span>
                           )}
                         </span>
-                        <span className="inline-flex h-11 items-center gap-2 rounded-[var(--radius)] bg-primary px-5 font-semibold whitespace-nowrap text-primary-foreground transition-colors group-hover:bg-primary-hover">
+                        <span className="inline-flex h-11 items-center gap-2 rounded-[var(--btn-radius)] bg-primary px-5 font-semibold whitespace-nowrap text-primary-foreground transition-colors group-hover:bg-primary-hover">
                           Зібрати набір <ArrowRight aria-hidden className="size-4" />
                         </span>
                       </div>

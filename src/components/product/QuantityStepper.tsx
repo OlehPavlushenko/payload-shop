@@ -24,7 +24,7 @@ export function QuantityStepper({ value, onChange, min = 1, max, label = 'Кіл
     <div
       aria-label={label}
       className={cn(
-        'flex h-12 shrink-0 items-center rounded-[var(--radius)] border border-border bg-card',
+        'flex h-12 shrink-0 items-center rounded-[var(--btn-radius)] border border-border bg-card',
         className,
       )}
       role="group"

@@ -79,7 +79,7 @@ export function WishlistButton({
         variant === 'icon' && 'size-9 rounded-full bg-card/95 shadow-sm hover:text-primary',
         variant === 'outline' &&
           cn(
-            'h-11 rounded-[var(--radius)] border bg-card hover:border-primary hover:text-primary',
+            'h-11 rounded-[var(--btn-radius)] border bg-card hover:border-primary hover:text-primary',
             showLabel ? 'px-4 text-sm font-medium' : 'w-11',
           ),
         saved && 'text-primary',

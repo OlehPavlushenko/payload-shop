@@ -73,7 +73,7 @@ export function QuizClient({ title, intro, questions, products, results, promoCo
             <p className="text-sm text-muted-foreground">
               {questions.length} {questions.length === 1 ? 'питання' : questions.length < 5 ? 'питання' : 'питань'} · без реєстрації
             </p>
-            <button className="h-12 rounded-[var(--radius)] bg-primary px-8 font-semibold text-primary-foreground hover:bg-primary-hover" onClick={() => setStep(0)} type="button">
+            <button className="h-12 rounded-[var(--btn-radius)] bg-primary px-8 font-semibold text-primary-foreground hover:bg-primary-hover" onClick={() => setStep(0)} type="button">
               Почати
             </button>
           </div>
@@ -211,7 +211,7 @@ function Result({
     return (
       <div className="grid content-center justify-items-center gap-4 py-12 text-center">
         <p className="text-lg text-heading">Під ці відповіді нічого не знайшли — спробуйте інший варіант.</p>
-        <button className="inline-flex h-11 items-center gap-2 rounded-[var(--radius)] border px-5 font-medium text-heading" onClick={restart} type="button">
+        <button className="inline-flex h-11 items-center gap-2 rounded-[var(--btn-radius)] border px-5 font-medium text-heading" onClick={restart} type="button">
           <RotateCcw className="size-4" /> Пройти ще раз
         </button>
       </div>
@@ -267,7 +267,7 @@ function Result({
       </ul>
       {simple.length > 1 && (
         <button
-          className="h-12 rounded-[var(--radius)] bg-primary px-6 font-semibold text-primary-foreground tabular-nums hover:bg-primary-hover disabled:opacity-70"
+          className="h-12 rounded-[var(--btn-radius)] bg-primary px-6 font-semibold text-primary-foreground tabular-nums hover:bg-primary-hover disabled:opacity-70"
           disabled={adding !== 'idle'}
           onClick={addAll}
           type="button"
@@ -324,7 +324,7 @@ function EmailPromo({ code, text }: { code: string; text: string }) {
               type="email"
               value={email}
             />
-            <button className="relative h-12 rounded-[var(--radius)] bg-heading px-6 font-semibold text-background hover:bg-primary-hover disabled:opacity-70" disabled={state === 'busy'} type="submit">
+            <button className="relative h-12 rounded-[var(--btn-radius)] bg-heading px-6 font-semibold text-background hover:bg-primary-hover disabled:opacity-70" disabled={state === 'busy'} type="submit">
               <span className={state === 'busy' ? 'invisible' : undefined}>Отримати код</span>
               {state === 'busy' && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
             </button>

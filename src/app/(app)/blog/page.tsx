@@ -309,7 +309,7 @@ export default async function BlogPage({ searchParams }: Props) {
 function OutlineLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
-      className="inline-flex h-10 max-w-full items-center rounded-[var(--radius)] border border-input bg-background px-4 text-sm whitespace-nowrap text-heading transition-colors hover:border-heading"
+      className="inline-flex h-10 max-w-full items-center rounded-[var(--btn-radius)] border border-input bg-background px-4 text-sm whitespace-nowrap text-heading transition-colors hover:border-heading"
       href={href}
       scroll={false}
     >

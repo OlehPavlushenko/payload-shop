@@ -500,7 +500,7 @@ export function QuickView({
                     </button>
                   </div>
                   <button
-                    className="h-12 flex-1 rounded-[var(--radius)] bg-primary px-5 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+                    className="h-12 flex-1 rounded-[var(--btn-radius)] bg-primary px-5 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
                     disabled={isLoading || !canBuy}
                     onClick={add}
                     type="button"

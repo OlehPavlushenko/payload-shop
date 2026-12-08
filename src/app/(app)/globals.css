@@ -155,6 +155,8 @@ h1 .accent,
   --chart-4: #456b3f;
   --chart-5: #7fdcb2;
   --radius: 0.75rem;
+  /* Buttons: the corner radius by default; the theme makes them round (999px) or square (lib/theme) */
+  --btn-radius: var(--radius);
   /* The theme keeps ~88-90px between sections on every screen width. */
   /* Space between sections: 56px on phones up to 90px on wide screens */
   --section-gap: clamp(3.5rem, 2rem + 4.5vw, 5.6rem);
@@ -407,3 +409,37 @@ textarea {
   }
 }
 
+
+/* Layout variants of the theme (globals/SiteTheme headerLayout / cardStyle; lib/theme themeAttrs puts them on html).
+   Unlayered, so they win over the utility classes of the same elements. */
+@media (min-width: 768px) {
+  /* Header: logo in the middle, search on the left, account and cart on the right, the menu centred */
+  html[data-header='centered'] .header-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  html[data-header='centered'] .header-start { grid-column: 2; grid-row: 1; }
+  html[data-header='centered'] .header-search { grid-column: 1; grid-row: 1; justify-self: start; width: 100%; max-width: 320px; margin: 0; }
+  html[data-header='centered'] .header-end { grid-column: 3; grid-row: 1; }
+}
+@media (min-width: 1024px) {
+  /* The menu centred from 1024 px (narrower, the compact cart at its end would cover the last item); the cart
+     stays at the right edge without pulling the items off centre */
+  html[data-header='centered'] .header-nav { position: relative; justify-content: center; }
+  html[data-header='centered'] .header-nav-end { position: absolute; right: clamp(1rem, 4vw, 3rem); margin: 0; }
+}
+/* Product card in a frame: a card surface with a hairline, the photo inset */
+html[data-card='framed'] .product-card {
+  /* The whole grid cell, so the frames of a row end together */
+  height: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--card);
+}
+html[data-card='framed'] .product-card__info { flex: 1; padding: 10px 6px 6px; }
+@media (max-width: 639px) {
+  /* Phones: a thinner frame, so two-line names still fit */
+  html[data-card='framed'] .product-card { padding: 5px; }
+  html[data-card='framed'] .product-card__info { padding: 8px 3px 4px; }
+}
+/* Product card with centred text */
+html[data-card='centered'] .product-card__info { align-items: center; text-align: center; }
+html[data-card='centered'] .product-card__info > * { justify-content: center; }

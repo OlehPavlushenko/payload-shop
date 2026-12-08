@@ -99,7 +99,7 @@ export function BlogSearch({ initial = '', posts }: { initial?: string; posts: S
             aria-controls={listId}
             aria-expanded={showList}
             autoComplete="off"
-            className="h-11 w-full rounded-[var(--radius)] border border-input bg-background pr-4 pl-11 text-base text-heading sm:text-sm placeholder:text-muted-foreground"
+            className="h-11 w-full rounded-[var(--btn-radius)] border border-input bg-background pr-4 pl-11 text-base text-heading sm:text-sm placeholder:text-muted-foreground"
             enterKeyHint="search"
             id={`${id}-q`}
             name="q"
@@ -117,7 +117,7 @@ export function BlogSearch({ initial = '', posts }: { initial?: string; posts: S
           />
         </div>
         <button
-          className="h-11 shrink-0 rounded-[var(--radius)] bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+          className="h-11 shrink-0 rounded-[var(--btn-radius)] bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           type="submit"
         >
           Шукати

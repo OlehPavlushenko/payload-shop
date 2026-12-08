@@ -1,5 +1,5 @@
 // The storefront theme as CSS (docs/ARCHITECTURE.md step 2): the «Тема сайту» global's choice (preset, own accent
-// colour, colours by role, fonts, corner radius, grain) over the client's default preset (client.config `theme`) →
+// colour, colours by role, fonts, corner radius, button shape, grain) over the client's default preset (client.config `theme`) →
 // one <style> the root layouts
 // put in <head>. Its selectors (html:root, html[data-theme='dark']) outrank globals.css's :root, so a preset only
 // lists what it changes. Pure: themes/presets, themes/fonts (variable names only), lib/features (client config).
@@ -12,6 +12,9 @@ export type ThemeChoice = {
   radius?: string | null
   colors?: Partial<Record<string, string | null>> | null
   fonts?: { heading?: string | null; body?: string | null; accent?: string | null } | null
+  buttons?: string | null
+  headerLayout?: string | null
+  cardStyle?: string | null
   grain?: string | null
 }
 
@@ -86,6 +89,14 @@ const accentTokens = (c: string, dark: boolean): Tokens =>
         'primary-foreground': inkOn(c),
       }
 
+/** Layout variants as attributes of <html> (globals.css styles html[data-header] / html[data-card]). */
+export function themeAttrs(choice: ThemeChoice | null | undefined): { 'data-header'?: string; 'data-card'?: string } {
+  return {
+    ...(choice?.headerLayout === 'centered' ? { 'data-header': 'centered' } : {}),
+    ...(choice?.cardStyle === 'framed' || choice?.cardStyle === 'centered' ? { 'data-card': choice.cardStyle } : {}),
+  }
+}
+
 /** The CSS for the theme choice (empty for the default preset with nothing overridden). */
 export function themeCss(choice: ThemeChoice | null | undefined): string {
   const { preset } = presetOf(choice)
@@ -108,6 +119,7 @@ export function themeCss(choice: ThemeChoice | null | undefined): string {
   const light: Tokens = {
     ...withSidebar({ ...preset.light, ...(accent ? accentTokens(accent, false) : {}), ...roleTokens }),
     ...(radius ? { radius } : {}),
+    ...(choice?.buttons === 'pill' ? { 'btn-radius': '999px' } : choice?.buttons === 'square' ? { 'btn-radius': '0rem' } : {}),
     ...(fontsChanged
       ? {
           'font-sans-family': `var(${fontVarName(fonts.sans)})`,

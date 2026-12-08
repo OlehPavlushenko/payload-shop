@@ -761,7 +761,7 @@ function SetSummary(props: {
         </button>
       ) : (
         <button
-          className="h-12 rounded-[var(--radius)] bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60 disabled:hover:bg-primary"
+          className="h-12 rounded-[var(--btn-radius)] bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60 disabled:hover:bg-primary"
           disabled={ctaOff}
           onClick={props.onAdd}
           type="button"

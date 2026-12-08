@@ -14,7 +14,7 @@ import { announceCartAdd } from '@/components/Cart/cartDrawer'
 type Props = { product: { id: number; slug: string; title: string; image?: string | null; price: number; variants: boolean } }
 
 const cls =
-  'relative inline-flex h-11 w-full items-center justify-center rounded-[var(--radius)] bg-primary px-5 text-sm font-semibold text-primary-foreground no-underline! transition-colors hover:bg-primary-hover sm:w-auto'
+  'relative inline-flex h-11 w-full items-center justify-center rounded-[var(--btn-radius)] bg-primary px-5 text-sm font-semibold text-primary-foreground no-underline! transition-colors hover:bg-primary-hover sm:w-auto'
 
 export function ArticleBuyButton({ product }: Props) {
   const { addItem } = useCart()

@@ -91,7 +91,7 @@ export function PromoPopup({ settings, products }: Props) {
               </>
             )}
             <button
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] bg-primary px-6 font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--btn-radius)] bg-primary px-6 font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
               onClick={() => {
                 close()
                 openCartDrawer()
@@ -120,7 +120,7 @@ export function PromoPopup({ settings, products }: Props) {
               />
               <button
                 aria-busy={state === 'sending'}
-                className="h-12 shrink-0 rounded-[var(--radius)] bg-sale px-6 font-semibold text-white transition-colors hover:bg-[#a33a3c] disabled:opacity-70"
+                className="h-12 shrink-0 rounded-[var(--btn-radius)] bg-sale px-6 font-semibold text-white transition-colors hover:bg-[#a33a3c] disabled:opacity-70"
                 disabled={state === 'sending'}
                 type="submit"
               >

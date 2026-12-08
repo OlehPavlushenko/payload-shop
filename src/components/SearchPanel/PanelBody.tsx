@@ -239,7 +239,7 @@ function CategoryRow({ heading, items, thumbs }: { heading: string; items: { id:
 function AllResultsLink({ live }: { live: SearchLive }) {
   return (
     <Link
-      className="flex h-11 items-center justify-center gap-2 rounded-[var(--radius)] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+      className="flex h-11 items-center justify-center gap-2 rounded-[var(--btn-radius)] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
       href={searchHref(live.q)}
     >
       {live.smart ? (

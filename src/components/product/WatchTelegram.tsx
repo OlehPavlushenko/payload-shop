@@ -60,7 +60,7 @@ export function WatchTelegram({ productId, kind, className }: { productId: numbe
     <a
       className={cn(
         kind === 'stock'
-          ? 'flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] border border-primary bg-card px-4 text-[15px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground'
+          ? 'flex h-12 items-center justify-center gap-2 rounded-[var(--btn-radius)] border border-primary bg-card px-4 text-[15px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground'
           : 'inline-flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-heading hover:underline',
         className,
       )}

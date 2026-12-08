@@ -1,5 +1,5 @@
 // Smoke 9 — the theme editor (/admin/theme, components/admin/ThemeEditor): the storefront loads in the preview frame,
-// a typed accent colour reaches the frame before saving (components/ThemePreview), a bad contrast is warned about,
+// a typed accent colour and the layout variants (header, card, button shape) reach the frame before saving (components/ThemePreview), a bad contrast is warned about,
 // and «Зберегти» puts the colour into the storefront's own theme CSS. Runs on the smoke DB copy (admin project).
 // Screenshots: data/smoke/shots/admin-theme*.png.
 import { SMOKE_ADMIN } from './env'
@@ -33,6 +33,17 @@ test('admin theme editor: live preview, contrast warning, save', async ({ page }
   await text.getByRole('button').click()
   await expect(page.getByText('Усі написи добре читаються.')).toBeVisible()
 
+  // Layout variants reach the frame as attributes of its <html>, button shape as a variable
+  await page.getByRole('radio', { name: 'Логотип по центру' }).click()
+  await page.getByRole('radio', { name: 'У рамці' }).click()
+  await page.getByRole('radio', { name: 'Округлі' }).click()
+  await expect(frame.locator('html')).toHaveAttribute('data-header', 'centered')
+  await expect(frame.locator('html')).toHaveAttribute('data-card', 'framed')
+  await expect
+    .poll(() => frame.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--btn-radius').trim()))
+    .toBe('999px')
+  await page.screenshot({ path: 'data/smoke/shots/admin-theme-layout.png' })
+
   await page.getByRole('radio', { name: 'Телефон' }).click()
   await page.getByRole('tab', { name: 'Каталог' }).click()
   await expect(frame.locator('main').first()).toBeVisible({ timeout: 30_000 })
@@ -52,4 +63,5 @@ test('admin theme editor: live preview, contrast warning, save', async ({ page }
   await page.goto('/')
   await expect(page.locator('style#site-theme')).toHaveCount(1)
   expect(await page.locator('style#site-theme').textContent()).toContain('--primary:#b5532c')
+  await expect(page.locator('html')).toHaveAttribute('data-card', 'framed')
 })

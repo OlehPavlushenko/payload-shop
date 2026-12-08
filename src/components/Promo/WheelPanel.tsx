@@ -227,7 +227,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
               </button>
             )}
             <button
-              className="inline-flex h-12 items-center justify-center rounded-[var(--radius)] border border-white/25 px-5 font-medium text-white transition-colors hover:border-white/60 sm:flex-1"
+              className="inline-flex h-12 items-center justify-center rounded-[var(--btn-radius)] border border-white/25 px-5 font-medium text-white transition-colors hover:border-white/60 sm:flex-1"
               onClick={onClose}
               type="button"
             >

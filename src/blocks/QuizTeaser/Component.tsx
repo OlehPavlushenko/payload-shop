@@ -23,7 +23,7 @@ export const QuizTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
   const chips = (quiz.questions[0]?.answers ?? []).slice(0, 4).map((a) => a.label)
   const button = (
     <Link
-      className="inline-flex h-12 items-center gap-2 rounded-[var(--radius)] bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary-hover"
+      className="inline-flex h-12 items-center gap-2 rounded-[var(--btn-radius)] bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary-hover"
       href="/quiz"
     >
       {buttonLabel || 'Пройти підбір'} <ArrowRight aria-hidden className="size-4" />

@@ -92,7 +92,7 @@ export function ShareCard({ link, shareText, note, onBand }: Props) {
             value={url}
           />
           <button
-            className="inline-flex h-11 w-full shrink-0 items-center sm:w-[150px] justify-center gap-2 rounded-[var(--radius)] bg-heading px-4 text-sm font-semibold text-background transition-colors hover:bg-primary"
+            className="inline-flex h-11 w-full shrink-0 items-center sm:w-[150px] justify-center gap-2 rounded-[var(--btn-radius)] bg-heading px-4 text-sm font-semibold text-background transition-colors hover:bg-primary"
             onClick={copy}
             type="button"
           >
