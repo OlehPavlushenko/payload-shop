@@ -1,5 +1,5 @@
 <!-- Інструкція: як поставити магазин на VPS клієнта (Ubuntu), оновлювати його і робити резервні копії.
-     Файли поруч: shop.service (systemd), ecosystem.config.cjs (pm2), Caddyfile (HTTPS), backup.sh, update.sh. -->
+     Файли поруч: shop.service (systemd), ecosystem.config.cjs (pm2), Caddyfile (HTTPS), backup.sh, update.sh, rollback.sh. -->
 
 # Магазин на VPS: встановлення, оновлення, резервні копії
 
@@ -22,7 +22,7 @@ sudo mkdir -p /srv/shop /srv/backups && sudo chown shop:shop /srv/shop /srv/back
 
 ```bash
 sudo -iu shop
-git clone <репозиторій магазину> /srv/shop && cd /srv/shop
+git clone <репозиторій магазину> /srv/shop && cd /srv/shop   # ключ доступу — розділ 6, «Доступ сервера»
 git checkout v1.0.0            # потрібна версія
 cp .env.example .env && nano .env
 ```
@@ -94,19 +94,59 @@ sudo -iu shop crontab -e
 
 ## 6. Оновлення до нової версії
 
-Перед тим як позначити версію тегом — на комп’ютері розробника, не на сервері (тестам потрібен Chrome):
-`pnpm test:int && pnpm test:smoke`. Smoke-тести піднімають окремий сервер на :3100 над копією бази
-(`data/smoke`), усі зовнішні сервіси вимкнені (`OUTBOUND_OFF=1`), робоча база не змінюється. `update.sh` їх не
-запускає.
+**Реліз (на комп’ютері розробника).** `pnpm release patch` (виправлення), `minor` (нові можливості) або `major`
+(великі зміни; найперший реліз — просто `pnpm release`). Скрипт перевіряє, що все закомічено, запускає перевірку
+типів, lint, `pnpm test:int` і `pnpm test:smoke` (Chrome є лише тут, тому не на сервері), піднімає версію в
+`package.json`, дописує розділ у `CHANGELOG.md` (зміни й кількість нових міграцій бази), робить коміт
+«Release vX.Y.Z» і тег. Нічого не відправляє: `git push origin HEAD --follow-tags`, коли вирішите.
+
+**Оновлення магазину (на VPS клієнта):**
 
 ```bash
 sudo -iu shop
 RESTART="sudo systemctl restart shop" /srv/shop/deploy/update.sh v1.4.0
 ```
 
-Скрипт робить копію, бере версію з git, ставить залежності, застосовує міграції бази, збирає і перезапускає
-магазин. Користувачу `shop` потрібне право `sudo systemctl restart shop` без пароля (рядок у `visudo`), або
+Що робить `update.sh`, крок за кроком:
+
+1. Копія бази й медіа (`deploy/backup.sh`, шлях до копії видно у виводі).
+2. Код потрібної версії з git і точні залежності (`pnpm install --frozen-lockfile`).
+3. Збірка в окрему теку `.next-build` — магазин тим часом працює зі старою `.next`. Збірка не вдалась → код
+   повертається до попередньої версії, магазин нічого не помітив.
+4. Міграції бази. Помилка → так само повернення коду (базу, якщо міграція встигла щось змінити, — з копії).
+5. Нова збірка стає на місце `.next` (стара лишається як `.next-prev`), перезапуск.
+6. Перевірка, що магазин відповідає (`HEALTH_URL`, за замовчуванням `http://127.0.0.1:3000/`, до 90 с). Не
+   відповідає → автоматичний відкат (`deploy/rollback.sh`).
+
+Користувачу `shop` потрібне право `sudo systemctl restart shop` без пароля (рядок у `visudo`), або
 `RESTART="pm2 restart shop"` для pm2.
 
-Якщо щось пішло не так: `git checkout <попередня версія>`, `pnpm install --frozen-lockfile && pnpm build`,
-перезапуск; базу — з останньої копії в `/srv/backups`.
+### Відкат
+
+- **На попередню версію** (лише останнє оновлення): `RESTART="…" /srv/shop/deploy/rollback.sh` — попередній
+  код, його залежності й попередня збірка (`.next-prev`), перезапуск. Займає хвилину, без нової збірки.
+- **База**: відкат її не чіпає. Міграції зазвичай лише додають поля й таблиці, тож стара версія працює з новою
+  базою. Якщо ні — зупиніть магазин і поверніть копію, зроблену перед оновленням:
+  `sudo systemctl stop shop && cp /srv/backups/<дата>/shop.db /srv/shop/payload-shop.db && sudo systemctl start shop`
+  (замовлення між копією й відкатом тоді доведеться звірити вручну).
+
+Версію, яка зараз стоїть, видно в адмінці: «Налаштування → Для розробника» (`v1.4.0 · <коміт>`).
+
+### Доступ сервера до приватного репозиторію
+
+Репозиторій закритий, тож кожен VPS читає його своїм ключем лише для читання (deploy key), без вашого пароля:
+
+```bash
+sudo -iu shop
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/shop_repo -C "shop-<клієнт>"
+cat ~/.ssh/shop_repo.pub   # → GitHub: репозиторій → Settings → Deploy keys → Add (без «Allow write access»)
+cat >> ~/.ssh/config <<'EOF'
+Host github.com
+  IdentityFile ~/.ssh/shop_repo
+  IdentitiesOnly yes
+EOF
+git clone git@github.com:<власник>/payload-shop.git /srv/shop
+```
+
+Один ключ — один сервер: якщо клієнт іде, ключ видаляється в GitHub, інші магазини не зачіпає. У репозиторії
+лежать теки всіх клієнтів (`clients/*`: лише модулі й тема, жодних ключів), ключі кожного — тільки в його `.env`.

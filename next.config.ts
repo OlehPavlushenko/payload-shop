@@ -2,10 +2,13 @@
 // the smoke tests (tests/smoke/server.mjs) build and start a second server beside the main `pnpm dev`: Next 16 locks
 // its distDir (.next/dev/lock), so that one builds into .next/smoke with its own tsconfig.smoke.json. SMOKE_BUILD=1
 // (that build only) skips the type check (typecheck is its own step) and lets images load from localhost.
+// SHOP_VERSION / SHOP_COMMIT (package.json version, git commit) are built in for the admin's «Для розробника».
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { execSync } from 'child_process'
+import { readFileSync } from 'fs'
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
@@ -13,8 +16,19 @@ import { redirects } from './redirects'
 
 const NEXT_PUBLIC_SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
+// The shop's version (package.json, set by pnpm release) and the commit it was built from, shown in the admin
+// («Налаштування → Для розробника»), so it's clear what a client's shop runs
+const SHOP_VERSION = JSON.parse(readFileSync(path.join(dirname, 'package.json'), 'utf8')).version as string
+let SHOP_COMMIT = ''
+try {
+  SHOP_COMMIT = execSync('git rev-parse --short HEAD', { cwd: dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+} catch {
+  // Not a git checkout: the version alone
+}
+
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  env: { SHOP_VERSION, SHOP_COMMIT },
   typescript: { tsconfigPath: process.env.NEXT_TSCONFIG || 'tsconfig.json', ignoreBuildErrors: process.env.SMOKE_BUILD === '1' },
   // Temporarily required on Windows until Next.js fixes Turbopack Sass resolution.
   // See: https://github.com/vercel/next.js/issues/86431

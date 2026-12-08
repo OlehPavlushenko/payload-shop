@@ -351,8 +351,11 @@ Read this first; it is the hand-off.
   the generated SQL → commit the migration with the code. On a server `pnpm migrate` (deploy/update.sh runs it).
 - `pnpm migrate:status` lists them. The local DB has the baseline marked as applied (plus Payload's «dev» row from
   pushing); don't run `pnpm migrate` against the dev DB without a reason — it is for servers and fresh DBs.
-- Deploy kit for a client VPS: deploy/ (README in Ukrainian, systemd/pm2, Caddyfile, backup.sh, update.sh); every
-  env var is listed in .env.example.
+- Deploy kit for a client VPS: deploy/ (README in Ukrainian, systemd/pm2, Caddyfile, backup.sh, update.sh,
+  rollback.sh); every env var is listed in .env.example. Releases (2026-12-08): `pnpm release patch|minor|major`
+  (scripts/release.mjs; pass --trailer with the Co-Authored-By line) → tag → deploy/update.sh <tag> on the VPS (builds
+  into .next-build, swaps, health check, auto rollback). *.sh keep LF (.gitattributes). Version in the admin =
+  next.config env SHOP_VERSION / SHOP_COMMIT.
 
 ## Dev schema pitfalls (SQLite + drizzle push in `pnpm dev`)
 

@@ -44,6 +44,10 @@ export async function Settings(props: AdminViewServerProps) {
         {can(req.user, 'owner') && (
           <details className="shop-settings__tech">
             <summary>Для розробника</summary>
+            <p className="shop-settings__version">
+              Версія магазину: <b>v{process.env.SHOP_VERSION}</b>
+              {process.env.SHOP_COMMIT ? ` · ${process.env.SHOP_COMMIT}` : ''} (оновлення — deploy/update.sh, список змін — CHANGELOG.md)
+            </p>
             <h3 className="shop-settings__sub">Модулі магазину</h3>
             <p>
               Які модулі пропонуються цьому магазину — clients/&lt;клієнт&gt;/client.config.ts (docs/ARCHITECTURE.md); вмикає їх власник у{' '}

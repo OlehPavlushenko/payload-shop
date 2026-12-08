@@ -56,3 +56,9 @@ public/media
 
 # Generated per client by scripts/theme-link.mjs
 /src/themes/active/
+
+# Builds swapped by deploy/update.sh and deploy/rollback.sh
+/.next-build/
+/.next-prev/
+/.next-failed/
+/.next-prev-commit

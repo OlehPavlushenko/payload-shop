@@ -471,8 +471,14 @@ design and blocks instead), payment history and payouts, gift cards' balances un
 - [ ] **Layout variants** per section, chosen in the admin: header (logo left / centred / with search), product
   card (classic / overlay / compact), product page (gallery left / sticky / full-width), filters (column / row
   on top), footer. Blocks of the home page already are this kind of building set.
-- [ ] One «core» repository + client repositories (or branches) that only hold config, presets and content —
-  so updates of the core reach every client (see «How updates work»).
+- [x] One «core» repository (2026-12-08): clients are folders (clients/<client>/, config + own theme components), not
+  forks or branches, so a core update reaches every client. Releases: `pnpm release patch|minor|major`
+  (scripts/release.mjs: checks + smoke, version, CHANGELOG.md, commit + tag, no push). Safe update on a VPS:
+  deploy/update.sh builds into .next-build beside the running .next, migrates, swaps, restarts, checks the shop
+  answers, else deploy/rollback.sh (previous build + code; the DB stays, restore from the backup only if needed).
+  A failed build or migration never touches the running shop. Version + commit in «Налаштування → Для розробника».
+  Each VPS reads the private repo with its own read-only deploy key (deploy/README.md). Later, if clients grow:
+  a client's private files in a separate repo, an «оновлення доступне» note in the admin.
 
 ## How updates work (several clients, each on their own VPS)
 

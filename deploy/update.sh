@@ -1,33 +1,75 @@
 #!/usr/bin/env bash
-# Updates a shop on its VPS to a released version: backup → fetch the tag → install exact dependencies → apply the
-# database migrations → build → restart. Stops at the first error (the running shop keeps working until the
-# restart). Usage: deploy/update.sh v1.4.0. Needs: git, pnpm, deploy/backup.sh; the service from
-# deploy/shop.service (systemd) or deploy/ecosystem.config.cjs (pm2) — set RESTART accordingly.
+# Updates a shop on its VPS to a released version without leaving it broken:
+#   backup → fetch the tag → install exact dependencies → build into .next-build (the running shop keeps its .next)
+#   → apply the database migrations → swap .next-build in (the old build stays as .next-prev) → restart → check that
+#   the shop answers. A failed build or migration puts the previous code back and leaves the running shop as it
+#   was; a shop that doesn't answer after the restart is rolled back by deploy/rollback.sh.
+# Usage: deploy/update.sh v1.4.0. Needs: git, pnpm, curl, deploy/backup.sh, deploy/rollback.sh; the service from
+# deploy/shop.service (systemd) or deploy/ecosystem.config.cjs (pm2) — set RESTART accordingly. HEALTH_URL is the
+# address checked after the restart (default http://127.0.0.1:3000/).
 set -euo pipefail
 
 TAG="${1:?Usage: deploy/update.sh <tag, e.g. v1.4.0>}"
 APP_DIR="${APP_DIR:-/srv/shop}"
 RESTART="${RESTART:-sudo systemctl restart shop}"
+HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:3000/}"
 
 cd "$APP_DIR"
+PREV="$(git rev-parse HEAD)"
+PREV_NAME="$(git describe --tags --exact-match 2>/dev/null || echo "$PREV")"
 
-echo "1/6 Backup"
-APP_DIR="$APP_DIR" "$APP_DIR/deploy/backup.sh"
+# Back to the code we had (the running shop never stopped): used when the build or a migration fails
+put_code_back() {
+  echo "!! $1 — returning the code to $PREV_NAME; the shop keeps running the old version"
+  git checkout --quiet "$PREV"
+  pnpm install --frozen-lockfile
+  rm -rf .next-build
+}
 
-echo "2/6 Code $TAG"
+echo "1/7 Backup"
+BACKUP_LINE="$(APP_DIR="$APP_DIR" "$APP_DIR/deploy/backup.sh" | tail -n1)"
+echo "$BACKUP_LINE"
+
+echo "2/7 Code $TAG (was $PREV_NAME)"
 git fetch --tags --quiet
 git checkout --quiet "$TAG"
 
-echo "3/6 Dependencies"
+echo "3/7 Dependencies"
 pnpm install --frozen-lockfile
 
-echo "4/6 Database migrations"
-pnpm migrate
+echo "4/7 Build into .next-build (CLIENT from .env: its modules and own components, scripts/theme-link.mjs)"
+rm -rf .next-build
+if ! NEXT_DIST_DIR=.next-build pnpm build; then
+  put_code_back "The build failed"
+  exit 1
+fi
 
-echo "5/6 Build (for CLIENT from .env: its modules and own components, scripts/theme-link.mjs)"
-pnpm build
+echo "5/7 Database migrations"
+if ! pnpm migrate; then
+  put_code_back "A migration failed"
+  echo "   If the database was changed half-way, restore it from the backup above (deploy/README.md, «Відкат»)."
+  exit 1
+fi
 
-echo "6/6 Restart"
+echo "6/7 Swap the build in and restart"
+rm -rf .next-prev
+if [ -d .next ]; then mv .next .next-prev; fi
+mv .next-build .next
+echo "$PREV" > .next-prev-commit
 bash -c "$RESTART"
 
-echo "Updated to $TAG"
+echo "7/7 Check that the shop answers ($HEALTH_URL)"
+for i in $(seq 1 30); do
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$HEALTH_URL" || true)"
+  if [ "$code" = "200" ]; then
+    echo "Updated to $TAG"
+    exit 0
+  fi
+  sleep 3
+done
+
+echo "!! The shop doesn't answer after the update (last answer: ${code:-none}) — rolling back"
+APP_DIR="$APP_DIR" RESTART="$RESTART" "$APP_DIR/deploy/rollback.sh"
+echo "   The database is already migrated to $TAG. Usually the old version works with it; if not, restore the"
+echo "   backup above (deploy/README.md, «Відкат»)."
+exit 1

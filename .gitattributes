@@ -1,0 +1,2 @@
+# Line endings: shell scripts run on the Linux VPS (deploy/*.sh) must keep LF even when checked out on Windows.
+*.sh text eol=lf
