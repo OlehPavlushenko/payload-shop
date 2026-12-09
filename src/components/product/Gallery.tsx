@@ -33,6 +33,10 @@ type Props = {
   badge?: React.ReactNode
 }
 
+/** How many times wider than the square box a photo has to be to fill it (object-cover): a 3:2 photo needs 1.5×
+ * the box's width, or the browser picks a file too short for the box and stretches it (blurry thumbnails). */
+const coverRatio = (m: Media) => (m.width && m.height && m.width > m.height ? m.width / m.height : 1)
+
 /** The row's video when it has one (populated, with a URL). */
 const videoOf = (item: { video?: unknown }) =>
   typeof item.video === 'object' && item.video && (item.video as Media).url ? (item.video as Media) : null
@@ -166,7 +170,7 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
                   alt=""
                   className="object-cover"
                   fill
-                  sizes="80px"
+                  sizes={`${Math.ceil(80 * coverRatio(item.image))}px`}
                   src={item.image.url!}
                 />
                 {videoOf(item) && (
@@ -247,7 +251,7 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
                     fill
                     fetchPriority={i === start ? 'high' : undefined}
                     loading={i === start ? 'eager' : undefined}
-                    sizes="(min-width: 1024px) 55vw, 100vw"
+                    sizes={`(min-width: 1024px) ${Math.ceil(55 * coverRatio(item.image))}vw, ${Math.ceil(100 * coverRatio(item.image))}vw`}
                     src={item.image.url!}
                   />
                 </button>

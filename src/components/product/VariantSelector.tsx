@@ -97,12 +97,12 @@ export function VariantSelector({ product }: { product: Product }) {
                       style={{ background: swatchOf(option as never) ?? 'var(--color-muted)' }}
                     >
                       {photo(option.id) && (
-                        // The variant's photo, zoomed on the product
+                        // The variant's photo, zoomed on the product (sizes: 48 px × 1.6 zoom × 1.5 for a 3:2 photo, else it is blurry)
                         <Image
                           alt=""
                           className="scale-[1.6] object-cover"
                           fill
-                          sizes="48px"
+                          sizes="116px"
                           src={photo(option.id)!.url}
                         />
                       )}

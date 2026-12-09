@@ -272,7 +272,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
                   onMouseEnter={() => setPreview(sw.url)}
                 >
                   {photoSwatches || !swatchBackground(sw.swatch, sw.label) ? (
-                    <Image alt="" className="scale-[1.6] object-cover" fill sizes="32px" src={sw.url} />
+                    <Image alt="" className="scale-[1.6] object-cover" fill sizes="80px" src={sw.url} />
                   ) : (
                     <span aria-hidden className="absolute inset-0" style={{ background: swatchBackground(sw.swatch, sw.label) }} />
                   )}
