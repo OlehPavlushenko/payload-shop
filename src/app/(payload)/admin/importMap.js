@@ -89,6 +89,7 @@ import { ShopIcon as ShopIcon_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/compone
 import { ShopLogo as ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/components/admin/Graphics'
 import { BeforeLogin as BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/components/BeforeLogin'
 import { AdminFont as AdminFont_8c2ae8316e2b1a15612c42f7db38a5a9 } from '@/components/admin/AdminFont'
+import { AdminRemarks as AdminRemarks_3dea2d7a0c99bcb5f70fc46a61cad282 } from '@/components/Remarks/Admin'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Dashboard as Dashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/components/admin/Dashboard'
 import { Settings as Settings_ef6c48feef0568882d1e5bb58fd7e1e7 } from '@/components/admin/Settings'
@@ -197,6 +198,7 @@ export const importMap = {
   "@/components/admin/Graphics#ShopLogo": ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6,
   "@/components/BeforeLogin#BeforeLogin": BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e,
   "@/components/admin/AdminFont#AdminFont": AdminFont_8c2ae8316e2b1a15612c42f7db38a5a9,
+  "@/components/Remarks/Admin#AdminRemarks": AdminRemarks_3dea2d7a0c99bcb5f70fc46a61cad282,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
   "@/components/admin/Dashboard#Dashboard": Dashboard_0e7b23c75ea046975e1784ba01f82886,
   "@/components/admin/Settings#Settings": Settings_ef6c48feef0568882d1e5bb58fd7e1e7,

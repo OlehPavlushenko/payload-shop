@@ -1,0 +1,52 @@
+/* «Зауваження» in the admin (./Admin): the admin has no Tailwind, so this gives the layer (./Layer) just the utilities
+   it uses — no global preflight, nothing else — so the admin's own look is untouched. Inside the layer only
+   ([data-remarks-ui]): a small reset of what the storefront's preflight does (buttons, fields, lists, headings), and
+   the sizes of the storefront (the admin's root font is 13 px, so rem-based utilities came out 19 % smaller).
+   The reset sits in its own cascade layer before the utilities, so any utility class wins over it. Imported only by
+   ./Admin, so it loads in the admin only. */
+@layer theme, remarks-base, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './Layer.tsx';
+
+[data-remarks-ui] {
+  font-size: 16px;
+  line-height: 1.5;
+  --spacing: 4px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+}
+@layer remarks-base {
+  [data-remarks-ui] :where(*, ::before, ::after) {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+  [data-remarks-ui] :where(button, input, textarea, select) {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+  }
+  [data-remarks-ui] :where(button) {
+    cursor: pointer;
+  }
+  [data-remarks-ui] :where(h1, h2, h3, p, ol, ul, li, figure) {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  [data-remarks-ui] :where(ol, ul) {
+    list-style: none;
+  }
+  [data-remarks-ui] :where(svg) {
+    display: block;
+    vertical-align: middle;
+  }
+}

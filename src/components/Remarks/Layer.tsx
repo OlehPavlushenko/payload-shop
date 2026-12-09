@@ -4,7 +4,8 @@
 // RemarkPin: a CSS path + the click inside the element, the page point as a fallback), the screen and the device
 // (POST /api/remarks, collections/Remarks). Numbered pins mark the open remarks on the page (fixed ones on request);
 // a pin opens the remark: text, replies, a reply box and the status buttons (PATCH /api/remarks/:id). ?remark=<id>
-// (the Telegram alert and the admin page link here) opens the panel with that remark shown.
+// (the Telegram alert and the admin page link here) opens the panel with that remark shown. Used on the storefront
+// (./index) and in the admin (./Admin, with compactTab).
 'use client'
 
 import { Check, Crosshair, MessageSquarePlus, X } from 'lucide-react'
@@ -86,7 +87,35 @@ async function remarksOf(path: string): Promise<RemarkDoc[] | null> {
 
 type Draft = { pin: RemarkPin | null; left: number; top: number; label?: string }
 
-export function RemarksLayer() {
+// A form field has no text of its own: its <label>, the admin field's label, or its placeholder / name
+function fieldLabel(el: Element): string {
+  if (!el.matches('input, textarea, select')) return ''
+  const id = el.getAttribute('id')
+  const own = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`) : el.closest('label')
+  const field = el.closest('.field-type')?.querySelector('label, .field-label')
+  // Without the required field's «*»
+  const text = ((own ?? field) as HTMLElement | null)?.innerText.replace(/\s*\*\s*$/, '')
+  return text || el.getAttribute('placeholder') || el.getAttribute('name') || ''
+}
+
+/** `compactTab`: below 1024 px the tab is a round button in the bottom-left corner (the admin keeps controls on the right edge). */
+export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = {}) {
+  // The corner button slides away while the page scrolls down (it would sit over the content) and comes back on the
+  // way up or at the end of the page
+  const [tucked, setTucked] = useState(false)
+  useEffect(() => {
+    if (!compactTab) return
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      const end = y + window.innerHeight >= document.documentElement.scrollHeight - 40
+      if (Math.abs(y - last) > 8) setTucked(y > last && !end)
+      if (end) setTucked(false)
+      last = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [compactTab])
   const pathname = usePathname()
   const params = useSearchParams()
   const wanted = Number(params.get('remark')) || null
@@ -169,7 +198,7 @@ export function RemarksLayer() {
       pin.selector = cssPath(el)
       pin.fx = r.width ? Math.round(((e.clientX - r.left) / r.width) * 1000) / 1000 : 0.5
       pin.fy = r.height ? Math.round(((e.clientY - r.top) / r.height) * 1000) / 1000 : 0.5
-      label = ((el as HTMLElement).innerText || el.getAttribute('aria-label') || el.getAttribute('alt') || '').trim().replace(/\s+/g, ' ').slice(0, 80)
+      label = (fieldLabel(el) || (el as HTMLElement).innerText || el.getAttribute('aria-label') || el.getAttribute('alt') || '').trim().replace(/\s+/g, ' ').slice(0, 80)
       pin.elementText = label || undefined
     }
     setPicking(false)
@@ -222,12 +251,31 @@ export function RemarksLayer() {
       {/* The tab on the right edge: always there for the team, with the count of open remarks of this page */}
       {!open && !picking && !draft && (
         <button
-          className="fixed top-1/2 right-0 z-[75] flex -translate-y-1/2 items-center gap-1.5 rounded-l-[10px] bg-[#1c2a1d] px-2 py-3 text-xs font-semibold text-white shadow-lg [writing-mode:vertical-rl] hover:bg-black"
+          className={cn(
+            'fixed top-1/2 right-0 z-[75] flex -translate-y-1/2 items-center gap-1.5 rounded-l-[10px] bg-[#1c2a1d] px-2 py-3 text-xs font-semibold text-white shadow-lg [writing-mode:vertical-rl] hover:bg-black',
+            compactTab && 'max-lg:hidden',
+          )}
           onClick={() => setOpen(true)}
           type="button"
         >
           <MessageSquarePlus aria-hidden className="size-4 rotate-90" />
           Зауваження{openCount ? ` · ${openCount}` : ''}
+        </button>
+      )}
+      {compactTab && !open && !picking && !draft && (
+        <button
+          aria-label={`Зауваження${openCount ? ` (відкритих: ${openCount})` : ''}`}
+          className={cn(
+            'fixed bottom-3 left-3 z-[75] grid size-11 place-items-center rounded-full bg-[#1c2a1d] text-white shadow-lg transition-transform duration-200 hover:bg-black lg:hidden',
+            tucked && 'translate-y-[calc(100%+1rem)]',
+          )}
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          <MessageSquarePlus aria-hidden className="size-5" />
+          {openCount ? (
+            <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-[#d4351c] px-1 text-[11px] leading-5 font-bold">{openCount}</span>
+          ) : null}
         </button>
       )}
 

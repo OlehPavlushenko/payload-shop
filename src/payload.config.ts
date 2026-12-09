@@ -75,7 +75,8 @@ export default buildConfig({
       beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
       // The shop's look: its logo and leaf icon instead of Payload's, Inter for the whole admin (styles: (payload)/custom.scss)
       graphics: { Logo: '@/components/admin/Graphics#ShopLogo', Icon: '@/components/admin/Graphics#ShopIcon' },
-      providers: ['@/components/admin/AdminFont#AdminFont'],
+      // Inter for the whole admin; «Зауваження» on admin pages for the team and testers (components/Remarks/Admin)
+      providers: ['@/components/admin/AdminFont#AdminFont', '@/components/Remarks/Admin#AdminRemarks'],
       // The shop's menu by jobs (Головна, Замовлення, Товари, Клієнти, Маркетинг, Контент, Аналітика, Налаштування)
       Nav: '@/components/admin/ShopNav#ShopNav',
       views: {

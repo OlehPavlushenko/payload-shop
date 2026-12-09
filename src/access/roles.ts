@@ -11,6 +11,8 @@
 //                                 analytics, staff accounts or the technical tables with buyers' data.
 //   tester «Тестувальник»      — someone the owner gives the site to check: leaves remarks on the storefront pages
 //                                 (components/Remarks) and follows them in «Зауваження»; sees drafts, nothing else.
+//                                 Together with another role (e.g. manager) they check that part of the admin too:
+//                                 every staff member gets the remarks layer on admin pages (components/Remarks/Admin).
 // A user may have several roles (their jobs add up). Uses Payload's Access / FieldAccess types.
 import type { Access, FieldAccess } from 'payload'
 
@@ -23,7 +25,7 @@ export const ROLE_OPTIONS: { value: Role; label: string }[] = [
   { value: 'manager', label: 'Менеджер (замовлення й клієнти)' },
   { value: 'editor', label: 'Контент-менеджер (товари, контент, маркетинг)' },
   { value: 'developer', label: 'Розробник (налаштування й додатки, без замовлень і клієнтів)' },
-  { value: 'tester', label: 'Тестувальник (зауваження на сайті, більше нічого)' },
+  { value: 'tester', label: 'Тестувальник (зауваження на сайті; з іншою роллю — і в адмінці)' },
   { value: 'customer', label: 'Покупець' },
 ]
 

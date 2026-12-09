@@ -19,6 +19,8 @@
   }
   &__top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 13px; }
   &__num { font-weight: 700; }
+  // A remark left on an admin page (components/Remarks/Admin)
+  &__area { padding: 1px 8px; border-radius: 999px; background: var(--theme-elevation-100); color: var(--theme-elevation-800); font-size: 11.5px; font-weight: 600; }
   &__page { color: var(--theme-text); font-weight: 600; text-decoration: none; word-break: break-all; &:hover { text-decoration: underline; } }
   &__same { margin-left: auto; color: var(--theme-elevation-500); font-size: 12px; }
   &__text { margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-line; }

@@ -1,6 +1,7 @@
-// «Зауваження»: what a tester (or any staff member) noted on a storefront page — the text, the page, the place
+// «Зауваження»: what a tester (or any staff member) noted on a page of the storefront or of the admin (/admin/…) —
+// the text, the page, the place
 // (lib/remarks RemarkPin), the screen and device, who wrote it, the status (Нове → В роботі → Виправлено / Не баг)
-// and a thread of replies. Written from the storefront layer (components/Remarks) over the REST API, followed on
+// and a thread of replies. Written from the layer (components/Remarks: storefront, ./Admin in the admin) over the REST API, followed on
 // /admin/remarks (components/admin/Remarks). The author and reply names are set here from the signed-in user; a new
 // remark sends a Telegram alert to the shop's connected chats (lib/notify.server). Job «remarks» (access/roles).
 import type { CollectionConfig } from 'payload'
@@ -56,7 +57,7 @@ export const Remarks: CollectionConfig = {
       async ({ doc, operation, req }) => {
         if (operation !== 'create') return doc
         await notify(req.payload, null, {
-          title: '📝 Нове зауваження до сайту',
+          title: String(doc.path).startsWith('/admin') ? '📝 Нове зауваження до адмінки' : '📝 Нове зауваження до сайту',
           lines: [
             ['Сторінка', doc.path],
             ['Від', doc.authorName],
@@ -90,7 +91,7 @@ export const Remarks: CollectionConfig = {
       required: true,
       index: true,
       // A page of this site only (the admin links to it): never «//other.site»
-      validate: (v: unknown) => (typeof v === 'string' && /^\/(?!\/)[^\s\\]*$/.test(v) && v.length <= 300) || 'Адреса сторінки сайту, напр. /products/…',
+      validate: (v: unknown) => (typeof v === 'string' && /^\/(?!\/)[^\s\\]*$/.test(v) && v.length <= 300) || 'Адреса сторінки сайту чи адмінки, напр. /products/…',
       admin: { description: 'Адреса без домену: /products/…' },
     },
     { name: 'url', type: 'text', label: 'Повна адреса', admin: { readOnly: true } },

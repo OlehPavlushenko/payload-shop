@@ -50,6 +50,7 @@ function Card({ doc }: { doc: RemarkDoc }) {
     <li className="remarks__card" data-status={doc.status}>
       <div className="remarks__top">
         <span className="remarks__num">№{doc.id}</span>
+        {doc.path.startsWith('/admin') && <span className="remarks__area">Адмінка</span>}
         <a className="remarks__page" href={remarkLink(doc)} target="_blank">
           {doc.path} ↗
         </a>
