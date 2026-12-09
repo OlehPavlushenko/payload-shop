@@ -131,6 +131,17 @@ In the browser (scripts/scale/browse.mjs, Chrome, quiet server):
   → 360 cards (0.6–1 s each), then it stops with «звузьте вибір». Scrolling stays at 60 frames a second.
 - Header search «крем»: 481 products, the list ~0.9 s after the last letter. Product → cart → /checkout work.
 
+## Round 3 (2026-12-09 night): the product page cached, search with typos
+
+- The product page is cached HTML (ISR, lib/productPages.server drops it on every related save): 9–15 ms a cached
+  page instead of ~140 ms. Already cached pages, 20 shoppers at once: 144 pages a second (p50 154 ms) instead of ~8.
+  The first visit of a page costs ~0.26 s (it is also written to disk), so `pnpm scale load` for 45 s barely changes
+  (most of its product requests are first visits; catalogue pages still render per request).
+- Disk: ~700 KB per cached product page (HTML + RSC); a shop of 500 products ≈ 350 MB, 10 000 ≈ 7 GB once all
+  were visited. A deploy builds a fresh .next, so the cache starts empty after an update.
+- Typos: «кром» → «крем», «rhtv» → «крем», «сироватька» → «сироватка», «шампуьн» → «шампунь», «гель для дущу» →
+  «гель для душу», «ніацинамидом» → «ніацинамідом» — each ≈100 ms on 10 063 products; «телевізор» stays empty.
+
 ## What is left (in docs/ROADMAP.md)
 
 - **The AI tools see at most 300 products** (`lib/ai/catalogue.server`): chat, smart search and the quiz pick. A big
@@ -138,6 +149,6 @@ In the browser (scripts/scale/browse.mjs, Chrome, quiet server):
 - **Import speed** (9 products/s) is fine for one move. A nightly supplier sync of 10k rows would want batching.
 - **Postgres** (the «є клієнт» switch) has no SQL fast path yet: it uses the Local API path. Write one when a shop moves
   to Postgres, and run the bench on it.
-- **Search** uses SQL `like`. That is fine at 10k (≈60 ms). From ~50k products, or for typo-tolerant search, move to
-  Meilisearch or Typesense («є клієнт»).
+- **Search** uses SQL `like`; an empty match retries with typos corrected (lib/search/fuzzy.server, ≈100 ms at 10k).
+  From ~50k products, or for ranking and synonyms, move to Meilisearch or Typesense («є клієнт»).
 - **A real-data catalogue** (Open Beauty Facts) instead of the generator. It is not needed for speed.

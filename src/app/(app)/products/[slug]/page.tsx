@@ -7,7 +7,7 @@
 // (before / after the landing), «Вам також сподобається», «Ви переглядали» and the FAQ — the product's own
 // questions with the shared ones before / after them (lib/sharedContent.server). Selection lives in the URL (?variant=…). Uses the Payload Local API (draft-aware),
 // product/* components and Product (an Offer per variant, brand, photos, rating) + BreadcrumbList + FAQPage JSON-LD;
-// canonical /products/<slug> and Open Graph via lib/seo.
+// canonical /products/<slug> and Open Graph via lib/seo. Cached HTML (ISR) — see `revalidate` below.
 import { categoryPath } from '@/lib/categoryPath'
 import type { Category, Media, Product, Variant } from '@/payload-types'
 
@@ -19,6 +19,7 @@ import { BoughtTogether, type BoughtItem } from '@/components/product/BoughtToge
 import { Gallery } from '@/components/product/Gallery'
 import { ProductBuyBox } from '@/themes/active/ProductBuyBox'
 import { ProductFaq } from '@/components/product/ProductFaq'
+import { ProductParams } from '@/components/product/ProductParams'
 import { ProductLanding } from '@/components/product/ProductLanding'
 import { ProductSpecs } from '@/components/product/ProductSpecs'
 import { SharedTexts } from '@/components/product/SharedTexts'
@@ -46,6 +47,17 @@ type Args = {
   params: Promise<{
     slug: string
   }>
+}
+
+// Cached HTML (ISR): no page is built ahead (a big catalogue would make every build long); each one is rendered on
+// its first visit and then served to everyone. A save of the product, its variants, reviews, categories,
+// discounts, shared texts or settings drops it at once (lib/productPages.server); what other products show here
+// («Схожі», «Купують разом», co-purchases) refreshes by time. Draft previews (draftMode) bypass the cache.
+// Rendering it took ~130 ms of CPU per visit, so one process managed ~8 product pages a second (scale test 2026-12-09).
+export const revalidate = 600
+
+export async function generateStaticParams() {
+  return []
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -182,7 +194,8 @@ export default async function ProductPage({ params }: Args) {
   const volume = product.landing?.volume
 
   return (
-    <React.Fragment>
+    // ?variant / ?option reach the client parts through ProductParams (the cached HTML has none)
+    <ProductParams>
       <JsonLd
         data={[
           productJsonLd,
@@ -289,7 +302,7 @@ export default async function ProductPage({ params }: Args) {
       {featureOn('reviews') && <ProductReviews productId={product.id} title={product.title} />}
       <ProductFaq faq={mergeFaq(product.faq, shared)} />
       {/* The floating buy bar's room is under the footer (globals.css: body:has([data-floating-bottom])) */}
-    </React.Fragment>
+    </ProductParams>
   )
 }
 

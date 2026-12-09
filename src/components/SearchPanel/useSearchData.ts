@@ -24,6 +24,8 @@ export type SearchLive = {
   suggestions: string[]
   /** The /search page will ask the AI for this query («Розумний пошук», lib/ai/search.server) */
   smart?: boolean
+  /** Nothing matched `q`: these are the results for this corrected query (lib/search/fuzzy.server). */
+  corrected?: string | null
 }
 
 let startCache: Promise<SearchStart | null> | null = null

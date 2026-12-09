@@ -40,6 +40,7 @@ import { FitCheck } from '@/blocks/FitCheck/config'
 import { shopSlugify } from '@/lib/slug'
 import { categoryHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
+import { refreshAllProductPages } from '@/lib/productPages.server'
 
 /** A category changed: the menu (and its cached pictures) is built again on the next page (scripts skip it). */
 function dropMenuCache({ req }: { req: { context: Record<string, unknown> } }) {
@@ -93,8 +94,9 @@ export const Categories: CollectionConfig = {
   // Every change also goes to the category's «Історія» (lib/changeLog.server)
   hooks: {
     beforeChange: [categoryHistory.beforeChange],
-    afterChange: [dropMenuCache, categoryHistory.afterChange, indexNowHook],
-    afterDelete: [dropMenuCache],
+    // Product pages show the category crumb and the brand (lib/productPages.server)
+    afterChange: [dropMenuCache, categoryHistory.afterChange, indexNowHook, refreshAllProductPages],
+    afterDelete: [dropMenuCache, refreshAllProductPages],
   },
   // The «Категорії й бренди» page (components/admin/CategoryTree): order by drag, the header menu after the tree
   endpoints: [

@@ -2,7 +2,7 @@
 // /account/profile) for a signed-in buyer: a light header row with the breadcrumbs, the buyer's initials,
 // «Вітаємо, <ім’я>!» and the e-mail; below, the cabinet menu
 // (AccountSidebar: a left column from 1024 px; on phones the overview is the menu list and the other pages start with
-// «← Мій кабінет» + their AccountHeading, the greeting shown only on the overview: AccountHello) and the page. A guest
+// the switcher card «Мій кабінет · <розділ> ⌄» + their AccountHeading, the greeting shown only on the overview: AccountHello) and the page. A guest
 // opening an order by its link sees the page alone. Shows ?warning= / ?success= messages (RenderParams). Uses
 // Payload auth and lib/account.server for the orders count.
 import configPromise from '@payload-config'

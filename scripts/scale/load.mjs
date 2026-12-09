@@ -3,13 +3,16 @@
 // page, filter counts, the cart's re-pricing (POST /next/cart/price) and the interest beacons (POST /next/track,
 // a DB write) — for the given seconds. Prints requests per second, p50 / p95 / p99 per kind, errors and the slowest
 // URLs; the result goes to data/scale/load-<users>.json.
-// Run: node scripts/scale/load.mjs <base> [users=20] [seconds=60] (or `pnpm scale load 20 60`). Uses node:sqlite + fetch.
+// Run: node scripts/scale/load.mjs <base> [users=20] [seconds=60] [--even] (or `pnpm scale load 20 60`). Uses node:sqlite + fetch.
 import { writeFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 
 const [base = 'http://localhost:3300', usersArg, secondsArg] = process.argv.slice(2)
 const USERS = Number(usersArg || 20)
 const SECONDS = Number(secondsArg || 60)
+// --even: every product equally likely (the worst case for page caches); by default a few popular products take
+// most views, as in a real shop (the first ~5 % of a shuffled list get about half)
+const EVEN = process.argv.includes('--even')
 
 const db = new DatabaseSync('data/scale/shop.db', { readOnly: true })
 const products = db.prepare("SELECT id, slug FROM products WHERE _status = 'published'").all()
@@ -20,6 +23,8 @@ db.close()
 let s = 1
 const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647
 const pick = (a) => a[Math.floor(rnd() * a.length)]
+const shuffled = [...products].sort(() => rnd() - 0.5)
+const product = () => (EVEN ? pick(products) : shuffled[Math.floor(shuffled.length * Math.pow(rnd(), 3))])
 const PURPOSES = ['immunity', 'detox', 'energy', 'digestion', 'weight', 'calm', 'brain', 'skin', 'antiage', 'body']
 const FORMS = ['capsules', 'powder', 'liquid', 'cream', 'gel', 'spray']
 const SORTS = ['', 'price', '-price', 'title', '-createdAt']
@@ -48,7 +53,7 @@ const MIX = [
   ['Каталог + фільтри', 18, () => [`/shop${shopQuery()}`]],
   ['Категорія', 14, () => [`/catalog/${pick(cats).slug}${rnd() < 0.5 ? shopQuery() : ''}`]],
   ['Бренд', 4, () => [`/brands/${pick(brands).slug}`]],
-  ['Товар', 26, () => [`/products/${pick(products).slug}`]],
+  ['Товар', 26, () => [`/products/${product().slug}`]],
   ['Пошук у шапці', 6, () => [`/next/search?q=${encodeURIComponent(pick(WORDS))}`]],
   ['Сторінка пошуку', 3, () => [`/search?q=${encodeURIComponent(pick(WORDS))}`]],
   ['Лічильники фільтрів', 6, () => [`/next/catalog/facets?purpose=${pick(PURPOSES)}`]],
@@ -128,4 +133,4 @@ console.log(`\nУсього: ${done} запитів за ${summary.seconds} с =
 const slowest = slow.sort((a, b) => b[0] - a[0]).slice(0, 8).map(([ms, st, url]) => ({ ms: Math.round(ms), status: st, url }))
 console.log('Найповільніші:')
 for (const x of slowest) console.log(`  ${String(x.ms).padStart(6)} мс  ${x.status}  ${x.url.slice(0, 110)}`)
-writeFileSync(`data/scale/load-${USERS}.json`, JSON.stringify({ summary, rows, slowest, at: new Date().toISOString() }, null, 2))
+writeFileSync(`data/scale/load-${USERS}${EVEN ? '-even' : ''}.json`, JSON.stringify({ summary, rows, slowest, at: new Date().toISOString() }, null, 2))

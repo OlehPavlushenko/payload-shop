@@ -277,11 +277,17 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
   shoppers at once (`pnpm scale load`), a buyer's walk in Chrome (scripts/scale/browse.mjs). Fixed: «Аналітика» 5.1 s →
   0.5 s, admin home 1.6 → 0.55 s, every signed-in request −200 ms (orders index customer + date), the product page no
   longer waits 3 s after an order changes (caches marked stale, recounted in the background). 0 errors at 50 shoppers.
-- [ ] **Cache the product page** (scale test 2026-12-09): it is rendered for every request (~130 ms of CPU), so one
-  process serves ~8 pages a second — fine for a small shop (≈30 000 views an hour), the ceiling for a big one. Make it
-  ISR like blog posts (generateStaticParams + revalidate on save), but first: the stock line, prices / discount
-  timers, reviews, social proof and settings globals must refresh it (tags), or stay client-side. Do it when a client
-  with real traffic needs it.
+- [x] **Cache the product page** (done 2026-12-09): ISR, rendered on the first visit, dropped by every save that shows
+  on it (lib/productPages.server: product, variant — a sale's stock too —, review, category, discount, shared texts,
+  settings globals), by time (10 min) for other products' cards. A cached product page: 9–15 ms instead of ~140 ms;
+  144 cached pages a second at 20 shoppers instead of ~8. Disk: ~700 KB a visited product page (10 000 → up to 7 GB).
+  ?variant= reaches the client parts through components/product/ProductParams (useSearchParams would make it dynamic).
+- [ ] **Catalogue / category pages** stay rendered per request (~150 ms of CPU: their filters are in the address). If a
+  big shop needs more: cache the unfiltered page (no query) separately, or a second process with the rate limits and
+  the stock queue moved to the database.
+- [x] **Search with typos** (2026-12-09): lib/search/fuzzy.server — an empty match retries with the shop's own words
+  (1–2 letters off, the start of a word, the wrong keyboard layout both ways); «Показуємо результати для «…»» in the
+  header panel, the /search heading. ~100 ms at 10 000 products.
 - [ ] **AI on a big catalogue**: lib/ai/catalogue.server sends at most 300 products (by title) to the chat, smart search
   and quiz pick — a 10k shop needs a pre-filter (the query's words / the quiz answers' filter values, then the best
   rated) before the AI sees the list.
@@ -424,7 +430,8 @@ Do NOT start these before the user names a real client. Then go through them in 
   last counts stay on screen meanwhile. 20 000 products: 70 ms, a 3 KB answer instead of a ~2 MB list. Smaller
   catalogues keep the instant in-browser counts. Smoke: catalog.spec has a phone sheet test; run the suite with
   FACETS_SERVER_FROM=1 to test the server path on the demo.
-- [ ] Past ~30 thousand products or for typo-tolerant search: a search engine (Meilisearch / Typesense) — when a
+- [ ] Past ~30 thousand products or for ranked / synonym search: a search engine (Meilisearch / Typesense; typos
+  are handled in-house since 2026-12-09) — when a
   client has such a catalogue.
 - [ ] **Warehouses and stock** (backlog with dropshipping, same trigger — a real client with two places / a supplier;
   estimate 5–8 days; decide together with dropshipping — what is sold from our own stock,

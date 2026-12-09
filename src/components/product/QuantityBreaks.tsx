@@ -45,7 +45,7 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
   const best = Math.max(...tiles.map((t) => (price > 0 ? Math.round((1 - Math.min(eachPrice(price, t.percent), promoted ?? Infinity) / price) * 100) : 0)))
 
   return (
-    <fieldset className="flex flex-col">
+    <fieldset className="flex flex-col" data-floating-avoid>
       <legend className={cn('mb-2 flex w-full items-baseline justify-between gap-3 text-sm font-semibold text-heading', bare && 'sr-only')}>
         Більше — вигідніше
         {best > 0 && <span className="text-xs font-medium text-muted-foreground">економія до {best}%</span>}

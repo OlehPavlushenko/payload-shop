@@ -46,6 +46,7 @@ import { productContentFeatures } from './features'
 import { productHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { merchantDeleteHook, merchantHook } from '@/lib/merchant/sync.server'
+import { refreshProductPages } from '@/lib/productPages.server'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
 function tidy(fields: Field[]): Field[] {
@@ -128,6 +129,13 @@ const inventoryBaseField: Field = {
   },
 }
 
+/** The product's cached page (and its old address after a slug change) is rendered again on the next visit. */
+type Slugged = { slug?: string | null }
+const refreshOwnPage = ({ doc, previousDoc, req }: { doc: Slugged; previousDoc?: Slugged; req: { context: Record<string, unknown> } }) => {
+  if (!req.context.disableRevalidate) refreshProductPages([doc?.slug, previousDoc?.slug])
+  return doc
+}
+
 const keepSoldStock: CollectionBeforeChangeHook = ({ data, operation, originalDoc }) => {
   const base = data.inventoryBase
   delete data.inventoryBase
@@ -180,8 +188,9 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs, keepSoldStock, productHistory.beforeChange],
     // «Повідомити в Telegram»: back in stock / cheaper (lib/productWatch.server)
     // … and to Google Merchant Center when that app is connected (lib/merchant)
-    afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never, productHistory.afterChange, indexNowHook, merchantHook],
-    afterDelete: [...(defaultCollection.hooks?.afterDelete ?? []), merchantDeleteHook],
+    // … and its cached page (lib/productPages.server) is rendered again on the next visit
+    afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never, productHistory.afterChange, indexNowHook, merchantHook, refreshOwnPage],
+    afterDelete: [...(defaultCollection.hooks?.afterDelete ?? []), merchantDeleteHook, refreshOwnPage],
   },
   admin: {
     ...defaultCollection?.admin,

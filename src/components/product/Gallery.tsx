@@ -1,12 +1,13 @@
 // Product photo gallery. Desktop: a column of thumbnails left of a large rounded square photo — never taller than
 // the photo: with many photos it scrolls on its own (the chosen one kept in view, soft fades at the ends); phone: an
 // edge-to-edge swipeable slider with a «1 / 3» counter. The chosen variant (from the URL, or the default one —
-// useProductSelection) whose option has its own photo scrolls to it, so the photo matches «Колір: …». Square boxes, so nothing jumps while photos load. A click (or Enter) on the photo opens
+// useProductSelection) whose option has its own photo scrolls to it, so the photo matches «Колір: …» — from the
+// server HTML on (the carousel starts on that slide). Square boxes, so nothing jumps while photos load. A click (or Enter) on the photo opens
 // the full-screen GalleryLightbox; `badge` (e.g. the sale «−N%») sits over the photo's top-left corner.
 // A row with a video (gallery[].video; its image is the cover) plays in the main frame muted, looped, inline, only
 // while it is the shown slide, with a sound button; its thumbnail has a ▶; the lightbox pages through photos only.
 // The main frame is the end of the product card's photo morph (lib/viewTransition, React <ViewTransition>).
-// Uses the embla carousel (ui/carousel), GalleryLightbox, next/image and next/navigation search params.
+// Uses the embla carousel (ui/carousel), GalleryLightbox, next/image and the page address parameters (./ProductParams).
 'use client'
 
 import type { Media, Product } from '@/payload-types'
@@ -15,8 +16,8 @@ import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/com
 import { cn } from '@/utilities/cn'
 import { Play, Volume2, VolumeX } from 'lucide-react'
 import Image from 'next/image'
-import { useSearchParams } from 'next/navigation'
-import React, { useEffect, useMemo, useRef, useState, ViewTransition } from 'react'
+import { holdProductReveal, paramsMatchAddress, useProductParams } from './ProductParams'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition } from 'react'
 
 import { productPhotoTransition } from '@/lib/viewTransition'
 
@@ -37,11 +38,10 @@ const videoOf = (item: { video?: unknown }) =>
   typeof item.video === 'object' && item.video && (item.video as Media).url ? (item.video as Media) : null
 
 export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => {
-  const searchParams = useSearchParams()
+  const searchParams = useProductParams()
   const { groups } = useProductSelection(product)
   const chosenKey = groups.map((g) => g.chosen?.id ?? '').join(',')
   const [api, setApi] = useState<CarouselApi>()
-  const [current, setCurrent] = useState(0)
   const [zoomed, setZoomed] = useState<number | null>(null)
   const thumbs = useRef<HTMLUListElement>(null)
   // Which ends of the thumbnail column have more photos (the fades)
@@ -62,6 +62,19 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
       ),
     [gallery],
   )
+
+  // The slide of the chosen option's own photo (-1: none)
+  const chosenIndex = useMemo(() => {
+    const values = [...Array.from(searchParams.values()), ...chosenKey.split(',').filter(Boolean)]
+    return items.findIndex((item) => {
+      if (!item.variantOption) return false
+      const id = typeof item.variantOption === 'object' ? item.variantOption.id : item.variantOption
+      return values.includes(String(id))
+    })
+  }, [searchParams, chosenKey, items])
+  // The first slide, fixed at mount: the server HTML already shows the chosen variant's photo (no flip on load)
+  const [start] = useState(() => Math.max(chosenIndex, 0))
+  const [current, setCurrent] = useState(start)
 
   // Indexes of the photo slides (the lightbox shows photos only)
   const photos = useMemo(() => items.flatMap((item, i) => (videoOf(item) ? [] : [i])), [items])
@@ -105,16 +118,23 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
   }, [items.length])
 
   // A chosen variant option with its own photo → show that photo.
+  // A page opened with a variant in the address stays hidden until this has jumped (no slide) to its photo.
+  const release = useRef<(() => void) | null>(null)
+  const positioned = useRef(false)
+  useLayoutEffect(() => {
+    if (!items.length) return
+    const done = holdProductReveal()
+    release.current = done
+    return done
+  }, [items.length])
   useEffect(() => {
     if (!api) return
-    const values = [...Array.from(searchParams.values()), ...chosenKey.split(',').filter(Boolean).map(String)]
-    const index = items.findIndex((item) => {
-      if (!item.variantOption) return false
-      const id = typeof item.variantOption === 'object' ? item.variantOption.id : item.variantOption
-      return values.includes(String(id))
-    })
-    if (index !== -1) api.scrollTo(index)
-  }, [searchParams, api, items, chosenKey])
+    if (chosenIndex !== -1) api.scrollTo(chosenIndex, !positioned.current)
+    if (paramsMatchAddress(searchParams)) {
+      positioned.current = true
+      release.current?.()
+    }
+  }, [api, chosenIndex, searchParams])
 
   if (!items.length) {
     return <div className="-mx-4 aspect-square bg-secondary md:mx-0 md:rounded-[var(--radius)]" />
@@ -168,10 +188,14 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
         <Carousel
           aria-label={`Фото: ${title}`}
           className="overflow-hidden bg-secondary md:rounded-[var(--radius)]"
-          opts={{ loop: false }}
+          opts={{ loop: false, startIndex: start }}
           setApi={setApi}
         >
-          <CarouselContent className="ml-0">
+          <CarouselContent
+            className="ml-0"
+            // Before embla starts, the HTML stands on the start slide (embla then sets the same transform itself)
+            style={start ? { transform: `translate3d(-${start * 100}%, 0, 0)` } : undefined}
+          >
             {items.map((item, i) => {
               const video = videoOf(item)
               return (
@@ -194,7 +218,7 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
                       muted={!sound}
                       playsInline
                       poster={item.image.url!}
-                      preload={i === 0 ? 'auto' : 'metadata'}
+                      preload={i === start ? 'auto' : 'metadata'}
                       ref={(el) => {
                         videos.current[i] = el
                       }}
@@ -221,8 +245,8 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
                     alt={item.image.alt || (i === 0 ? title : '')}
                     className="object-cover"
                     fill
-                    fetchPriority={i === 0 ? 'high' : undefined}
-                    loading={i === 0 ? 'eager' : undefined}
+                    fetchPriority={i === start ? 'high' : undefined}
+                    loading={i === start ? 'eager' : undefined}
                     sizes="(min-width: 1024px) 55vw, 100vw"
                     src={item.image.url!}
                   />

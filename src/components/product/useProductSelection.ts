@@ -1,14 +1,17 @@
 // The product page's current choice: which variant is selected (from ?variant=<id> in the URL, ?option=<id> from a
 // card's colour swatch, or by default the cheapest one in stock), its options per variant type, price (and old sale price) and stock, plus the URL a
 // click on another option leads to. Shared by the variant pills, price, stock line, buy buttons and the
-// phone's sticky bar so they always agree. Uses next/navigation search params and Payload product types.
+// phone's sticky bar so they always agree. Uses ./ProductParams (the address parameters of the cached page),
+// next/navigation and Payload product types.
 'use client'
 
 import type { Product, Variant, VariantOption, VariantType } from '@/payload-types'
 
 import { createUrl } from '@/utilities/createUrl'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useMemo } from 'react'
+
+import { useProductParams } from './ProductParams'
 
 const idOf = (v: unknown) => String(v && typeof v === 'object' ? (v as { id: unknown }).id : v)
 
@@ -25,7 +28,7 @@ export type OptionState = {
 }
 
 export function useProductSelection(product: Product) {
-  const searchParams = useSearchParams()
+  const searchParams = useProductParams()
   const pathname = usePathname()
 
   return useMemo(() => {

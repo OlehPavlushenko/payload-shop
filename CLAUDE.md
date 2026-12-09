@@ -197,7 +197,17 @@ Read this first; it is the hand-off.
   Round 2 (`pnpm scale orders|load`, scripts/scale/browse.mjs): a period's orders for the admin / co-purchases / social
   proof go through lib/orders/periodOrders.server ordersSince (SQL on SQLite); Kyiv days via lib/analytics.server kyivDay
   (one shared Intl formatter — never toLocaleDateString({ timeZone }) in a loop); order-driven caches are marked stale
-  with revalidateTag(tag, 'max'), not expire 0. One process ≈ 8 rendered pages/s (product page not cached yet, ROADMAP).
+  with revalidateTag(tag, 'max'), not expire 0. One process ≈ 8 rendered pages/s.
+- Product page cache (2026-12-09): /products/[slug] is ISR (generateStaticParams [] + revalidate 600). Anything that
+  shows on it must drop it: lib/productPages.server refreshProductPages / refreshProductOf / refreshAllProductPages
+  (wired on products, variants, reviews, categories, discounts, shared-content, revalidateGlobal). Client parts read
+  ?variant / ?option via components/product/ProductParams useProductParams — never useSearchParams() there (the
+  build fails: «useSearchParams() should be wrapped in a suspense boundary»). Check a route stays ● in the build.
+  Option clicks = selectProductParams (history.replaceState, no server request); a page opened with ?variant / ?option
+  stays hidden (html[data-pv], components/product/variantFlag in the head) until the chosen variant is rendered; the
+  gallery starts on the chosen photo in the server HTML.
+- Search typos (2026-12-09): lib/search/fuzzy.server correctQuery (vocabulary of product / category titles, cached
+  10 min); /next/search returns `corrected`, /search shows it under the h1; tests/int/fuzzy.int.spec.ts.
 - Quiz AI pick (2026-12-09, app quizAi, off by default): Quiz global group ai {enabled, note (content-only read)};
   lib/ai/quiz.server quizAiOn / quizAiPick (answers = indexes, catalogue + filter lines, server checks price/stock,
   cache by PROMPT_V + quiz.updatedAt + answers — bump PROMPT_V after a prompt change); POST /next/quiz/ai;
@@ -227,9 +237,9 @@ Read this first; it is the hand-off.
   before restarting, or the dev server may hang after the push —
   restart it (the data is fine).
 - Info pages (about-us, delivery-and-payment, contact, faqs, return-policy, terms, privacy, certificates, production,
-  reviews-about-us) are built from blocks by theme:import. Buyer cabinet / login / register redesigned (2026-12-03). Cabinet pages (2026-12-09) start with components/account/AccountHeading (h1 + one line;
-  phones: «‹ Мій кабінет»); on phones the overview is the menu list (AccountSidebar renders the <aside>, hidden off
-  the overview below lg) and the greeting / crumbs show only there (AccountHello).
+  reviews-about-us) are built from blocks by theme:import. Buyer cabinet / login / register redesigned (2026-12-03). Cabinet pages (2026-12-09) start with components/account/AccountHeading (h1 + one line);
+  on phones the overview is the menu list (AccountSidebar), other pages get its switcher card «Мій кабінет · <розділ> ⌄»
+  that unfolds the same list in place; the greeting / crumbs show only on the overview (AccountHello).
 - «Скоро відкриття» (Shopify-like password page): global «Доступ до магазину» (globals/StoreAccess: closed, password —
   admin-only read, heading, text, opensAt countdown, notify form → Subscribers source coming-soon). src/proxy.ts rewrites
   storefront pages to /coming-soon (route group app/(soon), own root layout, components/ComingSoon) unless the signed

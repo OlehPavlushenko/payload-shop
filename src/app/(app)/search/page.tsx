@@ -5,7 +5,8 @@
 // same URL format as the shop page plus ?category=), the result count, sort and a grid of ProductCards with
 // page links (24 per page). Nothing found / no query: a message box and
 // «Популярне зараз» (best sellers). Matching: components/SearchPanel/query; a sentence-like query or an empty
-// plain match asks lib/ai/search.server («Розумний пошук», when on) and shows its pick with a «підібрав ШІ» line. Uses the Payload Local API.
+// plain match asks lib/ai/search.server («Розумний пошук», when on) and shows its pick with a «підібрав ШІ» line;
+// before that, an empty match tries the corrected query (lib/search/fuzzy.server: typos, keyboard layout). Uses the Payload Local API.
 import { categoryPath } from '@/lib/categoryPath'
 import configPromise from '@payload-config'
 import { SearchIcon, Sparkles } from 'lucide-react'
@@ -32,6 +33,7 @@ import { activeFilterCount, filtersWhere, readFilters, saleProductIds } from '@/
 import { getCategoryTree } from '@/lib/categoryTree'
 import type { Category } from '@/payload-types'
 import { smartSearch, smartSearchOn, wantsSmartSearch } from '@/lib/ai/search.server'
+import { correctQuery } from '@/lib/search/fuzzy.server'
 import { ipOf } from '@/lib/http.server'
 import { cn } from '@/utilities/cn'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -356,6 +358,8 @@ export default async function SearchPage({ searchParams }: Props) {
   const payload = await getPayload({ config: configPromise })
 
   let results: React.ReactNode
+  // Nothing matched: a typo or the wrong keyboard layout? The results are for the corrected words then
+  let corrected: string | null = null
   if (!q) {
     results = (
       <>
@@ -372,16 +376,28 @@ export default async function SearchPage({ searchParams }: Props) {
       </>
     )
   } else {
-    const matchedCategories = await matchingCategories(payload, q, 10)
-    const plainWhere = productWhere(
-      q,
-      matchedCategories.map((c) => c.id),
-    )
-    const plainCount = (
-      await payload.count({ collection: 'products', overrideAccess: false, where: plainWhere })
-    ).totalDocs
+    const plain = async (text: string) => {
+      const cats = await matchingCategories(payload, text, 10)
+      const where = productWhere(
+        text,
+        cats.map((c) => c.id),
+      )
+      const count = (await payload.count({ collection: 'products', overrideAccess: false, where })).totalDocs
+      return { cats, where, count }
+    }
+    let { where: plainWhere, count: plainCount } = await plain(q)
+    let searched = q
+    if (!plainCount) {
+      const guess = await correctQuery(q)
+      const again = guess ? await plain(guess) : null
+      if (guess && again?.count) {
+        ;({ where: plainWhere, count: plainCount } = again)
+        searched = guess
+        corrected = guess
+      }
+    }
     // A sentence-like query may wait a few seconds for the AI: show where the results will be meanwhile
-    const mayWait = wantsSmartSearch(q, plainCount) && (await smartSearchOn())
+    const mayWait = wantsSmartSearch(searched, plainCount) && (await smartSearchOn())
     results = (
       <Suspense fallback={mayWait ? <SmartWait /> : <div className="min-h-[60vh]" />} key={q}>
         <Results
@@ -389,7 +405,7 @@ export default async function SearchPage({ searchParams }: Props) {
           params={params}
           plainCount={plainCount}
           plainWhere={plainWhere}
-          q={q}
+          q={searched}
         />
       </Suspense>
     )
@@ -417,9 +433,14 @@ export default async function SearchPage({ searchParams }: Props) {
             </ol>
           </nav>
           <h1 className="mt-4 text-3xl leading-[1.1] md:text-[40px]">
-            {q ? `Результати для «${q}»` : 'Пошук'}
+            {q ? `Результати для «${corrected ?? q}»` : 'Пошук'}
           </h1>
-          <form action="/search" className="mt-6 flex max-w-2xl gap-3" role="search">
+          {corrected && (
+            <p className="mt-2 text-[15px] text-pretty text-muted-foreground">
+              За запитом «{q}» нічого не знайшли — показуємо схоже.
+            </p>
+          )}
+          <form action="/search" className="mt-6 flex gap-3 lg:max-w-2xl" role="search">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">Пошук товарів</span>
               <SearchIcon

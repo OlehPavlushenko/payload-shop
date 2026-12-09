@@ -1,4 +1,4 @@
-// Root storefront layout: html shell (lang uk), fonts (src/themes/fonts) and the «Тема сайту» CSS (lib/theme), theme init, providers (and the
+// Root storefront layout: html shell (lang uk), fonts (src/themes/fonts) and the «Тема сайту» CSS (lib/theme), theme init, the product-variant paint guard (components/product/variantFlag), providers (and the
 // shop settings from the CheckoutSettings global: free-delivery threshold; the promo badges of automatic discounts,
 // lib/discounts/promoBadges.server), admin bar, header, footer, the team's «Зауваження» layer (components/Remarks, staff only)
 // and the overlays (promo popup, spin wheel, cookie banner: components/Promo). Default metadata: lib/seo; the tab
@@ -28,6 +28,7 @@ import { defaultOgImage, ogBase, siteName, siteUrl } from '@/lib/seo'
 import { defaultTheme } from '@/providers/Theme/shared'
 import { fontClasses } from '@/themes/fonts'
 import { themeAttrs, themeCss } from '@/lib/theme'
+import { VARIANT_FLAG_SCRIPT } from '@/components/product/variantFlag'
 import React from 'react'
 import './globals.css'
 import { bonusSettingsOf } from '@/lib/bonuses'
@@ -82,7 +83,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       lang="uk"
       suppressHydrationWarning
     >
-      <head>{css ? <style id="site-theme" dangerouslySetInnerHTML={{ __html: css }} /> : null}</head>
+      <head>
+        {css ? <style id="site-theme" dangerouslySetInnerHTML={{ __html: css }} /> : null}
+        <script dangerouslySetInnerHTML={{ __html: VARIANT_FLAG_SCRIPT }} />
+      </head>
       <body>
         <Providers>
           <ShopSettingsProvider

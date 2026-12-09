@@ -8,6 +8,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { allow } from '@/access/roles'
+import { refreshAllProductPages } from '@/lib/productPages.server'
 
 export const SHARED_TARGETS = [
   { value: 'all-categories', label: 'Усі категорії (крім брендів)' },
@@ -21,6 +22,8 @@ export const SHARED_TARGETS = [
 export const SharedContent: CollectionConfig = {
   slug: 'shared-content',
   labels: { singular: 'Спільний блок', plural: 'Спільні блоки' },
+  // They show on the cached product pages (lib/productPages.server)
+  hooks: { afterChange: [refreshAllProductPages], afterDelete: [refreshAllProductPages] },
   access: { create: allow('content'), delete: allow('content'), read: allow('content'), update: allow('content') },
   admin: {
     useAsTitle: 'title',

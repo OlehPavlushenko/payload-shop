@@ -25,6 +25,7 @@ import { variantWatchHook } from '@/lib/productWatch.server'
 import { merchantDeleteHook, merchantHook } from '@/lib/merchant/sync.server'
 import { generateDescription, generateTitle, generateURL } from '@/lib/seo/generate.server'
 import { variantHistory } from '@/lib/changeLog.server'
+import { refreshProductOf } from '@/lib/productPages.server'
 
 // Products, variants and their option lists: the content job writes (reading stays the plugin's: public / published)
 const catalogWrite = { create: allow('content'), update: allow('content'), delete: allow('content') }
@@ -197,8 +198,9 @@ export const plugins: Plugin[] = [
           hooks: {
             ...defaultCollection.hooks,
             beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), variantHistory.beforeChange],
-            afterChange: [...(defaultCollection.hooks?.afterChange ?? []), variantWatchHook, variantHistory.afterChange, merchantHook],
-            afterDelete: [...(defaultCollection.hooks?.afterDelete ?? []), merchantDeleteHook],
+            // (and its product's cached page is rendered again: lib/productPages.server)
+            afterChange: [...(defaultCollection.hooks?.afterChange ?? []), variantWatchHook, variantHistory.afterChange, merchantHook, refreshProductOf()],
+            afterDelete: [...(defaultCollection.hooks?.afterDelete ?? []), merchantDeleteHook, refreshProductOf()],
           },
         }),
       },

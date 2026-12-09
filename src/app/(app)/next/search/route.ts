@@ -1,7 +1,8 @@
 // GET /next/search: data for the header search panel (components/SearchPanel).
 // - without ?q: the start state — «Часто купують» products, the categories list and quick links (Promo global → search);
 // - with ?q=<text>: live results — up to 10 products, matching categories and popular-term suggestions, and
-//   `smart` when the /search page would ask the AI for this query (the panel then offers «Підібрати за змістом»).
+//   `smart` when the /search page would ask the AI for this query (the panel then offers «Підібрати за змістом»);
+//   when nothing matches, the results for the corrected query and `corrected` (typos, the wrong keyboard layout).
 // Product gallery is trimmed to two small images so the JSON stays light. Uses the Payload Local API
 // (published products only) and the cached Header/Promo globals.
 import { categoryPath } from '@/lib/categoryPath'
@@ -18,6 +19,7 @@ import {
 } from '@/components/SearchPanel/query'
 import type { Category } from '@/payload-types'
 import { smartSearchOn, wantsSmartSearch } from '@/lib/ai/search.server'
+import { correctQuery } from '@/lib/search/fuzzy.server'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 const LIVE_LIMIT = 10
@@ -64,22 +66,35 @@ export async function GET(req: NextRequest): Promise<Response> {
     )
   }
 
-  const categories = await matchingCategories(payload, q)
-  const [{ docs, totalDocs }, header] = await Promise.all([
-    payload.find({
+  const find = async (text: string) => {
+    const categories = await matchingCategories(payload, text)
+    const { docs, totalDocs } = await payload.find({
       collection: 'products',
       depth: 1,
       limit: LIVE_LIMIT,
       overrideAccess: false,
       sort: 'title',
       where: productWhere(
-        q,
+        text,
         categories.map((c) => c.id),
       ),
       select: cardSelect,
-    }),
-    getCachedGlobal('header', 0)(),
-  ])
+    })
+    return { categories, docs, totalDocs }
+  }
+  const [first, header] = await Promise.all([find(q), getCachedGlobal('header', 0)()])
+  // Nothing found: a typo or the wrong keyboard layout? Search for what the shop's words suggest (lib/search/fuzzy.server)
+  let found = first
+  let corrected: string | null = null
+  if (!first.totalDocs && !first.categories.length) {
+    const guess = await correctQuery(q)
+    const again = guess ? await find(guess) : null
+    if (again && (again.totalDocs || again.categories.length)) {
+      found = again
+      corrected = guess
+    }
+  }
+  const { categories, docs, totalDocs } = found
   const variants = caseVariants(q).map((v) => v.toLocaleLowerCase('uk'))
   const suggestions = (header.searchTerms ?? [])
     .map((t) => t.term)
@@ -92,10 +107,11 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   return Response.json({
     q,
+    corrected,
     total: totalDocs,
     products: docs.map(trimCard),
     categories: categories.map((c) => ({ id: c.id, title: c.title, slug: c.slug, href: categoryPath(c.slug ?? '', c.kind) })),
     suggestions,
-    smart: wantsSmartSearch(q, totalDocs) && (await smartSearchOn()),
+    smart: !corrected && wantsSmartSearch(q, totalDocs) && (await smartSearchOn()),
   })
 }

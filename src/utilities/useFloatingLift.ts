@@ -3,10 +3,10 @@
 // bar, compare, bundle, article contents), counted only while position: fixed and visible — and above elements in the
 // page marked [data-floating-dodge] while they are on screen (the footer bottom bar) from 1280 px: the buttons rise
 // over it at the page end. Narrower, rising would cover the footer menu, so `atEnd` tells them to step aside (fade out)
-// while that bar is on screen. Elements marked [data-floating-avoid] (the footer's social icons) are never covered:
+// while that bar is on screen. Elements marked [data-floating-avoid] (the footer's social icons, the product's variant options and quantity / plan tiles) are never covered:
 // while one is under a button, `atEnd` fades that button out too. Returns how many px
 // such a bar reaches up from the screen's bottom (0 when none) and whether the cookie banner is open (the buttons
-// hide under it). Re-measured on scroll, resize, every 500 ms and on a new page (`key`). React hook.
+// hide under it). Re-measured on scroll, resize, a change of the page's height, every 500 ms and on a new page (`key`). React hook.
 'use client'
 
 import { useEffect, useState, type RefObject } from 'react'
@@ -40,12 +40,26 @@ export function useFloatingLift(box: RefObject<HTMLElement | null>, side: 'left'
         if (wide) up = Math.max(up, Math.min(window.innerHeight, window.innerHeight - r.top))
         else end = true
       }
-      // Something that must stay clickable right under the button (it would cover it): step aside
-      if (me) {
+      // Something that must stay clickable right under the button (it would cover it): step aside. Checked over
+      // where the button is now and where the new lift puts it (it slides there), so a bar that lifts it onto
+      // the product's options fades it too.
+      // Not laid out (hidden under the cookie banner): stay aside, so it fades in only once measured clear
+      if (me && !me.width) end = true
+      else if (me && box.current) {
+        let shift = 0
+        try {
+          shift = new DOMMatrixReadOnly(getComputedStyle(box.current).transform).m42
+        } catch {}
+        const target = me.top - shift - up
+        const top = Math.min(me.top, target)
+        const bottom = Math.max(me.bottom, target + me.height)
+        // Sideways: its resting place (offsetLeft ignores the slide-in animation from the screen edge)
+        const left = box.current.offsetLeft
+        const right = left + box.current.offsetWidth
         for (const el of document.querySelectorAll<HTMLElement>('[data-floating-avoid]')) {
           const r = el.getBoundingClientRect()
           const under =
-            r.height > 0 && r.left < me.right && r.right > me.left && r.top < me.bottom && r.bottom > me.top
+            r.height > 0 && r.left < right && r.right > left && r.top < bottom && r.bottom > top
           if (under) end = true
         }
       }
@@ -60,7 +74,11 @@ export function useFloatingLift(box: RefObject<HTMLElement | null>, side: 'left'
     const tick = window.setInterval(later, 500)
     window.addEventListener('scroll', later, { passive: true })
     window.addEventListener('resize', later)
+    // The page settling (photos, ratings arriving) moves what is under the buttons: measure again at once
+    const settle = new ResizeObserver(later)
+    settle.observe(document.body)
     return () => {
+      settle.disconnect()
       window.clearInterval(tick)
       window.removeEventListener('scroll', later)
       window.removeEventListener('resize', later)

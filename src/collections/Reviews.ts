@@ -17,6 +17,7 @@ import { revalidateTag } from 'next/cache'
 
 import { allowField, can } from '@/access/roles'
 import { REVIEWS_WALL_TAG } from '@/lib/reviewsWall.server'
+import { refreshProductOf } from '@/lib/productPages.server'
 
 // The buyer's rating, name, e-mail and words: the owner may correct them (a typo, personal data), a manager doesn't
 const buyerWords = allowField('owner')
@@ -109,7 +110,8 @@ export const Reviews: CollectionConfig = {
     defaultColumns: ['name', 'rating', 'product', 'status', 'verified', 'createdAt'],
     description: 'Нові відгуки чекають на «Опубліковано» — до того їх не видно на сайті.',
   },
-  hooks: { afterChange: [afterChange], afterDelete: [afterDelete] },
+  // The product's cached page shows the reviews and the rating (lib/productPages.server)
+  hooks: { afterChange: [afterChange, refreshProductOf()], afterDelete: [afterDelete, refreshProductOf()] },
   fields: [
     // «Опублікувати» / «Відхилити» in one click (components/admin/ReviewModeration)
     { name: 'moderation', type: 'ui', admin: { components: { Field: '@/components/admin/ReviewModeration#ReviewModeration' } } },

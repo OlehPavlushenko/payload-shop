@@ -3,7 +3,8 @@
 //   categories and quick links on the left and «Часто купують» on the right. The phone sheet (compact) shows the
 //   categories as a row of round photos (menu pictures, `thumbs`) and the quick links as chips.
 // - Typed query: suggestion chips, matching categories, found products and «Показати всі результати (N)», or a
-//   not-found line with the popular terms. A sentence-like query (live.smart) gets «✨ Підібрати за змістом запиту»
+//   not-found line with the popular terms. A query with a typo shows the corrected one's results under «Показуємо
+//   результати для «…»» (live.corrected). A sentence-like query (live.smart) gets «✨ Підібрати за змістом запиту»
 //   instead: the /search page then asks the AI (lib/ai/search.server).
 // Products are compact rows (photo, title with the typed words in bold, price) in two columns — everything
 // visible at once, no sideways track. Skeleton rows (the links column too) keep the height while data loads. Uses PriceTag and
@@ -240,7 +241,7 @@ function AllResultsLink({ live }: { live: SearchLive }) {
   return (
     <Link
       className="flex h-11 items-center justify-center gap-2 rounded-(--btn-radius) bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-      href={searchHref(live.q)}
+      href={searchHref(live.corrected || live.q)}
     >
       {live.smart ? (
         <>
@@ -347,8 +348,15 @@ export function PanelBody({ query, terms, start, live, loading, compact, thumbs 
   }
 
   const found = live.products.length > 0
+  // A typo or the wrong keyboard layout: the results are for the corrected words, bold where they match
+  const shown = live.corrected || q
   return (
     <div className={cn('grid gap-6 transition-opacity', loading && 'opacity-60')} aria-busy={loading}>
+      {live.corrected && (
+        <p className="-mb-2 text-[15px] text-pretty text-muted-foreground">
+          Показуємо результати для <span className="font-semibold text-heading">«{live.corrected}»</span>
+        </p>
+      )}
       {live.suggestions.length > 0 && <Chips heading="Можливо, ви шукаєте" items={live.suggestions} />}
       <div className={live.categories.length ? layout : 'grid'}>
         {live.categories.length > 0 && (
@@ -356,7 +364,7 @@ export function PanelBody({ query, terms, start, live, loading, compact, thumbs 
             {live.categories.map((c) => (
               <li key={c.id}>
                 <Link className={linkClass} href={categoryHref(c)}>
-                  <Highlight query={q} text={c.title} />
+                  <Highlight query={shown} text={c.title} />
                 </Link>
               </li>
             ))}
@@ -364,7 +372,7 @@ export function PanelBody({ query, terms, start, live, loading, compact, thumbs 
         )}
         <div className="min-w-0">
           {found ? (
-            <ProductList heading={`Товари · ${live.total}`} products={live.products.slice(0, 8)} query={q} />
+            <ProductList heading={`Товари · ${live.total}`} products={live.products.slice(0, 8)} query={shown} />
           ) : (
             <div className="grid gap-5">
               <p className="text-[15px] text-pretty text-heading">

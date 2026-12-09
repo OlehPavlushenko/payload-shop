@@ -476,3 +476,8 @@ html[data-footer='dark'] .site-footer {
 }
 html[data-footer='dark'] .footer-logo img { filter: brightness(0) invert(1); }
 html[data-footer='dark'] .site-footer .pay-dark { outline: 1px solid var(--border); }
+
+/* Product page opened with a variant in the address: hidden with its place kept until the chosen variant is rendered (components/product/variantFlag) */
+html[data-pv] .product-main {
+  visibility: hidden;
+}

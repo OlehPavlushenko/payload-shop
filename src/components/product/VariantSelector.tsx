@@ -2,7 +2,7 @@
 // when there is one — ./variantPhotos — else its «Колір для фільтра» or a colour guessed from its name, lib/swatch; the chosen one ringed in green), other types as pills (the
 // chosen one filled green). An option only in another combination is dimmed (a click switches the rest); sold out
 // everywhere is crossed out (still clickable: it jumps to the closest variant). The choice lives in the URL (?variant=…); uses useProductSelection and
-// next/navigation's router. A colour already in the cart (with the other chosen options) gets a small green check.
+// ./ProductParams selectProductParams (the address changes without a server request). A colour already in the cart (with the other chosen options) gets a small green check.
 'use client'
 
 import type { Product } from '@/payload-types'
@@ -13,7 +13,7 @@ import Image from 'next/image'
 
 import { isColourType, swatchBackground } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
-import { useRouter } from 'next/navigation'
+import { selectProductParams } from './ProductParams'
 import React from 'react'
 
 import { useVariantDisplay } from '@/providers/ShopSettings'
@@ -26,7 +26,6 @@ const note = (label: string, available: boolean, elsewhere: boolean) =>
   available ? label : elsewhere ? `${label} — є в іншому варіанті` : `${label} — немає в наявності`
 
 export function VariantSelector({ product }: { product: Product }) {
-  const router = useRouter()
   const { hasVariants, groups } = useProductSelection(product)
   const photos = optionPhotos(product.gallery)
   const { swatchFor } = useVariantDisplay()
@@ -67,7 +66,7 @@ export function VariantSelector({ product }: { product: Product }) {
           isColourType(type.label) &&
           options.every(({ option }) => photo(option.id) || swatchOf(option as never))
         return (
-          <div key={type.id}>
+          <div data-floating-avoid key={type.id}>
             <p className="mb-2.5 text-sm text-foreground" id={labelID}>
               <span className="font-semibold text-heading">{type.label}:</span> {chosen?.label}
             </p>
@@ -85,7 +84,7 @@ export function VariantSelector({ product }: { product: Product }) {
                         : 'hover:ring-2 hover:ring-border hover:ring-offset-2 hover:ring-offset-background',
                     )}
                     key={option.id}
-                    onClick={() => router.replace(href, { scroll: false })}
+                    onClick={() => selectProductParams(href)}
                     title={note(option.label, available, elsewhere)}
                     type="button"
                   >
@@ -145,7 +144,7 @@ export function VariantSelector({ product }: { product: Product }) {
                       !available && !active && 'text-muted-foreground opacity-70',
                     )}
                     key={option.id}
-                    onClick={() => router.replace(href, { scroll: false })}
+                    onClick={() => selectProductParams(href)}
                     title={available ? undefined : note(option.label, available, elsewhere)}
                     type="button"
                   >

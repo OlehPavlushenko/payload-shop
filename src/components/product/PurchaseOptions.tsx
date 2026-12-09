@@ -63,7 +63,7 @@ export function PurchaseOptions({ choice, price, quantity, max, setQuantity, tie
   }
 
   return (
-    <fieldset className="flex flex-col gap-2.5">
+    <fieldset className="flex flex-col gap-2.5" data-floating-avoid>
       <legend className="sr-only">Як купити</legend>
 
       <div className="grid grid-cols-2 gap-1 rounded-(--btn-radius) bg-secondary p-1" role="radiogroup">

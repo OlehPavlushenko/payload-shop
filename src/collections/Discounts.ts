@@ -23,6 +23,7 @@ import { normalizeCode } from '@/lib/discount'
 import { currenciesConfig, UAH } from '@/lib/currency'
 import { discountAdminEndpoints } from '@/lib/discounts/adminEndpoints'
 import { discountHistory } from '@/lib/changeLog.server'
+import { refreshAllProductPages } from '@/lib/productPages.server'
 
 type Template = 'products' | 'order' | 'bxgy' | 'nth' | 'gift' | 'shipping'
 type Data = Record<string, unknown> | undefined
@@ -121,8 +122,8 @@ export const Discounts: CollectionConfig = {
     beforeValidate: [followTemplate, checkFilled],
     beforeChange: [discountHistory.beforeChange],
     // The storefront's promo badges (lib/discounts/promoBadges.server) follow the change; outside Next: skipped
-    afterChange: [dropBadges, discountHistory.afterChange],
-    afterDelete: [dropBadges],
+    afterChange: [dropBadges, discountHistory.afterChange, refreshAllProductPages],
+    afterDelete: [dropBadges, refreshAllProductPages],
   },
   fields: [
     // Sidebar: the live summary, priority, on/off
