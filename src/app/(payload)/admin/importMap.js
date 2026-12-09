@@ -4,6 +4,7 @@ import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payl
 import { ExportListMenuItem as ExportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ImportListMenuItem as ImportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { OrdersList as OrdersList_ab9012c7c6eb591a74e039186dfd9e80 } from '@/components/admin/OrdersList'
+import { SubscriptionPanel as SubscriptionPanel_14967623f9e31d3d95297fa5ba5eb136 } from '@/components/admin/SubscriptionPanel'
 import { AiDescription as AiDescription_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -97,6 +98,7 @@ import { Apps as Apps_902adc42f720379dc053dcda31c523cb } from '@/components/admi
 import { ThemeEditor as ThemeEditor_7920f8f1b656fed45820f83ff039ef9c } from '@/components/admin/ThemeEditor'
 import { Customers as Customers_f0e3ed8458d5e72a812da4b0eea0c526 } from '@/components/admin/Customers'
 import { Recovery as Recovery_e9ad3cc5ea335b86d2d9051dd995967d } from '@/components/admin/Recovery'
+import { Subscriptions as Subscriptions_216644a9e963aae35c4f9e8ccb138b7e } from '@/components/admin/Subscriptions'
 import { NewOrder as NewOrder_4d9a5fbd659481c2e9203a255d976151 } from '@/components/admin/NewOrder'
 import { Analytics as Analytics_8125a12f0fb1a035238912b1ee8c5989 } from '@/components/admin/Analytics'
 import { Help as Help_b5dd249a946352d1b4041d72fa3b1342 } from '@/components/admin/Help'
@@ -113,6 +115,7 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ExportListMenuItem": ExportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ImportListMenuItem": ImportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "@/components/admin/OrdersList#OrdersList": OrdersList_ab9012c7c6eb591a74e039186dfd9e80,
+  "@/components/admin/SubscriptionPanel#SubscriptionPanel": SubscriptionPanel_14967623f9e31d3d95297fa5ba5eb136,
   "@/components/admin/AiWriters#AiDescription": AiDescription_7742595e8a3e507b4ef892fc5b8710d5,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -206,6 +209,7 @@ export const importMap = {
   "@/components/admin/ThemeEditor#ThemeEditor": ThemeEditor_7920f8f1b656fed45820f83ff039ef9c,
   "@/components/admin/Customers#Customers": Customers_f0e3ed8458d5e72a812da4b0eea0c526,
   "@/components/admin/Recovery#Recovery": Recovery_e9ad3cc5ea335b86d2d9051dd995967d,
+  "@/components/admin/Subscriptions#Subscriptions": Subscriptions_216644a9e963aae35c4f9e8ccb138b7e,
   "@/components/admin/NewOrder#NewOrder": NewOrder_4d9a5fbd659481c2e9203a255d976151,
   "@/components/admin/Analytics#Analytics": Analytics_8125a12f0fb1a035238912b1ee8c5989,
   "@/components/admin/Help#Help": Help_b5dd249a946352d1b4041d72fa3b1342,

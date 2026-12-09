@@ -198,6 +198,16 @@ Read this first; it is the hand-off.
   lib/ai/quiz.server quizAiOn / quizAiPick (answers = indexes, catalogue + filter lines, server checks price/stock,
   cache by PROMPT_V + quiz.updatedAt + answers — bump PROMPT_V after a prompt change); POST /next/quiz/ai;
   QuizClient `ai` waits ≤12 s on «ШІ підбирає…», a late answer is dropped (no swap under the buyer).
+- Subscriptions (2026-12-09, app «subscriptions», off by default; docs/subscriptions.md): v1 = the buyer confirms each
+  delivery. Choice in the browser (lib/subscriptions setSub, localStorage bh-subscribe) → `subscribe` in /next/cart/price
+  and /next/checkout (+ subscribeConsent) → «Підписка» built-in discount (engine `subscription`) → placeOrder returns
+  `subscribed` → lib/subscriptions.server startSubscriptions. Buyer page /subscription/<id>.<hmac> (POST /next/subscription),
+  renewals = placeOrder with the 5th param `renewal` (orders.subscription {ref, seq}, channel «subscription»); job
+  subscriptionsDaily (10:00) sends reminders; admin /admin/subscriptions + SubscriptionPanel (/api/subscriptions/:id/manage).
+  Buy box = components/product/PurchaseOptions (switch + one tiles row: volume tiers ↔ plans, lib/subscriptions subPlans:
+  own «30:2» → 1/2/3 packs by pack days / «Вистачає на» → shop intervals); only products marked «Дозволити» unless
+  allProducts 'all'; demo `pnpm demo:subscriptions`. Fly-to-cart aims at the cart that is ON screen (CompactCart too;
+  phones bring the header back via StickyHeader SHOW_HEADER_EVENT).
 - Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
   the group looks; PriceRange = slider + histogram + ranges). Big catalogues (≥ SERVER_FACETS_FROM = 600, lib/catalog/scope.server):
   the page sends counts (lib/filters toFacetCounts), others come from GET /next/catalog/facets; test the path with

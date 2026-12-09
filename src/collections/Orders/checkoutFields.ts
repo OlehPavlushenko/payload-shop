@@ -15,6 +15,7 @@ import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENT_STATUSES, PAYM
 import { orderTelegramHook } from '@/lib/buyerTelegram.server'
 import { orderSmsHook } from '@/lib/smsOrders.server'
 import { orderMoneyHook } from '@/lib/orderMoney.server'
+import { subscriptionOrderHook } from '@/lib/subscriptions.server'
 import { SOCIAL_PROOF_TAG } from '@/lib/socialProof.server'
 import { RECOMMENDATIONS_TAG } from '@/lib/recommendations.server'
 import { revalidateTag } from 'next/cache'
@@ -44,6 +45,24 @@ const sidebar: Field[] = [
     label: 'Причина скасування',
     options: CANCEL_REASONS,
     admin: { position: 'sidebar', readOnly: true, condition: (data) => data?.status === 'cancelled' },
+  },
+  // «Підписка» (lib/subscriptions.server): which subscription the order belongs to and its number there (1 = the order
+  // that started it). Plain numbers, not a relationship (a new relationship column rebuilds the orders table).
+  {
+    access: { read: staffOnly },
+    name: 'subscription',
+    type: 'group',
+    label: 'Підписка',
+    admin: { position: 'sidebar', readOnly: true, condition: (data) => !!data?.subscription?.ref },
+    fields: [
+      {
+        type: 'row',
+        fields: [
+          { name: 'ref', type: 'number', label: 'Підписка №', index: true, admin: { width: '50%' } },
+          { name: 'seq', type: 'number', label: 'Доставка №', admin: { width: '50%' } },
+        ],
+      },
+    ],
   },
   // Edited in the panel on top (OrderPanel «Нотатка менеджера»)
   { name: 'managerNote', access: { read: staffOnly }, type: 'textarea', label: 'Нотатка менеджера', admin: { position: 'sidebar', hidden: true } },
@@ -428,7 +447,7 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
     // The subscribed buyer hears of each change in Telegram (lib/buyerTelegram.server); money hooks: a paid certificate
     // is issued, a cancelled order gives back its bonuses and certificate money, «Отримане» makes earned bonuses
     // usable (lib/orderMoney.server)
-    hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), orderMoneyHook as never, orderTelegramHook as never, orderSmsHook as never, refreshSocialProof as never] },
+    hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), orderMoneyHook as never, orderTelegramHook as never, orderSmsHook as never, subscriptionOrderHook as never, refreshSocialProof as never] },
     fields: [panel, ...fields, giftField, ...sidebar],
   }
 }

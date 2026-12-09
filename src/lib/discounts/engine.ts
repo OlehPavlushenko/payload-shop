@@ -2,7 +2,7 @@
 // discounts that apply, spread over the cart's lines in kopecks. Same code for the cart preview (POST /next/cart/
 // price), the checkout and the order (lib/checkout/placeOrder.server), so everyone sees the same numbers.
 // - candidates: the active automatic discounts, the one entered code and the built-ins «Більше — вигідніше»
-//   (volume) and «Збери свій набір» (bundle) — all of them «Знижки» with a class (product / order / shipping);
+//   (volume), «Збери свій набір» (bundle) and «Підписка» (subscription) — all of them «Знижки» with a class (product / order / shipping);
 // - the best set for the buyer: every combination where each pair allows the other's class (combinesWith),
 //   evaluated in full, the one with the biggest benefit wins (≤ 12 candidates: all subsets; more: greedy);
 // - product discounts go unit by unit: one product discount per unit; the biggest discount takes its units
@@ -44,6 +44,8 @@ export type Benefit =
   | { type: 'gift'; product: number; variant: number | null; price: number; title: string; options: string; available: boolean }
   | { type: 'freeShipping' }
   | { type: 'volume'; tiers: Record<number, Tier[]> }
+  /** «Підписка» (lib/subscriptions): the subscribed lines' percent by `product:variant`. */
+  | { type: 'subscription'; percents: Record<string, number> }
   | {
       type: 'bundle'
       defs: {
@@ -72,7 +74,7 @@ export type EngineDiscount = {
   minQuantity: number
   combines: Combines
   priority: number
-  builtin?: 'volume' | 'bundle'
+  builtin?: Builtin
   /** For messages: «категорії «Краса»», «бренду Biox». */
   scopeLabel?: string
 }
@@ -92,7 +94,8 @@ export type ResultLine = { index: number; product: number; variant: number | nul
 /** A «Збери свій набір» set as the engine counted it: which cart lines gave it a unit and what each unit got off
  * (the cart draws the set as a card from this, so it always matches the prices). */
 export type BundleSet = { claim: number; slug: string; title: string; percent: number; lines: { index: number; amount: number }[] }
-export type Applied = { id: string; code?: string; title: string; class: DClass; amount: number; builtin?: 'volume' | 'bundle'; freeShipping?: boolean }
+export type Builtin = 'volume' | 'bundle' | 'subscription'
+export type Applied = { id: string; code?: string; title: string; class: DClass; amount: number; builtin?: Builtin; freeShipping?: boolean }
 
 export type EngineInput = {
   lines: EngineLine[]
@@ -264,6 +267,16 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
           amounts[i] = part[k]
         })
       }
+      break
+    }
+    case 'subscription': {
+      // Every free unit of a subscribed line, whole hryvnias per line (like «Більше — вигідніше»)
+      lines.forEach((l, i) => {
+        const pct = b.percents[`${l.product}:${l.variant ?? ''}`] ?? 0
+        if (!eligible(i) || pct <= 0) return
+        claims[i] = free[i]
+        amounts[i] = Math.round((l.price * free[i] * Math.min(50, pct)) / 10000) * 100
+      })
       break
     }
     case 'bundle': {

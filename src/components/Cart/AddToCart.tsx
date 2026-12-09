@@ -1,5 +1,6 @@
 // «У кошик» button for the product or the variant chosen in the URL: adds the given quantity, then shows
 // «Додано в кошик» (CartAddedDialog: the drawer on desktop, a bottom panel on phones). Disabled (same size, text swaps) when out of stock or the cart already holds all of it.
+// With subscribeDays (the buy box's «Підписка») the line's choice is kept in lib/subscriptions setSub.
 // Uses the ecommerce plugin's useCart, useProductSelection and sonner for errors.
 'use client'
 
@@ -11,6 +12,8 @@ import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { cn } from '@/utilities/cn'
 import React, { useState } from 'react'
 import { toast } from 'sonner'
+
+import { setSub } from '@/lib/subscriptions'
 
 import { announceCartAdd } from './cartDrawer'
 
@@ -34,9 +37,12 @@ type Props = {
   quantity?: number
   className?: string
   size?: ButtonProps['size']
+  /** «Підписка» chosen in the buy box: the added line becomes a subscription every N days (null = a one-time
+   * purchase; undefined = leave the line's choice as it is). */
+  subscribeDays?: number | null
 }
 
-export function AddToCart({ product, quantity = 1, className, size = 'lg' }: Props) {
+export function AddToCart({ product, quantity = 1, className, size = 'lg', subscribeDays }: Props) {
   const { addItem, isLoading } = useCart()
   const { selectedVariant, hasVariants, price, optionsLabel } = useProductSelection(product)
   const { room, inventory } = useCartRoom(product)
@@ -50,6 +56,7 @@ export function AddToCart({ product, quantity = 1, className, size = 'lg' }: Pro
     try {
       const count = Math.min(quantity, room)
       await addItem({ product: product.id, variant: selectedVariant?.id ?? undefined }, count)
+      if (subscribeDays !== undefined) setSub(product.id, selectedVariant?.id ?? null, subscribeDays)
       const photo = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
       announceCartAdd({
         productId: product.id,

@@ -6,7 +6,8 @@
 // orderTelegramHook (orders afterChange) then sends what changed: the goods edited, paid, confirmed, shipped with the ТТН and
 // tracking, received, cancelled, the fiscal receipt. The same read also links product watches (lib/productWatch.server)
 // and brings managers' replies to the site chat (lib/chat.server).
-// Public pages poll through linkBuyersThrottled (one Telegram read per 2 s at most).
+// Public pages poll through linkBuyersThrottled (one Telegram read per 2 s at most). tellBuyer: a message with link buttons
+// to a buyer chat already known (subscription reminders).
 // Uses notify.server (tg, BOT), lib/http.server, the Payload Local API. OUTBOUND_OFF=1 (smoke tests): no bot link,
 // and every Telegram call is blocked in notify.server tg.
 import { createHmac } from 'node:crypto'
@@ -189,4 +190,20 @@ export const orderTelegramHook: CollectionAfterChangeHook<Order> = ({ doc, previ
     await send(order, [`<b>Замовлення №${order.orderNumber}</b>`, ...lines])
   })().catch((e) => req.payload.logger.error(`buyer telegram №${doc.orderNumber}: ${(e as Error).message}`))
   return doc
+}
+
+/** A message to a buyer's chat with link buttons (subscription reminders, lib/subscriptions.server). Never throws;
+ * true when Telegram took it. Links that aren't public https become text lines (Telegram refuses them as buttons). */
+export async function tellBuyer(chat: string | number, lines: string[], buttons: [string, string][] = []) {
+  if (!BOT() || !chat) return false
+  const ok = buttons.filter(([, url]) => httpsOnly(url))
+  const asText = buttons.filter(([, url]) => !httpsOnly(url)).map(([t, url]) => `${esc(t)}: ${esc(url)}`)
+  const r = await tg('sendMessage', {
+    chat_id: chat,
+    text: [...lines, ...(asText.length ? ['', ...asText] : [])].join('\n'),
+    parse_mode: 'HTML',
+    link_preview_options: { is_disabled: true },
+    ...(ok.length ? { reply_markup: { inline_keyboard: ok.map(([t, url]) => [{ text: t, url }]) } } : {}),
+  }).catch(() => null)
+  return !!r?.ok
 }

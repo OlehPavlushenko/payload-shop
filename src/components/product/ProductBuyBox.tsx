@@ -2,7 +2,8 @@
 // it («−10% на Biox до неділі», usePromoBadge; a discount that lowers every unit also lowers the shown price —
 // promoPrice — with the usual price crossed out, as the cart will count it), one quiet muted line with «Оплата
 // частинами» (Installments) and «+N бонусів» (BonusLine), option pills, «Більше — вигідніше» tiles
-// (QuantityBreaks: they set the quantity), stock line, quantity + «У кошик» + the wishlist heart, «Отримаєте
+// (QuantityBreaks: they set the quantity) — or, when the product can be subscribed, «Як купити» (PurchaseOptions: the
+// switch «Разова покупка | Підписка» over the same tiles row), quantity + «У кошик» + the wishlist heart, the stock line and «Отримаєте
 // завтра…» (DeliveryEstimate) or, out of stock, «Повідомити в Telegram» (WatchTelegram), then quiet links
 // «Порівняти» (CompareButton) and «Стежити за ціною», and a compact delivery info card (plain icons, no circles;
 // its free-delivery line counts the cart: «Ще N ₴ до безкоштовної доставки», «З цим товаром — доставка безкоштовна»);
@@ -36,10 +37,16 @@ import { VariantSelector } from './VariantSelector'
 import { BonusLine } from './BonusLine'
 import { InCartLine } from './InCartLine'
 import { useBuyBox } from './useBuyBox'
+import { PurchaseOptions, useSubscribeChoice } from './PurchaseOptions'
 
 export function ProductBuyBox({ product }: { product: Product }) {
   const { price, optionsLabel, thumb, room, inventory, breaks, promo, promoted, shown, crossed, barImage, quantity, setQuantity, freeLine, max } =
     useBuyBox(product)
+  const sub = useSubscribeChoice(product)
+  // «Підписка» chosen: the price on top is the subscription's (the usual one crossed out), unless a sale is lower
+  const subUnit = sub.days != null && sub.percent && price ? price - Math.round((price * sub.percent) / 10000) * 100 : null
+  const topPrice = subUnit !== null && subUnit < (shown ?? Infinity) ? subUnit : shown
+  const topCrossed = topPrice !== shown ? price : crossed
   const buyRef = useRef<HTMLDivElement>(null)
   const [buyVisible, setBuyVisible] = useState(true)
 
@@ -55,7 +62,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
-          <PriceTag badge compareAt={crossed} price={shown} size="lg" />
+          <PriceTag badge compareAt={topCrossed} price={topPrice} size="lg" />
         </div>
         {promo && (
           <p className="flex items-center gap-2 text-sm font-semibold text-sale">
@@ -72,28 +79,40 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
       <VariantSelector product={product} />
 
-      <QuantityBreaks
-        max={max}
-        onChange={setQuantity}
-        popular={breaks.popular}
-        price={price ?? 0}
-        promoted={promoted}
-        quantity={Math.min(quantity, max)}
-        tiers={breaks.tiers}
-      />
+      {sub.percent !== null ? (
+        <PurchaseOptions
+          choice={sub}
+          max={max}
+          popular={breaks.popular}
+          price={price ?? 0}
+          promoted={promoted}
+          quantity={quantity}
+          setQuantity={setQuantity}
+          tiers={breaks.tiers}
+        />
+      ) : (
+        <QuantityBreaks
+          max={max}
+          onChange={setQuantity}
+          popular={breaks.popular}
+          price={price ?? 0}
+          promoted={promoted}
+          quantity={Math.min(quantity, max)}
+          tiers={breaks.tiers}
+        />
+      )}
 
       <div className="flex flex-col gap-3" ref={buyRef}>
-        <StockIndicator product={product} />
         <div className="flex gap-3">
           <QuantityStepper max={max} onChange={setQuantity} value={Math.min(quantity, max)} />
-          <AddToCart className="h-12 min-w-0 flex-1" product={product} quantity={quantity} />
+          <AddToCart className="h-12 min-w-0 flex-1" product={product} quantity={quantity} subscribeDays={sub.days} />
           <WishlistButton
             className="size-12 shrink-0"
             product={{ id: product.id, slug: product.slug, title: product.title, image: thumb?.url ?? undefined }}
             variant="outline"
           />
         </div>
-        <InCartLine product={product} />
+        <InCartLine fallback={<StockIndicator product={product} />} product={product} />
         {/* Out of stock: wait for it in Telegram; otherwise the delivery date */}
         {room === 0 && inventory === 0 ? <WatchTelegram kind="stock" productId={product.id} /> : <DeliveryEstimate />}
         {/* Quiet extras: compare and the price watch */}
@@ -172,6 +191,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
           product={product}
           quantity={quantity}
           size="default"
+          subscribeDays={sub.days}
         />
       </div>
     </div>

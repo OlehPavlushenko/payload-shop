@@ -74,6 +74,7 @@ export interface Config {
   blocks: {};
   collections: {
     orders: Order;
+    subscriptions: Subscription;
     products: Product;
     categories: Category;
     reviews: Review;
@@ -130,6 +131,7 @@ export interface Config {
   };
   collectionsSelect: {
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    subscriptions: SubscriptionsSelect<false> | SubscriptionsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
@@ -221,6 +223,7 @@ export interface Config {
       pruneOldData: TaskPruneOldData;
       supplierSync: TaskSupplierSync;
       merchantSync: TaskMerchantSync;
+      subscriptionsDaily: TaskSubscriptionsDaily;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
       inline: {
@@ -386,6 +389,7 @@ export interface Order {
           | 'referral'
           | 'direct'
           | 'phone'
+          | 'subscription'
         )
       | null;
     firstChannel?:
@@ -402,6 +406,7 @@ export interface Order {
           | 'referral'
           | 'direct'
           | 'phone'
+          | 'subscription'
         )
       | null;
     utmSource?: string | null;
@@ -470,6 +475,10 @@ export interface Order {
   };
   orderNumber?: number | null;
   cancelReason?: ('customer' | 'no-answer' | 'declined' | 'inventory' | 'refused' | 'other') | null;
+  subscription?: {
+    ref?: number | null;
+    seq?: number | null;
+  };
   managerNote?: string | null;
   /**
    * Позначка з розділу «Незавершені»: як менеджер допоміг покупцю оформити замовлення.
@@ -678,6 +687,24 @@ export interface Product {
      * 1 — «1 шт.», 2 — перша сходинка… 0 — без позначки.
      */
     popular?: number | null;
+  };
+  /**
+   * Покупець може оформити товар підпискою зі знижкою й отримувати його регулярно.
+   */
+  subscription?: {
+    mode?: ('default' | 'on' | 'off') | null;
+    /**
+     * Порожньо — знижка магазину.
+     */
+    percent?: number | null;
+    /**
+     * Порожньо — з «Вистачає на». Від цього залежить, скільки упаковок у доставці.
+     */
+    packDays?: number | null;
+    /**
+     * «днів:упаковок» через кому, до 3 планів. Порожньо — 1, 2 і 3 упаковки за запасом (на 15 днів → 15, 30, 45 днів).
+     */
+    plans?: string | null;
   };
   form?:
     | (
@@ -2779,6 +2806,79 @@ export interface Transaction {
   createdAt: string;
 }
 /**
+ * Покупці, що отримують товари регулярно. Перед кожною доставкою покупець отримує нагадування й підтверджує її.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriptions".
+ */
+export interface Subscription {
+  id: number;
+  title?: string | null;
+  status?: ('pending' | 'active' | 'paused' | 'cancelled') | null;
+  days?: number | null;
+  nextDate?: string | null;
+  pausedUntil?: string | null;
+  lines?:
+    | {
+        product?: (number | null) | Product;
+        variant?: (number | null) | Variant;
+        quantity?: number | null;
+        title?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  payment?: ('card' | 'cod') | null;
+  /**
+   * Разом із першим замовленням.
+   */
+  count?: number | null;
+  originOrder?: number | null;
+  lastOrder?: number | null;
+  contact?: {
+    fullName?: string | null;
+    phone?: string | null;
+    email?: string | null;
+  };
+  customer?: (number | null) | User;
+  consent?: {
+    version?: number | null;
+    at?: string | null;
+    ip?: string | null;
+    text?: string | null;
+  };
+  cancel?: {
+    reason?: ('expensive' | 'tooMuch' | 'break' | 'notHelp' | 'other') | null;
+    note?: string | null;
+    at?: string | null;
+    saved?: boolean | null;
+  };
+  form?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  cycle?: {
+    remindedAt?: string | null;
+    dayRemindedAt?: string | null;
+    needsCall?: boolean | null;
+  };
+  timeline?:
+    | {
+        at?: string | null;
+        kind?: string | null;
+        note?: string | null;
+        by?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Нові відгуки чекають на «Опубліковано» — до того їх не видно на сайті.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3307,6 +3407,7 @@ export interface CheckoutDraft {
         | 'referral'
         | 'direct'
         | 'phone'
+        | 'subscription'
       )
     | null;
   campaign?: string | null;
@@ -3387,7 +3488,7 @@ export interface SmsLog {
   id: number;
   phone?: string | null;
   text?: string | null;
-  event?: ('placed' | 'shipped' | 'cancelled' | 'test') | null;
+  event?: ('placed' | 'shipped' | 'cancelled' | 'subscription' | 'test') | null;
   orderNumber?: number | null;
   provider?: string | null;
   parts?: number | null;
@@ -3624,6 +3725,7 @@ export interface PayloadJob {
           | 'pruneOldData'
           | 'supplierSync'
           | 'merchantSync'
+          | 'subscriptionsDaily'
           | 'createCollectionExport'
           | 'createCollectionImport';
         taskID: string;
@@ -3664,6 +3766,7 @@ export interface PayloadJob {
         | 'pruneOldData'
         | 'supplierSync'
         | 'merchantSync'
+        | 'subscriptionsDaily'
         | 'createCollectionExport'
         | 'createCollectionImport'
       )
@@ -3693,6 +3796,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'orders';
         value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'subscriptions';
+        value: number | Subscription;
       } | null)
     | ({
         relationTo: 'products';
@@ -3999,6 +4106,12 @@ export interface OrdersSelect<T extends boolean = true> {
       };
   orderNumber?: T;
   cancelReason?: T;
+  subscription?:
+    | T
+    | {
+        ref?: T;
+        seq?: T;
+      };
   managerNote?: T;
   recovery?:
     | T
@@ -4010,6 +4123,73 @@ export interface OrdersSelect<T extends boolean = true> {
       };
   paymentStatus?: T;
   accessToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriptions_select".
+ */
+export interface SubscriptionsSelect<T extends boolean = true> {
+  title?: T;
+  status?: T;
+  days?: T;
+  nextDate?: T;
+  pausedUntil?: T;
+  lines?:
+    | T
+    | {
+        product?: T;
+        variant?: T;
+        quantity?: T;
+        title?: T;
+        id?: T;
+      };
+  payment?: T;
+  count?: T;
+  originOrder?: T;
+  lastOrder?: T;
+  contact?:
+    | T
+    | {
+        fullName?: T;
+        phone?: T;
+        email?: T;
+      };
+  customer?: T;
+  consent?:
+    | T
+    | {
+        version?: T;
+        at?: T;
+        ip?: T;
+        text?: T;
+      };
+  cancel?:
+    | T
+    | {
+        reason?: T;
+        note?: T;
+        at?: T;
+        saved?: T;
+      };
+  form?: T;
+  cycle?:
+    | T
+    | {
+        remindedAt?: T;
+        dayRemindedAt?: T;
+        needsCall?: T;
+      };
+  timeline?:
+    | T
+    | {
+        at?: T;
+        kind?: T;
+        note?: T;
+        by?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4137,6 +4317,14 @@ export interface ProductsSelect<T extends boolean = true> {
               id?: T;
             };
         popular?: T;
+      };
+  subscription?:
+    | T
+    | {
+        mode?: T;
+        percent?: T;
+        packDays?: T;
+        plans?: T;
       };
   form?: T;
   purpose?: T;
@@ -6453,6 +6641,27 @@ export interface CheckoutSetting {
     maxMonths?: number | null;
     minSum?: number | null;
   };
+  subscriptions?: {
+    /**
+     * На кожне підтверджене замовлення підписки.
+     */
+    percent?: number | null;
+    /**
+     * Через кому, від 7 до 180.
+     */
+    intervals?: string | null;
+    /**
+     * Повідомлення з кнопкою «Підтвердити».
+     */
+    remindDays?: number | null;
+    noAnswer?: ('call' | 'skip') | null;
+    allProducts?: ('all' | 'marked') | null;
+    cod?: ('yes' | 'no') | null;
+    /**
+     * Запас — з поля товару «Одна упаковка на, днів» або «Вистачає на». Покупець може змінити кількість.
+     */
+    packs?: ('supply' | 'one') | null;
+  };
   variantDisplay?: {
     swatch?: ('colour' | 'photo') | null;
     cardButton?: ('quick' | 'page') | null;
@@ -7390,6 +7599,17 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         maxMonths?: T;
         minSum?: T;
       };
+  subscriptions?:
+    | T
+    | {
+        percent?: T;
+        intervals?: T;
+        remindDays?: T;
+        noAnswer?: T;
+        allProducts?: T;
+        cod?: T;
+        packs?: T;
+      };
   variantDisplay?:
     | T
     | {
@@ -7749,6 +7969,14 @@ export interface TaskMerchantSync {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSubscriptionsDaily".
+ */
+export interface TaskSubscriptionsDaily {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskCreateCollectionExport".
  */
 export interface TaskCreateCollectionExport {
@@ -7780,6 +8008,7 @@ export interface TaskCreateCollectionExport {
       | 'ai-usage'
       | 'sms-log'
       | 'remarks'
+      | 'subscriptions'
       | 'redirects'
       | 'forms'
       | 'form-submissions'

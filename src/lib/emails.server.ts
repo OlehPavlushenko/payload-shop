@@ -6,6 +6,7 @@
 // - managerNewOrder: to the managers' addresses (CheckoutSettings notify.emails);
 // - giftCardLetter: to a certificate's recipient — the code, the sum, until when, the buyer's wishes;
 // - orderRefunded: to the buyer — «Ми повернули кошти»: what, how much and how (card, certificate, bonuses).
+// - buyerLetter: a short letter with a button (subscription reminders, lib/subscriptions.server).
 // Inline-styled HTML tables (email clients ignore stylesheets), the shop's green, Ukrainian. Never throws.
 // OUTBOUND_OFF=1 (smoke tests): nothing is sent, the would-be letter is only logged (notify.server outboundOff).
 import { discountRows } from '@/lib/discounts/orderLines'
@@ -224,4 +225,11 @@ export async function orderRefunded(
       p('Якщо щось не так — просто відповідайте на цей лист.', true),
   )
   await send(payload, order.customerEmail, `Повернення коштів за замовлення №${order.orderNumber} — ${s.name}`, html)
+}
+
+/** A short letter to a buyer (subscription reminders, lib/subscriptions.server): a title, paragraphs (HTML, already
+ * escaped by the caller), an optional button. */
+export async function buyerLetter(payload: Payload, to: string, subject: string, title: string, paragraphs: string[], action?: { href: string; label: string }) {
+  const s = await shop(payload)
+  return send(payload, to, subject, layout(s, title, paragraphs.map((x) => p(x)).join('') + (action ? button(action.href, action.label) : '')))
 }

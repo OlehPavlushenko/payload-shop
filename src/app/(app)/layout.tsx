@@ -31,6 +31,8 @@ import { themeAttrs, themeCss } from '@/lib/theme'
 import React from 'react'
 import './globals.css'
 import { bonusSettingsOf } from '@/lib/bonuses'
+import { featureOn } from '@/lib/features'
+import { subRulesOf } from '@/lib/subscriptions'
 
 // The site's base for every relative URL in metadata (canonical, Open Graph), «Сторінка | Магазин» titles, the
 // shop's description and share image as defaults (lib/seo), Ukrainian locale.
@@ -108,6 +110,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             }}
             volume={settings.volumeDefault}
             promoBadges={promoBadges}
+            subscriptions={featureOn('subscriptions') ? subRulesOf(settings.subscriptions) : null}
           >
           <SocialProofProvider data={proof}>
           <AdminBar />

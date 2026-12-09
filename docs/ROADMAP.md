@@ -276,7 +276,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 - [ ] **AI on a big catalogue**: lib/ai/catalogue.server sends at most 300 products (by title) to the chat, smart search
   and quiz pick — a 10k shop needs a pre-filter (the query's words / the quiz answers' filter values, then the best
   rated) before the AI sees the list.
-- [ ] **Subscriptions («Підписка», an app)** (user 2026-12-09: «плагін підписок… як автоматом знімати гроші й
+- [x] **Subscriptions v1 done (2026-12-09)**: app «subscriptions» — buy box, cart line, checkout consent, signed page
+  /subscription/<key>, «Мої підписки», reminders (Telegram / e-mail / SMS), nightly job, «Замовлення → Підписки», the
+  subscription panel, order badges; smoke subscription.spec. Left for v2 (below): the token auto-charge, changing the
+  address / branch from the buyer's page (now: through the shop), analytics «Підписки» (MRR, churn), dashboard tile.
+- [ ] **Subscriptions v2 («Підписка», an app)** (user 2026-12-09: «плагін підписок… як автоматом знімати гроші й
   відправляти товар»; design: docs/subscriptions.md). Our own scheduler + WayForPay token CHARGE (variable amount, no
   CVV/3DS), retries +1/+3/+7 then pause; COD = an order to confirm 3 days before. Buy box «Разова / Підписка −10 %»,
   checkout consent, cabinet «Мої підписки» (skip, date, interval, pause, cancel in ≤2 clicks with one retention
@@ -324,6 +328,13 @@ conversion). For consumables the profit is the 2nd–5th order. To do, by value:
 - [ ] **Photos on S3-compatible storage + CDN** — Cloudflare R2 (10 GB free, then $0.015/GB, no traffic fees) or
   Backblaze B2 + Cloudflare. Pays off when media outgrow the VPS disk or several servers share them; also an
   off-server copy of the photos. Both are a per-client choice at «є клієнт», not for the demo.
+- [ ] **Video background block («Відео-фон»)** (2026-12-09, user: «в беклог, нет красивой идеи на визуализацию»):
+  sources — own file (best: MP4 H.264 faststart + WebM, 720p, 10–20 s loop, 2–4 MB, no audio track unless sound;
+  ffmpeg compression on upload; served straight by Caddy with range requests, Cloudflare in front when traffic grows,
+  R2 / Bunny later), Vimeo (`background=1`, clean only on a paid plan, `dnt=1`, Player.js for sound), YouTube (IFrame
+  API muted autoplay; branding may flash and must not be covered, ~1 MB player, youtube-nocookie + after cookie
+  consent). Common: poster first and fade in on «playing», a custom white sound button (off by default, unmute on
+  click), «only the poster on phones / Save-Data / reduced motion». Waits for a design idea from the user.
 - [x] **AI settings** (2026-12-07): «Налаштування → Штучний інтелект» (globals/AiSettings): on/off, model (Haiku 5.5
   for the demo / Sonnet 5.5 / Opus 5.5 with prices), monthly limit in $, the spend panel (components/admin/AiSpend:
   month / today / last month, by task, by model, latest calls, «Перевірити звʼязок»); every call logged in

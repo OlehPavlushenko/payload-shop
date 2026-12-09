@@ -25,6 +25,7 @@ export const MENU: MenuSection[] = [
     subs: [
       { href: `${C}/orders`, label: 'Усі замовлення', also: ['/admin/orders/new'] },
       { href: '/admin/recovery', label: 'Незавершені', badge: 'waiting', feature: 'recovery' },
+      { href: '/admin/subscriptions', label: 'Підписки', feature: 'subscriptions', also: [`${C}/subscriptions`] },
     ],
   },
   {

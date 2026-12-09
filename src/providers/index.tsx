@@ -33,6 +33,9 @@ export const Providers: React.FC<{
                     inventory: true,
                     compareAtPriceInUAH: true,
                     volume: true,
+                    // «Підписка» in the cart line (components/subscription/CartSubLine: allowed? which plans)
+                    subscription: true,
+                    landing: { supply: true },
                   },
                   variants: {
                     title: true,

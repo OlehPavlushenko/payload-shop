@@ -47,6 +47,7 @@ import { ProductStats } from '@/collections/ProductStats'
 import { Reviews } from '@/collections/Reviews'
 import { SmsLog } from '@/collections/SmsLog'
 import { Remarks } from '@/collections/Remarks'
+import { Subscriptions } from '@/collections/Subscriptions'
 import { can } from '@/access/roles'
 import { ChatKnowledge } from '@/collections/ChatKnowledge'
 import { SharedContent } from '@/collections/SharedContent'
@@ -88,6 +89,7 @@ export default buildConfig({
         theme: { Component: '@/components/admin/ThemeEditor#ThemeEditor', path: '/theme' },
         customers: { Component: '@/components/admin/Customers#Customers', path: '/customers' },
         recovery: { Component: '@/components/admin/Recovery#Recovery', path: '/recovery' },
+        subscriptions: { Component: '@/components/admin/Subscriptions#Subscriptions', path: '/subscriptions' },
         newOrder: { Component: '@/components/admin/NewOrder#NewOrder', path: '/orders/new' },
         analytics: { Component: '@/components/admin/Analytics#Analytics', path: '/analytics' },
         // «Довідка»: docs/ADMIN-GUIDE.md as a page
@@ -104,7 +106,7 @@ export default buildConfig({
     dateFormat: 'd MMMM yyyy, HH:mm',
     meta: { titleSuffix: ' · Адмінка магазину' },
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, ChatKnowledge, Suppliers, ChangeLog, AiUsage, SmsLog, Remarks],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, ChatKnowledge, Suppliers, ChangeLog, AiUsage, SmsLog, Remarks, Subscriptions],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
   // inbox in development — each email's preview link is printed in the server log (lib/emails.server); in production
 // without SMTP nothing is sent.
@@ -225,6 +227,19 @@ export default buildConfig({
         handler: async ({ req }) => {
           const { merchantNightly } = await import('@/lib/merchant/sync.server')
           await merchantNightly(req.payload)
+          return { output: {} }
+        },
+      },
+      {
+        // «Підписка» (app subscriptions): reminders before each delivery, the end of pauses, no answer → a call or a skip
+        slug: 'subscriptionsDaily',
+        label: 'Підписки: нагадування й доставки',
+        retries: 0,
+        schedule: [{ cron: '0 10 * * *', queue: 'nightly' }],
+        handler: async ({ req }) => {
+          const { subscriptionsDaily } = await import('@/lib/subscriptions.server')
+          const done = await subscriptionsDaily(req.payload)
+          req.payload.logger.info(`[subscriptions] ${JSON.stringify(done)}`)
           return { output: {} }
         },
       },

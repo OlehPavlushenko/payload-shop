@@ -7,8 +7,9 @@
 //   «Продовжити покупки» and «Кошик (N)» (opens the drawer). A light dim without blur; Esc, the cross, a tap on the
 //   dim or a page change close it.
 // The shop has no setting for this yet (it would need a field in «Оформлення замовлення»); this is the default.
-// The price is what the buyer will pay per unit: the automatic discount (usePromoBadge, as on the card) and «Більше —
-// вигідніше» for the line's quantity (lib/quantityBreaks) taken off.
+// The price is the line's sum (with «N шт.» under it), as the drawer shows it: the automatic discount (usePromoBadge) and «Більше —
+// вигідніше» for the line's quantity (lib/quantityBreaks) taken off, or the subscription (components/subscription), if bigger —
+// the line shows «↻ Підписка −N%» as in the drawer, so the price matches the cart.
 // Uses Radix Dialog, the ecommerce plugin's useCart, next/image, next/link, formatUAH, lucide icons.
 'use client'
 
@@ -25,8 +26,11 @@ import { orderCta } from '@/components/checkout/orderCta'
 import { formatUAH } from '@/lib/currency'
 import { promoPrice } from '@/lib/discounts/promoBadges'
 import { tiersFor, volumeDiscount } from '@/lib/quantityBreaks'
-import type { Product } from '@/payload-types'
-import { usePromoBadge, useShopVolume } from '@/providers/ShopSettings'
+import { productSubPercent } from '@/lib/subscriptions'
+import type { Product, Variant } from '@/payload-types'
+import { usePromoBadge, useShopVolume, useSubRules } from '@/providers/ShopSettings'
+import { CartSubLine } from '@/components/subscription/CartSubLine'
+import { useSubs } from '@/components/subscription/useSubs'
 import { cn } from '@/utilities/cn'
 
 import { CART_ADDED_EVENT, type CartAdded, markAddedLine, openCartDrawer } from './cartDrawer'
@@ -63,7 +67,16 @@ export function CartAddedDialog() {
         },
       ])
     : 0
-  const unit = qty > 0 ? Math.round((base * qty - off) / qty) : base
+  // The subscription: the bigger of the two discounts per unit, as the engine does (whole hryvnias per line)
+  const subRules = useSubRules()
+  const subs = useSubs()
+  const lineVariant = line?.variant && typeof line.variant === 'object' ? (line.variant as Variant) : null
+  const subPercent = lineProduct ? productSubPercent(lineProduct, subRules) : null
+  const subscribed =
+    !!item && subs.some((x) => x.product === item.productId && x.variant === (item.variantId ?? null))
+  const subOff = subscribed && subPercent ? Math.round((base * qty * subPercent) / 100 / 100) * 100 : 0
+  const total = base * qty - Math.max(off, subOff)
+  const unit = qty > 0 ? Math.round(total / qty) : base
   const count = (cart?.items ?? []).reduce((n, i) => n + (i.quantity || 0), 0)
 
   useEffect(() => {
@@ -132,13 +145,13 @@ export function CartAddedDialog() {
                     {item.options}
                   </span>
                 )}
+                {lineProduct && <CartSubLine product={lineProduct} variant={lineVariant} />}
               </span>
-              <b className="shrink-0 pt-0.5 text-[15px] font-semibold text-heading tabular-nums">
-                {item.quantity > 1 && (
-                  <span className="font-normal text-muted-foreground">{item.quantity} × </span>
-                )}
-                {formatUAH(unit)}
-              </b>
+              {/* The line's sum as the drawer shows it (a unit price of a discounted pair would show kopecks) */}
+              <span className="flex shrink-0 flex-col items-end pt-0.5 leading-tight">
+                <b className="text-[15px] font-semibold text-heading tabular-nums">{formatUAH(qty > 1 ? total : unit)}</b>
+                {qty > 1 && <span className="text-xs text-muted-foreground tabular-nums">{qty} шт.</span>}
+              </span>
             </div>
           )}
 

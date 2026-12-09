@@ -12,6 +12,7 @@ import type { ReactNode } from 'react'
 import { AccountSidebar } from '@/components/account/AccountSidebar'
 import { Breadcrumbs } from '@/blocks/shared/Breadcrumbs'
 import { RenderParams } from '@/components/RenderParams'
+import { featureOn } from '@/lib/features'
 
 const initials = (name?: string | null, email?: string | null) =>
   ((name ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || (email ?? '?')[0]).toUpperCase()
@@ -50,7 +51,7 @@ export default async function AccountLayout({ children }: { children: ReactNode 
       </div>
       <div className="container grid grid-cols-[minmax(0,1fr)] gap-6 pt-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
         <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <AccountSidebar orders={orders} />
+          <AccountSidebar orders={orders} subscriptions={featureOn('subscriptions')} />
         </aside>
         <div className="flex min-w-0 flex-col gap-6">
           <RenderParams />

@@ -6,10 +6,10 @@
 //   fields stay in the data but are hidden from the form);
 // - «Опис для сторінки» (the landing), «Характеристики» (name / value rows, prefilled for a new product from its
 //   category's «Типові характеристики» — prefillSpecs), «Питання» (FAQ), «SEO»;
-// - «Додатково»: «Більше — вигідніше», catalogue filters, similar products, extra page blocks;
+// - «Додатково»: «Більше — вигідніше», «Підписка» (app subscriptions), catalogue filters, similar products, extra page blocks;
 // - sidebar: categories, slug, rating (from reviews; empty while the app «Відгуки» is off), «Не показувати спільні блоки» (collections/SharedContent).
 // Endpoints: the variants table (./variantsEndpoint).
-import { compareAtPriceField, filterFields, landingField, productFaqField, skuField, specsField, volumeField } from './extraFields'
+import { compareAtPriceField, filterFields, landingField, productFaqField, skuField, specsField, subscriptionField, volumeField } from './extraFields'
 import { noSharedField } from '@/collections/SharedContent'
 import type { CollectionBeforeChangeHook, CollectionBeforeValidateHook } from 'payload'
 import { variantEndpoints } from './variantsEndpoint'
@@ -230,6 +230,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     features: true,
     inventory: true,
     volume: true,
+    subscription: true,
     ratingAvg: true,
     ratingCount: true,
     meta: true,
@@ -402,6 +403,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
           label: 'Додатково',
           fields: [
             volumeField,
+            subscriptionField,
             filterFields,
             {
               name: 'relatedProducts',

@@ -11,7 +11,8 @@
 // (useCheckoutDraft: autosave, the resume link). Uses the ecommerce plugin's useCart, Cart/lines (useCartLines,
 // discountRowsOf, pricingItems), Discount/useCartPricing (the discounts engine through POST /next/cart/price, with
 // the buyer's email / phone once typed for «first order» discounts), ./MoneyFields useMoney, useAuth,
-// lib/checkout/options, ./ui, ui/input and formatUAH.
+// lib/checkout/options, ./ui, ui/input and formatUAH. Subscribed lines (subscription/useSubs, app «subscriptions») go with
+// the order as `subscribe`, with the consent ticked in ./SummaryColumn.
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
@@ -20,8 +21,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 
-import { discountRowsOf, pricingItems, useCartLines } from '@/components/Cart/lines'
+import { discountRowsOf, lineOptions, pricingItems, useCartLines } from '@/components/Cart/lines'
 import { useCartPricing } from '@/components/Discount/useCartPricing'
+import { useSubs } from '@/components/subscription/useSubs'
 import { Input } from '@/components/ui/input'
 import { track } from '@/lib/analytics'
 import { adEvent } from '@/lib/ads/browser'
@@ -35,6 +37,7 @@ import {
 } from '@/lib/checkout/options'
 import { postToPayment } from '@/lib/checkout/postToPayment'
 import { saveDiscountCode } from '@/lib/discount'
+import { clearSubs, intervalLabel, subsFor } from '@/lib/subscriptions'
 import type { Cart } from '@/payload-types'
 import { useAuth } from '@/providers/Auth'
 import { useMediaQuery } from '@/utilities/useBrowser'
@@ -90,9 +93,12 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   })
   const { form, setForm, set, setErrors, errors, check, restored } = formState
   // The engine's prices (as the order will count them); the contacts once they look complete
+  // «Підписка»: the lines the buyer subscribes to (lib/subscriptions; the consent box shows while there are any)
+  const subs = subsFor(useSubs(), pricingItems(lines))
   const pricing = useCartPricing({
     items: pricingItems(lines),
     bundles: bundleClaims,
+    subscribe: subs,
     email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) ? form.email.trim() : undefined,
     phone: form.phone.replace(/\D/g, '').length >= 12 ? form.phone : undefined,
   })
@@ -100,6 +106,17 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   // Goods after every discount (before the engine answers: the sets and «Більше — вигідніше» counted here)
   const goods = p ? p.goods : Math.max(0, subtotal - bundle - volume)
   const [terms, setTerms] = useState(true)
+  // The subscription consent: unticked until the buyer ticks it (card rules, docs/subscriptions.md)
+  const [subConsent, setSubConsent] = useState(false)
+  // Tried to order without ticking it: the box itself lights up
+  const [subMissing, setSubMissing] = useState(false)
+  const subLines = subs
+    .map((x) => {
+      const l = lines.find((y) => y.product.id === x.product && (y.variant?.id ?? null) === x.variant)
+      return l ? `${l.product.title}${l.variant ? ` (${lineOptions(l.variant)})` : ''}, ${intervalLabel(x.days)}` : ''
+    })
+    .filter(Boolean)
+    .join('; ')
   const summaryRef = useStickyFit()
   const [sending, setSending] = useState<false | 'order' | 'pay'>(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -161,6 +178,10 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
       el?.focus({ preventScroll: true })
       return
     }
+    if (subs.length && !subConsent) {
+      setSubMissing(true)
+      return setMessage('Підтвердіть умови підписки — галочка над кнопкою.')
+    }
     if (!terms) return setMessage('Підтвердіть згоду з умовами публічної оферти.')
     if (!items.length) return setMessage('Кошик порожній.')
 
@@ -180,6 +201,8 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           items: draftItems,
           // The sets the buyer put together; the server recounts their discount from the builders' rules
           bundles: bundleClaims,
+          subscribe: subs,
+          subscribeConsent: subs.length ? subConsent : undefined,
           draftKey: draft.draftKey.current,
         }),
       })
@@ -195,6 +218,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
       draft.reset()
       saveDiscountCode(null)
       clearClaims()
+      clearSubs()
       await clearCart().catch(() => {})
       if (data.payment) {
         setSending('pay')
@@ -362,6 +386,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
             setTerms={setTerms}
             terms={terms}
             termsLink={settings.termsLink}
+            subscription={subs.length ? { lines: subLines, checked: subConsent, set: setSubConsent, missing: subMissing } : null}
             callback={settings.recovery !== false}
             total={total}
             withItems={desktop}

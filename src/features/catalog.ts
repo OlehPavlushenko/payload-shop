@@ -85,6 +85,18 @@ export const FEATURES = {
     manage: { href: '/admin/globals/shop-import', label: 'Перенести товари' },
     globals: ['shop-import'],
   },
+  subscriptions: {
+    label: 'Підписка на товари',
+    text: 'Покупець оформлює товар підпискою зі знижкою й обирає, як часто привозити. За кілька днів до доставки він отримує нагадування й підтверджує її одним натиском: оплата карткою або при отриманні. Пропустити, перенести чи скасувати можна будь-коли. У замовленнях видно позначку «Підписка», а всі підписки зібрані в «Замовлення → Підписки».',
+    defaultOn: false,
+    manage: { href: '/admin/subscriptions', label: 'Підписки' },
+    collections: ['subscriptions'],
+    parts: [
+      { global: 'checkout-settings', path: 'subscriptions' },
+      { collection: 'products', path: 'subscription' },
+    ],
+    paths: ['/subscription'],
+  },
   popups: {
     label: 'Промо-попап і колесо фортуни',
     text: 'Попап з підпискою за знижку й колесо з призами (налаштування «Попапи, cookie, пошук»).',

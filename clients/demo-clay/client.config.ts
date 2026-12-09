@@ -17,6 +17,7 @@ const config: ClientConfig = {
     bundles: true,
     reviews: true,
     recovery: true,
+    subscriptions: true,
   },
   theme: 'clay',
 }

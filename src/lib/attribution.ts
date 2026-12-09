@@ -32,6 +32,7 @@ export const CHANNELS = {
   referral: 'Переходи з сайтів',
   direct: 'Прямий захід',
   phone: 'Телефон (менеджер)',
+  subscription: 'Підписка (повторне)',
 } as const
 export type Channel = keyof typeof CHANNELS
 

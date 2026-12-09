@@ -1,0 +1,31 @@
+// /subscription/<id>.<sig>: the buyer's subscription page (app «subscriptions»), opened from a reminder (Telegram,
+// e-mail, SMS) or «Мої підписки» — the signed key opens it without signing in (lib/subscriptions.server subByKey).
+// Not indexed. Renders components/subscription/SubscriptionManage with lib/subscriptions.server subView.
+import configPromise from '@payload-config'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { getPayload } from 'payload'
+
+import { SubscriptionManage } from '@/components/subscription/SubscriptionManage'
+import { featureOn } from '@/lib/features'
+import { subByKey, subView } from '@/lib/subscriptions.server'
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = { title: 'Ваша підписка', robots: { index: false, follow: false } }
+
+export default async function SubscriptionPage({ params }: { params: Promise<{ key: string }> }) {
+  if (!featureOn('subscriptions')) notFound()
+  const { key } = await params
+  const payload = await getPayload({ config: configPromise })
+  const sub = await subByKey(payload, decodeURIComponent(key))
+  if (!sub) notFound()
+  const view = await subView(payload, sub)
+  return (
+    <section className="bg-muted pt-8 pb-12 md:pt-10 lg:pb-16">
+      <div className="container max-w-3xl">
+        <SubscriptionManage initial={view} />
+      </div>
+    </section>
+  )
+}

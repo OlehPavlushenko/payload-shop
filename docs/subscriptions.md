@@ -8,6 +8,18 @@ Research: Shopify Subscriptions, Recharge, Skio, Loop and WooCommerce Subscripti
 Seed; WayForPay, monobank and LiqPay docs; Visa / Mastercard subscription rules; EU 2023/2673. The sources are listed
 at the end.
 
+## Built (v1, 2026-12-09)
+
+- Code: lib/subscriptions (rules, intervals, the browser's choice), lib/subscriptions.server (start, signed link,
+  actions, reminders, the nightly job subscriptionsDaily, the orders hook), collections/Subscriptions,
+  components/product/SubscribeChoice, components/subscription (cart line, the buyer's page), app/(app)/subscription,
+  /account/subscriptions, components/admin/Subscriptions + SubscriptionPanel, «Підписка» as a built-in discount in
+  lib/discounts (engine `subscription`, product class, priority over a tie).
+- The discount applies per unit like other product discounts: the bigger one wins on a unit («Більше — вигідніше»
+  doesn't stack with it).
+- Not yet (v2): the token auto-charge, the buyer changing the address from their page, analytics «Підписки» and the
+  dashboard tile, the first-order gift.
+
 ## Decision (user, 2026-12-09): v1 = confirm each delivery, auto-charge later
 
 The token charge is documented, but a merchant usually has to ask WayForPay (and its bank) to switch on

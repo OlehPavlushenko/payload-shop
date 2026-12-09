@@ -54,6 +54,7 @@ import { CartUpsell } from './CartUpsell'
 import { CartGoals, OrderTotals } from './OrderTotals'
 import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
+import { CartSubLine } from '@/components/subscription/CartSubLine'
 import { OpenCartButton } from './OpenCart'
 import type { CartPrice } from '@/lib/discounts/cartPricing'
 import { DeliveryEstimate } from '@/components/product/DeliveryEstimate'
@@ -396,11 +397,14 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
               {product.title.replace(/(\d)-(?=\d)/g, '$1‑')}
             </Link>
             {options && <p className="mt-0.5 text-xs text-muted-foreground">{options}</p>}
-            {discounts.map((d) => (
-              <p className="mt-0.5 text-xs text-muted-foreground" key={d.id}>
-                {d.title}
-              </p>
-            ))}
+            {discounts
+              .filter((d) => d.id !== 'subscription')
+              .map((d) => (
+                <p className="mt-0.5 text-xs text-muted-foreground" key={d.id}>
+                  {d.title}
+                </p>
+              ))}
+            <CartSubLine product={product} quantity={quantity} variant={variant} />
           </div>
           <DeleteItemButton
             className="-mt-1 -mr-2"

@@ -1,7 +1,8 @@
 // The discounts for a cart on the server (docs/DISCOUNTS.md §3 step 1): prices the lines from the database, finds
 // the candidates — the active automatic discounts, the entered code (checked: exists, active, dates, usage, the
 // buyer's eligibility and limits, a personal e-mail — exact Ukrainian texts of §5.3) and the built-ins
-// «Більше — вигідніше» (product tiers / the shop default) and «Збери свій набір» (the buyer's set claims) — turns
+// «Більше — вигідніше» (product tiers / the shop default), «Збери свій набір» (the buyer's set claims) and «Підписка»
+// (the lines the buyer subscribes to, lib/subscriptions) — turns
 // them into engine discounts and runs lib/discounts/engine. Used by the checkout (lib/checkout/placeOrder.server,
 // strict: the buyer's phone and e-mail are known), the cart preview (POST /next/cart/price) and the admin's
 // «Перевірити на кошику» (include: a discount as saved, whatever its dates). A typed code is a discount's own code or
@@ -14,6 +15,8 @@ import { togetherDefs } from '@/lib/together.server'
 import { cleanClaims, type BundleClaim } from '@/lib/bundles'
 import { normalizeCode } from '@/lib/discount'
 import { tiersFor } from '@/lib/quantityBreaks'
+import { featureOn } from '@/lib/features'
+import { cleanSubs, productSubPercent, subKey, subRulesOf } from '@/lib/subscriptions'
 import { freeShippingKop } from '@/lib/shipping'
 import type { Discount, Product, Variant } from '@/payload-types'
 
@@ -88,6 +91,25 @@ export async function priceLines(payload: Payload, items: CartLineIn[]) {
     })
   }
   return { lines, errors, products: products as Product[], cats }
+}
+
+/** The subscribed lines' percent by `product:variant` (only products that allow a subscription; app on). */
+export function subscriptionPercents(
+  products: Product[],
+  settings: { subscriptions?: Parameters<typeof subRulesOf>[0] },
+  subscribe: unknown,
+  lines: { product: number; variant: number | null }[],
+): Record<string, number> {
+  const picks = cleanSubs(subscribe)
+  if (!picks.length || !featureOn('subscriptions')) return {}
+  const rules = subRulesOf(settings.subscriptions)
+  const out: Record<string, number> = {}
+  for (const s of picks) {
+    if (!lines.some((l) => l.product === s.product && l.variant === s.variant)) continue
+    const pct = productSubPercent(products.find((p) => p.id === s.product), rules)
+    if (pct !== null) out[subKey(s.product, s.variant)] = pct
+  }
+  return out
 }
 
 /** How a discount document reads in the engine. */
@@ -230,12 +252,23 @@ export type CartPricing = {
   /** The claims as the engine saw them (its sets point into this list by index), gifts included. */
   claims: BundleClaim[]
   freeShippingFrom: number
+  /** The lines that are a subscription (`product:variant`, products that allow it), whichever discount won on them. */
+  subscribed: string[]
 }
 
 /** The discounts for a cart. `strict`: at the checkout (the buyer's contacts are final). */
 export async function priceCartOnServer(
   payload: Payload,
-  input: { items: CartLineIn[]; code?: string | null; bundles?: unknown; customer?: Customer; strict?: boolean; include?: Discount },
+  input: {
+    items: CartLineIn[]
+    code?: string | null
+    bundles?: unknown
+    /** The lines the buyer subscribes to (lib/subscriptions cleanSubs): «Підписка» takes its percent off them. */
+    subscribe?: unknown
+    customer?: Customer
+    strict?: boolean
+    include?: Discount
+  },
 ): Promise<CartPricing> {
   const { lines, errors, products, cats } = await priceLines(payload, input.items)
   const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
@@ -360,6 +393,24 @@ export async function priceCartOnServer(
       })
   }
 
+  // «Підписка» (app subscriptions): the subscribed lines of products that allow it, at their percent
+  const subPercents = subscriptionPercents(products, settings, input.subscribe, lines)
+  if (Object.keys(subPercents).length)
+    candidates.push({
+      id: 'subscription',
+      title: 'Підписка',
+      automatic: true,
+      appliesToOrder: false,
+      builtin: 'subscription',
+      scope: { all: true, products: [], categories: [], excludeProducts: [], excludeCategories: [], skipSale: false },
+      benefit: { type: 'subscription', percents: subPercents },
+      minSubtotal: 0,
+      minQuantity: 0,
+      combines: { product: true, order: true, shipping: true },
+      // On a tie with another product discount the buyer sees «Підписка» (what they chose)
+      priority: 1,
+    })
+
   const threshold = freeShippingKop(settings.freeShippingFrom)
   const result = priceCart({ lines, candidates, codeId, shippingThreshold: threshold })
   // A code the engine judged exists and is on: the cart keeps it even when it doesn't apply yet (it may later)
@@ -379,5 +430,6 @@ export async function priceCartOnServer(
     bundleTitle,
     claims,
     freeShippingFrom: Number.isFinite(freeShippingFrom) ? freeShippingFrom : 0,
+    subscribed: Object.keys(subPercents),
   }
 }

@@ -70,8 +70,11 @@ async function compute(payload: Payload, order: Order, rawItems: unknown): Promi
   const { lines, stock } = built
   const t = order.totals ?? {}
   const include = await codeDiscount(payload, t.discountCode)
+  // «Підписка»: the lines that had the subscription discount keep it (days don't matter for the price)
+  const subbed = ((order.lines ?? []) as OrderLine[]).filter((l) => !l.gift && (l.discounts ?? []).some((d) => d.id === 'subscription'))
   const priced = await priceCartOnServer(payload, {
     items: lines.map((l) => ({ product: l.product, variant: l.variant, quantity: l.quantity })),
+    subscribe: subbed.map((l) => ({ product: l.product, variant: l.variant ?? null, days: 30 })),
     customer: { userId: typeof order.customer === 'object' ? order.customer?.id : order.customer, email: order.customerEmail, phone: order.contact?.phone },
     include,
   })
@@ -80,7 +83,7 @@ async function compute(payload: Payload, order: Order, rawItems: unknown): Promi
   const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const sumOf = (pick: (a: (typeof r.applied)[number]) => boolean) => r.applied.filter(pick).reduce((s, a) => s + a.amount, 0)
   const volume = sumOf((a) => a.builtin === 'volume')
-  const discount = r.discountTotal - volume
+  const discount = r.discountTotal - volume - sumOf((a) => a.builtin === 'subscription')
   const goods = Math.max(0, r.goods)
   const spent = (t.bonusSpent ?? 0) + (t.giftCard ?? 0)
   if (goods < spent) return { ok: false, message: 'Сума товарів стала меншою за вже оплачене бонусами чи сертифікатом. Приберіть менше або скасуйте замовлення.' }

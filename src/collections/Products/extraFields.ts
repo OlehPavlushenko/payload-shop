@@ -217,3 +217,61 @@ export const volumeField: Field = {
     ),
   ],
 }
+
+/** «Підписка» for this product (app «subscriptions», lib/subscriptions productSubPercent): as the shop says, always
+ * allowed (with its own percent), or never. No schema defaults: empty = «Як у магазині». */
+export const subscriptionField: Field = {
+  name: 'subscription',
+  type: 'group',
+  label: 'Підписка',
+  admin: { description: 'Покупець може оформити товар підпискою зі знижкою й отримувати його регулярно.' },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'mode',
+          type: 'select',
+          label: 'Підписка на цей товар',
+          options: [
+            { value: 'default', label: 'Як у магазині (Оформлення замовлення → Підписки)' },
+            { value: 'on', label: 'Дозволити' },
+            { value: 'off', label: 'Не пропонувати' },
+          ],
+          admin: { width: '60%', placeholder: 'Як у магазині' },
+        },
+        {
+          name: 'percent',
+          type: 'number',
+          label: 'Своя знижка, %',
+          min: 0,
+          max: 50,
+          admin: { width: '40%', description: 'Порожньо — знижка магазину.' },
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'packDays',
+          type: 'number',
+          label: 'Одна упаковка на, днів',
+          min: 1,
+          max: 180,
+          admin: { width: '40%', description: 'Порожньо — з «Вистачає на». Від цього залежить, скільки упаковок у доставці.' },
+        },
+        {
+          name: 'plans',
+          type: 'text',
+          label: 'Свої плани',
+          admin: {
+            width: '60%',
+            placeholder: '30:2, 60:4',
+            description: '«днів:упаковок» через кому, до 3 планів. Порожньо — 1, 2 і 3 упаковки за запасом (на 15 днів → 15, 30, 45 днів).',
+          },
+        },
+      ],
+    },
+  ],
+}

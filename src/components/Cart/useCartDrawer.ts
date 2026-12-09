@@ -2,7 +2,7 @@
 // navigation, opens on CART_OPEN_EVENT after «У кошик», closes on CART_CLOSE_EVENT; tells cartDrawer it is open so
 // «Додано до кошика» stays away), whether it sits on /checkout (then its button goes back to the form), the cart's
 // lines with sets and «Більше — вигідніше» (./lines useCartLines), the engine's prices (useCartPricing → POST
-// /next/cart/price, the same as the order; until its first answer the sets and volume counted here), the total,
+// /next/cart/price with the subscribed lines, the same as the order; until its first answer the sets and volume counted here), the total,
 // everything saved and the discount rows. The default drawer (./CartModal) and a client's own one draw it.
 'use client'
 
@@ -11,6 +11,8 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import { useCartPricing } from '@/components/Discount/useCartPricing'
+import { useSubs } from '@/components/subscription/useSubs'
+import { subsFor } from '@/lib/subscriptions'
 import type { Cart } from '@/payload-types'
 
 import { CART_CLOSE_EVENT, CART_OPEN_EVENT, setDrawerOpen } from './cartDrawer'
@@ -42,7 +44,9 @@ export function useCartDrawer() {
   }, [])
 
   const { items, lines, productIDs, totalQuantity, subtotal, savings, volume, bundle, bundleGroups, bundlePartial, bundleClaims } = useCartLines(cart)
-  const pricing = useCartPricing({ items: pricingItems(lines), bundles: bundleClaims })
+  // «Підписка»: the lines the buyer subscribes to (components/subscription/useSubs)
+  const subs = subsFor(useSubs(), pricingItems(lines))
+  const pricing = useCartPricing({ items: pricingItems(lines), bundles: bundleClaims, subscribe: subs })
   const p = pricing.priced
   const total = p ? p.goods : Math.max(0, subtotal - bundle - volume)
   const allSavings = savings + (p ? p.discountTotal : bundle + volume)

@@ -1,5 +1,6 @@
-// «Fly to cart»: after «У кошик» the product photo shrinks and flies from the clicked button to the header's cart
-// button (marked data-cart-button), then the cart counter bumps. A fixed-position clone animated with the Web
+// «Fly to cart»: after «У кошик» the product photo shrinks and flies from the clicked button to the cart button
+// that is on screen (marked data-cart-button: the header's, or the compact menu row's once the header slid up; on
+// phones a hidden header is brought back first, Header/StickyHeader SHOW_HEADER_EVENT), then the cart counter bumps. A fixed-position clone animated with the Web
 // Animations API (no layout work, nothing on the page moves); skipped for prefers-reduced-motion. Resolves when the
 // flight is over, so «Додано до кошика» can open after it. Browser-only; no libraries.
 
@@ -18,23 +19,34 @@ if (typeof window !== 'undefined') {
 
 function visibleCartButton(): HTMLElement | null {
   const all = [...document.querySelectorAll<HTMLElement>('[data-cart-button]')]
-  return all.find((el) => {
-    const r = el.getBoundingClientRect()
-    return r.width > 0 && r.height > 0
-  }) ?? null
+  return (
+    all.find((el) => {
+      const r = el.getBoundingClientRect()
+      return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight
+    }) ?? null
+  )
 }
 
-export function flyToCart(image?: string | null): Promise<void> {
-  if (typeof window === 'undefined') return Promise.resolve()
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve()
-  const from = lastPress && Date.now() - lastPress.at < 15_000 ? lastPress.rect : null
-  const cart = visibleCartButton()
-  if (!from || !from.width || !cart) return Promise.resolve()
+/** The cart on screen; if the header has slid away, ask for it back and wait for its slide (300 ms). */
+async function cartOnScreen(): Promise<HTMLElement | null> {
+  const now = visibleCartButton()
+  if (now) return now
+  window.dispatchEvent(new Event('bh:show-header'))
+  await new Promise((r) => setTimeout(r, 320))
+  return visibleCartButton()
+}
 
-  // The header may have slid away (sticky header hidden on scroll): aim at the top-right corner then
+export async function flyToCart(image?: string | null): Promise<void> {
+  if (typeof window === 'undefined') return
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const from = lastPress && Date.now() - lastPress.at < 15_000 ? lastPress.rect : null
+  if (!from || !from.width) return
+  const cart = await cartOnScreen()
+  if (!cart) return
+
   const to = cart.getBoundingClientRect()
-  const tx = to.top < 0 ? window.innerWidth - 40 : to.left + to.width / 2
-  const ty = to.top < 0 ? 24 : to.top + to.height / 2
+  const tx = to.left + to.width / 2
+  const ty = to.top + to.height / 2
   const size = 72
   const sx = from.left + from.width / 2 - size / 2
   const sy = from.top + from.height / 2 - size / 2

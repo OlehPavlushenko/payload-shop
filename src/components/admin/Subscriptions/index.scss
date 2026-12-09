@@ -1,0 +1,22 @@
+// «Підписки» (./index.tsx) on top of the orders list styles (../OrdersList/index.scss): four number tiles and the
+// table (rows aren't clickable as a whole: the buyer's name is the link). Payload admin tokens.
+.subs {
+  &__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  &__box { max-width: 380px; color: var(--theme-elevation-700); small { margin-top: 2px; } }
+  tbody tr { cursor: default; }
+  td .op-badge { width: fit-content; }
+}
+.subs__nowrap { white-space: nowrap; }
+.subs__block { display: table; margin-top: 4px; }
+// Phones: tiles 2 × 2; in a card the date and «минуло N дн.» never break, the «Потрібен дзвінок» badge takes its own
+// line, «Доставок: N» reads in one line (the orders list sets td b / small to wrap: hence the !important)
+@media (max-width: 700px) {
+  .subs__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .subs table.orders-list__cards {
+    td[data-label]:not(.is-num) { flex-wrap: wrap; align-items: baseline; }
+    .subs__nowrap { white-space: nowrap !important; }
+    .subs__block { flex-basis: 100%; margin-top: 2px; }
+    td.is-num[data-label] { display: flex; gap: 4px; align-items: baseline; white-space: nowrap; }
+    td.is-num[data-label]::before { display: inline; }
+  }
+}

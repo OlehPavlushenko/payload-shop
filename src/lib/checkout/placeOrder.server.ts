@@ -31,6 +31,7 @@ import { bonusEarned, bonusMaxSpend, bonusSettingsOf } from '@/lib/bonuses'
 import { bonusBalance, recordOrderBonuses } from '@/lib/bonuses.server'
 import { spendGiftCard, usableGiftCard } from '@/lib/giftCards.server'
 import { oneAtATime, takeStock } from '@/lib/stock.server'
+import { cleanSubs, subKey, subRulesOf, type SubPick } from '@/lib/subscriptions'
 
 export type OrderItemInput = { product: number; variant?: number | null; quantity: number }
 
@@ -156,7 +157,8 @@ export async function splitDiscounts(payload: Payload, lines: OrderLine[], stock
 }
 
 export type PlaceResult =
-  | { ok: true; order: Order }
+  /** `subscribed`: the lines the buyer subscribed to (app «subscriptions»), for the route to start the subscriptions */
+  | { ok: true; order: Order; subscribed?: SubPick[] }
   | { ok: false; status: number; message: string; errors?: FormErrors }
 
 const fail = (status: number, message: string, errors?: FormErrors): PlaceResult => ({ ok: false, status, message, errors })
@@ -164,7 +166,7 @@ const fail = (status: number, message: string, errors?: FormErrors): PlaceResult
 const str = (v: unknown, max = 200) => String(v ?? '').trim().slice(0, max)
 
 /** The form as sent, cut to known fields and sizes. */
-function cleanForm(raw: Partial<CheckoutForm> | undefined): CheckoutForm {
+export function cleanForm(raw: Partial<CheckoutForm> | undefined): CheckoutForm {
   const r = raw ?? {}
   const carrier = (r.carrier && r.carrier in CARRIERS ? r.carrier : 'np') as CheckoutForm['carrier']
   return {
@@ -219,6 +221,8 @@ export async function createWithNumber(payload: Payload, data: (orderNumber: num
 /** Places the order (one at a time, in the same queue as cancellations and refunds: lib/stock.server). */
 /** How a manager's order differs: where the buyer wrote from, whether it's already agreed, who took it. */
 export type StaffOrder = { channel: Channel; confirmed: boolean; by: string }
+/** A subscription's next delivery (lib/subscriptions.server renew): which one, its number, agreed already (cash on delivery). */
+export type RenewalOrder = { ref: number; seq: number; confirmed: boolean }
 
 export function placeOrder(...args: Parameters<typeof placeOrderNow>): Promise<PlaceResult> {
   return oneAtATime(() => placeOrderNow(...args))
@@ -236,11 +240,16 @@ async function placeOrderNow(
     useBonus?: boolean
     /** A gift certificate's code. */
     giftCode?: string | null
+    /** Lines the buyer subscribes to (lib/subscriptions SubPick[]), and the ticked consent. */
+    subscribe?: unknown
+    subscribeConsent?: unknown
   },
   userId?: number | null,
   /** An order a manager takes in the admin (phone, Instagram, Viber…; collections/Orders/endpoints/manual). Never
    * from the request body: the public checkout can't set it. */
   staff?: StaffOrder,
+  /** A subscription's delivery the buyer confirmed (never from the request body). */
+  renewal?: RenewalOrder,
 ): Promise<PlaceResult> {
   const form = cleanForm(body.form)
   const errors = checkForm(form)
@@ -262,19 +271,30 @@ async function placeOrderNow(
     items: lines.map((l) => ({ product: l.product, variant: l.variant, quantity: l.quantity })),
     code: body.code,
     bundles: body.bundles,
+    subscribe: body.subscribe,
     customer: { userId, email: form.email, phone: form.phone },
     strict: true,
   })
   // A code that doesn't work stops the order (the buyer sees why); one that lost to a better discount doesn't
   if (priced.code && !priced.code.ok && !priced.code.info) return fail(409, `${priced.code.message} Приберіть код або введіть інший.`)
   const r = priced.result
+  // «Підписка»: the lines that got it (a product that doesn't allow it is simply bought once); a new subscription needs
+  // the ticked consent and a card or cash on delivery (as the shop allows)
+  const subscribed = !renewal && !staff ? cleanSubs(body.subscribe).filter((x) => priced.subscribed.includes(subKey(x.product, x.variant))) : []
+  if (subscribed.length) {
+    const rules = subRulesOf(settings.subscriptions)
+    if (body.subscribeConsent !== true) return fail(400, 'Підтвердіть умови підписки — галочка над кнопкою замовлення.')
+    if (form.payment === 'bank' || (form.payment === 'cod' && !rules.cod))
+      return fail(400, rules.cod ? 'Підписку можна оплачувати карткою або при отриманні.' : 'Підписку можна оплачувати лише карткою.', { payment: 'Оберіть інший спосіб оплати' })
+  }
   // Each line with its split; a gift line after them (sold at 1 ₴, taken off stock too)
   await splitDiscounts(payload, lines, stock, r)
   const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const sumOf = (pick: (a: (typeof r.applied)[number]) => boolean) => r.applied.filter(pick).reduce((s, a) => s + a.amount, 0)
   const volume = sumOf((a) => a.builtin === 'volume')
   const bundle = sumOf((a) => a.builtin === 'bundle')
-  const discount = r.discountTotal - volume - bundle
+  const subscription = sumOf((a) => a.builtin === 'subscription')
+  const discount = r.discountTotal - volume - bundle - subscription
   const codeApplied = r.applied.find((a) => a.code)?.code ?? ''
   const afterDiscounts = Math.max(0, r.goods)
 
@@ -321,7 +341,7 @@ async function placeOrderNow(
     items: lines.map((l) => ({ product: l.product, variant: l.variant ?? undefined, quantity: l.quantity })),
     customer: userId ?? owner ?? undefined,
     customerEmail: form.email || undefined,
-    status: staff?.confirmed ? 'confirmed' : 'processing',
+    status: staff?.confirmed || renewal?.confirmed ? 'confirmed' : 'processing',
     amount: total,
     currency: 'UAH',
     // Nothing left to pay (bonuses / a certificate covered it): paid already
@@ -356,7 +376,12 @@ async function placeOrderNow(
       giftCardCode: gift?.code ?? '',
       giftCard: gift?.use ?? 0,
     },
-    source: staff ? { channel: staff.channel, firstChannel: staff.channel, utmSource: 'manager', utmMedium: staff.by } : sourceOf(body.attribution),
+    source: staff
+      ? { channel: staff.channel, firstChannel: staff.channel, utmSource: 'manager', utmMedium: staff.by }
+      : renewal
+        ? { channel: 'subscription', firstChannel: 'subscription', utmSource: 'subscription', utmMedium: `№${renewal.ref}` }
+        : sourceOf(body.attribution),
+    ...(renewal ? { subscription: { ref: renewal.ref, seq: renewal.seq } } : {}),
     lines,
   }))
   if (!order) return fail(503, 'Не вдалося зберегти замовлення. Спробуйте ще раз.')
@@ -399,7 +424,7 @@ async function placeOrderNow(
       })
     }
   }
-  return { ok: true, order }
+  return { ok: true, order, ...(subscribed.length ? { subscribed } : {}) }
 }
 
 /** An order by its number and the secret token from its link, or null. */

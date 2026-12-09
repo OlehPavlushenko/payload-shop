@@ -1,4 +1,4 @@
-// useCartPricing({ items, bundles, email?, phone? }): the cart priced by the discounts engine through
+// useCartPricing({ items, bundles, subscribe?, email?, phone? }): the cart priced by the discounts engine through
 // POST /next/cart/price (lib/discounts/cartPricing) — each line's discounts, the summary rows, gifts, free delivery,
 // the entered code's state, notes and hints — the same numbers the order will get. The code is the one the shopper
 // typed or won (lib/discount storage: popup, wheel); it is re-priced when the cart, the code or the contacts change
@@ -14,7 +14,7 @@ import type { CartPrice } from '@/lib/discounts/cartPricing'
 import { useDiscountCode } from '@/lib/useDiscountCode'
 
 export type PricingItem = { product: number; variant: number | null; quantity: number }
-type Input = { items: PricingItem[]; bundles?: unknown; email?: string; phone?: string }
+type Input = { items: PricingItem[]; bundles?: unknown; subscribe?: unknown; email?: string; phone?: string }
 
 async function fetchPrice(input: Input, code: string | null): Promise<CartPrice | null> {
   try {
@@ -39,7 +39,7 @@ export function useCartPricing(input: Input) {
   const [doneKey, setDoneKey] = useState<string | null>(null)
   const latest = useRef(0)
 
-  const key = JSON.stringify([input.items, input.bundles ?? null, input.email ?? '', input.phone ?? '', code])
+  const key = JSON.stringify([input.items, input.bundles ?? null, input.subscribe ?? null, input.email ?? '', input.phone ?? '', code])
   const inputRef = useRef(input)
   useEffect(() => {
     inputRef.current = input

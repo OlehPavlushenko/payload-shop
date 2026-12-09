@@ -2,7 +2,7 @@
 // the logo row has slid away and the menu row stays — StickyHeader sets data-compact on <header>). The bag, «Кошик»
 // and the count as a pill inside the button (the row touches the top of the screen, so no badge above it); a click
 // opens the same drawer (Cart/cartDrawer openCartDrawer) without taking focus (focus in the header would bring the
-// whole header back). Not a fly-to-cart target. Uses the ecommerce plugin's useCart and lucide icons.
+// whole header back). The fly-to-cart target while it shows (data-cart-button; the header's own cart has slid away). Uses the ecommerce plugin's useCart and lucide icons.
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
@@ -17,6 +17,7 @@ export function CompactCart() {
   return (
     <button
       aria-label={quantity ? `Кошик, товарів: ${quantity}` : 'Кошик'}
+      data-cart-button=""
       className="inline-flex h-9 items-center gap-2 rounded-[var(--btn-radius)] bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
       onClick={openCartDrawer}
       onMouseDown={(e) => e.preventDefault()}
@@ -26,7 +27,7 @@ export function CompactCart() {
       <ShoppingBag className="size-[18px]" strokeWidth={1.75} />
       Кошик
       {quantity > 0 && (
-        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-background px-1 text-[11px] font-bold text-primary tabular-nums">
+        <span data-cart-badge="" className="grid h-5 min-w-5 place-items-center rounded-full bg-background px-1 text-[11px] font-bold text-primary tabular-nums">
           {quantity}
         </span>
       )}

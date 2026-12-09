@@ -6,6 +6,7 @@
 //   cod / bank → { ok, redirect } — the thank-you page (number + secret token)
 //   error      → { ok: false, message, errors? } with 400 / 409 / 5xx
 // App «ads»: the browser's cookie choice and ids go on the order, the sale to GA4 / Meta from the server (lib/ads/server).
+// Subscribed lines (body.subscribe + subscribeConsent) start subscriptions (lib/subscriptions.server).
 // Closes the page's unfinished checkout (draftKey, lib/checkout/drafts.server) and tells the managers (newOrder).
 // Nothing left to pay (bonuses / a gift certificate covered it) → straight to the thank-you page.
 // Limits (in memory, per server process): 30 attempts per IP in 10 minutes (wrong promo / certificate codes included),
@@ -71,6 +72,13 @@ export async function POST(req: NextRequest): Promise<Response> {
       const r = await placeOrder(payload, body, user?.collection === 'users' ? user.id : null)
       if (!r.ok) return { status: r.status, body: { ok: false, message: r.message, errors: r.errors } }
       let { order } = r
+      // «Підписка»: the subscribed lines become subscriptions (lib/subscriptions.server)
+      if (r.subscribed?.length && featureOn('subscriptions')) {
+        const { startSubscriptions } = await import('@/lib/subscriptions.server')
+        const { cleanForm } = await import('@/lib/checkout/placeOrder.server')
+        await startSubscriptions(payload, order, r.subscribed, cleanForm(body.form), ip)
+        order = await payload.findByID({ collection: 'orders', id: order.id, depth: 0, overrideAccess: true })
+      }
       rateHit(`order:${ip}`, 3600_000)
       if (phone) rateHit(`order-phone:${phone}`, 86400_000)
       // App «ads»: keep the browser's cookie choice and ids for the server-side purchase (lib/ads/server)

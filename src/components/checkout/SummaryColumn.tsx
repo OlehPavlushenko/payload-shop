@@ -46,6 +46,8 @@ type Props = {
   draftKey: string
   draftItems: DraftItem[]
   termsLink?: string | null
+  /** «Підписка» (app subscriptions): the consent box over the offer's, while the cart has subscribed lines. */
+  subscription?: { lines: string; checked: boolean; set: (v: boolean) => void; missing?: boolean } | null
   /** The app «Незавершені» on: «Передзвоніть мені» under the button. */
   callback?: boolean
   /** The column's element (CheckoutPage keeps it sticky with ./ui useStickyFit). */
@@ -71,6 +73,7 @@ export function SummaryColumn({
   draftKey,
   draftItems,
   termsLink,
+  subscription,
   callback = true,
   columnRef,
   withItems,
@@ -147,6 +150,22 @@ export function SummaryColumn({
         </div>
 
         <div className="flex flex-col gap-3 px-5 pb-5 md:px-8 md:pb-8 lg:px-6 lg:pb-6">
+          {subscription && (
+            <div
+              className={cn(
+                'rounded-[10px] bg-secondary/60 p-3 outline outline-1 outline-transparent transition-colors',
+                subscription.missing && !subscription.checked && 'bg-destructive/8 outline-destructive/50',
+              )}
+            >
+              <CheckRow checked={subscription.checked} onChange={subscription.set}>
+                <span className="block font-semibold text-heading">Оформлюю підписку: {subscription.lines}</span>
+                <span className="mt-0.5 block text-xs text-pretty">
+                  Перед кожною доставкою отримаю нагадування, замовлення створюється лише після мого підтвердження. Скасувати
+                  можна будь&#8209;коли.
+                </span>
+              </CheckRow>
+            </div>
+          )}
           <CheckRow checked={terms} onChange={setTerms}>
             Погоджуюсь з умовами{' '}
             <a

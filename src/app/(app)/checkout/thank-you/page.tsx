@@ -5,10 +5,10 @@
 // lines (as ordered), totals, delivery, recipient and payment, then «Вам також сподобається» (bestsellers, without what was just bought).
 // The ad pixels' purchase (app «ads», components/AdPixels/Purchase) once the order counts as a sale.
 // Between them: «Статус у Telegram» and «Фіскальний чек» (components/checkout/OrderUpdates) — for buyers without email.
-// A gift certificate purchase says where the code went instead of the delivery words.
+// An order of a subscription links to its page («Керувати підпискою»). A gift certificate purchase says where the code went instead of the delivery words.
 // Uses the Payload Local API, lib/checkout, CheckoutSettings global, OrderActions, ProductList block, formatUAH.
 import configPromise from '@payload-config'
-import { Check, Clock, X } from 'lucide-react'
+import { Check, Clock, Repeat, X } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -27,6 +27,7 @@ import { orderByToken } from '@/lib/checkout/placeOrder.server'
 import { buyerTelegramLink } from '@/lib/buyerTelegram.server'
 import { checkboxConfigured } from '@/lib/checkbox.server'
 import { formatUAH } from '@/lib/currency'
+import { subPath } from '@/lib/subscriptions.server'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { cn } from '@/utilities/cn'
 
@@ -175,6 +176,22 @@ export default async function ThankYou({ searchParams }: Props) {
               telegramUrl={telegramUrl}
               token={order.accessToken}
             />
+          )}
+
+          {/* «Підписка» (app subscriptions): the order belongs to one — the page to manage it */}
+          {order.subscription?.ref && featureOn('subscriptions') && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[var(--radius)] border border-border bg-card p-5">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary max-sm:hidden">
+                <Repeat aria-hidden className="size-5" />
+              </span>
+              <p className="min-w-0 flex-1 basis-[14rem] text-sm text-heading">
+                <b className="block text-base">{(order.subscription.seq ?? 1) <= 1 ? 'Підписку оформлено' : `Доставка за підпискою №${order.subscription.seq}`}</b>
+                Перед кожною доставкою надішлемо нагадування. Пропустити, перенести чи скасувати&nbsp;— будь&#8209;коли.
+              </p>
+              <Button asChild className="w-full sm:w-auto" variant="outline">
+                <Link href={subPath(order.subscription.ref)}>Керувати підпискою</Link>
+              </Button>
+            </div>
           )}
 
           <OrderDetails order={order} />

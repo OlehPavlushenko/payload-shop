@@ -7,12 +7,14 @@
 // inside has keyboard focus. Only the buyer's own scrolling (wheel, touch, keys, the scrollbar) hides or shows it: the browser
 // restoring the scroll on reload or an anchor jump keeps the full header. A light shadow appears once the page is scrolled. Reduced-motion: no slide animation. Sets
 // --sticky-top on <html> (the header's height + 16 px while it's shown) for sticky columns below it, and
-// --header-visible (just the shown height) for the blog's reading line.
+// --header-visible (just the shown height) for the blog's reading line. SHOW_HEADER_EVENT brings it back (fly-to-cart).
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/utilities/cn'
+
+export const SHOW_HEADER_EVENT = 'bh:show-header'
 
 export function StickyHeader({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLElement>(null)
@@ -60,7 +62,11 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
       if (!frame) frame = window.requestAnimationFrame(update)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
+    // Cart/flyToCart asks for the header when its cart has slid away (phones: the whole header is hidden)
+    const show = () => setHidden(false)
+    window.addEventListener(SHOW_HEADER_EVENT, show)
     return () => {
+      window.removeEventListener(SHOW_HEADER_EVENT, show)
       window.removeEventListener('scroll', onScroll)
       inputs.forEach((t) => window.removeEventListener(t, touched))
       if (frame) window.cancelAnimationFrame(frame)

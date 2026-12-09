@@ -1,10 +1,10 @@
-// The buyer's cabinet menu: Огляд, Мої замовлення (with the count), Обране (the saved list in this browser, shown
+// The buyer's cabinet menu: Огляд, Мої замовлення (with the count), Мої підписки (app «subscriptions»), Обране (the saved list in this browser, shown
 // inside the cabinet), Бонуси, Адреси, Профіль and «Вийти». A column on the left from 1024 px (the current item on a soft green background), a row of
 // pills that scrolls sideways on phones. Client component: usePathname for the current item, useWishlist for the
 // saved count; lucide icons.
 'use client'
 
-import { Heart, LayoutGrid, LogOut, MapPin, Package, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
+import { Heart, LayoutGrid, LogOut, MapPin, Package, Repeat, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React from 'react'
@@ -14,12 +14,13 @@ import { cn } from '@/utilities/cn'
 
 type Item = { href: string; label: string; icon: LucideIcon; count?: number; match: (p: string) => boolean }
 
-export function AccountSidebar({ orders }: { orders: number }) {
+export function AccountSidebar({ orders, subscriptions = false }: { orders: number; subscriptions?: boolean }) {
   const path = usePathname()
   const saved = useWishlist().length
   const items: Item[] = [
     { href: '/account', label: 'Огляд', icon: LayoutGrid, match: (p) => p === '/account' },
     { href: '/orders', label: 'Мої замовлення', icon: Package, count: orders, match: (p) => p.startsWith('/orders') },
+    ...(subscriptions ? [{ href: '/account/subscriptions', label: 'Мої підписки', icon: Repeat, match: (p: string) => p.startsWith('/account/subscriptions') }] : []),
     { href: '/account/wishlist', label: 'Обране', icon: Heart, count: saved, match: (p) => p.startsWith('/account/wishlist') },
     { href: '/account/bonuses', label: 'Бонуси', icon: Sparkles, match: (p) => p.startsWith('/account/bonuses') },
     { href: '/account/addresses', label: 'Адреси', icon: MapPin, match: (p) => p.startsWith('/account/addresses') },

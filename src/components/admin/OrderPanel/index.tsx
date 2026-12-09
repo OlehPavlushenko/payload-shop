@@ -1,6 +1,6 @@
 // The manager's panel on top of an order in the admin (a UI field of the orders collection), in the look of the
 // shop's admin (Analytics, «Незавершені»):
-// - header: «Замовлення №…», date and where the buyer came from; the next step as one button and «Скасувати»
+// - header: «Замовлення №…», date and where the buyer came from, «↻ Підписка · …» linking to the subscription; the next step as one button and «Скасувати»
 //   (a window: the reason as chips, a comment into the manager's note, the goods go back to stock); under it the
 //   stage stepper Нове → Підтверджене → Відправлене → Отримане (click a step to move there), or a red line with
 //   the cancel reason;
@@ -115,6 +115,12 @@ export const OrderPanel: React.FC = () => {
             {channel && <span> · {channel}</span>}
             {order.source?.utmCampaign && <span> · {order.source.utmCampaign}</span>}
           </p>
+          {/* «Підписка» (lib/subscriptions.server): the order that started it, or its N-th delivery */}
+          {order.subscription?.ref && (
+            <a className="op-badge op-badge--good order-panel__sub" href={`/admin/collections/subscriptions/${order.subscription.ref}`}>
+              ↻ Підписка · {(order.subscription.seq ?? 1) <= 1 ? 'перше замовлення' : `доставка №${order.subscription.seq}`}
+            </a>
+          )}
         </div>
         <div className="order-panel__actions">
           {next && !cancelled && (

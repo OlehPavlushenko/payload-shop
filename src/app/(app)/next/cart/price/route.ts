@@ -1,4 +1,4 @@
-// POST /next/cart/price { items: [{ product, variant, quantity }], code?, bundles?, email?, phone? } → CartPrice
+// POST /next/cart/price { items: [{ product, variant, quantity }], code?, bundles?, subscribe?, email?, phone? } → CartPrice
 // (lib/discounts/cartPricing): the discounts engine on the buyer's cart — the same one the checkout uses
 // (lib/discounts/server: automatic discounts, the entered code with its checks, «Більше — вигідніше», the sets, the
 // best set for the buyer) — so the cart drawer and the checkout show each line's discounts, the summary rows, gifts,
@@ -47,6 +47,7 @@ export async function POST(req: Request): Promise<Response> {
     items,
     code,
     bundles: body?.bundles,
+    subscribe: body?.subscribe,
     // A logged-in buyer without a typed e-mail: the account's, as the checkout will use it, so a code issued for
     // another address isn't counted here and refused there
     customer: {
