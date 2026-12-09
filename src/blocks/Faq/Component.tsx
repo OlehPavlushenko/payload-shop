@@ -99,7 +99,7 @@ export const FaqBlock = async ({
       <div
         className={cn(
           'grid gap-8',
-          stacked ? 'mx-auto max-w-[860px]' : 'lg:grid-cols-[2fr_3fr] lg:gap-16',
+          stacked ? 'mx-auto max-w-215' : 'lg:grid-cols-[2fr_3fr] lg:gap-16',
         )}
       >
         <div
@@ -112,7 +112,7 @@ export const FaqBlock = async ({
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
           {text && (
-            <p className={cn('text-pretty text-muted-foreground', stacked ? 'max-w-[640px]' : 'max-w-md')}>
+            <p className={cn('text-pretty text-muted-foreground', stacked ? 'max-w-160' : 'max-w-md')}>
               <Accent text={text} />
             </p>
           )}
@@ -139,7 +139,7 @@ export const FaqBlock = async ({
         >
           {questions.map((q, i) => (
             <AccordionItem className="border-b in-[.sec--card]:border-heading/15" key={q.id ?? i} value={q.id ?? String(i)}>
-              <AccordionTrigger className="group items-center py-[18px] text-left font-sans text-base font-semibold text-heading hover:no-underline hover:text-primary [&>svg:last-child]:hidden">
+              <AccordionTrigger className="group items-center py-4.5 text-left font-sans text-base font-semibold text-heading hover:no-underline hover:text-primary [&>svg:last-child]:hidden">
                 {q.question}
                 <span
                   aria-hidden

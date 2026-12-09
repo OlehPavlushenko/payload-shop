@@ -40,7 +40,7 @@ export type CompareRow = { group: string; label: string; values: string[] }
 // The first column while the table scrolls sideways (phones): the page colour, also over the gutter on its left so
 // nothing shows through there; desktops don't scroll it, no background
 const STICKY =
-  'sticky left-0 z-[15] border-r bg-background before:absolute before:inset-y-0 before:right-full before:w-[clamp(1rem,4vw,3rem)] before:bg-background lg:border-r-0 lg:bg-transparent lg:before:hidden'
+  'sticky left-0 z-15 border-r bg-background before:absolute before:inset-y-0 before:right-full before:w-[clamp(1rem,4vw,3rem)] before:bg-background lg:border-r-0 lg:bg-transparent lg:before:hidden'
 
 export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows: CompareRow[] }) {
   const router = useRouter()
@@ -100,7 +100,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
         </span>
         <h2 className="text-xl font-semibold text-heading">{picked.length ? 'Відкриваємо…' : 'Тут поки порожньо'}</h2>
         <p className="text-muted-foreground">Натисніть «Порівняти» на картці або сторінці товару — до 4 товарів, і вони зʼявляться тут поруч.</p>
-        <Link className="inline-flex h-11 items-center rounded-[var(--btn-radius)] bg-primary px-5 font-medium text-primary-foreground hover:bg-primary-hover" href="/shop">
+        <Link className="inline-flex h-11 items-center rounded-(--btn-radius) bg-primary px-5 font-medium text-primary-foreground hover:bg-primary-hover" href="/shop">
           До каталогу
         </Link>
       </div>
@@ -138,7 +138,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
       <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-heading">
         <input checked={onlyDiff} className="peer sr-only" onChange={() => setOnlyDiff(!onlyDiff)} role="switch" type="checkbox" />
         <span aria-hidden className={cn('relative h-6 w-10 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring', onlyDiff ? 'bg-primary' : 'bg-border')}>
-          <span className={cn('absolute top-[3px] left-[3px] size-[18px] rounded-full bg-background shadow transition-transform', onlyDiff && 'translate-x-4')} />
+          <span className={cn('absolute top-0.75 left-0.75 size-4.5 rounded-full bg-background shadow transition-transform', onlyDiff && 'translate-x-4')} />
         </span>
         Лише відмінності
       </label>
@@ -212,7 +212,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
               <button aria-label={`Прибрати: ${c.title}`} className="absolute top-2 right-3 z-10 flex size-8 items-center justify-center rounded-full bg-card text-muted-foreground shadow-sm hover:text-heading" onClick={() => remove(c.id)} type="button">
                 <X className="size-4" />
               </button>
-              <Link className="block aspect-square overflow-hidden rounded-[var(--radius)] bg-secondary" href={`/products/${c.slug}`}>
+              <Link className="block aspect-square overflow-hidden rounded-(--radius) bg-secondary" href={`/products/${c.slug}`}>
                 {c.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img alt={c.title} className="size-full object-cover" src={c.image} />
@@ -232,12 +232,12 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
                 )}
               </span>
               {c.variants ? (
-                <Link className="inline-flex h-10 items-center justify-center rounded-[var(--btn-radius)] border bg-card px-3 text-sm font-medium text-heading hover:border-primary hover:text-primary" href={`/products/${c.slug}`}>
+                <Link className="inline-flex h-10 items-center justify-center rounded-(--btn-radius) border bg-card px-3 text-sm font-medium text-heading hover:border-primary hover:text-primary" href={`/products/${c.slug}`}>
                   Обрати варіант
                 </Link>
               ) : (
                 <button
-                  className="relative inline-flex h-10 items-center justify-center rounded-[var(--btn-radius)] bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+                  className="relative inline-flex h-10 items-center justify-center rounded-(--btn-radius) bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
                   disabled={!c.inStock || adding === c.id}
                   onClick={() => add(c)}
                   type="button"
@@ -251,7 +251,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
           {Array.from({ length: free }, (_, i) => (
             <div className="border-l px-4 pb-5 max-lg:hidden" key={`add${i}`}>
               <Link
-                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-(--radius) border-2 border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary"
                 href="/shop"
               >
                 <span className="grid size-10 place-items-center rounded-full bg-muted">
@@ -266,7 +266,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
           {/* Rows by group */}
           {groups.map((g) => (
             <React.Fragment key={g}>
-              <div className={cn(STICKY, 'border-t pt-6 pb-2 text-[11px] font-semibold tracking-[0.04em] break-words text-muted-foreground uppercase lg:text-xs lg:tracking-[0.08em]')} role="rowheader">
+              <div className={cn(STICKY, 'border-t pt-6 pb-2 text-[11px] font-semibold tracking-[0.04em] wrap-break-word text-muted-foreground uppercase lg:text-xs lg:tracking-[0.08em]')} role="rowheader">
                 {g}
               </div>
               {columns.map((c) => (

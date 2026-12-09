@@ -34,7 +34,7 @@ export function ShareLinks({ url, title, image }: Props) {
         rel="noopener"
         target="_blank"
       >
-        <svg aria-hidden className="size-[18px]" fill="currentColor" viewBox="0 0 24 24">
+        <svg aria-hidden className="size-4.5" fill="currentColor" viewBox="0 0 24 24">
           <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21h2.9Z" />
         </svg>
       </a>
@@ -47,7 +47,7 @@ export function ShareLinks({ url, title, image }: Props) {
       >
         <svg
           aria-hidden
-          className="size-[18px]"
+          className="size-4.5"
           fill="none"
           stroke="currentColor"
           strokeLinejoin="round"
@@ -66,7 +66,7 @@ export function ShareLinks({ url, title, image }: Props) {
       >
         <svg
           aria-hidden
-          className="size-[18px]"
+          className="size-4.5"
           fill="none"
           stroke="currentColor"
           strokeLinecap="round"
@@ -81,7 +81,7 @@ export function ShareLinks({ url, title, image }: Props) {
         {copied ? (
           <svg
             aria-hidden
-            className="size-[18px] text-primary"
+            className="size-4.5 text-primary"
             fill="none"
             stroke="currentColor"
             strokeLinecap="round"
@@ -94,7 +94,7 @@ export function ShareLinks({ url, title, image }: Props) {
         ) : (
           <svg
             aria-hidden
-            className="size-[18px]"
+            className="size-4.5"
             fill="none"
             stroke="currentColor"
             strokeLinecap="round"

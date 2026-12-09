@@ -111,12 +111,12 @@ export function CookieBanner({ heading, text }: Props) {
     setManage(false)
   }
   const btn =
-    'inline-flex h-10 items-center justify-center rounded-[var(--radius)] px-4 text-sm font-medium transition-colors'
+    'inline-flex h-10 items-center justify-center rounded-(--radius) px-4 text-sm font-medium transition-colors'
 
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="fixed right-4 bottom-4 left-4 z-40 grid max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto rounded-[var(--radius)] border bg-background p-6 shadow-[0_20px_50px_-15px_rgb(0_0_0/0.3)] animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none sm:right-auto sm:w-[420px]"
+      className="fixed right-4 bottom-4 left-4 z-40 grid max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto rounded-(--radius) border bg-background p-6 shadow-[0_20px_50px_-15px_rgb(0_0_0/0.3)] animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none sm:right-auto sm:w-[420px]"
       data-section="cookie-banner"
     >
       <div className="grid gap-1.5">

@@ -125,14 +125,14 @@ export const CategoryTilesBlock: React.FC<Props> = async ({
           return (
             <li key={tile.id ?? i}>
               <Link
-                className="group flex h-full items-center gap-3 overflow-hidden rounded-[var(--radius)] border bg-card p-2 transition-shadow hover:shadow-[0_8px_30px_rgb(0_0_0/0.07)] md:flex-col md:items-stretch md:gap-0 md:p-0"
+                className="group flex h-full items-center gap-3 overflow-hidden rounded-(--radius) border bg-card p-2 transition-shadow hover:shadow-[0_8px_30px_rgb(0_0_0/0.07)] md:flex-col md:items-stretch md:gap-0 md:p-0"
                 href={categoryHref(tile.category)}
               >
                 <span
                   className={cn(
                     'relative size-14 shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] md:aspect-[4/3] md:size-auto md:w-full md:rounded-none',
                     tile.tint
-                      ? 'bg-[var(--tint)] dark:bg-[color-mix(in_oklab,var(--tint)_20%,var(--card))]'
+                      ? 'bg-(--tint) dark:bg-[color-mix(in_oklab,var(--tint)_20%,var(--card))]'
                       : 'bg-secondary',
                   )}
                   style={tile.tint ? ({ '--tint': tile.tint } as React.CSSProperties) : undefined}
@@ -217,7 +217,7 @@ function BentoTile({
       className={cn(
         'group relative flex h-full overflow-hidden rounded-[calc(var(--radius)*1.6)] max-lg:aspect-square',
         big && 'max-lg:aspect-[16/10]',
-        tile.tint ? 'bg-[var(--tint)]' : 'bg-secondary',
+        tile.tint ? 'bg-(--tint)' : 'bg-secondary',
       )}
       href={categoryHref(tile.category)}
       style={tile.tint ? ({ '--tint': tile.tint } as React.CSSProperties) : undefined}
@@ -259,10 +259,10 @@ function BentoTile({
                 big ? 'size-11 md:size-14' : 'size-10',
               )}
             >
-              <BlockIcon className={big ? 'size-5 md:size-6' : 'size-[18px]'} name={tile.icon} />
+              <BlockIcon className={big ? 'size-5 md:size-6' : 'size-4.5'} name={tile.icon} />
             </span>
             {tags.length > 0 && (
-              <span className="flex max-w-[34rem] flex-wrap gap-1.5 max-md:hidden">
+              <span className="flex max-w-136 flex-wrap gap-1.5 max-md:hidden">
                 {tags.slice(0, 6).map((t) => (
                   <span
                     className="rounded-full bg-card/70 px-3 py-1 text-[13px] text-heading backdrop-blur-sm"
@@ -287,7 +287,7 @@ function BentoTile({
       {/* The name on a small frosted plate in the corner: readable on any photo, covers little of it */}
       <span
         className={cn(
-          'absolute bottom-0 left-0 flex max-w-[calc(100%-0.75rem)] items-center md:max-w-[calc(100%-1.5rem)] gap-3 rounded-[var(--radius)] bg-card/88 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)] backdrop-blur-md',
+          'absolute bottom-0 left-0 flex max-w-[calc(100%-0.75rem)] items-center md:max-w-[calc(100%-1.5rem)] gap-3 rounded-(--radius) bg-card/88 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)] backdrop-blur-md',
           big
             ? 'm-3 py-3 pr-3 pl-4 md:m-5 md:py-3.5 md:pr-3.5 md:pl-5'
             : 'm-1.5 px-2 py-1.5 md:m-3 md:py-2.5 md:pr-2.5 md:pl-4',

@@ -16,7 +16,7 @@ export function SelfCheckClient({ items, idle, result, button }: Props) {
   const n = on.filter(Boolean).length
   const line = n ? result.replace('{n}', String(n)).replace('{total}', String(items.length)) : idle
   return (
-    <div className="mx-auto max-w-[920px]">
+    <div className="mx-auto max-w-230">
       <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
         {items.map((t, i) => (
           <li key={i}>

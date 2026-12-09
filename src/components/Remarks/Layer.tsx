@@ -252,7 +252,7 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
       {!open && !picking && !draft && (
         <button
           className={cn(
-            'fixed top-1/2 right-0 z-[75] flex -translate-y-1/2 items-center gap-1.5 rounded-l-[10px] bg-[#1c2a1d] px-2 py-3 text-xs font-semibold text-white shadow-lg [writing-mode:vertical-rl] hover:bg-black',
+            'fixed top-1/2 right-0 z-75 flex -translate-y-1/2 items-center gap-1.5 rounded-l-[10px] bg-[#1c2a1d] px-2 py-3 text-xs font-semibold text-white shadow-lg [writing-mode:vertical-rl] hover:bg-black',
             compactTab && 'max-lg:hidden',
           )}
           onClick={() => setOpen(true)}
@@ -266,7 +266,7 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
         <button
           aria-label={`Зауваження${openCount ? ` (відкритих: ${openCount})` : ''}`}
           className={cn(
-            'fixed bottom-3 left-3 z-[75] grid size-11 place-items-center rounded-full bg-[#1c2a1d] text-white shadow-lg transition-transform duration-200 hover:bg-black lg:hidden',
+            'fixed bottom-3 left-3 z-75 grid size-11 place-items-center rounded-full bg-[#1c2a1d] text-white shadow-lg transition-transform duration-200 hover:bg-black lg:hidden',
             tucked && 'translate-y-[calc(100%+1rem)]',
           )}
           onClick={() => setOpen(true)}
@@ -286,7 +286,7 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
             <button
               aria-label={`Зауваження ${numberOf.get(r.id)}: ${r.text.slice(0, 60)}`}
               className={cn(
-                'absolute z-[70] flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white shadow-[0_2px_8px_rgb(0_0_0/0.35)] transition-transform',
+                'absolute z-70 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white shadow-[0_2px_8px_rgb(0_0_0/0.35)] transition-transform',
                 OPEN_STATUSES.includes(r.status) ? 'bg-[#d4351c]' : 'bg-neutral-500',
                 active === r.id && 'scale-125 ring-4 ring-[#d4351c]/30',
               )}
@@ -303,15 +303,15 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
       {/* The picker: a transparent sheet over the page, the element under the pointer outlined */}
       {picking && (
         <>
-          <div aria-hidden className="fixed inset-0 z-[90] cursor-crosshair" onClick={pick} />
+          <div aria-hidden className="fixed inset-0 z-90 cursor-crosshair" onClick={pick} />
           {hover && (
             <div
               aria-hidden
-              className="pointer-events-none fixed z-[91] rounded-[4px] border-2 border-[#d4351c] bg-[#d4351c]/10"
+              className="pointer-events-none fixed z-91 rounded-[4px] border-2 border-[#d4351c] bg-[#d4351c]/10"
               style={{ left: hover.left - 2, top: hover.top - 2, width: hover.width + 4, height: hover.height + 4 }}
             />
           )}
-          <div className="fixed inset-x-0 top-3 z-[92] flex justify-center px-3">
+          <div className="fixed inset-x-0 top-3 z-92 flex justify-center px-3">
             <p className="flex items-center gap-3 rounded-full bg-[#1c2a1d] py-2 pr-2 pl-4 text-sm text-white shadow-lg">
               <Crosshair aria-hidden className="size-4 shrink-0" />
               Натисніть на місце, якого стосується зауваження
@@ -329,7 +329,7 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
       {open && !picking && !draft && (
         <aside
           aria-label="Зауваження до сторінки"
-          className="fixed inset-x-2 bottom-2 z-[75] flex max-h-[62vh] flex-col overflow-hidden rounded-[14px] border border-neutral-200 bg-white text-[#1c2a1d] shadow-[0_12px_40px_rgb(0_0_0/0.22)] sm:inset-x-auto sm:top-1/2 sm:right-3 sm:bottom-auto sm:max-h-[78vh] sm:w-[340px] sm:-translate-y-1/2"
+          className="fixed inset-x-2 bottom-2 z-75 flex max-h-[62vh] flex-col overflow-hidden rounded-[14px] border border-neutral-200 bg-white text-[#1c2a1d] shadow-[0_12px_40px_rgb(0_0_0/0.22)] sm:inset-x-auto sm:top-1/2 sm:right-3 sm:bottom-auto sm:max-h-[78vh] sm:w-[340px] sm:-translate-y-1/2"
         >
           <header className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3">
             <h2 className="text-sm font-semibold">Зауваження до сторінки</h2>
@@ -408,7 +408,7 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
       {/* The chosen remark: full text, replies, status */}
       {open && current && !picking && !draft && <RemarkCard doc={current} key={current.id} n={numberOf.get(current.id)} onClose={() => setActive(null)} onPatch={patch} />}
 
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-3 z-[96] flex justify-center px-3">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-3 z-96 flex justify-center px-3">
         {note && (
           <p className="flex items-center gap-2 rounded-full bg-[#1c2a1d] px-4 py-2 text-sm text-white shadow-lg">
             <Check aria-hidden className="size-4" />
@@ -442,13 +442,13 @@ function Composer({ draft, onCancel, onSend }: { draft: Draft; onCancel: () => v
       {draft.pin && (
         <span
           aria-hidden
-          className="fixed z-[94] size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#d4351c] shadow-[0_2px_8px_rgb(0_0_0/0.35)]"
+          className="fixed z-94 size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#d4351c] shadow-[0_2px_8px_rgb(0_0_0/0.35)]"
           style={{ left: draft.left, top: draft.top }}
         />
       )}
       <div
         aria-label="Нове зауваження"
-        className="fixed z-[95] flex flex-col gap-2 rounded-[14px] border border-neutral-200 bg-white p-3 text-[#1c2a1d] shadow-[0_12px_40px_rgb(0_0_0/0.25)]"
+        className="fixed z-95 flex flex-col gap-2 rounded-[14px] border border-neutral-200 bg-white p-3 text-[#1c2a1d] shadow-[0_12px_40px_rgb(0_0_0/0.25)]"
         role="dialog"
         style={{ left, top, width }}
       >
@@ -508,7 +508,7 @@ function RemarkCard({
   return (
     <div
       aria-label={`Зауваження ${n ?? ''}`}
-      className="fixed inset-x-2 top-2 z-[76] flex max-h-[46vh] flex-col gap-3 overflow-y-auto rounded-[14px] border border-neutral-200 bg-white p-4 text-[#1c2a1d] shadow-[0_12px_40px_rgb(0_0_0/0.22)] sm:inset-x-auto sm:top-auto sm:right-[360px] sm:bottom-6 sm:max-h-[70vh] sm:w-[340px]"
+      className="fixed inset-x-2 top-2 z-76 flex max-h-[46vh] flex-col gap-3 overflow-y-auto rounded-[14px] border border-neutral-200 bg-white p-4 text-[#1c2a1d] shadow-[0_12px_40px_rgb(0_0_0/0.22)] sm:inset-x-auto sm:top-auto sm:right-[360px] sm:bottom-6 sm:max-h-[70vh] sm:w-[340px]"
       role="dialog"
     >
       <div className="flex items-start justify-between gap-2">

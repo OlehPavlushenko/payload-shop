@@ -30,7 +30,7 @@ export function PageHeaderBand({ heading, text, crumbs = [], chips, children }: 
           </div>
         )}
         <h1 className="text-[36px] leading-[1.1] text-heading min-[1050px]:text-5xl"><Accent text={heading} /></h1>
-        {text && <Paragraphs className="max-w-[640px] space-y-3 text-lg leading-7 text-muted-foreground" text={text} />}
+        {text && <Paragraphs className="max-w-160 space-y-3 text-lg leading-7 text-muted-foreground" text={text} />}
         {!!chips?.length && (
           <nav aria-label="Розділи" className="-mx-[clamp(1rem,4vw,3rem)] mt-3 overflow-x-auto px-[clamp(1rem,4vw,3rem)] lg:mx-0 lg:overflow-visible lg:px-0">
             <ul className="flex gap-2 py-1 lg:flex-wrap">

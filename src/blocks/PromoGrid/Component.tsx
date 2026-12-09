@@ -11,7 +11,7 @@ import { cn } from '@/utilities/cn'
 
 import { SectionHeading } from '../shared/SectionHeading'
 
-const ratios: Record<string, string> = { '1': 'aspect-square', '4/3': 'aspect-[4/3]', '4/5': 'aspect-[4/5]', '16/9': 'aspect-video' }
+const ratios: Record<string, string> = { '1': 'aspect-square', '4/3': 'aspect-4/3', '4/5': 'aspect-4/5', '16/9': 'aspect-video' }
 
 export const PromoGridBlock: React.FC<Props> = ({ heading, cardLayout, ratio, items }) => {
   if (!items?.length) return null
@@ -22,7 +22,7 @@ export const PromoGridBlock: React.FC<Props> = ({ heading, cardLayout, ratio, it
       <SectionHeading heading={heading} />
       <ul
         className={cn(
-          '-mx-[clamp(1rem,4vw,3rem)] flex snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,3rem)] gap-4 overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-1 [scrollbar-width:none] md:mx-0 md:grid md:overflow-visible md:px-0',
+          '-mx-[clamp(1rem,4vw,3rem)] flex snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,3rem)] gap-4 overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-1 scrollbar-none md:mx-0 md:grid md:overflow-visible md:px-0',
           cols >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2',
           cols === 4 && 'lg:grid-cols-4',
         )}
@@ -32,8 +32,8 @@ export const PromoGridBlock: React.FC<Props> = ({ heading, cardLayout, ratio, it
             <>
               <span
                 className={cn(
-                  'relative block overflow-hidden rounded-[var(--radius)] bg-muted',
-                  ratios[ratio ?? '4/3'] ?? 'aspect-[4/3]',
+                  'relative block overflow-hidden rounded-(--radius) bg-muted',
+                  ratios[ratio ?? '4/3'] ?? 'aspect-4/3',
                 )}
               >
                 <Media
@@ -48,7 +48,7 @@ export const PromoGridBlock: React.FC<Props> = ({ heading, cardLayout, ratio, it
                   className={cn(
                     'grid justify-items-start gap-1',
                     overlay
-                      ? 'absolute inset-x-0 bottom-0 rounded-b-[var(--radius)] bg-linear-to-t from-black/70 via-black/40 to-transparent px-6 pt-16 pb-6'
+                      ? 'absolute inset-x-0 bottom-0 rounded-b-(--radius) bg-linear-to-t from-black/70 via-black/40 to-transparent px-6 pt-16 pb-6'
                       : 'mt-3',
                   )}
                 >

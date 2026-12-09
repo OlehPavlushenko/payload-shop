@@ -42,11 +42,11 @@ export function PaymentRetry({ order, token }: { order: number; token: string })
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="flex flex-wrap justify-center gap-3">
-        <Button className="min-w-[220px]" disabled={!!busy} onClick={() => act('card')} size="lg">
+        <Button className="min-w-55" disabled={!!busy} onClick={() => act('card')} size="lg">
           {busy === 'card' && <Loader2 className="size-4 animate-spin" />}
           Спробувати ще раз
         </Button>
-        <Button className="min-w-[220px]" disabled={!!busy} onClick={() => act('cod')} size="lg" variant="outline">
+        <Button className="min-w-55" disabled={!!busy} onClick={() => act('cod')} size="lg" variant="outline">
           {busy === 'cod' && <Loader2 className="size-4 animate-spin" />}
           Оплачу при отриманні
         </Button>

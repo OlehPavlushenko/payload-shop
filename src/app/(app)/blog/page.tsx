@@ -130,7 +130,7 @@ export default async function BlogPage({ searchParams }: Props) {
           <h1 className="text-[2.25rem] leading-[1.1] lg:text-[clamp(2.25rem,1.625rem+2.4vw,3rem)]">
             Блог
           </h1>
-          <p className="max-w-[40rem] text-base leading-6 text-muted-foreground">{INTRO}</p>
+          <p className="max-w-160 text-base leading-6 text-muted-foreground">{INTRO}</p>
           <BlogSearch
             initial={q}
             posts={all.map(({ id, title, slug, excerpt }) => ({
@@ -143,7 +143,7 @@ export default async function BlogPage({ searchParams }: Props) {
           {topics.length > 0 && (
             <nav
               aria-label="Теми"
-              className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0"
+              className="-mx-4 mt-3 overflow-x-auto px-4 scrollbar-none lg:mx-0 lg:overflow-visible lg:px-0"
             >
               <ul className="flex gap-2 lg:flex-wrap">
                 {topics.map(([tag, count]) => {
@@ -172,7 +172,7 @@ export default async function BlogPage({ searchParams }: Props) {
         </div>
       </section>
 
-      <section className="container py-[var(--section-gap)]" data-section="main-blog">
+      <section className="container py-(--section-gap)" data-section="main-blog">
         {(isSearch || isFiltered) && found.length > 0 && (
           <div className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="text-sm text-muted-foreground">
@@ -217,7 +217,7 @@ export default async function BlogPage({ searchParams }: Props) {
         )}
 
         {found.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-[var(--radius)] border border-dashed px-6 py-16 text-center">
+          <div className="flex flex-col items-center gap-4 rounded-(--radius) border border-dashed px-6 py-16 text-center">
             {isSearch ? (
               <>
                 <svg
@@ -279,7 +279,7 @@ export default async function BlogPage({ searchParams }: Props) {
             {hasMore && (
               <li
                 className={cn(
-                  'col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-[var(--radius)] border border-dashed px-3 py-6',
+                  'col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-(--radius) border border-dashed px-3 py-6',
                   SPAN_SM[cards % 2],
                   SPAN_MD[cards % 3],
                 )}
@@ -289,7 +289,7 @@ export default async function BlogPage({ searchParams }: Props) {
                 </p>
                 <span
                   aria-hidden
-                  className="h-[3px] w-[min(100%,15rem)] rounded-full bg-border"
+                  className="h-0.75 w-[min(100%,15rem)] rounded-full bg-border"
                   style={{
                     backgroundImage: 'linear-gradient(var(--heading), var(--heading))',
                     backgroundRepeat: 'no-repeat',
@@ -309,7 +309,7 @@ export default async function BlogPage({ searchParams }: Props) {
 function OutlineLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
-      className="inline-flex h-10 max-w-full items-center rounded-[var(--btn-radius)] border border-input bg-background px-4 text-sm whitespace-nowrap text-heading transition-colors hover:border-heading"
+      className="inline-flex h-10 max-w-full items-center rounded-(--btn-radius) border border-input bg-background px-4 text-sm whitespace-nowrap text-heading transition-colors hover:border-heading"
       href={href}
       scroll={false}
     >

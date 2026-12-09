@@ -196,7 +196,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
               <p className="text-xl text-white">
                 Ваш приз: <strong className="text-[#e2b33d]">{result.label}</strong>
               </p>
-              <div className="rounded-[16px] bg-[var(--cream)] p-1.5 text-[var(--ink)]">
+              <div className="rounded-[16px] bg-(--cream) p-1.5 text-(--ink)">
                 <CodeChip code={result.code} />
               </div>
               <p className="text-sm text-[#b9d8ad]">
@@ -215,7 +215,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
           <div className="flex flex-col gap-2 sm:flex-row">
             {!result.empty && (
               <button
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--cream)] px-5 font-semibold text-[var(--ink)] transition-colors hover:bg-white sm:flex-1"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-(--radius) bg-(--cream) px-5 font-semibold text-(--ink) transition-colors hover:bg-white sm:flex-1"
                 onClick={() => {
                   onClose()
                   openCartDrawer()
@@ -227,7 +227,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
               </button>
             )}
             <button
-              className="inline-flex h-12 items-center justify-center rounded-[var(--btn-radius)] border border-white/25 px-5 font-medium text-white transition-colors hover:border-white/60 sm:flex-1"
+              className="inline-flex h-12 items-center justify-center rounded-(--btn-radius) border border-white/25 px-5 font-medium text-white transition-colors hover:border-white/60 sm:flex-1"
               onClick={onClose}
               type="button"
             >
@@ -243,7 +243,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
             aria-label="Email"
             aria-required
             autoComplete="email"
-            className="h-12 rounded-[var(--radius)] border border-white/15 bg-white px-4 text-[var(--ink)] placeholder:text-[#5c685a] focus:border-[#e2b33d] focus:ring-2 focus:ring-[#e2b33d]/50 focus:outline-none aria-invalid:border-[#e07a7c]"
+            className="h-12 rounded-(--radius) border border-white/15 bg-white px-4 text-(--ink) placeholder:text-[#5c685a] focus:border-[#e2b33d] focus:ring-2 focus:ring-[#e2b33d]/50 focus:outline-none aria-invalid:border-[#e07a7c]"
             disabled={spinning}
             inputMode="email"
             name="email"
@@ -258,7 +258,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
           )}
           <button
             aria-busy={spinning}
-            className="h-[52px] rounded-[var(--radius)] bg-gradient-to-r from-[#e07a3a] to-[#bc4749] px-6 font-bold tracking-[0.05em] text-white uppercase shadow-[0_12px_28px_-8px_rgb(188_71_73/0.6)] transition-[filter] hover:brightness-110 disabled:opacity-80"
+            className="h-13 rounded-(--radius) bg-gradient-to-r from-[#e07a3a] to-[#bc4749] px-6 font-bold tracking-[0.05em] text-white uppercase shadow-[0_12px_28px_-8px_rgb(188_71_73/0.6)] transition-[filter] hover:brightness-110 disabled:opacity-80"
             disabled={spinning}
             type="submit"
           >
@@ -302,7 +302,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
       aria-labelledby={titleId}
       aria-modal="false"
       className={cn(
-        'fixed z-[70] overflow-hidden bg-[var(--ink)] text-white shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] outline-none',
+        'fixed z-70 overflow-hidden bg-(--ink) text-white shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] outline-none',
         'bg-[radial-gradient(120%_80%_at_0%_50%,rgb(74_138_66/0.45),transparent_60%),radial-gradient(60%_50%_at_100%_0%,rgb(226_179_61/0.12),transparent_70%)]',
         // Phone: a bottom sheet; desktop: a panel on the left, full height
         'inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[26px] lg:inset-x-auto lg:top-0 lg:left-0 lg:max-h-none lg:w-[min(780px,62vw)] lg:rounded-t-none lg:rounded-r-[32px]',
@@ -325,7 +325,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
         /* Desktop: the wheel cut by the screen's left edge, the form on the right */
         <div className="flex h-full items-center">
           <div className="relative h-full w-[43%] shrink-0">
-            <div className="absolute top-1/2 right-[34px] w-[min(640px,86vh)] -translate-y-1/2">{wheel('right')}</div>
+            <div className="absolute top-1/2 right-8.5 w-[min(640px,86vh)] -translate-y-1/2">{wheel('right')}</div>
           </div>
           <div className="max-h-full overflow-y-auto py-10 pr-12 pl-16">{body}</div>
         </div>

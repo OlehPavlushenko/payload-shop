@@ -66,7 +66,7 @@ export function PurchaseOptions({ choice, price, quantity, max, setQuantity, tie
     <fieldset className="flex flex-col gap-2.5">
       <legend className="sr-only">Як купити</legend>
 
-      <div className="grid grid-cols-2 gap-1 rounded-[var(--btn-radius)] bg-secondary p-1" role="radiogroup">
+      <div className="grid grid-cols-2 gap-1 rounded-(--btn-radius) bg-secondary p-1" role="radiogroup">
         <Segment checked={!on} onSelect={() => setDays(null)}>
           Разова покупка
         </Segment>
@@ -99,7 +99,7 @@ export function PurchaseOptions({ choice, price, quantity, max, setQuantity, tie
       )}
 
       {/* How it works, in a line of the same room for both states */}
-      <p className="min-h-[3.75rem] text-xs leading-5 text-pretty text-muted-foreground lg:min-h-[2.5rem]">
+      <p className="min-h-15 text-xs leading-5 text-pretty text-muted-foreground lg:min-h-[2.5rem]">
         {on
           ? `Привозимо ${intervalLabel(days)}. За ${rules.remindDays} дні нагадаємо — без вашого «так» не відправимо. Скасувати можна будь‑коли.`
           : percent > 0

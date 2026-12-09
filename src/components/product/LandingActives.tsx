@@ -40,7 +40,7 @@ function ActiveCard({ active, n }: { active: Active; n: number }) {
   }, [mayClamp, open])
 
   return (
-    <article className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 rounded-[18px] border border-border bg-background p-6 pb-[26px]">
+    <article className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 rounded-[18px] border border-border bg-background p-6 pb-6.5">
       <span aria-hidden className="text-xs font-extrabold tracking-[0.08em] text-sale">
         {String(n).padStart(2, '0')}
       </span>

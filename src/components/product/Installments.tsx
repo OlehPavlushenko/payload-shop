@@ -18,8 +18,8 @@ const STEPS = [2, 3, 4, 5, 6, 8, 10, 12, 18, 24]
 function Marks() {
   return (
     <span aria-hidden className="inline-flex items-center gap-1">
-      <span className="rounded-[5px] border border-heading/25 px-1.5 py-[3px] text-[10px] leading-none font-bold text-heading">mono</span>
-      <span className="rounded-[5px] border border-heading/25 px-1.5 py-[3px] text-[10px] leading-none font-bold text-heading">Приват</span>
+      <span className="rounded-[5px] border border-heading/25 px-1.5 py-0.75 text-[10px] leading-none font-bold text-heading">mono</span>
+      <span className="rounded-[5px] border border-heading/25 px-1.5 py-0.75 text-[10px] leading-none font-bold text-heading">Приват</span>
     </span>
   )
 }

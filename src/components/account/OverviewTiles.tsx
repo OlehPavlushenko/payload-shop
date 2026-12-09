@@ -30,17 +30,17 @@ export function OverviewTiles({ orders, addresses, email, bonuses }: { orders: n
       {tiles.map(({ href, icon: Icon, title, value, hint }, i) => (
         <li className={cn(tiles.length % 2 && i === tiles.length - 1 && 'col-span-2 md:col-span-1')} key={href}>
           <Link
-            className="group flex h-full min-h-32 flex-col gap-2 rounded-[var(--radius)] border bg-card p-4 transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-[0_8px_24px_-16px_rgb(30_60_30/0.35)]"
+            className="group flex h-full min-h-32 flex-col gap-2 rounded-(--radius) border bg-card p-4 transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-[0_8px_24px_-16px_rgb(30_60_30/0.35)]"
             href={href}
           >
             <span className="flex items-center justify-between">
               <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary">
-                <Icon aria-hidden className="size-[18px]" strokeWidth={1.8} />
+                <Icon aria-hidden className="size-4.5" strokeWidth={1.8} />
               </span>
               <b className="font-heading text-2xl leading-none text-heading tabular-nums">{value}</b>
             </span>
             <span className="font-semibold text-heading group-hover:text-primary">{title}</span>
-            <span className="line-clamp-2 text-xs break-words text-muted-foreground">{hint}</span>
+            <span className="line-clamp-2 text-xs wrap-break-word text-muted-foreground">{hint}</span>
           </Link>
         </li>
       ))}

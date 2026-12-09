@@ -59,7 +59,7 @@ export function ComparisonBlock({
         heading={heading}
         text={text}
       />
-      <div className="mx-auto max-w-[880px]">
+      <div className="mx-auto max-w-220">
         <table className="w-full table-fixed border-separate border-spacing-0 text-center">
           <colgroup>
             <col className="w-[36%] md:w-[40%]" />

@@ -37,7 +37,7 @@ export function OrderCard({ order }: { order: Order }) {
   const cancelled = order.status === 'cancelled' || order.status === 'refunded'
 
   return (
-    <article className="rounded-[var(--radius)] border border-border bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04)] transition-shadow hover:shadow-[0_8px_24px_rgb(31_51_32/0.08)]">
+    <article className="rounded-(--radius) border border-border bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04)] transition-shadow hover:shadow-[0_8px_24px_rgb(31_51_32/0.08)]">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-3 md:px-6">
         <Link className="font-semibold text-heading hover:text-primary" href={`/orders/${order.id}`}>
           Замовлення №{order.orderNumber}

@@ -34,7 +34,7 @@ export function MobileOrderBar({ cart, priced, total, open, setOpen }: Props) {
   return (
     <section
       aria-label="Ваше замовлення"
-      className="mb-4 scroll-mt-4 overflow-hidden rounded-[var(--radius)] bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04),0_8px_24px_rgb(31_51_32/0.06)]"
+      className="mb-4 scroll-mt-4 overflow-hidden rounded-(--radius) bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04),0_8px_24px_rgb(31_51_32/0.06)]"
       id="co-order"
     >
       <button

@@ -18,13 +18,13 @@ export function CompactCart() {
     <button
       aria-label={quantity ? `Кошик, товарів: ${quantity}` : 'Кошик'}
       data-cart-button=""
-      className="inline-flex h-9 items-center gap-2 rounded-[var(--btn-radius)] bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+      className="inline-flex h-9 items-center gap-2 rounded-(--btn-radius) bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
       onClick={openCartDrawer}
       onMouseDown={(e) => e.preventDefault()}
       tabIndex={-1}
       type="button"
     >
-      <ShoppingBag className="size-[18px]" strokeWidth={1.75} />
+      <ShoppingBag className="size-4.5" strokeWidth={1.75} />
       Кошик
       {quantity > 0 && (
         <span data-cart-badge="" className="grid h-5 min-w-5 place-items-center rounded-full bg-background px-1 text-[11px] font-bold text-primary tabular-nums">

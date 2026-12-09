@@ -119,7 +119,7 @@ export default async function ThankYou({ searchParams }: Props) {
       )}
       <section className="bg-muted pt-10 pb-14 md:pt-14">
         <div className="container flex max-w-3xl flex-col gap-6">
-          <div className="flex flex-col items-center gap-3 rounded-[var(--radius)] bg-card px-5 py-10 text-center shadow-sm md:px-10">
+          <div className="flex flex-col items-center gap-3 rounded-(--radius) bg-card px-5 py-10 text-center shadow-sm md:px-10">
             <span
               className={cn(
                 'flex size-16 items-center justify-center rounded-full text-white',
@@ -150,7 +150,7 @@ export default async function ThankYou({ searchParams }: Props) {
                   <dt className="text-muted-foreground">Отримувач</dt>
                   <dd className="text-heading">{settings.bank?.receiver}</dd>
                   <dt className="text-muted-foreground">IBAN</dt>
-                  <dd className="text-heading tabular-nums [overflow-wrap:anywhere]">{settings.bank?.iban}</dd>
+                  <dd className="text-heading tabular-nums wrap-anywhere">{settings.bank?.iban}</dd>
                   <dt className="text-muted-foreground">ЄДРПОУ / ІПН</dt>
                   <dd className="text-heading tabular-nums">{settings.bank?.code}</dd>
                   <dt className="text-muted-foreground">Сума</dt>
@@ -180,11 +180,11 @@ export default async function ThankYou({ searchParams }: Props) {
 
           {/* «Підписка» (app subscriptions): the order belongs to one — the page to manage it */}
           {order.subscription?.ref && featureOn('subscriptions') && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[var(--radius)] border border-border bg-card p-5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-(--radius) border border-border bg-card p-5">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary max-sm:hidden">
                 <Repeat aria-hidden className="size-5" />
               </span>
-              <p className="min-w-0 flex-1 basis-[14rem] text-sm text-heading">
+              <p className="min-w-0 flex-1 basis-56 text-sm text-heading">
                 <b className="block text-base">{(order.subscription.seq ?? 1) <= 1 ? 'Підписку оформлено' : `Доставка за підпискою №${order.subscription.seq}`}</b>
                 Перед кожною доставкою надішлемо нагадування. Пропустити, перенести чи скасувати&nbsp;— будь&#8209;коли.
               </p>

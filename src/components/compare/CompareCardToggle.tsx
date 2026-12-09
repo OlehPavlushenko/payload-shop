@@ -17,7 +17,7 @@ export function CompareCardToggle({ product }: { product: CompareItem }) {
       className={cn(
         'absolute right-3 z-10',
         // Phones: under the heart, only when picked; desktop with a mouse: under the eye, on hover or when picked
-        on ? 'top-14 flex [@media(hover:hover)]:md:top-[6.5rem]' : 'top-[6.5rem] hidden opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:hover)]:md:flex',
+        on ? 'top-14 flex [@media(hover:hover)]:md:top-[6.5rem]' : 'top-26 hidden opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:hover)]:md:flex',
       )}
       product={product}
     />

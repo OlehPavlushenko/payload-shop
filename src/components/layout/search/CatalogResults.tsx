@@ -38,7 +38,7 @@ function Bars({ n, tablet }: { n: number; tablet: number }) {
     <span aria-hidden className="flex h-3.5 gap-0.5">
       {Array.from({ length: n }, (_, i) => (
         <span
-          className={cn('w-[3px] rounded-[1px] bg-current', i >= tablet && 'hidden 2xl:block')}
+          className={cn('w-0.75 rounded-[1px] bg-current', i >= tablet && 'hidden 2xl:block')}
           key={i}
         />
       ))}
@@ -92,7 +92,7 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
       aria-label={label}
       aria-pressed={density === d}
       className={cn(
-        'grid h-[30px] w-8 cursor-pointer place-items-center rounded-[var(--radius)] transition-colors',
+        'grid h-7.5 w-8 cursor-pointer place-items-center rounded-(--radius) transition-colors',
         density === d
           ? 'bg-primary text-primary-foreground'
           : 'text-muted-foreground hover:text-heading',
@@ -124,7 +124,7 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
       <div className="min-w-0">
         <div
           className={cn(
-            'sticky top-0 z-[3] -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2',
+            'sticky top-0 z-3 -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2',
             // The bar on a row of its own (full width), the count and the sort under it
             top && 'lg:flex-wrap lg:gap-y-3',
           )}
@@ -147,7 +147,7 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
             {showDensity && (
               <div
                 aria-label="Вигляд сітки"
-                className="hidden gap-0.5 rounded-[var(--radius)] border p-0.5 md:inline-flex"
+                className="hidden gap-0.5 rounded-(--radius) border p-0.5 md:inline-flex"
                 role="group"
               >
                 {button('few', 'Більші картки', <Bars n={3} tablet={2} />)}

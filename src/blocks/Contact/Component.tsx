@@ -104,13 +104,13 @@ export async function ContactBlock({ text, image, formHeading, form, visual }: P
           )}
           {/* The drawing is hidden on phones: its labels shrank to 6–7 px there */}
           {isInfoVisual(visual) ? (
-            <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-muted max-sm:hidden">
+            <div className="relative mt-6 aspect-4/3 overflow-hidden rounded-(--radius) bg-muted max-sm:hidden">
               <InfoVisual kind={visual} />
             </div>
           ) : (
             image &&
             typeof image === 'object' && (
-              <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-muted">
+              <div className="relative mt-6 aspect-4/3 overflow-hidden rounded-(--radius) bg-muted">
                 <Media fill imgClassName="object-cover" resource={image} size="(min-width: 1024px) 40vw, 100vw" />
               </div>
             )

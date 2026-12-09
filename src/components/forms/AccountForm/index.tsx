@@ -28,7 +28,7 @@ async function patchUser(id: User['id'], data: object) {
   return r.ok ? ((await r.json()) as { doc: User }).doc : null
 }
 
-const card = 'rounded-[var(--radius)] border border-border bg-card p-5 md:p-8'
+const card = 'rounded-(--radius) border border-border bg-card p-5 md:p-8'
 
 export function ProfileForm() {
   const { setUser, user } = useAuth()

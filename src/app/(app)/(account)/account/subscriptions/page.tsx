@@ -50,7 +50,7 @@ export default async function MySubscriptions() {
           return (
             <li key={s.id}>
               <Link
-                className="flex items-center gap-4 rounded-[var(--radius)] border border-border bg-card p-4 transition-colors hover:border-primary sm:p-5"
+                className="flex items-center gap-4 rounded-(--radius) border border-border bg-card p-4 transition-colors hover:border-primary sm:p-5"
                 href={subPath(s.id)}
               >
                 <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">

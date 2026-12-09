@@ -26,7 +26,7 @@ export function DeliveryEstimate({ className, compact }: { className?: string; c
 
   return (
     <p className={cn('flex min-h-6 items-center gap-2 text-sm text-foreground', compact && 'min-h-5 text-[13px]', className)}>
-      <Truck aria-hidden className={cn('shrink-0 text-primary', compact ? 'size-4' : 'size-[18px]')} strokeWidth={1.75} />
+      <Truck aria-hidden className={cn('shrink-0 text-primary', compact ? 'size-4' : 'size-4.5')} strokeWidth={1.75} />
       {e ? (
         <>
           <span className={cn(compact && 'max-[420px]:hidden')}>

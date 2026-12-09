@@ -85,14 +85,14 @@ export function ShareCard({ link, shareText, note, onBand }: Props) {
         </label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
-            className="h-11 w-full min-w-0 rounded-[var(--radius)] border sm:w-auto sm:flex-1 bg-muted/50 px-3 text-sm text-foreground"
+            className="h-11 w-full min-w-0 rounded-(--radius) border sm:w-auto sm:flex-1 bg-muted/50 px-3 text-sm text-foreground"
             id="invite-link"
             onFocus={(e) => e.currentTarget.select()}
             readOnly
             value={url}
           />
           <button
-            className="inline-flex h-11 w-full shrink-0 items-center sm:w-[150px] justify-center gap-2 rounded-[var(--btn-radius)] bg-heading px-4 text-sm font-semibold text-background transition-colors hover:bg-primary"
+            className="inline-flex h-11 w-full shrink-0 items-center sm:w-[150px] justify-center gap-2 rounded-(--btn-radius) bg-heading px-4 text-sm font-semibold text-background transition-colors hover:bg-primary"
             onClick={copy}
             type="button"
           >
@@ -132,7 +132,7 @@ export function ShareCard({ link, shareText, note, onBand }: Props) {
       <div className="flex items-center gap-4 rounded-[calc(var(--radius)*1.4)] bg-secondary/70 p-4">
         <span
           aria-label="QR-код посилання"
-          className="grid size-24 shrink-0 place-items-center rounded-[var(--radius)] bg-white p-2 [&_svg]:size-full"
+          className="grid size-24 shrink-0 place-items-center rounded-(--radius) bg-white p-2 [&_svg]:size-full"
           dangerouslySetInnerHTML={qr ? { __html: qr } : undefined}
           role="img"
         />

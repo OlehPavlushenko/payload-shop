@@ -36,7 +36,7 @@ export function OfferHeroBlock({
     <section className="container">
       <div className="grid overflow-hidden rounded-[calc(var(--radius)*2.4)] bg-secondary lg:grid-cols-2">
         {img && (
-          <div className="relative aspect-[4/3] lg:order-2 lg:aspect-auto lg:min-h-[560px]">
+          <div className="relative aspect-4/3 lg:order-2 lg:aspect-auto lg:min-h-[560px]">
             <Media
               fill
               imgClassName="object-cover"

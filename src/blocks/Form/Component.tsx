@@ -149,7 +149,7 @@ export const FormBlock: React.FC<
       <div
         className={
           bare
-            ? '[&_[data-slot=input]]:h-11 [&_[data-slot=input]]:bg-background [&_[data-slot=select-trigger]]:h-11! [&_[data-slot=select-trigger]]:bg-background [&_textarea]:bg-background'
+            ? '**:data-[slot=input]:h-11 **:data-[slot=input]:bg-background **:data-[slot=select-trigger]:h-11! **:data-[slot=select-trigger]:bg-background [&_textarea]:bg-background'
             : 'p-4 lg:p-6 border border-border rounded-[0.8rem]'
         }
       >

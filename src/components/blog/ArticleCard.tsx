@@ -47,12 +47,12 @@ export function ArticleCard({
       className={cn(
         'group relative grid h-full content-start gap-2',
         featured && 'md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-center md:gap-12',
-        'has-[a.card-link:focus-visible]:rounded-[var(--radius)] has-[a.card-link:focus-visible]:ring-2 has-[a.card-link:focus-visible]:ring-ring has-[a.card-link:focus-visible]:ring-offset-4',
+        'has-[a.card-link:focus-visible]:rounded-(--radius) has-[a.card-link:focus-visible]:ring-2 has-[a.card-link:focus-visible]:ring-ring has-[a.card-link:focus-visible]:ring-offset-4',
       )}
     >
       <div
         className={cn(
-          'relative aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-muted',
+          'relative aspect-4/3 overflow-hidden rounded-(--radius) bg-muted',
           featured ? 'mb-1 md:mb-0' : 'mb-1',
         )}
       >

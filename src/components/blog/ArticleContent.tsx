@@ -30,7 +30,7 @@ export function ArticleContent({ data, headings, id, className }: Props) {
       if (typeof m !== 'object' || !m?.url) return null
       return (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt={m.alt ?? ''} className="h-auto w-full rounded-[var(--radius)]" height={m.height ?? undefined} loading="lazy" src={m.url} width={m.width ?? undefined} />
+        <img alt={m.alt ?? ''} className="h-auto w-full rounded-(--radius)" height={m.height ?? undefined} loading="lazy" src={m.url} width={m.width ?? undefined} />
       )
     },
     heading: ({ node, nodesToJSX }) => {

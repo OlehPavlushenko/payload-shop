@@ -125,7 +125,7 @@ export async function Footer() {
                           >
                             <svg
                               aria-hidden
-                              className="size-[18px] fill-current"
+                              className="size-4.5 fill-current"
                               viewBox="0 0 24 24"
                             >
                               <path d={icon.path} />
@@ -141,7 +141,7 @@ export async function Footer() {
 
             {columns.map((col) => (
               <FooterColumn heading={col.heading} key={col.id ?? col.heading}>
-                <ul className="flex flex-col gap-2.5 text-sm leading-[22px]">
+                <ul className="flex flex-col gap-2.5 text-sm leading-5.5">
                   {(col.links ?? []).map((l, i) => (
                     <li key={l.id ?? i}>
                       <CMSLink
@@ -156,7 +156,7 @@ export async function Footer() {
 
             {(contacts.address || contacts.phone || contacts.email || contacts.hours) && (
               <FooterColumn heading="Контакти">
-                <ul className="flex flex-col gap-2.5 text-sm leading-[22px]">
+                <ul className="flex flex-col gap-2.5 text-sm leading-5.5">
                   {contacts.address && (
                     <li className="flex gap-2.5">
                       <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -179,7 +179,7 @@ export async function Footer() {
                       <Mail className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                       {/* A narrow column breaks the address only after «@», never inside a word */}
                       <a
-                        className="min-w-0 [overflow-wrap:anywhere] hover:text-primary"
+                        className="min-w-0 wrap-anywhere hover:text-primary"
                         href={`mailto:${contacts.email}`}
                       >
                         {contacts.email.split('@')[0]}

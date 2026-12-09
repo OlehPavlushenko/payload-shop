@@ -129,7 +129,7 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
         {carriers.map((c) => (
           <label
             className={cn(
-              'relative grid cursor-pointer grid-cols-[32px_1fr] items-center gap-x-2 rounded-[14px] border border-border bg-card p-2 min-[380px]:grid-cols-[36px_1fr] min-[380px]:gap-x-2.5 min-[380px]:p-2.5 transition-colors sm:grid-cols-[40px_1fr] sm:gap-x-3 sm:p-3 sm:pr-7 hover:border-primary/50 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
+              'relative grid cursor-pointer grid-cols-[32px_1fr] items-center gap-x-2 rounded-[14px] border border-border bg-card p-2 min-[380px]:grid-cols-[36px_1fr] min-[380px]:gap-x-2.5 min-[380px]:p-2.5 transition-colors sm:grid-cols-[40px_1fr] sm:gap-x-3 sm:p-3 sm:pr-7 hover:border-primary/50 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
               form.carrier === c &&
                 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--primary)]',
             )}
@@ -175,7 +175,7 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
           return (
             <label
               className={cn(
-                'relative rounded-full px-1 py-2 text-center text-sm whitespace-nowrap transition-colors sm:px-4 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
+                'relative rounded-full px-1 py-2 text-center text-sm whitespace-nowrap transition-colors sm:px-4 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
                 form.method === m
                   ? 'bg-card font-semibold text-heading shadow-[0_1px_4px_rgb(0_0_0/0.1)]'
                   : 'text-foreground',

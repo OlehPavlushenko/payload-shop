@@ -59,7 +59,7 @@ export const ReviewsWallBlock: React.FC<Props> = ({
       <ShowMore step={3} total={reviews.length}>
         {reviews.map((r, i) => (
           <li
-            className="mb-4 grid break-inside-avoid gap-2 rounded-[var(--radius)] bg-muted p-4 data-[more]:max-md:hidden"
+            className="mb-4 grid break-inside-avoid gap-2 rounded-(--radius) bg-muted p-4 data-[more]:max-md:hidden"
             data-more={i >= 3 ? '' : undefined}
             key={r.id ?? i}
           >

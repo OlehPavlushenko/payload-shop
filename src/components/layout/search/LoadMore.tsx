@@ -45,12 +45,12 @@ export function LoadMore({
   // As many pages as one page may hold: the count and a hint; phones can still open their hidden half
   if (capped) {
     return (
-      <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-[var(--radius)] border border-dashed px-3 py-6 text-center">
+      <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-(--radius) border border-dashed px-3 py-6 text-center">
         <p className="text-sm text-muted-foreground">
           Показано <span className={cn(!open && 'max-md:hidden')}>{shown}</span>
           {!open && <span className="md:hidden">{phoneShown}</span>} з {total}
         </p>
-        <span aria-hidden className="h-[3px] w-60 max-w-full rounded-full" style={bar(open ? shown : phoneShown, total)} />
+        <span aria-hidden className="h-0.75 w-60 max-w-full rounded-full" style={bar(open ? shown : phoneShown, total)} />
         {!open && later > 0 ? (
           <button className={cn(button, 'md:hidden')} onClick={reveal} type="button">
             Показати ще {later}
@@ -68,11 +68,11 @@ export function LoadMore({
   if (!href) {
     if (open) return null
     return (
-      <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-[var(--radius)] border border-dashed px-3 py-6 md:hidden">
+      <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-(--radius) border border-dashed px-3 py-6 md:hidden">
         <p className="text-sm text-muted-foreground">
           Показано {phoneShown} з {total}
         </p>
-        <span aria-hidden className="h-[3px] w-60 max-w-full rounded-full" style={bar(phoneShown, total)} />
+        <span aria-hidden className="h-0.75 w-60 max-w-full rounded-full" style={bar(phoneShown, total)} />
         <button className={button} onClick={reveal} type="button">
           Показати ще {later}
         </button>
@@ -81,17 +81,17 @@ export function LoadMore({
   }
 
   return (
-    <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-[var(--radius)] border border-dashed px-3 py-6">
+    <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-(--radius) border border-dashed px-3 py-6">
       <p className="text-sm text-muted-foreground">
         Показано <span className={cn(!open && 'max-md:hidden')}>{shown}</span>
         {!open && <span className="md:hidden">{phoneShown}</span>} з {total}
       </p>
       <span
         aria-hidden
-        className={cn('h-[3px] w-60 max-w-full rounded-full', !open && 'max-md:hidden')}
+        className={cn('h-0.75 w-60 max-w-full rounded-full', !open && 'max-md:hidden')}
         style={bar(shown, total)}
       />
-      {!open && <span aria-hidden className="h-[3px] w-60 max-w-full rounded-full md:hidden" style={bar(phoneShown, total)} />}
+      {!open && <span aria-hidden className="h-0.75 w-60 max-w-full rounded-full md:hidden" style={bar(phoneShown, total)} />}
       <Link
         aria-busy={pending}
         className={button}

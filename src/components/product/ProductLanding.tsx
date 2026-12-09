@@ -100,7 +100,7 @@ function List({ items, cols }: { items: string[]; cols?: boolean }) {
   return (
     <ul
       className={cn(
-        'list-disc pl-[18px] leading-relaxed marker:text-muted-foreground',
+        'list-disc pl-4.5 leading-relaxed marker:text-muted-foreground',
         cols || items.length > 8
           ? 'gap-x-10 md:columns-2 [&>li]:mb-1.5 [&>li]:break-inside-avoid'
           : 'grid gap-1.5',
@@ -139,8 +139,8 @@ export function ProductLanding({ product }: { product: Product }) {
     return (
       <section aria-labelledby="description-title" className="container py-12 md:py-16">
         {/* The left edge of the other sections (1120 px box), the text at a reading width */}
-        <div className="mx-auto max-w-[1120px]">
-          <div className="max-w-[780px]">
+        <div className="mx-auto max-w-280">
+          <div className="max-w-195">
             <h2 className={title} id="description-title">
               Опис
             </h2>
@@ -182,8 +182,8 @@ export function ProductLanding({ product }: { product: Product }) {
 
   return (
     <section aria-label="Про товар" className="container py-12 md:py-16">
-      <div className="mx-auto grid max-w-[1120px] gap-[clamp(2rem,4vw,3.5rem)]">
-        <header className="grid max-w-[780px] justify-items-start gap-3.5 md:mx-auto md:justify-items-center md:text-center">
+      <div className="mx-auto grid max-w-280 gap-[clamp(2rem,4vw,3.5rem)]">
+        <header className="grid max-w-195 justify-items-start gap-3.5 md:mx-auto md:justify-items-center md:text-center">
           {l?.subtitle && (
             <p className="rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-bold tracking-[0.08em] text-primary uppercase">
               {l.subtitle}
@@ -221,7 +221,7 @@ export function ProductLanding({ product }: { product: Product }) {
             {second?.url && (
               <div
                 className={cn(
-                  'relative aspect-[4/3] overflow-hidden rounded-[20px] bg-muted',
+                  'relative aspect-4/3 overflow-hidden rounded-[20px] bg-muted',
                   benefits.length < 4 ? 'md:aspect-square' : 'md:aspect-[4/5]',
                 )}
               >

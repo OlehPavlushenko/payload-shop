@@ -44,7 +44,7 @@ export async function ArticleProductsBlock({ heading, products }: Props) {
       <aside aria-label={plainText(heading) || 'Товар зі статті'} className={`${RESET} rounded-[calc(var(--radius)*1.4)] border bg-card p-4 sm:p-5`}>
         {heading && <p className="mb-3 text-sm font-semibold tracking-[0.06em] text-muted-foreground uppercase">{plainText(heading)}</p>}
         <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[112px_minmax(0,1fr)_auto]">
-          <Link className="relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted" href={`/products/${p.slug}`}>
+          <Link className="relative block aspect-square overflow-hidden rounded-(--radius) bg-muted" href={`/products/${p.slug}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {img?.url && <img alt={img.alt || p.title} className="absolute inset-0 size-full object-cover" loading="lazy" src={img.url} />}
           </Link>

@@ -136,7 +136,7 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
       )}
       {showList && (
         <ul
-          className="absolute inset-x-0 top-[calc(100%+4px)] z-30 max-h-[300px] overflow-auto rounded-xl border border-border bg-card p-1.5 shadow-[0_16px_40px_rgb(0_0_0/0.14)]"
+          className="absolute inset-x-0 top-[calc(100%+4px)] z-30 max-h-75 overflow-auto rounded-xl border border-border bg-card p-1.5 shadow-[0_16px_40px_rgb(0_0_0/0.14)]"
           id={listId}
           role="listbox"
         >

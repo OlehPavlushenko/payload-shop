@@ -22,7 +22,7 @@ export type ContactField = {
 type Props = { formId: number | string; heading: string; submitLabel: string; fields: ContactField[] }
 
 const control =
-  'w-full rounded-[var(--radius)] border border-input bg-background px-4 text-base text-heading sm:text-[15px] placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-destructive'
+  'w-full rounded-(--radius) border border-input bg-background px-4 text-base text-heading sm:text-[15px] placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-destructive'
 
 export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -72,7 +72,7 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
   }
 
   return (
-    <div className="grid content-start gap-5 rounded-[var(--radius)] bg-muted p-5 sm:p-6 lg:p-8">
+    <div className="grid content-start gap-5 rounded-(--radius) bg-muted p-5 sm:p-6 lg:p-8">
       <h2 className="text-xl leading-7 text-heading"><Accent text={heading} /></h2>
       {state === 'sent' ? (
         <div aria-live="polite" className="grid content-center gap-2" role="status" style={sentHeight ? { minHeight: sentHeight } : undefined}>

@@ -16,7 +16,7 @@ import { cn } from '@/utilities/cn'
 import { useMounted } from '@/utilities/useBrowser'
 
 const item =
-  'relative inline-flex h-11 shrink-0 items-center gap-2 rounded-[var(--radius)] px-2.5 text-sm font-semibold text-heading transition-colors hover:bg-muted hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none xl:px-3'
+  'relative inline-flex h-11 shrink-0 items-center gap-2 rounded-(--radius) px-2.5 text-sm font-semibold text-heading transition-colors hover:bg-muted hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none xl:px-3'
 
 export function HeaderAccount() {
   const { user, status } = useAuth()

@@ -12,14 +12,14 @@ export const TrustBarBlock: React.FC<Props> = ({ items }) => {
   if (!items?.length) return null
   return (
     <section className="border-y bg-background">
-      <ul className="container flex snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,3rem)] overflow-x-auto [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:overflow-visible">
+      <ul className="container flex snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,3rem)] overflow-x-auto scrollbar-none lg:grid lg:grid-cols-4 lg:overflow-visible">
         {items.map((item) => (
           <li
             className="flex w-max shrink-0 snap-start items-center gap-3 py-3.5 pr-6 lg:w-auto lg:border-l lg:px-6 lg:py-5 lg:first:border-l-0 lg:first:pl-0"
             key={item.id ?? item.title}
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-              <BlockIcon className="size-[18px]" name={item.icon} />
+              <BlockIcon className="size-4.5" name={item.icon} />
             </span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-heading">{item.title}</p>

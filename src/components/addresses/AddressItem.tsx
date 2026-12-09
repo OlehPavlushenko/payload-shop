@@ -25,7 +25,7 @@ export const AddressItem: React.FC<Props> = ({ address, actions, hideActions = f
   const place = [address.city, address.state, address.postalCode].filter(Boolean).join(', ')
 
   return (
-    <article className="flex min-h-44 flex-col gap-3 rounded-[var(--radius)] border border-border bg-card p-5">
+    <article className="flex min-h-44 flex-col gap-3 rounded-(--radius) border border-border bg-card p-5">
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-primary">
           <MapPin aria-hidden className="size-5" strokeWidth={1.75} />

@@ -72,7 +72,7 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
           {/* Like the theme's banner product list: the photo fills its column, a dark gradient at the bottom
               carries the white heading, text and a white button. */}
           <Link
-            className="group relative flex min-h-[360px] flex-col justify-end overflow-hidden rounded-[var(--radius)] bg-muted sm:min-h-[420px] lg:min-h-0"
+            className="group relative flex min-h-90 flex-col justify-end overflow-hidden rounded-(--radius) bg-muted sm:min-h-[420px] lg:min-h-0"
             href={href}
           >
             {image && typeof image === 'object' && (
@@ -92,7 +92,7 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
               )}
               {text && <span className="mt-3 block max-w-md text-white/85">{text}</span>}
               {linkLabel && (
-                <span className="mt-5 inline-flex h-11 items-center rounded-[var(--radius)] bg-white px-5 text-sm font-medium text-heading transition-colors group-hover:bg-secondary">
+                <span className="mt-5 inline-flex h-11 items-center rounded-(--radius) bg-white px-5 text-sm font-medium text-heading transition-colors group-hover:bg-secondary">
                   {linkLabel}
                 </span>
               )}

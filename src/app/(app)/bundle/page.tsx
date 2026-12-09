@@ -53,7 +53,7 @@ export default async function BundlesPage() {
                     href={`/bundle/${def.slug}`}
                   >
                     {/* The picture: the builder's own image, or a set being built from its products */}
-                    <div aria-hidden className="relative aspect-[5/2] bg-secondary sm:aspect-[3/1]">
+                    <div aria-hidden className="relative aspect-5/2 bg-secondary sm:aspect-[3/1]">
                       {image ? (
                         <Media fill imgClassName="object-cover" resource={image} size="(min-width: 768px) 45vw, 100vw" />
                       ) : (
@@ -101,7 +101,7 @@ export default async function BundlesPage() {
                             </span>
                           )}
                         </span>
-                        <span className="inline-flex h-11 items-center gap-2 rounded-[var(--btn-radius)] bg-primary px-5 font-semibold whitespace-nowrap text-primary-foreground transition-colors group-hover:bg-primary-hover">
+                        <span className="inline-flex h-11 items-center gap-2 rounded-(--btn-radius) bg-primary px-5 font-semibold whitespace-nowrap text-primary-foreground transition-colors group-hover:bg-primary-hover">
                           Зібрати набір <ArrowRight aria-hidden className="size-4" />
                         </span>
                       </div>

@@ -121,7 +121,7 @@ export function ArticleToc({ headings, contentId }: Props) {
       >
         <div
           className={cn(
-            'absolute inset-x-0 bottom-[calc(100%+0.5rem)] grid max-h-[60dvh] gap-2 overflow-y-auto rounded-[var(--radius)] border bg-background p-4 shadow-lg transition-[opacity,translate] duration-200',
+            'absolute inset-x-0 bottom-[calc(100%+0.5rem)] grid max-h-[60dvh] gap-2 overflow-y-auto rounded-(--radius) border bg-background p-4 shadow-lg transition-[opacity,translate] duration-200',
             open ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-2 opacity-0',
           )}
           id={`${contentId}-toc`}
@@ -134,7 +134,7 @@ export function ArticleToc({ headings, contentId }: Props) {
         <button
           aria-controls={`${contentId}-toc`}
           aria-expanded={open}
-          className="flex min-h-13 w-full items-center justify-between gap-3 rounded-[var(--radius)] border bg-background bg-no-repeat px-4 py-2 text-left shadow-lg"
+          className="flex min-h-13 w-full items-center justify-between gap-3 rounded-(--radius) border bg-background bg-no-repeat px-4 py-2 text-left shadow-lg"
           onClick={() => setOpen((o) => !o)}
           style={{
             backgroundImage: 'linear-gradient(var(--primary), var(--primary))',

@@ -32,7 +32,7 @@ function ReviewCard({ r }: { r: WallReview }) {
   const href = r.product ? `/products/${r.product.slug}#reviews` : null
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-[calc(var(--radius)*1.6)] border bg-card">
-      <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-secondary">
+      <div className="relative aspect-4/3 shrink-0 overflow-hidden bg-secondary">
         {r.photo ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- buyers' photos come from the protected review-photos route */}

@@ -106,7 +106,7 @@ export function FloatingContactClient({
       <div
         // Phones and tablets at the page end: step aside so the footer stays readable (its contacts are right there)
         className={cn(
-          'fixed z-[45] flex flex-col items-end gap-3 transition-[transform,opacity] duration-300 motion-reduce:transition-none',
+          'fixed z-45 flex flex-col items-end gap-3 transition-[transform,opacity] duration-300 motion-reduce:transition-none',
           atEnd && !chatOpen && 'pointer-events-none opacity-0',
         )}
         ref={box}

@@ -2,7 +2,7 @@
 // 38×24 cards, like the theme's payment icons (the texts have a fixed textLength: font widths differ by OS). Decorative: the list has an aria-label.
 import React from 'react'
 
-const card = 'h-6 w-[38px] rounded-[4px] border bg-white'
+const card = 'h-6 w-9.5 rounded-[4px] border bg-white'
 
 export function PaymentIcons() {
   return (
@@ -30,7 +30,7 @@ export function PaymentIcons() {
         </svg>
       </li>
       <li>
-        <svg aria-hidden className="pay-dark h-6 w-[38px] rounded-[4px] bg-black" viewBox="0 0 38 24">
+        <svg aria-hidden className="pay-dark h-6 w-9.5 rounded-[4px] bg-black" viewBox="0 0 38 24">
           {/* The Apple mark drawn (no font has it on Windows) + «Pay» held to a fixed length, so it never runs out */}
           <g fill="#fff" transform="translate(3.4 0)">
             <path d="M8.4 9.6c.4-.5.7-1.1.6-1.8-.6 0-1.3.4-1.7.9-.4.4-.7 1.1-.6 1.7.7 0 1.3-.3 1.7-.8z" />

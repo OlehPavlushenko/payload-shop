@@ -25,7 +25,7 @@ export function LadderBlock({ eyebrow, heading, text, welcome, ranks, period, no
         {welcome?.title && (
           <div className="flex flex-col overflow-hidden rounded-[calc(var(--radius)*1.6)] bg-primary text-primary-foreground">
             {img && (
-              <div className="relative aspect-[16/10] bg-background">
+              <div className="relative aspect-16/10 bg-background">
                 <Media fill imgClassName="object-cover" resource={img} size="(min-width: 1024px) 33vw, 100vw" />
               </div>
             )}

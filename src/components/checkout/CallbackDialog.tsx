@@ -69,7 +69,7 @@ export function CallbackDialog({ draftKey, form, items, highlight }: Props) {
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[4px]" />
-        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2.5rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-card p-6 shadow-[0_24px_60px_rgb(0_0_0/0.18)] outline-none">
+        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2.5rem)] max-w-110 -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-card p-6 shadow-[0_24px_60px_rgb(0_0_0/0.18)] outline-none">
           <DialogPrimitive.Close aria-label="Закрити" className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full hover:bg-muted">
             <X className="size-5" strokeWidth={1.8} />
           </DialogPrimitive.Close>

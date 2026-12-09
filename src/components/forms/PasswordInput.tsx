@@ -25,7 +25,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, Omit<React.Compo
         tabIndex={-1}
         type="button"
       >
-        {shown ? <EyeOff aria-hidden className="size-[18px]" /> : <Eye aria-hidden className="size-[18px]" />}
+        {shown ? <EyeOff aria-hidden className="size-4.5" /> : <Eye aria-hidden className="size-4.5" />}
       </button>
     </div>
   )

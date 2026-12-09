@@ -235,7 +235,7 @@ export function HeroSliderClient({
           }}
         >
           {/* Photos: stacked, the new one is uncovered over the previous one */}
-          <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-[2/1] lg:ml-[40%] lg:aspect-auto lg:h-[clamp(500px,calc(40vw-38px),640px)] lg:rounded-[var(--radius)] lg:rounded-l-none">
+          <div className="relative aspect-4/3 overflow-hidden bg-secondary sm:aspect-[2/1] lg:ml-[40%] lg:aspect-auto lg:h-[clamp(500px,calc(40vw-38px),640px)] lg:rounded-[var(--radius)] lg:rounded-l-none">
             {slides.map((slide, i) => {
               const current = i === selected
               const under = i === prev && !current
@@ -329,7 +329,7 @@ export function HeroSliderClient({
                 key={slide.id}
                 role="group"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-secondary sm:aspect-[2/1] lg:aspect-[5/2] lg:rounded-[var(--radius)]">
+                <div className="relative aspect-4/3 overflow-hidden bg-secondary sm:aspect-[2/1] lg:aspect-[5/2] lg:rounded-[var(--radius)]">
                   <SlidePicture first={i === 0} slide={slide} />
                 </div>
 

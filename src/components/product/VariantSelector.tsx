@@ -124,7 +124,7 @@ export function VariantSelector({ product }: { product: Product }) {
                     {!available && !elsewhere && (
                       <span
                         aria-hidden
-                        className="pointer-events-none absolute inset-1 rotate-45 border-t-2 border-muted-foreground/70 [transform-origin:center] top-1/2 h-0"
+                        className="pointer-events-none absolute inset-1 rotate-45 border-t-2 border-muted-foreground/70 origin-center top-1/2 h-0"
                       />
                     )}
                   </button>

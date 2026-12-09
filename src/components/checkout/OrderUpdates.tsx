@@ -30,7 +30,7 @@ const ask = (order: number, token: string, check = false) =>
 
 function Card({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-4 rounded-[var(--radius)] bg-card p-5 shadow-sm">
+    <div className="flex gap-4 rounded-(--radius) bg-card p-5 shadow-sm">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">{icon}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h2 className="font-semibold text-heading">{title}</h2>

@@ -39,7 +39,7 @@ export function CheckoutHeader({
           {phone && (
             <a
               aria-label={`Подзвонити: ${phone}`}
-              className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-[var(--radius)] px-2.5 text-sm font-semibold text-heading transition-colors hover:bg-muted hover:text-primary"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-(--radius) px-2.5 text-sm font-semibold text-heading transition-colors hover:bg-muted hover:text-primary"
               href={`tel:${phone.replace(/[^\d+]/g, '')}`}
             >
               <Phone aria-hidden className="size-4" strokeWidth={1.75} />

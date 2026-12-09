@@ -54,7 +54,7 @@ export function CodeInput({ icon, label, placeholder, busy, error, onApply, onCl
           autoComplete="off"
           autoFocus
           className={cn(
-            'h-11 w-full rounded-[var(--radius)] border bg-card pr-[7.25rem] pl-10 font-medium tracking-wide text-heading uppercase transition-colors placeholder:font-normal placeholder:tracking-normal placeholder:normal-case placeholder:text-muted-foreground focus:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-0',
+            'h-11 w-full rounded-(--radius) border bg-card pr-29 pl-10 font-medium tracking-wide text-heading uppercase transition-colors placeholder:font-normal placeholder:tracking-normal placeholder:normal-case placeholder:text-muted-foreground focus:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-0',
             error
               ? 'border-destructive focus-visible:ring-destructive/15'
               : 'border-input focus:border-primary focus-visible:ring-primary/15',
@@ -69,7 +69,7 @@ export function CodeInput({ icon, label, placeholder, busy, error, onApply, onCl
         />
         <button
           className={cn(
-            'absolute top-1.5 right-1.5 bottom-1.5 grid min-w-[6.5rem] place-items-center rounded-[calc(var(--radius)-4px)] px-3 text-[13px] font-semibold transition-colors',
+            'absolute top-1.5 right-1.5 bottom-1.5 grid min-w-26 place-items-center rounded-[calc(var(--radius)-4px)] px-3 text-[13px] font-semibold transition-colors',
             ready ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'bg-muted text-muted-foreground',
           )}
           disabled={!ready}

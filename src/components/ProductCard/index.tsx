@@ -67,7 +67,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
     variantsInCart > 0 ? (
       <span
         aria-hidden
-        className="absolute -top-1.5 -right-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-card px-1 text-[10px] font-bold text-heading tabular-nums shadow ring-2 ring-primary-hover"
+        className="absolute -top-1.5 -right-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-card px-1 text-[10px] font-bold text-heading tabular-nums shadow ring-2 ring-primary-hover"
       >
         {variantsInCart}
       </span>
@@ -95,7 +95,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
           onClick={() => setQuick(true)}
           type="button"
         >
-          <Eye className="size-[18px]" strokeWidth={1.75} />
+          <Eye className="size-4.5" strokeWidth={1.75} />
         </button>
         {/* «Порівняти»: on hover on desktop (or when picked); on phones only once picked */}
         <CompareCardToggle product={{ id: product.id, slug: product.slug ?? '', title: product.title, image: first?.url ?? null }} />
@@ -104,7 +104,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
         <Link
           aria-label={product.title}
           className={cn(
-            'relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted',
+            'relative block aspect-square overflow-hidden rounded-(--radius) bg-muted',
             feature && 'sm:aspect-[16/10] md:aspect-auto md:min-h-[320px] md:flex-1',
           )}
           href={href}
@@ -259,14 +259,14 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
                 {/* The colour's name above it on hover / focus (the browser's title tooltip looked out of place) */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 translate-y-1 rounded-[8px] bg-heading px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition-[opacity,translate] duration-150 group-hover/sw:translate-y-0 group-hover/sw:opacity-100 group-has-[:focus-visible]/sw:translate-y-0 group-has-[:focus-visible]/sw:opacity-100"
+                  className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 translate-y-1 rounded-[8px] bg-heading px-2 py-1 text-xs font-medium whitespace-nowrap text-background opacity-0 shadow-sm transition-[opacity,translate] duration-150 group-hover/sw:translate-y-0 group-hover/sw:opacity-100 group-has-focus-visible/sw:translate-y-0 group-has-focus-visible/sw:opacity-100"
                 >
                   {sw.label}
                   <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-heading" />
                 </span>
                 <Link
                   aria-label={`${product.title}: ${sw.label}`}
-                  className="relative block size-[22px] overflow-hidden rounded-full border border-border bg-secondary ring-offset-2 ring-offset-background transition-shadow hover:ring-2 hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-primary"
+                  className="relative block size-5.5 overflow-hidden rounded-full border border-border bg-secondary ring-offset-2 ring-offset-background transition-shadow hover:ring-2 hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-primary"
                   href={`${href}?option=${sw.optionId}`}
                   onFocus={() => setPreview(sw.url)}
                   onMouseEnter={() => setPreview(sw.url)}

@@ -196,7 +196,7 @@ export function BoughtTogether({
       >
         {discountable ? 'Разом вигідніше' : 'Часто купують разом'}
       </h2>
-      <div className="rounded-[var(--radius)] border border-border bg-card p-4 sm:p-5">
+      <div className="rounded-(--radius) border border-border bg-card p-4 sm:p-5">
         {/* The set at a glance: photos joined by «+», an unchecked one faded */}
         <div aria-hidden className="mb-4 flex items-center justify-center gap-1.5 sm:gap-2">
           {rows.map((r, i) => (
@@ -204,7 +204,7 @@ export function BoughtTogether({
               {i > 0 && <Plus className="size-4 shrink-0 text-muted-foreground" strokeWidth={2} />}
               <Link
                 className={cn(
-                  'relative aspect-square w-full max-w-[112px] min-w-0 overflow-hidden rounded-[10px] bg-secondary transition-opacity',
+                  'relative aspect-square w-full max-w-28 min-w-0 overflow-hidden rounded-[10px] bg-secondary transition-opacity',
                   !isOn(r) && 'opacity-35',
                 )}
                 href={r.href}
@@ -307,7 +307,7 @@ export function BoughtTogether({
             )}
           </div>
           <button
-            className="h-12 w-full rounded-[var(--btn-radius)] bg-primary px-4 text-sm font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
+            className="h-12 w-full rounded-(--btn-radius) bg-primary px-4 text-sm font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
             disabled={!picked.length || adding || isLoading}
             onClick={addAll}
             type="button"

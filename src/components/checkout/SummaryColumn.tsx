@@ -89,7 +89,7 @@ export function SummaryColumn({
       id="co-summary"
       ref={columnRef}
     >
-      <div className="overflow-hidden rounded-[var(--radius)] bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04),0_8px_24px_rgb(31_51_32/0.06)]">
+      <div className="overflow-hidden rounded-(--radius) bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04),0_8px_24px_rgb(31_51_32/0.06)]">
         <div className="flex flex-col gap-5 p-5 md:p-8 lg:p-6">
           {withItems ? (
             <>

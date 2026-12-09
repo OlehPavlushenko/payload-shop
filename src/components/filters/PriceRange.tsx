@@ -82,7 +82,7 @@ export function PriceRange({ floor, ceil, min, max, onCommit, prices = [], prese
         <input
           aria-label={which === 'lo' ? 'Ціна від, гривень' : 'Ціна до, гривень'}
           autoComplete="off"
-          className="h-10 w-full rounded-[var(--radius)] border border-input bg-background pr-7 pl-9 text-sm text-heading tabular-nums placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+          className="h-10 w-full rounded-(--radius) border border-input bg-background pr-7 pl-9 text-sm text-heading tabular-nums placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
           inputMode="numeric"
           onBlur={() => commit()}
           onChange={(e) => (which === 'lo' ? setLo : setHi)(digits(e.target.value))}
@@ -132,7 +132,7 @@ export function PriceRange({ floor, ceil, min, max, onCommit, prices = [], prese
   return (
     <div className="grid gap-4">
       {prices.length > 3 && (
-        <div aria-hidden className="-mb-3 flex h-10 items-end gap-[2px] px-[9px]">
+        <div aria-hidden className="-mb-3 flex h-10 items-end gap-0.5 px-2.25">
           {bins.map((n, i) => {
             const from = floor + (span * i) / BARS
             const to = floor + (span * (i + 1)) / BARS

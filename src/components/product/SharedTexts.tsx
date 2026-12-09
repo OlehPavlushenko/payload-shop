@@ -11,7 +11,7 @@ export function SharedTexts({ pieces }: { pieces: TextPiece[] }) {
   if (!pieces.length) return null
   return (
     <section aria-label="Корисно знати" className="container py-10 md:py-12">
-      <div className="mx-auto max-w-[1120px]">
+      <div className="mx-auto max-w-280">
         <div className="grid max-w-3xl gap-8">
           {pieces.map((p) => (
             <div key={p.id}>

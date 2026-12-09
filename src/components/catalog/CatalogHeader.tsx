@@ -35,21 +35,21 @@ export function CatalogHeader({ heading, crumbs, text, chips, compact }: Props) 
         <h1 className="sec-title md:mt-1"><Accent text={heading} /></h1>
         {text && (
           <Paragraphs
-            className="line-clamp-2 max-w-[720px] text-[15px] leading-6 text-muted-foreground"
+            className="line-clamp-2 max-w-180 text-[15px] leading-6 text-muted-foreground"
             text={text}
           />
         )}
         {!!chips?.length && (
           <nav
             aria-label="Розділи"
-            className="-mx-[clamp(1rem,4vw,3rem)] mt-3 overflow-x-auto px-[clamp(1rem,4vw,3rem)] [scrollbar-width:none] md:mt-5 lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+            className="-mx-[clamp(1rem,4vw,3rem)] mt-3 overflow-x-auto px-[clamp(1rem,4vw,3rem)] scrollbar-none md:mt-5 lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
           >
             <ul className="flex gap-3 py-1 md:gap-5 lg:flex-wrap">
               {chips.map((c) => (
                 <li className="shrink-0" key={c.url}>
                   <Link
                     aria-current={c.current ? 'page' : undefined}
-                    className="group flex w-[86px] flex-col items-center gap-2 text-center md:w-[96px]"
+                    className="group flex w-21.5 flex-col items-center gap-2 text-center md:w-[96px]"
                     href={c.url}
                   >
                     <span

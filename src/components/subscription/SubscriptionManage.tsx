@@ -113,7 +113,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
       <p
         aria-live="polite"
         className={cn(
-          'pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-50 mx-auto max-w-md rounded-[var(--radius)] px-4 py-3 text-center text-sm font-medium shadow-lg transition-opacity',
+          'pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-50 mx-auto max-w-md rounded-(--radius) px-4 py-3 text-center text-sm font-medium shadow-lg transition-opacity',
           msg ? 'opacity-100' : 'opacity-0',
           msg?.ok === false ? 'bg-destructive text-white' : 'bg-heading text-background',
         )}
@@ -127,7 +127,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
       {status === 'cancelled' && <Note>Підписку скасовано. Щоб отримувати товари знову, оформіть їх підпискою на сторінці товару.</Note>}
 
       {/* The next delivery */}
-      <section className="rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
+      <section className="rounded-(--radius) border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm text-muted-foreground">{status === 'paused' ? 'На паузі до' : 'Наступна доставка'}</p>
@@ -157,7 +157,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
               <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-secondary">
                 {l.image ? <Image alt="" className="object-cover" fill sizes="56px" src={l.image} /> : <Package className="m-auto mt-4 size-6 text-muted-foreground" />}
               </span>
-              <span className="min-w-0 flex-1 basis-[10rem]">
+              <span className="min-w-0 flex-1 basis-40">
                 {l.slug ? (
                   <Link className="line-clamp-2 text-sm font-medium text-heading hover:text-primary" href={`/products/${l.slug}`}>
                     {l.title}
@@ -169,7 +169,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
                   {l.available ? `${formatUAH(l.price)} за шт.` : 'Зараз немає в наявності'}
                 </span>
               </span>
-              <span className="flex w-full items-center justify-between gap-3 pl-[4.25rem] sm:ml-auto sm:w-auto sm:pl-0">
+              <span className="flex w-full items-center justify-between gap-3 pl-17 sm:ml-auto sm:w-auto sm:pl-0">
               {live ? (
                 <span className="flex items-center rounded-full border border-border">
                   <button
@@ -262,7 +262,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
 
       {/* How often, how to pay, pause */}
       {live && (
-        <section className="grid gap-4 rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
+        <section className="grid gap-4 rounded-(--radius) border border-border bg-card p-5 sm:p-6">
           <div>
             <h2 className="text-sm font-semibold text-heading">Привозити кожні</h2>
             <div className="mt-2 grid gap-2 sm:flex sm:flex-wrap" style={{ gridTemplateColumns: `repeat(${Math.min(4, choices.length)}, minmax(0, 1fr))` }}>
@@ -270,7 +270,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
                 <button
                   aria-pressed={d === v.days}
                   className={cn(
-                    'h-10 rounded-[var(--btn-radius)] border px-2 text-[13px] sm:px-4 sm:text-sm',
+                    'h-10 rounded-(--btn-radius) border px-2 text-[13px] sm:px-4 sm:text-sm',
                     d === v.days ? 'border-primary bg-primary/10 font-semibold text-primary' : 'border-border text-heading hover:border-primary',
                   )}
                   disabled={!!busy || d === v.days || !v.rules.intervals.includes(d)}
@@ -291,7 +291,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
                   <button
                     aria-pressed={p === v.payment}
                     className={cn(
-                      'h-10 rounded-[var(--btn-radius)] border px-2 text-[13px] sm:px-4 sm:text-sm',
+                      'h-10 rounded-(--btn-radius) border px-2 text-[13px] sm:px-4 sm:text-sm',
                       p === v.payment ? 'border-primary bg-primary/10 font-semibold text-primary' : 'border-border text-heading hover:border-primary',
                     )}
                     disabled={!!busy || p === v.payment}
@@ -336,7 +336,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
         </button>
       )}
       {status !== 'cancelled' && cancelling && (
-        <section className="rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
+        <section className="rounded-(--radius) border border-border bg-card p-5 sm:p-6">
           {(
             <div className="flex flex-col gap-3">
               <h2 className="text-base font-semibold text-heading">Чому скасовуєте?</h2>
@@ -345,7 +345,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
                   <button
                     aria-pressed={r === reason}
                     className={cn(
-                      'h-10 rounded-[var(--btn-radius)] border px-4 text-sm',
+                      'h-10 rounded-(--btn-radius) border px-4 text-sm',
                       r === reason ? 'border-primary bg-primary/10 font-semibold text-primary' : 'border-border text-heading hover:border-primary',
                     )}
                     key={r}
@@ -387,7 +387,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
       )}
 
       {v.orders.length > 0 && (
-        <section className="rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
+        <section className="rounded-(--radius) border border-border bg-card p-5 sm:p-6">
           <h2 className="text-base font-semibold text-heading">Замовлення за підпискою</h2>
           <ul className="mt-3 divide-y divide-border">
             {v.orders.map((o) => (
@@ -409,5 +409,5 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-[var(--radius)] border border-border bg-card px-4 py-3 text-sm text-heading">{children}</p>
+  return <p className="rounded-(--radius) border border-border bg-card px-4 py-3 text-sm text-heading">{children}</p>
 }

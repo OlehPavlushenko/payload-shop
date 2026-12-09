@@ -96,7 +96,7 @@ export function SavingsCalcClient({ items, discount, starter, button, note }: Pr
             </li>
           ))}
         </ul>
-        <div className="sticky bottom-[5.5rem] z-10 mt-3 flex items-center justify-between gap-3 rounded-full bg-heading px-5 py-3 text-background shadow-lg lg:hidden">
+        <div className="sticky bottom-22 z-10 mt-3 flex items-center justify-between gap-3 rounded-full bg-heading px-5 py-3 text-background shadow-lg lg:hidden">
           <span className="text-sm">Економія за рік</span>
           <span className="text-lg font-bold tabular-nums">{formatUAH(year)}</span>
         </div>

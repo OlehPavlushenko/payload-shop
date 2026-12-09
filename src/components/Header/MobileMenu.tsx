@@ -118,7 +118,7 @@ export function MobileMenu({ menu, thumbs = {}, logo, help }: Props) {
   }
 
   const rowClass =
-    'flex min-h-14 w-full items-center gap-3.5 rounded-[var(--radius)] px-2 text-left text-[16px] font-semibold text-heading transition-colors active:bg-muted'
+    'flex min-h-14 w-full items-center gap-3.5 rounded-(--radius) px-2 text-left text-[16px] font-semibold text-heading transition-colors active:bg-muted'
 
   const sectionHref = section ? cmsLinkHref(section.link) || '#' : '#'
   const promo = section?.promo?.[0]
@@ -135,7 +135,7 @@ export function MobileMenu({ menu, thumbs = {}, logo, help }: Props) {
     >
       <SheetTrigger
         aria-label="Меню"
-        className="flex size-11 items-center justify-center rounded-[var(--radius)] text-heading transition-colors hover:bg-muted"
+        className="flex size-11 items-center justify-center rounded-(--radius) text-heading transition-colors hover:bg-muted"
       >
         <MenuIcon className="size-6" strokeWidth={1.75} />
       </SheetTrigger>
@@ -147,7 +147,7 @@ export function MobileMenu({ menu, thumbs = {}, logo, help }: Props) {
           setDrilled(false)
         })}
         side="left"
-        className="w-[90vw] max-w-[400px] gap-0 overflow-hidden bg-background p-0 [&>button:last-child]:hidden"
+        className="w-[90vw] max-w-100 gap-0 overflow-hidden bg-background p-0 [&>button:last-child]:hidden"
       >
         <SheetTitle className="sr-only">Меню</SheetTitle>
         <SheetDescription className="sr-only">Розділи магазину, пошук, особистий кабінет і контакти</SheetDescription>
@@ -176,7 +176,7 @@ export function MobileMenu({ menu, thumbs = {}, logo, help }: Props) {
                 onClick={openSearch}
                 type="button"
               >
-                <Search aria-hidden className="size-[18px] text-heading" strokeWidth={1.75} />
+                <Search aria-hidden className="size-4.5 text-heading" strokeWidth={1.75} />
                 Знайти продукт
               </button>
             </div>
@@ -240,8 +240,8 @@ export function MobileMenu({ menu, thumbs = {}, logo, help }: Props) {
                       { href: '/account', label: 'Профіль', icon: User },
                     ].map(({ href, label, icon: Icon, count }) => (
                       <li key={href}>
-                        <Link className="flex h-12 items-center gap-2.5 rounded-[var(--radius)] bg-card px-3 text-sm font-medium text-heading transition-colors active:bg-muted" href={href}>
-                          <Icon aria-hidden className="size-[18px] text-primary" strokeWidth={1.75} />
+                        <Link className="flex h-12 items-center gap-2.5 rounded-(--radius) bg-card px-3 text-sm font-medium text-heading transition-colors active:bg-muted" href={href}>
+                          <Icon aria-hidden className="size-4.5 text-primary" strokeWidth={1.75} />
                           <span className="flex-1">{label}</span>
                           {!!count && <span className="rounded-full bg-primary/10 px-1.5 text-xs font-semibold text-primary tabular-nums">{count}</span>}
                         </Link>
@@ -257,10 +257,10 @@ export function MobileMenu({ menu, thumbs = {}, logo, help }: Props) {
                   <p className="text-[15px] font-semibold text-heading">Особистий кабінет</p>
                   <p className="mt-1 text-sm leading-snug text-muted-foreground">Бонуси за покупки, історія замовлень і обране на всіх пристроях.</p>
                   <div className="mt-4 grid grid-cols-2 gap-2">
-                    <Link className="flex h-11 items-center justify-center rounded-[var(--radius)] bg-primary text-sm font-semibold text-primary-foreground" href="/login">
+                    <Link className="flex h-11 items-center justify-center rounded-(--radius) bg-primary text-sm font-semibold text-primary-foreground" href="/login">
                       Увійти
                     </Link>
-                    <Link className="flex h-11 items-center justify-center rounded-[var(--radius)] border border-heading/15 bg-card text-sm font-semibold text-heading" href="/create-account">
+                    <Link className="flex h-11 items-center justify-center rounded-(--radius) border border-heading/15 bg-card text-sm font-semibold text-heading" href="/create-account">
                       Реєстрація
                     </Link>
                   </div>
@@ -274,13 +274,13 @@ export function MobileMenu({ menu, thumbs = {}, logo, help }: Props) {
                 <p className="mb-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">Допомога з вибором</p>
                 {tel && (
                   <a className="flex items-center gap-2.5 text-lg font-semibold text-heading tabular-nums" href={tel}>
-                    <Phone aria-hidden className="size-[18px] text-primary" strokeWidth={1.75} />
+                    <Phone aria-hidden className="size-4.5 text-primary" strokeWidth={1.75} />
                     {help?.phone}
                   </a>
                 )}
                 {help?.hours && (
                   <p className="mt-1 flex items-center gap-2.5 text-sm text-muted-foreground">
-                    <Clock aria-hidden className="size-[18px]" strokeWidth={1.75} />
+                    <Clock aria-hidden className="size-4.5" strokeWidth={1.75} />
                     {help.hours}
                   </p>
                 )}
@@ -323,7 +323,7 @@ export function MobileMenu({ menu, thumbs = {}, logo, help }: Props) {
               <div className="px-5 pt-2 pb-8">
                 <h2 className="font-heading text-[26px] leading-tight font-bold text-heading">{section.link.label}</h2>
                 <Link
-                  className="mt-4 flex h-12 items-center justify-between rounded-[var(--radius)] border border-heading/15 px-4 text-sm font-semibold text-heading transition-colors active:bg-muted"
+                  className="mt-4 flex h-12 items-center justify-between rounded-(--radius) border border-heading/15 px-4 text-sm font-semibold text-heading transition-colors active:bg-muted"
                   href={sectionHref}
                 >
                   Усе в розділі «{section.link.label}»
@@ -338,7 +338,7 @@ export function MobileMenu({ menu, thumbs = {}, logo, help }: Props) {
                         <Link className="group block" href={href}>
                           <span
                             className={cn(
-                              'relative block aspect-[4/3] overflow-hidden rounded-[var(--radius)]',
+                              'relative block aspect-4/3 overflow-hidden rounded-(--radius)',
                               thumb?.contain ? 'border bg-white' : 'bg-secondary',
                             )}
                           >

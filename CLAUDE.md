@@ -434,6 +434,8 @@ Read this first; it is the hand-off.
 - Scripts run with `PAYLOAD_PUSH=false`; only the dev server syncs the schema.
 - Turbopack may keep serving an old globals.css (seen 2026-12-04, even after a restart): stop the dev server,
   delete .next/dev, start again. Check the served rule, not only the source.
+- Tailwind classes in their canonical form (the IntelliSense «suggestCanonicalClasses» hints): `pnpm tw:canonical`
+  lists, `pnpm tw:canonical --write` rewrites (Tailwind's own canonicalizer; kept only when the CSS is the same).
 - No apostrophes in CSS comments in globals.css: Tailwind's parser then silently drops the rule that follows
   (seen 2026-12-04 with «product's»). Check the served CSS when a new rule doesn't apply.
 

@@ -128,7 +128,7 @@ export function CheckoutAddons({ inCart, className }: { inCart: number[]; classN
                   <span className="h-3.5 w-4/5 rounded bg-muted" />
                   <span className="h-3.5 w-1/4 rounded bg-muted" />
                 </span>
-                <span className="h-9 w-[104px] rounded-full bg-muted" />
+                <span className="h-9 w-26 rounded-full bg-muted" />
               </li>
             ))}
       </ul>

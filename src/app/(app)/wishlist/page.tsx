@@ -26,7 +26,7 @@ export default function WishlistPage() {
             </ol>
           </nav>
           <h1 className="mt-4 text-4xl leading-[1.1] md:text-5xl">Обране</h1>
-          <WishlistNote className="mt-4 min-h-[5.25rem] text-lg text-muted-foreground md:min-h-0" />
+          <WishlistNote className="mt-4 min-h-21 text-lg text-muted-foreground md:min-h-0" />
         </div>
       </section>
       <div className="container py-12 md:py-20" data-section="wishlist">

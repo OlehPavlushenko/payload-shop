@@ -195,7 +195,7 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
   }
 
   const bad = (ok: boolean) => touched && !ok
-  const field = 'h-11 w-full rounded-[var(--radius)] border bg-background px-3 text-[16px] text-heading outline-none placeholder:text-muted-foreground focus:border-primary aria-[invalid=true]:border-destructive'
+  const field = 'h-11 w-full rounded-(--radius) border bg-background px-3 text-[16px] text-heading outline-none placeholder:text-muted-foreground focus:border-primary aria-invalid:border-destructive'
 
   return (
     <div
@@ -203,7 +203,7 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
       aria-modal="false"
       // An open chat counts as an open dialog: the promo popup and the spin wheel wait (Promo/usePopupTrigger)
       className={cn(
-        'fixed z-[46] flex flex-col overflow-hidden bg-card shadow-[0_24px_60px_-18px_rgb(20_40_20/0.5)] transition-[opacity,transform] duration-200 motion-reduce:transition-none',
+        'fixed z-46 flex flex-col overflow-hidden bg-card shadow-[0_24px_60px_-18px_rgb(20_40_20/0.5)] transition-[opacity,transform] duration-200 motion-reduce:transition-none',
         'inset-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:inset-auto sm:right-[max(16px,env(safe-area-inset-right))] sm:bottom-[92px] sm:h-[min(520px,calc(100dvh-120px))] sm:w-[360px] sm:rounded-[calc(var(--radius)*1.4)] sm:border sm:pt-0 sm:pb-0',
         open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0',
       )}
@@ -225,8 +225,8 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
       </header>
 
       {!saved || !thread ? (
-        <form className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 [&>*]:shrink-0" noValidate onSubmit={start}>
-          <p className="rounded-[var(--radius)] bg-muted px-3 py-2 text-sm text-heading">{config.greeting}</p>
+        <form className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 *:shrink-0" noValidate onSubmit={start}>
+          <p className="rounded-(--radius) bg-muted px-3 py-2 text-sm text-heading">{config.greeting}</p>
           {/* Honeypot: people never see or fill it */}
           <input aria-hidden autoComplete="off" className="absolute -left-[9999px] h-0 w-0 opacity-0" name="website" onChange={(e) => setForm({ ...form, website: e.target.value })} tabIndex={-1} value={form.website} />
           <label className="grid gap-1 text-sm font-medium text-heading">
@@ -258,7 +258,7 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
           <p aria-live="polite" className="min-h-5 text-sm text-destructive">
             {error}
           </p>
-          <button className="relative mt-auto h-11 rounded-[var(--radius)] bg-primary font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60" disabled={busy} type="submit">
+          <button className="relative mt-auto h-11 rounded-(--radius) bg-primary font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60" disabled={busy} type="submit">
             <span className={busy ? 'invisible' : undefined}>Почати чат</span>
             {busy && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
           </button>
@@ -277,7 +277,7 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
                   {m.from === 'manager' && <span className="px-1 text-[11px] text-muted-foreground">{m.by || 'Менеджер'}</span>}
                   <p
                     className={cn(
-                      'rounded-2xl px-3 py-2 text-sm leading-snug break-words whitespace-pre-wrap',
+                      'rounded-2xl px-3 py-2 text-sm leading-snug wrap-break-word whitespace-pre-wrap',
                       m.from === 'buyer' ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md border bg-card text-heading',
                     )}
                   >
@@ -327,7 +327,7 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
             <div className="flex items-end gap-2">
               <textarea
                 aria-label="Повідомлення"
-                className="max-h-28 min-h-11 flex-1 resize-none rounded-[var(--radius)] border bg-background px-3 py-2.5 text-[16px] text-heading outline-none focus:border-primary"
+                className="max-h-28 min-h-11 flex-1 resize-none rounded-(--radius) border bg-background px-3 py-2.5 text-[16px] text-heading outline-none focus:border-primary"
                 maxLength={1000}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {

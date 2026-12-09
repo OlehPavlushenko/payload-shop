@@ -211,11 +211,11 @@ function CategoryRow({ heading, items, thumbs }: { heading: string; items: { id:
   return (
     <section>
       <h2 className={eyebrow}>{heading}</h2>
-      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
         {items.map((c) => {
           const t = thumbs[c.href.split('?')[0]]
           return (
-            <li className="w-[72px] shrink-0 snap-start" key={c.id}>
+            <li className="w-18 shrink-0 snap-start" key={c.id}>
               <Link className="group grid justify-items-center gap-1.5 text-center" href={c.href}>
                 <span className={cn('relative grid size-16 place-items-center overflow-hidden rounded-full text-lg font-semibold text-primary', t?.contain ? 'border bg-white' : 'bg-secondary')}>
                   {t ? (
@@ -239,7 +239,7 @@ function CategoryRow({ heading, items, thumbs }: { heading: string; items: { id:
 function AllResultsLink({ live }: { live: SearchLive }) {
   return (
     <Link
-      className="flex h-11 items-center justify-center gap-2 rounded-[var(--btn-radius)] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+      className="flex h-11 items-center justify-center gap-2 rounded-(--btn-radius) bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
       href={searchHref(live.q)}
     >
       {live.smart ? (

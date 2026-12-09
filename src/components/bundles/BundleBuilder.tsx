@@ -344,7 +344,7 @@ export function BundleBuilder({
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-5">
         {editing && (
-          <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[var(--radius)] border border-primary/40 bg-primary/5 px-4 py-3 text-sm text-heading">
+          <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-(--radius) border border-primary/40 bg-primary/5 px-4 py-3 text-sm text-heading">
             <span>
               <b>Ви змінюєте набір із кошика.</b> Додані товари підуть у кошик, прибрані — з нього.
             </span>
@@ -354,7 +354,7 @@ export function BundleBuilder({
           </p>
         )}
         {/* The rules first on phones (desktops see them in the panel beside) */}
-        <div className="rounded-[var(--radius)] border bg-card p-4 lg:hidden">
+        <div className="rounded-(--radius) border bg-card p-4 lg:hidden">
           <p className="mb-3 text-sm text-muted-foreground">Знижка росте з кожним новим товаром у наборі:</p>
           <TierLadder count={count} gift={!!topGift} tiers={def.tiers} />
           {topGift && <TopGiftLine count={count} gift={topGift} top={top.count} />}
@@ -364,7 +364,7 @@ export function BundleBuilder({
             <h2 className="text-base font-semibold text-heading">Почати з готового</h2>
             <ul
               className={cn(
-                '-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:overflow-visible sm:px-0',
+                '-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:grid sm:overflow-visible sm:px-0',
                 presets.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
               )}
             >
@@ -383,7 +383,7 @@ export function BundleBuilder({
                     <button
                       aria-pressed={on}
                       className={cn(
-                        'grid h-full w-full gap-2 rounded-[var(--radius)] border bg-card p-3 text-left transition-colors',
+                        'grid h-full w-full gap-2 rounded-(--radius) border bg-card p-3 text-left transition-colors',
                         on ? 'border-primary ring-1 ring-primary' : 'hover:border-heading/40',
                       )}
                       onClick={() => change(() => list)}
@@ -426,7 +426,7 @@ export function BundleBuilder({
           </section>
         )}
         {tabs.length > 0 && (
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Категорії">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Категорії">
             {[{ id: null, title: 'Усі', count: products.length } as { id: number | null; title: string; count: number }, ...tabs].map((t) => (
               <button
                 aria-selected={tab === t.id}
@@ -466,7 +466,7 @@ export function BundleBuilder({
       </div>
 
       {/* Desktops: the set beside the products, sticking under the header (--sticky-top from StickyHeader) */}
-      <aside aria-label="Ваш набір" data-floating-avoid className="sticky top-[var(--sticky-top,24px)] hidden rounded-[calc(var(--radius)*1.6)] border bg-card p-5 transition-[top] duration-300 lg:block">
+      <aside aria-label="Ваш набір" data-floating-avoid className="sticky top-(--sticky-top,24px) hidden rounded-[calc(var(--radius)*1.6)] border bg-card p-5 transition-[top] duration-300 lg:block">
         {summary}
       </aside>
 
@@ -504,12 +504,12 @@ export function BundleBuilder({
             <ChevronUp aria-hidden className="size-4 shrink-0 text-muted-foreground max-[379px]:hidden" />
           </button>
           {done ? (
-            <button className="h-11 w-28 shrink-0 rounded-[var(--radius)] border border-primary text-sm font-semibold text-primary" onClick={openCartDrawer} type="button">
+            <button className="h-11 w-28 shrink-0 rounded-(--radius) border border-primary text-sm font-semibold text-primary" onClick={openCartDrawer} type="button">
               До кошика
             </button>
           ) : (
             <button
-              className="h-11 w-28 shrink-0 rounded-[var(--radius)] bg-primary text-sm font-semibold text-primary-foreground transition-colors disabled:opacity-60 [@media(hover:hover)]:hover:bg-primary-hover [@media(hover:hover)]:disabled:hover:bg-primary"
+              className="h-11 w-28 shrink-0 rounded-(--radius) bg-primary text-sm font-semibold text-primary-foreground transition-colors disabled:opacity-60 [@media(hover:hover)]:hover:bg-primary-hover [@media(hover:hover)]:disabled:hover:bg-primary"
               disabled={ctaOff}
               onClick={add}
               type="button"
@@ -595,7 +595,7 @@ function TierLadder({ tiers, count, gift = false }: { tiers: BundleTier[]; count
         return (
           <li
             className={cn(
-              'relative flex flex-col items-center rounded-[var(--radius)] border px-1 py-1.5 text-center transition-colors',
+              'relative flex flex-col items-center rounded-(--radius) border px-1 py-1.5 text-center transition-colors',
               // Reached: filled; the next goal: a dashed outline (a solid one read as «chosen» with nothing picked)
               reached ? 'border-primary bg-primary text-primary-foreground' : isNext ? 'border-dashed border-primary/70 bg-primary/5 text-heading' : 'border-border bg-muted/60 text-muted-foreground',
             )}
@@ -679,7 +679,7 @@ function SetSummary(props: {
           return (
             <li className="aspect-square min-w-0" key={i}>
               {p ? (
-                <button aria-label={`Прибрати «${p.title}»`} className="group relative block size-full overflow-hidden rounded-[var(--radius)] bg-muted ring-1 ring-primary" onClick={() => props.onRemove(i)} title={p.title} type="button">
+                <button aria-label={`Прибрати «${p.title}»`} className="group relative block size-full overflow-hidden rounded-(--radius) bg-muted ring-1 ring-primary" onClick={() => props.onRemove(i)} title={p.title} type="button">
                   {p.image && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img alt="" className="size-full object-cover" src={p.image} />
@@ -689,7 +689,7 @@ function SetSummary(props: {
                   </span>
                 </button>
               ) : (
-                <span aria-hidden className="grid size-full place-items-center rounded-[var(--radius)] border-2 border-dashed border-muted-foreground/35 text-xs text-muted-foreground tabular-nums">
+                <span aria-hidden className="grid size-full place-items-center rounded-(--radius) border-2 border-dashed border-muted-foreground/35 text-xs text-muted-foreground tabular-nums">
                   {i + 1}
                 </span>
               )}
@@ -756,12 +756,12 @@ function SetSummary(props: {
       </dl>
       {/* One h-12 button in every state, so the panel keeps its height */}
       {done ? (
-        <button className="flex h-12 items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-primary font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground" onClick={openCartDrawer} type="button">
+        <button className="flex h-12 items-center justify-center gap-2 rounded-(--radius) border-2 border-primary font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground" onClick={openCartDrawer} type="button">
           <Check className="size-5" /> До кошика
         </button>
       ) : (
         <button
-          className="h-12 rounded-[var(--btn-radius)] bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60 disabled:hover:bg-primary"
+          className="h-12 rounded-(--btn-radius) bg-primary px-4 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60 disabled:hover:bg-primary"
           disabled={ctaOff}
           onClick={props.onAdd}
           type="button"
@@ -787,7 +787,7 @@ function GiftRow({ on, wrap, card, hasWraps, open }: NonNullable<Parameters<type
   return (
     <button
       className={cn(
-        'flex h-12 w-full min-w-0 items-center gap-3 rounded-[var(--radius)] border px-3 text-left transition-colors',
+        'flex h-12 w-full min-w-0 items-center gap-3 rounded-(--radius) border px-3 text-left transition-colors',
         on ? 'border-primary/50 bg-primary/5 hover:bg-primary/10' : 'border-dashed border-muted-foreground/40 hover:border-primary hover:bg-primary/5',
       )}
       onClick={open}
@@ -827,7 +827,7 @@ function ProductTile({ product: p, controls, onLook }: { product: BundleProduct;
   const image = v?.image ?? p.image
   return (
     <li className={cn('flex min-w-0 flex-col gap-2 rounded-[calc(var(--radius)*1.2)] border bg-card p-2.5 transition-colors', on && 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]')}>
-      <button aria-label={`Швидкий перегляд: ${p.title}`} className="group relative block aspect-square overflow-hidden rounded-[var(--radius)] bg-muted" onClick={onLook} type="button">
+      <button aria-label={`Швидкий перегляд: ${p.title}`} className="group relative block aspect-square overflow-hidden rounded-(--radius) bg-muted" onClick={onLook} type="button">
         {image && (
           // eslint-disable-next-line @next/next/no-img-element
           <img alt="" className={cn('size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]', !p.inStock && 'opacity-50')} loading="lazy" src={image} />
@@ -867,7 +867,7 @@ function TileControls({ product, full, repeat, units, unitsOf, onAdd, onRemove, 
       {product.variants.length > 0 && (
         <select
           aria-label={`Варіант: ${product.title}`}
-          className="h-9 w-full max-w-full min-w-0 truncate rounded-[var(--radius)] border bg-card pr-1 pl-2 text-xs text-heading sm:text-sm"
+          className="h-9 w-full max-w-full min-w-0 truncate rounded-(--radius) border bg-card pr-1 pl-2 text-xs text-heading sm:text-sm"
           onChange={(e) => onVariant(Number(e.target.value))}
           value={variant ?? ''}
         >
@@ -884,7 +884,7 @@ function TileControls({ product, full, repeat, units, unitsOf, onAdd, onRemove, 
         <button
           aria-pressed={units > 0}
           className={cn(
-            'flex h-10 w-full items-center justify-center gap-1.5 rounded-[var(--radius)] text-sm font-semibold transition-colors',
+            'flex h-10 w-full items-center justify-center gap-1.5 rounded-(--radius) text-sm font-semibold transition-colors',
             units > 0
               ? 'bg-primary text-primary-foreground [@media(hover:hover)]:hover:bg-primary-hover'
               : !canAdd
@@ -909,8 +909,8 @@ function TileControls({ product, full, repeat, units, unitsOf, onAdd, onRemove, 
         </button>
       ) : units > 0 ? (
         // − N +: «+» adds the chosen variant, «−» takes the last added unit of this product out
-        <div className="flex h-10 items-center justify-between gap-1 rounded-[var(--radius)] bg-primary text-primary-foreground">
-          <button aria-label={`Прибрати одну: ${product.title}`} className="grid h-full w-9 shrink-0 place-items-center rounded-l-[var(--radius)] hover:bg-primary-hover sm:w-10" onClick={onRemove} type="button">
+        <div className="flex h-10 items-center justify-between gap-1 rounded-(--radius) bg-primary text-primary-foreground">
+          <button aria-label={`Прибрати одну: ${product.title}`} className="grid h-full w-9 shrink-0 place-items-center rounded-l-(--radius) hover:bg-primary-hover sm:w-10" onClick={onRemove} type="button">
             <Minus className="size-4" />
           </button>
           {/* Phones: just «× 2» (the photo's badge says «У наборі») */}
@@ -920,7 +920,7 @@ function TileControls({ product, full, repeat, units, unitsOf, onAdd, onRemove, 
           </span>
           <button
             aria-label={`Додати ще: ${product.title}${chosen ? `, ${chosen.label}` : ''}`}
-            className="grid h-full w-9 shrink-0 place-items-center rounded-r-[var(--radius)] hover:bg-primary-hover disabled:opacity-40 disabled:hover:bg-transparent sm:w-10"
+            className="grid h-full w-9 shrink-0 place-items-center rounded-r-(--radius) hover:bg-primary-hover disabled:opacity-40 disabled:hover:bg-transparent sm:w-10"
             disabled={!canAdd}
             onClick={() => onAdd(product.variants.length ? variant : null)}
             title={reason || undefined}
@@ -932,7 +932,7 @@ function TileControls({ product, full, repeat, units, unitsOf, onAdd, onRemove, 
       ) : (
         <button
           className={cn(
-            'flex h-10 w-full items-center justify-center gap-1.5 rounded-[var(--radius)] text-sm font-semibold transition-colors',
+            'flex h-10 w-full items-center justify-center gap-1.5 rounded-(--radius) text-sm font-semibold transition-colors',
             canAdd ? 'border border-primary text-primary hover:bg-primary hover:text-primary-foreground' : 'cursor-not-allowed bg-muted text-muted-foreground',
           )}
           disabled={!canAdd}

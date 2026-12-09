@@ -17,7 +17,7 @@ export default function Loading() {
         <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => (
             <li key={i}>
-              <div className="aspect-square animate-pulse rounded-[var(--radius)] bg-muted" />
+              <div className="aspect-square animate-pulse rounded-(--radius) bg-muted" />
               <div className="mt-3 h-4 w-4/5 animate-pulse rounded bg-muted" />
               <div className="mt-5 h-4 w-1/3 animate-pulse rounded bg-muted" />
             </li>

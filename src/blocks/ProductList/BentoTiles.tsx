@@ -13,7 +13,7 @@ import type { Media as MediaDoc } from '@/payload-types'
 
 import { BackgroundVideo } from '../shared/BackgroundVideo'
 
-const TILE = 'relative flex h-full min-h-[240px] flex-col overflow-hidden rounded-[var(--radius)]'
+const TILE = 'relative flex h-full min-h-60 flex-col overflow-hidden rounded-(--radius)'
 
 export function ReviewTile({ review }: { review: WallReview }) {
   const href = review.product ? `/products/${review.product.slug}#reviews` : null

@@ -78,14 +78,14 @@ export default async function PostPage({ params }: Args) {
   }
 
   return (
-    <article className="pt-[var(--section-gap)]" data-section="main-article">
+    <article className="pt-(--section-gap)" data-section="main-article">
       <ReadingProgress contentId={contentId} />
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         type="application/ld+json"
       />
       <header className="container mb-12">
-        <div className="mx-auto grid max-w-[860px] grid-cols-[minmax(0,1fr)] justify-items-start gap-4">
+        <div className="mx-auto grid max-w-215 grid-cols-[minmax(0,1fr)] justify-items-start gap-4">
           <Breadcrumbs
             className="w-full"
             items={[{ label: 'Блог', href: '/blog' }, { label: post.title }]}
@@ -107,7 +107,7 @@ export default async function PostPage({ params }: Args) {
           <h1 className="text-[2.25rem] leading-[1.1] lg:text-[clamp(2.25rem,1.625rem+2.4vw,3rem)]">
             {post.title}
           </h1>
-          <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground [&>*]:whitespace-nowrap sm:[&>*:not(:last-child)]:after:ms-3 sm:[&>*:not(:last-child)]:after:content-['·']">
+          <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground *:whitespace-nowrap sm:[&>*:not(:last-child)]:after:ms-3 sm:[&>*:not(:last-child)]:after:content-['·']">
             {post.authorName && <span>Автор: {post.authorName}</span>}
             {post.publishedAt && (
               <time dateTime={post.publishedAt}>{postDate(post.publishedAt)}</time>
@@ -119,7 +119,7 @@ export default async function PostPage({ params }: Args) {
 
       {cover && (
         <div className="container mb-12">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-[var(--radius)] bg-muted">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-(--radius) bg-muted">
             <Media
             htmlElement={null}
               fill
@@ -135,7 +135,7 @@ export default async function PostPage({ params }: Args) {
       <div className="container">
         <div
           className={cn(
-            'mx-auto grid max-w-[860px] grid-cols-1 gap-8',
+            'mx-auto grid max-w-215 grid-cols-1 gap-8',
             hasToc &&
               'min-[1200px]:max-w-none min-[1200px]:grid-cols-[200px_minmax(0,1fr)_200px] min-[1200px]:items-start min-[1200px]:gap-12',
           )}
@@ -180,7 +180,7 @@ export default async function PostPage({ params }: Args) {
       {related.length > 0 && (
         <section
           aria-labelledby="read-next"
-          className="mt-16 border-t pt-12 pb-[var(--section-gap)]"
+          className="mt-16 border-t pt-12 pb-(--section-gap)"
         >
           <div className="container grid gap-6">
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">

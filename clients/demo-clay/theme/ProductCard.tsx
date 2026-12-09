@@ -19,9 +19,9 @@ type Props = { product: ProductCardData; priority?: boolean; sizes?: string; cla
 
 export function ProductCard({ product, priority, sizes, className, feature }: Props) {
   const c = useProductCard(product)
-  const button = 'flex h-10 w-full items-center justify-center rounded-[var(--radius)] text-sm font-semibold transition-colors'
+  const button = 'flex h-10 w-full items-center justify-center rounded-(--radius) text-sm font-semibold transition-colors'
   return (
-    <article className={cn('flex flex-col rounded-[var(--radius)] border border-border bg-card p-2.5 md:p-3', feature && 'h-full', className)}>
+    <article className={cn('flex flex-col rounded-(--radius) border border-border bg-card p-2.5 md:p-3', feature && 'h-full', className)}>
       <div className={cn('relative', feature && 'flex flex-col lg:min-h-0 lg:flex-1')}>
         <WishlistButton className="absolute top-2 right-2 z-10" product={{ id: product.id, slug: product.slug, title: product.title, image: c.first?.url ?? undefined }} />
         <Link
@@ -61,7 +61,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
             </Link>
           ) : c.inCart ? (
             <div className={cn(button, 'justify-between bg-primary text-primary-foreground')}>
-              <button aria-label={`Зменшити: ${product.title}`} className="grid size-10 shrink-0 place-items-center rounded-[var(--radius)] text-lg hover:bg-white/15" disabled={c.busy} onClick={c.inCart.dec} type="button">
+              <button aria-label={`Зменшити: ${product.title}`} className="grid size-10 shrink-0 place-items-center rounded-(--radius) text-lg hover:bg-white/15" disabled={c.busy} onClick={c.inCart.dec} type="button">
                 −
               </button>
               {/* Phones: just the number (the 2-column grid leaves ~70 px) */}
@@ -69,7 +69,7 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
                 <span className="max-sm:sr-only">У кошику: </span>
                 {c.inCart.quantity}
               </span>
-              <button aria-label={`Збільшити: ${product.title}`} className="grid size-10 shrink-0 place-items-center rounded-[var(--radius)] text-lg hover:bg-white/15 disabled:opacity-50" disabled={c.busy || !c.inCart.canAdd} onClick={c.inCart.inc} type="button">
+              <button aria-label={`Збільшити: ${product.title}`} className="grid size-10 shrink-0 place-items-center rounded-(--radius) text-lg hover:bg-white/15 disabled:opacity-50" disabled={c.busy || !c.inCart.canAdd} onClick={c.inCart.inc} type="button">
                 +
               </button>
             </div>

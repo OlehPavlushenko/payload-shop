@@ -355,7 +355,7 @@ export async function CatalogView({
                   shown === 0 && filtering && (
                     <li
                       key="empty"
-                      className="col-span-full flex flex-col items-center rounded-[var(--radius)] border border-dashed px-6 py-16 text-center"
+                      className="col-span-full flex flex-col items-center rounded-(--radius) border border-dashed px-6 py-16 text-center"
                     >
                       <p className="text-lg font-semibold text-heading">
                         За цими фільтрами товарів немає
@@ -372,7 +372,7 @@ export async function CatalogView({
               </CatalogResults>
             </PhoneBatchProvider>
           ) : (
-            <div className="flex flex-col items-center rounded-[var(--radius)] border border-dashed px-6 py-16 text-center">
+            <div className="flex flex-col items-center rounded-(--radius) border border-dashed px-6 py-16 text-center">
               <p className="text-lg font-semibold text-heading">
                 {q ? `За запитом «${q}» нічого не знайдено` : 'У цій категорії поки немає товарів'}
               </p>

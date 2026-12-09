@@ -42,7 +42,7 @@ export function ReadingProgress({ contentId }: { contentId: string }) {
       aria-valuemax={100}
       aria-valuemin={0}
       aria-valuenow={0}
-      className="pointer-events-none fixed inset-x-0 top-(--header-visible,0px) z-[60] h-1 bg-primary/12 transition-[top] duration-300 motion-reduce:transition-none"
+      className="pointer-events-none fixed inset-x-0 top-(--header-visible,0px) z-60 h-1 bg-primary/12 transition-[top] duration-300 motion-reduce:transition-none"
       role="progressbar"
     >
       <div className="h-full origin-left rounded-r-full bg-primary" ref={bar} style={{ transform: 'scaleX(0)' }} />

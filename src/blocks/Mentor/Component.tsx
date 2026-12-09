@@ -39,7 +39,7 @@ export async function MentorBlock(props: Props) {
           <div className="overflow-hidden rounded-[calc(var(--radius)*1.6)] border bg-card">
             <div className="grid gap-5 p-5 sm:grid-cols-[150px_minmax(0,1fr)] md:p-6">
               {img && (
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[calc(var(--radius)*1.2)] bg-secondary sm:aspect-[4/5]">
+                <div className="relative aspect-4/3 overflow-hidden rounded-[calc(var(--radius)*1.2)] bg-secondary sm:aspect-[4/5]">
                   <Media fill imgClassName="object-cover object-top" resource={img} size="(min-width: 640px) 160px, 100vw" />
                 </div>
               )}

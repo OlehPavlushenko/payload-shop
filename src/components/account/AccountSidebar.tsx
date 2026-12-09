@@ -32,7 +32,7 @@ export function AccountSidebar({ orders, subscriptions = false }: { orders: numb
     // The whole column leaves the grid on phones off the overview (a 0-height item would still add the grid gap)
     <aside className={cn('min-w-0 lg:sticky lg:top-24 lg:self-start', !overview && 'max-lg:hidden')}>
     <nav aria-label="Кабінет">
-      <ul className="flex flex-col overflow-hidden rounded-[var(--radius)] border bg-card lg:gap-1 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
+      <ul className="flex flex-col overflow-hidden rounded-(--radius) border bg-card lg:gap-1 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
         {items.map(({ href, label, icon: Icon, count, match }) => {
           const on = match(path)
           return (
@@ -45,7 +45,7 @@ export function AccountSidebar({ orders, subscriptions = false }: { orders: numb
                 )}
                 href={href}
               >
-                <Icon aria-hidden className={cn('size-[18px] shrink-0', on ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.8} />
+                <Icon aria-hidden className={cn('size-4.5 shrink-0', on ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.8} />
                 <span className="flex-1">{label}</span>
                 {/* The count's place is kept (the saved count arrives after the page loads): no jump */}
                 {count !== undefined && (
@@ -63,7 +63,7 @@ export function AccountSidebar({ orders, subscriptions = false }: { orders: numb
             className="flex h-14 items-center gap-3 px-4 text-[15px] whitespace-nowrap text-muted-foreground transition-colors hover:text-destructive lg:h-11 lg:rounded-[calc(var(--radius)*0.8)]"
             href="/logout"
           >
-            <LogOut aria-hidden className="size-[18px]" strokeWidth={1.8} />
+            <LogOut aria-hidden className="size-4.5" strokeWidth={1.8} />
             Вийти
           </Link>
         </li>

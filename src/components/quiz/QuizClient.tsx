@@ -99,7 +99,7 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
   const before = picked.slice(0, Math.max(0, step)).map((a, i) => ({ step: i, label: questions[i]?.answers[a]?.label }))
 
   return (
-    <section aria-labelledby="quiz-title" className="mx-auto grid max-w-[880px] gap-6">
+    <section aria-labelledby="quiz-title" className="mx-auto grid max-w-220 gap-6">
       <div className="grid gap-2 text-center">
         <p className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-primary">
           <Sparkles aria-hidden className="size-4" /> Персональна добірка
@@ -109,14 +109,14 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
         </h1>
       </div>
 
-      <div className="min-h-[610px] rounded-[calc(var(--radius)*1.6)] border bg-card sm:min-h-[450px] p-5 shadow-[0_20px_50px_-30px_rgb(20_40_20/0.35)] sm:p-8">
+      <div className="min-h-152.5 rounded-[calc(var(--radius)*1.6)] border bg-card sm:min-h-[450px] p-5 shadow-[0_20px_50px_-30px_rgb(20_40_20/0.35)] sm:p-8">
         {step === -1 && (
           <div className="grid h-full content-center justify-items-center gap-5 py-10 text-center">
             <p className="max-w-[46ch] text-lg text-foreground">{intro}</p>
             <p className="text-sm text-muted-foreground">
               {questions.length} {questions.length === 1 ? 'питання' : questions.length < 5 ? 'питання' : 'питань'} · без реєстрації
             </p>
-            <button className="h-12 rounded-[var(--btn-radius)] bg-primary px-8 font-semibold text-primary-foreground hover:bg-primary-hover" onClick={() => setStep(0)} type="button">
+            <button className="h-12 rounded-(--btn-radius) bg-primary px-8 font-semibold text-primary-foreground hover:bg-primary-hover" onClick={() => setStep(0)} type="button">
               Почати
             </button>
           </div>
@@ -143,7 +143,7 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
             </div>
             {/* The answers so far: one line of a fixed height that scrolls sideways when full, so the question never
                 moves down from step to step; a hint on the first step */}
-            <div className="-mb-2 flex h-8 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
+            <div className="-mb-2 flex h-8 items-center gap-2 overflow-x-auto scrollbar-none">
               {before.length ? (
                 before.map((b) => <AnswerChip key={b.step} label={b.label} onClick={() => goTo(b.step)} />)
               ) : (
@@ -260,7 +260,7 @@ function Result({
     return (
       <div className="grid content-center justify-items-center gap-4 py-12 text-center">
         <p className="text-lg text-heading">Під ці відповіді нічого не знайшли — спробуйте інший варіант.</p>
-        <button className="inline-flex h-11 items-center gap-2 rounded-[var(--btn-radius)] border px-5 font-medium text-heading" onClick={restart} type="button">
+        <button className="inline-flex h-11 items-center gap-2 rounded-(--btn-radius) border px-5 font-medium text-heading" onClick={restart} type="button">
           <RotateCcw className="size-4" /> Пройти ще раз
         </button>
       </div>
@@ -293,7 +293,7 @@ function Result({
           </button>
         </div>
         <p className="-mt-2 text-sm text-muted-foreground">{byAi || 'Підібрали за вашими відповідями:'}</p>
-        <div className="flex h-8 items-center gap-2 overflow-x-auto [scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_85%,transparent)]">
+        <div className="flex h-8 items-center gap-2 overflow-x-auto scrollbar-none max-sm:[mask-image:linear-gradient(to_right,black_85%,transparent)]">
           {answers.map((a) => (
             <AnswerChip key={a.step} label={a.label} onClick={a.onClick} />
           ))}
@@ -302,8 +302,8 @@ function Result({
       <ul className="grid gap-3 lg:grid-cols-2">
         {ranked.map((p) => (
           <li className="grid" key={p.id}>
-            <Link className="group flex h-full min-h-[118px] gap-3 rounded-[calc(var(--radius)*1.2)] border bg-background p-3 transition-colors hover:border-primary/60" href={`/products/${p.slug}`}>
-              <span className="relative size-20 shrink-0 overflow-hidden rounded-[var(--radius)] bg-muted">
+            <Link className="group flex h-full min-h-29.5 gap-3 rounded-[calc(var(--radius)*1.2)] border bg-background p-3 transition-colors hover:border-primary/60" href={`/products/${p.slug}`}>
+              <span className="relative size-20 shrink-0 overflow-hidden rounded-(--radius) bg-muted">
                 {p.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img alt="" className="size-full object-cover" loading="lazy" src={p.image} />
@@ -323,7 +323,7 @@ function Result({
       </ul>
       {simple.length > 1 && (
         <button
-          className="h-12 rounded-[var(--btn-radius)] bg-primary px-6 font-semibold text-primary-foreground tabular-nums hover:bg-primary-hover disabled:opacity-70"
+          className="h-12 rounded-(--btn-radius) bg-primary px-6 font-semibold text-primary-foreground tabular-nums hover:bg-primary-hover disabled:opacity-70"
           disabled={adding !== 'idle'}
           onClick={addAll}
           type="button"
@@ -373,14 +373,14 @@ function EmailPromo({ code, text }: { code: string; text: string }) {
               aria-label="Email"
               aria-required
               autoComplete="email"
-              className="h-12 w-full rounded-[var(--radius)] sm:flex-1 border border-input bg-card px-4 text-base focus:border-primary focus:outline-none aria-invalid:border-sale aria-invalid:focus-visible:ring-sale/40"
+              className="h-12 w-full rounded-(--radius) sm:flex-1 border border-input bg-card px-4 text-base focus:border-primary focus:outline-none aria-invalid:border-sale aria-invalid:focus-visible:ring-sale/40"
               inputMode="email"
               onChange={(e) => (setEmail(e.target.value), setState('idle'))}
               placeholder="Ваш email"
               type="email"
               value={email}
             />
-            <button className="relative h-12 rounded-[var(--btn-radius)] bg-heading px-6 font-semibold text-background hover:bg-primary-hover disabled:opacity-70" disabled={state === 'busy'} type="submit">
+            <button className="relative h-12 rounded-(--btn-radius) bg-heading px-6 font-semibold text-background hover:bg-primary-hover disabled:opacity-70" disabled={state === 'busy'} type="submit">
               <span className={state === 'busy' ? 'invisible' : undefined}>Отримати код</span>
               {state === 'busy' && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
             </button>

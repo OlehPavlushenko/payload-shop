@@ -44,7 +44,7 @@ export function CartRecommend({ inCartIDs, open }: { inCartIDs: number[]; open: 
   return (
     <aside
       aria-labelledby="cart-recs-title"
-      className="cart-recs absolute top-0 right-[calc(100%+1rem)] bottom-0 -z-10 hidden w-[340px] flex-col overflow-hidden rounded-2xl bg-background shadow-[0_20px_60px_-20px_rgb(20_40_20/0.45)] lg:flex"
+      className="cart-recs absolute top-0 right-[calc(100%+1rem)] bottom-0 -z-10 hidden w-85 flex-col overflow-hidden rounded-2xl bg-background shadow-[0_20px_60px_-20px_rgb(20_40_20/0.45)] lg:flex"
     >
       <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
         <h2 className="font-sans text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase" id="cart-recs-title">

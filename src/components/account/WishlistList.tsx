@@ -68,7 +68,7 @@ export function WishlistList() {
 
   if (!shown.length) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-[var(--radius)] border border-dashed border-border bg-card px-6 py-14 text-center">
+      <div className="flex flex-col items-center gap-3 rounded-(--radius) border border-dashed border-border bg-card px-6 py-14 text-center">
         <span className="grid size-16 place-items-center rounded-full bg-secondary text-primary">
           <Heart aria-hidden className="size-7" strokeWidth={1.6} />
         </span>
@@ -143,7 +143,7 @@ export function WishlistList() {
           const added = simple(p) && inCart.has(p.id)
           return (
             <li className={ROW} key={p.id}>
-              <Link aria-hidden className="relative row-span-2 block size-[72px] overflow-hidden rounded-[10px] bg-secondary sm:row-span-1 sm:size-20" href={href} tabIndex={-1}>
+              <Link aria-hidden className="relative row-span-2 block size-18 overflow-hidden rounded-[10px] bg-secondary sm:row-span-1 sm:size-20" href={href} tabIndex={-1}>
                 {img && <Image alt="" className="object-cover" fill sizes="80px" src={img} />}
               </Link>
 
@@ -174,7 +174,7 @@ export function WishlistList() {
                   </Button>
                 ) : !stock ? (
                   // Sold out: a quiet grey plate instead of a faded green button
-                  <span className="flex h-8 w-full items-center justify-center rounded-[var(--radius)] bg-muted text-sm text-muted-foreground sm:w-36">
+                  <span className="flex h-8 w-full items-center justify-center rounded-(--radius) bg-muted text-sm text-muted-foreground sm:w-36">
                     Немає
                   </span>
                 ) : (
@@ -205,18 +205,18 @@ export function WishlistList() {
 function Skeleton({ count }: { count: number }) {
   return (
     <div aria-hidden className="flex flex-col">
-      <div className="flex h-[33px] items-center border-b border-border pb-3">
+      <div className="flex h-8.25 items-center border-b border-border pb-3">
         <span className="h-4 w-20 rounded bg-muted" />
       </div>
       <ul className="divide-y divide-border">
         {Array.from({ length: count }, (_, i) => (
           <li className={ROW} key={i}>
-            <span className="row-span-2 size-[72px] animate-pulse rounded-[10px] bg-muted motion-reduce:animate-none sm:row-span-1 sm:size-20" />
+            <span className="row-span-2 size-18 animate-pulse rounded-[10px] bg-muted motion-reduce:animate-none sm:row-span-1 sm:size-20" />
             <span className="flex flex-col gap-2">
               <span className="h-4 w-3/4 rounded bg-muted" />
               <span className="h-4 w-1/3 rounded bg-muted" />
             </span>
-            <span className="col-start-2 h-8 w-full rounded-[var(--radius)] bg-muted sm:col-start-auto sm:w-36" />
+            <span className="col-start-2 h-8 w-full rounded-(--radius) bg-muted sm:col-start-auto sm:w-36" />
             <span className="col-start-3 row-start-1 size-9 sm:col-start-4" />
           </li>
         ))}

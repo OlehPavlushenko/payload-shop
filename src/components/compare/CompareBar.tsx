@@ -40,7 +40,7 @@ export function CompareBar() {
     <div
       className={cn(
         'fixed inset-x-0 z-40 mx-auto flex w-fit items-center gap-2 rounded-full border bg-card py-1.5 pr-1.5 pl-2 shadow-[0_12px_32px_-12px_rgb(20_40_20/0.35)]',
-        product ? 'bottom-[88px] md:bottom-5' : 'bottom-5',
+        product ? 'bottom-22 md:bottom-5' : 'bottom-5',
       )}
       role="region"
       style={lift ? { transform: `translateY(-${lift}px)` } : undefined}

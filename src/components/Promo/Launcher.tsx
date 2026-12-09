@@ -71,7 +71,7 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
         className={cn(
           'pointer-events-auto relative flex items-center gap-2 text-white shadow-[0_10px_26px_-8px_rgb(188_71_73/0.65)] transition-[padding,filter] hover:brightness-110',
           prize
-            ? 'promo-pill h-12 rounded-full bg-[var(--ink)] pr-4 pl-3.5 text-sm font-semibold ring-2 ring-[#e2b33d]/70 lg:h-14'
+            ? 'promo-pill h-12 rounded-full bg-(--ink) pr-4 pl-3.5 text-sm font-semibold ring-2 ring-[#e2b33d]/70 lg:h-14'
             : 'size-12 justify-center rounded-full bg-gradient-to-br from-[#e07a3a] to-[#bc4749] lg:size-14',
         )}
         onClick={onOpen}
@@ -88,14 +88,14 @@ export const Launcher = React.forwardRef<HTMLButtonElement, LauncherProps>(funct
           </span>
         )}
         {badge && !prize && (
-          <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-[var(--ink)] text-[11px] font-bold ring-2 ring-white">
+          <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-(--ink) text-[11px] font-bold ring-2 ring-white">
             1
           </span>
         )}
       </button>
       {/* What it is, on hover / focus (desktop) */}
       {!prize && (
-        <span className="pointer-events-none ml-2 hidden -translate-x-1 rounded-full bg-[var(--ink)] px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-[opacity,translate] duration-200 group-focus-within/l:translate-x-0 group-focus-within/l:opacity-100 group-hover/l:translate-x-0 group-hover/l:opacity-100 [@media(hover:hover)]:block">
+        <span className="pointer-events-none ml-2 hidden -translate-x-1 rounded-full bg-(--ink) px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-lg transition-[opacity,translate] duration-200 group-focus-within/l:translate-x-0 group-focus-within/l:opacity-100 group-hover/l:translate-x-0 group-hover/l:opacity-100 [@media(hover:hover)]:block">
           Крутнути колесо
         </span>
       )}

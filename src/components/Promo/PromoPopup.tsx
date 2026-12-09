@@ -91,7 +91,7 @@ export function PromoPopup({ settings, products }: Props) {
               </>
             )}
             <button
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--btn-radius)] bg-primary px-6 font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-(--btn-radius) bg-primary px-6 font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
               onClick={() => {
                 close()
                 openCartDrawer()
@@ -112,7 +112,7 @@ export function PromoPopup({ settings, products }: Props) {
                 aria-required
                 autoComplete="email"
                 inputMode="email"
-                className="h-12 w-full min-w-0 shrink-0 rounded-[var(--radius)] border border-input bg-card px-4 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-sale min-[480px]:flex-1"
+                className="h-12 w-full min-w-0 shrink-0 rounded-(--radius) border border-input bg-card px-4 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-sale min-[480px]:flex-1"
                 name="email"
                 placeholder={settings.placeholder || 'Ваш email'}
                 required
@@ -120,7 +120,7 @@ export function PromoPopup({ settings, products }: Props) {
               />
               <button
                 aria-busy={state === 'sending'}
-                className="h-12 shrink-0 rounded-[var(--btn-radius)] bg-sale px-6 font-semibold text-white transition-colors hover:bg-[#a33a3c] disabled:opacity-70"
+                className="h-12 shrink-0 rounded-(--btn-radius) bg-sale px-6 font-semibold text-white transition-colors hover:bg-[#a33a3c] disabled:opacity-70"
                 disabled={state === 'sending'}
                 type="submit"
               >
@@ -150,9 +150,9 @@ export function PromoPopup({ settings, products }: Props) {
                 {settings.productsHeading}
               </p>
             )}
-            <ul className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+            <ul className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1 scrollbar-thin">
               {products.map((p) => (
-                <li key={p.id} className="w-[140px] shrink-0 snap-start sm:w-[150px]">
+                <li key={p.id} className="w-35 shrink-0 snap-start sm:w-[150px]">
                   <ProductCard priority product={p} sizes="150px" />
                 </li>
               ))}

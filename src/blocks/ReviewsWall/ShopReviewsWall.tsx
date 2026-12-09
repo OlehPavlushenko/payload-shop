@@ -35,7 +35,7 @@ function Card({ r, 'data-more': more }: { r: WallReview; 'data-more'?: string })
     <li data-more={more} className="mb-4 break-inside-avoid overflow-hidden rounded-[calc(var(--radius)*1.4)] border bg-card data-[more]:max-md:hidden">
       {r.photo && (
         // eslint-disable-next-line @next/next/no-img-element -- buyers' photos come from the protected review-photos route
-        <img alt={r.photo.alt} className="aspect-[4/3] w-full object-cover" loading="lazy" src={r.photo.url} />
+        <img alt={r.photo.alt} className="aspect-4/3 w-full object-cover" loading="lazy" src={r.photo.url} />
       )}
       <div className="grid gap-3 p-5">
         <Stars value={r.rating} />
@@ -50,7 +50,7 @@ function Card({ r, 'data-more': more }: { r: WallReview; 'data-more'?: string })
         </div>
         {r.product && (
           <Link
-            className="flex items-center gap-2.5 rounded-[var(--radius)] bg-secondary/70 p-1.5 pr-3 text-xs text-heading transition-colors hover:bg-secondary"
+            className="flex items-center gap-2.5 rounded-(--radius) bg-secondary/70 p-1.5 pr-3 text-xs text-heading transition-colors hover:bg-secondary"
             href={`/products/${r.product.slug}#reviews`}
           >
             <span className="relative size-9 shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-muted">

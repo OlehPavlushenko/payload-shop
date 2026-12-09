@@ -34,7 +34,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
   const button = (
     <div className={paired ? 'mt-auto' : undefined}>
       <Link
-        className="inline-flex h-12 items-center gap-2 rounded-[var(--btn-radius)] bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary-hover"
+        className="inline-flex h-12 items-center gap-2 rounded-(--btn-radius) bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary-hover"
         href={`/bundle/${b.slug}`}
       >
         {buttonLabel || 'Зібрати набір'} <ArrowRight aria-hidden className="size-4" />
@@ -59,7 +59,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
         >
           {tiers.map((t) => (
             <li
-              className="flex flex-col items-center rounded-[var(--radius)] bg-secondary px-2 py-1.5 text-sm whitespace-nowrap text-heading sm:block sm:rounded-full sm:px-3"
+              className="flex flex-col items-center rounded-(--radius) bg-secondary px-2 py-1.5 text-sm whitespace-nowrap text-heading sm:block sm:rounded-full sm:px-3"
               key={t.count}
             >
               {t.count} шт. <b className="text-primary">−{t.percent}%</b>
@@ -69,7 +69,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
         {!paired && button}
       </div>
       {b.image && typeof b.image === 'object' ? (
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[calc(var(--radius)*1.4)]">
+        <div className="relative aspect-4/3 overflow-hidden rounded-[calc(var(--radius)*1.4)]">
           <Media
             fill
             imgClassName="object-cover"

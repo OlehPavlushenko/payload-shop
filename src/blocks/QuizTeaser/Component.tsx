@@ -23,7 +23,7 @@ export const QuizTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
   const chips = (quiz.questions[0]?.answers ?? []).slice(0, 4).map((a) => a.label)
   const button = (
     <Link
-      className="inline-flex h-12 items-center gap-2 rounded-[var(--btn-radius)] bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary-hover"
+      className="inline-flex h-12 items-center gap-2 rounded-(--btn-radius) bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary-hover"
       href="/quiz"
     >
       {buttonLabel || 'Пройти підбір'} <ArrowRight aria-hidden className="size-4" />
@@ -65,7 +65,7 @@ export const QuizTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
           <div>{button}</div>
         </div>
         {image && typeof image === 'object' ? (
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[calc(var(--radius)*1.4)]">
+          <div className="relative aspect-4/3 overflow-hidden rounded-[calc(var(--radius)*1.4)]">
             <Media
               fill
               imgClassName="object-cover"
@@ -81,7 +81,7 @@ export const QuizTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
             <p className="font-semibold text-heading">{quiz.questions[0]?.question}</p>
             {chips.map((c, i) => (
               <span
-                className={`rounded-[var(--radius)] border px-4 py-3 text-sm ${i === 1 ? 'border-primary bg-primary/10 font-medium text-heading' : 'bg-background'}`}
+                className={`rounded-(--radius) border px-4 py-3 text-sm ${i === 1 ? 'border-primary bg-primary/10 font-medium text-heading' : 'bg-background'}`}
                 key={c}
               >
                 {c}

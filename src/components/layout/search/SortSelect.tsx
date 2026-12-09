@@ -30,7 +30,7 @@ export function SortSelect() {
       <span className="relative">
         <select
           aria-label="Сортування"
-          className="h-10 cursor-pointer appearance-none rounded-[var(--radius)] border border-border bg-background pr-8 pl-3 text-sm font-medium text-heading hover:border-muted-foreground/40 focus:border-primary focus:outline-none"
+          className="h-10 cursor-pointer appearance-none rounded-(--radius) border border-border bg-background pr-8 pl-3 text-sm font-medium text-heading hover:border-muted-foreground/40 focus:border-primary focus:outline-none"
           onChange={onChange}
           value={current}
         >

@@ -18,13 +18,13 @@ type Props = {
 export function QuantityStepper({ value, onChange, min = 1, max, label = 'Кількість', className }: Props) {
   const clamp = (n: number) => Math.min(Math.max(min, Number.isFinite(n) ? n : min), Math.max(min, max))
   const step =
-    'flex h-full w-11 items-center justify-center text-heading transition-colors outline-none hover:text-primary disabled:opacity-40 disabled:hover:text-heading focus-visible:ring-[3px] focus-visible:ring-ring/50 rounded-[var(--radius)]'
+    'flex h-full w-11 items-center justify-center text-heading transition-colors outline-none hover:text-primary disabled:opacity-40 disabled:hover:text-heading focus-visible:ring-[3px] focus-visible:ring-ring/50 rounded-(--radius)'
 
   return (
     <div
       aria-label={label}
       className={cn(
-        'flex h-12 shrink-0 items-center rounded-[var(--btn-radius)] border border-border bg-card',
+        'flex h-12 shrink-0 items-center rounded-(--btn-radius) border border-border bg-card',
         className,
       )}
       role="group"

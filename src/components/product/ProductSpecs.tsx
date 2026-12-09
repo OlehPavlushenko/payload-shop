@@ -16,7 +16,7 @@ export function ProductSpecs({ specs }: { specs: Product['specs'] }) {
   }
   return (
     <section aria-labelledby="specs-title" className="container py-12 md:py-16">
-      <div className="mx-auto max-w-[1120px]">
+      <div className="mx-auto max-w-280">
         <h2 className="mb-6 text-[22px] leading-[1.15] text-heading md:text-[28px]" id="specs-title">
           Характеристики
         </h2>

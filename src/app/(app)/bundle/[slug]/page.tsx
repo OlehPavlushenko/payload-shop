@@ -163,9 +163,9 @@ export default async function BundlePage({ params, searchParams }: Args) {
             <h1 className="text-[30px] leading-[1.1] text-heading min-[1050px]:text-[40px]">
               <Accent text={data.def.title} />
             </h1>
-            {data.text && <p className="line-clamp-3 max-w-[720px] text-base leading-6 text-muted-foreground lg:line-clamp-2">{data.text}</p>}
+            {data.text && <p className="line-clamp-3 max-w-180 text-base leading-6 text-muted-foreground lg:line-clamp-2">{data.text}</p>}
             {data.chips ? (
-              <nav aria-label="Інші набори" className="-mx-[clamp(1rem,4vw,3rem)] mt-2 overflow-x-auto px-[clamp(1rem,4vw,3rem)] [scrollbar-width:none]">
+              <nav aria-label="Інші набори" className="-mx-[clamp(1rem,4vw,3rem)] mt-2 overflow-x-auto px-[clamp(1rem,4vw,3rem)] scrollbar-none">
                 <ul className="flex gap-6">
                   {data.chips.map((c) => (
                     <li className="shrink-0" key={c.url}>

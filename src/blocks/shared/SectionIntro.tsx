@@ -35,7 +35,7 @@ export function Eyebrow({ children, className }: { children: React.ReactNode; cl
 export function SectionIntro({ eyebrow, heading, text, size = 'h2', align = 'left', id, className }: Props) {
   if (!eyebrow && !heading && !text) return null
   return (
-    <div className={cn('grid max-w-[640px] gap-2', align === 'center' && 'mx-auto justify-items-center text-center', className)}>
+    <div className={cn('grid max-w-160 gap-2', align === 'center' && 'mx-auto justify-items-center text-center', className)}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       {heading && (
         <h2

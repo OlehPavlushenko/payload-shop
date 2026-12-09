@@ -20,8 +20,8 @@ import { Accent } from '@/components/Accent'
 // Large phones / small tablets (sm, one column) get a wide photo with page margins instead of a screen-tall square
 const ratios: Record<string, string> = {
   '1': 'aspect-square sm:aspect-[16/10] md:aspect-square',
-  '4/3': 'aspect-[4/3] sm:aspect-[16/10] md:aspect-[4/3]',
-  '4/5': 'aspect-[4/5] sm:aspect-[16/10] md:aspect-[4/5]',
+  '4/3': 'aspect-4/3 sm:aspect-[16/10] md:aspect-[4/3]',
+  '4/5': 'aspect-4/5 sm:aspect-[16/10] md:aspect-[4/5]',
 }
 const columns = {
   small: { left: 'md:grid-cols-[2fr_3fr]', right: 'md:grid-cols-[3fr_2fr]', sizes: '40vw' },
@@ -67,7 +67,7 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
             )}
           </div>
         )}
-        <div className="grid max-w-[520px] justify-items-start gap-4">
+        <div className="grid max-w-130 justify-items-start gap-4">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
           <Paragraphs className="space-y-4 text-base leading-6 text-foreground" text={text} />

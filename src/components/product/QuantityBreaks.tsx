@@ -30,7 +30,7 @@ type Props = {
 }
 
 export const TILE =
-  'relative flex cursor-pointer flex-col justify-center gap-0.5 rounded-[var(--radius)] border border-border bg-card px-2 py-2 lg:px-2.5 min-h-[3.75rem] transition-colors hover:border-primary/60 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50'
+  'relative flex cursor-pointer flex-col justify-center gap-0.5 rounded-(--radius) border border-border bg-card px-2 py-2 lg:px-2.5 min-h-15 transition-colors hover:border-primary/60 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50'
 export const TILE_ON = 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--primary)]'
 
 export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange, promoted, bare }: Props) {
@@ -83,7 +83,7 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
                 <span className="whitespace-nowrap">{t.quantity} шт.</span>
                 {saved > 0 && (
                   <span
-                    className="rounded-full bg-primary/10 px-1 text-[10px] leading-[18px] font-semibold text-primary tabular-nums lg:px-1.5 lg:text-[11px]"
+                    className="rounded-full bg-primary/10 px-1 text-[10px] leading-4.5 font-semibold text-primary tabular-nums lg:px-1.5 lg:text-[11px]"
                     title={t.percent ? `Економія ${saved}%` : `Акція −${saved}%`}
                   >
                     −{saved}%

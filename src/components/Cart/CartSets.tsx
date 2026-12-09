@@ -216,7 +216,7 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
             <span className="min-w-0">
               <b className="font-semibold">Подарунок</b>
               {wrap ? '' : ' · без пакування'}
-              {group.gift.card && <span className="mt-0.5 line-clamp-2 break-words text-muted-foreground italic">«{group.gift.card}»</span>}
+              {group.gift.card && <span className="mt-0.5 line-clamp-2 wrap-break-word text-muted-foreground italic">«{group.gift.card}»</span>}
             </span>
           </p>
         )}
@@ -302,7 +302,7 @@ function PartialHint({ set }: { set: PartialSet }) {
           <X aria-hidden className="size-3.5" />
         </button>
         <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary">
-          <Layers aria-hidden className="size-[18px]" strokeWidth={1.75} />
+          <Layers aria-hidden className="size-4.5" strokeWidth={1.75} />
         </span>
         <p className="min-w-0 flex-1 text-sm leading-snug text-heading">
           <span className="font-semibold">{set.title}</span>

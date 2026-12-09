@@ -86,7 +86,7 @@ function IndexView({ rows, sections, perPage, params }: Props & { params: URLSea
         <div className="mb-6 flex flex-col gap-3 md:mb-8 md:flex-row md:items-center md:justify-between">
           <nav
             aria-label="Розділи"
-            className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-none md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {[{ key: '', label: 'Усі' }, ...sections].map((s) => {
               const on = s.key === section
@@ -248,7 +248,7 @@ function Row({ row, index }: { row: IndexRow; index: number }) {
           <span className="font-heading text-[30px] leading-[1.1] font-bold tracking-[-0.025em] text-heading transition-colors group-hover:text-primary md:text-[36px]">
             {row.title}
           </span>
-          {row.description && <span className="max-w-[560px] text-muted-foreground">{row.description}</span>}
+          {row.description && <span className="max-w-140 text-muted-foreground">{row.description}</span>}
           <span className="text-sm font-medium text-heading">{row.countLabel}</span>
         </span>
         <span aria-hidden className="col-start-2 col-end-4 grid grid-cols-4 gap-2 lg:col-auto">

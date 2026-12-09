@@ -48,7 +48,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <ChevronLeft className="size-4" /> Усі замовлення
         </Link>
       )}
-      <div className="rounded-[var(--radius)] border border-border bg-card p-5 md:p-8">
+      <div className="rounded-(--radius) border border-border bg-card p-5 md:p-8">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-3">
@@ -82,7 +82,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             {steps.map((s, i) => (
               <li className="flex flex-col gap-2" key={s.value}>
                 <span className={cn('h-1.5 rounded-full', i <= at ? 'bg-primary' : 'bg-muted')} />
-                <span className={cn('flex min-w-0 items-start gap-1 text-[11px] leading-tight break-words hyphens-auto sm:text-sm', i <= at ? 'font-semibold text-heading' : 'text-muted-foreground')}>
+                <span className={cn('flex min-w-0 items-start gap-1 text-[11px] leading-tight wrap-break-word hyphens-auto sm:text-sm', i <= at ? 'font-semibold text-heading' : 'text-muted-foreground')}>
                   {i <= at && <Check className="hidden size-3.5 shrink-0 text-primary sm:block" strokeWidth={3} />}
                   {s.label}
                 </span>

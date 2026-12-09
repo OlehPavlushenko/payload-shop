@@ -148,7 +148,7 @@ type PartProps = {
 }
 
 const fieldClass =
-  'h-11 w-full rounded-[var(--btn-radius)] border border-input bg-card pr-4 pl-10 text-sm text-heading transition-colors placeholder:text-muted-foreground hover:border-muted-foreground/40 focus:border-primary focus:outline-none [&::-webkit-search-cancel-button]:appearance-none'
+  'h-11 w-full rounded-(--btn-radius) border border-input bg-card pr-4 pl-10 text-sm text-heading transition-colors placeholder:text-muted-foreground hover:border-muted-foreground/40 focus:border-primary focus:outline-none [&::-webkit-search-cancel-button]:appearance-none'
 
 function DropdownSearch({
   body,
@@ -207,7 +207,7 @@ function DropdownSearch({
       <form role="search" action="/search" onSubmit={submit}>
         <SearchIcon
           aria-hidden
-          className="pointer-events-none absolute top-[22px] left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-5.5 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
         />
         <input
           aria-autocomplete="list"
@@ -282,7 +282,7 @@ function SheetSearch({
         <button
           aria-haspopup="dialog"
           aria-label="Пошук"
-          className="grid size-11 place-items-center rounded-[var(--radius)] text-heading transition-colors hover:bg-muted"
+          className="grid size-11 place-items-center rounded-(--radius) text-heading transition-colors hover:bg-muted"
           onClick={() => setOpen(true)}
           type="button"
         >
@@ -313,7 +313,7 @@ function SheetSearch({
           <form role="search" action="/search" className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-background px-4 pt-0 pb-3" onSubmit={submit}>
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">Пошук товарів</span>
-              <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-heading" strokeWidth={1.75} />
+              <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-heading" strokeWidth={1.75} />
               <input
                 ref={input}
                 aria-controls={panelId}

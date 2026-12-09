@@ -22,7 +22,7 @@ export default function NotFound() {
           <p className="mx-auto mt-4 max-w-md text-lg text-muted-foreground">
             Можливо, посилання застаріло. Скористайтеся пошуком або перегляньте каталог.
           </p>
-          <form action="/search" className="mx-auto mt-6 flex max-w-[460px] gap-2" role="search">
+          <form action="/search" className="mx-auto mt-6 flex max-w-115 gap-2" role="search">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">Пошук товарів</span>
               <SearchIcon
@@ -31,14 +31,14 @@ export default function NotFound() {
               />
               <input
                 autoComplete="off"
-                className="h-11 w-full rounded-[var(--radius)] border border-input bg-card pr-4 pl-10 text-base text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-[15px]"
+                className="h-11 w-full rounded-(--radius) border border-input bg-card pr-4 pl-10 text-base text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-[15px]"
                 name="q"
                 placeholder="Знайти продукт"
                 type="search"
               />
             </label>
             <button
-              className="h-11 shrink-0 rounded-[var(--btn-radius)] bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+              className="h-11 shrink-0 rounded-(--btn-radius) bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
               type="submit"
             >
               Шукати
@@ -46,7 +46,7 @@ export default function NotFound() {
           </form>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
             <Link
-              className="inline-flex h-11 items-center gap-2 rounded-[var(--btn-radius)] border bg-card px-5 text-sm text-heading transition-colors hover:border-primary hover:text-primary"
+              className="inline-flex h-11 items-center gap-2 rounded-(--btn-radius) border bg-card px-5 text-sm text-heading transition-colors hover:border-primary hover:text-primary"
               href="/shop"
             >
               Повернутися до покупок

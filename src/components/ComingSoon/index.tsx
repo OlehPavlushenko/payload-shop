@@ -12,9 +12,9 @@ import React, { useEffect, useRef, useState } from 'react'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const field =
-  'h-12 w-full rounded-[var(--radius)] border bg-card pr-4 pl-10 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-sale'
+  'h-12 w-full rounded-(--radius) border bg-card pr-4 pl-10 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-sale'
 const button =
-  'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[var(--btn-radius)] bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-70'
+  'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-(--btn-radius) bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-70'
 
 export function Countdown({ to }: { to: string }) {
   const end = new Date(to).getTime()
@@ -42,7 +42,7 @@ export function Countdown({ to }: { to: string }) {
       <p className="text-sm font-semibold tracking-wide text-primary uppercase">Відкриваємося {date}</p>
       <div aria-live="off" className="mt-3 grid grid-cols-4 gap-2 sm:gap-3" role="timer">
         {parts.map((p) => (
-          <div className="rounded-[var(--radius)] border bg-card px-1 py-3 sm:py-4" key={p.label}>
+          <div className="rounded-(--radius) border bg-card px-1 py-3 sm:py-4" key={p.label}>
             <div className="font-heading text-3xl font-bold text-heading tabular-nums sm:text-4xl">
               {p.v === null ? <span className="opacity-0">00</span> : String(p.v).padStart(2, '0')}
             </div>
@@ -90,7 +90,7 @@ export function NotifyForm() {
     <div className="mt-9 w-full rounded-[calc(var(--radius)*2)] border bg-card p-5 text-left sm:p-6" data-section="notify">
       <h2 className="text-lg font-semibold text-heading">Повідомити про відкриття</h2>
       {/* Form and thank-you share one reserved height */}
-      <div className="mt-3 min-h-[8.25rem] sm:min-h-[4.75rem]">
+      <div className="mt-3 min-h-33 sm:min-h-[4.75rem]">
         {state === 'done' ? (
           <p className="flex h-12 items-center gap-2 font-semibold text-primary" role="status">
             Дякуємо! Напишемо, щойно відкриємося.

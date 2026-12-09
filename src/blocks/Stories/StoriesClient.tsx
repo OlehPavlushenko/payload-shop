@@ -61,7 +61,7 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
           it keeps clear of the hero's corners, where the slider's dots (left) and arrows (right) sit. Its full-width box
           still lies over them, so on desktop the box lets clicks through and only the circles take them. */}
       <div className="relative z-20 lg:pointer-events-none lg:-mt-[88px]">
-        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:mx-auto lg:max-w-[calc(100%-19rem)] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-4 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0 lg:mx-auto lg:max-w-[calc(100%-19rem)] [&::-webkit-scrollbar]:hidden">
           <ul aria-label="Сторіс" className="mx-auto flex w-max snap-x snap-mandatory gap-3 px-1 pt-2 pb-1 sm:gap-6 lg:gap-3 lg:pt-3 xl:gap-6">
             {stories.map((s, i) => {
               const done = seen.includes(s.id)
@@ -69,14 +69,14 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
                 <li className="shrink-0 snap-start scroll-ml-4 lg:pointer-events-auto" key={s.id}>
                   <button
                     aria-label={`Історія: ${s.title}${done ? ' (переглянуто)' : ''}`}
-                    className="group flex w-[80px] flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-0! focus-visible:ring-offset-0! sm:w-[96px] lg:w-[116px]"
+                    className="group flex w-20 flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-0! focus-visible:ring-offset-0! sm:w-[96px] lg:w-[116px]"
                     onClick={() => show(i)}
                     type="button"
                   >
                     <span
                       className={cn(
-                        'relative grid size-[76px] place-items-center rounded-full transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-0.5 group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50 group-active:scale-95 sm:size-[88px] lg:size-[112px] lg:shadow-[0_0_0_6px_var(--background),0_14px_30px_-12px_rgb(31_51_32/0.5)]',
-                        done ? 'bg-border p-px' : 'p-[3px]',
+                        'relative grid size-19 place-items-center rounded-full transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-0.5 group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50 group-active:scale-95 sm:size-[88px] lg:size-[112px] lg:shadow-[0_0_0_6px_var(--background),0_14px_30px_-12px_rgb(31_51_32/0.5)]',
+                        done ? 'bg-border p-px' : 'p-0.75',
                       )}
                     >
                       {/* A new story: the gradient ring slowly turns (as in Instagram), so it reads as «stories», not as slider dots */}
@@ -278,7 +278,7 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
         {/* Progress bars */}
         <div aria-hidden className="absolute inset-x-3 top-3 flex gap-1">
           {stories.map((x, i) => (
-            <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/35" key={x.id}>
+            <span className="h-0.75 flex-1 overflow-hidden rounded-full bg-white/35" key={x.id}>
               <span className="block h-full origin-left bg-white" style={{ transform: `scaleX(${i < index ? 1 : i > index ? 0 : progress})` }} />
             </span>
           ))}
@@ -352,12 +352,12 @@ function ProductChip({ p, onNavigate }: { p: StoryProduct; onNavigate: () => voi
         </span>
       </Link>
       {p.variants ? (
-        <Link className="inline-flex h-10 w-[104px] shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover" href={`/products/${p.slug}`} onClick={onNavigate}>
+        <Link className="inline-flex h-10 w-26 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover" href={`/products/${p.slug}`} onClick={onNavigate}>
           Обрати
         </Link>
       ) : (
         <button
-          className="inline-flex h-10 w-[104px] shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-70"
+          className="inline-flex h-10 w-26 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-70"
           disabled={state !== 'idle'}
           onClick={add}
           type="button"

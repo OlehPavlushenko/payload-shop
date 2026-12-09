@@ -72,7 +72,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
       <div className="grid gap-5">
         <CircleCheck aria-hidden className="size-10 text-primary" strokeWidth={1.5} />
         {r.linked > 0 && (
-          <p className="rounded-[var(--radius)] bg-muted px-4 py-3 text-sm text-heading">
+          <p className="rounded-(--radius) bg-muted px-4 py-3 text-sm text-heading">
             {r.linked === 1 ? 'Ваше замовлення без реєстрації вже в кабінеті.' : `Ваші замовлення без реєстрації (${r.linked}) вже в кабінеті.`}
           </p>
         )}

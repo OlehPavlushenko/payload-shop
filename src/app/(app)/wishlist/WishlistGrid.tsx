@@ -33,7 +33,7 @@ function Skeleton({ count, grid }: { count: number; grid: string }) {
     >
       {Array.from({ length: count }, (_, i) => (
         <li key={i}>
-          <div className="aspect-square animate-pulse rounded-[var(--radius)] bg-muted motion-reduce:animate-none" />
+          <div className="aspect-square animate-pulse rounded-(--radius) bg-muted motion-reduce:animate-none" />
           <div className="mt-3 h-4 w-4/5 rounded bg-muted" />
           <div className="mt-2 h-4 w-1/3 rounded bg-muted" />
         </li>
@@ -44,7 +44,7 @@ function Skeleton({ count, grid }: { count: number; grid: string }) {
 
 export function WishlistGrid({ compact = false }: { compact?: boolean }) {
   // In the cabinet's narrower column: at most 3 per row
-  const grid = `grid min-h-[320px] grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 ${compact ? '' : 'xl:grid-cols-4'}`
+  const grid = `grid min-h-80 grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 ${compact ? '' : 'xl:grid-cols-4'}`
   const items = useWishlist()
   const mounted = useMounted()
   const [fetched, setFetched] = useState<ProductCardData[] | null>(null)
@@ -74,7 +74,7 @@ export function WishlistGrid({ compact = false }: { compact?: boolean }) {
 
   if (!items.length || !shown.length) {
     return (
-      <div className="mx-auto flex min-h-[320px] max-w-xl flex-col items-center justify-center rounded-[var(--radius)] bg-muted px-6 py-12 text-center">
+      <div className="mx-auto flex min-h-80 max-w-xl flex-col items-center justify-center rounded-(--radius) bg-muted px-6 py-12 text-center">
         <span className="flex size-16 items-center justify-center rounded-full bg-background text-primary">
           <Heart aria-hidden className="size-6" strokeWidth={1.8} />
         </span>

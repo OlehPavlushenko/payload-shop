@@ -120,7 +120,7 @@ export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Pro
             <DesktopNav
               end={
                 // Only while compact (scrolled down, the logo row slid away): the cart stays at hand
-                <div className="pointer-events-none opacity-0 transition-opacity duration-200 group-data-[compact]/header:pointer-events-auto group-data-[compact]/header:opacity-100">
+                <div className="pointer-events-none opacity-0 transition-opacity duration-200 group-data-compact/header:pointer-events-auto group-data-compact/header:opacity-100">
                   <CompactCart />
                 </div>
               }

@@ -125,20 +125,20 @@ export function ProductBuyBox({ product }: { product: Product }) {
         </div>
       </div>
 
-      <ul className="rounded-[var(--radius)] border border-border bg-card px-4">
-        <InfoRow icon={<Truck className="size-[18px]" strokeWidth={1.75} />} title="Відправимо за 1 робочий день">
+      <ul className="rounded-(--radius) border border-border bg-card px-4">
+        <InfoRow icon={<Truck className="size-4.5" strokeWidth={1.75} />} title="Відправимо за 1 робочий день">
           Нова Пошта, Укрпошта, Meest · 1–3 дні ·{' '}
           <Link className="underline underline-offset-2 hover:text-heading" href="/delivery-and-payment">
             умови
           </Link>
         </InfoRow>
         <InfoRow
-          icon={<Gift className="size-[18px]" strokeWidth={1.75} />}
+          icon={<Gift className="size-4.5" strokeWidth={1.75} />}
           title={freeLine}
         >
           Оплата при отриманні або карткою онлайн
         </InfoRow>
-        <InfoRow icon={<ShieldCheck className="size-[18px]" strokeWidth={1.75} />} title="Оригінал від CHOICE">
+        <InfoRow icon={<ShieldCheck className="size-4.5" strokeWidth={1.75} />} title="Оригінал від CHOICE">
           Офіційний представник ·{' '}
           <Link className="underline underline-offset-2 hover:text-heading" href="/certificates">
             сертифікати якості
@@ -152,7 +152,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
         aria-label="Швидка покупка"
         data-floating-bottom
         className={cn(
-          'fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-[760px] items-center gap-3 rounded-full border border-border bg-card py-2 pr-2 pl-2 shadow-[0_8px_30px_rgb(0_0_0/0.14)] transition-[translate,opacity] duration-300 md:bottom-5',
+          'fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-190 items-center gap-3 rounded-full border border-border bg-card py-2 pr-2 pl-2 shadow-[0_8px_30px_rgb(0_0_0/0.14)] transition-[translate,opacity] duration-300 md:bottom-5',
           buyVisible ? 'pointer-events-none translate-y-[140%] opacity-0' : 'translate-y-0 opacity-100',
         )}
         inert={buyVisible}

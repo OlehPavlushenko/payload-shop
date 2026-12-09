@@ -32,7 +32,7 @@ export function AuthShell({ title, text, tab, query = '', note = 'find-order', c
   return (
     <section className="bg-muted py-8 md:py-16">
       <div className="container">
-        <div className="mx-auto grid max-w-[980px] overflow-hidden rounded-[calc(var(--radius)*1.4)] border border-border bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04),0_16px_40px_rgb(31_51_32/0.08)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="mx-auto grid max-w-245 overflow-hidden rounded-[calc(var(--radius)*1.4)] border border-border bg-card shadow-[0_1px_2px_rgb(31_51_32/0.04),0_16px_40px_rgb(31_51_32/0.08)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div className="p-6 sm:p-10">
             {tab && (
               <nav aria-label="Вхід або реєстрація" className="mb-8 grid grid-cols-2 rounded-full bg-muted p-1 text-sm font-medium">
@@ -77,7 +77,7 @@ export function AuthShell({ title, text, tab, query = '', note = 'find-order', c
                 </li>
               ))}
             </ul>
-            <p className="mt-auto flex gap-3 rounded-[var(--radius)] bg-card/70 p-4 text-sm text-muted-foreground">
+            <p className="mt-auto flex gap-3 rounded-(--radius) bg-card/70 p-4 text-sm text-muted-foreground">
               <ShieldCheck aria-hidden className="size-5 shrink-0 text-primary" strokeWidth={1.75} />
               {note === 'account' ? (
                 <span>

@@ -49,7 +49,7 @@ export function InfoVisual({
     <div
       aria-label={LABELS[kind]}
       className={cn(
-        'absolute inset-0 grid place-items-center overflow-hidden bg-[radial-gradient(120%_90%_at_85%_10%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_60%),linear-gradient(160deg,var(--muted),var(--secondary))] [container-type:size]',
+        'absolute inset-0 grid place-items-center overflow-hidden bg-[radial-gradient(120%_90%_at_85%_10%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_60%),linear-gradient(160deg,var(--muted),var(--secondary))] @container-size',
         className,
       )}
       role="img"
@@ -98,7 +98,7 @@ function Delivery() {
           <Package className="size-[1.3em]" /> BioHarmony
         </span>
         {/* Its waybill label */}
-        <div className="absolute right-[7%] bottom-[10%] w-[62%] rotate-[3deg] rounded-[0.5em] bg-white p-[0.8em] shadow-md">
+        <div className="absolute right-[7%] bottom-[10%] w-[62%] rotate-3 rounded-[0.5em] bg-white p-[0.8em] shadow-md">
           <p className="text-[0.62em] font-semibold tracking-[0.1em] text-muted-foreground uppercase">Експрес-накладна</p>
           <p className="mt-[0.15em] font-mono text-[0.95em] font-bold tracking-[0.04em]">20 4501 2345 6789</p>
           <div className="mt-[0.5em] grid gap-[0.3em] text-[0.7em] leading-tight">
@@ -173,7 +173,7 @@ function Payment() {
       </div>
 
       {/* Paid: the receipt */}
-      <div className={cn(card, 'absolute right-[6%] bottom-[4%] w-[42%] rotate-[3deg] p-[1em]')}>
+      <div className={cn(card, 'absolute right-[6%] bottom-[4%] w-[42%] rotate-3 p-[1em]')}>
         <div className="flex items-center gap-[0.6em]">
           <span className="grid size-[2em] place-items-center rounded-full bg-primary text-primary-foreground">
             <Check className="size-[1.1em]" strokeWidth={3} />
@@ -268,17 +268,17 @@ function Partner({ title }: { title?: string | null }) {
   return (
     <>
       {/* The certificate */}
-      <div className="absolute top-[4%] left-1/2 w-[64%] -translate-x-1/2 -rotate-[2deg] rounded-[0.8em] bg-[#fbf9f3] p-[0.6em] shadow-[0_1.8em_3.4em_-1.4em_rgb(31_51_32/0.45)]">
+      <div className="absolute top-[4%] left-1/2 w-[64%] -translate-x-1/2 -rotate-2 rounded-[0.8em] bg-[#fbf9f3] p-[0.6em] shadow-[0_1.8em_3.4em_-1.4em_rgb(31_51_32/0.45)]">
         <div className="relative rounded-[0.5em] border-[0.12em] border-double border-[#c9a24a]/70 px-[1.4em] pt-[1.3em] pb-[1.5em] text-center">
           <p className="text-[0.65em] font-semibold tracking-[0.28em] text-[#9a7a2e] uppercase">Сертифікат</p>
           <p className="mt-[0.5em] font-heading text-[1.35em] leading-[1.15] font-bold tracking-[-0.02em]">{brand ? `Офіційний партнер ${brand} в Україні` : 'Офіційний партнер виробника'}</p>
-          <p className="mt-[0.5em] font-[family-name:var(--font-accent-family)] text-[1.5em] text-primary italic">{shop ?? 'Наш магазин'}</p>
+          <p className="mt-[0.5em] font-(family-name:--font-accent-family) text-[1.5em] text-primary italic">{shop ?? 'Наш магазин'}</p>
           <div className="mx-auto mt-[0.9em] flex w-[80%] items-end justify-between text-[0.6em] text-muted-foreground">
             <span className="w-[40%] border-t border-heading/30 pt-[0.3em]">Виробник</span>
             <span className="w-[40%] border-t border-heading/30 pt-[0.3em]">Партнер</span>
           </div>
           {/* The seal */}
-          <span className="absolute -right-[1.3em] -bottom-[1.4em] grid size-[4.4em] rotate-[12deg] place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f6dc8e,#c9a24a_60%,#a8822f)] text-[#5b4413] shadow-[0_0.6em_1.2em_-0.4em_rgb(90_60_10/0.6)]">
+          <span className="absolute -right-[1.3em] -bottom-[1.4em] grid size-[4.4em] rotate-12 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#f6dc8e,#c9a24a_60%,#a8822f)] text-[#5b4413] shadow-[0_0.6em_1.2em_-0.4em_rgb(90_60_10/0.6)]">
             <span className="grid size-[82%] place-items-center rounded-full border-[0.1em] border-dashed border-[#7a5a1e]/60 text-center text-[0.55em] leading-tight font-bold tracking-[0.06em] uppercase">
               GMP
               <br />
@@ -449,7 +449,7 @@ async function Brands({ title }: { title?: string | null }) {
       <div className={cn('absolute inset-x-[3%] bottom-[4%] grid grid-cols-3 content-center gap-[0.9em]', maker ? 'top-[20%]' : 'top-[4%]')}>
         {brands.slice(0, 6).map((b, i) => (
           <div
-            className={cn(card, 'grid aspect-[3/2] place-items-center bg-white p-[1.1em]', i % 2 === 1 && 'translate-y-[14%]')}
+            className={cn(card, 'grid aspect-3/2 place-items-center bg-white p-[1.1em]', i % 2 === 1 && 'translate-y-[14%]')}
             key={b.href}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- a small optimised logo (sizedImage) */}
@@ -528,7 +528,7 @@ function Sprout({ text }: { text?: string | null }) {
             </span>
           ))}
         </div>
-        <span className="absolute -top-[1.2em] -right-[1.4em] grid size-[4.6em] rotate-[10deg] place-items-center rounded-full bg-primary text-center leading-none text-primary-foreground shadow-[0_0.8em_1.6em_-0.8em_rgb(31_51_32/0.6)]">
+        <span className="absolute -top-[1.2em] -right-[1.4em] grid size-[4.6em] rotate-10 place-items-center rounded-full bg-primary text-center leading-none text-primary-foreground shadow-[0_0.8em_1.6em_-0.8em_rgb(31_51_32/0.6)]">
           <span>
             <span className="block text-[0.65em] font-semibold">до</span>
             <span className="block font-heading text-[1.5em] font-bold">{times ? `×${times}` : 'у рази'}</span>

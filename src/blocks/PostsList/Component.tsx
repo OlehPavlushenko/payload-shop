@@ -69,7 +69,7 @@ export const PostsListBlock: React.FC<Props> = async ({ eyebrow, heading, linkLa
                   className="group flex items-center gap-4 py-4 md:gap-5 md:py-5"
                   href={`/blog/${post.slug}`}
                 >
-                  <span className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[var(--radius)] bg-secondary md:w-36">
+                  <span className="relative aspect-4/3 w-24 shrink-0 overflow-hidden rounded-(--radius) bg-secondary md:w-36">
                     {postPicture(post) && (
                       <Media
                         fill
@@ -102,11 +102,11 @@ export const PostsListBlock: React.FC<Props> = async ({ eyebrow, heading, linkLa
   return (
     <section className="container">
       <SectionHeading eyebrow={eyebrow} heading={heading} href="/blog" linkLabel={linkLabel} />
-      <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-10 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
+      <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 scrollbar-none md:mx-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-10 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
         {posts.map((post) => (
           <li className="w-[78%] shrink-0 snap-start md:w-auto" key={post.id}>
             <Link className="group block" href={`/blog/${post.slug}`}>
-              <div className="relative mb-4 aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-secondary">
+              <div className="relative mb-4 aspect-4/3 overflow-hidden rounded-(--radius) bg-secondary">
                 {postPicture(post) && (
                   <Media
                     fill

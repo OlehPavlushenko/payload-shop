@@ -38,7 +38,7 @@ export default async function BonusesPage() {
   return (
     <div className="flex flex-col gap-6">
       <AccountHeading text="Скільки бонусів є і як ними оплатити частину замовлення." title="Бонуси" />
-      <section className="flex flex-col gap-4 rounded-[var(--radius)] bg-[linear-gradient(135deg,var(--brand),var(--brand-ink))] p-6 text-white md:flex-row md:items-end md:justify-between">
+      <section className="flex flex-col gap-4 rounded-(--radius) bg-[linear-gradient(135deg,var(--brand),var(--brand-ink))] p-6 text-white md:flex-row md:items-end md:justify-between">
         <div>
           <p className="flex items-center gap-2 text-sm opacity-90">
             <Sparkles aria-hidden className="size-4" /> Ваші бонуси
@@ -56,7 +56,7 @@ export default async function BonusesPage() {
       </p>
 
       {docs.length ? (
-        <section aria-label="Історія бонусів" className="overflow-hidden rounded-[var(--radius)] border bg-card">
+        <section aria-label="Історія бонусів" className="overflow-hidden rounded-(--radius) border bg-card">
           <ul className="divide-y">
             {docs.map((e) => {
               const [state, tone] = STATE[e.status ?? 'active'] ?? STATE.active

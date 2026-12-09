@@ -64,7 +64,7 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
         {hasImage && (
           <div
             className={cn(
-              'relative aspect-[4/3] overflow-hidden rounded-[var(--radius)] bg-secondary sm:aspect-[3/2] lg:aspect-auto lg:min-h-[420px]',
+              'relative aspect-4/3 overflow-hidden rounded-(--radius) bg-secondary sm:aspect-[3/2] lg:aspect-auto lg:min-h-[420px]',
               imagePosition === 'left' && 'lg:order-1',
               // A drawing (InfoVisual) on a phone shrank its labels to 6–7 px: unreadable, so phones show the text only
               drawn && 'max-sm:hidden',

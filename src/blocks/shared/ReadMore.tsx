@@ -38,7 +38,7 @@ export function ReadMore({
         className={cn(
           !open && 'overflow-hidden',
           !open && !height && '[display:-webkit-box] [-webkit-box-orient:vertical]',
-          !open && height && !fits && '[mask-image:linear-gradient(to_bottom,#000_65%,transparent)]',
+          !open && height && !fits && 'mask-[linear-gradient(to_bottom,#000_65%,transparent)]',
         )}
         id={id}
         ref={box}

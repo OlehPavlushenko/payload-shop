@@ -105,7 +105,7 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[4px]" />
-        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[calc(100%-2.5rem)] max-w-[500px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-card p-6 shadow-[0_24px_60px_rgb(0_0_0/0.18)] outline-none">
+        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[calc(100%-2.5rem)] max-w-125 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-card p-6 shadow-[0_24px_60px_rgb(0_0_0/0.18)] outline-none">
           <DialogPrimitive.Close aria-label="Закрити" className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full hover:bg-muted">
             <X className="size-5" strokeWidth={1.8} />
           </DialogPrimitive.Close>
@@ -132,7 +132,7 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
                 <legend className="mb-2 text-sm text-foreground">Оцінка *</legend>
                 <div className="flex gap-1" onMouseLeave={() => setHover(0)} role="radiogroup">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <label className="cursor-pointer rounded-md p-0.5 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50" key={n} onMouseEnter={() => setHover(n)}>
+                    <label className="cursor-pointer rounded-md p-0.5 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50" key={n} onMouseEnter={() => setHover(n)}>
                       <input checked={rating === n} className="sr-only" name="rating" onChange={() => setRating(n)} type="radio" value={n} />
                       <span className="sr-only">{n} з 5</span>
                       <Star aria-hidden className={cn('size-8', n <= shown ? 'fill-amber-400 text-amber-400' : 'fill-muted text-muted-foreground/40')} strokeWidth={1.5} />
@@ -152,7 +152,7 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
               <label className="flex flex-col gap-1.5 text-sm">
                 Відгук *
                 <textarea
-                  className="min-h-28 rounded-[var(--radius)] border border-input bg-card px-3 py-2 text-base outline-none sm:text-sm focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="min-h-28 rounded-(--radius) border border-input bg-card px-3 py-2 text-base outline-none sm:text-sm focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   maxLength={2000}
                   name="text"
                   placeholder="Що сподобалось, як допомогло, кому радите"
@@ -163,7 +163,7 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
                 <span>Фото (необовʼязково, до 3)</span>
                 <div className="flex gap-2">
                   {photos.map((p, i) => (
-                    <span className="relative size-16 overflow-hidden rounded-[var(--radius)] bg-muted" key={p.url}>
+                    <span className="relative size-16 overflow-hidden rounded-(--radius) bg-muted" key={p.url}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img alt={`Фото ${i + 1}`} className="size-full object-cover" src={p.url} />
                       <button
@@ -181,7 +181,7 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
                   ))}
                   {photos.length < 3 && (
                     <button
-                      className="flex size-16 flex-col items-center justify-center gap-0.5 rounded-[var(--radius)] border border-dashed border-input text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                      className="flex size-16 flex-col items-center justify-center gap-0.5 rounded-(--radius) border border-dashed border-input text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
                       onClick={() => fileInput.current?.click()}
                       type="button"
                     >

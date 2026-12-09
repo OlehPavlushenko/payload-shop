@@ -29,7 +29,7 @@ export default async function ComingSoonPage() {
       {/* A soft green glow behind the column: the shop's colour without a band */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_70%_at_50%_0%,color-mix(in_srgb,var(--primary)_12%,transparent),transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-130 bg-[radial-gradient(60%_70%_at_50%_0%,color-mix(in_srgb,var(--primary)_12%,transparent),transparent)]"
       />
       <main className="relative mx-auto flex w-full max-w-xl flex-1 flex-col items-center px-5 pt-14 pb-10 text-center md:pt-24">
         {logo?.url && logo.width && logo.height ? (
@@ -45,7 +45,7 @@ export default async function ComingSoonPage() {
           // A full page load: the shop has its own root layout
           // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a
-            className="mt-8 inline-flex h-12 items-center rounded-[var(--btn-radius)] bg-primary px-7 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+            className="mt-8 inline-flex h-12 items-center rounded-(--btn-radius) bg-primary px-7 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
             href="/"
           >
             Перейти до магазину

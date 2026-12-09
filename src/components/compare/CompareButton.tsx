@@ -59,7 +59,7 @@ export function CompareButton({ product, variant = 'icon', className }: { produc
       title={on ? 'У порівнянні' : 'Порівняти'}
       type="button"
     >
-      <ArrowRightLeft className="size-[17px]" strokeWidth={1.9} />
+      <ArrowRightLeft className="size-4.25" strokeWidth={1.9} />
     </button>
   )
 }

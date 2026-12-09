@@ -26,7 +26,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
-            className="inline-flex h-12 min-w-44 items-center justify-center gap-2 rounded-[var(--btn-radius)] bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-70"
+            className="inline-flex h-12 min-w-44 items-center justify-center gap-2 rounded-(--btn-radius) bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-70"
             disabled={retrying}
             onClick={() => {
               setRetrying(true)
@@ -39,7 +39,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
             Спробувати ще
           </button>
           <Link
-            className="inline-flex h-12 items-center rounded-[var(--btn-radius)] border bg-card px-6 text-heading transition-colors hover:border-primary hover:text-primary"
+            className="inline-flex h-12 items-center rounded-(--btn-radius) border bg-card px-6 text-heading transition-colors hover:border-primary hover:text-primary"
             href="/"
           >
             На головну

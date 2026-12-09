@@ -128,7 +128,7 @@ export function BonusToggle({ state, total }: { state: State; total: number }) {
   if (most <= 0) return null
   return (
     <label className="flex min-h-9 cursor-pointer items-center gap-2.5 text-sm text-heading">
-      <input checked={state.useBonus} className="size-4 accent-[var(--color-primary)]" onChange={(e) => state.setUseBonus(e.target.checked)} type="checkbox" />
+      <input checked={state.useBonus} className="size-4 accent-primary" onChange={(e) => state.setUseBonus(e.target.checked)} type="checkbox" />
       <Sparkles aria-hidden className="size-4 text-primary" />
       <span>
         Списати {bonusWord(most / 100)} <span className="text-muted-foreground">(= {formatUAH(most)}, на рахунку {formatUAH(state.info!.balance)})</span>

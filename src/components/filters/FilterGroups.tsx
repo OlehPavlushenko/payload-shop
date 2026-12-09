@@ -92,7 +92,7 @@ export function ListGroupView({ cfg, opts, onToggle, chosenCount }: { cfg: Filte
   return (
     <Group collapsed={cfg.collapsed && !chosenCount} count={chosenCount} title={cfg.label}>
       {searchable && (
-        <label className="mb-2 flex h-9 items-center gap-2 rounded-[var(--radius)] border bg-background px-2.5 text-sm focus-within:border-primary">
+        <label className="mb-2 flex h-9 items-center gap-2 rounded-(--radius) border bg-background px-2.5 text-sm focus-within:border-primary">
           <Search aria-hidden className="size-3.5 text-muted-foreground" />
           <input
             aria-label={`Знайти: ${cfg.label}`}
@@ -170,7 +170,7 @@ function TileOpt({ o, onToggle, source }: { o: Opt; onToggle: (v: string) => voi
     <button
       aria-pressed={o.chosen}
       className={cn(
-        'relative flex min-h-[68px] flex-col items-start justify-between gap-2 rounded-[calc(var(--radius)*1.2)] border p-2.5 text-left text-[13px] leading-tight font-medium text-heading transition-colors',
+        'relative flex min-h-17 flex-col items-start justify-between gap-2 rounded-[calc(var(--radius)*1.2)] border p-2.5 text-left text-[13px] leading-tight font-medium text-heading transition-colors',
         o.chosen ? 'border-primary bg-primary/10 shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'bg-card hover:border-primary/60',
         off && 'pointer-events-none opacity-40',
       )}
@@ -187,7 +187,7 @@ function TileOpt({ o, onToggle, source }: { o: Opt; onToggle: (v: string) => voi
         </>
       ) : Icon ? (
         <>
-          <Icon aria-hidden className={cn('size-[18px]', o.chosen ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.8} />
+          <Icon aria-hidden className={cn('size-4.5', o.chosen ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.8} />
           <span className="flex w-full items-end justify-between gap-1">
             <span>{o.label}</span>
             <span className="text-[11px] font-normal text-muted-foreground tabular-nums">{o.count}</span>
@@ -219,7 +219,7 @@ export function SwitchRow({ label, checked, count, onChange }: { label: string; 
           checked ? 'bg-primary' : 'bg-border',
         )}
       >
-        <span className={cn('absolute top-[3px] left-[3px] size-[18px] rounded-full bg-background shadow transition-transform', checked && 'translate-x-4')} />
+        <span className={cn('absolute top-0.75 left-0.75 size-4.5 rounded-full bg-background shadow transition-transform', checked && 'translate-x-4')} />
       </span>
     </label>
   )
@@ -242,7 +242,7 @@ export function StarsGroup({ cfg, s, counts, set }: { cfg: FilterGroupConfig; s:
               <input checked={on} className="peer sr-only" disabled={off} name="rating" onChange={() => set({ ...s, rating: v })} type="radio" />
               <span
                 aria-hidden
-                className={cn('grid size-[18px] place-items-center rounded-full border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring', on ? 'border-primary' : 'border-input')}
+                className={cn('grid size-4.5 place-items-center rounded-full border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring', on ? 'border-primary' : 'border-input')}
               >
                 {on && <span className="size-2.5 rounded-full bg-primary" />}
               </span>
@@ -323,7 +323,7 @@ export function CheckRow({ checked, label, count, onChange }: { checked: boolean
       <span
         aria-hidden
         className={cn(
-          'grid size-[18px] shrink-0 place-items-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
+          'grid size-4.5 shrink-0 place-items-center rounded-[5px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
           checked ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-background',
         )}
       >

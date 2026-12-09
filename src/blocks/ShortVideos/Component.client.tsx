@@ -136,7 +136,7 @@ export function ShortVideosClient({
 
       <ul
         aria-label={plainText(heading) || 'Відео'}
-        className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 scrollbar-none md:mx-0 md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden"
         onScroll={updateEdges}
         ref={row}
       >
@@ -230,13 +230,13 @@ function Card({ v, onOpen, wide }: { v: ShortVideo; onOpen: () => void; wide: bo
             {media}
             <button
               aria-label={`Дивитися: ${v.title}`}
-              className="absolute inset-0 z-[1] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 focus-visible:ring-inset"
+              className="absolute inset-0 z-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 focus-visible:ring-inset"
               onClick={onOpen}
               type="button"
             />
             <span
               aria-hidden
-              className="pointer-events-none absolute bottom-3 left-3 z-[2] inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-heading shadow-sm backdrop-blur transition-transform group-hover:scale-105"
+              className="pointer-events-none absolute bottom-3 left-3 z-2 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-heading shadow-sm backdrop-blur transition-transform group-hover:scale-105"
             >
               <Play className="size-3 fill-current" />
               Дивитися
@@ -262,7 +262,7 @@ function Card({ v, onOpen, wide }: { v: ShortVideo; onOpen: () => void; wide: bo
       className="relative shrink-0 basis-[62%] snap-start sm:basis-[38%] md:basis-[calc((100%-3*16px)/4)] xl:basis-[calc((100%-4*16px)/5)]"
       ref={box}
     >
-      <div className="group relative aspect-[9/16] overflow-hidden rounded-[calc(var(--radius)*1.4)] bg-muted">
+      <div className="group relative aspect-9/16 overflow-hidden rounded-[calc(var(--radius)*1.4)] bg-muted">
         {media}
         <span
           aria-hidden
@@ -271,17 +271,17 @@ function Card({ v, onOpen, wide }: { v: ShortVideo; onOpen: () => void; wide: bo
         {/* The whole card opens the viewer; the product card below sits above this button */}
         <button
           aria-label={`Дивитися: ${v.title}`}
-          className="absolute inset-0 z-[1] rounded-[inherit] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 focus-visible:ring-inset"
+          className="absolute inset-0 z-1 rounded-[inherit] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 focus-visible:ring-inset"
           onClick={onOpen}
           type="button"
         />
         <span
           aria-hidden
-          className="pointer-events-none absolute top-3 left-3 z-[2] grid size-8 place-items-center rounded-full bg-white/25 text-white backdrop-blur transition-transform group-hover:scale-110"
+          className="pointer-events-none absolute top-3 left-3 z-2 grid size-8 place-items-center rounded-full bg-white/25 text-white backdrop-blur transition-transform group-hover:scale-110"
         >
           <Play className="size-3.5 translate-x-px fill-current" />
         </span>
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-[2] grid gap-2">
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-2 grid gap-2">
           <p className="line-clamp-2 text-[15px] leading-snug font-semibold text-white drop-shadow">
             {v.title}
           </p>
@@ -500,7 +500,7 @@ function Viewer({
     <div
       className={wide ? 'grid gap-3 text-white' : 'absolute inset-x-3 top-3 grid gap-3 text-white'}
     >
-      <div aria-hidden className="h-[3px] overflow-hidden rounded-full bg-white/30">
+      <div aria-hidden className="h-0.75 overflow-hidden rounded-full bg-white/30">
         <span
           className="block h-full rounded-full bg-white"
           style={{ width: `${progress * 100}%` }}
@@ -650,7 +650,7 @@ function ViewerProduct({ p, onNavigate }: { p: ShortVideoProduct; onNavigate: ()
       <div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
         {p.variants ? (
           <Link
-            className="inline-flex h-9 w-[104px] items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+            className="inline-flex h-9 w-26 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
             href={`/products/${p.slug}`}
             onClick={onNavigate}
           >
@@ -658,7 +658,7 @@ function ViewerProduct({ p, onNavigate }: { p: ShortVideoProduct; onNavigate: ()
           </Link>
         ) : (
           <button
-            className="inline-flex h-9 w-[104px] items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-70"
+            className="inline-flex h-9 w-26 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-70"
             disabled={state !== 'idle'}
             onClick={add}
             type="button"
@@ -667,7 +667,7 @@ function ViewerProduct({ p, onNavigate }: { p: ShortVideoProduct; onNavigate: ()
           </button>
         )}
         <Link
-          className="inline-flex h-9 w-[104px] items-center justify-center rounded-xl border border-border text-sm font-medium hover:border-primary hover:text-primary"
+          className="inline-flex h-9 w-26 items-center justify-center rounded-xl border border-border text-sm font-medium hover:border-primary hover:text-primary"
           href={`/products/${p.slug}`}
           onClick={onNavigate}
         >

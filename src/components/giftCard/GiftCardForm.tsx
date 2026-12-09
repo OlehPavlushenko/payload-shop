@@ -112,7 +112,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
           at most 420 px wide there; the right column on desktop */}
       <aside
         aria-label="Так виглядатиме сертифікат"
-        className="w-full max-w-[420px] max-lg:mx-auto lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none"
+        className="w-full max-w-105 max-lg:mx-auto lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none"
       >
         <div className="relative aspect-[1.6] overflow-hidden rounded-[calc(var(--radius)*2)] bg-[linear-gradient(135deg,var(--brand),var(--brand-ink))] p-6 text-white shadow-[0_24px_60px_-20px_rgb(31_51_32/0.55)]">
           <div
@@ -142,7 +142,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
             </div>
           </div>
         </div>
-        <p className="mt-4 line-clamp-3 min-h-[4.5rem] rounded-[var(--radius)] bg-muted px-4 py-3 text-sm text-heading italic">
+        <p className="mt-4 line-clamp-3 min-h-18 rounded-(--radius) bg-muted px-4 py-3 text-sm text-heading italic">
           {f.message.trim() || 'Тут буде ваше побажання.'}
         </p>
       </aside>
@@ -160,7 +160,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
               <button
                 aria-pressed={!ownOn && amount === a}
                 className={cn(
-                  'h-12 rounded-[var(--radius)] border px-2 text-base whitespace-nowrap font-semibold tabular-nums transition-colors',
+                  'h-12 rounded-(--radius) border px-2 text-base whitespace-nowrap font-semibold tabular-nums transition-colors',
                   !ownOn && amount === a
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'bg-card text-heading hover:border-primary',
@@ -177,7 +177,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
             ))}
             <label
               className={cn(
-                'col-span-full flex h-12 items-center gap-2 rounded-[var(--radius)] border bg-card px-4 transition-colors focus-within:border-primary',
+                'col-span-full flex h-12 items-center gap-2 rounded-(--radius) border bg-card px-4 transition-colors focus-within:border-primary',
                 ownOn && 'border-primary',
               )}
             >
@@ -235,7 +235,7 @@ export function GiftCardForm({ amounts, min, max, months, shop }: Props) {
               Побажання <span className="font-normal text-muted-foreground">(необовʼязково)</span>
             </label>
             <textarea
-              className="min-h-24 rounded-[var(--radius)] border border-input bg-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
+              className="min-h-24 rounded-(--radius) border border-input bg-card px-3 py-2.5 text-sm text-heading outline-none focus:border-primary"
               id="gc-msg"
               maxLength={300}
               onChange={set('message')}

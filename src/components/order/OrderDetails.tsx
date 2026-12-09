@@ -29,7 +29,7 @@ export function OrderDetails({ order, title = 'Ваше замовлення' }:
   const type = (order.payment?.type ?? 'cod') as PaymentType
   const track = trackLink(order)
   return (
-    <div className="rounded-[var(--radius)] bg-card p-5 shadow-sm md:p-8">
+    <div className="rounded-(--radius) bg-card p-5 shadow-sm md:p-8">
       <h2 className="mb-4 text-lg font-bold text-heading">{title}</h2>
       <ul className="divide-y divide-border border-y border-border">
         {lines.map((l, i) => (

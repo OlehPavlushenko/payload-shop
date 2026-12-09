@@ -352,7 +352,7 @@ export function QuickChips({ className }: { className?: string }) {
   }
   if (!chips.length) return null
   return (
-    <ul aria-label="Швидкі фільтри" className={cn('-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]', className)}>
+    <ul aria-label="Швидкі фільтри" className={cn('-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none', className)}>
       {chips.map((q) => (
         <li className="shrink-0" key={q.key}>
           <button
@@ -443,7 +443,7 @@ export function FilterButton() {
     <Sheet onOpenChange={onOpenChange} open={open}>
       <button
         className={cn(
-          'inline-flex h-9 items-center gap-2 rounded-[var(--btn-radius)] border bg-card px-3.5 text-sm font-medium text-heading hover:border-primary hover:text-primary lg:hidden',
+          'inline-flex h-9 items-center gap-2 rounded-(--btn-radius) border bg-card px-3.5 text-sm font-medium text-heading hover:border-primary hover:text-primary lg:hidden',
           n > 0 && 'border-primary',
         )}
         onClick={() => onOpenChange(true)}
@@ -468,7 +468,7 @@ export function FilterButton() {
           {chipsOf(draft, data).length > 0 ? (
             <ChipList
               chips={chipsOf(draft, data)}
-              className="-mx-5 flex-nowrap overflow-x-auto px-5 whitespace-nowrap [scrollbar-width:none]"
+              className="-mx-5 flex-nowrap overflow-x-auto px-5 whitespace-nowrap scrollbar-none"
               onPick={setDraft}
               onReset={() => setDraft({ ...EMPTY })}
             />
@@ -481,7 +481,7 @@ export function FilterButton() {
         </div>
         <div className="grid grid-cols-[auto_1fr] gap-3 border-t bg-background px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button
-            className="h-11 rounded-[var(--btn-radius)] border px-4 text-sm font-medium text-heading hover:border-heading hover:bg-muted disabled:opacity-50"
+            className="h-11 rounded-(--btn-radius) border px-4 text-sm font-medium text-heading hover:border-heading hover:bg-muted disabled:opacity-50"
             disabled={activeFilterCount(draft) === 0}
             onClick={() => setDraft({ ...EMPTY })}
             type="button"
@@ -489,7 +489,7 @@ export function FilterButton() {
             Скинути
           </button>
           <button
-            className="h-11 rounded-[var(--btn-radius)] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+            className="h-11 rounded-(--btn-radius) bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
             disabled={c.total === 0}
             onClick={() => {
               go(draft)
@@ -568,7 +568,7 @@ export function FilterBar() {
       on ? 'border-heading bg-heading text-background' : 'bg-card text-heading enabled:hover:border-heading',
     )
   // Each look gets a panel that fits it: the price slider and tiles wider, short lists as wide as they need
-  const width = (d: string) => (d === 'slider' ? 'w-[340px]' : d === 'tiles' ? 'w-[400px]' : 'w-max min-w-56 max-w-[420px]')
+  const width = (d: string) => (d === 'slider' ? 'w-85' : d === 'tiles' ? 'w-100' : 'w-max min-w-56 max-w-105')
   return (
     <div aria-label="Фільтри" className="hidden min-w-0 flex-wrap items-center gap-2 lg:flex" ref={bar} role="group">
       {items.map(({ key, now, e }) =>
