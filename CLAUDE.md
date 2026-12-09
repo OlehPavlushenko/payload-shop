@@ -446,6 +446,10 @@ Read this first; it is the hand-off.
   («index … already exists»). Hide with `admin.hidden` / `readOnly` / a collapsible instead. Check any field change
   with `PAYLOAD_PUSH=false pnpm -s migrate:create check` («No schema changes detected»).
 - Scripts run with `PAYLOAD_PUSH=false`; only the dev server syncs the schema.
+- A table rebuild that ALSO adds a column (e.g. a field made optional + a new field) breaks both the dev push and
+  `migrate:create`: the copy `INSERT … SELECT "new_col" FROM old` fails («no such column», every request hangs).
+  Dev: stop, drop the (empty) table, restart. Migration: select NULL for the new column by hand, test on a copy
+  (seen 2026-12-10, product_watches.email).
 - Turbopack may keep serving an old globals.css (seen 2026-12-04, even after a restart): stop the dev server,
   delete .next/dev, start again. Check the served rule, not only the source.
 - Tailwind classes in their canonical form (the IntelliSense «suggestCanonicalClasses» hints): `pnpm tw:canonical`
