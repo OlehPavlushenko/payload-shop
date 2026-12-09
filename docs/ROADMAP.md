@@ -281,7 +281,9 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
   CVV/3DS), retries +1/+3/+7 then pause; COD = an order to confirm 3 days before. Buy box «Разова / Підписка −10 %»,
   checkout consent, cabinet «Мої підписки» (skip, date, interval, pause, cancel in ≤2 clicks with one retention
   screen), signed links in reminders; admin «Замовлення → Підписки», order badges «Підписка · №N», «Найближчі
-  списання», analytics. Before building: ask WayForPay to switch tokenization / CHARGE on (and NON3DS).
+  списання», analytics. v1 (user 2026-12-09): every delivery confirmed by the buyer (reminder 3 days before →
+  «Підтвердити» = pay by the usual WayForPay page / COD order), no WayForPay changes needed; auto-charge by token =
+  a later switch once WayForPay enables tokenization / CHARGE for the merchant.
 - [ ] **A/B tests («Експерименти»)** (user 2026-12-08: «тести й гіпотези — що це, як впровадити, як юзати»). An app:
   collection «Експерименти» (hypothesis text, what changes: a block variant / a setting such as the set discount 0 vs
   10 % / a heading text / the theme option; split 50/50; goal: add to cart, checkout, order, revenue per visitor;

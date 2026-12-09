@@ -8,7 +8,29 @@ Research: Shopify Subscriptions, Recharge, Skio, Loop and WooCommerce Subscripti
 Seed; WayForPay, monobank and LiqPay docs; Visa / Mastercard subscription rules; EU 2023/2673. The sources are listed
 at the end.
 
-## How it works (one paragraph)
+## Decision (user, 2026-12-09): v1 = confirm each delivery, auto-charge later
+
+The token charge is documented, but a merchant usually has to ask WayForPay (and its bank) to switch on
+merchant-initiated charges. So v1 works with what the shop already has:
+
+1. Three days before the date, the buyer gets a message (Telegram / SMS / e-mail) with signed links: «Підтвердити ·
+   Перенести · Пропустити».
+2. «Підтвердити»:
+   - **card** — a ready order page with one «Оплатити» button: the usual WayForPay Purchase, with 3-D Secure;
+   - **cash on delivery** — the order is created as «Підтверджене».
+3. No answer: a second reminder on the day. Then, depending on the setting, a manager call or skipping this delivery.
+
+The subscription discount applies only to confirmed deliveries. The data model is the same as below, and
+auto-charging by token (the next section) becomes a per-shop switch («Списувати автоматично») once WayForPay
+enables it.
+
+Why this suits v1:
+- nothing new is needed from WayForPay;
+- one flow for card and cash on delivery;
+- every charge is confirmed by the buyer, which is the simplest consent;
+- fewer parcels refused at the branch.
+
+## How it works with auto-charge (v2, after WayForPay enables tokens)
 
 1. **Signing up.** The buyer picks «Підписка −10 % · кожні 30 днів» on the product page and pays the first order
    by card as usual. WayForPay returns a card token (`recToken`). We keep only the token, never card data.
