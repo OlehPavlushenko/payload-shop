@@ -11,7 +11,11 @@ export type TrackEvent = { type: 'visit' | 'view' | 'wishlist' | 'cart' | 'check
 const COLUMN = { visit: 'visits', view: 'views', wishlist: 'wishlist', cart: 'cart', checkout: 'checkout', anyView: 'views', anyCart: 'cart' } as const
 const STORE_LEVEL = new Set(['visit', 'checkout', 'anyView', 'anyCart'])
 
-export const kyivDay = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Kyiv' })
+// One formatter for every call: toLocaleDateString(…, { timeZone }) builds a new one each time (~80 µs), which
+// made the admin's period pages take seconds over thousands of orders (scale test, docs/scale-test.md).
+const KYIV_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' })
+/** «2026-12-09»: the day in Kyiv. */
+export const kyivDay = (d: Date | string | number = Date.now()) => KYIV_DAY.format(new Date(d))
 
 /** Midnight in Kyiv of a «YYYY-MM-DD» day as a Date (+02:00 in winter, +03:00 in summer). */
 export function kyivMidnight(day: string): Date {

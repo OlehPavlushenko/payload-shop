@@ -129,6 +129,10 @@ export const plugins: Plugin[] = [
         },
         // Not in the menu or the admin for roles without the orders job (their list view checks it too)
         admin: { ...ordersOverride(defaultCollection).admin, hidden: ({ user }) => !can(user, 'orders') },
+        // A user's orders, newest first (the users «orders» join runs on every signed-in request): most orders are
+        // guests', so SQLite ignored the customer index and walked every order by date — 200 ms at 30 000 orders
+        // (scale test 2026-12-09). With the date in the same index it reads just that buyer's rows.
+        indexes: [{ fields: ['customer', 'createdAt'] }],
         fields: [
           ...ordersOverride(defaultCollection).fields,
           {

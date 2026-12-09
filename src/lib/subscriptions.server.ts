@@ -18,6 +18,7 @@ import type { CollectionAfterChangeHook, Payload, PayloadRequest } from 'payload
 import { can } from '@/access/roles'
 import type { Media, Order, Product, Subscription } from '@/payload-types'
 
+import { kyivDay } from './analytics.server'
 import { fail, jsonBody, routeId } from './api.server'
 import { formatUAH } from './currency'
 import { featureOn } from './features'
@@ -46,8 +47,7 @@ const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number })
 
 // ── Days (Kyiv) ──────────────────────────────────────────────────────────────────────────────────────
 const DAY = 86_400_000
-/** «2026-12-09» in Kyiv. */
-export const kyivDay = (d: Date | string | number = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' }).format(new Date(d))
+export { kyivDay }
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10)
 /** Whole days from today (Kyiv) to the date: 0 = today, negative = past. */
 export const daysUntil = (date: string | null | undefined) => (date ? Math.round((Date.parse(`${kyivDay(date)}T00:00:00Z`) - Date.parse(`${kyivDay()}T00:00:00Z`)) / DAY) : 0)

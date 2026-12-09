@@ -68,6 +68,7 @@ import * as migration_20261209_065442_chat_knowledge from './20261209_065442_cha
 import * as migration_20261209_081610_quiz_ai from './20261209_081610_quiz_ai';
 import * as migration_20261209_091333_product_sort_indexes from './20261209_091333_product_sort_indexes';
 import * as migration_20261209_131202_subscriptions from './20261209_131202_subscriptions';
+import * as migration_20261209_175947_orders_customer_date_index from './20261209_175947_orders_customer_date_index';
 
 export const migrations = [
   {
@@ -418,6 +419,11 @@ export const migrations = [
   {
     up: migration_20261209_131202_subscriptions.up,
     down: migration_20261209_131202_subscriptions.down,
-    name: '20261209_131202_subscriptions'
+    name: '20261209_131202_subscriptions',
+  },
+  {
+    up: migration_20261209_175947_orders_customer_date_index.up,
+    down: migration_20261209_175947_orders_customer_date_index.down,
+    name: '20261209_175947_orders_customer_date_index'
   },
 ];

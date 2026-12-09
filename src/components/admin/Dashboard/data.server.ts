@@ -1,4 +1,5 @@
-// The admin home's numbers (./index draws them), read with the Payload Local API: the tasks («Потребує уваги», the
+// The admin home's numbers (./index draws them), read with the Payload Local API (the period's orders through
+// lib/orders/periodOrders.server, plain SQL on SQLite): the tasks («Потребує уваги», the
 // same conditions as the orders list's tabs — collections/Orders/listQuery tabWhere), low stock, the latest orders,
 // and for the chosen period (Kyiv days) against the period before: revenue (what the shop kept after refunds,
 // lib/checkout/refund.server), orders, average order, paid share, revenue by day, best sellers, payments, cities,
@@ -6,10 +7,11 @@
 import type { Payload } from 'payload'
 
 import { tabWhere } from '@/collections/Orders/listQuery'
-import { kyivMidnight } from '@/lib/analytics.server'
+import { kyivDay, kyivMidnight } from '@/lib/analytics.server'
 import { recoveryCount } from '@/lib/checkout/drafts.server'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import { refundedSum } from '@/lib/checkout/refund.server'
+import { ordersSince } from '@/lib/orders/periodOrders.server'
 import { LOW_STOCK } from '@/lib/stock'
 import type { Order } from '@/payload-types'
 
@@ -20,7 +22,7 @@ export const PERIODS = [
   { key: '90', label: '90 днів', days: 90 },
 ]
 
-const dayKey = (d: Date) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Kyiv' })
+const dayKey = (d: Date) => kyivDay(d)
 const ordersLink = (tab: string) => `/admin/collections/orders?tab=${tab}`
 
 export async function loadDashboard(payload: Payload, periodKey: string) {
@@ -33,25 +35,8 @@ export async function loadDashboard(payload: Payload, periodKey: string) {
   const from = new Date(startOfToday.getTime() - (period.days - 1) * 86400_000)
   const prevFrom = new Date(from.getTime() - period.days * 86400_000)
 
-  const [{ docs }, attention, low, recent] = await Promise.all([
-    payload.find({
-      collection: 'orders',
-      where: { createdAt: { greater_than_equal: prevFrom.toISOString() } },
-      pagination: false,
-      depth: 0,
-      overrideAccess: true,
-      select: {
-        amount: true,
-        status: true,
-        paymentStatus: true,
-        payment: true,
-        delivery: true,
-        lines: true,
-        source: true,
-        createdAt: true,
-        refunds: true,
-      },
-    }),
+  const [docs, attention, low, recent] = await Promise.all([
+    ordersSince(payload, prevFrom.toISOString()),
     // The same conditions as the orders list's tabs, so a task's number equals its tab's
     Promise.all(
       (['new', 'failed', 'bank', 'ship', 'shipped'] as const).map((key) =>

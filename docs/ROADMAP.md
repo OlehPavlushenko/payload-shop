@@ -273,6 +273,15 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
   · `bench`. Fixed: SQLite statistics (lib/db/optimize.server: list queries 390 → 20 ms, admin product list 2.8 s →
   0.13 s), sort indexes + tie-break direction, the filter scope by plain SQL (/shop 2 s → 0.27 s), category counts by
   GROUP BY, «Показати ще» capped at 15 pages, an importer bug (categories under a non-section). Slow SQL log: SQL_SLOW_MS.
+- [x] **Scale test, round 2** (2026-12-09 evening, docs/scale-test.md): 30 000 orders (`pnpm scale orders`), many
+  shoppers at once (`pnpm scale load`), a buyer's walk in Chrome (scripts/scale/browse.mjs). Fixed: «Аналітика» 5.1 s →
+  0.5 s, admin home 1.6 → 0.55 s, every signed-in request −200 ms (orders index customer + date), the product page no
+  longer waits 3 s after an order changes (caches marked stale, recounted in the background). 0 errors at 50 shoppers.
+- [ ] **Cache the product page** (scale test 2026-12-09): it is rendered for every request (~130 ms of CPU), so one
+  process serves ~8 pages a second — fine for a small shop (≈30 000 views an hour), the ceiling for a big one. Make it
+  ISR like blog posts (generateStaticParams + revalidate on save), but first: the stock line, prices / discount
+  timers, reviews, social proof and settings globals must refresh it (tags), or stay client-side. Do it when a client
+  with real traffic needs it.
 - [ ] **AI on a big catalogue**: lib/ai/catalogue.server sends at most 300 products (by title) to the chat, smart search
   and quiz pick — a 10k shop needs a pre-filter (the query's words / the quiz answers' filter values, then the best
   rated) before the AI sees the list.

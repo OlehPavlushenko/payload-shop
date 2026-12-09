@@ -1,7 +1,8 @@
 // Product recommendations (server): what the storefront offers next to a product, in the cart and on the checkout.
 // - Co-purchases: from real orders (not cancelled / refunded, the last year), how often each two products were in
-//   one order (orders.lines). Cached (tag `recommendations`, dropped when an order is placed or changes —
-//   collections/Orders — and every hour anyway).
+//   one order (orders.lines; a year of orders read by lib/orders/periodOrders.server — plain SQL on SQLite). Cached
+//   (tag `recommendations`, marked stale when an order is placed or changes — collections/Orders; the next visitor
+//   still gets the old list while it is recounted — and every hour anyway).
 // - «Часто купують разом» on a product page (boughtTogetherIDs): the product's own «Купують разом» picks first
 //   (the manager's choice wins), then its categories' «Доповнюють» categories, then co-purchases that fit (a shared or
 //   complementing category, or a strong habit), then «Схожі товари», then the same category.
@@ -19,6 +20,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload } from 'payload'
 
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import { ordersSince } from '@/lib/orders/periodOrders.server'
 import type { Media, Product } from '@/payload-types'
 
 export const RECOMMENDATIONS_TAG = 'recommendations'
@@ -47,15 +49,7 @@ export const getCoPurchases = unstable_cache(
   async (): Promise<CoPurchases> => {
     const payload = await getPayload({ config: configPromise })
     const since = new Date(Date.now() - 365 * 86400_000).toISOString()
-    const { docs } = await payload.find({
-      collection: 'orders',
-      where: { and: [{ createdAt: { greater_than_equal: since } }, { status: { not_in: ['cancelled', 'refunded'] } }] },
-      pagination: false,
-      depth: 0,
-      overrideAccess: true,
-      select: { lines: true },
-    })
-    return pairsFromOrders(docs)
+    return pairsFromOrders(await ordersSince(payload, since, { counted: true }))
   },
   ['co-purchases'],
   { tags: [RECOMMENDATIONS_TAG], revalidate: 3600 },

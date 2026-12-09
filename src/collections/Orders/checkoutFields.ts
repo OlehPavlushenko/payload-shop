@@ -389,13 +389,15 @@ const deliveryTab: Tab = {
 }
 
 // «Купили N разів за тиждень» (lib/socialProof.server) and «Часто купують разом» (lib/recommendations.server) count
-// orders: drop their caches when one is placed or changes.
+// orders: mark their caches stale when one is placed or changes («max» = the next visitor still gets the old numbers
+// at once and they are recounted in the background; expire 0 made that visitor wait for a year of orders to be
+// re-read — 3 s at 30 000 orders, after every stage change; scale test 2026-12-09).
 // Scripts run outside Next (no cache to drop there): skipped quietly.
 const refreshSocialProof = ({ doc, req }: { doc: unknown; req: { context: Record<string, unknown> } }) => {
   if (!req.context.disableRevalidate) {
     try {
-      revalidateTag(SOCIAL_PROOF_TAG, { expire: 0 })
-      revalidateTag(RECOMMENDATIONS_TAG, { expire: 0 })
+      revalidateTag(SOCIAL_PROOF_TAG, 'max')
+      revalidateTag(RECOMMENDATIONS_TAG, 'max')
     } catch {
       // outside a Next request
     }

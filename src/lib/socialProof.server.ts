@@ -2,13 +2,14 @@
 // the last 7 days (orders not cancelled / refunded) and the city most of those orders went to. Thresholds come
 // from the Promo global («Соціальний доказ»): a product shows «Купили N разів за тиждень» from minWeek pieces, and
 // «Найбільше замовлень з міста X» when at least minCity orders went to that city. Cached (tag `social-proof`,
-// dropped when an order is placed or changed — collections/Orders hook — and every 15 minutes anyway). Server only;
-// Payload Local API, next/cache.
+// marked stale when an order is placed or changed — collections/Orders hook; recounted in the background — and every
+// 15 minutes anyway). Server only; Payload Local API, lib/orders/periodOrders.server, next/cache.
 import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import { ordersSince } from '@/lib/orders/periodOrders.server'
 
 export type ProofEntry = { week: number; city?: string }
 export type SocialProof = Record<number, ProofEntry>
@@ -32,14 +33,7 @@ export const getSocialProof = unstable_cache(
     const minCity = Math.max(1, s?.minCity ?? 2)
 
     const since = new Date(Date.now() - 7 * 86400_000).toISOString()
-    const { docs } = await payload.find({
-      collection: 'orders',
-      where: { and: [{ createdAt: { greater_than_equal: since } }, { status: { not_in: ['cancelled', 'refunded'] } }] },
-      pagination: false,
-      depth: 0,
-      overrideAccess: true,
-      select: { lines: true, delivery: true },
-    })
+    const docs = await ordersSince(payload, since, { counted: true })
 
     const pieces = new Map<number, number>()
     const cities = new Map<number, Map<string, number>>()

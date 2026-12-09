@@ -5,7 +5,9 @@
 //                                shop's own photos each and the quiz / filter values (purpose, form, features).
 //   pnpm scale serve [--skip-build] — a production build into .next/scale, started on :3300 on that copy, outside
 //                                services off (as client-preview / the smoke server), plus the smoke test staff.
+//   pnpm scale orders [N=30000] — N made-up orders over a year (scripts/scale/orders.mjs), for the admin timings.
 //   pnpm scale bench            — times the storefront and admin API on :3300 (scripts/scale/bench.mjs).
+//   pnpm scale load [users] [s] — many shoppers at once on :3300 (scripts/scale/load.mjs).
 // Uses node:sqlite and node:child_process.
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -87,10 +89,14 @@ if (cmd === 'seed') {
   }
   console.log(`[scale] ${URL} (admin: the smoke test admin, tests/smoke/env.ts). Ctrl+C stops it.`)
   spawn(process.execPath, [nextBin, 'start', '-p', PORT], { cwd: root, env, stdio: 'inherit' })
+} else if (cmd === 'orders') {
+  spawnSync(process.execPath, [path.join(root, 'scripts/scale/orders.mjs'), String(arg || 30000), db], { cwd: root, stdio: 'inherit' })
+} else if (cmd === 'load') {
+  spawnSync(process.execPath, [path.join(root, 'scripts/scale/load.mjs'), URL, ...process.argv.slice(3)], { cwd: root, stdio: 'inherit' })
 } else if (cmd === 'bench') {
   spawnSync(process.execPath, [path.join(root, 'scripts/scale/bench.mjs'), URL, ...process.argv.slice(3)], { cwd: root, stdio: 'inherit' })
 } else {
-  console.log('Usage: pnpm scale seed [N] | serve [--skip-build] | bench')
+  console.log('Usage: pnpm scale seed [N] | orders [N] | serve [--skip-build] | bench | load [users] [seconds]')
 }
 
 /** Photos and filter values for the imported products (the importer brings neither). Main rows and their latest version. */

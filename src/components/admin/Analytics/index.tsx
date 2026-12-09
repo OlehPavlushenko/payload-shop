@@ -7,7 +7,8 @@
 // - what to do about it: products looked at but not added to the cart, wanted but not bought, best sellers per view,
 //   the most saved;
 // - every product's interest (views, saved, cart, bought, view → cart and cart → purchase), sorted on the client.
-// Cancelled and refunded orders don't count. Uses the Payload Local API, ui/AdminPage, lib/analytics.server
+// Cancelled and refunded orders don't count. Uses the Payload Local API, lib/orders/periodOrders.server (the
+// period's orders), ui/AdminPage, lib/analytics.server
 // kyivDay; styles from ../OrdersList and ./index.scss.
 import type { AdminViewServerProps } from 'payload'
 
@@ -26,6 +27,7 @@ import { KpiPanel, ProductsTable, type Kpi, type ProductRow } from './Interactiv
 import '../OrdersList/index.scss'
 import './index.scss'
 import { refundedSum } from '@/lib/checkout/refund.server'
+import { ordersSince } from '@/lib/orders/periodOrders.server'
 import { firstParam, uahWhole } from '@/lib/admin/format'
 
 const PERIODS = [
@@ -45,6 +47,8 @@ const periodDays = (n: number) => {
 
 const one = firstParam
 const pct = (a: number, b: number) => (b ? Math.min(100, Math.round((a / b) * 100)) : 0)
+/** The table shows this many leaders of each column (views, saved, cart, bought, both rates), merged. */
+const TABLE_TOP = 100
 const uah = uahWhole
 const span = (a: string, b: string) => {
   const f = (d: string, month: boolean) => new Date(`${d}T12:00:00`).toLocaleDateString('uk-UA', month ? { day: 'numeric', month: 'short' } : { day: 'numeric' })
@@ -65,16 +69,9 @@ export async function Analytics(props: AdminViewServerProps) {
   const prevFromDay = prevDays[0]
   const prevFromIso = kyivMidnight(prevFromDay).toISOString()
 
-  const [{ docs: allStats }, { docs: allOrders }] = await Promise.all([
+  const [{ docs: allStats }, allOrders] = await Promise.all([
     payload.find({ collection: 'product-stats', where: { day: { greater_than_equal: prevFromDay } }, pagination: false, depth: 0, overrideAccess: true }),
-    payload.find({
-      collection: 'orders',
-      where: { and: [{ createdAt: { greater_than_equal: prevFromIso } }, { status: { not_in: ['cancelled', 'refunded'] } }] },
-      pagination: false,
-      depth: 0,
-      overrideAccess: true,
-      select: { lines: true, amount: true, paymentStatus: true, status: true, createdAt: true, source: true, refunds: true },
-    }),
+    ordersSince(payload, prevFromIso, { counted: true }),
   ])
   const orderDay = (o: { createdAt: string }) => kyivDay(new Date(o.createdAt))
   const stats = allStats.filter((s) => s.day >= fromDay)
@@ -188,10 +185,32 @@ export async function Analytics(props: AdminViewServerProps) {
       seen.add(l.product)
     }
   }
-  if (rows.size) {
+  // What to do about it (a product needs a few views before a rate means anything)
+  const productRows = [...rows.values()]
+  const minViews = Math.max(3, Math.round(sum('views') / 50))
+  const top = (list: ProductRow[], by: (r: ProductRow) => number, n: number) => [...list].sort((a, b) => by(b) - by(a)).slice(0, n)
+  // A few spare picks per card: a deleted product (no title below) drops out
+  const lookNoCartAll = top(productRows.filter((r) => r.views >= minViews && pct(r.cart, r.views) < 10), (r) => r.views, 8)
+  const wantNoBuyAll = top(productRows.filter((r) => r.cart + r.wishlist >= 2 && r.orders === 0), (r) => r.cart + r.wishlist, 8)
+  const sellersAll = top(productRows.filter((r) => r.views >= minViews && r.orders > 0), (r) => r.orders / r.views, 8)
+  const savedAll = top(productRows.filter((r) => r.wishlist > 0), (r) => r.wishlist, 8)
+  // The table: the TABLE_TOP leaders of every column, not every product — at 10k products with sales that was
+  // 10 000 rows (1.5 MB of page, every product's photo read; scale test 2026-12-09)
+  const shownIds = new Set<number>()
+  for (const by of [
+    (r: ProductRow) => r.views,
+    (r: ProductRow) => r.wishlist,
+    (r: ProductRow) => r.cart,
+    (r: ProductRow) => r.bought,
+    (r: ProductRow) => (r.views >= minViews ? pct(r.cart, r.views) : -1),
+    (r: ProductRow) => (r.cart >= 2 ? pct(r.orders, r.cart) : -1),
+  ])
+    for (const r of top(productRows, by, TABLE_TOP)) if (by(r) > 0) shownIds.add(r.id)
+  for (const r of [...lookNoCartAll, ...wantNoBuyAll, ...sellersAll, ...savedAll]) shownIds.add(r.id)
+  if (shownIds.size) {
     const { docs: products } = await payload.find({
       collection: 'products',
-      where: { id: { in: [...rows.keys()] } },
+      where: { id: { in: [...shownIds] } },
       pagination: false,
       depth: 1,
       overrideAccess: true,
@@ -204,14 +223,13 @@ export async function Analytics(props: AdminViewServerProps) {
       r.image = img && typeof img === 'object' ? ((img as Media).thumbnailURL ?? (img as Media).url ?? null) : null
     }
   }
-  const all = [...rows.values()].filter((r) => r.title)
-
-  // What to do about it (a product needs a few views before a rate means anything)
-  const minViews = Math.max(3, Math.round(sum('views') / 50))
-  const lookNoCart = all.filter((r) => r.views >= minViews && pct(r.cart, r.views) < 10).sort((a, b) => b.views - a.views).slice(0, 4)
-  const wantNoBuy = all.filter((r) => r.cart + r.wishlist >= 2 && r.orders === 0).sort((a, b) => b.cart + b.wishlist - (a.cart + a.wishlist)).slice(0, 4)
-  const sellers = all.filter((r) => r.views >= minViews && r.orders > 0).sort((a, b) => b.orders / b.views - a.orders / a.views).slice(0, 4)
-  const saved = all.filter((r) => r.wishlist > 0).sort((a, b) => b.wishlist - a.wishlist).slice(0, 4)
+  const titled = (list: ProductRow[]) => list.filter((r) => r.title).slice(0, 4)
+  const lookNoCart = titled(lookNoCartAll)
+  const wantNoBuy = titled(wantNoBuyAll)
+  const sellers = titled(sellersAll)
+  const saved = titled(savedAll)
+  const all = [...shownIds].map((id) => rows.get(id)!).filter((r) => r.title)
+  const withData = productRows.length
 
   return (
     <AdminPage
@@ -316,7 +334,10 @@ export async function Analytics(props: AdminViewServerProps) {
           <header className="an-card__head">
             <div>
               <h2>Товари</h2>
-              <p>Найбільші зверху. Натисніть назву колонки, щоб упорядкувати за нею.</p>
+              <p>
+                Найбільші зверху. Натисніть назву колонки, щоб упорядкувати за нею.
+                {withData > all.length && ` Показано лідерів кожної колонки: ${all.length} з ${withData} товарів.`}
+              </p>
             </div>
           </header>
           <ProductsTable initial={sort} rows={all} />

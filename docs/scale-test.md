@@ -9,13 +9,20 @@ database (`data/scale/shop.db`), never on the dev one.
 pnpm scale seed 10000   # copy payload-shop.db → data/scale/shop.db, generate a YML of 10 000 products and import it
                         # with the «Переїзд» code (~18 min), add photos and filter values, create the test staff
 pnpm scale serve        # production build into .next/scale, started on http://localhost:3300 (≈2 min to build)
+pnpm scale orders 30000 # N made-up orders over a year (≈5 s; re-runnable: replaces its own, numbers from 500000)
 pnpm scale bench        # time the storefront, the API and the admin → table + data/scale/bench.json
+pnpm scale load 20 60   # 20 shoppers clicking at once for 60 s → per-kind p50/p95/p99, errors → data/scale/load-20.json
+node scripts/scale/browse.mjs  # a buyer's walk in Chrome, phone 390 + desktop 1440 → data/scale/browse/ (table + shots)
 ```
 
 - `pnpm scale bench` with a word after it runs only the lines whose label contains that word.
 - The admin on :3300 uses the smoke-test admin (tests/smoke/env.ts).
 - The scale server logs every SQL statement slower than 40 ms («[slow sql] …»). In any server, `SQL_SLOW_MS=<ms>` turns
   on the same log.
+- `payload run scripts/scale/profile-orders.ts` checks the admin's SQL read of a period's orders
+  (lib/orders/periodOrders.server) against the Local API: the same orders, fields and refunded sums.
+- A scale DB made before a schema change misses its columns (`PAYLOAD_PUSH=false` everywhere here): apply the new
+  migrations' SQL to it, or seed again.
 - `payload run scripts/scale/check-scope.ts` (any `DATABASE_URL`) checks two fast paths against the Local API:
   - the catalogue's SQL read;
   - the admin's category counts.
@@ -72,6 +79,57 @@ Before and after are warm times. «Before» is the first run; «after» comes af
    - Fix: it now stops at 15 pages with the hint «звузьте вибір фільтрами».
 6. **The importer failed on categories** whose top level matched one of our own categories of another kind by name.
    - Fix: such a category now stays at the top, and a title match never takes a brand.
+
+## Second round (2026-12-09 evening): 30 000 orders, many shoppers at once, a real browser
+
+The same 10 063 products plus 30 000 orders over a year (7 500 buyers, 80 % of orders guests', as in real shops).
+
+| Page | With 30k orders | After the fixes |
+|---|---|---|
+| Admin: «Аналітика» (30 days) | 5 131 ms, 1.5 MB | 511 ms, 623 KB |
+| Admin: home | 1 573 ms | 556 ms |
+| Admin: orders list | 676 ms | 481 ms |
+| API product list (any signed-in request) | 213 ms | 20 ms |
+| Product page, first view (co-purchases counted from the orders) | 3 033 ms | 188 ms |
+
+What was slow:
+
+1. **The Kyiv date per order.** `toLocaleDateString(…, { timeZone })` builds a formatter each call (~80 µs); the admin
+   pages call it tens of thousands of times. Now one shared formatter (lib/analytics.server kyivDay): 4.2 s → 0.1 s
+   per 50 000 calls.
+2. **Reading a period's orders through the Local API** (~1.7 s for 7 000 orders: it walks every field and array).
+   Now lib/orders/periodOrders.server ordersSince: one SQL query on SQLite (~170 ms), the Local API elsewhere. Used by
+   the admin home, «Аналітика», co-purchases («Купують разом») and «Купили N разів».
+3. **Every signed-in request loaded the user's orders** (the users «orders» join) by walking all orders by date:
+   guests' orders have no customer, so SQLite ignored that index. A (customer, createdAt) index (migration
+   `orders_customer_date_index`): 235 ms → 1 ms.
+4. **Any order change dropped the «Купують разом» / «Купили N разів» caches at once**, so the next product page
+   re-read a year of orders (3 s). Now they are marked stale (`revalidateTag(…, 'max')`): the old numbers are served
+   and recounted in the background.
+5. **«Аналітика» listed every product with any activity** (≈10 000 rows, each product's photo read). Now the table
+   holds the 100 leaders of each column (a few hundred rows) and says how many it shows.
+
+Many shoppers at once (`pnpm scale load`, every request right after the last, no pauses):
+
+| Shoppers | Requests / s | p50 | p95 | Errors |
+|---|---|---|---|---|
+| 20 | 8.4 | 2.7 s | 4.3 s | 0 |
+| 50 | 8.4 | 6.5 s | 13 s | 0 |
+
+- Nothing failed and SQLite never locked; the ceiling is one Node process rendering each page on the server:
+  ~120–150 ms of CPU for a product or catalogue page. 8 pages a second ≈ 30 000 page views an hour, many times
+  what a small shop gets (a real visitor reads for 10–30 s between clicks).
+- The lever when a shop needs more: cache the product page (it is rendered for every request; blog posts and pages are
+  already cached and refreshed on save) — see docs/ROADMAP.md. Running several processes is not an option as is:
+  rate limits and the stock queue live in the process (deploy/ecosystem.config.cjs).
+
+In the browser (scripts/scale/browse.mjs, Chrome, quiet server):
+
+- /shop with 10 063 products loads in 0.6–1.2 s; the filter sheet on a phone counts every option (29 buttons) and
+  the purpose filter applies in ~1 s, the price slider in ~1.6 s.
+- «Показати ще»: phones 20 presses → 252 cards (0.1–0.9 s each, page memory ≤ 70 MB); desktop 14 presses
+  → 360 cards (0.6–1 s each), then it stops with «звузьте вибір». Scrolling stays at 60 frames a second.
+- Header search «крем»: 481 products, the list ~0.9 s after the last letter. Product → cart → /checkout work.
 
 ## What is left (in docs/ROADMAP.md)
 

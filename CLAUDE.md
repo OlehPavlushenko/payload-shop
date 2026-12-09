@@ -194,6 +194,10 @@ Read this first; it is the hand-off.
   direction; hot reads of ALL products go through plain SQL on SQLite with the Local API as fallback
   (catalog/scope.server scopeFromSql, categories/tree.server productCounts — check with scripts/scale/check-scope.ts);
   SQL_SLOW_MS=<ms> logs slow statements. Never read every product through the Local API on a request path.
+  Round 2 (`pnpm scale orders|load`, scripts/scale/browse.mjs): a period's orders for the admin / co-purchases / social
+  proof go through lib/orders/periodOrders.server ordersSince (SQL on SQLite); Kyiv days via lib/analytics.server kyivDay
+  (one shared Intl formatter — never toLocaleDateString({ timeZone }) in a loop); order-driven caches are marked stale
+  with revalidateTag(tag, 'max'), not expire 0. One process ≈ 8 rendered pages/s (product page not cached yet, ROADMAP).
 - Quiz AI pick (2026-12-09, app quizAi, off by default): Quiz global group ai {enabled, note (content-only read)};
   lib/ai/quiz.server quizAiOn / quizAiPick (answers = indexes, catalogue + filter lines, server checks price/stock,
   cache by PROMPT_V + quiz.updatedAt + answers — bump PROMPT_V after a prompt change); POST /next/quiz/ai;
