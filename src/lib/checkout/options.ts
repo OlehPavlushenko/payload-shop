@@ -107,7 +107,7 @@ export function checkForm(f: CheckoutForm): FormErrors {
   if (!f.city.trim()) e.city = 'Вкажіть місто'
   if (f.method === 'courier') {
     if (!f.street.trim()) e.street = 'Вкажіть вулицю'
-    if (!f.house.trim()) e.house = 'Вкажіть будинок'
+    if (!f.house.trim()) e.house = 'Вкажіть'
   } else if (f.carrier === 'ukrposhta') {
     if (!/^\d{5}$/.test(f.zip.trim())) e.zip = 'Індекс — 5 цифр'
   } else if (!f.point.trim()) {

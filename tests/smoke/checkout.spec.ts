@@ -26,7 +26,10 @@ test('checkout with cash on delivery → thank-you page', async ({ page, stubDel
   await expect(branch).toBeEnabled()
   await branch.click()
   await page.getByRole('option', { name: STUB_BRANCH.name }).click()
-  await expect(branch).toHaveValue(STUB_BRANCH.name)
+  // The field keeps «Відділення №1», the address is the line under it
+  const [short, address] = STUB_BRANCH.name.split(': ')
+  await expect(branch).toHaveValue(short)
+  await expect(delivery.getByText(address, { exact: true })).toBeVisible()
 
   await main.getByRole('radio', { name: /Накладений платіж/ }).check()
   const terms = main.getByRole('checkbox', { name: /публічної оферти/ })

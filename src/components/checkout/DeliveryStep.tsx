@@ -4,11 +4,13 @@
 // house and flat. Switching carriers looks the same city up in the new carrier's directory (GET /next/delivery).
 // A city name without its directory id (restored after a reload, or a quick-city lookup that failed) is looked up
 // again while the city field isn't being typed in, so the branch field doesn't stay locked under a chosen city.
+// A chosen branch / postomat is remembered per carrier, method and city: switching away and back brings it back.
+// The branch's address is repeated under its field (a long name is cut in the field on phones).
 // Uses lib/checkout/options, ./useCheckoutForm's state, ./ui (Step, Field), ui/input and lucide-react.
 'use client'
 
 import { Check } from 'lucide-react'
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
 
 import { Input } from '@/components/ui/input'
 import { CARRIERS, METHODS, methodFor, type Carrier, type Method } from '@/lib/checkout/options'
@@ -33,6 +35,16 @@ type Props = {
 
 export function DeliveryStep({ state, carriers, quickCities }: Props) {
   const { form, setForm, set, patch, errors } = state
+
+  // Branches chosen before, by carrier | method | city
+  const chosen = useRef(new Map<string, { point: string; pointRef: string }>())
+  const slot = (carrier: Carrier, method: Method, city: string) => `${carrier}|${method}|${cityCore(city).toLowerCase()}`
+  useEffect(() => {
+    if (form.pointRef) chosen.current.set(slot(form.carrier, form.method, form.city), { point: form.point, pointRef: form.pointRef })
+  }, [form.carrier, form.method, form.city, form.point, form.pointRef])
+  /** The branch chosen before for this carrier, method and city (or none). */
+  const remembered = (carrier: Carrier, method: Method, city: string) =>
+    chosen.current.get(slot(carrier, method, city)) ?? { point: '', pointRef: '' }
 
   const findCity = useCallback(
     async (carrier: Carrier, name: string): Promise<Suggestion | null> => {
@@ -68,7 +80,11 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
     if (city && CARRIERS[carrier].directory) {
       const found = await findCity(carrier, city)
       if (found)
-        setForm((f) => (f.carrier === carrier ? { ...f, city: found.name, cityRef: found.id } : f))
+        setForm((f) =>
+          f.carrier === carrier
+            ? { ...f, city: found.name, cityRef: found.id, ...remembered(carrier, f.method, found.name) }
+            : f,
+        )
     }
   }
 
@@ -189,7 +205,7 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
                 className="sr-only"
                 disabled={!offered}
                 name="method"
-                onChange={() => patch({ method: m, point: '', pointRef: '' })}
+                onChange={() => patch({ method: m, ...remembered(form.carrier, m, form.city) })}
                 type="radio"
                 value={m}
               />
@@ -256,7 +272,12 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
               />
             </Field>
           ) : (
-            <Field error={errors.point} id="co-point" label={`${pointLabel} *`}>
+            <Field
+              error={errors.point}
+              hint={form.pointRef && form.point.includes(': ') ? form.point.split(': ').slice(1).join(': ') : undefined}
+              id="co-point"
+              label={`${pointLabel} *`}
+            >
               <Lookup
                 disabled={!form.cityRef}
                 empty={
@@ -269,7 +290,7 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
                 onPick={(s) => patch({ point: s.name, pointRef: s.id })}
                 placeholder={form.cityRef ? 'Номер або вулиця' : 'Спершу оберіть місто'}
                 url={pointUrl}
-                value={form.point}
+                value={form.pointRef ? form.point.split(': ')[0] : form.point}
               />
             </Field>
           ))}

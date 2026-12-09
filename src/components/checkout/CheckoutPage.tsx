@@ -50,6 +50,8 @@ import { SummaryColumn } from './SummaryColumn'
 import { CheckRow, EmptyCart, Field, Step, useStickyFit } from './ui'
 import { useCheckoutDraft } from './useCheckoutDraft'
 import { useCheckoutForm } from './useCheckoutForm'
+import { useDeliveryEstimate } from './useDeliveryEstimate'
+import { emailSuggestion } from '@/lib/emailTypos'
 
 export type CheckoutSettingsProps = {
   notice?: string | null
@@ -164,6 +166,10 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const rows = discountRowsOf(p, bundleGroups, volume)
   // Bonuses and a gift certificate pay part of it (./MoneyFields; the server recounts)
   const money = useMoney(total)
+  // «Можливо, gmail.com?» under the e-mail field
+  const emailFix = emailSuggestion(form.email)
+  // What Nova Poshta will charge at the post office (shown, not added to the shop's total)
+  const estimate = useDeliveryEstimate(form, money.toPay)
 
   // ── Submit ──
   async function submit(e: React.FormEvent) {
@@ -324,12 +330,30 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                     inputMode="tel"
                     onBlur={() => form.phone && set('phone', formatPhone(form.phone))}
                     onChange={(e) => set('phone', e.target.value)}
-                    placeholder="+380 __ ___ __ __"
+                    placeholder="Наприклад, 067 123 45 67"
                     type="tel"
                     value={form.phone}
                   />
                 </Field>
-                <Field error={errors.email} id="co-email" label="Email (необов’язково)">
+                <Field
+                  error={errors.email}
+                  hint={
+                    emailFix ? (
+                      <>
+                        Можливо, <b className="font-medium text-heading">{emailFix}</b>?{' '}
+                        <button
+                          className="inline-flex min-h-8 items-center font-medium text-primary underline underline-offset-2"
+                          onClick={() => set('email', emailFix)}
+                          type="button"
+                        >
+                          Виправити
+                        </button>
+                      </>
+                    ) : undefined
+                  }
+                  id="co-email"
+                  label="Email (необов’язково)"
+                >
                   <Input
                     aria-invalid={!!errors.email || undefined}
                     autoComplete="email"
@@ -368,10 +392,11 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
               quickCities={settings.quickCities}
               state={formState}
             />
-            <PaymentStep payments={settings.payments} state={formState} />
+            <PaymentStep estimate={estimate} payments={settings.payments} state={formState} />
           </form>
 
           <SummaryColumn
+            estimate={estimate}
             cart={cartLines}
             columnRef={summaryRef}
             draftItems={draftItems}

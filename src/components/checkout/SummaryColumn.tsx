@@ -27,6 +27,7 @@ import { BonusToggle, EarnNote, GiftCardField, type useMoney } from './MoneyFiel
 import { OrderItems } from './OrderItems'
 import { CheckRow } from './ui'
 import type { DraftItem } from './useCheckoutDraft'
+import type { DeliveryEstimate } from './useDeliveryEstimate'
 
 const GOODS: [string, string, string] = ['товар', 'товари', 'товарів']
 
@@ -37,6 +38,8 @@ type Props = {
   /** Goods after every discount (what is to pay before bonuses and a certificate). */
   total: number
   free: boolean
+  /** Nova Poshta's price for the chosen city (./useDeliveryEstimate): paid at the post office, not to the shop. */
+  estimate?: DeliveryEstimate | null
   rows: ReturnType<typeof discountRowsOf>
   form: CheckoutForm
   terms: boolean
@@ -59,6 +62,7 @@ type Props = {
 }
 
 export function SummaryColumn({
+  estimate,
   cart,
   pricing,
   money,
@@ -116,7 +120,7 @@ export function SummaryColumn({
           )}
           <CartGoals
             className="rounded-xl bg-muted px-3.5 py-3"
-            courier={form.method === 'courier'}
+            courier={form.method === 'courier' && (estimate ? `≈ ${estimate.cost} ₴, оплата кур’єру` : true)}
             freeByCode={!!p?.freeShipping}
             hints={p?.hints ?? []}
             subtotal={total}
@@ -131,8 +135,17 @@ export function SummaryColumn({
             <BonusToggle state={money} total={total} />
           </div>
           <OrderTotals
-            after={<EarnNote state={money} />}
-            delivery={free ? 'Безкоштовно' : 'За тарифами перевізника'}
+            after={
+              <>
+                {form.payment === 'cod' && estimate?.codFee ? (
+                  <p className="text-right text-xs text-balance text-muted-foreground">
+                    + ≈ {estimate.codFee} ₴ комісії Нової Пошти при отриманні
+                  </p>
+                ) : null}
+                <EarnNote state={money} />
+              </>
+            }
+            delivery={free ? 'Безкоштовно' : estimate ? `≈ ${estimate.cost} ₴ ${form.method === 'courier' ? 'кур’єру' : 'на пошті'}` : 'За тарифами перевізника'}
             discounts={rows}
             goods={p ? p.subtotal : subtotal}
             payments={[

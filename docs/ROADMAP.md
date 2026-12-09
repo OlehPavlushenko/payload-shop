@@ -10,15 +10,18 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 **Checkout friction (checkout-review agent, 2026-12-09)** — fixed at once: a city typed in Latin («Kyiv», «Lviv»)
 gave «довідник не відповідає» (now transliterated, odd text = no cities, not an outage); the «−10%» popup opened over
 the cart / while choosing a variant (now never after «У кошик» this visit, waits 20 s after a choice). Next, by sales won:
-- [ ] Delivery cost before the end: «≈ 70–90 ₴ (оплата на пошті)» after the city (Nova Poshta price by city and weight,
+- [x] (2026-12-10: «≈ 95 ₴ на пошті» / «кур’єру» in the totals, the COD fee in the payment hint and under the total —
+  lib/checkout/novaposhta.server estimate, GET /next/delivery?list=price, checkout/useDeliveryEstimate) Delivery cost before the end: «≈ 70–90 ₴ (оплата на пошті)» after the city (Nova Poshta price by city and weight,
   already used in OrderPanel); cash on delivery commission in hryvnias (≈2% + 20 ₴), shown in the totals.
-- [ ] The chosen branch survives switching carrier / method and back; new empty fields show no errors until the next
+- [x] (2026-12-10) The chosen branch survives switching carrier / method and back; new empty fields show no errors until the next
   submit; the branch's address as a second line (no «(до 30 кг на одне місце)» cut); «Будинок» error fits on phones.
-- [ ] Cart: «Видалено · Повернути» for 5 s in place of a removed line; tap areas ≥ 40 px (remove, −/+, promo ✕,
+- [x] (2026-12-10: Cart/RemovedLine; 44 px tap areas on the bin and −/+ — the rest still small) Cart: «Видалено · Повернути» for 5 s in place of a removed line; tap areas ≥ 40 px (remove, −/+, promo ✕,
   city chips, checkboxes, «Передзвоніть мені», «Змінити») without changing the look.
-- [ ] E-mail typo hint («Можливо, gmail.com?» for gmail / ukr.net / i.ua / outlook); phone placeholder «67 123 45 67»
+- [~] (2026-12-10: e-mail hint lib/emailTypos, phone placeholder; whole-hryvnia percent codes and address
+  autocomplete still open) E-mail typo hint («Можливо, gmail.com?» for gmail / ukr.net / i.ua / outlook); phone placeholder «67 123 45 67»
   after a fixed «+380»; autocomplete on «Будинок» / «Квартира»; DEMO10 totals in whole hryvnias.
-- [ ] Product: a sold-out combination dimmed / crossed, the button «Повідомити про наявність» (not a cut «Немає в
+- [~] (2026-12-10: button «Закінчився», the quick-buy bar only after scrolling past; «Повідомити про наявність» needs
+  a back-in-stock list — a feature of its own) Product: a sold-out combination dimmed / crossed, the button «Повідомити про наявність» (not a cut «Немає в
   ная…»); the phone's quick-buy bar only after the main button scrolled away (it covers «Розмір» on the first screen).
 - [ ] Small: «Додано в кошик» sheet explains «−5% за 2 шт.» and the free-delivery rest; 3–4 cart recommendations on
   desktop instead of 10+; «Ви економите» shows what it consists of; script-tag warning on the 404 page.

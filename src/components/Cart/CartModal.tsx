@@ -13,7 +13,7 @@
 // lib/quantityBreaks).
 // Recommendations are one list in one place: on desktop the «Рекомендуємо» panel that slides out from under the drawer
 // to its left (CartRecommend), on phones and tablets the «Вам також сподобається» carousel under the lines (CartUpsell).
-// Empty: a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports CartLine, FreeShipping, GiftLine
+// Empty: «Повернути» for the line just removed (./RemovedLine), a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports CartLine, FreeShipping, GiftLine
 // and CartHints (the lines' data and discount rows are in ./lines). The lines are drawn by
 // ./CartSets (CartItems): «Збери свій набір» sets as cards of their own, then the other lines, then gifts.
 // Opens from the header button or CART_OPEN_EVENT (after «У кошик»); on /checkout its button is «Продовжити
@@ -53,6 +53,7 @@ import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
 import { CartGoals, OrderTotals } from './OrderTotals'
 import { DeleteItemButton } from './DeleteItemButton'
+import { RemovedRow, useRemovedLines } from './RemovedLine'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { CartSubLine } from '@/components/subscription/CartSubLine'
 import { OpenCartButton } from './OpenCart'
@@ -112,6 +113,9 @@ export function CartModal() {
 
           <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-5">
             {!items.length ? (
+              <>
+              {/* The last line just removed: «Повернути» above the empty state */}
+              <EmptyUndo />
               <div className="my-auto flex flex-col items-center gap-4 py-12 text-center">
                 <ShoppingBag className="size-12 text-muted-foreground" strokeWidth={1.25} />
                 <p className="font-heading text-xl font-bold text-heading">Ваш кошик порожній</p>
@@ -119,6 +123,7 @@ export function CartModal() {
                   <Link href="/shop">Продовжити покупки</Link>
                 </Button>
               </div>
+              </>
             ) : (
               <ul aria-label="Товари в кошику" className="border-t border-border">
                 <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
@@ -443,5 +448,18 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
         </div>
       </div>
     </li>
+  )
+}
+
+/** The empty cart's «Повернути» rows (the lines removed in the last seconds). */
+function EmptyUndo() {
+  const { removed } = useRemovedLines()
+  if (!removed.length) return null
+  return (
+    <ul className="pt-2">
+      {removed.map((r) => (
+        <RemovedRow key={r.key} row={r} />
+      ))}
+    </ul>
   )
 }

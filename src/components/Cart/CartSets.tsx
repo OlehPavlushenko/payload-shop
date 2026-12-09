@@ -29,6 +29,7 @@ import React, { useRef, useState } from 'react'
 
 import { closeCartDrawer } from './cartDrawer'
 import { CartLine, GiftLine, type LineProps } from './CartModal'
+import { RemovedRow, useRemovedLines } from './RemovedLine'
 import { lineImage, lineOptions } from './lines'
 
 type Line = Omit<LineProps, 'priced' | 'inSets'>
@@ -108,6 +109,10 @@ export function CartItems({
   partial: PartialSet[]
 }) {
   const { sets, taken } = splitCart(lines, groups, priced)
+  // Lines removed a moment ago: «Повернути» where they were (before the line that followed, else at the end)
+  const { removed, pending } = useRemovedLines()
+  const ids = new Set(lines.map((l) => String(l.item.id)))
+  const before = (id: unknown) => removed.filter((r) => r.beforeId === String(id)).map((r) => <RemovedRow key={r.key} row={r} />)
   return (
     <>
       {sets.map(({ group, rows, wrap }) => (
@@ -116,11 +121,19 @@ export function CartItems({
       {partial.map((s) => (
         <PartialHint key={`partial-${s.claim}`} set={s} />
       ))}
-      {lines.map((line, i) =>
-        (line.item.quantity || 0) - taken[i] > 0 ? (
-          <CartLine key={line.item.id ?? i} {...line} inSets={taken[i]} priced={priced?.lines[i]} />
-        ) : null,
-      )}
+      {lines.map((line, i) => (
+        <React.Fragment key={line.item.id ?? i}>
+          {before(line.item.id)}
+          {(line.item.quantity || 0) - taken[i] > 0 && !pending.includes(String(line.item.id)) ? (
+            <CartLine {...line} inSets={taken[i]} priced={priced?.lines[i]} />
+          ) : null}
+        </React.Fragment>
+      ))}
+      {removed
+        .filter((r) => !r.beforeId || !ids.has(r.beforeId))
+        .map((r) => (
+          <RemovedRow key={r.key} row={r} />
+        ))}
       {/* Gifts apart from the bought lines (they are not counted in «Кошик (N)») */}
       {!!priced?.gifts.length && (
         // data-label: a heading row, not an item (the checkout's «Показати ще N» skips it)

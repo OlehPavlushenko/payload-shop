@@ -3,7 +3,8 @@
 // sends from (CheckoutSettings global → novaPoshta), the recipient's city and branch straight from the order (the
 // checkout stored the directory refs), cash on delivery as a money return, who pays the delivery (the shop for a
 // free-delivery order); its price beforehand (quote), the label as a PDF, deleting a waybill not yet handed in,
-// and where parcels are (tracking, kept 10 minutes). Uses carriers.server np() and NOVA_POSHTA_API_KEY.
+// and where parcels are (tracking, kept 10 minutes); estimate = the buyer's price at the checkout before the order
+// exists (the shop's usual parcel weight, the cart sum rounded up to 100 ₴, kept 6 hours). Uses carriers.server np() and NOVA_POSHTA_API_KEY.
 import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
@@ -75,6 +76,30 @@ export async function quote(payload: Payload, order: Order, parcel: Parcel) {
     ...(parcel.cod ? { RedeliveryCalculate: { CargoType: 'Money', Amount: String(sum) } } : {}),
   })
   return { cost: Number(p?.Cost) || 0, codFee: Number(p?.CostRedelivery) || 0 }
+}
+
+/** What the buyer will pay Nova Poshta, at the checkout: { cost, codFee } in whole hryvnias, or null (no sender city). */
+export async function estimate(
+  payload: Payload,
+  q: { cityRef: string; method: string; amountUAH: number; cod: boolean },
+): Promise<{ cost: number; codFee: number } | null> {
+  const sender = await readSender(payload)
+  if (!sender.cityRef || !/^[0-9a-f-]{36}$/.test(q.cityRef)) return null
+  const sum = Math.max(100, Math.ceil(q.amountUAH / 100) * 100)
+  const service = q.method === 'courier' ? 'WarehouseDoors' : q.method === 'postomat' ? 'WarehousePostomat' : 'WarehouseWarehouse'
+  return keep(`est:${q.cityRef}|${service}|${sum}|${q.cod ? 1 : 0}`, 6 * 3600_000, async () => {
+    const [p] = await np<{ Cost?: number | string; CostRedelivery?: number | string }>('InternetDocument', 'getDocumentPrice', {
+      CitySender: sender.cityRef,
+      CityRecipient: q.cityRef,
+      Weight: String(Math.max(0.1, Number(sender.weight) || 0.5)),
+      SeatsAmount: '1',
+      ServiceType: service,
+      CargoType: 'Parcel',
+      Cost: String(sum),
+      ...(q.cod ? { RedeliveryCalculate: { CargoType: 'Money', Amount: String(sum) } } : {}),
+    })
+    return { cost: Math.round(Number(p?.Cost) || 0), codFee: Math.round(Number(p?.CostRedelivery) || 0) }
+  })
 }
 
 /** The waybill: { number, ref, cost, date }. The delivery is the recipient's unless the order ships free. */

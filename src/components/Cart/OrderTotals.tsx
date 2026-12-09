@@ -10,7 +10,7 @@
 // lucide-react.
 'use client'
 
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Truck } from 'lucide-react'
 import React, { useId, useState } from 'react'
 
 import { formatUAH } from '@/lib/currency'
@@ -32,8 +32,9 @@ export function CartGoals({
   threshold?: number
   hints: string[]
   className?: string
-  /** Courier delivery chosen at checkout: free shipping doesn't cover it, so the bar gives way to a note */
-  courier?: boolean
+  /** Courier delivery chosen at checkout: free shipping doesn't cover it, so the bar gives way to a note (a string:
+   * its known price, e.g. «≈ 155 ₴, оплата кур’єру») */
+  courier?: boolean | string
 }) {
   const shop = useFreeShipping()
   const hasBar = freeByCode || !!(threshold && threshold > 0) || !!shop
@@ -42,8 +43,12 @@ export function CartGoals({
     <div className={cn('flex flex-col gap-2.5', className)}>
       {hasBar &&
         (courier ? (
-          <p className="text-sm text-muted-foreground">
-            Кур’єрська доставка — за тарифами перевізника. Безкоштовна доставка діє у відділення й поштомат.
+          <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
+            <Truck aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
+            <span>
+              {courier === true ? 'Кур’єрська доставка — за тарифами перевізника. ' : `Кур’єр — ${courier}. `}
+              Безкоштовна доставка діє у відділення й поштомат.
+            </span>
           </p>
         ) : (
           <FreeShipping freeByCode={freeByCode} subtotal={subtotal} threshold={threshold} />

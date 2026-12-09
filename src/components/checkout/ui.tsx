@@ -19,11 +19,11 @@ export function Step({ n, title, children }: { n: number; title: string; childre
   )
 }
 
-export function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
+export function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <label className="text-sm text-foreground" htmlFor={id}>
+        <label className="text-sm whitespace-nowrap text-foreground" htmlFor={id}>
           {label}
         </label>
         <span aria-live="polite" className="truncate text-xs text-destructive" id={`${id}-error`}>
@@ -31,6 +31,7 @@ export function Field({ id, label, error, children }: { id: string; label: strin
         </span>
       </div>
       {children}
+      {hint ? <p className="text-xs leading-snug text-muted-foreground">{hint}</p> : null}
     </div>
   )
 }

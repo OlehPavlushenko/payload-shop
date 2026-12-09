@@ -10,14 +10,17 @@ import { PAYMENTS, type PaymentType } from '@/lib/checkout/options'
 import { cn } from '@/utilities/cn'
 
 import { Step } from './ui'
+import type { DeliveryEstimate } from './useDeliveryEstimate'
 import type { CheckoutFormState } from './useCheckoutForm'
 
 type Props = {
   state: Pick<CheckoutFormState, 'form' | 'set'>
   payments: PaymentType[]
+  /** Nova Poshta's price for the chosen city (./useDeliveryEstimate): the cash on delivery fee in hryvnias. */
+  estimate?: DeliveryEstimate | null
 }
 
-export function PaymentStep({ state, payments }: Props) {
+export function PaymentStep({ state, payments, estimate }: Props) {
   const { form, set } = state
   return (
     <Step n={3} title="Оплата">
@@ -41,7 +44,11 @@ export function PaymentStep({ state, payments }: Props) {
             />
             <span className="flex flex-1 flex-col gap-0.5">
               <b className="text-sm font-semibold text-heading">{PAYMENTS[p].label}</b>
-              <small className="text-xs text-muted-foreground">{PAYMENTS[p].hint}</small>
+              <small className="text-xs text-muted-foreground">
+                {p === 'cod' && estimate?.codFee
+                  ? `Оплата при отриманні, комісія Нової Пошти ≈ ${estimate.codFee} ₴`
+                  : PAYMENTS[p].hint}
+              </small>
             </span>
             {p === 'card' && (
               <span className="hidden shrink-0 md:block">

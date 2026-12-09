@@ -84,7 +84,7 @@ export function AddToCart({ product, quantity = 1, className, size = 'lg', subsc
       type="button"
     >
       {/* In a narrow row the label shortens with «…» instead of pushing the row wider than the screen */}
-      <span className="min-w-0 truncate">{soldOut ? 'Немає в наявності' : room <= 0 ? 'Усе вже в кошику' : 'У кошик'}</span>
+      <span className="min-w-0 truncate">{soldOut ? 'Закінчився' : room <= 0 ? 'Усе вже в кошику' : 'У кошик'}</span>
     </Button>
   )
 }

@@ -53,7 +53,12 @@ export function ProductBuyBox({ product }: { product: Product }) {
   useEffect(() => {
     const el = buyRef.current
     if (!el) return
-    const io = new IntersectionObserver(([entry]) => setBuyVisible(entry.isIntersecting))
+    // The quick-buy bar only once the main button row has scrolled away upwards or under the sticky header (64 px;
+    // below the first screen the bar would cover the options the buyer is about to choose)
+    const io = new IntersectionObserver(
+      ([entry]) => setBuyVisible(entry.isIntersecting || entry.boundingClientRect.top > 64),
+      { rootMargin: '-64px 0px 0px 0px' },
+    )
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -102,8 +107,8 @@ export function ProductBuyBox({ product }: { product: Product }) {
         />
       )}
 
-      <div className="flex flex-col gap-3" ref={buyRef}>
-        <div className="flex gap-3">
+      <div className="flex flex-col gap-3">
+        <div className="flex gap-3" ref={buyRef}>
           <QuantityStepper max={max} onChange={setQuantity} value={Math.min(quantity, max)} />
           <AddToCart className="h-12 min-w-0 flex-1" product={product} quantity={quantity} subscribeDays={sub.days} />
           <WishlistButton

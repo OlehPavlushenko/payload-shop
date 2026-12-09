@@ -11,6 +11,8 @@ import { useMounted } from '@/utilities/useBrowser'
 import { CARRIERS, checkForm, EMPTY_FORM, methodFor, type Carrier, type CheckoutForm, type FormErrors, type PaymentType } from '@/lib/checkout/options'
 
 const STORE = 'bh-checkout-form'
+/** Fields a carrier / method switch brings up empty. */
+const FRESH_FIELDS = ['point', 'zip', 'street', 'house'] as const
 
 /** Client-only rules on top of the shared ones: a directory carrier's city and branch come from its list. */
 function clientErrors(f: CheckoutForm): FormErrors {
@@ -88,7 +90,13 @@ export function useCheckoutForm({ carriers, payments, user }: Args) {
     (p: Partial<CheckoutForm>) =>
       setForm((f) => {
         const next = { ...f, ...p }
-        if (tried) setErrors(clientErrors(next))
+        if (tried) {
+          const found = clientErrors(next)
+          // Another carrier or method: its new, still empty fields are not mistakes yet (shown on the next submit)
+          if ((p.carrier && p.carrier !== f.carrier) || (p.method && p.method !== f.method))
+            for (const k of FRESH_FIELDS) delete found[k]
+          setErrors(found)
+        }
         return next
       }),
     [tried],

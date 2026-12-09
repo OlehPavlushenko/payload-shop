@@ -114,8 +114,10 @@ async function npCities(typed: string): Promise<Place[]> {
 // Postomat and branch types in Nova Poshta's directory (TypeOfWarehouseRef)
 const NP_POSTOMAT = 'f9316480-5f2d-425d-bc2c-ac7cd29decf0'
 const npPostomat = (w: NpWarehouse) => w.CategoryOfWarehouse === 'Postomat' || w.TypeOfWarehouse === NP_POSTOMAT || /поштомат/i.test(w.Description)
+// «Відділення №25 (до 30 кг на одне місце): вул. …» → «Відділення №25: вул. …» (the weight note only cut the address off)
+const npName = (d: string) => d.replace(/\s*\(до\s+\d+\s*кг[^)]*\)/i, '').trim()
 const npRows = (rows: NpWarehouse[], type: string) =>
-  rows.filter((w) => (type === 'postomat' ? npPostomat(w) : !npPostomat(w))).map((w) => ({ id: w.Ref, name: w.Description }))
+  rows.filter((w) => (type === 'postomat' ? npPostomat(w) : !npPostomat(w))).map((w) => ({ id: w.Ref, name: npName(w.Description) }))
 
 // Every branch of the city, page by page (Kyiv has thousands of branches and postomats: ~10 s the first time)
 const npCity = (city: string) =>
