@@ -310,7 +310,7 @@ function Result({
                 )}
               </span>
               <span className="flex min-w-0 flex-col gap-1">
-                <span className="line-clamp-3 font-semibold text-pretty text-heading group-hover:text-primary">{p.title.replace(/(\S)-(\S)/g, '$1‑$2')}</span>
+                <span className="line-clamp-3 font-semibold text-pretty text-heading group-hover:text-primary">{p.title.replace(/(\S)-(\S)/g, '$1\u2011$2')}</span>
                 {p.why && <span className="text-xs leading-snug text-primary">{byAi ? 'Чому саме вам: ' : 'Чому: '}{p.why}</span>}
                 <span className="mt-auto text-sm font-semibold text-heading tabular-nums">
                   {p.variants ? 'від ' : ''}
