@@ -263,9 +263,11 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
   ChatPanel and Telegram) → a Q&A entry; an admin test page (ask → see the answer → «Виправити» saves it); 👍/👎 on AI
   answers in the chat history; the viewed product's usage / actives / supply / reviews in the context; a model setting
   for the chat (Sonnet for quality).
-- [ ] **AI quiz picks** (user 2026-12-08, a paid app): the quiz block's «Підбір за допомогою ШІ» — after the answers
-  the AI picks from the catalogue with «чому саме вам» per product; the rule-based result stays as the fallback; an
-  app in «Додатки» (offered by the developer).
+- [x] **AI quiz picks** (user 2026-12-08, a paid app; done 2026-12-09): app «Підбір з ШІ у квізі» (quizAi, off by
+  default, the developer offers it); Quiz global group «Підбір за допомогою ШІ» (switch + a hint for the AI). After the
+  answers Claude picks from the catalogue (lib/ai/quiz.server: catalogue + filter values, price limit and stock checked
+  on the server) with a line about the pick and «чому саме вам» per product; each answer combination asked once (6 h
+  cache), 10 fresh ones an hour per visitor; no answer in 12 s = the rule-based pick. ~$0.003 a combination on Haiku.
 - [ ] **Scale test: 10k+ products** (user 2026-12-08: «м'який перехід від простого сайту до 10 тис.+, архітектура вже має
   бути»). A test catalogue: Open Beauty Facts / Open Food Facts exports (open data, ODbL, photos included — cosmetics
   and supplements) through our «Переїзд» importer (tests the importer too), topped up by a generator (`pnpm seed:scale

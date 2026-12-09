@@ -17,6 +17,13 @@ export const FEATURES = {
     blocks: ['quizTeaser'],
     paths: ['/quiz'],
   },
+  quizAi: {
+    label: 'Підбір з ШІ у квізі',
+    text: 'Після відповідей у квізі ШІ підбирає товари з каталогу й пише «чому саме вам» до кожного. Якщо ШІ недоступний — звичайна добірка за правилами. Потрібні ключ ШІ й «Підбір за 30 секунд».',
+    defaultOn: false,
+    manage: { href: '/admin/globals/quiz', label: 'Налаштувати' },
+    parts: [{ global: 'quiz', path: 'ai' }],
+  },
   chat: {
     label: 'Чат на сайті',
     text: 'Вікно чату в плаваючій кнопці, відповіді з Telegram, «Клієнти → Чати».',

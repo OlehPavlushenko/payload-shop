@@ -6,6 +6,7 @@ const config: ClientConfig = {
   name: 'BioHarmony',
   features: {
     quiz: true,
+    quizAi: true,
     chat: true,
     feeds: true,
     merchant: true,

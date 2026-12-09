@@ -2,10 +2,11 @@
 // Questions with answers; each answer points at product filter values (lib/productFilters: «Для чого», «Форма
 // випуску», «Особливості») and/or a price limit, which rank the products for the result (lib/quiz). An optional
 // promo code is shown after the buyer leaves an e-mail (saved to Subscribers, source «Квіз»). Admin-only edits;
-// the storefront cache is dropped on save (revalidateGlobal).
+// the storefront cache is dropped on save (revalidateGlobal). Group «ai» (app quizAi): the pick by Claude instead
+// (app/(app)/next/quiz/ai, lib/ai/quiz.server), the rules above stay as the fallback.
 import type { GlobalConfig } from 'payload'
 
-import { allow } from '@/access/roles'
+import { allow, allowField } from '@/access/roles'
 import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
 
 import { revalidateGlobal } from './revalidateGlobal'
@@ -61,6 +62,26 @@ export const Quiz: GlobalConfig = {
       fields: [
         { name: 'promoCode', type: 'text', label: 'Промокод за email', admin: { width: '40%', description: 'Показується після того, як покупець залишить email. Порожньо — без промокоду.' } },
         { name: 'promoText', type: 'text', label: 'Текст пропозиції', defaultValue: 'Залиште email — і отримайте −10% на перше замовлення', admin: { width: '60%' } },
+      ],
+    },
+    {
+      name: 'ai',
+      type: 'group',
+      label: 'Підбір за допомогою ШІ',
+      admin: {
+        description:
+          'Після відповідей ШІ обирає товари з усього каталогу й пояснює покупцю, чому саме вони. Працює, коли в «Налаштування → Штучний інтелект» ШІ увімкнено. Якщо ШІ не відповів за кілька секунд — показується звичайна добірка за правилами вище.',
+      },
+      fields: [
+        { name: 'enabled', type: 'checkbox', label: 'Підбирати за допомогою ШІ' },
+        {
+          name: 'note',
+          type: 'textarea',
+          label: 'Підказка для ШІ',
+          maxLength: 600,
+          access: { read: allowField('content') },
+          admin: { description: 'Необовʼязково. Що врахувати, напр.: «Новачкам радимо почати зі Start Box», «Не радимо більше 3 товарів одразу».' },
+        },
       ],
     },
   ],

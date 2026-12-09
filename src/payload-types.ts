@@ -6656,6 +6656,16 @@ export interface Quiz {
    */
   promoCode?: string | null;
   promoText?: string | null;
+  /**
+   * Після відповідей ШІ обирає товари з усього каталогу й пояснює покупцю, чому саме вони. Працює, коли в «Налаштування → Штучний інтелект» ШІ увімкнено. Якщо ШІ не відповів за кілька секунд — показується звичайна добірка за правилами вище.
+   */
+  ai?: {
+    enabled?: boolean | null;
+    /**
+     * Необовʼязково. Що врахувати, напр.: «Новачкам радимо почати зі Start Box», «Не радимо більше 3 товарів одразу».
+     */
+    note?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -7486,6 +7496,12 @@ export interface QuizSelect<T extends boolean = true> {
       };
   promoCode?: T;
   promoText?: T;
+  ai?:
+    | T
+    | {
+        enabled?: T;
+        note?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

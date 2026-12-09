@@ -7,6 +7,7 @@ const config: ClientConfig = {
   name: 'Демо: Теракота',
   features: {
     quiz: false,
+    quizAi: false,
     chat: false,
     feeds: true,
     merchant: true,

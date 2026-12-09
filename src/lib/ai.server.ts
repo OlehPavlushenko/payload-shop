@@ -11,7 +11,7 @@ import type { Payload } from 'payload'
 import { AI_MODELS, DEFAULT_LIMIT_USD, DEFAULT_MODEL, costUsd, modelById } from '@/lib/ai/models'
 import { logBlocked, outboundOff } from '@/lib/notify.server'
 
-export type AiTask = 'seo-title' | 'seo-description' | 'faq' | 'intro' | 'article' | 'description' | 'review-reply' | 'chat' | 'search' | 'test'
+export type AiTask = 'seo-title' | 'seo-description' | 'faq' | 'intro' | 'article' | 'description' | 'review-reply' | 'chat' | 'search' | 'quiz' | 'test'
 export const TASK_LABELS: Record<AiTask, string> = {
   'seo-title': 'SEO-заголовок',
   'seo-description': 'SEO-опис',
@@ -22,6 +22,7 @@ export const TASK_LABELS: Record<AiTask, string> = {
   'review-reply': 'Відповідь на відгук',
   chat: 'Відповідь у чаті',
   search: 'Розумний пошук',
+  quiz: 'Підбір у квізі',
   test: 'Перевірка звʼязку',
 }
 

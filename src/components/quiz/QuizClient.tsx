@@ -4,7 +4,10 @@
 // (the answers again, as chips): the best products for the answers (lib/quiz rankProducts) with «чому саме це»,
 // «Додати все в кошик» (products without variants; the others open their page), and an e-mail form that saves the
 // buyer to Subscribers (source «quiz», POST /api/subscribers) and shows the promo code. The card keeps one height
-// across the steps, so nothing jumps. Uses Cart/useAddMany, formatUAH and cartDrawer.
+// across the steps, so nothing jumps. With `ai` (app quizAi) the last answer also asks POST /next/quiz/ai: the screen
+// stays on «ШІ підбирає…» until the answer (at most AI_WAIT_MS), then the AI pick with its line about the pick and «чому
+// саме вам» per product; no answer in time or a failed one = the rule-based pick (a late answer is ignored, so the
+// result never swaps under the buyer). Uses Cart/useAddMany, formatUAH and cartDrawer.
 'use client'
 
 import { ArrowLeft, Check, LoaderCircle, RotateCcw, Sparkles } from 'lucide-react'
@@ -18,7 +21,14 @@ import { formatUAH } from '@/lib/currency'
 import { rankProducts, type QuizAnswer, type QuizProduct } from '@/lib/quiz'
 import { cn } from '@/utilities/cn'
 
+const AI_WAIT_MS = 12_000
+
+type AiPick = { key: string; summary: string; picks: { slug: string; why: string }[] }
+type Shown = (QuizProduct & { why: string })[]
+
 type Props = {
+  /** The AI pick is on (lib/ai/quiz.server quizAiOn). */
+  ai?: boolean
   title: string
   intro: string
   questions: { question: string; answers: QuizAnswer[] }[]
@@ -28,21 +38,54 @@ type Props = {
   promoText: string
 }
 
-export function QuizClient({ title, intro, questions, products, results, promoCode, promoText }: Props) {
+export function QuizClient({ ai = false, title, intro, questions, products, results, promoCode, promoText }: Props) {
   const [step, setStep] = useState(-1) // -1 start, questions.length = result
   const [picked, setPicked] = useState<number[]>([])
+  const [aiPick, setAiPick] = useState<AiPick | null>(null)
   const done = step >= questions.length
   const answers = useMemo(() => picked.map((a, i) => questions[i]?.answers[a]).filter((a): a is QuizAnswer => !!a), [picked, questions])
-  const ranked = useMemo(() => (done ? rankProducts(products, answers, results) : []), [done, products, answers, results])
+  // The AI pick for exactly these answers, else the rules
+  const shown = useMemo((): { list: Shown; summary: string | null } => {
+    if (!done) return { list: [], summary: null }
+    if (aiPick && aiPick.key === picked.join('.')) {
+      const bySlug = new Map(products.map((p) => [p.slug, p]))
+      const list = aiPick.picks.flatMap((x) => {
+        const p = bySlug.get(x.slug)
+        return p ? [{ ...p, why: x.why }] : []
+      })
+      if (list.length >= 2) return { list, summary: aiPick.summary || 'Підібрали за вашими відповідями.' }
+    }
+    return { list: rankProducts(products, answers, results), summary: null }
+  }, [done, aiPick, picked, products, answers, results])
 
-  // The picked tile shows its tick for a moment, then the next question (or «Підбираємо…» before the result)
+  // The picked tile shows its tick for a moment, then the next question (or «Підбираємо…» before the result;
+  // with the AI on, until its answer or AI_WAIT_MS)
   const [pending, setPending] = useState(false)
   const last = step === questions.length - 1
   useEffect(() => {
     if (!pending) return
-    const t = window.setTimeout(() => (setPending(false), setStep((s) => s + 1)), last ? 1100 : 450)
-    return () => window.clearTimeout(t)
-  }, [pending, last])
+    let alive = true
+    let late = false
+    const next = () => alive && (setPending(false), setStep((s) => s + 1))
+    if (!last) {
+      const t = window.setTimeout(next, 450)
+      return () => window.clearTimeout(t)
+    }
+    const key = picked.join('.')
+    const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
+    const asked = !ai
+      ? Promise.resolve()
+      : fetch('/next/quiz/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: picked }) })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j: Omit<AiPick, 'key'> | null) => {
+            if (alive && !late && j?.picks) setAiPick({ key, summary: j.summary, picks: j.picks })
+          })
+          .catch(() => {})
+    void Promise.all([sleep(1100), Promise.race([asked, sleep(AI_WAIT_MS).then(() => void (late = true))])]).then(next)
+    return () => {
+      alive = false
+    }
+  }, [pending, last, ai, picked])
   const choose = (i: number) => {
     if (pending) return
     setPicked([...picked.slice(0, step), i])
@@ -66,7 +109,7 @@ export function QuizClient({ title, intro, questions, products, results, promoCo
         </h1>
       </div>
 
-      <div className="min-h-[560px] rounded-[calc(var(--radius)*1.6)] border bg-card sm:min-h-[440px] p-5 shadow-[0_20px_50px_-30px_rgb(20_40_20/0.35)] sm:p-8">
+      <div className="min-h-[610px] rounded-[calc(var(--radius)*1.6)] border bg-card sm:min-h-[450px] p-5 shadow-[0_20px_50px_-30px_rgb(20_40_20/0.35)] sm:p-8">
         {step === -1 && (
           <div className="grid h-full content-center justify-items-center gap-5 py-10 text-center">
             <p className="max-w-[46ch] text-lg text-foreground">{intro}</p>
@@ -104,14 +147,17 @@ export function QuizClient({ title, intro, questions, products, results, promoCo
               {before.length ? (
                 before.map((b) => <AnswerChip key={b.step} label={b.label} onClick={() => goTo(b.step)} />)
               ) : (
-                <p className="text-sm text-muted-foreground">Оберіть один варіант — далі все підлаштуємо під вас.</p>
+                <p className="text-sm whitespace-nowrap text-muted-foreground">
+                  <span className="sm:hidden">Оберіть один варіант.</span>
+                  <span className="max-sm:hidden">Оберіть один варіант — далі все підлаштуємо під вас.</span>
+                </p>
               )}
             </div>
             {/* Two lines kept on phones, so the tiles stay put whether the question is one line or two */}
             <h2 className="min-h-16 text-2xl font-bold text-heading sm:min-h-0" aria-live="polite">
               {pending && last ? (
-                <span className="inline-flex items-center gap-2 text-primary">
-                  <LoaderCircle aria-hidden className="size-5 animate-spin" /> Підбираємо добірку…
+                <span className="inline-flex items-center gap-2 text-primary max-sm:text-lg">
+                  <LoaderCircle aria-hidden className="size-5 animate-spin" /> {ai ? 'ШІ підбирає добірку під вас…' : 'Підбираємо добірку…'}
                 </span>
               ) : (
                 questions[step].question
@@ -149,7 +195,8 @@ export function QuizClient({ title, intro, questions, products, results, promoCo
             answers={before.map((b) => ({ ...b, onClick: () => goTo(b.step) }))}
             promoCode={promoCode}
             promoText={promoText}
-            ranked={ranked}
+            byAi={shown.summary ?? false}
+            ranked={shown.list}
             restart={() => (setPicked([]), goTo(0))}
           />
         )}
@@ -176,12 +223,14 @@ function AnswerChip({ label, onClick }: { label?: string; onClick: () => void })
 
 function Result({
   ranked,
+  byAi,
   answers,
   promoCode,
   promoText,
   restart,
 }: {
-  ranked: ReturnType<typeof rankProducts>
+  ranked: Shown
+  byAi: string | false
   answers: { step: number; label?: string; onClick: () => void }[]
   promoCode: string
   promoText: string
@@ -222,10 +271,16 @@ function Result({
   return (
     <div className="grid gap-6">
       <div className="grid gap-3">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-bold text-heading">Ваша добірка</h2>
-            <p className="text-sm text-muted-foreground">Підібрали за вашими відповідями:</p>
+            <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-bold text-heading">
+              Ваша добірка
+              {byAi && (
+                <span className="inline-flex h-6 items-center gap-1 rounded-full bg-primary/10 px-2.5 text-xs font-semibold text-primary">
+                  <Sparkles aria-hidden className="size-3.5" /> Підібрано ШІ
+                </span>
+              )}
+            </h2>
           </div>
           {/* A round icon button on phones, with its words from sm */}
           <button
@@ -237,13 +292,14 @@ function Result({
             <RotateCcw aria-hidden className="size-4" /> <span className="max-sm:sr-only">Пройти ще раз</span>
           </button>
         </div>
+        <p className="-mt-2 text-sm text-muted-foreground">{byAi || 'Підібрали за вашими відповідями:'}</p>
         <div className="flex h-8 items-center gap-2 overflow-x-auto [scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_85%,transparent)]">
           {answers.map((a) => (
             <AnswerChip key={a.step} label={a.label} onClick={a.onClick} />
           ))}
         </div>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-3 lg:grid-cols-2">
         {ranked.map((p) => (
           <li className="grid" key={p.id}>
             <Link className="group flex h-full min-h-[118px] gap-3 rounded-[calc(var(--radius)*1.2)] border bg-background p-3 transition-colors hover:border-primary/60" href={`/products/${p.slug}`}>
@@ -253,10 +309,10 @@ function Result({
                   <img alt="" className="size-full object-cover" loading="lazy" src={p.image} />
                 )}
               </span>
-              <span className="grid min-w-0 content-start gap-1">
-                <span className="line-clamp-3 font-semibold text-pretty text-heading group-hover:text-primary">{p.title}</span>
-                {p.why && <span className="text-xs text-primary">Чому: {p.why}</span>}
-                <span className="text-sm font-semibold text-heading tabular-nums">
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="line-clamp-3 font-semibold text-pretty text-heading group-hover:text-primary">{p.title.replace(/(\S)-(\S)/g, '$1‑$2')}</span>
+                {p.why && <span className="text-xs leading-snug text-primary">{byAi ? 'Чому саме вам: ' : 'Чому: '}{p.why}</span>}
+                <span className="mt-auto text-sm font-semibold text-heading tabular-nums">
                   {p.variants ? 'від ' : ''}
                   {formatUAH(p.price)}
                 </span>
