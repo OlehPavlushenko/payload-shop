@@ -62,6 +62,8 @@ import { GiftCards } from '@/collections/GiftCards'
 import { Suppliers } from '@/collections/Suppliers'
 import { ChangeLog } from '@/collections/ChangeLog'
 import { BonusEntries } from '@/collections/BonusEntries'
+import { optimizeDb } from '@/lib/db/optimize.server'
+import { slowSqlLog } from '@/lib/db/slowLog.server'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -176,7 +178,12 @@ export default buildConfig({
   endpoints: [],
   globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines, ShopApps, GoogleMerchant, AdTracking, ShopImport],
   // The owner's «Додатки» choices into memory (lib/features featureOn is synchronous)
-  onInit: loadAppChoices,
+  // The apps' on/off state in memory, the slow SQL log when SQL_SLOW_MS is set, SQLite's planner statistics
+  onInit: async (payload) => {
+    await loadAppChoices(payload)
+    slowSqlLog(payload)
+    void optimizeDb(payload)
+  },
   // Nightly clean-up (lib/retention.server): carts, unfinished checkouts, chats, form submissions and daily product
   // stats past their time. Scheduled at 03:30 server time, run by the in-process runner (a long-running Next server
   // on the VPS); JOBS_OFF=1 turns the runner off (e.g. the smoke-test server). `pnpm prune` runs it by hand.

@@ -63,6 +63,9 @@ function tidy(fields: Field[]): Field[] {
       case 'priceInUAH':
         return {
           ...f,
+          // Indexed (with the title) for the catalogue's sorts (components/layout/search/sortOptions): at 10k products
+          // a page of cards took 170–220 ms while SQLite sorted every row in a temp table (scale test 2026-12-09)
+          index: true,
           label: 'Ціна, ₴',
           admin: {
             ...admin,
@@ -232,7 +235,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     meta: true,
   },
   fields: [
-    { name: 'title', type: 'text', label: 'Назва', required: true },
+    { name: 'title', type: 'text', label: 'Назва', required: true, index: true },
     {
       type: 'tabs',
       tabs: [

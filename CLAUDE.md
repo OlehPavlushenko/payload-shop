@@ -189,6 +189,11 @@ Read this first; it is the hand-off.
   Buyers rate AI answers 👍/👎 in ChatWindow (/next/chat action rate; 👎 → Telegram + needsReply). ChatPanel «У базу
   знань»; Telegram «/kb [text]» as a reply (thread messages keep their bot copies in tg «chat:msg,…»). ai-settings
   chatModel → askAI({ model }). Demo base (26 CHOICE buyer questions, researched on choice.ua + resellers): `pnpm demo:knowledge` (scripts/data/chat-knowledge.ts; TRY=1 also asks a few).
+- Scale (2026-12-09, docs/scale-test.md): `pnpm scale seed|serve|bench` on data/scale/shop.db (:3300). SQLite needs
+  statistics (lib/db/optimize.server: onInit, nightly, after imports); sorts need an index and a tie-break in the same
+  direction; hot reads of ALL products go through plain SQL on SQLite with the Local API as fallback
+  (catalog/scope.server scopeFromSql, categories/tree.server productCounts — check with scripts/scale/check-scope.ts);
+  SQL_SLOW_MS=<ms> logs slow statements. Never read every product through the Local API on a request path.
 - Quiz AI pick (2026-12-09, app quizAi, off by default): Quiz global group ai {enabled, note (content-only read)};
   lib/ai/quiz.server quizAiOn / quizAiPick (answers = indexes, catalogue + filter lines, server checks price/stock,
   cache by PROMPT_V + quiz.updatedAt + answers — bump PROMPT_V after a prompt change); POST /next/quiz/ai;

@@ -40,7 +40,8 @@
     "clean:test": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false payload run scripts/clean-test-data.ts",
     "theme:link": "node scripts/theme-link.mjs",
     "postinstall": "node scripts/theme-link.mjs",
-    "client:preview": "node scripts/client-preview.mjs"
+    "client:preview": "node scripts/client-preview.mjs",
+    "scale": "node scripts/scale.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

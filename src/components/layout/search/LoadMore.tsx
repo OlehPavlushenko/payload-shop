@@ -4,7 +4,8 @@
 // newest batch is half-shown (components/catalog/PhoneBatch): there the first press opens the rest of it at once,
 // and the count and bar show the phone's numbers. `href` null: nothing more to load (the cell is then for phones
 // only). The button says how many come next: «Показати ще 12» (the phone's hidden half, or the next page — on
-// phones half of it shows at first). Client component (next/navigation, useTransition).
+// phones half of it shows at first). `capped`: the page already stacks the most pages it may (CatalogView MAX_PAGES) —
+// the count, and a hint to narrow the choice by the filters instead of a button. Client component (next/navigation, useTransition).
 'use client'
 
 import Link from 'next/link'
@@ -24,11 +25,13 @@ export function LoadMore({
   total,
   href,
   perPage = 24,
+  capped = false,
 }: {
   shown: number
   total: number
   href: string | null
   perPage?: number
+  capped?: boolean
 }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -38,6 +41,28 @@ export function LoadMore({
   const nextDesktop = Math.min(perPage, total - shown)
   const nextPhone = open ? Math.min(Math.ceil(perPage / 2), total - shown) : later
   const button = buttonVariants({ variant: 'outline', className: 'aria-busy:pointer-events-none aria-busy:opacity-60' })
+
+  // As many pages as one page may hold: the count and a hint; phones can still open their hidden half
+  if (capped) {
+    return (
+      <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-[var(--radius)] border border-dashed px-3 py-6 text-center">
+        <p className="text-sm text-muted-foreground">
+          Показано <span className={cn(!open && 'max-md:hidden')}>{shown}</span>
+          {!open && <span className="md:hidden">{phoneShown}</span>} з {total}
+        </p>
+        <span aria-hidden className="h-[3px] w-60 max-w-full rounded-full" style={bar(open ? shown : phoneShown, total)} />
+        {!open && later > 0 ? (
+          <button className={cn(button, 'md:hidden')} onClick={reveal} type="button">
+            Показати ще {later}
+          </button>
+        ) : null}
+        {/* The button's height, so the count above doesn't move when the hint takes its place on phones */}
+        <p className={cn('grid min-h-11 max-w-[36ch] place-content-center text-sm text-balance text-heading md:min-h-0 md:max-w-none', !open && later > 0 && 'max-md:hidden')}>
+          Щоб побачити інші, звузьте вибір фільтрами або сортуванням.
+        </p>
+      </li>
+    )
+  }
 
   // Only the phone's hidden half is left: a plain button (desktops show everything already)
   if (!href) {
@@ -83,10 +108,11 @@ export function LoadMore({
         {pending ? (
           'Завантаження…'
         ) : (
-          <>
+          // One text run: the button's flex gap would widen the space before the number
+          <span>
             Показати ще <span className="max-md:hidden">{nextDesktop}</span>
             <span className="md:hidden">{nextPhone}</span>
-          </>
+          </span>
         )}
       </Link>
     </li>

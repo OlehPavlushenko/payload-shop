@@ -2,7 +2,7 @@
 // copy in data/smoke): makes the copy safe and testable — managers' Telegram chats and e-mails emptied, automatic
 // fiscal receipts off, the shop open (no coming-soon page), every app («Додатки») on so all of them are tested — and creates the test admin, manager and content manager
 // (tests/smoke/env.ts), and a site chat thread with one assistant's answer to rate (SMOKE_CHAT).
-// Never runs against the dev DB: it refuses any DATABASE_URL outside data/smoke. Payload Local API, hooks skipped.
+// Never runs against the dev DB: it refuses any DATABASE_URL outside data/smoke (and data/scale, the scale test copy). Payload Local API, hooks skipped.
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
@@ -10,8 +10,8 @@ import { FEATURES } from '@/features/catalog'
 
 import { SMOKE_ADMIN, SMOKE_CHAT, SMOKE_STAFF } from './env'
 
-if (!/data[\/]smoke[\/]/.test(process.env.DATABASE_URL ?? '')) {
-  console.error(`prepare: refusing DATABASE_URL=${process.env.DATABASE_URL} (only the copy in data/smoke)`)
+if (!/data[\/](smoke|scale)[\/]/.test(process.env.DATABASE_URL ?? '')) {
+  console.error(`prepare: refusing DATABASE_URL=${process.env.DATABASE_URL} (only the copies in data/smoke, data/scale)`)
   process.exit(1)
 }
 

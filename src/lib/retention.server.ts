@@ -12,6 +12,8 @@
 // id through the Local API (hooks run). Uses only payload.
 import type { CollectionSlug, Payload, Where } from 'payload'
 
+import { optimizeDb } from '@/lib/db/optimize.server'
+
 const DAY = 86_400_000
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString()
 
@@ -116,5 +118,7 @@ export async function pruneOldData(payload: Payload): Promise<Record<string, num
     }
     removed[rule.label] = n
   }
+  // Fresh planner statistics after the deletes (lib/db/optimize.server)
+  await optimizeDb(payload)
   return removed
 }

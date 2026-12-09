@@ -41,7 +41,7 @@ import { Button } from '@/components/ui/button'
 import { getCategoryTree } from '@/lib/categoryTree'
 import { brandLogos } from '@/lib/brandLogos.server'
 import { productsWithOptions, variantTypesOf } from '@/lib/variantFacets.server'
-import { catalogScope, scopeWhere, SERVER_FACETS_FROM } from '@/lib/catalog/scope.server'
+import { keptScope, scopeWhere, SERVER_FACETS_FROM } from '@/lib/catalog/scope.server'
 import { toFacetCounts, toQuery } from '@/lib/filters'
 import { resolveFilterConfig } from '@/lib/filterConfig'
 import { activeFilterCount, filtersWhere, readFilters } from '@/lib/productFilters'
@@ -59,6 +59,10 @@ const CARD_SIZES =
   '(min-width: 1024px) calc((100vw - 10rem) / 4), (min-width: 768px) 33vw, calc((100vw - 4rem) / 2)'
 
 type SearchParams = { [key: string]: string | string[] | undefined }
+
+/** «Показати ще» stacks at most this many pages on one page (360 cards at 24): at 10k products ?page=40 was 960
+ * cards and 8 MB of HTML (scale test 2026-12-09); further on, the filters narrow the choice. */
+const MAX_PAGES = 15
 export type { SearchParams }
 type Block = NonNullable<Category['layout']>[number]
 
@@ -92,7 +96,7 @@ export async function CatalogView({
 }) {
   const q = one(params.q)?.trim()
   const sort = findSort(one(params.sort))
-  const page = Math.max(1, Math.min(50, Number(one(params.page)) || 1))
+  const page = Math.max(1, Math.min(MAX_PAGES, Number(one(params.page)) || 1))
   const categorySlug = one(params.category)
   const category = await findCategory(categorySlug)
 
@@ -114,8 +118,9 @@ export async function CatalogView({
   const brandDocs = tree.brands
   const isBrandPage = !!categorySlug && tree.bySlug.get(categorySlug)?.kind === 'brand'
   const [scope, filterSetup] = await Promise.all([
-    // Every product of this category / search as the filters see it (lib/catalog/scope.server)
-    catalogScope(payload, categorySlug ? (category?.id ?? null) : undefined, q),
+    // Every product of this category / search as the filters see it (lib/catalog/scope.server), shared for a few
+    // seconds with the other visitors and the facets endpoint (~0.4 s to build at 10k products)
+    keptScope(payload, categorySlug ? (category?.id ?? null) : undefined, q),
     // The manager's filter setup (Налаштування → Фільтри каталогу)
     getCachedGlobal('catalog-filters', 0)(),
   ])
@@ -166,6 +171,8 @@ export async function CatalogView({
     !sort.value && category?.productOrder?.length
       ? category.productOrder.map((p) => (typeof p === 'object' ? p.id : p))
       : null
+  // The id goes the same way as the sort, so SQLite reads the sort's index (its rows end with the id) in one pass
+  const tieBreak = sort.sort.startsWith('-') ? '-id' : 'id'
   let products: { docs: Awaited<ReturnType<typeof findCards>>; totalDocs: number }
   async function findCards(ids: number[]) {
     const { docs } = await payload.find({
@@ -189,7 +196,7 @@ export async function CatalogView({
       depth: 0,
       pagination: false,
       where,
-      sort: [sort.sort, 'id'],
+      sort: [sort.sort, tieBreak],
       select: { title: true },
     })
     const rank = new Map(manual.map((id, i) => [id, i]))
@@ -203,7 +210,7 @@ export async function CatalogView({
       depth: 1,
       limit: perPage * page,
       page: 1,
-      sort: [sort.sort, 'id'],
+      sort: [sort.sort, tieBreak],
       where,
       select: cardSelect,
     })
@@ -327,7 +334,8 @@ export async function CatalogView({
                   shown < total || phoneLater > 0 ? (
                     <LoadMore
                       key="more"
-                      href={shown < total ? linkWith({ page: String(page + 1) }) : null}
+                      capped={shown < total && page >= MAX_PAGES}
+                      href={shown < total && page < MAX_PAGES ? linkWith({ page: String(page + 1) }) : null}
                       perPage={perPage}
                       shown={shown}
                       total={total}

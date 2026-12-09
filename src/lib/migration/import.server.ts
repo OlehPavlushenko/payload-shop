@@ -11,6 +11,7 @@ import type { Payload } from 'payload'
 
 import { saveVariantMatrix } from '@/collections/Products/variantsEndpoint'
 import { categoryPath } from '@/lib/categoryPath'
+import { optimizeDb } from '@/lib/db/optimize.server'
 import { slugify } from '@/lib/slug'
 import { photo, richText } from '@/lib/suppliers/create.server'
 import { assertPublicUrl } from '@/lib/suppliers/sync.server'
@@ -159,6 +160,7 @@ export async function runImport(
   const cats = await existingCategories(payload)
   const nodes = categoryNodes(cat)
   const catId = new Map<string, number>()
+  const kindById = new Map<number, string | null | undefined>([...cats.byTitle.values()].map((c) => [c.id, c.kind]))
   const used = new Set(cat.products.map(productCategoryKey).filter(Boolean) as string[])
   for (const k of [...used]) for (let p = nodes.get(k)?.parent; p; p = nodes.get(p)?.parent ?? null) used.add(p)
   const hasChildren = new Set([...used].map((k) => nodes.get(k)?.parent).filter((p): p is string => !!p))
@@ -174,13 +176,19 @@ export async function runImport(
     // Our tree has two levels: a top category with children becomes a «Розділ», deeper ones hang on that section
     const root = rootOf(key)
     const isSection = root === key && hasChildren.has(key)
-    const parent = root !== key ? await ensureCat(root) : null
-    let id = cats.byKey.get(key) ?? cats.byTitle.get(norm(n.title))?.id
+    const rootId = root !== key ? await ensureCat(root) : null
+    // A category hangs only on a «Розділ»: when the root matched one of our categories of another kind by its title
+    // (a plain category, a collection), the new one stays at the top instead of failing
+    const parent = rootId && kindById.get(rootId) === 'section' ? rootId : null
+    // Matching by title never takes a brand for a category
+    const same = cats.byTitle.get(norm(n.title))
+    let id = cats.byKey.get(key) ?? (same && same.kind !== 'brand' ? same.id : undefined)
     if (!id) {
       const kind = isSection ? 'section' : 'category'
       const doc = await payload.create({ collection: 'categories', overrideAccess: true, context, data: { title: n.title, slug: await freeSlug(payload, 'categories', n.title), kind, importKey: key, ...(parent ? { parent } : {}) } as never })
       id = doc.id
-      cats.byTitle.set(norm(n.title), { id, kind })
+      if (!same) cats.byTitle.set(norm(n.title), { id, kind })
+      kindById.set(id, kind)
     }
     catId.set(key, id)
     if (opts.redirects && n.url && pathOf(n.url).length > 1) {
@@ -272,6 +280,8 @@ export async function runImport(
     pr.done++
     onProgress(pr)
   }
+  // Thousands of new rows: planner statistics now, not at the next restart (lib/db/optimize.server)
+  await optimizeDb(payload, true)
   pr.stage = 'Готово'
   onProgress(pr)
   return pr

@@ -268,13 +268,14 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
   answers Claude picks from the catalogue (lib/ai/quiz.server: catalogue + filter values, price limit and stock checked
   on the server) with a line about the pick and «чому саме вам» per product; each answer combination asked once (6 h
   cache), 10 fresh ones an hour per visitor; no answer in 12 s = the rule-based pick. ~$0.003 a combination on Haiku.
-- [ ] **Scale test: 10k+ products** (user 2026-12-08: «м'який перехід від простого сайту до 10 тис.+, архітектура вже має
-  бути»). A test catalogue: Open Beauty Facts / Open Food Facts exports (open data, ODbL, photos included — cosmetics
-  and supplements) through our «Переїзд» importer (tests the importer too), topped up by a generator (`pnpm seed:scale
-  10000`: variants, filters, categories, reused photos) — into a separate DB (data/scale/shop.db), never the dev one.
-  Then measure: catalogue + filters (server facets ≥ 600 already), search, product page, admin lists, import time,
-  sitemap / feeds, nightly jobs; fix what is slow. The steps a client pays for stay switches, not rewrites: SQLite →
-  Postgres, media → S3 + CDN, search → Meilisearch / Typesense (all listed under «є клієнт»).
+- [x] **Scale test: 10k+ products** (user 2026-12-08; done 2026-12-09, details and how to re-run: docs/scale-test.md).
+  `pnpm scale seed 10000` (a generated YML through the «Переїзд» importer into data/scale/shop.db, 18 min) · `serve` (:3300)
+  · `bench`. Fixed: SQLite statistics (lib/db/optimize.server: list queries 390 → 20 ms, admin product list 2.8 s →
+  0.13 s), sort indexes + tie-break direction, the filter scope by plain SQL (/shop 2 s → 0.27 s), category counts by
+  GROUP BY, «Показати ще» capped at 15 pages, an importer bug (categories under a non-section). Slow SQL log: SQL_SLOW_MS.
+- [ ] **AI on a big catalogue**: lib/ai/catalogue.server sends at most 300 products (by title) to the chat, smart search
+  and quiz pick — a 10k shop needs a pre-filter (the query's words / the quiz answers' filter values, then the best
+  rated) before the AI sees the list.
 - [ ] **A/B tests («Експерименти»)** (user 2026-12-08: «тести й гіпотези — що це, як впровадити, як юзати»). An app:
   collection «Експерименти» (hypothesis text, what changes: a block variant / a setting such as the set discount 0 vs
   10 % / a heading text / the theme option; split 50/50; goal: add to cart, checkout, order, revenue per visitor;

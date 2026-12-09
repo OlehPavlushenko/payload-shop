@@ -5,8 +5,9 @@
 // parent's children (and moves categories under that parent); syncMenu() makes the header menu's dropdowns follow
 // the tree: under a section's top item its categories in the tree's order, missing ones added, other links kept
 // after them — only for menu items that keep their own dropdown (the rest follow the tree by themselves,
-// lib/menuFromTree.server). Uses the Payload Local API, lib/categoryPath.
+// lib/menuFromTree.server). Uses the Payload Local API (product counts: one SQL query on SQLite), lib/categoryPath.
 import type { Payload } from 'payload'
+import { sql } from '@payloadcms/db-sqlite'
 
 import { categoryPath } from '@/lib/categoryPath'
 
@@ -60,6 +61,39 @@ export async function loadCatalog(payload: Payload): Promise<CatNode[]> {
   return (await loadCatalogWithMenu(payload)).nodes
 }
 
+type Counts = Map<number, { all: number; live: number }>
+
+/**
+ * Products per category: all and published («live»). On SQLite one GROUP BY over the relations (a few ms at 10k
+ * products; reading every product took ~1.5 s, scale test 2026-12-09), else — or if that query fails — the Local API.
+ * Products in the trash don't count.
+ */
+export async function productCounts(payload: Payload): Promise<Counts> {
+  const count: Counts = new Map()
+  if ((payload.db as { name?: string }).name === 'sqlite') {
+    try {
+      const db = (payload.db as unknown as { drizzle: { all: (q: unknown) => Promise<{ id: number; total: number; live: number }[]> } }).drizzle
+      const rows = await db.all(
+        sql`select r.categories_id as id, count(distinct p.id) as total, count(distinct case when p._status = 'published' then p.id end) as live from products_rels r join products p on p.id = r.parent_id where r.path = 'categories' and r.categories_id is not null and p.deleted_at is null group by r.categories_id`,
+      )
+      for (const r of rows) count.set(Number(r.id), { all: Number(r.total), live: Number(r.live) })
+      return count
+    } catch (e) {
+      payload.logger.warn({ msg: 'category counts: the SQL read failed, using the Local API', err: e })
+    }
+  }
+  const { docs } = await payload.find({ collection: 'products', pagination: false, depth: 0, overrideAccess: true, select: { categories: true, _status: true } })
+  for (const p of docs) {
+    for (const id of new Set(idsIn(p.categories))) {
+      const c = count.get(id) ?? { all: 0, live: 0 }
+      c.all++
+      if (p._status === 'published') c.live++
+      count.set(id, c)
+    }
+  }
+  return count
+}
+
 export async function loadCatalogWithMenu(payload: Payload): Promise<{ nodes: CatNode[]; manualMenus: number }> {
   const [cats, products, header, pages] = await Promise.all([
     payload.find({
@@ -70,20 +104,12 @@ export async function loadCatalogWithMenu(payload: Payload): Promise<{ nodes: Ca
       sort: ['sortOrder', 'title'],
       select: { title: true, slug: true, kind: true, parent: true, sortOrder: true, image: true, layout: true },
     }),
-    payload.find({ collection: 'products', pagination: false, depth: 0, overrideAccess: true, select: { categories: true, _status: true } }),
+    productCounts(payload),
     payload.findGlobal({ slug: 'header', depth: 0, overrideAccess: true }).catch(() => null),
     payload.find({ collection: 'pages', pagination: false, depth: 0, overrideAccess: true, select: { title: true, layout: true } }),
   ])
 
-  const count = new Map<number, { all: number; live: number }>()
-  for (const p of products.docs) {
-    for (const id of idsIn(p.categories)) {
-      const c = count.get(id) ?? { all: 0, live: 0 }
-      c.all++
-      if (p._status === 'published') c.live++
-      count.set(id, c)
-    }
-  }
+  const count = products
 
   const top = new Set<string>()
   const sub = new Set<string>()
