@@ -7,6 +7,27 @@
 
 Order agreed 2026-12-04. Update this list when something is done or the order changes.
 
+**Checkout friction (checkout-review agent, 2026-12-09)** — fixed at once: a city typed in Latin («Kyiv», «Lviv»)
+gave «довідник не відповідає» (now transliterated, odd text = no cities, not an outage); the «−10%» popup opened over
+the cart / while choosing a variant (now never after «У кошик» this visit, waits 20 s after a choice). Next, by sales won:
+- [ ] Delivery cost before the end: «≈ 70–90 ₴ (оплата на пошті)» after the city (Nova Poshta price by city and weight,
+  already used in OrderPanel); cash on delivery commission in hryvnias (≈2% + 20 ₴), shown in the totals.
+- [ ] The chosen branch survives switching carrier / method and back; new empty fields show no errors until the next
+  submit; the branch's address as a second line (no «(до 30 кг на одне місце)» cut); «Будинок» error fits on phones.
+- [ ] Cart: «Видалено · Повернути» for 5 s in place of a removed line; tap areas ≥ 40 px (remove, −/+, promo ✕,
+  city chips, checkboxes, «Передзвоніть мені», «Змінити») without changing the look.
+- [ ] E-mail typo hint («Можливо, gmail.com?» for gmail / ukr.net / i.ua / outlook); phone placeholder «67 123 45 67»
+  after a fixed «+380»; autocomplete on «Будинок» / «Квартира»; DEMO10 totals in whole hryvnias.
+- [ ] Product: a sold-out combination dimmed / crossed, the button «Повідомити про наявність» (not a cut «Немає в
+  ная…»); the phone's quick-buy bar only after the main button scrolled away (it covers «Розмір» on the first screen).
+- [ ] Small: «Додано в кошик» sheet explains «−5% за 2 шт.» and the free-delivery rest; 3–4 cart recommendations on
+  desktop instead of 10+; «Ви економите» shows what it consists of; script-tag warning on the 404 page.
+
+**Catalogue (catalog-qa agent, 2026-12-09)** — content, in the admin: 12 products without a brand, 6 without SKU (+15
+variants), 6 only in a top section, 3 published with stock 0, duplicate meta descriptions (/2 & /53, /12 & /21 & /24), no
+category meta descriptions; for marketplaces: Rozetka category ids on the 4 sections, characteristics on 17 products,
+Prom portal categories.
+
 1. [x] Lint to zero (2026-12-04): 111 problems → 0 in our code, no rule turned off (state from useSyncExternalStore
    hooks in utilities/useBrowser and lib/useDiscountCode, adjusted while rendering or set in fetch callbacks; real
    types for any; header comments in the 18 src/blocks files); the last 2 `any` in lib/notify.server typed too:
@@ -385,6 +406,13 @@ Do NOT start these before the user names a real client. Then go through them in 
   not Shopify / Medusa, and what we built on it. A first draft is in the 2026-12-09 conversation; refresh the facts then.
 
 ## Before the first real client (must)
+
+- [ ] **Run the launch-check agent** on the client's VPS before buyers come (.claude/agents/launch-check.md). On the
+  demo (2026-12-09) it lists what a real launch must replace: WayForPay test merchant, demo bank requisites and the
+  «Демо-магазин» checkout notice, demo legal pages (offer without the seller's details), managers not notified of orders,
+  83 demo reviews (57 «Перевірений покупець» with no orders), demo users incl. the owner, a weak PAYLOAD_SECRET, localhost
+  addresses, «Demo» in the shop name, DEMO10 and wheel test codes, stock 100 placeholders, test Checkbox licence, SMS on
+  without a key, SMTP_FROM on gmail, no Turnstile, a Telegram bot shared with another project, STRIPE_* / TWITTER_* in .env.
 
 - [x] **Security review** (2026-12-09: three read-only reviews — public endpoints, access control, injection / SSRF /
   secrets; tests/smoke/security.spec.ts keeps the fixes). Fixed: another product's variant at checkout (price

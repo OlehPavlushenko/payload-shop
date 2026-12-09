@@ -57,10 +57,55 @@ export async function np<T = Record<string, unknown>>(modelName: string, calledM
 type NpSettlements = { Addresses?: { Warehouses: number; DeliveryCity: string; Present: string }[] }
 type NpWarehouse = { Ref: string; Description: string; Number: string | number; CategoryOfWarehouse?: string; TypeOfWarehouse?: string }
 
-async function npCities(q: string): Promise<Place[]> {
+// A city typed in Latin letters («Kyiv», «Kiev», «lviv»): Nova Poshta's search refuses them. Big cities by their
+// usual spellings (also the start of one: «kyi», «khar»), else a letter-by-letter Ukrainian transliteration.
+const LATIN_CITIES: Record<string, string> = {
+  kyiv: 'Київ', kiev: 'Київ', kiew: 'Київ', lviv: 'Львів', lvov: 'Львів', odesa: 'Одеса', odessa: 'Одеса',
+  kharkiv: 'Харків', kharkov: 'Харків', dnipro: 'Дніпро', dnepr: 'Дніпро', zaporizhzhia: 'Запоріжжя',
+  zaporozhye: 'Запоріжжя', vinnytsia: 'Вінниця', vinnitsa: 'Вінниця', poltava: 'Полтава', chernihiv: 'Чернігів',
+  chernivtsi: 'Чернівці', cherkasy: 'Черкаси', sumy: 'Суми', zhytomyr: 'Житомир', rivne: 'Рівне', lutsk: 'Луцьк',
+  ternopil: 'Тернопіль', uzhhorod: 'Ужгород', 'ivano-frankivsk': 'Івано-Франківськ', khmelnytskyi: 'Хмельницький',
+  kropyvnytskyi: 'Кропивницький', mykolaiv: 'Миколаїв', kherson: 'Херсон', bila: 'Біла Церква', irpin: 'Ірпінь',
+  bucha: 'Буча', brovary: 'Бровари', boryspil: 'Бориспіль', kremenchuk: 'Кременчук', mukachevo: 'Мукачево',
+}
+const LATIN_PAIRS: [string, string][] = [
+  ['shch', 'щ'], ['zh', 'ж'], ['kh', 'х'], ['ts', 'ц'], ['ch', 'ч'], ['sh', 'ш'], ['yu', 'ю'], ['ya', 'я'],
+  ['ye', 'є'], ['yi', 'ї'], ['ia', 'я'], ['iu', 'ю'], ['ie', 'є'], ['a', 'а'], ['b', 'б'], ['v', 'в'], ['h', 'г'],
+  ['g', 'г'], ['d', 'д'], ['e', 'е'], ['z', 'з'], ['y', 'и'], ['i', 'і'], ['j', 'й'], ['k', 'к'], ['l', 'л'],
+  ['m', 'м'], ['n', 'н'], ['o', 'о'], ['p', 'п'], ['r', 'р'], ['s', 'с'], ['t', 'т'], ['u', 'у'], ['f', 'ф'],
+  ['c', 'к'], ['w', 'в'], ['x', 'кс'], ['q', 'к'],
+]
+export function cyrillicCity(q: string): string {
+  const s = q.trim().toLowerCase()
+  if (!/[a-z]/.test(s)) return q.trim()
+  if (LATIN_CITIES[s]) return LATIN_CITIES[s]
+  if (s.length >= 3) {
+    const hit = Object.keys(LATIN_CITIES).find((k) => k.startsWith(s))
+    if (hit) return LATIN_CITIES[hit]
+  }
+  let out = ''
+  for (let i = 0; i < s.length; ) {
+    const pair = LATIN_PAIRS.find(([lat]) => s.startsWith(lat, i))
+    if (pair) {
+      out += pair[1]
+      i += pair[0].length
+    } else {
+      out += s[i]
+      i++
+    }
+  }
+  return out
+}
+
+async function npCities(typed: string): Promise<Place[]> {
+  const q = cyrillicCity(typed)
   const data = await cached(`np:c:${norm(q)}`, 12 * HOUR, () =>
     np<NpSettlements>('Address', 'searchSettlements', { CityName: q, Limit: '20', Page: '1' }),
-  )
+  ).catch((e: Error) => {
+    // Nova Poshta answered but refused this text (odd characters): no cities, not «the directory is down»
+    if (e.message.startsWith('Нова Пошта відповіла')) return [] as NpSettlements[]
+    throw e
+  })
   return (data[0]?.Addresses ?? [])
     .filter((a) => a.Warehouses > 0)
     .map((a) => ({ id: a.DeliveryCity, name: a.Present }))

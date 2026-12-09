@@ -6,6 +6,8 @@
 // - never on cart/checkout/account pages (BLOCKED_PATHS, also used by the wheel's side button), nor while another
 //   dialog (cart drawer, menu, the wheel's side panel) is open; while the cookie banner waits for an answer, while the visitor
 //   types (a field is focused) or the search panel is open it waits and tries again a few seconds later;
+// - never once something went to the cart this visit (Cart/cartDrawer announceCartAdd sets sessionStorage `bh-carted`), and not while the
+//   visitor is choosing on a product page (a click in the buy box within the last 20 s: it waits);
 // - `?promo` / `?wheel` in the address opens it at once (to show it to someone).
 // Browser-only React hook; storage access is wrapped, so blocked storage only means «show as new visitor».
 'use client'
@@ -42,6 +44,19 @@ export const SUBSCRIBED_KEY = 'bh-subscribed'
 export const WHEEL_CODE_KEY = 'bh-wheel-code'
 
 export const BLOCKED_PATHS = ['/checkout', '/cart', '/account', '/orders', '/login', '/create-account']
+
+const CARTED_KEY = 'bh-carted'
+let lastChoice = 0
+if (typeof window !== 'undefined') {
+  // Choosing a variant, quantity or plan on a product page
+  document.addEventListener(
+    'click',
+    (e) => {
+      if ((e.target as Element | null)?.closest?.('.product-main')) lastChoice = Date.now()
+    },
+    true,
+  )
+}
 
 const otherDialogOpen = () =>
   !!document.querySelector('dialog[open], [role="dialog"][data-state="open"]')
@@ -96,8 +111,12 @@ export function usePopupTrigger(
         armed = false
         return
       }
+      if (store.get(CARTED_KEY, true)) {
+        armed = false
+        return
+      }
       if (otherDialogOpen()) return
-      if (visitorBusy()) {
+      if (visitorBusy() || Date.now() - lastChoice < 20_000) {
         const t = window.setTimeout(fire, 4000)
         cleanups.push(() => window.clearTimeout(t))
         return

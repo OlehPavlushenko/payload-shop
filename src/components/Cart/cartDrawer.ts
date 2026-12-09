@@ -34,6 +34,10 @@ export function announceCartAdd(item: CartAdded) {
   if (item.productId) track('cart', item.productId)
   if (item.productId) adEvent('cart', [{ id: item.productId, variant: item.variantId, title: item.title, options: item.options, price: item.price, quantity: item.quantity }])
   if (typeof window === 'undefined') return
+  // Buying now: the promo popup stays away for this visit (components/Promo/usePopupTrigger)
+  try {
+    sessionStorage.setItem('bh-carted', '1')
+  } catch {}
   void flyToCart(item.image).then(() => {
     if (!drawerOpen) window.dispatchEvent(new CustomEvent(CART_ADDED_EVENT, { detail: item }))
   })
