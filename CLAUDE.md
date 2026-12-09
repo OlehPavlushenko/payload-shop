@@ -188,7 +188,7 @@ Read this first; it is the hand-off.
   components/admin/Assistant (test box POST /api/chat-knowledge/try, «Не допомогло» = messages.rating down, the base).
   Buyers rate AI answers 👍/👎 in ChatWindow (/next/chat action rate; 👎 → Telegram + needsReply). ChatPanel «У базу
   знань»; Telegram «/kb [text]» as a reply (thread messages keep their bot copies in tg «chat:msg,…»). ai-settings
-  chatModel → askAI({ model }).
+  chatModel → askAI({ model }). Demo base (26 CHOICE buyer questions, researched on choice.ua + resellers): `pnpm demo:knowledge` (scripts/data/chat-knowledge.ts; TRY=1 also asks a few).
 - Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
   the group looks; PriceRange = slider + histogram + ranges). Big catalogues (≥ SERVER_FACETS_FROM = 600, lib/catalog/scope.server):
   the page sends counts (lib/filters toFacetCounts), others come from GET /next/catalog/facets; test the path with
