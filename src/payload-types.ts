@@ -3449,7 +3449,7 @@ export interface ProductStat {
   checkout?: number | null;
 }
 /**
- * Покупці, що чекають на товар або нижчу ціну в Telegram. Заповнюється само.
+ * Покупці, що чекають на товар (Telegram або e-mail) чи нижчу ціну (Telegram). Заповнюється само.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-watches".
@@ -3458,7 +3458,8 @@ export interface ProductWatch {
   id: number;
   product: number | Product;
   kind: 'stock' | 'price';
-  chat: string;
+  chat?: string | null;
+  email?: string | null;
   price?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -5888,6 +5889,7 @@ export interface ProductWatchesSelect<T extends boolean = true> {
   product?: T;
   kind?: T;
   chat?: T;
+  email?: T;
   price?: T;
   updatedAt?: T;
   createdAt?: T;

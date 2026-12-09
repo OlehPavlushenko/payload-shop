@@ -2,6 +2,7 @@
 // (fetched from /next/watch when the button shows, so the click opens Telegram directly); after the click the line
 // says «Натисніть Start у Telegram» and asks the server every 3 s for 2 minutes whether the watch was saved, then
 // «Готово — напишемо в Telegram». Hidden when the shop has no bot. The line keeps its height in every state.
+// `plain` draws the stock link as a quiet text link (under the e-mail form of ./StockAlert) with its own label.
 // Client component; lucide icons.
 'use client'
 
@@ -13,7 +14,20 @@ import { cn } from '@/utilities/cn'
 type Kind = 'stock' | 'price'
 type State = 'idle' | 'waiting' | 'done'
 
-export function WatchTelegram({ productId, kind, className }: { productId: number; kind: Kind; className?: string }) {
+export function WatchTelegram({
+  productId,
+  kind,
+  className,
+  plain = false,
+  label: ownLabel,
+}: {
+  productId: number
+  kind: Kind
+  className?: string
+  plain?: boolean
+  label?: string
+}) {
+  const big = kind === 'stock' && !plain
   const [url, setUrl] = useState<string | null>(null)
   const [state, setState] = useState<State>('idle')
 
@@ -43,14 +57,14 @@ export function WatchTelegram({ productId, kind, className }: { productId: numbe
     return () => window.clearInterval(t)
   }, [state, productId, kind])
 
-  if (!url) return <div aria-hidden className={cn(kind === 'stock' ? 'min-h-12' : 'min-h-6', className)} />
+  if (!url) return <div aria-hidden className={cn(big ? 'min-h-12' : 'min-h-6', className)} />
 
   const Icon = kind === 'stock' ? BellRing : TrendingDown
-  const label = kind === 'stock' ? 'Повідомити в Telegram, коли зʼявиться' : 'Стежити за ціною'
+  const label = ownLabel ?? (kind === 'stock' ? 'Повідомити в Telegram, коли зʼявиться' : 'Стежити за ціною')
 
   if (state === 'done') {
     return (
-      <p className={cn('flex items-center gap-2 text-sm font-medium text-primary', kind === 'stock' ? 'min-h-12 justify-center' : 'min-h-6', className)} role="status">
+      <p className={cn('flex items-center gap-2 text-sm font-medium text-primary', big ? 'min-h-12 justify-center' : 'min-h-6', className)} role="status">
         <Check aria-hidden className="size-4" /> Готово — напишемо в Telegram
       </p>
     )
@@ -59,7 +73,7 @@ export function WatchTelegram({ productId, kind, className }: { productId: numbe
   return (
     <a
       className={cn(
-        kind === 'stock'
+        big
           ? 'flex h-12 items-center justify-center gap-2 rounded-(--btn-radius) border border-primary bg-card px-4 text-[15px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground'
           : 'inline-flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-heading hover:underline',
         className,

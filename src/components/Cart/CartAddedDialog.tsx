@@ -10,6 +10,8 @@
 // The price is the line's sum (with «N шт.» under it), as the drawer shows it: the automatic discount (usePromoBadge) and «Більше —
 // вигідніше» for the line's quantity (lib/quantityBreaks) taken off, or the subscription (components/subscription), if bigger —
 // the line shows «↻ Підписка −N%» as in the drawer, so the price matches the cart.
+// Under the line: why its price is lower («−5% за 2 шт.», the quantity tier) and the free-delivery progress
+// (./CartModal FreeShipping on the goods after the tiers and sets, as the drawer counts it).
 // Uses Radix Dialog, the ecommerce plugin's useCart, next/image, next/link, formatUAH, lucide icons.
 'use client'
 
@@ -33,6 +35,11 @@ import { CartSubLine } from '@/components/subscription/CartSubLine'
 import { useSubs } from '@/components/subscription/useSubs'
 import { cn } from '@/utilities/cn'
 
+import { FreeShipping } from './CartModal'
+import { pricingItems, useCartLines } from './lines'
+import { useCartPricing } from '@/components/Discount/useCartPricing'
+import { subsFor } from '@/lib/subscriptions'
+import { tieNumbers } from '@/utilities/tieNumbers'
 import { CART_ADDED_EVENT, type CartAdded, markAddedLine, openCartDrawer } from './cartDrawer'
 
 export function CartAddedDialog() {
@@ -78,6 +85,17 @@ export function CartAddedDialog() {
   const total = base * qty - Math.max(off, subOff)
   const unit = qty > 0 ? Math.round(total / qty) : base
   const count = (cart?.items ?? []).reduce((n, i) => n + (i.quantity || 0), 0)
+  // The tier that gave the line its price, said in words (only when it, not the subscription, is applied)
+  const tier = off > 0 && off >= subOff ? tiersFor(lineProduct, shopVolume).tiers.filter((x) => qty >= x.quantity).at(-1) : undefined
+  // The goods as the drawer counts them (the engine: gifts, sets, codes), priced only while the sheet is open
+  const cartLines = useCartLines(cart ?? undefined)
+  const pricing = useCartPricing({
+    items: open ? pricingItems(cartLines.lines) : [],
+    bundles: cartLines.bundleClaims,
+    subscribe: subsFor(subs, pricingItems(cartLines.lines)),
+  })
+  const p = pricing.priced
+  const goods = p ? p.goods : cartLines.subtotal - cartLines.volume - cartLines.bundle
 
   useEffect(() => {
     const onAdd = (e: Event) => {
@@ -139,7 +157,7 @@ export function CartAddedDialog() {
                 )}
               </span>
               <span className="min-w-0 flex-1 pt-0.5 text-sm leading-snug">
-                <span className="line-clamp-2 font-medium text-heading">{item.title}</span>
+                <span className="line-clamp-2 font-medium text-heading">{tieNumbers(item.title)}</span>
                 {item.options && (
                   <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                     {item.options}
@@ -151,8 +169,16 @@ export function CartAddedDialog() {
               <span className="flex shrink-0 flex-col items-end pt-0.5 leading-tight">
                 <b className="text-[15px] font-semibold text-heading tabular-nums">{formatUAH(qty > 1 ? total : unit)}</b>
                 {qty > 1 && <span className="text-xs text-muted-foreground tabular-nums">{qty} шт.</span>}
+                {tier && (
+                  <span className="mt-0.5 text-xs font-medium whitespace-nowrap text-primary tabular-nums">
+                    −{tier.percent}% за {tier.quantity} шт.
+                  </span>
+                )}
               </span>
             </div>
+          )}
+          {item && goods > 0 && (
+            <FreeShipping freeByCode={!!p?.freeShipping} subtotal={goods} threshold={p ? p.freeShippingFrom : undefined} />
           )}
 
           <Link

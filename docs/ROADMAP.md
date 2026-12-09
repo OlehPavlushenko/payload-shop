@@ -17,13 +17,15 @@ the cart / while choosing a variant (now never after «У кошик» this visi
   submit; the branch's address as a second line (no «(до 30 кг на одне місце)» cut); «Будинок» error fits on phones.
 - [x] (2026-12-10: Cart/RemovedLine; 44 px tap areas on the bin and −/+ — the rest still small) Cart: «Видалено · Повернути» for 5 s in place of a removed line; tap areas ≥ 40 px (remove, −/+, promo ✕,
   city chips, checkboxes, «Передзвоніть мені», «Змінити») without changing the look.
-- [~] (2026-12-10: e-mail hint lib/emailTypos, phone placeholder; whole-hryvnia percent codes and address
-  autocomplete still open) E-mail typo hint («Можливо, gmail.com?» for gmail / ukr.net / i.ua / outlook); phone placeholder «67 123 45 67»
+- [x] (2026-12-10: e-mail hint lib/emailTypos, phone placeholder; percent discounts in whole hryvnias — discounts/engine
+  wholePercent; «Квартира» autocomplete address-line2, «Будинок» off) E-mail typo hint («Можливо, gmail.com?» for gmail / ukr.net / i.ua / outlook); phone placeholder «67 123 45 67»
   after a fixed «+380»; autocomplete on «Будинок» / «Квартира»; DEMO10 totals in whole hryvnias.
-- [~] (2026-12-10: button «Закінчився», the quick-buy bar only after scrolling past; «Повідомити про наявність» needs
-  a back-in-stock list — a feature of its own) Product: a sold-out combination dimmed / crossed, the button «Повідомити про наявність» (not a cut «Немає в
+- [x] (2026-12-10: button «Закінчився», the quick-buy bar only after scrolling past; «Повідомити про наявність» =
+  product/StockAlert: e-mail (POST /next/watch → product-watches.email, a letter when the stock is back) or Telegram) Product: a sold-out combination dimmed / crossed, the button «Повідомити про наявність» (not a cut «Немає в
   ная…»); the phone's quick-buy bar only after the main button scrolled away (it covers «Розмір» on the first screen).
-- [ ] Small: «Додано в кошик» sheet explains «−5% за 2 шт.» and the free-delivery rest; 3–4 cart recommendations on
+- [x] (2026-12-10: the sheet shows «−5% за 2 шт.» and the free-delivery bar; desktop «Рекомендуємо» = 4; «Знижки»
+  unfolds with «Акційні ціни» when the savings include sale prices; the 404 warning is React dev-only — the layout's
+  head script, harmless) Small: «Додано в кошик» sheet explains «−5% за 2 шт.» and the free-delivery rest; 3–4 cart recommendations on
   desktop instead of 10+; «Ви економите» shows what it consists of; script-tag warning on the 404 page.
 
 **Catalogue (catalog-qa agent, 2026-12-09)** — content, in the admin: 12 products without a brand, 6 without SKU (+15

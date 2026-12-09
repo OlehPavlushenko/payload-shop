@@ -313,7 +313,9 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
                 <Input
                   aria-invalid={!!errors.house || undefined}
                   className="h-12 bg-card"
+                  autoComplete="off"
                   id="co-house"
+                  inputMode="text"
                   onChange={(e) => set('house', e.target.value)}
                   placeholder="12"
                   value={form.house}
@@ -322,6 +324,7 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
               <Field id="co-apartment" label="Квартира">
                 <Input
                   className="h-12 bg-card"
+                  autoComplete="address-line2"
                   id="co-apartment"
                   onChange={(e) => set('apartment', e.target.value)}
                   placeholder="5"

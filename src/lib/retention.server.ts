@@ -26,6 +26,8 @@ export const RETENTION_DAYS = {
   changeLog: 365,
   aiUsage: 400,
   smsLog: 365,
+  /** «Повідомити про наявність» by e-mail that never came back: a stale wish, and personal data */
+  stockEmails: 365,
 } as const
 
 type Rule = { collection: CollectionSlug; where: () => Where; label: string }
@@ -69,6 +71,11 @@ const RULES: Rule[] = [
     collection: 'sms-log',
     label: 'журнал SMS',
     where: () => ({ createdAt: { less_than: ago(RETENTION_DAYS.smsLog) } }),
+  },
+  {
+    collection: 'product-watches',
+    label: 'старі e-mail підписки на наявність',
+    where: (): Where => ({ and: [{ email: { exists: true } }, { createdAt: { less_than: ago(RETENTION_DAYS.stockEmails) } }] }),
   },
   {
     collection: 'product-stats',

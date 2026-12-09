@@ -192,6 +192,12 @@ function spreadOver(units: { i: number; price: number }[], off: number, claims: 
   })
 }
 
+/** A percent of a sum in kopecks, rounded to whole hryvnias (buyers see «−22 ₴», not «−21,95 ₴»), never above the sum. */
+export function wholePercent(sum: number, percent: number): number {
+  if (percent >= 100) return Math.max(0, sum)
+  return Math.min(sum, Math.round((sum * Math.max(0, percent)) / 10000) * 100)
+}
+
 /** What a product discount gives on the units still free (before it is accepted). */
 function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Proposal {
   const n = lines.length
@@ -204,7 +210,7 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
       lines.forEach((l, i) => {
         if (!eligible(i)) return
         claims[i] = free[i]
-        amounts[i] = Math.round((l.price * free[i] * Math.min(100, b.percent)) / 100)
+        amounts[i] = wholePercent(l.price * free[i], b.percent)
       })
       break
     case 'fixedPerItem':
@@ -236,7 +242,7 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
       // The cheapest units are the ones given away (that's the sum); the next ones are the «bought» ones
       const given = units.slice(0, uses * b.getQty)
       const bought = units.slice(uses * b.getQty, uses * set)
-      const off = given.reduce((s, u) => s + Math.round((u.price * Math.min(100, b.getPercent)) / 100), 0)
+      const off = wholePercent(given.reduce((s, u) => s + u.price, 0), b.getPercent)
       spreadOver([...given, ...bought], off, claims, amounts)
       break
     }
@@ -246,7 +252,7 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
       if (!k) break
       const cheap = units.slice(0, k)
       const rest = units.slice(k, k * Math.max(2, b.nth))
-      const off = cheap.reduce((s, u) => s + Math.round((u.price * Math.min(100, b.percent)) / 100), 0)
+      const off = wholePercent(cheap.reduce((s, u) => s + u.price, 0), b.percent)
       spreadOver([...cheap, ...rest], off, claims, amounts)
       break
     }
@@ -419,7 +425,7 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
     const base = weights.reduce((s, w) => s + w, 0)
     if (base <= 0 || base < d.minSubtotal) continue
     const b = d.benefit
-    const amount = b.type === 'percent' ? Math.round((base * Math.min(100, b.percent)) / 100) : b.type === 'fixedPerOrder' ? Math.min(b.amount, base) : 0
+    const amount = b.type === 'percent' ? wholePercent(base, b.percent) : b.type === 'fixedPerOrder' ? Math.min(b.amount, base) : 0
     if (amount <= 0) continue
     add(d, 'order', allocate(amount, weights))
   }

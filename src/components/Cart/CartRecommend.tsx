@@ -1,6 +1,6 @@
 // «Рекомендуємо» — a panel standing to the left of the open cart drawer on desktop (≥1024 px), like the old
 // BioHarmony store; it slides out from under the drawer once its products are there (cart.css .cart-recs: behind
-// the drawer, -z-10 inside the sheet's stacking context; no slide for reduced motion): up to 10 products as compact rows (photo, title, price and «+»), its own scroll, a «×» that
+// the drawer, -z-10 inside the sheet's stacking context; no slide for reduced motion): the first 4 products as compact rows (more only distracts from the order — checkout-review 2026-12-09; the panel is as tall as they are) (photo, title, price and «+»), its own scroll, a «×» that
 // hides it for this visit (sessionStorage). Products: the cart products' «Схожі товари», then the bestsellers
 // (useRecommended). «+» adds a simple product to the cart (the drawer shows the new line); a product with
 // variants goes to its page. Both «+» show a «У кошик» / «Обрати варіант» hint on hover. Rendered inside the
@@ -30,12 +30,13 @@ import { useRecommended } from './useCartExtras'
 /** sessionStorage key: «×» hid the panel for this visit (then the drawer shows its own carousel: ./CartUpsell) */
 export const RECS_HIDDEN_KEY = 'cart-recs-hidden'
 const KEY = RECS_HIDDEN_KEY
+const SHOWN = 4
 
 export function CartRecommend({ inCartIDs, open }: { inCartIDs: number[]; open: boolean }) {
   // Hidden for this visit after «×» (sessionStorage; kept in memory when the storage is blocked); desktops only
   const hidden = useStored(KEY, 'session') === '1'
   const desktop = useMediaQuery('(min-width: 1024px)')
-  const products = useRecommended(inCartIDs, open && desktop && !hidden)
+  const products = useRecommended(inCartIDs, open && desktop && !hidden).slice(0, SHOWN)
 
   if (hidden || !desktop || !products.length) return null
 
@@ -44,7 +45,7 @@ export function CartRecommend({ inCartIDs, open }: { inCartIDs: number[]; open: 
   return (
     <aside
       aria-labelledby="cart-recs-title"
-      className="cart-recs absolute top-0 right-[calc(100%+1rem)] bottom-0 -z-10 hidden w-85 flex-col overflow-hidden rounded-2xl bg-background shadow-[0_20px_60px_-20px_rgb(20_40_20/0.45)] lg:flex"
+      className="cart-recs absolute top-0 right-[calc(100%+1rem)] -z-10 max-h-full hidden w-85 flex-col overflow-hidden rounded-2xl bg-background shadow-[0_20px_60px_-20px_rgb(20_40_20/0.45)] lg:flex"
     >
       <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
         <h2 className="font-sans text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase" id="cart-recs-title">

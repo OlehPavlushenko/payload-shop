@@ -5,6 +5,8 @@
 // products / variants afterChange hooks (productWatchHook, variantWatchHook) then announce: back in stock (the
 // stock watches are removed after that) or a lower price (the watch keeps going with the new price). Uses
 // notify.server (tg, BOT), lib/currency, the Payload Local API.
+// By e-mail too (stock only): watchByEmail saves { product, kind stock, email } from the product page's form; the
+// announcement then goes as a letter (lib/emails.server buyerLetter) and the row is removed the same way.
 import { createHmac } from 'node:crypto'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
 
@@ -14,6 +16,20 @@ import { siteUrl } from './checkout/drafts.server'
 import { formatUAH } from './currency'
 import { BOT, tg } from './notify.server'
 import { esc } from './html'
+import { buyerLetter } from './emails.server'
+
+/** Saves an e-mail stock watch (once per product and address). false: no such product. */
+export async function watchByEmail(payload: Payload, productId: number, email: string) {
+  const product = await payload.findByID({ collection: 'products', id: productId, depth: 0, overrideAccess: true, select: { title: true } }).catch(() => null)
+  if (!product) return false
+  const { totalDocs } = await payload.count({
+    collection: 'product-watches',
+    overrideAccess: true,
+    where: { and: [{ product: { equals: productId } }, { kind: { equals: 'stock' } }, { email: { equals: email } }] },
+  })
+  if (!totalDocs) await payload.create({ collection: 'product-watches', overrideAccess: true, data: { product: productId, kind: 'stock', email } })
+  return true
+}
 
 export type WatchKind = 'stock' | 'price'
 const K: Record<WatchKind, 's' | 'p'> = { stock: 's', price: 'p' }
@@ -92,15 +108,27 @@ export async function watchedSince(payload: Payload, productId: number, kind: Wa
 }
 
 async function announce(payload: Payload, product: Pick<Product, 'id' | 'title' | 'slug' | 'priceInUAH'>, what: { stock?: boolean; price?: number }) {
-  if (!BOT()) return
   if (what.stock) {
     const { docs } = await payload.find({ collection: 'product-watches', overrideAccess: true, pagination: false, depth: 0, where: { and: [{ product: { equals: product.id } }, { kind: { equals: 'stock' } }] } })
     for (const w of docs) {
-      await say(w.chat, [`✅ <b>${esc(product.title)}</b> знову в наявності!`, `Ціна: ${esc(formatUAH(product.priceInUAH ?? 0))}`], productUrl(product))
+      if (w.chat) {
+        if (!BOT()) continue
+        await say(w.chat, [`✅ <b>${esc(product.title)}</b> знову в наявності!`, `Ціна: ${esc(formatUAH(product.priceInUAH ?? 0))}`], productUrl(product))
+      } else if (w.email) {
+        const sent = await buyerLetter(
+          payload,
+          w.email,
+          `${product.title} знову в наявності`,
+          'Товар знову в наявності',
+          [`<b>${esc(product.title)}</b> — ви просили повідомити, коли він зʼявиться. Ціна: ${esc(formatUAH(product.priceInUAH ?? 0))}.`],
+          { href: productUrl(product), label: 'Відкрити товар' },
+        ).catch(() => false)
+        if (!sent) continue
+      }
       await payload.delete({ collection: 'product-watches', id: w.id, overrideAccess: true })
     }
   }
-  if (what.price != null) {
+  if (what.price != null && BOT()) {
     const { docs } = await payload.find({
       collection: 'product-watches',
       overrideAccess: true,
@@ -109,6 +137,7 @@ async function announce(payload: Payload, product: Pick<Product, 'id' | 'title' 
       where: { and: [{ product: { equals: product.id } }, { kind: { equals: 'price' } }, { price: { greater_than: what.price } }] },
     })
     for (const w of docs) {
+      if (!w.chat) continue
       await say(w.chat, [`📉 <b>${esc(product.title)}</b> подешевшав!`, `${esc(formatUAH(w.price ?? 0))} → <b>${esc(formatUAH(what.price))}</b>`], productUrl(product))
       await payload.update({ collection: 'product-watches', id: w.id, overrideAccess: true, data: { price: what.price } })
     }

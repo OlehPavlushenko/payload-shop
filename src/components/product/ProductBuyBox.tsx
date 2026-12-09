@@ -4,7 +4,7 @@
 // частинами» (Installments) and «+N бонусів» (BonusLine), option pills, «Більше — вигідніше» tiles
 // (QuantityBreaks: they set the quantity) — or, when the product can be subscribed, «Як купити» (PurchaseOptions: the
 // switch «Разова покупка | Підписка» over the same tiles row), quantity + «У кошик» + the wishlist heart, the stock line and «Отримаєте
-// завтра…» (DeliveryEstimate) or, out of stock, «Повідомити в Telegram» (WatchTelegram), then quiet links
+// завтра…» (DeliveryEstimate) or, out of stock, «Повідомити про наявність» (StockAlert: e-mail or Telegram), then quiet links
 // «Порівняти» (CompareButton) and «Стежити за ціною», and a compact delivery info card (plain icons, no circles;
 // its free-delivery line counts the cart: «Ще N ₴ до безкоштовної доставки», «З цим товаром — доставка безкоштовна»);
 // plus the theme's floating «pill» buy bar (sticky_style
@@ -27,6 +27,7 @@ import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { DeliveryEstimate } from './DeliveryEstimate'
+import { StockAlert } from './StockAlert'
 import { WatchTelegram } from './WatchTelegram'
 import { Installments } from './Installments'
 import { PriceTag } from './PriceTag'
@@ -109,7 +110,10 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
       <div className="flex flex-col gap-3">
         <div className="flex gap-3" ref={buyRef}>
-          <QuantityStepper max={max} onChange={setQuantity} value={Math.min(quantity, max)} />
+          {/* Sold out: no quantity to choose, and «Закінчився» gets the room (at 360 px it was cut) */}
+          {!(room === 0 && inventory === 0) && (
+            <QuantityStepper max={max} onChange={setQuantity} value={Math.min(quantity, max)} />
+          )}
           <AddToCart className="h-12 min-w-0 flex-1" product={product} quantity={quantity} subscribeDays={sub.days} />
           <WishlistButton
             className="size-12 shrink-0"
@@ -118,8 +122,8 @@ export function ProductBuyBox({ product }: { product: Product }) {
           />
         </div>
         <InCartLine fallback={<StockIndicator product={product} />} product={product} />
-        {/* Out of stock: wait for it in Telegram; otherwise the delivery date */}
-        {room === 0 && inventory === 0 ? <WatchTelegram kind="stock" productId={product.id} /> : <DeliveryEstimate />}
+        {/* Out of stock: «Повідомити про наявність» (e-mail or Telegram); otherwise the delivery date */}
+        {room === 0 && inventory === 0 ? <StockAlert productId={product.id} /> : <DeliveryEstimate />}
         {/* Quiet extras: compare and the price watch */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
           <CompareButton

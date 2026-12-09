@@ -85,6 +85,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <head>
         {css ? <style id="site-theme" dangerouslySetInnerHTML={{ __html: css }} /> : null}
+        {/* The 404 page renders this layout on the client as well: in dev React then logs «Encountered a script tag
+            while rendering React component» (dev-only, harmless there: the flag is for product pages). next/script
+            beforeInteractive renders the same tag and the same warning. */}
         <script dangerouslySetInnerHTML={{ __html: VARIANT_FLAG_SCRIPT }} />
       </head>
       <body>

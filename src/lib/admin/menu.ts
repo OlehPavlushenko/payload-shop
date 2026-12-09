@@ -152,7 +152,7 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
 export const SETTINGS_TECH: { href: string; title: string }[] = [
   { href: `${C}/checkout-drafts`, title: 'Чернетки оформлень' },
   { href: `${C}/product-stats`, title: 'Статистика товарів (по днях)' },
-  { href: `${C}/product-watches`, title: 'Підписки на товари (Telegram)' },
+  { href: `${C}/product-watches`, title: 'Підписки на товари' },
   { href: `${C}/review-photos`, title: 'Фото відгуків' },
   { href: `${C}/carts`, title: 'Кошики' },
   { href: `${C}/transactions`, title: 'Транзакції' },

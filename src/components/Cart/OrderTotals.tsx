@@ -127,6 +127,13 @@ export function OrderTotals({
                   <dd className="shrink-0 text-right text-foreground tabular-nums">−{formatUAH(r.amount)}</dd>
                 </div>
               ))}
+              {/* «Ви економите» = these discounts + the sale prices: the rest is named so the two sums agree */}
+              {savings > off && (
+                <div className="mt-0.5 flex items-baseline justify-between gap-4 border-t border-dashed border-border pt-1.5 text-[11px] text-muted-foreground italic">
+                  <dt>Плюс акційні ціни (уже в «Товари»)</dt>
+                  <dd className="shrink-0 text-right tabular-nums">−{formatUAH(savings - off)}</dd>
+                </div>
+              )}
             </div>
           )}
         </>
@@ -141,11 +148,12 @@ export function OrderTotals({
           with or without savings, so nothing moves and no empty line hangs under the sum */}
       <div className={cn('flex items-baseline justify-between gap-4', above && 'mt-1 border-t border-border pt-3')}>
         <dt className="font-semibold text-heading">{totalLabel}</dt>
-        <dd className="flex items-baseline gap-3 text-right">
+        <dd className="flex items-baseline gap-2 text-right sm:gap-3">
           {savings > 0 && (
-            <span className="text-xs font-semibold text-sale tabular-nums">Ви економите {formatUAH(savings)}</span>
+            <span className="text-xs font-semibold whitespace-nowrap text-sale tabular-nums">Ви економите {formatUAH(savings)}</span>
           )}
-          <span className="text-2xl font-bold text-heading tabular-nums">{formatUAH(total)}</span>
+          {/* A notch smaller on narrow phones when the savings stand beside it (at 360 px they pushed it past the edge) */}
+          <span className={cn('font-bold text-heading tabular-nums', savings > 0 ? 'text-xl min-[400px]:text-2xl' : 'text-2xl')}>{formatUAH(total)}</span>
         </dd>
       </div>
       {after}

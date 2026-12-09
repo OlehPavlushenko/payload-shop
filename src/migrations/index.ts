@@ -69,6 +69,7 @@ import * as migration_20261209_081610_quiz_ai from './20261209_081610_quiz_ai';
 import * as migration_20261209_091333_product_sort_indexes from './20261209_091333_product_sort_indexes';
 import * as migration_20261209_131202_subscriptions from './20261209_131202_subscriptions';
 import * as migration_20261209_175947_orders_customer_date_index from './20261209_175947_orders_customer_date_index';
+import * as migration_20261209_225354_stock_email_watches from './20261209_225354_stock_email_watches';
 
 export const migrations = [
   {
@@ -424,6 +425,11 @@ export const migrations = [
   {
     up: migration_20261209_175947_orders_customer_date_index.up,
     down: migration_20261209_175947_orders_customer_date_index.down,
-    name: '20261209_175947_orders_customer_date_index'
+    name: '20261209_175947_orders_customer_date_index',
+  },
+  {
+    up: migration_20261209_225354_stock_email_watches.up,
+    down: migration_20261209_225354_stock_email_watches.down,
+    name: '20261209_225354_stock_email_watches'
   },
 ];
