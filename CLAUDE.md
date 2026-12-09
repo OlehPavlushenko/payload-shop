@@ -466,6 +466,11 @@ Read this first; it is the hand-off.
 - **Visual check by the visual-qa agent (user, 2026-12-06)**: after any visual change run the project agent
   `visual-qa` (.claude/agents/visual-qa.md: 360 / 402 / 768 / 1440 px, a checklist, defects with screenshots) and fix
   what it finds before telling the user it is done — the user kept finding wrapped words, overlaps and empty strips.
+- Other project agents (2026-12-09, .claude/agents): `launch-check` (before a client goes live / after an update:
+  keys set or test — never values —, migrations, robots / sitemap, legal pages, demo leftovers, headers, backups),
+  `catalog-qa` (products without photo / price / text / category, photos, feeds vs Google / Meta / Rozetka / Prom rules;
+  after a catalogue import or a shop move), `checkout-review` (the buy path as a buyer, phone + desktop; after checkout
+  or cart changes; never places an order unless told). All read-only, reports in Russian.
 - No layout jumps: states swap into reserved space.
 - Commit when a step is done (message says what the user gets).
   - End the message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
