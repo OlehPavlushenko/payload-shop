@@ -1,10 +1,11 @@
 // The buyer's cabinet menu: Огляд, Мої замовлення (with the count), Мої підписки (app «subscriptions»), Обране (the saved list in this browser, shown
-// inside the cabinet), Бонуси, Адреси, Профіль and «Вийти». A column on the left from 1024 px (the current item on a soft green background), a row of
-// pills that scrolls sideways on phones. Client component: usePathname for the current item, useWishlist for the
+// inside the cabinet), Бонуси, Адреси, Профіль and «Вийти». A column on the left from 1024 px (the current item on a soft green background).
+// Phones: the overview IS the menu — a card of big rows with the counts and a ›, every item in sight (a sideways row
+// of pills hid most of them and the current one); the other pages hide it and start with «← Мій кабінет» (AccountHeading). Client component: usePathname for the current item, useWishlist for the
 // saved count; lucide icons.
 'use client'
 
-import { Heart, LayoutGrid, LogOut, MapPin, Package, Repeat, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
+import { ChevronRight, Heart, LayoutGrid, LogOut, MapPin, Package, Repeat, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React from 'react'
@@ -26,18 +27,21 @@ export function AccountSidebar({ orders, subscriptions = false }: { orders: numb
     { href: '/account/addresses', label: 'Адреси', icon: MapPin, match: (p) => p.startsWith('/account/addresses') },
     { href: '/account/profile', label: 'Профіль', icon: UserRound, match: (p) => p.startsWith('/account/profile') },
   ]
+  const overview = path === '/account'
   return (
-    <nav aria-label="Кабінет" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0">
-      <ul className="flex gap-2 lg:flex-col lg:gap-1">
+    // The whole column leaves the grid on phones off the overview (a 0-height item would still add the grid gap)
+    <aside className={cn('min-w-0 lg:sticky lg:top-24 lg:self-start', !overview && 'max-lg:hidden')}>
+    <nav aria-label="Кабінет">
+      <ul className="flex flex-col overflow-hidden rounded-[var(--radius)] border bg-card lg:gap-1 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
         {items.map(({ href, label, icon: Icon, count, match }) => {
           const on = match(path)
           return (
-            <li className="shrink-0" key={href}>
+            <li className={cn('border-b last:border-b-0 lg:border-0', href === '/account' && 'max-lg:hidden')} key={href}>
               <Link
                 aria-current={on ? 'page' : undefined}
                 className={cn(
-                  'flex h-10 items-center gap-3 rounded-full border px-4 text-[15px] whitespace-nowrap transition-colors lg:h-11 lg:rounded-[calc(var(--radius)*0.8)] lg:border-0',
-                  on ? 'border-primary bg-primary/10 font-semibold text-heading' : 'bg-card text-foreground hover:text-heading lg:bg-transparent lg:hover:bg-card',
+                  'flex h-14 items-center gap-3 px-4 text-[15px] whitespace-nowrap transition-colors lg:h-11 lg:rounded-[calc(var(--radius)*0.8)]',
+                  on ? 'font-semibold text-heading lg:bg-primary/10' : 'text-foreground hover:text-heading lg:hover:bg-card',
                 )}
                 href={href}
               >
@@ -49,13 +53,14 @@ export function AccountSidebar({ orders, subscriptions = false }: { orders: numb
                     {count}
                   </span>
                 )}
+                <ChevronRight aria-hidden className="size-4 text-muted-foreground lg:hidden" />
               </Link>
             </li>
           )
         })}
-        <li className="shrink-0 lg:mt-3 lg:border-t lg:pt-3">
+        <li className="lg:mt-3 lg:border-t lg:pt-3">
           <Link
-            className="flex h-10 items-center gap-3 rounded-full border bg-card px-4 text-[15px] whitespace-nowrap text-muted-foreground transition-colors hover:text-destructive lg:h-11 lg:rounded-[calc(var(--radius)*0.8)] lg:border-0 lg:bg-transparent"
+            className="flex h-14 items-center gap-3 px-4 text-[15px] whitespace-nowrap text-muted-foreground transition-colors hover:text-destructive lg:h-11 lg:rounded-[calc(var(--radius)*0.8)]"
             href="/logout"
           >
             <LogOut aria-hidden className="size-[18px]" strokeWidth={1.8} />
@@ -64,5 +69,6 @@ export function AccountSidebar({ orders, subscriptions = false }: { orders: numb
         </li>
       </ul>
     </nav>
+    </aside>
   )
 }

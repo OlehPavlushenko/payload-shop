@@ -25,7 +25,8 @@ export function OverviewTiles({ orders, addresses, email, bonuses }: { orders: n
     { href: '/account/profile', icon: UserRound, title: 'Профіль', value: '', hint: email },
   ]
   return (
-    <ul className={cn('grid grid-cols-2 gap-3', tiles.length > 4 ? 'md:grid-cols-3 xl:grid-cols-5' : 'md:grid-cols-4')}>
+    // Phones and tablets: the menu list above already leads to the same places (with the counts) — the tiles are desktop-only
+    <ul className={cn('grid grid-cols-2 gap-3 max-lg:hidden', tiles.length > 4 ? 'md:grid-cols-3 xl:grid-cols-5' : 'md:grid-cols-4')}>
       {tiles.map(({ href, icon: Icon, title, value, hint }, i) => (
         <li className={cn(tiles.length % 2 && i === tiles.length - 1 && 'col-span-2 md:col-span-1')} key={href}>
           <Link

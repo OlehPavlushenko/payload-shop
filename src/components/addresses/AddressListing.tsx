@@ -18,7 +18,7 @@ export const AddressListing: React.FC = () => {
       {list.map((address) => (
         <AddressItem address={address} key={address.id} />
       ))}
-      <CreateAddressModal tile tileText={list.length ? 'Ще одна адреса для доставки' : 'Збережіть адресу — при оформленні вона підставиться сама'} />
+      <CreateAddressModal className={list.length ? undefined : 'sm:col-span-2'} tile tileText={list.length ? 'Ще одна адреса для доставки' : 'Збережіть адресу — при оформленні вона підставиться сама'} />
     </div>
   )
 }

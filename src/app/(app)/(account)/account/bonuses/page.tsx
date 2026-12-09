@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/account/EmptyState'
 import { bonusSettingsOf, bonusWord } from '@/lib/bonuses'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
+import { AccountHeading } from '@/components/account/AccountHeading'
 
 const KIND: Record<string, string> = { earned: 'Нараховано', spent: 'Списано', manual: 'Від магазину' }
 const STATE: Record<string, [string, string]> = {
@@ -36,6 +37,7 @@ export default async function BonusesPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <AccountHeading text="Скільки бонусів є і як ними оплатити частину замовлення." title="Бонуси" />
       <section className="flex flex-col gap-4 rounded-[var(--radius)] bg-[linear-gradient(135deg,var(--brand),var(--brand-ink))] p-6 text-white md:flex-row md:items-end md:justify-between">
         <div>
           <p className="flex items-center gap-2 text-sm opacity-90">

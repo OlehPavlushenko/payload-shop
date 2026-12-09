@@ -9,6 +9,7 @@ import React from 'react'
 
 import { AddressListing } from '@/components/addresses/AddressListing'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { AccountHeading } from '@/components/account/AccountHeading'
 
 export default async function AddressesPage() {
   const payload = await getPayload({ config: configPromise })
@@ -16,11 +17,8 @@ export default async function AddressesPage() {
   if (!user) redirect(`/login?redirect=/account/addresses&warning=${encodeURIComponent('Увійдіть, щоб відкрити особистий кабінет.')}`)
 
   return (
-    <section className="flex flex-col gap-4">
-      <div>
-        <h2 className="font-heading text-2xl font-bold text-heading">Адреси</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Куди привезти замовлення: адреса для курʼєра або Укрпошти.</p>
-      </div>
+    <section className="flex flex-col gap-6">
+      <AccountHeading text="Куди привезти замовлення: адреса для курʼєра або Укрпошти." title="Адреси" />
       <AddressListing />
     </section>
   )

@@ -9,25 +9,31 @@ import React from 'react'
 import { EmptyState } from '@/components/account/EmptyState'
 import { OrderCard } from '@/components/order/OrderCard'
 import { accountOrders } from '@/lib/account.server'
+import { AccountHeading } from '@/components/account/AccountHeading'
 
 export default async function Orders() {
   const { user, orders } = await accountOrders()
   if (!user) redirect(`/login?redirect=/orders&warning=${encodeURIComponent('Увійдіть, щоб переглянути замовлення.')}`)
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className="font-heading text-2xl font-bold text-heading">Мої замовлення</h2>
-        {orders.length > 0 && <span className="text-sm text-muted-foreground">{orders.length} всього</span>}
-      </div>
+    <section className="flex flex-col gap-6">
+      <AccountHeading
+        aside={orders.length > 0 ? <span className="text-sm text-muted-foreground">{orders.length} всього</span> : undefined}
+        text="Статус, номер ТТН і повтор замовлення в один клік."
+        title="Мої замовлення"
+      />
       {orders.length ? (
-        orders.map((o) => <OrderCard key={o.id} order={o} />)
+        <div className="flex flex-col gap-4">
+          {orders.map((o) => (
+            <OrderCard key={o.id} order={o} />
+          ))}
+        </div>
       ) : (
         <EmptyState
           cta="До каталогу"
           href="/shop"
           icon={Package}
-          text="Тут будуть усі ваші покупки: статус, номер ТТН і можливість повторити замовлення в один клік."
+          text="Оберіть щось у каталозі — замовлення з’явиться тут."
           title="Замовлень ще немає"
         />
       )}

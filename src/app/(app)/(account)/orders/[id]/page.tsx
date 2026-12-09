@@ -52,7 +52,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="font-heading text-2xl font-bold text-heading">Замовлення №{order.orderNumber}</h2>
+              <h1 className="font-heading text-2xl font-bold text-heading">Замовлення №{order.orderNumber}</h1>
               <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STAGE_TONE[order.status ?? 'processing'])}>
                 {stageLabel(order.status)}
               </span>

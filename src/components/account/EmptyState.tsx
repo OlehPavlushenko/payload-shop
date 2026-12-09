@@ -13,7 +13,7 @@ export function EmptyState({ icon: Icon, title, text, href, cta }: { icon: Lucid
         <Icon aria-hidden className="size-7" strokeWidth={1.6} />
       </span>
       <h2 className="mt-2 text-lg font-semibold text-heading">{title}</h2>
-      <p className="max-w-sm text-sm text-muted-foreground">{text}</p>
+      <p className="max-w-sm text-sm text-pretty text-muted-foreground">{text}</p>
       <Button asChild className="mt-3">
         <Link href={href}>{cta}</Link>
       </Button>

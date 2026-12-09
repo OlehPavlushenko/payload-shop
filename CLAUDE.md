@@ -223,7 +223,9 @@ Read this first; it is the hand-off.
   before restarting, or the dev server may hang after the push —
   restart it (the data is fine).
 - Info pages (about-us, delivery-and-payment, contact, faqs, return-policy, terms, privacy, certificates, production,
-  reviews-about-us) are built from blocks by theme:import. Buyer cabinet / login / register redesigned (2026-12-03).
+  reviews-about-us) are built from blocks by theme:import. Buyer cabinet / login / register redesigned (2026-12-03). Cabinet pages (2026-12-09) start with components/account/AccountHeading (h1 + one line;
+  phones: «‹ Мій кабінет»); on phones the overview is the menu list (AccountSidebar renders the <aside>, hidden off
+  the overview below lg) and the greeting / crumbs show only there (AccountHello).
 - «Скоро відкриття» (Shopify-like password page): global «Доступ до магазину» (globals/StoreAccess: closed, password —
   admin-only read, heading, text, opensAt countdown, notify form → Subscribers source coming-soon). src/proxy.ts rewrites
   storefront pages to /coming-soon (route group app/(soon), own root layout, components/ComingSoon) unless the signed

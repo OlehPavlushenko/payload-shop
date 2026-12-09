@@ -8,6 +8,7 @@ import { getPayload } from 'payload'
 import React from 'react'
 
 import { PasswordForm, ProfileForm } from '@/components/forms/AccountForm'
+import { AccountHeading } from '@/components/account/AccountHeading'
 
 export default async function ProfilePage() {
   const payload = await getPayload({ config: configPromise })
@@ -16,7 +17,7 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <h2 className="font-heading text-2xl font-bold text-heading">Профіль</h2>
+      <AccountHeading text="Ім’я, пошта й пароль. Ім’я та пошта підставляються в оформлення замовлення." title="Профіль" />
       <ProfileForm />
       <PasswordForm />
     </>

@@ -10,6 +10,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
 
+import { AccountHeading } from '@/components/account/AccountHeading'
 import { EmptyState } from '@/components/account/EmptyState'
 import { featureOn } from '@/lib/features'
 import { SUB_STATUS, intervalLabel } from '@/lib/subscriptions'
@@ -25,20 +26,24 @@ export default async function MySubscriptions() {
   if (!user || user.collection !== 'users') redirect('/login?redirect=/account/subscriptions')
   const subs = await buyerSubscriptions(payload, user)
 
+  const heading = <AccountHeading text="Що й коли привеземо. Перенести, пропустити чи скасувати доставку." title="Мої підписки" />
   if (!subs.length)
     return (
-      <EmptyState
+      <div className="flex flex-col gap-6">
+        {heading}
+        <EmptyState
         cta="До каталогу"
         href="/shop"
         icon={Repeat}
         text="Оформіть товар підпискою на його сторінці — і отримуйте його регулярно зі знижкою. Перед кожною доставкою нагадаємо."
         title="Підписок поки немає"
-      />
+        />
+      </div>
     )
 
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="font-heading text-xl font-bold text-heading">Мої підписки</h2>
+    <div className="flex flex-col gap-6">
+      {heading}
       <ul className="flex flex-col gap-3">
         {subs.map((s) => {
           const status = s.status ?? 'active'
