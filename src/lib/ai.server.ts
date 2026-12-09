@@ -1,7 +1,7 @@
 // The shop's one door to Claude (server only: the ANTHROPIC_API_KEY never leaves the server). askAI() reads the
 // «Штучний інтелект» global (on/off, model, monthly limit in $), refuses when AI is off, the key is missing, the
 // month's spend has reached the limit or outside calls are off (OUTBOUND_OFF in tests), otherwise calls the Messages
-// API with the chosen model and writes a row to «Журнал ШІ» (ai-usage: task, model, tokens, cost) — refusals and
+// API with the chosen model (or the call's own, e.g. the chat's «Модель для чату») and writes a row to «Журнал ШІ» (ai-usage: task, model, tokens, cost) — refusals and
 // errors too, so the owner sees what happened. aiSpend() sums that log for the admin panel.
 // Opus and Sonnet calls carry the server-side refusal fallback (another model answers if one declines).
 // Uses @anthropic-ai/sdk, the Payload Local API, lib/ai/models (prices) and lib/notify.server (outboundOff).
@@ -25,7 +25,7 @@ export const TASK_LABELS: Record<AiTask, string> = {
   test: 'Перевірка звʼязку',
 }
 
-export type AiSettingsState = { enabled: boolean; model: string; limitUsd: number; hasKey: boolean }
+export type AiSettingsState = { enabled: boolean; model: string; chatModel: string | null; limitUsd: number; hasKey: boolean }
 
 const hasKey = () => Boolean(process.env.ANTHROPIC_API_KEY)
 
@@ -33,11 +33,13 @@ export async function aiSettings(payload: Payload): Promise<AiSettingsState> {
   const g = (await payload.findGlobal({ slug: 'ai-settings', overrideAccess: true, depth: 0 }).catch(() => null)) as {
     enabled?: boolean | null
     model?: string | null
+    chatModel?: string | null
     monthlyLimitUsd?: number | null
   } | null
-  const model = AI_MODELS.some((m) => m.id === g?.model) ? (g!.model as string) : DEFAULT_MODEL
+  const known = (id: unknown) => AI_MODELS.some((m) => m.id === id)
+  const model = known(g?.model) ? (g!.model as string) : DEFAULT_MODEL
   const limit = typeof g?.monthlyLimitUsd === 'number' && g.monthlyLimitUsd >= 0 ? g.monthlyLimitUsd : DEFAULT_LIMIT_USD
-  return { enabled: Boolean(g?.enabled), model, limitUsd: limit, hasKey: hasKey() }
+  return { enabled: Boolean(g?.enabled), model, chatModel: known(g?.chatModel) ? (g!.chatModel as string) : null, limitUsd: limit, hasKey: hasKey() }
 }
 
 const monthStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), 1)
@@ -116,6 +118,8 @@ type Ask = {
   userId?: number | null
   /** A JSON schema: the answer is JSON in that shape (structured outputs). */
   schema?: Record<string, unknown>
+  /** Another model than the global one (e.g. the chat's own, «Модель для чату»); unknown ids are ignored. */
+  model?: string | null
 }
 export type AiAnswer = { ok: true; text: string; model: string; usd: number } | { ok: false; reason: string }
 
@@ -142,17 +146,18 @@ export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
     return { ok: false, reason: `Ліміт на місяць ($${s.limitUsd}) вичерпано` }
   }
 
-  const fallback = s.model !== 'claude-haiku-5-5'
+  const chosen = a.model && AI_MODELS.some((m) => m.id === a.model) ? a.model : s.model
+  const fallback = chosen !== 'claude-haiku-5-5'
   try {
     const res = await anthropic().beta.messages.create({
-      model: s.model,
+      model: chosen,
       max_tokens: a.maxTokens ?? 2000,
       system: a.system,
       messages: [{ role: 'user', content: a.prompt }],
       output_config: { effort: a.effort ?? 'low', ...(a.schema ? { format: { type: 'json_schema' as const, schema: a.schema } } : {}) },
       ...(fallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
     }, { timeout: 120_000 })
-    const model = res.model || s.model
+    const model = res.model || chosen
     const u = res.usage
     const usdCost = costUsd(model, {
       input: u.input_tokens ?? 0,
@@ -188,7 +193,7 @@ export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
             : e instanceof Anthropic.APIError
               ? `Помилка Claude API ${e.status ?? ''}: ${e.message}`.trim()
               : `Немає звʼязку з Claude: ${(e as Error).message}`
-    await log(payload, { task: a.task, model: s.model, ok: false, costUsd: 0, error: reason.slice(0, 300), userId: a.userId ?? null })
+    await log(payload, { task: a.task, model: chosen, ok: false, costUsd: 0, error: reason.slice(0, 300), userId: a.userId ?? null })
     return { ok: false, reason }
   }
 }

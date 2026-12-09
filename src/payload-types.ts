@@ -79,6 +79,7 @@ export interface Config {
     reviews: Review;
     suppliers: Supplier;
     'chat-threads': ChatThread;
+    'chat-knowledge': ChatKnowledge;
     subscribers: Subscriber;
     'form-submissions': FormSubmission;
     'bonus-entries': BonusEntry;
@@ -134,6 +135,7 @@ export interface Config {
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     suppliers: SuppliersSelect<false> | SuppliersSelect<true>;
     'chat-threads': ChatThreadsSelect<false> | ChatThreadsSelect<true>;
+    'chat-knowledge': ChatKnowledgeSelect<false> | ChatKnowledgeSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'bonus-entries': BonusEntriesSelect<false> | BonusEntriesSelect<true>;
@@ -2925,6 +2927,7 @@ export interface ChatThread {
         at: string;
         by?: string | null;
         tg?: string | null;
+        rating?: ('up' | 'down') | null;
         id?: string | null;
       }[]
     | null;
@@ -2939,6 +2942,33 @@ export interface ChatThread {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Відповіді магазину, якими AI-помічник у чаті користується в першу чергу. Зручніше — на сторінці «Клієнти → Навчання помічника».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-knowledge".
+ */
+export interface ChatKnowledge {
+  id: number;
+  /**
+   * Як покупець питає — своїми словами. Схожі питання помічник теж впізнає.
+   */
+  question: string;
+  /**
+   * Що відповісти: факти, умови, посилання на товар у вигляді [Назва](/products/адреса).
+   */
+  answer: string;
+  /**
+   * Порожньо — загальне питання.
+   */
+  product?: (number | null) | Product;
+  active?: boolean | null;
+  source?: ('manual' | 'chat' | 'telegram' | 'test') | null;
+  authorName?: string | null;
+  sourceRef?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3683,6 +3713,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'chat-threads';
         value: number | ChatThread;
+      } | null)
+    | ({
+        relationTo: 'chat-knowledge';
+        value: number | ChatKnowledge;
       } | null)
     | ({
         relationTo: 'subscribers';
@@ -4812,11 +4846,27 @@ export interface ChatThreadsSelect<T extends boolean = true> {
         at?: T;
         by?: T;
         tg?: T;
+        rating?: T;
         id?: T;
       };
   token?: T;
   key?: T;
   tgMessages?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-knowledge_select".
+ */
+export interface ChatKnowledgeSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  product?: T;
+  active?: T;
+  source?: T;
+  authorName?: T;
+  sourceRef?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -6811,6 +6861,10 @@ export interface AiSetting {
    */
   model?: ('claude-haiku-5-5' | 'claude-sonnet-5-5' | 'claude-opus-5-5') | null;
   /**
+   * Порожньо — та сама, що вище. Для чату з покупцями краще Sonnet: розумніше підбирає товари й тримається бази знань (≈ 1 цент за відповідь), а тексти й SEO лишаються на дешевшій моделі.
+   */
+  chatModel?: ('claude-haiku-5-5' | 'claude-sonnet-5-5' | 'claude-opus-5-5') | null;
+  /**
    * Коли витрати за календарний місяць дійдуть до ліміту, ШІ зупиниться до 1-го числа (кнопки працюватимуть за шаблонами). Порожньо — $10.
    */
   monthlyLimitUsd?: number | null;
@@ -7545,6 +7599,7 @@ export interface AiSettingsSelect<T extends boolean = true> {
   enabled?: T;
   smartSearch?: T;
   model?: T;
+  chatModel?: T;
   monthlyLimitUsd?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -7703,6 +7758,7 @@ export interface TaskCreateCollectionExport {
       | 'gift-cards'
       | 'bonus-entries'
       | 'chat-threads'
+      | 'chat-knowledge'
       | 'suppliers'
       | 'change-log'
       | 'ai-usage'

@@ -101,6 +101,7 @@ import { Analytics as Analytics_8125a12f0fb1a035238912b1ee8c5989 } from '@/compo
 import { Help as Help_b5dd249a946352d1b4041d72fa3b1342 } from '@/components/admin/Help'
 import { CategoryTree as CategoryTree_75f0db122640581209c999c60f330885 } from '@/components/admin/CategoryTree'
 import { RemarksView as RemarksView_8dbacc064ae2c9293ee343a5067bee7d } from '@/components/admin/Remarks'
+import { AssistantView as AssistantView_d673f59ef32c60e7446b46cf987fbe12 } from '@/components/admin/Assistant'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -208,5 +209,6 @@ export const importMap = {
   "@/components/admin/Help#Help": Help_b5dd249a946352d1b4041d72fa3b1342,
   "@/components/admin/CategoryTree#CategoryTree": CategoryTree_75f0db122640581209c999c60f330885,
   "@/components/admin/Remarks#RemarksView": RemarksView_8dbacc064ae2c9293ee343a5067bee7d,
+  "@/components/admin/Assistant#AssistantView": AssistantView_d673f59ef32c60e7446b46cf987fbe12,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

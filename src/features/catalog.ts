@@ -22,7 +22,7 @@ export const FEATURES = {
     text: 'Вікно чату в плаваючій кнопці, відповіді з Telegram, «Клієнти → Чати».',
     defaultOn: true,
     manage: { href: '/admin/collections/chat-threads', label: 'Чати' },
-    collections: ['chat-threads'],
+    collections: ['chat-threads', 'chat-knowledge'],
     parts: [{ global: 'footer', path: 'contactButton.chat' }],
   },
   feeds: {

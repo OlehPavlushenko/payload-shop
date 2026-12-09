@@ -257,7 +257,7 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
   owner — click a spot → text (+ the page, screen size, device, element) → collection «Зауваження» (нове / в роботі /
   виправлено / не баг, replies), a list page in the admin and a Telegram alert. Marker.io / BugHerd-like, built in.
 
-- [ ] **Teach the chat AI** (user 2026-12-08: «відповідає зовсім тупо, як навчити?»; it runs on Haiku 5.5 with
+- [x] **Teach the chat AI** (done 2026-12-09: collection chat-knowledge, /admin/assistant, 👍/👎, «У базу знань», Telegram /kb, «Модель для чату»; later: embeddings once a base outgrows word matching) (user 2026-12-08: «відповідає зовсім тупо, як навчити?»; it runs on Haiku 5.5 with
   catalogue lines + delivery facts only). No fine-tuning: a «База знань» collection (question → answer, free texts:
   contraindications, how to take, returns) read first; «Зберегти як відповідь» on a manager's chat reply (admin
   ChatPanel and Telegram) → a Q&A entry; an admin test page (ask → see the answer → «Виправити» saves it); 👍/👎 on AI

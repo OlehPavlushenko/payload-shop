@@ -5,7 +5,8 @@
 //   shop set TURNSTILE_SITE_KEY. The page and the cart go with the first message as context.
 // - Then the conversation: bubbles with times, the manager's name, «Зазвичай відповідаємо за …», a note outside
 //   working hours; Enter sends, Shift+Enter makes a new line. With «AI-помічник» on (config.ai): «пише…» while it
-//   answers (polling every 1.5 s then), and [Назва](/products/…) in answers become links.
+//   answers (polling every 1.5 s then), [Назва](/products/…) in answers become links, and each answer has «Корисно?»
+//   👍 / 👎 (a 👎 calls a manager in; lib/chat.server rateAnswer).
 // The thread is kept in this browser (localStorage `bh-chat`: id + token), so a reload continues it. Polls
 // /next/chat every 4 s while open and the tab is visible, every 20 s while closed (to show the unread badge).
 // Uses the ecommerce plugin's useCart, lib/chatHours, utilities/useBrowser (the kept thread), lucide icons.
@@ -23,7 +24,7 @@ import { cn } from '@/utilities/cn'
 import { useStored, writeStored } from '@/utilities/useBrowser'
 
 export type ChatConfig = ChatHours & { greeting: string; replyTime: string; turnstileKey?: string | null; ai?: boolean }
-type Msg = { from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null }
+type Msg = { id?: string | null; from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null; rating?: 'up' | 'down' | null }
 type Thread = { id: string; status: 'open' | 'closed'; messages: Msg[] }
 type Saved = { id: string; token: string }
 
@@ -184,6 +185,15 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
     waitForAI(d.thread)
   }
 
+  async function rate(msg: string, rating: 'up' | 'down') {
+    if (!saved) return
+    // Shown at once; the thread from the answer confirms it
+    setThread((th) => (th ? { ...th, messages: th.messages.map((m) => (m.id === msg ? { ...m, rating } : m)) } : th))
+    const r = await fetch('/next/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rate', id: saved.id, token: saved.token, msg, rating }) }).catch(() => null)
+    const d = (await r?.json().catch(() => null)) as { ok?: boolean; thread?: Thread } | null
+    if (d?.ok && d.thread) setThread(d.thread)
+  }
+
   const bad = (ok: boolean) => touched && !ok
   const field = 'h-11 w-full rounded-[var(--radius)] border bg-background px-3 text-[16px] text-heading outline-none placeholder:text-muted-foreground focus:border-primary aria-[invalid=true]:border-destructive'
 
@@ -273,7 +283,33 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
                   >
                     {m.from === 'manager' ? withLinks(m.text) : m.text}
                   </p>
-                  <span className="px-1 text-[10px] text-muted-foreground tabular-nums">{time(m.at)}</span>
+                  <span className="flex min-h-6 items-center gap-1 px-1 text-[10px] text-muted-foreground tabular-nums">
+                    {time(m.at)}
+                    {m.by === AI_NAME && m.id && (
+                      <span className="ml-1 flex items-center gap-0.5">
+                        {m.rating === 'down' ? (
+                          <span>· Передали менеджеру, відповість тут</span>
+                        ) : m.rating === 'up' ? (
+                          <span>· Дякуємо!</span>
+                        ) : (
+                          <>
+                            <span>· Корисно?</span>
+                            {(['up', 'down'] as const).map((r) => (
+                              <button
+                                aria-label={r === 'up' ? 'Відповідь допомогла' : 'Відповідь не допомогла'}
+                                className="grid size-6 place-items-center rounded-full text-[13px] transition-colors hover:bg-muted"
+                                key={r}
+                                onClick={() => void rate(m.id!, r)}
+                                type="button"
+                              >
+                                {r === 'up' ? '👍' : '👎'}
+                              </button>
+                            ))}
+                          </>
+                        )}
+                      </span>
+                    )}
+                  </span>
                 </div>
               ),
             )}

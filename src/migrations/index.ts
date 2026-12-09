@@ -64,6 +64,7 @@ import * as migration_20261208_184712_theme_layout from './20261208_184712_theme
 import * as migration_20261208_195548_theme_page_footer from './20261208_195548_theme_page_footer';
 import * as migration_20261208_204425_bought_together_set from './20261208_204425_bought_together_set';
 import * as migration_20261208_211210_remarks from './20261208_211210_remarks';
+import * as migration_20261209_065442_chat_knowledge from './20261209_065442_chat_knowledge';
 
 export const migrations = [
   {
@@ -394,6 +395,11 @@ export const migrations = [
   {
     up: migration_20261208_211210_remarks.up,
     down: migration_20261208_211210_remarks.down,
-    name: '20261208_211210_remarks'
+    name: '20261208_211210_remarks',
+  },
+  {
+    up: migration_20261209_065442_chat_knowledge.up,
+    down: migration_20261209_065442_chat_knowledge.down,
+    name: '20261209_065442_chat_knowledge'
   },
 ];

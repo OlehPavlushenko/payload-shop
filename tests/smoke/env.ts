@@ -10,3 +10,10 @@ export const SMOKE_STAFF = {
   developer: { email: 'smoke-developer@example.test', password: 'smoke-test-password-4' },
   tester: { email: 'smoke-tester@example.test', password: 'smoke-test-password-5' },
 }
+/** A site chat thread with one assistant's answer (tests/smoke/prepare.ts; assistant.admin.spec rates it 👎). */
+export const SMOKE_CHAT = {
+  key: '5a0c5a0c5a0c5a0c5a0c5a0c',
+  token: 'smoke-chat-token-0123456789',
+  question: 'Смоук: чи можна приймати разом із кавою?',
+  answer: 'Смоук: так, кава не заважає.',
+}

@@ -47,6 +47,7 @@ import { ProductStats } from '@/collections/ProductStats'
 import { Reviews } from '@/collections/Reviews'
 import { SmsLog } from '@/collections/SmsLog'
 import { Remarks } from '@/collections/Remarks'
+import { ChatKnowledge } from '@/collections/ChatKnowledge'
 import { SharedContent } from '@/collections/SharedContent'
 import { plugins } from './plugins'
 import { adminLayout } from './plugins/adminLayout'
@@ -90,6 +91,8 @@ export default buildConfig({
         catalog: { Component: '@/components/admin/CategoryTree#CategoryTree', path: '/catalog' },
         // «Зауваження» of testers and the team on the storefront pages (collections/Remarks)
         remarks: { Component: '@/components/admin/Remarks#RemarksView', path: '/remarks' },
+        // «Навчання помічника»: the chat assistant's knowledge base and a test box (collections/ChatKnowledge)
+        assistant: { Component: '@/components/admin/Assistant#AssistantView', path: '/assistant' },
       },
     },
     user: Users.slug,
@@ -97,7 +100,7 @@ export default buildConfig({
     dateFormat: 'd MMMM yyyy, HH:mm',
     meta: { titleSuffix: ' · Адмінка магазину' },
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, Suppliers, ChangeLog, AiUsage, SmsLog, Remarks],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, ChatKnowledge, Suppliers, ChangeLog, AiUsage, SmsLog, Remarks],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
   // inbox — each email's preview link is printed in the server log (lib/emails.server).
   email: nodemailerAdapter({

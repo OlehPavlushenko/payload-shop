@@ -6,7 +6,10 @@
 // them, so a reply may be read again — each one is added once by its «chat:message» key). Managers can also answer
 // in the admin (mirrored to Telegram). Bot protection: honeypot, minimum fill time, rate limits per IP and per
 // thread, length limits, no links in the first message, bot user agents refused, Cloudflare Turnstile when
-// TURNSTILE_SECRET is set. The AI assistant (lib/chat/ai.server) answers when the chat setting «AI-помічник» is on. Payload Local API, node:crypto.
+// TURNSTILE_SECRET is set. The AI assistant (lib/chat/ai.server) answers when the chat setting «AI-помічник» is on;
+// the buyer rates its answers 👍 / 👎 (rateAnswer: a 👎 calls a manager in). Thread messages keep their Telegram
+// copies in tg («chat:message,…»), so a manager's «/kb» reply to one saves it to «База знань» (saveFromTelegram).
+// Payload Local API, node:crypto.
 // OUTBOUND_OFF=1 (smoke tests): Telegram is blocked inside notify.server tg, Turnstile is skipped.
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import type { Payload } from 'payload'
@@ -19,11 +22,15 @@ import { BOT, logBlocked, outboundOff, tg, type Chat } from './notify.server'
 import { esc } from './html'
 import { rateLimit } from './http.server'
 
-export type ChatMessage = { from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null }
+export type ChatMessage = { id?: string | null; from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null; rating?: 'up' | 'down' | null }
 export type ChatView = { id: string; status: 'open' | 'closed'; messages: ChatMessage[] }
 type TgRef = { c: number; m: number }
 
 const MAX_TEXT = 1000
+/** Same as lib/chat/ai.server AI_NAME (not imported: that module loads the Claude SDK only when the assistant is on). */
+const AI_NAME = 'AI-помічник'
+/** The Telegram messages of a thread message, «chat:message[,chat:message…]» (lib/chat.server stores them in tg). */
+const tgKeys = (refs: TgRef[]) => refs.map((r) => `${r.c}:${r.m}`).join(',')
 const BOTS = /bot|crawl|spider|slurp|preview|lighthouse|headless/i
 const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(ru|com|net|xyz|top|io|ua)\b\/?)/i
 
@@ -58,7 +65,14 @@ function view(t: ChatThread): ChatView {
   return {
     id: t.key ?? '',
     status: (t.status ?? 'open') as 'open' | 'closed',
-    messages: (t.messages ?? []).map((m) => ({ from: m.from as ChatMessage['from'], text: m.text, at: m.at, by: m.by })),
+    messages: (t.messages ?? []).map((m) => ({
+      from: m.from as ChatMessage['from'],
+      text: m.text,
+      at: m.at,
+      by: m.by,
+      // The assistant's answers can be rated in the window (👍 / 👎): they carry their id and rating
+      ...(m.by === AI_NAME ? { id: m.id ?? null, rating: (m.rating ?? null) as ChatMessage['rating'] } : {}),
+    })),
   }
 }
 
@@ -199,7 +213,13 @@ export async function startThread(payload: Payload, b: StartInput, ip: string, u
     },
   })
   const refs = await postToManagers(payload, t, headText(t, text))
-  if (refs.length) t = await payload.update({ collection: 'chat-threads', id: t.id, data: { tgMessages: refs }, overrideAccess: true })
+  if (refs.length)
+    t = await payload.update({
+      collection: 'chat-threads',
+      id: t.id,
+      data: { tgMessages: refs, messages: (t.messages ?? []).map((m, i) => (i === 0 ? { ...m, tg: tgKeys(refs) } : m)) },
+      overrideAccess: true,
+    })
   void answerWithAIIfOn(payload, t)
   return { ok: true, token, thread: view(t) }
 }
@@ -220,7 +240,7 @@ export async function buyerSend(payload: Payload, key: string, token: string, ra
       status: 'open',
       needsReply: true,
       lastMessageAt: now,
-      messages: [...(t.messages ?? []), { from: 'buyer', text, at: now }],
+      messages: [...(t.messages ?? []), { from: 'buyer', text, at: now, ...(refs.length ? { tg: tgKeys(refs) } : {}) }],
       tgMessages: [...((Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]), ...refs],
     },
   })
@@ -239,6 +259,29 @@ export async function readThread(payload: Payload, key: string, token: string): 
 export async function markRead(payload: Payload, key: string, token: string) {
   const t = await byKey(payload, key, token)
   if (t && (t.unreadBuyer ?? 0) > 0) await payload.update({ collection: 'chat-threads', id: t.id, data: { unreadBuyer: 0 }, overrideAccess: true })
+}
+
+/** The buyer's 👍 / 👎 on an assistant's answer. A 👎 asks the managers to step in (Telegram, «чекає відповіді»). */
+export async function rateAnswer(payload: Payload, key: string, token: string, msgId: unknown, raw: unknown): Promise<Result<{ thread: ChatView }>> {
+  const t = await byKey(payload, key, token)
+  if (!t) return { ok: false, message: 'Чат не знайдено.', status: 404 }
+  const rating = raw === 'up' || raw === 'down' ? raw : null
+  const m = (t.messages ?? []).find((x) => x.id === String(msgId ?? '') && x.by === AI_NAME)
+  if (!m || !rating) return { ok: false, message: 'Немає такої відповіді.', status: 400 }
+  if (m.rating === rating) return { ok: true, thread: view(t) }
+  let refs: TgRef[] = []
+  if (rating === 'down') refs = await postToManagers(payload, t, `👎 <b>${esc(t.name)}</b>: відповідь помічника не допомогла — «${esc(m.text.slice(0, 300))}». Відповідайте реплаєм.`)
+  const next = await payload.update({
+    collection: 'chat-threads',
+    id: t.id,
+    overrideAccess: true,
+    data: {
+      ...(rating === 'down' ? { needsReply: true } : {}),
+      messages: (t.messages ?? []).map((x) => (x.id === m.id ? { ...x, rating } : x)),
+      ...(refs.length ? { tgMessages: [...((Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]), ...refs] } : {}),
+    },
+  })
+  return { ok: true, thread: view(next) }
 }
 
 // ── Managers ──
@@ -304,7 +347,13 @@ export async function linkChatReplies(payload: Payload, updates: Update[]) {
   for (const u of replies) {
     const m = u.message!
     const chat = m.chat!.id
-    if (!ids.has(chat) || m.text!.startsWith('/')) continue
+    if (!ids.has(chat)) continue
+    const kb = KB_COMMAND.exec(m.text!)
+    if (kb) {
+      await saveFromTelegram(payload, chat, m, (kb[3] ?? '').trim()).catch((e) => payload.logger.warn(`chat /kb failed: ${(e as Error).message}`))
+      continue
+    }
+    if (m.text!.startsWith('/')) continue
     // The threads of the last 30 days (few: a small shop), matched by the bot message replied to
     const { docs } = await payload.find({
       collection: 'chat-threads',
@@ -331,6 +380,52 @@ export async function linkChatReplies(payload: Payload, updates: Update[]) {
   return added
 }
 
+// «/kb» (or «/база») as a reply to a message of a chat thread → «База знань» of the assistant (collections/ChatKnowledge):
+// - to the buyer's message: «/kb <відповідь>» — that question with this answer;
+// - to a manager's or the assistant's answer: «/kb» — that answer to the buyer's question before it, or
+//   «/kb <краща відповідь>» — the corrected one. Saved once per command message (sourceRef); the bot confirms.
+const KB_COMMAND = /^\/(kb|база)(@\w+)?(?:\s+([\s\S]*))?$/i
+
+async function saveFromTelegram(payload: Payload, chat: number, m: NonNullable<Update['message']>, typed: string) {
+  const ref = `${chat}:${m.message_id}`
+  const say = (text: string) =>
+    tg('sendMessage', { chat_id: chat, text, parse_mode: 'HTML', reply_parameters: { message_id: m.message_id, allow_sending_without_reply: true } }).catch(() => null)
+  if ((await payload.count({ collection: 'chat-knowledge', where: { sourceRef: { equals: ref } }, overrideAccess: true })).totalDocs) return
+  const target = `${chat}:${m.reply_to_message!.message_id}`
+  const { docs } = await payload.find({
+    collection: 'chat-threads',
+    where: { lastMessageAt: { greater_than: new Date(Date.now() - 30 * 86400_000).toISOString() } },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  })
+  let question = ''
+  let answer = typed
+  for (const t of docs) {
+    const msgs = t.messages ?? []
+    const i = msgs.findIndex((x) => (x.tg ?? '').split(',').includes(target))
+    if (i === -1) continue
+    if (msgs[i].from === 'buyer') question = msgs[i].text
+    else {
+      answer ||= msgs[i].text
+      question = [...msgs.slice(0, i)].reverse().find((x) => x.from === 'buyer')?.text ?? ''
+    }
+    break
+  }
+  if (!question || !answer) {
+    await say('Не зрозумів, що зберегти. Відповідайте <b>/kb</b> на відповідь у чаті або <b>/kb текст відповіді</b> на питання покупця.')
+    return
+  }
+  await payload.create({
+    collection: 'chat-knowledge',
+    overrideAccess: true,
+    data: { question: question.slice(0, 500), answer: answer.slice(0, 2000), source: 'telegram', sourceRef: ref, active: true, authorName: [m.from?.first_name, m.from?.last_name].filter(Boolean).join(' ') || 'Менеджер' },
+  })
+  await say(`✅ Додано в базу знань помічника.
+<b>Питання:</b> ${esc(question.slice(0, 200))}
+<b>Відповідь:</b> ${esc(answer.slice(0, 300))}`)
+}
+
 // The widget polls every few seconds: read Telegram at most every 4 s for everybody
 let lastPull = 0
 async function pullTelegram(payload: Payload) {
@@ -343,7 +438,7 @@ async function pullTelegram(payload: Payload) {
 // thread still waits for a manager: needsReply stays) and, marked 🤖, to the managers' Telegram under the thread
 async function answerWithAIIfOn(payload: Payload, t: ChatThread) {
   if (!(await chatSettings(payload)).ai) return
-  const { answerWithAI, AI_NAME } = await import('./chat/ai.server')
+  const { answerWithAI } = await import('./chat/ai.server')
   const a = await answerWithAI(payload, t).catch((e) => {
     payload.logger.warn(`chat AI failed: ${(e as Error).message}`)
     return null
@@ -361,7 +456,7 @@ async function answerWithAIIfOn(payload: Payload, t: ChatThread) {
     data: {
       lastMessageAt: now,
       unreadBuyer: (fresh.unreadBuyer ?? 0) + 1,
-      messages: [...(fresh.messages ?? []), { from: 'manager', text: a.text, at: now, by: AI_NAME }],
+      messages: [...(fresh.messages ?? []), { from: 'manager', text: a.text, at: now, by: AI_NAME, ...(refs.length ? { tg: tgKeys(refs) } : {}) }],
       tgMessages: [...((Array.isArray(fresh.tgMessages) ? fresh.tgMessages : []) as TgRef[]), ...refs],
     },
   })

@@ -1,14 +1,14 @@
 // Smoke tests, step 2 of the server start (run by tests/smoke/server.mjs with `payload run`, DATABASE_URL = the
 // copy in data/smoke): makes the copy safe and testable — managers' Telegram chats and e-mails emptied, automatic
 // fiscal receipts off, the shop open (no coming-soon page), every app («Додатки») on so all of them are tested — and creates the test admin, manager and content manager
-// (tests/smoke/env.ts).
+// (tests/smoke/env.ts), and a site chat thread with one assistant's answer to rate (SMOKE_CHAT).
 // Never runs against the dev DB: it refuses any DATABASE_URL outside data/smoke. Payload Local API, hooks skipped.
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { FEATURES } from '@/features/catalog'
 
-import { SMOKE_ADMIN, SMOKE_STAFF } from './env'
+import { SMOKE_ADMIN, SMOKE_CHAT, SMOKE_STAFF } from './env'
 
 if (!/data[\/]smoke[\/]/.test(process.env.DATABASE_URL ?? '')) {
   console.error(`prepare: refusing DATABASE_URL=${process.env.DATABASE_URL} (only the copy in data/smoke)`)
@@ -46,5 +46,28 @@ for (const [role, who] of Object.entries(SMOKE_STAFF)) {
     data: { ...who, name: `Smoke ${role}`, roles: [role], _verified: true } as never,
   })
 }
+await payload.delete({ collection: 'chat-threads', where: { key: { equals: SMOKE_CHAT.key } }, overrideAccess: true, context })
+const at = new Date().toISOString()
+await payload.create({
+  collection: 'chat-threads',
+  overrideAccess: true,
+  context,
+  data: {
+    key: SMOKE_CHAT.key,
+    token: SMOKE_CHAT.token,
+    name: 'Смоук Покупець',
+    contact: '+380671112233',
+    status: 'open',
+    needsReply: false,
+    lastMessageAt: at,
+    unreadBuyer: 0,
+    page: '/',
+    messages: [
+      { from: 'buyer', text: SMOKE_CHAT.question, at },
+      { from: 'manager', by: 'AI-помічник', text: SMOKE_CHAT.answer, at },
+    ],
+    tgMessages: [],
+  },
+})
 payload.logger.info(`smoke: copy prepared, admin ${SMOKE_ADMIN.email} created`)
 process.exit(0)

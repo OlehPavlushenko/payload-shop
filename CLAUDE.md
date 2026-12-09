@@ -182,6 +182,13 @@ Read this first; it is the hand-off.
   point, screen, device, authorName, replies; author / reply names set in its hook; Telegram alert on create). Storefront:
   components/Remarks (gate: staff only, not in frames; ./Layer is its own chunk: right-edge tab, picker, pins, ?remark=<id>),
   REST /api/remarks. Admin: components/admin/Remarks (tabs, cards, status, replies), menu badge = new ones.
+- Chat assistant training (2026-12-09): collection chat-knowledge «База знань» (question → answer, product, active,
+  source) read FIRST by lib/chat/ai.server (all entries up to 80, else word-stem matches pickKnowledge; the answer
+  names the entries it used); the product context has actives, supply, rating, reviews. /admin/assistant =
+  components/admin/Assistant (test box POST /api/chat-knowledge/try, «Не допомогло» = messages.rating down, the base).
+  Buyers rate AI answers 👍/👎 in ChatWindow (/next/chat action rate; 👎 → Telegram + needsReply). ChatPanel «У базу
+  знань»; Telegram «/kb [text]» as a reply (thread messages keep their bot copies in tg «chat:msg,…»). ai-settings
+  chatModel → askAI({ model }).
 - Catalogue filters: components/filters (ProductFilters = state in the URL, sidebar, phone sheet, QuickChips; FilterGroups =
   the group looks; PriceRange = slider + histogram + ranges). Big catalogues (≥ SERVER_FACETS_FROM = 600, lib/catalog/scope.server):
   the page sends counts (lib/filters toFacetCounts), others come from GET /next/catalog/facets; test the path with

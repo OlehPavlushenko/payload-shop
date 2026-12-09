@@ -48,6 +48,7 @@ export const MENU: MenuSection[] = [
     badge: 'chats',
     subs: [
       { href: `${C}/chat-threads`, label: 'Чати', badge: 'chats', feature: 'chat' },
+      { href: '/admin/assistant', label: 'Навчання помічника', feature: 'chat', also: [`${C}/chat-knowledge`] },
       { href: '/admin/customers', label: 'Покупці' },
       { href: `${C}/subscribers`, label: 'Підписники' },
       { href: `${C}/form-submissions`, label: 'Повідомлення з сайту' },

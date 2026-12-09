@@ -1,5 +1,5 @@
 // «Штучний інтелект» global (Налаштування, owner only): Claude on/off, which model (Haiku 5.5 — the cheapest, for
-// the demo; Sonnet 5.5; Opus 5.5), the monthly limit in dollars, and the spend panel (components/admin/AiSpend:
+// the demo; Sonnet 5.5; Opus 5.5), the site chat's own model (empty = the same), the monthly limit in dollars, and the spend panel (components/admin/AiSpend:
 // this month / today / last month, by task and by model, the latest calls, «Перевірити звʼязок»). The key itself is
 // only the server's ANTHROPIC_API_KEY — never stored here. Endpoints under /api/globals/ai-settings:
 //   GET  /spend → lib/ai.server aiSpend()
@@ -131,6 +131,17 @@ export const AiSettings: GlobalConfig = {
       admin: {
         layout: 'vertical',
         description: 'Ціна — за мільйон токенів на вході / на виході (≈ 700 тис. слів). Один SEO-заголовок на Haiku коштує соті частки цента.',
+      },
+    },
+    {
+      name: 'chatModel',
+      type: 'select',
+      label: 'Модель для чату на сайті',
+      options: AI_MODELS.map((m) => ({ label: m.label, value: m.id })),
+      admin: {
+        description:
+          'Порожньо — та сама, що вище. Для чату з покупцями краще Sonnet: розумніше підбирає товари й тримається бази знань (≈ 1 цент за відповідь), а тексти й SEO лишаються на дешевшій моделі.',
+        placeholder: 'Як основна модель',
       },
     },
     {

@@ -110,8 +110,11 @@ export const ChatThreads: CollectionConfig = {
         { name: 'text', type: 'textarea', required: true },
         { name: 'at', type: 'date', required: true },
         { name: 'by', type: 'text' },
-        // «chat:message» of a manager's Telegram reply, so a reply read twice is added once
+        // «chat:message» of a manager's Telegram reply, so a reply read twice is added once; for the buyer's and the
+        // assistant's messages — their copies in the managers' chats («chat:message,…»), for «/kb» (lib/chat.server)
         { name: 'tg', type: 'text' },
+        // The buyer's 👍 / 👎 on an assistant's answer
+        { name: 'rating', type: 'select', options: [{ value: 'up', label: '👍' }, { value: 'down', label: '👎' }] },
       ],
     },
     { name: 'token', access: systemOnly, type: 'text', admin: { hidden: true } },
