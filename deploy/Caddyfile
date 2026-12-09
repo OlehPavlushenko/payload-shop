@@ -1,5 +1,6 @@
 # Caddy in front of the shop: HTTPS certificates from Let's Encrypt automatically, www → the main domain, gzip /
-# zstd, long cache for built assets, a week for uploaded media. Replace example.com.ua with the shop's domain;
+# zstd, long cache for built assets, a week for uploaded media, HSTS (browsers keep to HTTPS for a year; the other
+# security headers come from the app, next.config.ts). Replace example.com.ua with the shop's domain;
 # install to /etc/caddy/Caddyfile and `sudo systemctl reload caddy`.
 www.example.com.ua {
 	redir https://example.com.ua{uri} permanent
@@ -7,6 +8,7 @@ www.example.com.ua {
 
 example.com.ua {
 	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
 
 	@static path /_next/static/*
 	header @static Cache-Control "public, max-age=31536000, immutable"

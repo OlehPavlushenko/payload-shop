@@ -102,6 +102,8 @@ export async function linesFromDb(
     if (!p || p._status !== 'published') return fail(409, 'Один із товарів більше не продається. Оновіть кошик.')
     const v = w.variant ? (variants.docs.find((d) => d.id === w.variant) as Variant | undefined) : undefined
     if (p.enableVariants && (!v || idOf(v.product) !== p.id)) return fail(409, `Оберіть варіант для «${p.title}».`)
+    // A variant only of this product, and only when it has variants: never another product's (cheaper) price
+    if (w.variant && (!p.enableVariants || !v || idOf(v.product) !== p.id)) return fail(409, 'Кошик змінився. Оновіть сторінку.')
     const price = (v ? v.priceInUAH : p.priceInUAH) ?? 0
     if (price <= 0) return fail(409, `«${p.title}» зараз без ціни. Напишіть нам.`)
     const inventory = ((v ? v.inventory : p.inventory) ?? 0) + (held.get(stockKey(v ? 'variants' : 'products', v ? v.id : p.id)) ?? 0)

@@ -13,6 +13,10 @@ type Map = Record<string, { to: string; permanent: boolean }>
 let kept: { at: number; map: Map } = { at: 0, map: {} }
 let loading: Promise<void> | null = null
 
+// The app itself for the proxy's own reads: the local port on a server (PORT, deploy/), never the request's Host
+// (a forged Host must not make it read — and cache for everyone — another site's redirects or «closed» state)
+const self = (req: NextRequest) => (process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : req.nextUrl.origin)
+
 async function load(origin: string) {
   try {
     const r = await fetch(`${origin}/next/redirects`, { cache: 'no-store' })
@@ -47,7 +51,7 @@ export async function proxy(req: NextRequest) {
   // «Скоро відкриття»: the page itself is always reachable
   if (req.nextUrl.pathname === '/coming-soon') return NextResponse.next()
   if (Date.now() - access.at > 30_000) {
-    accessLoading ??= loadAccess(req.nextUrl.origin).finally(() => (accessLoading = null))
+    accessLoading ??= loadAccess(self(req)).finally(() => (accessLoading = null))
     if (!access.at) await accessLoading
   }
   if (access.closed && !sameToken(req.cookies.get(PREVIEW_COOKIE)?.value, access.token)) {
@@ -65,7 +69,7 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(to, 308)
   }
   if (Date.now() - kept.at > 60_000) {
-    loading ??= load(req.nextUrl.origin).finally(() => (loading = null))
+    loading ??= load(self(req)).finally(() => (loading = null))
     if (!kept.at) await loading
   }
   const path = req.nextUrl.pathname.replace(/\/+$/, '') || '/'

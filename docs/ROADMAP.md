@@ -347,6 +347,20 @@ Do NOT start these before the user names a real client. Then go through them in 
 
 ## Before the first real client (must)
 
+- [x] **Security review** (2026-12-09: three read-only reviews — public endpoints, access control, injection / SSRF /
+  secrets; tests/smoke/security.spec.ts keeps the fixes). Fixed: another product's variant at checkout (price
+  tampering), the orders list open to editor / developer / tester, `_verified` settable by buyers and kept on an
+  e-mail change, draft preview without staff / with an empty secret, the wheel's prize codes public, no checkout
+  limits, import / export files open to buyers, /api/payload-jobs/run open, money settings switched by the developer,
+  orders' service fields and accessToken readable over the API, SSRF through redirects / IPv6-mapped / CGNAT
+  (lib/safeFetch.server), the user's name unescaped in letters, /discount ?redirect=/\evil, `//` links in chat and
+  remarks, no security headers / HSTS, the login cookie without Secure, Host-based fetches in the proxy and
+  WayForPay URLs, Ethereal in production, a replayed WayForPay answer after a refund, «оплата при отриманні» on retry
+  where the shop doesn't take it.
+  Left (low): «Підтверджена покупка» by e-mail alone; /next/spin returns another e-mail's personal code; markOrdered
+  closes drafts by phone / e-mail; rate limits in memory (reset on restart; behind Cloudflare use CF-Connecting-IP
+  + trusted_proxies); /next/delivery without a limit; DNS rebinding in safeFetch (staff-only inputs); Payload's csrf
+  list (not set: SameSite=Lax protects, the list would refuse API clients without Origin).
 - [x] **Database migrations instead of the dev push** (2026-12-03: baseline in src/migrations, `pnpm migrate`). Today the dev server syncs the SQLite schema itself
   (`push`). On clients' servers that is unsafe. Switch to `payload migrate:create` / `payload migrate` (files in
   `src/migrations`, committed), run migrations on deploy, push only on the developer's machine.

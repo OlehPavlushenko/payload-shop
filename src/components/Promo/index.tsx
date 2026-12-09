@@ -38,6 +38,7 @@ const popupProducts = (ids: number[]) =>
 
 export async function Overlays() {
   const promo = await getCachedGlobal('promo', 0)()
+  // The wheel's prize codes stay on the server (/next/spin hands out personal copies): never in the page's data
   const ids = (promo.popup?.products ?? []).map((p) => (typeof p === 'object' ? p.id : p))
   // The popup and the wheel belong to the «popups» feature (lib/features); the cookie banner is always there
   const popups = featureOn('popups')
@@ -46,7 +47,7 @@ export async function Overlays() {
   return (
     <>
       {popups && promo.popup?.enabled && <PromoPopup products={products} settings={promo.popup} />}
-      {popups && promo.wheel?.enabled && <SpinWheel settings={promo.wheel} />}
+      {popups && promo.wheel?.enabled && <SpinWheel settings={{ ...promo.wheel, segments: (promo.wheel.segments ?? []).map((seg) => ({ ...seg, code: '' })) }} />}
       {promo.cookies?.enabled && (
         <CookieBanner heading={promo.cookies.heading} text={promo.cookies.text} />
       )}

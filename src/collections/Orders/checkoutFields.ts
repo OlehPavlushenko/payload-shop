@@ -8,6 +8,7 @@
 // fields, Ukrainian labels, list columns and the buyer's Telegram updates (afterChange). Uses Payload field types and lib/checkout/options.
 import type { CollectionConfig, Field, Tab } from 'payload'
 
+import { allowField } from '@/access/roles'
 import { CHANNELS } from '@/lib/attribution'
 import { CANCEL_REASONS, CARRIERS, METHODS, ORDER_STAGES, PAYMENT_STATUSES, PAYMENTS } from '@/lib/checkout/options'
 
@@ -19,6 +20,10 @@ import { RECOMMENDATIONS_TAG } from '@/lib/recommendations.server'
 import { revalidateTag } from 'next/cache'
 
 import { orderEndpoints } from './endpoints'
+
+// The shop's own notes on an order (manager's note, recovery, payment answers, refunds, where it came from): the
+// orders job reads them; a buyer reading their own order over the API doesn't (the storefront reads with overrideAccess)
+const staffOnly = allowField('orders')
 
 const options = (o: Record<string, string | { label: string }>) =>
   Object.entries(o).map(([value, v]) => ({ value, label: typeof v === 'string' ? v : v.label }))
@@ -41,9 +46,9 @@ const sidebar: Field[] = [
     admin: { position: 'sidebar', readOnly: true, condition: (data) => data?.status === 'cancelled' },
   },
   // Edited in the panel on top (OrderPanel «Нотатка менеджера»)
-  { name: 'managerNote', type: 'textarea', label: 'Нотатка менеджера', admin: { position: 'sidebar', hidden: true } },
+  { name: 'managerNote', access: { read: staffOnly }, type: 'textarea', label: 'Нотатка менеджера', admin: { position: 'sidebar', hidden: true } },
   {
-    name: 'recovery',
+    access: { read: staffOnly }, name: 'recovery',
     type: 'group',
     label: 'Довели до замовлення',
     // Filled from «Незавершені» (components/admin/Recovery); shown only on the orders it concerns
@@ -189,7 +194,7 @@ const deliveryTab: Tab = {
             { name: 'reference', type: 'text', label: 'Платіж WayForPay', admin: { width: '50%', readOnly: true } },
           ],
         },
-        { name: 'log', type: 'textarea', label: 'Відповіді платіжної системи', admin: { readOnly: true, hidden: true } },
+        { name: 'log', access: { read: staffOnly }, type: 'textarea', label: 'Відповіді платіжної системи', admin: { readOnly: true, hidden: true } },
         {
           type: 'row',
           fields: [
@@ -245,7 +250,7 @@ const deliveryTab: Tab = {
     },
     // «Повернення коштів» (lib/checkout/refund.server): each refund with its lines, parts, how and the return receipt
     {
-      name: 'refunds',
+      access: { read: staffOnly }, name: 'refunds',
       type: 'array',
       label: 'Повернення коштів',
       labels: { singular: 'Повернення', plural: 'Повернення' },
@@ -316,7 +321,7 @@ const deliveryTab: Tab = {
       ],
     },
     {
-      name: 'source',
+      access: { read: staffOnly }, name: 'source',
       type: 'group',
       label: 'Звідки прийшов покупець',
       // Where the buyer came from is shown in the panel on top; here the marks themselves, read-only

@@ -65,6 +65,11 @@ export async function priceLines(payload: Payload, items: CartLineIn[]) {
       errors.push(`Оберіть варіант для «${p.title}».`)
       continue
     }
+    // A variant only of this product, and only when it has variants (placeOrder refuses the same)
+    if (w.variant && (!p.enableVariants || !v || idOf(v.product) !== p.id)) {
+      errors.push('Кошик змінився. Оновіть сторінку.')
+      continue
+    }
     const price = (v ? v.priceInUAH : p.priceInUAH) ?? 0
     const old = (v ? v.compareAtPriceInUAH : p.compareAtPriceInUAH) ?? 0
     const media = p.gallery?.[0]?.image

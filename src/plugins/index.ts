@@ -3,7 +3,7 @@
 // plugin's own isAdmin = the owner; products and variants = the content job, orders = the orders job).
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import type { CollectionConfig, Plugin } from 'payload'
+import type { Access, CollectionConfig, Plugin } from 'payload'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
@@ -28,6 +28,10 @@ import { variantHistory } from '@/lib/changeLog.server'
 
 // Products, variants and their option lists: the content job writes (reading stays the plugin's: public / published)
 const catalogWrite = { create: allow('content'), update: allow('content'), delete: allow('content') }
+
+// Import / export files: the orders job (orders, subscribers) or content (products, categories, discounts) — any staff
+// role but the tester; the owner always
+const staffFiles: Access = ({ req: { user } }) => can(user, 'orders') || can(user, 'content')
 
 export const plugins: Plugin[] = [
   // Redirects a manager adds in the admin («Переадресації»: from an old address to a page, product, post or URL);
@@ -123,6 +127,8 @@ export const plugins: Plugin[] = [
           read: (args) => (can(args.req.user, 'orders') ? true : isDocumentOwner(args)),
           update: allow('orders'),
         },
+        // Not in the menu or the admin for roles without the orders job (their list view checks it too)
+        admin: { ...ordersOverride(defaultCollection).admin, hidden: ({ user }) => !can(user, 'orders') },
         fields: [
           ...ordersOverride(defaultCollection).fields,
           {
@@ -130,7 +136,9 @@ export const plugins: Plugin[] = [
             type: 'text',
             unique: true,
             index: true,
-            // The buyer's secret for the order page and Telegram links: not for the manager's eyes
+            // The buyer's secret for the order page and Telegram links: not for the manager's eyes, never over the API
+            // (the server reads it with overrideAccess)
+            access: { read: () => false, update: () => false },
             admin: {
               hidden: true,
             },
@@ -202,6 +210,10 @@ export const plugins: Plugin[] = [
   // CSV / JSON export and import from the list views (products, categories, orders, subscribers, discounts),
   // run at once — no jobs queue on a small VPS. Last: products and orders exist only after the ecommerce plugin.
   importExportPlugin({
+    // The saved files hold whole tables (orders, subscribers' e-mails): only the owner and the staff who work with
+    // those tables, never a signed-in buyer (the plugin's default is «any user»)
+    overrideExportCollection: ({ collection }) => ({ ...collection, access: { ...collection.access, read: staffFiles, create: staffFiles, delete: staffFiles } }),
+    overrideImportCollection: ({ collection }) => ({ ...collection, access: { ...collection.access, read: staffFiles, create: staffFiles, delete: staffFiles } }),
     collections: (['products', 'categories', 'orders', 'subscribers', 'discounts'] as const).map(
       (slug) => ({
         slug,

@@ -43,7 +43,7 @@ const time = (s: string) => new Date(s).toLocaleTimeString('uk-UA', { hour: '2-d
 const AI_NAME = 'AI-помічник'
 /** «[Назва](/products/slug)» in an answer → a link (only the site's own paths and https). */
 function withLinks(text: string): React.ReactNode {
-  const parts = text.split(/(\[[^\]\n]{1,120}\]\((?:\/[a-z0-9/_-]{1,120}|https:\/\/[^\s)]{1,300})\))/gi)
+  const parts = text.split(/(\[[^\]\n]{1,120}\]\((?:\/(?!\/)[a-z0-9/_-]{1,120}|https:\/\/[^\s)]{1,300})\))/gi)
   return parts.map((p, i) => {
     const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(p)
     return m ? (

@@ -6,10 +6,9 @@
 // With «Створювати нові товари» on, rows that match nothing become draft products (./create.server).
 // Each run's summary goes to suppliers.lastRun. Used by collections/Suppliers endpoints and the nightly job
 // «supplierSync» (payload.config). Prices are kept in kopecks. Uses the Local API; server only.
-import { lookup } from 'node:dns/promises'
-import { isIP } from 'node:net'
 import type { Payload } from 'payload'
 
+import { assertPublicUrl, safeFetch } from '@/lib/safeFetch.server'
 import { oneAtATime } from '@/lib/stock.server'
 
 import { categoryIndex, createDraft, MAX_NEW, type NewProduct } from './create.server'
@@ -83,33 +82,13 @@ const MAX_BYTES = 25 * 1024 * 1024
 const norm = (s?: string | null) => String(s ?? '').toLowerCase().replace(/[\s ]+/g, ' ').replace(/[«»"'’ʼ]/g, '').trim()
 const normSku = (s?: string | null) => String(s ?? '').toLowerCase().replace(/[\s ]/g, '')
 
-/** Private / loopback addresses are refused on a live server (the URL is typed by staff; no reaching the VPS itself). */
-export async function assertPublicUrl(raw: string) {
-  let url: URL
-  try {
-    url = new URL(raw)
-  } catch {
-    throw new Error('Посилання має починатися з http:// або https://')
-  }
-  if (!/^https?:$/.test(url.protocol)) throw new Error('Посилання має починатися з http:// або https://')
-  if (process.env.NODE_ENV !== 'production' || process.env.SUPPLIER_ALLOW_PRIVATE === '1') return url
-  const host = url.hostname.replace(/^\[|\]$/g, '')
-  const addrs = isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address)
-  const priv = (a: string) =>
-    /^(127\.|10\.|192\.168\.|169\.254\.|0\.|::1$|fc|fd|fe80:)/i.test(a) || /^172\.(1[6-9]|2\d|3[01])\./.test(a) || a === '::'
-  if (addrs.some(priv)) throw new Error('Це посилання веде у внутрішню мережу сервера — так не можна.')
-  return url
-}
+// The address checks live in lib/safeFetch.server (redirects checked hop by hop, the body capped)
+export { assertPublicUrl } from '@/lib/safeFetch.server'
 
 /** Downloads the supplier's list (25 MB at most, 60 s). */
 export async function fetchSource(raw: string): Promise<{ buf: Buffer; name: string }> {
-  const url = await assertPublicUrl(raw.trim())
-  const res = await fetch(url, { signal: AbortSignal.timeout(60_000), redirect: 'follow', headers: { 'User-Agent': 'ShopPriceSync/1.0' } })
-  if (!res.ok) throw new Error(`Постачальник відповів помилкою ${res.status}. Перевірте посилання.`)
-  const len = Number(res.headers.get('content-length') || 0)
-  if (len > MAX_BYTES) throw new Error('Файл більший за 25 МБ.')
-  const buf = Buffer.from(await res.arrayBuffer())
-  if (buf.length > MAX_BYTES) throw new Error('Файл більший за 25 МБ.')
+  const { buf, url, status } = await safeFetch(raw, { maxBytes: MAX_BYTES, timeoutMs: 60_000, userAgent: 'ShopPriceSync/1.0' })
+  if (status >= 400) throw new Error(`Постачальник відповів помилкою ${status}. Перевірте посилання.`)
   return { buf, name: url.pathname.split('/').pop() || 'feed' }
 }
 

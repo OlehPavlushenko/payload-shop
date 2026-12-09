@@ -51,6 +51,8 @@ export const ShopApps: GlobalConfig = {
         }
         // A built-in app: its own setting is the switch (lib/settingApps.server)
         if (b.setting) {
+          // These switch money settings (bonuses, gift cards, volume discounts, paid SMS): the owner's call only
+          if (!can(req.user, 'owner')) return fail('Ці додатки вмикає лише власник', 403)
           if (!b.key || !(b.key in SETTING_APPS) || typeof b.on !== 'boolean') return fail('Невідомий додаток')
           return Response.json({ ok: true, key: b.key, on: await setSettingApp(req, b.key as SettingAppKey, b.on) })
         }

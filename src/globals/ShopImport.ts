@@ -75,13 +75,13 @@ export const ShopImport: GlobalConfig = {
         } else {
           const { url } = ((await req.json?.().catch(() => ({}))) ?? {}) as { url?: string }
           if (!url) return fail('Додайте файл або посилання на фід.')
-          const { assertPublicUrl } = await import('@/lib/suppliers/sync.server')
-          const u = await assertPublicUrl(url)
-          const res = await fetch(u, { signal: AbortSignal.timeout(90_000), headers: { 'User-Agent': 'ShopMove/1.0' } })
-          if (!res.ok) return fail(`Фід не відкрився: ${res.status}`)
-          buf = Buffer.from(await res.arrayBuffer())
-          if (buf.length > MAX_BYTES) return fail('Фід більший за 60 МБ.')
-          name = u.pathname.split('/').pop() || 'feed.xml'
+          // Redirects checked hop by hop, the body capped (lib/safeFetch.server)
+          const { safeFetch } = await import('@/lib/safeFetch.server')
+          const r = await safeFetch(url, { maxBytes: MAX_BYTES, timeoutMs: 90_000, userAgent: 'ShopMove/1.0' }).catch((e: Error) => e)
+          if (r instanceof Error) return fail(r.message)
+          if (r.status >= 400) return fail(`Фід не відкрився: ${r.status}`)
+          buf = r.buf
+          name = r.url.pathname.split('/').pop() || 'feed.xml'
         }
         await mkdir(DIR, { recursive: true })
         await writeFile(SOURCE, buf)

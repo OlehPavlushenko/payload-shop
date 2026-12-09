@@ -1,6 +1,6 @@
 // POST /next/checkout/retry { order, t, action }: the thank-you page's way out after a declined card.
 //   action 'card' → { ok, payment } — a new WayForPay attempt for the same order
-//   action 'cod'  → { ok } — the order switches to cash on delivery
+//   action 'cod'  → { ok } — the order switches to cash on delivery (if the shop takes it; not for gift certificates)
 // The order is found by its number and secret token (lib/checkout/placeOrder.server); a paid order is left alone.
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
@@ -22,6 +22,11 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (order.status === 'cancelled') return Response.json({ ok: false, message: 'Замовлення скасовано' }, { status: 409 })
 
   if (body.action === 'cod') {
+    // Only where the shop takes cash on delivery, and never for a gift certificate (paid by card only)
+    const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+    if (!(settings.payments ?? []).includes('cod') || order.gift?.recipientEmail) {
+      return Response.json({ ok: false, message: 'Оплата при отриманні для цього замовлення недоступна' }, { status: 409 })
+    }
     await payload.update({
       collection: 'orders',
       id: order.id,

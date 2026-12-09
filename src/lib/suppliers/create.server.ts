@@ -6,6 +6,7 @@
 // when a product with the same name or SKU exists. Used by ./sync.server (plan + apply). Uses sharp, richtext-lexical
 // convertHTMLToLexical + jsdom, collections/Products/features and the Payload Local API. Server only.
 import { convertHTMLToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
+import { safeFetch } from '@/lib/safeFetch.server'
 import { JSDOM } from 'jsdom'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
@@ -40,11 +41,9 @@ export async function categoryIndex(payload: Payload): Promise<Map<string, { id:
 /** Photo → a Media id (null when it can't be fetched or isn't an image). `checkUrl` refuses private addresses. */
 export async function photo(payload: Payload, url: string, alt: string, checkUrl: (u: string) => Promise<URL>): Promise<number | null> {
   try {
-    const u = await checkUrl(url)
-    const res = await fetch(u, { signal: AbortSignal.timeout(20_000), redirect: 'follow', headers: { 'User-Agent': 'ShopPriceSync/1.0' } })
-    if (!res.ok) return null
-    const buf = Buffer.from(await res.arrayBuffer())
-    if (!buf.length || buf.length > MAX_PHOTO_BYTES) return null
+    // Every redirect is checked too, the body stops at MAX_PHOTO_BYTES (lib/safeFetch.server)
+    const { buf, url: u, status } = await safeFetch(url, { check: checkUrl, maxBytes: MAX_PHOTO_BYTES, timeoutMs: 20_000, userAgent: 'ShopPriceSync/1.0' })
+    if (status >= 400 || !buf.length) return null
     // Any image the supplier sends → a JPEG no bigger than 1600 px (also proves it is an image)
     const data = await sharp(buf).rotate().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).flatten({ background: '#ffffff' }).jpeg({ quality: 86 }).toBuffer()
     const name = (u.pathname.split('/').pop() || 'photo').replace(/\.[a-z0-9]+$/i, '').replace(/[^a-z0-9_-]+/gi, '-').slice(0, 60) || 'photo'

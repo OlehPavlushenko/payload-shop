@@ -106,8 +106,9 @@ export async function POST(req: NextRequest): Promise<Response> {
         })
       }
     } catch (e) {
-      payload.logger.warn(`spin: personal code failed, giving ${base}: ${(e as Error).message}`)
-      code = base
+      // The segment's own code is a template kept off: without a personal copy there is nothing to give
+      payload.logger.error(`spin: personal code failed for ${base}: ${(e as Error).message}`)
+      return Response.json({ error: 'Не вдалося видати приз. Спробуйте ще раз за хвилину.' }, { status: 500 })
     }
   }
 

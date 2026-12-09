@@ -42,7 +42,7 @@ const cost = (n: number) => (n <= 0 ? '$0' : n < 0.01 ? `$${n.toFixed(4)}` : `$$
 
 /** «[Назва](/products/slug)» → a link to the storefront, as the chat window shows it. */
 function withLinks(text: string): React.ReactNode {
-  return text.split(/(\[[^\]\n]{1,120}\]\(\/[a-z0-9/_-]{1,120}\))/gi).map((p, i) => {
+  return text.split(/(\[[^\]\n]{1,120}\]\(\/(?!\/)[a-z0-9/_-]{1,120}\))/gi).map((p, i) => {
     const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(p)
     return m ? (
       <a href={m[2]} key={i} rel="noreferrer" target="_blank">

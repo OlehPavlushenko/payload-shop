@@ -52,7 +52,9 @@ export function ProfileForm() {
       if (!doc) return toast.error('Не вдалося зберегти. Можливо, ця пошта вже зайнята.')
       setUser(doc)
       reset({ name: doc.name ?? '', email: doc.email })
-      toast.success('Дані збережено')
+      // A new e-mail is confirmed again (collections/Users): the letter goes to the new address
+      if (doc.email.toLowerCase() !== user.email.toLowerCase()) toast.success(`Збережено. Підтвердіть нову пошту — ми надіслали лист на ${doc.email}; увійти з нею можна після підтвердження.`)
+      else toast.success('Дані збережено')
     },
     [user, setUser, reset],
   )

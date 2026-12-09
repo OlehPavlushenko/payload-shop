@@ -8,6 +8,8 @@
 // App «ads»: the browser's cookie choice and ids go on the order, the sale to GA4 / Meta from the server (lib/ads/server).
 // Closes the page's unfinished checkout (draftKey, lib/checkout/drafts.server) and tells the managers (newOrder).
 // Nothing left to pay (bonuses / a gift certificate covered it) → straight to the thank-you page.
+// Limits (in memory, per server process): 30 attempts per IP in 10 minutes (wrong promo / certificate codes included),
+// 10 placed orders per IP an hour, 5 per phone a day — so a script can't flood the shop with orders, SMS and letters.
 // Uses lib/checkout/placeOrder.server and the Payload Local API (the signed-in user becomes the order's customer).
 import configPromise from '@payload-config'
 import { headers as getHeaders } from 'next/headers'
@@ -15,7 +17,7 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
-import { sameOrigin } from '@/lib/http.server'
+import { ipOf, rateAllowed, rateHit, rateLimit, sameOrigin } from '@/lib/http.server'
 import { cardPayment, placeOrder, thankYouPath } from '@/lib/checkout/placeOrder.server'
 import { markOrdered, siteUrl } from '@/lib/checkout/drafts.server'
 import { formatUAH } from '@/lib/currency'
@@ -54,6 +56,13 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!body) return Response.json({ ok: false, message: 'Порожній запит' }, { status: 400 })
   if (body.company) return Response.json({ ok: false, message: 'Перевірте дані форми' }, { status: 400 })
   const key = typeof body.key === 'string' && /^[\w-]{8,64}$/.test(body.key) ? body.key : null
+  const ip = ipOf(req)
+  const phone = String((body.form as { phone?: unknown } | undefined)?.phone ?? '').replace(/\D/g, '').slice(-9)
+  const tooMany = { ok: false, message: 'Забагато спроб оформити замовлення. Зачекайте трохи або напишіть нам.' }
+  if (!rateLimit(`checkout:${ip}`, 30, 600_000)) return Response.json(tooMany, { status: 429 })
+  if (!rateAllowed(`order:${ip}`, 10, 3600_000) || (phone && !rateAllowed(`order-phone:${phone}`, 5, 86400_000))) {
+    return Response.json(tooMany, { status: 429 })
+  }
 
   const { status, body: answer } = await remember(key, async () => {
     try {
@@ -62,6 +71,8 @@ export async function POST(req: NextRequest): Promise<Response> {
       const r = await placeOrder(payload, body, user?.collection === 'users' ? user.id : null)
       if (!r.ok) return { status: r.status, body: { ok: false, message: r.message, errors: r.errors } }
       let { order } = r
+      rateHit(`order:${ip}`, 3600_000)
+      if (phone) rateHit(`order-phone:${phone}`, 86400_000)
       // App «ads»: keep the browser's cookie choice and ids for the server-side purchase (lib/ads/server)
       if (featureOn('ads')) {
         const last = (body.attribution as { last?: { fbclid?: string; gclid?: string } } | undefined)?.last

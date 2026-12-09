@@ -8,7 +8,7 @@
 // Filled from the Loyalty theme by scripts/lib/theme-overlay.ts. Admin-only edits; cache dropped on save.
 import type { Field, GlobalConfig } from 'payload'
 
-import { allow } from '@/access/roles'
+import { allow, allowField } from '@/access/roles'
 import { revalidateGlobal } from './revalidateGlobal'
 
 // When a popup opens: whichever trigger comes first; not again for `days` after it was closed.
@@ -141,7 +141,7 @@ export const Promo: GlobalConfig = {
               labels: { singular: 'Сектор', plural: 'Сектори' },
               admin: {
                 description:
-                  'За годинниковою стрілкою від верху. Шанс = вага / сума ваг. Код має бути в «Знижках»; для сектора без призу — будь-яке слово.',
+                  'За годинниковою стрілкою від верху. Шанс = вага / сума ваг. Код — шаблон у «Знижках»: тримайте його ВИМКНЕНИМ, колесо видає кожному персональну копію (одноразову, на його пошту). Для сектора без призу — будь-яке слово.',
               },
               minRows: 2,
               maxRows: 16,
@@ -150,7 +150,8 @@ export const Promo: GlobalConfig = {
                   type: 'row',
                   fields: [
                     { name: 'label', type: 'text', label: 'Напис', required: true },
-                    { name: 'code', type: 'text', label: 'Код', required: true },
+                    // Never public: the wheel hands out personal copies (/next/spin); the template itself stays off in «Знижки»
+                    { name: 'code', type: 'text', label: 'Код', required: true, access: { read: allowField('content') } },
                     {
                       name: 'weight',
                       type: 'number',

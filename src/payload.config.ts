@@ -47,6 +47,7 @@ import { ProductStats } from '@/collections/ProductStats'
 import { Reviews } from '@/collections/Reviews'
 import { SmsLog } from '@/collections/SmsLog'
 import { Remarks } from '@/collections/Remarks'
+import { can } from '@/access/roles'
 import { ChatKnowledge } from '@/collections/ChatKnowledge'
 import { SharedContent } from '@/collections/SharedContent'
 import { plugins } from './plugins'
@@ -102,7 +103,8 @@ export default buildConfig({
   },
   collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, ChatKnowledge, Suppliers, ChangeLog, AiUsage, SmsLog, Remarks],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
-  // inbox — each email's preview link is printed in the server log (lib/emails.server).
+  // inbox in development — each email's preview link is printed in the server log (lib/emails.server); in production
+// without SMTP nothing is sent.
   email: nodemailerAdapter({
     defaultFromAddress: process.env.SMTP_FROM || process.env.SMTP_USER || 'shop@example.com',
     defaultFromName: process.env.SITE_NAME || 'Магазин',
@@ -115,7 +117,11 @@ export default buildConfig({
             auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
           },
         }
-      : {}),
+      : process.env.NODE_ENV === 'production'
+        ? // A live shop without SMTP sends nothing out (no password-reset links on a public test inbox): the letter
+          // is only built; set SMTP_* to deliver
+          { transportOptions: { jsonTransport: true } as never }
+        : {}),
   }),
   db: sqliteAdapter({
     client: {
@@ -175,6 +181,8 @@ export default buildConfig({
   // stats past their time. Scheduled at 03:30 server time, run by the in-process runner (a long-running Next server
   // on the VPS); JOBS_OFF=1 turns the runner off (e.g. the smoke-test server). `pnpm prune` runs it by hand.
   jobs: {
+    // /api/payload-jobs/run by hand: the owner only (the built-in autoRun doesn't go through it)
+    access: { run: ({ req }) => can(req.user, 'owner') },
     tasks: [
       {
         slug: 'pruneOldData',

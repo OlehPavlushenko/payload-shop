@@ -195,6 +195,11 @@ Read this first; it is the hand-off.
   FACETS_SERVER_FROM=1 pnpm test:smoke. Groups, order and looks come from the global «Фільтри каталогу»
   (lib/filterConfig, globals/CatalogFilters; Налаштування). Counts are linked (each group against the other choices); zero
   options grey (or hidden by the setting), options that change nothing hide. Desktop layout (setting): the column or «рядок зверху» = FilterBar (pill + dropdown per group, BareGroups draws bodies without headings; useEntries is the one list for both).
+- Security (2026-12-09, review in docs/ROADMAP «Security review»): fetch staff-typed URLs only through
+  lib/safeFetch.server (redirects checked, body capped); a custom list / view reading with overrideAccess checks the
+  role itself (Payload opens a collection's list to anyone with any read access, e.g. buyers' own orders); buyer-facing
+  fields that are the shop's notes get `access.read: allowField(job)`; never take the site's address from Host /
+  X-Forwarded-* on a live shop (lib/checkout/origin, proxy self()); escape every name in e-mail HTML (lib/html esc).
 - A new collection adds a column to payload_locked_documents_rels: drop that (empty) table with the server stopped
   before restarting, or the dev server may hang after the push —
   restart it (the data is fine).

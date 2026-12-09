@@ -3,6 +3,8 @@
 // its distDir (.next/dev/lock), so that one builds into .next/smoke with its own tsconfig.smoke.json. SMOKE_BUILD=1
 // (that build only) skips the type check (typecheck is its own step) and lets images load from localhost.
 // SHOP_VERSION / SHOP_COMMIT (package.json version, git commit) are built in for the admin's «Для розробника».
+// Security headers on every answer: no framing by other sites (the theme editor frames the shop from the same
+// origin), no MIME sniffing, a short referrer to other sites; HSTS is Caddy's (deploy/Caddyfile, HTTPS only).
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 import path from 'path'
@@ -59,6 +61,18 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: true,
   redirects,
+  headers: async () => [
+    {
+      source: '/:path*',
+      headers: [
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      ],
+    },
+  ],
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

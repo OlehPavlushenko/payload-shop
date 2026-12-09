@@ -19,7 +19,7 @@ import './index.scss'
 
 type Card = { key: string; label: string; text: string; on: boolean; manage?: { href: string; label: string }; setting?: boolean; offered?: boolean }
 
-function CardList({ cards, develop }: { cards: Card[]; develop?: boolean }) {
+function CardList({ cards, develop, locked }: { cards: Card[]; develop?: boolean; locked?: boolean }) {
   return (
     <ul className="shop-apps__list">
       {cards.map((a) => (
@@ -36,7 +36,7 @@ function CardList({ cards, develop }: { cards: Card[]; develop?: boolean }) {
           <div className="shop-apps__switches">
             {develop && a.offered !== undefined && <AppSwitch app={a.key} label={`${a.label}: запропонувати`} mode="offer" on={a.offered} />}
             {/* Not offered: the switch stays in its place, greyed (no jump when the offer changes) */}
-            <AppSwitch app={a.key} disabled={develop && a.offered === false} label={a.label} on={a.on} setting={a.setting} />
+            <AppSwitch app={a.key} disabled={locked || (develop && a.offered === false)} label={a.label} on={a.on} setting={a.setting} />
           </div>
         </li>
       ))}
@@ -46,6 +46,7 @@ function CardList({ cards, develop }: { cards: Card[]; develop?: boolean }) {
 
 export async function Apps(props: AdminViewServerProps) {
   const develop = can(props.initPageResult.req.user, 'develop')
+  const owner = can(props.initPageResult.req.user, 'owner')
   const apps: Card[] = featureList()
     .filter((f) => develop || f.offered)
     .map((f) => ({ ...f, manage: FEATURES[f.key].manage }))
@@ -67,7 +68,8 @@ export async function Apps(props: AdminViewServerProps) {
       )}
       {apps.length ? <CardList cards={apps} develop={develop} /> : <p>Для цього магазину додатків немає.</p>}
       <h2 className="shop-apps__heading">Вбудовані можливості</h2>
-      <CardList cards={builtIn} />
+      {!owner && <p className="shop-apps__dev">Вбудовані можливості повʼязані з грошима (бонуси, сертифікати, знижки, SMS) — їх вмикає власник.</p>}
+      <CardList cards={builtIn} locked={!owner} />
     </AdminPage>
   )
 }

@@ -76,6 +76,11 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   const status = tx === 'Approved' ? 'ok' : PENDING.includes(tx) ? 'pending' : 'fail'
   const line = `[${new Date().toISOString()}] ${ref}: ${tx} ${data.reasonCode ?? ''} ${data.reason ?? ''}`.trim()
   const paid = order.paymentStatus === 'paid'
+  // Money already returned (or the order cancelled): an old signed answer sent again changes nothing
+  if (order.paymentStatus === 'refunded' || order.paymentStatus === 'partiallyRefunded' || order.status === 'cancelled') {
+    payload.logger.warn(`wayforpay ${ref}: ${tx} for order ${order.orderNumber} (${order.paymentStatus}, ${order.status}) ignored`)
+    return { order, status: 'mismatch' }
+  }
   // The same answer twice (browser + server) is logged once
   const log = order.payment?.log?.includes(line.slice(27)) ? order.payment.log : [order.payment?.log, line].filter(Boolean).join('\n')
 

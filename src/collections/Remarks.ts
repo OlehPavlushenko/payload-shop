@@ -83,7 +83,16 @@ export const Remarks: CollectionConfig = {
       options: REMARK_STATUSES.map(({ value, label }) => ({ value, label })),
       admin: { position: 'sidebar' },
     },
-    { name: 'path', type: 'text', label: 'Сторінка', required: true, index: true, admin: { description: 'Адреса без домену: /products/…' } },
+    {
+      name: 'path',
+      type: 'text',
+      label: 'Сторінка',
+      required: true,
+      index: true,
+      // A page of this site only (the admin links to it): never «//other.site»
+      validate: (v: unknown) => (typeof v === 'string' && /^\/(?!\/)[^\s\\]*$/.test(v) && v.length <= 300) || 'Адреса сторінки сайту, напр. /products/…',
+      admin: { description: 'Адреса без домену: /products/…' },
+    },
     { name: 'url', type: 'text', label: 'Повна адреса', admin: { readOnly: true } },
     { name: 'pin', type: 'json', label: 'Місце на сторінці', admin: { hidden: true } },
     { name: 'viewportWidth', type: 'number', label: 'Ширина екрана', admin: { readOnly: true, position: 'sidebar' } },

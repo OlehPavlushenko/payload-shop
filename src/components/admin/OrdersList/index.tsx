@@ -5,11 +5,12 @@
 // and where the parcel is (Nova Poshta, kept 10 minutes), payment and its status, the sum and the stage. Rows
 // are ticked for one action on all (OrdersTable: confirm, ТТН, paid, labels in one PDF); «+ Нове замовлення» opens ../NewOrder (a phone / messenger order); «Експорт в Excel» downloads
 // the tab and search as a CSV (collections/Orders/endpoints). Tabs and search: collections/Orders/listQuery. Uses the Payload Local
-// API, lib/checkout (options, novaposhta.server), lib/attribution; styles in ./index.scss.
+// API, lib/checkout (options, novaposhta.server), lib/attribution; styles in ./index.scss. Only the orders job (access/roles).
 import type { ListViewServerProps } from 'payload'
 import Link from 'next/link'
 import React from 'react'
 
+import { can } from '@/access/roles'
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import { trackParcels } from '@/lib/checkout/novaposhta.server'
 import { CARRIERS, PAYMENTS, type Carrier, type PaymentType } from '@/lib/checkout/options'
@@ -27,6 +28,16 @@ const one = firstParam
 
 export async function OrdersList(props: ListViewServerProps) {
   const { payload, searchParams } = props
+  // Reads every order with overrideAccess: only the orders job (Payload lets any signed-in user open the list,
+  // since a buyer may read their own orders)
+  if (!can(props.user, 'orders')) {
+    return (
+      <div className="gutter--left gutter--right" style={{ paddingTop: 48 }}>
+        <h1>Немає доступу</h1>
+        <p>Замовлення бачать власник і менеджери.</p>
+      </div>
+    )
+  }
   const tab = findTab(one(searchParams?.tab))
   // The Dashboard's extra tabs (Оплата не пройшла, …) appear in the row only while open
   const TABS = ORDER_TABS.filter((t) => !t.extra || t.key === tab.key)
