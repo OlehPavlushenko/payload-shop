@@ -276,6 +276,12 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 - [ ] **AI on a big catalogue**: lib/ai/catalogue.server sends at most 300 products (by title) to the chat, smart search
   and quiz pick — a 10k shop needs a pre-filter (the query's words / the quiz answers' filter values, then the best
   rated) before the AI sees the list.
+- [ ] **Subscriptions («Підписка», an app)** (user 2026-12-09: «плагін підписок… як автоматом знімати гроші й
+  відправляти товар»; design: docs/subscriptions.md). Our own scheduler + WayForPay token CHARGE (variable amount, no
+  CVV/3DS), retries +1/+3/+7 then pause; COD = an order to confirm 3 days before. Buy box «Разова / Підписка −10 %»,
+  checkout consent, cabinet «Мої підписки» (skip, date, interval, pause, cancel in ≤2 clicks with one retention
+  screen), signed links in reminders; admin «Замовлення → Підписки», order badges «Підписка · №N», «Найближчі
+  списання», analytics. Before building: ask WayForPay to switch tokenization / CHARGE on (and NON3DS).
 - [ ] **A/B tests («Експерименти»)** (user 2026-12-08: «тести й гіпотези — що це, як впровадити, як юзати»). An app:
   collection «Експерименти» (hypothesis text, what changes: a block variant / a setting such as the set discount 0 vs
   10 % / a heading text / the theme option; split 50/50; goal: add to cart, checkout, order, revenue per visitor;
