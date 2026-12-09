@@ -366,6 +366,8 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [ ] Turn «Скоро відкриття» on while the client fills the catalogue, off at launch.
 - [ ] Google Merchant live test (the user 2026-12-07: «проверим, когда перейдём на хостинг»): service account key,
   `pnpm merchant:register`, «Надіслати всі товари» on the real domain (docs/google-merchant.md).
+- [ ] LinkedIn post in Ukrainian (the user 2026-12-09: only after hosting, the domain and a full test): why Payload,
+  not Shopify / Medusa, and what we built on it. A first draft is in the 2026-12-09 conversation; refresh the facts then.
 
 ## Before the first real client (must)
 
