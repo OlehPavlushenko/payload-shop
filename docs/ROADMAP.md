@@ -31,6 +31,16 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups +
   one restore test, launch-check agent on the live domain, the page-builder publish check (see «Before the first real client»).
 - [ ] Later (the user says): real WayForPay keys from the friend, `pnpm demo:mode off`, then «Only when the user says «є клієнт»».
+- The server is the user's OWN shop (user 2026-12-10: «єто мой магазин будет, сейчас тестовий, потом настроем полноценно»):
+  this VPS runs only BioHarmony — no client shops on it (a client gets their own VPS). The user wants to test the whole
+  marketing loop on it before selling to clients — in this order once demo mode is off:
+  - [ ] Speed first (in progress 2026-12-10): Lighthouse phone 90+ (images via the optimizer ✓, inline CSS ✓, warm-up after
+    a deploy ✓, click feedback ✓; next: block client code on demand, hydration, building on GitHub Actions instead of the VPS).
+  - [ ] SEO: Google Search Console + Bing (verification in «Пошукові системи й ШІ»), sitemap submitted, watch indexing / CWV.
+  - [ ] Google Merchant Center (app «merchant», docs/google-merchant.md) + free listings, then Shopping ads.
+  - [ ] Ads tracking (app «ads», docs/ads-tracking.md): GA4 + Google Ads conversion, Meta pixel + CAPI. TikTok pixel +
+    Events API is NOT built yet — add it to lib/ads (browser + server purchase) and the ad-tracking global.
+  - [ ] Analytics: our «Аналітика» against GA4 / ad cabinets (orders, ROAS by channel from orders.ads / utm).
 - [ ] SendPulse SMTP «click tracking» must be OFF (user's account): it rewrote links in our transactional letters to
   http://devtest.sendpulse.net/... (password reset, order, review, reorder links blocked by browsers). Our own letters'
   links carry utm and «Аналітика → Повернення покупців» counts what they bring back. Campaign stats (sent / opened /
