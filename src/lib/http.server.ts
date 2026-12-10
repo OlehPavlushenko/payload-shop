@@ -1,7 +1,9 @@
 // Small helpers for the site's own routes (server only): the visitor's IP, the same-origin check, the admin check,
 // an in-memory rate limit (count every try, or check first and count only on success) and a timing-safe string
 // compare. The shop runs as ONE Node process (deploy/), so the limits live in memory; behind Caddy the client's
-// address is the last X-Forwarded-For entry (Caddy overwrites what the client sent). Uses node:crypto and Payload's auth.
+// address is the last X-Forwarded-For entry (Caddy overwrites what the client sent); behind Cloudflare (BEHIND_CLOUDFLARE=1,
+// deploy/README) that entry is Cloudflare's edge, so CF-Connecting-IP is used — only then, as a client could forge it.
+// Uses node:crypto and Payload's auth.
 import { createHash, timingSafeEqual } from 'node:crypto'
 import type { Payload } from 'payload'
 
@@ -9,8 +11,12 @@ import { isStaff } from '@/access/roles'
 
 type HeaderReq = { headers: Headers; url?: string; nextUrl?: { origin: string } }
 
-/** The visitor's IP: the proxy's X-Forwarded-For (its last entry), else X-Real-IP, else «local». */
+/** The visitor's IP: CF-Connecting-IP behind Cloudflare, else the proxy's X-Forwarded-For (its last entry), else X-Real-IP, else «local». */
 export function ipOf(req: HeaderReq): string {
+  if (process.env.BEHIND_CLOUDFLARE === '1') {
+    const cf = req.headers.get('cf-connecting-ip')?.trim()
+    if (cf) return cf
+  }
   const xff = req.headers.get('x-forwarded-for')
   const last = xff?.split(',').map((s) => s.trim()).filter(Boolean).pop()
   return last || req.headers.get('x-real-ip')?.trim() || 'local'

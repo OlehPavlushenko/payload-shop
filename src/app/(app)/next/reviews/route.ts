@@ -31,7 +31,10 @@ export async function POST(req: NextRequest): Promise<Response> {
   const ip = ipOf(req)
   try {
     const payload = await getPayload({ config: configPromise })
-    const r = await submitReview(payload, body, ip, files)
+    // A signed-in buyer: their account e-mail (proves the purchase, lib/reviews.server)
+    const { user } = await payload.auth({ headers: req.headers }).catch(() => ({ user: null }))
+    const account = user?.collection === 'users' && user.email ? user.email : ''
+    const r = await submitReview(payload, body, ip, files, account)
     return Response.json(r, { status: r.ok ? 200 : 400 })
   } catch (e) {
     console.error('review:', (e as Error).message)

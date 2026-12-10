@@ -1,5 +1,5 @@
-// «Написати відгук» (client): a dialog with a star picker (1–5, keyboard too), name, email (optional — it marks
-// «Підтверджена покупка» when it matches an order), the text and up to 3 photos (resized in the browser to ≤1600 px
+// «Написати відгук» (client): a dialog with a star picker (1–5, keyboard too), name, email (optional, never shown;
+// «Підтверджена покупка» comes from a signed-in account or the order's review link, lib/reviews.server), the text and up to 3 photos (resized in the browser to ≤1600 px
 // WebP/JPEG before upload; a row of fixed-size tiles, so nothing moves); sent as form data to POST /next/reviews,
 // then «Дякуємо! Відгук з’явиться після перевірки». On the «Відгук після отримання» page (components/reviews/OrderReview)
 // it gets the order's signed reference (no e-mail field: the order verifies it), the buyer's name, the stars chosen on
@@ -179,7 +179,7 @@ export function ReviewForm({ productId, productTitle, variant = 'default', order
               <label className="flex flex-col gap-1.5 text-sm">
                 Електронна пошта (необов’язково)
                 <Input autoComplete="email" className="h-11" name="email" placeholder="Та, з якою замовляли" type="email" />
-                <span className="text-xs text-muted-foreground">Позначимо відгук «Підтверджена покупка»</span>
+                <span className="text-xs text-muted-foreground">Не показується. «Підтверджена покупка» — якщо ви увійшли в кабінет</span>
               </label>
               )}
               <label className="flex flex-col gap-1.5 text-sm">

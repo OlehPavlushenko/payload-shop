@@ -1,5 +1,7 @@
 // A buyer's review from the product page (server only): checks the form, keeps it «На перевірці» (Reviews), marks
-// «Підтверджена покупка» when the email placed an order with that product, and tells the managers in Telegram.
+// «Підтверджена покупка» only when it is proven — the order's review link, or a signed-in buyer whose account e-mail
+// placed an order with that product (a typed e-mail proves nothing: the managers' alert only says it matches an
+// order, a manager may tick it by hand) — and tells the managers in Telegram.
 // Up to 3 photos (JPEG / PNG / WebP, ≤ 4 MB each, resized in the browser) go to ReviewPhotos — hidden until the
 // review is published. At most 5 reviews an hour from one address. From the «Відгук після отримання» page (`order` =
 // the signed reference, lib/reviewAsk.server) the review is verified at once, takes the order's e-mail and number,
@@ -21,7 +23,7 @@ export type ReviewFile = { data: Buffer; mimetype: string; name: string; size: n
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const PHOTO_MAX = 4 * 1024 * 1024
 
-export async function submitReview(payload: Payload, b: ReviewInput, ip: string, files: ReviewFile[] = []) {
+export async function submitReview(payload: Payload, b: ReviewInput, ip: string, files: ReviewFile[] = [], account = '') {
   if (b.company) return { ok: false, message: 'Перевірте форму' }
   // An order's page rates several products in a row: its own allowance
   const rateKey = b.order ? `review:${ip}:${String(b.order).slice(0, 40)}` : `review:${ip}`
@@ -30,7 +32,8 @@ export async function submitReview(payload: Payload, b: ReviewInput, ip: string,
   const productId = Number(b.product)
   const rating = Math.round(Number(b.rating))
   const name = String(b.name ?? '').trim().slice(0, 60)
-  const email = String(b.email ?? '').trim().toLowerCase().slice(0, 160)
+  // A signed-in buyer writes as their account
+  const email = (account || String(b.email ?? '')).trim().toLowerCase().slice(0, 160)
   const text = String(b.text ?? '').trim().slice(0, 2000)
   if (!Number.isInteger(productId)) return { ok: false, message: 'Товар не знайдено' }
   if (!(rating >= 1 && rating <= 5)) return { ok: false, message: 'Поставте оцінку від 1 до 5 зірок' }
@@ -56,8 +59,9 @@ export async function submitReview(payload: Payload, b: ReviewInput, ip: string,
     orderEmail = (order.customerEmail ?? '').toLowerCase()
   }
 
-  // Bought it? An order (not cancelled) with this email and this product
+  // Bought it? An order (not cancelled) with this email and this product — proof only for the signed-in account
   let verified = !!orderNumber
+  let emailMatches = false
   if (email && !verified) {
     const { docs } = await payload.find({
       collection: 'orders',
@@ -67,7 +71,8 @@ export async function submitReview(payload: Payload, b: ReviewInput, ip: string,
       overrideAccess: true,
       select: { lines: true },
     })
-    verified = docs.some((o) => ((o.lines ?? []) as OrderLine[]).some((l) => l.product === productId))
+    emailMatches = docs.some((o) => ((o.lines ?? []) as OrderLine[]).some((l) => l.product === productId))
+    verified = emailMatches && !!account
   }
 
   // Photos first (hidden until the review is published), then the review that lists them
@@ -94,7 +99,7 @@ export async function submitReview(payload: Payload, b: ReviewInput, ip: string,
     lines: [
       ['Товар', product.title],
       ['Ім’я', name],
-      ['Покупка', orderNumber ? `замовлення №${orderNumber}` : verified ? 'підтверджена' : ''],
+      ['Покупка', orderNumber ? `замовлення №${orderNumber}` : verified ? 'підтверджена (кабінет)' : emailMatches ? 'пошта збігається із замовленням — не підтверджено' : ''],
       ['Текст', text.slice(0, 300)],
       ['Фото', photos.length ? String(photos.length) : ''],
     ],

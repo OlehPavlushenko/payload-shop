@@ -1,7 +1,9 @@
 // POST /next/spin { email }: the spin-to-win draw, decided on the server (the page only animates to it). A logged-in
 // buyer always spins with the account e-mail (the personal code is checked against it at checkout); the answer names it.
 // - One spin per address: the result is kept on the subscriber (Subscribers.wheel: when, prize, personal code); a
-//   second spin with the same e-mail returns it (`already: true`) — no new discount.
+//   second spin with the same e-mail returns the prize (`already: true`) — no new discount. The code itself is shown
+//   again only to the signed-in owner of that e-mail; anyone else gets `mailed: true` and the code goes by e-mail to
+//   that address (once an hour), so typing someone else's e-mail never reveals their code.
 // - A prize is a personal code made from the segment's code (Promo global wheel.segments): e.g. WHEEL10-K7Q2M
 //   with the same discount rule, one use, only for this e-mail (Discounts.onlyEmail), valid 14 days. Without a
 //   discount behind the segment's code, the segment's code itself is given.
@@ -13,6 +15,8 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
 
+import { buyerLetter } from '@/lib/emails.server'
+import { esc } from '@/lib/html'
 import { ipOf, rateAllowed, rateHit } from '@/lib/http.server'
 import { featureGate } from '@/lib/features'
 
@@ -51,7 +55,20 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (sub?.wheel?.spunAt) {
     const index = sub.wheel.segment ?? 0
     const seg = segments[index]
-    return Response.json({ index, code: sub.wheel.code ?? '', label: sub.wheel.prize ?? seg?.label ?? '', empty: !sub.wheel.code, already: true, email })
+    const label = sub.wheel.prize ?? seg?.label ?? ''
+    const code = sub.wheel.code ?? ''
+    // Only the account's owner sees the code again; otherwise it goes to the address itself
+    if (code && account !== email) {
+      if (rateAllowed(`spin-mail:${email}`, 1, 3600_000)) {
+        rateHit(`spin-mail:${email}`, 3600_000)
+        void buyerLetter(payload, email, 'Ваш код з колеса знижок', 'Ваш приз', [
+          `Ви вже крутили колесо з цією адресою: ваш приз — <b>${esc(label)}</b>.`,
+          `Код: <b>${esc(code)}</b>. Він особистий: діє лише з цією поштою при оформленні.`,
+        ]).catch((e) => payload.logger.warn(`spin: resend failed: ${(e as Error).message}`))
+      }
+      return Response.json({ index, code: '', label, empty: false, already: true, mailed: true, email })
+    }
+    return Response.json({ index, code, label, empty: !code, already: true, email })
   }
 
   const ipKey = `spin:${ipOf(req)}`

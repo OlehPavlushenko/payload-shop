@@ -152,7 +152,7 @@ export function SpinWheel({ settings }: Props) {
           onResult={(r) => {
             store.set(WHEEL_CODE_KEY, r.code || '-')
             writeStored(PRIZE_KEY, JSON.stringify(r))
-            if (!r.empty) saveDiscountCode(r.code)
+            if (!r.empty && r.code) saveDiscountCode(r.code)
             setWon(r.code || '-')
           }}
           ref={panel}

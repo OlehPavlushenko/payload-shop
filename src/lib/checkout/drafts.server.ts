@@ -190,7 +190,10 @@ export async function markOrdered(payload: Payload, key: unknown, order: Order) 
   const own = KEY.test(String(key ?? '')) ? await byKey(payload, String(key)) : null
   const phone = order.contact?.phone ?? ''
   const email = (order.customerEmail ?? '').toLowerCase()
-  const same: Where[] = [...(phone ? [{ phone: { equals: phone } }] : []), ...(email ? [{ email: { equals: email } }] : [])]
+  // By the phone (the number a manager calls); an e-mail closes only drafts that have no phone — a typed e-mail alone
+  // shouldn't close (and claim as «recovered») another buyer's attempt that has a number to call
+  const noPhone: Where = { or: [{ phone: { exists: false } }, { phone: { equals: '' } }, { phone: { equals: null } }] }
+  const same: Where[] = [...(phone ? [{ phone: { equals: phone } }] : []), ...(email ? [{ and: [{ email: { equals: email } }, noPhone] }] : [])]
   const { docs: others } = same.length
     ? await payload.find({
         collection: 'checkout-drafts',

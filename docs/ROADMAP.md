@@ -460,10 +460,12 @@ Do NOT start these before the user names a real client. Then go through them in 
   remarks, no security headers / HSTS, the login cookie without Secure, Host-based fetches in the proxy and
   WayForPay URLs, Ethereal in production, a replayed WayForPay answer after a refund, «оплата при отриманні» on retry
   where the shop doesn't take it.
-  Left (low): «Підтверджена покупка» by e-mail alone; /next/spin returns another e-mail's personal code; markOrdered
-  closes drafts by phone / e-mail; rate limits in memory (reset on restart; behind Cloudflare use CF-Connecting-IP
-  + trusted_proxies); /next/delivery without a limit; DNS rebinding in safeFetch (staff-only inputs); Payload's csrf
-  list (not set: SameSite=Lax protects, the list would refuse API clients without Origin).
+  Low items (2026-12-10): «Підтверджена покупка» only from the order's review link or a signed-in account (a typed
+  matching e-mail is a hint in the alert); /next/spin mails the code to the address instead of showing it on a repeat
+  spin; markOrdered closes other drafts by phone (e-mail only for drafts without a phone); /next/delivery rate-limited;
+  BEHIND_CLOUDFLARE=1 → CF-Connecting-IP. Accepted: rate limits live in memory (one process; a restart resets them);
+  DNS rebinding in safeFetch (staff-only inputs); Payload's csrf list unset (SameSite=Lax protects; the list would
+  refuse API clients without Origin).
 - [x] **Database migrations instead of the dev push** (2026-12-03: baseline in src/migrations, `pnpm migrate`). Today the dev server syncs the SQLite schema itself
   (`push`). On clients' servers that is unsafe. Switch to `payload migrate:create` / `payload migrate` (files in
   `src/migrations`, committed), run migrations on deploy, push only on the developer's machine.

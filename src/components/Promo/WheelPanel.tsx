@@ -191,6 +191,11 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
               {result.already ? 'З цим email колесо вже крутили — приз випадає один раз. ' : ''}
               {settings.missText}
             </p>
+          ) : result.mailed ? (
+            <p className="text-[17px] leading-normal text-white">
+              З цим email колесо вже крутили: приз — <strong className="text-[#e2b33d]">{result.label}</strong>. Код ми надіслали на{' '}
+              <strong className="font-semibold break-all">{result.email}</strong> — перевірте пошту.
+            </p>
           ) : (
             <>
               <p className="text-xl text-white">
@@ -213,7 +218,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
             </>
           )}
           <div className="flex flex-col gap-2 sm:flex-row">
-            {!result.empty && (
+            {!result.empty && !result.mailed && (
               <button
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-(--radius) bg-(--cream) px-5 font-semibold text-(--ink) transition-colors hover:bg-white sm:flex-1"
                 onClick={() => {
