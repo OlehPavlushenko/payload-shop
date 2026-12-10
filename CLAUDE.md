@@ -492,9 +492,10 @@ Read this first; it is the hand-off.
   delete .next/dev, start again. Check the served rule, not only the source.
 - Tailwind classes in their canonical form (the IntelliSense «suggestCanonicalClasses» hints): `pnpm tw:canonical`
   lists, `pnpm tw:canonical --write` rewrites (Tailwind's own canonicalizer; kept only when the CSS is the same).
-  The site is BUILT by @tailwindcss/postcss with tailwindcss 4.1.18 while 4.3.5 is installed too: a class only 4.3 knows
-  (@container-size, scrollbar-none / -thin) silently produces no CSS (2026-12-10: InfoVisual drawings blew up). The
-  script checks replacements against the build version; write [container-type:size] / [scrollbar-width:none] by hand.
+  Keep @tailwindcss/postcss and tailwindcss on the SAME version (both 4.3.5 since 2026-12-10). The template pinned
+  the PostCSS plugin to 4.1.18 while IntelliSense used 4.3.5: classes only the newer one knows (@container-size,
+  scrollbar-none) silently produced no CSS (InfoVisual drawings blew up). The script checks replacements against the
+  build version. When upgrading Tailwind: compile globals.css before / after and compare the selectors, then smoke + visual-qa.
 - No apostrophes in CSS comments in globals.css: Tailwind's parser then silently drops the rule that follows
   (seen 2026-12-04 with «product's»). Check the served CSS when a new rule doesn't apply.
 
