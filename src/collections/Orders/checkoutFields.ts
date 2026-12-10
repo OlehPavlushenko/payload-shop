@@ -19,7 +19,7 @@ import { subscriptionOrderHook } from '@/lib/subscriptions.server'
 import { reviewReceivedHook } from '@/lib/reviewAsk.server'
 import { SOCIAL_PROOF_TAG } from '@/lib/socialProof.server'
 import { RECOMMENDATIONS_TAG } from '@/lib/recommendations.server'
-import { revalidateTag } from 'next/cache'
+import { revalidateTag } from '@/lib/revalidate'
 
 import { orderEndpoints } from './endpoints'
 

@@ -6,7 +6,7 @@
 // - The status panel (components/admin/SearchStatus): IndexNow (lib/indexNow.server) on / off and the shop's files.
 // No schema defaults (empty = allow / no codes / the footer's «Про магазин»). Saving drops the cached copy.
 import type { GlobalConfig } from 'payload'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath } from '@/lib/revalidate'
 
 import { allow, can } from '@/access/roles'
 import { indexNowLive } from '@/lib/indexNow.server'

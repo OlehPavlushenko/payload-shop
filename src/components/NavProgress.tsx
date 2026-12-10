@@ -1,8 +1,11 @@
 'use client'
-// Top loading bar for page changes: a link click inside the shop starts a thin bar in the theme's colour (after
-// 120 ms, so instant changes don't flash), it creeps while the next page is on its way and finishes when the URL
-// changes (Next's pushState / replaceState, back / forward) — so a buyer always sees that the click was taken.
-// Fixed overlay: no layout shift. Uses only browser APIs; mounted once in app/(app)/layout.tsx.
+// Top loading bar for page changes: when Next asks the server for the next page (its RSC request: header «RSC», not a
+// prefetch, not a server action — window.fetch is wrapped), a thin bar in the theme's colour appears after 120 ms (an
+// instant change doesn't flash), creeps while the page is on its way and finishes when the URL changes (Next's
+// pushState / replaceState, back / forward) or, for a refresh that keeps the URL, when the answer has fully arrived.
+// Link clicks, router.push from code (search) and back / forward are all covered; a click that doesn't navigate
+// (a button inside a card link, a swipe on a slider, «Показати ще») never starts it, and a prefetched page that
+// opens at once shows nothing. Fixed overlay: no layout shift. Browser APIs only; mounted once in app/(app)/layout.tsx.
 import { useEffect, useRef, useState } from 'react'
 
 type Phase = 'idle' | 'loading' | 'done'
@@ -50,14 +53,28 @@ export function NavProgress() {
       }, 350)
     }
 
-    const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      const a = (e.target as Element | null)?.closest?.('a')
-      if (!a || !a.href || a.target === '_blank' || a.hasAttribute('download')) return
-      const to = new URL(a.href, location.href)
-      if (to.origin !== location.origin || /^\/(api|admin|next)\//.test(to.pathname)) return
-      if (to.pathname === location.pathname && to.search === location.search) return // same page or an #anchor
+    // Next's navigation request: header RSC: 1, without Next-Router-Prefetch / Next-Action
+    const header = (init: RequestInit | undefined, input: RequestInfo | URL, name: string): string | null => {
+      const h = init?.headers ?? (input instanceof Request ? input.headers : undefined)
+      if (!h) return null
+      if (h instanceof Headers) return h.get(name)
+      if (Array.isArray(h)) return h.find(([k]) => k.toLowerCase() === name.toLowerCase())?.[1] ?? null
+      const key = Object.keys(h).find((k) => k.toLowerCase() === name.toLowerCase())
+      return key ? (h as Record<string, string>)[key] : null
+    }
+    const realFetch = window.fetch
+    window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+      const nav = header(init, input, 'RSC') === '1' && !header(init, input, 'Next-Router-Prefetch') && !header(init, input, 'Next-Action')
+      const res = realFetch.call(this, input, init)
+      if (!nav) return res
       start()
+      const urlAtStart = location.pathname + location.search
+      // A refresh keeps the URL: finish once the whole answer is in (a navigation finishes earlier, on the URL change)
+      res
+        .then((r) => r.clone().arrayBuffer())
+        .catch(() => null)
+        .then(() => window.setTimeout(() => location.pathname + location.search === urlAtStart && finish(), 300))
+      return res
     }
 
     // Next changes the URL when the new page is ready: that is the end of the wait
@@ -80,19 +97,19 @@ export function NavProgress() {
       changed()
     }
     window.addEventListener('popstate', changed)
-    document.addEventListener('click', onClick)
     return () => {
       clear()
       history.pushState = push
       history.replaceState = replace
       window.removeEventListener('popstate', changed)
-      document.removeEventListener('click', onClick)
+      window.fetch = realFetch
     }
   }, [])
 
   return (
     <div
       aria-hidden
+      data-nav-progress={phase}
       className="pointer-events-none fixed inset-x-0 top-0 z-[2147483000] h-[3px]"
       style={{ opacity: phase === 'idle' ? 0 : 1, transition: phase === 'done' ? 'opacity 250ms 100ms' : 'none' }}
     >

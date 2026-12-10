@@ -12,7 +12,7 @@
 // Uses next/cache, Payload Local API, @payloadcms/db-sqlite sql, lib/analytics.server kyivDay, lib/categoryPath.
 import configPromise from '@payload-config'
 import { sql } from '@payloadcms/db-sqlite'
-import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache'
+import { revalidatePath, revalidateTag, unstable_cache } from '@/lib/revalidate'
 import { getPayload, type Payload, type PayloadRequest } from 'payload'
 
 import { can } from '@/access/roles'

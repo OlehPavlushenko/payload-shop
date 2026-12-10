@@ -7,7 +7,7 @@
 // covers what shows on many pages at once (other products' cards in «Схожі» / «Купують разом», co-purchases).
 // Skipped when context.disableRevalidate is set (scripts outside Next; they call /next/revalidate with «/», which
 // refreshes every page) and outside a Next request (revalidatePath throws there). Uses next/cache.
-import { revalidatePath } from 'next/cache'
+import { revalidatePath } from '@/lib/revalidate'
 import type { Payload } from 'payload'
 
 /** Pass the slugs (empty / null ones are ignored) or nothing for every product page. */

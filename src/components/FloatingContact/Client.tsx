@@ -9,11 +9,16 @@
 
 import { Instagram, MessageCircle, MessagesSquare, Phone, Send, X } from 'lucide-react'
 import { usePathname } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import React, { useEffect, useId, useRef, useState } from 'react'
 
-import { ChatWindow, type ChatConfig } from '@/components/Chat/ChatWindow'
+import type { ChatConfig } from '@/components/Chat/ChatWindow'
+import { useIdle } from '@/utilities/useIdle'
 import { cn } from '@/utilities/cn'
 import { useFloatingLift } from '@/utilities/useFloatingLift'
+
+// The chat window is its own chunk, mounted once the page is idle (or at once when opened)
+const ChatWindow = dynamic(() => import('@/components/Chat/ChatWindow').then((m) => m.ChatWindow), { ssr: false })
 
 export type Channel = {
   kind: 'telegram' | 'viber' | 'phone' | 'instagram'
@@ -91,11 +96,13 @@ export function FloatingContactClient({
     setOpen(false)
   }
 
+  const idle = useIdle()
+
   if (path.startsWith('/checkout') || cookieOpen) return null
 
   return (
     <>
-      {chat && (
+      {chat && (idle || chatOpen) && (
         <ChatWindow
           config={chat}
           onClose={() => setChatOpen(false)}

@@ -1,6 +1,6 @@
 // Storefront overlays (mounted once in the root layout): the promo popup, the spin wheel and the cookie banner,
 // configured in the Promo global («Попапи, cookie, пошук»). Server component: reads the cached global and the
-// popup's products (card fields, cached with the global's tag); popup and wheel only with the «popups» feature, then hands them to the client components.
+// popup's products (card fields, cached with the global's tag); popup and wheel only with the «popups» feature, then hands them to the client components (./Deferred: loaded after the page is ready).
 // Uses the Payload Local API, next/cache and getCachedGlobal.
 import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
@@ -13,8 +13,7 @@ import { cardSelect, trimCard } from '@/components/SearchPanel/query'
 import { featureOn } from '@/lib/features'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
-import { PromoPopup } from './PromoPopup'
-import { SpinWheel } from './SpinWheel'
+import { DeferredPromoPopup as PromoPopup, DeferredSpinWheel as SpinWheel } from './Deferred'
 
 const popupProducts = (ids: number[]) =>
   unstable_cache(

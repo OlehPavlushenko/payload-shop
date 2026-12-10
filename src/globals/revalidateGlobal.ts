@@ -3,7 +3,7 @@
 // (scripts outside Next; they call /next/revalidate instead). Also every cached product page
 // (lib/productPages.server). Uses next/cache revalidateTag.
 import type { GlobalAfterChangeHook } from 'payload'
-import { revalidateTag } from 'next/cache'
+import { revalidateTag } from '@/lib/revalidate'
 
 import { refreshProductPages } from '@/lib/productPages.server'
 

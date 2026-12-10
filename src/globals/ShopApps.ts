@@ -6,7 +6,7 @@
 // choice into lib/features' memory and drops the storefront's cached pages so a switched app shows or hides at once.
 // Uses access/roles, lib/features, next/cache revalidatePath.
 import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath } from '@/lib/revalidate'
 
 import { allow, can } from '@/access/roles'
 import { FEATURES, SETTING_APPS, type FeatureKey, type SettingAppKey } from '@/features/catalog'

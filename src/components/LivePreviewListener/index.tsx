@@ -1,15 +1,14 @@
-// Admin live preview: refreshes the page when the document is saved in the admin. Uses @payloadcms/live-preview-react.
+// Admin live preview on the storefront: the listener (./Listener, @payloadcms/live-preview-react) is its own chunk,
+// loaded only when the page is inside a frame (the admin's live preview) — a buyer's page never downloads it.
 'use client'
-import { RefreshRouteOnSave as PayloadLivePreview } from '@payloadcms/live-preview-react'
-import { useRouter } from 'next/navigation'
-import React from 'react'
+
+import dynamic from 'next/dynamic'
+import React, { useEffect, useState } from 'react'
+
+const Listener = dynamic(() => import('./Listener').then((m) => m.LivePreviewInner), { ssr: false })
 
 export const LivePreviewListener: React.FC = () => {
-  const router = useRouter()
-  return (
-    <PayloadLivePreview
-      refresh={router.refresh}
-      serverURL={process.env.NEXT_PUBLIC_SERVER_URL || ''}
-    />
-  )
+  const [framed, setFramed] = useState(false)
+  useEffect(() => setFramed(window.self !== window.top), [])
+  return framed ? <Listener /> : null
 }

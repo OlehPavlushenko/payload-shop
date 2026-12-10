@@ -15,7 +15,7 @@ import type {
   Payload,
 } from 'payload'
 
-import { revalidateTag } from 'next/cache'
+import { revalidateTag } from '@/lib/revalidate'
 
 import { allowField, can } from '@/access/roles'
 import { REVIEWS_WALL_TAG } from '@/lib/reviewsWall.server'

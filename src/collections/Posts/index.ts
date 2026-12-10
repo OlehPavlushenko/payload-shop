@@ -20,7 +20,7 @@ import {
   OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath } from '@/lib/revalidate'
 
 import { allow } from '@/access/roles'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'

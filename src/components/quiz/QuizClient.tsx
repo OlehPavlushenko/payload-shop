@@ -175,7 +175,7 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
                 if (!offered[i]) return null
                 const on = picked[step] === i
                 return (
-                  <li key={a.label}>
+                  <li className="sm:last:odd:col-span-2" key={a.label}>
                     <button
                       aria-pressed={on}
                       className={cn(

@@ -13,7 +13,7 @@
 // sidebar (Summary); tabs «Коди» (one-off codes generator + CSV, CodesPanel), «Перевірка» (warnings and «Перевірити на
 // кошику», CheckPanel) and «Результати» (uses, revenue, cost, average order, new buyers; StatsPanel and the list's
 // StatsCell) through lib/discounts/adminEndpoints. Changes are kept as versions («Журнал змін»).
-import { revalidateTag } from 'next/cache'
+import { revalidateTag } from '@/lib/revalidate'
 import { PROMO_BADGES_TAG } from '@/lib/discounts/promoBadges.server'
 import { amountField } from '@payloadcms/plugin-ecommerce'
 import { ValidationError, type CollectionConfig, type PayloadRequest } from 'payload'

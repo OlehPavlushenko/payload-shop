@@ -5,7 +5,7 @@
 // admin-only). Optional: an opening date with a countdown and the «Повідомити про відкриття» form (Subscribers,
 // source «coming-soon»). «Режим демо» (hideFromSearch, last): open site, noindex everywhere (src/proxy.ts). Saving drops the cached copy and the sitemap/robots (revalidateGlobal + revalidatePath).
 import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath } from '@/lib/revalidate'
 
 import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'

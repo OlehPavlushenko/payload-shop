@@ -6,7 +6,7 @@
 // «Категорії маркетплейсів» (Google / Prom / Rozetka category of the feeds, inherited by sub-categories; feature
 // «feeds»; picker search GET /api/categories/google-taxonomy, lib/feeds/googleTaxonomy.server).
 // Admin labels in Ukrainian.
-import { revalidateTag } from 'next/cache'
+import { revalidateTag } from '@/lib/revalidate'
 import { MetaDescriptionField, MetaTitleField, OverviewField, PreviewField } from '@payloadcms/plugin-seo/fields'
 import { slugField } from 'payload'
 import type { CollectionConfig, Where } from 'payload'

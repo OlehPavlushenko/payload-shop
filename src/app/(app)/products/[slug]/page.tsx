@@ -262,10 +262,10 @@ export default async function ProductPage({ params }: Args) {
             )}
             {/* «Купили N разів за тиждень» from real orders (nothing below the admin's thresholds) */}
             <SocialProofLine className="mb-3" id={product.id} variant="page" />
-            {/* The theme's bh_sub block: the subtitle and the volume chip */}
+            {/* The theme's bh_sub block: the subtitle (its own line when chips follow, so a chip never wraps alone) and the chips */}
             {(subtitle || volume || supply) && (
               <p className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] leading-snug text-muted-foreground md:text-base">
-                {subtitle && <span>{subtitle}</span>}
+                {subtitle && <span className={volume || supply ? 'basis-full' : undefined}>{subtitle}</span>}
                 {volume && (
                   <span className="rounded-full bg-muted px-3 py-0.5 text-sm text-heading">{volume}</span>
                 )}

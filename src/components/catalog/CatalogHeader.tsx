@@ -49,7 +49,7 @@ export function CatalogHeader({ heading, crumbs, text, chips, compact }: Props) 
                 <li className="shrink-0" key={c.url}>
                   <Link
                     aria-current={c.current ? 'page' : undefined}
-                    className="group flex w-21.5 flex-col items-center gap-2 text-center md:w-[96px]"
+                    className="group flex w-21.5 flex-col items-center gap-2 text-center md:w-24 lg:w-30"
                     href={c.url}
                   >
                     <span
