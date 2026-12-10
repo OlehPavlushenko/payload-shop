@@ -143,7 +143,7 @@ export default async function BlogPage({ searchParams }: Props) {
           {topics.length > 0 && (
             <nav
               aria-label="Теми"
-              className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0"
+              className="-mx-4 mt-3 overflow-x-auto px-4 scrollbar-none lg:mx-0 lg:overflow-visible lg:px-0"
             >
               <ul className="flex gap-2 lg:flex-wrap">
                 {topics.map(([tag, count]) => {

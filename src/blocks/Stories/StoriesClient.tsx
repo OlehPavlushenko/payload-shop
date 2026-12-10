@@ -61,8 +61,8 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
           and below, so the rings' halo and shadow are not clipped; centred when it fits, scrolls with snap when not. On desktop
           it keeps clear of the hero's corners, where the slider's dots (left) and arrows (right) sit. Its full-width box
           still lies over them, so on desktop the box lets clicks through and only the circles take them. */}
-      <div className="relative z-20 lg:pointer-events-none lg:-mt-[88px]">
-        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:mx-auto lg:max-w-[calc(100%-19rem)] [&::-webkit-scrollbar]:hidden">
+      <div className="relative z-20 lg:pointer-events-none lg:-mt-22">
+        <div className="-mx-4 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0 lg:mx-auto lg:max-w-[calc(100%-19rem)] [&::-webkit-scrollbar]:hidden">
           <ul aria-label="Сторіс" className="mx-auto flex w-max snap-x snap-mandatory gap-3 px-1 pt-2 pb-1 sm:gap-6 lg:gap-3 lg:pt-3 xl:gap-6">
             {stories.map((s, i) => {
               const done = seen.includes(s.id)
@@ -70,13 +70,13 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
                 <li className="shrink-0 snap-start scroll-ml-4 lg:pointer-events-auto" key={s.id}>
                   <button
                     aria-label={`Історія: ${s.title}${done ? ' (переглянуто)' : ''}`}
-                    className="group flex w-20 flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-0! focus-visible:ring-offset-0! sm:w-[96px] lg:w-[116px]"
+                    className="group flex w-20 flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-0! focus-visible:ring-offset-0! sm:w-24 lg:w-29"
                     onClick={() => show(i)}
                     type="button"
                   >
                     <span
                       className={cn(
-                        'relative grid size-19 place-items-center rounded-full transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-0.5 group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50 group-active:scale-95 sm:size-[88px] lg:size-[112px] lg:shadow-[0_0_0_6px_var(--background),0_14px_30px_-12px_rgb(31_51_32/0.5)]',
+                        'relative grid size-19 place-items-center rounded-full transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-0.5 group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50 group-active:scale-95 sm:size-22 lg:size-28 lg:shadow-[0_0_0_6px_var(--background),0_14px_30px_-12px_rgb(31_51_32/0.5)]',
                         done ? 'bg-border p-px' : 'p-0.75',
                       )}
                     >
@@ -84,7 +84,7 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
                       {!done && (
                         <span
                           aria-hidden
-                          className="absolute inset-0 animate-spin rounded-full bg-[conic-gradient(from_210deg,var(--brand-ink),var(--brand),color-mix(in_oklab,var(--brand)_50%,white),#e2b33d,#e07a3a,var(--brand),var(--brand-ink))] [animation-duration:7s] motion-reduce:animate-none"
+                          className="absolute inset-0 animate-spin rounded-full bg-[conic-gradient(from_210deg,var(--brand-ink),var(--brand),color-mix(in_oklab,var(--brand)_50%,white),#e2b33d,#e07a3a,var(--brand),var(--brand-ink))] animation-duration-[7s] motion-reduce:animate-none"
                         />
                       )}
                       <span className="relative block size-full overflow-hidden rounded-full border-[3px] border-background bg-muted">
@@ -237,7 +237,7 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
 
   return (
     <div className="grid h-full place-items-center">
-      <div className="relative h-full w-full overflow-hidden bg-black sm:h-[min(92dvh,820px)] sm:w-auto sm:aspect-[9/16] sm:rounded-2xl">
+      <div className="relative h-full w-full overflow-hidden bg-black sm:h-[min(92dvh,820px)] sm:w-auto sm:aspect-9/16 sm:rounded-2xl">
         {/* The media */}
         {s.video ? (
           <video
@@ -266,13 +266,13 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               alt=""
-              className="story-kenburns absolute inset-x-0 top-1/2 aspect-square w-full -translate-y-[58%] object-cover shadow-[0_20px_60px_-20px_rgb(0_0_0/0.6)]"
+              className="story-kenburns absolute inset-x-0 top-1/2 aspect-square w-full translate-y-[-58%] object-cover shadow-[0_20px_60px_-20px_rgb(0_0_0/0.6)]"
               src={sizedImage(s.media, 828)}
               style={{ animationDuration: `${Math.max(3, s.seconds)}s`, animationPlayState: paused ? 'paused' : 'running' }}
             />
           </React.Fragment>
         )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/60" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/45 via-transparent to-black/60" />
 
         {/* Tap zones (left third back, the rest forward), hold to pause, swipe down to close */}
         <div className="absolute inset-0 touch-none" onPointerCancel={() => setPaused(false)} onPointerDown={onDown} onPointerUp={onUp} />

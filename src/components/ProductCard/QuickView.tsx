@@ -267,7 +267,7 @@ export function QuickView({
         <div className="min-w-0">
           <div
             ref={track}
-            className="flex aspect-square snap-x snap-mandatory overflow-x-auto rounded-(--radius) bg-secondary [scrollbar-width:none]"
+            className="flex aspect-square snap-x snap-mandatory overflow-x-auto rounded-(--radius) bg-secondary scrollbar-none"
             onScroll={(e) =>
               setSlide(
                 Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)),

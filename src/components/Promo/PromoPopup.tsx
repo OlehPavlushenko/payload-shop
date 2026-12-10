@@ -150,7 +150,7 @@ export function PromoPopup({ settings, products }: Props) {
                 {settings.productsHeading}
               </p>
             )}
-            <ul className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+            <ul className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1 scrollbar-thin">
               {products.map((p) => (
                 <li key={p.id} className="w-35 shrink-0 snap-start sm:w-[150px]">
                   <ProductCard priority product={p} sizes="150px" />

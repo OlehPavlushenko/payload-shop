@@ -49,7 +49,7 @@ export function InfoVisual({
     <div
       aria-label={LABELS[kind]}
       className={cn(
-        'absolute inset-0 grid place-items-center overflow-hidden bg-[radial-gradient(120%_90%_at_85%_10%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_60%),linear-gradient(160deg,var(--muted),var(--secondary))] [container-type:size]',
+        'absolute inset-0 grid place-items-center overflow-hidden bg-[radial-gradient(120%_90%_at_85%_10%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_60%),linear-gradient(160deg,var(--muted),var(--secondary))] @container-size',
         className,
       )}
       role="img"

@@ -22,7 +22,7 @@ export const PromoGridBlock: React.FC<Props> = ({ heading, cardLayout, ratio, it
       <SectionHeading heading={heading} />
       <ul
         className={cn(
-          '-mx-[clamp(1rem,4vw,3rem)] flex snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,3rem)] gap-4 overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-1 [scrollbar-width:none] md:mx-0 md:grid md:overflow-visible md:px-0',
+          '-mx-[clamp(1rem,4vw,3rem)] flex snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,3rem)] gap-4 overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-1 scrollbar-none md:mx-0 md:grid md:overflow-visible md:px-0',
           cols >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2',
           cols === 4 && 'lg:grid-cols-4',
         )}

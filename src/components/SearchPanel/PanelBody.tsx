@@ -212,7 +212,7 @@ function CategoryRow({ heading, items, thumbs }: { heading: string; items: { id:
   return (
     <section>
       <h2 className={eyebrow}>{heading}</h2>
-      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
         {items.map((c) => {
           const t = thumbs[c.href.split('?')[0]]
           return (

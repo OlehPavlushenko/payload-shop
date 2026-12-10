@@ -94,7 +94,7 @@ export const BrandsBlock: React.FC<Props> = ({
       <ul
         className={cn(
           strip
-            ? '-mx-[clamp(1rem,4vw,3rem)] flex snap-x overflow-x-auto border-y [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-(--n) lg:overflow-visible [&::-webkit-scrollbar]:hidden'
+            ? '-mx-[clamp(1rem,4vw,3rem)] flex snap-x overflow-x-auto border-y scrollbar-none lg:mx-0 lg:grid lg:grid-cols-(--n) lg:overflow-visible [&::-webkit-scrollbar]:hidden'
             : 'grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4',
         )}
         style={strip ? ({ '--n': `repeat(${Math.min(items.length, 6)},minmax(0,1fr))` } as React.CSSProperties) : undefined}
