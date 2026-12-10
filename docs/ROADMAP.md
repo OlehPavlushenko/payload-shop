@@ -17,7 +17,16 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   shops.myshopify.com; the Shopify demo keeps bioharmony-demo.myshopify.com). DNS is at Cloudflare; api.* (Render) stays.
   Switch LAST, when the shop runs on the server: A @ → the IP, CNAME www → @, both «DNS only» first (Caddy gets the
   certificate); then unlink the domain in Shopify. No MX records on the domain.
-- [ ] Server install (deploy/README.md, Node 24 like dev): updates, ufw, user shop, Node + pnpm, Caddy, deploy key on GitHub.
+- [x] Server install (2026-12-10, deploy/README.md): ufw 22/80/443, SSH keys only, 2 GB swap, Node 24.24 + pnpm 10.20
+  (as user shop: `corepack prepare pnpm@10.20.0`; package.json packageManager now pins it), Caddy 2.11, timezone Kyiv,
+  deploy key (read-only) on GitHub, code from a git bundle (54 commits not pushed yet: push only when the user asks),
+  production .env (new PAYLOAD_SECRET / PREVIEW_SECRET; Nova Poshta, Checkbox test, SMTP, Anthropic copied; WayForPay,
+  Telegram, SendPulse empty), DB snapshot with every migration marked applied (dev row removed), 361 media (349 orphan
+  files left out), systemd `shop`, backups cron 03:30.
+- [x] Live (2026-12-10): https://bioharmony.com.ua (A @ + CNAME www at Cloudflare, DNS only; the Shopify and api.* records
+  removed — the old Shopify store has been off for months). HTTPS by Caddy, HSTS, noindex (demo mode).
+- [ ] For the demo: a NEW Telegram bot for this server (TELEGRAM_BOT_TOKEN in /srv/shop/.env, restart `shop`), then
+  managers connect in «Оформлення й доставка»; optionally Cloudflare proxy (orange) + SSL «Full (strict)» + BEHIND_CLOUDFLARE=1.
 - [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;
   WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups +
   one restore test, launch-check agent on the live domain, the page-builder publish check (see «Before the first real client»).
