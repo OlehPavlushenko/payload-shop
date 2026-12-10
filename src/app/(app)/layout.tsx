@@ -18,6 +18,7 @@ import { CompareBar } from '@/components/compare/CompareBar'
 import { getSocialProof } from '@/lib/socialProof.server'
 import { getPromoBadges } from '@/lib/discounts/promoBadges.server'
 import { Providers } from '@/providers'
+import { NavProgress } from '@/components/NavProgress'
 import { AdPixels } from '@/components/AdPixels'
 import { ThemePreview } from '@/components/ThemePreview'
 import { Remarks } from '@/components/Remarks'
@@ -131,6 +132,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             subscriptions={featureOn('subscriptions') ? subRulesOf(settings.subscriptions) : null}
           >
           <SocialProofProvider data={proof}>
+          <NavProgress />
           <AdminBar />
           <LivePreviewListener />
           <AdPixels />
