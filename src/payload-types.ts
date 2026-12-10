@@ -224,6 +224,7 @@ export interface Config {
       supplierSync: TaskSupplierSync;
       merchantSync: TaskMerchantSync;
       subscriptionsDaily: TaskSubscriptionsDaily;
+      reorderDaily: TaskReorderDaily;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
       inline: {
@@ -478,6 +479,11 @@ export interface Order {
   };
   orderNumber?: number | null;
   cancelReason?: ('customer' | 'no-answer' | 'declined' | 'inventory' | 'refused' | 'other') | null;
+  reorder?: {
+    sentAt?: string | null;
+    via?: string | null;
+    code?: string | null;
+  };
   subscription?: {
     ref?: number | null;
     seq?: number | null;
@@ -3492,7 +3498,7 @@ export interface SmsLog {
   id: number;
   phone?: string | null;
   text?: string | null;
-  event?: ('placed' | 'shipped' | 'cancelled' | 'subscription' | 'test') | null;
+  event?: ('placed' | 'shipped' | 'cancelled' | 'subscription' | 'reorder' | 'test') | null;
   orderNumber?: number | null;
   provider?: string | null;
   parts?: number | null;
@@ -3730,6 +3736,7 @@ export interface PayloadJob {
           | 'supplierSync'
           | 'merchantSync'
           | 'subscriptionsDaily'
+          | 'reorderDaily'
           | 'createCollectionExport'
           | 'createCollectionImport';
         taskID: string;
@@ -3771,6 +3778,7 @@ export interface PayloadJob {
         | 'supplierSync'
         | 'merchantSync'
         | 'subscriptionsDaily'
+        | 'reorderDaily'
         | 'createCollectionExport'
         | 'createCollectionImport'
       )
@@ -4113,6 +4121,13 @@ export interface OrdersSelect<T extends boolean = true> {
       };
   orderNumber?: T;
   cancelReason?: T;
+  reorder?:
+    | T
+    | {
+        sentAt?: T;
+        via?: T;
+        code?: T;
+      };
   subscription?:
     | T
     | {
@@ -6620,6 +6635,18 @@ export interface CheckoutSetting {
   notice?: string | null;
   termsLink?: string | null;
   /**
+   * Коли товар з «Вистачає на …» має закінчитися, покупець отримує нагадування з посиланням «повторити замовлення» (кошик і дані доставки заповнюються самі). Раз на замовлення; не надсилаємо, якщо покупець уже замовив ці товари знову.
+   */
+  reorder?: {
+    enabled?: boolean | null;
+    leadDays?: number | null;
+    /**
+     * Код зі «Знижки»: кожен покупець отримає свій одноразовий код на її основі. Порожньо — без знижки.
+     */
+    discountCode?: string | null;
+    channels?: ('telegram' | 'sms' | 'email')[] | null;
+  };
+  /**
    * Знижка за кількість одного товару. Товар може мати свої сходинки або вимкнути їх.
    */
   volumeDefault?: {
@@ -7597,6 +7624,14 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
       };
   notice?: T;
   termsLink?: T;
+  reorder?:
+    | T
+    | {
+        enabled?: T;
+        leadDays?: T;
+        discountCode?: T;
+        channels?: T;
+      };
   volumeDefault?:
     | T
     | {
@@ -8011,6 +8046,14 @@ export interface TaskMerchantSync {
  * via the `definition` "TaskSubscriptionsDaily".
  */
 export interface TaskSubscriptionsDaily {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReorderDaily".
+ */
+export interface TaskReorderDaily {
   input?: unknown;
   output?: unknown;
 }

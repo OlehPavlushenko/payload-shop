@@ -214,8 +214,57 @@ export const CheckoutSettings: GlobalConfig = {
         },
         {
           label: 'Знижки й бонуси',
-          description: '«Більше — вигідніше», бонуси, подарункові сертифікати, оплата частинами.',
+          description: '«Більше — вигідніше», бонуси, подарункові сертифікати, оплата частинами, нагадування про повторну покупку.',
           fields: [
+          // «Курс закінчується» (lib/reorder.server, job reorderDaily): no schema defaults — the code reads empty as
+          // 5 days and every channel
+          {
+            name: 'reorder',
+            type: 'group',
+            label: 'Нагадування «курс закінчується»',
+            admin: {
+              description:
+                'Коли товар з «Вистачає на …» має закінчитися, покупець отримує нагадування з посиланням «повторити замовлення» (кошик і дані доставки заповнюються самі). Раз на замовлення; не надсилаємо, якщо покупець уже замовив ці товари знову.',
+            },
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  { name: 'enabled', type: 'checkbox', label: 'Надсилати нагадування', admin: { width: '25%' } },
+                  {
+                    name: 'leadDays',
+                    type: 'number',
+                    label: 'За скільки днів до кінця',
+                    min: 1,
+                    max: 20,
+                    admin: { width: '25%', placeholder: '5' },
+                  },
+                  {
+                    name: 'discountCode',
+                    type: 'text',
+                    label: 'Знижка на повтор (код знижки)',
+                    admin: {
+                      width: '25%',
+                      placeholder: 'напр. REPEAT',
+                      description: 'Код зі «Знижки»: кожен покупець отримає свій одноразовий код на її основі. Порожньо — без знижки.',
+                    },
+                  },
+                  {
+                    name: 'channels',
+                    type: 'select',
+                    label: 'Куди надсилати',
+                    hasMany: true,
+                    options: [
+                      { value: 'telegram', label: 'Telegram (якщо підключив)' },
+                      { value: 'sms', label: 'SMS' },
+                      { value: 'email', label: 'E-mail' },
+                    ],
+                    admin: { width: '25%', placeholder: 'Усі по черзі' },
+                  },
+                ],
+              },
+            ],
+          },
           {
             name: 'volumeDefault',
             type: 'group',

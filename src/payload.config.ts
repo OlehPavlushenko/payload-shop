@@ -243,6 +243,19 @@ export default buildConfig({
           return { output: {} }
         },
       },
+      {
+        // «Курс закінчується» (CheckoutSettings.reorder): reminders to buy consumables again
+        slug: 'reorderDaily',
+        label: 'Нагадування про повторну покупку',
+        retries: 0,
+        schedule: [{ cron: '0 11 * * *', queue: 'nightly' }],
+        handler: async ({ req }) => {
+          const { reorderDaily } = await import('@/lib/reorder.server')
+          const done = await reorderDaily(req.payload)
+          req.payload.logger.info(`[reorder] ${JSON.stringify(done)}`)
+          return { output: {} }
+        },
+      },
     ],
     autoRun: [{ cron: '*/15 * * * *', queue: 'nightly' }],
     shouldAutoRun: () => process.env.JOBS_OFF !== '1',

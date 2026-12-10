@@ -31,6 +31,7 @@ export const SmsLog: CollectionConfig = {
         { value: 'shipped', label: 'Відправлено (ТТН)' },
         { value: 'cancelled', label: 'Скасовано' },
         { value: 'subscription', label: 'Підписка: нагадування' },
+        { value: 'reorder', label: 'Курс закінчується' },
         { value: 'test', label: 'Тестове' },
       ],
     },

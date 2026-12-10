@@ -3,13 +3,17 @@
 // - autosave: 1.5 s after the form or the cart changes, once a phone (+380…) or an email is valid, the form and
 //   the cart go to POST /next/checkout/draft — so a manager can call if the buyer leaves;
 // - the manager's resume link (/checkout?resume=<key>.<token>): the draft's items replace the cart, its form fills
-//   the page, then the address becomes /checkout. While that runs, `resuming` is true (the page shows a note).
+//   the page, then the address becomes /checkout. While that runs, `resuming` is true (the page shows a note);
+// - a «курс закінчується» reminder's link (/checkout?reorder=<n>.<sig>, GET /next/reorder): the order's lines still on
+//   sale replace the cart, its delivery fills the form, its one-off code is kept (lib/discount saveDiscountCode).
 // Uses the ecommerce plugin's cart actions passed in, lib/attribution and lib/checkout/options.
 'use client'
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { readAttribution } from '@/lib/attribution'
+import { saveDiscountCode } from '@/lib/discount'
+import { REORDER_REF } from '@/lib/reorder'
 import { digits, formatPhone, type CheckoutForm } from '@/lib/checkout/options'
 
 const STORE = 'bh-checkout-draft'
@@ -34,8 +38,10 @@ export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCa
   // The manager's resume link in the address (read in the browser only), and the link already handled
   const resumeParam = useSyncExternalStore(noSubscribe, () => new URLSearchParams(location.search).get('resume'), () => null)
   const resumeRef = resumeParam && /^[\w-]{8,64}\.[0-9a-f]{16,64}$/.test(resumeParam) ? resumeParam : null
+  const reorderParam = useSyncExternalStore(noSubscribe, () => new URLSearchParams(location.search).get('reorder'), () => null)
+  const reorderRef = reorderParam && REORDER_REF.test(reorderParam) ? reorderParam : null
   const [handled, setHandled] = useState<string | null>(null)
-  const resuming = !!resumeRef && handled !== resumeRef
+  const resuming = (!!resumeRef && handled !== resumeRef) || (!!reorderRef && handled !== reorderRef)
 
   useEffect(() => {
     try {
@@ -74,6 +80,29 @@ export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCa
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per link: the cart actions and setForm change with every render
   }, [resumeRef])
+
+  // A reminder's «Повторити замовлення»: the same way, from the old order
+  useEffect(() => {
+    const ref = reorderRef
+    if (!ref) return
+    ;(async () => {
+      try {
+        const d = await (await fetch(`/next/reorder?ref=${encodeURIComponent(ref)}`, { cache: 'no-store' })).json()
+        if (d.ok && d.items?.length) {
+          await clearCart().catch(() => {})
+          for (const i of d.items) await addItem({ product: i.product, ...(i.variant ? { variant: i.variant } : {}) }, i.quantity)
+          setForm((f) => ({ ...f, ...d.form, comment: '' }))
+          if (d.code) saveDiscountCode(d.code)
+        }
+      } catch {
+        // the link didn't work: the page stays as it was
+      } finally {
+        history.replaceState(null, '', '/checkout')
+        setHandled(ref)
+      }
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per link: the cart actions and setForm change with every render
+  }, [reorderRef])
 
   // Autosave once there's a way to reach the buyer
   const itemsSig = JSON.stringify(items)

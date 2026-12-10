@@ -46,6 +46,20 @@ const sidebar: Field[] = [
     options: CANCEL_REASONS,
     admin: { position: 'sidebar', readOnly: true, condition: (data) => data?.status === 'cancelled' },
   },
+  // «Курс закінчується» (lib/reorder.server): when the reminder went, how, with which one-off code (or why it was
+  // skipped: «reordered» — the buyer ordered these again, «expired» — found too late)
+  {
+    access: { read: staffOnly },
+    name: 'reorder',
+    type: 'group',
+    label: 'Нагадування про повторну покупку',
+    admin: { position: 'sidebar', readOnly: true, condition: (data) => !!data?.reorder?.sentAt },
+    fields: [
+      { name: 'sentAt', type: 'date', label: 'Коли' },
+      { name: 'via', type: 'text', label: 'Як' },
+      { name: 'code', type: 'text', label: 'Код знижки' },
+    ],
+  },
   // «Підписка» (lib/subscriptions.server): which subscription the order belongs to and its number there (1 = the order
   // that started it). Plain numbers, not a relationship (a new relationship column rebuilds the orders table).
   {

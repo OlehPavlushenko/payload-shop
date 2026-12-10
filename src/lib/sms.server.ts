@@ -12,7 +12,7 @@ import { formatUAH } from './currency'
 import { logBlocked, outboundOff } from './notify.server'
 
 export type SmsProvider = 'turbosms' | 'sendpulse'
-export type SmsEvent = 'placed' | 'shipped' | 'cancelled' | 'subscription' | 'test'
+export type SmsEvent = 'placed' | 'shipped' | 'cancelled' | 'subscription' | 'reorder' | 'test'
 export type SmsSettings = {
   enabled?: boolean | null
   provider?: SmsProvider | null

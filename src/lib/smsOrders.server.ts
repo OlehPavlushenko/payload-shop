@@ -11,10 +11,10 @@ import { sendSms, SMS_DEFAULTS, smsSettings, smsText, type SmsEvent, type SmsSet
 
 const site = () => (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
-const wants = (s: SmsSettings, event: Exclude<SmsEvent, 'test' | 'subscription'>, o: Order) =>
+const wants = (s: SmsSettings, event: Exclude<SmsEvent, 'test' | 'subscription' | 'reorder'>, o: Order) =>
   !!s.enabled && !!s[event] && !(s.onlyNoTelegram && event !== 'placed' && o.contact?.telegramChat)
 
-async function send(payload: Payload, o: Order, event: Exclude<SmsEvent, 'test' | 'subscription'>) {
+async function send(payload: Payload, o: Order, event: Exclude<SmsEvent, 'test' | 'subscription' | 'reorder'>) {
   const s = await smsSettings(payload)
   if (!wants(s, event, o)) return
   const template = s[`${event}Text`]?.trim() || SMS_DEFAULTS[event]

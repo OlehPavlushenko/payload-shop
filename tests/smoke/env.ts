@@ -17,3 +17,5 @@ export const SMOKE_CHAT = {
   question: 'Смоук: чи можна приймати разом із кавою?',
   answer: 'Смоук: так, кава не заважає.',
 }
+/** A received order made by tests/smoke/prepare.ts: its «Повторити замовлення» reference and product title (JSON file). */
+export const SMOKE_REORDER = { file: 'data/smoke/reorder.json', name: 'Смоук Повтор' }

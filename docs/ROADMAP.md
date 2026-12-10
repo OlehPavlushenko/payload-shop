@@ -353,7 +353,10 @@ conversion). For consumables the profit is the 2nd–5th order. To do, by value:
   category logic, co-purchases last. A bundle price needs the discount engine (placeOrder).
 - [ ] Reviews with photos asked 10–14 days after delivery (Telegram / SMS), a bonus for a photo; 5–10 reviews per product
   first (Spiegel: +270% purchase likelihood at 5 reviews).
-- [ ] Reorder reminders for consumables: «закінчується курс» in Telegram / Viber / SMS on day ~25 of a 30-day pack,
+- [x] (2026-12-10: CheckoutSettings.reorder + job reorderDaily 11:00 — lib/reorder(.server): due by «Вистачає на» ×
+  quantity, Telegram → SMS → e-mail, one-off code from the REPEAT discount, /checkout?reorder=<n>.<sig> refills cart +
+  form + code (GET /next/reorder); skips buyers who reordered; scripts/reorder-check.ts. Open: Viber; a report «нагадали →
+  повернулись» in Аналітика (orders carry utm_source=reorder); products without «Вистачає на» are never reminded) Reorder reminders for consumables: «закінчується курс» in Telegram / Viber / SMS on day ~25 of a 30-day pack,
   one-click repeat, a bonus on the 2nd order (better than subscriptions: ~26% churn at the first renewal in wellness).
 - [ ] Buy box like the leaders: a «Курс на 30/60/90 днів» option marked «Найвигідніше», price per day, a gift on the
   first order instead of a deep discount; a guarantee line next to the button; «що очікувати: 7 / 14 / 30 день».

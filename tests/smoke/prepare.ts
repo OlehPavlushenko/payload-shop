@@ -1,14 +1,18 @@
 // Smoke tests, step 2 of the server start (run by tests/smoke/server.mjs with `payload run`, DATABASE_URL = the
 // copy in data/smoke): makes the copy safe and testable — managers' Telegram chats and e-mails emptied, automatic
 // fiscal receipts off, cash-on-delivery guardrails off, the shop open (no coming-soon page), every app («Додатки») on so all of them are tested — and creates the test admin, manager and content manager
-// (tests/smoke/env.ts), and a site chat thread with one assistant's answer to rate (SMOKE_CHAT).
+// (tests/smoke/env.ts), a received order for the «курс закінчується» link (SMOKE_REORDER), and a site chat thread with one assistant's answer to rate (SMOKE_CHAT).
 // Never runs against the dev DB: it refuses any DATABASE_URL outside data/smoke (and data/scale, the scale test copy). Payload Local API, hooks skipped.
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { FEATURES } from '@/features/catalog'
+import { writeFileSync } from 'node:fs'
 
-import { SMOKE_ADMIN, SMOKE_CHAT, SMOKE_STAFF } from './env'
+import { FEATURES } from '@/features/catalog'
+import { placeOrder } from '@/lib/checkout/placeOrder.server'
+import { reorderLink } from '@/lib/reorder.server'
+
+import { SMOKE_ADMIN, SMOKE_CHAT, SMOKE_REORDER, SMOKE_STAFF } from './env'
 
 if (!/data[\/](smoke|scale)[\/]/.test(process.env.DATABASE_URL ?? '')) {
   console.error(`prepare: refusing DATABASE_URL=${process.env.DATABASE_URL} (only the copies in data/smoke, data/scale)`)
@@ -75,5 +79,35 @@ await payload.create({
     tgMessages: [],
   },
 })
+// A received order whose «курс закінчується» link the reorder test opens (its reference in SMOKE_REORDER_FILE)
+const { docs: forReorder } = await payload.find({
+  collection: 'products',
+  where: { and: [{ enableVariants: { not_equals: true } }, { inventory: { greater_than: 20 } }, { _status: { equals: 'published' } }] },
+  limit: 1,
+  depth: 0,
+  overrideAccess: true,
+})
+if (forReorder[0]) {
+  const placed = await placeOrder(payload, {
+    form: {
+      fullName: SMOKE_REORDER.name,
+      email: 'smoke-reorder@example.test',
+      phone: '+380 50 123 45 67',
+      carrier: 'np',
+      method: 'warehouse',
+      city: 'Київ',
+      cityRef: '8d5a980d-391c-11dd-90d9-001a92567626',
+      point: 'Відділення №1: вул. Пирогівський шлях, 135',
+      pointRef: '1ec09d88-e1c2-11e3-8c4a-0050568002cf',
+      payment: 'cod',
+    },
+    items: [{ product: forReorder[0].id, quantity: 1 }],
+  })
+  if (placed.ok) {
+    await payload.update({ collection: 'orders', id: placed.order.id, overrideAccess: true, context: { ...context, moneySkip: true }, data: { status: 'completed' } })
+    const ref = new URL(reorderLink(placed.order.orderNumber!, 'email')).searchParams.get('reorder')
+    writeFileSync(SMOKE_REORDER.file, JSON.stringify({ ref, title: forReorder[0].title }))
+  }
+}
 payload.logger.info(`smoke: copy prepared, admin ${SMOKE_ADMIN.email} created`)
 process.exit(0)

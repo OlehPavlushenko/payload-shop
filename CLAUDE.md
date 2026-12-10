@@ -152,6 +152,11 @@ Read this first; it is the hand-off.
   payment.prepay waits «pending» (placeOrder awaitsPrepay / cardDue) → cardPayment pays the prepay only → settle sets
   «cod» + payment.prepaid; novaposhta codUAH = amount − prepaid. Checkout: useCodGuard → GET /next/checkout/cod.
   Check: scripts/cod-guard-check.ts on a DB copy. Smoke prepare turns the rules off.
+- «Курс закінчується» (2026-12-10): CheckoutSettings.reorder (enabled, leadDays, discountCode, channels) → job reorderDaily
+  (lib/reorder.server; timing lib/reorder reorderDue from products' supply / subscription.packDays): one message per
+  order (Telegram tellBuyer → SMS event «reorder» → e-mail), orders.reorder {sentAt, via, code}; via «reordered» /
+  «expired» = skipped. Link /checkout?reorder=<n>.<sig> → GET /next/reorder → useCheckoutDraft refills cart, form, code.
+  Check: scripts/reorder-check.ts on a DB copy; smoke prepare makes a received order for tests/smoke/reorder.spec.
 - Fiscal receipts: lib/checkbox.server (Checkbox API: cashier signin, shift, /receipts/sell; discounts spread per line so
   lines = payment). Auto on card paid (settle.server, CheckoutSettings.fiscal.cardAuto), «Видати фіскальний чек» in
   OrderPanel (manage action receipt). Test cash register connected (CHECKBOX_LICENSE_KEY + CHECKBOX_PIN, signinPinCode); a test receipt for №1014 worked.
