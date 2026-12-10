@@ -67,6 +67,9 @@ const nextConfig: NextConfig = {
     ],
   },
   reactStrictMode: true,
+  // The page's CSS goes inside its HTML (<style>) instead of six render-blocking files: on a slow phone that was
+  // ~1.2 s before anything showed (Lighthouse 2026-12-10). Client-side navigations still load CSS files.
+  experimental: { inlineCss: true },
   redirects,
   headers: async () => [
     {

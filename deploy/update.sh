@@ -2,7 +2,8 @@
 # Updates a shop on its VPS to a released version without leaving it broken:
 #   backup → fetch the tag → install exact dependencies → build into .next-build (the running shop keeps its .next)
 #   → apply the database migrations → swap .next-build in (the old build stays as .next-prev) → restart → check that
-#   the shop answers. A failed build or migration puts the previous code back and leaves the running shop as it
+#   the shop answers (the resized pictures move into the new build; scripts/warm.mjs then renders the pages and
+#   encodes the pictures in the background). A failed build or migration puts the previous code back and leaves the running shop as it
 #   was; a shop that doesn't answer after the restart is rolled back by deploy/rollback.sh.
 # Usage: deploy/update.sh v1.4.0. Needs: git, pnpm, curl, deploy/backup.sh, deploy/rollback.sh; the service from
 # deploy/shop.service (systemd) or deploy/ecosystem.config.cjs (pm2) — set RESTART accordingly. HEALTH_URL is the
@@ -56,6 +57,8 @@ rm -rf .next-prev
 if [ -d .next ]; then mv .next .next-prev; fi
 mv .next-build .next
 echo "$PREV" > .next-prev-commit
+# Keep the optimizer's resized pictures (hard links, no extra space): a new build would re-encode every one
+if [ -d .next-prev/cache/images ]; then mkdir -p .next/cache && cp -al .next-prev/cache/images .next/cache/; fi
 bash -c "$RESTART"
 
 echo "7/7 Check that the shop answers ($HEALTH_URL)"
@@ -63,6 +66,8 @@ for i in $(seq 1 30); do
   code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$HEALTH_URL" || true)"
   if [ "$code" = "200" ]; then
     echo "Updated to $TAG"
+    # Render the pages and encode the pictures now, not on the first buyers' visits (log: /tmp/shop-warm.log)
+    nohup node scripts/warm.mjs "${HEALTH_URL%/}" > /tmp/shop-warm.log 2>&1 &
     exit 0
   fi
   sleep 3
