@@ -11,7 +11,13 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 and tests real orders in the admin)** — the shop stays a demo: test payments, the «Демо-магазин» notices, orders work for testers.
 - [x] «Режим демо» (store-access hideFromSearch, `pnpm demo:mode on|off`): noindex on every page, empty sitemap, AI bots
   blocked, IndexNow silent, dashboard reminder. ON in the dev DB that moves to the server.
-- [ ] From the user: a VPS (Ubuntu 22.04/24.04, 4 GB — the build runs on the server; or 2 GB + swap) and a domain (A + www → IP).
+- [x] VPS (2026-12-10): adm.tools «VPS 4G» (1 CPU, 4 GB, 40 GB NVMe), Ubuntu 24.04, 173.242.56.171, paid to 2027-01-10.
+  Root login by the user's SSH key (added through the panel's WebSSH; PowerShell paste of the password failed).
+- [x] Domain (user 2026-12-10): bioharmony.com.ua + www → the new shop (now Shopify: A 23.227.38.74, www CNAME
+  shops.myshopify.com; the Shopify demo keeps bioharmony-demo.myshopify.com). DNS is at Cloudflare; api.* (Render) stays.
+  Switch LAST, when the shop runs on the server: A @ → the IP, CNAME www → @, both «DNS only» first (Caddy gets the
+  certificate); then unlink the domain in Shopify. No MX records on the domain.
+- [ ] Server install (deploy/README.md, Node 24 like dev): updates, ufw, user shop, Node + pnpm, Caddy, deploy key on GitHub.
 - [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;
   WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups +
   one restore test, launch-check agent on the live domain, the page-builder publish check (see «Before the first real client»).
