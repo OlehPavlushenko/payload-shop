@@ -3,14 +3,20 @@
 
 # Магазин на VPS: встановлення, оновлення, резервні копії
 
-Достатньо VPS з Ubuntu 22.04/24.04, 2 ГБ памʼяті (4 ГБ — для каталогу на кілька тисяч товарів), 20 ГБ диска.
+Достатньо VPS з Ubuntu 22.04/24.04, 4 ГБ памʼяті (збірка йде на сервері; з 2 ГБ — додайте 2 ГБ підкачки), 20 ГБ диска.
+Перший сервер (демо, 2026-12-10): adm.tools «VPS 4G», 1 ядро — збірка ~15–25 хв.
 
 ## 1. Сервер
 
 ```bash
-sudo apt update && sudo apt install -y git sqlite3 curl
-# Node.js 22 і pnpm
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt update && sudo apt install -y git sqlite3 curl ufw
+sudo ufw allow OpenSSH && sudo ufw allow 80 && sudo ufw allow 443 && sudo ufw --force enable
+# Вхід лише за ключем (спершу перевірте, що ключ пускає!)
+printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' | sudo tee /etc/ssh/sshd_config.d/00-keys-only.conf && sudo sshd -t && sudo systemctl reload ssh
+# Підкачка 2 ГБ (запас для збірки)
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+# Node.js 24 (як у розробника) і pnpm (версія з package.json «packageManager»)
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 sudo apt install -y nodejs
 sudo corepack enable && corepack prepare pnpm@10 --activate
 # Окремий користувач для магазину
@@ -38,6 +44,11 @@ pnpm install --frozen-lockfile
 pnpm migrate        # створює або оновлює таблиці бази з файлів src/migrations
 pnpm build
 ```
+
+Перенесли базу з комп’ютера розробника (там схему оновлював dev-сервер, а не міграції)? Тоді спершу позначте всі
+міграції виконаними, інакше `pnpm migrate` спробує створити наявні таблиці: видаліть рядок `dev` з
+`payload_migrations` і додайте туди назви всіх файлів `src/migrations/*.ts` (так зроблено на демо-сервері 2026-12-10;
+перед цим на комп’ютері `migrate:create check` має казати «No schema changes detected»).
 
 Демо або тестовий запуск (сайт за посиланням, без пошукових систем): `pnpm demo:mode on` після першого старту
 (те саме — галочка «Режим демо» в «Налаштування → Доступ до магазину»). У день справжнього запуску: `pnpm demo:mode off`.
