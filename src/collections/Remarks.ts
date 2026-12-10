@@ -4,16 +4,31 @@
 // and a thread of replies. Written from the layer (components/Remarks: storefront, ./Admin in the admin) over the REST API, followed on
 // /admin/remarks (components/admin/Remarks). The author and reply names are set here from the signed-in user; a new
 // remark sends a Telegram alert to the shop's connected chats (lib/notify.server). Job «remarks» (access/roles).
-import type { CollectionConfig } from 'payload'
+// REMARKS_PUBLIC=1 (a demo, until it goes live): visitors may also read storefront remarks and add one to a storefront
+// page (10 an hour per IP, «Відвідувач сайту»); changing them stays with the team.
+import type { Access, CollectionConfig } from 'payload'
 
-import { allow } from '@/access/roles'
+import { allow, can } from '@/access/roles'
+import { ipOf, rateLimit } from '@/lib/http.server'
 import { notify } from '@/lib/notify.server'
 import { REMARK_STATUSES, remarkLink, type RemarkReply } from '@/lib/remarks'
 import { getServerSideURL } from '@/utilities/getURL'
 
 const nameOf = (user: unknown) => {
   const u = user as { name?: string | null; email?: string | null } | null
-  return u?.name || u?.email || 'Хтось із команди'
+  return u ? u.name || u.email || 'Хтось із команди' : 'Відвідувач сайту'
+}
+
+const publicOn = () => process.env.REMARKS_PUBLIC === '1'
+const storefront = (path: unknown) => typeof path === 'string' && path.startsWith('/') && !path.startsWith('/admin')
+
+// The team always; on a public demo anyone, storefront pages only
+const readRemarks: Access = ({ req }) =>
+  can(req.user, 'remarks') ? true : publicOn() ? { path: { not_like: '/admin' } } : false
+const createRemark: Access = ({ req, data }) => {
+  if (can(req.user, 'remarks')) return true
+  if (!publicOn() || !storefront((data as { path?: unknown } | undefined)?.path)) return false
+  return rateLimit(`remark:${ipOf(req)}`, 10, 3600_000)
 }
 
 export const Remarks: CollectionConfig = {
@@ -26,8 +41,8 @@ export const Remarks: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   access: {
-    read: allow('remarks'),
-    create: allow('remarks'),
+    read: readRemarks,
+    create: createRemark,
     update: allow('remarks'),
     delete: allow('owner'),
   },
@@ -38,6 +53,8 @@ export const Remarks: CollectionConfig = {
           data.author = req.user?.id ?? null
           data.authorName = nameOf(req.user)
           data.status = 'new'
+          // A visitor (public demo) only writes the remark itself
+          if (!can(req.user, 'remarks')) data.replies = []
         }
         // A new reply gets its author and time here (the browser sends only the text)
         const before = new Set(((originalDoc?.replies ?? []) as RemarkReply[]).map((r) => r.id).filter(Boolean))

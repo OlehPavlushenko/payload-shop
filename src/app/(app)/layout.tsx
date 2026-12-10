@@ -159,7 +159,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <Overlays />
               <FloatingContact />
               <CompareBar />
-              <Remarks />
+              {/* REMARKS_PUBLIC=1 (a demo): every visitor gets the layer, not only the team */}
+              <Remarks everyone={process.env.REMARKS_PUBLIC === '1'} />
             </SocialProofProvider>
           </ShopSettingsProvider>
         </Providers>

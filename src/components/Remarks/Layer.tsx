@@ -5,7 +5,8 @@
 // (POST /api/remarks, collections/Remarks). Numbered pins mark the open remarks on the page (fixed ones on request);
 // a pin opens the remark: text, replies, a reply box and the status buttons (PATCH /api/remarks/:id). ?remark=<id>
 // (the Telegram alert and the admin page link here) opens the panel with that remark shown. Used on the storefront
-// (./index) and in the admin (./Admin, with compactTab).
+// (./index) and in the admin (./Admin, with compactTab). `guest`: a visitor on a demo with REMARKS_PUBLIC (./index) —
+// may add remarks and read them, but sees no status buttons, reply box or admin link (those stay with the team).
 'use client'
 
 import { Check, Crosshair, MessageSquarePlus, X } from 'lucide-react'
@@ -141,7 +142,7 @@ function fieldLabel(el: Element): string {
 }
 
 /** `compactTab`: below 1024 px the tab is a round button in the bottom-left corner (the admin keeps controls on the right edge). */
-export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = {}) {
+export function RemarksLayer({ compactTab = false, guest = false }: { compactTab?: boolean; guest?: boolean } = {}) {
   // The corner button slides away while the page scrolls down (it would sit over the content) and comes back on the
   // way up or at the end of the page
   const [tucked, setTucked] = useState(false)
@@ -575,6 +576,7 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
               </li>
             ))}
           </ol>
+          {!guest && (
           <footer className="border-t border-neutral-200 px-4 py-2.5 text-xs">
             {/* The admin is another app: a full page load, not client navigation */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
@@ -585,6 +587,7 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
               Усі зауваження в адмінці
             </a>
           </footer>
+          )}
         </aside>
       )}
 
@@ -593,6 +596,7 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
         <RemarkCard
           doc={current}
           key={current.id}
+          guest={guest}
           n={numberOf.get(current.id)}
           onClose={() => setActive(null)}
           onPatch={patch}
@@ -703,6 +707,7 @@ function Composer({
 
 // One remark opened from its pin or the list: the text, where and on what, replies, a reply box and the status
 function RemarkCard({
+  guest,
   doc,
   n,
   onClose,
@@ -712,6 +717,7 @@ function RemarkCard({
   n?: number
   onClose: () => void
   onPatch: (id: number, body: Partial<RemarkDoc>) => Promise<boolean>
+  guest?: boolean
 }) {
   const [reply, setReply] = useState('')
   const [busy, setBusy] = useState(false)
@@ -746,6 +752,11 @@ function RemarkCard({
       {doc.pin?.elementText && (
         <p className="truncate text-xs text-neutral-500">Місце: «{doc.pin.elementText}»</p>
       )}
+      {guest ? (
+        <p className="text-xs">
+          <span className={cn('rounded-full px-2.5 py-1 font-semibold', toneOf(doc.status))}>{statusLabel(doc.status)}</span>
+        </p>
+      ) : (
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Стан">
         {REMARK_STATUSES.map((s) => (
           <button
@@ -765,6 +776,7 @@ function RemarkCard({
           </button>
         ))}
       </div>
+      )}
       {!!doc.replies?.length && (
         <ul className="flex flex-col gap-2 border-t border-neutral-200 pt-3">
           {doc.replies.map((r, i) => (
@@ -777,6 +789,7 @@ function RemarkCard({
           ))}
         </ul>
       )}
+      {!guest && (
       <form
         className="flex gap-2"
         onSubmit={async (e) => {
@@ -800,6 +813,7 @@ function RemarkCard({
           Надіслати
         </button>
       </form>
+      )}
     </div>
   )
 }

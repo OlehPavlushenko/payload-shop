@@ -40,7 +40,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
 - [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;
   WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups +
   one restore test, launch-check agent on the live domain.
-- [ ] Later (the user says): real WayForPay keys from the friend, `pnpm demo:mode off`, then «Only when the user says «є клієнт»».
+- [ ] Later (the user says): real WayForPay keys from the friend, `pnpm demo:mode off`, remove REMARKS_PUBLIC=1 from
+  /srv/shop/.env (the demo shows «Зауваження» to every visitor since 2026-12-11; rebuild after), then «Only when the user says «є клієнт»».
 - The server is the user's OWN shop (user 2026-12-10: «єто мой магазин будет, сейчас тестовий, потом настроем полноценно»):
   this VPS runs only BioHarmony — no client shops on it (a client gets their own VPS). The user wants to test the whole
   marketing loop on it before selling to clients — in this order once demo mode is off:
