@@ -178,7 +178,7 @@ export function CartAddedDialog() {
             </div>
           )}
           {item && goods > 0 && (
-            <FreeShipping freeByCode={!!p?.freeShipping} subtotal={goods} threshold={p ? p.freeShippingFrom : undefined} />
+            <FreeShipping freeByCode={!!p?.freeShipping} goals={p?.goals} subtotal={goods} threshold={p ? p.freeShippingFrom : undefined} />
           )}
 
           <Link

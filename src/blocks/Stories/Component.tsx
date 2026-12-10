@@ -7,7 +7,8 @@ import React from 'react'
 
 import type { Media, Product, StoriesBlock as Props } from '@/payload-types'
 
-import { StoriesClient, type Story } from './StoriesClient'
+import { StoriesClient } from '../lazy'
+import type { Story } from './StoriesClient'
 import { Accent } from '@/components/Accent'
 
 const url = (m: unknown) => (m && typeof m === 'object' ? ((m as Media).url ?? null) : null)

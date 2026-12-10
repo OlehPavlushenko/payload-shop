@@ -18,12 +18,14 @@ import { useFreeShipping } from '@/providers/ShopSettings'
 import { cn } from '@/utilities/cn'
 
 import { CartHints, FreeShipping } from './CartModal'
+import type { Goal } from './GoalsBar'
 
 export function CartGoals({
   subtotal,
   freeByCode,
   threshold,
-  hints,
+  hints: allHints,
+  goals,
   className,
   courier,
 }: {
@@ -31,13 +33,16 @@ export function CartGoals({
   freeByCode: boolean
   threshold?: number
   hints: string[]
+  /** Whole-cart goals (engine): drawn on the bar, so their «Ще N ₴ — і …» hints are not repeated as lines */
+  goals?: Goal[]
   className?: string
   /** Courier delivery chosen at checkout: free shipping doesn't cover it, so the bar gives way to a note (a string:
    * its known price, e.g. «≈ 155 ₴, оплата кур’єру») */
   courier?: boolean | string
 }) {
   const shop = useFreeShipping()
-  const hasBar = freeByCode || !!(threshold && threshold > 0) || !!shop
+  const hints = goals?.length ? allHints.filter((h) => !/^Ще .+ — і /.test(h)) : allHints
+  const hasBar = !!goals?.length || freeByCode || !!(threshold && threshold > 0) || !!shop
   if (!hasBar && !hints.length) return null
   return (
     <div className={cn('flex flex-col gap-2.5', className)}>
@@ -51,7 +56,7 @@ export function CartGoals({
             </span>
           </p>
         ) : (
-          <FreeShipping freeByCode={freeByCode} subtotal={subtotal} threshold={threshold} />
+          <FreeShipping freeByCode={freeByCode} goals={goals} subtotal={subtotal} threshold={threshold} />
         ))}
       <CartHints hints={hints} />
     </div>

@@ -7,7 +7,8 @@ import React from 'react'
 
 import type { Media, Product, ShortVideosBlock as Props } from '@/payload-types'
 
-import { ShortVideosClient, type ShortVideo } from './Component.client'
+import { ShortVideosClient } from '../lazy'
+import type { ShortVideo } from './Component.client'
 
 const asMedia = (m: unknown) => (m && typeof m === 'object' && (m as Media).url ? (m as Media) : null)
 

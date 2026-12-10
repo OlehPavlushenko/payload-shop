@@ -25,6 +25,8 @@ export type CartPrice = {
   notes: string[]
   /** «Ще 120 ₴ — і шейкер у подарунок», «Додайте ще 1 товар — і найдешевший безкоштовно». */
   hints: string[]
+  /** Whole-cart goals (a gift / a discount from a sum) for the progress bar beside free delivery (engine CartGoal). */
+  goals?: { at: number; kind: 'gift' | 'discount'; title: string; reached: boolean }[]
   /** «Збери свій набір» sets with their discount: the cart lines (index in `lines`) and each unit's amount off. */
   sets?: { claim: number; slug: string; title: string; percent: number; lines: { index: number; amount: number }[] }[]
 }

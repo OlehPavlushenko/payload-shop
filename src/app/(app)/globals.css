@@ -297,7 +297,7 @@ h1 .accent,
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground min-h-[100vh] flex flex-col font-sans antialiased;
+    @apply bg-background text-foreground min-h-screen flex flex-col font-sans antialiased;
   }
   /* The theme grain (texture: grain), light theme only: SVG noise at 7 percent painted INTO the backgrounds of the page,
      the tinted bands and the section cards, not as a layer over everything, so product photos and drawings stay clean
@@ -463,6 +463,14 @@ html[data-footer='dark'] .site-footer {
   background: var(--ink);
   color: var(--foreground);
 }
+/* The footer link of the page being viewed (components/Footer/FooterActive) */
+.site-footer a[aria-current='page'] {
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+html[data-footer='dark'] .site-footer a[aria-current='page'] { color: #fff; }
 html[data-footer='dark'] .footer-logo img { filter: brightness(0) invert(1); }
 html[data-footer='dark'] .site-footer .pay-dark { outline: 1px solid var(--border); }
 

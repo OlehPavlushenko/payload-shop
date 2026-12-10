@@ -105,6 +105,7 @@ export async function POST(req: Request): Promise<Response> {
         : null,
     notes: r.notes,
     hints: r.hints,
+    goals: r.goals,
     sets: r.sets,
   }
   return Response.json(answer, { headers: NO_STORE })

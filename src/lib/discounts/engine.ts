@@ -120,6 +120,8 @@ export type EngineResult = {
   code?: { ok: boolean; info?: boolean; message?: string }
   notes: string[]
   hints: string[]
+  /** Whole-cart goals for the cart's progress bar (./goals): automatic gifts and order discounts from a sum. */
+  goals: CartGoal[]
   /** «Збери свій набір» sets that got their discount. */
   sets: BundleSet[]
 }
@@ -525,6 +527,7 @@ export function priceCart(input: EngineInput): EngineResult {
     ...(codeStatus ? { code: codeStatus } : {}),
     notes,
     hints: hintsFor(all.filter((d) => d.automatic && !best.set.some((x) => x.id === d.id)), lines),
+    goals: goalsFor(all, best.set),
     sets: ev.sets,
   }
 }
@@ -539,6 +542,23 @@ function whyNot(d: EngineDiscount, lines: EngineLine[]) {
   if (t.qty < d.minQuantity) return `Код ${code} діє від ${d.minQuantity} шт. — додайте ще ${d.minQuantity - t.qty}.`
   if (d.benefit.type === 'bxgy') return `Код ${code} діє, коли в кошику ${d.benefit.buyQty + d.benefit.getQty} ${items(d.benefit.buyQty + d.benefit.getQty)} з акції.`
   return `Код ${code} не дає знижки на цей кошик.`
+}
+
+/** A whole-cart goal: «from 2 000 ₴ — a shaker as a gift» / «from 3 000 ₴ — −10%». `at` in kopecks. */
+export type CartGoal = { at: number; kind: 'gift' | 'discount'; title: string; reached: boolean }
+
+/** Automatic discounts on the whole cart from a sum (a gift, a percent or a sum off the order), lowest first, at most
+ * two: the milestones of the cart's progress bar beside free delivery. Reached = applied to this cart. */
+function goalsFor(all: EngineDiscount[], applied: EngineDiscount[]): CartGoal[] {
+  const out: CartGoal[] = []
+  for (const d of all) {
+    if (!d.automatic || !d.scope.all || d.minSubtotal <= 0) continue
+    const b = d.benefit
+    const reached = applied.some((x) => x.id === d.id)
+    if (b.type === 'gift' && (b.available || reached)) out.push({ at: d.minSubtotal, kind: 'gift', title: b.title, reached })
+    else if (b.type === 'percent' || b.type === 'fixedPerOrder') out.push({ at: d.minSubtotal, kind: 'discount', title: d.title, reached })
+  }
+  return out.sort((a, b) => a.at - b.at).slice(0, 2)
 }
 
 /** Progress hints of automatic discounts not reached yet, nearest first. */

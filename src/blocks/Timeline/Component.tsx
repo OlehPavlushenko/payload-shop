@@ -8,7 +8,7 @@ import React from 'react'
 import type { TimelineBlock as Props } from '@/payload-types'
 
 import { SectionIntro } from '../shared/SectionIntro'
-import { TimelineSteps } from './Steps'
+import { TimelineSteps } from '../lazy'
 import { TimelineWithGrowth } from './WithGrowth'
 
 export const TimelineBlock: React.FC<Props> = ({ eyebrow, heading, steps, visual }) => {

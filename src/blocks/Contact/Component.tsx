@@ -13,7 +13,8 @@ import type { ContactBlock as Props, Footer, Form } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import { Paragraphs } from '../shared/Paragraphs'
-import { ContactForm, type ContactField } from './ContactForm'
+import { ContactForm } from '../lazy'
+import type { ContactField } from './ContactForm'
 
 const socialIcons = {
   facebook: Facebook,

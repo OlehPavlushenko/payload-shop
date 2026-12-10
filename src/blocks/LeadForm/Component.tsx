@@ -6,7 +6,7 @@
 import { Check, MessageCircle, Send } from 'lucide-react'
 import React from 'react'
 
-import { FormBlock } from '@/blocks/Form/Component'
+import { FormBlock } from '@/blocks/lazy'
 import { helpLinks } from '@/blocks/Faq/Component'
 import type { LeadFormBlock as Props } from '@/payload-types'
 import { cn } from '@/utilities/cn'

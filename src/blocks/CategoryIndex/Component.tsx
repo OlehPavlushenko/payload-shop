@@ -13,7 +13,8 @@ import { pluralUk } from '@/lib/plural'
 import type { CategoryIndexBlock as Props, Media } from '@/payload-types'
 
 import { categoryHref } from '../shared/SectionHeading'
-import { CategoryIndexClient, type IndexRow, type IndexSection } from './CategoryIndexClient'
+import { CategoryIndexClient } from '../lazy'
+import type { IndexRow, IndexSection } from './CategoryIndexClient'
 
 export async function CategoryIndexBlock({ hidden, perPage }: Props) {
   const payload = await getPayload({ config: configPromise })

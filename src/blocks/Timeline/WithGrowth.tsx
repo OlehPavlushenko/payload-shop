@@ -7,7 +7,7 @@
 import React, { useState } from 'react'
 
 import { Growth } from './Growth'
-import { TimelineSteps } from './Steps'
+import { TimelineSteps } from '../lazy'
 
 type Step = { id: string; label: string; title: string; text: string | null }
 

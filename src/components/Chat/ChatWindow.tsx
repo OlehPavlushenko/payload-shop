@@ -278,7 +278,7 @@ export function ChatWindow({
       // An open chat counts as an open dialog: the promo popup and the spin wheel wait (Promo/usePopupTrigger)
       className={cn(
         'fixed z-46 flex flex-col overflow-hidden bg-card shadow-[0_24px_60px_-18px_rgb(20_40_20/0.5)] transition-[opacity,transform] duration-200 motion-reduce:transition-none',
-        'inset-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:inset-auto sm:right-[max(16px,env(safe-area-inset-right))] sm:bottom-[92px] sm:h-[min(590px,calc(100dvh-120px))] sm:w-[360px] sm:rounded-[calc(var(--radius)*1.4)] sm:border sm:pt-0 sm:pb-0',
+        'inset-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:inset-auto sm:right-[max(16px,env(safe-area-inset-right))] sm:bottom-23 sm:h-[min(590px,calc(100dvh-120px))] sm:w-90 sm:rounded-[calc(var(--radius)*1.4)] sm:border sm:pt-0 sm:pb-0',
         open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0',
       )}
       hidden={!open}
@@ -321,7 +321,7 @@ export function ChatWindow({
             <input
               aria-hidden
               autoComplete="off"
-              className="absolute -left-[9999px] h-0 w-0 opacity-0"
+              className="absolute left-[-9999px] h-0 w-0 opacity-0"
               name="website"
               onChange={(e) => setForm({ ...form, website: e.target.value })}
               tabIndex={-1}

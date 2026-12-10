@@ -49,6 +49,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import type { CartItem } from './index'
 import { wasJustAdded } from './cartDrawer'
 import { CartRecommend } from './CartRecommend'
+import { type Goal, GoalsBar } from './GoalsBar'
 import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
 import { CartGoals, OrderTotals } from './OrderTotals'
@@ -63,8 +64,21 @@ import { lineImage, lineOptions } from './lines'
 import { useCartDrawer } from './useCartDrawer'
 
 export function CartModal() {
-  const { isOpen, setIsOpen, onCheckout, items, lines, productIDs, totalQuantity, bundleGroups, bundlePartial, p, total, allSavings, rows } =
-    useCartDrawer()
+  const {
+    isOpen,
+    setIsOpen,
+    onCheckout,
+    items,
+    lines,
+    productIDs,
+    totalQuantity,
+    bundleGroups,
+    bundlePartial,
+    p,
+    total,
+    allSavings,
+    rows,
+  } = useCartDrawer()
   // Recommendations leave out what is in the cart and what the cart already gives as a gift
   const recIDs = p?.gifts.length ? [...productIDs, ...p.gifts.map((g) => g.product)] : productIDs
 
@@ -104,6 +118,7 @@ export function CartModal() {
               <CartGoals
                 className="rounded-xl bg-muted px-3.5 py-3"
                 freeByCode={!!p?.freeShipping}
+                goals={p?.goals}
                 hints={p?.hints ?? []}
                 subtotal={total}
                 threshold={p ? p.freeShippingFrom : undefined}
@@ -114,15 +129,15 @@ export function CartModal() {
           <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-5">
             {!items.length ? (
               <>
-              {/* The last line just removed: «Повернути» above the empty state */}
-              <EmptyUndo />
-              <div className="my-auto flex flex-col items-center gap-4 py-12 text-center">
-                <ShoppingBag className="size-12 text-muted-foreground" strokeWidth={1.25} />
-                <p className="font-heading text-xl font-bold text-heading">Ваш кошик порожній</p>
-                <Button asChild className="px-8" size="lg">
-                  <Link href="/shop">Продовжити покупки</Link>
-                </Button>
-              </div>
+                {/* The last line just removed: «Повернути» above the empty state */}
+                <EmptyUndo />
+                <div className="my-auto flex flex-col items-center gap-4 py-12 text-center">
+                  <ShoppingBag className="size-12 text-muted-foreground" strokeWidth={1.25} />
+                  <p className="font-heading text-xl font-bold text-heading">Ваш кошик порожній</p>
+                  <Button asChild className="px-8" size="lg">
+                    <Link href="/shop">Продовжити покупки</Link>
+                  </Button>
+                </div>
               </>
             ) : (
               <ul aria-label="Товари в кошику" className="border-t border-border">
@@ -135,12 +150,7 @@ export function CartModal() {
           {items.length > 0 && (
             <div className="relative border-t border-border bg-muted px-5 pt-3 pb-4 shadow-[0_-14px_20px_-16px_rgb(20_40_20/0.35)]">
               {/* The soft shadow on top: what scrolls under the footer (the carousel's cards) is cut on purpose */}
-              <OrderTotals
-                className="mb-3"
-                discounts={rows}
-                savings={allSavings}
-                total={total}
-              />
+              <OrderTotals className="mb-3" discounts={rows} savings={allSavings} total={total} />
               {onCheckout ? (
                 <Button
                   className={orderCta}
@@ -155,7 +165,7 @@ export function CartModal() {
                   <Link href="/checkout">Оформити замовлення</Link>
                 </Button>
               )}
-              <div className="mt-3 flex min-h-5 items-center justify-between gap-3 text-sm">
+              <div className="mt-3 flex min-h-5 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
                 <DeliveryEstimate className="min-w-0 text-xs" compact />
                 <SheetClose asChild>
                   <button
@@ -201,7 +211,8 @@ function hintText(h: string): React.ReactNode {
   if (!m) return tieNumbers(h)
   return (
     <>
-      Ще {tieNumbers(m[1])}{' '}до подарунка:{' '}
+      Ще {tieNumbers(m[1])}
+      {' '}до подарунка:{' '}
       <strong className="font-semibold whitespace-nowrap text-heading">{m[2]}</strong>
     </>
   )
@@ -267,18 +278,52 @@ export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
   )
 }
 
+/** The engine's last goals (one shop, same for every cart; reached flags are recounted from the subtotal) */
+let lastGoals: Goal[] | undefined = (() => {
+  // Kept in the browser, so a reloaded checkout or the first «Додано в кошик» of a later visit starts with the same bar
+  try {
+    return typeof window === 'undefined'
+      ? undefined
+      : JSON.parse(localStorage.getItem('bh-goals') || 'null') || undefined
+  } catch {
+    return undefined
+  }
+})()
+
 export function FreeShipping({
   subtotal,
   freeByCode = false,
   threshold: own,
+  goals,
 }: {
   subtotal: number
   freeByCode?: boolean
   /** The engine's lowest reachable threshold (a free-shipping discount may be lower than the shop's). */
   threshold?: number
+  /** Whole-cart gift / discount goals from the engine: then one bar with markers (./GoalsBar) */
+  goals?: Goal[]
 }) {
   const shop = useFreeShipping()
   const threshold = own && own > 0 ? own : shop
+  // While prices load (goals undefined: the drawer closing, the first checkout render) keep the last goals the
+  // engine sent, so the bar doesn't swap to the plain delivery bar and back (a different height).
+  if (goals) {
+    if (JSON.stringify(goals) !== JSON.stringify(lastGoals)) {
+      lastGoals = goals
+      try {
+        localStorage.setItem('bh-goals', JSON.stringify(goals))
+      } catch {}
+    }
+  } else goals = lastGoals
+  if (goals?.length)
+    return (
+      <GoalsBar
+        freeByCode={freeByCode}
+        goals={goals}
+        subtotal={subtotal}
+        threshold={threshold || 0}
+      />
+    )
   // No free delivery in the shop (0) and no free-shipping code: no bar
   if (!threshold && !freeByCode) return null
   // A free-shipping code (SPINSHIP) fills the bar like reaching the threshold.

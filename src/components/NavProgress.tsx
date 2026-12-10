@@ -164,7 +164,7 @@ export function NavProgress() {
     <div
       aria-hidden
       data-nav-progress={phase}
-      className="pointer-events-none fixed inset-x-0 top-0 z-[2147483000] h-[3px]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-2147483000 h-0.75"
       style={{
         opacity: phase === 'idle' ? 0 : 1,
         transition: phase === 'done' ? 'opacity 250ms 100ms' : 'none',

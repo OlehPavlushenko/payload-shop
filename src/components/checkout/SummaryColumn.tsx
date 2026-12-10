@@ -125,6 +125,7 @@ export function SummaryColumn({
             className="rounded-xl bg-muted px-3.5 py-3"
             courier={form.method === 'courier' && (estimate ? `≈ ${estimate.cost} ₴, оплата кур’єру` : true)}
             freeByCode={!!p?.freeShipping}
+            goals={p?.goals}
             hints={p?.hints ?? []}
             subtotal={total}
             threshold={p ? p.freeShippingFrom : undefined}

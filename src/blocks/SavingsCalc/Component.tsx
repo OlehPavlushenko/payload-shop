@@ -7,7 +7,8 @@ import React from 'react'
 import type { Media, Product, SavingsCalcBlock as Props } from '@/payload-types'
 
 import { SectionIntro } from '../shared/SectionIntro'
-import { SavingsCalcClient, type CalcItem } from './SavingsCalcClient'
+import { SavingsCalcClient } from '../lazy'
+import type { CalcItem } from './SavingsCalcClient'
 
 const idOf = (p: unknown): number | null =>
   p && typeof p === 'object' ? (p as Product).id : typeof p === 'number' ? p : null

@@ -25,6 +25,16 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   files left out), systemd `shop`, backups cron 03:30.
 - [x] Live (2026-12-10): https://bioharmony.com.ua (A @ + CNAME www at Cloudflare, DNS only; the Shopify and api.* records
   removed — the old Shopify store has been off for months). HTTPS by Caddy, HSTS, noindex (demo mode).
+- [ ] Small fixes found by visual-qa (2026-12-10, older than the speed work): the lead form (/catalog/start-box) takes
+  the phone «12» and shows «Надсилаємо…» together with «500: Щось пішло не так» on a failure; field errors touch the next
+  label (lead form, /contact) and the two forms word them differently; /about-us on phones: «Більше ніж магазин» has no
+  top gap, a lone «від»; home 1440 «Фаворити клієнтів» big card with ~250 px of white; /faqs 1440 the chat button covers a
+  question «+» at the screen bottom; the footer columns on phones are folded, so the active link shows only when opened.
+- [ ] Cart prices while the server answers (visual-qa 2026-12-10): /checkout first draws lines without the volume discount
+  and the 1 ₴ gift line (~300 ms), then the gift row appears and everything below moves ~150 px (1440); the phone summary
+  total blinks 2 625 → 2 624 ₴; «Додано в кошик» «Ще 653 ₴» → «652 ₴». Fix: keep the last priced answer for the same cart
+  (like the goals bar's bh-goals) until the new one comes. Also: the goals message could say «Подарунок ваш · ще N ₴ до
+  доставки» when a lower goal is reached; on a phone the move dialog → /checkout may paint once at the old scroll.
 - [ ] For the demo: a NEW Telegram bot for this server (TELEGRAM_BOT_TOKEN in /srv/shop/.env, restart `shop`), then
   managers connect in «Оформлення й доставка»; optionally Cloudflare proxy (orange) + SSL «Full (strict)» + BEHIND_CLOUDFLARE=1.
 - [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;

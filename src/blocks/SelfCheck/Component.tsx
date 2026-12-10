@@ -5,7 +5,7 @@ import React from 'react'
 import type { SelfCheckBlock as Props } from '@/payload-types'
 
 import { SectionIntro } from '../shared/SectionIntro'
-import { SelfCheckClient } from './SelfCheckClient'
+import { SelfCheckClient } from '../lazy'
 
 export function SelfCheckBlock({ eyebrow, heading, text, items, idle, result, buttonLabel, buttonUrl }: Props) {
   if (!items?.length) return null

@@ -4,7 +4,7 @@ import React from 'react'
 
 import type { BeforeAfterBlock as Props, Media } from '@/payload-types'
 
-import { BeforeAfterSlider } from './Slider'
+import { BeforeAfterSlider } from '../lazy'
 import { Accent } from '@/components/Accent'
 
 const doc = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)

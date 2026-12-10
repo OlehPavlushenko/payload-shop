@@ -11,7 +11,7 @@ import { cardSelect, trimCard } from '@/components/SearchPanel/query'
 import { packagingIDs } from '@/lib/recommendations.server'
 import type { ForYouBlock as Props } from '@/payload-types'
 
-import { ForYouRow } from './ForYouRow'
+import { ForYouRow } from '../lazy'
 
 const SHOW = 8
 

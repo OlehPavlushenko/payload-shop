@@ -15,6 +15,17 @@
     opacity: 1;
   }
 }
+/* Closing (Radix sets data-state=closed on the drawer): the panel hides at once. It stands to the left of the
+   drawer, so the drawer sliding out by its own width left the panel hanging on screen (going to checkout). */
+[data-state='closed'] > .cart-recs {
+  animation: cart-recs-in 0.12s ease-in both;
+}
+@keyframes cart-recs-in {
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + 1rem));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .cart-recs {
     animation: none;

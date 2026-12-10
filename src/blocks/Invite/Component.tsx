@@ -7,7 +7,7 @@ import type { InviteBlock as Props } from '@/payload-types'
 
 import { BlockIcon } from '../shared/icons'
 import { SectionIntro } from '../shared/SectionIntro'
-import { ShareCard } from './ShareCard'
+import { ShareCard } from '../lazy'
 
 export function InviteBlock({
   eyebrow,

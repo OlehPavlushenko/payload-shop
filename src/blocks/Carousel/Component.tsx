@@ -6,7 +6,7 @@ import configPromise from '@payload-config'
 import { DefaultDocumentIDType, getPayload } from 'payload'
 import React from 'react'
 
-import { CarouselClient } from './Component.client'
+import { CarouselClient } from '../lazy'
 
 export const CarouselBlock: React.FC<
   CarouselBlockProps & {

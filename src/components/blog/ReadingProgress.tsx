@@ -1,7 +1,8 @@
 // Reading progress of an article: an accent line right under the sticky header (its shown part,
 // --header-visible from Header/StickyHeader; the top edge when it hides) on a faint track, that fills as the reader goes through the text (where the middle of the screen is inside #<contentId>). Drawn
 // with a transform (no layout work), updated once per frame while scrolling; the progressbar role carries the
-// value for screen readers. Client component.
+// value for screen readers. Hidden (faded out) until the reader is inside the text: at the top of the page the
+// header is not stuck yet and the line sat over the announcement strip. Client component.
 'use client'
 
 import React, { useEffect, useRef } from 'react'
@@ -21,6 +22,7 @@ export function ReadingProgress({ contentId }: { contentId: string }) {
       if (bar.current) {
         bar.current.style.transform = `scaleX(${p})`
         bar.current.parentElement?.setAttribute('aria-valuenow', String(Math.round(p * 100)))
+        bar.current.parentElement?.style.setProperty('opacity', p > 0 ? '1' : '0')
       }
     }
     const onScroll = () => {
@@ -42,7 +44,7 @@ export function ReadingProgress({ contentId }: { contentId: string }) {
       aria-valuemax={100}
       aria-valuemin={0}
       aria-valuenow={0}
-      className="pointer-events-none fixed inset-x-0 top-(--header-visible,0px) z-60 h-1 bg-primary/12 transition-[top] duration-300 motion-reduce:transition-none"
+      className="pointer-events-none fixed inset-x-0 top-(--header-visible,0px) z-60 h-1 bg-primary/12 opacity-0 transition-[top,opacity] duration-300 motion-reduce:transition-none"
       role="progressbar"
     >
       <div className="h-full origin-left rounded-r-full bg-primary" ref={bar} style={{ transform: 'scaleX(0)' }} />

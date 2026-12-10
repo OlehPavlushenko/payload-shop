@@ -27,6 +27,7 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import { BackToTop } from './BackToTop'
 import { FooterColumn } from './FooterColumn'
+import { FooterActive } from './FooterActive'
 import { HideOnCheckout, OnlyOnCheckout } from './HideOnCheckout'
 import { Newsletter } from './Newsletter'
 import { PaymentIcons } from './PaymentIcons'
@@ -71,6 +72,7 @@ export async function Footer() {
 
   return (
     <footer className="site-footer mt-auto">
+      <FooterActive />
       {/* White, with a line on top: the footer reads as its own part after the page's last section */}
       <div className="border-t bg-card" data-section="footer">
         <HideOnCheckout>
