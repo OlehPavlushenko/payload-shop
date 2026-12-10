@@ -12,6 +12,7 @@ import type { WallReview } from '@/lib/reviewsWall.server'
 import type { Media as MediaDoc } from '@/payload-types'
 
 import { BackgroundVideo } from '../shared/BackgroundVideo'
+import { sizedImage } from '@/utilities/sizedImage'
 
 const TILE = 'relative flex h-full min-h-60 flex-col overflow-hidden rounded-(--radius)'
 
@@ -50,7 +51,7 @@ export function ReviewTile({ review }: { review: WallReview }) {
             alt={review.photo.alt}
             className="size-10 shrink-0 rounded-full object-cover max-md:hidden"
             loading="lazy"
-            src={review.photo.url}
+            src={sizedImage(review.photo.url, 96)}
           />
         )}
         <div className="grid min-w-0 gap-0.5">

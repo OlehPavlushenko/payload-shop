@@ -46,8 +46,15 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      {
+        pathname: '/api/review-photos/file/**',
+      },
     ],
     qualities: [90, 100],
+    // AVIF first (20–30% lighter than WebP), WebP for older browsers; resized copies kept 30 days — uploads keep their
+    // file names, and a 1-core VPS must not re-encode every picture every 4 hours (Next 16 default)
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
         const url = new URL(item)

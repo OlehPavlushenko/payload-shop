@@ -1,6 +1,7 @@
 // Muted looping background video over its poster image (the theme's ly-background-video): the photo shows
 // first; the video loads and plays only when the visitor doesn't ask for reduced motion and Data Saver is
-// off, and fades in with its first frame. `className` adds to the video (ImageText trims the brand strip baked into
+// off, and only once the block comes near the screen (a video far down the page must not compete with the first
+// screen's picture), and fades in with its first frame; it pauses off screen. `className` adds to the video (ImageText trims the brand strip baked into
 // the top of the imported videos). Client component; the poster comes from the server as children.
 'use client'
 
@@ -20,27 +21,47 @@ export function BackgroundVideo({
   children?: React.ReactNode
 }) {
   const ref = useRef<HTMLVideoElement>(null)
-  const [play, setPlay] = useState(false)
+  const anchor = useRef<HTMLSpanElement>(null)
+  const [allowed, setAllowed] = useState(false)
+  const [near, setNear] = useState(false)
+  const [seen, setSeen] = useState(false)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-    const update = () => setPlay(!reduce.matches && !saveData)
+    const update = () => setAllowed(!reduce.matches && !saveData)
     update()
     reduce.addEventListener('change', update)
     return () => reduce.removeEventListener('change', update)
   }, [])
 
+  // Near the screen (300 px ahead): mount and play; once mounted the video stays (no reload on scrolling back)
+  useEffect(() => {
+    const el = anchor.current?.parentElement
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setNear(e.isIntersecting)
+        if (e.isIntersecting) setSeen(true)
+      },
+      { rootMargin: '300px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  const play = allowed && seen
   useEffect(() => {
     const v = ref.current
     if (!v) return
-    if (play) v.play().catch(() => setPlay(false))
+    if (play && near) v.play().catch(() => setAllowed(false))
     else v.pause()
-  }, [play])
+  }, [play, near])
 
   return (
     <>
+      <span aria-hidden className="hidden" ref={anchor} />
       {children}
       {play && (
         <video

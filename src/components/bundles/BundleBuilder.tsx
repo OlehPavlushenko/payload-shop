@@ -38,6 +38,7 @@ import { GiftDialog } from './GiftDialog'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 import { useMounted } from '@/utilities/useBrowser'
+import { sizedImage } from '@/utilities/sizedImage'
 
 export type BundleProduct = {
   id: number
@@ -396,7 +397,7 @@ export function BundleBuilder({
                           const img = p?.variants.find((v) => v.id === i.variant)?.image ?? p?.image
                           return img ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img alt="" className="aspect-square w-full max-w-10 rounded-[calc(var(--radius)*0.6)] bg-muted object-cover" key={k} src={img} />
+                            <img alt="" className="aspect-square w-full max-w-10 rounded-[calc(var(--radius)*0.6)] bg-muted object-cover" key={k} src={sizedImage(img, 96)} />
                           ) : (
                             <span className="aspect-square w-full max-w-10 rounded-[calc(var(--radius)*0.6)] bg-muted" key={k} />
                           )
@@ -487,7 +488,7 @@ export function BundleBuilder({
                 const p = chosen[i]
                 return p?.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" className="size-8 rounded-full border-2 border-card bg-muted object-cover" key={i} src={p.image} />
+                  <img alt="" className="size-8 rounded-full border-2 border-card bg-muted object-cover" key={i} src={sizedImage(p.image, 64)} />
                 ) : (
                   <span className={cn('size-8 rounded-full border-2', p ? 'border-card bg-primary' : 'border-dashed border-muted-foreground/40 bg-card')} key={i} />
                 )
@@ -551,7 +552,7 @@ export function BundleBuilder({
               <div className="relative aspect-square bg-muted sm:aspect-auto sm:min-h-[340px]">
                 {(lookVariant?.image ?? look.image) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" className="absolute inset-0 size-full object-cover" src={(lookVariant?.image ?? look.image)!} />
+                  <img alt="" className="absolute inset-0 size-full object-cover" src={sizedImage((lookVariant?.image ?? look.image)!, 640)} />
                 )}
               </div>
               <div className="flex flex-col gap-3 p-5 sm:p-6">
@@ -624,7 +625,7 @@ function TopGiftLine({ gift, count, top }: { gift: NonNullable<BundleDef['gift']
     <p className="mt-2.5 flex items-center gap-2.5 text-xs leading-4">
       {gift.image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt="" className="size-9 shrink-0 rounded-[calc(var(--radius)*0.6)] bg-muted object-cover" src={gift.image} />
+        <img alt="" className="size-9 shrink-0 rounded-[calc(var(--radius)*0.6)] bg-muted object-cover" src={sizedImage(gift.image, 96)} />
       ) : (
         <span className="grid size-9 shrink-0 place-items-center rounded-[calc(var(--radius)*0.6)] bg-muted">
           <Gift aria-hidden className="size-4 text-sale" />
@@ -682,7 +683,7 @@ function SetSummary(props: {
                 <button aria-label={`Прибрати «${p.title}»`} className="group relative block size-full overflow-hidden rounded-(--radius) bg-muted ring-1 ring-primary" onClick={() => props.onRemove(i)} title={p.title} type="button">
                   {p.image && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img alt="" className="size-full object-cover" src={p.image} />
+                    <img alt="" className="size-full object-cover" src={sizedImage(p.image, 256)} />
                   )}
                   <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-card/90 text-heading shadow-sm transition-colors group-hover:bg-sale group-hover:text-white">
                     <X className="size-3" />
@@ -830,7 +831,7 @@ function ProductTile({ product: p, controls, onLook }: { product: BundleProduct;
       <button aria-label={`Швидкий перегляд: ${p.title}`} className="group relative block aspect-square overflow-hidden rounded-(--radius) bg-muted" onClick={onLook} type="button">
         {image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img alt="" className={cn('size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]', !p.inStock && 'opacity-50')} loading="lazy" src={image} />
+          <img alt="" className={cn('size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]', !p.inStock && 'opacity-50')} loading="lazy" src={sizedImage(image, 640)} />
         )}
         {on && (
           <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">

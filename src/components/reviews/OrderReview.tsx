@@ -11,6 +11,7 @@ import React, { useState } from 'react'
 
 import { ReviewForm } from '@/components/reviews/ReviewForm'
 import { cn } from '@/utilities/cn'
+import { sizedImage } from '@/utilities/sizedImage'
 
 type Item = { id: number; title: string; slug: string; image: string | null; rated: number | null }
 
@@ -56,7 +57,7 @@ export function OrderReview({ refKey, orderNumber, name, items, reward }: { refK
               <Link className="size-16 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-20" href={`/products/${item.slug}`}>
                 {item.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" className="size-full object-contain" loading="lazy" src={item.image} />
+                  <img alt="" className="size-full object-contain" loading="lazy" src={sizedImage(item.image, 256)} />
                 )}
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">

@@ -22,6 +22,7 @@ import { PriceTag } from '@/components/product/PriceTag'
 import { formatUAH } from '@/lib/currency'
 import { Stars } from '@/components/reviews/Stars'
 import { cn } from '@/utilities/cn'
+import { sizedImage } from '@/utilities/sizedImage'
 
 export type CompareColumn = {
   id: number
@@ -176,7 +177,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
                 <Link className="flex min-w-0 items-center gap-3 border-l px-4 py-2.5 hover:text-primary" href={`/products/${c.slug}`} key={c.id}>
                   {c.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img alt="" className="hidden size-11 shrink-0 rounded-[calc(var(--radius)*0.7)] bg-secondary object-cover xl:block" src={c.image} />
+                    <img alt="" className="hidden size-11 shrink-0 rounded-[calc(var(--radius)*0.7)] bg-secondary object-cover xl:block" src={sizedImage(c.image, 128)} />
                   ) : (
                     <span className="hidden size-11 shrink-0 rounded-[calc(var(--radius)*0.7)] bg-secondary xl:block" />
                   )}
@@ -215,7 +216,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
               <Link className="block aspect-square overflow-hidden rounded-(--radius) bg-secondary" href={`/products/${c.slug}`}>
                 {c.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt={c.title} className="size-full object-cover" src={c.image} />
+                  <img alt={c.title} className="size-full object-cover" src={sizedImage(c.image, 384)} />
                 )}
               </Link>
               <Link className="line-clamp-2 min-h-10 text-[15px] leading-5 font-semibold text-heading hover:text-primary" href={`/products/${c.slug}`}>

@@ -15,6 +15,7 @@ import { PriceTag } from '@/components/product/PriceTag'
 import { cardSelect, trimCard } from '@/components/SearchPanel/query'
 import type { Media } from '@/payload-types'
 import { plainText } from '@/components/Accent'
+import { sizedImage } from '@/utilities/sizedImage'
 
 type Props = { heading?: string | null; products?: (number | { id: number })[] | null }
 
@@ -46,7 +47,7 @@ export async function ArticleProductsBlock({ heading, products }: Props) {
         <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[112px_minmax(0,1fr)_auto]">
           <Link className="relative block aspect-square overflow-hidden rounded-(--radius) bg-muted" href={`/products/${p.slug}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {img?.url && <img alt={img.alt || p.title} className="absolute inset-0 size-full object-cover" loading="lazy" src={img.url} />}
+            {img?.url && <img alt={img.alt || p.title} className="absolute inset-0 size-full object-cover" loading="lazy" src={sizedImage(img.url, 384)} />}
           </Link>
           <div className="grid gap-1">
             <Link className="font-semibold leading-snug text-heading no-underline! hover:text-primary" href={`/products/${p.slug}`}>

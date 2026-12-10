@@ -14,6 +14,7 @@ import { CARD_MAX, cleanCard, type BundleGift } from '@/lib/bundles'
 import type { GiftOffer } from '@/lib/bundles.server'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
+import { sizedImage } from '@/utilities/sizedImage'
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void; offer: GiftOffer; gift: BundleGift | null; onSave: (gift: BundleGift | null) => void }
 
@@ -66,7 +67,7 @@ function GiftForm({ offer, gift, onSave }: Omit<Props, 'open' | 'onOpenChange'>)
                   {w.image ? (
                     // The drawings sit small on a wide backdrop: zoom in for a 44 px tile
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img alt="" className="size-full scale-[1.7] object-cover" src={w.image} />
+                    <img alt="" className="size-full scale-[1.7] object-cover" src={sizedImage(w.image, 256)} />
                   ) : (
                     <PackageOpen aria-hidden className="size-5" />
                   )}

@@ -31,6 +31,10 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups +
   one restore test, launch-check agent on the live domain, the page-builder publish check (see «Before the first real client»).
 - [ ] Later (the user says): real WayForPay keys from the friend, `pnpm demo:mode off`, then «Only when the user says «є клієнт»».
+- [ ] SendPulse SMTP «click tracking» must be OFF (user's account): it rewrote links in our transactional letters to
+  http://devtest.sendpulse.net/... (password reset, order, review, reorder links blocked by browsers). Our own letters'
+  links carry utm and «Аналітика → Повернення покупців» counts what they bring back. Campaign stats (sent / opened /
+  clicked per newsletter) in our admin through the SendPulse API — idea (user 2026-12-10), when SENDPULSE keys are on the server.
 - [ ] «Сейф» in the admin (user 2026-12-10, idea; after the host): staff passwords for shop services (Nova Poshta cabinet,
   Checkbox, ad cabinets) — encrypted with a server key, by role, «who opened» log, a PIN only as a screen lock. The
   hosting / domain / e-mail / super-admin keys go to a password manager (Bitwarden), NOT here: the vault would live on the

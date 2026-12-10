@@ -6,7 +6,7 @@
 // the price and «У кошик» (the ecommerce plugin's cart; products with variants open their page instead).
 // Tap the left / right third to go back / forward, hold to pause, swipe down to close; arrows, space and Esc
 // on the keyboard. No layout jumps: the circles row has a fixed height. Uses next/link, formatUAH, lib/analytics,
-// utilities/useBrowser (the seen list).
+// utilities/useBrowser (the seen list), utilities/sizedImage (circle covers at 256 px through Next's optimizer, not the original).
 'use client'
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
@@ -17,6 +17,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { track } from '@/lib/analytics'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
+import { sizedImage } from '@/utilities/sizedImage'
 import { readStored, useStored, writeStored } from '@/utilities/useBrowser'
 
 export type StoryProduct = { id: number; title: string; slug: string; price: number; old: number | null; image: string | null; variants: boolean }
@@ -92,7 +93,8 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
                           <img
                             alt=""
                             className="size-full scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.26]"
-                            src={s.cover}
+                            decoding="async"
+                            src={sizedImage(s.cover, 256)}
                           />
                         )}
                       </span>
@@ -253,19 +255,19 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
             alt=""
             className="story-kenburns absolute inset-0 size-full object-cover"
             key={s.media}
-            src={s.media}
+            src={sizedImage(s.media, 828)}
             style={{ animationDuration: `${Math.max(3, s.seconds)}s`, animationPlayState: paused ? 'paused' : 'running' }}
           />
         ) : (
           // A square / wide photo: whole, over its own blurred, darkened copy (no cut-off product)
           <React.Fragment key={s.media}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="" aria-hidden className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-2xl" src={s.media} />
+            <img alt="" aria-hidden className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-2xl" src={sizedImage(s.media, 256)} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               alt=""
               className="story-kenburns absolute inset-x-0 top-1/2 aspect-square w-full -translate-y-[58%] object-cover shadow-[0_20px_60px_-20px_rgb(0_0_0/0.6)]"
-              src={s.media}
+              src={sizedImage(s.media, 828)}
               style={{ animationDuration: `${Math.max(3, s.seconds)}s`, animationPlayState: paused ? 'paused' : 'running' }}
             />
           </React.Fragment>
@@ -289,7 +291,7 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
           <span className="flex min-w-0 flex-1 items-center gap-2">
             {s.cover && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img alt="" className="size-8 shrink-0 rounded-full border-2 border-white/80 object-cover" src={s.cover} />
+              <img alt="" className="size-8 shrink-0 rounded-full border-2 border-white/80 object-cover" src={sizedImage(s.cover, 64)} />
             )}
             <span className="truncate text-sm font-semibold drop-shadow">{s.title}</span>
             <span className="shrink-0 text-xs text-white/70 tabular-nums">
@@ -342,7 +344,7 @@ function ProductChip({ p, onNavigate }: { p: StoryProduct; onNavigate: () => voi
     <div className="relative z-10 flex items-center gap-3 rounded-2xl bg-white/95 p-2 pr-2.5 text-heading shadow-lg backdrop-blur">
       {p.image && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt="" className="size-12 shrink-0 rounded-xl object-cover" src={p.image} />
+        <img alt="" className="size-12 shrink-0 rounded-xl object-cover" src={sizedImage(p.image, 128)} />
       )}
       <Link className="min-w-0 flex-1" href={`/products/${p.slug}`} onClick={onNavigate}>
         <span className="line-clamp-1 text-sm font-semibold">{p.title}</span>

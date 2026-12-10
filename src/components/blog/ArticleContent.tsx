@@ -13,6 +13,7 @@ import { ArticleProductsBlock } from '@/blocks/ArticleProducts/Component'
 import type { ArticleProductsBlock as ArticleProductsFields } from '@/payload-types'
 import type { TocHeading } from '@/utilities/blog'
 import { cn } from '@/utilities/cn'
+import { sizedImage } from '@/utilities/sizedImage'
 
 type Props = { data: SerializedEditorState; headings: TocHeading[]; id: string; className?: string }
 
@@ -30,7 +31,7 @@ export function ArticleContent({ data, headings, id, className }: Props) {
       if (typeof m !== 'object' || !m?.url) return null
       return (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt={m.alt ?? ''} className="h-auto w-full rounded-(--radius)" height={m.height ?? undefined} loading="lazy" src={m.url} width={m.width ?? undefined} />
+        <img alt={m.alt ?? ''} className="h-auto w-full rounded-(--radius)" height={m.height ?? undefined} loading="lazy" src={sizedImage(m.url, 828)} width={m.width ?? undefined} />
       )
     },
     heading: ({ node, nodesToJSX }) => {

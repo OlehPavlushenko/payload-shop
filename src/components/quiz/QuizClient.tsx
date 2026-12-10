@@ -20,6 +20,7 @@ import { track } from '@/lib/analytics'
 import { formatUAH } from '@/lib/currency'
 import { rankProducts, type QuizAnswer, type QuizProduct } from '@/lib/quiz'
 import { cn } from '@/utilities/cn'
+import { sizedImage } from '@/utilities/sizedImage'
 
 const AI_WAIT_MS = 12_000
 
@@ -306,7 +307,7 @@ function Result({
               <span className="relative size-20 shrink-0 overflow-hidden rounded-(--radius) bg-muted">
                 {p.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" className="size-full object-cover" loading="lazy" src={p.image} />
+                  <img alt="" className="size-full object-cover" loading="lazy" src={sizedImage(p.image, 384)} />
                 )}
               </span>
               <span className="flex min-w-0 flex-col gap-1">

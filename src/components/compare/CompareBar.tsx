@@ -13,6 +13,7 @@ import React, { useEffect, useState } from 'react'
 import { cn } from '@/utilities/cn'
 
 import { clearCompare, compareHref, useCompare } from './store'
+import { sizedImage } from '@/utilities/sizedImage'
 
 export function CompareBar() {
   const items = useCompare()
@@ -51,7 +52,7 @@ export function CompareBar() {
         {items.map((i) =>
           i.image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img alt="" className="size-8 rounded-full border-2 border-card object-cover" key={i.id} src={i.image} />
+            <img alt="" className="size-8 rounded-full border-2 border-card object-cover" key={i.id} src={sizedImage(i.image, 64)} />
           ) : (
             <span className="size-8 rounded-full border-2 border-card bg-muted" key={i.id} />
           ),

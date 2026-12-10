@@ -14,6 +14,7 @@ import { getShopReviews, type WallReview } from '@/lib/reviewsWall.server'
 
 import { SectionIntro } from '../shared/SectionIntro'
 import { ShowMore } from './ShowMore'
+import { sizedImage } from '@/utilities/sizedImage'
 
 // Five stars filled to the rating (4,6 → four and three fifths): a faint row, the gold row clipped over it
 function Stars({ value, className = 'size-3.5' }: { value: number; className?: string }) {
@@ -35,7 +36,7 @@ function Card({ r, 'data-more': more }: { r: WallReview; 'data-more'?: string })
     <li data-more={more} className="mb-4 break-inside-avoid overflow-hidden rounded-[calc(var(--radius)*1.4)] border bg-card data-[more]:max-md:hidden">
       {r.photo && (
         // eslint-disable-next-line @next/next/no-img-element -- buyers' photos come from the protected review-photos route
-        <img alt={r.photo.alt} className="aspect-4/3 w-full object-cover" loading="lazy" src={r.photo.url} />
+        <img alt={r.photo.alt} className="aspect-4/3 w-full object-cover" loading="lazy" src={sizedImage(r.photo.url, 640)} />
       )}
       <div className="grid gap-3 p-5">
         <Stars value={r.rating} />
@@ -117,7 +118,7 @@ export async function ShopReviewsWall({
                   <span className="flex -space-x-2">
                     {photos.map((r) => (
                       // eslint-disable-next-line @next/next/no-img-element -- buyers' photos (protected route)
-                      <img alt="" className="size-7 rounded-full border-2 border-secondary object-cover" key={r.id} loading="lazy" src={r.photo!.url} />
+                      <img alt="" className="size-7 rounded-full border-2 border-secondary object-cover" key={r.id} loading="lazy" src={sizedImage(r.photo!.url, 64)} />
                     ))}
                   </span>
                   Фото від покупців

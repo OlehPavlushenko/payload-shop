@@ -42,6 +42,7 @@ import type { FilterSelection, Option } from '@/lib/productFilters'
 import { cn } from '@/utilities/cn'
 
 import { PriceRange } from './PriceRange'
+import { sizedImage } from '@/utilities/sizedImage'
 
 type Sel = FilterSelection
 
@@ -183,7 +184,7 @@ function TileOpt({ o, onToggle, source }: { o: Opt; onToggle: (v: string) => voi
         <>
           <span className="self-end text-[11px] font-normal text-muted-foreground tabular-nums">{o.count}</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt={o.label} className="h-7 w-full object-contain object-left dark:invert" loading="lazy" src={o.image} />
+          <img alt={o.label} className="h-7 w-full object-contain object-left dark:invert" loading="lazy" src={sizedImage(o.image, 256)} />
         </>
       ) : Icon ? (
         <>

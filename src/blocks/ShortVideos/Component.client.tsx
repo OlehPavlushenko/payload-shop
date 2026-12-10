@@ -25,6 +25,7 @@ import { cn } from '@/utilities/cn'
 
 import { Eyebrow } from '../shared/SectionIntro'
 import { Accent, plainText } from '@/components/Accent'
+import { sizedImage } from '@/utilities/sizedImage'
 
 export type ShortVideoProduct = {
   id: number
@@ -209,7 +210,7 @@ function Card({ v, onOpen, wide }: { v: ShortVideo; onOpen: () => void; wide: bo
         alt=""
         className="absolute inset-0 size-full object-cover motion-reduce:!animate-none"
         loading="lazy"
-        src={v.poster}
+        src={sizedImage(v.poster, 640)}
         style={{ animation: inView ? 'sv-zoom 9s ease-in-out infinite alternate' : undefined }}
       />
     )
@@ -327,7 +328,7 @@ function MiniProduct({ p, flat }: { p: ShortVideoProduct; flat?: boolean }) {
           alt=""
           className="size-9 shrink-0 rounded-[10px] object-cover"
           loading="lazy"
-          src={p.image}
+          src={sizedImage(p.image, 96)}
         />
       )}
       <Link className="min-w-0 flex-1" href={`/products/${p.slug}`}>
@@ -489,7 +490,7 @@ function Viewer({
         alt=""
         className="absolute inset-0 size-full object-cover motion-reduce:!animate-none"
         key={v.id}
-        src={v.poster}
+        src={sizedImage(v.poster, 828)}
         style={{ animation: `sv-zoom ${POSTER_SECONDS}s ease-out forwards` }}
       />
     )
@@ -638,7 +639,7 @@ function ViewerProduct({ p, onNavigate }: { p: ShortVideoProduct; onNavigate: ()
     <div className="flex items-center gap-3 rounded-2xl bg-white/95 p-2 text-heading shadow-lg backdrop-blur">
       {p.image && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt="" className="size-12 shrink-0 rounded-xl object-cover" src={p.image} />
+        <img alt="" className="size-12 shrink-0 rounded-xl object-cover" src={sizedImage(p.image, 128)} />
       )}
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-sm leading-snug font-semibold">{p.title}</p>
