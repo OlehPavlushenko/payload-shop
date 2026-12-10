@@ -141,6 +141,10 @@ Read this first; it is the hand-off.
 - «Більше — вигідніше»: lib/quantityBreaks (tiers per product volume.mode default/own/off, shop default in
   CheckoutSettings.volumeDefault — demo on: 2 pcs −5%, 3 pcs −10%); tiles components/product/QuantityBreaks; drawer and
   checkout via useCartLines().volume; placeOrder applies it before the promo code (orders.totals.volumeDiscount).
+- «Курс прийому» (2026-12-10): products with «Вистачає на …» (lib/course packDaysOf) show the quantity choice as rows
+  (QuantityBreaks Course / CourseRow: «Курс 30 днів», packs, ₴ / день, «Найвигідніше» = lowest per day); PurchaseOptions draws
+  the subscription plans as the same rows, both states in one reserved height. CheckoutSettings.course {pieces, guarantee,
+  guaranteeLink} → ShopSettings useCourse (the guarantee line under «У кошик»).
 - Category product order: Categories.productOrder (sortable in the admin; filled from the export by
   scripts/lib/collection-order.ts at the end of shopify:import); CatalogView uses it for «Найвідповідніші».
 - Reviews: collection Reviews (pending → approved, reply, verified by an order with the email), POST /next/reviews

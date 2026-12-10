@@ -73,6 +73,7 @@ import * as migration_20261209_225354_stock_email_watches from './20261209_22535
 import * as migration_20261210_071142_cod_guard from './20261210_071142_cod_guard';
 import * as migration_20261210_075123_reorder_reminders from './20261210_075123_reorder_reminders';
 import * as migration_20261210_080750_review_ask from './20261210_080750_review_ask';
+import * as migration_20261210_083727_course_buy_box from './20261210_083727_course_buy_box';
 
 export const migrations = [
   {
@@ -448,6 +449,11 @@ export const migrations = [
   {
     up: migration_20261210_080750_review_ask.up,
     down: migration_20261210_080750_review_ask.down,
-    name: '20261210_080750_review_ask'
+    name: '20261210_080750_review_ask',
+  },
+  {
+    up: migration_20261210_083727_course_buy_box.up,
+    down: migration_20261210_083727_course_buy_box.down,
+    name: '20261210_083727_course_buy_box'
   },
 ];

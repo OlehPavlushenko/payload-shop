@@ -362,7 +362,11 @@ conversion). For consumables the profit is the 2nd–5th order. To do, by value:
   form + code (GET /next/reorder); skips buyers who reordered; scripts/reorder-check.ts. Open: Viber; a report «нагадали →
   повернулись» in Аналітика (orders carry utm_source=reorder); products without «Вистачає на» are never reminded) Reorder reminders for consumables: «закінчується курс» in Telegram / Viber / SMS on day ~25 of a 30-day pack,
   one-click repeat, a bonus on the 2nd order (better than subscriptions: ~26% churn at the first renewal in wellness).
-- [ ] Buy box like the leaders: a «Курс на 30/60/90 днів» option marked «Найвигідніше», price per day, a gift on the
+- [x] (2026-12-10: «Курс прийому» rows for products with «Вистачає на …» — components/product/QuantityBreaks CourseRow,
+  lib/course: «Курс 30 / 60 / 90 днів», packs, ₴ / день, «Найвигідніше» on the lowest per day; subscription plans as the same
+  rows; CheckoutSettings.course: pieces instead, the guarantee line under «У кошик». Left out: «що очікувати: 7 / 14 / 30
+  день» — health promises on dietary supplements are restricted by UA advertising law, only with the brand's approved texts;
+  a first-order gift = the existing «Подарунок» discount with a new-buyer condition, if ever) Buy box like the leaders: a «Курс на 30/60/90 днів» option marked «Найвигідніше», price per day, a gift on the
   first order instead of a deep discount; a guarantee line next to the button; «що очікувати: 7 / 14 / 30 день».
 - [x] (2026-12-10: CheckoutSettings.codGuard — prepayment by card for new buyers / all, a limit, no cash after N
   refusals, a call note from a sum; lib/checkout/codGuard(.server), GET /next/checkout/cod, placeOrder enforces, WayForPay
@@ -404,6 +408,13 @@ conversion). For consumables the profit is the 2nd–5th order. To do, by value:
   «Як приймати NMN і з чим його поєднувати». Found by the FAQ writer: Anti-Age Code says «60 капсул» in the text but
   «30» in the specs — the user should check.
   Later: Search Console on the client's domain (AI Overviews show in its numbers), more answer articles.
+
+- [ ] **Fiscal receipt for the cash-on-delivery prepayment** (backlog, user 2026-12-10: wait for the accountant). Today a
+  prepay order gets no receipt automatically («Видати фіскальний чек» refuses it). Ask the accountant: NP «Грошовий
+  переказ» (what we create now, BackwardDeliveryData Money — the seller issues the receipt for the cash part) or «Контроль
+  оплати» (NP issues it); one receipt with the prepayment noted or two (передоплата / післяоплата in Checkbox); when the
+  receipt for the rest is issued; income date for ФОП. Then: auto receipt for the prepayment in settle.server and the rest
+  per the answer (lib/checkbox.server).
 
 ## Only when the user says «є клієнт» (deliberately last)
 

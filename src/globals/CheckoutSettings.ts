@@ -463,8 +463,34 @@ export const CheckoutSettings: GlobalConfig = {
         },
         {
           label: 'Вітрина',
-          description: 'Як показувати варіанти, бейдж «Новинка», рекомендації в кошику й на оформленні.',
+          description: 'Як показувати варіанти, курс прийому й гарантію, бейдж «Новинка», рекомендації в кошику й на оформленні.',
           fields: [
+          // «Курс прийому» in the product buy box (components/product/QuantityBreaks course look) and the guarantee line
+          // under «У кошик»: no schema defaults — empty = the course look on, no guarantee line
+          {
+            name: 'course',
+            type: 'group',
+            label: 'Вітрина: курс прийому й гарантія',
+            admin: {
+              description:
+                'Товари з «Вистачає на …» показують кількість як курс: «30 днів · 1 уп.», «60 днів», «90 днів», ціну за день і «Найвигідніше» на найдешевшому за день.',
+            },
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  { name: 'pieces', type: 'checkbox', label: 'Показувати штуки замість курсу', admin: { width: '25%' } },
+                  {
+                    name: 'guarantee',
+                    type: 'text',
+                    label: 'Рядок гарантії під кнопкою «У кошик»',
+                    admin: { width: '45%', placeholder: 'напр. Повернення протягом 14 днів, якщо упаковку не відкрито', description: 'Порожньо — не показувати.' },
+                  },
+                  { name: 'guaranteeLink', type: 'text', label: 'Посилання «умови»', admin: { width: '30%', placeholder: '/return-policy' } },
+                ],
+              },
+            ],
+          },
           // How variants look on the storefront (providers/ShopSettings useVariantDisplay)
           {
             name: 'variantDisplay',

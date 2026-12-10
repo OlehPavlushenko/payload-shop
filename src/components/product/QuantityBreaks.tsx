@@ -7,12 +7,17 @@
 // shows the better of the two — they don't add up (one product discount per unit, as the cart counts). Nothing when the product has no tiers (lib/quantityBreaks: its own, the shop's or
 // off). The «−N%» chips are in the accent colour, not red (red is kept for crossed-out sale prices). `bare` drops the
 // heading (./PurchaseOptions puts the tiles under its own switch) and, with no tiers, shows plain «1 / 2 / 3 шт.» tiles
-// so the row keeps its height. TILE / TILE_ON are the tile look PurchaseOptions shares. Client component; uses formatUAH and cn.
+// so the row keeps its height. TILE / TILE_ON are the tile look PurchaseOptions shares. With `packDays` (a consumable with
+// «Вистачає на …», unless the shop shows pieces: providers/ShopSettings useCourse) the same choice is «Курс прийому»:
+// one row per option — «Курс 60 днів [−5%]» over «2 уп. · 14 ₴ / день», the sum (and the full one crossed) on the right,
+// «Найвигідніше» on the lowest price per day (lib/course); 1 / 2 / 3 packs when the product has no tiers. CourseRow /
+// ROW are that row's look (PurchaseOptions draws its plans the same way). Client component; uses formatUAH and cn.
 'use client'
 
 import React from 'react'
 
 import { formatUAH } from '@/lib/currency'
+import { bestTile, courseDays, perDayText } from '@/lib/course'
 import { eachPrice, type Tier } from '@/lib/quantityBreaks'
 import { cn } from '@/utilities/cn'
 
@@ -27,15 +32,70 @@ type Props = {
   promoted?: number | null
   /** No heading; plain 1–3 tiles when there are no tiers (inside ./PurchaseOptions). */
   bare?: boolean
+  /** Days one pack lasts: the «Курс прийому» rows instead of tiles. */
+  packDays?: number | null
 }
 
 export const TILE =
   'relative flex cursor-pointer flex-col justify-center gap-0.5 rounded-(--radius) border border-border bg-card px-2 py-2 lg:px-2.5 min-h-15 transition-colors hover:border-primary/60 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50'
 export const TILE_ON = 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--primary)]'
+export const ROW =
+  'relative flex h-14 cursor-pointer items-center gap-3 rounded-(--radius) border border-border bg-card pr-3.5 pl-3 transition-colors hover:border-primary/60 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50'
+/** Height of n course rows with their gaps (PurchaseOptions keeps both states this tall). */
+export const rowsHeight = (n: number) => `calc(${n} * 3.5rem + ${Math.max(0, n - 1)} * 0.5rem)`
 
-export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange, promoted, bare }: Props) {
+/** One «Курс прийому» / plan row: a radio dot, the title (+ a chip), a muted line, the sum on the right, a badge. */
+export function CourseRow({
+  checked,
+  disabled,
+  name,
+  onSelect,
+  title,
+  chip,
+  sub,
+  sum,
+  full,
+  badge,
+}: {
+  checked: boolean
+  disabled?: boolean
+  name: string
+  onSelect: () => void
+  title: string
+  chip?: string | null
+  sub: React.ReactNode
+  sum: number
+  full?: number | null
+  badge?: string | null
+}) {
+  return (
+    <label className={cn(ROW, checked && TILE_ON, disabled && 'cursor-not-allowed opacity-50')}>
+      <input checked={checked} className="sr-only" disabled={disabled} name={name} onChange={onSelect} type="radio" />
+      <span aria-hidden className={cn('flex size-4.5 shrink-0 items-center justify-center rounded-full border-[1.5px]', checked ? 'border-primary' : 'border-input')}>
+        {checked && <span className="size-2.5 rounded-full bg-primary" />}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-semibold text-heading">
+          <span className="whitespace-nowrap">{title}</span>
+          {chip && <span className="rounded-full bg-primary/10 px-1.5 text-[11px] leading-4.5 font-semibold text-primary tabular-nums">{chip}</span>}
+        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">{sub}</span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end tabular-nums">
+        <span className="text-sm font-semibold whitespace-nowrap text-heading">{formatUAH(Math.round(sum / 100) * 100)}</span>
+        {full != null && full > sum && <span className="text-xs whitespace-nowrap text-muted-foreground line-through">{formatUAH(Math.round(full / 100) * 100)}</span>}
+      </span>
+      {badge && (
+        <span className="absolute -top-2.5 left-10 rounded-full bg-primary px-2 py-px text-[10px] leading-3.5 font-semibold whitespace-nowrap text-primary-foreground">{badge}</span>
+      )}
+    </label>
+  )
+}
+
+export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange, promoted, bare, packDays }: Props) {
   // Only tiers that beat the automatic discount (they don't add up) — none left: no block at all
   const useful = promoted ? tiers.filter((t) => eachPrice(price, t.percent) < promoted) : tiers
+  if (packDays) return <Course {...{ useful, tiers, popular, price, quantity, max, onChange, promoted, bare, packDays }} />
   if (!useful.length && !bare) return null
   const tiles = useful.length ? [{ quantity: 1, percent: 0 }, ...useful] : [1, 2, 3].map((q) => ({ quantity: q, percent: 0 }))
   // «Популярний» is set by the tile's place among all tiles (1 шт. is the first)
@@ -96,6 +156,48 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
                 {t.quantity > 1 && useful.length > 0 && <span className="whitespace-nowrap"> / шт.</span>}
               </span>
             </label>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
+function Course({ useful, tiers, popular, price, quantity, max, onChange, promoted, bare, packDays }: Omit<Props, 'packDays'> & { useful: Tier[]; packDays: number }) {
+  const options = useful.length ? [{ quantity: 1, percent: 0 }, ...useful] : [1, 2, 3].map((q) => ({ quantity: q, percent: 0 }))
+  const each = options.map((t) => Math.min(eachPrice(price, t.percent), promoted ?? Infinity))
+  const chosen = options.reduce((c, t, i) => (quantity >= t.quantity ? i : c), 0)
+  const best = bestTile(each)
+  const popularQty = [{ quantity: 1 }, ...tiers][popular - 1]?.quantity
+  const saved = (i: number) => (price > 0 ? Math.round((1 - each[i] / price) * 100) : 0)
+  const top = Math.max(0, ...options.map((_, i) => saved(i)))
+  return (
+    <fieldset className="flex flex-col" data-floating-avoid>
+      <legend className={cn('mb-2 flex w-full items-baseline justify-between gap-3 text-sm font-semibold text-heading', bare && 'sr-only')}>
+        Курс прийому
+        {top > 0 && <span className="text-xs font-medium text-muted-foreground">економія до {top}%</span>}
+      </legend>
+      <div className="flex flex-col gap-2 pt-1">
+        {options.map((t, i) => {
+          const off = saved(i)
+          return (
+            <CourseRow
+              badge={i === best ? 'Найвигідніше' : t.quantity === popularQty ? 'Хіт' : null}
+              checked={chosen === i}
+              chip={off > 0 ? `−${off}%` : null}
+              disabled={t.quantity > max}
+              full={off > 0 ? price * t.quantity : null}
+              key={t.quantity}
+              name="course"
+              onSelect={() => onChange(t.quantity)}
+              sub={
+                <>
+                  <span className="whitespace-nowrap">{t.quantity} уп.</span> · <span className="whitespace-nowrap">{perDayText(each[i] / packDays)} / день</span>
+                </>
+              }
+              sum={each[i] * t.quantity}
+              title={`Курс ${courseDays(packDays * t.quantity)}`}
+            />
           )
         })}
       </div>

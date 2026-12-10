@@ -20,6 +20,8 @@ export const StockIndicator: React.FC<{ product: Product }> = ({ product }) => {
 
   return (
     <p aria-live="polite" className="flex h-6 items-center gap-2 text-sm text-foreground">
+      {/* An 18 px icon column, as the guarantee and delivery lines under it */}
+      <span aria-hidden className="flex size-4.5 shrink-0 items-center justify-center">
       <span
         aria-hidden
         className={cn(
@@ -31,6 +33,7 @@ export const StockIndicator: React.FC<{ product: Product }> = ({ product }) => {
               : 'bg-primary ring-4 ring-primary/15',
         )}
       />
+      </span>
       {!inStock
         ? 'Немає в наявності'
         : low

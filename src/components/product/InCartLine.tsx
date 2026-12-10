@@ -16,7 +16,7 @@ export function InCartLine({ product, fallback }: { product: Product; fallback?:
   const { inCart } = useCartRoom(product)
   const line = (
     <p aria-live="polite" className={cn('flex min-h-6 items-center gap-2 text-sm [grid-area:1/1]', !inCart && 'invisible')}>
-      <Check aria-hidden className="size-4 text-primary" strokeWidth={2.2} />
+      <Check aria-hidden className="size-4.5 shrink-0 p-px text-primary" strokeWidth={2.2} />
       <span className="text-primary">У вашому кошику: {inCart}</span>
       <span aria-hidden className="text-muted-foreground">·</span>
       <button className="font-medium text-heading underline underline-offset-4 hover:text-primary" onClick={openCartDrawer} tabIndex={inCart ? 0 : -1} type="button">

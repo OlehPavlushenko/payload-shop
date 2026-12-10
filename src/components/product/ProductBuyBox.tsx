@@ -2,9 +2,9 @@
 // it («−10% на Biox до неділі», usePromoBadge; a discount that lowers every unit also lowers the shown price —
 // promoPrice — with the usual price crossed out, as the cart will count it), one quiet muted line with «Оплата
 // частинами» (Installments) and «+N бонусів» (BonusLine), option pills, «Більше — вигідніше» tiles
-// (QuantityBreaks: they set the quantity) — or, when the product can be subscribed, «Як купити» (PurchaseOptions: the
+// (QuantityBreaks: they set the quantity; «Курс прийому» rows for consumables, lib/course) — or, when the product can be subscribed, «Як купити» (PurchaseOptions: the
 // switch «Разова покупка | Підписка» over the same tiles row), quantity + «У кошик» + the wishlist heart, the stock line and «Отримаєте
-// завтра…» (DeliveryEstimate) or, out of stock, «Повідомити про наявність» (StockAlert: e-mail or Telegram), then quiet links
+// завтра…» (DeliveryEstimate), the shop's guarantee line (useCourse) or, out of stock, «Повідомити про наявність» (StockAlert: e-mail or Telegram), then quiet links
 // «Порівняти» (CompareButton) and «Стежити за ціною», and a compact delivery info card (plain icons, no circles;
 // its free-delivery line counts the cart: «Ще N ₴ до безкоштовної доставки», «З цим товаром — доставка безкоштовна»);
 // plus the theme's floating «pill» buy bar (sticky_style
@@ -21,10 +21,13 @@ import { AddToCart } from '@/components/Cart/AddToCart'
 import { WishlistButton } from '@/components/Wishlist'
 import { CompareButton } from '@/components/compare/CompareButton'
 import { cn } from '@/utilities/cn'
-import { ArrowUp, Gift, ShieldCheck, Tag, Truck } from 'lucide-react'
+import { ArrowUp, Gift, RotateCcw, ShieldCheck, Tag, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
+
+import { packDaysOf } from '@/lib/course'
+import { useCourse } from '@/providers/ShopSettings'
 
 import { DeliveryEstimate } from './DeliveryEstimate'
 import { StockAlert } from './StockAlert'
@@ -44,6 +47,9 @@ export function ProductBuyBox({ product }: { product: Product }) {
   const { price, optionsLabel, thumb, room, inventory, breaks, promo, promoted, shown, crossed, barImage, quantity, setQuantity, freeLine, max } =
     useBuyBox(product)
   const sub = useSubscribeChoice(product)
+  // «Курс прийому» for consumables with «Вистачає на …» unless the shop shows pieces; the guarantee line
+  const course = useCourse()
+  const packDays = course.pieces ? null : packDaysOf(product)
   // «Підписка» chosen: the price on top is the subscription's (the usual one crossed out), unless a sale is lower
   const subUnit = sub.days != null && sub.percent && price ? price - Math.round((price * sub.percent) / 10000) * 100 : null
   const topPrice = subUnit !== null && subUnit < (shown ?? Infinity) ? subUnit : shown
@@ -94,6 +100,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
           promoted={promoted}
           quantity={quantity}
           setQuantity={setQuantity}
+          packDays={packDays}
           tiers={breaks.tiers}
         />
       ) : (
@@ -103,13 +110,14 @@ export function ProductBuyBox({ product }: { product: Product }) {
           popular={breaks.popular}
           price={price ?? 0}
           promoted={promoted}
+          packDays={packDays}
           quantity={Math.min(quantity, max)}
           tiers={breaks.tiers}
         />
       )}
 
       <div className="flex flex-col gap-3">
-        <div className="flex gap-3" ref={buyRef}>
+        <div className="flex gap-3" data-floating-avoid ref={buyRef}>
           {/* Sold out: no quantity to choose, and «Закінчився» gets the room (at 360 px it was cut) */}
           {!(room === 0 && inventory === 0) && (
             <QuantityStepper max={max} onChange={setQuantity} value={Math.min(quantity, max)} />
@@ -122,6 +130,24 @@ export function ProductBuyBox({ product }: { product: Product }) {
           />
         </div>
         <InCartLine fallback={<StockIndicator product={product} />} product={product} />
+        {/* The shop's guarantee line (CheckoutSettings.course.guarantee), only while it can be bought */}
+        {course.guarantee && !(room === 0 && inventory === 0) && (
+          <p className="flex items-start gap-2 text-sm text-muted-foreground">
+            <RotateCcw aria-hidden className="mt-px size-4.5 shrink-0 p-px text-primary" strokeWidth={1.9} />
+            <span>
+              {/* The last two words and «· умови» never break apart */}
+              {course.guarantee.replace(/\s+(\S+)\s*$/, '\u00a0$1')}
+              {course.guaranteeLink && (
+                <>
+                  {'\u00a0· '}
+                  <Link className="underline underline-offset-2 hover:text-heading" href={course.guaranteeLink}>
+                    умови
+                  </Link>
+                </>
+              )}
+            </span>
+          </p>
+        )}
         {/* Out of stock: «Повідомити про наявність» (e-mail or Telegram); otherwise the delivery date */}
         {room === 0 && inventory === 0 ? <StockAlert productId={product.id} /> : <DeliveryEstimate />}
         {/* Quiet extras: compare and the price watch */}
@@ -136,7 +162,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
       <ul className="rounded-(--radius) border border-border bg-card px-4">
         <InfoRow icon={<Truck className="size-4.5" strokeWidth={1.75} />} title="Відправимо за 1 робочий день">
-          Нова Пошта, Укрпошта, Meest · 1–3 дні ·{' '}
+          Нова Пошта, Укрпошта, Meest · <span className="whitespace-nowrap">1–3 дні</span> ·{' '}
           <Link className="underline underline-offset-2 hover:text-heading" href="/delivery-and-payment">
             умови
           </Link>

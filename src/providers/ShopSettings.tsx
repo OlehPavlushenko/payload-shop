@@ -3,7 +3,8 @@
 // dispatch schedule (useDelivery, lib/deliveryEstimate), «Оплата частинами» (useInstallments) and the «Новинка»
 // days (useNewDays), the bonus rules (useBonusRules, lib/bonuses), how variants look (useVariantDisplay: swatches as
 // colour or photo, the card button for products with variants), the promo badges of automatic discounts
-// (usePromoBadge, lib/discounts/promoBadges), the subscription rules (useSubRules); useFreeShipping() / useShopVolume() read the first two. Also
+// (usePromoBadge, lib/discounts/promoBadges), the subscription rules (useSubRules), the course look and guarantee line
+// (useCourse); useFreeShipping() / useShopVolume() read the first two. Also
 // remembers where the visitor came from on every page load (lib/attribution rememberVisit), for the order's
 // channel, and counts the visit (lib/analytics). Client component; no other imports.
 'use client'
@@ -35,7 +36,10 @@ type Settings = {
   promoBadges?: PromoBadge[] | null
   /** «Підписка» rules, null when the app is off. */
   subscriptions?: SubRules | null
+  /** «Курс прийому» look and the guarantee line under «У кошик» (CheckoutSettings.course). */
+  course?: CourseSettings | null
 }
+export type CourseSettings = { pieces: boolean; guarantee: string | null; guaranteeLink: string | null }
 const Ctx = createContext<Settings>({ freeShipping: FREE_SHIPPING_THRESHOLD })
 
 export function ShopSettingsProvider({ children, ...settings }: Settings & { children: React.ReactNode }) {
@@ -58,6 +62,9 @@ export const useShopVolume = () => useContext(Ctx).volume ?? null
 
 /** When the shop dispatches (lib/deliveryEstimate). */
 export const useDelivery = () => useContext(Ctx).delivery ?? null
+
+/** «Курс прийому» look (true unless the shop shows plain pieces) and the guarantee line. */
+export const useCourse = () => useContext(Ctx).course ?? { pieces: false, guarantee: null, guaranteeLink: null }
 
 /** «Оплата частинами» settings, or null when off. */
 export const useInstallments = () => {

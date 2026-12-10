@@ -6760,6 +6760,17 @@ export interface CheckoutSetting {
      */
     packs?: ('supply' | 'one') | null;
   };
+  /**
+   * Товари з «Вистачає на …» показують кількість як курс: «30 днів · 1 уп.», «60 днів», «90 днів», ціну за день і «Найвигідніше» на найдешевшому за день.
+   */
+  course?: {
+    pieces?: boolean | null;
+    /**
+     * Порожньо — не показувати.
+     */
+    guarantee?: string | null;
+    guaranteeLink?: string | null;
+  };
   variantDisplay?: {
     swatch?: ('colour' | 'photo') | null;
     cardButton?: ('quick' | 'page') | null;
@@ -7732,6 +7743,13 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         allProducts?: T;
         cod?: T;
         packs?: T;
+      };
+  course?:
+    | T
+    | {
+        pieces?: T;
+        guarantee?: T;
+        guaranteeLink?: T;
       };
   variantDisplay?:
     | T

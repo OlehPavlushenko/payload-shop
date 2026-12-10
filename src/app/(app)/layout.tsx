@@ -99,6 +99,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               workDays: (settings.delivery?.workDays ?? []).map(Number),
               holidays: (settings.delivery?.holidays ?? '').split(/\s+/).filter(Boolean),
             }}
+            course={{
+              pieces: !!settings.course?.pieces,
+              guarantee: settings.course?.guarantee?.trim() || null,
+              guaranteeLink: settings.course?.guaranteeLink?.trim() || null,
+            }}
             freeShipping={freeShippingKop(settings.freeShippingFrom)}
             installments={{
               enabled: settings.installments?.enabled ?? true,
