@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Nightly backup of a shop on its VPS: a consistent copy of the SQLite database (sqlite3 .backup works while the
-# shop is running) and a tar of the uploaded media (public/media), into $BACKUP_DIR/<date>/; keeps the last 14.
+# shop is running) and tars of the uploads (public/media, review-photos), into $BACKUP_DIR/<date>/; keeps the last 14.
 # Run from cron (see deploy/README.md) or by hand; used by deploy/update.sh before every update.
 # Needs: sqlite3, tar. Settings: APP_DIR (the shop folder), BACKUP_DIR, KEEP.
 set -euo pipefail
@@ -24,6 +24,10 @@ mkdir -p "$target"
 sqlite3 "$db_path" ".backup '$target/shop.db'"
 if [ -d "$APP_DIR/public/media" ]; then
   tar -czf "$target/media.tar.gz" -C "$APP_DIR/public" media
+fi
+# Buyers' review photos (collections/ReviewPhotos: staticDir review-photos, outside public/)
+if [ -d "$APP_DIR/review-photos" ]; then
+  tar -czf "$target/review-photos.tar.gz" -C "$APP_DIR" review-photos
 fi
 echo "Backup: $target"
 

@@ -1,15 +1,17 @@
 // Clears what testing leaves behind, before a shop goes live (`pnpm clean:test`): orders (numbers start again at
 // 1001), checkout drafts, carts, transactions, addresses, interest counters (analytics), site messages, buyer
-// accounts (admins stay), newsletter subscribers, the wheel's personal codes, gift certificates and the bonus
+// accounts (staff stay), newsletter subscribers, the wheel's personal codes, gift certificates and the bonus
 // ledger, discount usage counters (the codes stay; generated one-off codes are freed), stock back to the import's 100 for simple products that tests
 // sold down, and the e-mail copies in data/emails. Products, categories, pages, settings and
-// the admin accounts are kept. Payload Local API (hooks skipped: no Telegram or e-mails); run with the dev server
+// the staff accounts are kept. Payload Local API (hooks skipped: no Telegram or e-mails); run with the dev server
 // up or down. Uses node:fs.
 import { readdirSync, rmSync } from 'node:fs'
 import path from 'node:path'
 
 import config from '@payload-config'
 import { getPayload, type CollectionSlug } from 'payload'
+
+import { STAFF_ROLES } from '@/access/roles'
 import { DEMO_STOCK } from './lib/demo-stock'
 
 const payload = await getPayload({ config })
@@ -28,10 +30,11 @@ await wipe('transactions')
 await wipe('addresses')
 await wipe('product-stats')
 await wipe('form-submissions')
-// Buyer accounts (admins stay). Roles is a list: filter in code — «not_in» on a list field missed buyers
+// Buyer accounts only: every staff role stays (owner, manager, editor, developer, tester — access/roles STAFF_ROLES).
+// Roles is a list: filter in code — «not_in» on a list field missed buyers
 {
   const { docs } = await payload.find({ collection: 'users', pagination: false, depth: 0, overrideAccess: true, select: { roles: true } })
-  const ids = docs.filter((u) => !(u.roles ?? []).includes('admin')).map((u) => u.id)
+  const ids = docs.filter((u) => !(u.roles ?? []).some((r) => (STAFF_ROLES as string[]).includes(r))).map((u) => u.id)
   if (ids.length) await payload.delete({ collection: 'users', where: { id: { in: ids } }, overrideAccess: true, context: ctx })
   log(`users: ${ids.length} deleted`)
 }
