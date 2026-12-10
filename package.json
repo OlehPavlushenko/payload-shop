@@ -48,19 +48,19 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
-    "@payloadcms/admin-bar": "3.94.2",
-    "@payloadcms/db-sqlite": "3.94.2",
-    "@payloadcms/email-nodemailer": "3.94.2",
-    "@payloadcms/live-preview-react": "3.94.2",
-    "@payloadcms/next": "3.94.2",
-    "@payloadcms/plugin-ecommerce": "3.94.2",
-    "@payloadcms/plugin-form-builder": "3.94.2",
-    "@payloadcms/plugin-import-export": "3.94.2",
-    "@payloadcms/plugin-redirects": "3.94.2",
-    "@payloadcms/plugin-seo": "3.94.2",
-    "@payloadcms/richtext-lexical": "3.94.2",
-    "@payloadcms/translations": "3.94.2",
-    "@payloadcms/ui": "3.94.2",
+    "@payloadcms/admin-bar": "3.95.0",
+    "@payloadcms/db-sqlite": "3.95.0",
+    "@payloadcms/email-nodemailer": "3.95.0",
+    "@payloadcms/live-preview-react": "3.95.0",
+    "@payloadcms/next": "3.95.0",
+    "@payloadcms/plugin-ecommerce": "3.95.0",
+    "@payloadcms/plugin-form-builder": "3.95.0",
+    "@payloadcms/plugin-import-export": "3.95.0",
+    "@payloadcms/plugin-redirects": "3.95.0",
+    "@payloadcms/plugin-seo": "3.95.0",
+    "@payloadcms/richtext-lexical": "3.95.0",
+    "@payloadcms/translations": "3.95.0",
+    "@payloadcms/ui": "3.95.0",
     "@radix-ui/react-accordion": "1.2.11",
     "@radix-ui/react-checkbox": "^1.1.4",
     "@radix-ui/react-dialog": "^1.1.14",
@@ -82,7 +82,7 @@
     "lucide-react": "0.563.0",
     "next": "16.4.6",
     "next-themes": "0.4.6",
-    "payload": "3.94.2",
+    "payload": "3.95.0",
     "prism-react-renderer": "^2.3.1",
     "qrcode-generator": "1.4.4",
     "qs-esm": "8.0.1",
@@ -135,8 +135,8 @@
       "sharp"
     ],
     "patchedDependencies": {
-      "@payloadcms/plugin-seo@3.94.2": "patches/@payloadcms__plugin-seo@3.94.2.patch",
-      "@payloadcms/richtext-lexical@3.94.2": "patches/@payloadcms__richtext-lexical@3.94.2.patch"
+      "@payloadcms/plugin-seo@3.95.0": "patches/@payloadcms__plugin-seo@3.95.0.patch",
+      "@payloadcms/richtext-lexical@3.95.0": "patches/@payloadcms__richtext-lexical@3.95.0.patch"
     }
   }
 }

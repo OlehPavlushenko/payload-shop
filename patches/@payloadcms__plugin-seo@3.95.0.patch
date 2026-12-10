@@ -1,5 +1,5 @@
 diff --git a/dist/fields/Preview/PreviewComponent.js b/dist/fields/Preview/PreviewComponent.js
-index 8234a5433063a9879ae706c454d6f87585cb258b..414c94c52d83ccf8f57186233f4642c3bce0259f 100644
+index 8234a5433063a9879ae706c454d6f87585cb258b..13652540dc9f197078a91ff4f4339ac41ab7e09f 100644
 --- a/dist/fields/Preview/PreviewComponent.js
 +++ b/dist/fields/Preview/PreviewComponent.js
 @@ -24,6 +24,8 @@ export const PreviewComponent = (props)=>{

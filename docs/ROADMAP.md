@@ -443,6 +443,10 @@ Do NOT start these before the user names a real client. Then go through them in 
 
 ## Before the first real client (must)
 
+- [ ] **Page builder publish vs the cached home page** (2026-12-10, after Payload 3.95): once in ~5 smoke runs the
+  buyer page kept the old version 30 s after «Опублікувати» (the DB had the published version; 3 reruns passed). Suspect:
+  revalidatePath in the Pages afterChange hook runs before the transaction commits, and a regeneration in between caches
+  the old data. Check on the server; if it repeats, revalidate after the commit.
 - [ ] **Run the launch-check agent** on the client's VPS before buyers come (.claude/agents/launch-check.md). On the
   demo (2026-12-09) it lists what a real launch must replace: WayForPay test merchant, demo bank requisites and the
   «Демо-магазин» checkout notice, demo legal pages (offer without the seller's details), managers not notified of orders,

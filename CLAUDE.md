@@ -21,7 +21,7 @@ Read this first; it is the hand-off.
 
 ## What exists
 
-- `create-payload-app -t ecommerce` with Payload 3.94.2, Next.js 16 (Turbopack), pnpm, **SQLite** (`file:./payload-shop.db`, ignored).
+- `create-payload-app -t ecommerce` with Payload 3.94.2 (now 3.95.0), Next.js 16 (Turbopack), pnpm, **SQLite** (`file:./payload-shop.db`, ignored).
 - Template parts:
   - `@payloadcms/plugin-ecommerce` (beta): products, variants (variantTypes/variantOptions/variants), carts, orders, transactions, addresses (Stripe adapter removed 2026-12-04: payments are WayForPay, cash on delivery, bank transfer);
   - plugin-seo, plugin-form-builder;
@@ -275,12 +275,12 @@ Read this first; it is the hand-off.
   block's «Назва блоку» (latin) as its id. Example: /catalog/start-box (docs/start-box.md, scripts/lib/demo-start-box.ts).
   Partnership blocks (2026-12-06): SelfCheck, SavingsCalc (partner price = retail − %, whole hryvnias), Formats, Ladder,
   Mentor, FitCheck — category layouts only.
-- plugin-seo is patched (patches/@payloadcms__plugin-seo@3.94.2.patch): its snippet preview stringified the form state,
+- plugin-seo is patched (patches/@payloadcms__plugin-seo@<version>.patch): its snippet preview stringified the form state,
   whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
   Re-check the patch when updating Payload.
-- richtext-lexical is patched too (patches/@payloadcms__richtext-lexical@3.94.2.patch): the table feature had English
+- richtext-lexical is patched too (patches/@payloadcms__richtext-lexical@<version>.patch): the table feature had English
   hard-coded («Table», «Insert row above», «Delete table»…) — Ukrainian strings in dist/exports/client/index.js (the
-  bundle the import map loads) and labels for the «Нова таблиця» fields. Re-check it when updating Payload.
+  bundle the import map loads) and labels for the «Нова таблиця» fields. Re-check it when updating Payload: `pnpm patch <pkg>@<new> --edit-dir data/patch-x`, apply the old patch (`patch -p1`, LF; the minified client bundle by exact string replacements), `pnpm patch-commit`, then `pnpm install` and grep the installed files (3.94.2 → 3.95.0 on 2026-12-10).
 
 - Admin roles (2026-12-04): src/access/roles.ts — admin «Власник», manager «Менеджер», editor «Контент-менеджер»,
   developer «Розробник» (2026-12-08: content + jobs `setup` (owner too: apps, ads, Merchant, the move) and `develop`
