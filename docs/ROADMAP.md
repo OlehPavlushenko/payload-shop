@@ -351,7 +351,11 @@ conversion). For consumables the profit is the 2nd–5th order. To do, by value:
   with «+» photos and −X% total, B routine steps, C compact «+» tiles, D preset set in the buy box. Picks must be
   logical (a kids toothpaste beside a protein kills trust — Baymard): the product's own «Купують разом» first, then
   category logic, co-purchases last. A bundle price needs the discount engine (placeOrder).
-- [ ] Reviews with photos asked 10–14 days after delivery (Telegram / SMS), a bonus for a photo; 5–10 reviews per product
+- [x] (2026-12-10: CheckoutSettings.reviewAsk + job reviewAskDaily 12:00 — orders.reviewAsk.receivedAt dated on «Отримане»,
+  12 days later one message Telegram → SMS → e-mail with /review/<n>.<sig> («Як вам покупка?»: the order's products, stars →
+  ReviewForm with the order reference: verified, no e-mail field); approving a review with a photo sends a one-off code
+  from the PHOTO discount (−10%, once per order); scripts/review-ask-check.ts, smoke review-ask.spec. Open: «5–10 reviews per
+  product first» is content — ask the first buyers by hand) Reviews with photos asked 10–14 days after delivery (Telegram / SMS), a bonus for a photo; 5–10 reviews per product
   first (Spiegel: +270% purchase likelihood at 5 reviews).
 - [x] (2026-12-10: CheckoutSettings.reorder + job reorderDaily 11:00 — lib/reorder(.server): due by «Вистачає на» ×
   quantity, Telegram → SMS → e-mail, one-off code from the REPEAT discount, /checkout?reorder=<n>.<sig> refills cart +

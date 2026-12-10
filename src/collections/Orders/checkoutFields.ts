@@ -16,6 +16,7 @@ import { orderTelegramHook } from '@/lib/buyerTelegram.server'
 import { orderSmsHook } from '@/lib/smsOrders.server'
 import { orderMoneyHook } from '@/lib/orderMoney.server'
 import { subscriptionOrderHook } from '@/lib/subscriptions.server'
+import { reviewReceivedHook } from '@/lib/reviewAsk.server'
 import { SOCIAL_PROOF_TAG } from '@/lib/socialProof.server'
 import { RECOMMENDATIONS_TAG } from '@/lib/recommendations.server'
 import { revalidateTag } from 'next/cache'
@@ -58,6 +59,20 @@ const sidebar: Field[] = [
       { name: 'sentAt', type: 'date', label: 'Коли' },
       { name: 'via', type: 'text', label: 'Як' },
       { name: 'code', type: 'text', label: 'Код знижки' },
+    ],
+  },
+  // «Відгук після отримання» (lib/reviewAsk.server): when the order became «Отримане» (set by reviewReceivedHook) and when /
+  // how the buyer was asked for a review (via «reviewed» / «late» = skipped for good)
+  {
+    access: { read: staffOnly },
+    name: 'reviewAsk',
+    type: 'group',
+    label: 'Прохання про відгук',
+    admin: { position: 'sidebar', readOnly: true, condition: (data) => !!data?.reviewAsk?.receivedAt },
+    fields: [
+      { name: 'receivedAt', type: 'date', label: 'Отримано' },
+      { name: 'sentAt', type: 'date', label: 'Попросили' },
+      { name: 'via', type: 'text', label: 'Як' },
     ],
   },
   // «Підписка» (lib/subscriptions.server): which subscription the order belongs to and its number there (1 = the order
@@ -473,7 +488,7 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
     // The subscribed buyer hears of each change in Telegram (lib/buyerTelegram.server); money hooks: a paid certificate
     // is issued, a cancelled order gives back its bonuses and certificate money, «Отримане» makes earned bonuses
     // usable (lib/orderMoney.server)
-    hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), orderMoneyHook as never, orderTelegramHook as never, orderSmsHook as never, subscriptionOrderHook as never, refreshSocialProof as never] },
+    hooks: { ...c.hooks, beforeChange: [...(c.hooks?.beforeChange ?? []), reviewReceivedHook as never], afterChange: [...(c.hooks?.afterChange ?? []), orderMoneyHook as never, orderTelegramHook as never, orderSmsHook as never, subscriptionOrderHook as never, refreshSocialProof as never] },
     fields: [panel, ...fields, giftField, ...sidebar],
   }
 }

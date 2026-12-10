@@ -72,6 +72,7 @@ import * as migration_20261209_175947_orders_customer_date_index from './2026120
 import * as migration_20261209_225354_stock_email_watches from './20261209_225354_stock_email_watches';
 import * as migration_20261210_071142_cod_guard from './20261210_071142_cod_guard';
 import * as migration_20261210_075123_reorder_reminders from './20261210_075123_reorder_reminders';
+import * as migration_20261210_080750_review_ask from './20261210_080750_review_ask';
 
 export const migrations = [
   {
@@ -442,6 +443,11 @@ export const migrations = [
   {
     up: migration_20261210_075123_reorder_reminders.up,
     down: migration_20261210_075123_reorder_reminders.down,
-    name: '20261210_075123_reorder_reminders'
+    name: '20261210_075123_reorder_reminders',
+  },
+  {
+    up: migration_20261210_080750_review_ask.up,
+    down: migration_20261210_080750_review_ask.down,
+    name: '20261210_080750_review_ask'
   },
 ];

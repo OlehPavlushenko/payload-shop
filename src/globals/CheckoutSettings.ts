@@ -214,7 +214,7 @@ export const CheckoutSettings: GlobalConfig = {
         },
         {
           label: 'Знижки й бонуси',
-          description: '«Більше — вигідніше», бонуси, подарункові сертифікати, оплата частинами, нагадування про повторну покупку.',
+          description: '«Більше — вигідніше», бонуси, подарункові сертифікати, оплата частинами, нагадування про повторну покупку, прохання про відгук.',
           fields: [
           // «Курс закінчується» (lib/reorder.server, job reorderDaily): no schema defaults — the code reads empty as
           // 5 days and every channel
@@ -247,6 +247,55 @@ export const CheckoutSettings: GlobalConfig = {
                       width: '25%',
                       placeholder: 'напр. REPEAT',
                       description: 'Код зі «Знижки»: кожен покупець отримає свій одноразовий код на її основі. Порожньо — без знижки.',
+                    },
+                  },
+                  {
+                    name: 'channels',
+                    type: 'select',
+                    label: 'Куди надсилати',
+                    hasMany: true,
+                    options: [
+                      { value: 'telegram', label: 'Telegram (якщо підключив)' },
+                      { value: 'sms', label: 'SMS' },
+                      { value: 'email', label: 'E-mail' },
+                    ],
+                    admin: { width: '25%', placeholder: 'Усі по черзі' },
+                  },
+                ],
+              },
+            ],
+          },
+          // «Відгук після отримання» (lib/reviewAsk.server, job reviewAskDaily): no schema defaults — empty = 12 days and
+          // every channel
+          {
+            name: 'reviewAsk',
+            type: 'group',
+            label: 'Прохання про відгук після отримання',
+            admin: {
+              description:
+                'Через кілька днів після «Отримане» покупець отримує посилання на сторінку, де оцінює куплені товари й додає фото. Відгуки з неї — «Підтверджена покупка». За фото — код на знижку, коли ви опублікуєте відгук.',
+            },
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  { name: 'enabled', type: 'checkbox', label: 'Просити відгук', admin: { width: '25%' } },
+                  {
+                    name: 'afterDays',
+                    type: 'number',
+                    label: 'Через скільки днів після отримання',
+                    min: 1,
+                    max: 40,
+                    admin: { width: '25%', placeholder: '12' },
+                  },
+                  {
+                    name: 'photoDiscountCode',
+                    type: 'text',
+                    label: 'Подяка за фото (код знижки)',
+                    admin: {
+                      width: '25%',
+                      placeholder: 'напр. PHOTO',
+                      description: 'Код зі «Знижки»: за опублікований відгук із фото покупець отримає свій одноразовий код. Порожньо — без подяки.',
                     },
                   },
                   {

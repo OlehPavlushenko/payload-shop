@@ -1,7 +1,9 @@
 // A buyer's review from the product page (server only): checks the form, keeps it «На перевірці» (Reviews), marks
 // «Підтверджена покупка» when the email placed an order with that product, and tells the managers in Telegram.
 // Up to 3 photos (JPEG / PNG / WebP, ≤ 4 MB each, resized in the browser) go to ReviewPhotos — hidden until the
-// review is published. At most 5 reviews an hour from one address. Uses the Payload Local API and lib/notify.server.
+// review is published. At most 5 reviews an hour from one address. From the «Відгук після отримання» page (`order` =
+// the signed reference, lib/reviewAsk.server) the review is verified at once, takes the order's e-mail and number,
+// once per product of that order. Uses the Payload Local API and lib/notify.server.
 import type { Payload } from 'payload'
 
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
@@ -9,10 +11,11 @@ import { rateAllowed, rateHit } from '@/lib/http.server'
 import { notify } from '@/lib/notify.server'
 
 import { siteUrl } from './checkout/drafts.server'
+import { orderOfReviewRef } from './reviewAsk.server'
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
-export type ReviewInput = { product?: unknown; rating?: unknown; name?: unknown; email?: unknown; text?: unknown; company?: unknown }
+export type ReviewInput = { product?: unknown; rating?: unknown; name?: unknown; email?: unknown; text?: unknown; company?: unknown; order?: unknown }
 export type ReviewFile = { data: Buffer; mimetype: string; name: string; size: number }
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -20,7 +23,9 @@ const PHOTO_MAX = 4 * 1024 * 1024
 
 export async function submitReview(payload: Payload, b: ReviewInput, ip: string, files: ReviewFile[] = []) {
   if (b.company) return { ok: false, message: 'Перевірте форму' }
-  if (!rateAllowed(`review:${ip}`, 5, 3600_000)) return { ok: false, message: 'Забагато відгуків поспіль. Спробуйте пізніше.' }
+  // An order's page rates several products in a row: its own allowance
+  const rateKey = b.order ? `review:${ip}:${String(b.order).slice(0, 40)}` : `review:${ip}`
+  if (!rateAllowed(rateKey, b.order ? 20 : 5, 3600_000)) return { ok: false, message: 'Забагато відгуків поспіль. Спробуйте пізніше.' }
 
   const productId = Number(b.product)
   const rating = Math.round(Number(b.rating))
@@ -38,9 +43,22 @@ export async function submitReview(payload: Payload, b: ReviewInput, ip: string,
   const product = await payload.findByID({ collection: 'products', id: productId, depth: 0, overrideAccess: true }).catch(() => null)
   if (!product) return { ok: false, message: 'Товар не знайдено' }
 
+  // From the order's review link: verified by the order itself, once per product
+  let orderNumber: number | null = null
+  let orderEmail = ''
+  if (b.order) {
+    const order = await orderOfReviewRef(payload, String(b.order).slice(0, 40))
+    if (!order) return { ok: false, message: 'Посилання недійсне' }
+    if (!((order.lines ?? []) as OrderLine[]).some((l) => l.product === productId)) return { ok: false, message: 'Цього товару немає в замовленні' }
+    const { totalDocs } = await payload.count({ collection: 'reviews', overrideAccess: true, where: { and: [{ orderNumber: { equals: order.orderNumber } }, { product: { equals: productId } }] } })
+    if (totalDocs) return { ok: false, message: 'Ви вже оцінили цей товар — дякуємо!' }
+    orderNumber = order.orderNumber ?? null
+    orderEmail = (order.customerEmail ?? '').toLowerCase()
+  }
+
   // Bought it? An order (not cancelled) with this email and this product
-  let verified = false
-  if (email) {
+  let verified = !!orderNumber
+  if (email && !verified) {
     const { docs } = await payload.find({
       collection: 'orders',
       where: { and: [{ customerEmail: { equals: email } }, { status: { not_in: ['cancelled', 'refunded'] } }] },
@@ -68,15 +86,15 @@ export async function submitReview(payload: Payload, b: ReviewInput, ip: string,
   const review = await payload.create({
     collection: 'reviews',
     overrideAccess: true,
-    data: { product: productId, rating, name, email: email || undefined, text, verified, status: 'pending', photos: photos.map((photo) => ({ photo })) },
+    data: { product: productId, rating, name, email: email || orderEmail || undefined, text, verified, orderNumber, status: 'pending', photos: photos.map((photo) => ({ photo })) },
   })
-  rateHit(`review:${ip}`, 3600_000)
+  rateHit(rateKey, 3600_000)
   void notify(payload, null, {
     title: `⭐ Новий відгук: ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`,
     lines: [
       ['Товар', product.title],
       ['Ім’я', name],
-      ['Покупка', verified ? 'підтверджена' : ''],
+      ['Покупка', orderNumber ? `замовлення №${orderNumber}` : verified ? 'підтверджена' : ''],
       ['Текст', text.slice(0, 300)],
       ['Фото', photos.length ? String(photos.length) : ''],
     ],

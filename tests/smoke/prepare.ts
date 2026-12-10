@@ -11,6 +11,7 @@ import { writeFileSync } from 'node:fs'
 import { FEATURES } from '@/features/catalog'
 import { placeOrder } from '@/lib/checkout/placeOrder.server'
 import { reorderLink } from '@/lib/reorder.server'
+import { reviewLink } from '@/lib/reviewAsk.server'
 
 import { SMOKE_ADMIN, SMOKE_CHAT, SMOKE_REORDER, SMOKE_STAFF } from './env'
 
@@ -79,7 +80,8 @@ await payload.create({
     tgMessages: [],
   },
 })
-// A received order whose «курс закінчується» link the reorder test opens (its reference in SMOKE_REORDER_FILE)
+// A received order whose «курс закінчується» link the reorder test opens and whose review page review-ask.spec opens
+// (their references in SMOKE_REORDER_FILE)
 const { docs: forReorder } = await payload.find({
   collection: 'products',
   where: { and: [{ enableVariants: { not_equals: true } }, { inventory: { greater_than: 20 } }, { _status: { equals: 'published' } }] },
@@ -106,7 +108,9 @@ if (forReorder[0]) {
   if (placed.ok) {
     await payload.update({ collection: 'orders', id: placed.order.id, overrideAccess: true, context: { ...context, moneySkip: true }, data: { status: 'completed' } })
     const ref = new URL(reorderLink(placed.order.orderNumber!, 'email')).searchParams.get('reorder')
-    writeFileSync(SMOKE_REORDER.file, JSON.stringify({ ref, title: forReorder[0].title }))
+    // The same received order's «Як вам покупка?» page (tests/smoke/review-ask.spec)
+    const reviewRef = new URL(reviewLink(placed.order.orderNumber!, 'email')).pathname.split('/').pop()
+    writeFileSync(SMOKE_REORDER.file, JSON.stringify({ ref, reviewRef, title: forReorder[0].title }))
   }
 }
 payload.logger.info(`smoke: copy prepared, admin ${SMOKE_ADMIN.email} created`)

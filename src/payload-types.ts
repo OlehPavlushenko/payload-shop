@@ -225,6 +225,7 @@ export interface Config {
       merchantSync: TaskMerchantSync;
       subscriptionsDaily: TaskSubscriptionsDaily;
       reorderDaily: TaskReorderDaily;
+      reviewAskDaily: TaskReviewAskDaily;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
       inline: {
@@ -483,6 +484,11 @@ export interface Order {
     sentAt?: string | null;
     via?: string | null;
     code?: string | null;
+  };
+  reviewAsk?: {
+    receivedAt?: string | null;
+    sentAt?: string | null;
+    via?: string | null;
   };
   subscription?: {
     ref?: number | null;
@@ -2897,6 +2903,12 @@ export interface Review {
   id: number;
   status?: ('pending' | 'approved' | 'rejected') | null;
   verified?: boolean | null;
+  orderNumber?: number | null;
+  reward?: {
+    code?: string | null;
+    sentAt?: string | null;
+    via?: string | null;
+  };
   product: number | Product;
   rating: number;
   name: string;
@@ -3498,7 +3510,7 @@ export interface SmsLog {
   id: number;
   phone?: string | null;
   text?: string | null;
-  event?: ('placed' | 'shipped' | 'cancelled' | 'subscription' | 'reorder' | 'test') | null;
+  event?: ('placed' | 'shipped' | 'cancelled' | 'subscription' | 'reorder' | 'review' | 'test') | null;
   orderNumber?: number | null;
   provider?: string | null;
   parts?: number | null;
@@ -3737,6 +3749,7 @@ export interface PayloadJob {
           | 'merchantSync'
           | 'subscriptionsDaily'
           | 'reorderDaily'
+          | 'reviewAskDaily'
           | 'createCollectionExport'
           | 'createCollectionImport';
         taskID: string;
@@ -3779,6 +3792,7 @@ export interface PayloadJob {
         | 'merchantSync'
         | 'subscriptionsDaily'
         | 'reorderDaily'
+        | 'reviewAskDaily'
         | 'createCollectionExport'
         | 'createCollectionImport'
       )
@@ -4127,6 +4141,13 @@ export interface OrdersSelect<T extends boolean = true> {
         sentAt?: T;
         via?: T;
         code?: T;
+      };
+  reviewAsk?:
+    | T
+    | {
+        receivedAt?: T;
+        sentAt?: T;
+        via?: T;
       };
   subscription?:
     | T
@@ -4985,6 +5006,14 @@ export interface FitCheckBlockSelect<T extends boolean = true> {
 export interface ReviewsSelect<T extends boolean = true> {
   status?: T;
   verified?: T;
+  orderNumber?: T;
+  reward?:
+    | T
+    | {
+        code?: T;
+        sentAt?: T;
+        via?: T;
+      };
   product?: T;
   rating?: T;
   name?: T;
@@ -6647,6 +6676,18 @@ export interface CheckoutSetting {
     channels?: ('telegram' | 'sms' | 'email')[] | null;
   };
   /**
+   * Через кілька днів після «Отримане» покупець отримує посилання на сторінку, де оцінює куплені товари й додає фото. Відгуки з неї — «Підтверджена покупка». За фото — код на знижку, коли ви опублікуєте відгук.
+   */
+  reviewAsk?: {
+    enabled?: boolean | null;
+    afterDays?: number | null;
+    /**
+     * Код зі «Знижки»: за опублікований відгук із фото покупець отримає свій одноразовий код. Порожньо — без подяки.
+     */
+    photoDiscountCode?: string | null;
+    channels?: ('telegram' | 'sms' | 'email')[] | null;
+  };
+  /**
    * Знижка за кількість одного товару. Товар може мати свої сходинки або вимкнути їх.
    */
   volumeDefault?: {
@@ -7632,6 +7673,14 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         discountCode?: T;
         channels?: T;
       };
+  reviewAsk?:
+    | T
+    | {
+        enabled?: T;
+        afterDays?: T;
+        photoDiscountCode?: T;
+        channels?: T;
+      };
   volumeDefault?:
     | T
     | {
@@ -8054,6 +8103,14 @@ export interface TaskSubscriptionsDaily {
  * via the `definition` "TaskReorderDaily".
  */
 export interface TaskReorderDaily {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReviewAskDaily".
+ */
+export interface TaskReviewAskDaily {
   input?: unknown;
   output?: unknown;
 }

@@ -157,6 +157,11 @@ Read this first; it is the hand-off.
   order (Telegram tellBuyer → SMS event «reorder» → e-mail), orders.reorder {sentAt, via, code}; via «reordered» /
   «expired» = skipped. Link /checkout?reorder=<n>.<sig> → GET /next/reorder → useCheckoutDraft refills cart, form, code.
   Check: scripts/reorder-check.ts on a DB copy; smoke prepare makes a received order for tests/smoke/reorder.spec.
+- «Відгук після отримання» (2026-12-10): CheckoutSettings.reviewAsk (enabled, afterDays, photoDiscountCode, channels) → job
+  reviewAskDaily 12:00 (lib/reviewAsk.server; orders.reviewAsk.receivedAt set by reviewReceivedHook on «Отримане», else
+  updatedAt; 45 days max). Link /review/<n>.<sig> → page app/(app)/review/[ref] (components/reviews/OrderReview → ReviewForm
+  with orderRef): POST /next/reviews `order` = verified + reviews.orderNumber. Approving one with a photo → rewardPhotoReview
+  (one-off code, lib/discounts/oneOffCode.server — shared with reorder). Check: scripts/review-ask-check.ts on a DB copy.
 - Fiscal receipts: lib/checkbox.server (Checkbox API: cashier signin, shift, /receipts/sell; discounts spread per line so
   lines = payment). Auto on card paid (settle.server, CheckoutSettings.fiscal.cardAuto), «Видати фіскальний чек» in
   OrderPanel (manage action receipt). Test cash register connected (CHECKBOX_LICENSE_KEY + CHECKBOX_PIN, signinPinCode); a test receipt for №1014 worked.

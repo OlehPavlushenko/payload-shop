@@ -5,6 +5,8 @@
 // POST /next/reviews (lib/reviews.server); the public reads approved ones only; staff moderate them with one click
 // (components/admin/ReviewModeration) and reply; only the owner may change the buyer's own words. Up to 3
 // buyer photos (ReviewPhotos), public exactly while the review is published. The e-mail field is read by admins only.
+// Reviews from the «Відгук після отримання» link keep the order number; approving one with a photo sends the buyer
+// a thank-you code (lib/reviewAsk.server rewardPhotoReview).
 import type {
   Access,
   CollectionAfterChangeHook,
@@ -18,6 +20,7 @@ import { revalidateTag } from 'next/cache'
 import { allowField, can } from '@/access/roles'
 import { REVIEWS_WALL_TAG } from '@/lib/reviewsWall.server'
 import { refreshProductOf } from '@/lib/productPages.server'
+import { rewardPhotoReview } from '@/lib/reviewAsk.server'
 
 // The buyer's rating, name, e-mail and words: the owner may correct them (a typo, personal data), a manager doesn't
 const buyerWords = allowField('owner')
@@ -83,6 +86,8 @@ function refreshWall(context: Record<string, unknown>) {
 
 const afterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
   refreshWall(context)
+  // Approved with a photo, from a «Відгук після отримання» link: the buyer gets the thank-you code (once)
+  if (doc.status === 'approved' && previousDoc?.status !== 'approved' && !context.rewardSkip) void rewardPhotoReview(req.payload, doc.id)
   await syncPhotos(req.payload, doc)
   const now = productOf(doc)
   const before = previousDoc ? productOf(previousDoc) : null
@@ -133,6 +138,24 @@ export const Reviews: CollectionConfig = {
       type: 'checkbox',
       label: 'Підтверджена покупка',
       admin: { position: 'sidebar' },
+    },
+    // Left from the «Відгук після отримання» link (lib/reviewAsk.server): the order, and the photo reward sent for it
+    {
+      name: 'orderNumber',
+      type: 'number',
+      label: 'Із замовлення №',
+      admin: { position: 'sidebar', readOnly: true, condition: (data) => !!data?.orderNumber },
+    },
+    {
+      name: 'reward',
+      type: 'group',
+      label: 'Подяка за фото',
+      admin: { position: 'sidebar', readOnly: true, condition: (data) => !!data?.reward?.sentAt },
+      fields: [
+        { name: 'code', type: 'text', label: 'Код' },
+        { name: 'sentAt', type: 'date', label: 'Надіслано' },
+        { name: 'via', type: 'text', label: 'Як' },
+      ],
     },
     {
       name: 'product',

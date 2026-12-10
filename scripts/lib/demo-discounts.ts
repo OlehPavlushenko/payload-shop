@@ -54,6 +54,8 @@ export async function seedDemoDiscounts(payload: Payload) {
       : []),
     // «Курс закінчується» reminders make one-off codes from it (CheckoutSettings.reorder.discountCode)
     { ...base, code: 'REPEAT', title: 'Знижка на повторне замовлення', trigger: 'code', appliesTo: 'order', type: 'percentage', percent: 5 },
+    // «Відгук після отримання»: a published review with a photo earns a one-off code from it (CheckoutSettings.reviewAsk)
+    { ...base, code: 'PHOTO', title: '−10% за відгук із фото', trigger: 'code', appliesTo: 'order', type: 'percentage', percent: 10 },
     // No «free shipping from …» discount here: the shop's own threshold (Оформлення й доставка) is the one place for it
     ...(shaker
       ? [{ ...base, code: 'AUTO-GIFT-SHAKER', title: 'Шейкер у подарунок', trigger: 'automatic', appliesTo: 'order', type: 'gift', giftProduct: [shaker], giftVariant: shakerVariant ? [shakerVariant] : [], minSubtotal: 150000 }]

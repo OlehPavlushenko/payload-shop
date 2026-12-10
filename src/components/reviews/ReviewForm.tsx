@@ -1,7 +1,9 @@
 // «Написати відгук» (client): a dialog with a star picker (1–5, keyboard too), name, email (optional — it marks
 // «Підтверджена покупка» when it matches an order), the text and up to 3 photos (resized in the browser to ≤1600 px
 // WebP/JPEG before upload; a row of fixed-size tiles, so nothing moves); sent as form data to POST /next/reviews,
-// then «Дякуємо! Відгук з’явиться після перевірки». Uses Radix Dialog, ui/button, ui/input, lucide icons.
+// then «Дякуємо! Відгук з’явиться після перевірки». On the «Відгук після отримання» page (components/reviews/OrderReview)
+// it gets the order's signed reference (no e-mail field: the order verifies it), the buyer's name, the stars chosen on
+// the card and its own trigger; onSent tells the card. Uses Radix Dialog, ui/button, ui/input, lucide icons.
 'use client'
 
 import * as DialogPrimitive from '@radix-ui/react-dialog'
@@ -30,9 +32,34 @@ async function shrink(file: File): Promise<Blob> {
   return out
 }
 
-export function ReviewForm({ productId, productTitle, variant = 'default' }: { productId: number; productTitle: string; variant?: 'default' | 'outline' }) {
-  const [open, setOpen] = useState(false)
-  const [rating, setRating] = useState(0)
+type Props = {
+  productId: number
+  productTitle: string
+  variant?: 'default' | 'outline'
+  orderRef?: string
+  defaultName?: string
+  /** Controlled opening (the order page opens it from the card's stars) */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  initialRating?: number
+  onSent?: (rating: number) => void
+  /** No trigger button: the caller opens it */
+  noTrigger?: boolean
+}
+
+export function ReviewForm({ productId, productTitle, variant = 'default', orderRef, defaultName, open: openProp, onOpenChange, initialRating = 0, onSent, noTrigger }: Props) {
+  const [openOwn, setOpenOwn] = useState(false)
+  const open = openProp ?? openOwn
+  const setOpen = (o: boolean) => {
+    setOpenOwn(o)
+    onOpenChange?.(o)
+  }
+  const [rating, setRating] = useState(initialRating)
+  const [seenInitial, setSeenInitial] = useState(initialRating)
+  if (initialRating !== seenInitial) {
+    setSeenInitial(initialRating)
+    if (initialRating) setRating(initialRating)
+  }
   const [hover, setHover] = useState(0)
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState('')
@@ -73,11 +100,13 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
       body.set('email', String(f.get('email') ?? ''))
       body.set('text', String(f.get('text') ?? ''))
       body.set('company', honeypot.current?.value ?? '')
+      if (orderRef) body.set('order', orderRef)
       photos.forEach((p, i) => body.append('photos', p.blob, `photo-${i + 1}.${p.blob.type === 'image/webp' ? 'webp' : 'jpg'}`))
       const r = await fetch('/next/reviews', { method: 'POST', body })
       const d = await r.json()
       if (!d.ok) throw new Error(d.message)
       setState('done')
+      onSent?.(rating)
     } catch (err) {
       setError((err as Error).message || 'Не вдалося надіслати')
       setState('idle')
@@ -98,11 +127,13 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
       }}
       open={open}
     >
-      <DialogPrimitive.Trigger asChild>
-        <Button className="h-11 px-6" variant={variant}>
-          Написати відгук
-        </Button>
-      </DialogPrimitive.Trigger>
+      {!noTrigger && (
+        <DialogPrimitive.Trigger asChild>
+          <Button className="h-11 px-6" variant={variant}>
+            Написати відгук
+          </Button>
+        </DialogPrimitive.Trigger>
+      )}
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[4px]" />
         <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[calc(100%-2.5rem)] max-w-125 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-card p-6 shadow-[0_24px_60px_rgb(0_0_0/0.18)] outline-none">
@@ -130,9 +161,9 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
               <DialogPrimitive.Description className="-mt-2 text-sm text-muted-foreground">{productTitle}</DialogPrimitive.Description>
               <fieldset>
                 <legend className="mb-2 text-sm text-foreground">Оцінка *</legend>
-                <div className="flex gap-1" onMouseLeave={() => setHover(0)} role="radiogroup">
+                <div className="-ml-1.5 flex" onMouseLeave={() => setHover(0)} role="radiogroup">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <label className="cursor-pointer rounded-md p-0.5 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50" key={n} onMouseEnter={() => setHover(n)}>
+                    <label className="flex size-10 cursor-pointer items-center justify-center rounded-md has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50" key={n} onMouseEnter={() => setHover(n)}>
                       <input checked={rating === n} className="sr-only" name="rating" onChange={() => setRating(n)} type="radio" value={n} />
                       <span className="sr-only">{n} з 5</span>
                       <Star aria-hidden className={cn('size-8', n <= shown ? 'fill-amber-400 text-amber-400' : 'fill-muted text-muted-foreground/40')} strokeWidth={1.5} />
@@ -142,13 +173,15 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
               </fieldset>
               <label className="flex flex-col gap-1.5 text-sm">
                 Ім’я *
-                <Input autoComplete="given-name" className="h-11" maxLength={60} name="name" placeholder="Олена" required />
+                <Input autoComplete="given-name" className="h-11" defaultValue={defaultName} maxLength={60} name="name" placeholder="Олена" required />
               </label>
+              {!orderRef && (
               <label className="flex flex-col gap-1.5 text-sm">
                 Електронна пошта (необов’язково)
                 <Input autoComplete="email" className="h-11" name="email" placeholder="Та, з якою замовляли" type="email" />
                 <span className="text-xs text-muted-foreground">Позначимо відгук «Підтверджена покупка»</span>
               </label>
+              )}
               <label className="flex flex-col gap-1.5 text-sm">
                 Відгук *
                 <textarea
@@ -193,7 +226,7 @@ export function ReviewForm({ productId, productTitle, variant = 'default' }: { p
                 <input accept="image/jpeg,image/png,image/webp,image/heic,image/*" className="sr-only" multiple onChange={(e) => pick(e.target.files)} ref={fileInput} tabIndex={-1} type="file" />
               </div>
               <input aria-hidden autoComplete="off" className="absolute -left-[9999px] size-px opacity-0" name="company" ref={honeypot} tabIndex={-1} />
-              <p aria-live="polite" className="min-h-5 text-sm text-destructive">
+              <p aria-live="polite" className="-my-2 min-h-5 text-sm text-destructive">
                 {error}
               </p>
               <Button className="h-12 w-full" disabled={state === 'sending'} type="submit">

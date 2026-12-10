@@ -256,6 +256,19 @@ export default buildConfig({
           return { output: {} }
         },
       },
+      {
+        // «Відгук після отримання» (CheckoutSettings.reviewAsk): ask received orders' buyers for a review
+        slug: 'reviewAskDaily',
+        label: 'Прохання про відгук',
+        retries: 0,
+        schedule: [{ cron: '0 12 * * *', queue: 'nightly' }],
+        handler: async ({ req }) => {
+          const { reviewAskDaily } = await import('@/lib/reviewAsk.server')
+          const done = await reviewAskDaily(req.payload)
+          req.payload.logger.info(`[review ask] ${JSON.stringify(done)}`)
+          return { output: {} }
+        },
+      },
     ],
     autoRun: [{ cron: '*/15 * * * *', queue: 'nightly' }],
     shouldAutoRun: () => process.env.JOBS_OFF !== '1',

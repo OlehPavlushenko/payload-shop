@@ -5,12 +5,13 @@
 // (the order's buyer chat) → SMS → e-mail, as CheckoutSettings.reorder allows. The order keeps reorder {sentAt, via,
 // code} (via «reordered» / «expired» = skipped for good). The message's link /checkout?reorder=<n>.<sig> refills the
 // cart and the delivery form (reorderPayload for GET /next/reorder). Payload Local API, notify / sms / emails.
-import { createHmac, randomInt } from 'node:crypto'
+import { createHmac } from 'node:crypto'
 import type { Payload, Where } from 'payload'
 
 import type { CheckoutSetting, Order } from '@/payload-types'
 
 import { siteUrl } from './checkout/drafts.server'
+import { issueOneOffCode } from './discounts/oneOffCode.server'
 import { formatPhone, type CheckoutForm } from './checkout/options'
 import { buyerLetter } from './emails.server'
 import { esc } from './html'
@@ -75,25 +76,6 @@ export async function reorderPayload(payload: Payload, ref: string) {
     payment: (order.payment?.type ?? 'cod') as CheckoutForm['payment'],
   }
   return { items, form, code: order.reorder?.code || null }
-}
-
-/** A one-off code made from the discount with this code (its own rules apply), or null. */
-async function issueCode(payload: Payload, discountCode: string) {
-  const code = discountCode.trim().toUpperCase()
-  if (!code) return null
-  const { docs } = await payload.find({ collection: 'discounts', where: { and: [{ code: { equals: code } }, { active: { equals: true } }] }, limit: 1, depth: 0, overrideAccess: true })
-  const d = docs[0]
-  if (!d) return null
-  const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  for (let i = 0; i < 10; i++) {
-    let c = `${code}-`
-    for (let k = 0; k < 6; k++) c += ALPHABET[randomInt(ALPHABET.length)]
-    const { totalDocs } = await payload.count({ collection: 'discount-codes', where: { code: { equals: c } }, overrideAccess: true })
-    if (totalDocs) continue
-    await payload.create({ collection: 'discount-codes', overrideAccess: true, data: { code: c, discount: d.id, usageLimit: 1, timesUsed: 0 } })
-    return c
-  }
-  return null
 }
 
 const mark = (payload: Payload, order: Pick<Order, 'id'>, reorder: { sentAt: string; via: string; code?: string | null }) =>
@@ -174,7 +156,7 @@ export async function reorderDaily(payload: Payload, now = new Date()) {
     const title = titleOf.get(due.line.product) ?? lines[0]?.title ?? 'ваш товар'
     const left = Math.max(1, Math.round((due.runOut.getTime() - now.getTime()) / DAY))
     const name = (o.contact?.fullName ?? '').split(' ')[0]
-    const code = s.discountCode ? await issueCode(payload, s.discountCode) : null
+    const code = s.discountCode ? await issueOneOffCode(payload, s.discountCode) : null
     const n = o.orderNumber!
     const chat = o.contact?.telegramChat
     let via: Channel | null = null
