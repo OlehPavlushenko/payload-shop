@@ -1,10 +1,13 @@
 // The buyer's recent searches in the browser (localStorage `bh-recent-searches`, newest first, at most 6), shown
 // as «Ви шукали» chips in the search panel (./PanelBody) with «Очистити». A query is remembered when it is
 // submitted or a /search?q= link in the panel is followed (components/Search). useRecentSearches() is a hook over
-// it (useSyncExternalStore); empty while rendering on the server.
+// it (useSyncExternalStore); empty while rendering on the server. Also searchHref (the results page link).
 'use client'
 
 import { useSyncExternalStore } from 'react'
+
+/** The results page of a query */
+export const searchHref = (q: string) => `/search?q=${encodeURIComponent(q)}`
 
 const KEY = 'bh-recent-searches'
 const EVENT = 'recent-searches:change'
@@ -23,7 +26,9 @@ function read(): string[] {
   let items = EMPTY
   try {
     const parsed = raw ? JSON.parse(raw) : []
-    items = Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string').slice(0, MAX) : EMPTY
+    items = Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === 'string').slice(0, MAX)
+      : EMPTY
   } catch {
     items = EMPTY
   }

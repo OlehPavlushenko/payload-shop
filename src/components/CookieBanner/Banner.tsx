@@ -1,0 +1,144 @@
+// Cookie consent banner card (the theme's cookie-banner; loaded on demand by ./index): a card at the bottom left (a sheet across the bottom on
+// phones) with the heading and text from the Promo global and «Прийняти» / «Відхилити» / «Налаштування».
+// «Налаштування» shows a switch per purpose (Аналітика, Маркетинг, Уподобання) and «Зберегти вибір».
+// The choice is kept in localStorage (`bh-cookie-consent`) and a `cookie_consent` cookie (for the server, one
+// year), and announced with a `cookie-consent` window event. Hidden until there is no saved choice; any
+// CookieSettingsLink (the footer's «Налаштування cookie») opens it again with the preferences shown.
+// Not modal: the page stays usable. Uses utilities/useBrowser (mounted, the saved choice).
+'use client'
+
+import React, { useEffect, useId, useState } from 'react'
+
+import { cn } from '@/utilities/cn'
+import { useMounted, useStored } from '@/utilities/useBrowser'
+
+import { KEY, OPEN_EVENT, PURPOSES, readCookieConsent, saveConsent, type Purpose } from './consent'
+
+type Props = {
+  heading?: string | null
+  text?: string | null
+  /** Mounted by «Налаштування cookie»: open with the preferences */ reopen?: boolean
+}
+
+export function Banner({ heading, text, reopen: reopenAtMount }: Props) {
+  // 'auto': shown in the browser while there is no saved choice; then the visitor's own open / close
+  const [shown, setShown] = useState<'auto' | 'open' | 'closed'>('auto')
+  const mounted = useMounted()
+  const undecided = useStored(KEY) === null
+  const open = shown === 'open' || (shown === 'auto' && mounted && undecided)
+  const [manage, setManage] = useState(false)
+  const [choice, setChoice] = useState<Record<Purpose, boolean>>({
+    analytics: false,
+    marketing: false,
+    preferences: false,
+  })
+  const id = useId()
+
+  useEffect(() => {
+    const reopen = () => {
+      const current = readCookieConsent()
+      if (current)
+        setChoice({
+          analytics: current.analytics,
+          marketing: current.marketing,
+          preferences: current.preferences,
+        })
+      setManage(true)
+      setShown('open')
+    }
+    if (reopenAtMount) reopen()
+    window.addEventListener(OPEN_EVENT, reopen)
+    return () => window.removeEventListener(OPEN_EVENT, reopen)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  if (!open) return null
+
+  const decide = (value: Record<Purpose, boolean>) => {
+    saveConsent(value)
+    setShown('closed')
+    setManage(false)
+  }
+  const btn =
+    'inline-flex h-10 items-center justify-center rounded-(--radius) px-4 text-sm font-medium transition-colors'
+
+  return (
+    <section
+      aria-labelledby={`${id}-title`}
+      className="fixed right-4 bottom-4 left-4 z-40 grid max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto rounded-(--radius) border bg-background p-6 shadow-[0_20px_50px_-15px_rgb(0_0_0/0.3)] animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none sm:right-auto sm:w-[420px]"
+      data-section="cookie-banner"
+    >
+      <div className="grid gap-1.5">
+        <h2 className="text-lg leading-tight" id={`${id}-title`}>
+          {heading || 'Ми використовуємо cookie'}
+        </h2>
+        {text && <p className="text-sm text-muted-foreground">{text}</p>}
+      </div>
+
+      {manage && (
+        <div className="grid gap-3 border-y py-3">
+          {PURPOSES.map((p) => (
+            <label key={p.key} className="flex cursor-pointer items-start gap-3">
+              <input
+                checked={choice[p.key]}
+                className="peer sr-only"
+                onChange={(e) => setChoice((c) => ({ ...c, [p.key]: e.target.checked }))}
+                role="switch"
+                type="checkbox"
+              />
+              <span
+                aria-hidden
+                className={cn(
+                  'relative mt-0.5 h-6 w-10 shrink-0 rounded-full bg-input transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2',
+                  'after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform motion-reduce:after:transition-none',
+                  choice[p.key] && 'bg-primary after:translate-x-4',
+                )}
+              />
+              <span className="grid">
+                <span className="text-sm font-medium text-heading">{p.title}</span>
+                <span className="text-xs text-muted-foreground">{p.text}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {manage ? (
+          <button
+            className={cn(btn, 'bg-primary text-primary-foreground hover:bg-primary-hover')}
+            onClick={() => decide(choice)}
+            type="button"
+          >
+            Зберегти вибір
+          </button>
+        ) : (
+          <button
+            className={cn(btn, 'bg-primary text-primary-foreground hover:bg-primary-hover')}
+            onClick={() => decide({ analytics: true, marketing: true, preferences: true })}
+            type="button"
+          >
+            Прийняти
+          </button>
+        )}
+        <button
+          className={cn(btn, 'border bg-card text-heading hover:border-primary hover:text-primary')}
+          onClick={() => decide({ analytics: false, marketing: false, preferences: false })}
+          type="button"
+        >
+          Відхилити
+        </button>
+        {!manage && (
+          <button
+            aria-expanded={manage}
+            className="text-sm text-heading underline underline-offset-4 hover:text-primary"
+            onClick={() => setManage(true)}
+            type="button"
+          >
+            Налаштування
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}

@@ -1,7 +1,7 @@
 // Smoke 10 — «Зауваження» with the tester role (access/roles tester; tests/smoke/prepare.ts makes the account): the
 // tester's admin home is /admin/remarks, the menu has no orders / content; the API keeps products, subscribers and
 // orders closed to them. On a product page the «Зауваження» tab → «Позначити місце» → a click on the title → the note
-// box → «Надіслати»: the pin and the panel row appear (components/Remarks). In the admin the card shows the text and
+// box → «Надіслати»: the pin and the panel row appear (components/Remarks); a drag outlines an area instead. In the admin the card shows the text and
 // the place; «Виправлено» moves it out of «Відкриті». Runs on the smoke DB copy (admin project).
 import { SMOKE_STAFF } from './env'
 import { expect, test } from './fixtures'
@@ -14,9 +14,14 @@ test('remarks: a tester marks a place on a page, the team closes it', async ({ p
   const r = await page.request.post('/api/users/login', { data: SMOKE_STAFF.tester })
   expect(r.ok()).toBe(true)
   expect((await page.request.get('/api/subscribers?limit=1')).status()).toBe(403)
-  const { docs } = (await (await page.request.get('/api/products?limit=1&depth=0')).json()) as { docs: { id: number }[] }
+  const { docs } = (await (await page.request.get('/api/products?limit=1&depth=0')).json()) as {
+    docs: { id: number }[]
+  }
   expect((await page.request.patch(`/api/products/${docs[0].id}`, { data: {} })).status()).toBe(403)
-  expect(((await (await page.request.get('/api/orders?limit=1')).json()) as { totalDocs: number }).totalDocs).toBe(0)
+  expect(
+    ((await (await page.request.get('/api/orders?limit=1')).json()) as { totalDocs: number })
+      .totalDocs,
+  ).toBe(0)
 
   await page.goto('/admin')
   await page.waitForURL(/\/admin\/remarks/)
@@ -32,7 +37,7 @@ test('remarks: a tester marks a place on a page, the team closes it', async ({ p
   await page.getByRole('button', { name: /^Зауваження/ }).click()
   const panel = page.getByRole('complementary', { name: 'Зауваження до сторінки' })
   await panel.getByRole('button', { name: 'Позначити місце' }).click()
-  await expect(page.getByText('Натисніть на місце, якого стосується зауваження')).toBeVisible()
+  await expect(page.getByText('Натисніть на елемент або обведіть область')).toBeVisible()
   const box = (await title.boundingBox())!
   await page.mouse.move(box.x + 20, box.y + box.height / 2)
   await page.mouse.click(box.x + 20, box.y + box.height / 2)
@@ -44,6 +49,14 @@ test('remarks: a tester marks a place on a page, the team closes it', async ({ p
   await expect(panel.getByText(TEXT)).toBeVisible()
   await expect(page.getByRole('button', { name: `Зауваження 1: ${TEXT}` })).toBeVisible()
   await page.screenshot({ path: 'data/smoke/shots/remarks-page.png' })
+  // A drag outlines an area: the note box names it (then cancelled)
+  await panel.getByRole('button', { name: 'Позначити місце' }).click()
+  await page.mouse.move(box.x, box.y)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 120, box.y + 60, { steps: 5 })
+  await page.mouse.up()
+  await expect(note.getByText(/Місце: «Область/)).toBeVisible()
+  await note.getByRole('button', { name: 'Скасувати' }).click()
   // A phone: the panel is a bottom sheet, the opened remark a card on top
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: `Зауваження 1: ${TEXT}` }).click()

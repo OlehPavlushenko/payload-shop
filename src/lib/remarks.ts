@@ -4,14 +4,19 @@
 
 export type RemarkStatus = 'new' | 'progress' | 'fixed' | 'wontfix'
 
-export const REMARK_STATUSES: { value: RemarkStatus; label: string; tone: 'red' | 'amber' | 'green' | 'grey' }[] = [
+export const REMARK_STATUSES: {
+  value: RemarkStatus
+  label: string
+  tone: 'red' | 'amber' | 'green' | 'grey'
+}[] = [
   { value: 'new', label: 'Нове', tone: 'red' },
   { value: 'progress', label: 'В роботі', tone: 'amber' },
   { value: 'fixed', label: 'Виправлено', tone: 'green' },
   { value: 'wontfix', label: 'Не баг / не робимо', tone: 'grey' },
 ]
 
-export const statusLabel = (s?: string | null) => REMARK_STATUSES.find((x) => x.value === s)?.label ?? 'Нове'
+export const statusLabel = (s?: string | null) =>
+  REMARK_STATUSES.find((x) => x.value === s)?.label ?? 'Нове'
 
 /** Still to do (pins shown on the page by default). */
 export const OPEN_STATUSES: RemarkStatus[] = ['new', 'progress']
@@ -21,9 +26,27 @@ export const OPEN_STATUSES: RemarkStatus[] = ['new', 'progress']
  * box (so the pin finds its place on another screen width), plus the page point as a fallback (x in % of the page
  * width, y in px from the top).
  */
-export type RemarkPin = { selector?: string; elementText?: string; fx?: number; fy?: number; x?: number; y?: number }
+/** Where a remark points: an element (CSS path) and the click inside it (fx / fy, fractions), the page point x (% of the
+ *  page width) / y (px) as a fallback; an outlined area adds its size — fw / fh (fractions of the element) and w / h (px). */
+export type RemarkPin = {
+  selector?: string
+  elementText?: string
+  fx?: number
+  fy?: number
+  fw?: number
+  fh?: number
+  x?: number
+  y?: number
+  w?: number
+  h?: number
+}
 
-export type RemarkReply = { id?: string | null; authorName?: string | null; text: string; at?: string | null }
+export type RemarkReply = {
+  id?: string | null
+  authorName?: string | null
+  text: string
+  at?: string | null
+}
 
 /** A remark as the storefront and the admin page read it (REST, depth 0). */
 export type RemarkDoc = {

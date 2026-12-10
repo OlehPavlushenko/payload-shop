@@ -23,10 +23,10 @@ import type { Media } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import { sizedImage } from '@/utilities/sizedImage'
 
-import { clearRecentSearches, useRecentSearches } from './recent'
+import { clearRecentSearches, searchHref, useRecentSearches } from './recent'
 import type { SearchLive, SearchStart } from './useSearchData'
 
-export const searchHref = (q: string) => `/search?q=${encodeURIComponent(q)}`
+export { searchHref }
 
 const eyebrow = 'mb-3 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase'
 const linkClass =
@@ -45,7 +45,10 @@ const escapeRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // The typed words in a title, in bold (case-insensitive; the separate words of the query)
 function Highlight({ text, query }: { text: string; query?: string }) {
-  const words = (query ?? '').trim().split(/\s+/).filter((w) => w.length > 1)
+  const words = (query ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w.length > 1)
   if (!words.length) return <span>{text}</span>
   const re = new RegExp(`(${words.map(escapeRe).join('|')})`, 'gi')
   // One span: inside a flex link the pieces must not become separate flex items
@@ -76,7 +79,15 @@ function ProductLine({ product, query }: { product: ProductCardData; query?: str
         href={`/products/${product.slug}`}
       >
         <span className="relative size-14 shrink-0 overflow-hidden rounded-[calc(var(--radius)*0.6)] bg-muted">
-          {media?.url && <Image alt={media.alt ?? ''} className="object-cover" fill sizes="56px" src={media.url} />}
+          {media?.url && (
+            <Image
+              alt={media.alt ?? ''}
+              className="object-cover"
+              fill
+              sizes="56px"
+              src={media.url}
+            />
+          )}
         </span>
         <span className="grid min-w-0 gap-0.5">
           <span className="line-clamp-2 text-sm leading-5 font-medium text-heading group-hover:text-primary">
@@ -112,7 +123,10 @@ function ProductList({
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <h2 className={cn(eyebrow, 'mb-0')}>{heading}</h2>
         {href && (
-          <Link className="inline-flex items-center gap-1 text-sm text-heading hover:text-primary" href={href}>
+          <Link
+            className="inline-flex items-center gap-1 text-sm text-heading hover:text-primary"
+            href={href}
+          >
             {hrefLabel ?? 'Усі'}
             <ArrowRight aria-hidden className="size-3.5" />
           </Link>
@@ -135,7 +149,11 @@ function Chips({ heading, items, recent }: { heading: string; items: string[]; r
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className={cn(eyebrow, 'mb-0')}>{heading}</h2>
         {recent && (
-          <button className="text-sm text-muted-foreground underline-offset-4 hover:text-heading hover:underline" onClick={clearRecentSearches} type="button">
+          <button
+            className="text-sm text-muted-foreground underline-offset-4 hover:text-heading hover:underline"
+            onClick={clearRecentSearches}
+            type="button"
+          >
             Очистити
           </button>
         )}
@@ -186,7 +204,11 @@ function LinksSkeleton({ compact }: { compact?: boolean }) {
           <div className="mb-3 h-4 w-24 rounded bg-muted" />
           <div className="grid gap-3.5 py-1">
             {Array.from({ length: rows }, (_, i) => (
-              <div className="h-3.5 rounded bg-muted" key={i} style={{ width: `${[72, 58, 84, 64, 76, 52][i % 6]}%` }} />
+              <div
+                className="h-3.5 rounded bg-muted"
+                key={i}
+                style={{ width: `${[72, 58, 84, 64, 76, 52][i % 6]}%` }}
+              />
             ))}
           </div>
         </div>
@@ -208,7 +230,15 @@ type Props = {
 }
 
 // The phone sheet's categories: a row of round photos with the name under, scrolling sideways
-function CategoryRow({ heading, items, thumbs }: { heading: string; items: { id: number; title: string; href: string }[]; thumbs: Record<string, MenuThumb> }) {
+function CategoryRow({
+  heading,
+  items,
+  thumbs,
+}: {
+  heading: string
+  items: { id: number; title: string; href: string }[]
+  thumbs: Record<string, MenuThumb>
+}) {
   return (
     <section>
       <h2 className={eyebrow}>{heading}</h2>
@@ -218,10 +248,23 @@ function CategoryRow({ heading, items, thumbs }: { heading: string; items: { id:
           return (
             <li className="w-18 shrink-0 snap-start" key={c.id}>
               <Link className="group grid justify-items-center gap-1.5 text-center" href={c.href}>
-                <span className={cn('relative grid size-16 place-items-center overflow-hidden rounded-full text-lg font-semibold text-primary', t?.contain ? 'border bg-white' : 'bg-secondary')}>
+                <span
+                  className={cn(
+                    'relative grid size-16 place-items-center overflow-hidden rounded-full text-lg font-semibold text-primary',
+                    t?.contain ? 'border bg-white' : 'bg-secondary',
+                  )}
+                >
                   {t ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img alt="" className={cn('absolute inset-0 size-full', t.contain ? 'object-contain p-2' : 'object-cover')} loading="lazy" src={sizedImage(t.src, 128)} />
+                    <img
+                      alt=""
+                      className={cn(
+                        'absolute inset-0 size-full',
+                        t.contain ? 'object-contain p-2' : 'object-cover',
+                      )}
+                      loading="lazy"
+                      src={sizedImage(t.src, 128)}
+                    />
                   ) : (
                     c.title.slice(0, 1)
                   )}
@@ -260,7 +303,8 @@ export function PanelBody({ query, terms, start, live, loading, compact, thumbs 
   const recent = useRecentSearches()
   const q = query.trim()
   const layout = compact ? 'grid gap-7' : 'grid gap-7 md:grid-cols-[190px_minmax(0,1fr)] md:gap-8'
-  const categoryHref = (c: { slug?: string | null; href?: string }) => c.href ?? `/catalog/${c.slug}`
+  const categoryHref = (c: { slug?: string | null; href?: string }) =>
+    c.href ?? `/catalog/${c.slug}`
 
   if (!q) {
     return (
@@ -271,7 +315,11 @@ export function PanelBody({ query, terms, start, live, loading, compact, thumbs 
         {compact && start && !!start.categories.length && (
           <CategoryRow
             heading={start.categoriesHeading}
-            items={start.categories.map((c) => ({ id: c.id, title: c.title, href: categoryHref(c) }))}
+            items={start.categories.map((c) => ({
+              id: c.id,
+              title: c.title,
+              href: categoryHref(c),
+            }))}
             thumbs={thumbs}
           />
         )}
@@ -281,7 +329,10 @@ export function PanelBody({ query, terms, start, live, loading, compact, thumbs 
             <ul className="flex flex-wrap gap-2">
               {start.quickLinks.map((l) => (
                 <li key={l.url}>
-                  <Link className="inline-flex h-9 items-center gap-1.5 rounded-full bg-secondary px-3.5 text-sm font-medium text-heading transition-colors hover:text-primary" href={l.url}>
+                  <Link
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-secondary px-3.5 text-sm font-medium text-heading transition-colors hover:text-primary"
+                    href={l.url}
+                  >
                     {l.label}
                     <ArrowRight aria-hidden className="size-3.5" />
                   </Link>
@@ -351,13 +402,19 @@ export function PanelBody({ query, terms, start, live, loading, compact, thumbs 
   // A typo or the wrong keyboard layout: the results are for the corrected words, bold where they match
   const shown = live.corrected || q
   return (
-    <div className={cn('grid gap-6 transition-opacity', loading && 'opacity-60')} aria-busy={loading}>
+    <div
+      className={cn('grid gap-6 transition-opacity', loading && 'opacity-60')}
+      aria-busy={loading}
+    >
       {live.corrected && (
         <p className="-mb-2 text-[15px] text-pretty text-muted-foreground">
-          Показуємо результати для <span className="font-semibold text-heading">«{live.corrected}»</span>
+          Показуємо результати для{' '}
+          <span className="font-semibold text-heading">«{live.corrected}»</span>
         </p>
       )}
-      {live.suggestions.length > 0 && <Chips heading="Можливо, ви шукаєте" items={live.suggestions} />}
+      {live.suggestions.length > 0 && (
+        <Chips heading="Можливо, ви шукаєте" items={live.suggestions} />
+      )}
       <div className={live.categories.length ? layout : 'grid'}>
         {live.categories.length > 0 && (
           <Group heading="Категорії">
@@ -372,7 +429,11 @@ export function PanelBody({ query, terms, start, live, loading, compact, thumbs 
         )}
         <div className="min-w-0">
           {found ? (
-            <ProductList heading={`Товари · ${live.total}`} products={live.products.slice(0, 8)} query={shown} />
+            <ProductList
+              heading={`Товари · ${live.total}`}
+              products={live.products.slice(0, 8)}
+              query={shown}
+            />
           ) : (
             <div className="grid gap-5">
               <p className="text-[15px] text-pretty text-heading">

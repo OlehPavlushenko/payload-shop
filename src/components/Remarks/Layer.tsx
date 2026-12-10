@@ -1,6 +1,6 @@
 // «Зауваження» layer of the storefront (client, staff only — ./index decides): a tab on the right edge opens the
 // panel of this page's remarks; «Позначити місце» turns the page into a picker (the element under the pointer is
-// outlined), a click opens a note box there, «Надіслати» saves the text with the page, the place (lib/remarks
+// outlined): a click marks that element, a drag outlines any area (mouse or finger); then a note box opens there, «Надіслати» saves the text with the page, the place (lib/remarks
 // RemarkPin: a CSS path + the click inside the element, the page point as a fallback), the screen and the device
 // (POST /api/remarks, collections/Remarks). Numbered pins mark the open remarks on the page (fixed ones on request);
 // a pin opens the remark: text, replies, a reply box and the status buttons (PATCH /api/remarks/:id). ?remark=<id>
@@ -33,7 +33,14 @@ const TONE: Record<string, string> = {
 }
 const toneOf = (s: RemarkStatus) => TONE[REMARK_STATUSES.find((x) => x.value === s)?.tone ?? 'red']
 const when = (iso?: string | null) =>
-  iso ? new Date(iso).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
+  iso
+    ? new Date(iso).toLocaleString('uk-UA', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : ''
 
 // A CSS path to the element: from the nearest stable id (React's generated ids skipped), else from <body>
 function cssPath(start: Element): string {
@@ -60,9 +67,13 @@ function elementAt(x: number, y: number): Element | null {
   return null
 }
 
-// Where a pin stands now (page coordinates): on its element when it is still there and visible, else the saved point
-function pinPoint(pin: RemarkPin | null | undefined): { x: number; y: number } | null {
+type Place = { x: number; y: number; w?: number; h?: number }
+
+// Where a pin stands now (page coordinates): on its element when it is still there and visible, else the saved point;
+// an outlined area also gets its size (the pin sits on its top-left corner)
+function pinPoint(pin: RemarkPin | null | undefined): Place | null {
   if (!pin) return null
+  const area = pin.fw != null && pin.fh != null
   if (pin.selector) {
     let el: Element | null = null
     try {
@@ -71,16 +82,47 @@ function pinPoint(pin: RemarkPin | null | undefined): { x: number; y: number } |
       el = null
     }
     const r = el?.getBoundingClientRect()
-    if (r && r.width > 0 && r.height > 0)
-      return { x: r.left + scrollX + (pin.fx ?? 0.5) * r.width, y: r.top + scrollY + (pin.fy ?? 0.5) * r.height }
+    if (r && r.width > 0 && r.height > 0) {
+      const x = r.left + scrollX + (pin.fx ?? 0.5) * r.width
+      const y = r.top + scrollY + (pin.fy ?? 0.5) * r.height
+      return area ? { x, y, w: pin.fw! * r.width, h: pin.fh! * r.height } : { x, y }
+    }
   }
   if (pin.x == null || pin.y == null) return null
-  return { x: (pin.x / 100) * document.documentElement.scrollWidth, y: pin.y }
+  const x = (pin.x / 100) * document.documentElement.scrollWidth
+  return area && pin.w && pin.h ? { x, y: pin.y, w: pin.w, h: pin.h } : { x, y: pin.y }
+}
+
+// The smallest element (outside the layer) that holds the whole rectangle: from the one under its centre, upwards
+function elementAround(r: {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}): Element | null {
+  let el = elementAt((r.left + r.right) / 2, (r.top + r.bottom) / 2)
+  while (el && el !== document.body) {
+    const b = el.getBoundingClientRect()
+    if (
+      b.left <= r.left + 1 &&
+      b.top <= r.top + 1 &&
+      b.right >= r.right - 1 &&
+      b.bottom >= r.bottom - 1
+    )
+      return el
+    el = el.parentElement
+  }
+  return document.body
 }
 
 // This page's remarks, oldest first (their numbers on the page)
 async function remarksOf(path: string): Promise<RemarkDoc[] | null> {
-  const q = new URLSearchParams({ 'where[path][equals]': path, limit: '200', depth: '0', sort: 'createdAt' })
+  const q = new URLSearchParams({
+    'where[path][equals]': path,
+    limit: '200',
+    depth: '0',
+    sort: 'createdAt',
+  })
   const res = await fetch(`/api/remarks?${q}`, { credentials: 'include' }).catch(() => null)
   return res?.ok ? ((await res.json()) as { docs: RemarkDoc[] }).docs : null
 }
@@ -126,7 +168,7 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
   const [list, setList] = useState<RemarkDoc[]>([])
   const [showDone, setShowDone] = useState(!!wanted)
   const [active, setActiveRaw] = useState<number | null>(wanted)
-  const [points, setPoints] = useState<Record<number, { x: number; y: number }>>({})
+  const [points, setPoints] = useState<Record<number, Place>>({})
   const [note, setNote] = useState<string | null>(null)
   const scrolledTo = useRef<number | null>(null)
 
@@ -135,7 +177,6 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
     setActiveRaw(id)
     if (id) setNote(null)
   }
-
 
   // This page's remarks (the layer is remounted per page, ./index); a link with ?remark=<id> opened the panel on that
   // remark with the closed ones shown too (the initial state above)
@@ -147,14 +188,20 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
     }
   }, [pathname])
 
-  const shown = useMemo(() => list.filter((r) => showDone || OPEN_STATUSES.includes(r.status) || r.id === active), [list, showDone, active])
+  const shown = useMemo(
+    () => list.filter((r) => showDone || OPEN_STATUSES.includes(r.status) || r.id === active),
+    [list, showDone, active],
+  )
   const numberOf = useMemo(() => new Map(list.map((r, i) => [r.id, i + 1])), [list])
   const openCount = list.filter((r) => OPEN_STATUSES.includes(r.status)).length
 
   // Pins follow the layout (images loading, a resized window) while the panel is open
   useEffect(() => {
     if (!open) return
-    const place = () => setPoints(Object.fromEntries(shown.flatMap((r) => ((p) => (p ? [[r.id, p]] : []))(pinPoint(r.pin)))))
+    const place = () =>
+      setPoints(
+        Object.fromEntries(shown.flatMap((r) => ((p) => (p ? [[r.id, p]] : []))(pinPoint(r.pin)))),
+      )
     place()
     const t = window.setInterval(place, 1000)
     window.addEventListener('resize', place)
@@ -174,7 +221,8 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
   // Picking a place: the element under the pointer is outlined; a click opens the note box there; Esc stops
   useEffect(() => {
     if (!picking) return
-    const move = (e: PointerEvent) => setHover(elementAt(e.clientX, e.clientY)?.getBoundingClientRect() ?? null)
+    const move = (e: PointerEvent) =>
+      setHover(elementAt(e.clientX, e.clientY)?.getBoundingClientRect() ?? null)
     const key = (e: KeyboardEvent) => e.key === 'Escape' && setPicking(false)
     window.addEventListener('pointermove', move)
     window.addEventListener('keydown', key)
@@ -185,7 +233,62 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
     }
   }, [picking])
 
-  const pick = (e: React.MouseEvent) => {
+  // A press on the picker sheet: a short move is a click on the element, a longer drag outlines an area
+  const [drag, setDrag] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null)
+  const dragRect = drag && {
+    left: Math.min(drag.x0, drag.x1),
+    top: Math.min(drag.y0, drag.y1),
+    right: Math.max(drag.x0, drag.x1),
+    bottom: Math.max(drag.y0, drag.y1),
+  }
+  const dragged =
+    !!dragRect && dragRect.right - dragRect.left + (dragRect.bottom - dragRect.top) > 12
+  const onDown = (e: React.PointerEvent) => {
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setDrag({ x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY })
+  }
+  const onMove = (e: React.PointerEvent) => {
+    if (drag) setDrag({ ...drag, x1: e.clientX, y1: e.clientY })
+  }
+  const onUp = (e: React.PointerEvent) => {
+    if (!drag || !dragRect) return
+    setDrag(null)
+    if (dragged) pickArea(dragRect)
+    else pick(e)
+  }
+
+  const pickArea = (r: { left: number; top: number; right: number; bottom: number }) => {
+    const w = r.right - r.left
+    const h = r.bottom - r.top
+    const pin: RemarkPin = {
+      x: Math.round(((r.left + scrollX) / document.documentElement.scrollWidth) * 1000) / 10,
+      y: Math.round(r.top + scrollY),
+      w: Math.round(w),
+      h: Math.round(h),
+    }
+    const el = elementAround(r)
+    let label: string | undefined
+    if (el) {
+      const b = el.getBoundingClientRect()
+      pin.selector = cssPath(el)
+      const f = (n: number) => Math.round(n * 1000) / 1000
+      pin.fx = f((r.left - b.left) / b.width)
+      pin.fy = f((r.top - b.top) / b.height)
+      pin.fw = f(w / b.width)
+      pin.fh = f(h / b.height)
+      if (el !== document.body)
+        label = ((el as HTMLElement).innerText || el.getAttribute('aria-label') || '')
+          .trim()
+          .replace(/\s+/g, ' ')
+          .slice(0, 80)
+    }
+    pin.elementText = label ? `Область: ${label}` : 'Область на сторінці'
+    setPicking(false)
+    setDraft({ pin, left: r.left, top: r.bottom, label: pin.elementText })
+  }
+
+  const pick = (e: React.PointerEvent) => {
     e.preventDefault()
     const el = elementAt(e.clientX, e.clientY)
     const pin: RemarkPin = {
@@ -198,7 +301,16 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
       pin.selector = cssPath(el)
       pin.fx = r.width ? Math.round(((e.clientX - r.left) / r.width) * 1000) / 1000 : 0.5
       pin.fy = r.height ? Math.round(((e.clientY - r.top) / r.height) * 1000) / 1000 : 0.5
-      label = (fieldLabel(el) || (el as HTMLElement).innerText || el.getAttribute('aria-label') || el.getAttribute('alt') || '').trim().replace(/\s+/g, ' ').slice(0, 80)
+      label = (
+        fieldLabel(el) ||
+        (el as HTMLElement).innerText ||
+        el.getAttribute('aria-label') ||
+        el.getAttribute('alt') ||
+        ''
+      )
+        .trim()
+        .replace(/\s+/g, ' ')
+        .slice(0, 80)
       pin.elementText = label || undefined
     }
     setPicking(false)
@@ -274,11 +386,30 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
         >
           <MessageSquarePlus aria-hidden className="size-5" />
           {openCount ? (
-            <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-[#d4351c] px-1 text-[11px] leading-5 font-bold">{openCount}</span>
+            <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-[#d4351c] px-1 text-[11px] leading-5 font-bold">
+              {openCount}
+            </span>
           ) : null}
         </button>
       )}
 
+      {/* Outlined areas of this page (the pin sits on the corner) */}
+      {open &&
+        shown.map((r) => {
+          const p = points[r.id]
+          return p?.w && p.h ? (
+            <div
+              aria-hidden
+              className={cn(
+                'pointer-events-none absolute z-69 rounded-[4px] border-2',
+                OPEN_STATUSES.includes(r.status) ? 'border-[#d4351c]' : 'border-neutral-500',
+                active === r.id ? 'bg-[#d4351c]/10' : 'border-dashed',
+              )}
+              key={`area-${r.id}`}
+              style={{ left: p.x, top: p.y, width: p.w, height: p.h }}
+            />
+          ) : null
+        })}
       {/* Pins of this page */}
       {open &&
         shown.map((r) =>
@@ -303,19 +434,47 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
       {/* The picker: a transparent sheet over the page, the element under the pointer outlined */}
       {picking && (
         <>
-          <div aria-hidden className="fixed inset-0 z-90 cursor-crosshair" onClick={pick} />
-          {hover && (
+          <div
+            aria-hidden
+            className="fixed inset-0 z-90 cursor-crosshair touch-none"
+            onPointerCancel={() => setDrag(null)}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+          />
+          {dragged && dragRect && (
+            <div
+              aria-hidden
+              className="pointer-events-none fixed z-91 rounded-[4px] border-2 border-dashed border-[#d4351c] bg-[#d4351c]/10"
+              style={{
+                left: dragRect.left,
+                top: dragRect.top,
+                width: dragRect.right - dragRect.left,
+                height: dragRect.bottom - dragRect.top,
+              }}
+            />
+          )}
+          {hover && !dragged && (
             <div
               aria-hidden
               className="pointer-events-none fixed z-91 rounded-[4px] border-2 border-[#d4351c] bg-[#d4351c]/10"
-              style={{ left: hover.left - 2, top: hover.top - 2, width: hover.width + 4, height: hover.height + 4 }}
+              style={{
+                left: hover.left - 2,
+                top: hover.top - 2,
+                width: hover.width + 4,
+                height: hover.height + 4,
+              }}
             />
           )}
           <div className="fixed inset-x-0 top-3 z-92 flex justify-center px-3">
             <p className="flex items-center gap-3 rounded-full bg-[#1c2a1d] py-2 pr-2 pl-4 text-sm text-white shadow-lg">
               <Crosshair aria-hidden className="size-4 shrink-0" />
-              Натисніть на місце, якого стосується зауваження
-              <button className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold hover:bg-white/25" onClick={() => setPicking(false)} type="button">
+              Натисніть на елемент або обведіть область
+              <button
+                className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold hover:bg-white/25"
+                onClick={() => setPicking(false)}
+                type="button"
+              >
                 Скасувати
               </button>
             </p>
@@ -333,7 +492,12 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
         >
           <header className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3">
             <h2 className="text-sm font-semibold">Зауваження до сторінки</h2>
-            <button aria-label="Закрити" className="grid size-8 place-items-center rounded-full hover:bg-neutral-100" onClick={() => setOpen(false)} type="button">
+            <button
+              aria-label="Закрити"
+              className="grid size-8 place-items-center rounded-full hover:bg-neutral-100"
+              onClick={() => setOpen(false)}
+              type="button"
+            >
               <X className="size-4" />
             </button>
           </header>
@@ -358,17 +522,29 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
                 Про всю сторінку
               </button>
               <label className="flex cursor-pointer items-center gap-1.5 text-neutral-600">
-                <input checked={showDone} className="accent-[#1c2a1d]" onChange={(e) => setShowDone(e.target.checked)} type="checkbox" />
+                <input
+                  checked={showDone}
+                  className="accent-[#1c2a1d]"
+                  onChange={(e) => setShowDone(e.target.checked)}
+                  type="checkbox"
+                />
                 Показати закриті
               </label>
             </div>
           </div>
           <ol className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
-            {!shown.length && <li className="px-2 py-6 text-center text-sm text-neutral-500">Тут поки немає відкритих зауважень.</li>}
+            {!shown.length && (
+              <li className="px-2 py-6 text-center text-sm text-neutral-500">
+                Тут поки немає відкритих зауважень.
+              </li>
+            )}
             {shown.map((r) => (
               <li key={r.id}>
                 <button
-                  className={cn('flex w-full gap-2.5 rounded-[10px] px-2 py-2 text-left hover:bg-neutral-100', active === r.id && 'bg-neutral-100')}
+                  className={cn(
+                    'flex w-full gap-2.5 rounded-[10px] px-2 py-2 text-left hover:bg-neutral-100',
+                    active === r.id && 'bg-neutral-100',
+                  )}
                   onClick={() => {
                     setActive(r.id)
                     scrolledTo.current = null
@@ -386,7 +562,11 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-3 text-sm leading-snug">{r.text}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-neutral-500">
-                      <span className={cn('rounded-full px-1.5 py-px font-semibold', toneOf(r.status))}>{statusLabel(r.status)}</span>
+                      <span
+                        className={cn('rounded-full px-1.5 py-px font-semibold', toneOf(r.status))}
+                      >
+                        {statusLabel(r.status)}
+                      </span>
                       {r.authorName} · {when(r.createdAt)}
                       {!r.pin && <span>· уся сторінка</span>}
                     </span>
@@ -398,7 +578,10 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
           <footer className="border-t border-neutral-200 px-4 py-2.5 text-xs">
             {/* The admin is another app: a full page load, not client navigation */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a className="font-semibold text-[#1c2a1d] underline underline-offset-2" href="/admin/remarks">
+            <a
+              className="font-semibold text-[#1c2a1d] underline underline-offset-2"
+              href="/admin/remarks"
+            >
               Усі зауваження в адмінці
             </a>
           </footer>
@@ -406,9 +589,20 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
       )}
 
       {/* The chosen remark: full text, replies, status */}
-      {open && current && !picking && !draft && <RemarkCard doc={current} key={current.id} n={numberOf.get(current.id)} onClose={() => setActive(null)} onPatch={patch} />}
+      {open && current && !picking && !draft && (
+        <RemarkCard
+          doc={current}
+          key={current.id}
+          n={numberOf.get(current.id)}
+          onClose={() => setActive(null)}
+          onPatch={patch}
+        />
+      )}
 
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-3 z-96 flex justify-center px-3">
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 top-3 z-96 flex justify-center px-3"
+      >
         {note && (
           <p className="flex items-center gap-2 rounded-full bg-[#1c2a1d] px-4 py-2 text-sm text-white shadow-lg">
             <Check aria-hidden className="size-4" />
@@ -422,14 +616,26 @@ export function RemarksLayer({ compactTab = false }: { compactTab?: boolean } = 
 }
 
 // The note box beside the chosen place (kept inside the window)
-function Composer({ draft, onCancel, onSend }: { draft: Draft; onCancel: () => void; onSend: (text: string) => Promise<boolean> }) {
+function Composer({
+  draft,
+  onCancel,
+  onSend,
+}: {
+  draft: Draft
+  onCancel: () => void
+  onSend: (text: string) => Promise<boolean>
+}) {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const width = Math.min(340, innerWidth - 16)
   const left = Math.min(Math.max(8, draft.left - width / 2), innerWidth - width - 8)
   const below = draft.top + 24 + 230 < innerHeight
-  const top = draft.pin ? (below ? draft.top + 20 : Math.max(8, draft.top - 250)) : Math.max(8, innerHeight / 2 - 120)
+  const top = draft.pin
+    ? below
+      ? draft.top + 20
+      : Math.max(8, draft.top - 250)
+    : Math.max(8, innerHeight / 2 - 120)
   const submit = async () => {
     if (!text.trim()) return
     setBusy(true)
@@ -452,7 +658,13 @@ function Composer({ draft, onCancel, onSend }: { draft: Draft; onCancel: () => v
         role="dialog"
         style={{ left, top, width }}
       >
-        <p className="truncate text-xs text-neutral-500">{draft.pin ? (draft.label ? `Місце: «${draft.label}»` : 'Місце позначено') : 'Про всю сторінку'}</p>
+        <p className="truncate text-xs text-neutral-500">
+          {draft.pin
+            ? draft.label
+              ? `Місце: «${draft.label}»`
+              : 'Місце позначено'
+            : 'Про всю сторінку'}
+        </p>
         <textarea
           aria-label="Що не так або що змінити"
           autoFocus
@@ -468,7 +680,11 @@ function Composer({ draft, onCancel, onSend }: { draft: Draft; onCancel: () => v
         />
         {error && <p className="text-xs text-red-700">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button className="h-9 rounded-[10px] px-3 text-sm text-neutral-600 hover:bg-neutral-100" onClick={onCancel} type="button">
+          <button
+            className="h-9 rounded-[10px] px-3 text-sm text-neutral-600 hover:bg-neutral-100"
+            onClick={onCancel}
+            type="button"
+          >
             Скасувати
           </button>
           <button
@@ -517,19 +733,28 @@ function RemarkCard({
           <br />
           {doc.device}
         </p>
-        <button aria-label="Закрити зауваження" className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-neutral-100" onClick={onClose} type="button">
+        <button
+          aria-label="Закрити зауваження"
+          className="grid size-7 shrink-0 place-items-center rounded-full hover:bg-neutral-100"
+          onClick={onClose}
+          type="button"
+        >
           <X className="size-4" />
         </button>
       </div>
       <p className="text-sm leading-relaxed whitespace-pre-line">{doc.text}</p>
-      {doc.pin?.elementText && <p className="truncate text-xs text-neutral-500">Місце: «{doc.pin.elementText}»</p>}
+      {doc.pin?.elementText && (
+        <p className="truncate text-xs text-neutral-500">Місце: «{doc.pin.elementText}»</p>
+      )}
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Стан">
         {REMARK_STATUSES.map((s) => (
           <button
             aria-pressed={doc.status === s.value}
             className={cn(
               'rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50',
-              doc.status === s.value ? cn(toneOf(s.value), 'border-transparent') : 'border-neutral-300 text-neutral-600 hover:border-neutral-500',
+              doc.status === s.value
+                ? cn(toneOf(s.value), 'border-transparent')
+                : 'border-neutral-300 text-neutral-600 hover:border-neutral-500',
             )}
             disabled={busy}
             key={s.value}
@@ -567,7 +792,11 @@ function RemarkCard({
           placeholder="Відповісти…"
           value={reply}
         />
-        <button className="h-9 rounded-[10px] bg-[#1c2a1d] px-3 text-sm font-semibold text-white disabled:opacity-50" disabled={busy || !reply.trim()} type="submit">
+        <button
+          className="h-9 rounded-[10px] bg-[#1c2a1d] px-3 text-sm font-semibold text-white disabled:opacity-50"
+          disabled={busy || !reply.trim()}
+          type="submit"
+        >
           Надіслати
         </button>
       </form>

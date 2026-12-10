@@ -173,19 +173,19 @@ export function ReviewForm({ productId, productTitle, variant = 'default', order
               </fieldset>
               <label className="flex flex-col gap-1.5 text-sm">
                 Ім’я *
-                <Input autoComplete="given-name" className="h-11" defaultValue={defaultName} maxLength={60} name="name" placeholder="Олена" required />
+                <Input autoComplete="given-name" className="h-11 placeholder:text-muted-foreground/70" defaultValue={defaultName} maxLength={60} name="name" placeholder="Олена" required />
               </label>
               {!orderRef && (
               <label className="flex flex-col gap-1.5 text-sm">
                 Електронна пошта (необов’язково)
-                <Input autoComplete="email" className="h-11" name="email" placeholder="Та, з якою замовляли" type="email" />
+                <Input autoComplete="email" className="h-11 placeholder:text-muted-foreground/70" name="email" placeholder="Та, з якою замовляли" type="email" />
                 <span className="text-xs text-muted-foreground">Не показується. «Підтверджена покупка» — якщо ви увійшли в кабінет</span>
               </label>
               )}
               <label className="flex flex-col gap-1.5 text-sm">
                 Відгук *
                 <textarea
-                  className="min-h-28 rounded-(--radius) border border-input bg-card px-3 py-2 text-base outline-none sm:text-sm focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="min-h-28 rounded-(--radius) border border-input bg-card px-3 py-2 text-base outline-none placeholder:text-muted-foreground/70 sm:text-sm focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   maxLength={2000}
                   name="text"
                   placeholder="Що сподобалось, як допомогло, кому радите"

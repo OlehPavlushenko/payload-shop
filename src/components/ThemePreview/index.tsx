@@ -9,7 +9,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
-import { THEME_ATTRS } from '@/lib/theme'
+import { THEME_ATTRS } from '@/lib/themeAttrs'
 
 const KEY = 'bh-theme-preview'
 
@@ -45,7 +45,10 @@ export function ThemePreview() {
         // Below the sticky header, not under it
         const head = document.querySelector('header')?.getBoundingClientRect()
         const offset = head && head.bottom > 0 ? head.bottom : 0
-        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset - 16, behavior: 'smooth' })
+        window.scrollTo({
+          top: el.getBoundingClientRect().top + window.scrollY - offset - 16,
+          behavior: 'smooth',
+        })
         el.style.outline = '3px solid color-mix(in srgb, var(--primary) 70%, transparent)'
         el.style.outlineOffset = '-3px'
         window.setTimeout(() => {

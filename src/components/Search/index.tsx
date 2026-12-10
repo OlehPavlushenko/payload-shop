@@ -7,18 +7,19 @@
 //   is a 44 px magnifier icon (the phone header's logo row). The phone menu opens it with a `search:open` event.
 // Submitted queries and followed /search?q= links are remembered as recent searches (SearchPanel/recent).
 // Enter goes to the results page /search?q=. While open, <html data-search-open> keeps the sticky header shown.
-// Uses next/navigation, useSearchData (GET /next/search) and PanelBody.
+// Uses next/navigation, useSearchData (GET /next/search) and PanelBody — its own chunk (a dynamic import), fetched when the
+// browser is idle (useIdle) or the field is touched, so the first load doesn't carry a panel shown only after a tap.
 'use client'
 
 import { SearchIcon, X } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
-import { PanelBody, searchHref } from '@/components/SearchPanel/PanelBody'
-import { rememberSearch } from '@/components/SearchPanel/recent'
+import { rememberSearch, searchHref } from '@/components/SearchPanel/recent'
 import type { MenuThumb } from '@/lib/menuThumbs.server'
 import { useSearchData } from '@/components/SearchPanel/useSearchData'
 import { cn } from '@/utilities/cn'
+import { useIdle } from '@/utilities/useIdle'
 import { closeOnLink } from '@/utilities/closeOnLink'
 
 type Props = {
@@ -43,6 +44,14 @@ function useOpenFlag(open: boolean) {
   }, [open])
 }
 
+// Kept once loaded and rendered directly (no Suspense pass): the panel opens whole, never as an empty card
+let PanelBody: typeof import('@/components/SearchPanel/PanelBody').PanelBody | null = null
+const loadPanel = () =>
+  import('@/components/SearchPanel/PanelBody').then((m) => {
+    PanelBody = m.PanelBody
+    return m.PanelBody
+  })
+
 // A followed «/search?q=…» link inside the panel: remember its query
 const rememberClicked = (e: React.MouseEvent) => {
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="/search?q="]')
@@ -50,7 +59,13 @@ const rememberClicked = (e: React.MouseEvent) => {
   if (q) rememberSearch(q)
 }
 
-export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdown', trigger = 'field', thumbs }) => {
+export const Search: React.FC<Props> = ({
+  className,
+  terms = [],
+  mode = 'dropdown',
+  trigger = 'field',
+  thumbs,
+}) => {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -60,6 +75,13 @@ export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdow
   const { start, live, loading } = useSearchData(query, open)
   const panelId = useId()
   useOpenFlag(open)
+  const idle = useIdle()
+  const [ready, setReady] = useState(() => !!PanelBody)
+  useEffect(() => {
+    if (!ready && (idle || open)) void loadPanel().then(() => setReady(true))
+  }, [idle, open, ready])
+  // Asked to open before the panel's code is here: it opens (a moment later) when it has arrived
+  const shownOpen = open && ready
 
   // A new page (a link in the panel was followed): close, and show that page's query in the field. Keyed by the
   // address as text: a re-render or a filter replacing the URL with the same address must not wipe what is typed.
@@ -95,7 +117,7 @@ export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdow
     closeAfterLink(e)
   }
 
-  const body = (
+  const body = PanelBody && (
     <div onClickCapture={onPanelClick}>
       <PanelBody
         compact={mode === 'sheet'}
@@ -113,7 +135,7 @@ export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdow
     <SheetSearch
       body={body}
       className={className}
-      open={open}
+      open={shownOpen}
       panelId={panelId}
       query={query}
       setOpen={setOpen}
@@ -125,7 +147,7 @@ export const Search: React.FC<Props> = ({ className, terms = [], mode = 'dropdow
     <DropdownSearch
       body={body}
       className={className}
-      open={open}
+      open={shownOpen}
       panelId={panelId}
       query={query}
       setOpen={setOpen}
@@ -310,10 +332,19 @@ function SheetSearch({
         }}
       >
         <div className="px-4 pt-3 pb-8">
-          <form role="search" action="/search" className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-background px-4 pt-0 pb-3" onSubmit={submit}>
+          <form
+            role="search"
+            action="/search"
+            className="sticky top-0 z-10 -mx-4 flex items-center gap-3 bg-background px-4 pt-0 pb-3"
+            onSubmit={submit}
+          >
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">Пошук товарів</span>
-              <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-heading" strokeWidth={1.75} />
+              <SearchIcon
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-heading"
+                strokeWidth={1.75}
+              />
               <input
                 ref={input}
                 aria-controls={panelId}
@@ -342,7 +373,11 @@ function SheetSearch({
                 </button>
               )}
             </label>
-            <button className="h-11 shrink-0 text-[15px] font-medium text-heading" onClick={() => setOpen(false)} type="button">
+            <button
+              className="h-11 shrink-0 text-[15px] font-medium text-heading"
+              onClick={() => setOpen(false)}
+              type="button"
+            >
               Скасувати
             </button>
           </form>

@@ -6,7 +6,7 @@
 // the full-screen GalleryLightbox; `badge` (e.g. the sale «−N%») sits over the photo's top-left corner.
 // A row with a video (gallery[].video; its image is the cover) plays in the main frame muted, looped, inline, only
 // while it is the shown slide, with a sound button; its thumbnail has a ▶; the lightbox pages through photos only.
-// Uses the embla carousel (ui/carousel), GalleryLightbox, next/image and the page address parameters (./ProductParams).
+// Uses the embla carousel (ui/carousel), GalleryLightbox (own chunk, on demand), next/image and the page address parameters (./ProductParams).
 'use client'
 
 import type { Media, Product } from '@/payload-types'
@@ -14,12 +14,16 @@ import type { Media, Product } from '@/payload-types'
 import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/components/ui/carousel'
 import { cn } from '@/utilities/cn'
 import { Play, Volume2, VolumeX } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { holdProductReveal, paramsMatchAddress, useProductParams } from './ProductParams'
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
-import { GalleryLightbox } from './GalleryLightbox'
 import { useProductSelection } from './useProductSelection'
+
+// The full-screen viewer is its own chunk: fetched when the pointer comes onto a photo, mounted from the first zoom on
+const loadLightbox = () => import('./GalleryLightbox').then((m) => m.GalleryLightbox)
+const GalleryLightbox = dynamic(loadLightbox, { ssr: false })
 
 type Props = {
   /** For the chosen variant when the URL has none (the default one). */
@@ -47,6 +51,7 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
   const chosenKey = groups.map((g) => g.chosen?.id ?? '').join(',')
   const [api, setApi] = useState<CarouselApi>()
   const [zoomed, setZoomed] = useState<number | null>(null)
+  const [zoomUsed, setZoomUsed] = useState(false)
   const thumbs = useRef<HTMLUListElement>(null)
   // Which ends of the thumbnail column have more photos (the fades)
   const [more, setMore] = useState({ up: false, down: false })
@@ -256,7 +261,11 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
                     <button
                       aria-label={`Збільшити фото ${i + 1}`}
                       className="relative block aspect-square w-full cursor-zoom-in outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
-                      onClick={() => setZoomed(photos.indexOf(i))}
+                      onClick={() => {
+                        setZoomUsed(true)
+                        setZoomed(photos.indexOf(i))
+                      }}
+                      onPointerEnter={() => void loadLightbox()}
                       type="button"
                     >
                       <Image
@@ -286,15 +295,17 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
         )}
       </div>
 
-      <GalleryLightbox
-        images={photos.map((i) => items[i].image)}
-        index={zoomed}
-        onClose={(last) => {
-          setZoomed(null)
-          api?.scrollTo(photos[last] ?? 0, true)
-        }}
-        title={title}
-      />
+      {zoomUsed && (
+        <GalleryLightbox
+          images={photos.map((i) => items[i].image)}
+          index={zoomed}
+          onClose={(last) => {
+            setZoomed(null)
+            api?.scrollTo(photos[last] ?? 0, true)
+          }}
+          title={title}
+        />
+      )}
     </div>
   )
 }

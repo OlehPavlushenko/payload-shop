@@ -16,6 +16,9 @@ import {
   type Tokens,
 } from '@/themes/presets'
 import { clientConfig } from '@/lib/features'
+import { THEME_ATTRS } from '@/lib/themeAttrs'
+
+export { THEME_ATTRS }
 
 export type ThemeChoice = {
   preset?: string | null
@@ -111,9 +114,6 @@ const accentTokens = (c: string, dark: boolean): Tokens =>
         'chart-1': c,
         'primary-foreground': inkOn(c),
       }
-
-/** The <html> attributes the layout variants use (the preview resets all of them). */
-export const THEME_ATTRS = ['data-header', 'data-card', 'data-product', 'data-footer'] as const
 
 /** Layout variants as attributes of <html> (styled at the end of globals.css). */
 export function themeAttrs(
