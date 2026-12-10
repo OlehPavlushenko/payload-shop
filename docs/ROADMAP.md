@@ -337,14 +337,14 @@ Prom portal categories.
   списання», analytics. v1 (user 2026-12-09): every delivery confirmed by the buyer (reminder 3 days before →
   «Підтвердити» = pay by the usual WayForPay page / COD order), no WayForPay changes needed; auto-charge by token =
   a later switch once WayForPay enables tokenization / CHARGE for the merchant.
-- [ ] **A/B tests («Експерименти»)** (user 2026-12-08: «тести й гіпотези — що це, як впровадити, як юзати»). An app:
+- [x] **A/B tests («Експерименти»)** (2026-12-10: app abTests, collections/AbTests, lib/ab + ab.server, head script, AbPanel / AbSections, demo `pnpm demo:ab`; v1 = sections of one page or a theme option; settings such as a discount % as B — later) (user 2026-12-08: «тести й гіпотези — що це, як впровадити, як юзати»). An app:
   collection «Експерименти» (hypothesis text, what changes: a block variant / a setting such as the set discount 0 vs
   10 % / a heading text / the theme option; split 50/50; goal: add to cart, checkout, order, revenue per visitor;
   start / stop). The visitor gets a sticky variant (cookie bh-ab, set in src/proxy.ts so the server renders it — no
   flash); lib/analytics events and orders carry the variant; a results page: visitors, conversion and revenue per
   variant, the chance B is better (Bayesian), «зарано» until ~2 weeks and enough orders; «Застосувати переможця».
   Owner rule shown in the admin: one test per page at a time, write the hypothesis first, don't stop on day 2.
-- [ ] **Page builder in the theme editor**: a «Сторінки» tab on /admin/theme — pick a page (Головна, a category landing,
+- [x] **Page builder in the theme editor** (2026-12-10: ThemeEditor «Сторінки» = ThemeEditor/PageBuilder; pages via drafts + /next/preview, landings save directly; hidden = docs' hiddenSections; quick fields from block configs; header / footer stay in their globals): a «Сторінки» tab on /admin/theme — pick a page (Головна, a category landing,
   an info page), its sections (Pages / Categories layout blocks) as a list: drag to reorder, eye to hide, click to edit
   the section's fields; the storefront frame beside it updates live (Payload Live Preview for pages, or our ThemePreview
   frame + a draft render). Add a section from the block chooser with previews. Header / footer as fixed sections.

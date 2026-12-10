@@ -25,6 +25,7 @@ import React from 'react'
 import { FaqBlock } from '@/blocks/Faq/Component'
 import { OfferHeroBlock } from '@/blocks/OfferHero/Component'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { visibleSections } from '@/utilities/visibleSections'
 import { SectionIntro } from '@/blocks/shared/SectionIntro'
 import { cn } from '@/utilities/cn'
 import { Paragraphs } from '@/blocks/shared/Paragraphs'
@@ -101,7 +102,8 @@ export async function CatalogView({
   const category = await findCategory(categorySlug)
 
   // The category's own layout split around the grid marker (no marker: all blocks above the grid).
-  const layout = (category?.layout ?? []) as Block[]
+  // Sections hidden in the theme editor's page builder are left out
+  const layout = visibleSections((category?.layout ?? []) as Block[], category?.hiddenSections)
   const markerAt = layout.findIndex((b) => b.blockType === 'catalogGrid')
   const marker =
     markerAt > -1 ? (layout[markerAt] as Extract<Block, { blockType: 'catalogGrid' }>) : null

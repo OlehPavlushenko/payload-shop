@@ -110,6 +110,8 @@ h1 .accent,
     text-wrap: balance;
   }
   :is(.sec--band, .sec--flush) + .sec:not(.sec--band, .sec--flush),
+  /* A/B tests: a B-only section hidden by default sits between them (lib/ab; the head script swaps this for B) */
+  :is(.sec--band, .sec--flush) + [data-ab$=':b'] + .sec:not(.sec--band, .sec--flush),
   .sec:first-child:not(.sec--flush) {
     padding-top: var(--section-gap);
   }
@@ -480,4 +482,9 @@ html[data-footer='dark'] .site-footer .pay-dark { outline: 1px solid var(--borde
 /* Product page opened with a variant in the address: hidden with its place kept until the chosen variant is rendered (components/product/variantFlag) */
 html[data-pv] .product-main {
   visibility: hidden;
+}
+
+/* A/B tests (lib/ab): a section only in variant B stays hidden until the head script picks B for this visitor */
+[data-ab$=':b'] {
+  display: none;
 }

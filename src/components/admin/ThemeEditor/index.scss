@@ -4,7 +4,7 @@
   &__layout {
     // One screen high (under the page title), so the save bar and the preview's foot are always in view
     display: grid; grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); gap: 20px;
-    height: max(560px, calc(100vh - 200px));
+    height: max(560px, calc(100dvh - 222px));
     @media (max-width: 1100px) { grid-template-columns: minmax(0, 1fr); height: auto; }
   }
   &__panel {
@@ -125,5 +125,84 @@
   &__device {
     overflow: hidden; border: 1px solid var(--theme-elevation-150); border-radius: 12px; background: #fff;
     iframe { display: block; border: 0; transform-origin: 0 0; }
+  }
+}
+
+// Tabs «Вигляд · Сторінки» on top of the panel
+.theme-editor__mode {
+  flex: none; margin: 12px 18px 0; display: grid; grid-template-columns: 1fr 1fr;
+  button { justify-content: center; }
+}
+.theme-editor__toolbar [hidden] { display: none; }
+.theme-editor__toolbar:has(> [hidden]) { justify-content: flex-end; }
+
+// The page builder (./PageBuilder): page choice, the section list (drag, ↑ ↓, eye, quick fields), the block chooser
+// over the list, the draft / publish bar
+.page-builder {
+  position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0;
+  &__top { flex: none; padding: 14px 18px 4px; border-bottom: 1px solid var(--theme-elevation-100); }
+  &__empty { padding: 18px; }
+  &__list {
+    padding: 12px 18px 18px;
+    ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  }
+  &__loading { height: 320px; border-radius: 10px; background: var(--theme-elevation-50); }
+  &__row {
+    border: 1px solid var(--theme-elevation-150); border-radius: 10px; background: var(--theme-elevation-0);
+    &.is-hidden { background: var(--theme-elevation-50); .page-builder__name { opacity: 0.6; } }
+    &.is-open { border-color: var(--theme-elevation-400); }
+    &.is-over { box-shadow: 0 -3px 0 0 var(--theme-success-500, #4a8a42); }
+  }
+  &__head { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 4px 6px 4px 8px; }
+  &__grip { cursor: grab; color: var(--theme-elevation-400); font-size: 12px; letter-spacing: -2px; user-select: none; }
+  &__name {
+    display: grid; gap: 1px; min-width: 0; padding: 6px 4px; align-content: center; border: 0; background: none; text-align: left; font: inherit; color: var(--theme-text); cursor: pointer;
+    b { font-size: 13px; font-weight: 600; }
+    span { font-size: 12px; color: var(--theme-elevation-500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 15px; }
+  }
+  &__tools {
+    display: flex; gap: 2px;
+    button {
+      display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none;
+      color: var(--theme-elevation-600); font: inherit; font-size: 14px; cursor: pointer;
+      &:hover:not(:disabled) { background: var(--theme-elevation-100); color: var(--theme-text); }
+      &:disabled { opacity: 0.3; cursor: default; }
+      &[aria-pressed='true'] { color: var(--theme-warning-700, #8a5300); }
+    }
+  }
+  &__body { display: grid; gap: 10px; padding: 4px 12px 12px 36px; }
+  &__field {
+    display: grid; gap: 4px; font-size: 12px; color: var(--theme-elevation-600);
+    input, select, textarea {
+      width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--theme-elevation-150); border-radius: 6px;
+      background: var(--theme-input-bg, var(--theme-elevation-0)); color: var(--theme-text); font: inherit; font-size: 13px;
+    }
+    textarea { resize: vertical; }
+  }
+  &__check { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  &__actions { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 2px; }
+  &__danger { color: var(--theme-error-600, #b3261e) !important; }
+  &__add {
+    width: 100%; margin-top: 10px; padding: 10px; border: 1.5px dashed var(--theme-elevation-250, var(--theme-elevation-200)); border-radius: 10px;
+    background: none; color: var(--theme-elevation-700); font: inherit; font-size: 13px; cursor: pointer;
+    &:hover { border-color: var(--theme-elevation-500); color: var(--theme-text); }
+  }
+  &__reload { display: block; margin-top: 12px; font-size: 12px !important; color: var(--theme-elevation-500) !important; }
+  &__chooser {
+    position: absolute; inset: 0 0 61px; z-index: 2; display: flex; flex-direction: column; background: var(--theme-elevation-0);
+    border-radius: 12px 12px 0 0;
+  }
+  &__chooser-head { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--theme-elevation-100); }
+  &__grid {
+    flex: 1; min-height: 0; overflow-y: auto; padding: 12px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start;
+    button {
+      display: grid; gap: 6px; padding: 6px; border: 1px solid var(--theme-elevation-150); border-radius: 10px; background: var(--theme-elevation-0);
+      color: var(--theme-text); font: inherit; font-size: 12.5px; line-height: 1.3; text-align: left; cursor: pointer;
+      &:hover { border-color: var(--theme-elevation-500); }
+    }
+  }
+  &__pic {
+    display: block; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: var(--theme-elevation-50);
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
   }
 }

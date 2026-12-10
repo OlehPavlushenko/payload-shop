@@ -442,6 +442,21 @@ Read this first; it is the hand-off.
   not a product on a colour); the product cover is a fallback. Never import react-dom/server in the server graph (Next build error).
   Turbopack panic «exit code 0xc0000142» on a .scss = a Windows spawn failure cached by Turbopack: stop, delete .next/dev.
 
+- A/B tests (2026-12-10, app «abTests»): collection ab-tests «Експерименти» (hypothesis, kind sections | theme, goal, split,
+  page / category, sections json {blockId: a|b}, themeB) + ab-stats (visitors / carts / checkouts per test, variant, Kyiv
+  day; atomic upsert like product_stats). lib/ab (shared: abBucket FNV hash of cookie bh-ab id, abScript = the head script
+  in app/(app)/layout.tsx that picks the variant and injects CSS before paint, so cached pages hold both variants;
+  ?ab=<n>a|b forces and isn't counted; chanceBBetter / abVerdict ≥ 14 days, 200 visitors, 30 goals), lib/ab.server (getAb
+  cached tag ab-tests → RenderBlocks data-ab marks, a B-only section of a non-running test is left out; recordAb; orders.ab
+  from cookie bh-abx at /next/checkout; manageEndpoint start / stop / apply = remove the loser's sections or set the
+  theme option). Admin: AbPanel (results), AbSections (picker; GET /api/ab-tests/sections). Demo `pnpm demo:ab`
+  (scripts/lib/demo-ab: «Хіти перед категоріями» on the home page); smoke tests/smoke/ab.admin.spec.
+- Page builder (2026-12-10): /admin/theme tab «Сторінки» = components/admin/ThemeEditor/PageBuilder (pages: draft PATCH
+  ?draft=true debounced, preview in draft mode via /next/preview, «Опублікувати»; category landings: «Зберегти»). Hidden
+  sections = pages / categories `hiddenSections` json (utilities/visibleSections, no per-block field); sections carry
+  data-block=<id> (ThemePreview «focus» scrolls to it, «refresh» = router.refresh). Quick fields and the block chooser
+  come from lib/admin/sections.server blockCatalog (simple top-level fields, never conditional ones).
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get
@@ -477,6 +492,9 @@ Read this first; it is the hand-off.
   delete .next/dev, start again. Check the served rule, not only the source.
 - Tailwind classes in their canonical form (the IntelliSense «suggestCanonicalClasses» hints): `pnpm tw:canonical`
   lists, `pnpm tw:canonical --write` rewrites (Tailwind's own canonicalizer; kept only when the CSS is the same).
+  The site is BUILT by @tailwindcss/postcss with tailwindcss 4.1.18 while 4.3.5 is installed too: a class only 4.3 knows
+  (@container-size, scrollbar-none / -thin) silently produces no CSS (2026-12-10: InfoVisual drawings blew up). The
+  script checks replacements against the build version; write [container-type:size] / [scrollbar-width:none] by hand.
 - No apostrophes in CSS comments in globals.css: Tailwind's parser then silently drops the rule that follows
   (seen 2026-12-04 with «product's»). Check the served CSS when a new rule doesn't apply.
 

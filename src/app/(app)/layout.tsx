@@ -1,4 +1,4 @@
-// Root storefront layout: html shell (lang uk), fonts (src/themes/fonts) and the «Тема сайту» CSS (lib/theme), theme init, the product-variant paint guard (components/product/variantFlag), providers (and the
+// Root storefront layout: html shell (lang uk), fonts (src/themes/fonts) and the «Тема сайту» CSS (lib/theme), theme init, the product-variant paint guard (components/product/variantFlag), the A/B tests' head script and counter (lib/ab, components/AbTrack), providers (and the
 // shop settings from the CheckoutSettings global: free-delivery threshold; the promo badges of automatic discounts,
 // lib/discounts/promoBadges.server), admin bar, header, footer, the team's «Зауваження» layer (components/Remarks, staff only)
 // and the overlays (promo popup, spin wheel, cookie banner: components/Promo). Default metadata: lib/seo; the tab
@@ -29,6 +29,9 @@ import { defaultTheme } from '@/providers/Theme/shared'
 import { fontClasses } from '@/themes/fonts'
 import { themeAttrs, themeCss } from '@/lib/theme'
 import { VARIANT_FLAG_SCRIPT } from '@/components/product/variantFlag'
+import { AbTrack } from '@/components/AbTrack'
+import { abScript } from '@/lib/ab'
+import { getAb } from '@/lib/ab.server'
 import React from 'react'
 import './globals.css'
 import { bonusSettingsOf } from '@/lib/bonuses'
@@ -75,6 +78,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // «Тема сайту»: the preset's colours, fonts and radius as CSS variables (lib/theme)
   const theme = await getCachedGlobal('site-theme', 0)()
   const css = themeCss(theme)
+  // A/B tests: the visitor's variant is chosen in <head>, before the first paint (lib/ab)
+  const { live: abTests } = await getAb()
   return (
     <html
       {...themeAttrs(theme)}
@@ -89,6 +94,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             while rendering React component» (dev-only, harmless there: the flag is for product pages). next/script
             beforeInteractive renders the same tag and the same warning. */}
         <script dangerouslySetInnerHTML={{ __html: VARIANT_FLAG_SCRIPT }} />
+        {abTests.length > 0 && <script dangerouslySetInnerHTML={{ __html: abScript(abTests) }} />}
       </head>
       <body>
         <Providers>
@@ -129,6 +135,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <LivePreviewListener />
           <AdPixels />
           <ThemePreview />
+          <AbTrack tests={abTests} />
 
           <Header />
           <main>{children}</main>

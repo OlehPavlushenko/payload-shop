@@ -3,13 +3,15 @@
 // favicon — and the storefront in a frame on the right. Every change is turned into CSS by lib/theme themeCss and
 // posted into the frame (components/ThemePreview listens there), so the owner sees it before saving. Warns when text
 // colours read badly (lib/theme contrast). «Зберегти» = POST /api/globals/site-theme (+ /api/globals/header for
-// the logo / favicon, uploaded into Media first). Styles in ./index.scss.
+// the logo / favicon, uploaded into Media first). The second tab «Сторінки» is the page builder (./PageBuilder): it
+// drives the same frame (a page's draft) and the theme draft keeps applying there. Styles in ./index.scss.
 'use client'
 
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { PresetCards } from '@/components/admin/ThemePresets'
+import { PageBuilder, type BuilderData } from './PageBuilder'
 import { contrast, isHex, presetOf, themeAttrs, themeCss, type ThemeChoice } from '@/lib/theme'
 import {
   BASE_FONTS,
@@ -47,6 +49,7 @@ type Props = {
   logo: Picture | null
   favicon: Picture | null
   pages: { path: string; label: string }[]
+  builder: BuilderData
 }
 
 const DEVICES = {
@@ -190,7 +193,7 @@ function PictureRow({
   )
 }
 
-export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props) {
+export function Editor({ initial, logo: logo0, favicon: favicon0, pages, builder }: Props) {
   const router = useRouter()
   const [saved, setSaved] = useState(initial)
   const [draft, setDraft] = useState(initial)
@@ -200,6 +203,10 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
   const [device, setDevice] = useState<Device>('desktop')
   const [status, setStatus] = useState<{ tone: 'ok' | 'error' | 'busy'; text: string } | null>(null)
   const [frameKey, setFrameKey] = useState(0)
+  const [mode, setMode] = useState<'look' | 'pages'>('look')
+  // The page builder's frame address (a page's draft); the look tab uses the page tabs above the frame
+  const [builderSrc, setBuilderSrc] = useState<string | null>(null)
+  const postToFrame = useCallback((msg: Record<string, unknown>) => frame.current?.contentWindow?.postMessage(msg, location.origin), [])
   const frame = useRef<HTMLIFrameElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
@@ -354,9 +361,24 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
     Object.values(draft.fonts).some(Boolean)
   )
 
+  // The page builder sets its own address once its list is in (nothing loads in the frame before that)
+  const src = mode === 'pages' ? (builderSrc ?? 'about:blank') : `${page}?theme-preview=1`
+
   return (
     <div className="theme-editor__layout">
       <div className="theme-editor__panel">
+        <div className="theme-editor__mode theme-editor__segment" role="tablist" aria-label="Що редагуємо">
+          <button aria-selected={mode === 'look'} onClick={() => setMode('look')} role="tab" type="button">
+            Вигляд
+          </button>
+          <button aria-selected={mode === 'pages'} onClick={() => setMode('pages')} role="tab" type="button">
+            Сторінки
+          </button>
+        </div>
+        {mode === 'pages' ? (
+          <PageBuilder data={builder} post={postToFrame} preview={setBuilderSrc} />
+        ) : (
+        <>
         <div className="theme-editor__scroll">
           <section className="theme-editor__section">
             <h2>Набір</h2>
@@ -628,11 +650,13 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
             </button>
           </div>
         </div>
+        </>
+        )}
       </div>
 
       <div className="theme-editor__preview">
         <div className="theme-editor__toolbar">
-          <div className="theme-editor__segment" role="tablist" aria-label="Сторінка">
+          <div className="theme-editor__segment" role="tablist" aria-label="Сторінка" hidden={mode === 'pages'}>
             {pages.map((p) => (
               <button
                 aria-selected={page === p.path}
@@ -663,10 +687,10 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages }: Props
           {box.w > 0 && (
             <div className="theme-editor__device" style={{ width: width * scale, height: box.h }}>
               <iframe
-                key={`${page}:${frameKey}`}
+                key={`${src}:${frameKey}`}
                 onLoad={send}
                 ref={frame}
-                src={`${page}?theme-preview=1`}
+                src={src}
                 style={{ width, height: box.h / scale, transform: `scale(${scale})` }}
                 title="Попередній перегляд сайту"
               />

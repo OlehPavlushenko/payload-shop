@@ -1,0 +1,40 @@
+// The A/B test panel (./index.tsx): head with the state and buttons, a message line with its room kept, the results
+// card (table A | B, the goal row tinted, the chance bar, the verdict). Payload's theme tokens, light and dark.
+.ab-panel {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 28px;
+  &--loading { min-height: 120px; border-radius: 14px; background: var(--theme-elevation-50); }
+  &__rules { line-height: 1.5; }
+  &__head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  &__title { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  &__msg { margin: 0; min-height: 20px; font-size: 13px; color: var(--shop-green-ink, var(--theme-success-600)); &.is-bad { color: var(--theme-error-500); } }
+  &__table {
+    width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums;
+    th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--theme-elevation-100); font-size: 14px; }
+    thead th { font-size: 12px; font-weight: 600; color: var(--theme-elevation-550); }
+    tbody th { text-align: left; font-weight: 500; color: var(--theme-elevation-700); }
+    // The rate under the number, the «як було» / «нове» under A / B, «мета» under the label — the same in every row
+    td small, thead small { display: block; color: var(--theme-elevation-500); font-size: 12px; font-weight: 400; margin-top: 1px; }
+    .ab-panel__goal { display: block; font-size: 11px; font-weight: 500; color: var(--shop-green-ink, var(--theme-success-600)); text-transform: uppercase; letter-spacing: 0.05em; }
+    tr.is-goal { background: color-mix(in srgb, var(--shop-green, #4a8a42) 8%, transparent); th { font-weight: 600; } }
+  }
+  &__chance {
+    display: grid; grid-template-columns: auto minmax(80px, 1fr) 48px; gap: 12px; align-items: center; font-size: 13px;
+    b { text-align: right; font-variant-numeric: tabular-nums; }
+  }
+  &__bar {
+    height: 8px; border-radius: 999px; background: var(--theme-elevation-100); overflow: hidden; position: relative;
+    i { position: absolute; inset: 0 auto 0 0; background: var(--shop-green, var(--theme-success-500)); border-radius: inherit; }
+    &::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--theme-elevation-400); }
+  }
+  &__verdict {
+    &.is-b { background: color-mix(in srgb, var(--shop-green, #4a8a42) 14%, transparent); }
+    &.is-a { background: var(--theme-elevation-100); }
+  }
+  @media (max-width: 640px) {
+    &__results { padding: 14px 12px; }
+    &__table th, &__table td { padding: 8px 6px; font-size: 13px; }
+    &__chance { grid-template-columns: minmax(0, 1fr) 48px; span:first-child { grid-column: 1 / -1; } }
+  }
+}

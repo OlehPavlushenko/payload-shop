@@ -53,6 +53,10 @@ import { TemplatePicker as TemplatePicker_8b016d40a32ea78a73a5065548be288d } fro
 import { CodesPanel as CodesPanel_93b4570e088b02d35a584f6aa54d257f } from '@/components/admin/Discounts/CodesPanel'
 import { CheckPanel as CheckPanel_2529985b0a9de16234bc0cf1ff070253 } from '@/components/admin/Discounts/CheckPanel'
 import { StatsPanel as StatsPanel_451cb1440e8a48f3d9afb3cc967dd640 } from '@/components/admin/Discounts/StatsPanel'
+import { AbPanel as AbPanel_79141fb84bc7a1eaf714e48970759e91 } from '@/components/admin/AbPanel'
+import { AbSectionsTarget as AbSectionsTarget_11a363ea8d0392a1101573b7053e21ef } from '@/components/admin/AbFields'
+import { AbSections as AbSections_405dc3b1579707d4028a9dfdccf45dda } from '@/components/admin/AbSections'
+import { AbThemeB as AbThemeB_11a363ea8d0392a1101573b7053e21ef } from '@/components/admin/AbFields'
 import { AiArticle as AiArticle_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { BlogCover as BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5 } from '@/components/admin/BlogCover'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -164,6 +168,10 @@ export const importMap = {
   "@/components/admin/Discounts/CodesPanel#CodesPanel": CodesPanel_93b4570e088b02d35a584f6aa54d257f,
   "@/components/admin/Discounts/CheckPanel#CheckPanel": CheckPanel_2529985b0a9de16234bc0cf1ff070253,
   "@/components/admin/Discounts/StatsPanel#StatsPanel": StatsPanel_451cb1440e8a48f3d9afb3cc967dd640,
+  "@/components/admin/AbPanel#AbPanel": AbPanel_79141fb84bc7a1eaf714e48970759e91,
+  "@/components/admin/AbFields#AbSectionsTarget": AbSectionsTarget_11a363ea8d0392a1101573b7053e21ef,
+  "@/components/admin/AbSections#AbSections": AbSections_405dc3b1579707d4028a9dfdccf45dda,
+  "@/components/admin/AbFields#AbThemeB": AbThemeB_11a363ea8d0392a1101573b7053e21ef,
   "@/components/admin/AiWriters#AiArticle": AiArticle_7742595e8a3e507b4ef892fc5b8710d5,
   "@/components/admin/BlogCover#BlogCover": BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,

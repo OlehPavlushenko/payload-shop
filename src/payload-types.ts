@@ -86,6 +86,7 @@ export interface Config {
     'bonus-entries': BonusEntry;
     discounts: Discount;
     'gift-cards': GiftCard;
+    'ab-tests': AbTest;
     pages: Page;
     posts: Post;
     'shared-content': SharedContent;
@@ -95,6 +96,7 @@ export interface Config {
     forms: Form;
     'checkout-drafts': CheckoutDraft;
     'product-stats': ProductStat;
+    'ab-stats': AbStat;
     'product-watches': ProductWatch;
     'review-photos': ReviewPhoto;
     carts: Cart;
@@ -143,6 +145,7 @@ export interface Config {
     'bonus-entries': BonusEntriesSelect<false> | BonusEntriesSelect<true>;
     discounts: DiscountsSelect<false> | DiscountsSelect<true>;
     'gift-cards': GiftCardsSelect<false> | GiftCardsSelect<true>;
+    'ab-tests': AbTestsSelect<false> | AbTestsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     'shared-content': SharedContentSelect<false> | SharedContentSelect<true>;
@@ -152,6 +155,7 @@ export interface Config {
     forms: FormsSelect<false> | FormsSelect<true>;
     'checkout-drafts': CheckoutDraftsSelect<false> | CheckoutDraftsSelect<true>;
     'product-stats': ProductStatsSelect<false> | ProductStatsSelect<true>;
+    'ab-stats': AbStatsSelect<false> | AbStatsSelect<true>;
     'product-watches': ProductWatchesSelect<false> | ProductWatchesSelect<true>;
     'review-photos': ReviewPhotosSelect<false> | ReviewPhotosSelect<true>;
     carts: CartsSelect<false> | CartsSelect<true>;
@@ -434,6 +438,15 @@ export interface Order {
     | boolean
     | null;
   ads?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  ab?:
     | {
         [k: string]: unknown;
       }
@@ -950,6 +963,15 @@ export interface Page {
   id: number;
   title: string;
   publishedOn?: string | null;
+  hiddenSections?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   layout: (
     | PageHeaderBlock
     | HeroSliderBlock
@@ -1407,6 +1429,15 @@ export interface Category {
    * Лише власні питання й тексти, без «Спільних блоків».
    */
   noShared?: boolean | null;
+  hiddenSections?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * Необовʼязково. Блоки над «Товари категорії» показуються над сіткою товарів, решта — під нею. Без блоків сторінка має стандартний вигляд (SEO-текст і «Варто знати» під товарами).
    */
@@ -3255,6 +3286,66 @@ export interface GiftCard {
   createdAt: string;
 }
 /**
+ * Перевірка гіпотез: половина відвідувачів бачить варіант A (як зараз), половина — B. Правила: спершу запишіть гіпотезу, одна перевірка на сторінку, не зупиняйте раніше ніж за 2 тижні.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ab-tests".
+ */
+export interface AbTest {
+  id: number;
+  title: string;
+  /**
+   * Якщо <зміна>, то <що покращиться>, бо <чому>. Напр.: «Якщо першим блоком показати відгуки, то замовлень стане більше, бо новим покупцям бракує довіри».
+   */
+  hypothesis: string;
+  kind: 'sections' | 'theme';
+  goal: 'order' | 'checkout' | 'cart';
+  /**
+   * 50 — порівну.
+   */
+  split?: number | null;
+  /**
+   * Сторінка, де перевіряємо секції.
+   */
+  page?: (number | null) | Page;
+  /**
+   * Або лендинг категорії з власними блоками.
+   */
+  category?: (number | null) | Category;
+  sections?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * A — як зараз, B — з цією зміною на всіх сторінках.
+   */
+  themeB?:
+    | (
+        | 'header:centered'
+        | 'header:default'
+        | 'card:framed'
+        | 'card:centered'
+        | 'card:default'
+        | 'product:reverse'
+        | 'product:even'
+        | 'product:default'
+        | 'footer:dark'
+        | 'footer:default'
+      )
+    | null;
+  status?: ('draft' | 'running' | 'stopped' | 'done') | null;
+  startedAt?: string | null;
+  stoppedAt?: string | null;
+  winner?: ('a' | 'b') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
@@ -3468,6 +3559,20 @@ export interface ProductStat {
   wishlist?: number | null;
   cart?: number | null;
   checkout?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ab-stats".
+ */
+export interface AbStat {
+  id: number;
+  key: string;
+  test: number;
+  variant: string;
+  day: string;
+  visitors?: number | null;
+  carts?: number | null;
+  checkouts?: number | null;
 }
 /**
  * Покупці, що чекають на товар (Telegram або e-mail) чи нижчу ціну (Telegram). Заповнюється само.
@@ -3872,6 +3977,10 @@ export interface PayloadLockedDocument {
         value: number | GiftCard;
       } | null)
     | ({
+        relationTo: 'ab-tests';
+        value: number | AbTest;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -3906,6 +4015,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'product-stats';
         value: number | ProductStat;
+      } | null)
+    | ({
+        relationTo: 'ab-stats';
+        value: number | AbStat;
       } | null)
     | ({
         relationTo: 'product-watches';
@@ -4096,6 +4209,7 @@ export interface OrdersSelect<T extends boolean = true> {
       };
   lines?: T;
   ads?: T;
+  ab?: T;
   items?:
     | T
     | {
@@ -4516,6 +4630,7 @@ export interface CategoriesSelect<T extends boolean = true> {
         id?: T;
       };
   noShared?: T;
+  hiddenSections?: T;
   layout?:
     | T
     | {
@@ -5238,11 +5353,33 @@ export interface GiftCardsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ab-tests_select".
+ */
+export interface AbTestsSelect<T extends boolean = true> {
+  title?: T;
+  hypothesis?: T;
+  kind?: T;
+  goal?: T;
+  split?: T;
+  page?: T;
+  category?: T;
+  sections?: T;
+  themeB?: T;
+  status?: T;
+  startedAt?: T;
+  stoppedAt?: T;
+  winner?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   publishedOn?: T;
+  hiddenSections?: T;
   layout?:
     | T
     | {
@@ -5930,6 +6067,19 @@ export interface ProductStatsSelect<T extends boolean = true> {
   wishlist?: T;
   cart?: T;
   checkout?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ab-stats_select".
+ */
+export interface AbStatsSelect<T extends boolean = true> {
+  key?: T;
+  test?: T;
+  variant?: T;
+  day?: T;
+  visitors?: T;
+  carts?: T;
+  checkouts?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8178,6 +8328,8 @@ export interface TaskCreateCollectionExport {
       | 'sms-log'
       | 'remarks'
       | 'subscriptions'
+      | 'ab-tests'
+      | 'ab-stats'
       | 'redirects'
       | 'forms'
       | 'form-submissions'

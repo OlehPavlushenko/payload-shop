@@ -43,7 +43,8 @@
     "theme:link": "node scripts/theme-link.mjs",
     "postinstall": "node scripts/theme-link.mjs",
     "client:preview": "node scripts/client-preview.mjs",
-    "scale": "node scripts/scale.mjs"
+    "scale": "node scripts/scale.mjs",
+    "demo:ab": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_PUSH=false JOBS_OFF=1 payload run scripts/demo-ab.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

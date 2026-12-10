@@ -115,6 +115,8 @@ export const Pages: CollectionConfig = {
       tabs: [
         {
           fields: [
+            // Sections hidden in the theme editor's page builder (block ids; RenderBlocks leaves them out)
+            { name: 'hiddenSections', type: 'json', admin: { hidden: true } },
             {
               name: 'layout',
               type: 'blocks',

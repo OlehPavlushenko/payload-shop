@@ -67,6 +67,7 @@ export const MENU: MenuSection[] = [
       { href: `${G}/quiz`, label: 'Підбір за 30 секунд', job: 'content', feature: 'quiz' },
       { href: `${G}/bundles`, label: 'Набори-конструктори', job: 'content', feature: 'bundles' },
       { href: `${G}/ad-tracking`, label: 'Реклама й конверсії', job: 'setup', feature: 'ads' },
+      { href: `${C}/ab-tests`, label: 'Експерименти (A/B)', job: 'analytics', feature: 'abTests' },
     ],
   },
   {
@@ -152,6 +153,7 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
 export const SETTINGS_TECH: { href: string; title: string }[] = [
   { href: `${C}/checkout-drafts`, title: 'Чернетки оформлень' },
   { href: `${C}/product-stats`, title: 'Статистика товарів (по днях)' },
+  { href: `${C}/ab-stats`, title: 'Лічильники A/B-тестів (по днях)' },
   { href: `${C}/product-watches`, title: 'Підписки на товари' },
   { href: `${C}/review-photos`, title: 'Фото відгуків' },
   { href: `${C}/carts`, title: 'Кошики' },

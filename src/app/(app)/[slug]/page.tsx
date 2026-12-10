@@ -7,6 +7,7 @@ import type { Metadata } from 'next'
 
 import { PageHeaderBand } from '@/blocks/PageHeader/Component'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { visibleSections } from '@/utilities/visibleSections'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import { JsonLd } from '@/components/JsonLd'
@@ -67,7 +68,9 @@ export default async function Page({ params }: Args) {
     return notFound()
   }
 
-  const { hero, layout } = page
+  const { hero } = page
+  // Sections hidden in the theme editor's page builder are left out
+  const layout = visibleSections(page.layout, page.hiddenSections)
   // Structured data: the shop itself on the home page, breadcrumbs on the others
   const ld = slug === 'home' ? <JsonLd data={[await organizationLd(), websiteLd()]} /> : <JsonLd data={breadcrumbLd([{ name: page.title, path: url }])} />
   // The home page opens with the hero slider (or the stories strip above it), which set their own top spacing.

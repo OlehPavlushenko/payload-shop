@@ -6,6 +6,9 @@
 // rhythm (.sec, or a band with the block's `background`) and rise into view on scroll (components/Reveal); the
 // template's older blocks get a plain margin. A quiz teaser and a set builder next to each other share one row
 // (5 : 7 on desktop, stacked on phones; `paired` makes both compact).
+// A/B tests (lib/ab.server getAb): a section only in A or only in B of a running test carries data-ab="<test>:<a|b>"
+// (B hidden by globals.css until the head script picks B); a B-only section of a test that isn't running is left out.
+// Every section carries data-block="<block id>" (the theme editor's page builder scrolls the preview to it).
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { BrandsBlock } from '@/blocks/Brands/Component'
@@ -56,6 +59,7 @@ import React, { Fragment } from 'react'
 
 import type { Category, Page } from '../payload-types'
 import { blockOn } from '@/lib/features'
+import { getAb } from '@/lib/ab.server'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -137,14 +141,17 @@ const isPair = (a?: AnyBlock, b?: AnyBlock) =>
   PAIR.includes(a.blockType) &&
   PAIR.includes(b.blockType)
 
-export const RenderBlocks: React.FC<{
+export async function RenderBlocks(props: {
   blocks: AnyBlock[]
   /** The page's title: the page header block's h1 when its own heading is empty. */
   pageTitle?: string
-}> = (props) => {
+}) {
   const { pageTitle } = props
-  // Blocks of a feature that is off (lib/features) are left out, so a quiz teaser alone never pairs
-  const blocks = props.blocks?.filter((b) => blockOn(b.blockType))
+  const { marks } = await getAb()
+  const abOf = (b?: AnyBlock) => (b?.id ? marks[b.id] : undefined)
+  // Blocks of a feature that is off (lib/features) are left out, so a quiz teaser alone never pairs; so are B-only
+  // sections of an A/B test that isn't running
+  const blocks = props.blocks?.filter((b) => blockOn(b.blockType) && abOf(b) !== 'hide')
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
@@ -163,7 +170,7 @@ export const RenderBlocks: React.FC<{
             const Bundle = sectionComponents.bundleTeaser
             const [quiz, bundle] = block.blockType === 'quizTeaser' ? [block, next] : [next, block]
             return (
-              <Reveal className="sec" data-section="quizBundle" key={block.id ?? index}>
+              <Reveal className="sec" data-ab={abOf(block) ?? abOf(next)} data-block={block.id ?? undefined} data-section="quizBundle" key={block.id ?? index}>
                 <div className="container grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 [&:has(>:only-child)]:grid-cols-1">
                   {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                   {/* @ts-ignore - each component takes its own block type */}
@@ -181,6 +188,8 @@ export const RenderBlocks: React.FC<{
             return (
               <Reveal
                 className={sectionClass(block)}
+                data-ab={abOf(block)}
+                data-block={block.id ?? undefined}
                 data-section={blockType}
                 id={blockName ? toKebabCase(blockName) : undefined}
                 key={block.id ?? index}
@@ -198,7 +207,7 @@ export const RenderBlocks: React.FC<{
 
             if (Block) {
               return (
-                <div className="my-16" data-section={blockType} key={index}>
+                <div className="my-16" data-ab={abOf(block)} data-block={block.id ?? undefined} data-section={blockType} key={index}>
                   {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                   {/* @ts-ignore - weird type mismatch here */}
                   <Block id={toKebabCase(blockName!)} {...block} />

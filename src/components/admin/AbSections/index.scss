@@ -1,0 +1,39 @@
+// The A/B test's section picker (./index.tsx): numbered rows, the block's name and title, a three-way segmented
+// switch; rows marked A / B get a tinted edge. Payload's theme tokens, light and dark.
+.ab-sections {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 24px;
+  &__loading { height: 120px; border-radius: 12px; background: var(--theme-elevation-50); }
+  &__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  &__row {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 62px; box-sizing: border-box;
+    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--theme-elevation-100); background: var(--theme-elevation-0);
+    border-left: 4px solid transparent;
+    &.is-a { border-left-color: var(--theme-elevation-400); }
+    &.is-b { border-left-color: var(--shop-green, var(--theme-success-500)); }
+  }
+  &__n { font-size: 12px; color: var(--theme-elevation-450); font-variant-numeric: tabular-nums; text-align: center; }
+  &__name {
+    display: grid; gap: 2px; min-width: 0; align-content: center;
+    b { font-size: 14px; font-weight: 600; }
+    span { font-size: 12.5px; color: var(--theme-elevation-500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+  &__seg {
+    display: inline-flex; border: 1px solid var(--theme-elevation-150); border-radius: 999px; padding: 2px; background: var(--theme-elevation-50);
+    button {
+      border: 0; background: none; font: inherit; font-size: 12.5px; padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      color: var(--theme-elevation-600);
+      &.is-on {
+        background: color-mix(in srgb, var(--shop-green, #4a8a42) 18%, var(--theme-elevation-0)); color: var(--theme-text); font-weight: 600;
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--shop-green, #4a8a42) 55%, transparent);
+      }
+      &:disabled { cursor: default; }
+      &:disabled:not(.is-on) { opacity: 0.6; }
+    }
+  }
+  @media (max-width: 640px) {
+    &__row { grid-template-columns: 22px minmax(0, 1fr); }
+    &__seg { grid-column: 2; justify-self: start; button { min-height: 38px; padding: 6px 14px; } }
+  }
+}

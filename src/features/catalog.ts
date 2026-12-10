@@ -107,6 +107,13 @@ export const FEATURES = {
       { global: 'promo', path: 'wheel' },
     ],
   },
+  abTests: {
+    label: 'A/B-тести',
+    text: 'Перевірка гіпотез: частина відвідувачів бачить інший варіант сторінки (секції) чи вигляду сайту, а «Експерименти» показують, який приносить більше замовлень і грошей, — з підказкою, коли висновку вже можна вірити, і кнопкою «Застосувати переможця».',
+    defaultOn: true,
+    manage: { href: '/admin/collections/ab-tests', label: 'Експерименти' },
+    collections: ['ab-tests'],
+  },
 } satisfies Record<string, FeatureDef>
 
 /** Built-in abilities that already have an «on» setting of their own (a group's `enabled` in a global): «Додатки»

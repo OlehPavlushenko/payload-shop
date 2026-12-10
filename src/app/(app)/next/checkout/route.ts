@@ -6,6 +6,7 @@
 //   cod / bank → { ok, redirect } — the thank-you page (number + secret token)
 //   error      → { ok: false, message, errors? } with 400 / 409 / 5xx
 // App «ads»: the browser's cookie choice and ids go on the order, the sale to GA4 / Meta from the server (lib/ads/server).
+// App «abTests»: the A/B tests the buyer saw (cookie bh-abx) go on the order (orders.ab).
 // Subscribed lines (body.subscribe + subscribeConsent) start subscriptions (lib/subscriptions.server).
 // Closes the page's unfinished checkout (draftKey, lib/checkout/drafts.server) and tells the managers (newOrder).
 // Nothing left to pay (bonuses / a gift certificate covered it) → straight to the thank-you page.
@@ -26,6 +27,7 @@ import { notify } from '@/lib/notify.server'
 import { managerNewOrder, orderPlaced } from '@/lib/emails.server'
 import { smsOrderPlaced } from '@/lib/smsOrders.server'
 import { adContextOf, sendPurchase } from '@/lib/ads/server'
+import { exposedOf } from '@/lib/ab.server'
 import { featureOn } from '@/lib/features'
 
 type Answer = { status: number; body: Record<string, unknown> }
@@ -88,6 +90,15 @@ export async function POST(req: NextRequest): Promise<Response> {
         order = await payload
           .update({ collection: 'orders', id: order.id, overrideAccess: true, data: { ads }, context: { disableRevalidate: true } })
           .catch(() => order)
+      }
+      // App «abTests»: the A/B tests the buyer saw (cookie bh-abx) for the results (lib/ab.server)
+      if (featureOn('abTests')) {
+        const ab = exposedOf(req.headers)
+        if (ab.length) {
+          order = await payload
+            .update({ collection: 'orders', id: order.id, overrideAccess: true, data: { ab }, context: { disableRevalidate: true } })
+            .catch(() => order)
+        }
       }
       // The unfinished checkout closes; a buyer the shop brought back marks the order recovered; managers hear of it
       await markOrdered(payload, body.draftKey, order).catch((e) => console.error('draft close:', e.message))

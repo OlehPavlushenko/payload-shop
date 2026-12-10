@@ -1,0 +1,60 @@
+// Smoke — the page builder (/admin/theme → «Сторінки», components/admin/ThemeEditor/PageBuilder) on the smoke DB copy:
+// the home page's sections are listed, the preview frame shows the page's draft; hiding a section saves the draft and
+// the frame loses that section (data-block), the buyers' page keeps it until «Опублікувати»; publishing hides it there (the cached page is rebuilt
+// on the next visits), showing it again and publishing brings it back. Screenshot: data/smoke/shots/admin-pagebuilder.png.
+import { SMOKE_ADMIN } from './env'
+import { expect, test } from './fixtures'
+
+test('page builder: hide a section in the draft, publish, bring it back', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 1680, height: 1000 })
+  await page.goto('/admin/login')
+  await page.getByRole('textbox', { name: /Електронна пошта/ }).fill(SMOKE_ADMIN.email)
+  await page.getByRole('textbox', { name: 'Пароль' }).fill(SMOKE_ADMIN.password)
+  await page.getByRole('button', { name: 'Увійти' }).click()
+  await page.waitForURL((u) => u.pathname.replace(/\/$/, '') === '/admin')
+
+  await page.goto('/admin/theme')
+  await page.getByRole('tab', { name: 'Сторінки' }).click()
+  const rows = page.locator('.page-builder__row')
+  await expect(rows.first()).toBeVisible({ timeout: 30_000 })
+  const frame = page.frameLocator('iframe[title="Попередній перегляд сайту"]')
+  await expect(frame.locator('[data-block]').first()).toBeAttached({ timeout: 30_000 })
+
+  // What a buyer (no draft mode) sees now
+  const buyer = await browser.newPage()
+  await buyer.goto('/')
+  const live = await buyer.locator('[data-block]').count()
+  expect(live).toBeGreaterThan(2)
+
+  // The trust bar row: hide it → the draft is saved, the frame (draft mode) loses it, the buyer still has it
+  const row = rows.filter({ hasText: 'Смуга переваг' }).first()
+  const target = (await row.count()) ? row : rows.nth(2)
+  await target.getByRole('button', { name: 'Сховати' }).click()
+  await expect(page.getByText('Чернетку збережено — покупці її ще не бачать')).toBeVisible({ timeout: 15_000 })
+  await expect(target).toHaveClass(/is-hidden/)
+  await expect.poll(() => frame.locator('[data-block]').count(), { timeout: 15_000 }).toBe(live - 1)
+  await page.screenshot({ path: 'data/smoke/shots/admin-pagebuilder.png' })
+  await buyer.reload()
+  expect(await buyer.locator('[data-block]').count()).toBe(live)
+
+  // Publish → the buyer's page loses it too; show it again and publish → back
+  await page.getByRole('button', { name: 'Опублікувати' }).click()
+  await expect(page.getByText(/Опубліковано — покупці вже бачать/)).toBeVisible({ timeout: 15_000 })
+  await expect
+    .poll(async () => {
+      await buyer.reload()
+      return buyer.locator('[data-block]').count()
+    }, { timeout: 30_000 })
+    .toBe(live - 1)
+  await target.getByRole('button', { name: 'Показати' }).click()
+  await expect(page.getByText('Чернетку збережено — покупці її ще не бачать')).toBeVisible({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'Опублікувати' }).click()
+  await expect(page.getByText(/Опубліковано — покупці вже бачать/)).toBeVisible({ timeout: 15_000 })
+  await expect
+    .poll(async () => {
+      await buyer.reload()
+      return buyer.locator('[data-block]').count()
+    }, { timeout: 30_000 })
+    .toBe(live)
+  await buyer.close()
+})

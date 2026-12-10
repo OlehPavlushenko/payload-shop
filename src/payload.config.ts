@@ -48,6 +48,7 @@ import { Reviews } from '@/collections/Reviews'
 import { SmsLog } from '@/collections/SmsLog'
 import { Remarks } from '@/collections/Remarks'
 import { Subscriptions } from '@/collections/Subscriptions'
+import { AbStats, AbTests } from '@/collections/AbTests'
 import { can } from '@/access/roles'
 import { ChatKnowledge } from '@/collections/ChatKnowledge'
 import { SharedContent } from '@/collections/SharedContent'
@@ -106,7 +107,7 @@ export default buildConfig({
     dateFormat: 'd MMMM yyyy, HH:mm',
     meta: { titleSuffix: ' · Адмінка магазину' },
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, ChatKnowledge, Suppliers, ChangeLog, AiUsage, SmsLog, Remarks, Subscriptions],
+  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, ChatKnowledge, Suppliers, ChangeLog, AiUsage, SmsLog, Remarks, Subscriptions, AbTests, AbStats],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
   // inbox in development — each email's preview link is printed in the server log (lib/emails.server); in production
 // without SMTP nothing is sent.

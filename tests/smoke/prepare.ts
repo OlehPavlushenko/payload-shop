@@ -12,6 +12,7 @@ import { FEATURES } from '@/features/catalog'
 import { placeOrder } from '@/lib/checkout/placeOrder.server'
 import { reorderLink } from '@/lib/reorder.server'
 import { reviewLink } from '@/lib/reviewAsk.server'
+import { ensureDemoAb } from '../../scripts/lib/demo-ab'
 
 import { SMOKE_ADMIN, SMOKE_CHAT, SMOKE_REORDER, SMOKE_STAFF } from './env'
 
@@ -112,6 +113,13 @@ if (forReorder[0]) {
     const reviewRef = new URL(reviewLink(placed.order.orderNumber!, 'email')).pathname.split('/').pop()
     writeFileSync(SMOKE_REORDER.file, JSON.stringify({ ref, reviewRef, title: forReorder[0].title }))
   }
+}
+// A/B tests: none running, the demo one as a fresh draft without counts (tests/smoke/ab.admin.spec)
+await payload.update({ collection: 'ab-tests', where: { status: { equals: 'running' } }, overrideAccess: true, context, data: { status: 'stopped' } })
+await payload.delete({ collection: 'ab-stats', where: { id: { exists: true } }, overrideAccess: true, context })
+const demoAb = await ensureDemoAb(payload, context)
+if (demoAb) {
+  await payload.update({ collection: 'ab-tests', id: demoAb.id, overrideAccess: true, context, data: { status: 'draft', startedAt: null, stoppedAt: null, winner: null } })
 }
 payload.logger.info(`smoke: copy prepared, admin ${SMOKE_ADMIN.email} created`)
 process.exit(0)

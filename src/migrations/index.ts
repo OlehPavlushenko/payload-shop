@@ -75,6 +75,8 @@ import * as migration_20261210_075123_reorder_reminders from './20261210_075123_
 import * as migration_20261210_080750_review_ask from './20261210_080750_review_ask';
 import * as migration_20261210_083727_course_buy_box from './20261210_083727_course_buy_box';
 import * as migration_20261210_091518_sms_viber from './20261210_091518_sms_viber';
+import * as migration_20261210_095000_ab_tests from './20261210_095000_ab_tests';
+import * as migration_20261210_101352_page_builder_hidden_sections from './20261210_101352_page_builder_hidden_sections';
 
 export const migrations = [
   {
@@ -460,6 +462,16 @@ export const migrations = [
   {
     up: migration_20261210_091518_sms_viber.up,
     down: migration_20261210_091518_sms_viber.down,
-    name: '20261210_091518_sms_viber'
+    name: '20261210_091518_sms_viber',
+  },
+  {
+    up: migration_20261210_095000_ab_tests.up,
+    down: migration_20261210_095000_ab_tests.down,
+    name: '20261210_095000_ab_tests',
+  },
+  {
+    up: migration_20261210_101352_page_builder_hidden_sections.up,
+    down: migration_20261210_101352_page_builder_hidden_sections.down,
+    name: '20261210_101352_page_builder_hidden_sections'
   },
 ];

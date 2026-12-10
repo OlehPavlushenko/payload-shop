@@ -1,11 +1,16 @@
 // «Тема сайту» editor (/admin/theme, a custom view, job content): the theme global (globals/SiteTheme) and the
 // logo / favicon of the Header global on one page, with the storefront live in a frame beside the controls. Loads the
 // saved values, a product for the «Товар» preview page, and hands them to ./Editor (client). ui/AdminPage frame.
+// «Сторінки» (./PageBuilder): the pages and the category landings with their own layout, the blocks each can take
+// (lib/admin/sections.server blockCatalog) and the draft preview secret (utilities/generatePreviewPath).
 import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 
 import { AdminPage } from '@/components/admin/ui/AdminPage'
 import type { Media } from '@/payload-types'
+import { blockCatalog } from '@/lib/admin/sections.server'
+import { categoryPath } from '@/lib/categoryPath'
+import { previewSecret } from '@/utilities/generatePreviewPath'
 
 import { Editor, type Picture } from './Editor'
 
@@ -16,11 +21,23 @@ const picture = (m: unknown): Picture | null =>
 
 export async function ThemeEditor(props: AdminViewServerProps) {
   const { payload } = props.initPageResult.req
-  const [theme, header, products] = await Promise.all([
+  const [theme, header, products, pageDocs, catDocs] = await Promise.all([
     payload.findGlobal({ slug: 'site-theme', depth: 0 }),
     payload.findGlobal({ slug: 'header', depth: 1 }),
     payload.find({ collection: 'products', where: { _status: { equals: 'published' } }, sort: '-ratingCount', limit: 1, depth: 0, select: { slug: true } }),
+    payload.find({ collection: 'pages', pagination: false, depth: 0, draft: true, sort: 'title', select: { title: true, slug: true } }),
+    payload.find({ collection: 'categories', pagination: false, depth: 0, sort: 'title', select: { title: true, slug: true, kind: true, layout: true } }),
   ])
+  // The page builder's choice: Головна first, the other pages, then category landings (a category with its own blocks)
+  const targets = [
+    ...pageDocs.docs
+      .filter((p) => p.slug)
+      .sort((a, b) => (a.slug === 'home' ? -1 : b.slug === 'home' ? 1 : 0))
+      .map((p) => ({ kind: 'pages' as const, id: p.id, label: p.slug === 'home' ? 'Головна' : p.title, path: p.slug === 'home' ? '/' : `/${p.slug}` })),
+    ...catDocs.docs
+      .filter((c) => c.slug && (c.layout?.length ?? 0) > 0)
+      .map((c) => ({ kind: 'categories' as const, id: c.id, label: c.title, path: categoryPath(c.slug!, c.kind) })),
+  ]
   const product = products.docs[0]?.slug
   return (
     <AdminPage
@@ -44,6 +61,11 @@ export async function ThemeEditor(props: AdminViewServerProps) {
           colors: Object.fromEntries(Object.entries(theme.colors ?? {}).filter(([k]) => k !== 'id')) as Record<string, string | null>,
           fonts: { heading: theme.fonts?.heading ?? null, body: theme.fonts?.body ?? null, accent: theme.fonts?.accent ?? null },
           grain: theme.grain ?? null,
+        }}
+        builder={{
+          targets,
+          blocks: { pages: blockCatalog(payload, 'pages'), categories: blockCatalog(payload, 'categories') },
+          secret: previewSecret(),
         }}
         logo={picture(header.logo)}
         pages={[

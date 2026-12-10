@@ -424,6 +424,13 @@ const deliveryTab: Tab = {
       access: { read: () => false, update: () => false },
       admin: { readOnly: true, hidden: true },
     },
+    {
+      // App «abTests»: the A/B tests the buyer saw before ordering, «12:b» (lib/ab.server exposedOf → results)
+      name: 'ab',
+      type: 'json',
+      access: { read: () => false, update: () => false },
+      admin: { readOnly: true, hidden: true },
+    },
   ],
 }
 
