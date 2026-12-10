@@ -1,6 +1,7 @@
 // The order panel's «Оплата» card: the sum, the method and its status, «Позначити оплаченим», the Checkbox receipt
 // (or «Видати фіскальний чек» when fiscal receipts are on) and the refunds made (sum, when, who, how, their
-// receipts). Uses lib/checkout/options PAYMENTS and ./shared.
+// receipts). Cash on delivery with a prepayment (lib/checkout/codGuard): what the card paid / is awaited and the rest
+// at the post office; the risk notes («Перше замовлення · 1 відмова раніше») for the confirming call. Uses lib/checkout/options PAYMENTS and ./shared.
 'use client'
 
 import React from 'react'
@@ -23,6 +24,13 @@ export function PaymentCard({ order, fiscal, busy, act, cancelled }: Props) {
         <span>{PAYMENTS[payType]?.label}</span>
         {pay && <span className={`op-badge op-badge--${pay[1]}`}>{pay[0]}</span>}
       </div>
+      {payType === 'cod' && (order.payment?.prepay ?? 0) > 0 && (
+        <p className="op-note">
+          Передоплата {uah(order.payment?.prepay)} карткою — {order.payment?.prepaid ? 'отримано' : 'ще не оплачена'}; на пошті{' '}
+          {uah((order.amount ?? 0) - (order.payment?.prepaid ?? order.payment?.prepay ?? 0))}
+        </p>
+      )}
+      {order.payment?.risk && !cancelled && <p className="op-note op-note--warn">⚠️ Перевірити перед відправкою: {order.payment.risk}</p>}
       <div className="op-row">
         {!['paid', 'partiallyRefunded', 'refunded'].includes(order.paymentStatus ?? '') && !cancelled && (
           <button className="op-btn" disabled={!!busy} onClick={() => act('paid')} type="button">

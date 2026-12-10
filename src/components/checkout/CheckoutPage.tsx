@@ -46,6 +46,7 @@ import { DeliveryStep } from './DeliveryStep'
 import { MobileOrderBar } from './MobileOrderBar'
 import { useMoney } from './MoneyFields'
 import { PaymentStep } from './PaymentStep'
+import { useCodGuard } from './useCodGuard'
 import { SummaryColumn } from './SummaryColumn'
 import { CheckRow, EmptyCart, Field, Step, useStickyFit } from './ui'
 import { useCheckoutDraft } from './useCheckoutDraft'
@@ -170,6 +171,13 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const emailFix = emailSuggestion(form.email)
   // What Nova Poshta will charge at the post office (shown, not added to the shop's total)
   const estimate = useDeliveryEstimate(form, money.toPay)
+  // Cash on delivery for this buyer and sum (the shop's «захист від відмов»): a prepayment, or not offered — then the
+  // choice moves to the first other payment way
+  const cod = useCodGuard(form.phone, money.toPay, () => {
+    if (form.payment !== 'cod') return
+    const other = settings.payments.find((x) => x !== 'cod')
+    if (other) set('payment', other)
+  })
 
   // ── Submit ──
   async function submit(e: React.FormEvent) {
@@ -392,11 +400,12 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
               quickCities={settings.quickCities}
               state={formState}
             />
-            <PaymentStep estimate={estimate} payments={settings.payments} state={formState} />
+            <PaymentStep cod={cod} estimate={estimate} payments={settings.payments} state={formState} />
           </form>
 
           <SummaryColumn
             estimate={estimate}
+            prepay={form.payment === 'cod' && cod?.allowed ? cod.prepay : 0}
             cart={cartLines}
             columnRef={summaryRef}
             draftItems={draftItems}

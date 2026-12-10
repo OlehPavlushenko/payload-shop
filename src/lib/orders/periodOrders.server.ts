@@ -13,6 +13,8 @@ export type PeriodOrder = {
   id: number
   amount: number | null
   status: Order['status']
+  /** why a cancelled order was cancelled («refused» = the parcel was left at the post office) */
+  cancelReason: Order['cancelReason'] | null
   paymentStatus: Order['paymentStatus']
   createdAt: string
   lines: OrderLine[] | null
@@ -32,7 +34,7 @@ export async function ordersSince(payload: Payload, fromIso: string, { counted =
     try {
       const db = (payload.db as unknown as { drizzle: Drizzle }).drizzle
       const skip = counted ? sql` and o.status not in ('cancelled', 'refunded')` : sql``
-      const rows = await db.all(sql`select o.id, o.amount, o.status, o.payment_status as ps, o.created_at as at, o.lines,
+      const rows = await db.all(sql`select o.id, o.amount, o.status, o.cancel_reason as cr, o.payment_status as ps, o.created_at as at, o.lines,
         o.payment_type as pt, o.delivery_city as city, o.source_channel as ch,
         (select coalesce(sum(r.money), 0) from orders_refunds r where r._parent_id = o.id) as refunded
         from orders o where o.created_at >= ${fromIso}${skip} order by o.created_at desc`)
@@ -40,6 +42,7 @@ export async function ordersSince(payload: Payload, fromIso: string, { counted =
         id: Number(r.id),
         amount: r.amount == null ? null : Number(r.amount),
         status: (r.status ?? null) as Order['status'],
+        cancelReason: (r.cr ?? null) as Order['cancelReason'],
         paymentStatus: (r.ps ?? null) as Order['paymentStatus'],
         createdAt: String(r.at),
         lines: parseLines(r.lines),
@@ -62,12 +65,13 @@ export async function ordersSince(payload: Payload, fromIso: string, { counted =
     pagination: false,
     depth: 0,
     overrideAccess: true,
-    select: { amount: true, status: true, paymentStatus: true, createdAt: true, lines: true, payment: true, delivery: true, source: true, refunds: true },
+    select: { amount: true, status: true, cancelReason: true, paymentStatus: true, createdAt: true, lines: true, payment: true, delivery: true, source: true, refunds: true },
   })
   return docs.map((o) => ({
     id: o.id,
     amount: o.amount ?? null,
     status: o.status ?? null,
+    cancelReason: o.cancelReason ?? null,
     paymentStatus: o.paymentStatus ?? null,
     createdAt: o.createdAt,
     lines: (o.lines as OrderLine[] | null) ?? null,

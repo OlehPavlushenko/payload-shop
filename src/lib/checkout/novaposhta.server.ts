@@ -58,6 +58,9 @@ function check(order: Order, sender: Sender) {
 }
 
 const amountUAH = (order: Order) => Math.max(1, Math.round((order.amount ?? 0) / 100))
+/** What the buyer pays at the post office: the sum less a prepayment by card (lib/checkout/codGuard), hryvnias. */
+export const codUAH = (order: Pick<Order, 'amount' | 'payment'>) =>
+  Math.max(1, Math.round(((order.amount ?? 0) - (order.payment?.prepaid ?? 0)) / 100))
 
 /** Nova Poshta's price for this parcel: { cost, codFee } in hryvnias. */
 export async function quote(payload: Payload, order: Order, parcel: Parcel) {
@@ -73,7 +76,7 @@ export async function quote(payload: Payload, order: Order, parcel: Parcel) {
     ServiceType: order.delivery?.method === 'postomat' ? 'WarehousePostomat' : 'WarehouseWarehouse',
     CargoType: 'Parcel',
     Cost: String(sum),
-    ...(parcel.cod ? { RedeliveryCalculate: { CargoType: 'Money', Amount: String(sum) } } : {}),
+    ...(parcel.cod ? { RedeliveryCalculate: { CargoType: 'Money', Amount: String(codUAH(order)) } } : {}),
   })
   return { cost: Number(p?.Cost) || 0, codFee: Number(p?.CostRedelivery) || 0 }
 }
@@ -146,7 +149,7 @@ export async function createWaybill(payload: Payload, order: Order, parcel: Parc
     RecipientAddress: order.delivery!.pointRef,
     ContactRecipient: contact,
     RecipientsPhone: tel,
-    ...(parcel.cod ? { BackwardDeliveryData: [{ PayerType: 'Recipient', CargoType: 'Money', RedeliveryString: String(sum) }] } : {}),
+    ...(parcel.cod ? { BackwardDeliveryData: [{ PayerType: 'Recipient', CargoType: 'Money', RedeliveryString: String(codUAH(order)) }] } : {}),
   })
   return { number: String(doc.IntDocNumber), ref: String(doc.Ref), cost: Number(doc.CostOnSite) || 0, date: String(doc.EstimatedDeliveryDate ?? '') }
 }

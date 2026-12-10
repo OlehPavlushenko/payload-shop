@@ -54,13 +54,18 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   if (!answerSigned(data)) return { order, status: 'invalid' }
   if (!order) return { order: null, status: 'invalid' }
 
+  // A cash-on-delivery order with a prepayment (lib/checkout/codGuard): the card pays the prepayment only; once it is
+  // paid the order stays «При отриманні» for the rest (payment.prepaid), no fiscal receipt here (the carrier's one
+  // covers the cash part; the prepayment's receipt is issued from the order panel)
+  const prepayOrder = order.payment?.type === 'cod' && (order.payment?.prepay ?? 0) > 0
+  const expected = prepayOrder ? (order.payment?.prepay ?? 0) : (order.amount ?? 0)
   // The answer must be about THIS order's money: our merchant, hryvnias, the order's sum (kopecks → hryvnias)
   const sameMoney =
     String(data.merchantAccount ?? '') === wfpCreds().login &&
     String(data.currency ?? '') === 'UAH' &&
-    Math.round(Number(data.amount) * 100) === (order.amount ?? 0)
+    Math.round(Number(data.amount) * 100) === expected
   if (!sameMoney) {
-    payload.logger.error(`wayforpay ${ref}: answer ${data.merchantAccount} ${data.amount} ${data.currency} ≠ order ${order.amount} UAH`)
+    payload.logger.error(`wayforpay ${ref}: answer ${data.merchantAccount} ${data.amount} ${data.currency} ≠ order ${expected} UAH`)
     const note = `[${new Date().toISOString()}] ${ref}: ${String(data.transactionStatus ?? '')} — сума/валюта/мерчант не збігаються з замовленням (${data.amount} ${data.currency}), не враховано`
     const updated = await payload.update({
       collection: 'orders',
@@ -75,7 +80,7 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   const tx = String(data.transactionStatus ?? '')
   const status = tx === 'Approved' ? 'ok' : PENDING.includes(tx) ? 'pending' : 'fail'
   const line = `[${new Date().toISOString()}] ${ref}: ${tx} ${data.reasonCode ?? ''} ${data.reason ?? ''}`.trim()
-  const paid = order.paymentStatus === 'paid'
+  const paid = prepayOrder ? !!order.payment?.prepaid : order.paymentStatus === 'paid'
   // Money already returned (or the order cancelled): an old signed answer sent again changes nothing
   if (order.paymentStatus === 'refunded' || order.paymentStatus === 'partiallyRefunded' || order.status === 'cancelled') {
     payload.logger.warn(`wayforpay ${ref}: ${tx} for order ${order.orderNumber} (${order.paymentStatus}, ${order.status}) ignored`)
@@ -84,14 +89,17 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   // The same answer twice (browser + server) is logged once
   const log = order.payment?.log?.includes(line.slice(27)) ? order.payment.log : [order.payment?.log, line].filter(Boolean).join('\n')
 
-  const paymentStatus = paid ? 'paid' : status === 'ok' ? 'paid' : status === 'pending' ? 'pending' : 'failed'
+  const done = paid || status === 'ok'
+  const paymentStatus = done ? (prepayOrder ? 'cod' : 'paid') : status === 'pending' ? 'pending' : 'failed'
   const updated = await payload.update({
     collection: 'orders',
     id: order.id,
     overrideAccess: true,
     data: {
       paymentStatus,
-      payment: { ...order.payment, type: 'card', reference: ref, log: log.slice(-4000) },
+      payment: prepayOrder
+        ? { ...order.payment, reference: ref, log: log.slice(-4000), ...(done ? { prepaid: order.payment?.prepay } : {}) }
+        : { ...order.payment, type: 'card', reference: ref, log: log.slice(-4000) },
     },
   })
   // Paid now (the first time): the buyer's confirmation email
@@ -101,7 +109,7 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
     // The sale to GA4 / Meta from the server (app «ads»)
     void sendPurchase(payload, updated)
     // The fiscal receipt for the card payment (Checkbox), if switched on
-    void payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }).then((s) => {
+    if (!prepayOrder) void payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }).then((s) => {
       // A gift certificate is a prepayment: its receipt is issued when it pays for goods (lib/checkbox.server)
       if (s.fiscal?.cardAuto !== false && !updated.gift?.recipientEmail) return issueReceipt(payload, updated)
     })
@@ -109,11 +117,11 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   // The first decline of this order: the managers hear of it (they can call and offer cash on delivery)
   if (status === 'fail' && !paid && order.paymentStatus !== 'failed') {
     void notify(payload, 'cardDeclined', {
-      title: `💳 Картка не пройшла — №${order.orderNumber}`,
+      title: `💳 ${prepayOrder ? 'Передоплата не пройшла' : 'Картка не пройшла'} — №${order.orderNumber}`,
       lines: [
         ['Покупець', order.contact?.fullName],
         ['Телефон', order.contact?.phone],
-        ['Сума', formatUAH(order.amount ?? 0)],
+        ['Сума', formatUAH(expected)],
         ['Причина', String(data.reason ?? data.reasonCode ?? '')],
       ],
       buttons: [['Відкрити «Незавершені»', `${siteUrl()}/admin/recovery`]],

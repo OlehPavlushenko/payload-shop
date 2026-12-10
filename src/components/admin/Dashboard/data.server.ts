@@ -93,6 +93,12 @@ export async function loadDashboard(payload: Payload, periodKey: string) {
   const prevRevenue = sum(inPrev)
   const avg = inCur.length ? revenue / inCur.length : 0
   const prevAvg = inPrev.length ? prevRevenue / inPrev.length : 0
+  // Refusals of cash on delivery: of the period's cash orders that ended (received or left at the post office), the
+  // share left behind — what «Накладений платіж: захист від відмов» is for
+  const codEnded = docs.filter((o) => new Date(o.createdAt) >= from && o.payment?.type === 'cod')
+  const refused = codEnded.filter((o) => o.status === 'cancelled' && o.cancelReason === 'refused').length
+  const received = codEnded.filter((o) => o.status === 'completed').length
+  const refusalShare = refused + received ? Math.round((refused / (refused + received)) * 100) : null
   const paidShare = inCur.length
     ? Math.round((inCur.filter((o) => o.paymentStatus === 'paid' || o.status === 'completed').length / inCur.length) * 100)
     : 0
@@ -195,5 +201,5 @@ export async function loadDashboard(payload: Payload, periodKey: string) {
   ]
   const urgent = tasks.filter((t) => t.tone !== 'muted').reduce((s, t) => s + t.n, 0)
 
-  return { avg, channelList, cityList, days, inCur, inPrev, low, max, paidShare, pays, period, prevAvg, prevRevenue, prevSeries, recent, revenue, series, tasks, topList, urgent }
+  return { refused, refusalShare, avg, channelList, cityList, days, inCur, inPrev, low, max, paidShare, pays, period, prevAvg, prevRevenue, prevSeries, recent, revenue, series, tasks, topList, urgent }
 }

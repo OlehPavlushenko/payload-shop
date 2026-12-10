@@ -41,7 +41,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
   if (!can(user, 'orders') && !can(user, 'content')) redirect('/admin/remarks')
   if (!can(user, 'orders')) return <ContentHome name={user?.name} payload={payload} />
   const owner = can(user, 'owner')
-  const { avg, channelList, cityList, days, inCur, inPrev, low, max, paidShare, pays, period, prevAvg, prevRevenue, prevSeries, recent, revenue, series, tasks, topList, urgent } = await loadDashboard(
+  const { refused, refusalShare, avg, channelList, cityList, days, inCur, inPrev, low, max, paidShare, pays, period, prevAvg, prevRevenue, prevSeries, recent, revenue, series, tasks, topList, urgent } = await loadDashboard(
     payload,
     String(searchParams?.period ?? '7'),
   )
@@ -130,6 +130,14 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
         />
         <Kpi delta={pct(avg, prevAvg)} label="Середній чек" value={uah(avg)} />
         <Kpi hint="Оплачені карткою чи переказом і накладені, які покупець уже забрав" label="Гроші вже отримано" value={`${paidShare}%`} />
+        {/* Shown once some cash-on-delivery parcel of the period was received or left at the post office */}
+        {refusalShare !== null && (
+          <Kpi
+            hint={refused ? `${refused} не забрали. Захист — у «Оформлення замовлення» → «Накладений платіж»` : 'Жодної відмови за період'}
+            label="Відмови від накладеного"
+            value={`${refusalShare}%`}
+          />
+        )}
       </section>
 
       <div className="shop-dash__row">

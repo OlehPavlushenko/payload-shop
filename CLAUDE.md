@@ -146,6 +146,12 @@ Read this first; it is the hand-off.
 - Reviews: collection Reviews (pending → approved, reply, verified by an order with the email), POST /next/reviews
   (lib/reviews.server, 5/hour per IP, Telegram alert); products.ratingAvg/ratingCount recounted by hooks;
   components/reviews (Stars, ProductReviews #reviews, ReviewForm); stars on ProductCard and under the product title.
+- Cash on delivery guardrails (2026-12-10): CheckoutSettings.codGuard (prepay ₴ for new / all, maxAmount, refusals, riskFrom;
+  empty = off) → lib/checkout/codGuard codVerdict (shared) + codGuard.server (history by phone: completed / cancelled
+  «refused»). placeOrder enforces (staff / renewals pass, risk notes still written to payment.risk); a cash order with
+  payment.prepay waits «pending» (placeOrder awaitsPrepay / cardDue) → cardPayment pays the prepay only → settle sets
+  «cod» + payment.prepaid; novaposhta codUAH = amount − prepaid. Checkout: useCodGuard → GET /next/checkout/cod.
+  Check: scripts/cod-guard-check.ts on a DB copy. Smoke prepare turns the rules off.
 - Fiscal receipts: lib/checkbox.server (Checkbox API: cashier signin, shift, /receipts/sell; discounts spread per line so
   lines = payment). Auto on card paid (settle.server, CheckoutSettings.fiscal.cardAuto), «Видати фіскальний чек» in
   OrderPanel (manage action receipt). Test cash register connected (CHECKBOX_LICENSE_KEY + CHECKBOX_PIN, signinPinCode); a test receipt for №1014 worked.

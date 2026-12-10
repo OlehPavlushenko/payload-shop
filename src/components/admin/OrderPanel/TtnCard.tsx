@@ -87,7 +87,8 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
               </label>
               <label className="op-check">
                 <input checked={parcel.cod} onChange={(e) => setCod(e.target.checked)} type="checkbox" />
-                Накладений платіж {uah(order.amount)}
+                Накладений платіж {uah((order.amount ?? 0) - (order.payment?.prepaid ?? 0))}
+                {payType === 'cod' && (order.payment?.prepay ?? 0) > 0 && !order.payment?.prepaid && ' (передоплата ще не надійшла)'}
               </label>
             </div>
             <div className="op-row">

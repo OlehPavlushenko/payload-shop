@@ -357,8 +357,13 @@ conversion). For consumables the profit is the 2nd–5th order. To do, by value:
   one-click repeat, a bonus on the 2nd order (better than subscriptions: ~26% churn at the first renewal in wellness).
 - [ ] Buy box like the leaders: a «Курс на 30/60/90 днів» option marked «Найвигідніше», price per day, a gift on the
   first order instead of a deep discount; a guarantee line next to the button; «що очікувати: 7 / 14 / 30 день».
-- [ ] Cash on delivery guardrails (refusals 30–44% in UA; each 150–300 ₴): optional prepayment, a limit, a confirm
-  message for risky orders; track the refusal rate.
+- [x] (2026-12-10: CheckoutSettings.codGuard — prepayment by card for new buyers / all, a limit, no cash after N
+  refusals, a call note from a sum; lib/checkout/codGuard(.server), GET /next/checkout/cod, placeOrder enforces, WayForPay
+  pays the prepayment only (settle → «При отриманні», payment.prepaid), the waybill's cash part = sum − prepaid, risk notes
+  in OrderPanel and the Telegram alert, «Відмови від накладеного» on the dashboard; scripts/cod-guard-check.ts. Open: the
+  prepayment's fiscal receipt: «Видати фіскальний чек» refuses on such orders, issue it in the Checkbox cabinet) Cash on delivery guardrails
+  (refusals 30–44% in UA; each 150–300 ₴): optional prepayment, a limit, a confirm message for risky orders; track the
+  refusal rate.
 - [x] Already there: free-delivery line, NP branches / postomats, server ad events, Telegram order updates, quantity
   tiers, bundles, quiz, installments info.
 

@@ -53,6 +53,61 @@ export const CheckoutSettings: GlobalConfig = {
               },
             ],
           },
+          // Cash on delivery guardrails (lib/checkout/codGuard): every field empty = off
+          {
+            name: 'codGuard',
+            type: 'group',
+            label: 'Накладений платіж: захист від відмов',
+            admin: {
+              description:
+                'Відмови від посилок коштують доставку в обидва боки. Порожнє поле — правило вимкнене. Відмову рахуємо, коли замовлення скасовано з причиною «Не забрав посилку».',
+            },
+            fields: [
+              {
+                type: 'row',
+                fields: [
+                  {
+                    name: 'prepay',
+                    type: 'number',
+                    label: 'Передоплата карткою, ₴',
+                    min: 0,
+                    admin: { width: '25%', placeholder: 'напр. 150', description: 'Решту покупець платить на пошті.' },
+                  },
+                  {
+                    name: 'prepayFor',
+                    type: 'select',
+                    label: 'Передоплата для кого',
+                    options: [
+                      { value: 'new', label: 'Нові покупці (ще не отримали жодного замовлення)' },
+                      { value: 'all', label: 'Усі' },
+                    ],
+                    admin: { width: '25%', placeholder: 'Нові покупці' },
+                  },
+                  {
+                    name: 'maxAmount',
+                    type: 'number',
+                    label: 'Накладений платіж до, ₴',
+                    min: 0,
+                    admin: { width: '25%', placeholder: 'без ліміту', description: 'Дорожчі замовлення — лише карткою чи переказом.' },
+                  },
+                  {
+                    name: 'refusals',
+                    type: 'number',
+                    label: 'Не пропонувати після відмов',
+                    min: 0,
+                    admin: { width: '25%', placeholder: 'напр. 2', description: 'Скільки посилок той самий телефон не забрав.' },
+                  },
+                ],
+              },
+              {
+                name: 'riskFrom',
+                type: 'number',
+                label: 'Позначати для дзвінка замовлення від, ₴',
+                min: 0,
+                admin: { description: 'Нові покупці й ті, хто вже відмовлявся, позначаються завжди — менеджер бачить це в замовленні.' },
+              },
+            ],
+          },
           {
             name: 'freeShippingFrom',
             type: 'number',

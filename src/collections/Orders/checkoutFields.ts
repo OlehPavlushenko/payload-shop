@@ -214,6 +214,16 @@ const deliveryTab: Tab = {
           ],
         },
         { name: 'log', access: { read: staffOnly }, type: 'textarea', label: 'Відповіді платіжної системи', admin: { readOnly: true, hidden: true } },
+        // Cash on delivery guardrails (lib/checkout/codGuard): the prepayment asked / paid by card (kopecks), the rest
+        // is the waybill's cash on delivery; the risk notes for the manager's call
+        {
+          type: 'row',
+          fields: [
+            { name: 'prepay', type: 'number', label: 'Передоплата, коп.', admin: { width: '25%', readOnly: true } },
+            { name: 'prepaid', type: 'number', label: 'Передоплачено, коп.', admin: { width: '25%', readOnly: true } },
+            { name: 'risk', access: { read: staffOnly }, type: 'text', label: 'Ризик відмови', admin: { width: '50%', readOnly: true } },
+          ],
+        },
         {
           type: 'row',
           fields: [

@@ -314,6 +314,9 @@ export interface Order {
     type?: ('card' | 'cod' | 'bank') | null;
     reference?: string | null;
     log?: string | null;
+    prepay?: number | null;
+    prepaid?: number | null;
+    risk?: string | null;
     receiptId?: string | null;
     receiptFiscalCode?: string | null;
     receiptUrl?: string | null;
@@ -4011,6 +4014,9 @@ export interface OrdersSelect<T extends boolean = true> {
         type?: T;
         reference?: T;
         log?: T;
+        prepay?: T;
+        prepaid?: T;
+        risk?: T;
         receiptId?: T;
         receiptFiscalCode?: T;
         receiptUrl?: T;
@@ -6554,6 +6560,28 @@ export interface CheckoutSetting {
   carriers?: ('np' | 'ukrposhta' | 'meest' | 'delivery')[] | null;
   payments?: ('card' | 'cod' | 'bank')[] | null;
   /**
+   * Відмови від посилок коштують доставку в обидва боки. Порожнє поле — правило вимкнене. Відмову рахуємо, коли замовлення скасовано з причиною «Не забрав посилку».
+   */
+  codGuard?: {
+    /**
+     * Решту покупець платить на пошті.
+     */
+    prepay?: number | null;
+    prepayFor?: ('new' | 'all') | null;
+    /**
+     * Дорожчі замовлення — лише карткою чи переказом.
+     */
+    maxAmount?: number | null;
+    /**
+     * Скільки посилок той самий телефон не забрав.
+     */
+    refusals?: number | null;
+    /**
+     * Нові покупці й ті, хто вже відмовлявся, позначаються завжди — менеджер бачить це в замовленні.
+     */
+    riskFrom?: number | null;
+  };
+  /**
    * Відділення й поштомат; кур’єр завжди платний. 0 — без безкоштовної доставки. Діє в кошику, на сторінці товару, в оформленні й нових замовленнях. Написи «Безкоштовна доставка від …» у верхньому рядку й бігучому рядку — це текст у «Шапка».
    */
   freeShippingFrom?: number | null;
@@ -7531,6 +7559,15 @@ export interface PromoSelect<T extends boolean = true> {
 export interface CheckoutSettingsSelect<T extends boolean = true> {
   carriers?: T;
   payments?: T;
+  codGuard?:
+    | T
+    | {
+        prepay?: T;
+        prepayFor?: T;
+        maxAmount?: T;
+        refusals?: T;
+        riskFrom?: T;
+      };
   freeShippingFrom?: T;
   quickCities?: T;
   delivery?:

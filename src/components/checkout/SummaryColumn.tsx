@@ -40,6 +40,8 @@ type Props = {
   free: boolean
   /** Nova Poshta's price for the chosen city (./useDeliveryEstimate): paid at the post office, not to the shop. */
   estimate?: DeliveryEstimate | null
+  /** Cash on delivery with a prepayment by card (./useCodGuard), kopecks; 0 = none. */
+  prepay?: number
   rows: ReturnType<typeof discountRowsOf>
   form: CheckoutForm
   terms: boolean
@@ -63,6 +65,7 @@ type Props = {
 
 export function SummaryColumn({
   estimate,
+  prepay = 0,
   cart,
   pricing,
   money,
@@ -137,9 +140,20 @@ export function SummaryColumn({
           <OrderTotals
             after={
               <>
-                {form.payment === 'cod' && estimate?.codFee ? (
+                {/* Cash on delivery: one line on what the post office will ask — with a prepayment, what the card pays now
+                    and the rest at the post office (the goods' rest + Nova Poshta's delivery and fee, both estimates) */}
+                {form.payment === 'cod' && prepay > 0 && money.toPay > prepay ? (
                   <p className="text-right text-xs text-balance text-muted-foreground">
-                    + ≈ {estimate.codFee} ₴ комісії Нової Пошти при отриманні
+                    Зараз карткою <b className="font-semibold text-heading tabular-nums">{formatUAH(prepay)}</b>, на пошті{' '}
+                    <span className="whitespace-nowrap tabular-nums">
+                      {estimate ? '≈ ' : ''}
+                      {formatUAH(money.toPay - prepay + ((free ? 0 : (estimate?.cost ?? 0)) + (estimate?.codFee ?? 0)) * 100)}
+                    </span>
+                    {estimate ? ' з доставкою й комісією' : ''}
+                  </p>
+                ) : form.payment === 'cod' && estimate?.codFee ? (
+                  <p className="text-right text-xs text-balance text-muted-foreground">
+                    ≈&nbsp;{estimate.codFee}&nbsp;₴ комісії Нової Пошти при отриманні
                   </p>
                 ) : null}
                 <EarnNote state={money} />
@@ -206,6 +220,8 @@ export function SummaryColumn({
               </>
             ) : form.payment === 'card' && money.toPay > 0 ? (
               <>Оплатити {formatUAH(money.toPay)}</>
+            ) : prepay > 0 && money.toPay > prepay ? (
+              <>Оплатити передоплату {formatUAH(prepay)}</>
             ) : (
               'Підтвердити замовлення'
             )}

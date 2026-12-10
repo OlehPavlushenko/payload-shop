@@ -19,7 +19,7 @@ import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
 import { ipOf, rateAllowed, rateHit, rateLimit, sameOrigin } from '@/lib/http.server'
-import { cardPayment, placeOrder, thankYouPath } from '@/lib/checkout/placeOrder.server'
+import { awaitsPrepay, cardPayment, placeOrder, thankYouPath } from '@/lib/checkout/placeOrder.server'
 import { markOrdered, siteUrl } from '@/lib/checkout/drafts.server'
 import { formatUAH } from '@/lib/currency'
 import { notify } from '@/lib/notify.server'
@@ -93,7 +93,9 @@ export async function POST(req: NextRequest): Promise<Response> {
       await markOrdered(payload, body.draftKey, order).catch((e) => console.error('draft close:', e.message))
       // Emails: the buyer's confirmation (a card order: once it's paid) and the managers' copy
       // (or already paid: bonuses / a gift certificate covered the whole sum)
-      if (order.payment?.type !== 'card' || order.paymentStatus === 'paid') {
+      // (a cash order with a prepayment: once the prepayment is paid — lib/checkout/settle.server)
+      const cardFirst = (order.payment?.type === 'card' && order.paymentStatus !== 'paid') || awaitsPrepay(order)
+      if (!cardFirst) {
         void orderPlaced(payload, order)
         smsOrderPlaced(payload, order)
         void sendPurchase(payload, order)
@@ -114,13 +116,14 @@ export async function POST(req: NextRequest): Promise<Response> {
           ['Покупець', order.contact?.fullName],
           ['Телефон', order.contact?.phone],
           ['Доставка', order.delivery?.summary],
-          ['Оплата', order.payment?.type === 'card' ? 'картка' : order.payment?.type === 'bank' ? 'переказ' : 'при отриманні'],
+          ['Оплата', order.payment?.type === 'card' ? 'картка' : order.payment?.type === 'bank' ? 'переказ' : awaitsPrepay(order) ? `при отриманні, передоплата ${formatUAH(order.payment?.prepay ?? 0)} (очікуємо)` : 'при отриманні'],
+          ...(order.payment?.risk ? [['⚠️ Перевірити', order.payment.risk] as [string, string]] : []),
           ['Сума', formatUAH(order.amount ?? 0)],
           ...(order.contact?.giftNote ? [['Подарунок', 'так — див. листівку в замовленні'] as [string, string]] : []),
         ],
         buttons: [['Відкрити замовлення', `${siteUrl()}/admin/collections/orders/${order.id}`]],
       })
-      if (order.payment?.type === 'card' && (order.amount ?? 0) > 0) {
+      if ((order.payment?.type === 'card' && (order.amount ?? 0) > 0) || awaitsPrepay(order)) {
         return { status: 200, body: { ok: true, order: order.orderNumber, payment: cardPayment(order, origin), redirect: thankYouPath(order) } }
       }
       return { status: 200, body: { ok: true, order: order.orderNumber, redirect: thankYouPath(order) } }

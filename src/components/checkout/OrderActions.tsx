@@ -1,5 +1,5 @@
 // Thank-you page actions for an order that isn't settled (components used by app/(app)/checkout/thank-you):
-// - PaymentRetry: after a declined card — «Спробувати ще раз» (a new WayForPay attempt) or «Оплачу при
+// - PaymentRetry: after a declined card (or prepayment: then only «Спробувати ще раз») — «Спробувати ще раз» (a new WayForPay attempt) or «Оплачу при
 //   отриманні» (the order switches to cash on delivery), through POST /next/checkout/retry;
 // - WaitForPayment: while the bank hasn't answered — re-reads the page every 5 s for a minute.
 // Uses lib/checkout/postToPayment, next/navigation, ui/button.
@@ -12,7 +12,7 @@ import React, { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { postToPayment } from '@/lib/checkout/postToPayment'
 
-export function PaymentRetry({ order, token }: { order: number; token: string }) {
+export function PaymentRetry({ order, token, prepay = false }: { order: number; token: string; prepay?: boolean }) {
   const router = useRouter()
   const [busy, setBusy] = useState<null | 'card' | 'cod'>(null)
   const [error, setError] = useState<string | null>(null)
@@ -28,7 +28,8 @@ export function PaymentRetry({ order, token }: { order: number; token: string })
       })
       const data = await res.json()
       if (!res.ok || !data.ok) throw new Error(data.message)
-      if (action === 'card') postToPayment(data.payment.action, data.payment.fields)
+      // Cash on delivery with a prepayment answers with its card payment too
+      if (data.payment) postToPayment(data.payment.action, data.payment.fields)
       else {
         router.refresh()
         setBusy(null)
@@ -46,10 +47,13 @@ export function PaymentRetry({ order, token }: { order: number; token: string })
           {busy === 'card' && <Loader2 className="size-4 animate-spin" />}
           Спробувати ще раз
         </Button>
-        <Button className="min-w-55" disabled={!!busy} onClick={() => act('cod')} size="lg" variant="outline">
-          {busy === 'cod' && <Loader2 className="size-4 animate-spin" />}
-          Оплачу при отриманні
-        </Button>
+        {/* A prepayment order is already «при отриманні»: only its prepayment is retried */}
+        {!prepay && (
+          <Button className="min-w-55" disabled={!!busy} onClick={() => act('cod')} size="lg" variant="outline">
+            {busy === 'cod' && <Loader2 className="size-4 animate-spin" />}
+            Оплачу при отриманні
+          </Button>
+        )}
       </div>
       <p aria-live="polite" className="min-h-5 text-sm text-destructive">
         {error}

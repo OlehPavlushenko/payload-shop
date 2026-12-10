@@ -1,6 +1,6 @@
 // Smoke tests, step 2 of the server start (run by tests/smoke/server.mjs with `payload run`, DATABASE_URL = the
 // copy in data/smoke): makes the copy safe and testable — managers' Telegram chats and e-mails emptied, automatic
-// fiscal receipts off, the shop open (no coming-soon page), every app («Додатки») on so all of them are tested — and creates the test admin, manager and content manager
+// fiscal receipts off, cash-on-delivery guardrails off, the shop open (no coming-soon page), every app («Додатки») on so all of them are tested — and creates the test admin, manager and content manager
 // (tests/smoke/env.ts), and a site chat thread with one assistant's answer to rate (SMOKE_CHAT).
 // Never runs against the dev DB: it refuses any DATABASE_URL outside data/smoke (and data/scale, the scale test copy). Payload Local API, hooks skipped.
 import config from '@payload-config'
@@ -23,7 +23,13 @@ await payload.updateGlobal({
   slug: 'checkout-settings',
   overrideAccess: true,
   context,
-  data: { notify: { ...cs.notify, telegram: [], emails: '' }, fiscal: { ...cs.fiscal, cardAuto: false } },
+  // «Накладений платіж: захист від відмов» off: the cash checkout test is a new buyer (no prepayment step);
+  // scripts/cod-guard-check.ts covers the rules
+  data: {
+    notify: { ...cs.notify, telegram: [], emails: '' },
+    fiscal: { ...cs.fiscal, cardAuto: false },
+    codGuard: { prepay: null, prepayFor: null, maxAmount: null, refusals: null, riskFrom: null },
+  },
 })
 await payload.updateGlobal({ slug: 'store-access', overrideAccess: true, context, data: { closed: false } })
 await payload.updateGlobal({ slug: 'shop-apps', overrideAccess: true, context, data: { enabled: Object.fromEntries(Object.keys(FEATURES).map((k) => [k, true])) } })

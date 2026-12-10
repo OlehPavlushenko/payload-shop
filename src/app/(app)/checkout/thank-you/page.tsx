@@ -23,7 +23,7 @@ import { featureOn } from '@/lib/features'
 import { OrderDetails } from '@/components/order/OrderDetails'
 import { Button } from '@/components/ui/button'
 import type { PaymentType } from '@/lib/checkout/options'
-import { orderByToken } from '@/lib/checkout/placeOrder.server'
+import { awaitsPrepay, orderByToken } from '@/lib/checkout/placeOrder.server'
 import { buyerTelegramLink } from '@/lib/buyerTelegram.server'
 import { checkboxConfigured } from '@/lib/checkbox.server'
 import { formatUAH } from '@/lib/currency'
@@ -58,7 +58,7 @@ export default async function ThankYou({ searchParams }: Props) {
         ? 'paid'
         : ps === 'failed'
           ? 'failed'
-          : type === 'card'
+          : type === 'card' || awaitsPrepay(order)
             ? 'waiting'
             : type === 'bank'
               ? 'bank'
@@ -72,6 +72,14 @@ export default async function ThankYou({ searchParams }: Props) {
     failed: { icon: 'fail', title: 'Оплата не пройшла', text: 'Замовлення збережене. Спробуйте оплатити ще раз або оберіть оплату при отриманні.' },
     cancelled: { icon: 'fail', title: 'Замовлення скасовано', text: 'Якщо це помилка — напишіть нам.' },
   }[state]
+  // Cash on delivery with a prepayment: say what the card paid / pays and what is left for the post office
+  const prepay = type === 'cod' ? (order.payment?.prepay ?? 0) : 0
+  if (prepay) {
+    const rest = formatUAH((order.amount ?? 0) - prepay)
+    if (state === 'waiting') Object.assign(head, { title: 'Чекаємо передоплату', text: `Передоплата ${formatUAH(prepay)} обробляється. Решту ${rest} — при отриманні.` })
+    if (state === 'failed') Object.assign(head, { title: 'Передоплата не пройшла', text: `Замовлення збережене. Спробуйте оплатити передоплату ${formatUAH(prepay)} ще раз.` })
+    if (state === 'accepted') Object.assign(head, { text: `Передоплату ${formatUAH(prepay)} отримали. Решту ${rest} — при отриманні посилки.` })
+  }
   // A gift certificate purchase: where the code went (it is issued once the payment arrives)
   const gift = order.gift?.recipientEmail ? order.gift : null
   if (gift && state === 'paid') {
@@ -139,7 +147,7 @@ export default async function ThankYou({ searchParams }: Props) {
 
             {state === 'failed' && order.accessToken && (
               <div className="mt-2">
-                <PaymentRetry order={order.orderNumber!} token={order.accessToken} />
+                <PaymentRetry order={order.orderNumber!} prepay={!!prepay} token={order.accessToken} />
               </div>
             )}
 

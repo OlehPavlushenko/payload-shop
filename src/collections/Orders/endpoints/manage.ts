@@ -104,6 +104,10 @@ const managePost: Endpoint = {
           return Response.json({ ok: true, order: await update({ status: status as Order['status'] }) })
         }
         case 'receipt': {
+          // A cash order with a card prepayment: the receipt would cover the whole order (the carrier's one covers
+          // the cash part) — the prepayment's receipt isn't automated yet
+          if (order.payment?.type === 'cod' && (order.payment?.prepay ?? 0) > 0)
+            return fail('Чек на передоплату поки що видайте в кабінеті Checkbox: решту суми чеком закриває перевізник.', 409)
           const r = await issueReceipt(req.payload, order)
           if (!r.ok) return fail(r.message, 502)
           return Response.json({ ok: true, order: await req.payload.findByID({ collection: 'orders', id: order.id, depth: 0, overrideAccess: true }) })

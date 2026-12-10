@@ -26,6 +26,7 @@ import { cartLinesIn, giftInfo } from './lines'
 
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
 import { paymentFields, WAYFORPAY_URL } from './wayforpay.server'
+import { codCheck } from './codGuard.server'
 import { verifiedBuyerByEmail } from '@/lib/linkGuestOrders.server'
 import { bonusEarned, bonusMaxSpend, bonusSettingsOf } from '@/lib/bonuses'
 import { bonusBalance, recordOrderBonuses } from '@/lib/bonuses.server'
@@ -318,6 +319,13 @@ async function placeOrderNow(
     gift = { id: g.card.id, code: g.card.code, use: Math.min(g.card.balance ?? 0, afterBonus) }
   }
   const total = afterBonus - (gift?.use ?? 0)
+  // ── Cash on delivery guardrails (lib/checkout/codGuard): the limit and refusals stop the public checkout, a
+  // prepayment by card may be asked; the risk notes go on every cash order (a manager's order too) ──
+  const cod = form.payment === 'cod' && total > 0 ? await codCheck(payload, settings, form.phone, total) : null
+  const guarded = !staff && !renewal
+  if (cod && guarded && !cod.allowed) return fail(409, cod.reason ?? 'Накладений платіж недоступний.', { payment: 'Оберіть інший спосіб оплати' })
+  const prepay = cod && guarded ? cod.prepay : 0
+  const codStatus = prepay ? 'pending' : 'cod'
   // «Зробити подарунком» sets: the set, its packaging (a line of this order) and the card, for the manager — also
   // a set that fell short of its discount (still a gift); its name from the builder
   const builders = priced.claims.some((c) => c.gift) ? await bundleDefs(payload) : []
@@ -345,7 +353,7 @@ async function placeOrderNow(
     amount: total,
     currency: 'UAH',
     // Nothing left to pay (bonuses / a certificate covered it): paid already
-    paymentStatus: total === 0 ? 'paid' : form.payment === 'cod' ? 'cod' : 'pending',
+    paymentStatus: total === 0 ? 'paid' : form.payment === 'cod' ? codStatus : 'pending',
     contact: { fullName: form.fullName, phone: form.phone, dontCall: form.dontCall, comment: form.comment, giftNote },
     delivery: {
       carrier: form.carrier,
@@ -361,7 +369,7 @@ async function placeOrderNow(
       zip: form.carrier === 'ukrposhta' ? form.zip : '',
       free,
     },
-    payment: { type: form.payment },
+    payment: { type: form.payment, ...(prepay ? { prepay } : {}), ...(cod?.risk.length ? { risk: cod.risk.join(' · ') } : {}) },
     totals: {
       subtotal,
       volumeDiscount: volume,
@@ -420,7 +428,7 @@ async function placeOrderNow(
         id: order.id,
         overrideAccess: true,
         context: { moneySkip: true },
-        data: { amount: total + gift.use - taken, totals: { ...order.totals, giftCard: taken }, paymentStatus: form.payment === 'cod' ? 'cod' : 'pending' },
+        data: { amount: total + gift.use - taken, totals: { ...order.totals, giftCard: taken }, paymentStatus: form.payment === 'cod' ? codStatus : 'pending' },
       })
     }
   }
@@ -445,15 +453,26 @@ export async function orderByToken(payload: Payload, number: unknown, token: unk
 export const thankYouPath = (o: Pick<Order, 'orderNumber' | 'accessToken'>) =>
   `/checkout/thank-you?order=${o.orderNumber}&t=${o.accessToken}`
 
-/** The WayForPay form for an order (amounts in hryvnias). A new reference per attempt: WayForPay refuses one it has seen. */
+/** A cash-on-delivery order still waiting for its prepayment by card (lib/checkout/codGuard). */
+export const awaitsPrepay = (o: Pick<Order, 'payment' | 'status'>) =>
+  o.payment?.type === 'cod' && (o.payment?.prepay ?? 0) > 0 && !o.payment?.prepaid && o.status !== 'cancelled'
+
+/** What the card pays now, kopecks: the prepayment of a cash-on-delivery order, else the whole sum. */
+export const cardDue = (o: Pick<Order, 'payment' | 'status' | 'amount'>) => (awaitsPrepay(o) ? (o.payment?.prepay ?? 0) : (o.amount ?? 0))
+
+/** The WayForPay form for an order (amounts in hryvnias). A new reference per attempt: WayForPay refuses one it has seen.
+ * A cash-on-delivery order with a prepayment pays only that, as one line «Передоплата за замовлення №…». */
 export function cardPayment(order: Order, origin: string) {
-  const lines = (order.lines ?? []) as OrderLine[]
-  const total = (order.amount ?? 0) / 100
+  const prepay = awaitsPrepay(order)
+  const lines = prepay ? [] : ((order.lines ?? []) as OrderLine[])
+  const total = cardDue(order) / 100
   // Each line at its price after discounts (the stored split) when that adds up to the sum in whole kopecks per
   // unit; with bonuses or a certificate, or kopecks that don't divide, one line for the whole order
   const each = lines.map((l) => (typeof l.total === 'number' ? l.total : l.price * l.quantity) / l.quantity)
   const exact = each.every((x) => Number.isInteger(x)) && lines.reduce((s, l, i) => s + each[i] * l.quantity, 0) === (order.amount ?? 0)
-  const products = !exact
+  const products = prepay
+    ? [{ name: `Передоплата за замовлення №${order.orderNumber}`, price: total, count: 1 }]
+    : !exact
     ? [{ name: `Замовлення №${order.orderNumber}`, price: total, count: 1 }]
     : lines.map((l, i) => ({ name: (l.options ? `${l.title} (${l.options})` : l.title).slice(0, 120), price: each[i] / 100, count: l.quantity }))
   const [firstName, ...rest] = (order.contact?.fullName ?? '').split(' ')
