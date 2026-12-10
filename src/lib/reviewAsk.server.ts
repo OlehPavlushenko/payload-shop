@@ -111,7 +111,8 @@ async function reach(
   if (channels.includes('sms') && phone) {
     const sms = await smsSettings(payload)
     if (sms?.enabled) {
-      const r = await sendSms(payload, { phone, text: `${msg.sms} ${msg.link('sms')}`, event: 'review', orderNumber: o.orderNumber! }, sms)
+      const link = msg.link('sms')
+      const r = await sendSms(payload, { phone, text: `${msg.sms} ${link}`, event: 'review', orderNumber: o.orderNumber!, button: { caption: msg.button, url: link }, viberText: msg.sms.replace(/:$/, '.') }, sms)
       if (r.ok) return 'sms'
     }
   }

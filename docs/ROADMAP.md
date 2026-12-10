@@ -321,6 +321,14 @@ Prom portal categories.
   /subscription/<key>, «Мої підписки», reminders (Telegram / e-mail / SMS), nightly job, «Замовлення → Підписки», the
   subscription panel, order badges; smoke subscription.spec. Left for v2 (below): the token auto-charge, changing the
   address / branch from the buyer's page (now: through the shop), analytics «Підписки» (MRR, churn), dashboard tile.
+- [ ] **Subscriptions: research before going further** (backlog, user 2026-12-10: «проаналізувати, як правильно
+  налаштовувати, як використовують інші магазини зі схожою тематикою, як інший товар налаштовувати з підпискою, періоди
+  налаштовувати окремо?»). Questions: how supplement / cosmetics DTC shops (UA + abroad) set subscriptions up — which
+  products, intervals per product or per category, discount size vs the volume discount (today they don't add up, so
+  «Раз на 90 днів · 3 уп.» costs the same as the one-off 90-day course — decide: stack, a bigger subscription percent,
+  or a subscription-only gift), first-order incentive, skip / pause rules; where the periods are set (shop default,
+  category, product) and how a manager sets up a new product in 1 minute. Output: a short report + a proposal before
+  any code.
 - [ ] **Subscriptions v2 («Підписка», an app)** (user 2026-12-09: «плагін підписок… як автоматом знімати гроші й
   відправляти товар»; design: docs/subscriptions.md). Our own scheduler + WayForPay token CHARGE (variable amount, no
   CVV/3DS), retries +1/+3/+7 then pause; COD = an order to confirm 3 days before. Buy box «Разова / Підписка −10 %»,
@@ -359,7 +367,7 @@ conversion). For consumables the profit is the 2nd–5th order. To do, by value:
   first (Spiegel: +270% purchase likelihood at 5 reviews).
 - [x] (2026-12-10: CheckoutSettings.reorder + job reorderDaily 11:00 — lib/reorder(.server): due by «Вистачає на» ×
   quantity, Telegram → SMS → e-mail, one-off code from the REPEAT discount, /checkout?reorder=<n>.<sig> refills cart +
-  form + code (GET /next/reorder); skips buyers who reordered; scripts/reorder-check.ts. Open: Viber; (done 2026-12-10: «Повернення
+  form + code (GET /next/reorder); skips buyers who reordered; scripts/reorder-check.ts. Open: (Viber done 2026-12-10: CheckoutSettings.sms «Спершу Viber» through SendPulse or TurboSMS, SMS fallback); (done 2026-12-10: «Повернення
   покупців» in Аналітика, lib/returnsStats.server — reminders → orders by utm_source=reorder, codes used; review asks → reviews, photos, rewards); products without «Вистачає на» are never reminded) Reorder reminders for consumables: «закінчується курс» in Telegram / Viber / SMS on day ~25 of a 30-day pack,
   one-click repeat, a bonus on the 2nd order (better than subscriptions: ~26% churn at the first renewal in wellness).
 - [x] (2026-12-10: «Курс прийому» rows for products with «Вистачає на …» — components/product/QuantityBreaks CourseRow,

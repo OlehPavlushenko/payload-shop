@@ -4,6 +4,11 @@
 // the provider), the events and the texts: «Оформлення замовлення → Сповіщення → SMS покупцям» (CheckoutSettings.sms).
 // Every attempt goes to the sms-log collection (Налаштування → Для розробника). Phones are normalised to
 // 380XXXXXXXXX; anything else is skipped. OUTBOUND_OFF blocks sending (logged as «blocked»). Server only.
+// «Спершу Viber» (sms.viber — through the SAME service as the SMS, with a paid Viber sender registered there): the
+// message goes as a Viber business message (promotional, a button when the caller gives one, lives 1 hour) and, unless
+// «Лише Viber», the service itself sends the SMS when Viber is not delivered (not a Viber user, blocked, expired):
+// TurboSMS — a hybrid message (viber + sms in one request); SendPulse — POST /viber with additional.resend_sms (the
+// sender's numeric id is looked up by its name in GET /viber/senders). The log's «Сервіс» says «… · Viber → SMS».
 import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
@@ -24,7 +29,15 @@ export type SmsSettings = {
   placedText?: string | null
   shippedText?: string | null
   cancelledText?: string | null
+  viber?: boolean | null
+  viberSender?: string | null
+  viberOnly?: boolean | null
 }
+
+/** Viber goes first when it is on, the service is TurboSMS and the Viber sender is set. */
+export const viberOn = (s: SmsSettings) => !!s.viber && !!s.viberSender?.trim()
+/** A Viber message's lifetime (seconds): after it TurboSMS counts it undelivered and the hybrid SMS goes. */
+const VIBER_TTL = 3600
 
 /** Texts used when the field is empty. Placeholders: {number} {sum} {ttn} {link}. */
 export const SMS_DEFAULTS = {
@@ -68,11 +81,53 @@ async function turbo(path: string, body: unknown) {
   return (await r.json().catch(() => ({}))) as { response_code?: number; response_status?: string; response_result?: unknown }
 }
 
-async function sendTurbo(phone: string, text: string, sender: string): Promise<Sent> {
-  const j = await turbo('message/send.json', { recipients: [phone], sms: { sender, text } })
+type Viber = { sender: string; text: string; button?: { caption: string; url: string } | null; only: boolean }
+
+async function sendTurbo(phone: string, text: string, sender: string, viber?: Viber | null): Promise<Sent> {
+  const sms = { sender, text }
+  const body = viber
+    ? {
+        recipients: [phone],
+        viber: {
+          sender: viber.sender,
+          text: viber.text,
+          ttl: VIBER_TTL,
+          ...(viber.button ? { caption: viber.button.caption.slice(0, 30), action: viber.button.url } : {}),
+        },
+        ...(viber.only ? {} : { sms }),
+      }
+    : { recipients: [phone], sms }
+  const j = await turbo('message/send.json', body)
   const one = (Array.isArray(j.response_result) ? j.response_result[0] : null) as { message_id?: string | null; response_status?: string } | null
   if (one?.message_id) return { ok: true, id: one.message_id }
   return { ok: false, error: one?.response_status || j.response_status || 'TurboSMS не прийняв повідомлення' }
+}
+
+let pulseSenders: { at: number; list: { id: number; name: string; status?: string }[] } | null = null
+
+/** SendPulse Viber: the sender's id by its name (cached 10 min), then POST /viber with the SMS fallback. */
+async function sendPulseViber(phone: string, text: string, sender: string, viber: Viber): Promise<Sent> {
+  const { sendpulseRequest } = await import('./sendpulse.server')
+  if (!pulseSenders || Date.now() - pulseSenders.at > 600_000) {
+    type S = { id: number; name: string; status?: string }
+    const got = await sendpulseRequest<S[] | { data?: S[] }>('GET', '/viber/senders')
+    pulseSenders = { at: Date.now(), list: Array.isArray(got) ? got : (got.data ?? []) }
+  }
+  const found = pulseSenders.list.find((x) => x.name?.trim().toLowerCase() === viber.sender.toLowerCase())
+  if (!found) return { ok: false, error: `Viber-відправника «${viber.sender}» немає в SendPulse` }
+  const j = await sendpulseRequest<{ result?: boolean; data?: { task_id?: number }; message?: string; error_code?: number }>('POST', '/viber', {
+    recipients: [Number(phone)],
+    message: viber.text,
+    message_type: 2,
+    sender_id: found.id,
+    message_live_time: VIBER_TTL,
+    send_date: 'now',
+    additional: {
+      ...(viber.button ? { button: { text: viber.button.caption.slice(0, 30), link: viber.button.url } } : {}),
+      ...(viber.only ? {} : { resend_sms: { status: true, sms_text: text, sms_sender_name: sender } }),
+    },
+  })
+  return j.result ? { ok: true, id: j.data?.task_id ? String(j.data.task_id) : null } : { ok: false, error: `SendPulse Viber: ${j.message || j.error_code || 'не прийняв'}` }
 }
 
 async function sendPulse(phone: string, text: string, sender: string): Promise<Sent> {
@@ -82,21 +137,41 @@ async function sendPulse(phone: string, text: string, sender: string): Promise<S
 }
 
 /** Send one SMS and log it. Never throws: the result says what happened. */
-export async function sendSms(payload: Payload, to: { phone?: string | null; text: string; event: SmsEvent; orderNumber?: number | null }, s?: SmsSettings): Promise<Sent> {
+export async function sendSms(
+  payload: Payload,
+  to: {
+    phone?: string | null
+    text: string
+    event: SmsEvent
+    orderNumber?: number | null
+    /** Viber only: a button (the link) and the text without the bare link */
+    button?: { caption: string; url: string } | null
+    viberText?: string | null
+  },
+  s?: SmsSettings,
+): Promise<Sent> {
   const settings = s ?? (await smsSettings(payload))
   const provider = providerOf(settings)
   const phone = smsPhone(to.phone)
   const sender = settings.sender?.trim() || ''
+  const viber: Viber | null = viberOn(settings)
+    ? { sender: settings.viberSender!.trim(), text: (to.button && to.viberText) || to.text, button: to.button, only: !!settings.viberOnly }
+    : null
   let res: Sent
   if (!phone) res = { ok: false, error: 'Номер не схожий на український мобільний' }
-  else if (!sender) res = { ok: false, error: 'Не вказано імʼя відправника' }
+  else if (!sender && !viber?.only) res = { ok: false, error: 'Не вказано імʼя відправника' }
   else if (!providerKeySet(provider)) res = { ok: false, error: `Немає ключа ${provider === 'turbosms' ? 'TurboSMS (TURBOSMS_TOKEN)' : 'SendPulse'} на сервері` }
   else if (outboundOff()) {
     logBlocked(`sms ${to.event}`)
     res = { ok: false, error: 'blocked (OUTBOUND_OFF)' }
   } else {
     try {
-      res = provider === 'turbosms' ? await sendTurbo(phone, to.text, sender) : await sendPulse(phone, to.text, sender)
+      res =
+        provider === 'turbosms'
+          ? await sendTurbo(phone, to.text, sender, viber)
+          : viber
+            ? await sendPulseViber(phone, to.text, sender, viber)
+            : await sendPulse(phone, to.text, sender)
     } catch (e) {
       res = { ok: false, error: (e as Error).message }
     }
@@ -110,7 +185,7 @@ export async function sendSms(payload: Payload, to: { phone?: string | null; tex
         text: to.text,
         event: to.event,
         orderNumber: to.orderNumber ?? null,
-        provider,
+        provider: viber ? `${provider} · ${viber.only ? 'Viber' : 'Viber → SMS'}` : provider,
         parts: smsParts(to.text),
         status: res.ok ? 'sent' : 'failed',
         messageId: res.id ?? null,

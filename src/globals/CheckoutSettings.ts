@@ -256,7 +256,7 @@ export const CheckoutSettings: GlobalConfig = {
                     hasMany: true,
                     options: [
                       { value: 'telegram', label: 'Telegram (якщо підключив)' },
-                      { value: 'sms', label: 'SMS' },
+                      { value: 'sms', label: 'SMS / Viber' },
                       { value: 'email', label: 'E-mail' },
                     ],
                     admin: { width: '25%', placeholder: 'Усі по черзі' },
@@ -305,7 +305,7 @@ export const CheckoutSettings: GlobalConfig = {
                     hasMany: true,
                     options: [
                       { value: 'telegram', label: 'Telegram (якщо підключив)' },
-                      { value: 'sms', label: 'SMS' },
+                      { value: 'sms', label: 'SMS / Viber' },
                       { value: 'email', label: 'E-mail' },
                     ],
                     admin: { width: '25%', placeholder: 'Усі по черзі' },
@@ -633,7 +633,7 @@ export const CheckoutSettings: GlobalConfig = {
             label: 'SMS покупцям',
             admin: {
               description:
-                'Для покупців без Telegram: «прийнято», «відправлено» з ТТН, «скасовано». Потрібен сервіс розсилки (TurboSMS або SendPulse) з оплаченим пакетом і зареєстрованим імʼям відправника.',
+                'Для покупців без Telegram: «прийнято», «відправлено» з ТТН, «скасовано», нагадування й прохання про відгук. Потрібен сервіс розсилки (SendPulse або TurboSMS) з оплаченим пакетом і зареєстрованим імʼям відправника. Можна спершу надсилати у Viber (з кнопкою-посиланням) — тим самим сервісом.',
             },
             fields: [
               { name: 'panel', type: 'ui', admin: { components: { Field: '@/components/admin/SmsPanel' } } },
@@ -658,6 +658,25 @@ export const CheckoutSettings: GlobalConfig = {
                     maxLength: 11,
                     admin: { width: '40%', placeholder: 'BioHarmony', description: 'Латиницею, до 11 знаків; таке, як зареєстроване в сервісі.' },
                   },
+                ],
+              },
+              // «Спершу Viber» (lib/sms.server viberOn): through the same service; a paid Viber sender registered there
+              {
+                type: 'row',
+                fields: [
+                  {
+                    name: 'viber',
+                    type: 'checkbox',
+                    label: 'Спершу Viber',
+                    admin: { width: '25%', description: 'Платно: Viber-відправник має бути зареєстрований у тому ж сервісі. Не доставлено у Viber — сервіс сам надішле SMS.' },
+                  },
+                  {
+                    name: 'viberSender',
+                    type: 'text',
+                    label: 'Viber-відправник',
+                    admin: { width: '40%', placeholder: 'BioHarmony', description: 'Назва точно як у кабінеті сервісу.' },
+                  },
+                  { name: 'viberOnly', type: 'checkbox', label: 'Лише Viber, без запасного SMS', admin: { width: '35%' } },
                 ],
               },
               {

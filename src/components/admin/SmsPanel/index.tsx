@@ -1,6 +1,6 @@
 // The «SMS покупцям» panel (CheckoutSettings → Сповіщення): is the chosen service's key on the server, its balance,
 // a test SMS to a typed phone, and the last messages from the «Журнал SMS» (sent or why not). Reads GET
-// /api/globals/checkout-settings/sms, sends POST …/sms/test. The answer line keeps its height. Client component;
+// /api/globals/checkout-settings/sms (and whether Viber goes first), sends POST …/sms/test. The answer line keeps its height. Client component;
 // styles ./index.scss.
 'use client'
 
@@ -10,10 +10,10 @@ import React, { useCallback, useEffect, useState } from 'react'
 import './index.scss'
 
 type Row = { id: number; createdAt: string; phone: string; event: string; orderNumber?: number | null; status: string; parts?: number | null; error?: string | null }
-type State = { provider: 'turbosms' | 'sendpulse'; keySet: boolean; balance: string | null; last: Row[] }
+type State = { provider: 'turbosms' | 'sendpulse'; keySet: boolean; balance: string | null; last: Row[]; viber: { sender: string; only: boolean } | null }
 
 const API = '/api/globals/checkout-settings/sms'
-const EVENT: Record<string, string> = { placed: 'прийнято', shipped: 'відправлено', cancelled: 'скасовано', test: 'тест' }
+const EVENT: Record<string, string> = { placed: 'прийнято', shipped: 'відправлено', cancelled: 'скасовано', reorder: 'курс закінчується', review: 'відгук', subscription: 'підписка', test: 'тест' }
 const NAME = { turbosms: 'TurboSMS', sendpulse: 'SendPulse' }
 const KEY = { turbosms: 'TURBOSMS_TOKEN', sendpulse: 'SENDPULSE_CLIENT_ID / SENDPULSE_CLIENT_SECRET' }
 const when = (iso: string) => new Date(iso).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -52,6 +52,7 @@ export default function SmsPanel() {
           state.keySet ? (
             <span data-tone="ok">
               {NAME[state.provider]} підключено{state.balance ? ` · баланс ${state.balance}` : ''}
+              {state.viber && ` · спершу Viber «${state.viber.sender}»${state.viber.only ? ' (без SMS)' : ', не доставлено — SMS'}`}
             </span>
           ) : (
             <span data-tone="warn">

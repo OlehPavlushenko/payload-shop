@@ -170,8 +170,11 @@ export async function reorderDaily(payload: Payload, now = new Date()) {
       if (ok) via = 'telegram'
     }
     if (!via && sms?.enabled && phone) {
-      const text = `${title.slice(0, 40)} закінчується за ~${daysWord(left)}. Повторити: ${reorderLink(n, 'sms')}${code ? ` Код ${code}` : ''}`
-      const r = await sendSms(payload, { phone, text, event: 'reorder', orderNumber: n }, sms)
+      const link = reorderLink(n, 'sms')
+      const text = `${title.slice(0, 40)} закінчується за ~${daysWord(left)}. Повторити: ${link}${code ? ` Код ${code}` : ''}`
+      // Viber: the link is a button, the text says the rest
+      const viberText = `${name ? `${name}, ` : ''}${title} закінчується приблизно через ${daysWord(left)}. Повторити замовлення — в один клік, кошик і доставка вже заповнені.${code ? ` Код ${code} — знижка на повторне замовлення.` : ''}`
+      const r = await sendSms(payload, { phone, text, event: 'reorder', orderNumber: n, button: { caption: 'Повторити замовлення', url: link }, viberText }, sms)
       if (r.ok) via = 'sms'
     }
     if (!via && channels.includes('email') && o.customerEmail) {

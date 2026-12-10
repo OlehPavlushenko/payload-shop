@@ -50,11 +50,11 @@ export const notifyEndpoints: Endpoint[] = [
     path: '/sms',
     method: 'get',
     handler: guard(async (req) => {
-      const { providerKeySet, providerOf, smsBalance, smsSettings } = await import('@/lib/sms.server')
+      const { providerKeySet, providerOf, smsBalance, smsSettings, viberOn } = await import('@/lib/sms.server')
       const s = await smsSettings(req.payload)
       const provider = providerOf(s)
       const last = await req.payload.find({ collection: 'sms-log', sort: '-createdAt', limit: 8, depth: 0, overrideAccess: true })
-      return { provider, keySet: providerKeySet(provider), balance: await smsBalance(s), last: last.docs }
+      return { provider, keySet: providerKeySet(provider), balance: await smsBalance(s), last: last.docs, viber: viberOn(s) ? { sender: s.viberSender!.trim(), only: !!s.viberOnly } : null }
     }),
   },
   {

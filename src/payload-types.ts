@@ -6826,7 +6826,7 @@ export interface CheckoutSetting {
     lowStock?: boolean | null;
   };
   /**
-   * Для покупців без Telegram: «прийнято», «відправлено» з ТТН, «скасовано». Потрібен сервіс розсилки (TurboSMS або SendPulse) з оплаченим пакетом і зареєстрованим імʼям відправника.
+   * Для покупців без Telegram: «прийнято», «відправлено» з ТТН, «скасовано», нагадування й прохання про відгук. Потрібен сервіс розсилки (SendPulse або TurboSMS) з оплаченим пакетом і зареєстрованим імʼям відправника. Можна спершу надсилати у Viber (з кнопкою-посиланням) — тим самим сервісом.
    */
   sms?: {
     enabled?: boolean | null;
@@ -6835,6 +6835,15 @@ export interface CheckoutSetting {
      * Латиницею, до 11 знаків; таке, як зареєстроване в сервісі.
      */
     sender?: string | null;
+    /**
+     * Платно: Viber-відправник має бути зареєстрований у тому ж сервісі. Не доставлено у Viber — сервіс сам надішле SMS.
+     */
+    viber?: boolean | null;
+    /**
+     * Назва точно як у кабінеті сервісу.
+     */
+    viberSender?: string | null;
+    viberOnly?: boolean | null;
     placed?: boolean | null;
     shipped?: boolean | null;
     cancelled?: boolean | null;
@@ -7788,6 +7797,9 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         enabled?: T;
         provider?: T;
         sender?: T;
+        viber?: T;
+        viberSender?: T;
+        viberOnly?: T;
         placed?: T;
         shipped?: T;
         cancelled?: T;

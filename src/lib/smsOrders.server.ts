@@ -22,7 +22,11 @@ async function send(payload: Payload, o: Order, event: Exclude<SmsEvent, 'test' 
   if (event === 'shipped' && o.payment?.type === 'cod' && o.paymentStatus !== 'paid' && !template.includes('{sum}')) {
     text += ` При отриманні: ${formatUAH(o.amount ?? 0)}.`
   }
-  await sendSms(payload, { phone: o.contact?.phone, text, event, orderNumber: o.orderNumber }, s)
+  // Viber (when on): the order page is a button, the text keeps the rest
+  const link = `${site()}/checkout/thank-you?order=${o.orderNumber}&t=${o.accessToken}`
+  const button = text.includes(link) ? { caption: 'Статус замовлення', url: link } : null
+  const viberText = button ? text.replace(link, '').replace(/[\s.,:;—-]*(Статус|Деталі)?:?\s*$/i, '.').replace(/\.\.$/, '.').trim() : null
+  await sendSms(payload, { phone: o.contact?.phone, text, event, orderNumber: o.orderNumber, button, viberText }, s)
 }
 
 /** «Замовлення прийнято» — called where the «прийнято» e-mail goes. Never throws. */

@@ -176,7 +176,10 @@ Read this first; it is the hand-off.
   (orders afterChange) sends paid / confirmed / ТТН / received / cancelled / receipt. getUpdates offsets are confirmed
   only for updates older than 10 min (notify.forgetOldUpdates), so manager and buyer «Start» don't eat each other.
   SMS to buyers (2026-12-07): lib/sms.server (TurboSMS — TURBOSMS_TOKEN, or SendPulse — the newsletter keys; phones →
-  380XXXXXXXXX; every attempt → collection sms-log, a year) + lib/smsOrders.server (placed beside the «прийнято»
+  380XXXXXXXXX; every attempt → collection sms-log, a year) «Спершу Viber» (2026-12-10, sms.viber / viberSender / viberOnly): the SAME
+  service sends a promotional Viber message with a button (sendSms button / viberText) and the SMS as its fallback —
+  TurboSMS hybrid (viber + sms), SendPulse POST /viber + additional.resend_sms (sender id from GET /viber/senders);
+  tests/int/viber.int.spec.ts. + lib/smsOrders.server (placed beside the «прийнято»
   e-mail, shipped / cancelled from orderSmsHook; «Лише тим, хто не підключив Telegram»). Settings CheckoutSettings.sms
   (no schema defaults; empty texts = SMS_DEFAULTS), panel components/admin/SmsPanel (GET/POST …/checkout-settings/sms).
 - Product form: tabs Основне (description, photos with GalleryRowLabel, price, old price, SKU, VariantsEditor) · Опис для
