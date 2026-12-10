@@ -461,6 +461,15 @@ Read this first; it is the hand-off.
   data-block=<id> (ThemePreview «focus» scrolls to it, «refresh» = router.refresh). Quick fields and the block chooser
   come from lib/admin/sections.server blockCatalog (simple top-level fields, never conditional ones).
 
+- Cache refresh from Payload hooks (2026-12-10): import revalidatePath / revalidateTag from `@/lib/revalidate`, never
+  `next/cache` — Payload runs afterChange BEFORE its transaction commits, so a visit in between cached the old page; the
+  wrapper repeats the call in next/server `after` (after the save).
+- Speed (2026-12-10): plain <img> of our media go through `sizedImage(src, w)` (the optimizer, AVIF / WebP); parts that
+  show later (popup, wheel, chat, admin bar, live preview) are next/dynamic client chunks loaded on idle / for staff /
+  in a frame (utilities/useIdle). Server-side next/dynamic does NOT split client code with Turbopack (tried on
+  RenderBlocks). After a deploy scripts/warm.mjs renders the pages and encodes the pictures (~2 min). Lighthouse on this
+  PC drifts ±15 points with the machine's load (benchmarkIndex) — compare runs with a similar index, or PageSpeed.
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get

@@ -29,7 +29,7 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   managers connect in «Оформлення й доставка»; optionally Cloudflare proxy (orange) + SSL «Full (strict)» + BEHIND_CLOUDFLARE=1.
 - [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;
   WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups +
-  one restore test, launch-check agent on the live domain, the page-builder publish check (see «Before the first real client»).
+  one restore test, launch-check agent on the live domain.
 - [ ] Later (the user says): real WayForPay keys from the friend, `pnpm demo:mode off`, then «Only when the user says «є клієнт»».
 - The server is the user's OWN shop (user 2026-12-10: «єто мой магазин будет, сейчас тестовий, потом настроем полноценно»):
   this VPS runs only BioHarmony — no client shops on it (a client gets their own VPS). The user wants to test the whole
@@ -486,10 +486,9 @@ Do NOT start these before the user names a real client. Then go through them in 
 
 ## Before the first real client (must)
 
-- [ ] **Page builder publish vs the cached home page** (2026-12-10, after Payload 3.95): once in ~5 smoke runs the
-  buyer page kept the old version 30 s after «Опублікувати» (the DB had the published version; 3 reruns passed). Suspect:
-  revalidatePath in the Pages afterChange hook runs before the transaction commits, and a regeneration in between caches
-  the old data. Check on the server; if it repeats, revalidate after the commit.
+- [x] **Page builder publish vs the cached home page** (2026-12-10, fixed the same day): it failed 2 of 3 smoke runs — Payload
+  runs afterChange before its transaction commits, so a visit in between cached the old page. Every hook now revalidates
+  through lib/revalidate (now + again in next/server `after`, once saved); 42/42 + 3 page-builder reruns passed.
 - [ ] **Run the launch-check agent** on the client's VPS before buyers come (.claude/agents/launch-check.md). On the
   demo (2026-12-09) it lists what a real launch must replace: WayForPay test merchant, demo bank requisites and the
   «Демо-магазин» checkout notice, demo legal pages (offer without the seller's details), managers not notified of orders,
