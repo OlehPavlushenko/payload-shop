@@ -67,9 +67,10 @@ const nextConfig: NextConfig = {
     ],
   },
   reactStrictMode: true,
-  // The page's CSS goes inside its HTML (<style>) instead of six render-blocking files: on a slow phone that was
-  // ~1.2 s before anything showed (Lighthouse 2026-12-10). Client-side navigations still load CSS files.
-  experimental: { inlineCss: true },
+  // Inline CSS is OFF: Next put the whole stylesheet into every page twice (a <style> and again in the RSC data,
+  // ~260 KB each), the product page HTML grew to 1.1 MB and nothing was cached between pages. Measured 2026-12-10 on
+  // the same build: external CSS 68–72 vs inline 54–60 (Lighthouse, phone). INLINE_CSS=1 turns it on to compare.
+  experimental: { inlineCss: process.env.INLINE_CSS === '1' },
   redirects,
   headers: async () => [
     {

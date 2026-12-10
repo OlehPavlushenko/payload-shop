@@ -35,7 +35,7 @@ export async function LeadFormBlock({
       <div className="flex flex-wrap gap-2">
         {help.telegram && (
           <a
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#229ED9] px-4 text-sm font-semibold text-white hover:bg-[#1b8cc2]"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1878AB] px-4 text-sm font-semibold text-white hover:bg-[#146694]"
             href={help.telegram}
             rel="noopener"
             target="_blank"
@@ -45,7 +45,7 @@ export async function LeadFormBlock({
         )}
         {help.viber && (
           <a
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#7360F2] px-4 text-sm font-semibold text-white hover:bg-[#5f4dde]"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#6650E0] px-4 text-sm font-semibold text-white hover:bg-[#5a46d6]"
             href={help.viber}
           >
             <MessageCircle aria-hidden className="size-4" /> Viber

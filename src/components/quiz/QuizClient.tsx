@@ -40,15 +40,30 @@ type Props = {
   promoText: string
 }
 
-export function QuizClient({ ai = false, title, intro, questions, products, results, promoCode, promoText }: Props) {
+export function QuizClient({
+  ai = false,
+  title,
+  intro,
+  questions,
+  products,
+  results,
+  promoCode,
+  promoText,
+}: Props) {
   const [step, setStep] = useState(-1) // -1 start, questions.length = result
   const [picked, setPicked] = useState<number[]>([])
   const [aiPick, setAiPick] = useState<AiPick | null>(null)
   const done = step >= questions.length
-  const answers = useMemo(() => picked.map((a, i) => questions[i]?.answers[a]).filter((a): a is QuizAnswer => !!a), [picked, questions])
+  const answers = useMemo(
+    () => picked.map((a, i) => questions[i]?.answers[a]).filter((a): a is QuizAnswer => !!a),
+    [picked, questions],
+  )
   // Answers of this question that still lead to some product after the earlier answers (lib/quiz answersThatFit)
   const offered = useMemo(
-    () => (step >= 0 && step < questions.length ? answersThatFit(products, answers.slice(0, step), questions[step].answers) : []),
+    () =>
+      step >= 0 && step < questions.length
+        ? answersThatFit(products, answers.slice(0, step), questions[step].answers)
+        : [],
     [step, questions, products, answers],
   )
   // The AI pick for exactly these answers, else the rules
@@ -60,7 +75,8 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
         const p = bySlug.get(x.slug)
         return p ? [{ ...p, why: x.why }] : []
       })
-      if (list.length >= 2) return { list, summary: aiPick.summary || 'Підібрали за вашими відповідями.' }
+      if (list.length >= 2)
+        return { list, summary: aiPick.summary || 'Підібрали за вашими відповідями.' }
     }
     return { list: rankProducts(products, answers, results), summary: null }
   }, [done, aiPick, picked, products, answers, results])
@@ -82,13 +98,20 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
     const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
     const asked = !ai
       ? Promise.resolve()
-      : fetch('/next/quiz/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: picked }) })
+      : fetch('/next/quiz/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answers: picked }),
+        })
           .then((r) => (r.ok ? r.json() : null))
           .then((j: Omit<AiPick, 'key'> | null) => {
             if (alive && !late && j?.picks) setAiPick({ key, summary: j.summary, picks: j.picks })
           })
           .catch(() => {})
-    void Promise.all([sleep(1100), Promise.race([asked, sleep(AI_WAIT_MS).then(() => void (late = true))])]).then(next)
+    void Promise.all([
+      sleep(1100),
+      Promise.race([asked, sleep(AI_WAIT_MS).then(() => void (late = true))]),
+    ]).then(next)
     return () => {
       alive = false
     }
@@ -103,7 +126,9 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
     setStep(s)
   }
   // What the buyer answered before this step
-  const before = picked.slice(0, Math.max(0, step)).map((a, i) => ({ step: i, label: questions[i]?.answers[a]?.label }))
+  const before = picked
+    .slice(0, Math.max(0, step))
+    .map((a, i) => ({ step: i, label: questions[i]?.answers[a]?.label }))
 
   return (
     <section aria-labelledby="quiz-title" className="mx-auto grid max-w-220 gap-6">
@@ -111,7 +136,10 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
         <p className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-primary">
           <Sparkles aria-hidden className="size-4" /> Персональна добірка
         </p>
-        <h1 className="text-[clamp(2rem,1.5rem+2vw,2.75rem)] leading-tight text-heading" id="quiz-title">
+        <h1
+          className="text-[clamp(2rem,1.5rem+2vw,2.75rem)] leading-tight text-heading"
+          id="quiz-title"
+        >
           {title}
         </h1>
       </div>
@@ -121,9 +149,15 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
           <div className="grid h-full content-center justify-items-center gap-5 py-10 text-center">
             <p className="max-w-[46ch] text-lg text-foreground">{intro}</p>
             <p className="text-sm text-muted-foreground">
-              {questions.length} {questions.length === 1 ? 'питання' : questions.length < 5 ? 'питання' : 'питань'} · без реєстрації
+              {questions.length}{' '}
+              {questions.length === 1 ? 'питання' : questions.length < 5 ? 'питання' : 'питань'} ·
+              без реєстрації
             </p>
-            <button className="h-12 rounded-(--btn-radius) bg-primary px-8 font-semibold text-primary-foreground hover:bg-primary-hover" onClick={() => setStep(0)} type="button">
+            <button
+              className="h-12 rounded-(--btn-radius) bg-primary px-8 font-semibold text-primary-foreground hover:bg-primary-hover"
+              onClick={() => setStep(0)}
+              type="button"
+            >
               Почати
             </button>
           </div>
@@ -142,7 +176,10 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
                 <ArrowLeft className="size-4" />
               </button>
               <div aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                <span className="block h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${((step + 1) / questions.length) * 100}%` }} />
+                <span
+                  className="block h-full rounded-full bg-primary transition-[width] duration-300"
+                  style={{ width: `${((step + 1) / questions.length) * 100}%` }}
+                />
               </div>
               <span className="w-12 text-right text-sm text-muted-foreground tabular-nums">
                 {step + 1}/{questions.length}
@@ -152,19 +189,27 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
                 moves down from step to step; a hint on the first step */}
             <div className="-mb-2 flex h-8 items-center gap-2 overflow-x-auto scrollbar-none">
               {before.length ? (
-                before.map((b) => <AnswerChip key={b.step} label={b.label} onClick={() => goTo(b.step)} />)
+                before.map((b) => (
+                  <AnswerChip key={b.step} label={b.label} onClick={() => goTo(b.step)} />
+                ))
               ) : (
                 <p className="text-sm whitespace-nowrap text-muted-foreground">
                   <span className="sm:hidden">Оберіть один варіант.</span>
-                  <span className="max-sm:hidden">Оберіть один варіант — далі все підлаштуємо під вас.</span>
+                  <span className="max-sm:hidden">
+                    Оберіть один варіант — далі все підлаштуємо під вас.
+                  </span>
                 </p>
               )}
             </div>
             {/* Two lines kept on phones, so the tiles stay put whether the question is one line or two */}
-            <h2 className="min-h-16 text-2xl font-bold text-heading sm:min-h-0" aria-live="polite">
+            <h2
+              className="min-h-16 text-2xl font-bold text-balance text-heading sm:min-h-0"
+              aria-live="polite"
+            >
               {pending && last ? (
                 <span className="inline-flex items-center gap-2 text-primary max-sm:text-lg">
-                  <LoaderCircle aria-hidden className="size-5 animate-spin" /> {ai ? 'ШІ підбирає добірку під вас…' : 'Підбираємо добірку…'}
+                  <LoaderCircle aria-hidden className="size-5 animate-spin" />{' '}
+                  {ai ? 'ШІ підбирає добірку під вас…' : 'Підбираємо добірку…'}
                 </span>
               ) : (
                 questions[step].question
@@ -175,18 +220,25 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
                 if (!offered[i]) return null
                 const on = picked[step] === i
                 return (
-                  <li className="sm:last:odd:col-span-2" key={a.label}>
+                  <li className="sm:last:odd:col-span-2" data-floating-avoid="" key={a.label}>
                     <button
                       aria-pressed={on}
                       className={cn(
                         'flex min-h-16 w-full items-center gap-3 rounded-[calc(var(--radius)*1.2)] border px-4 py-3 text-left text-base font-medium text-heading transition-colors',
-                        on ? 'border-primary bg-primary/10' : 'bg-background hover:border-primary/60',
+                        on
+                          ? 'border-primary bg-primary/10'
+                          : 'bg-background hover:border-primary/60',
                         pending && !on && 'opacity-50',
                       )}
                       onClick={() => choose(i)}
                       type="button"
                     >
-                      <span className={cn('grid size-6 shrink-0 place-items-center rounded-full border transition-colors', on ? 'border-primary bg-primary text-primary-foreground' : 'border-input')}>
+                      <span
+                        className={cn(
+                          'grid size-6 shrink-0 place-items-center rounded-full border transition-colors',
+                          on ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
+                        )}
+                      >
                         {on && <Check className="size-3.5" />}
                       </span>
                       {a.label}
@@ -267,8 +319,14 @@ function Result({
   if (!ranked.length) {
     return (
       <div className="grid content-center justify-items-center gap-4 py-12 text-center">
-        <p className="text-lg text-heading">Під ці відповіді нічого не знайшли — спробуйте інший варіант.</p>
-        <button className="inline-flex h-11 items-center gap-2 rounded-(--btn-radius) border px-5 font-medium text-heading" onClick={restart} type="button">
+        <p className="text-lg text-heading">
+          Під ці відповіді нічого не знайшли — спробуйте інший варіант.
+        </p>
+        <button
+          className="inline-flex h-11 items-center gap-2 rounded-(--btn-radius) border px-5 font-medium text-heading"
+          onClick={restart}
+          type="button"
+        >
           <RotateCcw className="size-4" /> Пройти ще раз
         </button>
       </div>
@@ -297,10 +355,13 @@ function Result({
             onClick={restart}
             type="button"
           >
-            <RotateCcw aria-hidden className="size-4" /> <span className="max-sm:sr-only">Пройти ще раз</span>
+            <RotateCcw aria-hidden className="size-4" />{' '}
+            <span className="max-sm:sr-only">Пройти ще раз</span>
           </button>
         </div>
-        <p className="-mt-2 text-sm text-muted-foreground">{byAi || 'Підібрали за вашими відповідями:'}</p>
+        <p className="-mt-2 text-sm text-muted-foreground">
+          {byAi || 'Підібрали за вашими відповідями:'}
+        </p>
         <div className="flex h-8 items-center gap-2 overflow-x-auto scrollbar-none max-sm:[mask-image:linear-gradient(to_right,black_85%,transparent)]">
           {answers.map((a) => (
             <AnswerChip key={a.step} label={a.label} onClick={a.onClick} />
@@ -310,16 +371,31 @@ function Result({
       <ul className="grid gap-3 lg:grid-cols-2">
         {ranked.map((p) => (
           <li className="grid" key={p.id}>
-            <Link className="group flex h-full min-h-29.5 gap-3 rounded-[calc(var(--radius)*1.2)] border bg-background p-3 transition-colors hover:border-primary/60" href={`/products/${p.slug}`}>
+            <Link
+              className="group flex h-full min-h-29.5 gap-3 rounded-[calc(var(--radius)*1.2)] border bg-background p-3 transition-colors hover:border-primary/60"
+              href={`/products/${p.slug}`}
+            >
               <span className="relative size-20 shrink-0 overflow-hidden rounded-(--radius) bg-muted">
                 {p.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" className="size-full object-cover" loading="lazy" src={sizedImage(p.image, 384)} />
+                  <img
+                    alt=""
+                    className="size-full object-cover"
+                    loading="lazy"
+                    src={sizedImage(p.image, 384)}
+                  />
                 )}
               </span>
               <span className="flex min-w-0 flex-col gap-1">
-                <span className="line-clamp-3 font-semibold text-pretty text-heading group-hover:text-primary">{p.title.replace(/(\S)-(\S)/g, '$1\u2011$2')}</span>
-                {p.why && <span className="text-xs leading-snug text-primary">{byAi ? 'Чому саме вам: ' : 'Чому: '}{p.why}</span>}
+                <span className="line-clamp-3 font-semibold text-pretty text-heading group-hover:text-primary">
+                  {p.title.replace(/(\S)-(\S)/g, '$1\u2011$2')}
+                </span>
+                {p.why && (
+                  <span className="text-xs leading-snug text-primary">
+                    {byAi ? 'Чому саме вам: ' : 'Чому: '}
+                    {p.why}
+                  </span>
+                )}
                 <span className="mt-auto text-sm font-semibold text-heading tabular-nums">
                   {p.variants ? 'від ' : ''}
                   {formatUAH(p.price)}
@@ -343,7 +419,8 @@ function Result({
           ) : (
             <>
               <span className="sm:hidden">Усе в кошик</span>
-              <span className="max-sm:hidden">Додати все в кошик</span> — <span className="whitespace-nowrap">{formatUAH(total)}</span>
+              <span className="max-sm:hidden">Додати все в кошик</span> —{' '}
+              <span className="whitespace-nowrap">{formatUAH(total)}</span>
             </>
           )}
         </button>
@@ -361,14 +438,21 @@ function EmailPromo({ code, text }: { code: string; text: string }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setState('error')
     setState('busy')
     // A second sign-up with the same address fails as a duplicate: the code is shown all the same
-    await fetch('/api/subscribers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim().toLowerCase(), source: 'quiz' }) }).catch(() => {})
+    await fetch('/api/subscribers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.trim().toLowerCase(), source: 'quiz' }),
+    }).catch(() => {})
     setState('done')
   }
   return (
     <div className="rounded-[calc(var(--radius)*1.2)] bg-secondary p-4 pb-2 sm:p-5 sm:pb-2.5">
       {state === 'done' ? (
         <p className="flex flex-wrap items-center gap-2 pb-2 text-heading sm:pb-2.5" role="status">
-          Ваш промокод: <b className="rounded-md border border-dashed border-primary bg-card px-3 py-1 font-mono tracking-wider text-primary">{code}</b>
+          Ваш промокод:{' '}
+          <b className="rounded-md border border-dashed border-primary bg-card px-3 py-1 font-mono tracking-wider text-primary">
+            {code}
+          </b>
           <span className="text-sm text-muted-foreground">— введіть його в кошику.</span>
         </p>
       ) : (
@@ -388,12 +472,20 @@ function EmailPromo({ code, text }: { code: string; text: string }) {
               type="email"
               value={email}
             />
-            <button className="relative h-12 rounded-(--btn-radius) bg-heading px-6 font-semibold text-background hover:bg-primary-hover disabled:opacity-70" disabled={state === 'busy'} type="submit">
+            <button
+              className="relative h-12 rounded-(--btn-radius) bg-heading px-6 font-semibold text-background hover:bg-primary-hover disabled:opacity-70"
+              disabled={state === 'busy'}
+              type="submit"
+            >
               <span className={state === 'busy' ? 'invisible' : undefined}>Отримати код</span>
-              {state === 'busy' && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
+              {state === 'busy' && (
+                <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>
+              )}
             </button>
           </div>
-          <p aria-live="polite" className="min-h-5 text-sm text-destructive" id="quiz-email-msg">{state === 'error' ? 'Перевірте email' : ''}</p>
+          <p aria-live="polite" className="min-h-5 text-sm text-destructive" id="quiz-email-msg">
+            {state === 'error' ? 'Перевірте email' : ''}
+          </p>
         </form>
       )}
     </div>

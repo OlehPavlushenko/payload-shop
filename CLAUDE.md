@@ -469,6 +469,9 @@ Read this first; it is the hand-off.
   in a frame (utilities/useIdle). Server-side next/dynamic does NOT split client code with Turbopack (tried on
   RenderBlocks). After a deploy scripts/warm.mjs renders the pages and encodes the pictures (~2 min). Lighthouse on this
   PC drifts ±15 points with the machine's load (benchmarkIndex) — compare runs with a similar index, or PageSpeed.
+  experimental.inlineCss stays OFF (it doubled the CSS inside every page: <style> + RSC data; next.config). «₴» is only
+  in the latin-ext files of Inter / Archivo (Archivo has no glyph at all): a 1.4 KB Inter cut public/fonts/hryvnia-inter.woff2
+  («BH Hryvnia» in front of the default stacks, globals.css + lib/theme) saves 118 KB of fonts per page. Favicon via sizedImage.
 
 ## Database migrations (since 2026-12-03)
 

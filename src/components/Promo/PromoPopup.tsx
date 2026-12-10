@@ -71,8 +71,8 @@ export function PromoPopup({ settings, products }: Props) {
               {settings.eyebrow}
             </p>
           )}
-          <h2 className="mt-2 text-[26px] leading-[1.1] sm:text-[30px]" id={titleId}>
-            {settings.heading}
+          <h2 className="mt-2 text-[26px] leading-[1.1] text-balance sm:text-[30px]" id={titleId}>
+            {settings.heading?.replace(/ (на|і|й|та|з|в|у|до) /g, ' $1\u00a0')}
           </h2>
           {settings.text && <p className="mt-3 text-muted-foreground">{settings.text}</p>}
         </div>

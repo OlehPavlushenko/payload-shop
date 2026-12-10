@@ -185,7 +185,7 @@ export function ProductLanding({ product }: { product: Product }) {
       <div className="mx-auto grid max-w-280 gap-[clamp(2rem,4vw,3.5rem)]">
         <header className="grid max-w-195 justify-items-start gap-3.5 md:mx-auto md:justify-items-center md:text-center">
           {l?.subtitle && (
-            <p className="rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-bold tracking-[0.08em] text-primary uppercase">
+            <p className="rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-bold tracking-[0.08em] text-balance text-center text-primary uppercase">
               {l.subtitle}
             </p>
           )}
@@ -263,14 +263,13 @@ export function ProductLanding({ product }: { product: Product }) {
             <ol
               className={cn(
                 'grid gap-4',
-                usage.length === 2 || usage.length === 4 ? 'md:grid-cols-2' : usage.length > 1 && 'md:grid-cols-2 lg:grid-cols-3',
+                usage.length === 2 || usage.length === 4
+                  ? 'md:grid-cols-2'
+                  : usage.length > 1 && 'md:grid-cols-2 lg:grid-cols-3',
               )}
             >
               {usage.map((s, i) => (
-                <li
-                  className="flex items-start gap-3.5 rounded-2xl bg-background p-6"
-                  key={i}
-                >
+                <li className="flex items-start gap-3.5 rounded-2xl bg-background p-6" key={i}>
                   <span
                     aria-hidden
                     className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sale text-sm font-extrabold text-white"

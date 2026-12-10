@@ -41,12 +41,12 @@ export function ShareCard({ link, shareText, note, onBand }: Props) {
     {
       label: 'Telegram',
       href: `https://t.me/share/url?url=${u}${text ? `&text=${encodeURIComponent(text)}` : ''}`,
-      className: 'bg-[#229ED9] hover:bg-[#1b8cc2]',
+      className: 'bg-[#1878AB] hover:bg-[#146694]',
     },
     {
       label: 'Viber',
       href: `viber://forward?text=${withText}`,
-      className: 'bg-[#7360F2] hover:bg-[#5f4dde]',
+      className: 'bg-[#6650E0] hover:bg-[#5a46d6]',
     },
     {
       label: 'WhatsApp',

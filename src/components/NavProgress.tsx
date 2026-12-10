@@ -3,9 +3,11 @@
 // prefetch, not a server action — window.fetch is wrapped), a thin bar in the theme's colour appears after 120 ms (an
 // instant change doesn't flash), creeps while the page is on its way and finishes when the URL changes (Next's
 // pushState / replaceState, back / forward) or, for a refresh that keeps the URL, when the answer has fully arrived.
-// Link clicks, router.push from code (search) and back / forward are all covered; a click that doesn't navigate
-// (a button inside a card link, a swipe on a slider, «Показати ще») never starts it, and a prefetched page that
-// opens at once shows nothing. Fixed overlay: no layout shift. Browser APIs only; mounted once in app/(app)/layout.tsx.
+// Link clicks, router.push from code (search) and back / forward are all covered. A link click also starts it by
+// itself (window click listener in the bubble phase): Next sends no new request when the page is already being
+// prefetched, so the fetch alone missed those clicks. A click that doesn't navigate never starts it: a swipe on a
+// slider stops the click before it reaches window, a button inside a card link is skipped, «Показати ще» is no
+// link. A page that opens at once (prefetched) shows nothing: the bar waits 120 ms. Fixed overlay: no layout shift. Browser APIs only; mounted once in app/(app)/layout.tsx.
 import { useEffect, useRef, useState } from 'react'
 
 type Phase = 'idle' | 'loading' | 'done'
@@ -40,6 +42,12 @@ export function NavProgress() {
       }, 120)
       later(() => finish(), 20000) // never stuck if the page didn't change (an error, a download)
     }
+    const cancel = () => {
+      running = false
+      clear()
+      setPhase('idle')
+      setWidth(0)
+    }
     const finish = () => {
       if (!running) return
       running = false
@@ -54,18 +62,33 @@ export function NavProgress() {
     }
 
     // Next's navigation request: header RSC: 1, without Next-Router-Prefetch / Next-Action
-    const header = (init: RequestInit | undefined, input: RequestInfo | URL, name: string): string | null => {
+    const header = (
+      init: RequestInit | undefined,
+      input: RequestInfo | URL,
+      name: string,
+    ): string | null => {
       const h = init?.headers ?? (input instanceof Request ? input.headers : undefined)
       if (!h) return null
       if (h instanceof Headers) return h.get(name)
-      if (Array.isArray(h)) return h.find(([k]) => k.toLowerCase() === name.toLowerCase())?.[1] ?? null
+      if (Array.isArray(h))
+        return h.find(([k]) => k.toLowerCase() === name.toLowerCase())?.[1] ?? null
       const key = Object.keys(h).find((k) => k.toLowerCase() === name.toLowerCase())
       return key ? (h as Record<string, string>)[key] : null
     }
     const realFetch = window.fetch
+    // Page requests (prefetches too) on their way: a link click with none of them and no URL change didn't navigate
+    let inFlight = 0
     window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
-      const nav = header(init, input, 'RSC') === '1' && !header(init, input, 'Next-Router-Prefetch') && !header(init, input, 'Next-Action')
+      const rsc = header(init, input, 'RSC') === '1' && !header(init, input, 'Next-Action')
+      const nav = rsc && !header(init, input, 'Next-Router-Prefetch')
       const res = realFetch.call(this, input, init)
+      if (rsc) {
+        inFlight++
+        res
+          .then((r) => r.clone().arrayBuffer())
+          .catch(() => null)
+          .then(() => inFlight--)
+      }
       if (!nav) return res
       start()
       const urlAtStart = location.pathname + location.search
@@ -73,7 +96,12 @@ export function NavProgress() {
       res
         .then((r) => r.clone().arrayBuffer())
         .catch(() => null)
-        .then(() => window.setTimeout(() => location.pathname + location.search === urlAtStart && finish(), 300))
+        .then(() =>
+          window.setTimeout(
+            () => location.pathname + location.search === urlAtStart && finish(),
+            300,
+          ),
+        )
       return res
     }
 
@@ -97,7 +125,33 @@ export function NavProgress() {
       changed()
     }
     window.addEventListener('popstate', changed)
+
+    // A plain left click on a link to another page of this site (Next's Link or a full page load)
+    const clicked = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const target = e.target instanceof Element ? e.target : null
+      const a = target?.closest<HTMLAnchorElement>('a[href]')
+      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return
+      // A control inside the link (compare, wishlist, quantity) does its own thing
+      const control = target?.closest('button, input, select, textarea, label, [role=button]')
+      if (control && a.contains(control)) return
+      const url = new URL(a.href, location.href)
+      if (url.origin !== location.origin) return
+      if (url.pathname + url.search === location.pathname + location.search) return
+      if (/^\/(admin|api|next)(\/|$)/.test(url.pathname)) return
+      start()
+      // Next's Link took it (default prevented): a navigation shows up as a page request or a URL change soon; a link
+      // that only opened something (a dialog) shows neither, so the bar goes away
+      if (e.defaultPrevented) {
+        const at = location.pathname + location.search
+        later(() => {
+          if (!inFlight && location.pathname + location.search === at) cancel()
+        }, 600)
+      }
+    }
+    window.addEventListener('click', clicked)
     return () => {
+      window.removeEventListener('click', clicked)
       clear()
       history.pushState = push
       history.replaceState = replace
@@ -111,11 +165,17 @@ export function NavProgress() {
       aria-hidden
       data-nav-progress={phase}
       className="pointer-events-none fixed inset-x-0 top-0 z-[2147483000] h-[3px]"
-      style={{ opacity: phase === 'idle' ? 0 : 1, transition: phase === 'done' ? 'opacity 250ms 100ms' : 'none' }}
+      style={{
+        opacity: phase === 'idle' ? 0 : 1,
+        transition: phase === 'done' ? 'opacity 250ms 100ms' : 'none',
+      }}
     >
       <div
-        className="h-full bg-primary shadow-[0_0_8px_var(--primary)]"
-        style={{ width: `${width}%`, transition: phase === 'idle' ? 'none' : 'width 400ms ease-out' }}
+        className="h-full bg-[linear-gradient(90deg,var(--primary),color-mix(in_oklab,var(--primary)_45%,white))] shadow-[0_0_10px_color-mix(in_oklab,var(--primary)_60%,white)]"
+        style={{
+          width: `${width}%`,
+          transition: phase === 'idle' ? 'none' : 'width 400ms ease-out',
+        }}
       />
     </div>
   )

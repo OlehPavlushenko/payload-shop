@@ -182,9 +182,28 @@ h1 .accent,
   /* The order buttons (components/checkout/orderCta) */
   --cta: var(--sale);
   /* Fonts: the faces of src/themes/fonts; a preset points these at others (lib/theme) */
-  --font-sans-family: var(--ff-inter);
-  --font-heading-family: var(--ff-archivo);
+  --font-sans-family: "BH Hryvnia", var(--ff-inter);
+  --font-heading-family: "BH Hryvnia Heading", var(--ff-archivo);
   --font-accent-family: var(--ff-cormorant);
+}
+
+/* The hryvnia sign alone, cut from Inter (variable, OFL; public/fonts/hryvnia-inter.woff2, 1.4 KB). The sign is only in
+   the latin-ext files of Inter and Archivo (85 + 33 KB; Archivo has no such glyph at all, headings drew it with a
+   system font), which every page with a price downloaded for this one character. Put in front of the default
+   stacks above and in lib/theme (HRYVNIA_SANS / HRYVNIA_HEADING); headings use the same Inter sign. */
+@font-face {
+  font-family: 'BH Hryvnia';
+  src: url('/fonts/hryvnia-inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+20B4;
+}
+@font-face {
+  font-family: 'BH Hryvnia Heading';
+  src: url('/fonts/hryvnia-inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+20B4;
 }
 
 [data-theme='dark'] {

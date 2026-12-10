@@ -3,6 +3,7 @@
 // favicon from the Header global, noindex. Uses utilities/getGlobals, lib/seo.
 import type { Metadata } from 'next'
 import React, { type ReactNode } from 'react'
+import { sizedImage } from '@/utilities/sizedImage'
 
 import { siteName } from '@/lib/seo'
 import { themeAttrs, themeCss } from '@/lib/theme'
@@ -18,7 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `Скоро відкриття | ${siteName()}`,
     robots: { index: false, follow: false },
-    icons: fav ? { icon: [{ url: fav.url! }], apple: [{ url: fav.url! }] } : { icon: [{ url: '/favicon.ico', sizes: '32x32' }] },
+    icons: fav
+      ? { icon: [{ url: sizedImage(fav.url!, 96) }], apple: [{ url: sizedImage(fav.url!, 256) }] }
+      : { icon: [{ url: '/favicon.ico', sizes: '32x32' }] },
   }
 }
 
@@ -26,8 +29,16 @@ export default async function SoonLayout({ children }: { children: ReactNode }) 
   const theme = await getCachedGlobal('site-theme', 0)()
   const css = themeCss(theme)
   return (
-    <html {...themeAttrs(theme)} className={fontClasses} data-theme={defaultTheme} lang="uk" suppressHydrationWarning>
-      <head>{css ? <style id="site-theme" dangerouslySetInnerHTML={{ __html: css }} /> : null}</head>
+    <html
+      {...themeAttrs(theme)}
+      className={fontClasses}
+      data-theme={defaultTheme}
+      lang="uk"
+      suppressHydrationWarning
+    >
+      <head>
+        {css ? <style id="site-theme" dangerouslySetInnerHTML={{ __html: css }} /> : null}
+      </head>
       <body>{children}</body>
     </html>
   )

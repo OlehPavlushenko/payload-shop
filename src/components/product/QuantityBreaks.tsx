@@ -77,7 +77,7 @@ export function CourseRow({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-semibold text-heading">
           <span className="whitespace-nowrap">{title}</span>
-          {chip && <span className="rounded-full bg-primary/10 px-1.5 text-[11px] leading-4.5 font-semibold text-primary tabular-nums">{chip}</span>}
+          {chip && <span className="rounded-full bg-primary/10 px-1.5 text-[11px] leading-4.5 font-semibold text-(--brand-ink) tabular-nums">{chip}</span>}
         </span>
         <span className="text-xs text-muted-foreground tabular-nums">{sub}</span>
       </span>

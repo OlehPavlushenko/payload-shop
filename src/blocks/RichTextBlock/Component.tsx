@@ -35,7 +35,7 @@ export const RichTextSection = async ({ heading, text, alignment, size, collapse
           <div className="mt-2 flex flex-wrap gap-2.5">
             {help.telegram && (
               <a
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#229ED9] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#1878AB] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
                 href={help.telegram}
                 rel="noopener noreferrer"
                 target="_blank"
@@ -46,7 +46,7 @@ export const RichTextSection = async ({ heading, text, alignment, size, collapse
             )}
             {help.viber && (
               <a
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#7360F2] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[#6650E0] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
                 href={help.viber}
                 rel="noopener noreferrer"
                 target="_blank"

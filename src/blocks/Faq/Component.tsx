@@ -62,7 +62,7 @@ export const FaqBlock = async ({
       <div className="flex flex-wrap gap-2">
         {help!.telegram && (
           <a
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#229ED9] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1878AB] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
             href={help!.telegram!}
             rel="noopener noreferrer"
             target="_blank"
@@ -73,7 +73,7 @@ export const FaqBlock = async ({
         )}
         {help!.viber && (
           <a
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#7360F2] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#6650E0] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
             href={help!.viber!}
             rel="noopener noreferrer"
             target="_blank"

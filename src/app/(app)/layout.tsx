@@ -38,26 +38,33 @@ import './globals.css'
 import { bonusSettingsOf } from '@/lib/bonuses'
 import { featureOn } from '@/lib/features'
 import { subRulesOf } from '@/lib/subscriptions'
+import { sizedImage } from '@/utilities/sizedImage'
 
 // The site's base for every relative URL in metadata (canonical, Open Graph), «Сторінка | Магазин» titles, the
 // shop's description and share image as defaults (lib/seo), Ukrainian locale.
 export async function generateMetadata(): Promise<Metadata> {
   const footer = await getCachedGlobal('footer', 0)()
   const description = footer.about || undefined
-  // «Іконка сайту» from the admin; also the phone home-screen icon
+  // «Іконка сайту» from the admin; also the phone home-screen icon. Through the image optimizer at icon size: the
+  // uploaded file can be a 100 KB PNG that every tab downloaded at full size
   const header = await getCachedGlobal('header', 1)()
   const fav = typeof header.favicon === 'object' && header.favicon?.url ? header.favicon : null
   const icons: Metadata['icons'] = fav
     ? {
-        icon: [{ url: fav.url!, ...(fav.mimeType ? { type: fav.mimeType } : {}) }],
-        apple: [{ url: fav.url! }],
+        icon: [{ url: sizedImage(fav.url!, 96) }],
+        apple: [{ url: sizedImage(fav.url!, 256) }],
       }
     : { icon: [{ url: '/favicon.ico', sizes: '32x32' }] }
   // Site verification for Google Search Console and Bing Webmaster Tools («Пошукові системи й ШІ»)
   const se = await getCachedGlobal('search-engines', 0)().catch(() => null)
   const verification: Metadata['verification'] =
     se?.googleVerification || se?.bingVerification
-      ? { ...(se.googleVerification ? { google: se.googleVerification.trim() } : {}), ...(se.bingVerification ? { other: { 'msvalidate.01': se.bingVerification.trim() } } : {}) }
+      ? {
+          ...(se.googleVerification ? { google: se.googleVerification.trim() } : {}),
+          ...(se.bingVerification
+            ? { other: { 'msvalidate.01': se.bingVerification.trim() } }
+            : {}),
+        }
       : undefined
   return {
     icons,
@@ -65,7 +72,12 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteUrl()),
     title: { default: siteName(), template: `%s | ${siteName()}` },
     description,
-    openGraph: { ...ogBase(), title: siteName(), ...(description ? { description } : {}), images: await defaultOgImage() },
+    openGraph: {
+      ...ogBase(),
+      title: siteName(),
+      ...(description ? { description } : {}),
+      images: await defaultOgImage(),
+    },
     twitter: { card: 'summary_large_image' },
   }
 }
@@ -123,7 +135,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             variantDisplay={{
               swatch: settings.variantDisplay?.swatch === 'photo' ? 'photo' : 'colour',
               byType: Object.fromEntries(
-                (settings.variantDisplay?.byType ?? []).filter((r) => r.variantType).map((r) => [r.variantType!, r.swatch === 'colour' ? 'colour' : 'photo']),
+                (settings.variantDisplay?.byType ?? [])
+                  .filter((r) => r.variantType)
+                  .map((r) => [r.variantType!, r.swatch === 'colour' ? 'colour' : 'photo']),
               ),
               cardButton: settings.variantDisplay?.cardButton === 'page' ? 'page' : 'quick',
             }}
@@ -131,22 +145,22 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             promoBadges={promoBadges}
             subscriptions={featureOn('subscriptions') ? subRulesOf(settings.subscriptions) : null}
           >
-          <SocialProofProvider data={proof}>
-          <NavProgress />
-          <AdminBar />
-          <LivePreviewListener />
-          <AdPixels />
-          <ThemePreview />
-          <AbTrack tests={abTests} />
+            <SocialProofProvider data={proof}>
+              <NavProgress />
+              <AdminBar />
+              <LivePreviewListener />
+              <AdPixels />
+              <ThemePreview />
+              <AbTrack tests={abTests} />
 
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <Overlays />
-          <FloatingContact />
-          <CompareBar />
-          <Remarks />
-          </SocialProofProvider>
+              <Header />
+              <main>{children}</main>
+              <Footer />
+              <Overlays />
+              <FloatingContact />
+              <CompareBar />
+              <Remarks />
+            </SocialProofProvider>
           </ShopSettingsProvider>
         </Providers>
       </body>

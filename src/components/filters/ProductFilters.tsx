@@ -22,11 +22,30 @@
 
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from 'react'
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { pluralUk } from '@/lib/plural'
-import { countFacets, EMPTY_SELECTION as EMPTY, fromFacetCounts, selectionFrom, toQuery, typeOf, type Counts, type FacetCounts, type FacetProduct, type ListGroup } from '@/lib/filters'
+import {
+  countFacets,
+  EMPTY_SELECTION as EMPTY,
+  fromFacetCounts,
+  selectionFrom,
+  toQuery,
+  typeOf,
+  type Counts,
+  type FacetCounts,
+  type FacetProduct,
+  type ListGroup,
+} from '@/lib/filters'
 import {
   activeFilterCount,
   FEATURE_OPTIONS,
@@ -40,7 +59,17 @@ import { cn } from '@/utilities/cn'
 import { DEFAULT_FILTERS, type FilterConfig } from '@/lib/filterConfig'
 import type { VariantOpt } from '@/lib/variantFacets.server'
 
-import { BareGroups, CheckRow, Group, ListGroupView, PriceGroup, shownOptions, StarsGroup, SwitchRow, type Opt } from './FilterGroups'
+import {
+  BareGroups,
+  CheckRow,
+  Group,
+  ListGroupView,
+  PriceGroup,
+  shownOptions,
+  StarsGroup,
+  SwitchRow,
+  type Opt,
+} from './FilterGroups'
 import { pricePresets } from './PriceRange'
 
 export type FiltersData = {
@@ -83,13 +112,22 @@ const useFilters = () => useContext(FiltersContext)
 /** Whether the grid is waiting for a filter change (to dim it). */
 export const useFiltersPending = () => useFilters()?.pending ?? false
 
-export function FiltersProvider({ data, children }: { data: FiltersData; children: React.ReactNode }) {
+export function FiltersProvider({
+  data,
+  children,
+}: {
+  data: FiltersData
+  children: React.ReactNode
+}) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const key = searchParams.toString()
   const withCategory = !!data.categories
-  const applied = useMemo(() => selectionFrom(new URLSearchParams(key), withCategory), [key, withCategory])
+  const applied = useMemo(
+    () => selectionFrom(new URLSearchParams(key), withCategory),
+    [key, withCategory],
+  )
   const [live, setLive] = useState(applied)
   // A new URL selection replaces the sidebar's (adjusted while rendering, not in an effect)
   const [liveFor, setLiveFor] = useState(applied)
@@ -105,7 +143,11 @@ export function FiltersProvider({ data, children }: { data: FiltersData; childre
     startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }))
   }
 
-  return <FiltersContext.Provider value={{ data, applied, live, go, pending }}>{children}</FiltersContext.Provider>
+  return (
+    <FiltersContext.Provider value={{ data, applied, live, go, pending }}>
+      {children}
+    </FiltersContext.Provider>
+  )
 }
 
 // ── Counts and chips ────────────────────────────────────────────────────────────────────────────────
@@ -129,11 +171,15 @@ function askCounts(url: string): Promise<Counts | null> {
  * (a big catalogue) the server's — the page's own for the URL's selection, else asked from countsUrl; the last
  * counts stay on screen until the new ones come (nothing jumps). */
 function useCounts(data: FiltersData, s: Sel): Counts {
-  const local = useMemo(() => (data.products ? countFacets(data.products, s) : null), [data.products, s])
+  const local = useMemo(
+    () => (data.products ? countFacets(data.products, s) : null),
+    [data.products, s],
+  )
   const own = useMemo(() => (data.counts ? fromFacetCounts(data.counts) : null), [data.counts])
   const query = toQuery(new URLSearchParams(), s)
   const mine = !local && own && query === (data.countsFor ?? '')
-  const url = !local && !mine && data.countsUrl ? `${data.countsUrl}${query ? '&' + query : ''}` : null
+  const url =
+    !local && !mine && data.countsUrl ? `${data.countsUrl}${query ? '&' + query : ''}` : null
   const [got, setGot] = useState<{ url: string; counts: Counts } | null>(null)
   useEffect(() => {
     if (!url) return
@@ -156,25 +202,66 @@ function useCounts(data: FiltersData, s: Sel): Counts {
 
 type Chip = { key: string; label: string; next: Sel }
 function chipsOf(s: Sel, data: FiltersData): Chip[] {
-  const name = (options: Option[] | undefined, v: string) => options?.find((o) => o.value === v)?.label ?? v
+  const name = (options: Option[] | undefined, v: string) =>
+    options?.find((o) => o.value === v)?.label ?? v
   const drop = (g: ListGroup, v: string): Sel => ({ ...s, [g]: s[g].filter((x) => x !== v) })
   return [
     ...(s.min != null || s.max != null
-      ? [{ key: 'price', label: s.min != null && s.max != null ? `${s.min}–${s.max} ₴` : s.min != null ? `від ${s.min} ₴` : `до ${s.max} ₴`, next: { ...s, min: undefined, max: undefined } }]
+      ? [
+          {
+            key: 'price',
+            label:
+              s.min != null && s.max != null
+                ? `${s.min}–${s.max} ₴`
+                : s.min != null
+                  ? `від ${s.min} ₴`
+                  : `до ${s.max} ₴`,
+            next: { ...s, min: undefined, max: undefined },
+          },
+        ]
       : []),
     ...(s.inStock ? [{ key: 'stock', label: 'В наявності', next: { ...s, inStock: false } }] : []),
     ...(s.sale ? [{ key: 'sale', label: 'Зі знижкою', next: { ...s, sale: false } }] : []),
-    ...(s.rating ? [{ key: 'rating', label: `Від ${s.rating}★`, next: { ...s, rating: undefined } }] : []),
+    ...(s.rating
+      ? [{ key: 'rating', label: `Від ${s.rating}★`, next: { ...s, rating: undefined } }]
+      : []),
     ...s.brand.map((v) => ({ key: `b-${v}`, label: name(data.brands, v), next: drop('brand', v) })),
-    ...s.category.map((v) => ({ key: `c-${v}`, label: name(data.categories, v), next: drop('category', v) })),
+    ...s.category.map((v) => ({
+      key: `c-${v}`,
+      label: name(data.categories, v),
+      next: drop('category', v),
+    })),
     ...s.form.map((v) => ({ key: `f-${v}`, label: name(FORM_OPTIONS, v), next: drop('form', v) })),
-    ...s.purpose.map((v) => ({ key: `p-${v}`, label: name(PURPOSE_OPTIONS, v), next: drop('purpose', v) })),
-    ...s.features.map((v) => ({ key: `x-${v}`, label: name(FEATURE_OPTIONS, v), next: drop('features', v) })),
-    ...s.opt.map((v) => ({ key: `o-${v}`, label: data.variantOptions?.find((o) => `${o.type}:${o.value}` === v)?.label ?? v.split(':')[1], next: { ...s, opt: s.opt.filter((x) => x !== v) } })),
+    ...s.purpose.map((v) => ({
+      key: `p-${v}`,
+      label: name(PURPOSE_OPTIONS, v),
+      next: drop('purpose', v),
+    })),
+    ...s.features.map((v) => ({
+      key: `x-${v}`,
+      label: name(FEATURE_OPTIONS, v),
+      next: drop('features', v),
+    })),
+    ...s.opt.map((v) => ({
+      key: `o-${v}`,
+      label:
+        data.variantOptions?.find((o) => `${o.type}:${o.value}` === v)?.label ?? v.split(':')[1],
+      next: { ...s, opt: s.opt.filter((x) => x !== v) },
+    })),
   ]
 }
 
-function ChipList({ chips, onPick, onReset, className }: { chips: Chip[]; onPick: (s: Sel) => void; onReset: () => void; className?: string }) {
+function ChipList({
+  chips,
+  onPick,
+  onReset,
+  className,
+}: {
+  chips: Chip[]
+  onPick: (s: Sel) => void
+  onReset: () => void
+  className?: string
+}) {
   return (
     <ul className={cn('flex flex-wrap items-center gap-1.5', className)}>
       {chips.map((c) => (
@@ -191,7 +278,11 @@ function ChipList({ chips, onPick, onReset, className }: { chips: Chip[]; onPick
         </li>
       ))}
       <li className="shrink-0">
-        <button className="h-8 px-1.5 text-[13px] font-medium text-primary underline-offset-4 hover:underline" onClick={onReset} type="button">
+        <button
+          className="h-8 px-1.5 text-[13px] font-medium text-primary underline-offset-4 hover:underline"
+          onClick={onReset}
+          type="button"
+        >
           Скинути все
         </button>
       </li>
@@ -211,8 +302,23 @@ const isList = (src: string): src is ListGroup => src in OPTIONS
 
 /** One group as the bar and the column see it: a yes / no switch, or a group with a body. */
 type Entry =
-  | { kind: 'switch'; key: string; label: string; on: boolean; count: number; flip: () => void; display: string }
-  | { kind: 'group'; key: string; label: string; chosen: number; node: React.ReactNode; display: string }
+  | {
+      kind: 'switch'
+      key: string
+      label: string
+      on: boolean
+      count: number
+      flip: () => void
+      display: string
+    }
+  | {
+      kind: 'group'
+      key: string
+      label: string
+      chosen: number
+      node: React.ReactNode
+      display: string
+    }
 
 /** The groups to show under this selection, in the manager's order (nothing that would show empty). */
 /** `keep` (the phone sheet): the choice when the sheet opened — groups and options shown then stay while it is open
@@ -231,7 +337,8 @@ function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData, keep?: Sel
       .map((o) => byNow.get(o.value) ?? { ...byThen.get(o.value)!, count: 0, chosen: false })
   }
   const config = data.config ?? DEFAULT_FILTERS
-  const toggle = (g: ListGroup, v: string) => set({ ...s, [g]: s[g].includes(v) ? s[g].filter((x) => x !== v) : [...s[g], v] })
+  const toggle = (g: ListGroup, v: string) =>
+    set({ ...s, [g]: s[g].includes(v) ? s[g].filter((x) => x !== v) : [...s[g], v] })
   // A yes / no filter is worth showing when chosen or when it narrows the list
   const useful = (count: number, chosen: boolean) => chosen || (count > 0 && count < c.total)
   const usefulThen = (count: number) => !!keep && count > 0 && count < k.total
@@ -241,19 +348,52 @@ function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData, keep?: Sel
       const on = g.source === 'stock' ? s.inStock : s.sale
       const n = g.source === 'stock' ? c.stock : c.sale
       if (!useful(n, on) && !usefulThen(g.source === 'stock' ? k.stock : k.sale)) continue
-      const flip = () => set(g.source === 'stock' ? { ...s, inStock: !s.inStock } : { ...s, sale: !s.sale })
-      out.push({ kind: 'switch', key: g.source, label: g.label, on, count: n, flip, display: g.display })
+      const flip = () =>
+        set(g.source === 'stock' ? { ...s, inStock: !s.inStock } : { ...s, sale: !s.sale })
+      out.push({
+        kind: 'switch',
+        key: g.source,
+        label: g.label,
+        on,
+        count: n,
+        flip,
+        display: g.display,
+      })
     } else if (g.source === 'price') {
-      out.push({ kind: 'group', key: 'price', label: g.label, chosen: s.min != null || s.max != null ? 1 : 0, node: keep && c.ceil <= c.floor ? <PriceGroup cfg={g} ceil={k.ceil} floor={k.floor} prices={k.prices} s={s} set={set} /> : <PriceGroup cfg={g} ceil={c.ceil} floor={c.floor} prices={c.prices} s={s} set={set} />, display: 'slider' })
+      out.push({
+        kind: 'group',
+        key: 'price',
+        label: g.label,
+        chosen: s.min != null || s.max != null ? 1 : 0,
+        node:
+          keep && c.ceil <= c.floor ? (
+            <PriceGroup cfg={g} ceil={k.ceil} floor={k.floor} prices={k.prices} s={s} set={set} />
+          ) : (
+            <PriceGroup cfg={g} ceil={c.ceil} floor={c.floor} prices={c.prices} s={s} set={set} />
+          ),
+        display: 'slider',
+      })
     } else if (g.source === 'rating') {
-      if (c.anyRated) out.push({ kind: 'group', key: 'rating', label: g.label, chosen: s.rating ? 1 : 0, node: <StarsGroup cfg={g} counts={{ r4: c.rating4, r3: c.rating3 }} s={s} set={set} />, display: 'stars' })
+      if (c.anyRated)
+        out.push({
+          kind: 'group',
+          key: 'rating',
+          label: g.label,
+          chosen: s.rating ? 1 : 0,
+          node: <StarsGroup cfg={g} counts={{ r4: c.rating4, r3: c.rating3 }} s={s} set={set} />,
+          display: 'stars',
+        })
     } else if (g.source === 'variant' && g.variantType) {
       const type = g.variantType
-      const options = (data.variantOptions ?? []).filter((o) => o.type === type).map((o) => ({ value: o.value, label: o.label, swatch: o.swatch }))
+      const options = (data.variantOptions ?? [])
+        .filter((o) => o.type === type)
+        .map((o) => ({ value: o.value, label: o.label, swatch: o.swatch }))
       const chosen = s.opt.filter((o) => typeOf(o) === type).map((o) => o.slice(type.length + 1))
       const opts = union(
         shownOptions(options, c.variant(type), c.variantBase(type), chosen, c.total, config.zero),
-        keep ? shownOptions(options, k.variant(type), k.variantBase(type), [], k.total, config.zero) : [],
+        keep
+          ? shownOptions(options, k.variant(type), k.variantBase(type), [], k.total, config.zero)
+          : [],
         options,
       )
       if (!opts.length) continue
@@ -261,7 +401,14 @@ function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData, keep?: Sel
         const key = `${type}:${v}`
         set({ ...s, opt: s.opt.includes(key) ? s.opt.filter((x) => x !== key) : [...s.opt, key] })
       }
-      out.push({ kind: 'group', key: `variant:${type}`, label: g.label, chosen: chosen.length, node: <ListGroupView cfg={g} chosenCount={chosen.length} onToggle={flip} opts={opts} />, display: g.display })
+      out.push({
+        kind: 'group',
+        key: `variant:${type}`,
+        label: g.label,
+        chosen: chosen.length,
+        node: <ListGroupView cfg={g} chosenCount={chosen.length} onToggle={flip} opts={opts} />,
+        display: g.display,
+      })
     } else if (isList(g.source)) {
       const src = g.source
       const options = OPTIONS[src](data)
@@ -272,14 +419,38 @@ function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData, keep?: Sel
         options,
       )
       if (!opts.length) continue
-      out.push({ kind: 'group', key: src, label: g.label, chosen: s[src].length, node: <ListGroupView cfg={g} chosenCount={s[src].length} onToggle={(v) => toggle(src, v)} opts={opts} />, display: g.display })
+      out.push({
+        kind: 'group',
+        key: src,
+        label: g.label,
+        chosen: s[src].length,
+        node: (
+          <ListGroupView
+            cfg={g}
+            chosenCount={s[src].length}
+            onToggle={(v) => toggle(src, v)}
+            opts={opts}
+          />
+        ),
+        display: g.display,
+      })
     }
   }
   return out
 }
 
 /** The groups one under another (the desktop column and the phone sheet); neighbouring switches share a block. */
-function Panel({ s, set, data, keep }: { s: Sel; set: (s: Sel) => void; data: FiltersData; keep?: Sel }) {
+function Panel({
+  s,
+  set,
+  data,
+  keep,
+}: {
+  s: Sel
+  set: (s: Sel) => void
+  data: FiltersData
+  keep?: Sel
+}) {
   const entries = useEntries(s, set, data, keep)
   const out: React.ReactNode[] = []
   let switches: React.ReactNode[] = []
@@ -295,7 +466,9 @@ function Panel({ s, set, data, keep }: { s: Sel; set: (s: Sel) => void; data: Fi
   }
   for (const e of entries) {
     if (e.kind === 'switch' && e.display === 'toggle') {
-      switches.push(<SwitchRow checked={e.on} count={e.count} key={e.key} label={e.label} onChange={e.flip} />)
+      switches.push(
+        <SwitchRow checked={e.on} count={e.count} key={e.key} label={e.label} onChange={e.flip} />,
+      )
       continue
     }
     flush()
@@ -328,14 +501,31 @@ export function QuickChips({ className }: { className?: string }) {
     if (g.source === 'price') {
       for (const p of pricePresets(c.allPrices)) {
         const on = s.min === p.min && s.max === p.max
-        chips.push({ key: 'p-' + p.label, label: p.label, on, next: on ? { ...s, min: undefined, max: undefined } : { ...s, min: p.min, max: p.max } })
+        chips.push({
+          key: 'p-' + p.label,
+          label: p.label,
+          on,
+          next: on ? { ...s, min: undefined, max: undefined } : { ...s, min: p.min, max: p.max },
+        })
       }
     } else if (g.source === 'stock' || g.source === 'sale') {
       const on = g.source === 'stock' ? s.inStock : s.sale
       const n = g.source === 'stock' ? c.stock : c.sale
-      if (on || (n > 0 && n < c.total)) chips.push({ key: g.source, label: g.label, on, next: g.source === 'stock' ? { ...s, inStock: !on } : { ...s, sale: !on } })
+      if (on || (n > 0 && n < c.total))
+        chips.push({
+          key: g.source,
+          label: g.label,
+          on,
+          next: g.source === 'stock' ? { ...s, inStock: !on } : { ...s, sale: !on },
+        })
     } else if (g.source === 'rating') {
-      if (c.anyRated) chips.push({ key: 'r', label: '4★ і вище', on: s.rating === 4, next: { ...s, rating: s.rating === 4 ? undefined : 4 } })
+      if (c.anyRated)
+        chips.push({
+          key: 'r',
+          label: '4★ і вище',
+          on: s.rating === 4,
+          next: { ...s, rating: s.rating === 4 ? undefined : 4 },
+        })
     } else if (isList(g.source)) {
       const src = g.source
       const options = OPTIONS[src](data) ?? []
@@ -346,20 +536,30 @@ export function QuickChips({ className }: { className?: string }) {
         .sort((a, b) => Number(b.on) - Number(a.on) || b.n - a.n)
         .slice(0, Math.max(3, s[src].length))
       for (const o of top) {
-        chips.push({ key: src + '-' + o.value, label: o.label, on: o.on, next: { ...s, [src]: o.on ? s[src].filter((x) => x !== o.value) : [...s[src], o.value] } })
+        chips.push({
+          key: src + '-' + o.value,
+          label: o.label,
+          on: o.on,
+          next: { ...s, [src]: o.on ? s[src].filter((x) => x !== o.value) : [...s[src], o.value] },
+        })
       }
     }
   }
   if (!chips.length) return null
   return (
-    <ul aria-label="Швидкі фільтри" className={cn('-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none', className)}>
+    <ul
+      aria-label="Швидкі фільтри"
+      className={cn('-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none', className)}
+    >
       {chips.map((q) => (
         <li className="shrink-0" key={q.key}>
           <button
             aria-pressed={q.on}
             className={cn(
               'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors',
-              q.on ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
+              q.on
+                ? 'border-heading bg-heading text-background'
+                : 'bg-card text-heading hover:border-heading',
             )}
             onClick={() => go(q.next)}
             type="button"
@@ -384,7 +584,9 @@ export function FilterSidebar() {
     const el = box.current
     if (!el) return
     const place = () => {
-      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top')) || 24
+      const header =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top')) ||
+        24
       setTop(Math.min(header, window.innerHeight - el.offsetHeight - 16))
     }
     place()
@@ -406,6 +608,8 @@ export function FilterSidebar() {
   return (
     <aside
       aria-label="Фільтри"
+      // The floating gift button (bottom-left) steps aside instead of covering the filters (utilities/useFloatingLift)
+      data-floating-avoid=""
       className="hidden transition-[top] duration-300 motion-reduce:transition-none lg:sticky lg:block"
       ref={box}
       style={{ top }}
@@ -451,7 +655,12 @@ export function FilterButton() {
       >
         <SlidersHorizontal aria-hidden className="size-4" />
         Фільтри
-        <span className={cn('grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold', n > 0 ? 'bg-primary text-primary-foreground' : 'invisible')}>
+        <span
+          className={cn(
+            'grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold',
+            n > 0 ? 'bg-primary text-primary-foreground' : 'invisible',
+          )}
+        >
           {n || 0}
         </span>
       </button>
@@ -460,7 +669,9 @@ export function FilterButton() {
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-border" aria-hidden />
         <div className="flex items-center gap-2 border-b px-5 pt-2 pb-3 pr-12">
           <SheetTitle className="text-base font-semibold text-heading">Фільтри</SheetTitle>
-          <SheetDescription className="sr-only">Оберіть властивості товарів, щоб звузити список.</SheetDescription>
+          <SheetDescription className="sr-only">
+            Оберіть властивості товарів, щоб звузити список.
+          </SheetDescription>
         </div>
         {/* The chosen filters: one row that is always there and scrolls sideways — when it appeared on the first tap,
             the list moved 56 px and the option slid from under the finger */}
@@ -473,7 +684,9 @@ export function FilterButton() {
               onReset={() => setDraft({ ...EMPTY })}
             />
           ) : (
-            <p className="text-[13px] text-muted-foreground">Нічого не обрано — позначте, що вам потрібно</p>
+            <p className="text-[13px] text-muted-foreground">
+              Нічого не обрано — позначте, що вам потрібно
+            </p>
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5">
@@ -511,7 +724,14 @@ export function ActiveChips() {
   if (!ctx) return null
   const chips = chipsOf(ctx.applied, ctx.data)
   if (!chips.length) return null
-  return <ChipList chips={chips} className="mb-4 lg:hidden" onPick={ctx.go} onReset={() => ctx.go({ ...EMPTY })} />
+  return (
+    <ChipList
+      chips={chips}
+      className="mb-4 lg:hidden"
+      onPick={ctx.go}
+      onReset={() => ctx.go({ ...EMPTY })}
+    />
+  )
 }
 
 /** How the desktop shows the filters: the left column (default) or a bar of dropdowns above the grid. */
@@ -556,24 +776,46 @@ export function FilterBar() {
   }, [open])
   if (!ctx) return null
   // The stable list (with nothing chosen) plus anything chosen that it lacks; groups first, switches last
-  const keys = [...base.map((e) => e.key), ...live.filter((e) => !base.some((b) => b.key === e.key)).map((e) => e.key)]
+  const keys = [
+    ...base.map((e) => e.key),
+    ...live.filter((e) => !base.some((b) => b.key === e.key)).map((e) => e.key),
+  ]
   const items = keys
-    .map((key) => ({ key, now: live.find((e) => e.key === key), was: base.find((e) => e.key === key)! }))
+    .map((key) => ({
+      key,
+      now: live.find((e) => e.key === key),
+      was: base.find((e) => e.key === key)!,
+    }))
     .map((x) => ({ ...x, e: x.now ?? x.was }))
     .sort((a, b) => Number(a.e.kind === 'switch') - Number(b.e.kind === 'switch'))
   if (!items.length) return null
   const pill = (on: boolean) =>
     cn(
       'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors disabled:cursor-default disabled:opacity-45',
-      on ? 'border-heading bg-heading text-background' : 'bg-card text-heading enabled:hover:border-heading',
+      on
+        ? 'border-heading bg-heading text-background'
+        : 'bg-card text-heading enabled:hover:border-heading',
     )
   // Each look gets a panel that fits it: the price slider and tiles wider, short lists as wide as they need
-  const width = (d: string) => (d === 'slider' ? 'w-85' : d === 'tiles' ? 'w-100' : 'w-max min-w-56 max-w-105')
+  const width = (d: string) =>
+    d === 'slider' ? 'w-85' : d === 'tiles' ? 'w-100' : 'w-max min-w-56 max-w-105'
   return (
-    <div aria-label="Фільтри" className="hidden min-w-0 flex-wrap items-center gap-2 lg:flex" ref={bar} role="group">
+    <div
+      aria-label="Фільтри"
+      className="hidden min-w-0 flex-wrap items-center gap-2 lg:flex"
+      ref={bar}
+      role="group"
+    >
       {items.map(({ key, now, e }) =>
         e.kind === 'switch' ? (
-          <button aria-pressed={!!now && now.kind === 'switch' && now.on} className={pill(!!now && now.kind === 'switch' && now.on)} disabled={!now} key={key} onClick={now?.kind === 'switch' ? now.flip : undefined} type="button">
+          <button
+            aria-pressed={!!now && now.kind === 'switch' && now.on}
+            className={pill(!!now && now.kind === 'switch' && now.on)}
+            disabled={!now}
+            key={key}
+            onClick={now?.kind === 'switch' ? now.flip : undefined}
+            type="button"
+          >
             {e.label}
             {now?.kind === 'switch' && now.on && <X aria-hidden className="size-3.5" />}
           </button>
@@ -581,21 +823,36 @@ export function FilterBar() {
           <div className="relative" key={key}>
             <button
               aria-expanded={open?.key === key}
-              className={cn(pill(false), now?.kind === 'group' && (now.chosen > 0 || open?.key === key) && 'border-heading')}
+              className={cn(
+                pill(false),
+                now?.kind === 'group' && (now.chosen > 0 || open?.key === key) && 'border-heading',
+              )}
               data-key={key}
               disabled={!now}
               onClick={(ev) => {
                 const box = ev.currentTarget.getBoundingClientRect()
-                setOpen(open?.key === key ? null : { key, right: box.left + 400 > window.innerWidth - 16 })
+                setOpen(
+                  open?.key === key
+                    ? null
+                    : { key, right: box.left + 400 > window.innerWidth - 16 },
+                )
               }}
               title={now ? undefined : 'Немає варіантів при поточному виборі'}
               type="button"
             >
               {e.label}
               {now?.kind === 'group' && now.chosen > 0 && (
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-heading px-1 text-[11px] font-semibold text-background">{now.chosen}</span>
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-heading px-1 text-[11px] font-semibold text-background">
+                  {now.chosen}
+                </span>
               )}
-              <ChevronDown aria-hidden className={cn('size-4 text-muted-foreground transition-transform', open?.key === key && 'rotate-180')} />
+              <ChevronDown
+                aria-hidden
+                className={cn(
+                  'size-4 text-muted-foreground transition-transform',
+                  open?.key === key && 'rotate-180',
+                )}
+              />
             </button>
             {open?.key === key && now?.kind === 'group' && (
               <div
@@ -622,7 +879,14 @@ export function ResetFilters({ className }: { className?: string }) {
   const ctx = useFilters()
   if (!ctx || activeFilterCount(ctx.live) === 0) return null
   return (
-    <button className={cn('px-1 text-sm font-medium text-primary underline-offset-4 hover:underline', className)} onClick={() => ctx.go({ ...EMPTY })} type="button">
+    <button
+      className={cn(
+        'px-1 text-sm font-medium text-primary underline-offset-4 hover:underline',
+        className,
+      )}
+      onClick={() => ctx.go({ ...EMPTY })}
+      type="button"
+    >
       Скинути все
     </button>
   )

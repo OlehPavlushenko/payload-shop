@@ -68,14 +68,14 @@ export async function MentorBlock(props: Props) {
             {(telegram || viber || phone) && (
               <div className="flex flex-wrap gap-2 border-t p-4 md:p-5">
                 {telegram && (
-                  <Button asChild className="flex-1 bg-[#229ED9] text-white hover:bg-[#1b8cc2]">
+                  <Button asChild className="flex-1 bg-[#1878AB] text-white hover:bg-[#146694]">
                     <a href={telegram} rel="noopener noreferrer" target="_blank">
                       <Send aria-hidden className="size-4" /> Telegram
                     </a>
                   </Button>
                 )}
                 {viber && (
-                  <Button asChild className="flex-1 bg-[#7360F2] text-white hover:bg-[#6150d8]">
+                  <Button asChild className="flex-1 bg-[#6650E0] text-white hover:bg-[#5a46d6]">
                     <a href={viber}>
                       <MessageCircle aria-hidden className="size-4" /> Viber
                     </a>

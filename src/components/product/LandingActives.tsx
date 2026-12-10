@@ -1,5 +1,6 @@
 // «Що всередині» ingredient cards of the product landing (the theme's .bh-actives): numbered cards («01»)
-// with the name and its text (several paragraphs → a dotted list), cut at six lines with «Читати далі»
+// with the name and its text (several paragraphs → a dotted list), cut at about six lines (by height with a fade:
+// line-clamp does not cut a list) with «Читати далі»
 // per card; the first 6 cards (3 on phones), then «Показати ще 6 (залишилось N)» (3 on phones) opens one more
 // batch per press, «Згорнути» at the end folds back to the start.
 // «Читати далі» is shown for texts long enough to be cut and only hidden (space kept) after mount when
@@ -22,7 +23,7 @@ function ActiveCard({ active, n }: { active: Active; n: number }) {
     .split(/\n+/)
     .map((t) => t.trim())
     .filter(Boolean)
-  const mayClamp = (active.text ?? '').length > MAY_CLAMP
+  const mayClamp = (active.text ?? '').length > MAY_CLAMP || points.length > 5
   const bodyRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [fits, setFits] = useState(false)
@@ -48,7 +49,11 @@ function ActiveCard({ active, n }: { active: Active; n: number }) {
         {active.name}
       </h4>
       <div
-        className={cn('text-sm leading-relaxed text-muted-foreground', !open && 'line-clamp-6')}
+        className={cn(
+          'text-sm leading-relaxed text-muted-foreground',
+          !open && mayClamp && 'max-h-[9.75em] overflow-hidden',
+          !open && mayClamp && !fits && 'mask-[linear-gradient(to_bottom,#000_60%,transparent)]',
+        )}
         ref={bodyRef}
       >
         {points.length > 1 ? (
@@ -94,7 +99,11 @@ export function LandingActives({ actives }: { actives: Active[] }) {
   const deskLeft = Math.max(0, n - deskShown)
   const phoneLeft = Math.max(0, n - phoneShown)
   const label = (left: number, step: number) =>
-    left > 0 ? `Показати ще ${Math.min(step, left)} (залишилось ${left})` : more > 0 ? 'Згорнути' : null
+    left > 0
+      ? `Показати ще ${Math.min(step, left)} (залишилось ${left})`
+      : more > 0
+        ? 'Згорнути'
+        : null
   const desk = label(deskLeft, FIRST)
   const phone = label(phoneLeft, FIRST_PHONE)
 
@@ -109,10 +118,14 @@ export function LandingActives({ actives }: { actives: Active[] }) {
 
   return (
     <div className="flex scroll-mt-24 flex-col" ref={top}>
-      <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap items-start gap-4">
         {actives.map((a, i) => (
           <div
-            className={cn('contents', i >= deskShown && 'md:hidden', i >= phoneShown && 'max-md:hidden')}
+            className={cn(
+              'contents',
+              i >= deskShown && 'md:hidden',
+              i >= phoneShown && 'max-md:hidden',
+            )}
             key={a.id ?? i}
           >
             <ActiveCard active={a} n={i + 1} />

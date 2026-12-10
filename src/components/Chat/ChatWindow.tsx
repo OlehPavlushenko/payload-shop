@@ -23,8 +23,20 @@ import { type ChatHours, workingNow } from '@/lib/chatHours'
 import { cn } from '@/utilities/cn'
 import { useStored, writeStored } from '@/utilities/useBrowser'
 
-export type ChatConfig = ChatHours & { greeting: string; replyTime: string; turnstileKey?: string | null; ai?: boolean }
-type Msg = { id?: string | null; from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null; rating?: 'up' | 'down' | null }
+export type ChatConfig = ChatHours & {
+  greeting: string
+  replyTime: string
+  turnstileKey?: string | null
+  ai?: boolean
+}
+type Msg = {
+  id?: string | null
+  from: 'buyer' | 'manager' | 'system'
+  text: string
+  at: string
+  by?: string | null
+  rating?: 'up' | 'down' | null
+}
 type Thread = { id: string; status: 'open' | 'closed'; messages: Msg[] }
 type Saved = { id: string; token: string }
 
@@ -39,11 +51,14 @@ const parseSaved = (raw: string | null): Saved | null => {
 }
 // Blocked storage: utilities/useBrowser keeps it in memory, so the chat lasts for this page
 const save = (v: Saved | null) => writeStored(KEY, v ? JSON.stringify(v) : null)
-const time = (s: string) => new Date(s).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+const time = (s: string) =>
+  new Date(s).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
 const AI_NAME = 'AI-помічник'
 /** «[Назва](/products/slug)» in an answer → a link (only the site's own paths and https). */
 function withLinks(text: string): React.ReactNode {
-  const parts = text.split(/(\[[^\]\n]{1,120}\]\((?:\/(?!\/)[a-z0-9/_-]{1,120}|https:\/\/[^\s)]{1,300})\))/gi)
+  const parts = text.split(
+    /(\[[^\]\n]{1,120}\]\((?:\/(?!\/)[a-z0-9/_-]{1,120}|https:\/\/[^\s)]{1,300})\))/gi,
+  )
   return parts.map((p, i) => {
     const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(p)
     return m ? (
@@ -55,7 +70,9 @@ function withLinks(text: string): React.ReactNode {
     )
   })
 }
-const contactOk = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim()) || /^(\+?38)?0\d{9}$/.test(s.replace(/[\s()-]/g, ''))
+const contactOk = (s: string) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim()) ||
+  /^(\+?38)?0\d{9}$/.test(s.replace(/[\s()-]/g, ''))
 
 declare global {
   interface Window {
@@ -63,7 +80,17 @@ declare global {
   }
 }
 
-export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean; onClose: () => void; onUnread: (n: number) => void; config: ChatConfig }) {
+export function ChatWindow({
+  open,
+  onClose,
+  onUnread,
+  config,
+}: {
+  open: boolean
+  onClose: () => void
+  onUnread: (n: number) => void
+  config: ChatConfig
+}) {
   const path = usePathname()
   const titleId = useId()
   const { cart } = useCart()
@@ -76,6 +103,8 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
   const [text, setText] = useState('')
   const [form, setForm] = useState({ name: '', contact: '', text: '', website: '' })
   const [touched, setTouched] = useState(false)
+  // The contact field checks itself once left with something typed (the others wait for «Почати чат»)
+  const [contactLeft, setContactLeft] = useState(false)
   const [turnstile, setTurnstile] = useState('')
   const shownAt = useRef(0)
   const list = useRef<HTMLDivElement>(null)
@@ -83,11 +112,14 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
   const working = workingNow(config)
   // «AI-помічник пише…» after the buyer's message, until an answer comes (or 30 s)
   const [aiWait, setAiWait] = useState(false)
-  const waitForAI = useCallback((th: Thread) => {
-    if (!config.ai || th.messages.some((m) => m.from === 'manager' && m.by !== AI_NAME)) return
-    setAiWait(true)
-    window.setTimeout(() => setAiWait(false), 30_000)
-  }, [config.ai])
+  const waitForAI = useCallback(
+    (th: Thread) => {
+      if (!config.ai || th.messages.some((m) => m.from === 'manager' && m.by !== AI_NAME)) return
+      setAiWait(true)
+      window.setTimeout(() => setAiWait(false), 30_000)
+    },
+    [config.ai],
+  )
   const lastFrom = thread?.messages[thread.messages.length - 1]?.from
   const typing = aiWait && lastFrom === 'buyer'
 
@@ -99,8 +131,12 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
   const poll = useCallback((): Promise<void> => {
     if (!saved) return Promise.resolve()
     type Answer = { ok?: boolean; thread?: Thread; unread?: number } | null
-    return fetch(`/next/chat?id=${saved.id}&token=${encodeURIComponent(saved.token)}`, { cache: 'no-store' })
-      .then(async (r): Promise<Answer | 'gone'> => (r.status === 404 ? 'gone' : ((await r.json().catch(() => null)) as Answer)))
+    return fetch(`/next/chat?id=${saved.id}&token=${encodeURIComponent(saved.token)}`, {
+      cache: 'no-store',
+    })
+      .then(async (r): Promise<Answer | 'gone'> =>
+        r.status === 404 ? 'gone' : ((await r.json().catch(() => null)) as Answer),
+      )
       .then((d) => {
         if (d === 'gone') {
           save(null)
@@ -110,7 +146,12 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
         if (d?.ok && d.thread) {
           setThread(d.thread)
           onUnread(open ? 0 : (d.unread ?? 0))
-          if (open && (d.unread ?? 0) > 0) void fetch('/next/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'read', id: saved.id, token: saved.token }) })
+          if (open && (d.unread ?? 0) > 0)
+            void fetch('/next/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'read', id: saved.id, token: saved.token }),
+            })
         }
       })
       .catch(() => {})
@@ -147,24 +188,42 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
 
   const cartLine = () =>
     (cart?.items ?? [])
-      .map((i) => (i.product && typeof i.product === 'object' ? `${(i.product as Product).title} × ${i.quantity}` : ''))
+      .map((i) =>
+        i.product && typeof i.product === 'object'
+          ? `${(i.product as Product).title} × ${i.quantity}`
+          : '',
+      )
       .filter(Boolean)
       .join(', ')
 
   async function start(e: React.FormEvent) {
     e.preventDefault()
     setTouched(true)
-    if (form.name.trim().length < 2 || !contactOk(form.contact) || form.text.trim().length < 2) return
+    if (form.name.trim().length < 2 || !contactOk(form.contact) || form.text.trim().length < 2)
+      return
     setBusy(true)
     setError('')
     const r = await fetch('/next/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'start', ...form, elapsed: Date.now() - shownAt.current, page: path, cart: cartLine(), turnstile }),
+      body: JSON.stringify({
+        action: 'start',
+        ...form,
+        elapsed: Date.now() - shownAt.current,
+        page: path,
+        cart: cartLine(),
+        turnstile,
+      }),
     }).catch(() => null)
-    const d = (await r?.json().catch(() => null)) as { ok?: boolean; token?: string; thread?: Thread; message?: string } | null
+    const d = (await r?.json().catch(() => null)) as {
+      ok?: boolean
+      token?: string
+      thread?: Thread
+      message?: string
+    } | null
     setBusy(false)
-    if (!d?.ok || !d.thread || !d.token) return setError(d?.message || 'Не вдалося надіслати. Спробуйте ще раз.')
+    if (!d?.ok || !d.thread || !d.token)
+      return setError(d?.message || 'Не вдалося надіслати. Спробуйте ще раз.')
     const s = { id: d.thread.id, token: d.token }
     setThread(d.thread)
     waitForAI(d.thread)
@@ -176,8 +235,16 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
     if (!t || !saved || busy) return
     setBusy(true)
     setError('')
-    const r = await fetch('/next/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'send', id: saved.id, token: saved.token, text: t }) }).catch(() => null)
-    const d = (await r?.json().catch(() => null)) as { ok?: boolean; thread?: Thread; message?: string } | null
+    const r = await fetch('/next/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'send', id: saved.id, token: saved.token, text: t }),
+    }).catch(() => null)
+    const d = (await r?.json().catch(() => null)) as {
+      ok?: boolean
+      thread?: Thread
+      message?: string
+    } | null
     setBusy(false)
     if (!d?.ok || !d.thread) return setError(d?.message || 'Не вдалося надіслати.')
     setText('')
@@ -188,14 +255,21 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
   async function rate(msg: string, rating: 'up' | 'down') {
     if (!saved) return
     // Shown at once; the thread from the answer confirms it
-    setThread((th) => (th ? { ...th, messages: th.messages.map((m) => (m.id === msg ? { ...m, rating } : m)) } : th))
-    const r = await fetch('/next/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rate', id: saved.id, token: saved.token, msg, rating }) }).catch(() => null)
+    setThread((th) =>
+      th ? { ...th, messages: th.messages.map((m) => (m.id === msg ? { ...m, rating } : m)) } : th,
+    )
+    const r = await fetch('/next/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'rate', id: saved.id, token: saved.token, msg, rating }),
+    }).catch(() => null)
     const d = (await r?.json().catch(() => null)) as { ok?: boolean; thread?: Thread } | null
     if (d?.ok && d.thread) setThread(d.thread)
   }
 
   const bad = (ok: boolean) => touched && !ok
-  const field = 'h-11 w-full rounded-(--radius) border bg-background px-3 text-[16px] text-heading outline-none placeholder:text-muted-foreground focus:border-primary aria-invalid:border-destructive'
+  const field =
+    'h-11 w-full rounded-(--radius) border bg-background px-3 text-[16px] text-heading outline-none placeholder:text-muted-foreground focus:border-primary aria-invalid:border-destructive'
 
   return (
     <div
@@ -204,7 +278,7 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
       // An open chat counts as an open dialog: the promo popup and the spin wheel wait (Promo/usePopupTrigger)
       className={cn(
         'fixed z-46 flex flex-col overflow-hidden bg-card shadow-[0_24px_60px_-18px_rgb(20_40_20/0.5)] transition-[opacity,transform] duration-200 motion-reduce:transition-none',
-        'inset-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:inset-auto sm:right-[max(16px,env(safe-area-inset-right))] sm:bottom-[92px] sm:h-[min(520px,calc(100dvh-120px))] sm:w-[360px] sm:rounded-[calc(var(--radius)*1.4)] sm:border sm:pt-0 sm:pb-0',
+        'inset-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:inset-auto sm:right-[max(16px,env(safe-area-inset-right))] sm:bottom-[92px] sm:h-[min(590px,calc(100dvh-120px))] sm:w-[360px] sm:rounded-[calc(var(--radius)*1.4)] sm:border sm:pt-0 sm:pb-0',
         open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0',
       )}
       hidden={!open}
@@ -214,71 +288,168 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
     >
       <header className="flex items-start gap-3 bg-primary px-4 py-3 text-primary-foreground">
         <div className="min-w-0 flex-1">
-          <h2 className="text-base leading-tight font-semibold text-primary-foreground" id={titleId}>
+          <h2
+            className="text-base leading-tight font-semibold text-primary-foreground"
+            id={titleId}
+          >
             Чат з менеджером
           </h2>
-          <p className="text-xs opacity-85">{working ? `Зазвичай відповідаємо за ${config.replyTime}` : `Зараз не на звʼязку · працюємо ${config.from}:00–${config.to}:00`}</p>
+          <p className="text-xs opacity-85">
+            {working
+              ? `Зазвичай відповідаємо за ${config.replyTime}`
+              : `Зараз не на звʼязку · працюємо ${config.from}:00–${config.to}:00`}
+          </p>
         </div>
-        <button aria-label="Закрити чат" className="grid size-11 place-items-center rounded-full transition-colors hover:bg-white/15" onClick={onClose} type="button">
+        <button
+          aria-label="Закрити чат"
+          className="grid size-11 place-items-center rounded-full transition-colors hover:bg-white/15"
+          onClick={onClose}
+          type="button"
+        >
           <X aria-hidden className="size-5" />
         </button>
       </header>
 
       {!saved || !thread ? (
-        <form className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 *:shrink-0" noValidate onSubmit={start}>
-          <p className="rounded-(--radius) bg-muted px-3 py-2 text-sm text-heading">{config.greeting}</p>
-          {/* Honeypot: people never see or fill it */}
-          <input aria-hidden autoComplete="off" className="absolute -left-[9999px] h-0 w-0 opacity-0" name="website" onChange={(e) => setForm({ ...form, website: e.target.value })} tabIndex={-1} value={form.website} />
-          <label className="grid gap-1 text-sm font-medium text-heading">
-            <span>
-              Як до вас звертатися <span aria-hidden className="text-destructive">*</span>
-            </span>
-            <input aria-invalid={bad(form.name.trim().length >= 2)} autoComplete="given-name" className={field} maxLength={60} onChange={(e) => setForm({ ...form, name: e.target.value })} required value={form.name} />
-          </label>
-          <label className="grid gap-1 text-sm font-medium text-heading">
-            <span>
-              Телефон або email <span aria-hidden className="text-destructive">*</span>
-            </span>
-            <input aria-invalid={bad(contactOk(form.contact))} autoComplete="tel" className={field} inputMode="email" maxLength={120} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="+380… або you@mail.com" required value={form.contact} />
-            <span className="min-h-4 text-xs text-destructive">{bad(contactOk(form.contact)) ? 'Телефон +380… або email' : ''}</span>
-          </label>
-          <label className="grid gap-1 text-sm font-medium text-heading">
-            <span>
-              Ваше питання <span aria-hidden className="text-destructive">*</span>
-            </span>
-            <textarea aria-invalid={bad(form.text.trim().length >= 2)} className={cn(field, 'h-24 resize-none py-2')} maxLength={1000} onChange={(e) => setForm({ ...form, text: e.target.value })} required value={form.text} />
-          </label>
-          {config.turnstileKey && (
-            <>
-              <Script async src="https://challenges.cloudflare.com/turnstile/v0/api.js" />
-              <div className="cf-turnstile" data-callback="bhTurnstile" data-sitekey={config.turnstileKey} />
-            </>
-          )}
-          <p className="text-xs text-muted-foreground">Надсилаючи, ви погоджуєтесь, що ми відповімо вам тут, у месенджері чи на пошту.</p>
-          <p aria-live="polite" className="min-h-5 text-sm text-destructive">
-            {error}
-          </p>
-          <button className="relative mt-auto h-11 rounded-(--radius) bg-primary font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60" disabled={busy} type="submit">
-            <span className={busy ? 'invisible' : undefined}>Почати чат</span>
-            {busy && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
-          </button>
+        <form className="flex min-h-0 flex-1 flex-col" noValidate onSubmit={start}>
+          {/* Fields scroll; the error line and «Почати чат» stay pinned below them (a short window hid the button) */}
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 pb-2 *:shrink-0">
+            <p className="rounded-(--radius) bg-muted px-3 py-2 text-sm text-heading">
+              {config.greeting}
+            </p>
+            {/* Honeypot: people never see or fill it */}
+            <input
+              aria-hidden
+              autoComplete="off"
+              className="absolute -left-[9999px] h-0 w-0 opacity-0"
+              name="website"
+              onChange={(e) => setForm({ ...form, website: e.target.value })}
+              tabIndex={-1}
+              value={form.website}
+            />
+            <label className="grid gap-1 text-sm font-medium text-heading">
+              <span>
+                Як до вас звертатися{' '}
+                <span aria-hidden className="text-destructive">
+                  *
+                </span>
+              </span>
+              <input
+                aria-invalid={bad(form.name.trim().length >= 2)}
+                autoComplete="given-name"
+                className={field}
+                maxLength={60}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                required
+                value={form.name}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-medium text-heading">
+              <span className="flex items-baseline justify-between gap-2">
+                <span>
+                  Телефон або email{' '}
+                  <span aria-hidden className="text-destructive">
+                    *
+                  </span>
+                </span>
+                {/* The hint sits on the label line: no reserved empty row under the field */}
+                <span className="text-xs font-normal text-destructive">
+                  {(touched || contactLeft) && !contactOk(form.contact) ? '+380… або email' : ''}
+                </span>
+              </span>
+              <input
+                aria-invalid={(touched || contactLeft) && !contactOk(form.contact)}
+                autoComplete="tel"
+                className={field}
+                inputMode="email"
+                maxLength={120}
+                onBlur={() => setContactLeft(form.contact.trim().length > 0)}
+                onChange={(e) => setForm({ ...form, contact: e.target.value })}
+                placeholder="+380… або you@mail.com"
+                required
+                value={form.contact}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-medium text-heading">
+              <span>
+                Ваше питання{' '}
+                <span aria-hidden className="text-destructive">
+                  *
+                </span>
+              </span>
+              <textarea
+                aria-invalid={bad(form.text.trim().length >= 2)}
+                className={cn(field, 'h-24 resize-none py-2')}
+                maxLength={1000}
+                onChange={(e) => setForm({ ...form, text: e.target.value })}
+                required
+                value={form.text}
+              />
+            </label>
+            {config.turnstileKey && (
+              <>
+                <Script async src="https://challenges.cloudflare.com/turnstile/v0/api.js" />
+                <div
+                  className="cf-turnstile"
+                  data-callback="bhTurnstile"
+                  data-sitekey={config.turnstileKey}
+                />
+              </>
+            )}
+            <p className="text-xs text-muted-foreground">
+              Надсилаючи, ви погоджуєтесь, що ми відповімо вам тут, у месенджері чи на пошту.
+            </p>
+          </div>
+          <div className="shrink-0 border-t px-4 pt-2 pb-4">
+            <p aria-live="polite" className="min-h-5 text-sm text-destructive">
+              {error}
+            </p>
+            <button
+              className="relative h-11 w-full rounded-(--radius) bg-primary font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+              disabled={busy}
+              type="submit"
+            >
+              <span className={busy ? 'invisible' : undefined}>Почати чат</span>
+              {busy && (
+                <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>
+              )}
+            </button>
+          </div>
         </form>
       ) : (
         <>
-          <div aria-live="polite" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto bg-muted/40 p-4" ref={list}>
-            <p className="self-center rounded-full bg-card px-3 py-1 text-xs text-muted-foreground">{config.greeting}</p>
+          <div
+            aria-live="polite"
+            className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto bg-muted/40 p-4"
+            ref={list}
+          >
+            <p className="self-center rounded-full bg-card px-3 py-1 text-xs text-muted-foreground">
+              {config.greeting}
+            </p>
             {thread.messages.map((m, i) =>
               m.from === 'system' ? (
                 <p className="self-center text-center text-xs text-muted-foreground" key={i}>
                   {m.text}
                 </p>
               ) : (
-                <div className={cn('flex max-w-[85%] flex-col gap-0.5', m.from === 'buyer' ? 'self-end items-end' : 'self-start items-start')} key={i}>
-                  {m.from === 'manager' && <span className="px-1 text-[11px] text-muted-foreground">{m.by || 'Менеджер'}</span>}
+                <div
+                  className={cn(
+                    'flex max-w-[85%] flex-col gap-0.5',
+                    m.from === 'buyer' ? 'self-end items-end' : 'self-start items-start',
+                  )}
+                  key={i}
+                >
+                  {m.from === 'manager' && (
+                    <span className="px-1 text-[11px] text-muted-foreground">
+                      {m.by || 'Менеджер'}
+                    </span>
+                  )}
                   <p
                     className={cn(
                       'rounded-2xl px-3 py-2 text-sm leading-snug wrap-break-word whitespace-pre-wrap',
-                      m.from === 'buyer' ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md border bg-card text-heading',
+                      m.from === 'buyer'
+                        ? 'rounded-br-md bg-primary text-primary-foreground'
+                        : 'rounded-bl-md border bg-card text-heading',
                     )}
                   >
                     {m.from === 'manager' ? withLinks(m.text) : m.text}
@@ -296,7 +467,9 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
                             <span>· Корисно?</span>
                             {(['up', 'down'] as const).map((r) => (
                               <button
-                                aria-label={r === 'up' ? 'Відповідь допомогла' : 'Відповідь не допомогла'}
+                                aria-label={
+                                  r === 'up' ? 'Відповідь допомогла' : 'Відповідь не допомогла'
+                                }
                                 className="grid size-6 place-items-center rounded-full text-[13px] transition-colors hover:bg-muted"
                                 key={r}
                                 onClick={() => void rate(m.id!, r)}
@@ -316,7 +489,9 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
             {typing && (
               <div className="flex flex-col items-start gap-0.5 self-start">
                 <span className="px-1 text-[11px] text-muted-foreground">{AI_NAME}</span>
-                <p className="rounded-2xl rounded-bl-md border bg-card px-3 py-2 text-sm text-muted-foreground">пише…</p>
+                <p className="rounded-2xl rounded-bl-md border bg-card px-3 py-2 text-sm text-muted-foreground">
+                  пише…
+                </p>
               </div>
             )}
           </div>
@@ -340,7 +515,13 @@ export function ChatWindow({ open, onClose, onUnread, config }: { open: boolean;
                 rows={1}
                 value={text}
               />
-              <button aria-label="Надіслати" className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50" disabled={busy || !text.trim()} onClick={() => void send()} type="button">
+              <button
+                aria-label="Надіслати"
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
+                disabled={busy || !text.trim()}
+                onClick={() => void send()}
+                type="button"
+              >
                 <Send aria-hidden className="size-4" />
               </button>
             </div>
