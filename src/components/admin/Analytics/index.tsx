@@ -6,6 +6,7 @@
 //   the orders; orders count only from the day the counters started), and where buyers came from (lib/attribution);
 // - what to do about it: products looked at but not added to the cart, wanted but not bought, best sellers per view,
 //   the most saved;
+// - «Повернення покупців»: what «Курс закінчується» reminders and review asks brought back (lib/returnsStats.server);
 // - every product's interest (views, saved, cart, bought, view → cart and cart → purchase), sorted on the client.
 // Cancelled and refunded orders don't count. Uses the Payload Local API, lib/orders/periodOrders.server (the
 // period's orders), ui/AdminPage, lib/analytics.server
@@ -28,6 +29,7 @@ import '../OrdersList/index.scss'
 import './index.scss'
 import { refundedSum } from '@/lib/checkout/refund.server'
 import { ordersSince } from '@/lib/orders/periodOrders.server'
+import { returnsStats, type ReturnsStats } from '@/lib/returnsStats.server'
 import { firstParam, uahWhole } from '@/lib/admin/format'
 
 const PERIODS = [
@@ -69,9 +71,10 @@ export async function Analytics(props: AdminViewServerProps) {
   const prevFromDay = prevDays[0]
   const prevFromIso = kyivMidnight(prevFromDay).toISOString()
 
-  const [{ docs: allStats }, allOrders] = await Promise.all([
+  const [{ docs: allStats }, allOrders, returns] = await Promise.all([
     payload.find({ collection: 'product-stats', where: { day: { greater_than_equal: prevFromDay } }, pagination: false, depth: 0, overrideAccess: true }),
     ordersSince(payload, prevFromIso, { counted: true }),
+    returnsStats(payload, kyivMidnight(fromDay).toISOString()),
   ])
   const orderDay = (o: { createdAt: string }) => kyivDay(new Date(o.createdAt))
   const stats = allStats.filter((s) => s.day >= fromDay)
@@ -323,6 +326,8 @@ export async function Analytics(props: AdminViewServerProps) {
           </section>
         </div>
 
+        <Returns stats={returns} />
+
         <div className="analytics__grid">
           <Insight empty="Поки нічого тривожного." hint="Можливо, справа у фото, ціні чи описі." rows={lookNoCart} title="Дивляться, але не кладуть у кошик" tone="warn" value={(r) => `${r.views} перегл. · ${pct(r.cart, r.views)}% у кошик`} />
           <Insight empty="Поки нічого." hint="Кандидати на знижку, нагадування чи розсилку." rows={wantNoBuy} title="Хочуть, але не купують" tone="bad" value={(r) => `${r.cart} у кошик · ${r.wishlist} в обране`} />
@@ -364,5 +369,71 @@ function Insight({ title, hint, rows, value, empty, tone }: { title: string; hin
         <p className="an-insight__empty">{empty}</p>
       )}
     </section>
+  )
+}
+
+function Row({ label, value, note }: { label: string; value: React.ReactNode; note?: string }) {
+  return (
+    <li>
+      <span>{label}</span>
+      <span>
+        <b>{value}</b>
+        {note && <small>{note}</small>}
+      </span>
+    </li>
+  )
+}
+
+/** «Повернення покупців»: the shop's own messages and what came back — two cards in the row look. */
+function Returns({ stats: { reorder: r, review: v } }: { stats: ReturnsStats }) {
+  const settings = '/admin/globals/checkout-settings'
+  const channels = [r.byChannel.telegram && `TG ${r.byChannel.telegram}`, r.byChannel.sms && `SMS ${r.byChannel.sms}`, r.byChannel.email && `e-mail ${r.byChannel.email}`].filter(Boolean).join(' · ')
+  return (
+    <div className="analytics__row analytics__row--even">
+      <section className="an-card">
+        <header className="an-card__head">
+          <div>
+            <h2>Курс закінчується</h2>
+            <p>Нагадування купити знову — і скільки людей повернулися за посиланням.</p>
+          </div>
+        </header>
+        {!r.on && !r.sent && !r.back ? (
+          <p className="an-returns__off">
+            <span>
+              Нагадування вимкнені: <Link href={settings}>увімкнути</Link> (Оформлення замовлення → Знижки й бонуси).
+            </span>
+          </p>
+        ) : (
+          <ul className="an-returns">
+            <Row label="Надіслано нагадувань" note={channels || undefined} value={r.sent} />
+            <Row label="Повернулися й замовили" note={r.sent ? `${pct(r.back, r.sent)}% нагаданих` : undefined} value={r.back} />
+            <Row label="Сума цих замовлень" value={uah(r.sum)} />
+            <Row label="Використали код знижки" value={r.codesUsed} />
+          </ul>
+        )}
+      </section>
+      <section className="an-card">
+        <header className="an-card__head">
+          <div>
+            <h2>Відгуки після отримання</h2>
+            <p>Прохання оцінити покупку — і скільки відгуків та фото воно дало.</p>
+          </div>
+        </header>
+        {!v.on && !v.asked && !v.reviews ? (
+          <p className="an-returns__off">
+            <span>
+              Прохання вимкнені: <Link href={settings}>увімкнути</Link> (Оформлення замовлення → Знижки й бонуси).
+            </span>
+          </p>
+        ) : (
+          <ul className="an-returns">
+            <Row label="Попросили оцінити" value={v.asked} />
+            <Row label="Залишили відгук" note={v.asked ? `${pct(v.reviews, v.asked)}% попрошених` : undefined} value={v.reviews} />
+            <Row label="З фото" value={v.photos} />
+            <Row label="Подяк за фото надіслано" note={v.rewards ? `використали ${v.rewardsUsed}` : undefined} value={v.rewards} />
+          </ul>
+        )}
+      </section>
+    </div>
   )
 }

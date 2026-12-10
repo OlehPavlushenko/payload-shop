@@ -359,8 +359,8 @@ conversion). For consumables the profit is the 2nd–5th order. To do, by value:
   first (Spiegel: +270% purchase likelihood at 5 reviews).
 - [x] (2026-12-10: CheckoutSettings.reorder + job reorderDaily 11:00 — lib/reorder(.server): due by «Вистачає на» ×
   quantity, Telegram → SMS → e-mail, one-off code from the REPEAT discount, /checkout?reorder=<n>.<sig> refills cart +
-  form + code (GET /next/reorder); skips buyers who reordered; scripts/reorder-check.ts. Open: Viber; a report «нагадали →
-  повернулись» in Аналітика (orders carry utm_source=reorder); products without «Вистачає на» are never reminded) Reorder reminders for consumables: «закінчується курс» in Telegram / Viber / SMS on day ~25 of a 30-day pack,
+  form + code (GET /next/reorder); skips buyers who reordered; scripts/reorder-check.ts. Open: Viber; (done 2026-12-10: «Повернення
+  покупців» in Аналітика, lib/returnsStats.server — reminders → orders by utm_source=reorder, codes used; review asks → reviews, photos, rewards); products without «Вистачає на» are never reminded) Reorder reminders for consumables: «закінчується курс» in Telegram / Viber / SMS on day ~25 of a 30-day pack,
   one-click repeat, a bonus on the 2nd order (better than subscriptions: ~26% churn at the first renewal in wellness).
 - [x] (2026-12-10: «Курс прийому» rows for products with «Вистачає на …» — components/product/QuantityBreaks CourseRow,
   lib/course: «Курс 30 / 60 / 90 днів», packs, ₴ / день, «Найвигідніше» on the lowest per day; subscription plans as the same
