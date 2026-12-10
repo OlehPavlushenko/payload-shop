@@ -52,3 +52,21 @@ export function rankProducts(products: QuizProduct[], answers: QuizAnswer[], cou
   }
   return out.sort((a, b) => b.score - a.score || a.price - b.price).slice(0, count)
 }
+
+// Does a product fit one answer? An answer without any values («Неважливо») fits everything.
+function fitsAnswer(p: QuizProduct, a: QuizAnswer): boolean {
+  if (a.purposes?.length && !a.purposes.some((v) => p.purpose.includes(v))) return false
+  if (a.forms?.length && !(p.form && a.forms.includes(p.form))) return false
+  if (a.features?.length && !a.features.some((v) => p.features.includes(v))) return false
+  if (a.maxPrice && p.price > a.maxPrice * 100) return false
+  return true
+}
+
+// Answers worth offering after the ones already given: those at least one product fits together with every earlier
+// answer — so «Втома» is never followed by «Крем, гель, скраб» when the shop has no such product for energy.
+// If nothing would be left, every answer is offered (the ranking then still picks the closest products).
+export function answersThatFit(products: QuizProduct[], given: QuizAnswer[], options: QuizAnswer[]): boolean[] {
+  const pool = products.filter((p) => given.every((a) => fitsAnswer(p, a)))
+  const fit = options.map((a) => pool.some((p) => fitsAnswer(p, a)))
+  return fit.some(Boolean) ? fit : options.map(() => true)
+}

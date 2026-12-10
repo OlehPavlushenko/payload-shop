@@ -1,6 +1,7 @@
 // «Підбір за 30 секунд» (client, /quiz): a start card, then one question per screen (big answer tiles, a progress
 // bar, «Назад»; a picked tile shows its tick for a moment before the next question, the last answer shows «Підбираємо…»;
-// the answers given so far stay above the question as chips, a chip goes back to its question), then the result
+// the answers given so far stay above the question as chips, a chip goes back to its question; an answer no product
+// fits after the earlier ones is not offered, lib/quiz answersThatFit), then the result
 // (the answers again, as chips): the best products for the answers (lib/quiz rankProducts) with «чому саме це»,
 // «Додати все в кошик» (products without variants; the others open their page), and an e-mail form that saves the
 // buyer to Subscribers (source «quiz», POST /api/subscribers) and shows the promo code. The card keeps one height
@@ -18,7 +19,7 @@ import { openCartDrawer } from '@/components/Cart/cartDrawer'
 import { useAddMany } from '@/components/Cart/useAddMany'
 import { track } from '@/lib/analytics'
 import { formatUAH } from '@/lib/currency'
-import { rankProducts, type QuizAnswer, type QuizProduct } from '@/lib/quiz'
+import { answersThatFit, rankProducts, type QuizAnswer, type QuizProduct } from '@/lib/quiz'
 import { cn } from '@/utilities/cn'
 import { sizedImage } from '@/utilities/sizedImage'
 
@@ -45,6 +46,11 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
   const [aiPick, setAiPick] = useState<AiPick | null>(null)
   const done = step >= questions.length
   const answers = useMemo(() => picked.map((a, i) => questions[i]?.answers[a]).filter((a): a is QuizAnswer => !!a), [picked, questions])
+  // Answers of this question that still lead to some product after the earlier answers (lib/quiz answersThatFit)
+  const offered = useMemo(
+    () => (step >= 0 && step < questions.length ? answersThatFit(products, answers.slice(0, step), questions[step].answers) : []),
+    [step, questions, products, answers],
+  )
   // The AI pick for exactly these answers, else the rules
   const shown = useMemo((): { list: Shown; summary: string | null } => {
     if (!done) return { list: [], summary: null }
@@ -166,6 +172,7 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
             </h2>
             <ul className={cn('grid gap-3 sm:grid-cols-2', pending && 'pointer-events-none')}>
               {questions[step].answers.map((a, i) => {
+                if (!offered[i]) return null
                 const on = picked[step] === i
                 return (
                   <li key={a.label}>
