@@ -5,7 +5,7 @@
 // - the period (сьогодні / 7 / 30 / 90 днів, ?period=): revenue, orders, average order, paid share, each against
 //   the period before, and revenue by day (bars; the period before as a faint line);
 // - the latest orders, best sellers, payment types and cities, and channels (where buyers came from, lib/attribution).
-// Cancelled orders don't count. While the shop is closed («Доступ до магазину») a banner on top links to the setting.
+// Cancelled orders don't count. While the shop is closed or in «Режим демо» («Доступ до магазину») a banner on top links to the setting.
 // By role (access/roles): a tester goes to «Зауваження»; a content manager gets ./ContentHome instead (no orders or money); the setup checklist and
 // the «closed» banner are the owner's. The numbers come from ./data.server; this file draws them (lib/checkout/options, next/link; ./index.scss).
 import Link from 'next/link'
@@ -46,13 +46,14 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
     String(searchParams?.period ?? '7'),
   )
 
-  const closed =
-    owner &&
-    !!(
-      await payload
-        .findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true })
-        .catch(() => null)
-    )?.closed
+  const access = owner
+    ? ((await payload.findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true }).catch(() => null)) as {
+        closed?: boolean | null
+        hideFromSearch?: boolean | null
+      } | null)
+    : null
+  const closed = !!access?.closed
+  const demo = !closed && !!access?.hideFromSearch
 
   return (
     <div className="shop-dash">
@@ -83,6 +84,13 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
           <b>Магазин закритий для покупців</b>
           <span>Вони бачать сторінку «Скоро відкриття». Ви бачите сайт як адміністратор.</span>
           <em>Відкрити магазин →</em>
+        </Link>
+      )}
+      {demo && (
+        <Link className="shop-dash__closed" href="/admin/globals/store-access">
+          <b>Режим демо: сайт прихований від пошукових систем</b>
+          <span>Покупці за посиланням бачать магазин і можуть замовляти, але Google його не показує.</span>
+          <em>Вимкнути в день запуску →</em>
         </Link>
       )}
 

@@ -3,6 +3,8 @@
 // The sitemap is /sitemap.xml at the site address NEXT_PUBLIC_SERVER_URL (no «Host»: Yandex-only, obsolete). AI
 // assistants' bots get their own group, allowed or blocked in «Пошукові системи й ШІ».
 // While the shop is closed («Доступ до магазину», lib/storeAccess.server) — «Disallow: /» for everyone, no sitemap.
+// «Режим демо» (hideFromSearch): search engines may still crawl — they must read the pages' X-Robots-Tag noindex
+// (src/proxy.ts), a blocked page linked from elsewhere could be listed by its address — but get no sitemap; AI bots are blocked.
 import type { MetadataRoute } from 'next'
 
 import { getStoreAccess } from '@/lib/storeAccess.server'
@@ -17,7 +19,9 @@ export const dynamic = 'force-dynamic'
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const base = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
-  if ((await getStoreAccess().catch(() => null))?.closed) return { rules: [{ userAgent: '*', disallow: '/' }] }
+  const access = await getStoreAccess().catch(() => null)
+  if (access?.closed) return { rules: [{ userAgent: '*', disallow: '/' }] }
+  const hidden = !!access?.hideFromSearch
   const closedPaths = [
     '/admin',
     '/api',
@@ -36,12 +40,12 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     '/find-order',
     '/discount',
   ]
-  const blockAi = (await getCachedGlobal('search-engines', 0)().catch(() => null))?.aiBots === 'block'
+  const blockAi = hidden || (await getCachedGlobal('search-engines', 0)().catch(() => null))?.aiBots === 'block'
   return {
     rules: [
       { userAgent: '*', allow: ['/', '/api/media/file/'], disallow: closedPaths },
       blockAi ? { userAgent: AI_BOTS, disallow: '/' } : { userAgent: AI_BOTS, allow: ['/', '/api/media/file/', '/llms.txt'], disallow: closedPaths },
     ],
-    sitemap: `${base}/sitemap.xml`,
+    ...(hidden ? {} : { sitemap: `${base}/sitemap.xml` }),
   }
 }

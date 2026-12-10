@@ -269,6 +269,10 @@ Read this first; it is the hand-off.
   httpOnly cookie bh-preview (lib/storeAccess: HMAC of PAYLOAD_SECRET + password version) is set; state from
   /next/store-access, cached 30 s. Password POST /next/store-access (8/10 min per IP); admins: /next/store-access/admin.
   robots.txt «Disallow: /» and an empty sitemap while closed; dashboard banner. Leave it OFF in the demo.
+  «Режим демо» (2026-12-10, same global, hideFromSearch; `pnpm demo:mode on|off`): the site is open and orders work, but
+  the proxy adds X-Robots-Tag noindex to every storefront page, the sitemap is empty, AI bots are blocked, IndexNow is
+  silent (robots.txt still lets search engines crawl so they read the noindex). The public demo host runs with it ON
+  (user: launch as a demo first, a friend tests real WayForPay orders later); smoke prepare turns it off.
 - Landing pages = a category's own layout (Categories.layout): blocks OfferHero (first → its heading is the h1, the
   header keeps the breadcrumbs), Comparison, Invite (share link + QR), LeadForm (form-builder form in a card, Telegram
   alert), ImageFeatures; the CatalogGrid marker has a heading and «Фільтри» off (plain grid). Anchors: #catalog, a

@@ -5,6 +5,7 @@
 // While the shop is closed («Доступ до магазину»), every storefront page shows /coming-soon (a rewrite: the address
 // stays) unless the browser has the signed `bh-preview` cookie (lib/storeAccess); the state comes from
 // /next/store-access and is kept for 30 s. /admin, /api, /next/* (payment answers, tracking) and files stay open.
+// «Режим демо» (hideFromSearch, same state): every storefront page answers with X-Robots-Tag: noindex, nofollow.
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { PREVIEW_COOKIE, previewToken, sameToken } from '@/lib/storeAccess'
@@ -27,17 +28,17 @@ async function load(origin: string) {
   }
 }
 
-let access: { at: number; closed: boolean; version: string; token: string } = { at: 0, closed: false, version: '', token: '' }
+let access: { at: number; closed: boolean; hidden: boolean; version: string; token: string } = { at: 0, closed: false, hidden: false, version: '', token: '' }
 let accessLoading: Promise<void> | null = null
 
 async function loadAccess(origin: string) {
   try {
     const r = await fetch(`${origin}/next/store-access`, { cache: 'no-store' })
     if (!r.ok) throw new Error(String(r.status))
-    const s = (await r.json()) as { closed?: boolean; version?: string }
+    const s = (await r.json()) as { closed?: boolean; hideFromSearch?: boolean; version?: string }
     const version = String(s.version ?? '')
     const token = version === access.version && access.token ? access.token : await previewToken(version)
-    access = { at: Date.now(), closed: !!s.closed, version, token }
+    access = { at: Date.now(), closed: !!s.closed, hidden: !!s.hideFromSearch, version, token }
   } catch {
     // Keep the last known state (open before the first answer) and try again in 30 s
     access = { ...access, at: Date.now() }
@@ -74,8 +75,10 @@ export async function proxy(req: NextRequest) {
   }
   const path = req.nextUrl.pathname.replace(/\/+$/, '') || '/'
   const hit = kept.map[path]
-  if (!hit) return NextResponse.next()
-  return NextResponse.redirect(new URL(hit.to, req.url), hit.permanent ? 301 : 302)
+  if (hit) return NextResponse.redirect(new URL(hit.to, req.url), hit.permanent ? 301 : 302)
+  const res = NextResponse.next()
+  if (access.hidden) res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  return res
 }
 
 export const config = {

@@ -7221,7 +7221,7 @@ export interface Bundle {
   createdAt?: string | null;
 }
 /**
- * Закрийте магазин до запуску: покупці бачать сторінку «Скоро відкриття», а ви й ті, кому дали пароль, — увесь сайт. Адмінка, оплати й доставка працюють як завжди. Зміна діє до 30 секунд.
+ * Закрийте магазин до запуску: покупці бачать сторінку «Скоро відкриття», а ви й ті, кому дали пароль, — увесь сайт. Або залиште його відкритим, але сховайте від пошукових систем — «Режим демо» внизу. Адмінка, оплати й доставка працюють як завжди. Зміна діє до 30 секунд.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "store-access".
@@ -7246,6 +7246,10 @@ export interface StoreAccess {
    * E-mail потрапляє в «Підписники» (джерело «Скоро відкриття»).
    */
   notifyForm?: boolean | null;
+  /**
+   * Сайт відкритий усім, хто має посилання, і замовлення працюють (для тестів), але Google та інші пошуковики його не показують: кожна сторінка позначена «noindex», карта сайту порожня, ШІ-боти закриті. Зніміть галочку в день справжнього запуску.
+   */
+  hideFromSearch?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -8087,6 +8091,7 @@ export interface StoreAccessSelect<T extends boolean = true> {
   text?: T;
   opensAt?: T;
   notifyForm?: T;
+  hideFromSearch?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

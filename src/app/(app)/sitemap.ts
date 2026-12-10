@@ -1,7 +1,7 @@
 // /sitemap.xml for search engines: the home page, catalogue, brands and categories lists, every published product
 // (with its photos), category, info page, blog post and the «Збери свій набір» pages (/bundle, /bundle/<slug>) with its last change — once each; service pages (thank-you,
 // wishlist, compare) stay out. The site address is NEXT_PUBLIC_SERVER_URL. Rebuilt at most once an hour. Uses the
-// Payload Local API. Empty while the shop is closed («Доступ до магазину»; its save drops this cache).
+// Payload Local API. Empty while the shop is closed or in «Режим демо» («Доступ до магазину»; its save drops this cache).
 import { getStoreAccess } from '@/lib/storeAccess.server'
 import { bundleDefs } from '@/lib/bundles.server'
 import { categoryPath } from '@/lib/categoryPath'
@@ -13,7 +13,8 @@ export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
-  if ((await getStoreAccess().catch(() => null))?.closed) return []
+  const access = await getStoreAccess().catch(() => null)
+  if (access?.closed || access?.hideFromSearch) return []
   const payload = await getPayload({ config: configPromise })
   const find = (collection: 'products' | 'categories' | 'pages' | 'posts', published = true) =>
     payload

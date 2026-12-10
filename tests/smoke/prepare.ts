@@ -37,7 +37,7 @@ await payload.updateGlobal({
     codGuard: { prepay: null, prepayFor: null, maxAmount: null, refusals: null, riskFrom: null },
   },
 })
-await payload.updateGlobal({ slug: 'store-access', overrideAccess: true, context, data: { closed: false } })
+await payload.updateGlobal({ slug: 'store-access', overrideAccess: true, context, data: { closed: false, hideFromSearch: false } })
 await payload.updateGlobal({ slug: 'shop-apps', overrideAccess: true, context, data: { enabled: Object.fromEntries(Object.keys(FEATURES).map((k) => [k, true])) } })
 
 await payload.delete({ collection: 'users', where: { email: { equals: SMOKE_ADMIN.email } }, overrideAccess: true, context })

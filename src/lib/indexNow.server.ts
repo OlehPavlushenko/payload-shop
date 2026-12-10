@@ -2,7 +2,7 @@
 // it the other IndexNow engines; ChatGPT and Copilot search lean on Bing's index) within seconds instead of waiting
 // for a crawl. One afterChange hook (indexNowHook) for those collections collects the addresses and sends them in
 // one batch 15 s later. The key is derived from PAYLOAD_SECRET (no setting to lose) and served at /indexnow-key.txt
-// (src/app/indexnow-key.txt/route.ts). Off on localhost, while the shop is closed («Доступ до магазину»), with
+// (src/app/indexnow-key.txt/route.ts). Off on localhost, while the shop is closed or in «Режим демо» («Доступ до магазину»), with
 // OUTBOUND_OFF and with INDEXNOW_OFF=1. Google doesn't use IndexNow: it reads the sitemap.
 // Uses node:crypto, lib/categoryPath, lib/notify.server (outboundOff).
 import { createHash } from 'node:crypto'
@@ -50,7 +50,7 @@ async function flush(payload: Payload) {
   if (!urls.length) return
   if (outboundOff()) return logBlocked(`IndexNow: ${urls.length} addresses`)
   const access = await payload.findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true }).catch(() => null)
-  if ((access as { closed?: boolean } | null)?.closed) return
+  if ((access as { closed?: boolean } | null)?.closed || (access as { hideFromSearch?: boolean } | null)?.hideFromSearch) return
   const base = siteUrl()
   try {
     const r = await fetch('https://api.indexnow.org/indexnow', {

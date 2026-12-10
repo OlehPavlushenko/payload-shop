@@ -7,6 +7,16 @@
 
 Order agreed 2026-12-04. Update this list when something is done or the order changes.
 
+**Demo on a host (user 2026-12-10: «пока что запускаем как демо и без индексации»; later a friend gives WayForPay access
+and tests real orders in the admin)** — the shop stays a demo: test payments, the «Демо-магазин» notices, orders work for testers.
+- [x] «Режим демо» (store-access hideFromSearch, `pnpm demo:mode on|off`): noindex on every page, empty sitemap, AI bots
+  blocked, IndexNow silent, dashboard reminder. ON in the dev DB that moves to the server.
+- [ ] From the user: a VPS (Ubuntu 22.04/24.04, 4 GB — the build runs on the server; or 2 GB + swap) and a domain (A + www → IP).
+- [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;
+  WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups +
+  one restore test, launch-check agent on the live domain, the page-builder publish check (see «Before the first real client»).
+- [ ] Later (the user says): real WayForPay keys from the friend, `pnpm demo:mode off`, then «Only when the user says «є клієнт»».
+
 **Checkout friction (checkout-review agent, 2026-12-09)** — fixed at once: a city typed in Latin («Kyiv», «Lviv»)
 gave «довідник не відповідає» (now transliterated, odd text = no cities, not an outage); the «−10%» popup opened over
 the cart / while choosing a variant (now never after «У кошик» this visit, waits 20 s after a choice). Next, by sales won:

@@ -1,5 +1,5 @@
 // /next/store-access — the «Скоро відкриття» switch for src/proxy.ts and the password form on /coming-soon.
-// GET: { closed, version } (the proxy caches it ~30 s; the version is a hash, not the password).
+// GET: { closed, hideFromSearch, version } (the proxy caches it ~30 s; the version is a hash, not the password).
 // POST { password }: a right password sets the signed httpOnly cookie `bh-preview` (lib/storeAccess) for 30 days;
 // wrong → 401 «Невірний пароль». 8 tries per 10 minutes per IP (lib/http.server rateLimit), same-origin only,
 // timing-safe compare. Uses lib/storeAccess.server (Local API).
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(): Promise<Response> {
   const s = await getStoreAccess()
-  return Response.json({ closed: s.closed, version: s.version }, { headers: { 'Cache-Control': 'no-store' } })
+  return Response.json({ closed: s.closed, hideFromSearch: s.hideFromSearch, version: s.version }, { headers: { 'Cache-Control': 'no-store' } })
 }
 
 export async function POST(req: NextRequest): Promise<Response> {

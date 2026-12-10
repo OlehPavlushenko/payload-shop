@@ -77,6 +77,7 @@ import * as migration_20261210_083727_course_buy_box from './20261210_083727_cou
 import * as migration_20261210_091518_sms_viber from './20261210_091518_sms_viber';
 import * as migration_20261210_095000_ab_tests from './20261210_095000_ab_tests';
 import * as migration_20261210_101352_page_builder_hidden_sections from './20261210_101352_page_builder_hidden_sections';
+import * as migration_20261210_124449_store_access_hide_from_search from './20261210_124449_store_access_hide_from_search';
 
 export const migrations = [
   {
@@ -472,6 +473,11 @@ export const migrations = [
   {
     up: migration_20261210_101352_page_builder_hidden_sections.up,
     down: migration_20261210_101352_page_builder_hidden_sections.down,
-    name: '20261210_101352_page_builder_hidden_sections'
+    name: '20261210_101352_page_builder_hidden_sections',
+  },
+  {
+    up: migration_20261210_124449_store_access_hide_from_search.up,
+    down: migration_20261210_124449_store_access_hide_from_search.down,
+    name: '20261210_124449_store_access_hide_from_search'
   },
 ];

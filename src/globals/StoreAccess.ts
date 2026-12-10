@@ -3,7 +3,7 @@
 // admin, the API and /next/* (payment answers, tracking) keep working. Visitors with the preview password, or a
 // signed-in admin, get a signed cookie (lib/storeAccess) and see the shop. The password is never public (field read
 // admin-only). Optional: an opening date with a countdown and the «Повідомити про відкриття» form (Subscribers,
-// source «coming-soon»). Saving drops the cached copy and the sitemap/robots (revalidateGlobal + revalidatePath).
+// source «coming-soon»). «Режим демо» (hideFromSearch, last): open site, noindex everywhere (src/proxy.ts). Saving drops the cached copy and the sitemap/robots (revalidateGlobal + revalidatePath).
 import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
 
@@ -30,7 +30,7 @@ export const StoreAccess: GlobalConfig = {
   access: { read: () => true, update: adminOnly },
   admin: {
     description:
-      'Закрийте магазин до запуску: покупці бачать сторінку «Скоро відкриття», а ви й ті, кому дали пароль, — увесь сайт. Адмінка, оплати й доставка працюють як завжди. Зміна діє до 30 секунд.',
+      'Закрийте магазин до запуску: покупці бачать сторінку «Скоро відкриття», а ви й ті, кому дали пароль, — увесь сайт. Або залиште його відкритим, але сховайте від пошукових систем — «Режим демо» внизу. Адмінка, оплати й доставка працюють як завжди. Зміна діє до 30 секунд.',
   },
   hooks: { afterChange: [revalidateGlobal, revalidateSeo] },
   fields: [
@@ -75,6 +75,15 @@ export const StoreAccess: GlobalConfig = {
           admin: { width: '50%', description: 'E-mail потрапляє в «Підписники» (джерело «Скоро відкриття»).' },
         },
       ],
+    },
+    {
+      name: 'hideFromSearch',
+      type: 'checkbox',
+      label: 'Режим демо: сховати сайт від пошукових систем',
+      admin: {
+        description:
+          'Сайт відкритий усім, хто має посилання, і замовлення працюють (для тестів), але Google та інші пошуковики його не показують: кожна сторінка позначена «noindex», карта сайту порожня, ШІ-боти закриті. Зніміть галочку в день справжнього запуску.',
+      },
     },
   ],
 }
