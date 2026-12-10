@@ -6,7 +6,6 @@
 // the full-screen GalleryLightbox; `badge` (e.g. the sale «−N%») sits over the photo's top-left corner.
 // A row with a video (gallery[].video; its image is the cover) plays in the main frame muted, looped, inline, only
 // while it is the shown slide, with a sound button; its thumbnail has a ▶; the lightbox pages through photos only.
-// The main frame is the end of the product card's photo morph (lib/viewTransition, React <ViewTransition>).
 // Uses the embla carousel (ui/carousel), GalleryLightbox, next/image and the page address parameters (./ProductParams).
 'use client'
 
@@ -17,9 +16,7 @@ import { cn } from '@/utilities/cn'
 import { Play, Volume2, VolumeX } from 'lucide-react'
 import Image from 'next/image'
 import { holdProductReveal, paramsMatchAddress, useProductParams } from './ProductParams'
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition } from 'react'
-
-import { productPhotoTransition } from '@/lib/viewTransition'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { GalleryLightbox } from './GalleryLightbox'
 import { useProductSelection } from './useProductSelection'
@@ -35,11 +32,14 @@ type Props = {
 
 /** How many times wider than the square box a photo has to be to fill it (object-cover): a 3:2 photo needs 1.5×
  * the box's width, or the browser picks a file too short for the box and stretches it (blurry thumbnails). */
-const coverRatio = (m: Media) => (m.width && m.height && m.width > m.height ? m.width / m.height : 1)
+const coverRatio = (m: Media) =>
+  m.width && m.height && m.width > m.height ? m.width / m.height : 1
 
 /** The row's video when it has one (populated, with a URL). */
 const videoOf = (item: { video?: unknown }) =>
-  typeof item.video === 'object' && item.video && (item.video as Media).url ? (item.video as Media) : null
+  typeof item.video === 'object' && item.video && (item.video as Media).url
+    ? (item.video as Media)
+    : null
 
 export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => {
   const searchParams = useProductParams()
@@ -148,47 +148,61 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
     <div className="gallery-row flex gap-4">
       {items.length > 1 && (
         <div className="gallery-thumbs relative hidden w-20 shrink-0 lg:block">
-        <ul
-          aria-label="Фото товару"
-          className="absolute inset-0 flex flex-col gap-3 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden"
-          onScroll={measure}
-          ref={thumbs}
-        >
-          {items.map((item, i) => (
-            <li className="shrink-0" key={`${item.image.id}-${i}`}>
-              <button
-                aria-current={i === current}
-                aria-label={`Фото ${i + 1} з ${items.length}`}
-                className={cn(
-                  'relative block aspect-square w-full overflow-hidden rounded-[10px] border-2 bg-secondary outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                  i === current ? 'border-primary' : 'border-transparent hover:border-border',
-                )}
-                onClick={() => api?.scrollTo(i)}
-                type="button"
-              >
-                <Image
-                  alt=""
-                  className="object-cover"
-                  fill
-                  sizes={`${Math.ceil(80 * coverRatio(item.image))}px`}
-                  src={item.image.url!}
-                />
-                {videoOf(item) && (
-                  <span aria-hidden className="absolute inset-0 grid place-items-center bg-black/25 text-white">
-                    <Play className="size-5 fill-current" />
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <span aria-hidden className={cn('pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-background to-transparent transition-opacity', more.up ? 'opacity-100' : 'opacity-0')} />
-        <span aria-hidden className={cn('pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent transition-opacity', more.down ? 'opacity-100' : 'opacity-0')} />
+          <ul
+            aria-label="Фото товару"
+            className="absolute inset-0 flex flex-col gap-3 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden"
+            onScroll={measure}
+            ref={thumbs}
+          >
+            {items.map((item, i) => (
+              <li className="shrink-0" key={`${item.image.id}-${i}`}>
+                <button
+                  aria-current={i === current}
+                  aria-label={`Фото ${i + 1} з ${items.length}`}
+                  className={cn(
+                    'relative block aspect-square w-full overflow-hidden rounded-[10px] border-2 bg-secondary outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                    i === current ? 'border-primary' : 'border-transparent hover:border-border',
+                  )}
+                  onClick={() => api?.scrollTo(i)}
+                  type="button"
+                >
+                  <Image
+                    alt=""
+                    className="object-cover"
+                    fill
+                    sizes={`${Math.ceil(80 * coverRatio(item.image))}px`}
+                    src={item.image.url!}
+                  />
+                  {videoOf(item) && (
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 grid place-items-center bg-black/25 text-white"
+                    >
+                      <Play className="size-5 fill-current" />
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <span
+            aria-hidden
+            className={cn(
+              'pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-background to-transparent transition-opacity',
+              more.up ? 'opacity-100' : 'opacity-0',
+            )}
+          />
+          <span
+            aria-hidden
+            className={cn(
+              'pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent transition-opacity',
+              more.down ? 'opacity-100' : 'opacity-0',
+            )}
+          />
         </div>
       )}
 
       <div className="relative -mx-4 min-w-0 flex-1 md:mx-0">
-        <ViewTransition default="none" name={productPhotoTransition(product.id)} share="morph">
         <Carousel
           aria-label={`Фото: ${title}`}
           className="overflow-hidden bg-secondary md:rounded-[var(--radius)]"
@@ -203,65 +217,64 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
             {items.map((item, i) => {
               const video = videoOf(item)
               return (
-              <CarouselItem className="pl-0" key={`${item.image.id}-${i}`}>
-                {video ? (
-                  <div className="relative aspect-square w-full overflow-hidden bg-secondary">
-                    {/* A vertical clip in the square frame: its cover, blurred, fills the sides */}
-                    <Image
-                      alt=""
-                      aria-hidden
-                      className="scale-110 object-cover opacity-70 blur-2xl"
-                      fill
-                      sizes="10vw"
-                      src={item.image.url!}
-                    />
-                    <video
-                      aria-label={`Відео: ${title}`}
-                      className="absolute inset-0 size-full object-contain"
-                      loop
-                      muted={!sound}
-                      playsInline
-                      poster={item.image.url!}
-                      preload={i === start ? 'auto' : 'metadata'}
-                      ref={(el) => {
-                        videos.current[i] = el
-                      }}
-                      src={video.url!}
-                    />
+                <CarouselItem className="pl-0" key={`${item.image.id}-${i}`}>
+                  {video ? (
+                    <div className="relative aspect-square w-full overflow-hidden bg-secondary">
+                      {/* A vertical clip in the square frame: its cover, blurred, fills the sides */}
+                      <Image
+                        alt=""
+                        aria-hidden
+                        className="scale-110 object-cover opacity-70 blur-2xl"
+                        fill
+                        sizes="10vw"
+                        src={item.image.url!}
+                      />
+                      <video
+                        aria-label={`Відео: ${title}`}
+                        className="absolute inset-0 size-full object-contain"
+                        loop
+                        muted={!sound}
+                        playsInline
+                        poster={item.image.url!}
+                        preload={i === start ? 'auto' : 'metadata'}
+                        ref={(el) => {
+                          videos.current[i] = el
+                        }}
+                        src={video.url!}
+                      />
+                      <button
+                        aria-label={sound ? 'Вимкнути звук' : 'Увімкнути звук'}
+                        aria-pressed={sound}
+                        className="absolute bottom-4 left-4 flex size-10 items-center justify-center rounded-full bg-card/85 text-heading backdrop-blur hover:bg-card"
+                        onClick={() => setSound((s) => !s)}
+                        type="button"
+                      >
+                        {sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+                      </button>
+                    </div>
+                  ) : (
                     <button
-                      aria-label={sound ? 'Вимкнути звук' : 'Увімкнути звук'}
-                      aria-pressed={sound}
-                      className="absolute bottom-4 left-4 flex size-10 items-center justify-center rounded-full bg-card/85 text-heading backdrop-blur hover:bg-card"
-                      onClick={() => setSound((s) => !s)}
+                      aria-label={`Збільшити фото ${i + 1}`}
+                      className="relative block aspect-square w-full cursor-zoom-in outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+                      onClick={() => setZoomed(photos.indexOf(i))}
                       type="button"
                     >
-                      {sound ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+                      <Image
+                        alt={item.image.alt || (i === 0 ? title : '')}
+                        className="object-cover"
+                        fill
+                        fetchPriority={i === start ? 'high' : undefined}
+                        loading={i === start ? 'eager' : undefined}
+                        sizes={`(min-width: 1024px) ${Math.ceil(55 * coverRatio(item.image))}vw, ${Math.ceil(100 * coverRatio(item.image))}vw`}
+                        src={item.image.url!}
+                      />
                     </button>
-                  </div>
-                ) : (
-                <button
-                  aria-label={`Збільшити фото ${i + 1}`}
-                  className="relative block aspect-square w-full cursor-zoom-in outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
-                  onClick={() => setZoomed(photos.indexOf(i))}
-                  type="button"
-                >
-                  <Image
-                    alt={item.image.alt || (i === 0 ? title : '')}
-                    className="object-cover"
-                    fill
-                    fetchPriority={i === start ? 'high' : undefined}
-                    loading={i === start ? 'eager' : undefined}
-                    sizes={`(min-width: 1024px) ${Math.ceil(55 * coverRatio(item.image))}vw, ${Math.ceil(100 * coverRatio(item.image))}vw`}
-                    src={item.image.url!}
-                  />
-                </button>
-                )}
-              </CarouselItem>
+                  )}
+                </CarouselItem>
               )
             })}
           </CarouselContent>
         </Carousel>
-        </ViewTransition>
         {badge && <div className="pointer-events-none absolute top-4 left-4">{badge}</div>}
         {items.length > 1 && (
           <span

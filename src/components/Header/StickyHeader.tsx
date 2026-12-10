@@ -8,9 +8,12 @@
 // restoring the scroll on reload or an anchor jump keeps the full header. A light shadow appears once the page is scrolled. Reduced-motion: no slide animation. Sets
 // --sticky-top on <html> (the header's height + 16 px while it's shown) for sticky columns below it, and
 // --header-visible (just the shown height) for the blog's reading line. SHOW_HEADER_EVENT brings it back (fly-to-cart).
+// A new page (pathname change) shows it at once, without the slide: clicking a footer link with the header slid away
+// made it slide in over the new page like a jump.
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from '@/utilities/cn'
 
@@ -24,6 +27,18 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = useState(false)
   // How far «hidden» slides it up: the part above the menu row (desktop), or null = all of it
   const [keepOffset, setKeepOffset] = useState<number | null>(null)
+  // No slide for one frame: the header of a new page is simply there
+  const [instant, setInstant] = useState(false)
+  const pathname = usePathname()
+  const firstPath = useRef(pathname)
+  useLayoutEffect(() => {
+    if (firstPath.current === pathname) return
+    firstPath.current = pathname
+    setInstant(true)
+    setHidden(false)
+    const id = window.setTimeout(() => setInstant(false), 350)
+    return () => window.clearTimeout(id)
+  }, [pathname])
 
   useEffect(() => {
     let last = window.scrollY
@@ -92,6 +107,7 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
         ref={ref}
         className={cn(
           'group/header sticky top-0 z-30 bg-background transition-[transform,box-shadow] duration-300 motion-reduce:transition-none',
+          instant && 'transition-none',
           hidden && !compact && '-translate-y-full',
           scrolled && (!hidden || compact) && 'shadow-[0_6px_20px_-12px_rgb(0_0_0/0.25)]',
         )}

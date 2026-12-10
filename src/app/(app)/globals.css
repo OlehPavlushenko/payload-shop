@@ -399,38 +399,6 @@ textarea {
   }
 }
 
-/* Photo morph «product card → product page» (lib/viewTransition, React ViewTransition share=morph): the photo
-   grows from the card into the gallery frame while the rest of the page crossfades quickly. The overlay lets clicks
-   through. Reduced motion: no morph, the page simply swaps. */
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-group(.morph) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-::view-transition-image-pair(.morph) {
-  animation-name: vt-soften;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 220ms;
-}
-@keyframes vt-soften {
-  35% {
-    filter: blur(2px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-}
-
-
 /* Layout variants of the theme (globals/SiteTheme headerLayout / cardStyle; lib/theme themeAttrs puts them on html).
    Unlayered, so they win over the utility classes of the same elements. */
 @media (min-width: 768px) {

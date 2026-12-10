@@ -17,8 +17,6 @@
 // client's theme may replace it (src/themes/slots.json «ProductCard»). Under the eye: «Порівняти» (components/compare). Under the price, for products whose colour photos are tied to
 // options: up to 5 swatches + «+N», the photo or the colour by the shop's setting (hover swaps the main photo, a
 // click opens the product in that colour).
-// Opening the product: the photo of the clicked card grows into the product page's photo (React <ViewTransition>,
-// lib/viewTransition; named only on that click, so the same product twice on a page doesn't clash).
 // `feature`: the big tile of a bento (blocks/ProductList «Бенто»): square on phones, wide (16:10) on small tablets where it spans the row, from 768 px (2 × 2 cell) the photo stretches to
 // the tile's height; a larger title and price.
 'use client'
@@ -27,7 +25,7 @@ import { Check, Eye, Minus, Plus, Star } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
-import React, { useState, ViewTransition } from 'react'
+import React from 'react'
 
 import { PriceTag } from '@/components/product/PriceTag'
 import { SocialProofLine } from '@/components/social/SocialProof'
@@ -35,7 +33,6 @@ import { CompareCardToggle } from '@/components/compare/CompareCardToggle'
 import { WishlistButton } from '@/components/Wishlist'
 import { swatchBackground } from '@/lib/swatch'
 import { cn } from '@/utilities/cn'
-import { isPlainClick, productPhotoTransition } from '@/lib/viewTransition'
 
 import { useProductCard, type ProductCardData } from './useProductCard'
 
@@ -58,10 +55,23 @@ type Props = {
 
 export function ProductCard({ product, priority, sizes, className, feature }: Props) {
   const c = useProductCard(product)
-  const { href, first, second, preview, setPreview, swatches, photoSwatches, soldOut, promo, variantsInCart, justAdded, quick, setQuick, adding } = c
+  const {
+    href,
+    first,
+    second,
+    preview,
+    setPreview,
+    swatches,
+    photoSwatches,
+    soldOut,
+    promo,
+    variantsInCart,
+    justAdded,
+    quick,
+    setQuick,
+    adding,
+  } = c
   const cardButton = c.variantButton
-  // Set by a plain click on a link to the product: names the photo for the morph into the product page
-  const [opening, setOpening] = useState(false)
   const status = c.status ? { label: c.status.label, className: STATUS[c.status.kind] } : null
   const inCartBadge =
     variantsInCart > 0 ? (
@@ -76,17 +86,16 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
     justAdded ? 'Додано' : variantsInCart > 0 ? `У кошику: ${variantsInCart} — обрати ще` : idle
 
   return (
-    <article
-      className={cn('product-card group flex flex-col', feature && 'h-full', className)}
-      onClickCapture={(e) => {
-        const a = (e.target as HTMLElement).closest('a')
-        if (a && decodeURI(a.pathname) === href && isPlainClick(e)) setOpening(true)
-      }}
-    >
+    <article className={cn('product-card group flex flex-col', feature && 'h-full', className)}>
       <div className={cn('relative', feature && 'flex flex-col md:min-h-0 md:flex-1')}>
         <WishlistButton
           className="absolute top-3 right-3 z-10"
-          product={{ id: product.id, slug: product.slug, title: product.title, image: first?.url ?? undefined }}
+          product={{
+            id: product.id,
+            slug: product.slug,
+            title: product.title,
+            image: first?.url ?? undefined,
+          }}
         />
         {/* Desktop with a mouse: the eye shows on hover (phones open the product instead) */}
         <button
@@ -98,9 +107,15 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
           <Eye className="size-4.5" strokeWidth={1.75} />
         </button>
         {/* «Порівняти»: on hover on desktop (or when picked); on phones only once picked */}
-        <CompareCardToggle product={{ id: product.id, slug: product.slug ?? '', title: product.title, image: first?.url ?? null }} />
+        <CompareCardToggle
+          product={{
+            id: product.id,
+            slug: product.slug ?? '',
+            title: product.title,
+            image: first?.url ?? null,
+          }}
+        />
         {quick && <QuickView onClose={() => setQuick(false)} open={quick} productId={product.id} />}
-        <ViewTransition default="none" name={opening ? productPhotoTransition(product.id) : undefined} share="morph">
         <Link
           aria-label={product.title}
           className={cn(
@@ -133,12 +148,24 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
             />
           )}
           {preview && (
-            <Image alt="" aria-hidden className="object-cover" fill sizes={sizes ?? '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw'} src={preview} />
+            <Image
+              alt=""
+              aria-hidden
+              className="object-cover"
+              fill
+              sizes={sizes ?? '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw'}
+              src={preview}
+            />
           )}
           {(status || promo) && (
             <span className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1 md:top-3 md:left-3">
               {status && (
-                <span className={cn('rounded-[6px] px-1.5 py-0.5 text-[11px] leading-4 font-semibold md:px-2 md:text-xs', status.className)}>
+                <span
+                  className={cn(
+                    'rounded-[6px] px-1.5 py-0.5 text-[11px] leading-4 font-semibold md:px-2 md:text-xs',
+                    status.className,
+                  )}
+                >
                   {status.label}
                 </span>
               )}
@@ -156,7 +183,6 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
           )}
           {soldOut && <span aria-hidden className="absolute inset-0 bg-background/45" />}
         </Link>
-        </ViewTransition>
 
         {!soldOut &&
           (product.enableVariants ? (
@@ -168,7 +194,11 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
                 onClick={() => setQuick(true)}
                 type="button"
               >
-                {justAdded || variantsInCart > 0 ? <Check className={ICON} strokeWidth={2.4} /> : <Plus className={ICON} strokeWidth={2} />}
+                {justAdded || variantsInCart > 0 ? (
+                  <Check className={ICON} strokeWidth={2.4} />
+                ) : (
+                  <Plus className={ICON} strokeWidth={2} />
+                )}
                 {inCartBadge}
                 <Tip text={variantTip('Обрати варіант')} />
               </button>
@@ -178,7 +208,11 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
                 className={cn(ROUND, justAdded || variantsInCart > 0 ? IN_CART : REVEAL)}
                 href={href}
               >
-                {justAdded || variantsInCart > 0 ? <Check className={ICON} strokeWidth={2.4} /> : <Plus className={ICON} strokeWidth={2} />}
+                {justAdded || variantsInCart > 0 ? (
+                  <Check className={ICON} strokeWidth={2.4} />
+                ) : (
+                  <Plus className={ICON} strokeWidth={2} />
+                )}
                 {inCartBadge}
                 <Tip text={variantTip('Детальніше')} />
               </Link>
@@ -195,7 +229,10 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
               >
                 <Minus className="size-3.5 md:size-4" />
               </button>
-              <span aria-live="polite" className="px-0.5 text-[13px] font-semibold whitespace-nowrap tabular-nums md:text-sm">
+              <span
+                aria-live="polite"
+                className="px-0.5 text-[13px] font-semibold whitespace-nowrap tabular-nums md:text-sm"
+              >
                 <span className="max-sm:sr-only">У кошику: </span>
                 {c.inCart.quantity}
               </span>
@@ -217,7 +254,10 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
               onClick={c.quickAdd}
               type="button"
             >
-              <Plus className={cn(ICON, 'transition-transform', adding && 'rotate-90')} strokeWidth={2} />
+              <Plus
+                className={cn(ICON, 'transition-transform', adding && 'rotate-90')}
+                strokeWidth={2}
+              />
               <Tip text="У кошик" />
             </button>
           ))}
@@ -253,7 +293,11 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
           </p>
         )}
         {swatches.length > 1 && (
-          <ul aria-label="Кольори" className="mt-1 flex items-center gap-1" onMouseLeave={() => setPreview(null)}>
+          <ul
+            aria-label="Кольори"
+            className="mt-1 flex items-center gap-1"
+            onMouseLeave={() => setPreview(null)}
+          >
             {swatches.slice(0, 5).map((sw) => (
               <li className="group/sw relative" key={sw.optionId}>
                 {/* The colour's name above it on hover / focus (the browser's title tooltip looked out of place) */}
@@ -272,14 +316,26 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
                   onMouseEnter={() => setPreview(sw.url)}
                 >
                   {photoSwatches || !swatchBackground(sw.swatch, sw.label) ? (
-                    <Image alt="" className="scale-[1.6] object-cover" fill sizes="80px" src={sw.url} />
+                    <Image
+                      alt=""
+                      className="scale-[1.6] object-cover"
+                      fill
+                      sizes="80px"
+                      src={sw.url}
+                    />
                   ) : (
-                    <span aria-hidden className="absolute inset-0" style={{ background: swatchBackground(sw.swatch, sw.label) }} />
+                    <span
+                      aria-hidden
+                      className="absolute inset-0"
+                      style={{ background: swatchBackground(sw.swatch, sw.label) }}
+                    />
                   )}
                 </Link>
               </li>
             ))}
-            {swatches.length > 5 && <li className="text-xs text-muted-foreground">+{swatches.length - 5}</li>}
+            {swatches.length > 5 && (
+              <li className="text-xs text-muted-foreground">+{swatches.length - 5}</li>
+            )}
           </ul>
         )}
         <SocialProofLine id={product.id} />
@@ -295,7 +351,11 @@ const ROUND =
 const REVEAL =
   'bg-primary text-primary-foreground hover:bg-primary-hover [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:translate-y-0! focus-visible:opacity-100!'
 // The status badge's colours by kind (useProductCard picks one: sale → new → few left)
-const STATUS = { sale: 'bg-sale text-white', new: 'bg-heading text-background', few: 'bg-card text-sale shadow-sm' } as const
+const STATUS = {
+  sale: 'bg-sale text-white',
+  new: 'bg-heading text-background',
+  few: 'bg-card text-sale shadow-sm',
+} as const
 // In the cart (variants): dark green, always shown
 const IN_CART = 'bg-primary-hover text-primary-foreground hover:bg-primary'
 const ICON = 'size-4 md:size-[18px]'
