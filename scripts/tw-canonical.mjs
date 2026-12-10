@@ -2,7 +2,10 @@
 // hints ask for: rounded-[var(--radius)] → rounded-(--radius), basis-[14rem] → basis-56, [overflow-wrap:anywhere] →
 // wrap-anywhere…), using Tailwind's own design system (tailwindcss __unstable__loadDesignSystem + canonicalizeCandidates,
 // root font 16 px) loaded from src/app/(app)/globals.css. Every token inside a string literal of a .ts/.tsx file is
-// tried; a replacement is kept only when the old and the new class produce the same CSS (selectors aside).
+// tried; a replacement is kept only when the old and the new class produce the same CSS (selectors aside) in the
+// Tailwind the site is BUILT with (the one @tailwindcss/postcss uses): a class only a newer installed version knows
+// («@container-size», «scrollbar-none» in 4.3) is silently missing from the built CSS (2026-12-10: the drawn pictures
+// of components/InfoVisual lost their container and blew up).
 // Usage: node scripts/tw-canonical.mjs [--write]   (without --write: only lists what would change)
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -18,6 +21,23 @@ const sheets = {
   tailwindcss: resolve(root, 'node_modules/tailwindcss/index.css'),
   'tw-animate-css': resolve(root, 'node_modules/tw-animate-css/dist/tw-animate.css'),
 }
+const options = (twIndex) => ({
+  base: dirname(entry),
+  async loadStylesheet(id, base) {
+    const path = id === 'tailwindcss' ? twIndex : (sheets[id] ?? resolve(base, id))
+    return { path, base: dirname(path), content: readFileSync(path, 'utf8') }
+  },
+  async loadModule(id, base) {
+    const path = /^[./]/.test(id) ? resolve(base, id) : createRequire(join(root, 'package.json')).resolve(id)
+    const mod = await import(pathToFileURL(path).href)
+    return { path, base: dirname(path), module: mod.default ?? mod }
+  },
+})
+const buildLib = createRequire(createRequire(join(root, 'package.json')).resolve('@tailwindcss/postcss')).resolve('tailwindcss').replace(/lib\.js$/, 'lib.mjs')
+const build = await (await import(pathToFileURL(buildLib).href)).__unstable__loadDesignSystem(
+  readFileSync(entry, 'utf8'),
+  options(join(dirname(dirname(buildLib)), 'index.css')),
+)
 const ds = await __unstable__loadDesignSystem(readFileSync(entry, 'utf8'), {
   base: dirname(entry),
   async loadStylesheet(id, base) {
@@ -36,7 +56,7 @@ const spacing = ds.resolveThemeValue('--spacing') // e.g. 0.25rem
 const step = /^([\d.]+)rem$/.test(spacing ?? '') ? Number(spacing.slice(0, -3)) : null
 // The declarations only; spacing steps and px written as rem so «calc(var(--spacing) * 56)» equals «14rem»
 const cssOf = (c) => {
-  const css = ds.candidatesToCss([c])[0]
+  const css = build.candidatesToCss([c])[0]
   if (css == null) return null
   let body = css.replace(/^[^{]*\{/, '{').replace(/\s+/g, ' ').trim()
   if (step) body = body.replace(/calc\(var\(--spacing\) \* (-?[\d.]+)\)/g, (m, n) => `${+(n * step).toFixed(4)}rem`)

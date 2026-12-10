@@ -42,7 +42,7 @@ export function CatalogHeader({ heading, crumbs, text, chips, compact }: Props) 
         {!!chips?.length && (
           <nav
             aria-label="Розділи"
-            className="-mx-[clamp(1rem,4vw,3rem)] mt-3 overflow-x-auto px-[clamp(1rem,4vw,3rem)] scrollbar-none md:mt-5 lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+            className="-mx-[clamp(1rem,4vw,3rem)] mt-3 overflow-x-auto px-[clamp(1rem,4vw,3rem)] [scrollbar-width:none] md:mt-5 lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
           >
             <ul className="flex gap-3 py-1 md:gap-5 lg:flex-wrap">
               {chips.map((c) => (

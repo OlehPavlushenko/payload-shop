@@ -143,7 +143,7 @@ export function QuizClient({ ai = false, title, intro, questions, products, resu
             </div>
             {/* The answers so far: one line of a fixed height that scrolls sideways when full, so the question never
                 moves down from step to step; a hint on the first step */}
-            <div className="-mb-2 flex h-8 items-center gap-2 overflow-x-auto scrollbar-none">
+            <div className="-mb-2 flex h-8 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
               {before.length ? (
                 before.map((b) => <AnswerChip key={b.step} label={b.label} onClick={() => goTo(b.step)} />)
               ) : (
@@ -293,7 +293,7 @@ function Result({
           </button>
         </div>
         <p className="-mt-2 text-sm text-muted-foreground">{byAi || 'Підібрали за вашими відповідями:'}</p>
-        <div className="flex h-8 items-center gap-2 overflow-x-auto scrollbar-none max-sm:[mask-image:linear-gradient(to_right,black_85%,transparent)]">
+        <div className="flex h-8 items-center gap-2 overflow-x-auto [scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,black_85%,transparent)]">
           {answers.map((a) => (
             <AnswerChip key={a.step} label={a.label} onClick={a.onClick} />
           ))}

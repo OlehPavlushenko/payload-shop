@@ -364,7 +364,7 @@ export function BundleBuilder({
             <h2 className="text-base font-semibold text-heading">Почати з готового</h2>
             <ul
               className={cn(
-                '-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:grid sm:overflow-visible sm:px-0',
+                '-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:overflow-visible sm:px-0',
                 presets.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
               )}
             >
@@ -426,7 +426,7 @@ export function BundleBuilder({
           </section>
         )}
         {tabs.length > 0 && (
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Категорії">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Категорії">
             {[{ id: null, title: 'Усі', count: products.length } as { id: number | null; title: string; count: number }, ...tabs].map((t) => (
               <button
                 aria-selected={tab === t.id}

@@ -86,7 +86,7 @@ function IndexView({ rows, sections, perPage, params }: Props & { params: URLSea
         <div className="mb-6 flex flex-col gap-3 md:mb-8 md:flex-row md:items-center md:justify-between">
           <nav
             aria-label="Розділи"
-            className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-none md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {[{ key: '', label: 'Усі' }, ...sections].map((s) => {
               const on = s.key === section

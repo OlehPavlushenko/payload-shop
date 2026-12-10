@@ -352,7 +352,7 @@ export function QuickChips({ className }: { className?: string }) {
   }
   if (!chips.length) return null
   return (
-    <ul aria-label="Швидкі фільтри" className={cn('-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none', className)}>
+    <ul aria-label="Швидкі фільтри" className={cn('-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]', className)}>
       {chips.map((q) => (
         <li className="shrink-0" key={q.key}>
           <button
@@ -468,7 +468,7 @@ export function FilterButton() {
           {chipsOf(draft, data).length > 0 ? (
             <ChipList
               chips={chipsOf(draft, data)}
-              className="-mx-5 flex-nowrap overflow-x-auto px-5 whitespace-nowrap scrollbar-none"
+              className="-mx-5 flex-nowrap overflow-x-auto px-5 whitespace-nowrap [scrollbar-width:none]"
               onPick={setDraft}
               onReset={() => setDraft({ ...EMPTY })}
             />

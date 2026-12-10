@@ -65,7 +65,7 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
               {onlyPhotos && <X aria-hidden className="size-3.5" />}
             </button>
           </div>
-          <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-thin">
+          <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
             {all.map((p) => (
               <li className="shrink-0" key={p.url}>
                 <button aria-label={`Відкрити фото від ${p.by}`} className="block size-20 overflow-hidden rounded-(--radius) bg-muted transition-shadow hover:ring-2 hover:ring-primary/40 md:size-24" onClick={() => open(p.url)} type="button">

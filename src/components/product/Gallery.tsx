@@ -150,7 +150,7 @@ export const Gallery: React.FC<Props> = ({ product, gallery, title, badge }) => 
         <div className="gallery-thumbs relative hidden w-20 shrink-0 lg:block">
         <ul
           aria-label="Фото товару"
-          className="absolute inset-0 flex flex-col gap-3 overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden"
+          className="absolute inset-0 flex flex-col gap-3 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           onScroll={measure}
           ref={thumbs}
         >
