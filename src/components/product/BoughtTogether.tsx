@@ -20,7 +20,7 @@ import { Check, Plus } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 
 import { PriceTag } from './PriceTag'
 import { useProductSelection } from './useProductSelection'

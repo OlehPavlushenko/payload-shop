@@ -7,7 +7,7 @@
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 
 import { FieldLabel } from '@/components/forms/FieldLabel'
 import { FormError } from '@/components/forms/FormError'

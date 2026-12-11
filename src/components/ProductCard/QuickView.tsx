@@ -15,7 +15,7 @@ import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 
 import { announceCartAdd } from '@/components/Cart/cartDrawer'
 import { PopupDialog } from '@/components/Promo/PopupDialog'

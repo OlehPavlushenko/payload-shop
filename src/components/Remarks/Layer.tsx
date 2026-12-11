@@ -359,8 +359,28 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
 
   const current = active ? list.find((r) => r.id === active) : undefined
 
+  // Focus leaving an open modal for the layer (the note box, a reply): Radix's focus trap would take it back
+  useEffect(() => {
+    const keep = (e: FocusEvent) => {
+      const to = e.relatedTarget as Element | null
+      if (to?.closest?.(`[${UI}]`)) e.stopImmediatePropagation()
+    }
+    window.addEventListener('focusout', keep, true)
+    return () => window.removeEventListener('focusout', keep, true)
+  }, [])
+
   return createPortal(
-    <div {...{ [UI]: '' }}>
+    // Works over an open modal (the cart drawer, a dialog): Radix sets pointer-events:none on <body> and closes / pulls
+    // focus back on any press or focus outside its window. The layer takes pointer events back, and its own presses
+    // and focus don't reach Radix's document listeners (registered after React's, so stopImmediatePropagation in a
+    // bubble handler here runs first); while a modal is open the picker hits only what is clickable — the window itself.
+    <div
+      {...{ [UI]: '' }}
+      onFocus={(e) => e.nativeEvent.stopImmediatePropagation()}
+      onKeyDown={(e) => e.nativeEvent.stopImmediatePropagation()}
+      onPointerDown={(e) => e.nativeEvent.stopImmediatePropagation()}
+      style={{ pointerEvents: 'auto' }}
+    >
       {/* The tab on the right edge: always there for the team, with the count of open remarks of this page */}
       {!open && !picking && !draft && (
         <button

@@ -17,7 +17,7 @@ import { Plus, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 
 import { formatUAH } from '@/lib/currency'
 import { promoPrice } from '@/lib/discounts/promoBadges'

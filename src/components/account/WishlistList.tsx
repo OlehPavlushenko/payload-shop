@@ -17,7 +17,7 @@ import { ArrowRight, Check, Heart, Loader2, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 
 import { announceCartAdd } from '@/components/Cart/cartDrawer'
 import { PriceTag } from '@/components/product/PriceTag'

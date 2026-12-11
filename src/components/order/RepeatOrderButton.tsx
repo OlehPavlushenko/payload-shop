@@ -6,7 +6,7 @@
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { RotateCcw } from 'lucide-react'
 import React, { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
 import { Button } from '@/components/ui/button'

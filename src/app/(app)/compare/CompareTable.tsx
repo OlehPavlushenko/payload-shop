@@ -14,7 +14,7 @@ import { ArrowRightLeft, Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 
 import { announceCartAdd } from '@/components/Cart/cartDrawer'
 import { compareHref, getCompare, removeFromCompare, useCompare } from '@/components/compare/store'

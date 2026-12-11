@@ -10,7 +10,7 @@
 
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 
 import { announceCartAdd, CART_ADDED_EVENT, type CartAdded } from '@/components/Cart/cartDrawer'
 import { optionPhotos } from '@/components/product/variantPhotos'
