@@ -1,7 +1,8 @@
 // The published reviews on the product page (client part of ./ProductReviews): «Фото покупців» — a strip of every
 // photo buyers attached (tap → a large view with arrows), a «З фото» chip that keeps only reviews with photos, and
 // the reviews themselves, 5 at a time («Показати ще»): name, «Підтверджена покупка», date, stars, text, photos, the shop's reply. Uses Stars and
-// lucide icons; the large view is a native <dialog>.
+// lucide icons; the large view is a native <dialog>. Photos via sizedImage (the optimizer), all lazy — an eager <img>
+// in the closed dialog made React preload a full-size buyer photo at the top of every product page.
 'use client'
 
 import { BadgeCheck, ChevronLeft, ChevronRight, X } from 'lucide-react'
@@ -9,6 +10,7 @@ import React, { useRef, useState } from 'react'
 
 import { pluralUk } from '@/lib/plural'
 import { cn } from '@/utilities/cn'
+import { sizedImage } from '@/utilities/sizedImage'
 
 import { Stars } from './Stars'
 
@@ -70,7 +72,7 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
               <li className="shrink-0" key={p.url}>
                 <button aria-label={`Відкрити фото від ${p.by}`} className="block size-20 overflow-hidden rounded-(--radius) bg-muted transition-shadow hover:ring-2 hover:ring-primary/40 md:size-24" onClick={() => open(p.url)} type="button">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img alt={p.alt} className="size-full object-cover transition-transform hover:scale-105" loading="lazy" src={p.url} />
+                  <img alt={p.alt} className="size-full object-cover transition-transform hover:scale-105" loading="lazy" src={sizedImage(p.url, 256)} />
                 </button>
               </li>
             ))}
@@ -99,7 +101,7 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
                 {r.photos.map((p) => (
                   <button aria-label="Відкрити фото" className="size-16 overflow-hidden rounded-(--radius) bg-muted transition-shadow hover:ring-2 hover:ring-primary/40" key={p.url} onClick={() => open(p.url)} type="button">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img alt={p.alt} className="size-full object-cover" loading="lazy" src={p.url} />
+                    <img alt={p.alt} className="size-full object-cover" loading="lazy" src={sizedImage(p.url, 128)} />
                   </button>
                 ))}
               </div>
@@ -136,7 +138,7 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
         {all[at] && (
           <div className="relative grid place-items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt={all[at].alt} className="max-h-[86dvh] w-full object-contain" src={all[at].url} />
+            <img alt={all[at].alt} className="max-h-[86dvh] w-full object-contain" loading="lazy" src={sizedImage(all[at].url, 828)} />
             <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
               {all[at].by} · {at + 1} / {all.length}
             </span>

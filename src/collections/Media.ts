@@ -2,6 +2,7 @@
 // public/media (admin labels in Ukrainian). The alt text may be left empty: it is filled from the file name (the
 // product form's «Завантажити кілька» sends «<товар> — фото N» itself). The column stays NOT NULL, so the field keeps
 // `required` for the schema, with a validator that lets it through and a label without the asterisk (MediaAltLabel).
+// When populated into other documents it brings only alt, caption, file name, type, size in pixels and url (defaultPopulate).
 import type { CollectionConfig } from 'payload'
 
 import {
@@ -34,6 +35,18 @@ export const Media: CollectionConfig = {
     listSearchableFields: ['alt', 'filename'],
   },
   slug: 'media',
+  // A photo inside another document (a product's gallery, a block, a menu promo) carries only what is drawn: without
+  // this every one brought its dates, size, focal point and thumbnail address into the page's React data (199
+  // photos on a product page — about a third of its HTML). Read a media document directly for the rest.
+  defaultPopulate: {
+    alt: true,
+    caption: true,
+    filename: true,
+    mimeType: true,
+    width: true,
+    height: true,
+    url: true,
+  },
   labels: {
     singular: 'Медіафайл',
     plural: 'Медіа',
