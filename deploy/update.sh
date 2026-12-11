@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Updates a shop on its VPS to a released version without leaving it broken:
-#   backup → fetch the tag → install exact dependencies → build into .next-build (the running shop keeps its .next)
+#   backup → fetch the tag → install exact dependencies → build into .next-build (the running shop keeps its .next;
+#   compiled on GitHub Actions when deploy/fetch-build.sh finds that build, then only the data pages render here)
 #   → apply the database migrations → swap .next-build in (the old build stays as .next-prev) → restart → check that
 #   the shop answers (the resized pictures move into the new build; scripts/warm.mjs then renders the pages and
 #   encodes the pictures in the background). A failed build or migration puts the previous code back and leaves the running shop as it
@@ -40,7 +41,13 @@ pnpm install --frozen-lockfile
 
 echo "4/7 Build into .next-build (CLIENT from .env: its modules and own components, scripts/theme-link.mjs)"
 rm -rf .next-build
-if ! NEXT_DIST_DIR=.next-build pnpm build; then
+# Compiled on GitHub (deploy/fetch-build.sh) → only the pages from the shop's data are rendered here; else all of it
+if "$APP_DIR/deploy/fetch-build.sh" "$(git rev-parse HEAD)"; then
+  BUILD_MODE=(--experimental-build-mode=generate)
+else
+  BUILD_MODE=()
+fi
+if ! NEXT_DIST_DIR=.next-build pnpm build "${BUILD_MODE[@]}"; then
   put_code_back "The build failed"
   exit 1
 fi

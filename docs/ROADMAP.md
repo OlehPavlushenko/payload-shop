@@ -48,7 +48,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   this VPS runs only BioHarmony — no client shops on it (a client gets their own VPS). The user wants to test the whole
   marketing loop on it before selling to clients — in this order once demo mode is off:
   - [ ] Speed first (in progress 2026-12-10): Lighthouse phone 90+ (images via the optimizer ✓, inline CSS ✓, warm-up after
-    a deploy ✓, click feedback ✓; next: block client code on demand, hydration, building on GitHub Actions instead of the VPS).
+    a deploy ✓, click feedback ✓; client code on demand ✓ (product page JS 248 → 116 KB gz); building on GitHub Actions ✓ 2026-12-11 — compile there,
+    `generate` on the VPS with the real DB (deploy/fetch-build.sh; needs the read-only token /etc/shop/github-token)).
   - [ ] SEO: Google Search Console + Bing (verification in «Пошукові системи й ШІ»), sitemap submitted, watch indexing / CWV.
   - [ ] Google Merchant Center (app «merchant», docs/google-merchant.md) + free listings, then Shopping ads.
   - [ ] Ads tracking (app «ads», docs/ads-tracking.md): GA4 + Google Ads conversion, Meta pixel + CAPI. TikTok pixel +

@@ -133,7 +133,8 @@ RESTART="sudo systemctl restart shop" /srv/shop/deploy/update.sh v1.4.0
 
 1. Копія бази й медіа (`deploy/backup.sh`, шлях до копії видно у виводі).
 2. Код потрібної версії з git і точні залежності (`pnpm install --frozen-lockfile`).
-3. Збірка в окрему теку `.next-build` — магазин тим часом працює зі старою `.next`. Збірка не вдалась → код
+3. Збірка в окрему теку `.next-build` (готова з GitHub, якщо є — див. «Збірка на GitHub») — магазин тим часом
+   працює зі старою `.next`. Збірка не вдалась → код
    повертається до попередньої версії, магазин нічого не помітив.
 4. Міграції бази. Помилка → так само повернення коду (базу, якщо міграція встигла щось змінити, — з копії).
 5. Нова збірка стає на місце `.next` (стара лишається як `.next-prev`), перезапуск.
@@ -142,6 +143,28 @@ RESTART="sudo systemctl restart shop" /srv/shop/deploy/update.sh v1.4.0
 
 Користувачу `shop` потрібне право `sudo systemctl restart shop` без пароля (рядок у `visudo`), або
 `RESTART="pm2 restart shop"` для pm2.
+
+### Збірка на GitHub (швидке оновлення)
+
+На VPS з 1 ядром повна збірка йде 15–20 хв. Тому важку частину (компіляцію) робить GitHub Actions
+(`.github/workflows/build.yml`, після кожного push і тегу, кілька хвилин), а `update.sh` на кроці 3 лише завантажує
+готову збірку свого коміту (`deploy/fetch-build.sh`, чекає до 25 хв, якщо GitHub ще збирає) і рендерить на сервері
+сторінки з даними магазину (~1 хв). База й ключі на GitHub не потрапляють: компіляції вони не потрібні.
+
+Що потрібно один раз на сервер — токен лише для читання збірок:
+
+1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate: Repository access — лише цей
+   репозиторій, Permissions → Repository → **Actions: Read-only** (решта — No access), строк — рік.
+2. На сервері (токен вставляєте самі, нікому не надсилайте):
+   ```bash
+   sudo install -d -m 750 -o root -g shop /etc/shop
+   sudo bash -c 'read -rsp "Токен: " t; echo; printf %s "$t" > /etc/shop/github-token'
+   sudo chown root:shop /etc/shop/github-token && sudo chmod 640 /etc/shop/github-token
+   ```
+
+Без токена, якщо збірки на GitHub немає (впала, клієнт інший, минуло 14 днів) або пакети не збіглися — `update.sh`
+просто збирає все на сервері, як раніше. Для магазину іншого клієнта в репозиторії задаються змінні (Settings →
+Secrets and variables → Actions → **Variables**): `CLIENT` і `NEXT_PUBLIC_SERVER_URL` — це не секрети.
 
 ### Відкат
 

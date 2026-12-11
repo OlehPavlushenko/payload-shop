@@ -486,6 +486,11 @@ Read this first; it is the hand-off.
   (scripts/release.mjs; pass --trailer with the Co-Authored-By line) → tag → deploy/update.sh <tag> on the VPS (builds
   into .next-build, swaps, health check, auto rollback). *.sh keep LF (.gitattributes). Version in the admin =
   next.config env SHOP_VERSION / SHOP_COMMIT.
+- Build on GitHub (2026-12-11): .github/workflows/build.yml compiles (`next build --experimental-build-mode=compile`, no DB,
+  no keys; CLIENT / NEXT_PUBLIC_SERVER_URL = repo variables) → artifact next-<sha>; deploy/fetch-build.sh on the VPS
+  downloads it (token /etc/shop/github-token, Actions read-only; never print it), relinks .next-build/node_modules
+  to ours, then `pnpm build --experimental-build-mode=generate` renders the data pages with the real DB (update.sh
+  does both; falls back to a full build).
 
 ## Dev schema pitfalls (SQLite + drizzle push in `pnpm dev`)
 

@@ -1,0 +1,74 @@
+# Builds the shop on GitHub instead of the VPS (a 1-core server needs 15–20 min; here it is a few minutes).
+# Only the COMPILE half runs here (next build --experimental-build-mode=compile): it needs no database and no keys.
+# The pages that are rendered from the shop's data at build time (home, info pages, blog, feeds) are rendered on the
+# server by deploy/update.sh (--experimental-build-mode=generate, ~1 min) with the real database, which never
+# leaves the server. Output: the artifact «next-<commit>» = next-build.tar.gz (.next-build without its cache),
+# kept 14 days; deploy/fetch-build.sh downloads it for the commit being deployed.
+# Per-shop public values (not secrets, they end up in the browser code anyway): repository variables CLIENT and
+# NEXT_PUBLIC_SERVER_URL (Settings → Secrets and variables → Actions → Variables), the defaults are the demo shop.
+name: build
+
+on:
+  push:
+    branches: [main-new, main]
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CLIENT: ${{ vars.CLIENT || 'bioharmony' }}
+      NEXT_PUBLIC_SERVER_URL: ${{ vars.NEXT_PUBLIC_SERVER_URL || 'https://bioharmony.com.ua' }}
+      NEXT_DIST_DIR: .next-build
+      NEXT_TELEMETRY_DISABLED: '1'
+      # The compile step imports the Payload config but never opens the database or uses the secret
+      DATABASE_URL: file:./compile-only.db
+      PAYLOAD_SECRET: compile-only-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # git describe → the version shown in the admin (next.config SHOP_VERSION)
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Turbopack's cache from the last run of this branch: an unchanged module isn't compiled again
+      - uses: actions/cache@v4
+        with:
+          path: .next-build/cache
+          key: turbo-${{ env.CLIENT }}-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ env.CLIENT }}-${{ github.ref_name }}-
+            turbo-${{ env.CLIENT }}-
+
+      - name: Compile
+        run: pnpm build --experimental-build-mode=compile
+
+      - name: Pack
+        run: |
+          echo "${{ github.sha }}" > .next-build/BUILD_COMMIT
+          echo "${{ env.CLIENT }}" > .next-build/BUILD_CLIENT
+          tar --exclude='.next-build/cache' -czf next-build.tar.gz .next-build
+          ls -lh next-build.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-${{ github.sha }}
+          path: next-build.tar.gz
+          retention-days: 14
+          compression-level: 0 # already gzipped
