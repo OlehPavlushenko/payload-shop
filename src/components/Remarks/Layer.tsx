@@ -7,6 +7,8 @@
 // (the Telegram alert and the admin page link here) opens the panel with that remark shown. Used on the storefront
 // (./index) and in the admin (./Admin, with compactTab). `guest`: a visitor on a demo with REMARKS_PUBLIC (./index) —
 // may add remarks and read them, but sees no status buttons, reply box or admin link (those stay with the team).
+// While a native modal <dialog> is open (the promo popup, the wheel, stories) the page outside it is inert, so the
+// layer moves into that dialog (useModalHost) and comes back to <body> when it closes.
 'use client'
 
 import { Check, Crosshair, MessageSquarePlus, X } from 'lucide-react'
@@ -26,6 +28,26 @@ import {
 import { cn } from '@/utilities/cn'
 
 const UI = 'data-remarks-ui'
+
+/** Where the layer lives: the topmost open modal <dialog> (everything outside it is inert), else <body>. */
+function useModalHost(): HTMLElement {
+  const [host, setHost] = useState<HTMLElement>(() => document.body)
+  useEffect(() => {
+    const pick = () => {
+      const modals = Array.from(document.querySelectorAll('dialog')).filter((d) => d.matches(':modal'))
+      setHost(modals.at(-1) ?? document.body)
+    }
+    pick()
+    // A dialog closed, opened or taken out of the page while open (a React popup unmounting) — once per frame
+    let frame = 0
+    const watch = new MutationObserver(() => {
+      if (!frame) frame = requestAnimationFrame(() => ((frame = 0), pick()))
+    })
+    watch.observe(document.documentElement, { attributeFilter: ['open'], childList: true, subtree: true })
+    return () => (watch.disconnect(), cancelAnimationFrame(frame))
+  }, [])
+  return host
+}
 const TONE: Record<string, string> = {
   red: 'bg-red-100 text-red-800',
   amber: 'bg-amber-100 text-amber-900',
@@ -224,7 +246,11 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
     if (!picking) return
     const move = (e: PointerEvent) =>
       setHover(elementAt(e.clientX, e.clientY)?.getBoundingClientRect() ?? null)
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setPicking(false)
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault() // an open <dialog> would close on the same press
+      setPicking(false)
+    }
     window.addEventListener('pointermove', move)
     window.addEventListener('keydown', key)
     return () => {
@@ -358,6 +384,7 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
   }
 
   const current = active ? list.find((r) => r.id === active) : undefined
+  const host = useModalHost()
 
   // Focus leaving an open modal for the layer (the note box, a reply): Radix's focus trap would take it back
   useEffect(() => {
@@ -377,7 +404,10 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
     <div
       {...{ [UI]: '' }}
       onFocus={(e) => e.nativeEvent.stopImmediatePropagation()}
-      onKeyDown={(e) => e.nativeEvent.stopImmediatePropagation()}
+      onKeyDown={(e) => {
+        e.nativeEvent.stopImmediatePropagation()
+        if (e.key === 'Escape') e.preventDefault() // not the <dialog> around the layer
+      }}
       onPointerDown={(e) => e.nativeEvent.stopImmediatePropagation()}
       style={{ pointerEvents: 'auto' }}
     >
@@ -635,7 +665,7 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
         )}
       </div>
     </div>,
-    document.body,
+    host,
   )
 }
 

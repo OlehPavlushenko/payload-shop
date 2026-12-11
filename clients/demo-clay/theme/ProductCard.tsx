@@ -15,7 +15,7 @@ import { PriceTag } from '@/components/product/PriceTag'
 import { WishlistButton } from '@/components/Wishlist'
 import { cn } from '@/utilities/cn'
 
-type Props = { product: ProductCardData; priority?: boolean; sizes?: string; className?: string; feature?: boolean }
+type Props = { product: ProductCardData; priority?: boolean; sizes?: string; className?: string; feature?: boolean; plain?: boolean }
 
 export function ProductCard({ product, priority, sizes, className, feature }: Props) {
   const c = useProductCard(product)

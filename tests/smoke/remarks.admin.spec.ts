@@ -57,6 +57,23 @@ test('remarks: a tester marks a place on a page, the team closes it', async ({ p
   await page.mouse.up()
   await expect(note.getByText(/Місце: «Область/)).toBeVisible()
   await note.getByRole('button', { name: 'Скасувати' }).click()
+  // Over a native modal <dialog> (the promo popup): the page outside is inert, the layer moves into the dialog
+  await panel.getByRole('button', { name: 'Закрити', exact: true }).click()
+  await page.evaluate(() => {
+    const d = document.createElement('dialog')
+    d.id = 'smoke-modal'
+    d.innerHTML = '<p style="padding:40px;font-size:24px">Модальне вікно</p>'
+    document.body.append(d)
+    d.showModal()
+  })
+  await page.locator('[data-remarks-ui] button', { hasText: 'Зауваження' }).first().click()
+  await panel.getByRole('button', { name: 'Позначити місце' }).click()
+  const modal = (await page.locator('#smoke-modal > p').boundingBox())!
+  await page.mouse.click(modal.x + 30, modal.y + modal.height / 2)
+  await expect(note.getByText('Місце: «Модальне вікно»')).toBeVisible()
+  await note.getByRole('button', { name: 'Скасувати' }).click()
+  await expect(page.locator('#smoke-modal')).toHaveJSProperty('open', true)
+  await page.evaluate(() => document.getElementById('smoke-modal')?.remove())
   // A phone: the panel is a bottom sheet, the opened remark a card on top
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: `Зауваження 1: ${TEXT}` }).click()

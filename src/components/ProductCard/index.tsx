@@ -51,9 +51,11 @@ type Props = {
   className?: string
   /** The big bento tile: the photo fills the tile's height on desktop, larger title and price. */
   feature?: boolean
+  /** A small card in a popup: no «Швидкий перегляд» or «Порівняти» (they would open over the popup). */
+  plain?: boolean
 }
 
-export function ProductCard({ product, priority, sizes, className, feature }: Props) {
+export function ProductCard({ product, priority, sizes, className, feature, plain }: Props) {
   const c = useProductCard(product)
   const {
     href,
@@ -97,25 +99,29 @@ export function ProductCard({ product, priority, sizes, className, feature }: Pr
             image: first?.url ?? undefined,
           }}
         />
-        {/* Desktop with a mouse: the eye shows on hover (phones open the product instead) */}
-        <button
-          aria-label={`Швидкий перегляд: ${product.title}`}
-          className="absolute top-14 right-3 z-10 hidden size-10 items-center justify-center rounded-full bg-card text-heading opacity-0 shadow-sm transition-opacity group-hover:opacity-100 hover:text-primary focus-visible:opacity-100 [@media(hover:hover)]:md:flex"
-          onClick={() => setQuick(true)}
-          type="button"
-        >
-          <Eye className="size-4.5" strokeWidth={1.75} />
-        </button>
-        {/* «Порівняти»: on hover on desktop (or when picked); on phones only once picked */}
-        <CompareCardToggle
-          product={{
-            id: product.id,
-            slug: product.slug ?? '',
-            title: product.title,
-            image: first?.url ?? null,
-          }}
-        />
-        {quick && <QuickView onClose={() => setQuick(false)} open={quick} productId={product.id} />}
+        {!plain && (
+          <>
+            {/* Desktop with a mouse: the eye shows on hover (phones open the product instead) */}
+            <button
+              aria-label={`Швидкий перегляд: ${product.title}`}
+              className="absolute top-14 right-3 z-10 hidden size-10 items-center justify-center rounded-full bg-card text-heading opacity-0 shadow-sm transition-opacity group-hover:opacity-100 hover:text-primary focus-visible:opacity-100 [@media(hover:hover)]:md:flex"
+              onClick={() => setQuick(true)}
+              type="button"
+            >
+              <Eye className="size-4.5" strokeWidth={1.75} />
+            </button>
+            {/* «Порівняти»: on hover on desktop (or when picked); on phones only once picked */}
+            <CompareCardToggle
+              product={{
+                id: product.id,
+                slug: product.slug ?? '',
+                title: product.title,
+                image: first?.url ?? null,
+              }}
+            />
+            {quick && <QuickView onClose={() => setQuick(false)} open={quick} productId={product.id} />}
+          </>
+        )}
         <Link
           aria-label={product.title}
           className={cn(
