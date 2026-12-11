@@ -1,10 +1,9 @@
-// «Вам також сподобається» inside the cart drawer on phones and tablets, and on desktops once the side panel was hidden
-// (otherwise desktops show the same list beside the drawer: ./CartRecommend), like the theme's snippets/cart-upsell: the cart's recommendations (useRecommended — the shop's
-// picks, similar products, bestsellers) minus those already in the cart, as product cards with quick add («+») in a slider of
-// two columns (2.2 on phones, so the next card peeks out) with arrows; the cards' «+» show «У кошик» / «Обрати
-// варіант» on desktop hover; only the heart and «+» stay on the cards (no eye / «Порівняти», ./cart.css). Nothing when
-// no products are left.
-// Uses useRecommended, utilities/useBrowser, ProductCard and ui/carousel (embla).
+// «Вам також сподобається» inside the cart drawer, under the lines, like the theme's snippets/cart-upsell: the cart's
+// recommendations (useRecommended — the shop's picks, similar products, bestsellers) minus those already in the cart.
+// Desktops (≥1024 px): the first 4 as compact rows (./RecRow: photo, title, price, «+») — more only distracts from the
+// order (checkout-review 2026-12-09). Phones and tablets: product cards with quick add («+») in a slider of two columns
+// (2.2 on phones, so the next card peeks out) with arrows; only the heart and «+» stay on the cards (./cart.css).
+// Nothing when no products are left. Uses useRecommended, utilities/useBrowser, ProductCard and ui/carousel (embla).
 'use client'
 
 import { ProductCard } from '@/themes/active/ProductCard'
@@ -17,28 +16,39 @@ import {
 } from '@/components/ui/carousel'
 import React from 'react'
 
-import { useMediaQuery, useStored } from '@/utilities/useBrowser'
+import { useMediaQuery } from '@/utilities/useBrowser'
 
-import { RECS_HIDDEN_KEY } from './CartRecommend'
+import { RecRow } from './RecRow'
 import { useRecommended } from './useCartExtras'
 import './cart.css'
 
+const ROWS = 4
+const heading = 'font-sans text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase'
+
 export function CartUpsell({ inCartIDs, open }: { inCartIDs: number[]; open: boolean }) {
-  // Desktops have the side panel; once the buyer hid it («×»), the list comes back here, inside the drawer
   const desktop = useMediaQuery('(min-width: 1024px)')
-  const hidden = useStored(RECS_HIDDEN_KEY, 'session') === '1'
-  const panel = desktop && !hidden
-  const products = useRecommended(inCartIDs, open && !panel)
-  if (panel || !products.length) return null
+  const products = useRecommended(inCartIDs, open)
+  if (!products.length) return null
+
+  if (desktop)
+    return (
+      <section aria-labelledby="cart-upsell-title" className="border-t border-border pt-4 pb-3">
+        <h2 className={`${heading} mb-1.5`} id="cart-upsell-title">
+          Вам також сподобається
+        </h2>
+        <ul className="-mx-2">
+          {products.slice(0, ROWS).map((p) => (
+            <RecRow key={p.id} product={p} />
+          ))}
+        </ul>
+      </section>
+    )
 
   return (
-    <section aria-labelledby="cart-upsell-title" className="cart-upsell border-t border-border py-5">
+    <section aria-labelledby="cart-upsell-title" className="cart-upsell border-t border-border pt-5 pb-3">
       <Carousel opts={{ align: 'start', slidesToScroll: 'auto' }}>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2
-            className="font-sans text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase"
-            id="cart-upsell-title"
-          >
+          <h2 className={heading} id="cart-upsell-title">
             Вам також сподобається
           </h2>
           {products.length > 2 && (

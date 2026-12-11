@@ -35,6 +35,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   total blinks 2 625 → 2 624 ₴; «Додано в кошик» «Ще 653 ₴» → «652 ₴». Fix: keep the last priced answer for the same cart
   (like the goals bar's bh-goals) until the new one comes. Also: the goals message could say «Подарунок ваш · ще N ₴ до
   доставки» when a lower goal is reached; on a phone the move dialog → /checkout may paint once at the old scroll.
+  Cart carousel cards (phones / tablets, CartUpsell): ~50 px of empty space under the price in every card; at 768 with
+  a mouse the cards' «+» shows only on hover (always show it there).
 - [ ] For the demo: a NEW Telegram bot for this server (TELEGRAM_BOT_TOKEN in /srv/shop/.env, restart `shop`), then
   managers connect in «Оформлення й доставка»; optionally Cloudflare proxy (orange) + SSL «Full (strict)» + BEHIND_CLOUDFLARE=1.
 - [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;

@@ -1,36 +1,7 @@
-/* Cart drawer hints: «У кошик» / «Обрати варіант» as a small dark pill to the left of a «+» on desktop hover —
-   the «Рекомендуємо» rows (data-hint) and the product cards of «Вам також сподобається» (their «+» found by
-   its aria-label, the card component isn't the cart's). Used by CartRecommend and CartUpsell.
-   In the drawer's cards only the heart and «+» stay: the quick-view eye and «Порівняти» are hidden.
-   .cart-recs: the «Рекомендуємо» panel slides out from under the drawer (it starts hidden behind it). */
-.cart-recs {
-  animation: cart-recs-out 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-}
-@keyframes cart-recs-out {
-  from {
-    transform: translateX(calc(100% + 1rem));
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-}
-/* Closing (Radix sets data-state=closed on the drawer): the panel hides at once. It stands to the left of the
-   drawer, so the drawer sliding out by its own width left the panel hanging on screen (going to checkout). */
-[data-state='closed'] > .cart-recs {
-  animation: cart-recs-in 0.12s ease-in both;
-}
-@keyframes cart-recs-in {
-  to {
-    opacity: 0;
-    transform: translateX(calc(100% + 1rem));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cart-recs {
-    animation: none;
-  }
-}
+/* Cart drawer hints: «У кошик» / «Обрати варіант» as a small dark pill beside a «+» on desktop hover (above it in the rows) —
+   the desktop rows of «Вам також сподобається» (RecRow, data-hint) and its phone cards (their «+» found by
+   its aria-label, the card component isn't the cart's). Used by RecRow and CartUpsell.
+   In the drawer's cards only the heart and «+» stay: the quick-view eye and «Порівняти» are hidden. */
 .cart-upsell button[aria-label^='Швидкий перегляд'],
 .cart-upsell button[aria-label^='Порівняти'],
 .cart-upsell button[aria-label^='Прибрати з порівняння'] {
@@ -76,6 +47,16 @@
   .cart-upsell button[aria-label^='Додати в кошик']:hover::before {
     opacity: 1;
     transform: translate(0, -50%);
+  }
+  /* The rows: above the «+» (to its left it covered the end of the title) */
+  .cart-hint::before {
+    top: auto;
+    bottom: calc(100% + 4px);
+    right: 0;
+    transform: translateY(4px);
+  }
+  .cart-hint:hover::before {
+    transform: translateY(0);
   }
 }
 @media (prefers-reduced-motion: reduce) {

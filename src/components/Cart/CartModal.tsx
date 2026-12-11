@@ -11,8 +11,8 @@
 // own (GiftLine, 1 ₴, under «Подарунок до замовлення» — not counted in «Кошик (N)»); the line just added with «У кошик»
 // lights up once (wasJustAdded); until the first answer the sets and «Більше — вигідніше» are counted here (lib/bundles,
 // lib/quantityBreaks).
-// Recommendations are one list in one place: on desktop the «Рекомендуємо» panel that slides out from under the drawer
-// to its left (CartRecommend), on phones and tablets the «Вам також сподобається» carousel under the lines (CartUpsell).
+// Recommendations are one list in one place, «Вам також сподобається» under the lines (CartUpsell): compact rows on
+// desktop, a carousel on phones and tablets (the side panel beside the drawer was removed 2026-12-11).
 // Empty: «Повернути» for the line just removed (./RemovedLine), a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports CartLine, FreeShipping, GiftLine
 // and CartHints (the lines' data and discount rows are in ./lines). The lines are drawn by
 // ./CartSets (CartItems): «Збери свій набір» sets as cards of their own, then the other lines, then gifts.
@@ -48,7 +48,6 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import type { CartItem } from './index'
 import { wasJustAdded } from './cartDrawer'
-import { CartRecommend } from './CartRecommend'
 import { type Goal, GoalsBar } from './GoalsBar'
 import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
@@ -98,8 +97,6 @@ export function CartModal() {
         }}
         className="top-2 right-2 bottom-2 h-auto outline-none focus-visible:outline-none w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5"
       >
-        {/* Beside the drawer on desktop; inside the dialog so it keeps clicks and focus */}
-        <CartRecommend inCartIDs={recIDs} open={isOpen} />
         {/* The drawer's own panel (the content box is transparent so the side panel can stand outside it) */}
         <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-background shadow-lg">
           <SheetHeader className="gap-3 px-5 pt-5 pb-4">
