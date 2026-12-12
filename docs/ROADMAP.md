@@ -27,7 +27,10 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   removed — the old Shopify store has been off for months). HTTPS by Caddy, HSTS, noindex (demo mode).
 - [x] Forms (2026-12-12): the lead form and /contact check a phone like the checkout (+380 and 9 digits, tidied on leaving
   the field), the same messages, room under each error, a failure says «Не вдалося надіслати…» without «Надсилаємо…».
-- [ ] Small fixes found by visual-qa (2026-12-10, older than the speed work): /about-us on phones: «Більше ніж магазин» has no
+- [x] Done 2026-12-12: /about-us gap above an image+text block whose drawing hides on phones, stat labels balanced
+  (no lone «від»); /faqs «+» never under the chat button; the corner buttons judge footer controls by their text, not
+  the full-width box (no blinking at 768); cart carousel «+» always shown; «Фаворити клієнтів» no longer has the gap.
+- [ ] Old note (left for the record): /about-us on phones: «Більше ніж магазин» has no
   top gap, a lone «від»; home 1440 «Фаворити клієнтів» big card with ~250 px of white; /faqs 1440 the chat button covers a
   question «+» at the screen bottom; the footer columns on phones are folded, so the active link shows only when opened.
 - [x] Cart prices while the server answers (visual-qa 2026-12-10; done 2026-12-12): /checkout drew lines without the
@@ -35,8 +38,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   answer (sessionStorage bh-priced, cart + code) → the gift and discounts are there from the first paint.
 - [ ] Left from the item above: the goals message could say «Подарунок ваш · ще N ₴ до
   доставки» when a lower goal is reached; on a phone the move dialog → /checkout may paint once at the old scroll.
-  Cart carousel cards (phones / tablets, CartUpsell): ~50 px of empty space under the price in every card; at 768 with
-  a mouse the cards' «+» shows only on hover (always show it there).
+  Cart carousel: the empty strip is the drawer body stretched to its footer with 1–2 lines, plus one-line titles
+  (visual-qa 2026-12-12); maybe mt-auto on the carousel or the card price. Checkout button red vs terracotta accent.
 - [ ] For the demo: a NEW Telegram bot for this server (TELEGRAM_BOT_TOKEN in /srv/shop/.env, restart `shop`), then
   managers connect in «Оформлення й доставка»; optionally Cloudflare proxy (orange) + SSL «Full (strict)» + BEHIND_CLOUDFLARE=1.
 - [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;

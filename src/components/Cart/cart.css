@@ -1,7 +1,7 @@
 /* Cart drawer hints: «У кошик» / «Обрати варіант» as a small dark pill beside a «+» on desktop hover (above it in the rows) —
    the desktop rows of «Вам також сподобається» (RecRow, data-hint) and its phone cards (their «+» found by
    its aria-label, the card component isn't the cart's). Used by RecRow and CartUpsell.
-   In the drawer's cards only the heart and «+» stay: the quick-view eye and «Порівняти» are hidden. */
+   In the drawer cards only the heart and «+» stay (the «+» always shown): the quick-view eye and «Порівняти» are hidden. */
 .cart-upsell button[aria-label^='Швидкий перегляд'],
 .cart-upsell button[aria-label^='Порівняти'],
 .cart-upsell button[aria-label^='Прибрати з порівняння'] {
@@ -65,4 +65,11 @@
   .cart-upsell button::before {
     transition: none;
   }
+}
+/* The cart carousel cards are small and the drawer is a short visit: their round «+» is always shown (elsewhere
+   a mouse reveals it on hover) */
+.cart-upsell a[aria-label^='Обрати варіант'],
+.cart-upsell button[aria-label^='Додати в кошик'] {
+  opacity: 1 !important;
+  translate: none !important;
 }

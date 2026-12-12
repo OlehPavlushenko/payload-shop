@@ -39,7 +39,7 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
     const v = String(raw ?? '').trim()
     if (f.required && !v) return `Заповніть поле «${capitaliseFirstLetter(f.label || f.name)}».`
     if (f.type === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) return 'Перевірте адресу пошти.'
-    if (f.name === 'phone' && v && digits(formatPhone(v)).length !== 12) return 'Телефон у форматі +380 XX XXX XX XX'
+    if (f.name === 'phone' && v && digits(formatPhone(v)).length !== 12) return 'Телефон у форматі +380 XX XXX XX XX.'
     return ''
   }
 

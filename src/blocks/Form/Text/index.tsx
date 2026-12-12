@@ -15,7 +15,7 @@ import { digits, formatPhone } from '@/lib/checkout/options'
 import { capitaliseFirstLetter } from '@/utilities/capitaliseFirstLetter'
 
 const PHONE = /phone|телефон/i
-const PHONE_RULE = 'Телефон у форматі +380 XX XXX XX XX'
+const PHONE_RULE = 'Телефон у форматі +380 XX XXX XX XX.'
 
 export const Text: React.FC<
   TextField & {

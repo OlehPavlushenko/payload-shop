@@ -1,7 +1,7 @@
 // FAQ block (the theme's faq): split on desktop (eyebrow, heading, text and a button on the left, questions
 // on the right) or stacked (the intro centered above a narrow column of questions); one column on phones.
 // Questions are an accessible accordion (Radix via components/ui/accordion), one open at a time, the first
-// optionally open. In the split layout the left column ends with a «Консультант на зв'язку» card — the shop's
+// optionally open; each «+» is data-floating-avoid (the corner chat button steps aside over it). In the split layout the left column ends with a «Консультант на зв'язку» card — the shop's
 // Telegram / Viber from the Footer global (socials, else Viber by the phone) and the block's button as an outlined «Усі
 // контакти» pill (lines up with the others when it wraps) — so a buyer with a question that isn't listed has a next step right there. On a band (the block's
 // «Фон секції») the card is white. On phones the card comes under the questions. Uses components/ui/button, the cached Footer global and lucide icons.
@@ -143,6 +143,7 @@ export const FaqBlock = async ({
                 {q.question}
                 <span
                   aria-hidden
+                  data-floating-avoid=""
                   className="ml-4 flex size-7 shrink-0 items-center justify-center rounded-full border text-heading in-[.sec--card]:border-heading/25 transition-[transform,background-color,color] duration-200 group-data-[state=open]:rotate-45 group-data-[state=open]:border-heading group-data-[state=open]:bg-heading group-data-[state=open]:text-background"
                 >
                   <Plus className="size-3.5" />

@@ -24,6 +24,7 @@ import { FormBlock } from '@/blocks/lazy'
 import { HeroSliderBlock } from '@/blocks/HeroSlider/Component'
 import { ImageFeaturesBlock } from '@/blocks/ImageFeatures/Component'
 import { ImageTextBlock } from '@/blocks/ImageText/Component'
+import { isInfoVisual } from '@/blocks/shared/infoVisual'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { PageHeaderBlock } from '@/blocks/PageHeader/Component'
 import { PostsListBlock } from '@/blocks/PostsList/Component'
@@ -123,8 +124,12 @@ function sectionClass(block: AnyBlock): string {
   // Stories right under the hero: a small gap of their own (the «overlap» look rides on the hero's edge)
   if (block.blockType === 'stories') return 'pt-5 pb-8 md:pt-6 md:pb-10'
   // Image + text on phones: the media sits edge to edge at the top of its section (no gap above); from sm it has
-  // page margins and rounded corners, so the usual gap comes back.
-  const phoneFlush = block.blockType === 'imageText' ? ' max-sm:pt-0!' : ''
+  // page margins and rounded corners, so the usual gap comes back. Not when a drawing stands for the photo: it is
+  // hidden on phones, so the text comes first and keeps the gap.
+  const phoneFlush =
+    block.blockType === 'imageText' && !isInfoVisual(block.visual) && (block.image || block.video)
+      ? ' max-sm:pt-0!'
+      : ''
   const band = 'background' in block ? sectionBackgroundClass(block.background) : null
   if (band) return band + phoneFlush
   if (phoneFlush) return 'sec' + phoneFlush

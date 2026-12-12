@@ -68,12 +68,20 @@ export function useFloatingLift(
         // hide the right-hand button too while only the left one covers a link
         const hits = (r: DOMRect) =>
           r.height > 0 && r.left < right && r.right > left && r.top < bottom && r.bottom > top
+        // A control counts by what it shows (its text lines and icons), not its box: the footer's folded column
+        // headings are full-width buttons with the words far left, and the button blinked over them while scrolling
+        const range = document.createRange()
+        const shows = (c: HTMLElement) => {
+          range.selectNodeContents(c)
+          const rects = [...range.getClientRects()]
+          return rects.length ? rects.some(hits) : hits(c.getBoundingClientRect())
+        }
         for (const el of document.querySelectorAll<HTMLElement>('[data-floating-avoid]')) {
           if (!hits(el.getBoundingClientRect())) continue
           const controls = el.querySelectorAll<HTMLElement>(
             'a, button, input, label, select, textarea, [role=radio], [role=checkbox]',
           )
-          if (!controls.length || [...controls].some((c) => hits(c.getBoundingClientRect()))) {
+          if (!controls.length || [...controls].some(shows)) {
             end = true
             break
           }
