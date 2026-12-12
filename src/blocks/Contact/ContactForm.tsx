@@ -1,6 +1,7 @@
 // Contact form «Напишіть нам» in a card: the form-builder form's text / email / textarea fields (half-width
 // ones side by side), checked like the checkout's fields (on leaving a field and on submit, messages in reserved
-// lines, the first wrong field focused; a phone needs at least 10 digits), sent to /api/form-submissions; the
+// lines, the first wrong field focused; the same messages as the form block (blocks/Form): a phone is +380 and
+// 9 digits, lib/checkout/options formatPhone, tidied on leaving the field), sent to /api/form-submissions; the
 // thank-you note replaces the fields in the same card, which keeps the form's height (nothing below moves). Inputs
 // are 16 px on phones (iOS doesn't zoom in). Client component (useState); uses components/ui (button).
 'use client'
@@ -10,6 +11,8 @@ import React, { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utilities/cn'
 import { Accent } from '@/components/Accent'
+import { digits, formatPhone } from '@/lib/checkout/options'
+import { capitaliseFirstLetter } from '@/utilities/capitaliseFirstLetter'
 
 export type ContactField = {
   type: 'text' | 'email' | 'textarea'
@@ -34,9 +37,9 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
   // One field's message, or '' when it's fine
   const check = (f: ContactField, raw: unknown) => {
     const v = String(raw ?? '').trim()
-    if (f.required && !v) return 'Заповніть це поле'
-    if (f.type === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) return 'Перевірте адресу пошти'
-    if (f.name === 'phone' && v && v.replace(/\D/g, '').length < 10) return 'Перевірте номер телефону'
+    if (f.required && !v) return `Заповніть поле «${capitaliseFirstLetter(f.label || f.name)}».`
+    if (f.type === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) return 'Перевірте адресу пошти.'
+    if (f.name === 'phone' && v && digits(formatPhone(v)).length !== 12) return 'Телефон у форматі +380 XX XXX XX XX'
     return ''
   }
 
@@ -80,7 +83,7 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
           <p className="text-muted-foreground">Ми відповімо в робочий час — зазвичай протягом дня.</p>
         </div>
       ) : (
-        <form className="grid gap-x-4 gap-y-2 sm:grid-cols-2" noValidate onSubmit={onSubmit} ref={formRef}>
+        <form className="grid gap-x-4 gap-y-3 sm:grid-cols-2" noValidate onSubmit={onSubmit} ref={formRef}>
           {fields.map((f) => {
             const id = `contact-${f.name}`
             const err = errors[f.name]
@@ -113,13 +116,16 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
                     id={id}
                     inputMode={f.name === 'phone' ? 'tel' : undefined}
                     name={f.name}
-                    onBlur={(e) => setErrors((x) => ({ ...x, [f.name]: check(f, e.target.value) }))}
+                    onBlur={(e) => {
+                      if (f.name === 'phone' && e.target.value.trim()) e.target.value = formatPhone(e.target.value)
+                      setErrors((x) => ({ ...x, [f.name]: check(f, e.target.value) }))
+                    }}
                     onChange={() => err && setErrors((x) => ({ ...x, [f.name]: '' }))}
                     required={f.required}
                     type={f.type === 'email' ? 'email' : f.name === 'phone' ? 'tel' : 'text'}
                   />
                 )}
-                <p aria-live="polite" className="min-h-4 text-xs text-destructive" id={`${id}-err`}>
+                <p aria-live="polite" className="min-h-4.5 text-[13px] leading-4.5 text-destructive" id={`${id}-err`}>
                   {err}
                 </p>
               </div>

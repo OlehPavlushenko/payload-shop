@@ -14,6 +14,7 @@ import {
   type UseFormReturn,
 } from 'react-hook-form'
 import { RichText } from '@/components/RichText'
+import { FormError } from '@/components/forms/FormError'
 import { Button } from '@/components/ui/button'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
@@ -110,7 +111,7 @@ export const FormBlock: React.FC<
             setIsLoading(false)
 
             setError({
-              message: res.errors?.[0]?.message || 'Помилка сервера',
+              message: res.errors?.[0]?.message || 'помилка сервера',
               status: res.status,
             })
 
@@ -128,10 +129,11 @@ export const FormBlock: React.FC<
             if (redirectUrl) router.push(redirectUrl)
           }
         } catch (err) {
+          clearTimeout(loadingTimerID)
           console.warn(err)
           setIsLoading(false)
           setError({
-            message: 'Щось пішло не так.',
+            message: 'немає звʼязку з сервером',
           })
         }
       }
@@ -157,11 +159,16 @@ export const FormBlock: React.FC<
           {!isLoading && hasSubmitted && confirmationType === 'message' && (
             <RichText data={confirmationMessage} />
           )}
-          {isLoading && !hasSubmitted && <p>Надсилаємо, зачекайте…</p>}
-          {error && <div>{`${error.status || '500'}: ${error.message || ''}`}</div>}
+          {isLoading && !hasSubmitted && !error && <p>Надсилаємо, зачекайте…</p>}
+          {error && (
+            <FormError
+              className="mb-3"
+              message={`Не вдалося надіслати: ${(error.message || 'щось пішло не так').replace(/\.$/, '')}. Спробуйте ще раз.`}
+            />
+          )}
           {!hasSubmitted && (
             <form id={formID} onSubmit={handleSubmit(onSubmit)}>
-              <div className="mb-4 flex flex-wrap gap-x-4 gap-y-0.5">
+              <div className="mb-4 flex flex-wrap gap-x-4 gap-y-2.5">
                 {formFromProps &&
                   formFromProps.fields &&
                   formFromProps.fields?.map((field, index) => {
