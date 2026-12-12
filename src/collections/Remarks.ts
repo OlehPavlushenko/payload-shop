@@ -6,13 +6,19 @@
 // remark sends a Telegram alert to the shop's connected chats (lib/notify.server). Job «remarks» (access/roles).
 // REMARKS_PUBLIC=1 (a demo, until it goes live): visitors may also read storefront remarks and add one to a storefront
 // page (10 an hour per IP, «Відвідувач сайту»); changing them stays with the team.
+// `shot`: the screenshot the layer takes on «Надіслати» (components/Remarks/shot, a JPEG data URL ≤ 400 KB, checked
+// here, never changed later); only the team reads it, as a picture at GET /api/remarks/:id/shot (`hasShot` marks it),
+// so lists never carry it.
 import type { Access, CollectionConfig } from 'payload'
 
-import { allow, can } from '@/access/roles'
+import { allow, allowField, can } from '@/access/roles'
 import { ipOf, rateLimit } from '@/lib/http.server'
 import { notify } from '@/lib/notify.server'
 import { REMARK_STATUSES, remarkLink, type RemarkReply } from '@/lib/remarks'
 import { getServerSideURL } from '@/utilities/getURL'
+
+const SHOT = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/
+const SHOT_MAX = 400_000
 
 const nameOf = (user: unknown) => {
   const u = user as { name?: string | null; email?: string | null } | null
@@ -40,6 +46,27 @@ export const Remarks: CollectionConfig = {
     defaultColumns: ['text', 'status', 'path', 'authorName', 'createdAt'],
   },
   defaultSort: '-createdAt',
+  endpoints: [
+    {
+      // The screenshot as a picture, for the team (the admin card, the layer)
+      path: '/:id/shot',
+      method: 'get',
+      handler: async (req) => {
+        if (!can(req.user, 'remarks')) return Response.json({ error: 'Немає доступу' }, { status: 403 })
+        const id = Number(req.routeParams?.id)
+        const doc = Number.isInteger(id)
+          ? await req.payload
+              .findByID({ collection: 'remarks', id, depth: 0, overrideAccess: true, select: { shot: true } })
+              .catch(() => null)
+          : null
+        const shot = typeof doc?.shot === 'string' ? doc.shot : ''
+        if (!shot.startsWith('data:image/jpeg;base64,')) return new Response('Немає знімка', { status: 404 })
+        return new Response(Buffer.from(shot.slice(shot.indexOf(',') + 1), 'base64'), {
+          headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400' },
+        })
+      },
+    },
+  ],
   access: {
     read: readRemarks,
     create: createRemark,
@@ -55,6 +82,13 @@ export const Remarks: CollectionConfig = {
           data.status = 'new'
           // A visitor (public demo) only writes the remark itself
           if (!can(req.user, 'remarks')) data.replies = []
+          const shot = typeof data.shot === 'string' && data.shot.length <= SHOT_MAX && SHOT.test(data.shot)
+          data.shot = shot ? data.shot : null
+          data.hasShot = shot
+        } else {
+          // The screenshot is what the author saw: kept as it was
+          data.shot = originalDoc?.shot ?? null
+          data.hasShot = originalDoc?.hasShot ?? false
         }
         // A new reply gets its author and time here (the browser sends only the text)
         const before = new Set(((originalDoc?.replies ?? []) as RemarkReply[]).map((r) => r.id).filter(Boolean))
@@ -113,6 +147,8 @@ export const Remarks: CollectionConfig = {
     },
     { name: 'url', type: 'text', label: 'Повна адреса', admin: { readOnly: true } },
     { name: 'pin', type: 'json', label: 'Місце на сторінці', admin: { hidden: true } },
+    { name: 'shot', type: 'textarea', label: 'Знімок екрана', maxLength: SHOT_MAX, access: { read: allowField('remarks') }, admin: { hidden: true } },
+    { name: 'hasShot', type: 'checkbox', label: 'Є знімок', admin: { hidden: true } },
     { name: 'viewportWidth', type: 'number', label: 'Ширина екрана', admin: { readOnly: true, position: 'sidebar' } },
     { name: 'viewportHeight', type: 'number', label: 'Висота екрана', admin: { readOnly: true, position: 'sidebar' } },
     { name: 'device', type: 'text', label: 'Пристрій', admin: { readOnly: true, position: 'sidebar' } },

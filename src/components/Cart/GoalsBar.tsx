@@ -57,7 +57,7 @@ export function GoalsBar({
     <div>
       <p
         aria-live="polite"
-        className="mb-2 flex min-h-5 items-start max-sm:min-h-10 gap-2 text-sm leading-5 text-foreground"
+        className="mb-2 flex min-h-5 items-start gap-2 text-sm leading-5 text-foreground max-sm:min-h-10 max-sm:items-center sm:gap-1.5"
       >
         {next ? (
           <>
@@ -66,7 +66,11 @@ export function GoalsBar({
               className: 'mt-0.5 size-4 shrink-0 text-primary',
               strokeWidth: 1.75,
             })}
-            <span className="text-pretty">
+            {/* One line from 640 px (a long gift name ends in «…», the whole line on hover); phones keep two lines */}
+            <span
+              className="text-pretty sm:min-w-0 sm:truncate sm:text-[13px]"
+              title={`Ще ${formatUAH(left)} ${next.kind === 'ship' ? 'до безкоштовної доставки' : next.kind === 'gift' ? `до подарунка: ${next.title}` : `до знижки «${next.title}»`}`}
+            >
               Ще{' '}
               <b className="font-semibold whitespace-nowrap text-heading tabular-nums">
                 {formatUAH(left)}
@@ -88,7 +92,7 @@ export function GoalsBar({
         ) : (
           <>
             <Gift aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
-            <span className="text-pretty">
+            <span className="text-pretty sm:min-w-0 sm:truncate sm:text-[13px]">
               Ваші:{' '}
               <b className="font-semibold text-primary">
                 {joinNames(marks.map((m) => NAME[m.kind]))}

@@ -1,5 +1,5 @@
 // The cards of «Зауваження» (/admin/remarks, client; ./index loads them): per remark the number, status, text, the
-// page (opens the storefront with its pin shown, lib/remarks remarkLink), the place, who / when / which screen, the
+// page (opens the storefront with its pin shown, lib/remarks remarkLink), the screenshot (GET /api/remarks/:id/shot), the place, who / when / which screen, the
 // status buttons and the reply thread with a reply box. Changes go through the REST API (PATCH /api/remarks/:id),
 // then the page reloads its data (router.refresh). Styles: ./index.scss.
 'use client'
@@ -59,6 +59,12 @@ function Card({ doc }: { doc: RemarkDoc }) {
         </a>
       </div>
       <p className="remarks__text">{doc.text}</p>
+      {doc.hasShot && (
+        <a className="remarks__shot" href={`/api/remarks/${doc.id}/shot`} target="_blank" title="Знімок екрана: відкрити повністю">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a private picture of the team, not for the optimizer */}
+          <img alt={`Знімок екрана до зауваження №${doc.id}`} loading="lazy" src={`/api/remarks/${doc.id}/shot`} />
+        </a>
+      )}
       {doc.pin?.elementText && <p className="remarks__meta">Місце: «{doc.pin.elementText}»</p>}
       {!doc.pin && <p className="remarks__meta">Про всю сторінку</p>}
       <p className="remarks__meta">

@@ -61,6 +61,8 @@ export type RemarkDoc = {
   device?: string | null
   authorName?: string | null
   replies?: RemarkReply[] | null
+  /** A screenshot was saved (the picture: GET /api/remarks/:id/shot, team only). */
+  hasShot?: boolean | null
   createdAt: string
 }
 

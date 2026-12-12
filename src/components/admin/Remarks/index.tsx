@@ -28,7 +28,7 @@ export async function RemarksView(props: AdminViewServerProps) {
   const onPage: Where = page ? { path: { equals: page } } : {}
   const [counts, { docs }] = await Promise.all([
     Promise.all(TABS.map((t) => payload.count({ collection: 'remarks', where: { and: [t.where, onPage] }, overrideAccess: true }).then((r) => r.totalDocs))),
-    payload.find({ collection: 'remarks', where: { and: [tab.where, onPage] }, sort: '-createdAt', limit: 200, depth: 0, overrideAccess: true }),
+    payload.find({ collection: 'remarks', where: { and: [tab.where, onPage] }, sort: '-createdAt', limit: 200, depth: 0, overrideAccess: true, select: { shot: false } }),
   ])
   const href = (status: string) => `/admin/remarks?status=${status}${page ? `&page=${encodeURIComponent(page)}` : ''}`
 

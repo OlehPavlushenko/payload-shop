@@ -27,6 +27,8 @@ import {
 } from '@/lib/remarks'
 import { cn } from '@/utilities/cn'
 
+import { captureView } from './shot'
+
 const UI = 'data-remarks-ui'
 
 /** Where the layer lives: the topmost open modal <dialog> (everything outside it is inert), else <body>. */
@@ -116,7 +118,24 @@ function pinPoint(pin: RemarkPin | null | undefined): Place | null {
   return area && pin.w && pin.h ? { x, y: pin.y, w: pin.w, h: pin.h } : { x, y: pin.y }
 }
 
-// The smallest element (outside the layer) that holds the whole rectangle: from the one under its centre, upwards
+// The open window (cart drawer, popup, dialog) an element is in, and its name for the remark («Кошик»)
+const WINDOW = 'dialog[open], [role="dialog"]'
+function windowOf(el: Element | null): HTMLElement | null {
+  return (el?.closest(WINDOW) as HTMLElement | null) ?? null
+}
+function windowName(w: HTMLElement): string {
+  const by = w.getAttribute('aria-labelledby')
+  const text =
+    (by && document.getElementById(by)?.textContent) ||
+    w.getAttribute('aria-label') ||
+    w.querySelector('h1, h2, h3')?.textContent ||
+    ''
+  // «Кошик(2)» → «Кошик»: a count in the heading isn't part of the name
+  return text.trim().replace(/\s+/g, ' ').replace(/\s*\(\d+\)$/, '').slice(0, 60)
+}
+
+// The smallest element (outside the layer) that holds the whole rectangle: from the one under its centre, upwards;
+// an area drawn over an open window (even a bit past its edges) stays on that window, not the page under it
 function elementAround(r: {
   left: number
   top: number
@@ -124,7 +143,9 @@ function elementAround(r: {
   bottom: number
 }): Element | null {
   let el = elementAt((r.left + r.right) / 2, (r.top + r.bottom) / 2)
+  const win = windowOf(el)
   while (el && el !== document.body) {
+    if (el === win) return win
     const b = el.getBoundingClientRect()
     if (
       b.left <= r.left + 1 &&
@@ -145,6 +166,7 @@ async function remarksOf(path: string): Promise<RemarkDoc[] | null> {
     limit: '200',
     depth: '0',
     sort: 'createdAt',
+    'select[shot]': 'false', // the screenshots stay out of the list (the team opens them one by one)
   })
   const res = await fetch(`/api/remarks?${q}`, { credentials: 'include' }).catch(() => null)
   return res?.ok ? ((await res.json()) as { docs: RemarkDoc[] }).docs : null
@@ -310,7 +332,10 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
           .replace(/\s+/g, ' ')
           .slice(0, 80)
     }
-    pin.elementText = label ? `Область: ${label}` : 'Область на сторінці'
+    const win = windowOf(el)
+    const inWin = win ? ` у вікні «${windowName(win) || 'вікно'}»` : ''
+    pin.elementText =
+      el === win ? `Область${inWin}` : label ? `Область${inWin}: ${label}` : 'Область на сторінці'
     setPicking(false)
     setDraft({ pin, left: r.left, top: r.bottom, label: pin.elementText })
   }
@@ -338,6 +363,8 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
         .trim()
         .replace(/\s+/g, ' ')
         .slice(0, 80)
+      const win = windowOf(el)
+      if (win) label = `${label || 'Місце'} · у вікні «${windowName(win) || 'вікно'}»`.slice(0, 120)
       pin.elementText = label || undefined
     }
     setPicking(false)
@@ -346,22 +373,29 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
 
   const send = async (text: string) => {
     if (!draft) return false
-    const res = await fetch('/api/remarks', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        text,
-        path: pathname,
-        url: location.href.replace(/([?&])remark=\d+&?/, '$1').replace(/[?&]$/, ''),
-        pin: draft.pin,
-        viewportWidth: innerWidth,
-        viewportHeight: innerHeight,
-        device: deviceLine(navigator.userAgent, innerWidth, innerHeight),
-      }),
-    }).catch(() => null)
+    const post = (shot: string | null) =>
+      fetch('/api/remarks', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          path: pathname,
+          url: location.href.replace(/([?&])remark=\d+&?/, '$1').replace(/[?&]$/, ''),
+          pin: draft.pin,
+          viewportWidth: innerWidth,
+          viewportHeight: innerHeight,
+          device: deviceLine(navigator.userAgent, innerWidth, innerHeight),
+          shot,
+        }),
+      }).catch(() => null)
+    const shot = await captureView(draft.pin)
+    let res = await post(shot)
+    // The text matters more than the picture: a refused screenshot → the remark without it
+    if (shot && res && res.status === 400) res = await post(null)
     if (!res?.ok) return false
-    const { doc } = (await res.json()) as { doc: RemarkDoc }
+    const { doc } = (await res.json()) as { doc: RemarkDoc & { shot?: unknown } }
+    delete doc.shot // the picture is opened by its own address
     setList((l) => [...l, doc])
     setDraft(null)
     setOpen(true)

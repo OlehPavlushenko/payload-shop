@@ -1,6 +1,7 @@
 // Modal shell for the promo popup and the spin wheel: a native <dialog> opened with showModal(), so focus
 // stays inside and the page behind is inert; Esc, the round close button and a click on the backdrop close
-// it. Fades/zooms in (not for reduced-motion users). Plain React + Tailwind (tw-animate-css).
+// it. Fades/zooms in (not for reduced-motion users). The page behind doesn't scroll while it is open. Plain React +
+// Tailwind (tw-animate-css).
 'use client'
 
 import { X } from 'lucide-react'
@@ -29,6 +30,23 @@ export function PopupDialog({ open, onClose, labelledBy, className, children }: 
       content.current?.focus()
     }
     if (!open && d.open) d.close()
+  }, [open])
+
+  // A modal <dialog> doesn't stop the page behind it from scrolling (and Windows then shows two scrollbars):
+  // lock it while open; the vanished scrollbar's width goes to the body's right padding, so the page doesn't shift
+  // and the dimmed backdrop still covers the whole window
+  useEffect(() => {
+    if (!open) return
+    const html = document.documentElement
+    const body = document.body
+    const bar = innerWidth - html.clientWidth
+    const was = { overflow: html.style.overflow, padding: body.style.paddingRight }
+    html.style.overflow = 'hidden'
+    if (bar > 0) body.style.paddingRight = `${bar}px`
+    return () => {
+      html.style.overflow = was.overflow
+      body.style.paddingRight = was.padding
+    }
   }, [open])
 
   return (

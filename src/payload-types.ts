@@ -3762,6 +3762,8 @@ export interface Remark {
     | number
     | boolean
     | null;
+  shot?: string | null;
+  hasShot?: boolean | null;
   viewportWidth?: number | null;
   viewportHeight?: number | null;
   device?: string | null;
@@ -6369,6 +6371,8 @@ export interface RemarksSelect<T extends boolean = true> {
   path?: T;
   url?: T;
   pin?: T;
+  shot?: T;
+  hasShot?: T;
   viewportWidth?: T;
   viewportHeight?: T;
   device?: T;

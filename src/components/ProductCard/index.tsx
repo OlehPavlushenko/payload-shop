@@ -91,7 +91,7 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
     <article className={cn('product-card group flex flex-col', feature && 'h-full', className)}>
       <div className={cn('relative', feature && 'flex flex-col md:min-h-0 md:flex-1')}>
         <WishlistButton
-          className="absolute top-3 right-3 z-10"
+          className={cn('absolute top-3 right-3 z-10', plain && 'top-2 right-2 size-8')}
           product={{
             id: product.id,
             slug: product.slug,
@@ -164,7 +164,12 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
             />
           )}
           {(status || promo) && (
-            <span className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1 md:top-3 md:left-3">
+            <span
+              className={cn(
+                'absolute top-2.5 left-2.5 flex flex-col items-start gap-1 md:top-3 md:left-3',
+                plain && 'top-2 left-2 md:top-2 md:left-2',
+              )}
+            >
               {status && (
                 <span
                   className={cn(
