@@ -30,10 +30,10 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   label (lead form, /contact) and the two forms word them differently; /about-us on phones: «Більше ніж магазин» has no
   top gap, a lone «від»; home 1440 «Фаворити клієнтів» big card with ~250 px of white; /faqs 1440 the chat button covers a
   question «+» at the screen bottom; the footer columns on phones are folded, so the active link shows only when opened.
-- [ ] Cart prices while the server answers (visual-qa 2026-12-10): /checkout first draws lines without the volume discount
-  and the 1 ₴ gift line (~300 ms), then the gift row appears and everything below moves ~150 px (1440); the phone summary
-  total blinks 2 625 → 2 624 ₴; «Додано в кошик» «Ще 653 ₴» → «652 ₴». Fix: keep the last priced answer for the same cart
-  (like the goals bar's bh-goals) until the new one comes. Also: the goals message could say «Подарунок ваш · ще N ₴ до
+- [x] Cart prices while the server answers (visual-qa 2026-12-10; done 2026-12-12): /checkout drew lines without the
+  discount and the 1 ₴ gift line, then everything below moved (live: gift at ~650 ms). useCartPricing keeps the tab's last
+  answer (sessionStorage bh-priced, cart + code) → the gift and discounts are there from the first paint.
+- [ ] Left from the item above: the goals message could say «Подарунок ваш · ще N ₴ до
   доставки» when a lower goal is reached; on a phone the move dialog → /checkout may paint once at the old scroll.
   Cart carousel cards (phones / tablets, CartUpsell): ~50 px of empty space under the price in every card; at 768 with
   a mouse the cards' «+» shows only on hover (always show it there).

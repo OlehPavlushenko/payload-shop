@@ -4,6 +4,9 @@
 // typed or won (lib/discount storage: popup, wheel); it is re-priced when the cart, the code or the contacts change
 // (250 ms after the last change; the previous answer stays meanwhile, so nothing blinks). apply() prices the cart
 // with a new code and keeps it when it exists and is on (even if it doesn't apply yet), remove() forgets it.
+// The last answer is also kept for the tab (sessionStorage bh-priced, by cart + code without the contacts): a
+// reloaded checkout or the drawer → /checkout step starts with those numbers instead of the plain sums, so the
+// lines don't render without discounts and gifts and then jump (`current` stays false until the fresh answer).
 // Client hook; the code comes from lib/useDiscountCode.
 'use client'
 
@@ -30,6 +33,25 @@ async function fetchPrice(input: Input, code: string | null): Promise<CartPrice 
   }
 }
 
+const STORE = 'bh-priced'
+type Kept = { cart: string; price: CartPrice }
+
+/** The tab's last answer (module copy + sessionStorage, so a reload keeps it) */
+let kept: Kept | null = (() => {
+  try {
+    return typeof window === 'undefined' ? null : (JSON.parse(sessionStorage.getItem(STORE) || 'null') as Kept | null)
+  } catch {
+    return null
+  }
+})()
+
+function keep(cart: string, price: CartPrice) {
+  kept = { cart, price }
+  try {
+    sessionStorage.setItem(STORE, JSON.stringify(kept))
+  } catch {}
+}
+
 export function useCartPricing(input: Input) {
   // The stored code, and codes saved elsewhere on the page (popup, wheel) while it is open
   const code = useDiscountCode()
@@ -40,6 +62,8 @@ export function useCartPricing(input: Input) {
   const latest = useRef(0)
 
   const key = JSON.stringify([input.items, input.bundles ?? null, input.subscribe ?? null, input.email ?? '', input.phone ?? '', code])
+  // The same cart and code, whoever is buying (the kept answer's key)
+  const cart = JSON.stringify([input.items, input.bundles ?? null, input.subscribe ?? null, code])
   const inputRef = useRef(input)
   useEffect(() => {
     inputRef.current = input
@@ -62,6 +86,7 @@ export function useCartPricing(input: Input) {
       if (r) {
         setPriced(r)
         setPricedKey(key)
+        keep(cart, r)
       }
       setDoneKey(key)
     }, 250)
@@ -85,7 +110,9 @@ export function useCartPricing(input: Input) {
   const remove = useCallback(() => saveDiscountCode(null), [])
 
   // The answer for the cart as it is now (lines match), else null: callers fall back to their own sums
-  const fresh = priced && priced.lines.length === input.items.length ? priced : null
+  // (before the first answer: the tab's kept one for this very cart)
+  const shown = priced ?? (!empty && kept?.cart === cart ? kept.price : null)
+  const fresh = shown && shown.lines.length === input.items.length ? shown : null
   const status = fresh?.code && code && fresh.code.code === normalizeCode(code) ? fresh.code : null
   return { code, status, priced: fresh, current: pricedKey === key, checking, apply, remove }
 }

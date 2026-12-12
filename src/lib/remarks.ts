@@ -39,7 +39,13 @@ export type RemarkPin = {
   y?: number
   w?: number
   h?: number
+  /** Left inside a window (cart drawer, popup): its name, «Кошик» — the pin shows only while it is open */
+  win?: string
 }
+
+/** The window a pin was left in (older pins only have it in their label: «… у вікні «Кошик»») */
+export const pinWindow = (pin?: RemarkPin | null): string | null =>
+  pin?.win || pin?.elementText?.match(/у вікні «([^»]+)»/)?.[1] || null
 
 export type RemarkReply = {
   id?: string | null

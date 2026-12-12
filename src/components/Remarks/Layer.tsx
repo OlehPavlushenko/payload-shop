@@ -19,6 +19,7 @@ import { createPortal } from 'react-dom'
 import {
   deviceLine,
   OPEN_STATUSES,
+  pinWindow,
   REMARK_STATUSES,
   statusLabel,
   type RemarkDoc,
@@ -98,6 +99,9 @@ type Place = { x: number; y: number; w?: number; h?: number }
 // an outlined area also gets its size (the pin sits on its top-left corner)
 function pinPoint(pin: RemarkPin | null | undefined): Place | null {
   if (!pin) return null
+  // Left in a window that isn't open now: no frame over the page under it (the card says where to look)
+  const win = pinWindow(pin)
+  if (win && !windowOpen(win)) return null
   const area = pin.fw != null && pin.fh != null
   if (pin.selector) {
     let el: Element | null = null
@@ -132,6 +136,13 @@ function windowName(w: HTMLElement): string {
     ''
   // «Кошик(2)» → «Кошик»: a count in the heading isn't part of the name
   return text.trim().replace(/\s+/g, ' ').replace(/\s*\(\d+\)$/, '').slice(0, 60)
+}
+
+/** Is a window with this name open now */
+function windowOpen(name: string): boolean {
+  return [...document.querySelectorAll<HTMLElement>(WINDOW)].some(
+    (w) => w.getClientRects().length > 0 && windowName(w) === name,
+  )
 }
 
 // The smallest element (outside the layer) that holds the whole rectangle: from the one under its centre, upwards;
@@ -333,7 +344,8 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
           .slice(0, 80)
     }
     const win = windowOf(el)
-    const inWin = win ? ` у вікні «${windowName(win) || 'вікно'}»` : ''
+    if (win) pin.win = windowName(win) || 'вікно'
+    const inWin = win ? ` у вікні «${pin.win}»` : ''
     pin.elementText =
       el === win ? `Область${inWin}` : label ? `Область${inWin}: ${label}` : 'Область на сторінці'
     setPicking(false)
@@ -364,7 +376,10 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
         .replace(/\s+/g, ' ')
         .slice(0, 80)
       const win = windowOf(el)
-      if (win) label = `${label || 'Місце'} · у вікні «${windowName(win) || 'вікно'}»`.slice(0, 120)
+      if (win) {
+        pin.win = windowName(win) || 'вікно'
+        label = `${label || 'Місце'} · у вікні «${pin.win}»`.slice(0, 120)
+      }
       pin.elementText = label || undefined
     }
     setPicking(false)
@@ -805,6 +820,16 @@ function RemarkCard({
 }) {
   const [reply, setReply] = useState('')
   const [busy, setBusy] = useState(false)
+  // Left in a window that is closed now: say which one to open (checked again every second, like the pins)
+  const win = pinWindow(doc.pin)
+  const [winOpen, setWinOpen] = useState(true)
+  useEffect(() => {
+    if (!win) return
+    const check = () => setWinOpen(windowOpen(win))
+    check()
+    const t = window.setInterval(check, 1000)
+    return () => window.clearInterval(t)
+  }, [win])
   const run = async (body: Partial<RemarkDoc>) => {
     setBusy(true)
     const ok = await onPatch(doc.id, body)
@@ -835,6 +860,24 @@ function RemarkCard({
       <p className="text-sm leading-relaxed whitespace-pre-line">{doc.text}</p>
       {doc.pin?.elementText && (
         <p className="truncate text-xs text-neutral-500">Місце: «{doc.pin.elementText}»</p>
+      )}
+      {win && !winOpen && (
+        <p className="rounded-[10px] bg-amber-50 px-3 py-2 text-xs leading-snug text-amber-900">
+          Позначено у вікні «{win}». Відкрийте це вікно на сторінці — рамка з’явиться в ньому.
+          {doc.hasShot ? ' Або подивіться знімок нижче.' : ''}
+        </p>
+      )}
+      {doc.hasShot && !guest && (
+        <a
+          className="block shrink-0 overflow-hidden rounded-[10px] border border-neutral-200"
+          href={`/api/remarks/${doc.id}/shot`}
+          rel="noopener"
+          target="_blank"
+          title="Відкрити знімок повністю"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- a private team-only picture, not for the optimizer */}
+          <img alt="Знімок екрана, яким його бачив автор" className="block w-full" loading="lazy" src={`/api/remarks/${doc.id}/shot`} />
+        </a>
       )}
       {guest ? (
         <p className="text-xs">
