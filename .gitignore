@@ -64,4 +64,4 @@ public/media
 /.next-prev-commit
 
 # deploy/update.sh: the database copy the build renders pages from
-/.build-db.sqlite
+/.build-db.sqlite*

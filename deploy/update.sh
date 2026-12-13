@@ -55,22 +55,22 @@ BUILD_DB=()
 COPY=""
 if [[ "$DB_URL" == file:* ]]; then
   COPY="$APP_DIR/.build-db.sqlite"
-  rm -f "$COPY"
+  rm -f "$COPY" "$COPY-shm" "$COPY-wal"
   node -e 'new (require("node:sqlite").DatabaseSync)(process.argv[1], { readOnly: true }).exec("VACUUM INTO \x27" + process.argv[2] + "\x27")' \
     "${DB_URL#file:}" "$COPY"
   if ! DATABASE_URL="file:$COPY" JOBS_OFF=1 pnpm migrate > /tmp/shop-build-db.log 2>&1; then
-    rm -f "$COPY"
+    rm -f "$COPY" "$COPY-shm" "$COPY-wal"
     put_code_back "The new migrations failed on a copy of the database (log: /tmp/shop-build-db.log)"
     exit 1
   fi
   BUILD_DB=(env DATABASE_URL="file:$COPY" JOBS_OFF=1)
 fi
 if ! "${BUILD_DB[@]}" env NEXT_DIST_DIR=.next-build pnpm build "${BUILD_MODE[@]}"; then
-  [ -n "$COPY" ] && rm -f "$COPY"
+  [ -n "$COPY" ] && rm -f "$COPY" "$COPY-shm" "$COPY-wal"
   put_code_back "The build failed"
   exit 1
 fi
-[ -n "$COPY" ] && rm -f "$COPY"
+[ -n "$COPY" ] && rm -f "$COPY" "$COPY-shm" "$COPY-wal"
 
 echo "5/7 Database migrations"
 if ! pnpm migrate; then
