@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Updates a shop on its VPS to a released version without leaving it broken:
 #   backup → fetch the tag → install exact dependencies → build into .next-build (the running shop keeps its .next;
-#   compiled on GitHub Actions when deploy/fetch-build.sh finds that build, then only the data pages render here)
+#   compiled on GitHub Actions when deploy/fetch-build.sh finds that build, then only the data pages render here;
+#   on SQLite the pages render from a copy of the database with the new migrations, so new code never meets old columns)
 #   → apply the database migrations → swap .next-build in (the old build stays as .next-prev) → restart → check that
 #   the shop answers (the resized pictures move into the new build; scripts/warm.mjs then renders the pages and
 #   encodes the pictures in the background). A failed build or migration puts the previous code back and leaves the running shop as it
@@ -47,10 +48,29 @@ if "$APP_DIR/deploy/fetch-build.sh" "$(git rev-parse HEAD)"; then
 else
   BUILD_MODE=()
 fi
-if ! NEXT_DIST_DIR=.next-build pnpm build "${BUILD_MODE[@]}"; then
+# The build renders pages from the database, and the new code may already read new columns: on SQLite it renders
+# from a copy with the new migrations applied (the live database changes only in step 5, after a good build)
+DB_URL="$(grep -E '^DATABASE_URL=' .env 2>/dev/null | tail -n1 | cut -d= -f2- | tr -d '"'"'"'"' || true)"
+BUILD_DB=()
+COPY=""
+if [[ "$DB_URL" == file:* ]]; then
+  COPY="$APP_DIR/.build-db.sqlite"
+  rm -f "$COPY"
+  node -e 'new (require("node:sqlite").DatabaseSync)(process.argv[1], { readOnly: true }).exec("VACUUM INTO \x27" + process.argv[2] + "\x27")' \
+    "${DB_URL#file:}" "$COPY"
+  if ! DATABASE_URL="file:$COPY" JOBS_OFF=1 pnpm migrate > /tmp/shop-build-db.log 2>&1; then
+    rm -f "$COPY"
+    put_code_back "The new migrations failed on a copy of the database (log: /tmp/shop-build-db.log)"
+    exit 1
+  fi
+  BUILD_DB=(env DATABASE_URL="file:$COPY" JOBS_OFF=1)
+fi
+if ! "${BUILD_DB[@]}" env NEXT_DIST_DIR=.next-build pnpm build "${BUILD_MODE[@]}"; then
+  [ -n "$COPY" ] && rm -f "$COPY"
   put_code_back "The build failed"
   exit 1
 fi
+[ -n "$COPY" ] && rm -f "$COPY"
 
 echo "5/7 Database migrations"
 if ! pnpm migrate; then

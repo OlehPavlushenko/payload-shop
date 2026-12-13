@@ -62,3 +62,6 @@ public/media
 /.next-prev/
 /.next-failed/
 /.next-prev-commit
+
+# deploy/update.sh: the database copy the build renders pages from
+/.build-db.sqlite

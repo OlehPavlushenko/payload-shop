@@ -489,8 +489,10 @@ Read this first; it is the hand-off.
 - Build on GitHub (2026-12-11): .github/workflows/build.yml compiles (`next build --experimental-build-mode=compile`, no DB,
   no keys; CLIENT / NEXT_PUBLIC_SERVER_URL = repo variables) → artifact next-<sha>; deploy/fetch-build.sh on the VPS
   downloads it (token /etc/shop/github-token, Actions read-only; never print it), relinks .next-build/node_modules
-  to ours, then `pnpm build --experimental-build-mode=generate` renders the data pages with the real DB (update.sh
-  does both; falls back to a full build).
+  to ours, then `pnpm build --experimental-build-mode=generate` renders the data pages (update.sh does both; falls
+  back to a full build). On SQLite the build renders from a copy of the DB with the new migrations (.build-db.sqlite):
+  pages may read new columns before the live DB is migrated (2026-12-13: /account failed on notify_email_pending).
+  This VPS: run update.sh as shop with RESTART=: and restart `shop` as root (shop has no sudo).
 
 ## Dev schema pitfalls (SQLite + drizzle push in `pnpm dev`)
 
