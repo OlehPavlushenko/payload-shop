@@ -17,7 +17,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { track } from '@/lib/analytics'
 import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
-import { sizedImage } from '@/utilities/sizedImage'
+import { sizedImage, sizedSrcSet } from '@/utilities/sizedImage'
 import { readStored, useStored, writeStored } from '@/utilities/useBrowser'
 
 export type StoryProduct = { id: number; title: string; slug: string; price: number; old: number | null; image: string | null; variants: boolean }
@@ -94,7 +94,10 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
                             alt=""
                             className="size-full scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.26]"
                             decoding="async"
+                            loading="lazy"
+                            sizes="(min-width: 768px) 118px, 76px"
                             src={sizedImage(s.cover, 256)}
+                            srcSet={sizedSrcSet(s.cover, [128, 256])}
                           />
                         )}
                       </span>

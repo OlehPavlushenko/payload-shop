@@ -41,14 +41,18 @@ type Props = {
 function Logo({ logo, siteName }: { logo: Header['logo']; siteName: string }) {
   const media = logo && typeof logo === 'object' ? (logo as Media) : null
   if (media?.url && media.width && media.height) {
+    // Shown 40 px high at most: width / height at that size, so the 1x / 2x copies are ~150 / 300 px wide instead of
+    // the upload's own width (640 / 828), and eager without priority — a preload would compete with the hero photo
+    const height = 40
+    const width = Math.round((media.width / media.height) * height)
     return (
       <Image
         alt={media.alt || siteName}
         className="h-9 w-auto md:h-10"
-        height={media.height}
-        priority
+        height={height}
+        loading="eager"
         src={media.url}
-        width={media.width}
+        width={width}
       />
     )
   }

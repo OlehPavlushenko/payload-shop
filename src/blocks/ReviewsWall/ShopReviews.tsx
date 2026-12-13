@@ -13,7 +13,7 @@ import { pluralUk } from '@/lib/plural'
 import { getShopReviews, type WallReview } from '@/lib/reviewsWall.server'
 
 import { SliderSection } from '../shared/SliderSection'
-import { sizedImage } from '@/utilities/sizedImage'
+import { sizedImage, sizedSrcSet } from '@/utilities/sizedImage'
 
 // Five stars filled to the rating (4,6 → four and three fifths): a faint row, the gold row clipped over it
 function Stars({ value, className = 'size-3.5' }: { value: number; className?: string }) {
@@ -41,7 +41,9 @@ function ReviewCard({ r }: { r: WallReview }) {
               alt={r.photo.alt}
               className="size-full object-cover"
               loading="lazy"
+              sizes="(min-width: 640px) 300px, 80vw"
               src={sizedImage(r.photo.url, 640)}
+              srcSet={sizedSrcSet(r.photo.url, [384, 640])}
             />
             <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-semibold text-heading backdrop-blur-sm">
               <Camera aria-hidden className="size-3" /> Фото покупця

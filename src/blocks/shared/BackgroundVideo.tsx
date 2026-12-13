@@ -11,11 +11,11 @@ import { cn } from '@/utilities/cn'
 
 export function BackgroundVideo({
   src,
-  poster,
   className,
   children,
 }: {
   src: string
+  /** Unused: the photo under the video is the children (a poster attribute would load the full original). */
   poster?: string
   className?: string
   children?: React.ReactNode
@@ -75,7 +75,6 @@ export function BackgroundVideo({
           muted
           onLoadedData={() => setReady(true)}
           playsInline
-          poster={poster}
           preload="auto"
           ref={ref}
           src={src}

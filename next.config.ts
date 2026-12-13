@@ -50,7 +50,9 @@ const nextConfig: NextConfig = {
         pathname: '/api/review-photos/file/**',
       },
     ],
-    qualities: [90, 100],
+    // 75 for every picture (AVIF / WebP at 75 look the same as 90 and weigh about a third less); 90 / 100 stay valid
+    // for old cached URLs
+    qualities: [75, 90, 100],
     // AVIF first (20–30% lighter than WebP), WebP for older browsers; resized copies kept 30 days — uploads keep their
     // file names, and a 1-core VPS must not re-encode every picture every 4 hours (Next 16 default)
     formats: ['image/avif', 'image/webp'],

@@ -16,7 +16,8 @@
 // hero is never shorter than its caption + the strip (height: the 3:2 photo, at least 500 px; at 1024–1200 px 3:2 alone is too low and the
 // caption ran into the stories and the dots).
 // Fixed aspect boxes per breakpoint; a desktop and an optional phone image via <picture> (positioned, so the fill image has a positioned parent; next/image
-// getImageProps). Uses embla-carousel-react, lucide-react and utilities/useBrowser (reduced motion).
+// getImageProps). React never preloads an <img> inside <picture>, so the first slide preloads both of its pictures
+// itself (react-dom preload with media: each screen fetches only its own) — it is the page's LCP. Uses embla-carousel-react, lucide-react and utilities/useBrowser (reduced motion).
 'use client'
 
 import useEmblaCarousel from 'embla-carousel-react'
@@ -24,6 +25,7 @@ import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import { getImageProps } from 'next/image'
 import Link from 'next/link'
 import React from 'react'
+import { preload } from 'react-dom'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utilities/cn'
@@ -41,11 +43,13 @@ export type Slide = {
   buttonUrl: string | null
 }
 
+const DESKTOP_SIZES = '(min-width: 1376px) 790px, 58vw'
+
 function SlidePicture({ slide, first }: { slide: Slide; first: boolean }) {
   const common = { alt: slide.image.alt || plainText(slide.heading), fill: true as const }
   const {
-    props: { srcSet: desktop },
-  } = getImageProps({ ...common, src: slide.image.url, sizes: '(min-width: 1376px) 1312px, 100vw' })
+    props: { srcSet: desktop, src: desktopSrc },
+  } = getImageProps({ ...common, src: slide.image.url, sizes: DESKTOP_SIZES })
   const {
     props: { srcSet: mobile, ...rest },
   } = getImageProps({
@@ -54,13 +58,13 @@ function SlidePicture({ slide, first }: { slide: Slide; first: boolean }) {
     sizes: '100vw',
     ...(first ? { fetchPriority: 'high' as const, loading: 'eager' as const } : {}),
   })
+  if (first) {
+    preload(rest.src, { as: 'image', fetchPriority: 'high', imageSizes: '100vw', imageSrcSet: mobile, media: '(max-width: 1023px)' })
+    preload(desktopSrc, { as: 'image', fetchPriority: 'high', imageSizes: DESKTOP_SIZES, imageSrcSet: desktop, media: '(min-width: 1024px)' })
+  }
   return (
     <picture className="absolute inset-0">
-      <source
-        media="(min-width: 1024px)"
-        srcSet={desktop}
-        sizes="(min-width: 1376px) 1312px, 100vw"
-      />
+      <source media="(min-width: 1024px)" sizes={DESKTOP_SIZES} srcSet={desktop} />
       {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from rest */}
       <img {...rest} className="object-cover" srcSet={mobile} />
     </picture>
@@ -377,7 +381,7 @@ export function HeroSliderClient({
                 <button
                   aria-current={i === selected ? 'true' : undefined}
                   aria-label={`Слайд ${i + 1}`}
-                  className="group flex h-8 items-center px-1"
+                  className="group flex h-8 min-w-6 items-center justify-center px-1"
                   key={s.id}
                   onClick={() => go(i)}
                   type="button"

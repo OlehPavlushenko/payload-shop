@@ -25,7 +25,7 @@ import { cn } from '@/utilities/cn'
 
 import { Eyebrow } from '../shared/SectionIntro'
 import { Accent, plainText } from '@/components/Accent'
-import { sizedImage } from '@/utilities/sizedImage'
+import { sizedImage, sizedSrcSet } from '@/utilities/sizedImage'
 
 export type ShortVideoProduct = {
   id: number
@@ -191,18 +191,25 @@ function Card({ v, onOpen, wide }: { v: ShortVideo; onOpen: () => void; wide: bo
     else el.pause()
   }
 
+  // The card video has no poster attribute (a poster is fetched at once, full size, even far down the page): a lazy
+  // resized <img> lies under it instead, and the transparent video covers it with its first frame
   const media = v.video ? (
-    <video
-      className="absolute inset-0 size-full object-cover"
-      loop
-      muted
-      playsInline
-      poster={v.poster ?? undefined}
-      preload="none"
-      ref={video}
-    >
-      <source src={v.video.url} type={v.video.type} />
-    </video>
+    <>
+      {v.poster && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+          loading="lazy"
+          sizes="(min-width: 1024px) 440px, (min-width: 640px) 46vw, 86vw"
+          src={sizedImage(v.poster, 640)}
+          srcSet={sizedSrcSet(v.poster, [384, 640, 828])}
+        />
+      )}
+      <video className="absolute inset-0 size-full object-cover" loop muted playsInline preload="none" ref={video}>
+        <source src={v.video.url} type={v.video.type} />
+      </video>
+    </>
   ) : (
     v.poster && (
       // eslint-disable-next-line @next/next/no-img-element
@@ -477,7 +484,7 @@ function Viewer({
           setProgress(el.currentTime / el.duration)
       }}
       playsInline
-      poster={v.poster ?? undefined}
+      poster={sizedImage(v.poster, 828) ?? undefined}
       preload="auto"
       ref={video}
     >

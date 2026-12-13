@@ -56,6 +56,11 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     a deploy ✓, click feedback ✓; client code on demand ✓ (product page JS 248 → 116 KB gz); building on GitHub Actions ✓ 2026-12-11 — compile there,
     `generate` on the VPS with the real DB (deploy/fetch-build.sh; read-only token /etc/shop/github-token in place 2026-12-13:
     a whole update now takes ~65 s instead of 10–15 min; on this VPS run update.sh as shop with RESTART=: and restart `shop` as root)).
+    PageSpeed 2026-12-13 home: phone 80 (LCP 4.1 s, SI 6.5 s), the hero photo starved by 6 full-size video posters, 5 story
+    preloads React adds to every eager <img> and a 640 px logo preload; the hero <picture> had no preload at all. Fixed: card
+    posters = lazy resized <img>, hero preloads itself per screen (react-dom preload + media), quality 90 → 75, srcset on
+    review photos / story circles, logo at its real size, 24 px slider dots → home images on a slow phone 595 → 181 KB,
+    LCP 2.9 → 1.9 s. Left: Next's own polyfill module (~2 KB gz), 40 KB render-blocking CSS (inlining doubled pages).
   - [ ] SEO: Google Search Console + Bing (verification in «Пошукові системи й ШІ»), sitemap submitted, watch indexing / CWV.
   - [ ] Google Merchant Center (app «merchant», docs/google-merchant.md) + free listings, then Shopping ads.
   - [ ] Ads tracking (app «ads», docs/ads-tracking.md): GA4 + Google Ads conversion, Meta pixel + CAPI. TikTok pixel +
