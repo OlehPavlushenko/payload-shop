@@ -39,7 +39,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
 - [ ] Left from the item above: the goals message could say «Подарунок ваш · ще N ₴ до
   доставки» when a lower goal is reached; on a phone the move dialog → /checkout may paint once at the old scroll.
   Cart carousel: the empty strip is the drawer body stretched to its footer with 1–2 lines, plus one-line titles
-  (visual-qa 2026-12-12); maybe mt-auto on the carousel or the card price. Checkout button red vs terracotta accent.
+  (visual-qa 2026-12-12). 2026-12-13: titles take two lines there (prices on one line); the strip itself stays (moving the
+  carousel down only moves the hole). The red order button vs a terracotta accent was the smoke DB theme; live is green.
 - [x] For the demo: a NEW Telegram bot for this server — @bioharmony_shop_bot, token in /srv/shop/.env 2026-12-13 (the dev .env
   keeps @bioharmony_alerts_bot); then
   managers connect in «Оформлення й доставка»; optionally Cloudflare proxy (orange) + SSL «Full (strict)» + BEHIND_CLOUDFLARE=1.

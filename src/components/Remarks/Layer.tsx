@@ -867,6 +867,12 @@ function RemarkCard({
           {doc.hasShot ? ' Або подивіться знімок нижче.' : ''}
         </p>
       )}
+      {!doc.hasShot && !guest && doc.pin && (
+        <p className="rounded-[10px] bg-neutral-100 px-3 py-2 text-xs leading-snug text-neutral-600">
+          Знімка екрана немає: зауваження залишене до 12 грудня, коли знімків ще не було. Якщо місце позначали у
+          відкритому вікні (кошик, спливаюче вікно), рамка на сторінці може стояти не там — орієнтуйтеся на текст.
+        </p>
+      )}
       {doc.hasShot && !guest && (
         <a
           className="block shrink-0 overflow-hidden rounded-[10px] border border-neutral-200"

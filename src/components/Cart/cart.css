@@ -73,3 +73,8 @@
   opacity: 1 !important;
   translate: none !important;
 }
+/* Their titles always take two lines (line-clamp-2, leading-5): the prices of a one-line and a two-line title sit
+   on one line, and the card below the shorter title doesn't end in an empty strip */
+.cart-upsell .product-card__info h3 {
+  min-height: 2.5rem;
+}
