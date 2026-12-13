@@ -6971,7 +6971,7 @@ export interface CheckoutSetting {
       | boolean
       | null;
     /**
-     * Лист про кожне нове замовлення. Порожньо — лише Telegram.
+     * Впишіть адреси самі — одну або кілька через кому. Сюди приходить лист про кожне нове замовлення. Порожньо — лише Telegram.
      */
     emails?: string | null;
     callback?: boolean | null;
@@ -6984,7 +6984,7 @@ export interface CheckoutSetting {
    */
   sms?: {
     enabled?: boolean | null;
-    provider?: ('turbosms' | 'sendpulse') | null;
+    provider?: ('sendpulse' | 'turbosms') | null;
     /**
      * Латиницею, до 11 знаків; таке, як зареєстроване в сервісі.
      */

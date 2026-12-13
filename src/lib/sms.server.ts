@@ -46,7 +46,14 @@ export const SMS_DEFAULTS = {
   cancelled: 'Замовлення №{number} скасовано. Якщо це помилка, зателефонуйте нам.',
 } as const
 
-export const providerOf = (s: SmsSettings): SmsProvider => (s.provider === 'sendpulse' ? 'sendpulse' : 'turbosms')
+/** The chosen service; nothing chosen = SendPulse (its keys usually come with the newsletters), TurboSMS only when
+ *  that is the one key the server has */
+export const providerOf = (s: SmsSettings): SmsProvider =>
+  s.provider === 'sendpulse' || s.provider === 'turbosms'
+    ? s.provider
+    : providerKeySet('turbosms') && !providerKeySet('sendpulse')
+      ? 'turbosms'
+      : 'sendpulse'
 export const providerKeySet = (p: SmsProvider) =>
   p === 'turbosms' ? !!process.env.TURBOSMS_TOKEN?.trim() : !!(process.env.SENDPULSE_CLIENT_ID && process.env.SENDPULSE_CLIENT_SECRET)
 

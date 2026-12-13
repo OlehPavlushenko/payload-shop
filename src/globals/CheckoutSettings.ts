@@ -610,7 +610,10 @@ export const CheckoutSettings: GlobalConfig = {
                 name: 'emails',
                 type: 'text',
                 label: 'Email менеджерів для нових замовлень (через кому)',
-                admin: { description: 'Лист про кожне нове замовлення. Порожньо — лише Telegram.' },
+                admin: {
+                  placeholder: 'shop@example.com, manager@example.com',
+                  description: 'Впишіть адреси самі — одну або кілька через кому. Сюди приходить лист про кожне нове замовлення. Порожньо — лише Telegram.',
+                },
               },
               {
                 type: 'row',
@@ -646,10 +649,10 @@ export const CheckoutSettings: GlobalConfig = {
                     type: 'select',
                     label: 'Сервіс',
                     options: [
-                      { value: 'turbosms', label: 'TurboSMS' },
                       { value: 'sendpulse', label: 'SendPulse' },
+                      { value: 'turbosms', label: 'TurboSMS' },
                     ],
-                    admin: { width: '35%', placeholder: 'TurboSMS' },
+                    admin: { width: '35%', placeholder: 'SendPulse' },
                   },
                   {
                     name: 'sender',
