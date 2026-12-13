@@ -67,7 +67,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
     /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
     photos (choice.ua has only 500 px images and 445 px packshots) → new slides for desktop + phone.
-  - [ ] Flaky smoke pagebuilder.admin.spec (1 of 3 runs, 2026-12-13): after the SECOND «Опублікувати» the buyer home
+  - [x] Flaky smoke pagebuilder.admin.spec (1 of 3 runs, 2026-12-13; fixed: lib/revalidate third pass 3 s after the save — a
+    re-render started before the save stored the old page; 4/4 runs, 27–31 s instead of 42–58): after the SECOND «Опублікувати» the buyer home
     stays at the hidden state for 30 s+ (expected 12 sections, got 11). Buyers would see it after the page's own
     revalidate (≤ 2 min). Check the publish → revalidatePath / after() order against a background regeneration started
     by the reload loop before the publish.

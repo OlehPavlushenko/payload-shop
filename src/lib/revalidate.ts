@@ -6,9 +6,17 @@
 import { revalidatePath as nextRevalidatePath, revalidateTag as nextRevalidateTag } from 'next/cache'
 import { after } from 'next/server'
 
+// A background re-render that started before the save may finish after the second pass and store the old page as
+// fresh (seen in the page-builder smoke test under reloads every second): a third pass 3 s later outlasts it
+const SETTLE_MS = 3000
+
 function again(fn: () => void) {
   try {
-    after(fn)
+    after(async () => {
+      fn()
+      await new Promise((resolve) => setTimeout(resolve, SETTLE_MS))
+      fn()
+    })
   } catch {
     // Not inside a request: nothing to wait for
   }

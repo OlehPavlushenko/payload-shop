@@ -48,7 +48,9 @@ export const Image: React.FC<MediaProps> = (props) => {
     height = heightFromProps ?? fullHeight
     alt = altFromResource
 
-    src = `${process.env.NEXT_PUBLIC_SERVER_URL}${url}`
+    // Our own uploads stay relative (/api/media/file/…, next.config localPatterns): the optimizer then reads them inside
+    // the process instead of fetching the shop's public address through the proxy on every new size
+    src = url?.startsWith('/') ? url : `${process.env.NEXT_PUBLIC_SERVER_URL}${url}`
   }
 
   // NOTE: this is used by the browser to determine which image to download at different screen sizes
