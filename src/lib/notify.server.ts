@@ -61,7 +61,7 @@ async function saveChats(payload: Payload, chats: Chat[]) {
     slug: 'checkout-settings',
     overrideAccess: true,
     data: { notify: { ...s.notify, telegram: chats } },
-    context: { disableRevalidate: true },
+    context: { disableRevalidate: true, notifyLists: true },
   })
 }
 

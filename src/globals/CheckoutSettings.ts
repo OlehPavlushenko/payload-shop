@@ -1,11 +1,11 @@
 // CheckoutSettings global («Оформлення замовлення»): what the shop owner sets for the checkout and the thank-you
 // page — the free-delivery threshold (read by the whole storefront), the note above the form (e.g. «демо-магазин»), the public offer link, the quick city buttons, which
-// carriers and payment types are offered, the Telegram alerts (notify, ./notifyEndpoints), the bank details shown after a «Переказ на рахунок» order,
+// carriers and payment types are offered, the Telegram alerts and the managers e-mail list (notify, ./notifyEndpoints, lib/managerEmails.server; keepNotifyLists guards them), the bank details shown after a «Переказ на рахунок» order,
 // the dispatch schedule for «Отримаєте завтра» (delivery), «Оплата частинами» (installments), the «Новинка» badge and
 // «Рекомендації» (the cart's «Вам також сподобається» list, «Додати до замовлення» on the checkout; lib/recommendations.server). Read by
 // the checkout page (app/(app)/checkout) and the thank-you page through getCachedGlobal; admin-only edits, cache
 // dropped on save (revalidateGlobal).
-import type { GlobalConfig } from 'payload'
+import type { GlobalBeforeChangeHook, GlobalConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
@@ -15,12 +15,22 @@ import { CARRIERS, PAYMENTS, QUICK_CITIES } from '@/lib/checkout/options'
 import { notifyEndpoints } from './notifyEndpoints'
 import { revalidateGlobal } from './revalidateGlobal'
 
+// The Telegram chats and the managers' e-mails change only through their own buttons (lib/notify.server,
+// lib/managerEmails.server pass context.notifyLists): a settings form opened before them would otherwise write the
+// old lists back on «Зберегти».
+const keepNotifyLists: GlobalBeforeChangeHook = ({ data, originalDoc, context }) => {
+  if (context?.notifyLists || !data?.notify) return data
+  const before = (originalDoc?.notify ?? {}) as Record<string, unknown>
+  data.notify = { ...data.notify, telegram: before.telegram, emails: before.emails, emailPending: before.emailPending }
+  return data
+}
+
 export const CheckoutSettings: GlobalConfig = {
   slug: 'checkout-settings',
   label: 'Оформлення замовлення',
   access: { read: () => true, update: adminOnly },
   admin: { group: 'Магазин' },
-  hooks: { afterChange: [revalidateGlobal] },
+  hooks: { beforeChange: [keepNotifyLists], afterChange: [revalidateGlobal] },
   endpoints: notifyEndpoints,
   fields: [
     {
@@ -606,15 +616,11 @@ export const CheckoutSettings: GlobalConfig = {
             fields: [
               { name: 'connect', type: 'ui', admin: { components: { Field: '@/components/admin/NotifySettings#NotifySettings' } } },
               { name: 'telegram', type: 'json', admin: { hidden: true } },
-              {
-                name: 'emails',
-                type: 'text',
-                label: 'Email менеджерів для нових замовлень (через кому)',
-                admin: {
-                  placeholder: 'shop@example.com, manager@example.com',
-                  description: 'Впишіть адреси самі — одну або кілька через кому. Сюди приходить лист про кожне нове замовлення. Порожньо — лише Telegram.',
-                },
-              },
+              // The confirmed addresses (comma separated, read by lib/emails.server) and the ones waiting for their
+              // letter: edited only through the list below (lib/managerEmails.server), never by the form
+              { name: 'emails', type: 'text', label: 'Email менеджерів', admin: { hidden: true } },
+              { name: 'emailPending', type: 'json', admin: { hidden: true } },
+              { name: 'emailList', type: 'ui', admin: { components: { Field: '@/components/admin/NotifySettings#ManagerEmails' } } },
               {
                 type: 'row',
                 fields: [

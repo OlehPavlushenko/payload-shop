@@ -6970,10 +6970,16 @@ export interface CheckoutSetting {
       | number
       | boolean
       | null;
-    /**
-     * Впишіть адреси самі — одну або кілька через кому. Сюди приходить лист про кожне нове замовлення. Порожньо — лише Telegram.
-     */
     emails?: string | null;
+    emailPending?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     callback?: boolean | null;
     cardDeclined?: boolean | null;
     newOrder?: boolean | null;
@@ -7944,6 +7950,7 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
     | {
         telegram?: T;
         emails?: T;
+        emailPending?: T;
         callback?: T;
         cardDeclined?: T;
         newOrder?: T;
