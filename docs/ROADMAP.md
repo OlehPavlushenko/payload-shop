@@ -61,6 +61,12 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     posters = lazy resized <img>, hero preloads itself per screen (react-dom preload + media), quality 90 → 75, srcset on
     review photos / story circles, logo at its real size, 24 px slider dots → home images on a slow phone 595 → 181 KB,
     LCP 2.9 → 1.9 s. Left: Next's own polyfill module (~2 KB gz), 40 KB render-blocking CSS (inlining doubled pages).
+    Then: tablets (640–1023) take the desktop hero picture (the phone one is ~770 px or portrait), the story row is
+    data-floating-avoid (gift / chat buttons fade over it on phones).
+  - [ ] Flaky smoke pagebuilder.admin.spec (1 of 3 runs, 2026-12-13): after the SECOND «Опублікувати» the buyer home
+    stays at the hidden state for 30 s+ (expected 12 sections, got 11). Buyers would see it after the page's own
+    revalidate (≤ 2 min). Check the publish → revalidatePath / after() order against a background regeneration started
+    by the reload loop before the publish.
   - [ ] SEO: Google Search Console + Bing (verification in «Пошукові системи й ШІ»), sitemap submitted, watch indexing / CWV.
   - [ ] Google Merchant Center (app «merchant», docs/google-merchant.md) + free listings, then Shopping ads.
   - [ ] Ads tracking (app «ads», docs/ads-tracking.md): GA4 + Google Ads conversion, Meta pixel + CAPI. TikTok pixel +
