@@ -493,8 +493,10 @@ Read this first; it is the hand-off.
   back to a full build). On SQLite the build renders from a copy of the DB with the new migrations (.build-db.sqlite):
   pages may read new columns before the live DB is migrated (2026-12-13: /account failed on notify_email_pending).
   This VPS: run update.sh as shop with RESTART=: and restart `shop` as root (shop has no sudo) IN THE SAME root command
-  (`sudo -u shop env RESTART=: bash update.sh <sha> && systemctl restart shop`): after the swap the old process serves the new
-  files with errors («(0 , w.N) is not a function») until the restart — polling for the end gave ~25 s of errors and 502 (2026-12-13).
+  (`sudo -u shop env RESTART=: bash update.sh <sha> && systemctl stop shop && rm -rf .next/server/route-cache && systemctl start shop`,
+  then health + warm.mjs; update.sh with RESTART=: stops after the swap): after the swap the old process serves the new
+  files with errors («(0 , w.N) is not a function») until the restart — polling for the end gave ~25 s of errors and 502, and the warm-up run on the old process cached old pages
+  into the new build's route-cache, served as HIT after the restart (2026-12-13).
 
 ## Dev schema pitfalls (SQLite + drizzle push in `pnpm dev`)
 

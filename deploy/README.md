@@ -144,6 +144,16 @@ RESTART="sudo systemctl restart shop" /srv/shop/deploy/update.sh v1.4.0
 Користувачу `shop` потрібне право `sudo systemctl restart shop` без пароля (рядок у `visudo`), або
 `RESTART="pm2 restart shop"` для pm2.
 
+Якщо такого права немає — `RESTART=:`: скрипт лише ставить нову збірку й зупиняється, а root ОДРАЗУ (до цього старий
+процес працює з новими файлами, видає помилки й записує старі сторінки в кеш):
+
+```bash
+sudo -u shop env RESTART=: bash /srv/shop/deploy/update.sh <тег> \
+  && systemctl stop shop && rm -rf /srv/shop/.next/server/route-cache && systemctl start shop
+```
+
+Потім перевірка (`curl http://127.0.0.1:3000/`) і прогрів: `sudo -u shop node scripts/warm.mjs http://127.0.0.1:3000`.
+
 ### Збірка на GitHub (швидке оновлення)
 
 На VPS з 1 ядром повна збірка йде 15–20 хв. Тому важку частину (компіляцію) робить GitHub Actions

@@ -86,6 +86,17 @@ mv .next-build .next
 echo "$PREV" > .next-prev-commit
 # Keep the optimizer's resized pictures (hard links, no extra space): a new build would re-encode every one
 if [ -d .next-prev/cache/images ]; then mkdir -p .next/cache && cp -al .next-prev/cache/images .next/cache/; fi
+if [ "$RESTART" = ":" ]; then
+  # Restart left to the caller (this VPS: the shop user has no sudo). Nothing more here: until the restart the OLD
+  # process serves the new files (errors) and writes its old renders into .next/server/route-cache, so a health check
+  # or warm-up now would test and cache the old code. The caller, as root, right away:
+  #   systemctl stop shop && rm -rf $APP_DIR/.next/server/route-cache && systemctl start shop, then the health check
+  #   and node scripts/warm.mjs (deploy/README.md)
+  echo "Swapped to $TAG — restart the shop now (stop, rm -rf .next/server/route-cache, start), then warm it up"
+  exit 0
+fi
+# Pages the old process cached must not outlive it (Next 16 keeps runtime renders in .next/server/route-cache)
+rm -rf .next/server/route-cache
 bash -c "$RESTART"
 
 echo "7/7 Check that the shop answers ($HEALTH_URL)"
