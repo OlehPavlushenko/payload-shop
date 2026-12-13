@@ -92,7 +92,7 @@ export function GoalsBar({
         ) : (
           <>
             <Gift aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
-            <span className="text-pretty sm:min-w-0 sm:truncate sm:text-[13px]">
+            <span className="text-balance sm:min-w-0 sm:truncate sm:text-[13px]">
               Ваші:{' '}
               <b className="font-semibold text-primary">
                 {joinNames(marks.map((m) => NAME[m.kind]))}

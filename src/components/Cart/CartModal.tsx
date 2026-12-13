@@ -1,17 +1,17 @@
 // Cart drawer in the theme's «floating» style (sections/cart-drawer.liquid + cart-drawer/floating.scss): a
 // rounded panel standing off the screen edges. Header: «Кошик (N)» and one quiet goals box (./OrderTotals CartGoals:
-// the free-shipping progress and the nearest hint «Ще 120 ₴ — і шейкер у подарунок»). Body (scrolls): lines (photo
+// the free-shipping progress and the nearest hint «Ще 120 ₴ — і шейкер у подарунок»). Body (scrolls): the order in a white card (remark №3) — lines (photo
 // with «−N%» on sale, title, options, remove, quantity stepper, line price with the old price crossed out) and the
-// upsell slider «Вам також сподобається». Footer on the tinted surface: no promo code field here (the drawer
+// recommendations «Додати до замовлення?» under the card. Footer on the tinted surface: no promo code field here (the drawer
 // stays short and doesn't send buyers hunting for codes; the code is entered at checkout), the totals (./OrderTotals: one «Знижки −N ₴» line that opens the list, «Разом», a small
 // «Ви економите N ₴» in the sale red — sale prices + all discounts), «Оформити замовлення» (the red order button, checkout/orderCta), then «Отримаєте у суботу…»
 // (DeliveryEstimate) and «Продовжити покупки» in one row. Red is for discounted prices only.
 // The discounts come from the engine (useCartPricing → POST /next/cart/price, the same as the order): each line
 // shows its own discounts («2+1 на зубні пасти −209 ₴», muted) and its price after them, a gift is a line of its
-// own (GiftLine, 1 ₴, under «Подарунок до замовлення» — not counted in «Кошик (N)»); the line just added with «У кошик»
-// lights up once (wasJustAdded); until the first answer the sets and «Більше — вигідніше» are counted here (lib/bundles,
+// own (GiftLine: a small row, 1 ₴, under «Подарунок до замовлення» — not counted in «Кошик (N)»); the line just added with
+// «У кошик» lights up once and shows «Додано» over its photo for 4 s (wasJustAdded); until the first answer the sets and «Більше — вигідніше» are counted here (lib/bundles,
 // lib/quantityBreaks).
-// Recommendations are one list in one place, «Вам також сподобається» under the lines (CartUpsell): compact rows on
+// Recommendations are one list in one place, «Додати до замовлення?» under the order card (CartUpsell): small rows on
 // desktop, a carousel on phones and tablets (the side panel beside the drawer was removed 2026-12-11).
 // Empty: «Повернути» for the line just removed (./RemovedLine), a bag, «Ваш кошик порожній», «Продовжити покупки» (and the upsell). Exports CartLine, FreeShipping, GiftLine
 // and CartHints (the lines' data and discount rows are in ./lines). The lines are drawn by
@@ -39,15 +39,16 @@ import {
 import { formatUAH } from '@/lib/currency'
 import { discountPercent } from '@/lib/sale'
 import { useFreeShipping } from '@/providers/ShopSettings'
-import { Gift, ShoppingBag, Sparkles, Truck } from 'lucide-react'
+import { Check, Gift, ShoppingBag, Sparkles, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { closeOnLink } from '@/utilities/closeOnLink'
 import { tieNumbers } from '@/utilities/tieNumbers'
+import { cn } from '@/utilities/cn'
 import React, { useEffect, useRef, useState } from 'react'
 
 import type { CartItem } from './index'
-import { wasJustAdded } from './cartDrawer'
+import { LINE_ADDED_EVENT, wasJustAdded } from './cartDrawer'
 import { type Goal, GoalsBar } from './GoalsBar'
 import { CartItems } from './CartSets'
 import { CartUpsell } from './CartUpsell'
@@ -137,7 +138,7 @@ export function CartModal() {
                 </div>
               </>
             ) : (
-              <ul aria-label="Товари в кошику" className="border-t border-border">
+              <ul aria-label="Товари в кошику" className="rounded-xl border border-border bg-card px-3.5">
                 <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
               </ul>
             )}
@@ -227,9 +228,9 @@ export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
     : undefined
   const [broken, setBroken] = useState(false)
   return (
-    <li className="flex gap-4 border-b border-border py-4 last:border-b-0">
-      <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-secondary text-primary">
-        <Gift aria-hidden className="size-7" strokeWidth={1.5} />
+    <li className="flex items-center gap-3 border-b border-border pt-2 pb-3 last:border-b-0">
+      <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary text-primary">
+        <Gift aria-hidden className="size-5" strokeWidth={1.5} />
         {gift.image && !broken && (
           <Image
             alt=""
@@ -237,7 +238,7 @@ export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
             fill
             loading="eager"
             onError={() => setBroken(true)}
-            sizes="80px"
+            sizes="48px"
             src={gift.image}
           />
         )}
@@ -245,32 +246,28 @@ export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {href ? (
           <Link
-            className="line-clamp-2 text-[15px] leading-snug font-medium text-heading hover:text-primary"
+            className="line-clamp-1 text-sm leading-snug font-medium text-heading hover:text-primary"
             href={href}
           >
             {gift.title}
           </Link>
         ) : (
-          <p className="line-clamp-2 text-[15px] leading-snug font-medium text-heading">
+          <p className="line-clamp-1 text-sm leading-snug font-medium text-heading">
             {gift.title}
           </p>
         )}
-        {/* The variant, else a plain «у подарунок» (no empty strip under a short title) */}
-        <p className="mt-0.5 text-xs text-muted-foreground">{gift.options || 'у подарунок'}</p>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-          {/* Why not 0 ₴: a fiscal register doesn't take a 0 ₴ line */}
-          <span className="text-xs leading-tight text-muted-foreground">
-            1 ₴ — символічно, для чека
-          </span>
-          <span className="flex flex-col items-end leading-tight tabular-nums">
-            <span className="text-[15px] font-semibold text-sale">{formatUAH(gift.total)}</span>
-            <s className="text-xs text-muted-foreground">
-              <span className="sr-only">Звичайна ціна </span>
-              {formatUAH(gift.price)}
-            </s>
-          </span>
-        </div>
+        {/* The variant and why 1 ₴, not 0 ₴ (a fiscal register doesn't take a 0 ₴ line) in one quiet line */}
+        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+          {gift.options ? `${gift.options} · ` : 'у подарунок · '}<span className="whitespace-nowrap">1 ₴ для чека</span>
+        </p>
       </div>
+      <span className="flex shrink-0 flex-col items-end leading-tight tabular-nums">
+        <span className="text-sm font-semibold text-sale">{formatUAH(gift.total)}</span>
+        <s className="text-xs text-muted-foreground">
+          <span className="sr-only">Звичайна ціна </span>
+          {formatUAH(gift.price)}
+        </s>
+      </span>
     </li>
   )
 }
@@ -378,20 +375,33 @@ export type LineProps = {
 
 export function CartLine({ item, product, variant, price, old, priced, inSets = 0 }: LineProps) {
   const flashRef = useRef<HTMLSpanElement>(null)
+  // «Додано» over the photo for a few seconds (remark №3: among the gift and the recommendations the new line was hard
+  // to find); over the photo, so nothing moves
+  const [fresh, setFresh] = useState(false)
   // The product just added with «У кошик»: the line lights up softly once and scrolls into view
+  // (on mount for a new line; LINE_ADDED_EVENT for a line already shown or added from the drawer's recommendations)
   useEffect(() => {
-    const el = flashRef.current
-    if (!el || !wasJustAdded(product.id, variant?.id)) return
-    el.parentElement?.scrollIntoView({ block: 'nearest' })
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    el.animate(
-      [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }],
-      {
+    let off = 0
+    const flash = () => {
+      const el = flashRef.current
+      if (!el || !wasJustAdded(product.id, variant?.id)) return
+      setFresh(true)
+      window.clearTimeout(off)
+      off = window.setTimeout(() => setFresh(false), 4000)
+      el.parentElement?.scrollIntoView({ block: 'nearest' })
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], {
         delay: 250,
         duration: 2200,
         easing: 'ease-out',
-      },
-    )
+      })
+    }
+    flash()
+    window.addEventListener(LINE_ADDED_EVENT, flash)
+    return () => {
+      window.removeEventListener(LINE_ADDED_EVENT, flash)
+      window.clearTimeout(off)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const image = lineImage(product, variant)
@@ -425,6 +435,16 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
           {image?.url && (
             <Image alt="" className="object-cover" fill sizes="80px" src={image.url} />
           )}
+          <span
+            aria-hidden={!fresh}
+            className={cn(
+              'absolute inset-x-1 bottom-1 flex items-center justify-center gap-1 rounded-md bg-primary py-0.5 text-[11px] font-semibold text-primary-foreground transition-opacity duration-500',
+              fresh ? 'opacity-100' : 'opacity-0',
+            )}
+          >
+            <Check aria-hidden className="size-3" strokeWidth={3} />
+            Додано
+          </span>
         </Link>
         {percent > 0 && (
           <span className="absolute top-1.5 left-1.5 rounded-full bg-primary px-1.5 py-0.5 text-[11px] leading-none font-bold text-primary-foreground">

@@ -7,6 +7,22 @@
 
 Order agreed 2026-12-04. Update this list when something is done or the order changes.
 
+**Admin pass (user 2026-12-13: «фронт уже выглядит солидно; админка сирая и очень сложно читается, особенно маркетинг и тема —
+пройти по пунктам, посмотреть функционал, протестировать, докрутить, отключить лишнее»).** One section at a time, together:
+I prepare each section first (screenshots at 1680, what every field does, what is unclear / duplicated / unused, test
+result, proposal: keep / simplify / merge / switch off), the user goes through it, then I rework it. Order:
+- [ ] 1. Маркетинг: Знижки й промокоди · Подарункові сертифікати · Попапи, колесо, пошук · Підбір за 30 секунд ·
+  Набори-конструктори · Реклама й конверсії · Експерименти (A/B). Review prepared: docs/admin-pass/1-marketing.md
+  (waiting for the user's decisions: popup OR wheel, A/B off until launch).
+- [ ] 2. Тема сайту (/admin/theme: кольори, шрифти, сторінки / конструктор) · Шапка й меню · Підвал.
+- [ ] 3. Оформлення й доставка (CheckoutSettings: many tabs — delivery, payment, COD guard, SMS, notifications, bonuses,
+  volume, course, reorder, review ask…) — the biggest form, likely needs splitting.
+- [ ] 4. Додатки (/admin/apps): which features the shop really needs on; test each before keeping it on.
+- [ ] 5. Замовлення · Товари · Клієнти · Контент · Аналітика · the rest of Налаштування.
+Rules for the rework: plain Ukrainian labels with one-line hints, the common settings first and the rare ones folded,
+no technical words, an example / preview where a setting changes the storefront; the Довідка (docs/ADMIN-GUIDE.md) follows.
+
+
 **Demo on a host (user 2026-12-10: «пока что запускаем как демо и без индексации»; later a friend gives WayForPay access
 and tests real orders in the admin)** — the shop stays a demo: test payments, the «Демо-магазин» notices, orders work for testers.
 - [x] «Режим демо» (store-access hideFromSearch, `pnpm demo:mode on|off`): noindex on every page, empty sitemap, AI bots

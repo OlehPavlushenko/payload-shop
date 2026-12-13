@@ -4,7 +4,8 @@
 // - announceCartAdd(item): «Додано в кошик» with the product (CartAddedDialog listens: the drawer on desktop, a
 //   bottom panel on phones), after «У кошик» — not while the drawer is open (adding from its «Вам також
 //   сподобається»: the drawer itself shows the line); first the photo flies into the header cart (./flyToCart);
-// - markAddedLine / wasJustAdded: the drawer's line of the product just added lights up softly once.
+// - markAddedLine / wasJustAdded / LINE_ADDED_EVENT: the drawer's line of the product just added lights up once — a
+//   new line checks on mount, a line already shown (or added from the drawer's own recommendations) hears the event.
 import { track } from '@/lib/analytics'
 import { adEvent } from '@/lib/ads/browser'
 
@@ -13,6 +14,7 @@ import { flyToCart } from './flyToCart'
 export const CART_OPEN_EVENT = 'cart:open'
 export const CART_ADDED_EVENT = 'cart:added'
 export const CART_CLOSE_EVENT = 'cart:close'
+export const LINE_ADDED_EVENT = 'cart:line-added'
 
 // categories: for the automatic discount's price in «Додано в кошик» (the cart's own product copy has none)
 export type CartAdded = { productId?: number; variantId?: number; title: string; image?: string | null; options?: string; price: number; quantity: number; categories?: unknown }
@@ -38,6 +40,8 @@ export function announceCartAdd(item: CartAdded) {
   try {
     sessionStorage.setItem('bh-carted', '1')
   } catch {}
+  // Added inside the open drawer (its recommendations): no dialog, the line itself shows «Додано»
+  if (drawerOpen) markAddedLine(item)
   void flyToCart(item.image).then(() => {
     if (!drawerOpen) window.dispatchEvent(new CustomEvent(CART_ADDED_EVENT, { detail: item }))
   })
@@ -48,6 +52,7 @@ let added: { productId?: number; variantId?: number; at: number } | null = null
 
 export function markAddedLine(item: Pick<CartAdded, 'productId' | 'variantId'>) {
   added = { productId: item.productId, variantId: item.variantId, at: Date.now() }
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(LINE_ADDED_EVENT))
 }
 
 export function wasJustAdded(productId: number, variantId?: number | null) {

@@ -1,6 +1,6 @@
 // A cart line's subscription (app «subscriptions», lib/subscriptions), under its title in the drawer and on the
 // checkout: subscribed → «↻ Підписка» with how often (a select: the shop's intervals, or «Разова покупка» to undo);
-// not yet, but the product allows it → a quiet «↻ Підпискою −10%» that makes it one (the plan nearest a month; the
+// not yet, but the product allows it → a quiet «↻ Взяти підпискою −10%» (an offer, worded so it is not read as a discount already given) that makes it one (the plan nearest a month; the
 // select offers the product's plans, lib/subscriptions subPlans; the link picks the plan with the line's quantity of
 // packs: 2 packs of a 15-day product → every 30 days). Both states keep one 28 px row. The prices
 // follow through the cart pricing (useSubs is in its key). Uses providers/ShopSettings useSubRules, ./useSubs.
@@ -32,7 +32,7 @@ export function CartSubLine({ product, variant, quantity = 1 }: { product: Produ
         type="button"
       >
         <Repeat aria-hidden className="size-3.5" />
-        Підпискою{percent > 0 ? ` −${percent}%` : ''}
+        Взяти підпискою{percent > 0 ? ` −${percent}%` : ''}
       </button>
     )
 
