@@ -40,7 +40,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   доставки» when a lower goal is reached; on a phone the move dialog → /checkout may paint once at the old scroll.
   Cart carousel: the empty strip is the drawer body stretched to its footer with 1–2 lines, plus one-line titles
   (visual-qa 2026-12-12); maybe mt-auto on the carousel or the card price. Checkout button red vs terracotta accent.
-- [ ] For the demo: a NEW Telegram bot for this server (TELEGRAM_BOT_TOKEN in /srv/shop/.env, restart `shop`), then
+- [x] For the demo: a NEW Telegram bot for this server — @bioharmony_shop_bot, token in /srv/shop/.env 2026-12-13 (the dev .env
+  keeps @bioharmony_alerts_bot); then
   managers connect in «Оформлення й доставка»; optionally Cloudflare proxy (orange) + SSL «Full (strict)» + BEHIND_CLOUDFLARE=1.
 - [ ] On the server (deploy/README.md): production .env (new PAYLOAD_SECRET, the domain, own Telegram bot, SMTP not gmail;
   WayForPay stays test), the DB + media moved, `pnpm clean:test`, `pnpm migrate`, Caddy HTTPS, nightly off-server backups +
