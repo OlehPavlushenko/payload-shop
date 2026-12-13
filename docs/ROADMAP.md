@@ -63,6 +63,10 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
     LCP 2.9 → 1.9 s. Left: Next's own polyfill module (~2 KB gz), 40 KB render-blocking CSS (inlining doubled pages).
     Then: tablets (640–1023) take the desktop hero picture (the phone one is ~770 px or portrait), the story row is
     data-floating-avoid (gift / chat buttons fade over it on phones).
+  - [x] Hero slides recoloured 2026-12-13 (Start Box pink, superfoods orange, sets peach → the warm cream of the site;
+    products cut out with @imgly, only the background shifted in Lab): `pnpm media:replace` on the live DB, originals in
+    /srv/shop/data/hero-recolor/originals (and locally data/hero-recolor). Better still: ask CHOICE for high-res brand
+    photos (choice.ua has only 500 px images and 445 px packshots) → new slides for desktop + phone.
   - [ ] Flaky smoke pagebuilder.admin.spec (1 of 3 runs, 2026-12-13): after the SECOND «Опублікувати» the buyer home
     stays at the hidden state for 30 s+ (expected 12 sections, got 11). Buyers would see it after the page's own
     revalidate (≤ 2 min). Check the publish → revalidatePath / after() order against a background regeneration started
