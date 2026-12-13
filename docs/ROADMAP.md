@@ -52,7 +52,8 @@ and tests real orders in the admin)** — the shop stays a demo: test payments, 
   marketing loop on it before selling to clients — in this order once demo mode is off:
   - [ ] Speed first (in progress 2026-12-10): Lighthouse phone 90+ (images via the optimizer ✓, inline CSS ✓, warm-up after
     a deploy ✓, click feedback ✓; client code on demand ✓ (product page JS 248 → 116 KB gz); building on GitHub Actions ✓ 2026-12-11 — compile there,
-    `generate` on the VPS with the real DB (deploy/fetch-build.sh; needs the read-only token /etc/shop/github-token)).
+    `generate` on the VPS with the real DB (deploy/fetch-build.sh; read-only token /etc/shop/github-token in place 2026-12-13:
+    a whole update now takes ~65 s instead of 10–15 min; on this VPS run update.sh as shop with RESTART=: and restart `shop` as root)).
   - [ ] SEO: Google Search Console + Bing (verification in «Пошукові системи й ШІ»), sitemap submitted, watch indexing / CWV.
   - [ ] Google Merchant Center (app «merchant», docs/google-merchant.md) + free listings, then Shopping ads.
   - [ ] Ads tracking (app «ads», docs/ads-tracking.md): GA4 + Google Ads conversion, Meta pixel + CAPI. TikTok pixel +
