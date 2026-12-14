@@ -25,7 +25,7 @@ import { bundleDefs } from '@/lib/bundles.server'
 import { cartLinesIn, giftInfo } from './lines'
 
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
-import { paymentFields, WAYFORPAY_URL } from './wayforpay.server'
+import { cardReady, paymentFields, WAYFORPAY_URL } from './wayforpay.server'
 import { codCheck } from './codGuard.server'
 import { verifiedBuyerByEmail } from '@/lib/linkGuestOrders.server'
 import { bonusEarned, bonusMaxSpend, bonusSettingsOf } from '@/lib/bonuses'
@@ -321,6 +321,8 @@ async function placeOrderNow(
   const total = afterBonus - (gift?.use ?? 0)
   // ── Cash on delivery guardrails (lib/checkout/codGuard): the limit and refusals stop the public checkout, a
   // prepayment by card may be asked; the risk notes go on every cash order (a manager's order too) ──
+  // No WayForPay keys on a live shop: no card order (it couldn't be paid)
+  if (form.payment === 'card' && total > 0 && !cardReady()) return fail(409, 'Оплата карткою зараз недоступна. Оберіть оплату при отриманні або переказом.', { payment: 'Оберіть інший спосіб оплати' })
   const cod = form.payment === 'cod' && total > 0 ? await codCheck(payload, settings, form.phone, total) : null
   const guarded = !staff && !renewal
   if (cod && guarded && !cod.allowed) return fail(409, cod.reason ?? 'Накладений платіж недоступний.', { payment: 'Оберіть інший спосіб оплати' })

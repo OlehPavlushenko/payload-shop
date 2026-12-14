@@ -6,6 +6,7 @@ import type { Payload } from 'payload'
 
 import type { CheckoutSetting } from '@/payload-types'
 
+import { cardReady } from './wayforpay.server'
 import { codVerdict, type CodGuardSettings, type CodHistory, type CodVerdict } from './codGuard'
 import { formatPhone } from './options'
 
@@ -30,8 +31,11 @@ export async function codHistory(payload: Payload, phone: string): Promise<CodHi
   return { received, refused }
 }
 
-export const codSettingsOf = (s: Pick<CheckoutSetting, 'codGuard'> | null | undefined): CodGuardSettings =>
-  (s?.codGuard ?? {}) as CodGuardSettings
+/** The rules as set; no card prepayment while the shop can't take cards (no WayForPay keys, cardReady). */
+export const codSettingsOf = (s: Pick<CheckoutSetting, 'codGuard'> | null | undefined): CodGuardSettings => {
+  const g = (s?.codGuard ?? {}) as CodGuardSettings
+  return cardReady() ? g : { ...g, prepay: null }
+}
 
 /** The verdict for this phone and sum (kopecks). */
 export async function codCheck(payload: Payload, settings: Pick<CheckoutSetting, 'codGuard'> | null | undefined, phone: string, total: number): Promise<CodVerdict> {

@@ -2,7 +2,8 @@
 // the payment form's fields signed with HMAC-MD5, the check of WayForPay's answer signature, and the signed
 // «accept» reply to its server notification. Without WAYFORPAY_* env vars it uses WayForPay's public test
 // merchant (test_merch_n1); in production the keys must be set on purpose, since with the public test secret
-// anyone could sign an «Approved» answer. Uses node:crypto, lib/http.server (timing-safe compare).
+// anyone could sign an «Approved» answer — except a demo shop that asks for the test merchant with
+// WAYFORPAY_TEST=1 (test cards, no money; remove it before a real launch: launch-check flags it). Uses node:crypto, lib/http.server (timing-safe compare).
 import { createHmac } from 'node:crypto'
 
 import { timingSafeEqualStr } from '@/lib/http.server'
@@ -11,16 +12,26 @@ export const WAYFORPAY_URL = 'https://secure.wayforpay.com/pay'
 
 const TEST = { login: 'test_merch_n1', secret: 'flk3409refn54t54t*FNJRET' }
 
+/** A demo on a live server that takes test cards on purpose (WAYFORPAY_TEST=1, no own keys). */
+const testOnPurpose = () => process.env.WAYFORPAY_TEST === '1' && !process.env.WAYFORPAY_SECRET_KEY?.trim()
+
 function creds() {
   const login = process.env.WAYFORPAY_MERCHANT_LOGIN || TEST.login
   const secret = process.env.WAYFORPAY_SECRET_KEY || TEST.secret
-  if (process.env.NODE_ENV === 'production' && !process.env.WAYFORPAY_SECRET_KEY) {
+  if (process.env.NODE_ENV === 'production' && !process.env.WAYFORPAY_SECRET_KEY && !testOnPurpose()) {
     throw new Error('WAYFORPAY_SECRET_KEY is not set')
   }
   return { login, secret, test: login === TEST.login }
 }
 
 export const isTestMerchant = () => creds().test
+
+/** Card payments can be taken: a live shop needs its own keys or WAYFORPAY_TEST=1 (without them the checkout
+ *  hides the card and asks no card prepayment for cash on delivery); development and tests use the test merchant. */
+export const cardReady = () => process.env.NODE_ENV !== 'production' || !!process.env.WAYFORPAY_SECRET_KEY?.trim() || testOnPurpose()
+
+/** The shop's payment methods as offered to buyers: «card» only when cardReady(). */
+export const offeredPayments = <T extends string>(list: T[]) => list.filter((p) => p !== 'card' || cardReady())
 /** The merchant login and secret (the refund call signs with them, lib/checkout/refund.server). */
 export const wfpCreds = () => creds()
 

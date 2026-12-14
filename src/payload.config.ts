@@ -72,6 +72,13 @@ import { slowSqlLog } from '@/lib/db/slowLog.server'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+// SMTP_FROM: «shop@domain» or «Name <shop@domain>»
+const fromParts = (() => {
+  const raw = (process.env.SMTP_FROM ?? '').trim()
+  const m = raw.match(/^"?([^"<]*?)"?\s*<([^<>\s]+)>$/)
+  return m ? { name: m[1].trim(), address: m[2] } : { name: '', address: raw }
+})()
+
 export default buildConfig({
   admin: {
     components: {
@@ -114,8 +121,10 @@ export default buildConfig({
   // inbox in development — each email's preview link is printed in the server log (lib/emails.server); in production
 // without SMTP nothing is sent.
   email: nodemailerAdapter({
-    defaultFromAddress: process.env.SMTP_FROM || process.env.SMTP_USER || 'shop@example.com',
-    defaultFromName: process.env.SITE_NAME || 'Магазин',
+    // SMTP_FROM may be «Name <address>»: Payload adds the name itself, so a whole «Name <address>» became
+    // «SITE_NAME <Name <address>>» and SendPulse refused it (550 «Sender domain does not match», 2026-12-14)
+    defaultFromAddress: fromParts.address || process.env.SMTP_USER || 'shop@example.com',
+    defaultFromName: fromParts.name || process.env.SITE_NAME || 'Магазин',
     ...(process.env.SMTP_HOST
       ? {
           transportOptions: {

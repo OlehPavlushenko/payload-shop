@@ -94,6 +94,10 @@ Read this first; it is the hand-off.
   stock, promo code on the server), /next/delivery (carrier directories; NOVA_POSHTA_API_KEY in .env), WayForPay
   (/next/wayforpay return + /service; test merchant unless WAYFORPAY_* set), order fields in collections/Orders/checkoutFields,
   global «Оформлення замовлення». Test a card answer locally by POSTing a signed answer to /next/wayforpay.
+  A live shop (NODE_ENV production) without WAYFORPAY_SECRET_KEY offers no card and asks no card prepayment
+  (wayforpay.server cardReady / offeredPayments; the public test secret would let anyone sign «Approved»), unless
+  WAYFORPAY_TEST=1 (the demo server: test merchant on purpose; remove before a real launch).
+  SMTP_FROM: a plain address or «Name <address>» (payload.config fromParts).
 - Admin for the manager: home = components/admin/Dashboard (what needs attention, numbers by period, latest
   orders, hits); order = components/admin/OrderPanel (stages Нове → Підтверджене → Відправлене → Отримане, paid,
   cancel with stock back, Nova Poshta ТТН: price, create, label PDF, tracking, delete) via /api/orders/:id/manage

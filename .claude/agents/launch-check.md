@@ -22,7 +22,8 @@ place orders, send e-mails / SMS / Telegram, or call payment APIs with money.
 
 1. **Environment** (`.env` vs `.env.example`): PAYLOAD_SECRET strong; DATABASE_URL; NEXT_PUBLIC_SERVER_URL and
    PAYLOAD_PUBLIC_SERVER_URL = the real https domain (not localhost); SMTP_* (else buyers get no e-mails — the shop
-   falls back to Ethereal); WAYFORPAY_* real merchant (else the test merchant); NOVA_POSHTA_API_KEY; CHECKBOX_* if
+   falls back to Ethereal); WAYFORPAY_* real merchant (else no card on a live shop); WAYFORPAY_TEST must be empty (1 = the public test
+   merchant, a blocker on a real shop); NOVA_POSHTA_API_KEY; CHECKBOX_* if
    fiscal receipts are on; TELEGRAM_BOT_TOKEN; TURNSTILE_* (bot guard on chat / reviews); **OUTBOUND_OFF and
    JOBS_OFF must not be set** on a live shop (they silence messages / nightly jobs); INDEXNOW_OFF unset on a real domain.
 2. **Code and schema**: `git status --short` clean, current tag / commit (`git describe --tags`);

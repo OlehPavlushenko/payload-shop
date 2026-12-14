@@ -24,7 +24,7 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
     {
       ok: !!process.env.WAYFORPAY_SECRET_KEY && !!process.env.WAYFORPAY_MERCHANT_LOGIN,
       label: 'Оплата карткою (WayForPay)',
-      hint: 'Зараз тестовий мерчант. Передайте розробнику логін мерчанта й секретний ключ із кабінету WayForPay — він впише їх на сервері.',
+      hint: 'Поки ключів немає, покупці не бачать оплати карткою (і передоплати карткою за накладений платіж). Передайте розробнику логін мерчанта й секретний ключ із кабінету WayForPay — він впише їх на сервері.',
     },
     {
       ok: !!process.env.NOVA_POSHTA_API_KEY && !!cs.novaPoshta?.pointRef,

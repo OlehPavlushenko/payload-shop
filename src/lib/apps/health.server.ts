@@ -40,8 +40,8 @@ export async function appHealth(payload: Payload): Promise<Record<string, string
   const a = (k: string, f: string) => filled(group(ads, k)[f])
   if (!a('ga4', 'measurementId') && !a('googleAds', 'conversionId') && !a('meta', 'pixelId')) notes.ads = 'Не вказано жодного рекламного кабінету (GA4, Google Ads, піксель Meta) — нічого не відстежується.'
   if (!cardLive) {
-    notes.giftCards = 'Оплата карткою в тестовому режимі: сертифікат можна купити лише тестовою карткою.'
-    notes.subscriptions = 'Оплата карткою в тестовому режимі: підписки з оплатою карткою не списують справжніх грошей.'
+    notes.giftCards = 'Оплата карткою ще не підключена (немає ключів WayForPay): сертифікат зараз не купити.'
+    notes.subscriptions = 'Оплата карткою ще не підключена (немає ключів WayForPay): підписки — лише з оплатою при отриманні.'
   }
   const sms = group(checkout, 'sms')
   const provider = sms.provider === 'turbosms' ? 'turbosms' : 'sendpulse'
