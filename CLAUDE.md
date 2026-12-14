@@ -544,6 +544,11 @@ Read this first; it is the hand-off.
   `catalog-qa` (products without photo / price / text / category, photos, feeds vs Google / Meta / Rozetka / Prom rules;
   after a catalogue import or a shop move), `checkout-review` (the buy path as a buyer, phone + desktop; after checkout
   or cart changes; never places an order unless told). All read-only, reports in Russian.
+  `market-analyst` (2026-12-14, user: «отдельный агент для анализа рынка»): how the shop earns — demand, competitors,
+  SEO potential, partner team vs retail, launch plan; web research with sources, report in Russian to docs/market/.
+  `automation-analyst` (2026-12-14): what UA businesses want automated, prices, tools, gaps, what to sell (with or
+  without a shop); report in Russian to docs/market/.
+  New agent files load at the next session start; until then run general-purpose with «act as .claude/agents/<name>.md».
 - No layout jumps: states swap into reserved space.
 - Commit when a step is done (message says what the user gets).
   - End the message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.

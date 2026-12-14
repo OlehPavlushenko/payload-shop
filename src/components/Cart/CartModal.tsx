@@ -138,9 +138,16 @@ export function CartModal() {
                 </div>
               </>
             ) : (
-              <ul aria-label="Товари в кошику" className="rounded-xl border border-border bg-card px-3.5">
-                <CartItems groups={bundleGroups} lines={lines} partial={bundlePartial} priced={p} />
-              </ul>
+              <CartItems
+                cards={{
+                  label: 'Товари в кошику',
+                  className: 'rounded-[14px] border border-border bg-card px-3.5',
+                }}
+                groups={bundleGroups}
+                lines={lines}
+                partial={bundlePartial}
+                priced={p}
+              />
             )}
             <CartUpsell inCartIDs={recIDs} open={isOpen} />
           </div>
@@ -252,13 +259,13 @@ export function GiftLine({ gift }: { gift: CartPrice['gifts'][number] }) {
             {gift.title}
           </Link>
         ) : (
-          <p className="line-clamp-1 text-sm leading-snug font-medium text-heading">
-            {gift.title}
-          </p>
+          <p className="line-clamp-1 text-sm leading-snug font-medium text-heading">{gift.title}</p>
         )}
         {/* The variant and why 1 ₴, not 0 ₴ (a fiscal register doesn't take a 0 ₴ line) in one quiet line */}
         <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-          {gift.options ? `${gift.options} · ` : 'у подарунок · '}<span className="whitespace-nowrap">1 ₴ для чека</span>
+          {/* «500 мл»: a number stays with its unit */}
+          {(gift.options || 'у подарунок').replace(/(\d) (?=\S)/g, '$1\u00a0')}
+          <span className="whitespace-nowrap">{'\u00a0· '}1 ₴ для чека</span>
         </p>
       </div>
       <span className="flex shrink-0 flex-col items-end leading-tight tabular-nums">
@@ -390,11 +397,14 @@ export function CartLine({ item, product, variant, price, old, priced, inSets = 
       off = window.setTimeout(() => setFresh(false), 4000)
       el.parentElement?.scrollIntoView({ block: 'nearest' })
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], {
-        delay: 250,
-        duration: 2200,
-        easing: 'ease-out',
-      })
+      el.animate(
+        [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }],
+        {
+          delay: 250,
+          duration: 2200,
+          easing: 'ease-out',
+        },
+      )
     }
     flash()
     window.addEventListener(LINE_ADDED_EVENT, flash)

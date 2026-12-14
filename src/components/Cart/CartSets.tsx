@@ -41,7 +41,9 @@ function takeWraps(sets: SetCardData[], lines: Line[], taken: number[]) {
   for (const set of sets) {
     const id = set.group.gift?.wrap
     if (!id) continue
-    const idx = lines.findIndex((l, i) => l.product.id === id && !l.variant && (l.item.quantity || 0) - taken[i] > 0)
+    const idx = lines.findIndex(
+      (l, i) => l.product.id === id && !l.variant && (l.item.quantity || 0) - taken[i] > 0,
+    )
     if (idx < 0) continue
     taken[idx]++
     set.wrap = { index: idx, line: lines[idx], price: lines[idx].price, after: lines[idx].price }
@@ -70,7 +72,11 @@ export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPric
         percent: s.percent,
         discount,
         claim: s.claim,
-        products: rows.map((r) => ({ product: r.line.product.id, variant: r.line.variant?.id ?? null, price: r.price })),
+        products: rows.map((r) => ({
+          product: r.line.product.id,
+          variant: r.line.variant?.id ?? null,
+          price: r.price,
+        })),
         gift: groups.find((g) => g.claim === s.claim)?.gift,
       }
       return { group, rows } as SetCardData
@@ -83,37 +89,52 @@ export function splitCart(lines: Line[], groups: BundleGroup[], priced: CartPric
     for (const { product, variant } of g.products) {
       const idx = lines
         .map((_, i) => i)
-        .filter((i) => lines[i].product.id === product && (variant === null || lines[i].variant?.id === variant) && left[i] > 0)
+        .filter(
+          (i) =>
+            lines[i].product.id === product &&
+            (variant === null || lines[i].variant?.id === variant) &&
+            left[i] > 0,
+        )
         .sort((a, b) => lines[a].price - lines[b].price)[0]
       if (idx === undefined) continue
       left[idx]--
       taken[idx]++
       const price = lines[idx].price
-      rows.push({ index: idx, line: lines[idx], price, after: Math.round((price * (100 - g.percent)) / 100) })
+      rows.push({
+        index: idx,
+        line: lines[idx],
+        price,
+        after: Math.round((price * (100 - g.percent)) / 100),
+      })
     }
     return { group: g, rows } as SetCardData
   })
   return { sets: takeWraps(sets, lines, taken), taken }
 }
 
-/** The cart's items: set cards, then ordinary lines, then gifts (as <li>s of the caller's list). */
+/** The cart's items: set cards, then ordinary lines, then gifts (as <li>s of the caller's list). `cards` (the drawer):
+ * the lists themselves — the sets as cards of their own on the page, the rest in one white card under them (user
+ * 2026-12-14: a set inside the order card was a frame in a frame); no white card when only sets are left. */
 export function CartItems({
   lines,
   priced,
   groups,
   partial,
+  cards,
 }: {
   lines: Line[]
   priced: CartPrice | null
   groups: BundleGroup[]
   partial: PartialSet[]
+  cards?: { label: string; className: string }
 }) {
   const { sets, taken } = splitCart(lines, groups, priced)
   // Lines removed a moment ago: «Повернути» where they were (before the line that followed, else at the end)
   const { removed, pending } = useRemovedLines()
   const ids = new Set(lines.map((l) => String(l.item.id)))
-  const before = (id: unknown) => removed.filter((r) => r.beforeId === String(id)).map((r) => <RemovedRow key={r.key} row={r} />)
-  return (
+  const before = (id: unknown) =>
+    removed.filter((r) => r.beforeId === String(id)).map((r) => <RemovedRow key={r.key} row={r} />)
+  const setItems = (
     <>
       {sets.map(({ group, rows, wrap }) => (
         <SetCard group={group} key={`set-${group.claim}`} rows={rows} wrap={wrap ?? null} />
@@ -121,6 +142,10 @@ export function CartItems({
       {partial.map((s) => (
         <PartialHint key={`partial-${s.claim}`} set={s} />
       ))}
+    </>
+  )
+  const rest = (
+    <>
       {lines.map((line, i) => (
         <React.Fragment key={line.item.id ?? i}>
           {before(line.item.id)}
@@ -145,12 +170,58 @@ export function CartItems({
           {priced.gifts.length > 1 ? 'Подарунки до замовлення' : 'Подарунок до замовлення'}
         </li>
       )}
-      {priced?.gifts.map((g) => <GiftLine gift={g} key={`gift-${g.product}-${g.variant ?? 0}`} />)}
+      {priced?.gifts.map((g) => (
+        <GiftLine gift={g} key={`gift-${g.product}-${g.variant ?? 0}`} />
+      ))}
+    </>
+  )
+  if (!cards)
+    return (
+      <>
+        {setItems}
+        {rest}
+      </>
+    )
+  const hasRest =
+    lines.some(
+      (l, i) => (l.item.quantity || 0) - taken[i] > 0 && !pending.includes(String(l.item.id)),
+    ) ||
+    removed.length > 0 ||
+    !!priced?.gifts.length
+  return (
+    <>
+      {(sets.length > 0 || partial.length > 0) && (
+        // The set cards' own <li> padding goes: the gap spaces them
+        <ul
+          aria-label="Набори в кошику"
+          className={cn(
+            'flex flex-col gap-3 [&>li]:border-b-0 [&>li]:py-0!',
+            hasRest && 'mb-3',
+            // a dashed hint first: room for its × (it sticks out of the card's corner)
+            !sets.length && 'pt-2.5',
+          )}
+        >
+          {setItems}
+        </ul>
+      )}
+      {hasRest && (
+        <ul aria-label={cards.label} className={cards.className}>
+          {rest}
+        </ul>
+      )}
     </>
   )
 }
 
-function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wrap: SetRow | null }) {
+function SetCard({
+  group,
+  rows,
+  wrap,
+}: {
+  group: BundleGroup
+  rows: SetRow[]
+  wrap: SetRow | null
+}) {
   const { decrementItem, isLoading } = useCart()
   const [busy, setBusy] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -209,13 +280,17 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
             <Layers aria-hidden className="size-4" strokeWidth={1.75} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-sm leading-snug font-semibold text-heading">{group.title.replace(/-/g, '\u2011')}</p>
+            <p className="line-clamp-2 text-sm leading-snug font-semibold text-heading">
+              {group.title.replace(/-/g, '\u2011')}
+            </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {group.count} {group.count < 5 ? 'товари' : 'товарів'} у наборі · −{group.percent}%
             </p>
           </div>
           <span className="flex flex-col items-end leading-tight tabular-nums">
-            <span className="text-[15px] font-semibold text-sale">{formatUAH(full - group.discount)}</span>
+            <span className="text-[15px] font-semibold text-sale">
+              {formatUAH(full - group.discount)}
+            </span>
             <s className="text-xs text-muted-foreground">
               <span className="sr-only">Без знижки </span>
               {formatUAH(full)}
@@ -229,13 +304,20 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
             <span className="min-w-0">
               <b className="font-semibold">Подарунок</b>
               {wrap ? '' : ' · без пакування'}
-              {group.gift.card && <span className="mt-0.5 line-clamp-2 wrap-break-word text-muted-foreground italic">«{group.gift.card}»</span>}
+              {group.gift.card && (
+                <span className="mt-0.5 line-clamp-2 wrap-break-word text-muted-foreground italic">
+                  «{group.gift.card}»
+                </span>
+              )}
             </span>
           </p>
         )}
         <ul className="mx-3.5 divide-y divide-border border-y border-border">
           {/* Units of the same line (a product twice in the set) are one row «2 шт.»; × takes one out */}
-          {[...rows.filter((r, k) => rows.findIndex((x) => x.index === r.index) === k), ...(wrap ? [wrap] : [])].map((r) => {
+          {[
+            ...rows.filter((r, k) => rows.findIndex((x) => x.index === r.index) === k),
+            ...(wrap ? [wrap] : []),
+          ].map((r) => {
             const isWrap = r === wrap
             const qty = isWrap ? 1 : rows.filter((x) => x.index === r.index).length
             const image = lineImage(r.line.product, r.line.variant)
@@ -249,10 +331,15 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
                   href={href}
                   tabIndex={-1}
                 >
-                  {image?.url && <Image alt="" className="object-cover" fill sizes="44px" src={image.url} />}
+                  {image?.url && (
+                    <Image alt="" className="object-cover" fill sizes="44px" src={image.url} />
+                  )}
                 </Link>
                 <div className="min-w-0 flex-1">
-                  <Link className="line-clamp-2 text-sm leading-snug font-medium text-heading hover:text-primary" href={href}>
+                  <Link
+                    className="line-clamp-2 text-sm leading-snug font-medium text-heading hover:text-primary"
+                    href={href}
+                  >
                     {r.line.product.title}
                   </Link>
                   {/* The regular price: the set's discount is one sum in its header (per-unit shares would show kopecks);
@@ -265,7 +352,11 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
                   </p>
                 </div>
                 <button
-                  aria-label={isWrap ? `Прибрати пакування «${r.line.product.title}»` : `Прибрати «${r.line.product.title}» з набору й кошика`}
+                  aria-label={
+                    isWrap
+                      ? `Прибрати пакування «${r.line.product.title}»`
+                      : `Прибрати «${r.line.product.title}» з набору й кошика`
+                  }
                   className="relative flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none after:absolute after:-inset-1.5 hover:bg-card hover:text-heading focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-40"
                   disabled={isLoading || busy}
                   onClick={() => removeOne(r)}
@@ -280,9 +371,15 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
         </ul>
 
         <div className="flex items-center justify-between gap-3 px-3.5 py-2 text-xs">
-          <span className="text-muted-foreground tabular-nums">Економія {formatUAH(group.discount)}</span>
+          <span className="text-muted-foreground tabular-nums">
+            Економія {formatUAH(group.discount)}
+          </span>
           <span className="flex items-center gap-3">
-            <Link className="font-medium text-primary hover:underline" href={`/bundle/${group.slug}?edit=${group.claim}`} onClick={closeCartDrawer}>
+            <Link
+              className="font-medium text-primary hover:underline"
+              href={`/bundle/${group.slug}?edit=${group.claim}`}
+              onClick={closeCartDrawer}
+            >
               Змінити
             </Link>
             <button
@@ -303,7 +400,7 @@ function SetCard({ group, rows, wrap }: { group: BundleGroup; rows: SetRow[]; wr
 function PartialHint({ set }: { set: PartialSet }) {
   return (
     <li className="border-b border-border py-4 last:border-b-0">
-      <div className="relative flex items-center gap-3 rounded-[14px] border border-dashed border-primary/40 px-3.5 py-3">
+      <div className="relative flex items-start gap-3 rounded-[14px] border border-dashed border-primary/40 px-3.5 py-3">
         {/* Changed one's mind: the set goes, its products stay in the cart as ordinary lines (each has its bin) */}
         <button
           aria-label={`Не збирати «${set.title}» (товари залишаться в кошику)`}
@@ -317,27 +414,31 @@ function PartialHint({ set }: { set: PartialSet }) {
         <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary">
           <Layers aria-hidden className="size-4.5" strokeWidth={1.75} />
         </span>
-        <p className="min-w-0 flex-1 text-sm leading-snug text-heading">
-          <span className="font-semibold">{set.title}</span>
-          {set.gift && (
-            <span className="ml-1.5 inline-flex items-center gap-1 align-[1px] text-xs font-medium text-primary">
-              <Gift aria-hidden className="size-3.5" />
-              подарунок
+        {/* Text, then «Доповнити» under it (beside it the text was squeezed to a 105 px column on phones) */}
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+          <p className="text-sm leading-snug text-heading">
+            <span className="font-semibold">{set.title}</span>
+            {set.gift && (
+              <span className="ml-1.5 inline-flex items-center gap-1 align-[1px] text-xs font-medium text-primary">
+                <Gift aria-hidden className="size-3.5" />
+                подарунок
+              </span>
+            )}
+            : {set.count} з {set.count + set.need}.{' '}
+            <span className="whitespace-nowrap text-muted-foreground">
+              Додайте ще {set.need}
+              {'\u00a0— і\u00a0'}−{set.percent}%{'\u00a0'}на набір.
             </span>
-          )}
-          : {set.count} з {set.count + set.need}.{' '}
-          <span className="text-muted-foreground">
-            Додайте ще {set.need} — і −{set.percent}% на набір.
-          </span>
-        </p>
-        <Link
-          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          href={`/bundle/${set.slug}?edit=${set.claim}`}
-          onClick={closeCartDrawer}
-        >
-          <Plus aria-hidden className="size-3.5" />
-          Доповнити
-        </Link>
+          </p>
+          <Link
+            className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            href={`/bundle/${set.slug}?edit=${set.claim}`}
+            onClick={closeCartDrawer}
+          >
+            <Plus aria-hidden className="size-3.5" />
+            Доповнити
+          </Link>
+        </div>
       </div>
     </li>
   )
