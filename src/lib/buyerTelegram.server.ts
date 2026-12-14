@@ -4,7 +4,7 @@
 // (getUpdates) when the page asks (/next/checkout/telegram), when a manager connects, and before any status
 // message — keeps the chat on the order (contact.telegramChat) and answers with the order's state now.
 // orderTelegramHook (orders afterChange) then sends what changed: the goods edited, paid, confirmed, shipped with the ТТН and
-// tracking, received, cancelled, the fiscal receipt. The same read also links product watches (lib/productWatch.server)
+// tracking, received, cancelled, the fiscal receipt. The first message and «склад змінено» list the goods. The same read also links product watches (lib/productWatch.server)
 // and brings managers' replies to the site chat (lib/chat.server).
 // Public pages poll through linkBuyersThrottled (one Telegram read per 2 s at most). tellBuyer: a message with link buttons
 // to a buyer chat already known (subscription reminders).
@@ -69,10 +69,23 @@ async function send(order: Order, lines: string[]) {
   })
 }
 
+/** What the buyer pays for: «• Forward × 1 — 303 ₴», at most 8 rows, then «…і ще N». */
+function goodsLines(o: Order) {
+  const all = (o.lines ?? []) as OrderLine[]
+  const rows = all.slice(0, 8).map((l) => {
+    const name = l.options ? `${l.title} (${l.options})` : l.title
+    return `• ${esc(name)} × ${l.quantity} — ${esc(formatUAH(l.price * l.quantity))}`
+  })
+  if (all.length > 8) rows.push(`…і ще ${all.length - 8}`)
+  return rows
+}
+
 /** Where the order is now, for the first message after subscribing. */
 function stateLines(o: Order) {
   const payLabel = PAYMENTS[(o.payment?.type ?? 'cod') as PaymentType]?.label
   return [
+    ...goodsLines(o),
+    '',
     `Етап: <b>${esc(stageLabel(o.status))}</b>`,
     `Сума: <b>${esc(formatUAH(o.amount ?? 0))}</b>${payLabel ? ` · ${esc(payLabel)}` : ''}${o.paymentStatus === 'paid' ? ' · оплачено' : ''}`,
     ...(o.delivery?.summary ? [`Доставка: ${esc(o.delivery.summary)}`] : []),
@@ -162,7 +175,7 @@ function changes(prev: Order, o: Order) {
   }
   // The goods changed after the call (lib/checkout/editOrder.server)
   const goods = (x: Order) => JSON.stringify(((x.lines ?? []) as OrderLine[]).map((l) => [l.product, l.variant ?? null, l.quantity]))
-  if (goods(o) !== goods(prev)) out.push(`✏️ Склад замовлення змінено. До сплати: <b>${esc(formatUAH(o.amount ?? 0))}</b>.`)
+  if (goods(o) !== goods(prev)) out.push('✏️ Склад замовлення змінено:', ...goodsLines(o), `До сплати: <b>${esc(formatUAH(o.amount ?? 0))}</b>.`)
   if (o.paymentStatus === 'paid' && prev.paymentStatus !== 'paid') out.push(`💳 Оплату отримали: <b>${esc(formatUAH(o.amount ?? 0))}</b>.`)
   if (o.status === 'confirmed' && prev.status === 'processing') out.push('✅ Замовлення підтверджене — збираємо посилку.')
   if (ttn && ttn !== prev.delivery?.waybill) {
