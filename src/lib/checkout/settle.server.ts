@@ -4,6 +4,9 @@
 // Pending / InProcessing → stays pending; anything else → failed (the thank-you page then offers another try
 // or cash on delivery). A paid order is never turned back by a late «declined». Each answer is added to the
 // order's payment log. An answer whose merchant, currency or sum differ from the order is logged and ignored.
+// Money that came where it can't be used — an Approved for a cancelled / refunded order, for another sum (the order
+// was edited while the buyer paid), or a second Approved of an already paid order — is logged and the managers get a
+// Telegram alert «поверніть гроші» (moneyAlert): it is never dropped silently.
 // orderReference = <order number>_<attempt>. Uses the Payload Local API and wayforpay.server.
 import type { Payload } from 'payload'
 
@@ -48,6 +51,23 @@ async function findOrder(payload: Payload, ref: string) {
   return docs[0] ?? null
 }
 
+/** Money that came but can't count for the order: the managers must return it (always sent, not a switchable event). */
+function moneyAlert(payload: Payload, order: Order, data: WfpAnswer, why: string) {
+  void notify(payload, null, {
+    title: `⚠️ Оплата карткою, яку треба повернути — №${order.orderNumber}`,
+    lines: [
+      ['Чому', why],
+      ['Сума', `${data.amount} ${data.currency}`],
+      ['Платіж WayForPay', String(data.orderReference ?? '')],
+      ['Покупець', order.contact?.fullName],
+      ['Телефон', order.contact?.phone],
+    ],
+    buttons: [['Відкрити замовлення', `${siteUrl()}/admin/collections/orders/${order.id}`]],
+  })
+}
+
+const addLog = (order: Order, note: string) => [order.payment?.log, note].filter(Boolean).join('\n').slice(-4000)
+
 async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   const ref = String(data.orderReference ?? '')
   const order = await findOrder(payload, ref)
@@ -73,6 +93,9 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
       overrideAccess: true,
       data: { payment: { ...order.payment, log: [order.payment?.log, note].filter(Boolean).join('\n').slice(-4000) } },
     })
+    // Money taken for a sum the order no longer has: the managers return it (the order stays as it was)
+    if (String(data.transactionStatus ?? '') === 'Approved' && !order.payment?.log?.includes(`${ref}: Approved — сума`))
+      moneyAlert(payload, order, data, `сума не збігається із замовленням (${formatUAH(expected)}) — його змінили під час оплати`)
     // Signed by WayForPay, so it is accepted (no endless retries) and the buyer sees the order, which stays as it was
     return { order: updated, status: 'mismatch' }
   }
@@ -84,6 +107,17 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   // Money already returned (or the order cancelled): an old signed answer sent again changes nothing
   if (order.paymentStatus === 'refunded' || order.paymentStatus === 'partiallyRefunded' || order.status === 'cancelled') {
     payload.logger.warn(`wayforpay ${ref}: ${tx} for order ${order.orderNumber} (${order.paymentStatus}, ${order.status}) ignored`)
+    // Paid after the order was cancelled (the buyer kept the payment page open): logged once, the managers return it
+    if (tx === 'Approved' && !order.payment?.log?.includes(`${ref}: Approved`)) {
+      const updated = await payload.update({
+        collection: 'orders',
+        id: order.id,
+        overrideAccess: true,
+        data: { payment: { ...order.payment, log: addLog(order, `${line} — замовлення вже скасоване / повернене, гроші треба повернути`) } },
+      })
+      moneyAlert(payload, order, data, order.status === 'cancelled' ? 'замовлення вже скасоване' : 'гроші за замовлення вже повернули')
+      return { order: updated, status: 'mismatch' }
+    }
     return { order, status: 'mismatch' }
   }
   // The same answer twice (browser + server) is logged once
@@ -102,6 +136,10 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
         : { ...order.payment, type: 'card', reference: ref, log: log.slice(-4000) },
     },
   })
+  // A second payment of an already paid order (another attempt, another tab): the managers return one of them
+  const prevRef = order.payment?.reference
+  if (status === 'ok' && paid && prevRef && prevRef !== ref && !order.payment?.log?.includes(`${ref}: Approved`))
+    moneyAlert(payload, order, data, `замовлення вже оплачене платежем ${prevRef} — це друга оплата`)
   // Paid now (the first time): the buyer's confirmation email
   if (status === 'ok' && !paid) {
     void orderPlaced(payload, updated)

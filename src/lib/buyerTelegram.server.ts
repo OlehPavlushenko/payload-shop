@@ -22,6 +22,7 @@ import { thankYouPath, type OrderLine } from './checkout/placeOrder.server'
 import { timingSafeEqualStr } from './http.server'
 import { BOT, forgetOldUpdates, outboundOff, tg } from './notify.server'
 import { esc } from './html'
+import { cashDue } from '@/lib/checkout/stageRules'
 
 const SKIP = 'buyerTelegramSkip'
 
@@ -180,7 +181,7 @@ function changes(prev: Order, o: Order) {
   if (o.status === 'confirmed' && prev.status === 'processing') out.push('✅ Замовлення підтверджене — збираємо посилку.')
   if (ttn && ttn !== prev.delivery?.waybill) {
     out.push(`🚚 Відправили! ТТН: <code>${esc(ttn)}</code>`)
-    if (o.payment?.type === 'cod' && o.paymentStatus !== 'paid') out.push(`При отриманні сплатіть <b>${esc(formatUAH(o.amount ?? 0))}</b>.`)
+    if (cashDue(o) > 0) out.push(`При отриманні сплатіть <b>${esc(formatUAH(cashDue(o)))}</b>.`)
   }
   if (o.status === 'completed' && prev.status !== 'completed') out.push('📦 Посилку отримано. Дякуємо за покупку!')
   if (o.payment?.receiptUrl && o.payment.receiptUrl !== prev.payment?.receiptUrl) out.push('🧾 Фіскальний чек готовий — кнопка нижче.')

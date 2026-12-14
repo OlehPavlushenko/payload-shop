@@ -83,7 +83,11 @@ export async function loadDashboard(payload: Payload, periodKey: string) {
     where: { status: { equals: 'pending' } },
   })
 
-  const live = (o: Pick<Order, 'status'>) => o.status !== 'cancelled' && o.status !== 'refunded'
+  // A sale: not cancelled / refunded, and not a card or bank order whose money never came (cash on delivery counts)
+  const live = (o: Pick<Order, 'status' | 'paymentStatus'> & { payment?: { type?: string | null } | null }) =>
+    o.status !== 'cancelled' &&
+    o.status !== 'refunded' &&
+    !((o.payment?.type === 'card' || o.payment?.type === 'bank') && (o.paymentStatus === 'pending' || o.paymentStatus === 'failed'))
   const inCur = docs.filter((o) => new Date(o.createdAt) >= from && live(o))
   const inPrev = docs.filter((o) => new Date(o.createdAt) < from && live(o))
   // What the shop kept: the paid sum minus refunded money (lib/checkout/refund.server)

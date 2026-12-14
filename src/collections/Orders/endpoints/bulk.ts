@@ -9,7 +9,7 @@ import { fail } from '@/lib/api.server'
 
 import { createWaybill, labelPdf, readSender } from '@/lib/checkout/novaposhta.server'
 import { orderShipped } from '@/lib/emails.server'
-import { waybillBlock } from '@/lib/checkout/stageRules'
+import { cashDue, paidAction, waybillBlock } from '@/lib/checkout/stageRules'
 
 // ── Many orders at once (the orders list's ticked rows) ──
 const idsOf = (v: unknown) =>
@@ -37,8 +37,17 @@ const bulk: Endpoint = {
           if (order.status !== 'processing') continue
           await req.payload.update({ collection: 'orders', id, data: { status: 'confirmed' }, overrideAccess: true })
         } else if (b.action === 'paid') {
-          if (order.paymentStatus === 'paid') continue
-          await req.payload.update({ collection: 'orders', id, data: { paymentStatus: 'paid' }, overrideAccess: true })
+          // Same rule as the order panel: not for cancelled / refunded; a cash order's pending prepayment is recorded
+          const a = paidAction(order)
+          if (!a.kind) {
+            if (order.paymentStatus !== 'paid') failed.push({ number: order.orderNumber, message: a.why })
+            continue
+          }
+          const data =
+            a.kind === 'prepaid'
+              ? { paymentStatus: 'cod' as const, payment: { ...order.payment, prepaid: order.payment?.prepay } }
+              : { paymentStatus: 'paid' as const }
+          await req.payload.update({ collection: 'orders', id, data, overrideAccess: true })
         } else if (b.action === 'waybill') {
           if (order.delivery?.waybill || !['processing', 'confirmed'].includes(order.status ?? '')) continue
           if (order.delivery?.carrier !== 'np' || order.delivery?.method === 'courier') {
@@ -50,7 +59,7 @@ const bulk: Endpoint = {
             failed.push({ number: order.orderNumber, message: unpaid })
             continue
           }
-          const w = await createWaybill(req.payload, order, { weight: sender?.weight ?? 0.5, seats: 1, cod: order.payment?.type === 'cod' })
+          const w = await createWaybill(req.payload, order, { weight: sender?.weight ?? 0.5, seats: 1, cod: cashDue(order) > 0 })
           const shipped = await req.payload.update({
             collection: 'orders',
             id,

@@ -24,6 +24,7 @@ import { siteUrl } from './checkout/drafts.server'
 import { thankYouPath, type OrderLine } from './checkout/placeOrder.server'
 import { esc } from './html'
 import { logBlocked, outboundOff } from './notify.server'
+import { cashDue } from '@/lib/checkout/stageRules'
 
 const GREEN = '#507b49'
 const INK = '#1f3320'
@@ -154,7 +155,7 @@ export async function orderShipped(payload: Payload, order: Order) {
     `Замовлення №${order.orderNumber} відправлено`,
     p(`Посилка вже в дорозі. Номер ТТН: <b style="font-size:17px">${esc(ttn)}</b>`) +
       p(esc(order.delivery?.summary ?? ''), true) +
-      (order.payment?.type === 'cod' ? p(`При отриманні сплатіть <b>${esc(formatUAH(order.amount ?? 0))}</b> (накладений платіж).`) : '') +
+      (cashDue(order) > 0 ? p(`При отриманні сплатіть <b>${esc(formatUAH(cashDue(order)))}</b> (накладений платіж).`) : '') +
       (track ? button(track, 'Відстежити посилку') : ''),
   )
   await send(payload, order.customerEmail, `Замовлення №${order.orderNumber} відправлено — ТТН ${ttn}`, html)
@@ -164,7 +165,8 @@ export async function orderShipped(payload: Payload, order: Order) {
 export async function orderCancelled(payload: Payload, order: Order) {
   if (!order.customerEmail) return
   const s = await shop(payload)
-  const paid = order.paymentStatus === 'paid' && order.payment?.type !== 'cod'
+  // Money taken: a paid order, or a cash order's card prepayment
+  const paid = (order.paymentStatus === 'paid' && order.payment?.type !== 'cod') || (order.payment?.prepaid ?? 0) > 0
   const html = layout(
     s,
     `Замовлення №${order.orderNumber} скасовано`,

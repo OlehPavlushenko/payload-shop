@@ -33,7 +33,7 @@ import { PaymentCard } from './PaymentCard'
 import { RefundDialog } from './RefundDialog'
 import { cardTexts, printCards, printPacking } from './print'
 import { copy, date, Label, stage, uah } from './shared'
-import { stageBlock } from '@/lib/checkout/stageRules'
+import { cancelBlock, stageBlock } from '@/lib/checkout/stageRules'
 
 import { StageBar } from './StageBar'
 import { TtnCard } from './TtnCard'
@@ -81,6 +81,8 @@ export const OrderPanel: React.FC = () => {
   }
   const next = NEXT[order.status ?? '']
   const nextBlocked = next ? stageBlock(order, next.status) : null
+  // Cancel is shown while it can happen for some reason («Не забрав посилку» for a parcel on its way) or a refund leads on
+  const closedCancel = order.paymentStatus !== 'paid' && !!cancelBlock(order, 'refused')
   const payType = (order.payment?.type ?? 'cod') as PaymentType
   const d = order.delivery
   const cancelled = order.status === 'cancelled' || order.status === 'refunded'
@@ -136,7 +138,7 @@ export const OrderPanel: React.FC = () => {
               Повернення коштів
             </button>
           )}
-          {!cancelled && !partly && order.status !== 'completed' && (
+          {!cancelled && !partly && order.status !== 'completed' && !closedCancel && (
             <button className="op-btn op-btn--ghost op-btn--lg" onClick={() => cancelDialog.current?.showModal()} type="button">
               Скасувати
             </button>
@@ -359,7 +361,7 @@ export const OrderPanel: React.FC = () => {
             cancelDialog.current?.close()
             refundDialog.current?.showModal()
           }}
-          paidByCard={order.paymentStatus === 'paid' && payType === 'card'}
+          order={order}
         />
       )}
       {editable && <EditDialog dialog={editDialog} order={order} />}

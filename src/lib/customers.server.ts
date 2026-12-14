@@ -31,18 +31,19 @@ type Db = { all: (q: SQL) => Promise<unknown[]> }
 
 // One row per order with its buyer key
 const ORDERS = sql`
-  SELECT id, created_at, status, amount, contact_full_name AS name, contact_phone AS phone, customer_email AS email,
+  SELECT id, created_at, status, payment_type, payment_status, amount, contact_full_name AS name, contact_phone AS phone, customer_email AS email,
     delivery_city AS city, customer_id AS uid, COALESCE(source_first_channel, source_channel, 'direct') AS ch,
     COALESCE(NULLIF(REPLACE(REPLACE(COALESCE(contact_phone, ''), ' ', ''), '+', ''), ''), NULLIF(customer_email, ''), '#' || id) AS k
   FROM orders`
 
-const DONE = sql`status IN ('cancelled', 'refunded')`
+// Not a purchase: cancelled / refunded, or a card / bank order whose money never came
+const DONE = sql`(status IN ('cancelled', 'refunded') OR (payment_type IN ('card', 'bank') AND payment_status IN ('pending', 'failed')))`
 
 const GROUPED = sql`
   SELECT k,
     SUM(CASE WHEN ${DONE} THEN 0 ELSE 1 END) AS orders,
     SUM(CASE WHEN ${DONE} THEN 0 ELSE COALESCE(amount, 0) END) AS spent,
-    SUM(CASE WHEN ${DONE} THEN 1 ELSE 0 END) AS cancelled,
+    SUM(CASE WHEN status IN ('cancelled', 'refunded') THEN 1 ELSE 0 END) AS cancelled,
     MAX(created_at) AS last
   FROM o GROUP BY k`
 

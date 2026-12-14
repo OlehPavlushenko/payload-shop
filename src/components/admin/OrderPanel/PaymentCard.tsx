@@ -7,14 +7,19 @@
 import React from 'react'
 
 import { PAYMENTS, type PaymentType } from '@/lib/checkout/options'
+import { paidAction, receiptBlock } from '@/lib/checkout/stageRules'
 
 import { date, Label, payStatus, uah, type Act, type Data } from './shared'
 
 type Props = Pick<Data, 'order' | 'fiscal'> & { busy: string; act: Act; cancelled: boolean }
 
 export function PaymentCard({ order, fiscal, busy, act, cancelled }: Props) {
-  const pay = payStatus(order.paymentStatus)
+  // A cash order's failed card payment was its prepayment; «Позначити оплаченим» / «Передоплату отримано» by the rule
   const payType = (order.payment?.type ?? 'cod') as PaymentType
+  const pay: [string, string] | null =
+    payType === 'cod' && order.paymentStatus === 'failed' ? ['Передоплата не пройшла', 'bad'] : payStatus(order.paymentStatus)
+  const paidBtn = paidAction(order)
+  const noReceipt = receiptBlock(order)
   const refunds = order.refunds ?? []
   return (
     <section className="op-card">
@@ -32,9 +37,9 @@ export function PaymentCard({ order, fiscal, busy, act, cancelled }: Props) {
       )}
       {order.payment?.risk && !cancelled && <p className="op-note op-note--warn">⚠️ Перевірити перед відправкою: {order.payment.risk}</p>}
       <div className="op-row">
-        {!['paid', 'partiallyRefunded', 'refunded'].includes(order.paymentStatus ?? '') && !cancelled && (
+        {paidBtn.kind && (
           <button className="op-btn" disabled={!!busy} onClick={() => act('paid')} type="button">
-            <Label busy={busy === 'paid'} idle="Позначити оплаченим" working="Зачекайте…" />
+            <Label busy={busy === 'paid'} idle={paidBtn.label} working="Зачекайте…" />
           </button>
         )}
         {order.payment?.receiptId ? (
@@ -49,7 +54,7 @@ export function PaymentCard({ order, fiscal, busy, act, cancelled }: Props) {
         ) : (
           !cancelled &&
           fiscal && (
-            <button className="op-btn" disabled={!!busy} onClick={() => act('receipt')} type="button">
+            <button className="op-btn" disabled={!!busy || !!noReceipt} onClick={() => act('receipt')} title={noReceipt ?? undefined} type="button">
               <Label busy={busy === 'receipt'} idle="Видати фіскальний чек" working="Видаємо чек…" />
             </button>
           )

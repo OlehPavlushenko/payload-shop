@@ -32,7 +32,8 @@ import { checkboxConfigured, issueReceipt } from '@/lib/checkbox.server'
 import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
 import { executeRefund, planRefund } from '@/lib/checkout/refund.server'
 import { applyEdit, planEdit } from '@/lib/checkout/editOrder.server'
-import { stageBlock, waybillBlock } from '@/lib/checkout/stageRules'
+import { cancelBlock, cashDue, paidAction, prepayToReturn, receiptBlock, stageBlock, waybillBlock } from '@/lib/checkout/stageRules'
+import { formatUAH } from '@/lib/currency'
 
 const WORK_STAGES: string[] = ['processing', 'confirmed', 'shipped', 'completed']
 
@@ -46,7 +47,7 @@ async function load(req: PayloadRequest) {
 const parcelOf = (b: Record<string, unknown>, order: Order) => ({
   weight: Math.min(30, Math.max(0.1, Number(b.weight) || 0.5)),
   seats: Math.min(10, Math.max(1, Math.round(Number(b.seats) || 1))),
-  cod: b.cod === undefined ? order.payment?.type === 'cod' : !!b.cod,
+  cod: b.cod === undefined ? cashDue(order) > 0 : !!b.cod,
 })
 
 const manageGet: Endpoint = {
@@ -102,12 +103,13 @@ const managePost: Endpoint = {
           // own actions (stock, money), and a cancelled or refunded order doesn't come back by a stage click
           const status = String(b.status)
           if (!WORK_STAGES.includes(status)) return fail('Невідомий етап')
-          if (order.status === 'cancelled' || order.status === 'refunded') return fail('Замовлення скасоване або повернене — етап не змінюється.', 409)
           const blocked = stageBlock(order, status)
           if (blocked) return fail(blocked, 409)
           return Response.json({ ok: true, order: await update({ status: status as Order['status'] }) })
         }
         case 'receipt': {
+          const noReceipt = receiptBlock(order)
+          if (noReceipt) return fail(noReceipt, 409)
           // A cash order with a card prepayment: the receipt would cover the whole order (the carrier's one covers
           // the cash part) — the prepayment's receipt isn't automated yet
           if (order.payment?.type === 'cod' && (order.payment?.prepay ?? 0) > 0)
@@ -131,8 +133,15 @@ const managePost: Endpoint = {
         case 'note':
           // «Нотатка менеджера» saved from the panel
           return Response.json({ ok: true, order: await update({ managerNote: String(b.note ?? '').slice(0, 2000) }) })
-        case 'paid':
+        case 'paid': {
+          // Money that came by hand (transfer, cash); for a cash order waiting for its prepayment — the prepayment
+          // (the rest is still collected at the post office)
+          const a = paidAction(order)
+          if (!a.kind) return fail(a.why, 409)
+          if (a.kind === 'prepaid')
+            return Response.json({ ok: true, order: await update({ paymentStatus: 'cod', payment: { ...order.payment, prepaid: order.payment?.prepay } }) })
           return Response.json({ ok: true, order: await update({ paymentStatus: 'paid' }) })
+        }
         case 'refundPlan': {
           const plan = planRefund(order, { all: !!b.all, lines: Array.isArray(b.lines) ? (b.lines as { index: number; quantity: number }[]) : [] })
           if ('error' in plan) return fail(plan.error)
@@ -153,23 +162,29 @@ const managePost: Endpoint = {
           return Response.json({ ok: true, order: r.order, refund: r.refund })
         }
         case 'cancel': {
-          if (order.status === 'cancelled') return fail('Замовлення вже скасоване')
-          // Money taken by card, or partly refunded already: the refund keeps the record and the receipt straight
+          // Money taken, partly refunded, received or on its way: refused with the way out (lib/checkout/stageRules)
           if ((order.refunds?.length ?? 0) > 0) return fail('По замовленню вже є повернення — решту оформіть через «Повернення коштів».', 409)
-          if (order.paymentStatus === 'paid' && order.payment?.type === 'card') {
-            return fail('Замовлення оплачене карткою: спочатку оформіть «Повернення коштів».', 409)
-          }
+          const blocked = cancelBlock(order, typeof b.reason === 'string' ? b.reason : undefined)
+          if (blocked) return fail(blocked, 409)
+          const reason = typeof b.reason === 'string' ? b.reason : 'other'
+          // The manager's comment from the cancel window goes into the note
+          const comment = typeof b.comment === 'string' ? b.comment.trim().slice(0, 500) : ''
+          // A prepayment taken by card stays with the shop until a manager returns it: written into the note
+          const prepaid = prepayToReturn(order)
+          const managerNote = [
+            order.managerNote,
+            comment && `Скасовано: ${comment}`,
+            prepaid > 0 && `Передоплату ${formatUAH(prepaid)} треба повернути покупцю (кабінет WayForPay або переказ).`,
+          ].filter(Boolean).join('\n') || order.managerNote
+          // Cancelled first, then the stock: a second click (another tab) is refused above instead of returning it twice
+          const cancelled = await update({ status: 'cancelled', cancelReason: reason as Order['cancelReason'], managerNote })
           // The goods back to stock
           await returnStock(
             req.payload,
             ((order.lines ?? []) as OrderLine[]).map((l) => ({ collection: l.variant ? 'variants' : 'products', id: (l.variant ?? l.product) as number, qty: l.quantity })),
             `Скасування №${order.orderNumber}`,
           )
-          const reason = typeof b.reason === 'string' ? b.reason : 'other'
-          // The manager's comment from the cancel window goes into the note
-          const comment = typeof b.comment === 'string' ? b.comment.trim().slice(0, 500) : ''
-          const managerNote = comment ? [order.managerNote, `Скасовано: ${comment}`].filter(Boolean).join('\n') : order.managerNote
-          return Response.json({ ok: true, order: await update({ status: 'cancelled', cancelReason: reason as Order['cancelReason'], managerNote }) })
+          return Response.json({ ok: true, order: cancelled })
         }
         case 'quote':
           return Response.json({ ok: true, quote: await quote(req.payload, order, parcelOf(b, order)) })
@@ -186,6 +201,7 @@ const managePost: Endpoint = {
           return Response.json({ ok: true, order: next, waybill: w })
         }
         case 'deleteWaybill': {
+          if (order.status === 'completed') return fail('Замовлення вже отримане — ТТН не видаляється.', 409)
           const ref = order.delivery?.waybillRef
           if (ref) await deleteWaybill(ref)
           if (order.delivery?.waybill) forgetTrack(order.delivery.waybill)

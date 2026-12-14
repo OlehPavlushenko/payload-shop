@@ -1,11 +1,14 @@
 // The orders list's tabs and search as Payload queries, shared by the admin list (components/admin/OrdersList) and
 // its Excel export (GET /api/orders/export.csv): tabs by stage (Усі, Нові, Підтверджені, Відправлені, Отримані,
 // Скасовані, Не оплачені, Без ТТН; the Dashboard's tasks open «extra» tabs too — Оплата не пройшла, Чекають переказу,
-// Зібрати й відправити — shown in the row only while open, and count from the same conditions) and a search by order number, name, email, ТТН, city or phone (any form:
+// Зібрати й відправити; «Без ТТН» and «Зібрати» hold only orders that may go out now — paid or cash) — shown in the row only while open, and count from the same conditions) and a search by order number, name, email, ТТН, city or phone (any form:
 // 0671234567, +380…). Plain TypeScript (Payload's Where type).
 import type { Where } from 'payload'
 
 const live: Where = { status: { not_in: ['cancelled', 'refunded'] } }
+
+// May go out now: paid, or cash on delivery without a pending prepayment (lib/checkout/stageRules: no ТТН before the money)
+const shippable: Where = { paymentStatus: { in: ['paid', 'cod'] } }
 
 const noWaybill: Where = { or: [{ 'delivery.waybill': { exists: false } }, { 'delivery.waybill': { equals: '' } }] }
 
@@ -22,7 +25,7 @@ export const ORDER_TABS: OrderTab[] = [
   {
     key: 'nottn',
     label: 'Без ТТН',
-    where: { and: [{ status: { in: ['processing', 'confirmed'] } }, noWaybill] },
+    where: { and: [{ status: { in: ['processing', 'confirmed'] } }, noWaybill, shippable] },
   },
   // Opened from the Dashboard's «Потребує уваги»
   { key: 'failed', label: 'Оплата не пройшла', extra: true, where: { and: [live, { paymentStatus: { equals: 'failed' } }] } },
@@ -32,7 +35,7 @@ export const ORDER_TABS: OrderTab[] = [
     extra: true,
     where: { and: [live, { 'payment.type': { equals: 'bank' } }, { paymentStatus: { equals: 'pending' } }] },
   },
-  { key: 'ship', label: 'Зібрати й відправити', extra: true, where: { and: [{ status: { equals: 'confirmed' } }, noWaybill] } },
+  { key: 'ship', label: 'Зібрати й відправити', extra: true, where: { and: [{ status: { equals: 'confirmed' } }, noWaybill, shippable] } },
 ]
 
 export const tabWhere = (key: string): Where => findTab(key).where ?? {}

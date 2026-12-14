@@ -7,12 +7,14 @@
 //   visitors; 13 months keep «this month vs the same month last year»).
 // - Empty drafts: opening «Створити» on products, posts or pages saves a draft at once (autosave); one never given a
 //   title and untouched for a day is removed.
-// - Never deleted: orders, transactions, reviews, subscribers, customers, discounts, gift cards.
+// - Never deleted: orders, transactions, reviews, subscribers, customers, discounts, gift cards. Orders whose card
+//   payment never came are CANCELLED after 3 days (stock back: lib/checkout/staleOrders.server), not deleted.
 // Run nightly by the Payload job «pruneOldData» (payload.config jobs) and by `pnpm prune`. Deletes in batches by
 // id through the Local API (hooks run). Uses only payload.
 import type { CollectionSlug, Payload, Where } from 'payload'
 
 import { optimizeDb } from '@/lib/db/optimize.server'
+import { cancelStaleOrders } from '@/lib/checkout/staleOrders.server'
 
 const DAY = 86_400_000
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString()
@@ -100,6 +102,11 @@ const RULES: Rule[] = [
 /** Deletes what is past its time; returns how many of each were removed. */
 export async function pruneOldData(payload: Payload): Promise<Record<string, number>> {
   const removed: Record<string, number> = {}
+  // Unpaid card orders give their stock back (cancelled, never deleted)
+  removed['скасовано неоплачених замовлень'] = await cancelStaleOrders(payload).catch((e) => {
+    payload.logger.warn(`stale orders: ${(e as Error).message}`)
+    return 0
+  })
   for (const rule of RULES) {
     if (!payload.collections[rule.collection]) continue
     let n = 0

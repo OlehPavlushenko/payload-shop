@@ -7,7 +7,7 @@
 import React, { useState } from 'react'
 
 import { CARRIERS, METHODS, type Carrier, type PaymentType } from '@/lib/checkout/options'
-import { waybillBlock } from '@/lib/checkout/stageRules'
+import { cashDue, waybillBlock } from '@/lib/checkout/stageRules'
 
 import { copy, Label, TRACK_TONE, uah, type Act, type Data } from './shared'
 
@@ -26,7 +26,7 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
   const closed = cancelled || order.status === 'completed'
   // Paid in advance but no money yet: no ТТН (the server refuses it too)
   const unpaid = waybillBlock(order)
-  const parcel = { weight: Number(weight || sender.weight) || 0.5, seats: Number(seats) || 1, cod: cod ?? payType === 'cod' }
+  const parcel = { weight: Number(weight || sender.weight) || 0.5, seats: Number(seats) || 1, cod: cod ?? cashDue(order) > 0 }
 
   return (
     <section className="op-card">

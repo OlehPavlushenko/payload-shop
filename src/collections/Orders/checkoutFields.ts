@@ -130,7 +130,9 @@ const sidebar: Field[] = [
     label: 'Оплата',
     defaultValue: 'pending',
     options: PAYMENT_STATUSES.map(({ value, label }) => ({ value, label })),
-    // Set by WayForPay, «Оплачено» and refunds in the panel on top (shown there)
+    // Set by WayForPay, «Оплачено» and refunds in the panel on top (shown there); a direct REST update can't change
+    // it — only server code with overrideAccess, which follows lib/checkout/stageRules
+    access: { update: () => false },
     admin: { position: 'sidebar', readOnly: true, hidden: true },
   },
 ]
@@ -492,12 +494,13 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
     // The sum, currency and account are the order's facts: read-only (refunds go through the panel) and hidden —
     // the panel on top shows them (grey copies in the sidebar only confused managers, admin pass 5)
     if ('name' in f && ['amount', 'currency', 'customer', 'customerEmail'].includes(f.name)) {
-      return { ...f, admin: { ...f.admin, readOnly: true, hidden: true } } as Field
+      return { ...f, access: { ...('access' in f ? f.access : {}), update: () => false }, admin: { ...f.admin, readOnly: true, hidden: true } } as Field
     }
     // The shop's stages instead of the plugin's four (its values kept)
     if ('name' in f && f.name === 'status' && f.type === 'select') {
       // Changed only by the panel's buttons (cancelling returns the stock, a refund moves money)
-      return { ...f, label: 'Етап', admin: { ...f.admin, readOnly: true, hidden: true }, options: ORDER_STAGES.map(({ value, label }) => ({ value, label })) }
+      // A direct REST update can't change it either (only the panel's endpoints, lib/checkout/stageRules)
+      return { ...f, label: 'Етап', access: { ...f.access, update: () => false }, admin: { ...f.admin, readOnly: true, hidden: true }, options: ORDER_STAGES.map(({ value, label }) => ({ value, label })) }
     }
     return f
   })

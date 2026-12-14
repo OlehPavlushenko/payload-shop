@@ -108,6 +108,12 @@ async function compute(payload: Payload, order: Order, rawItems: unknown): Promi
     const d = (next.get(k)?.qty ?? 0) - (held.get(k) ?? 0)
     if (d) delta.push({ collection, id: Number(id), qty: d })
   }
+  // A card prepayment already taken can't be more than the new sum (the parcel's cash part would go negative)
+  if ((order.payment?.prepaid ?? 0) > amount)
+    return { ok: false as const, message: 'Нова сума менша за внесену передоплату — так змінити не можна; зменшіть менше або оформіть повернення.' }
+  // A card payment may be open on WayForPay for the old sum: it would not count (the managers get a «поверніть» alert)
+  if (order.payment?.type === 'card' && amount !== (order.amount ?? 0))
+    warnings.push('Покупець платить карткою: якщо він зараз на сторінці оплати, платіж на стару суму не зарахується — попросіть оплатити ще раз за посиланням.')
   return {
     ok: true,
     plan: { lines, subtotal, discountTotal: r.discountTotal, amount, difference: amount - (order.amount ?? 0), warnings },
