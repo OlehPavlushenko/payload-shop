@@ -21,7 +21,8 @@ result, proposal: keep / simplify / merge / switch off), the user goes through i
 - [x] 3. Оформлення й доставка (reworked 2026-12-14, docs/admin-pass/3-checkout-settings.md: seven tabs by meaning —
   Доставка · Оплата · Знижки й бонуси · Підписки · Вітрина · Покупцям · Менеджерам; waiting: installments off until a
   bank is connected, the running line names carriers that are off).
-- [ ] 4. Додатки (/admin/apps): which features the shop really needs on; test each before keeping it on.
+- [x] 4. Додатки (reworked 2026-12-14, docs/admin-pass/4-apps.md: grouped by purpose, two columns, a «what it still
+  needs» note per app from lib/apps/health.server; installments off; waiting: SMS off or pay the SendPulse package).
 - [ ] 5. Замовлення · Товари · Клієнти · Контент · Аналітика · the rest of Налаштування.
 Rules for the rework: plain Ukrainian labels with one-line hints, the common settings first and the rare ones folded,
 no technical words, an example / preview where a setting changes the storefront; the Довідка (docs/ADMIN-GUIDE.md) follows.

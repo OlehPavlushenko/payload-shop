@@ -1,12 +1,21 @@
 // «Додатки» (components/admin/Apps) on Payload's admin tokens: one card per app — text on the left, the switch with its
 // state on the right (the developer sees two: «Запропоновано» and «Увімкнено»); on phones the switch goes under the text. The «set up» link keeps its line when the app is off
-// (dimmed), so switching moves nothing.
+// (dimmed), so switching moves nothing. Groups of cards, two columns from 1200 px; a card's «що ще потрібно» note
+// (amber) shows while its switch is on and keeps its space when off.
 .shop-apps {
-  max-width: 900px;
+  max-width: 1240px;
   gap: 20px;
+
+  &__group { display: grid; gap: 10px; }
+  &__note {
+    margin: 2px 0 0; padding: 6px 10px; border-radius: 8px; font-size: 12px; line-height: 1.45;
+    background: color-mix(in srgb, var(--theme-warning-500, #d99a00) 12%, transparent); color: var(--theme-warning-800, #6b4a00);
+  }
+  &__card:has(.shop-apps__switch:not([data-mode='offer']) .shop-apps__toggle[aria-checked='false']) &__note { visibility: hidden; }
 
   &__heading { margin: 8px 0 0; font-size: 17px; font-weight: 600; }
   &__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  @media (min-width: 1200px) { &__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   &__card {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; align-items: start; padding: 18px 20px;
     border-radius: 12px; background: var(--theme-elevation-0); border: 1px solid var(--theme-elevation-150);
