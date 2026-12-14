@@ -9,6 +9,7 @@ import { fail } from '@/lib/api.server'
 
 import { createWaybill, labelPdf, readSender } from '@/lib/checkout/novaposhta.server'
 import { orderShipped } from '@/lib/emails.server'
+import { waybillBlock } from '@/lib/checkout/stageRules'
 
 // ── Many orders at once (the orders list's ticked rows) ──
 const idsOf = (v: unknown) =>
@@ -42,6 +43,11 @@ const bulk: Endpoint = {
           if (order.delivery?.waybill || !['processing', 'confirmed'].includes(order.status ?? '')) continue
           if (order.delivery?.carrier !== 'np' || order.delivery?.method === 'courier') {
             failed.push({ number: order.orderNumber, message: 'не Нова Пошта — впишіть номер ТТН у самому замовленні' })
+            continue
+          }
+          const unpaid = waybillBlock(order)
+          if (unpaid) {
+            failed.push({ number: order.orderNumber, message: unpaid })
             continue
           }
           const w = await createWaybill(req.payload, order, { weight: sender?.weight ?? 0.5, seats: 1, cod: order.payment?.type === 'cod' })

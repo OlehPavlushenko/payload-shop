@@ -82,6 +82,7 @@ export async function OrdersList(props: ListViewServerProps) {
     track: o.delivery?.waybill ? (tracks[o.delivery.waybill] ?? null) : null,
     payment: PAYMENTS[(o.payment?.type ?? 'cod') as PaymentType]?.label ?? '',
     paymentStatus: o.paymentStatus ?? 'pending',
+    paymentType: o.payment?.type ?? 'cod',
     amount: o.amount ?? 0,
     items: ((o.lines ?? []) as { quantity: number }[]).reduce((s, l) => s + (l.quantity || 0), 0),
     status: o.status ?? 'processing',

@@ -29,6 +29,7 @@ export type Row = {
   track: { status: string; stage: string; until: string } | null
   payment: string
   paymentStatus: string
+  paymentType: string
   amount: number
   items: number
   status: string
@@ -139,7 +140,13 @@ export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: str
           <tbody>
             {rows.map((r) => {
               const stage = [stageLabel(r.status), stageTone(r.status)]
-              const paid = [paymentLabel(r.paymentStatus), paymentTone(r.paymentStatus)]
+              // A cancelled order doesn't wait for money; a cash order's failed card payment was its prepayment
+              const paid =
+                r.status === 'cancelled' && (r.paymentStatus === 'pending' || r.paymentStatus === 'failed')
+                  ? ['Не оплачено', 'muted']
+                  : r.paymentType === 'cod' && r.paymentStatus === 'failed'
+                    ? ['Передоплата не пройшла', 'bad']
+                    : [paymentLabel(r.paymentStatus), paymentTone(r.paymentStatus)]
               return (
                 <tr className={r.status === 'cancelled' ? 'is-cancelled' : r.status === 'processing' ? 'is-new' : ''} key={r.id} onClick={() => open(r.id)}>
                   <td onClick={(e) => e.stopPropagation()}>

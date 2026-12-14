@@ -101,6 +101,8 @@ Read this first; it is the hand-off.
 - Admin for the manager: home = components/admin/Dashboard (what needs attention, numbers by period, latest
   orders, hits); order = components/admin/OrderPanel (stages Нове → Підтверджене → Відправлене → Отримане, paid,
   cancel with stock back, Nova Poshta ТТН: price, create, label PDF, tracking, delete) via /api/orders/:id/manage
+  (lib/checkout/stageRules: an unpaid card / bank / prepay order gets no ТТН, «Відправлене» or «Отримане»; «Отримане»
+  only after «Відправлене»; the server refuses, the panel greys the step with the reason)
   (collections/Orders/endpoints.ts, lib/checkout/novaposhta.server.ts). Sender branch: global «Оформлення замовлення».
   After adding admin components run `pnpm payload generate:importmap`.
 - Admin pass 2 (2026-12-14): Header / Footer are unnamed tabs (no schema change); the logo / favicon are edited only in

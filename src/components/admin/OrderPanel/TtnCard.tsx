@@ -7,6 +7,7 @@
 import React, { useState } from 'react'
 
 import { CARRIERS, METHODS, type Carrier, type PaymentType } from '@/lib/checkout/options'
+import { waybillBlock } from '@/lib/checkout/stageRules'
 
 import { copy, Label, TRACK_TONE, uah, type Act, type Data } from './shared'
 
@@ -23,6 +24,8 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
   const isNp = d?.carrier === 'np' && d.method !== 'courier'
   // A received order needs no ТТН any more
   const closed = cancelled || order.status === 'completed'
+  // Paid in advance but no money yet: no ТТН (the server refuses it too)
+  const unpaid = waybillBlock(order)
   const parcel = { weight: Number(weight || sender.weight) || 0.5, seats: Number(seats) || 1, cod: cod ?? payType === 'cod' }
 
   return (
@@ -92,7 +95,7 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
               </label>
             </div>
             <div className="op-row">
-              <button className="op-btn op-btn--primary" disabled={!!busy} onClick={() => act('waybill', parcel)} type="button">
+              <button className="op-btn op-btn--primary" disabled={!!busy || !!unpaid} onClick={() => act('waybill', parcel)} title={unpaid ?? undefined} type="button">
                 <Label busy={busy === 'waybill'} idle="Створити ТТН" working="Створюємо…" />
               </button>
               <button className="op-btn op-btn--ghost" disabled={!!busy} onClick={() => act('quote', parcel, false)} type="button">
@@ -100,6 +103,7 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
               </button>
               <span className="op-price">{price ? `Доставка: ${price}` : ''}</span>
             </div>
+            {unpaid && <p className="op-note op-note--warn">{unpaid}</p>}
             <p className="op-muted">{d?.free ? 'Доставку оплачує магазин (безкоштовна доставка).' : 'Доставку оплачує отримувач.'}</p>
           </div>
         ) : (
@@ -119,9 +123,9 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
             <input aria-label="Номер ТТН" className="op-input" onChange={(e) => setManual(e.target.value)} placeholder="Номер ТТН" value={manual} />
             <button
               className="op-btn"
-              disabled={!!busy || !manual.trim()}
+              disabled={!!busy || !manual.trim() || !!unpaid}
               onClick={() => act('setWaybill', { number: manual }, true, 'ТТН збережено — замовлення тепер «Відправлене»')}
-              title="Замовлення стане «Відправлене», покупець отримає лист із номером"
+              title={unpaid ?? 'Замовлення стане «Відправлене», покупець отримає лист із номером'}
               type="button"
             >
               Зберегти ТТН

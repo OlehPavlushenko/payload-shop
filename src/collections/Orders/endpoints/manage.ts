@@ -2,7 +2,8 @@
 //   GET  /api/orders/:id/manage   → { order, track, others, sender, trackUrl }: the order, where its parcel is
 //                                    (Nova Poshta), the buyer's other orders (same phone), the sender's branch
 //   POST /api/orders/:id/manage   { action, … } → { ok, order? , quote? , message? }:
-//        stage { status }            new → confirmed → shipped → completed (or back)
+//        stage { status }            new → confirmed → shipped → completed (or back); an unpaid prepaid order isn't
+//                                    sent, «Отримане» follows «Відправлене» (lib/checkout/stageRules)
 //        paid                        payment received (cash, transfer)
 //        cancel { reason, comment? } cancelled; the goods go back to stock; the comment into the manager's note
 //                                    (paid by card, or already partly refunded: refused — «Повернення коштів» first)
@@ -31,6 +32,7 @@ import { checkboxConfigured, issueReceipt } from '@/lib/checkbox.server'
 import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
 import { executeRefund, planRefund } from '@/lib/checkout/refund.server'
 import { applyEdit, planEdit } from '@/lib/checkout/editOrder.server'
+import { stageBlock, waybillBlock } from '@/lib/checkout/stageRules'
 
 const WORK_STAGES: string[] = ['processing', 'confirmed', 'shipped', 'completed']
 
@@ -101,6 +103,8 @@ const managePost: Endpoint = {
           const status = String(b.status)
           if (!WORK_STAGES.includes(status)) return fail('Невідомий етап')
           if (order.status === 'cancelled' || order.status === 'refunded') return fail('Замовлення скасоване або повернене — етап не змінюється.', 409)
+          const blocked = stageBlock(order, status)
+          if (blocked) return fail(blocked, 409)
           return Response.json({ ok: true, order: await update({ status: status as Order['status'] }) })
         }
         case 'receipt': {
@@ -171,6 +175,8 @@ const managePost: Endpoint = {
           return Response.json({ ok: true, quote: await quote(req.payload, order, parcelOf(b, order)) })
         case 'waybill': {
           if (order.delivery?.waybill) return fail('ТТН уже є')
+          const unpaid = waybillBlock(order)
+          if (unpaid) return fail(unpaid, 409)
           const w = await createWaybill(req.payload, order, parcelOf(b, order))
           const next = await update({
             delivery: { ...order.delivery, waybill: w.number, waybillRef: w.ref },
@@ -201,6 +207,8 @@ const managePost: Endpoint = {
         }
         case 'setWaybill': {
           const number = String(b.number ?? '').replace(/\s/g, '').slice(0, 40)
+          const unpaid = number ? waybillBlock(order) : null
+          if (unpaid) return fail(unpaid, 409)
           const next = await update({
             delivery: { ...order.delivery, waybill: number, waybillRef: '' },
             status: number && (order.status === 'processing' || order.status === 'confirmed') ? 'shipped' : order.status,

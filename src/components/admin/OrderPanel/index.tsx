@@ -33,6 +33,8 @@ import { PaymentCard } from './PaymentCard'
 import { RefundDialog } from './RefundDialog'
 import { cardTexts, printCards, printPacking } from './print'
 import { copy, date, Label, stage, uah } from './shared'
+import { stageBlock } from '@/lib/checkout/stageRules'
+
 import { StageBar } from './StageBar'
 import { TtnCard } from './TtnCard'
 import { useOrderManage } from './useOrderManage'
@@ -78,6 +80,7 @@ export const OrderPanel: React.FC = () => {
     void act('stage', { status }, true, `Етап: ${stage(status)?.label ?? status}`)
   }
   const next = NEXT[order.status ?? '']
+  const nextBlocked = next ? stageBlock(order, next.status) : null
   const payType = (order.payment?.type ?? 'cod') as PaymentType
   const d = order.delivery
   const cancelled = order.status === 'cancelled' || order.status === 'refunded'
@@ -124,7 +127,7 @@ export const OrderPanel: React.FC = () => {
         </div>
         <div className="order-panel__actions">
           {next && !cancelled && (
-            <button className="op-btn op-btn--primary op-btn--lg" disabled={!!busy} onClick={() => toStage(next.status)} type="button">
+            <button className="op-btn op-btn--primary op-btn--lg" disabled={!!busy || !!nextBlocked} onClick={() => toStage(next.status)} title={nextBlocked ?? undefined} type="button">
               <Label busy={busy === 'stage'} idle={next.label} working="Зачекайте…" />
             </button>
           )}
