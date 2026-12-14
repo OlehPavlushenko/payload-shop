@@ -14,7 +14,7 @@ export const GiftCards: CollectionConfig = {
   admin: {
     useAsTitle: 'code',
     defaultColumns: ['code', 'initial', 'balance', 'status', 'recipientEmail', 'expiresAt'],
-    description: 'Сертифікати з сайту створюються самі після оплати.',
+    description: 'Сертифікати, куплені на сайті, з’являються тут самі після оплати; тут можна створити й вручну (напр. для подарунка партнеру). Номінали, картинка й умови — у «Налаштування → Оформлення й доставка», вкладка «Знижки й бонуси».',
   },
   fields: [
     {

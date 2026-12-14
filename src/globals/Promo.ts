@@ -1,14 +1,17 @@
-// Promo global («Попапи, cookie, пошук»): settings of the storefront overlays and the search panel, in tabs:
+// Promo global («Попапи й колесо», Маркетинг): settings of the storefront's marketing overlays, in tabs:
 // - popup: the −10% promo popup with an email sign-up (texts, discount code, «Хіти продажів» products, triggers);
 // - wheel: the spin-to-win side panel (texts, triggers, the side gift button, and the wheel segments: label, code,
 //   chance, colours, «no prize»);
-// - cookies: the cookie banner texts;
-// - search: what the search panel shows before typing (quick links, «Часто купують» category, categories).
-// Read by components/Promo, components/CookieBanner, components/SearchPanel and the /next/spin route.
+// - socialProof: «Купили N разів за тиждень» thresholds.
+// Admin pass 2026-12-14: cookies → global cookie-banner, search → global search-panel, the SendPulse panel → the
+// Subscribers list. Their old tabs stay here hidden (cookies, search; newsletter keeps the SendPulse book id that
+// lib/sendpulse.server writes) — dropping the columns would rebuild SQLite tables for nothing.
+// Read by components/Promo and the /next/spin route.
 // Filled from the Loyalty theme by scripts/lib/theme-overlay.ts. Admin-only edits; cache dropped on save.
 import type { Field, GlobalConfig } from 'payload'
 
 import { allow, allowField } from '@/access/roles'
+import { EMPTY_CODE } from '@/components/admin/WheelFields/emptyCode'
 import { revalidateGlobal } from './revalidateGlobal'
 
 // When a popup opens: whichever trigger comes first; not again for `days` after it was closed.
@@ -60,7 +63,7 @@ const triggers: Field = {
 
 export const Promo: GlobalConfig = {
   slug: 'promo',
-  label: 'Попапи, cookie, пошук',
+  label: 'Попапи й колесо',
   access: {
     read: () => true,
     update: allow('content'),
@@ -134,6 +137,7 @@ export const Promo: GlobalConfig = {
             { name: 'note', type: 'textarea', label: 'Примітка під формою' },
             { name: 'missText', type: 'textarea', label: 'Текст, коли приз не випав' },
             triggers,
+            { name: 'preview', type: 'ui', admin: { components: { Field: '@/components/admin/WheelFields#WheelPreview' } } },
             {
               name: 'segments',
               type: 'array',
@@ -141,7 +145,9 @@ export const Promo: GlobalConfig = {
               labels: { singular: 'Сектор', plural: 'Сектори' },
               admin: {
                 description:
-                  'За годинниковою стрілкою від верху. Шанс = вага / сума ваг. Код — шаблон у «Знижках»: тримайте його ВИМКНЕНИМ, колесо видає кожному персональну копію (одноразову, на його пошту). Для сектора без призу — будь-яке слово.',
+                  'Код знижки береться з «Знижок» як зразок: залиште там ту знижку вимкненою — колесо видає кожному покупцю власну одноразову копію.',
+                initCollapsed: true,
+                components: { RowLabel: '@/components/admin/MarketingRows#WheelSegmentRow' },
               },
               minRows: 2,
               maxRows: 16,
@@ -151,7 +157,18 @@ export const Promo: GlobalConfig = {
                   fields: [
                     { name: 'label', type: 'text', label: 'Напис', required: true },
                     // Never public: the wheel hands out personal copies (/next/spin); the template itself stays off in «Знижки»
-                    { name: 'code', type: 'text', label: 'Код', required: true, access: { read: allowField('content') } },
+                    {
+                      name: 'code',
+                      type: 'text',
+                      label: 'Код знижки',
+                      required: true,
+                      access: { read: allowField('content') },
+                      admin: { components: { Field: '@/components/admin/WheelFields#SectorCodeField' } },
+                      // A sector without a prize needs no code: a placeholder keeps the column filled (no fake MISS1…5)
+                      hooks: { beforeValidate: [({ value, siblingData }) => (siblingData?.empty && !value ? EMPTY_CODE : value)] },
+                      validate: (value: unknown, { siblingData }: { siblingData: { empty?: boolean } }) =>
+                        siblingData?.empty || (typeof value === 'string' && value.trim() && value !== EMPTY_CODE) ? true : 'Вкажіть код знижки з «Знижок» або позначте «Без призу»',
+                    },
                     {
                       name: 'weight',
                       type: 'number',
@@ -171,12 +188,14 @@ export const Promo: GlobalConfig = {
                       type: 'text',
                       label: 'Колір сектора',
                       defaultValue: '#6a9a5f',
+                      admin: { components: { Field: '@/components/admin/WheelFields#ColorField' } },
                     },
                     {
                       name: 'textColor',
                       type: 'text',
                       label: 'Колір напису',
                       defaultValue: '#ffffff',
+                      admin: { components: { Field: '@/components/admin/WheelFields#ColorField' } },
                     },
                   ],
                 },
@@ -187,21 +206,23 @@ export const Promo: GlobalConfig = {
         {
           name: 'socialProof',
           label: 'Соціальний доказ',
-          description: 'Лише справжні цифри із замовлень за 7 днів (без скасованих). Поки замовлень мало — нічого не показується.',
+          description: 'На картці й сторінці товару: «Купили 5 разів за тиждень», а на сторінці товару ще «Найбільше замовлень з міста Київ». Лише справжні цифри із замовлень за 7 днів (без скасованих); поки замовлень менше за пороги нижче — нічого не показується.',
           fields: [
             { name: 'enabled', type: 'checkbox', label: 'Показувати «Купили N разів за тиждень»', defaultValue: true },
             {
               type: 'row',
               fields: [
-                { name: 'minWeek', type: 'number', label: 'Показувати від, штук за тиждень', defaultValue: 3, min: 1, admin: { width: '50%' } },
-                { name: 'minCity', type: 'number', label: '«Найбільше з міста…» від, замовлень', defaultValue: 2, min: 1, admin: { width: '50%' } },
+                { name: 'minWeek', type: 'number', label: '«Купили N разів» — від скількох продажів за тиждень', defaultValue: 3, min: 1, admin: { width: '50%' } },
+                { name: 'minCity', type: 'number', label: '«Найбільше з міста…» — від скількох замовлень з одного міста', defaultValue: 2, min: 1, admin: { width: '50%' } },
               ],
             },
           ],
         },
         {
+          // Moved to the cookie-banner global (data copied by a migration); hidden, columns kept
           name: 'cookies',
           label: 'Cookie',
+          admin: { condition: () => false },
           fields: [
             { name: 'enabled', type: 'checkbox', label: 'Показувати банер', defaultValue: true },
             { name: 'heading', type: 'text', label: 'Заголовок' },
@@ -209,8 +230,10 @@ export const Promo: GlobalConfig = {
           ],
         },
         {
+          // The panel lives on the Subscribers list now; the book id stays here (lib/sendpulse.server)
           name: 'newsletter',
           label: 'Розсилка (SendPulse)',
+          admin: { condition: () => false },
           description: 'Підписники з сайту автоматично потрапляють в адресну книгу SendPulse — там пишете й надсилаєте розсилки.',
           fields: [
             { name: 'status', type: 'ui', admin: { components: { Field: '@/components/admin/NewsletterStatus#NewsletterStatus' } } },
@@ -224,10 +247,12 @@ export const Promo: GlobalConfig = {
           ],
         },
         {
+          // Moved to the search-panel global (data copied by a migration); hidden, columns kept
           name: 'search',
           label: 'Панель пошуку',
+          admin: { condition: () => false },
           description:
-            'Що видно в пошуку до введення запиту. Популярні запити — у глобалі «Шапка».',
+            'Що видно в пошуку, поки покупець ще нічого не ввів. Популярні запити (підказки під полем) — у «Шапці».',
           fields: [
             {
               name: 'quickLinks',
@@ -235,6 +260,7 @@ export const Promo: GlobalConfig = {
               label: 'Швидкі посилання',
               labels: { singular: 'Посилання', plural: 'Посилання' },
               maxRows: 8,
+              admin: { initCollapsed: true, components: { RowLabel: '@/components/admin/MarketingRows#LinkRow' } },
               fields: [
                 {
                   type: 'row',

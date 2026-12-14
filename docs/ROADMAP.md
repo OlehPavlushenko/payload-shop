@@ -11,7 +11,7 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
 пройти по пунктам, посмотреть функционал, протестировать, докрутить, отключить лишнее»).** One section at a time, together:
 I prepare each section first (screenshots at 1680, what every field does, what is unclear / duplicated / unused, test
 result, proposal: keep / simplify / merge / switch off), the user goes through it, then I rework it. Order:
-- [ ] 1. Маркетинг: Знижки й промокоди · Подарункові сертифікати · Попапи, колесо, пошук · Підбір за 30 секунд ·
+- [x] 1. Маркетинг (reworked 2026-12-14: row labels, wheel preview + colour swatches, quiz question types, discounts «Де використовується» + personal codes tab, cookie banner / search panel / SendPulse moved to their places; check it together with the user): Знижки й промокоди · Подарункові сертифікати · Попапи, колесо, пошук · Підбір за 30 секунд ·
   Набори-конструктори · Реклама й конверсії · Експерименти (A/B). Review prepared: docs/admin-pass/1-marketing.md
   (waiting for the user's decisions: popup OR wheel, A/B off until launch).
 - [ ] 2. Тема сайту (/admin/theme: кольори, шрифти, сторінки / конструктор) · Шапка й меню · Підвал.

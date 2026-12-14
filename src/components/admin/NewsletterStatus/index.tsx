@@ -1,10 +1,13 @@
-// «Розсилка (SendPulse)» in the Promo global (a UI field): whether SendPulse is connected, the address book and how
+// «Розсилка (SendPulse)» above the Subscribers list (moved there from the Promo global 2026-12-14): whether SendPulse is connected, the address book and how
 // many contacts it holds, «Надіслати всіх підписників» (those not yet there) and a link to write a campaign in
-// SendPulse. Without the keys it says where to get them. Talks to /api/subscribers/newsletter(/sync)
+// SendPulse. Without the keys: a plain «ask the developer» for the owner; the key names only for the developer role
+// (admin pass 2026-12-14: no server variables in front of the owner). Talks to /api/subscribers/newsletter(/sync)
 // (collections/Subscribers). Uses @payloadcms/ui toast and the shared admin controls (ui/controls.scss).
 'use client'
 
-import { toast } from '@payloadcms/ui'
+import { toast, useAuth } from '@payloadcms/ui'
+
+import { can } from '@/access/roles'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import '../ui/controls.scss'
@@ -14,6 +17,7 @@ type State = { configured: boolean; ok?: boolean; error?: string; name?: string;
 export const NewsletterStatus: React.FC = () => {
   const [s, setS] = useState<State | null>(null)
   const [busy, setBusy] = useState(false)
+  const { user } = useAuth()
   const load = useCallback(() => {
     fetch('/api/subscribers/newsletter', { credentials: 'include' })
       .then((r) => r.json())
@@ -40,9 +44,15 @@ export const NewsletterStatus: React.FC = () => {
   if (!s.configured) {
     return (
       <p className="op-note" style={{ marginBottom: 16 }}>
-        SendPulse ще не підключено. У SendPulse відкрийте «Налаштування акаунта → API», увімкніть REST API й додайте
-        ID та Secret у змінні сервера SENDPULSE_CLIENT_ID і SENDPULSE_CLIENT_SECRET. Підписники вже збираються — вони
-        потраплять у SendPulse кнопкою «Надіслати всіх», щойно ключі з’являться.
+        {can(user, 'develop') ? (
+          <>
+            SendPulse ще не підключено. У SendPulse: «Налаштування акаунта → API», увімкніть REST API; ID та Secret — у
+            змінні сервера SENDPULSE_CLIENT_ID і SENDPULSE_CLIENT_SECRET.
+          </>
+        ) : (
+          <>SendPulse ще не підключено — напишіть розробнику, він підключить ваш акаунт.</>
+        )}{' '}
+        Підписники вже збираються: щойно SendPulse підключать, вони потраплять туди кнопкою «Надіслати всіх».
       </p>
     )
   }

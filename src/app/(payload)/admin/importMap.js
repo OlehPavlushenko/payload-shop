@@ -45,14 +45,18 @@ import { ReviewModeration as ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6 }
 import { AiReviewReply as AiReviewReply_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { SupplierSync as SupplierSync_832369cebb01c70165aac1a99eee8448 } from '@/components/admin/SupplierSync'
 import { ChatPanel as ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65 } from '@/components/admin/ChatPanel'
+import { NewsletterStatus as NewsletterStatus_c8d6edd260148b51b62872c7a26be006 } from '@/components/admin/NewsletterStatus'
 import { HryvniaField as HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f } from '@/components/admin/HryvniaField'
 import { Summary as Summary_d54cc599a7f356facbd1526f4e6854be } from '@/components/admin/Discounts/Summary'
+import { UsedByNote as UsedByNote_4d4c0d1aaccf1904128e4da7018c7e52 } from '@/components/admin/Discounts/UsedBy'
+import { UsedByCell as UsedByCell_4d4c0d1aaccf1904128e4da7018c7e52 } from '@/components/admin/Discounts/UsedBy'
 import { StatsCell as StatsCell_63d699bd5e74ed7a06161b709644c141 } from '@/components/admin/Discounts/StatsCell'
 import { Empty as Empty_bead5b9ddde90d8a4eaf3b6fd89e899e } from '@/components/admin/Discounts/Empty'
 import { TemplatePicker as TemplatePicker_8b016d40a32ea78a73a5065548be288d } from '@/components/admin/Discounts/TemplatePicker'
 import { CodesPanel as CodesPanel_93b4570e088b02d35a584f6aa54d257f } from '@/components/admin/Discounts/CodesPanel'
 import { CheckPanel as CheckPanel_2529985b0a9de16234bc0cf1ff070253 } from '@/components/admin/Discounts/CheckPanel'
 import { StatsPanel as StatsPanel_451cb1440e8a48f3d9afb3cc967dd640 } from '@/components/admin/Discounts/StatsPanel'
+import { ListTabs as ListTabs_4d4c0d1aaccf1904128e4da7018c7e52 } from '@/components/admin/Discounts/UsedBy'
 import { AbPanel as AbPanel_79141fb84bc7a1eaf714e48970759e91 } from '@/components/admin/AbPanel'
 import { AbSectionsTarget as AbSectionsTarget_11a363ea8d0392a1101573b7053e21ef } from '@/components/admin/AbFields'
 import { AbSections as AbSections_405dc3b1579707d4028a9dfdccf45dda } from '@/components/admin/AbSections'
@@ -77,13 +81,23 @@ import { FieldsToExport as FieldsToExport_cdf7e044479f899a31f804427d568b36 } fro
 import { ExportPreview as ExportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ExportSaveButton as ExportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { RowTitle as RowTitle_136e5c8465f570da2e9445e764ffffc4 } from '@/components/admin/RowTitle'
-import { NewsletterStatus as NewsletterStatus_c8d6edd260148b51b62872c7a26be006 } from '@/components/admin/NewsletterStatus'
+import { WheelPreview as WheelPreview_3b1d67c85014a2988ee06f87adca1640 } from '@/components/admin/WheelFields'
+import { SectorCodeField as SectorCodeField_3b1d67c85014a2988ee06f87adca1640 } from '@/components/admin/WheelFields'
+import { ColorField as ColorField_3b1d67c85014a2988ee06f87adca1640 } from '@/components/admin/WheelFields'
+import { WheelSegmentRow as WheelSegmentRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
+import { LinkRow as LinkRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
 import { SenderPicker as SenderPicker_379d7a639e8ded7e977defb983d50ace } from '@/components/admin/SenderPicker'
 import { VariantTypeSelect as VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b } from '@/components/admin/VariantTypeSelect'
 import { NotifySettings as NotifySettings_87cb3c362681a08cf4f7e1e1af280292 } from '@/components/admin/NotifySettings'
 import { ManagerEmails as ManagerEmails_87cb3c362681a08cf4f7e1e1af280292 } from '@/components/admin/NotifySettings'
 import { default as default_c4da23bdc482b07c482d28b8a7b13730 } from '@/components/admin/SmsPanel'
 import { FilterGroupLabel as FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72 } from '@/components/admin/FilterGroupLabel'
+import { QuizAnswerRow as QuizAnswerRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
+import { QuizQuestionRow as QuizQuestionRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
+import { BundleLink as BundleLink_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
+import { TierRow as TierRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
+import { PresetRow as PresetRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
+import { BuilderRow as BuilderRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
 import { ThemePresets as ThemePresets_81bbe54381f61464b860450d840e4946 } from '@/components/admin/ThemePresets'
 import { AiSpend as AiSpend_ee984485e632c3e2212de409a97dad11 } from '@/components/admin/AiSpend'
 import { SearchStatus as SearchStatus_37d2dc888efa1bf79c0dce31767e4810 } from '@/components/admin/SearchStatus'
@@ -161,14 +175,18 @@ export const importMap = {
   "@/components/admin/AiWriters#AiReviewReply": AiReviewReply_7742595e8a3e507b4ef892fc5b8710d5,
   "@/components/admin/SupplierSync#SupplierSync": SupplierSync_832369cebb01c70165aac1a99eee8448,
   "@/components/admin/ChatPanel#ChatPanel": ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65,
+  "@/components/admin/NewsletterStatus#NewsletterStatus": NewsletterStatus_c8d6edd260148b51b62872c7a26be006,
   "@/components/admin/HryvniaField#HryvniaField": HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f,
   "@/components/admin/Discounts/Summary#Summary": Summary_d54cc599a7f356facbd1526f4e6854be,
+  "@/components/admin/Discounts/UsedBy#UsedByNote": UsedByNote_4d4c0d1aaccf1904128e4da7018c7e52,
+  "@/components/admin/Discounts/UsedBy#UsedByCell": UsedByCell_4d4c0d1aaccf1904128e4da7018c7e52,
   "@/components/admin/Discounts/StatsCell#StatsCell": StatsCell_63d699bd5e74ed7a06161b709644c141,
   "@/components/admin/Discounts/Empty#Empty": Empty_bead5b9ddde90d8a4eaf3b6fd89e899e,
   "@/components/admin/Discounts/TemplatePicker#TemplatePicker": TemplatePicker_8b016d40a32ea78a73a5065548be288d,
   "@/components/admin/Discounts/CodesPanel#CodesPanel": CodesPanel_93b4570e088b02d35a584f6aa54d257f,
   "@/components/admin/Discounts/CheckPanel#CheckPanel": CheckPanel_2529985b0a9de16234bc0cf1ff070253,
   "@/components/admin/Discounts/StatsPanel#StatsPanel": StatsPanel_451cb1440e8a48f3d9afb3cc967dd640,
+  "@/components/admin/Discounts/UsedBy#ListTabs": ListTabs_4d4c0d1aaccf1904128e4da7018c7e52,
   "@/components/admin/AbPanel#AbPanel": AbPanel_79141fb84bc7a1eaf714e48970759e91,
   "@/components/admin/AbFields#AbSectionsTarget": AbSectionsTarget_11a363ea8d0392a1101573b7053e21ef,
   "@/components/admin/AbSections#AbSections": AbSections_405dc3b1579707d4028a9dfdccf45dda,
@@ -193,13 +211,23 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ExportPreview": ExportPreview_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ExportSaveButton": ExportSaveButton_cdf7e044479f899a31f804427d568b36,
   "@/components/admin/RowTitle#RowTitle": RowTitle_136e5c8465f570da2e9445e764ffffc4,
-  "@/components/admin/NewsletterStatus#NewsletterStatus": NewsletterStatus_c8d6edd260148b51b62872c7a26be006,
+  "@/components/admin/WheelFields#WheelPreview": WheelPreview_3b1d67c85014a2988ee06f87adca1640,
+  "@/components/admin/WheelFields#SectorCodeField": SectorCodeField_3b1d67c85014a2988ee06f87adca1640,
+  "@/components/admin/WheelFields#ColorField": ColorField_3b1d67c85014a2988ee06f87adca1640,
+  "@/components/admin/MarketingRows#WheelSegmentRow": WheelSegmentRow_d74e38a05ba7a23f364fbc3c56081090,
+  "@/components/admin/MarketingRows#LinkRow": LinkRow_d74e38a05ba7a23f364fbc3c56081090,
   "@/components/admin/SenderPicker#SenderPicker": SenderPicker_379d7a639e8ded7e977defb983d50ace,
   "@/components/admin/VariantTypeSelect#VariantTypeSelect": VariantTypeSelect_5bb2d12d460f9e30adcf7b87d85b9f0b,
   "@/components/admin/NotifySettings#NotifySettings": NotifySettings_87cb3c362681a08cf4f7e1e1af280292,
   "@/components/admin/NotifySettings#ManagerEmails": ManagerEmails_87cb3c362681a08cf4f7e1e1af280292,
   "@/components/admin/SmsPanel#default": default_c4da23bdc482b07c482d28b8a7b13730,
   "@/components/admin/FilterGroupLabel#FilterGroupLabel": FilterGroupLabel_fd4ceeb01629fe56fcddda69006fde72,
+  "@/components/admin/MarketingRows#QuizAnswerRow": QuizAnswerRow_d74e38a05ba7a23f364fbc3c56081090,
+  "@/components/admin/MarketingRows#QuizQuestionRow": QuizQuestionRow_d74e38a05ba7a23f364fbc3c56081090,
+  "@/components/admin/MarketingRows#BundleLink": BundleLink_d74e38a05ba7a23f364fbc3c56081090,
+  "@/components/admin/MarketingRows#TierRow": TierRow_d74e38a05ba7a23f364fbc3c56081090,
+  "@/components/admin/MarketingRows#PresetRow": PresetRow_d74e38a05ba7a23f364fbc3c56081090,
+  "@/components/admin/MarketingRows#BuilderRow": BuilderRow_d74e38a05ba7a23f364fbc3c56081090,
   "@/components/admin/ThemePresets#ThemePresets": ThemePresets_81bbe54381f61464b860450d840e4946,
   "@/components/admin/AiSpend#AiSpend": AiSpend_ee984485e632c3e2212de409a97dad11,
   "@/components/admin/SearchStatus#SearchStatus": SearchStatus_37d2dc888efa1bf79c0dce31767e4810,

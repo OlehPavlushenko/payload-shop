@@ -1,7 +1,8 @@
 // Storefront overlays (mounted once in the root layout): the promo popup, the spin wheel and the cookie banner,
-// configured in the Promo global («Попапи, cookie, пошук»). Server component: reads the cached global and the
+// configured in the Promo global («Попапи й колесо») and the cookie-banner global. Server component: reads the cached global and the
 // popup's products (card fields, cached with the global's tag); popup and wheel only with the «popups» feature, then hands them to the client components (./Deferred: loaded after the page is ready).
-// Uses the Payload Local API, next/cache and getCachedGlobal.
+// The banner's texts come from the cookie-banner global (moved out of promo 2026-12-14). Uses the Payload Local API,
+// next/cache and getCachedGlobal.
 import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
@@ -36,7 +37,7 @@ const popupProducts = (ids: number[]) =>
   )()
 
 export async function Overlays() {
-  const promo = await getCachedGlobal('promo', 0)()
+  const [promo, cookies] = await Promise.all([getCachedGlobal('promo', 0)(), getCachedGlobal('cookie-banner', 0)()])
   // The wheel's prize codes stay on the server (/next/spin hands out personal copies): never in the page's data
   const ids = (promo.popup?.products ?? []).map((p) => (typeof p === 'object' ? p.id : p))
   // The popup and the wheel belong to the «popups» feature (lib/features); the cookie banner is always there
@@ -47,8 +48,8 @@ export async function Overlays() {
     <>
       {popups && promo.popup?.enabled && <PromoPopup products={products} settings={promo.popup} />}
       {popups && promo.wheel?.enabled && <SpinWheel settings={{ ...promo.wheel, segments: (promo.wheel.segments ?? []).map((seg) => ({ ...seg, code: '' })) }} />}
-      {promo.cookies?.enabled && (
-        <CookieBanner heading={promo.cookies.heading} text={promo.cookies.text} />
+      {cookies?.enabled && (
+        <CookieBanner heading={cookies.heading} text={cookies.text} />
       )}
     </>
   )

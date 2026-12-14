@@ -63,6 +63,8 @@ export const Subscribers: CollectionConfig = {
     group: 'Користувачі',
     useAsTitle: 'email',
     defaultColumns: ['email', 'name', 'source', 'wheel.prize', 'syncedAt', 'createdAt'],
+    // SendPulse state and «Надіслати всіх» above the list (moved here from «Попапи, колесо, пошук», admin pass 2026-12-14)
+    components: { beforeListTable: ['@/components/admin/NewsletterStatus#NewsletterStatus'] },
   },
   endpoints: [state, syncAll],
   hooks: {

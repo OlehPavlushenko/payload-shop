@@ -411,9 +411,9 @@ export default async function SearchPage({ searchParams }: Props) {
     )
   }
 
-  // Chips before a search: the search panel's categories (Promo global → search).
-  const promo = q ? null : await getCachedGlobal('promo', 1)()
-  const chips = (promo?.search?.categories ?? []).filter(
+  // Chips before a search: the search panel's categories (global search-panel)
+  const panel = q ? null : await getCachedGlobal('search-panel', 1)()
+  const chips = (panel?.categories ?? []).filter(
     (c): c is Category => !!c && typeof c === 'object',
   )
 

@@ -185,6 +185,8 @@ export interface Config {
     header: Header;
     footer: Footer;
     promo: Promo;
+    'search-panel': SearchPanel;
+    'cookie-banner': CookieBanner;
     'checkout-settings': CheckoutSetting;
     'catalog-filters': CatalogFilter;
     quiz: Quiz;
@@ -203,6 +205,8 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     promo: PromoSelect<false> | PromoSelect<true>;
+    'search-panel': SearchPanelSelect<false> | SearchPanelSelect<true>;
+    'cookie-banner': CookieBannerSelect<false> | CookieBannerSelect<true>;
     'checkout-settings': CheckoutSettingsSelect<false> | CheckoutSettingsSelect<true>;
     'catalog-filters': CatalogFiltersSelect<false> | CatalogFiltersSelect<true>;
     quiz: QuizSelect<false> | QuizSelect<true>;
@@ -3191,7 +3195,7 @@ export interface BonusEntry {
 export interface Discount {
   id: number;
   /**
-   * Коли знижки дають однакову вигоду, діє з більшим пріоритетом.
+   * Рідко потрібно. Коли дві знижки дають покупцю однакову вигоду, спрацює та, де число більше.
    */
   priority?: number | null;
   active?: boolean | null;
@@ -3229,7 +3233,7 @@ export interface Discount {
   amount?: number | null;
   fixedPrice?: number | null;
   /**
-   * Для знижки на товари й подарунка — сума придатних товарів до знижок; на замовлення й доставку — після знижок на товари.
+   * Знижка спрацює, коли в кошику товарів, на які вона діє, на цю суму або більше. Для знижки на замовлення й доставку — вже з урахуванням інших знижок.
    */
   minSubtotal?: number | null;
   minQuantity?: number | null;
@@ -3238,6 +3242,9 @@ export interface Discount {
   usageLimit?: number | null;
   timesUsed?: number | null;
   eligibility?: ('all' | 'firstOrder' | 'loggedIn') | null;
+  /**
+   * 1 — один раз (за email або телефоном). Порожньо або 0 — без обмеження.
+   */
   perCustomerLimit?: number | null;
   /**
    * Дві знижки діють разом, лише якщо кожна дозволяє клас іншої. На одну одиницю товару — не більше однієї знижки на товари.
@@ -3256,7 +3263,7 @@ export interface Discount {
   createdAt: string;
 }
 /**
- * Сертифікати з сайту створюються самі після оплати.
+ * Сертифікати, куплені на сайті, з’являються тут самі після оплати; тут можна створити й вручну (напр. для подарунка партнеру). Номінали, картинка й умови — у «Налаштування → Оформлення й доставка», вкладка «Знижки й бонуси».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "gift-cards".
@@ -6701,7 +6708,7 @@ export interface Promo {
       exitIntent?: boolean | null;
     };
     /**
-     * За годинниковою стрілкою від верху. Шанс = вага / сума ваг. Код — шаблон у «Знижках»: тримайте його ВИМКНЕНИМ, колесо видає кожному персональну копію (одноразову, на його пошту). Для сектора без призу — будь-яке слово.
+     * Код знижки береться з «Знижок» як зразок: залиште там ту знижку вимкненою — колесо видає кожному покупцю власну одноразову копію.
      */
     segments?:
       | {
@@ -6746,6 +6753,43 @@ export interface Promo {
     categoriesHeading?: string | null;
     categories?: (number | Category)[] | null;
   };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Що видно в пошуку, поки покупець ще нічого не ввів. Підказки під полем пошуку («Популярні запити») — у «Шапка й меню».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-panel".
+ */
+export interface SearchPanel {
+  id: number;
+  quickLinks?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  productsHeading?: string | null;
+  productsLimit?: number | null;
+  productsCategory?: (number | null) | Category;
+  categoriesHeading?: string | null;
+  categories?: (number | Category)[] | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Повідомлення про cookie внизу сайту. Від вибору покупця залежить, чи вмикаються рекламні пікселі (Google, Meta).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cookie-banner".
+ */
+export interface CookieBanner {
+  id: number;
+  enabled?: boolean | null;
+  heading?: string | null;
+  text?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -7091,6 +7135,10 @@ export interface Quiz {
   questions?:
     | {
         question: string;
+        /**
+         * Від цього залежить, що вказувати у відповідях.
+         */
+        kind?: ('need' | 'form' | 'budget') | null;
         answers?:
           | {
               label: string;
@@ -7114,6 +7162,7 @@ export interface Quiz {
                     | 'kitchen'
                   )[]
                 | null;
+              features?: ('sugar-free' | 'vegan' | 'gluten-free' | 'no-sls' | 'eco' | 'kids' | 'gift')[] | null;
               forms?:
                 | (
                     | 'capsules'
@@ -7130,7 +7179,9 @@ export interface Quiz {
                     | 'other'
                   )[]
                 | null;
-              features?: ('sugar-free' | 'vegan' | 'gluten-free' | 'no-sls' | 'eco' | 'kids' | 'gift')[] | null;
+              /**
+               * Порожньо — без обмеження.
+               */
               maxPrice?: number | null;
               id?: string | null;
             }[]
@@ -7168,7 +7219,7 @@ export interface Bundle {
     | {
         title: string;
         /**
-         * Латиницею: detox → /bundle/detox
+         * Латиницею, напр. detox
          */
         slug: string;
         enabled?: boolean | null;
@@ -7806,6 +7857,39 @@ export interface PromoSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-panel_select".
+ */
+export interface SearchPanelSelect<T extends boolean = true> {
+  quickLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  productsHeading?: T;
+  productsLimit?: T;
+  productsCategory?: T;
+  categoriesHeading?: T;
+  categories?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cookie-banner_select".
+ */
+export interface CookieBannerSelect<T extends boolean = true> {
+  enabled?: T;
+  heading?: T;
+  text?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "checkout-settings_select".
  */
 export interface CheckoutSettingsSelect<T extends boolean = true> {
@@ -8020,13 +8104,14 @@ export interface QuizSelect<T extends boolean = true> {
     | T
     | {
         question?: T;
+        kind?: T;
         answers?:
           | T
           | {
               label?: T;
               purposes?: T;
-              forms?: T;
               features?: T;
+              forms?: T;
               maxPrice?: T;
               id?: T;
             };

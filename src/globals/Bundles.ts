@@ -9,73 +9,128 @@ import { allow } from '@/access/roles'
 
 import { revalidateGlobal } from './revalidateGlobal'
 
+const ROW = (name: string) => `@/components/admin/MarketingRows#${name}`
+
 export const Bundles: GlobalConfig = {
   slug: 'bundles',
   label: 'Набори-конструктори',
   access: { read: () => true, update: allow('content') },
-  admin: { description: '«Збери свій набір»: покупець сам складає набір, знижка росте з кількістю товарів. Сторінка — /bundle/<адреса>.' },
+  admin: {
+    description:
+      '«Збери свій набір»: покупець сам складає набір, знижка росте з кількістю товарів. Сторінка — /bundle/<адреса>.',
+  },
   fields: [
     {
       name: 'builders',
       type: 'array',
       label: 'Конструктори',
-      labels: { singular: 'конструктор', plural: 'Конструктори' },
+      labels: { singular: 'Набір', plural: 'Конструктори' },
+      admin: { initCollapsed: true, components: { RowLabel: ROW('BuilderRow') } },
       fields: [
         {
           type: 'row',
           fields: [
-            { name: 'title', type: 'text', label: 'Назва', required: true, admin: { width: '50%' } },
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Назва',
+              required: true,
+              admin: { width: '50%' },
+            },
             {
               name: 'slug',
               type: 'text',
               label: 'Адреса',
               required: true,
-              admin: { width: '30%', description: 'Латиницею: detox → /bundle/detox' },
-              validate: (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{2,40}$/.test(v) ? true : 'Лише латинські літери, цифри й дефіс'),
+              admin: { width: '30%', description: 'Латиницею, напр. detox' },
+              validate: (v: unknown) =>
+                typeof v === 'string' && /^[a-z0-9-]{2,40}$/.test(v)
+                  ? true
+                  : 'Лише латинські літери, цифри й дефіс',
             },
-            { name: 'enabled', type: 'checkbox', label: 'Увімкнено', defaultValue: true, admin: { width: '20%' } },
+            {
+              name: 'enabled',
+              type: 'checkbox',
+              label: 'Увімкнено',
+              defaultValue: true,
+              admin: { width: '20%' },
+            },
           ],
         },
+        { name: 'openLink', type: 'ui', admin: { components: { Field: ROW('BundleLink') } } },
         {
           name: 'short',
           type: 'text',
           label: 'Коротка назва',
           maxLength: 24,
-          admin: { description: 'Для перемикача між наборами на їхніх сторінках, напр. «Краса», «Еко-дім». Порожньо — повна назва.' },
+          admin: {
+            description:
+              'Для перемикача між наборами на їхніх сторінках, напр. «Краса», «Еко-дім». Порожньо — повна назва.',
+          },
         },
         { name: 'text', type: 'textarea', label: 'Опис' },
         { name: 'image', type: 'upload', label: 'Картинка для анонсу', relationTo: 'media' },
         {
           type: 'row',
           fields: [
-            { name: 'category', type: 'relationship', label: 'Товари з категорії', relationTo: 'categories', admin: { width: '50%' } },
-            { name: 'slots', type: 'number', label: 'Місць у наборі', defaultValue: 5, min: 2, max: 8, admin: { width: '50%' } },
-          ],
-        },
-        { name: 'products', type: 'relationship', label: 'Або / і окремі товари', relationTo: 'products', hasMany: true },
-        {
-          type: 'row',
-          fields: [
             {
-              // No defaultValue (a schema default on SQLite rebuilds the table): empty = 1
-              name: 'repeat',
-              type: 'number',
-              label: 'Один товар — до N шт. у наборі',
-              min: 1,
-              max: 5,
-              admin: {
-                width: '50%',
-                description: 'Порожньо або 1 — лише різні товари (знижка за різноманіття). 2–5 — можна кілька однакових (напр. 2 упаковки протеїну на місяць); знижка рахує всі штуки.',
-              },
+              name: 'category',
+              type: 'relationship',
+              label: 'Товари з категорії',
+              relationTo: 'categories',
+              admin: { width: '50%' },
             },
             {
-              name: 'variants',
-              type: 'checkbox',
-              label: 'Товари з варіантами (колір, смак, обʼєм)',
-              admin: {
-                width: '50%',
-                description: 'Покупець обирає варіант прямо в наборі; різні варіанти одного товару — різні позиції. Вимкнено — такі товари в набір не потрапляють.',
-              },
+              name: 'slots',
+              type: 'number',
+              label: 'Місць у наборі',
+              defaultValue: 5,
+              min: 2,
+              max: 8,
+              admin: { width: '50%' },
+            },
+          ],
+        },
+        {
+          name: 'products',
+          type: 'relationship',
+          label: 'Або / і окремі товари',
+          relationTo: 'products',
+          hasMany: true,
+        },
+        {
+          // Rare settings folded (admin pass 2026-12-14); a collapsible is only the look, no schema change
+          type: 'collapsible',
+          label: 'Додатково: однакові товари й варіанти',
+          admin: { initCollapsed: true },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  // No defaultValue (a schema default on SQLite rebuilds the table): empty = 1
+                  name: 'repeat',
+                  type: 'number',
+                  label: 'Один товар — до N шт. у наборі',
+                  min: 1,
+                  max: 5,
+                  admin: {
+                    width: '50%',
+                    description:
+                      'Порожньо або 1 — лише різні товари (знижка за різноманіття). 2–5 — можна кілька однакових (напр. 2 упаковки протеїну на місяць); знижка рахує всі штуки.',
+                  },
+                },
+                {
+                  name: 'variants',
+                  type: 'checkbox',
+                  label: 'Товари з варіантами (колір, смак, обʼєм)',
+                  admin: {
+                    width: '50%',
+                    description:
+                      'Покупець обирає варіант прямо в наборі; різні варіанти одного товару — різні позиції. Вимкнено — такі товари в набір не потрапляють.',
+                  },
+                },
+              ],
             },
           ],
         },
@@ -83,16 +138,35 @@ export const Bundles: GlobalConfig = {
           name: 'tiers',
           type: 'array',
           label: 'Знижки',
-          labels: { singular: 'сходинку', plural: 'Сходинки' },
+          labels: { singular: 'Сходинка', plural: 'Сходинки' },
           minRows: 1,
           maxRows: 5,
-          admin: { description: 'Напр. 3 товари → −10%, 4 → −15%, 5 → −20%.' },
+          admin: {
+            description: 'Напр. 3 товари → −10%, 4 → −15%, 5 → −20%.',
+            initCollapsed: true,
+            components: { RowLabel: ROW('TierRow') },
+          },
           fields: [
             {
               type: 'row',
               fields: [
-                { name: 'count', type: 'number', label: 'Від, шт.', required: true, min: 2, admin: { width: '50%' } },
-                { name: 'percent', type: 'number', label: 'Знижка, %', required: true, min: 1, max: 80, admin: { width: '50%' } },
+                {
+                  name: 'count',
+                  type: 'number',
+                  label: 'Від, шт.',
+                  required: true,
+                  min: 2,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'percent',
+                  type: 'number',
+                  label: 'Знижка, %',
+                  required: true,
+                  min: 1,
+                  max: 80,
+                  admin: { width: '50%' },
+                },
               ],
             },
           ],
@@ -114,15 +188,31 @@ export const Bundles: GlobalConfig = {
           name: 'presets',
           type: 'array',
           label: 'Готові набори',
-          labels: { singular: 'готовий набір', plural: 'Готові набори' },
+          labels: { singular: 'Готовий набір', plural: 'Готові набори' },
           maxRows: 3,
           admin: {
-            description: 'Підказки «почати з готового» над товарами: покупець бере такий набір одним натиском і може змінити. До 3.',
+            description:
+              'Підказки «почати з готового» над товарами: покупець бере такий набір одним натиском і може змінити. До 3.',
             initCollapsed: true,
+            components: { RowLabel: ROW('PresetRow') },
           },
           fields: [
-            { name: 'title', type: 'text', label: 'Назва', required: true, maxLength: 40, admin: { placeholder: 'Напр. «Ранковий догляд»' } },
-            { name: 'products', type: 'relationship', label: 'Товари', relationTo: 'products', hasMany: true, maxRows: 8 },
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Назва',
+              required: true,
+              maxLength: 40,
+              admin: { placeholder: 'Напр. «Ранковий догляд»' },
+            },
+            {
+              name: 'products',
+              type: 'relationship',
+              label: 'Товари',
+              relationTo: 'products',
+              hasMany: true,
+              maxRows: 8,
+            },
           ],
         },
       ],

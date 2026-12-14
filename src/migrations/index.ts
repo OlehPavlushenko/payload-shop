@@ -80,6 +80,9 @@ import * as migration_20261210_101352_page_builder_hidden_sections from './20261
 import * as migration_20261210_124449_store_access_hide_from_search from './20261210_124449_store_access_hide_from_search';
 import * as migration_20261212_114848_remarks_screenshot from './20261212_114848_remarks_screenshot';
 import * as migration_20261213_154629_manager_email_list from './20261213_154629_manager_email_list';
+import * as migration_20261214_095324_quiz_question_kind from './20261214_095324_quiz_question_kind';
+import * as migration_20261214_100103_search_panel_cookie_banner from './20261214_100103_search_panel_cookie_banner';
+import * as migration_20261214_100500_discount_once_per_customer from './20261214_100500_discount_once_per_customer';
 
 export const migrations = [
   {
@@ -490,6 +493,21 @@ export const migrations = [
   {
     up: migration_20261213_154629_manager_email_list.up,
     down: migration_20261213_154629_manager_email_list.down,
-    name: '20261213_154629_manager_email_list'
+    name: '20261213_154629_manager_email_list',
+  },
+  {
+    up: migration_20261214_095324_quiz_question_kind.up,
+    down: migration_20261214_095324_quiz_question_kind.down,
+    name: '20261214_095324_quiz_question_kind',
+  },
+  {
+    up: migration_20261214_100103_search_panel_cookie_banner.up,
+    down: migration_20261214_100103_search_panel_cookie_banner.down,
+    name: '20261214_100103_search_panel_cookie_banner',
+  },
+  {
+    up: migration_20261214_100500_discount_once_per_customer.up,
+    down: migration_20261214_100500_discount_once_per_customer.down,
+    name: '20261214_100500_discount_once_per_customer'
   },
 ];

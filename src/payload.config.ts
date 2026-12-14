@@ -29,6 +29,8 @@ import { Users } from '@/collections/Users'
 import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
 import { Promo } from '@/globals/Promo'
+import { SearchPanel } from '@/globals/SearchPanel'
+import { CookieBanner } from '@/globals/CookieBanner'
 import { CheckoutSettings } from '@/globals/CheckoutSettings'
 import { CatalogFilters } from '@/globals/CatalogFilters'
 import { Quiz } from '@/globals/Quiz'
@@ -180,7 +182,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, Promo, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines, ShopApps, GoogleMerchant, AdTracking, ShopImport],
+  globals: [Header, Footer, Promo, SearchPanel, CookieBanner, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines, ShopApps, GoogleMerchant, AdTracking, ShopImport],
   // The owner's «Додатки» choices into memory (lib/features featureOn is synchronous)
   // The apps' on/off state in memory, the slow SQL log when SQL_SLOW_MS is set, SQLite's planner statistics
   onInit: async (payload) => {

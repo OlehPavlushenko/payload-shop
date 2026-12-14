@@ -13,6 +13,9 @@
 // sidebar (Summary); tabs «Коди» (one-off codes generator + CSV, CodesPanel), «Перевірка» (warnings and «Перевірити на
 // кошику», CheckPanel) and «Результати» (uses, revenue, cost, average order, new buyers; StatsPanel and the list's
 // StatsCell) through lib/discounts/adminEndpoints. Changes are kept as versions («Журнал змін»).
+// Admin pass 2026-12-14: «Де використовується» (the wheel, popup, quiz, reorder, photo reward — lib/discounts/usedBy.server,
+// components/admin/Discounts/UsedBy), the wheel's personal one-off copies apart («Персональні коди з колеса» tab; the
+// main list hides them by baseFilter), plain hints, «Один раз на покупця» folded into «Разів на покупця».
 import { revalidateTag } from '@/lib/revalidate'
 import { PROMO_BADGES_TAG } from '@/lib/discounts/promoBadges.server'
 import { amountField } from '@payloadcms/plugin-ecommerce'
@@ -22,6 +25,7 @@ import { allow } from '@/access/roles'
 import { normalizeCode } from '@/lib/discount'
 import { currenciesConfig, UAH } from '@/lib/currency'
 import { discountAdminEndpoints } from '@/lib/discounts/adminEndpoints'
+import { discountUsedBy } from '@/lib/discounts/usedBy.server'
 import { discountHistory } from '@/lib/changeLog.server'
 import { refreshAllProductPages } from '@/lib/productPages.server'
 
@@ -111,13 +115,18 @@ export const Discounts: CollectionConfig = {
   admin: {
     group: 'Магазин',
     useAsTitle: 'code',
-    defaultColumns: ['code', 'title', 'trigger', 'type', 'active', 'timesUsed', 'results'],
+    defaultColumns: ['code', 'title', 'usedBy', 'trigger', 'type', 'active', 'timesUsed', 'results'],
+    // The wheel's personal codes (one per spin, onlyEmail set) stay out of the main list unless asked for (ListTabs)
+    baseFilter: ({ req }) => {
+      const asked = `${req.searchParams?.toString() ?? ''} ${JSON.stringify(req.query ?? {})}`
+      return asked.includes('onlyEmail') ? null : { onlyEmail: { exists: false } }
+    },
     // «Історія»: what changed in words (lib/changeLog.server)
-    components: { views: { edit: { history: { Component: '@/components/admin/ChangeHistory#ChangeHistory', path: '/history', tab: { label: 'Історія', href: '/history', order: 250 } } } } },
+    components: { beforeListTable: ['@/components/admin/Discounts/UsedBy#ListTabs'], views: { edit: { history: { Component: '@/components/admin/ChangeHistory#ChangeHistory', path: '/history', tab: { label: 'Історія', href: '/history', order: 250 } } } } },
   },
   // «Журнал змін»: who changed what and when
   versions: { maxPerDoc: 30 },
-  endpoints: discountAdminEndpoints,
+  endpoints: [discountUsedBy, ...discountAdminEndpoints],
   hooks: {
     beforeValidate: [followTemplate, checkFilled],
     beforeChange: [discountHistory.beforeChange],
@@ -132,7 +141,13 @@ export const Discounts: CollectionConfig = {
       type: 'ui',
       admin: { position: 'sidebar', components: { Field: '@/components/admin/Discounts/Summary#Summary' } },
     },
-    { name: 'priority', type: 'number', label: 'Пріоритет', defaultValue: 0, admin: { position: 'sidebar', description: 'Коли знижки дають однакову вигоду, діє з більшим пріоритетом.' } },
+    {
+      name: 'usedBy',
+      type: 'ui',
+      label: 'Де використовується',
+      admin: { position: 'sidebar', components: { Field: '@/components/admin/Discounts/UsedBy#UsedByNote', Cell: '@/components/admin/Discounts/UsedBy#UsedByCell' } },
+    },
+    { name: 'priority', type: 'number', label: 'Що діє першим', defaultValue: 0, admin: { position: 'sidebar', description: 'Рідко потрібно. Коли дві знижки дають покупцю однакову вигоду, спрацює та, де число більше.' } },
     { name: 'active', type: 'checkbox', label: 'Активна', defaultValue: true, admin: { position: 'sidebar' } },
     // The list's «Результати» column
     {
@@ -238,7 +253,7 @@ export const Discounts: CollectionConfig = {
             {
               name: 'type',
               type: 'select',
-              label: 'Що дає',
+              label: 'Як рахувати знижку',
               required: true,
               defaultValue: 'percentage',
               options: [
@@ -309,7 +324,7 @@ export const Discounts: CollectionConfig = {
               overrides: {
                 name: 'minSubtotal',
                 label: 'Мінімальна сума',
-                admin: { description: 'Для знижки на товари й подарунка — сума придатних товарів до знижок; на замовлення й доставку — після знижок на товари.' },
+                admin: { description: 'Знижка спрацює, коли в кошику товарів, на які вона діє, на цю суму або більше. Для знижки на замовлення й доставку — вже з урахуванням інших знижок.' },
               },
             }),
             { name: 'minQuantity', type: 'number', label: 'Мінімальна кількість придатних товарів', min: 0, admin: { condition: is(...SCOPED) } },
@@ -342,7 +357,7 @@ export const Discounts: CollectionConfig = {
                   ],
                   admin: { width: '50%' },
                 },
-                { name: 'perCustomerLimit', type: 'number', label: 'Разів на покупця (0 — без ліміту)', min: 0, admin: { width: '50%' } },
+                { name: 'perCustomerLimit', type: 'number', label: 'Разів на покупця', min: 0, admin: { width: '50%', description: '1 — один раз (за email або телефоном). Порожньо або 0 — без обмеження.' } },
               ],
             },
             {
@@ -366,7 +381,8 @@ export const Discounts: CollectionConfig = {
               type: 'checkbox',
               label: 'Один раз на покупця (за email/телефоном)',
               defaultValue: false,
-              admin: { condition: (data) => data?.trigger !== 'automatic' },
+              // Folded into «Разів на покупця» = 1 (admin pass 2026-12-14); kept for the wheel's personal codes and old data
+              admin: { hidden: true },
             },
             {
               name: 'onlyEmail',

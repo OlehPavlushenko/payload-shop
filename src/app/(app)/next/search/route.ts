@@ -31,8 +31,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   const payload = await getPayload({ config: configPromise })
 
   if (!q) {
-    const promo = await getCachedGlobal('promo', 1)()
-    const s = promo.search ?? {}
+    const s = (await getCachedGlobal('search-panel', 1)()) ?? {}
     const category =
       s.productsCategory && typeof s.productsCategory === 'object' ? s.productsCategory : null
     const products = category

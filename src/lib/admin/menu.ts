@@ -63,7 +63,7 @@ export const MENU: MenuSection[] = [
     subs: [
       { href: `${C}/discounts`, label: 'Знижки й промокоди', job: 'content' },
       { href: `${C}/gift-cards`, label: 'Подарункові сертифікати', job: 'orders' },
-      { href: `${G}/promo`, label: 'Попапи, колесо, пошук', job: 'content' },
+      { href: `${G}/promo`, label: 'Попапи й колесо', job: 'content' },
       { href: `${G}/quiz`, label: 'Підбір за 30 секунд', job: 'content', feature: 'quiz' },
       { href: `${G}/bundles`, label: 'Набори-конструктори', job: 'content', feature: 'bundles' },
       { href: `${G}/ad-tracking`, label: 'Реклама й конверсії', job: 'setup', feature: 'ads' },
@@ -81,6 +81,7 @@ export const MENU: MenuSection[] = [
       { href: `${C}/shared-content`, label: 'Спільні блоки' },
       { href: `${C}/media`, label: 'Медіа' },
       { href: `${G}/header`, label: 'Шапка й меню' },
+      { href: `${G}/search-panel`, label: 'Панель пошуку' },
       { href: `${G}/footer`, label: 'Підвал' },
     ],
   },
@@ -145,6 +146,7 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
     text: 'Claude для текстів і SEO: модель, ліміт на місяць і скільки вже витрачено.',
     job: 'owner',
   },
+  { href: `${G}/cookie-banner`, title: 'Cookie-банер', text: 'Повідомлення про cookie: увімкнути, заголовок і текст.', job: 'content' },
   { href: `${C}/forms`, title: 'Форми сайту', text: '«Напишіть нам» та інші форми: поля, лист після відправки.', job: 'content' },
   { href: '/admin/account', title: 'Мій профіль', text: 'Ваше ім’я, пошта, пароль, мова й тема адмінки.' },
 ]
