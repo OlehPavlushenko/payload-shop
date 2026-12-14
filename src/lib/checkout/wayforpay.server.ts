@@ -3,7 +3,9 @@
 // «accept» reply to its server notification. Without WAYFORPAY_* env vars it uses WayForPay's public test
 // merchant (test_merch_n1); in production the keys must be set on purpose, since with the public test secret
 // anyone could sign an «Approved» answer — except a demo shop that asks for the test merchant with
-// WAYFORPAY_TEST=1 (test cards, no money; remove it before a real launch: launch-check flags it). Uses node:crypto, lib/http.server (timing-safe compare).
+// WAYFORPAY_TEST=1: the card form then goes to our own «Тестова оплата» page (/next/wayforpay/demo: «Оплатити (тест)» /
+// «Відмова»), since WayForPay's test merchant wants a real card; no money moves. Remove it before a real launch
+// (launch-check flags it). Uses node:crypto, lib/http.server (timing-safe compare).
 import { createHmac } from 'node:crypto'
 
 import { timingSafeEqualStr } from '@/lib/http.server'
@@ -29,6 +31,10 @@ export const isTestMerchant = () => creds().test
 /** Card payments can be taken: a live shop needs its own keys or WAYFORPAY_TEST=1 (without them the checkout
  *  hides the card and asks no card prepayment for cash on delivery); development and tests use the test merchant. */
 export const cardReady = () => process.env.NODE_ENV !== 'production' || !!process.env.WAYFORPAY_SECRET_KEY?.trim() || testOnPurpose()
+
+/** Where the browser posts the card form: our «Тестова оплата» page on a demo (WAYFORPAY_TEST=1), else WayForPay. */
+export const payAction = (origin: string) => (testOnPurpose() ? `${origin}/next/wayforpay/demo` : WAYFORPAY_URL)
+export const demoPayments = () => testOnPurpose()
 
 /** The shop's payment methods as offered to buyers: «card» only when cardReady(). */
 export const offeredPayments = <T extends string>(list: T[]) => list.filter((p) => p !== 'card' || cardReady())
@@ -94,6 +100,23 @@ export type WfpAnswer = Record<string, string | number | undefined>
 export function answerSigned(data: WfpAnswer) {
   const { secret } = creds()
   return timingSafeEqualStr(hmac(secret, ANSWER_KEYS.map((k) => String(data[k] ?? ''))), String(data.merchantSignature ?? ''))
+}
+
+/** A WayForPay-like answer signed with our merchant secret — only for the demo payment page (demoPayments). */
+export function demoAnswer(orderReference: string, amount: string, approved: boolean): WfpAnswer {
+  const { login, secret } = creds()
+  const a: WfpAnswer = {
+    merchantAccount: login,
+    orderReference,
+    amount,
+    currency: 'UAH',
+    authCode: approved ? 'TEST' : '',
+    cardPan: '41****1111',
+    transactionStatus: approved ? 'Approved' : 'Declined',
+    reasonCode: approved ? '1100' : '1105',
+    reason: approved ? 'Ok' : 'Тестова відмова',
+  }
+  return { ...a, merchantSignature: hmac(secret, ANSWER_KEYS.map((k) => String(a[k] ?? ''))) }
 }
 
 export const PENDING = ['Pending', 'InProcessing', 'WaitingAuthComplete']
