@@ -36,7 +36,12 @@ const lines = (name: string, label: string, description?: string): ArrayField =>
   type: 'array',
   label,
   labels: { singular: 'Рядок', plural: 'Рядки' },
-  admin: { initCollapsed: true, ...(description ? { description } : {}) },
+  // Folded rows read their text («Рядок 01» said nothing)
+  admin: {
+    initCollapsed: true,
+    components: { RowLabel: '@/components/admin/RowTitle#RowTitle' },
+    ...(description ? { description } : {}),
+  },
   fields: [{ name: 'text', type: 'textarea', label: false, required: true }],
 })
 
@@ -70,7 +75,7 @@ export const landingField: GroupField = {
       type: 'array',
       label: 'Що всередині (активні компоненти)',
       labels: { singular: 'Компонент', plural: 'Компоненти' },
-      admin: { initCollapsed: true },
+      admin: { initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
       fields: [
         { name: 'name', type: 'text', label: 'Назва', required: true },
         { name: 'text', type: 'textarea', label: 'Опис' },
@@ -91,7 +96,7 @@ export const productFaqField: ArrayField = {
   type: 'array',
   label: 'Питання та відповіді',
   labels: { singular: 'Питання', plural: 'Питання' },
-  admin: { initCollapsed: true },
+  admin: { initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
   fields: [
     { name: 'question', type: 'text', label: 'Питання', required: true },
     { name: 'answer', type: 'textarea', label: 'Відповідь', required: true },

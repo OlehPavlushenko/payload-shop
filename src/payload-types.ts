@@ -384,9 +384,6 @@ export interface Order {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Останній візит із мітками (UTM, реклама, інший сайт) за 30 днів до замовлення.
-   */
   source?: {
     channel?:
       | (

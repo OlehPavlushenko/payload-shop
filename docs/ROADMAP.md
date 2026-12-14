@@ -23,7 +23,15 @@ result, proposal: keep / simplify / merge / switch off), the user goes through i
   bank is connected, the running line names carriers that are off).
 - [x] 4. Додатки (reworked 2026-12-14, docs/admin-pass/4-apps.md: grouped by purpose, two columns, a «what it still
   needs» note per app from lib/apps/health.server; installments off; waiting: SMS off or pay the SendPulse package).
-- [ ] 5. Замовлення · Товари · Клієнти · Контент · Аналітика · the rest of Налаштування.
+- [x] 5. Замовлення · Товари (reworked 2026-12-14, docs/admin-pass/5-orders-products.md: order page without the grey
+  sidebar copies and the plugin's description, payment ids / receipt / UTM folded; product description rows read their
+  text; reviews list with tabs, stars, ✓ and the text).
+- [ ] 7. Клієнти · Контент · Аналітика · the rest of Налаштування.
+- [ ] 6. Листи покупцям і менеджерам (user 2026-12-14: «окрема тема — листи пошти налаштувати, поки не зрозуміло там що
+  і як»): which letters go out, from which address, SMTP / a mail service on the client's domain (SPF, DKIM), the
+  managers' list, how they look; explain it simply first, then set it up.
+- SMS (user 2026-12-14): the owner is checking the SendPulse package and the sender name «BioHarmony» himself; SMS stay
+  on until then (each order writes «не надіслано» to the SMS log).
 Rules for the rework: plain Ukrainian labels with one-line hints, the common settings first and the rare ones folded,
 no technical words, an example / preview where a setting changes the storefront; the Довідка (docs/ADMIN-GUIDE.md) follows.
 

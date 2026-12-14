@@ -1,6 +1,7 @@
 // Row titles for the Header / Footer arrays instead of «Пункт меню 01»: a link's text (and its address, muted), a
 // column's heading, an announcement's or a running line's text, a search term, a social network with its address; a menu item that
-// takes its dropdown from the category tree says so. Client component on Payload's useRowLabel.
+// takes its dropdown from the category tree says so. Also the product's «Опис для сторінки» lines, actives (name) and FAQ
+// (question), cut to one line. Client component on Payload's useRowLabel.
 'use client'
 
 import { useRowLabel } from '@payloadcms/ui'
@@ -12,13 +13,18 @@ type Row = {
   text?: string | null
   term?: string | null
   title?: string | null
+  name?: string | null
+  question?: string | null
   platform?: string | null
   url?: string | null
   autoChildren?: boolean | null
   children?: unknown[] | null
 }
 
-const strip = (s: string) => s.replace(/\*/g, '').trim()
+const strip = (s: string) => {
+  const t = s.replace(/\*/g, '').replace(/\s+/g, ' ').trim()
+  return t.length > 90 ? `${t.slice(0, 88).trimEnd()}…` : t
+}
 
 const PLATFORMS: Record<string, string> = {
   instagram: 'Instagram',
@@ -36,6 +42,8 @@ export function RowTitle() {
   const main =
     data?.link?.label ||
     data?.heading ||
+    data?.name ||
+    data?.question ||
     data?.text ||
     data?.term ||
     data?.title ||

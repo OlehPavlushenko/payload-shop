@@ -112,8 +112,10 @@ export const Reviews: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'rating', 'product', 'status', 'verified', 'createdAt'],
+    defaultColumns: ['name', 'rating', 'text', 'product', 'status', 'verified', 'createdAt'],
     description: 'Нові відгуки чекають на «Опубліковано» — до того їх не видно на сайті.',
+    // Tabs «На перевірці (N) · Опубліковані · Відхилені · Усі» above the table (components/admin/ReviewList)
+    components: { beforeListTable: ['@/components/admin/ReviewList#ReviewTabs'] },
   },
   // The product's cached page shows the reviews and the rating (lib/productPages.server)
   hooks: { afterChange: [afterChange, refreshProductOf()], afterDelete: [afterDelete, refreshProductOf()] },
@@ -137,7 +139,7 @@ export const Reviews: CollectionConfig = {
       name: 'verified',
       type: 'checkbox',
       label: 'Підтверджена покупка',
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', components: { Cell: '@/components/admin/ReviewList#VerifiedCell' } },
     },
     // Left from the «Відгук після отримання» link (lib/reviewAsk.server): the order, and the photo reward sent for it
     {
@@ -176,7 +178,7 @@ export const Reviews: CollectionConfig = {
           min: 1,
           max: 5,
           access: { update: buyerWords },
-          admin: { width: '25%' },
+          admin: { width: '25%', components: { Cell: '@/components/admin/ReviewList#StarsCell' } },
         },
         { name: 'name', type: 'text', label: 'Ім’я', required: true, access: { update: buyerWords }, admin: { width: '35%' } },
         // Never public: approved reviews are readable by anyone, the buyer's e-mail only by admins
@@ -189,7 +191,14 @@ export const Reviews: CollectionConfig = {
         },
       ],
     },
-    { name: 'text', type: 'textarea', label: 'Відгук', required: true, access: { update: buyerWords } },
+    {
+      name: 'text',
+      type: 'textarea',
+      label: 'Відгук',
+      required: true,
+      access: { update: buyerWords },
+      admin: { components: { Cell: '@/components/admin/ReviewList#ShortTextCell' } },
+    },
     {
       name: 'photos',
       type: 'array',

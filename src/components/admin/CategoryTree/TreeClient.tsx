@@ -268,12 +268,12 @@ export function TreeClient({
             {manualMenus === 0 ? (
               <span>
                 Підпункти верхнього меню беруться звідси: порядок тут — порядок у меню сайту. Самі розділи, назви й промо-плитки — у{' '}
-                <Link href="/admin/globals/header">«Шапка сайту»</Link>.
+                <Link href="/admin/globals/header">«Шапка й меню»</Link>.
               </span>
             ) : (
               <>
                 <span>
-                  {manualMenus === 1 ? 'Один розділ' : `Розділів: ${manualMenus}`} у <Link href="/admin/globals/header">«Шапка сайту»</Link> мають
+                  {manualMenus === 1 ? 'Один розділ' : `Розділів: ${manualMenus}`} у <Link href="/admin/globals/header">«Шапка й меню»</Link> мають
                   власні підпункти (галочку «Підпункти з дерева» знято).
                   {notInMenu > 0 ? ` Категорій, яких немає в меню: ${notInMenu}.` : ''}
                 </span>

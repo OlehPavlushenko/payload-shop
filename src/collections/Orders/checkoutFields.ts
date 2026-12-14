@@ -38,7 +38,8 @@ const sidebar: Field[] = [
     label: 'Номер замовлення',
     unique: true,
     index: true,
-    admin: { position: 'sidebar', readOnly: true },
+    // The title and the panel on top show it
+    admin: { position: 'sidebar', readOnly: true, hidden: true },
   },
   {
     name: 'cancelReason',
@@ -128,8 +129,8 @@ const sidebar: Field[] = [
     label: 'Оплата',
     defaultValue: 'pending',
     options: PAYMENT_STATUSES.map(({ value, label }) => ({ value, label })),
-    // Set by WayForPay, «Оплачено» and refunds in the panel on top
-    admin: { position: 'sidebar', readOnly: true },
+    // Set by WayForPay, «Оплачено» and refunds in the panel on top (shown there)
+    admin: { position: 'sidebar', readOnly: true, hidden: true },
   },
 ]
 
@@ -185,7 +186,7 @@ const deliveryTab: Tab = {
           name: 'giftNote',
           type: 'textarea',
           label: 'Подарунок',
-          admin: { readOnly: true, description: 'Набір як подарунок: пакування й текст листівки (з «Збери свій набір»).' },
+          admin: { readOnly: true, condition: (_, sibling) => !!sibling?.giftNote, description: 'Набір як подарунок: пакування й текст листівки (з «Збери свій набір»).' },
         },
       ],
     },
@@ -239,9 +240,16 @@ const deliveryTab: Tab = {
           type: 'row',
           fields: [
             { name: 'type', type: 'select', label: 'Спосіб оплати', options: options(PAYMENTS), admin: { width: '50%' } },
-            { name: 'reference', type: 'text', label: 'Платіж WayForPay', admin: { width: '50%', readOnly: true } },
           ],
         },
+        // Payment ids, prepayment and the fiscal receipt: the panel on top shows what matters, the raw values stay folded
+        // (a collapsible is presentational: no schema change)
+        {
+          type: 'collapsible',
+          label: 'Службові дані оплати',
+          admin: { initCollapsed: true, description: 'Номер платежу, передоплата, фіскальний чек — заповнюються самі.' },
+          fields: [
+        { name: 'reference', type: 'text', label: 'Платіж WayForPay', admin: { readOnly: true } },
         { name: 'log', access: { read: staffOnly }, type: 'textarea', label: 'Відповіді платіжної системи', admin: { readOnly: true, hidden: true } },
         // Cash on delivery guardrails (lib/checkout/codGuard): the prepayment asked / paid by card (kopecks), the rest
         // is the waybill's cash on delivery; the risk notes for the manager's call
@@ -262,6 +270,8 @@ const deliveryTab: Tab = {
           ],
         },
         { name: 'receiptError', type: 'text', label: 'Помилка чека', admin: { readOnly: true } },
+          ],
+        },
       ],
     },
     {
@@ -379,11 +389,16 @@ const deliveryTab: Tab = {
       ],
     },
     {
+      // Where the buyer came from is shown in the panel on top; here the marks themselves, read-only and folded
+      type: 'collapsible',
+      label: 'Звідки прийшов покупець (мітки)',
+      admin: { initCollapsed: true, description: 'Останній візит із мітками (UTM, реклама, інший сайт) за 30 днів до замовлення.' },
+      fields: [
+    {
       access: { read: staffOnly }, name: 'source',
       type: 'group',
-      label: 'Звідки прийшов покупець',
-      // Where the buyer came from is shown in the panel on top; here the marks themselves, read-only
-      admin: { readOnly: true, description: 'Останній візит із мітками (UTM, реклама, інший сайт) за 30 днів до замовлення.' },
+      label: false,
+      admin: { readOnly: true, hideGutter: true },
       fields: [
         {
           type: 'row',
@@ -408,6 +423,8 @@ const deliveryTab: Tab = {
           ],
         },
         { name: 'firstVisit', type: 'text', label: 'Перший візит', admin: { readOnly: true, hidden: true } },
+      ],
+    },
       ],
     },
     {
@@ -463,18 +480,23 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
       const hidden = f.tabs.flatMap((t) => t.fields).map((x) => ({ ...x, admin: { ...x.admin, hidden: true } }) as Field)
       return { ...f, tabs: [{ ...deliveryTab, fields: [...deliveryTab.fields, ...hidden] }] }
     }
+    // The plugin's sidebar row «Сума · Валюта»: the panel on top shows the sum
+    if (f.type === 'row' && f.fields.some((x) => 'name' in x && x.name === 'amount')) {
+      return { ...f, fields: f.fields.map((x) => ({ ...x, admin: { ...x.admin, readOnly: true, hidden: true } }) as Field) }
+    }
     // The plugin's payment records (Stripe): only on the orders that have them
     if ('name' in f && f.name === 'transactions') {
       return { ...f, admin: { ...f.admin, condition: (data) => Array.isArray(data?.transactions) && data.transactions.length > 0 } } as Field
     }
-    // The sum, currency and account are the order's facts: read-only (refunds go through the panel)
+    // The sum, currency and account are the order's facts: read-only (refunds go through the panel) and hidden —
+    // the panel on top shows them (grey copies in the sidebar only confused managers, admin pass 5)
     if ('name' in f && ['amount', 'currency', 'customer', 'customerEmail'].includes(f.name)) {
-      return { ...f, admin: { ...f.admin, readOnly: true } } as Field
+      return { ...f, admin: { ...f.admin, readOnly: true, hidden: true } } as Field
     }
     // The shop's stages instead of the plugin's four (its values kept)
     if ('name' in f && f.name === 'status' && f.type === 'select') {
       // Changed only by the panel's buttons (cancelling returns the stock, a refund moves money)
-      return { ...f, label: 'Етап', admin: { ...f.admin, readOnly: true }, options: ORDER_STAGES.map(({ value, label }) => ({ value, label })) }
+      return { ...f, label: 'Етап', admin: { ...f.admin, readOnly: true, hidden: true }, options: ORDER_STAGES.map(({ value, label }) => ({ value, label })) }
     }
     return f
   })
@@ -487,6 +509,8 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
       ...c.admin,
       group: 'Магазин',
       useAsTitle: 'orderNumber',
+      // The plugin's generic «Замовлення представляють намір клієнта…» above the panel says nothing to a manager
+      description: undefined,
       // The manager's work table instead of the default list (components/admin/OrdersList)
       components: { ...c.admin?.components, views: { ...c.admin?.components?.views, list: { Component: '@/components/admin/OrdersList#OrdersList' } } },
       defaultColumns: ['orderNumber', 'createdAt', 'contact.fullName', 'amount', 'status', 'paymentStatus', 'delivery.waybill', 'source.channel'],
