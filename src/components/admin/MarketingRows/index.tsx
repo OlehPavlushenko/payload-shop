@@ -92,8 +92,10 @@ export function BuilderRow() {
 }
 
 export function TierRow() {
-  const { data, rowNumber } = useRowLabel<{ count?: number; percent?: number }>()
-  return <span>{data?.count && data?.percent ? `від ${data.count} шт → −${data.percent}%` : `Сходинка ${n(rowNumber)}`}</span>
+  // count: the set builders' tiers; quantity: «Більше — вигідніше» (products, checkout settings)
+  const { data, rowNumber } = useRowLabel<{ count?: number; quantity?: number; percent?: number }>()
+  const count = data?.count ?? data?.quantity
+  return <span>{count && data?.percent ? `від ${count} шт → −${data.percent}%` : `Сходинка ${n(rowNumber)}`}</span>
 }
 
 export function PresetRow() {

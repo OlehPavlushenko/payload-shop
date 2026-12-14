@@ -3,7 +3,7 @@
 // taking them off at the same moment. takeStock / putBackStock (placeOrder, the order edit: already inside the queue) and returnStock
 // (cancel, refund; it queues itself) read what is stored now and write the new number. When a product or variant
 // drops to LOW_STOCK pieces or fewer, the managers get one Telegram alert (event «lowStock» in «Оформлення й
-// доставка → Сповіщення»). Uses the Payload Local API, lib/stock (LOW_STOCK), lib/notify.server.
+// доставка → Менеджерам»). Uses the Payload Local API, lib/stock (LOW_STOCK), lib/notify.server.
 import type { Payload } from 'payload'
 
 import { notify } from '@/lib/notify.server'

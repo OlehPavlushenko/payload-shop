@@ -12,7 +12,7 @@ test('admin: managers e-mails — staff in one click, others confirm first, the 
   expect((await page.request.post('/api/users/login', { data: SMOKE_ADMIN })).ok()).toBe(true)
 
   await page.goto('/admin/globals/checkout-settings')
-  await page.getByRole('button', { name: 'Сповіщення', exact: true }).click()
+  await page.getByRole('button', { name: 'Менеджерам', exact: true }).click()
   const block = page.locator('.manager-emails')
   await expect(block).toBeVisible()
 

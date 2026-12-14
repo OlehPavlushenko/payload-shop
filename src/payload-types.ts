@@ -6811,30 +6811,10 @@ export interface CookieBanner {
  */
 export interface CheckoutSetting {
   id: number;
-  carriers?: ('np' | 'ukrposhta' | 'meest' | 'delivery')[] | null;
-  payments?: ('card' | 'cod' | 'bank')[] | null;
   /**
-   * Відмови від посилок коштують доставку в обидва боки. Порожнє поле — правило вимкнене. Відмову рахуємо, коли замовлення скасовано з причиною «Не забрав посилку».
+   * Які служби доставки бачить покупець на оформленні.
    */
-  codGuard?: {
-    /**
-     * Решту покупець платить на пошті.
-     */
-    prepay?: number | null;
-    prepayFor?: ('new' | 'all') | null;
-    /**
-     * Дорожчі замовлення — лише карткою чи переказом.
-     */
-    maxAmount?: number | null;
-    /**
-     * Скільки посилок той самий телефон не забрав.
-     */
-    refusals?: number | null;
-    /**
-     * Нові покупці й ті, хто вже відмовлявся, позначаються завжди — менеджер бачить це в замовленні.
-     */
-    riskFrom?: number | null;
-  };
+  carriers?: ('np' | 'ukrposhta' | 'meest' | 'delivery')[] | null;
   /**
    * Відділення й поштомат; кур’єр завжди платний. 0 — без безкоштовної доставки. Діє в кошику, на сторінці товару, в оформленні й нових замовленнях. Написи «Безкоштовна доставка від …» у верхньому рядку й бігучому рядку — це текст у «Шапка».
    */
@@ -6862,6 +6842,15 @@ export interface CheckoutSetting {
     pointRef?: string | null;
     weight?: number | null;
   };
+  /**
+   * Порожньо — не показувати.
+   */
+  notice?: string | null;
+  termsLink?: string | null;
+  /**
+   * Що бачить покупець на оформленні. Картка — WayForPay.
+   */
+  payments?: ('card' | 'cod' | 'bank')[] | null;
   bank?: {
     receiver?: string | null;
     iban?: string | null;
@@ -6869,33 +6858,44 @@ export interface CheckoutSetting {
     note?: string | null;
   };
   /**
-   * Порожньо — не показувати.
+   * Відмови від посилок коштують доставку в обидва боки. Порожнє поле — правило вимкнене. Відмову рахуємо, коли замовлення скасовано з причиною «Не забрав посилку».
    */
-  notice?: string | null;
-  termsLink?: string | null;
-  /**
-   * Коли товар з «Вистачає на …» має закінчитися, покупець отримує нагадування з посиланням «повторити замовлення» (кошик і дані доставки заповнюються самі). Раз на замовлення; не надсилаємо, якщо покупець уже замовив ці товари знову.
-   */
-  reorder?: {
-    enabled?: boolean | null;
-    leadDays?: number | null;
+  codGuard?: {
     /**
-     * Код зі «Знижки»: кожен покупець отримає свій одноразовий код на її основі. Порожньо — без знижки.
+     * Решту покупець платить на пошті.
      */
-    discountCode?: string | null;
-    channels?: ('telegram' | 'sms' | 'email')[] | null;
+    prepay?: number | null;
+    prepayFor?: ('new' | 'all') | null;
+    /**
+     * Дорожчі замовлення — лише карткою чи переказом.
+     */
+    maxAmount?: number | null;
+    /**
+     * Скільки посилок той самий телефон не забрав.
+     */
+    refusals?: number | null;
+    /**
+     * Нові покупці й ті, хто вже відмовлявся, позначаються завжди — менеджер бачить це в замовленні.
+     */
+    riskFrom?: number | null;
   };
   /**
-   * Через кілька днів після «Отримане» покупець отримує посилання на сторінку, де оцінює куплені товари й додає фото. Відгуки з неї — «Підтверджена покупка». За фото — код на знижку, коли ви опублікуєте відгук.
+   * Бейдж «від N ₴/міс» і калькулятор на сторінці товару. Поки інформаційно; підключення банку — окремо.
    */
-  reviewAsk?: {
+  installments?: {
     enabled?: boolean | null;
-    afterDays?: number | null;
+    maxMonths?: number | null;
+    minSum?: number | null;
+  };
+  /**
+   * ПРРО Checkbox: ключ ліцензії каси й PIN касира вписує розробник у налаштуваннях сервера (раз, під час підключення). Для тесту — тестова каса з кабінету Checkbox.
+   */
+  fiscal?: {
+    cardAuto?: boolean | null;
     /**
-     * Код зі «Знижки»: за опублікований відгук із фото покупець отримає свій одноразовий код. Порожньо — без подяки.
+     * Вимкніть, якщо чеки за накладений платіж видаєте самі — тоді кнопка «Видати чек» у замовленні.
      */
-    photoDiscountCode?: string | null;
-    channels?: ('telegram' | 'sms' | 'email')[] | null;
+    codByCarrier?: boolean | null;
   };
   /**
    * Знижка за кількість одного товару. Товар може мати свої сходинки або вимкнути їх.
@@ -6940,14 +6940,6 @@ export interface CheckoutSetting {
     min?: number | null;
     max?: number | null;
     months?: number | null;
-  };
-  /**
-   * Бейдж «від N ₴/міс» і калькулятор на сторінці товару. Поки інформаційно; підключення банку — окремо.
-   */
-  installments?: {
-    enabled?: boolean | null;
-    maxMonths?: number | null;
-    minSum?: number | null;
   };
   subscriptions?: {
     /**
@@ -7014,34 +7006,6 @@ export interface CheckoutSetting {
     addonMaxPrice?: number | null;
   };
   /**
-   * Менеджер дізнається одразу: ім’я, телефон, товари, сума й посилання для клієнта.
-   */
-  notify?: {
-    telegram?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    emails?: string | null;
-    emailPending?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    callback?: boolean | null;
-    cardDeclined?: boolean | null;
-    newOrder?: boolean | null;
-    lowStock?: boolean | null;
-  };
-  /**
    * Для покупців без Telegram: «прийнято», «відправлено» з ТТН, «скасовано», нагадування й прохання про відгук. Потрібен сервіс розсилки (SendPulse або TurboSMS) з оплаченим пакетом і зареєстрованим імʼям відправника. Можна спершу надсилати у Viber (з кнопкою-посиланням) — тим самим сервісом.
    */
   sms?: {
@@ -7072,14 +7036,56 @@ export interface CheckoutSetting {
     cancelledText?: string | null;
   };
   /**
-   * ПРРО Checkbox: ключ ліцензії каси й PIN касира вписує розробник у налаштуваннях сервера (раз, під час підключення). Для тесту — тестова каса з кабінету Checkbox.
+   * Коли товар з «Вистачає на …» має закінчитися, покупець отримує нагадування з посиланням «повторити замовлення» (кошик і дані доставки заповнюються самі). Раз на замовлення; не надсилаємо, якщо покупець уже замовив ці товари знову.
    */
-  fiscal?: {
-    cardAuto?: boolean | null;
+  reorder?: {
+    enabled?: boolean | null;
+    leadDays?: number | null;
     /**
-     * Вимкніть, якщо чеки за накладений платіж видаєте самі — тоді кнопка «Видати чек» у замовленні.
+     * Код зі «Знижки»: кожен покупець отримає свій одноразовий код на її основі. Порожньо — без знижки.
      */
-    codByCarrier?: boolean | null;
+    discountCode?: string | null;
+    channels?: ('telegram' | 'sms' | 'email')[] | null;
+  };
+  /**
+   * Через кілька днів після «Отримане» покупець отримує посилання на сторінку, де оцінює куплені товари й додає фото. Відгуки з неї — «Підтверджена покупка». За фото — код на знижку, коли ви опублікуєте відгук.
+   */
+  reviewAsk?: {
+    enabled?: boolean | null;
+    afterDays?: number | null;
+    /**
+     * Код зі «Знижки»: за опублікований відгук із фото покупець отримає свій одноразовий код. Порожньо — без подяки.
+     */
+    photoDiscountCode?: string | null;
+    channels?: ('telegram' | 'sms' | 'email')[] | null;
+  };
+  /**
+   * Менеджер дізнається одразу: ім’я, телефон, товари, сума й посилання для клієнта.
+   */
+  notify?: {
+    telegram?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    emails?: string | null;
+    emailPending?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    callback?: boolean | null;
+    cardDeclined?: boolean | null;
+    newOrder?: boolean | null;
+    lowStock?: boolean | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -7912,16 +7918,6 @@ export interface CookieBannerSelect<T extends boolean = true> {
  */
 export interface CheckoutSettingsSelect<T extends boolean = true> {
   carriers?: T;
-  payments?: T;
-  codGuard?:
-    | T
-    | {
-        prepay?: T;
-        prepayFor?: T;
-        maxAmount?: T;
-        refusals?: T;
-        riskFrom?: T;
-      };
   freeShippingFrom?: T;
   quickCities?: T;
   delivery?:
@@ -7941,6 +7937,9 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         pointRef?: T;
         weight?: T;
       };
+  notice?: T;
+  termsLink?: T;
+  payments?: T;
   bank?:
     | T
     | {
@@ -7949,23 +7948,27 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         code?: T;
         note?: T;
       };
-  notice?: T;
-  termsLink?: T;
-  reorder?:
+  codGuard?:
     | T
     | {
-        enabled?: T;
-        leadDays?: T;
-        discountCode?: T;
-        channels?: T;
+        prepay?: T;
+        prepayFor?: T;
+        maxAmount?: T;
+        refusals?: T;
+        riskFrom?: T;
       };
-  reviewAsk?:
+  installments?:
     | T
     | {
         enabled?: T;
-        afterDays?: T;
-        photoDiscountCode?: T;
-        channels?: T;
+        maxMonths?: T;
+        minSum?: T;
+      };
+  fiscal?:
+    | T
+    | {
+        cardAuto?: T;
+        codByCarrier?: T;
       };
   volumeDefault?:
     | T
@@ -8000,13 +8003,6 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         min?: T;
         max?: T;
         months?: T;
-      };
-  installments?:
-    | T
-    | {
-        enabled?: T;
-        maxMonths?: T;
-        minSum?: T;
       };
   subscriptions?:
     | T
@@ -8047,17 +8043,6 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         checkoutAddons?: T;
         addonMaxPrice?: T;
       };
-  notify?:
-    | T
-    | {
-        telegram?: T;
-        emails?: T;
-        emailPending?: T;
-        callback?: T;
-        cardDeclined?: T;
-        newOrder?: T;
-        lowStock?: T;
-      };
   sms?:
     | T
     | {
@@ -8075,11 +8060,32 @@ export interface CheckoutSettingsSelect<T extends boolean = true> {
         shippedText?: T;
         cancelledText?: T;
       };
-  fiscal?:
+  reorder?:
     | T
     | {
-        cardAuto?: T;
-        codByCarrier?: T;
+        enabled?: T;
+        leadDays?: T;
+        discountCode?: T;
+        channels?: T;
+      };
+  reviewAsk?:
+    | T
+    | {
+        enabled?: T;
+        afterDays?: T;
+        photoDiscountCode?: T;
+        channels?: T;
+      };
+  notify?:
+    | T
+    | {
+        telegram?: T;
+        emails?: T;
+        emailPending?: T;
+        callback?: T;
+        cardDeclined?: T;
+        newOrder?: T;
+        lowStock?: T;
       };
   updatedAt?: T;
   createdAt?: T;

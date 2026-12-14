@@ -400,7 +400,7 @@ function Returns({ stats: { reorder: r, review: v } }: { stats: ReturnsStats }) 
         {!r.on && !r.sent && !r.back ? (
           <p className="an-returns__off">
             <span>
-              Нагадування вимкнені: <Link href={settings}>увімкнути</Link> (Оформлення замовлення → Знижки й бонуси).
+              Нагадування вимкнені: <Link href={settings}>увімкнути</Link> (Оформлення й доставка → Покупцям).
             </span>
           </p>
         ) : (
@@ -422,7 +422,7 @@ function Returns({ stats: { reorder: r, review: v } }: { stats: ReturnsStats }) 
         {!v.on && !v.asked && !v.reviews ? (
           <p className="an-returns__off">
             <span>
-              Прохання вимкнені: <Link href={settings}>увімкнути</Link> (Оформлення замовлення → Знижки й бонуси).
+              Прохання вимкнені: <Link href={settings}>увімкнути</Link> (Оформлення й доставка → Покупцям).
             </span>
           </p>
         ) : (

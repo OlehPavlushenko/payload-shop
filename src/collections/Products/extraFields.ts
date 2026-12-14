@@ -180,7 +180,7 @@ export const volumeTiers = (description: string): Field[] => [
     label: 'Сходинки',
     labels: { singular: 'Сходинка', plural: 'Сходинки' },
     maxRows: 3,
-    admin: { description },
+    admin: { description, initCollapsed: true, components: { RowLabel: '@/components/admin/MarketingRows#TierRow' } },
     fields: tierFields,
   },
   {

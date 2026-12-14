@@ -18,8 +18,9 @@ result, proposal: keep / simplify / merge / switch off), the user goes through i
   docs/admin-pass/2-theme-header-footer.md: tabs in Шапка / Підвал, logo only in the theme editor, popular searches →
   «Пошук на сайті», A/B sections marked in the page builder, previews always variant A, DEMO10 out of the running line;
   waiting: which social networks are real).
-- [ ] 3. Оформлення й доставка (CheckoutSettings: many tabs — delivery, payment, COD guard, SMS, notifications, bonuses,
-  volume, course, reorder, review ask…) — the biggest form, likely needs splitting.
+- [x] 3. Оформлення й доставка (reworked 2026-12-14, docs/admin-pass/3-checkout-settings.md: seven tabs by meaning —
+  Доставка · Оплата · Знижки й бонуси · Підписки · Вітрина · Покупцям · Менеджерам; waiting: installments off until a
+  bank is connected, the running line names carriers that are off).
 - [ ] 4. Додатки (/admin/apps): which features the shop really needs on; test each before keeping it on.
 - [ ] 5. Замовлення · Товари · Клієнти · Контент · Аналітика · the rest of Налаштування.
 Rules for the rework: plain Ukrainian labels with one-line hints, the common settings first and the rare ones folded,
@@ -613,7 +614,20 @@ Do NOT start these before the user names a real client. Then go through them in 
 - [x] **SMS** for buyers without Telegram (2026-12-07, user: «предварительно настроить, это важно»): TurboSMS or
   SendPulse, events placed / shipped / cancelled, texts, «only without Telegram», test SMS, «Журнал SMS». Demo
   settings on; real sending needs the client's paid package, alpha name and key (with «є клієнт»).
-- [ ] **Multi-language storefront** (uk + en/pl) if a client sells abroad: Payload localization.
+- [ ] **Markets: languages + countries** (user 2026-12-14: «мультиязычность и мультимаркет как в Shopify, на Германию
+  выходить — свои оплаты и доставки; заложить уже сейчас?»). Decision 2026-12-14: not built now, only kept possible.
+  - Why not now: Payload localization turns every text field into per-language rows (a migration of the whole
+    catalogue, doubled admin forms) for clients that sell in Ukraine only; a German market also needs VAT per country,
+    Impressum / AGB / Widerruf pages, GDPR consent, EUR prices, Stripe / PayPal / Klarna, DHL / DPD / Hermes — each a
+    project of its own, worth it only with a client that sells there.
+  - Already in place: currencies through plugin-ecommerce (supportedCurrencies), carriers and payment types as lists
+    (lib/checkout/options CARRIERS / PAYMENTS) with one module per service, country list (lib/countries), client
+    config per shop (clients/<client>), the admin i18n (uk; en is built in).
+  - Keep it possible: no new hard-coded «₴» / «UAH» in code (use lib/currency), new carriers / payments as entries in
+    the options lists with their own server module, storefront texts in components rather than scattered literals.
+  - When a client sells abroad: 1) Payload `localization` (uk + de/en) on products, categories, pages, posts, globals;
+    2) a «Ринки» global: country → language, currency, carriers, payment types, tax; 3) /de/… routes (Next i18n
+    routing) and hreflang in the sitemap; 4) price per currency (plugin priceIn<CUR>); 5) legal pages per market.
 - [x] (2026-12-04, queue item 3) **Roles**: manager (orders only), content editor, owner — today every admin can do everything.
 - [ ] **ecommerce plugin is beta**: watch its releases; our order fields and checkout are our own, the plugin
   mainly gives products/variants/carts.

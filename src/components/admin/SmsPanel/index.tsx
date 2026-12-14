@@ -5,7 +5,10 @@
 'use client'
 
 import Link from 'next/link'
+import { useAuth } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useState } from 'react'
+
+import { can } from '@/access/roles'
 
 import './index.scss'
 
@@ -19,6 +22,9 @@ const KEY = { turbosms: 'TURBOSMS_TOKEN', sendpulse: 'SENDPULSE_CLIENT_ID / SEND
 const when = (iso: string) => new Date(iso).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 export default function SmsPanel() {
+  // The server key names are for the developer; the owner reads «напишіть розробнику» (admin pass 2026-12-14)
+  const { user } = useAuth()
+  const dev = can(user as never, 'develop')
   const [state, setState] = useState<State | null>(null)
   const [phone, setPhone] = useState('')
   const [busy, setBusy] = useState(false)
@@ -56,7 +62,10 @@ export default function SmsPanel() {
             </span>
           ) : (
             <span data-tone="warn">
-              Ключ {NAME[state.provider]} ще не встановлено на сервері ({KEY[state.provider]} у .env) — це робить розробник. Без нього SMS не надсилаються, а записуються в журнал із причиною.
+              {dev
+                ? `Ключ ${NAME[state.provider]} ще не встановлено на сервері (${KEY[state.provider]} у .env). `
+                : `${NAME[state.provider]} ще не підключено — напишіть розробнику. `}
+              Без цього SMS не надсилаються, а записуються в журнал із причиною.
             </span>
           )
         ) : (
