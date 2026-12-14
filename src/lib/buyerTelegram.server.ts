@@ -46,7 +46,7 @@ export async function buyerTelegramLink(order: Order) {
 
 const httpsOnly = (url: string) => /^https:\/\//.test(url) && !/localhost|127\.0\.0\.1/.test(url)
 const trackOf = (o: Order) =>
-  o.delivery?.waybill && o.delivery?.carrier === 'np' && o.status === 'shipped' ? `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(o.delivery.waybill)}` : null
+  o.delivery?.waybill && o.delivery?.carrier === 'np' && o.status === 'shipped' ? `https://novaposhta.ua/tracking/${encodeURIComponent(o.delivery.waybill)}` : null
 
 /** One message to the buyer's chat: the lines, and buttons to the order page, tracking and the receipt. */
 async function send(order: Order, lines: string[]) {

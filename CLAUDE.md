@@ -127,7 +127,8 @@ Read this first; it is the hand-off.
 - Interest analytics: lib/analytics (browser: visit/view/wishlist/cart/checkout once per session, sendBeacon) →
   /next/track (bots and headless browsers skipped — tests need a normal userAgent) → ProductStats daily rows
   (lib/analytics.server, atomic SQL upsert); /admin/analytics = components/admin/Analytics (funnel, insights, table).
-- Emails (lib/emails.server): «прийнято» to the buyer (card: when paid), «відправлено» with the ТТН, a copy to the
+- Emails (lib/emails.server): «прийнято» to the buyer (card: when paid), «відправлено» with the ТТН, «скасовано»
+  (orderCancelledHook; not for an unpaid card order), a copy to the
   managers (notify.emails). SMTP_HOST/PORT/USER/PASS/FROM in .env; without them a test Ethereal inbox and a copy
   in data/emails/*.html. TELEGRAM_BOT_TOKEN is set (@bioharmony_alerts_bot, shared with the BioHarmony API: both
   read getUpdates when a manager connects).

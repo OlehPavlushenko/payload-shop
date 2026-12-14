@@ -209,4 +209,4 @@ export async function trackParcels(list: { ttn: string; phone?: string | null }[
   return out
 }
 export const forgetTrack = (ttn: string) => tracks.delete(ttn)
-export const trackUrl = (ttn: string) => `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(ttn)}`
+export const trackUrl = (ttn: string) => `https://novaposhta.ua/tracking/${encodeURIComponent(ttn)}`

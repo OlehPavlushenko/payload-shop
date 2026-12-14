@@ -22,7 +22,7 @@ export const PAY_LABEL: Record<string, string> = {
 }
 
 export const trackLink = (o: Pick<Order, 'delivery'>) =>
-  o.delivery?.waybill && o.delivery.carrier === 'np' ? `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(o.delivery.waybill)}` : null
+  o.delivery?.waybill && o.delivery.carrier === 'np' ? `https://novaposhta.ua/tracking/${encodeURIComponent(o.delivery.waybill)}` : null
 
 export function OrderDetails({ order, title = 'Ваше замовлення' }: { order: Order; title?: string }) {
   const lines = (order.lines ?? []) as OrderLine[]

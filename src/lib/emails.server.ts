@@ -3,6 +3,8 @@
 // - orderPlaced: to the buyer — «Замовлення №… прийнято»: the lines, totals, delivery, payment (bank details for a
 //   transfer), a button to the order page; sent when the order is made (a card order: once it is paid);
 // - orderShipped: to the buyer — «Замовлення №… відправлено» with the ТТН and a tracking link;
+// - orderCancelled: to the buyer — «Замовлення №… скасовано» (orderCancelledHook, orders afterChange; not for a card
+//   order never paid: that buyer never got «прийнято»);
 // - managerNewOrder: to the managers' addresses (CheckoutSettings notify.emails);
 // - giftCardLetter: to a certificate's recipient — the code, the sum, until when, the buyer's wishes;
 // - orderRefunded: to the buyer — «Ми повернули кошти»: what, how much and how (card, certificate, bonuses).
@@ -12,7 +14,7 @@
 import { discountRows } from '@/lib/discounts/orderLines'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import type { Payload } from 'payload'
+import type { CollectionAfterChangeHook, Payload } from 'payload'
 
 import type { GiftCard, Order } from '@/payload-types'
 import { formatUAH } from '@/lib/currency'
@@ -146,7 +148,7 @@ export async function orderShipped(payload: Payload, order: Order) {
   const ttn = order.delivery?.waybill
   if (!order.customerEmail || !ttn) return
   const s = await shop(payload)
-  const track = order.delivery?.carrier === 'np' ? `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(ttn)}` : null
+  const track = order.delivery?.carrier === 'np' ? `https://novaposhta.ua/tracking/${encodeURIComponent(ttn)}` : null
   const html = layout(
     s,
     `Замовлення №${order.orderNumber} відправлено`,
@@ -156,6 +158,32 @@ export async function orderShipped(payload: Payload, order: Order) {
       (track ? button(track, 'Відстежити посилку') : ''),
   )
   await send(payload, order.customerEmail, `Замовлення №${order.orderNumber} відправлено — ТТН ${ttn}`, html)
+}
+
+/** «Замовлення №… скасовано» to the buyer (needs an email). */
+export async function orderCancelled(payload: Payload, order: Order) {
+  if (!order.customerEmail) return
+  const s = await shop(payload)
+  const paid = order.paymentStatus === 'paid' && order.payment?.type !== 'cod'
+  const html = layout(
+    s,
+    `Замовлення №${order.orderNumber} скасовано`,
+    p('Ми скасували це замовлення, посилку не відправлятимемо.') +
+      (paid ? p('Якщо ви вже оплатили — повернемо кошти, про це надішлемо окремий лист.') : '') +
+      p('Якщо це помилка або хочете оформити замовлення знову — просто дайте відповідь на цей лист.', true) +
+      linesTable(order) +
+      button(siteUrl(), 'Перейти до магазину'),
+  )
+  await send(payload, order.customerEmail, `Замовлення №${order.orderNumber} скасовано — ${s.name}`, html)
+}
+
+/** Orders afterChange: the «скасовано» letter once the order turns cancelled. Never throws. */
+export const orderCancelledHook: CollectionAfterChangeHook<Order> = ({ doc, previousDoc, operation, req }) => {
+  if (operation !== 'update' || !previousDoc || doc.status !== 'cancelled' || previousDoc.status === 'cancelled') return doc
+  // A card order that was never paid: the buyer got no «прийнято», so no «скасовано» either
+  if (doc.payment?.type === 'card' && doc.paymentStatus !== 'paid') return doc
+  void orderCancelled(req.payload, doc).catch((e) => req.payload.logger.warn(`email cancel №${doc.orderNumber}: ${(e as Error).message}`))
+  return doc
 }
 
 /** «Нове замовлення» to the managers' addresses. */
