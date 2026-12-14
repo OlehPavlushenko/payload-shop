@@ -30,7 +30,10 @@ result, proposal: keep / simplify / merge / switch off), the user goes through i
   everywhere (plugins/tidyColumns → BoolCell), page / category / product blocks folded with their heading in the header
   (lib/admin/blockTitles), rows inside blocks and shared FAQ read their text, «Відкрити в конструкторі» on a page,
   no «Створити» on site messages, the unused English «Contact Form» deleted).
-- [ ] 8. Аналітика · the rest of Налаштування.
+- [x] 8. Аналітика · the rest of Налаштування (reworked 2026-12-14, docs/admin-pass/8-analytics-settings.md: form builder
+  in plain Ukrainian with folded field blocks (lib/admin/formLabels), «Акаунти» tabs Команда / Покупці and whole role
+  names, «ШІ-асистенти» shows «Дозволити» in effect, no server key names for the owner). The admin pass is done;
+  next: e-mails (item 6) after the user decides.
 - [ ] 6. Листи покупцям і менеджерам (user 2026-12-14: «окрема тема — листи пошти налаштувати, поки не зрозуміло там що
   і як»): which letters go out, from which address, SMTP / a mail service on the client's domain (SPF, DKIM), the
   managers' list, how they look; explain it simply first, then set it up.

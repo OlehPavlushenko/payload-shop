@@ -26,6 +26,7 @@ import { merchantDeleteHook, merchantHook } from '@/lib/merchant/sync.server'
 import { generateDescription, generateTitle, generateURL } from '@/lib/seo/generate.server'
 import { variantHistory } from '@/lib/changeLog.server'
 import { refreshProductOf } from '@/lib/productPages.server'
+import { formFieldsLabels } from '@/lib/admin/formLabels'
 
 // Products, variants and their option lists: the content job writes (reading stays the plugin's: public / published)
 const catalogWrite = { create: allow('content'), update: allow('content'), delete: allow('content') }
@@ -83,8 +84,9 @@ export const plugins: Plugin[] = [
       admin: {
         group: 'Контент',
       },
+      // Readable labels and folded field blocks (lib/admin/formLabels)
       fields: ({ defaultFields }) => {
-        return defaultFields.map((field) => {
+        return formFieldsLabels(defaultFields).map((field) => {
           if ('name' in field && field.name === 'confirmationMessage') {
             return {
               ...field,

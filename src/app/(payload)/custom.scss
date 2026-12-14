@@ -314,3 +314,8 @@ html[data-theme='dark'] .template-minimal__wrap { box-shadow: none; }
 .collection-list--form-submissions .no-results__actions {
   display: none;
 }
+
+/* Account roles: the chosen roles read whole («Менеджер (замовлення й клієнти)»), not cut at 150 px */
+.user-roles .multi-value-label {
+  max-width: none;
+}

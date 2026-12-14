@@ -1958,8 +1958,14 @@ export interface Form {
   fields?:
     | (
         | {
+            /**
+             * Латиницею, без пробілів (name, phone): так поле підписане в листі й у «Повідомленнях».
+             */
             name: string;
             label?: string | null;
+            /**
+             * 50 — два поля в рядок, 100 — на всю ширину.
+             */
             width?: number | null;
             required?: boolean | null;
             defaultValue?: boolean | null;
@@ -1968,8 +1974,14 @@ export interface Form {
             blockType: 'checkbox';
           }
         | {
+            /**
+             * Латиницею, без пробілів (name, phone): так поле підписане в листі й у «Повідомленнях».
+             */
             name: string;
             label?: string | null;
+            /**
+             * 50 — два поля в рядок, 100 — на всю ширину.
+             */
             width?: number | null;
             required?: boolean | null;
             id?: string | null;
@@ -1977,8 +1989,14 @@ export interface Form {
             blockType: 'country';
           }
         | {
+            /**
+             * Латиницею, без пробілів (name, phone): так поле підписане в листі й у «Повідомленнях».
+             */
             name: string;
             label?: string | null;
+            /**
+             * 50 — два поля в рядок, 100 — на всю ширину.
+             */
             width?: number | null;
             required?: boolean | null;
             id?: string | null;
@@ -2006,8 +2024,14 @@ export interface Form {
             blockType: 'message';
           }
         | {
+            /**
+             * Латиницею, без пробілів (name, phone): так поле підписане в листі й у «Повідомленнях».
+             */
             name: string;
             label?: string | null;
+            /**
+             * 50 — два поля в рядок, 100 — на всю ширину.
+             */
             width?: number | null;
             defaultValue?: number | null;
             required?: boolean | null;
@@ -2016,8 +2040,14 @@ export interface Form {
             blockType: 'number';
           }
         | {
+            /**
+             * Латиницею, без пробілів (name, phone): так поле підписане в листі й у «Повідомленнях».
+             */
             name: string;
             label?: string | null;
+            /**
+             * 50 — два поля в рядок, 100 — на всю ширину.
+             */
             width?: number | null;
             defaultValue?: string | null;
             placeholder?: string | null;
@@ -2034,8 +2064,14 @@ export interface Form {
             blockType: 'select';
           }
         | {
+            /**
+             * Латиницею, без пробілів (name, phone): так поле підписане в листі й у «Повідомленнях».
+             */
             name: string;
             label?: string | null;
+            /**
+             * 50 — два поля в рядок, 100 — на всю ширину.
+             */
             width?: number | null;
             required?: boolean | null;
             id?: string | null;
@@ -2043,8 +2079,14 @@ export interface Form {
             blockType: 'state';
           }
         | {
+            /**
+             * Латиницею, без пробілів (name, phone): так поле підписане в листі й у «Повідомленнях».
+             */
             name: string;
             label?: string | null;
+            /**
+             * 50 — два поля в рядок, 100 — на всю ширину.
+             */
             width?: number | null;
             defaultValue?: string | null;
             required?: boolean | null;
@@ -2053,8 +2095,14 @@ export interface Form {
             blockType: 'text';
           }
         | {
+            /**
+             * Латиницею, без пробілів (name, phone): так поле підписане в листі й у «Повідомленнях».
+             */
             name: string;
             label?: string | null;
+            /**
+             * 50 — два поля в рядок, 100 — на всю ширину.
+             */
             width?: number | null;
             defaultValue?: string | null;
             required?: boolean | null;
@@ -7408,7 +7456,7 @@ export interface SiteTheme {
   createdAt?: string | null;
 }
 /**
- * Claude від Anthropic пише SEO-заголовки й описи за кнопкою «Згенерувати». Тут — яка модель працює, скільки дозволено витратити за місяць і скільки вже витрачено. Ключ доступу зберігається лише на сервері (ANTHROPIC_API_KEY).
+ * Claude від Anthropic пише SEO-заголовки й описи за кнопкою «Згенерувати». Тут — яка модель працює, скільки дозволено витратити за місяць і скільки вже витрачено. Ключ доступу зберігається лише на сервері — його налаштовує розробник.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ai-settings".
@@ -7447,7 +7495,7 @@ export interface AiSetting {
 export interface SearchEngine {
   id: number;
   /**
-   * Відповіді ШІ в самому Google («Огляд від ШІ») беруться з звичайного індексу Google і від цього не залежать. Порожньо — дозволено.
+   * Відповіді ШІ в самому Google («Огляд від ШІ») беруться з звичайного індексу Google і від цього не залежать.
    */
   aiBots?: ('allow' | 'block') | null;
   /**

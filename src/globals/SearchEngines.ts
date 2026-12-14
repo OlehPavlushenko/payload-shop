@@ -61,8 +61,10 @@ export const SearchEngines: GlobalConfig = {
       admin: {
         layout: 'vertical',
         description:
-          'Відповіді ШІ в самому Google («Огляд від ШІ») беруться з звичайного індексу Google і від цього не залежать. Порожньо — дозволено.',
+          'Відповіді ШІ в самому Google («Огляд від ШІ») беруться з звичайного індексу Google і від цього не залежать.',
       },
+      // Empty means «allow» (robots.txt): show it chosen, so the form reads what is in effect
+      hooks: { afterRead: [({ value }) => value || 'allow'] },
     },
     {
       type: 'row',

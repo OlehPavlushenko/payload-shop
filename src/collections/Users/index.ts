@@ -94,6 +94,8 @@ export const Users: CollectionConfig = {
     group: 'Користувачі',
     defaultColumns: ['name', 'email', 'roles'],
     useAsTitle: 'name',
+    // «Команда · Покупці з кабінетом · Усі» above the table (components/admin/UserTabs)
+    components: { beforeListTable: ['@/components/admin/UserTabs#UserTabs'] },
   },
   auth: {
     tokenExpiration: 1209600,
@@ -153,6 +155,8 @@ export const Users: CollectionConfig = {
         beforeChange: [ensureFirstUserIsAdmin],
       },
       admin: {
+        // Full role names in the chosen pills (custom.scss .user-roles; Payload cuts them at 150 px)
+        className: 'user-roles',
         description:
           'Власник — усе, зокрема акаунти й налаштування оплати. Менеджер — замовлення, покупці, чати, відгуки. Контент-менеджер — товари, сторінки, блог, маркетинг (без даних покупців). Тестувальник — лише зауваження на сторінках сайту.',
       },

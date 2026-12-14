@@ -101,7 +101,7 @@ export const AiSettings: GlobalConfig = {
   access: { read: allow('owner'), update: allow('owner') },
   admin: {
     description:
-      'Claude від Anthropic пише SEO-заголовки й описи за кнопкою «Згенерувати». Тут — яка модель працює, скільки дозволено витратити за місяць і скільки вже витрачено. Ключ доступу зберігається лише на сервері (ANTHROPIC_API_KEY).',
+      'Claude від Anthropic пише SEO-заголовки й описи за кнопкою «Згенерувати». Тут — яка модель працює, скільки дозволено витратити за місяць і скільки вже витрачено. Ключ доступу зберігається лише на сервері — його налаштовує розробник.',
   },
   endpoints,
   // The storefront reads «enabled» through getCachedGlobal (the chat's «AI-помічник»): saving drops that copy
