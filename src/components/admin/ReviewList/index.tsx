@@ -1,6 +1,6 @@
 // The reviews list made readable (admin pass 5): tabs above the table «На перевірці (N) · Опубліковані · Відхилені ·
 // Усі» (links with Payload's ?where filter; the pending count from REST /api/reviews limit 0), and cells: the rating as
-// stars, «Підтверджена покупка» as ✓, the review's text cut to one line. Client components for Payload's
+// stars (the yes / no column is BoolCell from plugins/tidyColumns), the review's text cut to one line. Client components for Payload's
 // beforeListTable and list Cell (src/collections/Reviews.ts).
 'use client'
 
@@ -77,14 +77,6 @@ export function StarsCell({ cellData }: DefaultCellComponentProps) {
       {'★'.repeat(n)}
       <span style={{ opacity: 0.25 }}>{'★'.repeat(5 - n)}</span>
     </span>
-  )
-}
-
-export function VerifiedCell({ cellData }: DefaultCellComponentProps) {
-  return cellData ? (
-    <span style={{ color: 'var(--theme-success-500, #2f6a2a)', fontWeight: 600 }}>✓ так</span>
-  ) : (
-    <span style={{ opacity: 0.4 }}>—</span>
   )
 }
 

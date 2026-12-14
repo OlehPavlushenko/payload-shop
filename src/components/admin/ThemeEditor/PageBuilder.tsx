@@ -122,6 +122,12 @@ export function PageBuilder({
   post: (msg: Record<string, unknown>) => void
 }) {
   const [at, setAt] = useState(0)
+  // ?page=<id> (from a page's edit form) starts on that page
+  useEffect(() => {
+    const want = new URLSearchParams(location.search).get('page')
+    const i = want ? data.targets.findIndex((t) => t.kind === 'pages' && String(t.id) === want) : -1
+    if (i > 0) setAt(i)
+  }, [data.targets])
   const target = data.targets[at]
   const catalog = target ? data.blocks[target.kind] : []
   const info = (type: string) => catalog.find((b) => b.slug === type)

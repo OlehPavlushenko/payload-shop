@@ -8,6 +8,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { allow } from '@/access/roles'
+import { withRowTitles } from '@/lib/admin/blockTitles'
 import { refreshAllProductPages } from '@/lib/productPages.server'
 
 export const SHARED_TARGETS = [
@@ -33,7 +34,8 @@ export const SharedContent: CollectionConfig = {
       'Питання та тексти, які пишуться один раз і показуються на багатьох сторінках: «Доставка й оплата» на всіх товарах, ' +
       'FAQ для всіх категорій, SEO-абзац для товарів бренду. Власні питання й тексти категорії чи товару — у самій категорії чи товарі.',
   },
-  fields: [
+  // Folded FAQ rows read their question (lib/admin/blockTitles)
+  fields: withRowTitles([
     {
       type: 'row',
       fields: [
@@ -118,7 +120,7 @@ export const SharedContent: CollectionConfig = {
         },
       ],
     },
-  ],
+  ]),
 }
 
 /** «Не показувати спільні блоки» for a category or a product (sidebar). */

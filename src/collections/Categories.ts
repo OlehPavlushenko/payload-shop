@@ -40,6 +40,7 @@ import { FitCheck } from '@/blocks/FitCheck/config'
 import { shopSlugify } from '@/lib/slug'
 import { categoryHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
+import { withBlockTitles } from '@/lib/admin/blockTitles'
 import { refreshAllProductPages } from '@/lib/productPages.server'
 
 /** A category changed: the menu (and its cached pictures) is built again on the next page (scripts skip it). */
@@ -291,7 +292,7 @@ export const Categories: CollectionConfig = {
           'Необовʼязково. Блоки над «Товари категорії» показуються над сіткою товарів, решта — під нею. ' +
           'Без блоків сторінка має стандартний вигляд (SEO-текст і «Варто знати» під товарами).',
       },
-      blocks: [
+      blocks: withBlockTitles([
         OfferHero,
         ImageText,
         CatalogGrid,
@@ -312,7 +313,7 @@ export const Categories: CollectionConfig = {
         Ladder,
         Mentor,
         FitCheck,
-      ],
+      ]),
     },
   ],
 }

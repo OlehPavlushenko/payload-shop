@@ -26,7 +26,11 @@ result, proposal: keep / simplify / merge / switch off), the user goes through i
 - [x] 5. Замовлення · Товари (reworked 2026-12-14, docs/admin-pass/5-orders-products.md: order page without the grey
   sidebar copies and the plugin's description, payment ids / receipt / UTM folded; product description rows read their
   text; reviews list with tabs, stars, ✓ and the text).
-- [ ] 7. Клієнти · Контент · Аналітика · the rest of Налаштування.
+- [x] 7. Клієнти · Контент (reworked 2026-12-14, docs/admin-pass/7-clients-content.md: yes / no columns as «✓ так»
+  everywhere (plugins/tidyColumns → BoolCell), page / category / product blocks folded with their heading in the header
+  (lib/admin/blockTitles), rows inside blocks and shared FAQ read their text, «Відкрити в конструкторі» on a page,
+  no «Створити» on site messages, the unused English «Contact Form» deleted).
+- [ ] 8. Аналітика · the rest of Налаштування.
 - [ ] 6. Листи покупцям і менеджерам (user 2026-12-14: «окрема тема — листи пошти налаштувати, поки не зрозуміло там що
   і як»): which letters go out, from which address, SMTP / a mail service on the client's domain (SPF, DKIM), the
   managers' list, how they look; explain it simply first, then set it up.

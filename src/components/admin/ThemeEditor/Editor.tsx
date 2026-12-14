@@ -214,6 +214,10 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages, builder
   const [mode, setMode] = useState<'look' | 'pages'>('look')
   // The page builder's frame address (a page's draft); the look tab uses the page tabs above the frame
   const [builderSrc, setBuilderSrc] = useState<string | null>(null)
+  // /admin/theme?tab=pages (the pointer on a page's edit form) opens the page builder
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('tab') === 'pages') setMode('pages')
+  }, [])
   const postToFrame = useCallback((msg: Record<string, unknown>) => frame.current?.contentWindow?.postMessage(msg, location.origin), [])
   const frame = useRef<HTMLIFrameElement>(null)
   const stage = useRef<HTMLDivElement>(null)

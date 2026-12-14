@@ -47,6 +47,7 @@ import { productHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { merchantDeleteHook, merchantHook } from '@/lib/merchant/sync.server'
 import { refreshProductPages } from '@/lib/productPages.server'
+import { withBlockTitles } from '@/lib/admin/blockTitles'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
 function tidy(fields: Field[]): Field[] {
@@ -465,7 +466,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               label: 'Додаткові блоки на сторінці товару',
               labels: { singular: 'Блок', plural: 'Блоки' },
               admin: { description: 'Необов’язково: банер, текст чи медіа під описом товару.' },
-              blocks: [CallToAction, Content, MediaBlock, BeforeAfter],
+              blocks: withBlockTitles([CallToAction, Content, MediaBlock, BeforeAfter]),
             },
           ],
         },

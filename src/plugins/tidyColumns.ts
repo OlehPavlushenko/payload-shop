@@ -13,6 +13,7 @@
 // «Редагувати» for several selected rows (bulk edit) offers only fields that may be the same for all of them: number,
 // select, checkbox, radio, date, relationship. Text, photos, rich text, arrays, blocks, unique, hidden and read-only
 // fields get admin.disableBulkEdit (setting one «Фото» or «Назва» on 20 products would overwrite all of them).
+// Checkbox columns get components/admin/BoolCell («✓ так» / «—») unless the field has its own Cell.
 // A few plugin labels read badly in the table and are put in Ukrainian here (RELABEL).
 // Collections with drafts get components/admin/BulkStatusGuard before the table (hides a publish button that would
 // change nothing). A field that sets admin.disableListColumn itself is left as it is. Payload Plugin.
@@ -73,6 +74,20 @@ function walk(fields: Field[], prefix: string, nested: boolean, ctx: Ctx): Field
   })
 }
 
+const BOOL_CELL = '@/components/admin/BoolCell#BoolCell'
+
+function cells(fields: Field[]): Field[] {
+  return fields.map((f) => {
+    const field = f as AnyField
+    if (field.type === 'tabs' && field.tabs) return { ...field, tabs: field.tabs.map((t) => ({ ...t, fields: cells(t.fields) })) } as Field
+    if ((field.type === 'group' || field.type === 'row' || field.type === 'collapsible') && field.fields) {
+      return { ...field, fields: cells(field.fields) } as Field
+    }
+    if (field.type !== 'checkbox' || field.admin?.components?.Cell) return field as Field
+    return { ...field, admin: { ...field.admin, components: { ...field.admin?.components, Cell: BOOL_CELL } } } as Field
+  })
+}
+
 const GUARD = '@/components/admin/BulkStatusGuard#BulkStatusGuard'
 const BULK_OK = new Set(['number', 'select', 'checkbox', 'radio', 'date', 'relationship'])
 
@@ -92,7 +107,7 @@ function bulk(fields: Field[]): Field[] {
 
 function tidy(c: CollectionConfig): CollectionConfig {
   const ctx: Ctx = { keep: new Set(c.admin?.defaultColumns ?? []), drop: NO_COLUMN_NAMES[c.slug] ?? [], labels: RELABEL[c.slug] ?? {} }
-  const fields = bulk(walk(c.fields, '', false, ctx))
+  const fields = cells(bulk(walk(c.fields, '', false, ctx)))
   if (!(typeof c.versions === 'object' && c.versions?.drafts)) return { ...c, fields }
   // Drafts: the selection bar hides «Опублікувати» / «Скасувати публікацію» when it would change nothing
   const before = c.admin?.components?.beforeListTable ?? []

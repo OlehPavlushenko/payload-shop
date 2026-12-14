@@ -139,7 +139,7 @@ export const Reviews: CollectionConfig = {
       name: 'verified',
       type: 'checkbox',
       label: 'Підтверджена покупка',
-      admin: { position: 'sidebar', components: { Cell: '@/components/admin/ReviewList#VerifiedCell' } },
+      admin: { position: 'sidebar' },
     },
     // Left from the «Відгук після отримання» link (lib/reviewAsk.server): the order, and the photo reward sent for it
     {

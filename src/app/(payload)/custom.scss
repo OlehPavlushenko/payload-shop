@@ -308,3 +308,9 @@ html[data-theme='dark'] .template-minimal__wrap { box-shadow: none; }
 .upload-relationship-details__thumbnail .thumbnail > img {
   object-fit: contain;
 }
+
+/* Messages from the site are written by the storefront forms, never by hand: no «Створити» on their list */
+.collection-list--form-submissions .list-create-new-doc__create-new-button,
+.collection-list--form-submissions .no-results__actions {
+  display: none;
+}

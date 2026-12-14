@@ -49,6 +49,7 @@ import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 import { shopSlugify } from '@/lib/slug'
 import { pageHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
+import { withBlockTitles } from '@/lib/admin/blockTitles'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -64,7 +65,7 @@ export const Pages: CollectionConfig = {
   },
   admin: {
     group: 'Контент',
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     components: { views: { edit: { history: { Component: '@/components/admin/ChangeHistory#ChangeHistory', path: '/history', tab: { label: 'Історія', href: '/history', order: 250 } } } } },
     livePreview: {
       url: ({ data, req }) =>
@@ -115,6 +116,24 @@ export const Pages: CollectionConfig = {
       tabs: [
         {
           fields: [
+            // The page builder (theme editor) shows the page beside its sections: point there (admin pass 6)
+            {
+              name: 'builderLink',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: {
+                    path: '@/components/admin/AdminLink#AdminLink',
+                    clientProps: {
+                      text: 'Зручніше збирати сторінку в конструкторі: сторінка поруч, секції перетягуються й ховаються.',
+                      href: '/admin/theme?tab=pages',
+                      label: 'Відкрити в конструкторі',
+                      idParam: 'page',
+                    },
+                  },
+                },
+              },
+            },
             // Sections hidden in the theme editor's page builder (block ids; RenderBlocks leaves them out)
             { name: 'hiddenSections', type: 'json', admin: { hidden: true } },
             {
@@ -122,7 +141,9 @@ export const Pages: CollectionConfig = {
               type: 'blocks',
               label: 'Блоки',
               labels: { singular: 'Блок', plural: 'Блоки' },
-              blocks: [
+              // Folded: a page reads as a list of its sections (headings in the block headers, lib/admin/blockTitles)
+              admin: { initCollapsed: true },
+              blocks: withBlockTitles([
                 PageHeader,
                 HeroSlider,
                 Stories,
@@ -155,7 +176,7 @@ export const Pages: CollectionConfig = {
                 ThreeItemGrid,
                 Banner,
                 FormBlock,
-              ],
+              ]),
               required: true,
             },
           ],

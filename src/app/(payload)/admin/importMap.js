@@ -1,4 +1,5 @@
 import { OrderPanel as OrderPanel_ff21353c6c93cb395424e12e88bfdb0f } from '@/components/admin/OrderPanel'
+import { BoolCell as BoolCell_756a156f383a82d42f9a498b007f9a61 } from '@/components/admin/BoolCell'
 import { PriceCell as PriceCell_e27bf7b8cc50640dcdd584767b8eac3c } from '@payloadcms/plugin-ecommerce/client'
 import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
 import { ExportListMenuItem as ExportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -36,6 +37,8 @@ import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { TierRow as TierRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
 import { LinkUrlField as LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14 } from '@/components/admin/LinkUrlField'
+import { ItemTitle as ItemTitle_46a348fe2c4474f1818e30ca9ee2d492 } from '@/components/admin/ItemTitle'
+import { BlockTitle as BlockTitle_82a50a6e1c3a9c23a002e576ad0d5b3a } from '@/components/admin/BlockTitle'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { BulkStatusGuard as BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390 } from '@/components/admin/BulkStatusGuard'
 import { ChangeHistory as ChangeHistory_296a9adfae9bc07457f745570a9212d5 } from '@/components/admin/ChangeHistory'
@@ -44,7 +47,6 @@ import { AiIntroButton as AiIntroButton_7742595e8a3e507b4ef892fc5b8710d5 } from 
 import { default as default_3ebaf9d54d8072ccd8bf40ec6fc6c51d } from '@/components/admin/GoogleCategoryField'
 import { CategoryViewSwitch as CategoryViewSwitch_d40cbaa7ca2f5426d6499fa231575a42 } from '@/components/admin/CategoryViewSwitch'
 import { ReviewModeration as ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6 } from '@/components/admin/ReviewModeration'
-import { VerifiedCell as VerifiedCell_406fa177e7be225c6bab16a6b2c19f99 } from '@/components/admin/ReviewList'
 import { StarsCell as StarsCell_406fa177e7be225c6bab16a6b2c19f99 } from '@/components/admin/ReviewList'
 import { ShortTextCell as ShortTextCell_406fa177e7be225c6bab16a6b2c19f99 } from '@/components/admin/ReviewList'
 import { AiReviewReply as AiReviewReply_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
@@ -67,6 +69,7 @@ import { AbPanel as AbPanel_79141fb84bc7a1eaf714e48970759e91 } from '@/component
 import { AbSectionsTarget as AbSectionsTarget_11a363ea8d0392a1101573b7053e21ef } from '@/components/admin/AbFields'
 import { AbSections as AbSections_405dc3b1579707d4028a9dfdccf45dda } from '@/components/admin/AbSections'
 import { AbThemeB as AbThemeB_11a363ea8d0392a1101573b7053e21ef } from '@/components/admin/AbFields'
+import { AdminLink as AdminLink_000f9492bf81636abff052e0f1e79a9c } from '@/components/admin/AdminLink'
 import { AiArticle as AiArticle_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { BlogCover as BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5 } from '@/components/admin/BlogCover'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -86,7 +89,6 @@ import { SelectionToUseField as SelectionToUseField_cdf7e044479f899a31f804427d56
 import { FieldsToExport as FieldsToExport_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ExportPreview as ExportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ExportSaveButton as ExportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
-import { AdminLink as AdminLink_000f9492bf81636abff052e0f1e79a9c } from '@/components/admin/AdminLink'
 import { WheelPreview as WheelPreview_3b1d67c85014a2988ee06f87adca1640 } from '@/components/admin/WheelFields'
 import { SectorCodeField as SectorCodeField_3b1d67c85014a2988ee06f87adca1640 } from '@/components/admin/WheelFields'
 import { ColorField as ColorField_3b1d67c85014a2988ee06f87adca1640 } from '@/components/admin/WheelFields'
@@ -134,6 +136,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 /** @type import('payload').ImportMap */
 export const importMap = {
   "@/components/admin/OrderPanel#OrderPanel": OrderPanel_ff21353c6c93cb395424e12e88bfdb0f,
+  "@/components/admin/BoolCell#BoolCell": BoolCell_756a156f383a82d42f9a498b007f9a61,
   "@payloadcms/plugin-ecommerce/client#PriceCell": PriceCell_e27bf7b8cc50640dcdd584767b8eac3c,
   "@payloadcms/plugin-ecommerce/rsc#PriceInput": PriceInput_b91672ccd6e8b071c11142ab941fedfb,
   "@payloadcms/plugin-import-export/rsc#ExportListMenuItem": ExportListMenuItem_cdf7e044479f899a31f804427d568b36,
@@ -171,6 +174,8 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@/components/admin/MarketingRows#TierRow": TierRow_d74e38a05ba7a23f364fbc3c56081090,
   "@/components/admin/LinkUrlField#LinkUrlField": LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14,
+  "@/components/admin/ItemTitle#ItemTitle": ItemTitle_46a348fe2c4474f1818e30ca9ee2d492,
+  "@/components/admin/BlockTitle#BlockTitle": BlockTitle_82a50a6e1c3a9c23a002e576ad0d5b3a,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@/components/admin/BulkStatusGuard#BulkStatusGuard": BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390,
   "@/components/admin/ChangeHistory#ChangeHistory": ChangeHistory_296a9adfae9bc07457f745570a9212d5,
@@ -179,7 +184,6 @@ export const importMap = {
   "@/components/admin/GoogleCategoryField#default": default_3ebaf9d54d8072ccd8bf40ec6fc6c51d,
   "@/components/admin/CategoryViewSwitch#CategoryViewSwitch": CategoryViewSwitch_d40cbaa7ca2f5426d6499fa231575a42,
   "@/components/admin/ReviewModeration#ReviewModeration": ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6,
-  "@/components/admin/ReviewList#VerifiedCell": VerifiedCell_406fa177e7be225c6bab16a6b2c19f99,
   "@/components/admin/ReviewList#StarsCell": StarsCell_406fa177e7be225c6bab16a6b2c19f99,
   "@/components/admin/ReviewList#ShortTextCell": ShortTextCell_406fa177e7be225c6bab16a6b2c19f99,
   "@/components/admin/AiWriters#AiReviewReply": AiReviewReply_7742595e8a3e507b4ef892fc5b8710d5,
@@ -202,6 +206,7 @@ export const importMap = {
   "@/components/admin/AbFields#AbSectionsTarget": AbSectionsTarget_11a363ea8d0392a1101573b7053e21ef,
   "@/components/admin/AbSections#AbSections": AbSections_405dc3b1579707d4028a9dfdccf45dda,
   "@/components/admin/AbFields#AbThemeB": AbThemeB_11a363ea8d0392a1101573b7053e21ef,
+  "@/components/admin/AdminLink#AdminLink": AdminLink_000f9492bf81636abff052e0f1e79a9c,
   "@/components/admin/AiWriters#AiArticle": AiArticle_7742595e8a3e507b4ef892fc5b8710d5,
   "@/components/admin/BlogCover#BlogCover": BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
@@ -221,7 +226,6 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#FieldsToExport": FieldsToExport_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ExportPreview": ExportPreview_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ExportSaveButton": ExportSaveButton_cdf7e044479f899a31f804427d568b36,
-  "@/components/admin/AdminLink#AdminLink": AdminLink_000f9492bf81636abff052e0f1e79a9c,
   "@/components/admin/WheelFields#WheelPreview": WheelPreview_3b1d67c85014a2988ee06f87adca1640,
   "@/components/admin/WheelFields#SectorCodeField": SectorCodeField_3b1d67c85014a2988ee06f87adca1640,
   "@/components/admin/WheelFields#ColorField": ColorField_3b1d67c85014a2988ee06f87adca1640,
