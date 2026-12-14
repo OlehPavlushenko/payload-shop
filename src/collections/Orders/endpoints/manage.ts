@@ -15,6 +15,7 @@
 //        waybill { weight, seats, cod } the ТТН made at Nova Poshta → the order is «shipped»
 //        deleteWaybill               the ТТН deleted at Nova Poshta (before it's handed in) → «confirmed»
 //        setWaybill { number }       a number typed by hand (courier, other carriers)
+//        setBranch { cityRef, city, pointRef, point }  a Nova Poshta branch from the directory (address typed by hand)
 //        editPlan { items } / edit { items }  «Змінити товари»: the preview / the change (lib/checkout/editOrder.server)
 //   GET  /api/orders/:id/label    → the ТТН label (PDF, 100×100 mm)
 // Uses the Payload Local API, lib/checkout/novaposhta.server, refund.server, checkbox.server, stock.server, emails.server.
@@ -34,6 +35,11 @@ import { executeRefund, planRefund } from '@/lib/checkout/refund.server'
 import { applyEdit, planEdit } from '@/lib/checkout/editOrder.server'
 import { cancelBlock, cashDue, paidAction, prepayToReturn, receiptBlock, stageBlock, waybillBlock } from '@/lib/checkout/stageRules'
 import { formatUAH } from '@/lib/currency'
+import { deliveryLine } from '@/lib/checkout/options'
+
+/** Cash on delivery fiscalised by the carrier (CheckoutSettings.fiscal.codByCarrier, on unless switched off). */
+const codByCarrierOf = async (payload: PayloadRequest['payload']) =>
+  (await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })).fiscal?.codByCarrier !== false
 
 const WORK_STAGES: string[] = ['processing', 'confirmed', 'shipped', 'completed']
 
@@ -81,6 +87,7 @@ const manageGet: Endpoint = {
       others: others.docs,
       sender: { ready: !!(sender.cityRef && sender.pointRef), place: [sender.city, sender.point].filter(Boolean).join(', '), weight: sender.weight ?? 0.5 },
       fiscal: checkboxConfigured(),
+      codByCarrier: await codByCarrierOf(req.payload),
     })
   },
 }
@@ -108,12 +115,10 @@ const managePost: Endpoint = {
           return Response.json({ ok: true, order: await update({ status: status as Order['status'] }) })
         }
         case 'receipt': {
-          const noReceipt = receiptBlock(order)
+          // Money received, and not the carrier's receipt (cash on delivery with «Контроль оплати»; the prepayment's
+          // receipt isn't automated yet)
+          const noReceipt = receiptBlock(order, await codByCarrierOf(req.payload))
           if (noReceipt) return fail(noReceipt, 409)
-          // A cash order with a card prepayment: the receipt would cover the whole order (the carrier's one covers
-          // the cash part) — the prepayment's receipt isn't automated yet
-          if (order.payment?.type === 'cod' && (order.payment?.prepay ?? 0) > 0)
-            return fail('Чек на передоплату поки що видайте в кабінеті Checkbox: решту суми чеком закриває перевізник.', 409)
           const r = await issueReceipt(req.payload, order)
           if (!r.ok) return fail(r.message, 502)
           return Response.json({ ok: true, order: await req.payload.findByID({ collection: 'orders', id: order.id, depth: 0, overrideAccess: true }) })
@@ -220,6 +225,23 @@ const managePost: Endpoint = {
           const user = req.user as { email?: string; name?: string } | null
           const r = await applyEdit(req.payload, order.id, b.items, user?.name || user?.email || 'менеджер')
           return r.ok ? Response.json({ ok: true, order: r.order, plan: r.plan }) : fail(r.message, 409)
+        }
+        case 'setBranch': {
+          // A Nova Poshta branch chosen from the directory in the panel (./BranchPicker), for an address typed by hand
+          if (order.delivery?.waybill) return fail('ТТН уже є — спершу видаліть її.', 409)
+          const ref = /^[0-9a-f-]{36}$/i
+          const cityRef = String(b.cityRef ?? '')
+          const pointRef = String(b.pointRef ?? '')
+          if (!ref.test(cityRef) || !ref.test(pointRef)) return fail('Оберіть місто й відділення зі списку')
+          const city = String(b.city ?? '').slice(0, 120)
+          const point = String(b.point ?? '').slice(0, 200)
+          const method = (order.delivery?.method === 'postomat' ? 'postomat' : 'warehouse') as 'postomat' | 'warehouse'
+          return Response.json({
+            ok: true,
+            order: await update({
+              delivery: { ...order.delivery, carrier: 'np', method, city, cityRef, point, pointRef, summary: deliveryLine({ carrier: 'np', method, city, point, zip: '', street: '', house: '', apartment: '' }) },
+            }),
+          })
         }
         case 'setWaybill': {
           const number = String(b.number ?? '').replace(/\s/g, '').slice(0, 40)

@@ -18,6 +18,7 @@ export type Data = {
   others: Pick<Order, 'id' | 'orderNumber' | 'amount' | 'status' | 'createdAt'>[]
   sender: { ready: boolean; place: string; weight: number }
   fiscal: boolean
+  codByCarrier: boolean
 }
 /** Runs a manage action (POST /api/orders/:id/manage); the page reloads after it unless `reload` is false. */
 export type Act = (action: string, body?: Record<string, unknown>, reload?: boolean, done?: string) => Promise<unknown>

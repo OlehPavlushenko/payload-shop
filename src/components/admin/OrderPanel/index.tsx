@@ -77,6 +77,8 @@ export const OrderPanel: React.FC = () => {
   // A stage change, with a question before «Відправлене» without a ТТН
   const toStage = (status: string) => {
     if (status === 'shipped' && !order.delivery?.waybill && !window.confirm('ТТН ще немає. Позначити замовлення відправленим без ТТН?')) return
+    // Nova Poshta doesn't show the parcel as received yet
+    if (status === 'completed' && data.track && data.track.stage !== 'good' && !window.confirm(`Нова Пошта показує: «${data.track.status}». Позначити, що покупець отримав?`)) return
     void act('stage', { status }, true, `Етап: ${stage(status)?.label ?? status}`)
   }
   const next = NEXT[order.status ?? '']
@@ -326,7 +328,7 @@ export const OrderPanel: React.FC = () => {
             )}
           </section>
 
-          <PaymentCard act={act} busy={busy} cancelled={cancelled} fiscal={data.fiscal} order={order} />
+          <PaymentCard act={act} busy={busy} cancelled={cancelled} codByCarrier={data.codByCarrier} fiscal={data.fiscal} order={order} />
 
           <section className="op-card">
             <h3>Нотатка менеджера</h3>

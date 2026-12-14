@@ -80,12 +80,20 @@ export function paidAction(o: O): { kind: 'paid' | 'prepaid'; label: string } | 
     return { kind: null, why: 'Замовлення скасоване або гроші вже повернули.' }
   if (o.paymentStatus === 'paid') return { kind: null, why: 'Вже оплачено.' }
   if (prepayDue(o)) return { kind: 'prepaid', label: 'Передоплату отримано' }
+  // Cash on delivery is paid at the post office: «оплачено» before the parcel goes would make the ТТН without the cash
+  if (o.payment?.type === 'cod' && o.status !== 'shipped' && o.status !== 'completed')
+    return { kind: null, why: 'Накладений платіж позначають оплаченим, коли гроші прийшли від перевізника — після відправки.' }
   return { kind: 'paid', label: 'Позначити оплаченим' }
 }
 
-/** Why a fiscal receipt can't be issued now, or null: it records money received. */
-export function receiptBlock(o: O): string | null {
+/** Why the shop's fiscal receipt isn't issued here, or null: it records money received; cash on delivery is the
+ * carrier's receipt when codByCarrier (Nova Poshta «Контроль оплати», CheckoutSettings.fiscal). */
+export function receiptBlock(o: O, codByCarrier = true): string | null {
   if (o.status === 'cancelled' || o.status === 'refunded') return 'Замовлення скасоване.'
+  if (o.payment?.type === 'cod' && codByCarrier)
+    return (o.payment?.prepaid ?? 0) > 0
+      ? 'Суму на пошті фіскалізує Нова Пошта («Контроль оплати»). Чек на передоплату карткою поки видайте в кабінеті Checkbox.'
+      : 'Чек за накладений платіж видає Нова Пошта («Контроль оплати») — магазину видавати не треба.'
   if (o.paymentStatus !== 'paid' && o.paymentStatus !== 'partiallyRefunded') return 'Чек видається, коли гроші отримані (оплату позначено).'
   return null
 }

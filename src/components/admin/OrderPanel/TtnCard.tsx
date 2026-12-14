@@ -9,6 +9,7 @@ import React, { useState } from 'react'
 import { CARRIERS, METHODS, type Carrier, type PaymentType } from '@/lib/checkout/options'
 import { cashDue, waybillBlock } from '@/lib/checkout/stageRules'
 
+import { BranchPicker } from './BranchPicker'
 import { copy, Label, TRACK_TONE, uah, type Act, type Data } from './shared'
 
 type Props = Pick<Data, 'order' | 'track' | 'trackUrl' | 'sender'> & { busy: string; act: Act; price: string; cancelled: boolean }
@@ -65,6 +66,7 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
                 Відстежити
               </a>
             )}
+            {order.status !== 'completed' && (
             <button
               className="op-btn op-btn--ghost"
               disabled={!!busy}
@@ -73,10 +75,14 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
             >
               {d.waybillRef ? 'Видалити ТТН' : 'Прибрати номер'}
             </button>
+            )}
           </div>
         </div>
       ) : isNp && !closed ? (
-        sender.ready ? (
+        sender.ready && !(d?.cityRef && d?.pointRef) && !unpaid ? (
+          // The address was typed by hand: choose it from the directory first (./BranchPicker)
+          <BranchPicker act={act} busy={busy} postomat={d?.method === 'postomat'} />
+        ) : sender.ready ? (
           <div className="op-ttn">
             <p className="op-muted">Відправляємо з: {sender.place}</p>
             <div className="op-fields">

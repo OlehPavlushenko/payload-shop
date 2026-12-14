@@ -26,7 +26,8 @@ export function StageBar({ order, busy, toStage, cancelled, partly }: Props) {
   const at = STEPS.findIndex((s) => s.value === order.status)
   const why = STEPS.map((s, i) => (i === at ? null : stageBlock(order, s.value)))
   // The reason shown under the stepper: the next step's, else the first blocked one ahead
-  const note = why[at + 1] ?? why.find((w, i) => i > at && w) ?? null
+  // (the order of the steps needs no note: «Отримане — лише після Відправлене» is obvious from «Нове»)
+  const note = why[at + 1] ?? why.find((w, i) => i > at && w && !w.startsWith('«Отримане» — лише')) ?? null
   return (
     <>
     <ol className="op-steps">

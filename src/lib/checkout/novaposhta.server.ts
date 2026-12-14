@@ -52,7 +52,7 @@ function check(order: Order, sender: Sender) {
   const d = order.delivery
   if (d?.carrier !== 'np') return 'ТТН тут — лише для Нової Пошти'
   if (d.method === 'courier') return 'Кур’єрську доставку оформіть у кабінеті Нової Пошти й впишіть номер ТТН'
-  if (!d.cityRef || !d.pointRef) return 'У замовленні немає відділення з довідника — оберіть його в кабінеті НП'
+  if (!d.cityRef || !d.pointRef) return 'У замовленні немає відділення з довідника — оберіть його в картці «Доставка» замовлення'
   if (!sender.cityRef || !sender.pointRef) return 'Оберіть відділення відправлення: Магазин → Оформлення замовлення → Нова Пошта'
   return null
 }

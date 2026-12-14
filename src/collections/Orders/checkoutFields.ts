@@ -70,7 +70,12 @@ const sidebar: Field[] = [
     name: 'reviewAsk',
     type: 'group',
     label: 'Прохання про відгук',
-    admin: { position: 'sidebar', readOnly: true, condition: (data) => !!data?.reviewAsk?.receivedAt },
+    admin: {
+      position: 'sidebar',
+      readOnly: true,
+      description:
+        'Заповнюється само: «Отримано» — коли замовлення стало «Отримане»; через N днів (Оформлення й доставка → «Відгук після отримання») покупцю йде посилання на відгук — «Попросили» і «Як» (telegram / sms / email; reviewed — вже залишив відгук, late — минуло понад 45 днів).',
+      condition: (data) => !!data?.reviewAsk?.receivedAt },
     fields: [
       { name: 'receivedAt', type: 'date', label: 'Отримано' },
       { name: 'sentAt', type: 'date', label: 'Попросили' },

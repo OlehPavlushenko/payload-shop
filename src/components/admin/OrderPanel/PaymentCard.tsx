@@ -11,15 +11,15 @@ import { paidAction, receiptBlock } from '@/lib/checkout/stageRules'
 
 import { date, Label, payStatus, uah, type Act, type Data } from './shared'
 
-type Props = Pick<Data, 'order' | 'fiscal'> & { busy: string; act: Act; cancelled: boolean }
+type Props = Pick<Data, 'order' | 'fiscal' | 'codByCarrier'> & { busy: string; act: Act; cancelled: boolean }
 
-export function PaymentCard({ order, fiscal, busy, act, cancelled }: Props) {
+export function PaymentCard({ order, fiscal, codByCarrier, busy, act, cancelled }: Props) {
   // A cash order's failed card payment was its prepayment; «Позначити оплаченим» / «Передоплату отримано» by the rule
   const payType = (order.payment?.type ?? 'cod') as PaymentType
   const pay: [string, string] | null =
     payType === 'cod' && order.paymentStatus === 'failed' ? ['Передоплата не пройшла', 'bad'] : payStatus(order.paymentStatus)
   const paidBtn = paidAction(order)
-  const noReceipt = receiptBlock(order)
+  const noReceipt = receiptBlock(order, codByCarrier)
   const refunds = order.refunds ?? []
   return (
     <section className="op-card">
@@ -31,8 +31,10 @@ export function PaymentCard({ order, fiscal, busy, act, cancelled }: Props) {
       </div>
       {payType === 'cod' && (order.payment?.prepay ?? 0) > 0 && (
         <p className="op-note">
-          Передоплата {uah(order.payment?.prepay)} карткою — {order.payment?.prepaid ? 'отримано' : 'ще не оплачена'}; на пошті{' '}
-          {uah((order.amount ?? 0) - (order.payment?.prepaid ?? order.payment?.prepay ?? 0))}
+          Передоплата {uah(order.payment?.prepay)} — {order.payment?.prepaid ? 'отримано' : 'ще не оплачена'};{' '}
+          {order.paymentStatus === 'paid'
+            ? 'решту теж отримано'
+            : `на пошті ${uah((order.amount ?? 0) - (order.payment?.prepaid ?? order.payment?.prepay ?? 0))}`}
         </p>
       )}
       {order.payment?.risk && !cancelled && <p className="op-note op-note--warn">⚠️ Перевірити перед відправкою: {order.payment.risk}</p>}
@@ -53,11 +55,14 @@ export function PaymentCard({ order, fiscal, busy, act, cancelled }: Props) {
           </span>
         ) : (
           !cancelled &&
-          fiscal && (
-            <button className="op-btn" disabled={!!busy || !!noReceipt} onClick={() => act('receipt')} title={noReceipt ?? undefined} type="button">
+          fiscal &&
+          (noReceipt ? (
+            <span className="op-muted">{noReceipt}</span>
+          ) : (
+            <button className="op-btn" disabled={!!busy} onClick={() => act('receipt')} type="button">
               <Label busy={busy === 'receipt'} idle="Видати фіскальний чек" working="Видаємо чек…" />
             </button>
-          )
+          ))
         )}
       </div>
       {order.payment?.receiptError && !order.payment.receiptId && <p className="op-note">Чек: {order.payment.receiptError}</p>}
