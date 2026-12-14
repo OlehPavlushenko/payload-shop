@@ -96,8 +96,7 @@ Read this first; it is the hand-off.
   global «Оформлення замовлення». Test a card answer locally by POSTing a signed answer to /next/wayforpay.
   A live shop (NODE_ENV production) without WAYFORPAY_SECRET_KEY offers no card and asks no card prepayment
   (wayforpay.server cardReady / offeredPayments; the public test secret would let anyone sign «Approved»), unless
-  WAYFORPAY_TEST=1 (the demo server; remove before a real launch): the card form goes to our «Тестова оплата» page
-  (/next/wayforpay/demo, «Оплатити (тест)» / «Відмова» → demoAnswer → settle), WayForPay's test merchant wants real cards.
+  WAYFORPAY_TEST=1 (the demo server: test merchant on purpose; remove before a real launch).
   SMTP_FROM: a plain address or «Name <address>» (payload.config fromParts).
 - Admin for the manager: home = components/admin/Dashboard (what needs attention, numbers by period, latest
   orders, hits); order = components/admin/OrderPanel (stages Нове → Підтверджене → Відправлене → Отримане, paid,

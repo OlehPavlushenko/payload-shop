@@ -25,7 +25,7 @@ import { bundleDefs } from '@/lib/bundles.server'
 import { cartLinesIn, giftInfo } from './lines'
 
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
-import { cardReady, payAction, paymentFields } from './wayforpay.server'
+import { cardReady, paymentFields, WAYFORPAY_URL } from './wayforpay.server'
 import { codCheck } from './codGuard.server'
 import { verifiedBuyerByEmail } from '@/lib/linkGuestOrders.server'
 import { bonusEarned, bonusMaxSpend, bonusSettingsOf } from '@/lib/bonuses'
@@ -479,7 +479,7 @@ export function cardPayment(order: Order, origin: string) {
     : lines.map((l, i) => ({ name: (l.options ? `${l.title} (${l.options})` : l.title).slice(0, 120), price: each[i] / 100, count: l.quantity }))
   const [firstName, ...rest] = (order.contact?.fullName ?? '').split(' ')
   return {
-    action: payAction(origin),
+    action: WAYFORPAY_URL,
     fields: paymentFields({
       orderReference: `${order.orderNumber}_${Date.now().toString().slice(-7)}`,
       amount: total,
