@@ -37,6 +37,10 @@ result, proposal: keep / simplify / merge / switch off), the user goes through i
 - [ ] 6. Листи покупцям і менеджерам (user 2026-12-14: «окрема тема — листи пошти налаштувати, поки не зрозуміло там що
   і як»): which letters go out, from which address, SMTP / a mail service on the client's domain (SPF, DKIM), the
   managers' list, how they look; explain it simply first, then set it up.
+  Done 2026-12-14: Cloudflare DNS (one SPF = Cloudflare + SendPulse, DKIM sign._domainkey, DMARC p=none), Email Routing
+  shop@bioharmony.com.ua → the owner's Gmail, SendPulse SMTP sender shop@ on the authenticated domain, live SMTP_FROM =
+  «BioHarmony <shop@bioharmony.com.ua>» (was gmail); a test letter landed in the Gmail inbox. Left: the managers' e-mails
+  in «Оформлення й доставка → Менеджерам», look at the «прийнято / відправлено» letters on a real order.
 - SMS (user 2026-12-14): the owner is checking the SendPulse package and the sender name «BioHarmony» himself; SMS stay
   on until then (each order writes «не надіслано» to the SMS log).
 Rules for the rework: plain Ukrainian labels with one-line hints, the common settings first and the rare ones folded,
