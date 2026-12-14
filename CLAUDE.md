@@ -375,7 +375,7 @@ Read this first; it is the hand-off.
   (files «<product id>.png»; --replace, --undo; the old photos stay behind). 54 products done; sets, Start Boxes, the
   Bigger originals from the brand → same two commands.
   2026-12-06: the old green-backdrop studio shots are deleted everywhere (galleries, SEO images, stories, menu promos;
-  files kept in data/removed-photos, DB before it: data/backup-before-green-cleanup.db). Products without a CHOICE
+  files kept in data/removed-photos). Products without a CHOICE
   packshot (shaker, Start Box Beauty, eco sets, Festive Shine) were cut out with @imgly/background-removal-node
   (run from a scratch folder, not a project dependency) and put on the same backdrop by packshot-backdrop.mjs.
   Start Box Multi Brand and Healthy Slim: own photos from the brand's Epicentr listings (sets cut out, close-ups as is).
