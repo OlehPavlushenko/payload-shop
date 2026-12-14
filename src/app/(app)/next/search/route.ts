@@ -81,7 +81,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     })
     return { categories, docs, totalDocs }
   }
-  const [first, header] = await Promise.all([find(q), getCachedGlobal('header', 0)()])
+  const [first, panel] = await Promise.all([find(q), getCachedGlobal('search-panel', 0)()])
   // Nothing found: a typo or the wrong keyboard layout? Search for what the shop's words suggest (lib/search/fuzzy.server)
   let found = first
   let corrected: string | null = null
@@ -95,7 +95,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   }
   const { categories, docs, totalDocs } = found
   const variants = caseVariants(q).map((v) => v.toLocaleLowerCase('uk'))
-  const suggestions = (header.searchTerms ?? [])
+  const suggestions = (panel?.terms ?? [])
     .map((t) => t.term)
     .filter(
       (t) =>

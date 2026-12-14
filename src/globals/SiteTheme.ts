@@ -4,7 +4,8 @@
 // the header, product card, product page and footer variants (html data-header / data-card / data-product / data-footer, styled in globals.css) and the grain.
 // Empty = the preset's value; no preset = the client's default (client.config `theme`). lib/theme turns it into CSS
 // variables in the root layouts; saving drops the cached copy (revalidateGlobal). Edited on the theme editor page
-// /admin/theme (components/admin/ThemeEditor, live preview); this form stays as the plain fallback.
+// /admin/theme (components/admin/ThemeEditor, live preview); this form stays as the plain fallback, with a link to the
+// editor on top (admin pass 2026-12-14).
 import type { GlobalConfig } from 'payload'
 
 import { allow } from '@/access/roles'
@@ -18,16 +19,34 @@ export const SiteTheme: GlobalConfig = {
   label: 'Тема сайту',
   access: { read: () => true, update: allow('content') },
   admin: {
-    description: 'Кольори, шрифти й заокруглення вітрини. Зміни видно на сайті після збереження (оновіть сторінку).',
+    description:
+      'Кольори, шрифти й заокруглення вітрини. Зміни видно на сайті після збереження (оновіть сторінку).',
   },
   hooks: { afterChange: [revalidateGlobal] },
   fields: [
+    {
+      name: 'editorLink',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: {
+            path: '@/components/admin/AdminLink#AdminLink',
+            clientProps: {
+              text: 'Зручніше міняти тему в редакторі: там видно сайт із вашими змінами ще до збереження.',
+              href: '/admin/theme',
+              label: 'Відкрити редактор теми',
+            },
+          },
+        },
+      },
+    },
     {
       name: 'preset',
       type: 'select',
       label: 'Набір',
       admin: {
-        description: 'Готовий набір кольорів (світла й темна тема), шрифтів і заокруглень. Порожньо — набір магазину за замовчуванням.',
+        description:
+          'Готовий набір кольорів (світла й темна тема), шрифтів і заокруглень. Порожньо — набір магазину за замовчуванням.',
         components: { Field: '@/components/admin/ThemePresets#ThemePresets' },
       },
       options: Object.entries(PRESETS).map(([value, p]) => ({ value, label: p.label })),
@@ -39,8 +58,13 @@ export const SiteTheme: GlobalConfig = {
           name: 'accent',
           type: 'text',
           label: 'Свій колір акценту',
-          admin: { description: 'Кнопки, посилання, акцентні слова. Формат #b5532c. Порожньо — колір набору.', width: '50%' },
-          validate: (v: string | null | undefined) => !v || isHex(v) || 'Колір у форматі #rrggbb, наприклад #b5532c',
+          admin: {
+            description:
+              'Кнопки, посилання, акцентні слова. Формат #b5532c. Порожньо — колір набору.',
+            width: '50%',
+          },
+          validate: (v: string | null | undefined) =>
+            !v || isHex(v) || 'Колір у форматі #rrggbb, наприклад #b5532c',
         },
         {
           name: 'radius',
@@ -68,9 +92,33 @@ export const SiteTheme: GlobalConfig = {
       type: 'group',
       label: 'Шрифти',
       fields: [
-        { name: 'heading', type: 'select', label: 'Заголовки', options: FONT_CHOICES.filter((f) => f.roles.includes('heading')).map((f) => ({ value: f.key, label: f.label })) },
-        { name: 'body', type: 'select', label: 'Текст', options: FONT_CHOICES.filter((f) => f.roles.includes('body')).map((f) => ({ value: f.key, label: f.label })) },
-        { name: 'accent', type: 'select', label: 'Акцентні слова', options: FONT_CHOICES.filter((f) => f.roles.includes('accent')).map((f) => ({ value: f.key, label: f.label })) },
+        {
+          name: 'heading',
+          type: 'select',
+          label: 'Заголовки',
+          options: FONT_CHOICES.filter((f) => f.roles.includes('heading')).map((f) => ({
+            value: f.key,
+            label: f.label,
+          })),
+        },
+        {
+          name: 'body',
+          type: 'select',
+          label: 'Текст',
+          options: FONT_CHOICES.filter((f) => f.roles.includes('body')).map((f) => ({
+            value: f.key,
+            label: f.label,
+          })),
+        },
+        {
+          name: 'accent',
+          type: 'select',
+          label: 'Акцентні слова',
+          options: FONT_CHOICES.filter((f) => f.roles.includes('accent')).map((f) => ({
+            value: f.key,
+            label: f.label,
+          })),
+        },
       ],
     },
     {
@@ -93,6 +141,8 @@ export const SiteTheme: GlobalConfig = {
             { value: 'centered', label: 'Текст по центру' },
           ],
         },
+      ],
+    },
     {
       type: 'row',
       fields: [
@@ -113,8 +163,6 @@ export const SiteTheme: GlobalConfig = {
           admin: { description: 'Порожньо — світлий.', width: '50%' },
           options: [{ value: 'dark', label: 'Темний' }],
         },
-      ],
-    },
       ],
     },
     {

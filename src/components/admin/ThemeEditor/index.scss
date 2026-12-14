@@ -25,6 +25,13 @@
   &__panel > &__section { flex: none; }
   &__scroll { flex: 1; min-height: 0; overflow-y: auto; }
   &__hint { margin: -4px 0 10px; font-size: 12px; color: var(--theme-elevation-500); }
+  &__links {
+    margin: 0; padding: 0; list-style: none; display: grid; gap: 8px;
+    li { display: grid; gap: 1px; font-size: 13px; }
+    a { font-weight: 600; color: var(--theme-success-750, inherit); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    span { font-size: 12px; color: var(--theme-elevation-500); }
+  }
 
   &__color {
     display: grid; grid-template-columns: 32px minmax(0, 1fr) 92px 28px; align-items: center; gap: 8px; padding: 4px 0; max-width: 520px;
@@ -206,3 +213,6 @@
     img { width: 100%; height: 100%; object-fit: cover; display: block; }
   }
 }
+
+// A section that is a variant of an A/B test (PageBuilder data.ab)
+.page-builder__ab { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--theme-warning-750, #8a5a00); }

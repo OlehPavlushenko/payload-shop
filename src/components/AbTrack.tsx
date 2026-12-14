@@ -20,7 +20,8 @@ declare global {
 export function AbTrack({ tests }: { tests: AbLive[] }) {
   const pathname = usePathname()
   useEffect(() => {
-    if (!tests.length) return
+    // Admin previews (the theme editor frame) show A and are never counted
+    if (!tests.length || window.self !== window.top) return
     const id = window.__bhAb?.id || cookieOf(document.cookie, AB_COOKIE)
     if (!id) return
     const path = pathname.replace(/\/+$/, '') || '/'

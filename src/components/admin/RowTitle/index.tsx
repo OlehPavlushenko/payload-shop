@@ -1,5 +1,5 @@
 // Row titles for the Header / Footer arrays instead of «Пункт меню 01»: a link's text (and its address, muted), a
-// column's heading, an announcement's or a running line's text, a search term, a social network; a menu item that
+// column's heading, an announcement's or a running line's text, a search term, a social network with its address; a menu item that
 // takes its dropdown from the category tree says so. Client component on Payload's useRowLabel.
 'use client'
 
@@ -13,18 +13,43 @@ type Row = {
   term?: string | null
   title?: string | null
   platform?: string | null
+  url?: string | null
   autoChildren?: boolean | null
   children?: unknown[] | null
 }
 
 const strip = (s: string) => s.replace(/\*/g, '').trim()
 
+const PLATFORMS: Record<string, string> = {
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  telegram: 'Telegram',
+  viber: 'Viber',
+}
+const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+
 export function RowTitle() {
   const { data, rowNumber } = useRowLabel<Row>()
   const n = (rowNumber ?? 0) + 1
-  const main = data?.link?.label || data?.heading || data?.text || data?.term || data?.title || data?.platform || ''
-  const url = data?.link?.type === 'reference' ? 'сторінка сайту' : data?.link?.url || ''
-  const auto = data?.link && data?.autoChildren !== false && /^\/catalog\//.test(data.link.url ?? '') && 'children' in (data ?? {})
+  const main =
+    data?.link?.label ||
+    data?.heading ||
+    data?.text ||
+    data?.term ||
+    data?.title ||
+    (data?.platform ? (PLATFORMS[data.platform] ?? data.platform) : '') ||
+    ''
+  const url =
+    data?.link?.type === 'reference'
+      ? 'сторінка сайту'
+      : data?.link?.url || (data?.platform && data?.url ? shortUrl(data.url) : '')
+  const auto =
+    data?.link &&
+    data?.autoChildren !== false &&
+    /^\/catalog\//.test(data.link.url ?? '') &&
+    'children' in (data ?? {})
   return (
     <span>
       {main ? strip(main) : `Рядок ${n}`}

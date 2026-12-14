@@ -80,6 +80,7 @@ import { SelectionToUseField as SelectionToUseField_cdf7e044479f899a31f804427d56
 import { FieldsToExport as FieldsToExport_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ExportPreview as ExportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ExportSaveButton as ExportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { AdminLink as AdminLink_000f9492bf81636abff052e0f1e79a9c } from '@/components/admin/AdminLink'
 import { RowTitle as RowTitle_136e5c8465f570da2e9445e764ffffc4 } from '@/components/admin/RowTitle'
 import { WheelPreview as WheelPreview_3b1d67c85014a2988ee06f87adca1640 } from '@/components/admin/WheelFields'
 import { SectorCodeField as SectorCodeField_3b1d67c85014a2988ee06f87adca1640 } from '@/components/admin/WheelFields'
@@ -210,6 +211,7 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#FieldsToExport": FieldsToExport_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ExportPreview": ExportPreview_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ExportSaveButton": ExportSaveButton_cdf7e044479f899a31f804427d568b36,
+  "@/components/admin/AdminLink#AdminLink": AdminLink_000f9492bf81636abff052e0f1e79a9c,
   "@/components/admin/RowTitle#RowTitle": RowTitle_136e5c8465f570da2e9445e764ffffc4,
   "@/components/admin/WheelFields#WheelPreview": WheelPreview_3b1d67c85014a2988ee06f87adca1640,
   "@/components/admin/WheelFields#SectorCodeField": SectorCodeField_3b1d67c85014a2988ee06f87adca1640,

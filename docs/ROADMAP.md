@@ -14,7 +14,10 @@ result, proposal: keep / simplify / merge / switch off), the user goes through i
 - [x] 1. Маркетинг (reworked 2026-12-14: row labels, wheel preview + colour swatches, quiz question types, discounts «Де використовується» + personal codes tab, cookie banner / search panel / SendPulse moved to their places; check it together with the user): Знижки й промокоди · Подарункові сертифікати · Попапи, колесо, пошук · Підбір за 30 секунд ·
   Набори-конструктори · Реклама й конверсії · Експерименти (A/B). Review prepared: docs/admin-pass/1-marketing.md
   (waiting for the user's decisions: popup OR wheel, A/B off until launch).
-- [ ] 2. Тема сайту (/admin/theme: кольори, шрифти, сторінки / конструктор) · Шапка й меню · Підвал.
+- [x] 2. Тема сайту (/admin/theme: кольори, шрифти, сторінки / конструктор) · Шапка й меню · Підвал (reworked 2026-12-14,
+  docs/admin-pass/2-theme-header-footer.md: tabs in Шапка / Підвал, logo only in the theme editor, popular searches →
+  «Пошук на сайті», A/B sections marked in the page builder, previews always variant A, DEMO10 out of the running line;
+  waiting: which social networks are real).
 - [ ] 3. Оформлення й доставка (CheckoutSettings: many tabs — delivery, payment, COD guard, SMS, notifications, bonuses,
   volume, course, reorder, review ask…) — the biggest form, likely needs splitting.
 - [ ] 4. Додатки (/admin/apps): which features the shop really needs on; test each before keeping it on.

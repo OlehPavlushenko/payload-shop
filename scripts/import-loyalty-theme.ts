@@ -111,16 +111,18 @@ const header: Partial<Header> = {
       .map((c) => ({ link: customLink(c.title, c.url) })),
   })),
   marquee: marqueeSection ? blocksOf(marqueeSection).map((b) => ({ text: htmlToText(b.settings?.text) })) : [],
-  searchTerms: headerSection
-    ? blocksOf(headerSection)
-        .filter((b) => b.type === 'search_term')
-        .map((b) => ({ term: str(b.settings?.term) }))
-    : [],
 }
+// Popular search terms live in «Пошук на сайті» (search-panel.terms) since the admin pass 2026-12-14
+const terms = headerSection
+  ? blocksOf(headerSection)
+      .filter((b) => b.type === 'search_term')
+      .map((b) => ({ term: str(b.settings?.term) }))
+  : []
 await payload.updateGlobal({ slug: 'header', data: header, context: noRevalidate })
+await payload.updateGlobal({ slug: 'search-panel', data: { terms }, context: noRevalidate })
 log(
   `header: logo ${header.logo ? 'yes' : 'no'}, ${header.announcements?.length} announcements, ` +
-    `${header.navItems?.length} menu items, ${header.marquee?.length} marquee phrases, ${header.searchTerms?.length} search terms`,
+    `${header.navItems?.length} menu items, ${header.marquee?.length} marquee phrases, ${terms.length} search terms`,
 )
 
 // ── Footer ─────────────────────────────────────────────────────────────────────────────────────────

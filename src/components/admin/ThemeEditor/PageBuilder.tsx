@@ -3,7 +3,7 @@
 // deleting it (the doc's `hiddenSections`, utilities/visibleSections), «Дублювати» copies it (the usual start of an A/B
 // test), «Видалити», a click opens the section's simple fields in place (lib/admin/sections.server blockCatalog: texts,
 // numbers, switches, choices) and scrolls the preview to it; «Усі поля» opens the full editor in a new tab;
-// «+ Додати секцію» picks a block from pictures.
+// «+ Додати секцію» picks a block from pictures. A section of an A/B test is marked «A/B · варіант B» (data.ab).
 // Pages have drafts: every change is saved as a draft (REST PATCH ?draft=true, debounced) and the preview — the page
 // in Next draft mode (/next/preview) — refreshes in place (components/ThemePreview «refresh»); «Опублікувати» makes it
 // live, «Скасувати зміни» puts the published version back. Category landings have no drafts: «Зберегти» saves them
@@ -15,7 +15,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import type { BlockInfo, QuickField } from '@/lib/admin/sections.server'
 
 export type BuilderTarget = { kind: 'pages' | 'categories'; id: number; label: string; path: string }
-export type BuilderData = { targets: BuilderTarget[]; blocks: { pages: BlockInfo[]; categories: BlockInfo[] }; secret: string }
+/** A section that is a variant of an A/B test (ab-tests.sections): the row says so — a B copy looked like a duplicate */
+export type AbMark = { variant: 'a' | 'b'; test: string; live: boolean }
+export type BuilderData = {
+  targets: BuilderTarget[]
+  blocks: { pages: BlockInfo[]; categories: BlockInfo[] }
+  secret: string
+  ab: Record<string, AbMark>
+}
 
 type Block = Record<string, unknown> & { id: string; blockType: string }
 type Doc = { layout: Block[]; hidden: string[] }
@@ -338,6 +345,12 @@ export function PageBuilder({
                     >
                       <b>{meta?.label ?? b.blockType}</b>
                       <span>{hidden ? 'Сховано' : title && title !== meta?.label ? title : ' '}</span>
+                      {data.ab[b.id] ? (
+                        <small className="page-builder__ab" title={`Експеримент «${data.ab[b.id]!.test}»`}>
+                          {`A/B · варіант ${data.ab[b.id]!.variant.toUpperCase()}`}
+                          {data.ab[b.id]!.variant === 'b' && !data.ab[b.id]!.live ? ' · на сайті не видно, поки тест не запущено' : ''}
+                        </small>
+                      ) : null}
                     </button>
                     <span className="page-builder__tools">
                       <button aria-label="Вище" disabled={i === 0} onClick={() => move(i, i - 1)} title="Вище" type="button">

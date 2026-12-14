@@ -2,7 +2,8 @@
 // logo / favicon of the Header global on one page, with the storefront live in a frame beside the controls. Loads the
 // saved values, a product for the «Товар» preview page, and hands them to ./Editor (client). ui/AdminPage frame.
 // «Сторінки» (./PageBuilder): the pages and the category landings with their own layout, the blocks each can take
-// (lib/admin/sections.server blockCatalog) and the draft preview secret (utilities/generatePreviewPath).
+// (lib/admin/sections.server blockCatalog), the draft preview secret (utilities/generatePreviewPath) and which sections
+// are A/B variants (ab-tests.sections).
 import type { AdminViewServerProps } from 'payload'
 import React from 'react'
 
@@ -13,6 +14,7 @@ import { categoryPath } from '@/lib/categoryPath'
 import { previewSecret } from '@/utilities/generatePreviewPath'
 
 import { Editor, type Picture } from './Editor'
+import type { AbMark } from './PageBuilder'
 
 import './index.scss'
 
@@ -21,13 +23,24 @@ const picture = (m: unknown): Picture | null =>
 
 export async function ThemeEditor(props: AdminViewServerProps) {
   const { payload } = props.initPageResult.req
-  const [theme, header, products, pageDocs, catDocs] = await Promise.all([
+  const [theme, header, products, pageDocs, catDocs, abDocs] = await Promise.all([
     payload.findGlobal({ slug: 'site-theme', depth: 0 }),
     payload.findGlobal({ slug: 'header', depth: 1 }),
     payload.find({ collection: 'products', where: { _status: { equals: 'published' } }, sort: '-ratingCount', limit: 1, depth: 0, select: { slug: true } }),
     payload.find({ collection: 'pages', pagination: false, depth: 0, draft: true, sort: 'title', select: { title: true, slug: true } }),
     payload.find({ collection: 'categories', pagination: false, depth: 0, sort: 'title', select: { title: true, slug: true, kind: true, layout: true } }),
+    payload
+      .find({ collection: 'ab-tests', where: { kind: { equals: 'sections' } }, pagination: false, depth: 0, overrideAccess: true, select: { title: true, status: true, sections: true } })
+      .catch(() => ({ docs: [] })),
   ])
+  // Sections that belong to an A/B test, for the builder's «A/B · варіант B» marks
+  const ab: Record<string, AbMark> = {}
+  for (const t of abDocs.docs) {
+    const map = (t.sections ?? {}) as Record<string, string>
+    for (const [id, v] of Object.entries(map)) {
+      if (v === 'a' || v === 'b') ab[id] = { variant: v, test: t.title ?? '', live: t.status === 'running' }
+    }
+  }
   // The page builder's choice: Головна first, the other pages, then category landings (a category with its own blocks)
   const targets = [
     ...pageDocs.docs
@@ -66,6 +79,7 @@ export async function ThemeEditor(props: AdminViewServerProps) {
           targets,
           blocks: { pages: blockCatalog(payload, 'pages'), categories: blockCatalog(payload, 'categories') },
           secret: previewSecret(),
+          ab,
         }}
         logo={picture(header.logo)}
         pages={[

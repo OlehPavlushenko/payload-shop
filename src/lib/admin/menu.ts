@@ -81,7 +81,7 @@ export const MENU: MenuSection[] = [
       { href: `${C}/shared-content`, label: 'Спільні блоки' },
       { href: `${C}/media`, label: 'Медіа' },
       { href: `${G}/header`, label: 'Шапка й меню' },
-      { href: `${G}/search-panel`, label: 'Панель пошуку' },
+      { href: `${G}/search-panel`, label: 'Пошук на сайті' },
       { href: `${G}/footer`, label: 'Підвал' },
     ],
   },

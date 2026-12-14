@@ -301,3 +301,10 @@ html[data-theme='dark'] .template-minimal__wrap { box-shadow: none; }
 .doc-tabs:not(:has(.doc-tabs__tabs > :nth-child(2))) {
   display: none;
 }
+
+// A picked file in an upload field (a logo, an icon): Payload cropped it to a square, so a wide logo showed only its
+// middle («Harm…» of BioHarmony). Whole picture instead (admin pass 2026-12-14).
+.upload-relationship-details__thumbnail .thumbnail img,
+.upload-relationship-details__thumbnail .thumbnail > img {
+  object-fit: contain;
+}

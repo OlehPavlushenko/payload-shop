@@ -1,6 +1,6 @@
 // The theme editor itself (client part of ./index.tsx): controls on the left — preset cards (ThemePresets
 // PresetCards), accent, colours by role (themes/presets COLOR_ROLES), fonts, corner radius, paper grain, logo and
-// favicon — and the storefront in a frame on the right. Every change is turned into CSS by lib/theme themeCss and
+// favicon, links to the menu / footer forms — and the storefront in a frame on the right. Every change is turned into CSS by lib/theme themeCss and
 // posted into the frame (components/ThemePreview listens there), so the owner sees it before saving. Warns when text
 // colours read badly (lib/theme contrast). «Зберегти» = POST /api/globals/site-theme (+ /api/globals/header for
 // the logo / favicon, uploaded into Media first). The second tab «Сторінки» is the page builder (./PageBuilder): it
@@ -51,6 +51,14 @@ type Props = {
   pages: { path: string; label: string }[]
   builder: BuilderData
 }
+
+/** Where the header / footer texts live (the «Шапка й підвал» section) */
+const CONTENT_LINKS = [
+  { href: '/admin/globals/header', label: 'Меню', text: 'пункти меню й випадаючі списки' },
+  { href: '/admin/globals/header', label: 'Оголошення й біжучий рядок', text: 'над шапкою й під меню' },
+  { href: '/admin/globals/search-panel', label: 'Пошук на сайті', text: 'популярні запити й панель пошуку' },
+  { href: '/admin/globals/footer', label: 'Підвал', text: 'колонки посилань, контакти, соцмережі, кнопка звʼязку' },
+]
 
 const DEVICES = {
   desktop: { label: 'Компʼютер', width: 1280 },
@@ -599,6 +607,20 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages, builder
               onChange={(p) => setPics((s) => ({ ...s, favicon: p }))}
               value={pics.favicon}
             />
+          </section>
+
+          {/* Menus, announcements and the footer are content, edited in their own forms (admin pass 2026-12-14) */}
+          <section className="theme-editor__section">
+            <h2>Шапка й підвал</h2>
+            <p className="theme-editor__hint">Тексти й посилання редагуються окремо; зміни видно тут після збереження.</p>
+            <ul className="theme-editor__links">
+              {CONTENT_LINKS.map((l) => (
+                <li key={l.label}>
+                  <a href={l.href}>{l.label} →</a>
+                  <span>{l.text}</span>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
 

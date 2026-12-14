@@ -99,6 +99,9 @@ Read this first; it is the hand-off.
   cancel with stock back, Nova Poshta ТТН: price, create, label PDF, tracking, delete) via /api/orders/:id/manage
   (collections/Orders/endpoints.ts, lib/checkout/novaposhta.server.ts). Sender branch: global «Оформлення замовлення».
   After adding admin components run `pnpm payload generate:importmap`.
+- Admin pass 2 (2026-12-14): Header / Footer are unnamed tabs (no schema change); the logo / favicon are edited only in
+  /admin/theme (header.logo / favicon hidden there, still read from Header); popular search terms = search-panel.terms
+  «Пошук на сайті» (header.searchTerms hidden, no longer read); ui pointers via components/admin/AdminLink.
 - Admin menu (admin.components.Nav = components/admin/ShopNav, Shopify-like, chosen by the user as «variant A»):
   Головна · Замовлення (Усі, Незавершені) · Товари (Категорії й бренди, Відгуки) · Клієнти (Покупці, Підписники, Повідомлення) ·
   Маркетинг · Контент · Аналітика, Налаштування at the bottom (/admin/settings = components/admin/Settings, also the

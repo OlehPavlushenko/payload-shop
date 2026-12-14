@@ -6482,16 +6482,6 @@ export interface Header {
    * Квадратна PNG або SVG, від 512×512. Видно на вкладці браузера, у закладках і на головному екрані телефона.
    */
   favicon?: (number | null) | Media;
-  /**
-   * Зелений рядок над шапкою; кілька повідомлень змінюють одне одне. Можна виділити слова: **жирним**. Суму безкоштовної доставки бере з «Оформлення замовлення» (або напишіть {поріг доставки}).
-   */
-  announcements?:
-    | {
-        text: string;
-        url?: string | null;
-        id?: string | null;
-      }[]
-    | null;
   navItems?:
     | {
         link: {
@@ -6551,6 +6541,16 @@ export interface Header {
    */
   megaPhotos?: boolean | null;
   /**
+   * Зелений рядок над шапкою; кілька повідомлень змінюють одне одне. Можна виділити слова: **жирним**. Суму безкоштовної доставки бере з «Оформлення замовлення» (або напишіть {поріг доставки}).
+   */
+  announcements?:
+    | {
+        text: string;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Переваги магазину під меню. Можна виділити слова: **жирним**.
    */
   marquee?:
@@ -6609,6 +6609,9 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Ще й на сторінці «Контакти», у листах покупцям, у чат-помічнику та на кнопці звʼязку.
+   */
   contacts?: {
     address?: string | null;
     phone?: string | null;
@@ -6757,13 +6760,22 @@ export interface Promo {
   createdAt?: string | null;
 }
 /**
- * Що видно в пошуку, поки покупець ще нічого не ввів. Підказки під полем пошуку («Популярні запити») — у «Шапка й меню».
+ * Підказки під полем пошуку і що видно в пошуку, поки покупець ще нічого не ввів.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "search-panel".
  */
 export interface SearchPanel {
   id: number;
+  /**
+   * Підказки під полем пошуку; ще й доповнення, коли покупець друкує.
+   */
+  terms?:
+    | {
+        term: string;
+        id?: string | null;
+      }[]
+    | null;
   quickLinks?:
     | {
         label: string;
@@ -7622,13 +7634,6 @@ export interface PayloadJobsStat {
 export interface HeaderSelect<T extends boolean = true> {
   logo?: T;
   favicon?: T;
-  announcements?:
-    | T
-    | {
-        text?: T;
-        url?: T;
-        id?: T;
-      };
   navItems?:
     | T
     | {
@@ -7670,6 +7675,13 @@ export interface HeaderSelect<T extends boolean = true> {
         id?: T;
       };
   megaPhotos?: T;
+  announcements?:
+    | T
+    | {
+        text?: T;
+        url?: T;
+        id?: T;
+      };
   marquee?:
     | T
     | {
@@ -7860,6 +7872,12 @@ export interface PromoSelect<T extends boolean = true> {
  * via the `definition` "search-panel_select".
  */
 export interface SearchPanelSelect<T extends boolean = true> {
+  terms?:
+    | T
+    | {
+        term?: T;
+        id?: T;
+      };
   quickLinks?:
     | T
     | {

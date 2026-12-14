@@ -83,6 +83,7 @@ import * as migration_20261213_154629_manager_email_list from './20261213_154629
 import * as migration_20261214_095324_quiz_question_kind from './20261214_095324_quiz_question_kind';
 import * as migration_20261214_100103_search_panel_cookie_banner from './20261214_100103_search_panel_cookie_banner';
 import * as migration_20261214_100500_discount_once_per_customer from './20261214_100500_discount_once_per_customer';
+import * as migration_20261214_103525_search_terms from './20261214_103525_search_terms';
 
 export const migrations = [
   {
@@ -508,6 +509,11 @@ export const migrations = [
   {
     up: migration_20261214_100500_discount_once_per_customer.up,
     down: migration_20261214_100500_discount_once_per_customer.down,
-    name: '20261214_100500_discount_once_per_customer'
+    name: '20261214_100500_discount_once_per_customer',
+  },
+  {
+    up: migration_20261214_103525_search_terms.up,
+    down: migration_20261214_103525_search_terms.down,
+    name: '20261214_103525_search_terms'
   },
 ];
