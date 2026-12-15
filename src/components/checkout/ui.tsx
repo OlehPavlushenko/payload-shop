@@ -31,7 +31,7 @@ export function Field({ id, label, error, hint, children }: { id: string; label:
         </span>
       </div>
       {children}
-      {hint ? <p className="flex min-h-8 flex-wrap items-center gap-x-1 text-xs leading-snug text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="flex min-h-8 items-center gap-x-1.5 text-xs leading-snug text-muted-foreground">{hint}</p> : null}
     </div>
   )
 }

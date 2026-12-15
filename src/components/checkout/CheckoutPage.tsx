@@ -353,7 +353,9 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                   hint={
                     emailFix ? (
                       <>
-                        Можливо, <b className="font-medium text-heading">{emailFix}</b>?{' '}
+                        <span className="min-w-0 truncate">
+                          Можливо, <b className="font-medium text-heading">{emailFix}</b>?
+                        </span>
                         <button
                           className="inline-flex min-h-8 items-center font-medium text-primary underline underline-offset-2"
                           onClick={() => set('email', emailFix)}
