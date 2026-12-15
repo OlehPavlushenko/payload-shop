@@ -57,9 +57,24 @@ describe('api', () => {
     await expect(api('/x', undefined, { fallback: 'Помилка' })).rejects.toThrow('Помилка')
   })
 
-  it('tryApi gives { ok: false, message }', async () => {
+  it('tryApi gives { ok: false, message }; no server message → empty, so the caller words it', async () => {
     answer(409, { ok: false, message: 'Вже змінено' })
     expect(await tryApi('/x', {})).toEqual({ ok: false, message: 'Вже змінено' })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('<html>', { status: 500 })),
+    )
+    expect(await tryApi('/x', {})).toEqual({ ok: false, message: '' })
+  })
+
+  it('a 2xx null or 204 is an answer, not an error', async () => {
+    answer(200, null)
+    expect(await api('/price')).toBeNull()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 204 })),
+    )
+    expect(await api('/x', {})).toBeNull()
   })
 
   it('answerMessage falls back', () => {

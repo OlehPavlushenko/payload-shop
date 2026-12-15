@@ -15,7 +15,9 @@ type Item = { id: string; name: string; hint?: string }
 
 /** Directory lookups, debounced; [] while the query is short. */
 function useLookup(url: string | null) {
-  const { data, error } = useJson<Item[]>(useDebounced(url, 300), 'Нова Пошта не відповіла')
+  const { data, error } = useJson<Item[]>(useDebounced(url, 300), {
+    fallback: 'Нова Пошта не відповіла',
+  })
   return { list: url && Array.isArray(data) ? data.slice(0, 8) : [], error: error ?? '' }
 }
 

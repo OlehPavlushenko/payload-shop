@@ -150,3 +150,9 @@ before using an API you're unsure of; training data may be older. Where Vercel's
 - Adding `'Europe/Kyiv'`, a money format, a plural or a phone rule by hand = a copy; the helpers in §5 exist.
 - `jsonBody` returns {} for an empty body — a route that must answer «Порожній запит» keeps its own check.
 - Never `import 'server-only'` in *.server.ts: payload run, scripts and vitest load these modules and it throws there.
+- `select: { categories: true }` with depth ≥ 1 populates WHOLE category docs (texts, FAQ, blocks) into every card and
+  into the HTML for client components: a product page carried 350 KB of RSC data, 192 KB after `populate`
+  (2026-12-16). Product / card queries pass `populate: cardPopulate` (`@/components/SearchPanel/query`); a document
+  handed whole to a client component gets `populate` for every relation it links.
+- `useJson(url)` shows nothing for a new url until it answers (pickers must never offer the previous query's list);
+  `keepPrevious` only where an old answer is harmless (a summary line).

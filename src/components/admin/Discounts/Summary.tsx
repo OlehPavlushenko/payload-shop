@@ -28,6 +28,7 @@ function useTitles(collection: 'categories' | 'products', list: number[]) {
   const q = list.map((id, i) => `where[id][in][${i}]=${id}`).join('&')
   const { data } = useJson<{ docs?: { title?: string }[] }>(
     q ? `/api/${collection}?${q}&depth=0&limit=20&select[title]=true` : null,
+    { keepPrevious: true },
   )
   return (data?.docs ?? []).map((x) => x.title ?? '').filter(Boolean)
 }

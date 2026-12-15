@@ -1,8 +1,9 @@
 // Browser requests to our own server, one way everywhere (storefront and admin): api() sends JSON with the session
 // cookie and throws an Error with a Ukrainian message when the answer is not ok (our endpoints' { ok: false, message },
-// Payload's { errors: [{ message, data: { errors: [{ label }] } }] }, or no connection); useJson() loads a GET answer
-// in a component — the last answer stays while a new one loads (no flicker), an older answer never overwrites a newer
-// one (AbortController), reload() asks again. Uses React only; no SWR (code-style §9).
+// Payload's { errors: [{ message, data: { errors: [{ label }] } }] }, or no connection; a 2xx `null` / 204 is an
+// answer, not an error); useJson() loads a GET answer in a component — an older answer never overwrites a newer one
+// (AbortController), reload() asks again keeping the shown answer, a new url shows nothing until its own answer
+// (keepPrevious: the old one stays — for summaries, never for pickers). Uses React only; no SWR (code-style §9).
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
@@ -51,31 +52,44 @@ export async function api<T = Record<string, unknown>>(
     if ((e as Error).name === 'AbortError') throw e
     throw new Error('Немає звʼязку із сервером')
   }
-  const j = (await r.json().catch(() => null)) as (T & Answer) | null
-  if (!r.ok || !j || j.ok === false)
+  // undefined = the body isn't JSON (an HTML error page, a cut answer); null is a valid «nothing» answer
+  const j = (r.status === 204 ? null : await r.json().catch(() => undefined)) as
+    (T & Answer) | null | undefined
+  if (!r.ok || j === undefined || j?.ok === false)
     throw new Error(answerMessage(j, r.ok ? 'Сервер не відповів' : fallback))
-  return j
+  return j as T
 }
 
-/** Like api(), but a failure comes back as `{ ok: false, message }` instead of a throw (for «show the message» UIs). */
+/**
+ * Like api(), but a failure comes back as `{ ok: false, message }` instead of a throw (for «show the message» UIs).
+ * Without a server message `message` is '' (unless `fallback` is given), so the caller's `d.message || '…'` applies.
+ */
 export function tryApi<T extends object = Record<string, unknown>>(
   url: string,
   body?: unknown,
   init?: RequestInit & { fallback?: string },
 ): Promise<(T & { ok?: true; message?: string }) | { ok: false; message: string }> {
-  return api<T>(url, body, init).catch((e: Error) => ({ ok: false as const, message: e.message }))
+  return api<T>(url, body, { fallback: '', ...init }).catch((e: Error) => ({
+    ok: false as const,
+    message: e.message,
+  }))
 }
 
 /**
- * GET `url` in a component; null = don't ask (yet). `data` is the last good answer (kept while a new one loads),
- * `error` the last failure's message (`fallback` when the answer carries none), `loading` while a request is out.
+ * GET `url` in a component; null = don't ask (yet). `data` is this url's last good answer (kept through reload();
+ * with `keepPrevious` also the previous url's until the new one answers), `error` the last failure's message
+ * (`fallback` when the answer carries none), `loading` while a request is out.
  */
-export function useJson<T>(url: string | null, fallback?: string) {
-  const [state, setState] = useState<{ data: T | null; error: string | null; at: string | null }>({
-    data: null,
-    error: null,
-    at: null,
-  })
+export function useJson<T>(
+  url: string | null,
+  { fallback, keepPrevious = false }: { fallback?: string; keepPrevious?: boolean } = {},
+) {
+  const [state, setState] = useState<{
+    data: T | null
+    dataUrl: string | null
+    error: string | null
+    at: string | null
+  }>({ data: null, dataUrl: null, error: null, at: null })
   const [round, setRound] = useState(0)
   const reload = useCallback(() => setRound((n) => n + 1), [])
 
@@ -83,18 +97,18 @@ export function useJson<T>(url: string | null, fallback?: string) {
     if (!url) return
     const stop = new AbortController()
     api<T>(url, undefined, { signal: stop.signal, cache: 'no-store', fallback }).then(
-      (data) => setState({ data, error: null, at: `${url}#${round}` }),
+      (data) => setState({ data, dataUrl: url, error: null, at: `${url}#${round}` }),
       (e: Error) => {
         if (e.name !== 'AbortError')
-          setState((s) => ({ data: s.data, error: e.message, at: `${url}#${round}` }))
+          setState((s) => ({ ...s, error: e.message, at: `${url}#${round}` }))
       },
     )
     return () => stop.abort()
   }, [url, round, fallback])
 
   return {
-    data: url ? state.data : null,
-    error: url ? state.error : null,
+    data: url && (keepPrevious || state.dataUrl === url) ? state.data : null,
+    error: url && state.at?.startsWith(`${url}#`) ? state.error : null,
     loading: !!url && state.at !== `${url}#${round}`,
     reload,
   }

@@ -74,6 +74,7 @@ function titleOf(b: Record<string, unknown>, depth = 0): string {
 
 /** Saving a Payload document: PATCH, Payload's field errors become «…: Назва, Опис». */
 const SAVE = { method: 'PATCH', fallback: 'Не вдалося зберегти' }
+const LOAD = { fallback: 'Не вдалося завантажити сторінку' }
 
 function docOf(raw: { layout?: unknown; hiddenSections?: unknown }): Doc {
   const layout = (Array.isArray(raw.layout) ? raw.layout : []) as Block[]
@@ -191,8 +192,12 @@ export function PageBuilder({
     let on = true
     ;(async () => {
       try {
-        const fresh = docOf(await api(`${url}?depth=0${isPage ? '&draft=true' : ''}`))
-        const live = isPage ? docOf(await api(`${url}?depth=0&draft=false`)) : fresh
+        const fresh = docOf(
+          await api(`${url}?depth=0${isPage ? '&draft=true' : ''}`, undefined, LOAD),
+        )
+        const live = isPage
+          ? docOf(await api(`${url}?depth=0&draft=false`, undefined, LOAD))
+          : fresh
         if (!on) return
         setDoc(fresh)
         setBase(live)

@@ -1,5 +1,5 @@
-// Tests for utilities/api useJson and utilities/useDebounced: null asks nothing, the last answer stays while a new one
-// loads, an older answer never overwrites a newer one, reload() asks again, errors carry the fallback; the debounced
+// Tests for utilities/api useJson and utilities/useDebounced: null asks nothing, a new url shows nothing until it
+// answers (keepPrevious: the old answer stays), an older answer never overwrites a newer one, reload() asks again, errors carry the fallback; the debounced
 // value settles after the pause. fetch is stubbed. Uses vitest + @testing-library/react renderHook (jsdom).
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -41,7 +41,7 @@ describe('useJson', () => {
     expect(fn).not.toHaveBeenCalled()
   })
 
-  it('keeps the last answer while the next loads; a stale answer is dropped', async () => {
+  it('a new url shows nothing until it answers; a stale answer is dropped', async () => {
     const f = manualFetch()
     const { result, rerender } = renderHook(({ url }) => useJson<{ n: number }>(url), {
       initialProps: { url: '/a' },
@@ -51,7 +51,7 @@ describe('useJson', () => {
     expect(result.current).toMatchObject({ data: { n: 1 }, loading: false })
 
     rerender({ url: '/b' })
-    expect(result.current).toMatchObject({ data: { n: 1 }, loading: true })
+    expect(result.current).toMatchObject({ data: null, loading: true })
     rerender({ url: '/c' })
     await act(async () => f.answer('/c', { n: 3 }))
     // /b was aborted when /c was asked: its late answer can't land
@@ -59,9 +59,22 @@ describe('useJson', () => {
     expect(result.current).toMatchObject({ data: { n: 3 }, loading: false })
   })
 
+  it('keepPrevious shows the old answer while the new url loads', async () => {
+    const f = manualFetch()
+    const { result, rerender } = renderHook(
+      ({ url }) => useJson<{ n: number }>(url, { keepPrevious: true }),
+      { initialProps: { url: '/a' } },
+    )
+    await act(async () => f.answer('/a', { n: 1 }))
+    rerender({ url: '/b' })
+    expect(result.current).toMatchObject({ data: { n: 1 }, loading: true })
+  })
+
   it('reload asks again; a failure keeps the data and says why', async () => {
     const f = manualFetch()
-    const { result } = renderHook(() => useJson<{ n: number }>('/x', 'Нова Пошта не відповіла'))
+    const { result } = renderHook(() =>
+      useJson<{ n: number }>('/x', { fallback: 'Нова Пошта не відповіла' }),
+    )
     await act(async () => f.answer('/x', { n: 1 }))
     act(() => result.current.reload())
     expect(result.current.loading).toBe(true)
