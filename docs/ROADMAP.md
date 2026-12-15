@@ -7,6 +7,13 @@
 
 Order agreed 2026-12-04. Update this list when something is done or the order changes.
 
+**Nova Poshta statuses (user 2026-12-15: «де позначати, що відправив, чи воно саме оновить статус?»).**
+- [x] Latin buyer names go into the waybill in Ukrainian letters (lib/checkout/npName); NP name / phone errors in Ukrainian.
+- [ ] Proposed, waits for the user's yes: an hourly job reads NP tracking for «Відправлене» orders with a ТТН and moves
+  them to «Отримане» when NP says received (codes 9 / 10 / 11; for cash on delivery the money is then with NP), alerts
+  the managers in Telegram on a refusal / return (102 / 103 / 108), and shows «Ще не здали у відділення» on the list
+  after 1 day with NP code 1. Today «Створити ТТН» already sets «Відправлене»; «Отримане» is a manual click.
+
 **Code style and refactor (user 2026-12-15: «стайл гайд коду для фронта й бека… скіл чи агент… обереш один стиль, рефакторинг»).**
 - [x] Research → docs/code-style-research.md; audit of our code → docs/code-style-audit.md (2026-12-15).
 - [x] ONE style = skill .claude/skills/code-style + read-only agent .claude/agents/code-review; lint 0 errors and in
