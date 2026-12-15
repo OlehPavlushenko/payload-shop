@@ -13,6 +13,7 @@ async function getGlobal<T extends Global>(slug: T, depth = 0) {
 
   const global = await payload.findGlobal({
     slug,
+    overrideAccess: true,
     depth,
   })
 

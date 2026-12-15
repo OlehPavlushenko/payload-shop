@@ -46,7 +46,7 @@ export const ShopApps: GlobalConfig = {
           offer?: boolean
         }>(req)
         const current = (await req.payload
-          .findGlobal({ slug: 'shop-apps', overrideAccess: true })
+          .findGlobal({ slug: 'shop-apps', depth: 2, overrideAccess: true })
           .catch(() => null)) as {
           enabled?: Record<string, boolean>
           offered?: Record<string, boolean>
@@ -104,10 +104,14 @@ export const ShopApps: GlobalConfig = {
 
 /** Load the owner's choices into memory when Payload starts (payload.config onInit). */
 export async function loadAppChoices(payload: {
-  findGlobal: (a: { slug: 'shop-apps'; overrideAccess: true }) => Promise<unknown>
+  findGlobal: (a: { slug: 'shop-apps'; depth: number; overrideAccess: true }) => Promise<unknown>
 }) {
   try {
-    const doc = (await payload.findGlobal({ slug: 'shop-apps', overrideAccess: true })) as {
+    const doc = (await payload.findGlobal({
+      slug: 'shop-apps',
+      depth: 0,
+      overrideAccess: true,
+    })) as {
       enabled?: unknown
     }
     setAppChoices(doc?.enabled)

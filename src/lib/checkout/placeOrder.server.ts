@@ -379,7 +379,11 @@ async function placeOrderNow(
   const { lines, stock } = built
 
   // ── Discounts (lib/discounts): the engine on these lines, with the buyer's contacts known ──
-  const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
+  const settings = await payload.findGlobal({
+    slug: 'checkout-settings',
+    overrideAccess: true,
+    depth: 0,
+  })
   const priced = await priceCartOnServer(payload, {
     items: lines.map((l) => ({ product: l.product, variant: l.variant, quantity: l.quantity })),
     code: body.code,

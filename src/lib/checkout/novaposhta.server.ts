@@ -36,7 +36,7 @@ export type Sender = {
 }
 
 export async function readSender(payload: Payload): Promise<Sender> {
-  const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
+  const s = await payload.findGlobal({ slug: 'checkout-settings', overrideAccess: true, depth: 0 })
   return s.novaPoshta ?? {}
 }
 

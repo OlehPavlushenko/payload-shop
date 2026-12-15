@@ -37,6 +37,7 @@ export const GoogleMerchant: GlobalConfig = {
         const { merchantReady } = await import('@/lib/merchant/sync.server')
         const s = (await req.payload.findGlobal({
           slug: 'google-merchant',
+          depth: 2,
           overrideAccess: true,
         })) as import('@/lib/merchant/sync.server').MerchantDoc
         const { siteUrl } = await import('@/lib/seo')

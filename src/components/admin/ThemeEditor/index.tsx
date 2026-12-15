@@ -26,10 +26,11 @@ const picture = (m: unknown): Picture | null =>
 export async function ThemeEditor(props: AdminViewServerProps) {
   const { payload } = props.initPageResult.req
   const [theme, header, products, pageDocs, catDocs, abDocs] = await Promise.all([
-    payload.findGlobal({ slug: 'site-theme', depth: 0 }),
-    payload.findGlobal({ slug: 'header', depth: 1 }),
+    payload.findGlobal({ slug: 'site-theme', overrideAccess: true, depth: 0 }),
+    payload.findGlobal({ slug: 'header', overrideAccess: true, depth: 1 }),
     payload.find({
       collection: 'products',
+      overrideAccess: true,
       where: { _status: { equals: 'published' } },
       sort: '-ratingCount',
       limit: 1,
@@ -38,6 +39,7 @@ export async function ThemeEditor(props: AdminViewServerProps) {
     }),
     payload.find({
       collection: 'pages',
+      overrideAccess: true,
       pagination: false,
       depth: 0,
       draft: true,
@@ -46,6 +48,7 @@ export async function ThemeEditor(props: AdminViewServerProps) {
     }),
     payload.find({
       collection: 'categories',
+      overrideAccess: true,
       pagination: false,
       depth: 0,
       sort: 'title',

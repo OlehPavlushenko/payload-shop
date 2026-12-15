@@ -73,6 +73,7 @@ export default async function BlogPage({ searchParams }: Props) {
   const payload = await getPayload({ config: configPromise })
   const { docs: all } = await payload.find({
     collection: 'posts',
+    depth: 2,
     draft: false,
     overrideAccess: false,
     pagination: false,

@@ -30,6 +30,8 @@ export function caseVariants(q: string): string[] {
 export async function matchingCategories(payload: Payload, q: string, limit = 5) {
   const { docs } = await payload.find({
     collection: 'categories',
+    depth: 2,
+    overrideAccess: true,
     limit,
     pagination: false,
     where: { or: caseVariants(q).map((v) => ({ title: { like: v } })) },

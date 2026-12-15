@@ -25,6 +25,7 @@ export const PostsListBlock: React.FC<Props> = async ({
   const payload = await getPayload({ config: configPromise })
   const { docs: posts } = await payload.find({
     collection: 'posts',
+    depth: 2,
     draft: false,
     limit: limit ?? 4,
     overrideAccess: false,

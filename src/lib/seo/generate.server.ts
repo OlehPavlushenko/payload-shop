@@ -106,6 +106,7 @@ async function loadCtx(args: {
       ? (
           await req.payload.find({
             collection: 'categories',
+            overrideAccess: true,
             where: { id: { in: ids(doc.categories) } },
             depth: 0,
             limit: 20,
@@ -150,10 +151,13 @@ async function loadCtx(args: {
       const where: { and: Where[] } = {
         and: [{ categories: { contains: id } }, { _status: { equals: 'published' } }],
       }
-      count = (await req.payload.count({ collection: 'products', where, req })).totalDocs
+      count = (
+        await req.payload.count({ collection: 'products', overrideAccess: true, where, req })
+      ).totalDocs
       const cheapest = (
         await req.payload.find({
           collection: 'products',
+          overrideAccess: true,
           where: { and: [...where.and, { priceInUAH: { greater_than: 0 } }] },
           sort: 'priceInUAH',
           limit: 1,
@@ -185,6 +189,7 @@ async function loadCtx(args: {
     const sections = (
       await req.payload.find({
         collection: 'categories',
+        overrideAccess: true,
         where: { kind: { equals: 'section' } },
         sort: 'sortOrder',
         depth: 0,
@@ -193,7 +198,9 @@ async function loadCtx(args: {
         req,
       })
     ).docs.map((c) => c.title)
-    const footer = await req.payload.findGlobal({ slug: 'footer', depth: 0, req }).catch(() => null)
+    const footer = await req.payload
+      .findGlobal({ slug: 'footer', overrideAccess: true, depth: 0, req })
+      .catch(() => null)
     return {
       ...base,
       name: site(),

@@ -34,6 +34,7 @@ export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
   const posts = await payload.find({
     collection: 'posts',
+    depth: 2,
     draft: false,
     overrideAccess: false,
     pagination: false,
@@ -246,6 +247,7 @@ async function queryPostBySlug(slug: string) {
   const payload = await getPayload({ config: configPromise })
   const result = await payload.find({
     collection: 'posts',
+    depth: 2,
     draft,
     limit: 1,
     overrideAccess: draft,
@@ -265,6 +267,7 @@ async function queryRelated(post: Post) {
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
     collection: 'posts',
+    depth: 2,
     draft: false,
     limit: 50,
     overrideAccess: false,

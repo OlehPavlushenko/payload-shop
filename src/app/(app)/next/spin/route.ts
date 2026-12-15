@@ -45,7 +45,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     return Response.json({ error: 'Вкажіть правильний email' }, { status: 400 })
   }
 
-  const promo = await payload.findGlobal({ slug: 'promo', depth: 0 })
+  const promo = await payload.findGlobal({ slug: 'promo', overrideAccess: true, depth: 0 })
   const segments = promo.wheel?.segments ?? []
   if (!promo.wheel?.enabled || segments.length < 2) {
     return Response.json({ error: 'Колесо зараз не крутиться.' }, { status: 503 })

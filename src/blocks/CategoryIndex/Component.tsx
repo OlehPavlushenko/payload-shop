@@ -27,6 +27,8 @@ export async function CategoryIndexBlock({ hidden, perPage }: Props) {
   )
   const { docs: categories } = await payload.find({
     collection: 'categories',
+    depth: 2,
+    overrideAccess: true,
     pagination: false,
     sort: 'title',
     select: { title: true, slug: true, description: true, kind: true },
@@ -55,6 +57,7 @@ export async function CategoryIndexBlock({ hidden, perPage }: Props) {
         .map(async (c) => {
           const products = await payload.find({
             collection: 'products',
+            overrideAccess: true,
             where: {
               and: [{ _status: { equals: 'published' } }, { categories: { contains: c.id } }],
             },

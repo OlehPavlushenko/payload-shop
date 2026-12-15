@@ -62,6 +62,7 @@ const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number })
 async function hitIDs(payload: Payload): Promise<number[]> {
   const cat = await payload.find({
     collection: 'categories',
+    overrideAccess: true,
     where: { slug: { equals: 'hit-products' } },
     limit: 1,
     depth: 0,
@@ -70,6 +71,7 @@ async function hitIDs(payload: Payload): Promise<number[]> {
   if (!cat.docs[0]) return []
   const { docs } = await payload.find({
     collection: 'products',
+    overrideAccess: true,
     where: {
       and: [{ categories: { in: [cat.docs[0].id] } }, { _status: { equals: 'published' } }],
     },
@@ -135,6 +137,7 @@ export async function boughtTogetherIDs(
   if (comp.length) {
     const { docs } = await payload.find({
       collection: 'products',
+      overrideAccess: true,
       where: { and: [{ id: { not_equals: product.id } }, { categories: { in: comp } }, published] },
       sort: '-ratingCount',
       limit: 12,
@@ -147,6 +150,7 @@ export async function boughtTogetherIDs(
   if (co.length && out.length < limit) {
     const { docs } = await payload.find({
       collection: 'products',
+      overrideAccess: true,
       where: { and: [{ id: { in: co.map(([id]) => id) } }, published] },
       pagination: false,
       depth: 0,
@@ -164,6 +168,7 @@ export async function boughtTogetherIDs(
   if (out.length < limit && same.length) {
     const { docs } = await payload.find({
       collection: 'products',
+      overrideAccess: true,
       where: { and: [{ id: { not_equals: product.id } }, { categories: { in: same } }, published] },
       sort: '-ratingCount',
       limit: 12,
@@ -182,7 +187,7 @@ type Settings = {
 }
 
 async function settings(payload: Payload): Promise<Settings> {
-  const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
+  const s = await payload.findGlobal({ slug: 'checkout-settings', overrideAccess: true, depth: 0 })
   return ((s as { recommendations?: Settings }).recommendations ?? {}) as Settings
 }
 
@@ -226,6 +231,7 @@ export async function checkoutAddons(
 
   const { docs } = await payload.find({
     collection: 'products',
+    overrideAccess: true,
     where: { and: [{ id: { in: order.slice(0, 40) } }, { _status: { equals: 'published' } }] },
     limit: 40,
     depth: 1,
@@ -290,6 +296,7 @@ export async function forYouIDs(
   const [{ docs }, { docs: cats }, co] = await Promise.all([
     payload.find({
       collection: 'products',
+      overrideAccess: true,
       where: { and: [{ id: { in: seeds } }, { _status: { equals: 'published' } }] },
       pagination: false,
       depth: 0,
@@ -297,6 +304,7 @@ export async function forYouIDs(
     }),
     payload.find({
       collection: 'categories',
+      overrideAccess: true,
       pagination: false,
       depth: 0,
       select: { kind: true, parent: true },
@@ -332,6 +340,7 @@ export async function forYouIDs(
   if (near.size) {
     const { docs: same } = await payload.find({
       collection: 'products',
+      overrideAccess: true,
       where: {
         and: [{ categories: { in: [...near.keys()] } }, { _status: { equals: 'published' } }],
       },
@@ -359,7 +368,9 @@ export async function forYouIDs(
 
 /** Gift packaging (Bundles global → gift wraps): ordinary products in the catalogue, but never worth recommending. */
 export async function packagingIDs(payload: Payload): Promise<number[]> {
-  const g = (await payload.findGlobal({ slug: 'bundles', depth: 0 }).catch(() => null)) as {
+  const g = (await payload
+    .findGlobal({ slug: 'bundles', overrideAccess: true, depth: 0 })
+    .catch(() => null)) as {
     gift?: { wraps?: unknown[] | null } | null
   } | null
   return (g?.gift?.wraps ?? []).map(idOf).filter((x): x is number => typeof x === 'number' && x > 0)

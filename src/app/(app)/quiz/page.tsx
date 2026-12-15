@@ -46,6 +46,7 @@ export default async function QuizPage() {
   const mediaIds = docs.map(firstId).filter((x): x is number => !!x)
   const { docs: media } = await payload.find({
     collection: 'media',
+    overrideAccess: true,
     where: { id: { in: mediaIds } },
     pagination: false,
     depth: 0,

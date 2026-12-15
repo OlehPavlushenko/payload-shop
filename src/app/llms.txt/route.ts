@@ -29,13 +29,16 @@ export async function GET() {
   const base = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
   const name = process.env.SITE_NAME || 'Магазин'
   const payload = await getPayload({ config: configPromise })
-  const se = await payload.findGlobal({ slug: 'search-engines', depth: 0 }).catch(() => null)
+  const se = await payload
+    .findGlobal({ slug: 'search-engines', overrideAccess: true, depth: 0 })
+    .catch(() => null)
   if (se?.aiBots === 'block') return new Response('Not found', { status: 404 })
   const [footer, settings, cats, pages, posts] = await Promise.all([
-    payload.findGlobal({ slug: 'footer', depth: 0 }),
-    payload.findGlobal({ slug: 'checkout-settings', depth: 0 }),
+    payload.findGlobal({ slug: 'footer', overrideAccess: true, depth: 0 }),
+    payload.findGlobal({ slug: 'checkout-settings', overrideAccess: true, depth: 0 }),
     payload.find({
       collection: 'categories',
+      overrideAccess: true,
       pagination: false,
       depth: 0,
       sort: ['sortOrder', 'title'],
@@ -43,6 +46,7 @@ export async function GET() {
     }),
     payload.find({
       collection: 'pages',
+      overrideAccess: true,
       where: { and: [{ slug: { in: INFO_PAGES } }, { _status: { equals: 'published' } }] },
       pagination: false,
       depth: 0,
@@ -50,6 +54,7 @@ export async function GET() {
     }),
     payload.find({
       collection: 'posts',
+      overrideAccess: true,
       where: { _status: { equals: 'published' } },
       sort: '-publishedAt',
       limit: 10,

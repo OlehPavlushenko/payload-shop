@@ -203,6 +203,7 @@ const prefillSpecs: CollectionBeforeChangeHook = async ({ data, operation, origi
   if (!ids.length) return data
   const { docs } = await req.payload.find({
     collection: 'categories',
+    overrideAccess: true,
     where: { id: { in: ids } },
     depth: 0,
     pagination: false,

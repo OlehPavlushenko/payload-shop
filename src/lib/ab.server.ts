@@ -281,6 +281,7 @@ async function applyWinner(payload: Payload, t: AbTest, winner: 'a' | 'b', req: 
     if (!field) return
     await payload.updateGlobal({
       slug: 'site-theme',
+      overrideAccess: true,
       data: { [field]: value === 'default' ? null : value },
       req,
     })
@@ -307,6 +308,7 @@ async function applyWinner(payload: Payload, t: AbTest, winner: 'a' | 'b', req: 
     })
     await payload.update({
       collection: 'pages',
+      overrideAccess: true,
       id: pageId,
       data: { layout: keep(page.layout) },
       draft: false,
@@ -321,6 +323,7 @@ async function applyWinner(payload: Payload, t: AbTest, winner: 'a' | 'b', req: 
     })
     await payload.update({
       collection: 'categories',
+      overrideAccess: true,
       id: catId,
       data: { layout: keep(cat.layout) },
       req,

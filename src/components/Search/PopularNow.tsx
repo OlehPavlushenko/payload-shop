@@ -14,6 +14,7 @@ export async function PopularNow({ heading = 'Популярне зараз' }: 
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
     collection: 'categories',
+    overrideAccess: true,
     where: { slug: { equals: BESTSELLER_CATEGORY } },
     limit: 1,
     depth: 0,

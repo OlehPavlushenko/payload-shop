@@ -25,6 +25,7 @@ export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
   const pages = await payload.find({
     collection: 'pages',
+    depth: 2,
     draft: false,
     limit: 1000,
     overrideAccess: false,
@@ -128,6 +129,7 @@ const queryPageBySlug = async ({ slug }: { slug: string }) => {
 
   const result = await payload.find({
     collection: 'pages',
+    depth: 2,
     draft,
     limit: 1,
     overrideAccess: draft,

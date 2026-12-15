@@ -22,6 +22,7 @@ export const getCategoryTree = cache(async () => {
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
     collection: 'categories',
+    overrideAccess: true,
     pagination: false,
     depth: 0,
     sort: ['sortOrder', 'title'],

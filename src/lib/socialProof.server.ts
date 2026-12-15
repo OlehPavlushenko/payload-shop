@@ -26,7 +26,7 @@ const cityName = (raw?: string | null) =>
 export const getSocialProof = unstable_cache(
   async (): Promise<SocialProof> => {
     const payload = await getPayload({ config: configPromise })
-    const promo = await payload.findGlobal({ slug: 'promo', depth: 0 })
+    const promo = await payload.findGlobal({ slug: 'promo', overrideAccess: true, depth: 0 })
     const s = (
       promo as {
         socialProof?: { enabled?: boolean | null; minWeek?: number | null; minCity?: number | null }

@@ -93,6 +93,7 @@ async function shopTitles(payload: Payload): Promise<string[]> {
   const [products, categories] = await Promise.all([
     payload.find({
       collection: 'products',
+      overrideAccess: true,
       where: { _status: { equals: 'published' } },
       pagination: false,
       depth: 0,
@@ -100,6 +101,7 @@ async function shopTitles(payload: Payload): Promise<string[]> {
     }),
     payload.find({
       collection: 'categories',
+      overrideAccess: true,
       pagination: false,
       depth: 0,
       select: { title: true },

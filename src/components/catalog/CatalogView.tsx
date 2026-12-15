@@ -81,6 +81,7 @@ export async function findCategory(slug: string | undefined): Promise<Category |
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
     collection: 'categories',
+    overrideAccess: true,
     where: { slug: { equals: slug } },
     limit: 1,
     depth: 1,

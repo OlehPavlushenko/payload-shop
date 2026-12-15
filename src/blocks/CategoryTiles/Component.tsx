@@ -54,7 +54,7 @@ export const CategoryTilesBlock: React.FC<Props> = async ({
           if (own) return own
           if (typeof cat?.image === 'number') {
             const m = await payload
-              .findByID({ collection: 'media', id: cat.image, depth: 0 })
+              .findByID({ collection: 'media', overrideAccess: true, id: cat.image, depth: 0 })
               .catch(() => null)
             if (asMedia(m)) return m as MediaDoc
           }

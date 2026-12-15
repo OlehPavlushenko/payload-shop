@@ -21,6 +21,7 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (slug) {
     const { docs } = await payload.find({
       collection: 'categories',
+      overrideAccess: true,
       where: { slug: { equals: slug } },
       limit: 1,
       depth: 0,

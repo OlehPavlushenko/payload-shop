@@ -393,6 +393,7 @@ async function queryRelatedProducts(product: Product): Promise<ProductCardData[]
   const payload = await getPayload({ config: configPromise })
   const result = await payload.find({
     collection: 'products',
+    overrideAccess: true,
     depth: 1,
     limit: 10,
     pagination: false,
@@ -428,6 +429,7 @@ async function queryBoughtTogether(product: Product): Promise<BoughtItem[]> {
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
     collection: 'products',
+    overrideAccess: true,
     depth: 1,
     limit: ids.length,
     pagination: false,
