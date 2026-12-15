@@ -18,7 +18,6 @@ import type { SubView } from '@/lib/subscriptions.server'
 import '../ui/controls.scss'
 import './index.scss'
 
-const uah = uahWhole
 const day = (iso: string | null) =>
   iso
     ? new Date(iso).toLocaleDateString('uk-UA', {
@@ -166,16 +165,16 @@ export const SubscriptionPanel: React.FC = () => {
                   {l.title} × {l.quantity}
                   {!l.available && <small className="is-bad"> · немає в наявності</small>}
                 </span>
-                <b>{uah(l.total)}</b>
+                <b>{uahWhole(l.total)}</b>
               </li>
             ))}
           </ul>
           <p className="sub-panel__sum">
-            Разом <b>{uah(v.box.goods)}</b>
+            Разом <b>{uahWhole(v.box.goods)}</b>
             {v.box.percent > 0 && (
               <span className="op-muted">
                 {' '}
-                з підпискою −{v.box.percent}% (без неї {uah(v.box.subtotal)})
+                з підпискою −{v.box.percent}% (без неї {uahWhole(v.box.subtotal)})
               </span>
             )}
           </p>
@@ -287,7 +286,7 @@ export const SubscriptionPanel: React.FC = () => {
                     {day(o.date)} · {STAGES[o.status] ?? o.status}
                     {o.paid ? ' · оплачено' : ''}
                   </span>
-                  <b>{uah(o.amount)}</b>
+                  <b>{uahWhole(o.amount)}</b>
                 </li>
               ))}
             </ul>

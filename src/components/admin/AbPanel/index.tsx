@@ -18,7 +18,6 @@ import type { AbNumbers, AbView } from '@/lib/ab.server'
 import '../ui/controls.scss'
 import './index.scss'
 
-const uah = uahWhole
 const pct = (x: number, n: number) =>
   n ? `${((x / n) * 100).toLocaleString('uk-UA', { maximumFractionDigits: 1 })}%` : '—'
 const day = (iso: string | null) =>
@@ -41,8 +40,8 @@ const ROWS: { key: keyof AbNumbers | 'rpv'; label: string; rate?: boolean }[] = 
 const GOAL_ROW = { order: 'orders', checkout: 'checkouts', cart: 'carts' } as const
 
 function cell(n: AbNumbers, key: (typeof ROWS)[number]['key'], rate?: boolean) {
-  if (key === 'revenue') return uah(n.revenue)
-  if (key === 'rpv') return n.visitors ? uah(n.revenue / n.visitors) : '—'
+  if (key === 'revenue') return uahWhole(n.revenue)
+  if (key === 'rpv') return n.visitors ? uahWhole(n.revenue / n.visitors) : '—'
   const v = n[key]
   return (
     <>

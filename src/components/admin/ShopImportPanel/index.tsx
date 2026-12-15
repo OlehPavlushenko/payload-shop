@@ -20,7 +20,6 @@ const API = '/api/globals/shop-import'
 type State = ImportState & { running: ImportProgress | null }
 const uah = (kop: number | null) => (kop == null ? '—' : uahWhole(kop))
 /** 1 товар, 2 товари, 5 товарів */
-const plural = (n: number, one: string, few: string, many: string) => pluralUk(n, [one, few, many])
 const when = (iso?: string) =>
   iso
     ? new Date(iso).toLocaleString('uk-UA', {
@@ -161,27 +160,26 @@ export function ShopImportPanel() {
           <div className="shop-import__stats">
             <span>
               <em>{rep.products}</em>
-              {plural(rep.products, 'товар', 'товари', 'товарів')} ({rep.create} нових, {rep.update}{' '}
-              оновиться)
+              {pluralUk(rep.products, ['товар', 'товари', 'товарів'])} ({rep.create} нових,{' '}
+              {rep.update} оновиться)
             </span>
             <span>
               <em>{rep.variants}</em>
-              {plural(rep.variants, 'варіант', 'варіанти', 'варіантів')} у {rep.withVariants}{' '}
-              {plural(rep.withVariants, 'товарі', 'товарах', 'товарах')}
+              {pluralUk(rep.variants, ['варіант', 'варіанти', 'варіантів'])} у {rep.withVariants}{' '}
+              {pluralUk(rep.withVariants, ['товарі', 'товарах', 'товарах'])}
             </span>
             <span>
               <em>{rep.categories.total + rep.brands.total}</em>
-              {plural(
-                rep.categories.total + rep.brands.total,
+              {pluralUk(rep.categories.total + rep.brands.total, [
                 'категорія чи бренд',
                 'категорії й бренди',
                 'категорій і брендів',
-              )}{' '}
+              ])}{' '}
               ({rep.categories.create + rep.brands.create} нових)
             </span>
             <span>
               <em>{rep.photos}</em>фото · {rep.redirects}{' '}
-              {plural(rep.redirects, 'стара адреса', 'старі адреси', 'старих адрес')}
+              {pluralUk(rep.redirects, ['стара адреса', 'старі адреси', 'старих адрес'])}
             </span>
           </div>
           {(rep.noPrice.length > 0 || rep.noPhoto > 0 || rep.warnings.length > 0) && (

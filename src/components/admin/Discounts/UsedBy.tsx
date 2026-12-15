@@ -6,7 +6,6 @@
 'use client'
 
 import { useDocumentInfo, useFormFields } from '@payloadcms/ui'
-import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
@@ -80,12 +79,15 @@ export function ListTabs() {
   })
   return (
     <nav aria-label="Які знижки показати" style={{ display: 'flex', gap: 6, margin: '0 0 12px' }}>
-      <Link href="/admin/collections/discounts" style={tab(!personal)}>
+      {/* Plain links on purpose: a full load makes Payload's list read the new filter from the address */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/admin/collections/discounts" style={tab(!personal)}>
         Мої знижки
-      </Link>
-      <Link href="/admin/collections/discounts?where[onlyEmail][exists]=true" style={tab(personal)}>
+      </a>
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/admin/collections/discounts?where[onlyEmail][exists]=true" style={tab(personal)}>
         Персональні коди з колеса
-      </Link>
+      </a>
     </nav>
   )
 }
