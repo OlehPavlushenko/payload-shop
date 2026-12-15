@@ -33,12 +33,11 @@ type Args = { params: Promise<{ slug: string }>; searchParams?: Promise<{ edit?:
 
 async function load(slug: string) {
   const payload = await getPayload({ config: configPromise })
-  const def = (await bundleDefs(payload)).find((d) => d.slug === slug)
+  const [all, g] = await Promise.all([bundleDefs(payload), getCachedGlobal('bundles', 0)()])
+  const def = all.find((d) => d.slug === slug)
   if (!def) return null
-  const g = await getCachedGlobal('bundles', 0)()
   const text = (g.builders ?? []).find((b) => b.slug === slug)?.text ?? ''
   // The other builders as chips (short names) to switch between sets
-  const all = await bundleDefs(payload)
   const chips =
     all.length > 1
       ? all.map((d) => ({
@@ -66,21 +65,38 @@ async function load(slug: string) {
       meta: { description: true },
     },
   })
-  // Variants of the products that have them (the builder takes such products only when «Товари з варіантами» is on)
-  const withVariants = docs.filter((p) => p.enableVariants).map((p) => p.id)
-  const { docs: vdocs } = withVariants.length
-    ? await payload.find({
-        collection: 'variants',
-        where: { and: [{ product: { in: withVariants } }, { _status: { equals: 'published' } }] },
-        pagination: false,
-        depth: 0,
-        overrideAccess: false,
-        select: { title: true, product: true, priceInUAH: true, inventory: true, options: true },
-      })
-    : { docs: [] }
   const idOf = (x: unknown) =>
     (x && typeof x === 'object' ? (x as { id: number }).id : (x as number | null | undefined)) ??
     null
+  const ids = docs.map((p) => idOf(p.gallery?.[0]?.image))
+  const variantImages = docs.flatMap((p) =>
+    p.enableVariants
+      ? (p.gallery ?? []).filter((g) => g.variantOption).map((g) => idOf(g.image))
+      : [],
+  )
+  // Variants of the products that have them (the builder takes such products only when «Товари з варіантами» is on)
+  // and the photos, side by side
+  const withVariants = docs.filter((p) => p.enableVariants).map((p) => p.id)
+  const [{ docs: vdocs }, { docs: media }] = await Promise.all([
+    withVariants.length
+      ? payload.find({
+          collection: 'variants',
+          where: { and: [{ product: { in: withVariants } }, { _status: { equals: 'published' } }] },
+          pagination: false,
+          depth: 0,
+          overrideAccess: false,
+          select: { title: true, product: true, priceInUAH: true, inventory: true, options: true },
+        })
+      : { docs: [] },
+    payload.find({
+      collection: 'media',
+      where: { id: { in: [...ids, ...variantImages].filter(Boolean) as number[] } },
+      pagination: false,
+      depth: 0,
+      overrideAccess: false,
+      select: { url: true, filename: true },
+    }),
+  ])
   // A variant's photo: the gallery image tied to one of its options (as the cart shows it: Cart/lines lineImage)
   const variantImage = (p: (typeof docs)[number], v: (typeof vdocs)[number]) => {
     const opts = (v.options ?? []).map(idOf)
@@ -102,19 +118,6 @@ async function load(slug: string) {
           image: img ? (urlOf.get(img) ?? null) : null,
         }
       })
-  const ids = docs.map((p) => idOf(p.gallery?.[0]?.image))
-  const variantImages = docs.flatMap((p) =>
-    p.enableVariants
-      ? (p.gallery ?? []).filter((g) => g.variantOption).map((g) => idOf(g.image))
-      : [],
-  )
-  const { docs: media } = await payload.find({
-    collection: 'media',
-    where: { id: { in: [...ids, ...variantImages].filter(Boolean) as number[] } },
-    pagination: false,
-    depth: 0,
-    select: { url: true, filename: true },
-  })
   const urlOf = new Map(media.map((m) => [m.id, (m as Media).url ?? null]))
   const catIds = (p: (typeof docs)[number]) =>
     (p.categories ?? []).map((c) => (typeof c === 'object' ? c.id : c))
@@ -141,21 +144,27 @@ async function load(slug: string) {
   const counts = new Map<number, number>()
   for (const p of products) for (const c of p.categories) counts.set(c, (counts.get(c) ?? 0) + 1)
   const candidates = [...counts].filter(([, n]) => n >= 2 && n < products.length).map(([id]) => id)
-  const { docs: cats } = candidates.length
-    ? await payload.find({
-        collection: 'categories',
-        where: { and: [{ id: { in: candidates } }, { kind: { equals: 'category' } }] },
-        pagination: false,
-        depth: 0,
-        select: { title: true, sortOrder: true },
-      })
-    : { docs: [] }
+  // Tab names, ready sets and the gift, side by side
+  const [{ docs: cats }, presetDefs, gift] = await Promise.all([
+    candidates.length
+      ? payload.find({
+          collection: 'categories',
+          where: { and: [{ id: { in: candidates } }, { kind: { equals: 'category' } }] },
+          pagination: false,
+          depth: 0,
+          overrideAccess: false,
+          select: { title: true, sortOrder: true },
+        })
+      : { docs: [] },
+    bundlePresets(payload, slug),
+    bundleGift(payload),
+  ])
   const tabs: BundleTab[] = cats
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
     .map((c) => ({ id: c.id, title: c.title, count: counts.get(c.id) ?? 0 }))
   // «Готові набори»: only the builder's products that are on sale now, enough for the first discount
   const offered = new Set(products.filter((p) => p.inStock).map((p) => p.id))
-  const presets = (await bundlePresets(payload, slug))
+  const presets = presetDefs
     .map((p) => ({
       title: p.title,
       products: p.products.filter((id) => offered.has(id)).slice(0, def.max),
@@ -168,7 +177,7 @@ async function load(slug: string) {
     chips,
     products,
     tabs: tabs.length >= 2 ? tabs.slice(0, 8) : [],
-    gift: await bundleGift(payload),
+    gift,
     presets,
   }
 }

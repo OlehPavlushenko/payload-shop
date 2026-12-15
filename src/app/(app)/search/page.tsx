@@ -119,7 +119,17 @@ async function Results({
       counts.set(cat.slug, entry)
     }
   }
-  const tree = await getCategoryTree()
+  // Independent reads, side by side
+  const [tree, variants, promoBadges, logos, filterSettings] = await Promise.all([
+    getCategoryTree(),
+    variantFacets(
+      payload,
+      all.filter((p) => p.enableVariants).map((p) => p.id),
+    ),
+    getPromoBadges(),
+    brandLogos(payload),
+    getCachedGlobal('catalog-filters', 0)(),
+  ])
   const isBrand = (slug: string) => tree.bySlug.get(slug)?.kind === 'brand'
   // Brand and category choices as product ids (two conditions on «categories» would share one SQL join)
   const slugsOf = (p: (typeof all)[number]) =>
@@ -127,16 +137,12 @@ async function Results({
   const brandProductIds = all
     .filter((p) => slugsOf(p).some((x) => selection.brand.includes(x)))
     .map((p) => p.id)
-  const variants = await variantFacets(
-    payload,
-    all.filter((p) => p.enableVariants).map((p) => p.id),
-  )
   const categoryProductIds = all
     .filter((p) => slugsOf(p).some((x) => chosen.includes(x)))
     .map((p) => p.id)
 
   // «Зі знижкою»: an old price or an automatic promo on the card (the same rule as the card's badge)
-  const onSale = saleProductIds(all, await getPromoBadges())
+  const onSale = saleProductIds(all, promoBadges)
   const where: Where = {
     and: [
       baseWhere,
@@ -186,7 +192,6 @@ async function Results({
       rating: p.ratingAvg ?? 0,
     }
   })
-  const logos = await brandLogos(payload)
   const filterData: FiltersData = {
     products: facetProducts,
     brands: [...counts.values()]
@@ -198,10 +203,7 @@ async function Results({
       .sort((a, b) => b.count - a.count)
       .map((c) => ({ value: c.slug, label: c.title })),
     noun: ['результат', 'результати', 'результатів'],
-    config: resolveFilterConfig(
-      await getCachedGlobal('catalog-filters', 0)(),
-      variantTypesOf(variants.options),
-    ),
+    config: resolveFilterConfig(filterSettings, variantTypesOf(variants.options)),
     variantOptions: variants.options,
   }
   const pageHref = (n: number) => {

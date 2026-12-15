@@ -226,14 +226,14 @@ export default async function ProductPage({ params }: Args) {
   }
 
   const category = product.categories?.find((c): c is Category => typeof c === 'object')
-  const related = await queryRelatedProducts(product)
-  const [boughtTogether, setPercent] = await Promise.all([
+  const [related, boughtTogether, setPercent, shared] = await Promise.all([
+    queryRelatedProducts(product),
     queryBoughtTogether(product),
     getPayload({ config: configPromise }).then(togetherPercent),
+    sharedForProduct(product),
   ])
   const supply = product.landing?.supply
   const subtitle = product.landing?.subtitle
-  const shared = await sharedForProduct(product)
   const volume = product.landing?.volume
 
   return (

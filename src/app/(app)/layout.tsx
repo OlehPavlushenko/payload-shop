@@ -43,11 +43,16 @@ import { sizedImage } from '@/utilities/sizedImage'
 // The site's base for every relative URL in metadata (canonical, Open Graph), «Сторінка | Магазин» titles, the
 // shop's description and share image as defaults (lib/seo), Ukrainian locale.
 export async function generateMetadata(): Promise<Metadata> {
-  const footer = await getCachedGlobal('footer', 0)()
+  // Independent reads, side by side (each is cached; a cold start waits for the slowest, not the sum)
+  const [footer, header, se, ogImages] = await Promise.all([
+    getCachedGlobal('footer', 0)(),
+    getCachedGlobal('header', 1)(),
+    getCachedGlobal('search-engines', 0)().catch(() => null),
+    defaultOgImage(),
+  ])
   const description = footer.about || undefined
   // «Іконка сайту» from the admin; also the phone home-screen icon. Through the image optimizer at icon size: the
   // uploaded file can be a 100 KB PNG that every tab downloaded at full size
-  const header = await getCachedGlobal('header', 1)()
   const fav = typeof header.favicon === 'object' && header.favicon?.url ? header.favicon : null
   const icons: Metadata['icons'] = fav
     ? {
@@ -56,7 +61,6 @@ export async function generateMetadata(): Promise<Metadata> {
       }
     : { icon: [{ url: '/favicon.ico', sizes: '32x32' }] }
   // Site verification for Google Search Console and Bing Webmaster Tools («Пошукові системи й ШІ»)
-  const se = await getCachedGlobal('search-engines', 0)().catch(() => null)
   const verification: Metadata['verification'] =
     se?.googleVerification || se?.bingVerification
       ? {
@@ -76,23 +80,26 @@ export async function generateMetadata(): Promise<Metadata> {
       ...ogBase(),
       title: siteName(),
       ...(description ? { description } : {}),
-      images: await defaultOgImage(),
+      images: ogImages,
     },
     twitter: { card: 'summary_large_image' },
   }
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const settings = await getCachedGlobal('checkout-settings', 0)()
-  // «Купили N разів за тиждень» from real orders, for every card on the page
-  const proof = await getSocialProof()
-  // «−10%», «2+1» on cards and «−10% на Biox до неділі» on product pages
-  const promoBadges = await getPromoBadges()
-  // «Тема сайту»: the preset's colours, fonts and radius as CSS variables (lib/theme)
-  const theme = await getCachedGlobal('site-theme', 0)()
+  // Independent reads, side by side:
+  // - «Купили N разів за тиждень» from real orders, for every card on the page;
+  // - «−10%», «2+1» on cards and «−10% на Biox до неділі» on product pages;
+  // - «Тема сайту»: the preset's colours, fonts and radius as CSS variables (lib/theme);
+  // - A/B tests: the visitor's variant is chosen in <head>, before the first paint (lib/ab).
+  const [settings, proof, promoBadges, theme, { live: abTests }] = await Promise.all([
+    getCachedGlobal('checkout-settings', 0)(),
+    getSocialProof(),
+    getPromoBadges(),
+    getCachedGlobal('site-theme', 0)(),
+    getAb(),
+  ])
   const css = themeCss(theme)
-  // A/B tests: the visitor's variant is chosen in <head>, before the first paint (lib/ab)
-  const { live: abTests } = await getAb()
   return (
     <html
       {...themeAttrs(theme)}

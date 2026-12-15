@@ -41,13 +41,16 @@ export default async function ThankYou({ searchParams }: Props) {
   const order = await orderByToken(payload, number, t)
   if (!order) notFound()
 
-  const settings = await getCachedGlobal('checkout-settings', 0)()
-  const { docs: hits } = await payload.find({
-    collection: 'categories',
-    where: { slug: { equals: 'hit-products' } },
-    limit: 1,
-    depth: 0,
-  })
+  const [settings, { docs: hits }] = await Promise.all([
+    getCachedGlobal('checkout-settings', 0)(),
+    payload.find({
+      collection: 'categories',
+      where: { slug: { equals: 'hit-products' } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: false,
+    }),
+  ])
 
   const type = (order.payment?.type ?? 'cod') as PaymentType
   const ps = order.paymentStatus
