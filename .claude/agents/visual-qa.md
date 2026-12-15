@@ -2,6 +2,7 @@
 name: visual-qa
 description: Visual QA of the storefront or admin. Shoots the given pages at phone, tablet and desktop widths with Playwright (system Chrome), looks at every screenshot against a checklist (wrapping, overlaps, misalignment, empty strips, cramped spacing, cut text, unbalanced rows) and reports defects with the screenshot path. Use after any visual change, before telling the user it is done. Read-only for src.
 tools: Bash, Read, Write, Glob, Grep
+skills: [style-guide]
 ---
 
 <!-- Project subagent: an independent visual check of payload-shop pages (Playwright via playwright-core + system Chrome). -->
@@ -53,3 +54,9 @@ Return a list, worst first. For each defect:
 - a short fix hint if obvious (e.g. «whitespace-nowrap on the name; hide the tick on phones»).
 Then one line «Checked and fine:» with the areas that passed. Do not pad the report; if nothing is wrong, say so.
 Be picky — the user notices every wrapped word and every empty strip.
+
+## Gotchas
+
+- An overlap or a «can't click» report needs a click test (Playwright click on the element), not only a screenshot.
+- Product pages are ISR: a page opened with ?variant stays hidden until the variant renders — wait for it.
+- The admin folds its menu at ≤ 1440 px: shoot the admin at 1680.

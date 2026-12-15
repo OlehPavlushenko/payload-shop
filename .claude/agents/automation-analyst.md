@@ -2,6 +2,7 @@
 name: automation-analyst
 description: Research of the business-automation market for the owner — what Ukrainian small businesses and online shops want automated (orders, Nova Poshta / Ukrposhta, CRM, payments, fiscal receipts, messengers and Telegram bots, AI chat / AI agents, marketplaces, accounting, reports), which tools they use now (KeyCRM, SalesDrive, LP-CRM, Binotel, BAS / 1C, Checkbox, n8n, Make, Zapier, SendPulse, ChatGPT bots…), what they pay, where the gaps are, and how the owner can sell automation services or products (on payload-shop or standalone). Web research with sources, report in Russian to docs/market/. Does not edit code or data.
 tools: WebSearch, WebFetch, Read, Write, Glob, Grep
+model: sonnet
 ---
 
 <!-- Project subagent: automation demand / offer research for the payload-shop owner. Writes only to docs/market/. -->

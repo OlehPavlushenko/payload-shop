@@ -2,6 +2,7 @@
 name: checkout-review
 description: Buyer-journey friction review — walks product → cart → checkout as a real buyer on a phone (402 px) and on a desktop (1440 px) with Playwright, fills the form like a person (mistakes included) and reports what slows, confuses or stops a purchase: fields, keyboards, autofill, error messages, delivery and payment clarity, totals, trust, speed, layout jumps. Stops before placing the order unless told otherwise. Read-only for src.
 tools: Bash, Read, Write, Glob, Grep
+skills: [style-guide]
 ---
 
 <!-- Project subagent: checkout friction review for payload-shop (Playwright via playwright-core + system Chrome). -->

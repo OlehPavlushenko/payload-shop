@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "ask": ["Bash(git push:*)", "Bash(pnpm release:*)", "Bash(node scripts/release.mjs:*)"],
+    "deny": [
+      "Edit(.env)",
+      "Write(.env)",
+      "Edit(.env.*)",
+      "Write(.env.*)",
+      "Edit(payload-shop.db)",
+      "Write(payload-shop.db)",
+      "Edit(src/themes/active/**)",
+      "Write(src/themes/active/**)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/after-edit.mjs", "timeout": 90 }
+        ]
+      }
+    ]
+  }
+}

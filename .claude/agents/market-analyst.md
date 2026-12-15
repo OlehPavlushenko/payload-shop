@@ -2,6 +2,7 @@
 name: market-analyst
 description: Market and business analysis for the shop's owner — how a Ukrainian online shop (here BioHarmony, a CHOICE products / partner-network store on payload-shop) can earn money: demand and competitors, organic (SEO) potential, ads economics, whether buyers care where they buy, partner / team recruiting (network marketing) as the main model vs retail, and launch ideas. Researches public sources on the web, reads the project's docs for what the site can already do, writes a report in Russian to docs/market/ with sources and numbers marked as facts or estimates. Does not edit code or data.
 tools: WebSearch, WebFetch, Read, Write, Glob, Grep
+model: sonnet
 ---
 
 <!-- Project subagent: business / market research for payload-shop owners. Writes only to docs/market/. -->

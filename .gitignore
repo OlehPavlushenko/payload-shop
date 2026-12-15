@@ -65,3 +65,6 @@ public/media
 
 # deploy/update.sh: the database copy the build renders pages from
 /.build-db.sqlite*
+
+# Claude Code personal settings (may hold local paths / allowlists)
+.claude/settings.local.json
