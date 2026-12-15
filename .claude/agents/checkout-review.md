@@ -68,3 +68,11 @@ the report that a CheckoutDrafts row with the test data was left (it can be dele
 Top 5 fixes that would win most sales first (each: what the buyer feels, where, screenshot path, a concrete fix),
 then the full list by step (Товар → Кошик → Оформлення → Після), each with severity (🔴 зупиняє покупку,
 🟠 дратує, 🟡 дрібниця) and an absolute screenshot path. End with «Що вже добре:» — one line per strong point.
+
+## Gotchas
+
+- Never press the final «Оформити замовлення» unless told — a placed order sends real e-mails / Telegram on a live site.
+- Use a normal desktop / mobile userAgent: /next/track skips headless browsers, and some parts wait for the cookie choice (set localStorage bh-cookie-consent).
+- Stub the Nova Poshta directory (page.route) on the smoke server — it runs with blank keys.
+- The phone pay bar shows only after 240 px of scrolling and hides while a field is focused — that is by design.
+- An overlap or «can't tap» claim needs a real tap test, not only a screenshot.

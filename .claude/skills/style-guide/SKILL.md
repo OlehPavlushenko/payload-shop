@@ -113,3 +113,11 @@ One model: `lib/orders/composition.ts` `orderComposition(order)` → groups + su
 3. `pnpm test:smoke` before a commit that touches checkout, cart, orders or the admin order panel.
 4. Commit in Ukrainian, ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Push / deploy only when asked.
 5. Report to the user in Russian: what changed for them, what was checked, what is left (with file links).
+
+## Gotchas
+
+- No apostrophes in CSS comments in globals.css (Tailwind silently drops the next rule).
+- «₴» needs the BH Hryvnia font cut in front of the stack and a no-break space before it (uahWhole / formatUAH do it).
+- Shoot the admin at 1680 px (Payload folds the menu at ≤ 1440) and the storefront at 360 / 402 / 768 / 1440.
+- A visible change isn't done until visual-qa looked at it — the user kept finding wrapped words and overlaps.
+- Ukrainian copy: «ʼ» / «’» apostrophes, «…» quotes, no English leftovers in buttons and errors (NP errors are translated in carriers.server npHuman).

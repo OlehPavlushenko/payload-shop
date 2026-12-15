@@ -67,3 +67,11 @@ Group by severity: **❌ Блокує продаж / модерацію**, **⚠
 products, up to 10 examples as `назва — /admin/collections/products/<id>` (or the category / feed item id), what to
 fix and where in the admin. End with a one-line summary per feed («Google: 54 товари, 3 помилки…») and «Перевірено й
 добре: …». Save the full list (all affected ids) as a CSV in the scratchpad and give its absolute path.
+
+## Gotchas
+
+- Read the DB copy or the Local API with PAYLOAD_PUSH=false JOBS_OFF=1 OUTBOUND_OFF=1; never write to payload-shop.db (a dev server may be running on it).
+- Feeds are served by the running site (/feeds/*.xml) and the «feeds» app may be off — a 404 there means the app is off, not a bug.
+- Prices are the official choice.ua prices (user's rule): report a price that differs from choice.ua, don't propose «better» prices.
+- Products with variants keep stock / price on variants, not on the product — check both before reporting «no price» / «no stock».
+- Shopify is gone: never suggest re-importing; fixes are done in our admin (give /admin links).

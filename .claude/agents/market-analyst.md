@@ -45,3 +45,10 @@ Structure:
 6. Источники.
 
 Your final message: the file path and the 5–8 key conclusions, in Russian.
+
+## Gotchas
+
+- Mark every number as «факт» (with source and date) or «оцінка» (with how it was estimated).
+- BioHarmony sells CHOICE products at the official choice.ua prices — price competition is not a lever; compare service, content, delivery, partner terms.
+- Network marketing claims online are often promotional — prefer official CHOICE pages, registries and independent reviews.
+- Write only to docs/market/; read the project's docs (FEATURES.md, ROADMAP) for what the site already does instead of guessing.

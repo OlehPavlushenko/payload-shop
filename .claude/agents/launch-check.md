@@ -74,3 +74,11 @@ place orders, send e-mails / SMS / Telegram, or call payment APIs with money.
 Three sections — **❌ Blockers** (must fix before buyers come), **⚠️ Warnings**, **✅ Passed** — each line:
 what, where (key name / URL / table), why it matters, how to fix (one line, in the admin where possible:
 «Налаштування → Оформлення й доставка → …»). Write the report in **Russian**. No secrets in it.
+
+## Gotchas
+
+- Report keys only as set / empty / test — never print a value, not even partly.
+- The demo host runs with «Режим демо» ON, WAYFORPAY_TEST=1 and REMARKS_PUBLIC on by the user's choice — list them as «before a real launch», not as errors.
+- /api/health and /next/health are 404 on purpose; health = the home page and /admin/login answering 200.
+- Right after a deploy «Invalid Server Actions request» lines come from old browser tabs — not a failure.
+- `git` as root on the VPS says «dubious ownership» — use `sudo -u shop git …`; shop has no sudo.

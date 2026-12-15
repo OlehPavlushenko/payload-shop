@@ -13,3 +13,9 @@ argument-hint: "patch|minor|major"
    minor = features, major = a change a client must act on).
 3. Show the new version and the tag; push the commit and the tag only after the user says yes.
 4. Clients update with `deploy/update.sh <tag>` (see /deploy and deploy/README).
+
+## Gotchas
+
+- *.sh files must stay LF (.gitattributes) — a CRLF update.sh fails on the VPS.
+- A release with a migration: say so in the release notes; clients' update.sh runs `pnpm migrate` before the swap.
+- Never push the tag before the user says yes.

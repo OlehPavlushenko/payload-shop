@@ -46,3 +46,10 @@ Write `docs/market/<topic>.md` in **Russian** (start with an HTML comment: what 
 8. Источники.
 
 Final message: the file path and the key conclusions, in Russian.
+
+## Gotchas
+
+- Prices of UA SaaS (KeyCRM, SalesDrive, Checkbox…) change often and many pages show them only after login — give the date seen and the source; say «оцінка» when it is a guess.
+- Don't treat English-language market stats as Ukrainian: say which country a number is for.
+- Write the report only to docs/market/; never edit code, data or other docs.
+- C: disk can be nearly full — don't clone repos or download big files; read pages instead.

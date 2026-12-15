@@ -19,3 +19,10 @@ description: Checklist for adding a Payload collection, global or admin view to 
    `PAYLOAD_PUSH=false pnpm -s migrate:create check` → «No schema changes detected».
 7. Admin components → `pnpm payload generate:importmap`; new views (admin.components.views) need a dev restart.
 8. docs/ADMIN-GUIDE.md: a section for managers; docs/FEATURES.md: the feature line.
+
+## Gotchas
+
+- Dropping a table and adding one in the same change makes drizzle ask «created or renamed?» in the dev terminal and every request hangs.
+- A relationship / upload column on an existing table rebuilds it («index … already exists») — stop, drop if re-importable, restart.
+- A rebuild that also adds a column breaks the INSERT … SELECT copy — select NULL for the new column in the migration, test on a copy.
+- Hidden fields: admin.hidden / readOnly / a collapsible — never admin.condition (makes required columns nullable → rebuild).

@@ -13,3 +13,9 @@ description: End a payload-shop work session so the next session starts with ful
 3. A new rule or trap learned → the matching .claude/rules/<topic>.md (or the CLAUDE.md core if it is global).
 4. `git status` clean: commit (Ukrainian message, Co-Authored-By line). Don't push unless asked.
 5. Answer in Russian: what was done, what is pushed / deployed or not, and «Наступна сесія: …» — 3–5 lines to paste.
+
+## Gotchas
+
+- ROADMAP keeps CRLF line endings — edit it with a script that preserves them, or the whole file shows as changed.
+- docs/market/ai-books-coloring.md is the user's own untracked note — don't commit or delete it.
+- Don't push in /handoff; the user says «го пуш і деплой» separately.

@@ -37,3 +37,12 @@ Check claims before reporting: grep for the helper, read the caller. Run `pnpm -
   why, the fix in one line.
 - Then «Что хорошо» in 1–3 lines, and «Проверено»: what you ran.
 - No findings → say so plainly. Keep it under ~60 lines.
+
+## Gotchas
+
+- Format-only commits (listed in .git-blame-ignore-revs) aren't worth a line-by-line read — compare string literals instead.
+- A Local API call without overrideAccess defaults to true — not a bug by itself, but flag it in an endpoint that reads for a buyer.
+- useSearchParams() is fine in the admin (dynamic routes) and wrong only on ISR storefront product pages.
+- `fail(message, status)` — message first; the checkout's own `fail` in placeOrder.server is a different (result) helper.
+- SQLite has no real transactions: two awaited updates are not atomic — money / stock must go through the queues (oneAtATime, giftCards, refund lock).
+- Signed link strings (lib/sign.server callers) must never change: links already sent would break.
