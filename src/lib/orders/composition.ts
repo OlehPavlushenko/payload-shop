@@ -14,7 +14,14 @@ import { SUB_STATUS, intervalLabel, type SubStatus } from '@/lib/subscriptions'
 
 /** Which set a line belongs to (orders.lines[i].set). */
 /** `claim` (on the set's first line) = what the buyer put together, so «Змінити товари» can price the set again. */
-export type LineSet = { key: number; title: string; percent?: number; wrap?: boolean; card?: string; claim?: { slug: string; products: number[]; variants?: (number | null)[] } }
+export type LineSet = {
+  key: number
+  title: string
+  percent?: number
+  wrap?: boolean
+  card?: string
+  claim?: { slug: string; products: number[]; variants?: (number | null)[] }
+}
 
 type StoredLine = {
   product?: number
@@ -81,16 +88,25 @@ export type CompGroup = {
   sub?: SubInfo
 }
 
-export type Composition = { groups: CompGroup[]; rows: { label: string; amount: number }[]; count: number }
+export type Composition = {
+  groups: CompGroup[]
+  rows: { label: string; amount: number }[]
+  count: number
+}
 
 const BUILTIN: Record<string, BadgeTone> = { subscription: 'sub', volume: 'volume' }
 
 /** «Програма для схуднення» → «Набір «Програма для схуднення»»; titles that already say what they are stay. */
-export const setTitle = (t: string) => (/^(набір|комплект|збери)/i.test(t.trim()) ? t.trim() : `Набір «${t.trim()}»`)
+export const setTitle = (t: string) =>
+  /^(набір|комплект|збери)/i.test(t.trim()) ? t.trim() : `Набір «${t.trim()}»`
 
 /** inGroup: what the line's group already says is not repeated as a pill (a subscription group: «Підписка»). A set's
  * share is never taken off a line: the set card shows it (for a subscription line from an older order too). */
-function compLine(l: StoredLine, index: number, inGroup: 'set' | 'items' | 'subscription' = 'items'): CompLine {
+function compLine(
+  l: StoredLine,
+  index: number,
+  inGroup: 'set' | 'items' | 'subscription' = 'items',
+): CompLine {
   const gross = l.price * l.quantity
   const badges: Badge[] = []
   let off = 0
@@ -99,7 +115,12 @@ function compLine(l: StoredLine, index: number, inGroup: 'set' | 'items' | 'subs
     off += d.amount
     if (l.gift || (inGroup === 'subscription' && d.id === 'subscription')) continue
     const tone = BUILTIN[d.id] ?? 'sale'
-    badges.push({ label: d.id === 'subscription' ? 'Підписка' : d.id === 'volume' ? 'Більше — вигідніше' : d.title, tone, amount: d.amount })
+    badges.push({
+      label:
+        d.id === 'subscription' ? 'Підписка' : d.id === 'volume' ? 'Більше — вигідніше' : d.title,
+      tone,
+      amount: d.amount,
+    })
   }
   if (l.gift) badges.unshift({ label: 'Подарунок', tone: 'gift' })
   return {
@@ -129,21 +150,46 @@ function subGroup(lines: (readonly [StoredLine, number])[], sub?: SubInfo): Comp
   }
 }
 
-const bundleOff = (l: StoredLine) => (l.discounts ?? []).filter((d) => d.id === 'bundle').reduce((s, d) => s + d.amount, 0)
+const bundleOff = (l: StoredLine) =>
+  (l.discounts ?? []).filter((d) => d.id === 'bundle').reduce((s, d) => s + d.amount, 0)
 
-const dayMonth = (iso: string) => new Date(iso).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })
+const dayMonth = (iso: string) =>
+  new Date(iso).toLocaleDateString('uk-UA', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Europe/Kyiv',
+  })
 
 /** What a «Підписка» group says, the same on the order page, in the admin and in e-mails: the heading («Підписка ·
  * кожні 30 днів»), the state label, and one line on what it means for this order. */
-export function subSummary(g: Pick<CompGroup, 'sub' | 'percent'>): { title: string; status?: string; note: string } {
+export function subSummary(g: Pick<CompGroup, 'sub' | 'percent'>): {
+  title: string
+  status?: string
+  note: string
+} {
   const s = g.sub
-  if (!s) return { title: 'Підписка', note: 'Знижка за підписку. Кожну наступну доставку ви підтверджуєте перед відправкою.' }
+  if (!s)
+    return {
+      title: 'Підписка',
+      note: 'Знижка за підписку. Кожну наступну доставку ви підтверджуєте перед відправкою.',
+    }
   const title = `Підписка · ${intervalLabel(s.days)}`
   const status = SUB_STATUS[s.status]?.label
   const nth = s.seq && s.seq > 1 ? `Доставка №${s.seq} за підпискою. ` : ''
-  if (s.status === 'cancelled') return { title, status, note: `${nth}Підписку скасовано — це замовлення лишається разовою покупкою зі знижкою підписки, нових доставок не буде.` }
-  if (s.status === 'pending') return { title, status, note: 'Підписка почнеться, щойно це замовлення буде оплачене.' }
-  if (s.status === 'paused') return { title, status, note: `${nth}Підписка на паузі${s.next ? ` до ${dayMonth(s.next)}` : ''}.` }
+  if (s.status === 'cancelled')
+    return {
+      title,
+      status,
+      note: `${nth}Підписку скасовано — це замовлення лишається разовою покупкою зі знижкою підписки, нових доставок не буде.`,
+    }
+  if (s.status === 'pending')
+    return { title, status, note: 'Підписка почнеться, щойно це замовлення буде оплачене.' }
+  if (s.status === 'paused')
+    return {
+      title,
+      status,
+      note: `${nth}Підписка на паузі${s.next ? ` до ${dayMonth(s.next)}` : ''}.`,
+    }
   return {
     title,
     status,
@@ -151,9 +197,13 @@ export function subSummary(g: Pick<CompGroup, 'sub' | 'percent'>): { title: stri
   }
 }
 
-const subOff = (l: StoredLine) => (l.discounts ?? []).filter((d) => d.id === 'subscription').reduce((s, d) => s + d.amount, 0)
+const subOff = (l: StoredLine) =>
+  (l.discounts ?? []).filter((d) => d.id === 'subscription').reduce((s, d) => s + d.amount, 0)
 
-export function orderComposition(order: Pick<Order, 'lines' | 'totals' | 'contact'>, opts: { subs?: SubInfo[] } = {}): Composition {
+export function orderComposition(
+  order: Pick<Order, 'lines' | 'totals' | 'contact'>,
+  opts: { subs?: SubInfo[] } = {},
+): Composition {
   const stored = ((order.lines ?? []) as StoredLine[]).filter(Boolean)
   const used = new Set<number>()
   const groups: CompGroup[] = []
@@ -166,12 +216,17 @@ export function orderComposition(order: Pick<Order, 'lines' | 'totals' | 'contac
   const subs = opts.subs ?? []
   const pending = [...subLines]
   for (const sub of subs) {
-    const mine = pending.filter(([l]) => !sub.items?.length || sub.items.some((it) => it.product === l.product && it.variant === (l.variant ?? null)))
+    const mine = pending.filter(
+      ([l]) =>
+        !sub.items?.length ||
+        sub.items.some((it) => it.product === l.product && it.variant === (l.variant ?? null)),
+    )
     if (!mine.length) continue
     mine.forEach((m) => pending.splice(pending.indexOf(m), 1))
     groups.push(subGroup(mine, sub))
   }
-  if (pending.length) groups.push(subGroup(pending, subs.length === 1 && !groups.length ? subs[0] : undefined))
+  if (pending.length)
+    groups.push(subGroup(pending, subs.length === 1 && !groups.length ? subs[0] : undefined))
   for (const [l, i] of subLines) {
     used.add(i)
     subBundle += bundleOff(l)
@@ -179,9 +234,15 @@ export function orderComposition(order: Pick<Order, 'lines' | 'totals' | 'contac
 
   if (tagged) {
     // New orders: the sets as the engine counted them
-    const keys = [...new Set(stored.filter((l, i) => !used.has(i) && l.set && !l.set.wrap).map((l) => l.set!.key))]
+    const keys = [
+      ...new Set(
+        stored.filter((l, i) => !used.has(i) && l.set && !l.set.wrap).map((l) => l.set!.key),
+      ),
+    ]
     for (const key of keys) {
-      const own = stored.map((l, i) => [l, i] as const).filter(([l, i]) => !used.has(i) && l.set?.key === key)
+      const own = stored
+        .map((l, i) => [l, i] as const)
+        .filter(([l, i]) => !used.has(i) && l.set?.key === key)
       const items = own.filter(([l]) => !l.set!.wrap)
       const wrap = own.find(([l]) => l.set!.wrap)
       own.forEach(([, i]) => used.add(i))
@@ -193,17 +254,25 @@ export function orderComposition(order: Pick<Order, 'lines' | 'totals' | 'contac
         saving: items.reduce((s, [l]) => s + bundleOff(l), 0),
         lines: items.map(([l, i]) => compLine(l, i)),
         ...(wrap ? { wrap: compLine(wrap[0], wrap[1]) } : {}),
-        ...(items.find(([l]) => l.set!.card)?.[0].set?.card ? { card: items.find(([l]) => l.set!.card)![0].set!.card } : {}),
+        ...(items.find(([l]) => l.set!.card)?.[0].set?.card
+          ? { card: items.find(([l]) => l.set!.card)![0].set!.card }
+          : {}),
       })
     }
   } else {
     // Older orders: the lines with a set discount as one card; packaging and card from the gift note
-    const inSet = stored.map((l, i) => [l, i] as const).filter(([l, i]) => !used.has(i) && !l.gift && bundleOff(l) > 0)
+    const inSet = stored
+      .map((l, i) => [l, i] as const)
+      .filter(([l, i]) => !used.has(i) && !l.gift && bundleOff(l) > 0)
     if (inSet.length) {
       const note = order.contact?.giftNote ?? ''
       const wrapTitle = note.match(/пакування: (.+)/)?.[1]?.trim()
       const card = note.match(/листівка: «([\s\S]*?)»/)?.[1]
-      const wrapIndex = wrapTitle ? stored.findIndex((l, i) => !l.gift && l.title === wrapTitle && !inSet.some(([, j]) => j === i)) : -1
+      const wrapIndex = wrapTitle
+        ? stored.findIndex(
+            (l, i) => !l.gift && l.title === wrapTitle && !inSet.some(([, j]) => j === i),
+          )
+        : -1
       inSet.forEach(([, i]) => used.add(i))
       if (wrapIndex >= 0) used.add(wrapIndex)
       const title = order.totals?.bundleNote || 'Набір'
@@ -223,25 +292,55 @@ export function orderComposition(order: Pick<Order, 'lines' | 'totals' | 'contac
   if (subBundle > 0 && firstSet) firstSet.saving += subBundle
   // The rest: ordinary goods, the gifts last
   const rest = stored.map((l, i) => [l, i] as const).filter(([, i]) => !used.has(i))
-  const plain = [...rest.filter(([l]) => !l.gift), ...rest.filter(([l]) => l.gift)].map(([l, i]) => compLine(l, i))
-  if (plain.length) groups.push({ kind: 'items', title: groups.length ? 'Інші товари' : 'Товари', saving: 0, lines: plain })
+  const plain = [...rest.filter(([l]) => !l.gift), ...rest.filter(([l]) => l.gift)].map(([l, i]) =>
+    compLine(l, i),
+  )
+  if (plain.length)
+    groups.push({
+      kind: 'items',
+      title: groups.length ? 'Інші товари' : 'Товари',
+      saving: 0,
+      lines: plain,
+    })
 
   // Summary: each set's saving, then every other discount once (totals.applied), else the older totals
   const rows: { label: string; amount: number }[] = groups
     .filter((g) => g.kind === 'set' && g.saving > 0)
     .map((g) => ({ label: g.title, amount: g.saving }))
-  if (subBundle > 0 && !firstSet) rows.push({ label: order.totals?.bundleNote || 'Знижка за набір', amount: subBundle })
+  if (subBundle > 0 && !firstSet)
+    rows.push({ label: order.totals?.bundleNote || 'Знижка за набір', amount: subBundle })
   const t = order.totals ?? {}
-  const applied = Array.isArray(t.applied) ? (t.applied as { id?: string; title?: string; code?: string; amount?: number; builtin?: string }[]) : null
+  const applied = Array.isArray(t.applied)
+    ? (t.applied as {
+        id?: string
+        title?: string
+        code?: string
+        amount?: number
+        builtin?: string
+      }[])
+    : null
   if (applied) {
     for (const a of applied) {
       if (!((a.amount ?? 0) > 0) || a.builtin === 'bundle') continue
-      rows.push({ label: a.code ? `Промокод ${a.code}` : a.builtin === 'volume' ? 'Більше — вигідніше' : a.title || 'Знижка', amount: a.amount ?? 0 })
+      rows.push({
+        label: a.code
+          ? `Промокод ${a.code}`
+          : a.builtin === 'volume'
+            ? 'Більше — вигідніше'
+            : a.title || 'Знижка',
+        amount: a.amount ?? 0,
+      })
     }
   } else {
-    if (!groups.some((g) => g.kind === 'set') && (t.bundleDiscount ?? 0) > 0) rows.push({ label: t.bundleNote || 'Знижка за набір', amount: t.bundleDiscount ?? 0 })
-    if ((t.volumeDiscount ?? 0) > 0) rows.push({ label: 'Більше — вигідніше', amount: t.volumeDiscount ?? 0 })
-    if ((t.discount ?? 0) > 0) rows.push({ label: t.discountCode ? `Промокод ${t.discountCode}` : 'Знижка', amount: t.discount ?? 0 })
+    if (!groups.some((g) => g.kind === 'set') && (t.bundleDiscount ?? 0) > 0)
+      rows.push({ label: t.bundleNote || 'Знижка за набір', amount: t.bundleDiscount ?? 0 })
+    if ((t.volumeDiscount ?? 0) > 0)
+      rows.push({ label: 'Більше — вигідніше', amount: t.volumeDiscount ?? 0 })
+    if ((t.discount ?? 0) > 0)
+      rows.push({
+        label: t.discountCode ? `Промокод ${t.discountCode}` : 'Знижка',
+        amount: t.discount ?? 0,
+      })
   }
   return { groups, rows, count: stored.reduce((n, l) => n + (l.quantity || 0), 0) }
 }

@@ -175,7 +175,13 @@ export async function RenderBlocks(props: {
             const Bundle = sectionComponents.bundleTeaser
             const [quiz, bundle] = block.blockType === 'quizTeaser' ? [block, next] : [next, block]
             return (
-              <Reveal className="sec" data-ab={abOf(block) ?? abOf(next)} data-block={block.id ?? undefined} data-section="quizBundle" key={block.id ?? index}>
+              <Reveal
+                className="sec"
+                data-ab={abOf(block) ?? abOf(next)}
+                data-block={block.id ?? undefined}
+                data-section="quizBundle"
+                key={block.id ?? index}
+              >
                 <div className="container grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 [&:has(>:only-child)]:grid-cols-1">
                   {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                   {/* @ts-ignore - each component takes its own block type */}
@@ -212,7 +218,13 @@ export async function RenderBlocks(props: {
 
             if (Block) {
               return (
-                <div className="my-16" data-ab={abOf(block)} data-block={block.id ?? undefined} data-section={blockType} key={index}>
+                <div
+                  className="my-16"
+                  data-ab={abOf(block)}
+                  data-block={block.id ?? undefined}
+                  data-section={blockType}
+                  key={index}
+                >
                   {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                   {/* @ts-ignore - weird type mismatch here */}
                   <Block id={toKebabCase(blockName!)} {...block} />

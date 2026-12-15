@@ -24,7 +24,10 @@ export function UserTabs() {
     fontWeight: active ? 600 : 400,
   })
   return (
-    <nav aria-label="Які акаунти показати" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 12px' }}>
+    <nav
+      aria-label="Які акаунти показати"
+      style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 12px' }}
+    >
       <a href={`${BASE}?where[roles][in]=${STAFF}`} style={tab(team)}>
         Команда
       </a>

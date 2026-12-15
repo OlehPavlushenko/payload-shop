@@ -31,9 +31,17 @@ const INK = '#1f3320'
 const MUTED = '#6b7468'
 
 async function shop(payload: Payload) {
-  const footer = await payload.findGlobal({ slug: 'footer', depth: 0, overrideAccess: true }).catch(() => null)
-  const contacts = (footer as { contacts?: { phone?: string | null; email?: string | null } } | null)?.contacts
-  return { name: process.env.SITE_NAME || 'Магазин', phone: contacts?.phone ?? '', email: contacts?.email ?? '' }
+  const footer = await payload
+    .findGlobal({ slug: 'footer', depth: 0, overrideAccess: true })
+    .catch(() => null)
+  const contacts = (
+    footer as { contacts?: { phone?: string | null; email?: string | null } } | null
+  )?.contacts
+  return {
+    name: process.env.SITE_NAME || 'Магазин',
+    phone: contacts?.phone ?? '',
+    email: contacts?.email ?? '',
+  }
 }
 
 function layout(s: Awaited<ReturnType<typeof shop>>, title: string, body: string) {
@@ -50,13 +58,19 @@ ${esc(s.name)}${s.phone ? ` · ${esc(s.phone)}` : ''}${s.email ? ` · ${esc(s.em
 </td></tr></table></td></tr></table></body></html>`
 }
 
-const p = (html: string, muted = false) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:${muted ? MUTED : INK}">${html}</p>`
+const p = (html: string, muted = false) =>
+  `<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:${muted ? MUTED : INK}">${html}</p>`
 const button = (href: string, label: string) =>
   `<p style="margin:20px 0 4px"><a href="${esc(href)}" style="display:inline-block;background:${GREEN};color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold;font-size:15px">${esc(label)}</a></p>`
 
 function linesTable(order: Order) {
   const comp = orderComposition(order)
-  const BADGE: Record<string, string> = { sub: `background:#eaf3e8;color:${GREEN}`, gift: 'background:#fbeaea;color:#b03a2e', sale: 'background:#fbeaea;color:#b03a2e', volume: 'background:#f1efe8;color:#5c685a' }
+  const BADGE: Record<string, string> = {
+    sub: `background:#eaf3e8;color:${GREEN}`,
+    gift: 'background:#fbeaea;color:#b03a2e',
+    sale: 'background:#fbeaea;color:#b03a2e',
+    volume: 'background:#f1efe8;color:#5c685a',
+  }
   const line = (l: CompLine, wrap = false) => `<tr>
 <td style="padding:10px 0;border-bottom:1px solid #eee;width:56px">${l.image ? `<img src="${esc(l.image.startsWith('http') ? l.image : siteUrl() + l.image)}" width="48" height="48" alt="" style="border-radius:8px;display:block;object-fit:cover">` : ''}</td>
 <td style="padding:10px 8px;border-bottom:1px solid #eee;font-size:14px">${esc(l.title)}${l.options ? `<br><span style="color:${MUTED};font-size:12px">${esc(l.options)}</span>` : ''}<br><span style="color:${MUTED};font-size:12px">${wrap ? 'Пакування · ' : ''}${l.quantity} × ${esc(formatUAH(l.price))}</span>${l.badges.map((x) => `<br><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;${BADGE[x.tone]}">${esc(x.label)}${x.amount ? ` −${esc(formatUAH(x.amount))}` : ''}</span>`).join('')}</td>
@@ -73,7 +87,9 @@ function linesTable(order: Order) {
         g.kind === 'set' || comp.groups.length > 1
           ? `<tr><td colspan="3" style="padding:14px 0 4px;font-size:14px;font-weight:bold;color:${INK}">${esc(g.title)}${g.kind === 'set' && g.percent ? ` <span style="font-weight:normal;color:${GREEN}">· −${g.percent}% на набір</span>` : ''}</td></tr>`
           : ''
-      const card = g.card ? `<tr><td colspan="3" style="padding:6px 0;font-size:13px;font-style:italic;color:${MUTED}">Листівка: «${esc(g.card)}»</td></tr>` : ''
+      const card = g.card
+        ? `<tr><td colspan="3" style="padding:6px 0;font-size:13px;font-style:italic;color:${MUTED}">Листівка: «${esc(g.card)}»</td></tr>`
+        : ''
       return head + g.lines.map((l) => line(l)).join('') + (g.wrap ? line(g.wrap, true) : '') + card
     })
     .join('')
@@ -129,17 +145,20 @@ export async function orderPlaced(payload: Payload, order: Order) {
   const type = order.payment?.type
   let extra = ''
   if (type === 'bank') {
-    const cs = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+    const cs = await payload.findGlobal({
+      slug: 'checkout-settings',
+      depth: 0,
+      overrideAccess: true,
+    })
     extra = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e2d8;border-radius:10px;margin:0 0 16px"><tr><td style="padding:14px 16px;font-size:14px;line-height:1.7">
 <b>Реквізити для оплати</b><br>Отримувач: ${esc(cs.bank?.receiver)}<br>IBAN: ${esc(cs.bank?.iban)}<br>ЄДРПОУ / ІПН: ${esc(cs.bank?.code)}<br>
 Сума: <b>${esc(formatUAH(order.amount ?? 0))}</b><br>Призначення: Оплата замовлення №${order.orderNumber}
 ${cs.bank?.note ? `<br><span style="color:#bc4749">${esc(cs.bank.note)}</span>` : ''}</td></tr></table>`
   }
-  const intro =
-    order.gift?.recipientEmail
-      ? 'Оплату отримали.'
-      : type === 'card'
-        ? 'Оплату отримали — готуємо посилку до відправлення.'
+  const intro = order.gift?.recipientEmail
+    ? 'Оплату отримали.'
+    : type === 'card'
+      ? 'Оплату отримали — готуємо посилку до відправлення.'
       : type === 'bank'
         ? 'Залишилось оплатити за реквізитами нижче — відправимо, щойно надійдуть кошти.'
         : order.delivery?.method === 'courier'
@@ -153,9 +172,18 @@ ${cs.bank?.note ? `<br><span style="color:#bc4749">${esc(cs.bank.note)}</span>` 
   const html = layout(
     s,
     `Дякуємо! Замовлення №${order.orderNumber} прийнято`,
-    p(`${esc(intro)} ${esc(call)}`) + extra + linesTable(order) + infoBlock(order) + button(`${siteUrl()}${thankYouPath(order)}`, 'Переглянути замовлення'),
+    p(`${esc(intro)} ${esc(call)}`) +
+      extra +
+      linesTable(order) +
+      infoBlock(order) +
+      button(`${siteUrl()}${thankYouPath(order)}`, 'Переглянути замовлення'),
   )
-  await send(payload, order.customerEmail, `Замовлення №${order.orderNumber} прийнято — ${s.name}`, html)
+  await send(
+    payload,
+    order.customerEmail,
+    `Замовлення №${order.orderNumber} прийнято — ${s.name}`,
+    html,
+  )
 }
 
 /** «Замовлення №… відправлено» with the ТТН (needs an email and a waybill). */
@@ -163,16 +191,26 @@ export async function orderShipped(payload: Payload, order: Order) {
   const ttn = order.delivery?.waybill
   if (!order.customerEmail || !ttn) return
   const s = await shop(payload)
-  const track = order.delivery?.carrier === 'np' ? `https://novaposhta.ua/tracking/${encodeURIComponent(ttn)}` : null
+  const track =
+    order.delivery?.carrier === 'np'
+      ? `https://novaposhta.ua/tracking/${encodeURIComponent(ttn)}`
+      : null
   const html = layout(
     s,
     `Замовлення №${order.orderNumber} відправлено`,
     p(`Посилка вже в дорозі. Номер ТТН: <b style="font-size:17px">${esc(ttn)}</b>`) +
       p(esc(order.delivery?.summary ?? ''), true) +
-      (cashDue(order) > 0 ? p(`При отриманні сплатіть <b>${esc(formatUAH(cashDue(order)))}</b> (накладений платіж).`) : '') +
+      (cashDue(order) > 0
+        ? p(`При отриманні сплатіть <b>${esc(formatUAH(cashDue(order)))}</b> (накладений платіж).`)
+        : '') +
       (track ? button(track, 'Відстежити посилку') : ''),
   )
-  await send(payload, order.customerEmail, `Замовлення №${order.orderNumber} відправлено — ТТН ${ttn}`, html)
+  await send(
+    payload,
+    order.customerEmail,
+    `Замовлення №${order.orderNumber} відправлено — ТТН ${ttn}`,
+    html,
+  )
 }
 
 /** «Замовлення №… скасовано» to the buyer (needs an email). */
@@ -180,25 +218,48 @@ export async function orderCancelled(payload: Payload, order: Order) {
   if (!order.customerEmail) return
   const s = await shop(payload)
   // Money taken: a paid order, or a cash order's card prepayment
-  const paid = (order.paymentStatus === 'paid' && order.payment?.type !== 'cod') || (order.payment?.prepaid ?? 0) > 0
+  const paid =
+    (order.paymentStatus === 'paid' && order.payment?.type !== 'cod') ||
+    (order.payment?.prepaid ?? 0) > 0
   const html = layout(
     s,
     `Замовлення №${order.orderNumber} скасовано`,
     p('Ми скасували це замовлення, посилку не відправлятимемо.') +
       (paid ? p('Якщо ви вже оплатили — повернемо кошти, про це надішлемо окремий лист.') : '') +
-      p('Якщо це помилка або хочете оформити замовлення знову — просто дайте відповідь на цей лист.', true) +
+      p(
+        'Якщо це помилка або хочете оформити замовлення знову — просто дайте відповідь на цей лист.',
+        true,
+      ) +
       linesTable(order) +
       button(siteUrl(), 'Перейти до магазину'),
   )
-  await send(payload, order.customerEmail, `Замовлення №${order.orderNumber} скасовано — ${s.name}`, html)
+  await send(
+    payload,
+    order.customerEmail,
+    `Замовлення №${order.orderNumber} скасовано — ${s.name}`,
+    html,
+  )
 }
 
 /** Orders afterChange: the «скасовано» letter once the order turns cancelled. Never throws. */
-export const orderCancelledHook: CollectionAfterChangeHook<Order> = ({ doc, previousDoc, operation, req }) => {
-  if (operation !== 'update' || !previousDoc || doc.status !== 'cancelled' || previousDoc.status === 'cancelled') return doc
+export const orderCancelledHook: CollectionAfterChangeHook<Order> = ({
+  doc,
+  previousDoc,
+  operation,
+  req,
+}) => {
+  if (
+    operation !== 'update' ||
+    !previousDoc ||
+    doc.status !== 'cancelled' ||
+    previousDoc.status === 'cancelled'
+  )
+    return doc
   // A card order that was never paid: the buyer got no «прийнято», so no «скасовано» either
   if (doc.payment?.type === 'card' && doc.paymentStatus !== 'paid') return doc
-  void orderCancelled(req.payload, doc).catch((e) => req.payload.logger.warn(`email cancel №${doc.orderNumber}: ${(e as Error).message}`))
+  void orderCancelled(req.payload, doc).catch((e) =>
+    req.payload.logger.warn(`email cancel №${doc.orderNumber}: ${(e as Error).message}`),
+  )
   return doc
 }
 
@@ -213,9 +274,18 @@ export async function managerNewOrder(payload: Payload, order: Order) {
   const html = layout(
     s,
     `Нове замовлення №${order.orderNumber} · ${formatUAH(order.amount ?? 0)}`,
-    linesTable(order) + infoBlock(order) + (order.contact?.comment ? p(`💬 ${esc(order.contact.comment)}`) : '') + (order.contact?.giftNote ? p(esc(order.contact.giftNote).replace(/\n/g, '<br>')) : '') + button(`${siteUrl()}/admin/collections/orders/${order.id}`, 'Відкрити в адмінці'),
+    linesTable(order) +
+      infoBlock(order) +
+      (order.contact?.comment ? p(`💬 ${esc(order.contact.comment)}`) : '') +
+      (order.contact?.giftNote ? p(esc(order.contact.giftNote).replace(/\n/g, '<br>')) : '') +
+      button(`${siteUrl()}/admin/collections/orders/${order.id}`, 'Відкрити в адмінці'),
   )
-  await send(payload, to, `Нове замовлення №${order.orderNumber} — ${formatUAH(order.amount ?? 0)}`, html)
+  await send(
+    payload,
+    to,
+    `Нове замовлення №${order.orderNumber} — ${formatUAH(order.amount ?? 0)}`,
+    html,
+  )
 }
 
 /** The certificate to its recipient: the code, the sum, until when, who it is from and the wishes. True when sent. */
@@ -223,17 +293,28 @@ export async function giftCardLetter(payload: Payload, card: GiftCard, order: Or
   if (!card.recipientEmail) return false
   const s = await shop(payload)
   const from = order.contact?.fullName ? esc(order.contact.fullName) : 'Хтось, хто про вас думає,'
-  const until = card.expiresAt ? new Date(card.expiresAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  const until = card.expiresAt
+    ? new Date(card.expiresAt).toLocaleDateString('uk-UA', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : ''
   const html = layout(
     s,
     `${card.recipientName ? `${card.recipientName}, вам` : 'Вам'} подарунок — сертифікат на ${formatUAH(card.initial ?? 0)}`,
     p(`${from} дарує вам сертифікат у ${esc(s.name)}.`) +
-      (card.message ? `<blockquote style="margin:0 0 16px;padding:12px 16px;border-left:4px solid ${GREEN};background:#f8f7f3;font-size:15px;line-height:1.55">${esc(card.message)}</blockquote>` : '') +
+      (card.message
+        ? `<blockquote style="margin:0 0 16px;padding:12px 16px;border-left:4px solid ${GREEN};background:#f8f7f3;font-size:15px;line-height:1.55">${esc(card.message)}</blockquote>`
+        : '') +
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border:2px dashed ${GREEN};border-radius:12px"><tr><td align="center" style="padding:18px">
 <div style="font-size:13px;color:${MUTED}">Код сертифіката</div>
 <div style="font-size:26px;font-weight:bold;letter-spacing:2px;margin:6px 0">${esc(card.code)}</div>
 <div style="font-size:15px">на <b>${esc(formatUAH(card.initial ?? 0))}</b>${until ? ` · діє до ${esc(until)}` : ''}</div></td></tr></table>` +
-      p('Оберіть товари й введіть код у полі «Подарунковий сертифікат» при оформленні. Можна витратити частинами — залишок збережеться.', true) +
+      p(
+        'Оберіть товари й введіть код у полі «Подарунковий сертифікат» при оформленні. Можна витратити частинами — залишок збережеться.',
+        true,
+      ) +
       button(`${siteUrl()}/shop`, 'Обрати подарунок'),
   )
   return send(payload, card.recipientEmail, `Вам подарунковий сертифікат ${s.name}`, html)
@@ -243,7 +324,14 @@ export async function giftCardLetter(payload: Payload, card: GiftCard, order: Or
 export async function orderRefunded(
   payload: Payload,
   order: Order,
-  r: { lines?: unknown; money?: number | null; gift?: number | null; bonus?: number | null; method?: string | null; receiptUrl?: string | null },
+  r: {
+    lines?: unknown
+    money?: number | null
+    gift?: number | null
+    bonus?: number | null
+    method?: string | null
+    receiptUrl?: string | null
+  },
 ) {
   if (!order.customerEmail) return
   const s = await shop(payload)
@@ -256,24 +344,53 @@ export async function orderRefunded(
     none: '',
   }
   const parts = [
-    (r.money ?? 0) > 0 ? `<b>${esc(formatUAH(r.money ?? 0))}</b> ${esc(how[r.method ?? ''] ?? '')}` : '',
-    (r.gift ?? 0) > 0 ? `<b>${esc(formatUAH(r.gift ?? 0))}</b> — назад на подарунковий сертифікат ${esc(order.totals?.giftCardCode ?? '')}` : '',
-    (r.bonus ?? 0) > 0 ? `<b>${Math.round((r.bonus ?? 0) / 100)} бонусів</b> — назад на ваш бонусний рахунок` : '',
+    (r.money ?? 0) > 0
+      ? `<b>${esc(formatUAH(r.money ?? 0))}</b> ${esc(how[r.method ?? ''] ?? '')}`
+      : '',
+    (r.gift ?? 0) > 0
+      ? `<b>${esc(formatUAH(r.gift ?? 0))}</b> — назад на подарунковий сертифікат ${esc(order.totals?.giftCardCode ?? '')}`
+      : '',
+    (r.bonus ?? 0) > 0
+      ? `<b>${Math.round((r.bonus ?? 0) / 100)} бонусів</b> — назад на ваш бонусний рахунок`
+      : '',
   ].filter(Boolean)
   const html = layout(
     s,
     `Ми повернули кошти за замовлення №${order.orderNumber}`,
-    (lines.length ? p(`Повернення: ${lines.map((l) => `${esc(l.title)} × ${l.quantity}`).join(', ')}.`) : '') +
+    (lines.length
+      ? p(`Повернення: ${lines.map((l) => `${esc(l.title)} × ${l.quantity}`).join(', ')}.`)
+      : '') +
       parts.map((x) => p(x)).join('') +
       (r.receiptUrl ? button(r.receiptUrl, 'Чек повернення') : '') +
       p('Якщо щось не так — просто відповідайте на цей лист.', true),
   )
-  await send(payload, order.customerEmail, `Повернення коштів за замовлення №${order.orderNumber} — ${s.name}`, html)
+  await send(
+    payload,
+    order.customerEmail,
+    `Повернення коштів за замовлення №${order.orderNumber} — ${s.name}`,
+    html,
+  )
 }
 
 /** A short letter to a buyer (subscription reminders, lib/subscriptions.server): a title, paragraphs (HTML, already
  * escaped by the caller), an optional button. */
-export async function buyerLetter(payload: Payload, to: string, subject: string, title: string, paragraphs: string[], action?: { href: string; label: string }) {
+export async function buyerLetter(
+  payload: Payload,
+  to: string,
+  subject: string,
+  title: string,
+  paragraphs: string[],
+  action?: { href: string; label: string },
+) {
   const s = await shop(payload)
-  return send(payload, to, subject, layout(s, title, paragraphs.map((x) => p(x)).join('') + (action ? button(action.href, action.label) : '')))
+  return send(
+    payload,
+    to,
+    subject,
+    layout(
+      s,
+      title,
+      paragraphs.map((x) => p(x)).join('') + (action ? button(action.href, action.label) : ''),
+    ),
+  )
 }

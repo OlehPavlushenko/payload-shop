@@ -43,19 +43,33 @@ import {
   type SubRules,
 } from './subscriptions'
 
-const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number | null | undefined) ?? null)
+const idOf = (v: unknown) =>
+  v && typeof v === 'object' ? (v as { id: number }).id : ((v as number | null | undefined) ?? null)
 
 // ── Days (Kyiv) ──────────────────────────────────────────────────────────────────────────────────────
 const DAY = 86_400_000
 export { kyivDay }
-const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10)
+const addDays = (day: string, n: number) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10)
 /** Whole days from today (Kyiv) to the date: 0 = today, negative = past. */
-export const daysUntil = (date: string | null | undefined) => (date ? Math.round((Date.parse(`${kyivDay(date)}T00:00:00Z`) - Date.parse(`${kyivDay()}T00:00:00Z`)) / DAY) : 0)
+export const daysUntil = (date: string | null | undefined) =>
+  date
+    ? Math.round(
+        (Date.parse(`${kyivDay(date)}T00:00:00Z`) - Date.parse(`${kyivDay()}T00:00:00Z`)) / DAY,
+      )
+    : 0
 /** A day stored at noon UTC (the same day in Kyiv and anywhere around it). */
 const dateOf = (day: string) => `${day}T12:00:00.000Z`
 export const dayUk = (date: string | null | undefined) =>
-  date ? new Date(date).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' }) : ''
-const inDays = (n: number) => (n <= 0 ? 'сьогодні' : n === 1 ? 'завтра' : `через ${n} ${pluralUk(n, ['день', 'дні', 'днів'])}`)
+  date
+    ? new Date(date).toLocaleDateString('uk-UA', {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'Europe/Kyiv',
+      })
+    : ''
+const inDays = (n: number) =>
+  n <= 0 ? 'сьогодні' : n === 1 ? 'завтра' : `через ${n} ${pluralUk(n, ['день', 'дні', 'днів'])}`
 
 export async function subRules(payload: Payload): Promise<SubRules> {
   const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
@@ -63,7 +77,11 @@ export async function subRules(payload: Payload): Promise<SubRules> {
 }
 
 // ── The buyer's link ─────────────────────────────────────────────────────────────────────────────────
-const sig = (id: number) => createHmac('sha256', process.env.PAYLOAD_SECRET ?? '').update(`subscription:${id}`).digest('base64url').slice(0, 22)
+const sig = (id: number) =>
+  createHmac('sha256', process.env.PAYLOAD_SECRET ?? '')
+    .update(`subscription:${id}`)
+    .digest('base64url')
+    .slice(0, 22)
 export const subPath = (id: number) => `/subscription/${id}.${sig(id)}`
 export const subLink = (id: number) => `${siteUrl()}${subPath(id)}`
 
@@ -71,18 +89,30 @@ export const subLink = (id: number) => `${siteUrl()}${subPath(id)}`
 export async function subByKey(payload: Payload, key: unknown): Promise<Subscription | null> {
   const m = String(key ?? '').match(/^(\d{1,9})\.([\w-]{22})$/)
   if (!m || !timingSafeEqualStr(m[2], sig(Number(m[1])))) return null
-  return (await payload.findByID({ collection: 'subscriptions', id: Number(m[1]), depth: 0, overrideAccess: true }).catch(() => null)) as Subscription | null
+  return (await payload
+    .findByID({ collection: 'subscriptions', id: Number(m[1]), depth: 0, overrideAccess: true })
+    .catch(() => null)) as Subscription | null
 }
 
 type Event = NonNullable<Subscription['timeline']>[number]
-const event = (sub: Pick<Subscription, 'timeline'>, kind: string, note: string, by = 'Покупець'): Event[] =>
-  [...(sub.timeline ?? []), { at: new Date().toISOString(), kind, note, by }].slice(-80)
+const event = (
+  sub: Pick<Subscription, 'timeline'>,
+  kind: string,
+  note: string,
+  by = 'Покупець',
+): Event[] => [...(sub.timeline ?? []), { at: new Date().toISOString(), kind, note, by }].slice(-80)
 
 const NO_CYCLE = { remindedAt: null, dayRemindedAt: null, needsCall: false }
 
 // ── Start ────────────────────────────────────────────────────────────────────────────────────────────
 /** After a checkout order: its subscribed lines become subscriptions (one per interval). Never throws. */
-export async function startSubscriptions(payload: Payload, order: Order, picks: SubPick[], form: CheckoutForm, ip: string): Promise<Subscription[]> {
+export async function startSubscriptions(
+  payload: Payload,
+  order: Order,
+  picks: SubPick[],
+  form: CheckoutForm,
+  ip: string,
+): Promise<Subscription[]> {
   const out: Subscription[] = []
   try {
     const lines = ((order.lines ?? []) as OrderLine[]).filter((l) => !l.gift)
@@ -90,7 +120,9 @@ export async function startSubscriptions(payload: Payload, order: Order, picks: 
     for (const p of picks) byDays.set(p.days, [...(byDays.get(p.days) ?? []), p])
     const today = kyivDay()
     for (const [days, group] of byDays) {
-      const mine = lines.filter((l) => group.some((p) => p.product === l.product && p.variant === (l.variant ?? null)))
+      const mine = lines.filter((l) =>
+        group.some((p) => p.product === l.product && p.variant === (l.variant ?? null)),
+      )
       if (!mine.length) continue
       const text = consentText(`${mine.map((l) => l.title).join(', ')}, ${intervalLabel(days)}`)
       const sub = await payload.create({
@@ -100,7 +132,12 @@ export async function startSubscriptions(payload: Payload, order: Order, picks: 
           status: form.payment === 'card' && order.paymentStatus !== 'paid' ? 'pending' : 'active',
           days,
           nextDate: dateOf(addDays(today, days)),
-          lines: mine.map((l) => ({ product: l.product, variant: l.variant ?? undefined, quantity: l.quantity, title: l.options ? `${l.title} (${l.options})` : l.title })),
+          lines: mine.map((l) => ({
+            product: l.product,
+            variant: l.variant ?? undefined,
+            quantity: l.quantity,
+            title: l.options ? `${l.title} (${l.options})` : l.title,
+          })),
           payment: form.payment === 'cod' ? 'cod' : 'card',
           count: 1,
           originOrder: order.orderNumber,
@@ -109,8 +146,20 @@ export async function startSubscriptions(payload: Payload, order: Order, picks: 
           customer: idOf(order.customer) ?? undefined,
           form: { ...form, comment: '', subscribe: false },
           cycle: NO_CYCLE,
-          consent: { version: CONSENT_VERSION, at: new Date().toISOString(), ip: ip.slice(0, 64), text },
-          timeline: [{ at: new Date().toISOString(), kind: 'start', note: `Оформлено із замовленням №${order.orderNumber}`, by: 'Покупець' }],
+          consent: {
+            version: CONSENT_VERSION,
+            at: new Date().toISOString(),
+            ip: ip.slice(0, 64),
+            text,
+          },
+          timeline: [
+            {
+              at: new Date().toISOString(),
+              kind: 'start',
+              note: `Оформлено із замовленням №${order.orderNumber}`,
+              by: 'Покупець',
+            },
+          ],
         },
       })
       out.push(sub)
@@ -147,24 +196,64 @@ export async function startSubscriptions(payload: Payload, order: Order, picks: 
 }
 
 // ── What the next delivery costs ─────────────────────────────────────────────────────────────────────
-export type BoxLine = { product: number; variant: number | null; title: string; slug: string; image: string | null; quantity: number; price: number; total: number; available: boolean }
-export type Box = { lines: BoxLine[]; subtotal: number; goods: number; discount: number; percent: number; errors: string[] }
+export type BoxLine = {
+  product: number
+  variant: number | null
+  title: string
+  slug: string
+  image: string | null
+  quantity: number
+  price: number
+  total: number
+  available: boolean
+}
+export type Box = {
+  lines: BoxLine[]
+  subtotal: number
+  goods: number
+  discount: number
+  percent: number
+  errors: string[]
+}
 
 /** The subscription's box priced now, with its discount (as the order would get it). */
 /** The intervals a buyer may switch this subscription to: the shop's and its products' plans (e.g. every 15 days). */
-export async function intervalsOf(payload: Payload, sub: Subscription, rules: SubRules): Promise<number[]> {
-  const ids = (sub.lines ?? []).map((l) => (typeof l.product === 'object' ? l.product?.id : l.product)).filter((x): x is number => typeof x === 'number')
+export async function intervalsOf(
+  payload: Payload,
+  sub: Subscription,
+  rules: SubRules,
+): Promise<number[]> {
+  const ids = (sub.lines ?? [])
+    .map((l) => (typeof l.product === 'object' ? l.product?.id : l.product))
+    .filter((x): x is number => typeof x === 'number')
   const { docs } = ids.length
-    ? await payload.find({ collection: 'products', where: { id: { in: ids } }, depth: 0, pagination: false, overrideAccess: true, select: { subscription: true, landing: true } })
+    ? await payload.find({
+        collection: 'products',
+        where: { id: { in: ids } },
+        depth: 0,
+        pagination: false,
+        overrideAccess: true,
+        select: { subscription: true, landing: true },
+      })
     : { docs: [] }
   const days = new Set(rules.intervals)
-  for (const p of docs) for (const plan of subPlans(p as Parameters<typeof subPlans>[0], rules)) days.add(plan.days)
+  for (const p of docs)
+    for (const plan of subPlans(p as Parameters<typeof subPlans>[0], rules)) days.add(plan.days)
   return [...days].sort((a, b) => a - b)
 }
 
 export async function boxOf(payload: Payload, sub: Subscription): Promise<Box> {
-  const items = (sub.lines ?? []).map((l) => ({ product: idOf(l.product)!, variant: idOf(l.variant), quantity: l.quantity ?? 1 })).filter((l) => l.product)
-  const priced = await priceCartOnServer(payload, { items, subscribe: items.map((i) => ({ ...i, days: sub.days ?? 30 })) })
+  const items = (sub.lines ?? [])
+    .map((l) => ({
+      product: idOf(l.product)!,
+      variant: idOf(l.variant),
+      quantity: l.quantity ?? 1,
+    }))
+    .filter((l) => l.product)
+  const priced = await priceCartOnServer(payload, {
+    items,
+    subscribe: items.map((i) => ({ ...i, days: sub.days ?? 30 })),
+  })
   const r = priced.result
   const rules = await subRules(payload)
   const lines: BoxLine[] = priced.lines.map((l, i) => ({
@@ -181,15 +270,50 @@ export async function boxOf(payload: Payload, sub: Subscription): Promise<Box> {
   // Gone products (unpublished) are missing from priced.lines: named from the stored title
   for (const l of sub.lines ?? []) {
     if (!lines.some((x) => x.product === idOf(l.product) && x.variant === idOf(l.variant)))
-      lines.push({ product: idOf(l.product) ?? 0, variant: idOf(l.variant), title: l.title ?? 'Товар', slug: '', image: null, quantity: l.quantity ?? 1, price: 0, total: 0, available: false })
+      lines.push({
+        product: idOf(l.product) ?? 0,
+        variant: idOf(l.variant),
+        title: l.title ?? 'Товар',
+        slug: '',
+        image: null,
+        quantity: l.quantity ?? 1,
+        price: 0,
+        total: 0,
+        available: false,
+      })
   }
-  const products = await payload.find({ collection: 'products', where: { id: { in: items.map((i) => i.product) } }, depth: 0, limit: 50, overrideAccess: true, select: { subscription: true } })
-  const percent = Math.max(0, ...products.docs.map((p) => productSubPercent(p as Product, rules) ?? 0))
-  return { lines, subtotal: r.subtotal, goods: r.goods, discount: r.discountTotal, percent, errors: priced.errors }
+  const products = await payload.find({
+    collection: 'products',
+    where: { id: { in: items.map((i) => i.product) } },
+    depth: 0,
+    limit: 50,
+    overrideAccess: true,
+    select: { subscription: true },
+  })
+  const percent = Math.max(
+    0,
+    ...products.docs.map((p) => productSubPercent(p as Product, rules) ?? 0),
+  )
+  return {
+    lines,
+    subtotal: r.subtotal,
+    goods: r.goods,
+    discount: r.discountTotal,
+    percent,
+    errors: priced.errors,
+  }
 }
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────
-export type ActResult = { ok: true; sub: Subscription; message?: string; order?: Order; pay?: ReturnType<typeof cardPayment> } | { ok: false; message: string; status?: number }
+export type ActResult =
+  | {
+      ok: true
+      sub: Subscription
+      message?: string
+      order?: Order
+      pay?: ReturnType<typeof cardPayment>
+    }
+  | { ok: false; message: string; status?: number }
 
 export type Action =
   | { action: 'confirm' }
@@ -204,16 +328,31 @@ export type Action =
   | { action: 'called'; note?: string }
 
 /** One action on a subscription, by the buyer (by = «Покупець») or a manager (staff: their name). */
-export async function act(payload: Payload, sub: Subscription, a: Action, opts: { by?: string; staff?: boolean; origin?: string } = {}): Promise<ActResult> {
+export async function act(
+  payload: Payload,
+  sub: Subscription,
+  a: Action,
+  opts: { by?: string; staff?: boolean; origin?: string } = {},
+): Promise<ActResult> {
   const by = opts.by ?? 'Покупець'
   const rules = await subRules(payload)
   const save = async (data: Partial<Subscription>, message?: string): Promise<ActResult> => {
-    const next = (await payload.update({ collection: 'subscriptions', id: sub.id, overrideAccess: true, data })) as Subscription
+    const next = (await payload.update({
+      collection: 'subscriptions',
+      id: sub.id,
+      overrideAccess: true,
+      data,
+    })) as Subscription
     return { ok: true, sub: next, message }
   }
   const status = sub.status ?? 'active'
-  if (status === 'cancelled') return { ok: false, message: 'Підписку скасовано. Щоб відновити, оформіть товар підпискою ще раз.' }
-  if (status === 'pending' && a.action !== 'cancel') return { ok: false, message: 'Підписка почнеться, щойно перше замовлення буде оплачене.' }
+  if (status === 'cancelled')
+    return {
+      ok: false,
+      message: 'Підписку скасовано. Щоб відновити, оформіть товар підпискою ще раз.',
+    }
+  if (status === 'pending' && a.action !== 'cancel')
+    return { ok: false, message: 'Підписка почнеться, щойно перше замовлення буде оплачене.' }
   const next = kyivDay(sub.nextDate ?? Date.now())
 
   switch (a.action) {
@@ -222,55 +361,121 @@ export async function act(payload: Payload, sub: Subscription, a: Action, opts: 
     case 'skip': {
       if (status !== 'active') return { ok: false, message: 'Підписка на паузі.' }
       const day = addDays(next, sub.days ?? 30)
-      return save({ nextDate: dateOf(day), cycle: NO_CYCLE, timeline: event(sub, 'skip', `Пропущено доставку ${dayUk(sub.nextDate)} → наступна ${dayUk(dateOf(day))}`, by) }, `Пропустили. Наступна доставка — ${dayUk(dateOf(day))}.`)
+      return save(
+        {
+          nextDate: dateOf(day),
+          cycle: NO_CYCLE,
+          timeline: event(
+            sub,
+            'skip',
+            `Пропущено доставку ${dayUk(sub.nextDate)} → наступна ${dayUk(dateOf(day))}`,
+            by,
+          ),
+        },
+        `Пропустили. Наступна доставка — ${dayUk(dateOf(day))}.`,
+      )
     }
     case 'move': {
       const day = String(a.date ?? '').slice(0, 10)
       const d = daysUntil(dateOf(day))
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || d < 1 || d > 120) return { ok: false, message: 'Оберіть дату від завтра до 4 місяців наперед.' }
-      return save({ nextDate: dateOf(day), status: 'active', pausedUntil: null, cycle: NO_CYCLE, timeline: event(sub, 'move', `Перенесено на ${dayUk(dateOf(day))}`, by) }, `Перенесли на ${dayUk(dateOf(day))}.`)
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || d < 1 || d > 120)
+        return { ok: false, message: 'Оберіть дату від завтра до 4 місяців наперед.' }
+      return save(
+        {
+          nextDate: dateOf(day),
+          status: 'active',
+          pausedUntil: null,
+          cycle: NO_CYCLE,
+          timeline: event(sub, 'move', `Перенесено на ${dayUk(dateOf(day))}`, by),
+        },
+        `Перенесли на ${dayUk(dateOf(day))}.`,
+      )
     }
     case 'interval': {
       const days = Math.round(Number(a.days))
-      const allowed = opts.staff ? days >= 7 && days <= 180 : (await intervalsOf(payload, sub, rules)).includes(days)
+      const allowed = opts.staff
+        ? days >= 7 && days <= 180
+        : (await intervalsOf(payload, sub, rules)).includes(days)
       if (!allowed) return { ok: false, message: 'Такого інтервалу немає.' }
-      return save({ days, timeline: event(sub, 'interval', `Тепер ${intervalLabel(days)}`, by) }, `Тепер ${intervalLabel(days)}.`)
+      return save(
+        { days, timeline: event(sub, 'interval', `Тепер ${intervalLabel(days)}`, by) },
+        `Тепер ${intervalLabel(days)}.`,
+      )
     }
     case 'quantity': {
       const lines = [...(sub.lines ?? [])]
       const i = Math.floor(Number(a.line))
       const q = Math.floor(Number(a.quantity))
-      if (!lines[i] || !(q >= 1 && q <= 20)) return { ok: false, message: 'Кількість — від 1 до 20.' }
+      if (!lines[i] || !(q >= 1 && q <= 20))
+        return { ok: false, message: 'Кількість — від 1 до 20.' }
       lines[i] = { ...lines[i], quantity: q }
-      return save({ lines, timeline: event(sub, 'quantity', `${lines[i].title}: ${q} шт.`, by) }, 'Кількість змінено.')
+      return save(
+        { lines, timeline: event(sub, 'quantity', `${lines[i].title}: ${q} шт.`, by) },
+        'Кількість змінено.',
+      )
     }
     case 'payment': {
       const p = a.payment === 'cod' ? 'cod' : 'card'
-      if (p === 'cod' && !rules.cod) return { ok: false, message: 'Підписку можна оплачувати лише карткою.' }
+      if (p === 'cod' && !rules.cod)
+        return { ok: false, message: 'Підписку можна оплачувати лише карткою.' }
       const form = { ...((sub.form ?? {}) as CheckoutForm), payment: p }
-      return save({ payment: p, form, timeline: event(sub, 'payment', p === 'cod' ? 'Оплата при отриманні' : 'Оплата карткою', by) }, 'Спосіб оплати змінено.')
+      return save(
+        {
+          payment: p,
+          form,
+          timeline: event(
+            sub,
+            'payment',
+            p === 'cod' ? 'Оплата при отриманні' : 'Оплата карткою',
+            by,
+          ),
+        },
+        'Спосіб оплати змінено.',
+      )
     }
     case 'pause': {
       const months = [1, 2, 3].includes(Number(a.months)) ? Number(a.months) : 1
       const until = addDays(kyivDay(), months * 30)
       return save(
-        { status: 'paused', pausedUntil: dateOf(until), nextDate: dateOf(until), cycle: NO_CYCLE, timeline: event(sub, 'pause', `Пауза до ${dayUk(dateOf(until))}`, by) },
+        {
+          status: 'paused',
+          pausedUntil: dateOf(until),
+          nextDate: dateOf(until),
+          cycle: NO_CYCLE,
+          timeline: event(sub, 'pause', `Пауза до ${dayUk(dateOf(until))}`, by),
+        },
         `Поставили на паузу до ${dayUk(dateOf(until))}. Перед відновленням нагадаємо.`,
       )
     }
     case 'resume': {
       const day = [next, addDays(kyivDay(), rules.remindDays)].sort().at(-1)!
-      return save({ status: 'active', pausedUntil: null, nextDate: dateOf(day), cycle: NO_CYCLE, timeline: event(sub, 'resume', `Відновлено, доставка ${dayUk(dateOf(day))}`, by) }, `Відновили. Наступна доставка — ${dayUk(dateOf(day))}.`)
+      return save(
+        {
+          status: 'active',
+          pausedUntil: null,
+          nextDate: dateOf(day),
+          cycle: NO_CYCLE,
+          timeline: event(sub, 'resume', `Відновлено, доставка ${dayUk(dateOf(day))}`, by),
+        },
+        `Відновили. Наступна доставка — ${dayUk(dateOf(day))}.`,
+      )
     }
     case 'cancel': {
       const reason = (a.reason in CANCEL_REASONS ? a.reason : 'other') as CancelReason
-      const note = String(a.note ?? '').trim().slice(0, 300)
+      const note = String(a.note ?? '')
+        .trim()
+        .slice(0, 300)
       const r = await save(
         {
           status: 'cancelled',
           cycle: NO_CYCLE,
           cancel: { reason, note, at: new Date().toISOString(), saved: !!a.saved },
-          timeline: event(sub, 'cancel', `Скасовано: ${CANCEL_REASONS[reason]}${note ? ` — ${note}` : ''}`, by),
+          timeline: event(
+            sub,
+            'cancel',
+            `Скасовано: ${CANCEL_REASONS[reason]}${note ? ` — ${note}` : ''}`,
+            by,
+          ),
         },
         'Підписку скасовано. Дякуємо, що були з нами!',
       )
@@ -283,26 +488,53 @@ export async function act(payload: Payload, sub: Subscription, a: Action, opts: 
             ['Причина', `${CANCEL_REASONS[reason]}${note ? ` — ${note}` : ''}`],
             ['Доставок', sub.count ?? 1],
           ],
-          buttons: [['Відкрити підписку', `${siteUrl()}/admin/collections/subscriptions/${sub.id}`]],
+          buttons: [
+            ['Відкрити підписку', `${siteUrl()}/admin/collections/subscriptions/${sub.id}`],
+          ],
         })
       return r
     }
     case 'called': {
       if (!opts.staff) return { ok: false, message: 'Недоступно.' }
-      return save({ cycle: { ...sub.cycle, needsCall: false }, timeline: event(sub, 'call', `Дзвінок зроблено${a.note ? `: ${String(a.note).slice(0, 200)}` : ''}`, by) }, 'Позначено.')
+      return save(
+        {
+          cycle: { ...sub.cycle, needsCall: false },
+          timeline: event(
+            sub,
+            'call',
+            `Дзвінок зроблено${a.note ? `: ${String(a.note).slice(0, 200)}` : ''}`,
+            by,
+          ),
+        },
+        'Позначено.',
+      )
     }
   }
   return { ok: false, message: 'Невідома дія.' }
 }
 
 /** «Підтвердити»: the delivery as an ordinary order (placeOrder: prices, stock and the subscription discount now). */
-async function renew(payload: Payload, sub: Subscription, by: string, origin = siteUrl()): Promise<ActResult> {
+async function renew(
+  payload: Payload,
+  sub: Subscription,
+  by: string,
+  origin = siteUrl(),
+): Promise<ActResult> {
   if (sub.status !== 'active') return { ok: false, message: 'Спершу відновіть підписку.' }
   // One order per delivery: a second «Підтвердити» within two days shows the first one
   const last = [...(sub.timeline ?? [])].reverse().find((e) => e.kind === 'order')
-  if (last?.at && Date.now() - Date.parse(last.at) < 2 * DAY) return { ok: false, message: `Цю доставку вже підтверджено: ${last.note}.` }
-  const form = { ...((sub.form ?? {}) as CheckoutForm), payment: sub.payment === 'cod' ? 'cod' : 'card', comment: `Підписка №${sub.id}` } as CheckoutForm
-  const items = (sub.lines ?? []).map((l) => ({ product: idOf(l.product)!, variant: idOf(l.variant), quantity: l.quantity ?? 1 }))
+  if (last?.at && Date.now() - Date.parse(last.at) < 2 * DAY)
+    return { ok: false, message: `Цю доставку вже підтверджено: ${last.note}.` }
+  const form = {
+    ...((sub.form ?? {}) as CheckoutForm),
+    payment: sub.payment === 'cod' ? 'cod' : 'card',
+    comment: `Підписка №${sub.id}`,
+  } as CheckoutForm
+  const items = (sub.lines ?? []).map((l) => ({
+    product: idOf(l.product)!,
+    variant: idOf(l.variant),
+    quantity: l.quantity ?? 1,
+  }))
   const seq = (sub.count ?? 1) + 1
   const r = await placeOrder(
     payload,
@@ -324,16 +556,28 @@ async function renew(payload: Payload, sub: Subscription, by: string, origin = s
     return { ok: false, status: r.status, message: r.message }
   }
   const order = r.order
-  const day = addDays([kyivDay(sub.nextDate ?? Date.now()), kyivDay()].sort().at(-1)!, sub.days ?? 30)
+  const day = addDays(
+    [kyivDay(sub.nextDate ?? Date.now()), kyivDay()].sort().at(-1)!,
+    sub.days ?? 30,
+  )
   const saved = (await payload.update({
     collection: 'subscriptions',
     id: sub.id,
     overrideAccess: true,
-    data: { count: seq, lastOrder: order.orderNumber, nextDate: dateOf(day), cycle: NO_CYCLE, timeline: event(sub, 'order', `Замовлення №${order.orderNumber}`, by) },
+    data: {
+      count: seq,
+      lastOrder: order.orderNumber,
+      nextDate: dateOf(day),
+      cycle: NO_CYCLE,
+      timeline: event(sub, 'order', `Замовлення №${order.orderNumber}`, by),
+    },
   })) as Subscription
   // As the checkout does: the buyer's letter / SMS for a cash order (a card one — once paid), the managers' alert
   if (form.payment !== 'card') {
-    const [{ orderPlaced }, { smsOrderPlaced }] = await Promise.all([import('./emails.server'), import('./smsOrders.server')])
+    const [{ orderPlaced }, { smsOrderPlaced }] = await Promise.all([
+      import('./emails.server'),
+      import('./smsOrders.server'),
+    ])
     void orderPlaced(payload, order)
     smsOrderPlaced(payload, order)
   }
@@ -349,7 +593,8 @@ async function renew(payload: Payload, sub: Subscription, by: string, origin = s
     ],
     buttons: [['Відкрити замовлення', `${siteUrl()}/admin/collections/orders/${order.id}`]],
   })
-  const pay = form.payment === 'card' && (order.amount ?? 0) > 0 ? cardPayment(order, origin) : undefined
+  const pay =
+    form.payment === 'card' && (order.amount ?? 0) > 0 ? cardPayment(order, origin) : undefined
   return { ok: true, sub: saved, order, pay, message: `Замовлення №${order.orderNumber} створено.` }
 }
 
@@ -357,20 +602,36 @@ async function renew(payload: Payload, sub: Subscription, by: string, origin = s
 /** The first order's Telegram chat (the buyer pressed «Статус у Telegram» there). */
 async function chatOf(payload: Payload, sub: Subscription) {
   if (!sub.originOrder) return null
-  const { docs } = await payload.find({ collection: 'orders', where: { orderNumber: { equals: sub.originOrder } }, limit: 1, depth: 0, overrideAccess: true, select: { contact: true } })
+  const { docs } = await payload.find({
+    collection: 'orders',
+    where: { orderNumber: { equals: sub.originOrder } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+    select: { contact: true },
+  })
   return docs[0]?.contact?.telegramChat ?? null
 }
 
 /** The reminder over every channel the buyer has; returns the channels used. */
-export async function remind(payload: Payload, sub: Subscription, kind: 'before' | 'today' | 'resume'): Promise<string[]> {
+export async function remind(
+  payload: Payload,
+  sub: Subscription,
+  kind: 'before' | 'today' | 'resume',
+): Promise<string[]> {
   const used: string[] = []
   const box = await boxOf(payload, sub)
   const link = subLink(sub.id)
   const when = inDays(daysUntil(sub.nextDate))
-  const what = box.lines.map((l) => `${l.title}${l.quantity > 1 ? ` × ${l.quantity}` : ''}`).join(', ')
+  const what = box.lines
+    .map((l) => `${l.title}${l.quantity > 1 ? ` × ${l.quantity}` : ''}`)
+    .join(', ')
   const sum = `${formatUAH(box.goods)}${box.percent ? ` (−${box.percent}%)` : ''}`
   const pay = sub.payment === 'cod' ? 'оплата при отриманні' : 'оплата карткою після підтвердження'
-  const head = kind === 'today' ? 'Сьогодні — доставка за підпискою' : `Доставка за підпискою ${when}, ${dayUk(sub.nextDate)}`
+  const head =
+    kind === 'today'
+      ? 'Сьогодні — доставка за підпискою'
+      : `Доставка за підпискою ${when}, ${dayUk(sub.nextDate)}`
   const missing = box.lines.filter((l) => !l.available).map((l) => l.title)
 
   const chat = await chatOf(payload, sub)
@@ -382,7 +643,9 @@ export async function remind(payload: Payload, sub: Subscription, kind: 'before'
         `<b>${esc(head)}</b>`,
         esc(what),
         `До сплати: <b>${esc(sum)}</b> · ${esc(pay)}`,
-        ...(missing.length ? [`⚠️ Зараз немає: ${esc(missing.join(', '))} — підтвердіть без нього або перенесіть.`] : []),
+        ...(missing.length
+          ? [`⚠️ Зараз немає: ${esc(missing.join(', '))} — підтвердіть без нього або перенесіть.`]
+          : []),
         '',
         'Підтвердіть доставку — і ми відправимо замовлення. Або перенесіть чи пропустіть її.',
       ],
@@ -400,7 +663,9 @@ export async function remind(payload: Payload, sub: Subscription, kind: 'before'
       [
         `${esc(what)}.`,
         `До сплати: <b>${esc(sum)}</b> — ${esc(pay)}.`,
-        ...(missing.length ? [`Зараз немає: ${esc(missing.join(', '))}. Можна перенести доставку.`] : []),
+        ...(missing.length
+          ? [`Зараз немає: ${esc(missing.join(', '))}. Можна перенести доставку.`]
+          : []),
         'Підтвердіть доставку — і ми відправимо замовлення. Не підходить дата? Перенесіть або пропустіть її за тим самим посиланням.',
       ],
       { href: link, label: 'Підтвердити доставку' },
@@ -408,10 +673,19 @@ export async function remind(payload: Payload, sub: Subscription, kind: 'before'
     if (ok) used.push('email')
   }
   if (!used.includes('telegram')) {
-    const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+    const settings = await payload.findGlobal({
+      slug: 'checkout-settings',
+      depth: 0,
+      overrideAccess: true,
+    })
     if (settings.sms?.enabled && sub.contact?.phone) {
       const { sendSms } = await import('./sms.server')
-      const r = await sendSms(payload, { phone: sub.contact.phone, text: `Підписка: доставка ${kind === 'today' ? 'сьогодні' : dayUk(sub.nextDate)}, ${formatUAH(box.goods)}. Підтвердіть: ${link}`, event: 'subscription', orderNumber: sub.originOrder })
+      const r = await sendSms(payload, {
+        phone: sub.contact.phone,
+        text: `Підписка: доставка ${kind === 'today' ? 'сьогодні' : dayUk(sub.nextDate)}, ${formatUAH(box.goods)}. Підтвердіть: ${link}`,
+        event: 'subscription',
+        orderNumber: sub.originOrder,
+      })
       if (r.ok) used.push('sms')
     }
   }
@@ -435,12 +709,18 @@ export async function subscriptionsDaily(payload: Payload) {
     })
     for (const sub of docs as Subscription[]) {
       try {
-        const save = (data: Partial<Subscription>) => payload.update({ collection: 'subscriptions', id: sub.id, overrideAccess: true, data })
+        const save = (data: Partial<Subscription>) =>
+          payload.update({ collection: 'subscriptions', id: sub.id, overrideAccess: true, data })
         const left = daysUntil(sub.nextDate)
         if (sub.status === 'paused') {
           // The pause ends: the delivery date was set to its end; the reminder goes out as usual
           if (sub.pausedUntil && daysUntil(sub.pausedUntil) <= rules.remindDays) {
-            await save({ status: 'active', pausedUntil: null, cycle: NO_CYCLE, timeline: event(sub, 'resume', 'Пауза закінчилась', 'Магазин') })
+            await save({
+              status: 'active',
+              pausedUntil: null,
+              cycle: NO_CYCLE,
+              timeline: event(sub, 'resume', 'Пауза закінчилась', 'Магазин'),
+            })
             done.resumed++
           }
           continue
@@ -449,10 +729,22 @@ export async function subscriptionsDaily(payload: Payload) {
           if (rules.noAnswer === 'skip') {
             let day = kyivDay(sub.nextDate ?? Date.now())
             while (daysUntil(dateOf(day)) < 1) day = addDays(day, sub.days ?? 30)
-            await save({ nextDate: dateOf(day), cycle: NO_CYCLE, timeline: event(sub, 'skip', `Немає відповіді — доставку пропущено, наступна ${dayUk(dateOf(day))}`, 'Магазин') })
+            await save({
+              nextDate: dateOf(day),
+              cycle: NO_CYCLE,
+              timeline: event(
+                sub,
+                'skip',
+                `Немає відповіді — доставку пропущено, наступна ${dayUk(dateOf(day))}`,
+                'Магазин',
+              ),
+            })
             done.skipped++
           } else {
-            await save({ cycle: { ...sub.cycle, needsCall: true }, timeline: event(sub, 'call', 'Покупець не підтвердив — потрібен дзвінок', 'Магазин') })
+            await save({
+              cycle: { ...sub.cycle, needsCall: true },
+              timeline: event(sub, 'call', 'Покупець не підтвердив — потрібен дзвінок', 'Магазин'),
+            })
             void notify(payload, null, {
               title: '📞 Підписка: потрібен дзвінок',
               lines: [
@@ -460,7 +752,9 @@ export async function subscriptionsDaily(payload: Payload) {
                 ['Телефон', sub.contact?.phone],
                 ['Доставка була', dayUk(sub.nextDate)],
               ],
-              buttons: [['Відкрити підписку', `${siteUrl()}/admin/collections/subscriptions/${sub.id}`]],
+              buttons: [
+                ['Відкрити підписку', `${siteUrl()}/admin/collections/subscriptions/${sub.id}`],
+              ],
             })
             done.calls++
           }
@@ -468,11 +762,27 @@ export async function subscriptionsDaily(payload: Payload) {
         }
         if (left <= rules.remindDays && !sub.cycle?.remindedAt) {
           await remind(payload, sub, 'before')
-          await save({ cycle: { ...sub.cycle, remindedAt: new Date().toISOString() }, timeline: event(sub, 'remind', `Нагадування: доставка ${dayUk(sub.nextDate)}`, 'Магазин') })
+          await save({
+            cycle: { ...sub.cycle, remindedAt: new Date().toISOString() },
+            timeline: event(
+              sub,
+              'remind',
+              `Нагадування: доставка ${dayUk(sub.nextDate)}`,
+              'Магазин',
+            ),
+          })
           done.reminded++
-        } else if (left <= 0 && !sub.cycle?.dayRemindedAt && sub.cycle?.remindedAt && kyivDay(sub.cycle.remindedAt) !== kyivDay()) {
+        } else if (
+          left <= 0 &&
+          !sub.cycle?.dayRemindedAt &&
+          sub.cycle?.remindedAt &&
+          kyivDay(sub.cycle.remindedAt) !== kyivDay()
+        ) {
           await remind(payload, sub, 'today')
-          await save({ cycle: { ...sub.cycle, dayRemindedAt: new Date().toISOString() }, timeline: event(sub, 'remind', 'Нагадування в день доставки', 'Магазин') })
+          await save({
+            cycle: { ...sub.cycle, dayRemindedAt: new Date().toISOString() },
+            timeline: event(sub, 'remind', 'Нагадування в день доставки', 'Магазин'),
+          })
           done.today++
         }
       } catch (e) {
@@ -486,7 +796,12 @@ export async function subscriptionsDaily(payload: Payload) {
 
 // ── Orders hook ──────────────────────────────────────────────────────────────────────────────────────
 /** Orders afterChange: the first order paid → its subscriptions start; cancelled or fully refunded → they end (a delivery: noted). */
-export const subscriptionOrderHook: CollectionAfterChangeHook<Order> = ({ doc, previousDoc, operation, req }) => {
+export const subscriptionOrderHook: CollectionAfterChangeHook<Order> = ({
+  doc,
+  previousDoc,
+  operation,
+  req,
+}) => {
   const ref = doc.subscription?.ref
   if (operation !== 'update' || !ref || !previousDoc) return doc
   const paid = doc.paymentStatus === 'paid' && previousDoc.paymentStatus !== 'paid'
@@ -499,23 +814,75 @@ export const subscriptionOrderHook: CollectionAfterChangeHook<Order> = ({ doc, p
     const payload = req.payload
     const first = (doc.subscription?.seq ?? 1) === 1
     const subs = first
-      ? ((await payload.find({ collection: 'subscriptions', where: { originOrder: { equals: doc.orderNumber } }, limit: 10, depth: 0, overrideAccess: true })).docs as Subscription[])
-      : [((await payload.findByID({ collection: 'subscriptions', id: ref, depth: 0, overrideAccess: true }).catch(() => null)) as Subscription | null)].filter((s): s is Subscription => !!s)
+      ? ((
+          await payload.find({
+            collection: 'subscriptions',
+            where: { originOrder: { equals: doc.orderNumber } },
+            limit: 10,
+            depth: 0,
+            overrideAccess: true,
+          })
+        ).docs as Subscription[])
+      : [
+          (await payload
+            .findByID({ collection: 'subscriptions', id: ref, depth: 0, overrideAccess: true })
+            .catch(() => null)) as Subscription | null,
+        ].filter((s): s is Subscription => !!s)
     for (const sub of subs) {
       if (paid && first && sub.status === 'pending') {
-        await payload.update({ collection: 'subscriptions', id: sub.id, overrideAccess: true, data: { status: 'active', timeline: event(sub, 'paid', `Замовлення №${doc.orderNumber} оплачено — підписка діє`, 'Магазин') } })
+        await payload.update({
+          collection: 'subscriptions',
+          id: sub.id,
+          overrideAccess: true,
+          data: {
+            status: 'active',
+            timeline: event(
+              sub,
+              'paid',
+              `Замовлення №${doc.orderNumber} оплачено — підписка діє`,
+              'Магазин',
+            ),
+          },
+        })
       } else if (cancelled && first && (sub.count ?? 1) <= 1 && sub.status !== 'cancelled') {
         await payload.update({
           collection: 'subscriptions',
           id: sub.id,
           overrideAccess: true,
-          data: { status: 'cancelled', cancel: { reason: 'other', note: `Замовлення №${doc.orderNumber} ${how}`, at: new Date().toISOString() }, timeline: event(sub, 'cancel', `Замовлення №${doc.orderNumber} ${how} — підписку закрито`, 'Магазин') },
+          data: {
+            status: 'cancelled',
+            cancel: {
+              reason: 'other',
+              note: `Замовлення №${doc.orderNumber} ${how}`,
+              at: new Date().toISOString(),
+            },
+            timeline: event(
+              sub,
+              'cancel',
+              `Замовлення №${doc.orderNumber} ${how} — підписку закрито`,
+              'Магазин',
+            ),
+          },
         })
       } else if (cancelled) {
-        await payload.update({ collection: 'subscriptions', id: sub.id, overrideAccess: true, data: { timeline: event(sub, 'order-cancel', `Замовлення №${doc.orderNumber} ${how}`, 'Магазин') } })
+        await payload.update({
+          collection: 'subscriptions',
+          id: sub.id,
+          overrideAccess: true,
+          data: {
+            timeline: event(
+              sub,
+              'order-cancel',
+              `Замовлення №${doc.orderNumber} ${how}`,
+              'Магазин',
+            ),
+          },
+        })
       }
     }
-  })().catch((e) => req.payload.logger.error(`subscription hook №${doc.orderNumber}: ${(e as Error).message}`))
+  })().catch((e) =>
+    req.payload.logger.error(`subscription hook №${doc.orderNumber}: ${(e as Error).message}`),
+  )
   return doc
 }
 
@@ -533,7 +900,15 @@ export type SubView = {
   count: number
   needsCall: boolean
   box: Box
-  orders: { id: number; number: number; date: string; amount: number; status: string; paid: boolean; link: string }[]
+  orders: {
+    id: number
+    number: number
+    date: string
+    amount: number
+    status: string
+    paid: boolean
+    link: string
+  }[]
   timeline: { at: string; note: string; by: string }[]
   rules: Pick<SubRules, 'intervals' | 'cod' | 'remindDays'>
 }
@@ -545,12 +920,24 @@ export async function subView(payload: Payload, sub: Subscription): Promise<SubV
     subRules(payload),
     payload.find({
       collection: 'orders',
-      where: { or: [{ 'subscription.ref': { equals: sub.id } }, ...(sub.originOrder ? [{ orderNumber: { equals: sub.originOrder } }] : [])] },
+      where: {
+        or: [
+          { 'subscription.ref': { equals: sub.id } },
+          ...(sub.originOrder ? [{ orderNumber: { equals: sub.originOrder } }] : []),
+        ],
+      },
       sort: '-createdAt',
       limit: 24,
       depth: 0,
       overrideAccess: true,
-      select: { orderNumber: true, createdAt: true, amount: true, status: true, paymentStatus: true, accessToken: true },
+      select: {
+        orderNumber: true,
+        createdAt: true,
+        amount: true,
+        status: true,
+        paymentStatus: true,
+        accessToken: true,
+      },
     }),
   ])
   const { thankYouPath } = await import('./checkout/placeOrder.server')
@@ -578,16 +965,30 @@ export async function subView(payload: Payload, sub: Subscription): Promise<SubV
       paid: o.paymentStatus === 'paid',
       link: thankYouPath(o as Order),
     })),
-    timeline: [...(sub.timeline ?? [])].reverse().map((e) => ({ at: e.at ?? '', note: e.note ?? '', by: e.by ?? '' })),
-    rules: { intervals: await intervalsOf(payload, sub, rules), cod: rules.cod, remindDays: rules.remindDays },
+    timeline: [...(sub.timeline ?? [])]
+      .reverse()
+      .map((e) => ({ at: e.at ?? '', note: e.note ?? '', by: e.by ?? '' })),
+    rules: {
+      intervals: await intervalsOf(payload, sub, rules),
+      cod: rules.cod,
+      remindDays: rules.remindDays,
+    },
   }
 }
 
 /** The buyer's subscriptions (the cabinet): by account or the account's e-mail. */
-export async function buyerSubscriptions(payload: Payload, user: { id: number; email?: string | null }) {
+export async function buyerSubscriptions(
+  payload: Payload,
+  user: { id: number; email?: string | null },
+) {
   const { docs } = await payload.find({
     collection: 'subscriptions',
-    where: { or: [{ customer: { equals: user.id } }, ...(user.email ? [{ 'contact.email': { equals: user.email.toLowerCase() } }] : [])] },
+    where: {
+      or: [
+        { customer: { equals: user.id } },
+        ...(user.email ? [{ 'contact.email': { equals: user.email.toLowerCase() } }] : []),
+      ],
+    },
     sort: '-createdAt',
     limit: 20,
     depth: 0,
@@ -596,25 +997,60 @@ export async function buyerSubscriptions(payload: Payload, user: { id: number; e
   return docs as Subscription[]
 }
 
-export const lineImage = (m: unknown) => (m && typeof m === 'object' ? ((m as Media).url ?? null) : null)
+export const lineImage = (m: unknown) =>
+  m && typeof m === 'object' ? ((m as Media).url ?? null) : null
 
 /** POST /api/subscriptions/:id/manage { action, … } — the admin panel (job «orders»). */
 export async function manageEndpoint(req: PayloadRequest): Promise<Response> {
   if (!can(req.user, 'orders')) return fail('Доступ заборонено', 403)
   const id = routeId(req)
   if (!id) return fail('Не знайдено', 404)
-  const sub = (await req.payload.findByID({ collection: 'subscriptions', id, depth: 0, overrideAccess: true }).catch(() => null)) as Subscription | null
+  const sub = (await req.payload
+    .findByID({ collection: 'subscriptions', id, depth: 0, overrideAccess: true })
+    .catch(() => null)) as Subscription | null
   if (!sub) return fail('Не знайдено', 404)
   const body = (await jsonBody(req)) as Action | { action: 'view' | 'remind' }
-  if (body.action === 'view') return Response.json({ ok: true, view: await subView(req.payload, sub) })
+  if (body.action === 'view')
+    return Response.json({ ok: true, view: await subView(req.payload, sub) })
   if (body.action === 'remind') {
     const used = await remind(req.payload, sub, 'before')
-    await req.payload.update({ collection: 'subscriptions', id, overrideAccess: true, data: { timeline: event(sub, 'remind', `Нагадування надіслано вручну (${used.join(', ') || 'немає каналу'})`, nameOf(req.user)) } })
-    return Response.json({ ok: true, message: used.length ? `Надіслано: ${used.join(', ')}.` : 'Немає куди надіслати: ні Telegram, ні e-mail, ні SMS.', view: await subView(req.payload, (await req.payload.findByID({ collection: 'subscriptions', id, depth: 0, overrideAccess: true })) as Subscription) })
+    await req.payload.update({
+      collection: 'subscriptions',
+      id,
+      overrideAccess: true,
+      data: {
+        timeline: event(
+          sub,
+          'remind',
+          `Нагадування надіслано вручну (${used.join(', ') || 'немає каналу'})`,
+          nameOf(req.user),
+        ),
+      },
+    })
+    return Response.json({
+      ok: true,
+      message: used.length
+        ? `Надіслано: ${used.join(', ')}.`
+        : 'Немає куди надіслати: ні Telegram, ні e-mail, ні SMS.',
+      view: await subView(
+        req.payload,
+        (await req.payload.findByID({
+          collection: 'subscriptions',
+          id,
+          depth: 0,
+          overrideAccess: true,
+        })) as Subscription,
+      ),
+    })
   }
   const r = await act(req.payload, sub, body as Action, { by: nameOf(req.user), staff: true })
   if (!r.ok) return fail(r.message, r.status ?? 400)
-  return Response.json({ ok: true, message: r.message, order: r.order ? { id: r.order.id, number: r.order.orderNumber } : null, view: await subView(req.payload, r.sub) })
+  return Response.json({
+    ok: true,
+    message: r.message,
+    order: r.order ? { id: r.order.id, number: r.order.orderNumber } : null,
+    view: await subView(req.payload, r.sub),
+  })
 }
 
 const nameOf = (user: unknown) => {

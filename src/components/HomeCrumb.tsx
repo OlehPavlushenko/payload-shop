@@ -12,7 +12,10 @@ export function HomeCrumb({ className }: { className?: string }) {
   return (
     <Link
       aria-label="Головна"
-      className={cn('inline-flex size-5 items-center justify-center align-[-4px] hover:text-primary', className)}
+      className={cn(
+        'inline-flex size-5 items-center justify-center align-[-4px] hover:text-primary',
+        className,
+      )}
       href="/"
       title="Головна"
     >

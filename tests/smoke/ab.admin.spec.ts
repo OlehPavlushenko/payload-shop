@@ -25,12 +25,19 @@ test('A/B test: start, variants on the home page, stop', async ({ page, browser 
   // A visitor sees one variant of the moved section; ?ab=<id>b shows B
   const visitor = await browser.newPage()
   const shown = async (p = visitor) =>
-    p.evaluate(() => [...document.querySelectorAll('[data-ab]')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getAttribute('data-ab')))
+    p.evaluate(() =>
+      [...document.querySelectorAll('[data-ab]')]
+        .filter((e) => getComputedStyle(e).display !== 'none')
+        .map((e) => e.getAttribute('data-ab')),
+    )
   await expect
-    .poll(async () => {
-      await visitor.goto('/')
-      return visitor.locator('[data-ab]').count()
-    }, { timeout: 30_000 })
+    .poll(
+      async () => {
+        await visitor.goto('/')
+        return visitor.locator('[data-ab]').count()
+      },
+      { timeout: 30_000 },
+    )
     .toBe(2)
   expect(await shown()).toHaveLength(1)
   await visitor.goto(`/?ab=${id}b`)
@@ -42,10 +49,13 @@ test('A/B test: start, variants on the home page, stop', async ({ page, browser 
   await expect(page.getByText(/Зупинено/).first()).toBeVisible()
   // The cached page is rebuilt on the next visits (the first may still get the old copy)
   await expect
-    .poll(async () => {
-      await visitor.goto('/')
-      return visitor.locator('[data-ab]').count()
-    }, { timeout: 30_000 })
+    .poll(
+      async () => {
+        await visitor.goto('/')
+        return visitor.locator('[data-ab]').count()
+      },
+      { timeout: 30_000 },
+    )
     .toBe(0)
   await visitor.close()
 })

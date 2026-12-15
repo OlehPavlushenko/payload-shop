@@ -69,13 +69,19 @@ export const AdTracking: GlobalConfig = {
               name: 'measurementId',
               type: 'text',
               label: 'Ідентифікатор потоку (G-…)',
-              admin: { description: 'Analytics → Адміністратор → Потоки даних → ваш сайт → «Ідентифікатор вимірювання».' },
+              admin: {
+                description:
+                  'Analytics → Адміністратор → Потоки даних → ваш сайт → «Ідентифікатор вимірювання».',
+              },
             },
             {
               name: 'apiSecret',
               type: 'text',
               label: 'Секрет Measurement Protocol',
-              admin: { description: 'Там само → «Секрети API Measurement Protocol» → Створити. Покупки йдуть із сервера.' },
+              admin: {
+                description:
+                  'Там само → «Секрети API Measurement Protocol» → Створити. Покупки йдуть із сервера.',
+              },
             },
           ],
         },
@@ -87,13 +93,19 @@ export const AdTracking: GlobalConfig = {
               name: 'conversionId',
               type: 'text',
               label: 'Ідентифікатор конверсій (AW-…)',
-              admin: { description: 'Google Ads → Цілі → Конверсії → «Покупка» → Налаштування тегу → «AW-…».' },
+              admin: {
+                description:
+                  'Google Ads → Цілі → Конверсії → «Покупка» → Налаштування тегу → «AW-…».',
+              },
             },
             {
               name: 'purchaseLabel',
               type: 'text',
               label: 'Мітка конверсії «Покупка»',
-              admin: { description: 'Частина після «/» у send_to («AW-123456789/AbCdEf…»). Увімкніть у Google Ads «Розширені конверсії» (тег Google).' },
+              admin: {
+                description:
+                  'Частина після «/» у send_to («AW-123456789/AbCdEf…»). Увімкніть у Google Ads «Розширені конверсії» (тег Google).',
+              },
             },
           ],
         },
@@ -101,18 +113,31 @@ export const AdTracking: GlobalConfig = {
           name: 'meta',
           label: 'Meta (Facebook, Instagram)',
           fields: [
-            { name: 'pixelId', type: 'text', label: 'Ідентифікатор пікселя', admin: { description: 'Events Manager → Джерела даних → ваш піксель → число під назвою.' } },
+            {
+              name: 'pixelId',
+              type: 'text',
+              label: 'Ідентифікатор пікселя',
+              admin: {
+                description: 'Events Manager → Джерела даних → ваш піксель → число під назвою.',
+              },
+            },
             {
               name: 'accessToken',
               type: 'text',
               label: 'Маркер доступу Conversions API',
-              admin: { description: 'Events Manager → піксель → Налаштування → Conversions API → «Створити маркер доступу».' },
+              admin: {
+                description:
+                  'Events Manager → піксель → Налаштування → Conversions API → «Створити маркер доступу».',
+              },
             },
             {
               name: 'testCode',
               type: 'text',
               label: 'Код тестових подій',
-              admin: { description: 'Events Manager → «Тестування подій» (TEST…). Поки заповнений, покупки з сервера йдуть як тестові — очистіть після перевірки.' },
+              admin: {
+                description:
+                  'Events Manager → «Тестування подій» (TEST…). Поки заповнений, покупки з сервера йдуть як тестові — очистіть після перевірки.',
+              },
             },
           ],
         },

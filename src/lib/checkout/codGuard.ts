@@ -29,10 +29,17 @@ export type CodVerdict = {
   risk: string[]
 }
 
-const uah = (kop: number) => `${Math.round(kop / 100).toLocaleString('uk-UA').replace(/\s/g, ' ')} ₴`
+const uah = (kop: number) =>
+  `${Math.round(kop / 100)
+    .toLocaleString('uk-UA')
+    .replace(/\s/g, ' ')} ₴`
 const pos = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : 0)
 
-export function codVerdict(s: CodGuardSettings | null | undefined, total: number, h: CodHistory): CodVerdict {
+export function codVerdict(
+  s: CodGuardSettings | null | undefined,
+  total: number,
+  h: CodHistory,
+): CodVerdict {
   const max = pos(s?.maxAmount) * 100
   const refusals = pos(s?.refusals)
   const prepayKop = Math.round(pos(s?.prepay)) * 100
@@ -40,14 +47,27 @@ export function codVerdict(s: CodGuardSettings | null | undefined, total: number
 
   const risk: string[] = []
   if (!h.received) risk.push('Перше замовлення')
-  if (h.refused) risk.push(`${h.refused} ${h.refused === 1 ? 'відмова' : h.refused < 5 ? 'відмови' : 'відмов'} раніше`)
+  if (h.refused)
+    risk.push(
+      `${h.refused} ${h.refused === 1 ? 'відмова' : h.refused < 5 ? 'відмови' : 'відмов'} раніше`,
+    )
   if (riskFrom && total >= riskFrom) risk.push(`Сума від ${uah(riskFrom)}`)
 
   if (max && total > max) {
-    return { allowed: false, reason: `Накладений платіж — для замовлень до ${uah(max)}. Оплатіть карткою або переказом.`, prepay: 0, risk }
+    return {
+      allowed: false,
+      reason: `Накладений платіж — для замовлень до ${uah(max)}. Оплатіть карткою або переказом.`,
+      prepay: 0,
+      risk,
+    }
   }
   if (refusals && h.refused >= refusals) {
-    return { allowed: false, reason: 'Для цього замовлення накладений платіж недоступний. Оплатіть карткою або переказом.', prepay: 0, risk }
+    return {
+      allowed: false,
+      reason: 'Для цього замовлення накладений платіж недоступний. Оплатіть карткою або переказом.',
+      prepay: 0,
+      risk,
+    }
   }
   const wants = prepayKop > 0 && (s?.prepayFor === 'all' || !h.received)
   // A prepayment that would cover the whole order is just a card payment
@@ -56,4 +76,5 @@ export function codVerdict(s: CodGuardSettings | null | undefined, total: number
 }
 
 /** One line for the payment option: «Передоплата 150 ₴ карткою, решта — при отриманні». */
-export const prepayLine = (prepay: number) => `Передоплата ${uah(prepay)} карткою, решта — при отриманні`
+export const prepayLine = (prepay: number) =>
+  `Передоплата ${uah(prepay)} карткою, решта — при отриманні`

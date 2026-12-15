@@ -15,8 +15,16 @@ type Props = {
   className?: string
 }
 
-export function QuantityStepper({ value, onChange, min = 1, max, label = 'Кількість', className }: Props) {
-  const clamp = (n: number) => Math.min(Math.max(min, Number.isFinite(n) ? n : min), Math.max(min, max))
+export function QuantityStepper({
+  value,
+  onChange,
+  min = 1,
+  max,
+  label = 'Кількість',
+  className,
+}: Props) {
+  const clamp = (n: number) =>
+    Math.min(Math.max(min, Number.isFinite(n) ? n : min), Math.max(min, max))
   const step =
     'flex h-full w-11 items-center justify-center text-heading transition-colors outline-none hover:text-primary disabled:opacity-40 disabled:hover:text-heading focus-visible:ring-[3px] focus-visible:ring-ring/50 rounded-(--radius)'
 

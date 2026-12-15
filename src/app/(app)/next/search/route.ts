@@ -24,8 +24,6 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 
 const LIVE_LIMIT = 10
 
-
-
 export async function GET(req: NextRequest): Promise<Response> {
   const q = (req.nextUrl.searchParams.get('q') ?? '').trim().slice(0, 80)
   const payload = await getPayload({ config: configPromise })
@@ -51,7 +49,12 @@ export async function GET(req: NextRequest): Promise<Response> {
       : []
     const categories = (s.categories ?? [])
       .filter((c): c is Category => !!c && typeof c === 'object')
-      .map((c) => ({ id: c.id, title: c.title, slug: c.slug, href: categoryPath(c.slug ?? '', c.kind) }))
+      .map((c) => ({
+        id: c.id,
+        title: c.title,
+        slug: c.slug,
+        href: categoryPath(c.slug ?? '', c.kind),
+      }))
     return Response.json(
       {
         quickLinks: (s.quickLinks ?? []).map((l) => ({ label: l.label, url: l.url })),
@@ -109,7 +112,12 @@ export async function GET(req: NextRequest): Promise<Response> {
     corrected,
     total: totalDocs,
     products: docs.map(trimCard),
-    categories: categories.map((c) => ({ id: c.id, title: c.title, slug: c.slug, href: categoryPath(c.slug ?? '', c.kind) })),
+    categories: categories.map((c) => ({
+      id: c.id,
+      title: c.title,
+      slug: c.slug,
+      href: categoryPath(c.slug ?? '', c.kind),
+    })),
     suggestions,
     smart: !corrected && wantsSmartSearch(q, totalDocs) && (await smartSearchOn()),
   })

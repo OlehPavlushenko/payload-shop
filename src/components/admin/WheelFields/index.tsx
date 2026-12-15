@@ -25,11 +25,26 @@ export const ColorField: TextFieldClientComponent = ({ field, path, readOnly }) 
           aria-label={`${label}: обрати`}
           disabled={readOnly}
           onChange={(e) => setValue(e.target.value)}
-          style={{ width: 40, height: 40, padding: 2, border: '1px solid var(--theme-elevation-150)', borderRadius: 8, background: 'none', cursor: 'pointer', flex: 'none' }}
+          style={{
+            width: 40,
+            height: 40,
+            padding: 2,
+            border: '1px solid var(--theme-elevation-150)',
+            borderRadius: 8,
+            background: 'none',
+            cursor: 'pointer',
+            flex: 'none',
+          }}
           type="color"
           value={HEX.test(value ?? '') ? value : '#cccccc'}
         />
-        <input disabled={readOnly} id={id} onChange={(e) => setValue(e.target.value)} type="text" value={value ?? ''} />
+        <input
+          disabled={readOnly}
+          id={id}
+          onChange={(e) => setValue(e.target.value)}
+          type="text"
+          value={value ?? ''}
+        />
       </div>
     </div>
   )
@@ -41,12 +56,22 @@ export const SectorCodeField: TextFieldClientComponent = ({ field, path, readOnl
   const empty = useFormFields(([fields]) => Boolean(fields[p.replace(/code$/, 'empty')]?.value))
   const id = `field-${p}`
   return (
-    <div className={`field-type text${showError && !empty ? ' error' : ''}`} style={{ flex: '1 1 auto' }}>
+    <div
+      className={`field-type text${showError && !empty ? ' error' : ''}`}
+      style={{ flex: '1 1 auto' }}
+    >
       <FieldLabel htmlFor={id} label="Код знижки" required={!empty} />
       {empty ? (
         <input disabled id={id} type="text" value="без призу" />
       ) : (
-        <input disabled={readOnly} id={id} onChange={(e) => setValue(e.target.value.toUpperCase())} placeholder="Напр. SPIN10" type="text" value={value && value !== EMPTY_CODE ? value : ''} />
+        <input
+          disabled={readOnly}
+          id={id}
+          onChange={(e) => setValue(e.target.value.toUpperCase())}
+          placeholder="Напр. SPIN10"
+          type="text"
+          value={value && value !== EMPTY_CODE ? value : ''}
+        />
       )}
       {showError && !empty && <div className="field-error">{errorMessage}</div>}
     </div>
@@ -77,8 +102,22 @@ export const WheelPreview: UIFieldClientComponent = () => {
   const step = (2 * Math.PI) / segs.length
   const pt = (a: number, r = R) => [R + r * Math.sin(a), R - r * Math.cos(a)]
   return (
-    <div style={{ display: 'flex', gap: 24, alignItems: 'center', margin: '8px 0 20px', flexWrap: 'wrap' }}>
-      <svg aria-label="Як виглядає колесо" height={200} role="img" viewBox="0 0 200 200" width={200}>
+    <div
+      style={{
+        display: 'flex',
+        gap: 24,
+        alignItems: 'center',
+        margin: '8px 0 20px',
+        flexWrap: 'wrap',
+      }}
+    >
+      <svg
+        aria-label="Як виглядає колесо"
+        height={200}
+        role="img"
+        viewBox="0 0 200 200"
+        width={200}
+      >
         {segs.map((s, i) => {
           const [x1, y1] = pt(i * step)
           const [x2, y2] = pt((i + 1) * step)
@@ -88,8 +127,22 @@ export const WheelPreview: UIFieldClientComponent = () => {
           const turn = rot - 90 + (rot > 180 ? 180 : 0)
           return (
             <g key={i}>
-              <path d={`M${R},${R} L${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2} Z`} fill={s.color} stroke="#fff" strokeWidth={1.5} />
-              <text dominantBaseline="middle" fill={s.textColor} fontSize={10} fontWeight={600} textAnchor="middle" transform={`rotate(${turn} ${tx} ${ty})`} x={tx} y={ty}>
+              <path
+                d={`M${R},${R} L${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2} Z`}
+                fill={s.color}
+                stroke="#fff"
+                strokeWidth={1.5}
+              />
+              <text
+                dominantBaseline="middle"
+                fill={s.textColor}
+                fontSize={10}
+                fontWeight={600}
+                textAnchor="middle"
+                transform={`rotate(${turn} ${tx} ${ty})`}
+                x={tx}
+                y={ty}
+              >
                 {s.label.length > 11 ? s.label.slice(0, 10) + '…' : s.label}
               </text>
             </g>
@@ -102,7 +155,9 @@ export const WheelPreview: UIFieldClientComponent = () => {
         <br />
         Шанс виграти будь-який приз: <b>{Math.round((prize / sum) * 100)}%</b>.
         <br />
-        <span style={{ opacity: 0.65 }}>Шанс сектора = його вага ÷ сума всіх ваг; видно в назві кожного рядка нижче.</span>
+        <span style={{ opacity: 0.65 }}>
+          Шанс сектора = його вага ÷ сума всіх ваг; видно в назві кожного рядка нижче.
+        </span>
       </div>
     </div>
   )

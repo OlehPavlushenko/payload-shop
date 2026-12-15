@@ -20,12 +20,20 @@ export const ShortVideos: Block = {
       name: 'eyebrow',
       type: 'text',
       label: 'Надзаголовок',
-      admin: { description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.' },
+      admin: {
+        description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.',
+      },
     },
     {
       type: 'row',
       fields: [
-        { name: 'heading', type: 'text', label: 'Заголовок', defaultValue: 'Дивіться в дії', admin: { width: '50%', description: ACCENT_HINT } },
+        {
+          name: 'heading',
+          type: 'text',
+          label: 'Заголовок',
+          defaultValue: 'Дивіться в дії',
+          admin: { width: '50%', description: ACCENT_HINT },
+        },
         { name: 'text', type: 'text', label: 'Підзаголовок', admin: { width: '50%' } },
       ],
     },
@@ -38,7 +46,10 @@ export const ShortVideos: Block = {
         { label: 'Вертикальні 9:16 (Reels, TikTok)', value: 'vertical' },
         { label: 'Широкі 16:9 (звичайні відео, YouTube)', value: 'wide' },
       ],
-      admin: { description: 'Під який формат знято ваші відео: картки підлаштуються під нього, нічого не обрізається.' },
+      admin: {
+        description:
+          'Під який формат знято ваші відео: картки підлаштуються під нього, нічого не обрізається.',
+      },
     },
     {
       name: 'items',
@@ -47,13 +58,28 @@ export const ShortVideos: Block = {
       labels: { singular: 'Відео', plural: 'Відео' },
       minRows: 1,
       maxRows: 16,
-      admin: { description: 'MP4 / WebM у форматі, обраному вище (бажано до 60 с і до 10 МБ). Без відео — показується обкладинка з повільним наближенням.' },
+      admin: {
+        description:
+          'MP4 / WebM у форматі, обраному вище (бажано до 60 с і до 10 МБ). Без відео — показується обкладинка з повільним наближенням.',
+      },
       fields: [
         {
           type: 'row',
           fields: [
-            { name: 'video', type: 'upload', label: 'Відео', relationTo: 'media', admin: { width: '50%' } },
-            { name: 'poster', type: 'upload', label: 'Обкладинка', relationTo: 'media', admin: { width: '50%', description: 'Перший кадр, поки відео вантажиться.' } },
+            {
+              name: 'video',
+              type: 'upload',
+              label: 'Відео',
+              relationTo: 'media',
+              admin: { width: '50%' },
+            },
+            {
+              name: 'poster',
+              type: 'upload',
+              label: 'Обкладинка',
+              relationTo: 'media',
+              admin: { width: '50%', description: 'Перший кадр, поки відео вантажиться.' },
+            },
           ],
         },
         { name: 'title', type: 'text', label: 'Назва', required: true, maxLength: 60 },

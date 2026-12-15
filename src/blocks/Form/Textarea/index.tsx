@@ -14,9 +14,7 @@ import { FormError } from '@/components/forms/FormError'
 
 export const Textarea: React.FC<
   TextField & {
-    errors: Partial<
-      FieldErrorsImpl<FieldValues>
-    >
+    errors: Partial<FieldErrorsImpl<FieldValues>>
     register: UseFormRegister<FieldValues>
     rows?: number
   }
@@ -55,7 +53,9 @@ export const Textarea: React.FC<
           })}
         />
 
-        <FormError message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined} />
+        <FormError
+          message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined}
+        />
       </FormItem>
     </Width>
   )

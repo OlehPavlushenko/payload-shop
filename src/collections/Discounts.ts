@@ -52,7 +52,10 @@ function templateOf(data: Data): Template {
       return (data?.appliesTo ?? 'order') === 'order' ? 'order' : 'products'
   }
 }
-const is = (...ts: Template[]) => (data: Data) => ts.includes(templateOf(data))
+const is =
+  (...ts: Template[]) =>
+  (data: Data) =>
+    ts.includes(templateOf(data))
 const BENEFITS: Record<Template, string[]> = {
   products: ['percentage', 'fixedPerItem', 'fixedPrice'],
   order: ['percentage', 'fixed'],
@@ -68,15 +71,31 @@ function checkFilled({ data, req }: { data?: Data; req: PayloadRequest }) {
   if (!data) return data
   const t = templateOf(data)
   const errors: { path: string; message: string; label: string }[] = []
-  const empty = (v: unknown) => (Array.isArray(v) ? v.length === 0 : v === null || v === undefined || v === '' || v === 0)
+  const empty = (v: unknown) =>
+    Array.isArray(v) ? v.length === 0 : v === null || v === undefined || v === '' || v === 0
   const type = data.type
-  if ((t === 'products' || t === 'order') && type === 'percentage' && empty(data.percent)) errors.push({ path: 'percent', label: 'Відсоток', message: 'Вкажіть відсоток знижки' })
-  if (t === 'nth' && empty(data.percent)) errors.push({ path: 'percent', label: 'Відсоток', message: 'Вкажіть відсоток знижки' })
-  if ((t === 'products' || t === 'order') && (type === 'fixed' || type === 'fixedPerItem') && empty(data.amount)) errors.push({ path: 'amount', label: 'Сума', message: 'Вкажіть суму знижки' })
-  if (t === 'products' && type === 'fixedPrice' && empty(data.fixedPrice)) errors.push({ path: 'fixedPrice', label: 'Ціна за одиницю', message: 'Вкажіть ціну за одиницю' })
-  if (SCOPED.includes(t) && data.appliesTo === 'products' && empty(data.products)) errors.push({ path: 'products', label: 'Товари', message: 'Оберіть товари, на які діє знижка' })
-  if (SCOPED.includes(t) && data.appliesTo === 'categories' && empty(data.categories)) errors.push({ path: 'categories', label: 'Категорії', message: 'Оберіть категорії або бренди' })
-  if (t === 'gift' && empty(data.giftProduct)) errors.push({ path: 'giftProduct', label: 'Подарунок', message: 'Оберіть товар-подарунок' })
+  if ((t === 'products' || t === 'order') && type === 'percentage' && empty(data.percent))
+    errors.push({ path: 'percent', label: 'Відсоток', message: 'Вкажіть відсоток знижки' })
+  if (t === 'nth' && empty(data.percent))
+    errors.push({ path: 'percent', label: 'Відсоток', message: 'Вкажіть відсоток знижки' })
+  if (
+    (t === 'products' || t === 'order') &&
+    (type === 'fixed' || type === 'fixedPerItem') &&
+    empty(data.amount)
+  )
+    errors.push({ path: 'amount', label: 'Сума', message: 'Вкажіть суму знижки' })
+  if (t === 'products' && type === 'fixedPrice' && empty(data.fixedPrice))
+    errors.push({
+      path: 'fixedPrice',
+      label: 'Ціна за одиницю',
+      message: 'Вкажіть ціну за одиницю',
+    })
+  if (SCOPED.includes(t) && data.appliesTo === 'products' && empty(data.products))
+    errors.push({ path: 'products', label: 'Товари', message: 'Оберіть товари, на які діє знижка' })
+  if (SCOPED.includes(t) && data.appliesTo === 'categories' && empty(data.categories))
+    errors.push({ path: 'categories', label: 'Категорії', message: 'Оберіть категорії або бренди' })
+  if (t === 'gift' && empty(data.giftProduct))
+    errors.push({ path: 'giftProduct', label: 'Подарунок', message: 'Оберіть товар-подарунок' })
   if (errors.length) throw new ValidationError({ collection: 'discounts', errors }, req.t)
   return data
 }
@@ -115,14 +134,34 @@ export const Discounts: CollectionConfig = {
   admin: {
     group: 'Магазин',
     useAsTitle: 'code',
-    defaultColumns: ['code', 'title', 'usedBy', 'trigger', 'type', 'active', 'timesUsed', 'results'],
+    defaultColumns: [
+      'code',
+      'title',
+      'usedBy',
+      'trigger',
+      'type',
+      'active',
+      'timesUsed',
+      'results',
+    ],
     // The wheel's personal codes (one per spin, onlyEmail set) stay out of the main list unless asked for (ListTabs)
     baseFilter: ({ req }) => {
       const asked = `${req.searchParams?.toString() ?? ''} ${JSON.stringify(req.query ?? {})}`
       return asked.includes('onlyEmail') ? null : { onlyEmail: { exists: false } }
     },
     // «Історія»: what changed in words (lib/changeLog.server)
-    components: { beforeListTable: ['@/components/admin/Discounts/UsedBy#ListTabs'], views: { edit: { history: { Component: '@/components/admin/ChangeHistory#ChangeHistory', path: '/history', tab: { label: 'Історія', href: '/history', order: 250 } } } } },
+    components: {
+      beforeListTable: ['@/components/admin/Discounts/UsedBy#ListTabs'],
+      views: {
+        edit: {
+          history: {
+            Component: '@/components/admin/ChangeHistory#ChangeHistory',
+            path: '/history',
+            tab: { label: 'Історія', href: '/history', order: 250 },
+          },
+        },
+      },
+    },
   },
   // «Журнал змін»: who changed what and when
   versions: { maxPerDoc: 30 },
@@ -139,22 +178,52 @@ export const Discounts: CollectionConfig = {
     {
       name: 'summary',
       type: 'ui',
-      admin: { position: 'sidebar', components: { Field: '@/components/admin/Discounts/Summary#Summary' } },
+      admin: {
+        position: 'sidebar',
+        components: { Field: '@/components/admin/Discounts/Summary#Summary' },
+      },
     },
     {
       name: 'usedBy',
       type: 'ui',
       label: 'Де використовується',
-      admin: { position: 'sidebar', components: { Field: '@/components/admin/Discounts/UsedBy#UsedByNote', Cell: '@/components/admin/Discounts/UsedBy#UsedByCell' } },
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: '@/components/admin/Discounts/UsedBy#UsedByNote',
+          Cell: '@/components/admin/Discounts/UsedBy#UsedByCell',
+        },
+      },
     },
-    { name: 'priority', type: 'number', label: 'Що діє першим', defaultValue: 0, admin: { position: 'sidebar', description: 'Рідко потрібно. Коли дві знижки дають покупцю однакову вигоду, спрацює та, де число більше.' } },
-    { name: 'active', type: 'checkbox', label: 'Активна', defaultValue: true, admin: { position: 'sidebar' } },
+    {
+      name: 'priority',
+      type: 'number',
+      label: 'Що діє першим',
+      defaultValue: 0,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Рідко потрібно. Коли дві знижки дають покупцю однакову вигоду, спрацює та, де число більше.',
+      },
+    },
+    {
+      name: 'active',
+      type: 'checkbox',
+      label: 'Активна',
+      defaultValue: true,
+      admin: { position: 'sidebar' },
+    },
     // The list's «Результати» column
     {
       name: 'results',
       type: 'ui',
       label: 'Результати',
-      admin: { components: { Cell: '@/components/admin/Discounts/StatsCell#StatsCell', Field: '@/components/admin/Discounts/Empty#Empty' } },
+      admin: {
+        components: {
+          Cell: '@/components/admin/Discounts/StatsCell#StatsCell',
+          Field: '@/components/admin/Discounts/Empty#Empty',
+        },
+      },
     },
     {
       type: 'tabs',
@@ -175,8 +244,14 @@ export const Discounts: CollectionConfig = {
                 { label: 'Подарунок', value: 'gift' },
                 { label: 'Безкоштовна доставка', value: 'shipping' },
               ],
-              hooks: { afterRead: [({ siblingData }) => templateOf({ ...siblingData, template: undefined })] },
-              admin: { components: { Field: '@/components/admin/Discounts/TemplatePicker#TemplatePicker' } },
+              hooks: {
+                afterRead: [
+                  ({ siblingData }) => templateOf({ ...siblingData, template: undefined }),
+                ],
+              },
+              admin: {
+                components: { Field: '@/components/admin/Discounts/TemplatePicker#TemplatePicker' },
+              },
             },
             {
               type: 'row',
@@ -188,10 +263,26 @@ export const Discounts: CollectionConfig = {
                   required: true,
                   unique: true,
                   index: true,
-                  admin: { width: '40%', description: 'Великими літерами, без пробілів. Для автоматичної — внутрішня назва.' },
-                  hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? normalizeCode(value) : value)] },
+                  admin: {
+                    width: '40%',
+                    description:
+                      'Великими літерами, без пробілів. Для автоматичної — внутрішня назва.',
+                  },
+                  hooks: {
+                    beforeValidate: [
+                      ({ value }) => (typeof value === 'string' ? normalizeCode(value) : value),
+                    ],
+                  },
                 },
-                { name: 'title', type: 'text', label: 'Назва для покупця', admin: { width: '60%', description: 'Видно в кошику й на товарі: «−10% на Biox».' } },
+                {
+                  name: 'title',
+                  type: 'text',
+                  label: 'Назва для покупця',
+                  admin: {
+                    width: '60%',
+                    description: 'Видно в кошику й на товарі: «−10% на Biox».',
+                  },
+                },
               ],
             },
             {
@@ -216,7 +307,8 @@ export const Discounts: CollectionConfig = {
                 { label: 'Вибрані товари', value: 'products' },
                 { label: 'Категорії або бренди', value: 'categories' },
               ],
-              filterOptions: ({ options }) => options.filter((o) => (typeof o === 'string' ? o : o.value) !== 'order'),
+              filterOptions: ({ options }) =>
+                options.filter((o) => (typeof o === 'string' ? o : o.value) !== 'order'),
               admin: { condition: is(...SCOPED) },
             },
             {
@@ -233,14 +325,31 @@ export const Discounts: CollectionConfig = {
               relationTo: 'categories',
               hasMany: true,
               label: 'Категорії або бренди',
-              admin: { condition: (data) => is(...SCOPED)(data) && data?.appliesTo === 'categories', description: 'Діє і на підкатегорії.' },
+              admin: {
+                condition: (data) => is(...SCOPED)(data) && data?.appliesTo === 'categories',
+                description: 'Діє і на підкатегорії.',
+              },
             },
             {
               type: 'row',
               admin: { condition: is(...SCOPED) },
               fields: [
-                { name: 'excludeProducts', type: 'relationship', relationTo: 'products', hasMany: true, label: 'Крім товарів', admin: { width: '50%' } },
-                { name: 'excludeCategories', type: 'relationship', relationTo: 'categories', hasMany: true, label: 'Крім категорій', admin: { width: '50%' } },
+                {
+                  name: 'excludeProducts',
+                  type: 'relationship',
+                  relationTo: 'products',
+                  hasMany: true,
+                  label: 'Крім товарів',
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'excludeCategories',
+                  type: 'relationship',
+                  relationTo: 'categories',
+                  hasMany: true,
+                  label: 'Крім категорій',
+                  admin: { width: '50%' },
+                },
               ],
             },
             {
@@ -267,7 +376,10 @@ export const Discounts: CollectionConfig = {
                 { label: 'Безкоштовна доставка', value: 'freeShipping' },
               ],
               // Only what the template offers
-              filterOptions: ({ data, options }) => options.filter((o) => BENEFITS[templateOf(data)].includes(typeof o === 'string' ? o : o.value)),
+              filterOptions: ({ data, options }) =>
+                options.filter((o) =>
+                  BENEFITS[templateOf(data)].includes(typeof o === 'string' ? o : o.value),
+                ),
               admin: { condition: is('products', 'order') },
             },
             {
@@ -276,16 +388,48 @@ export const Discounts: CollectionConfig = {
               label: 'Відсоток',
               min: 1,
               max: 100,
-              admin: { condition: (data) => (is('products', 'order')(data) && data?.type === 'percentage') || is('nth')(data) },
+              admin: {
+                condition: (data) =>
+                  (is('products', 'order')(data) && data?.type === 'percentage') || is('nth')(data),
+              },
             },
             {
               type: 'row',
               admin: { condition: is('bxgy') },
               fields: [
-                { name: 'buyQty', type: 'number', label: 'Купи (шт.)', defaultValue: 2, min: 1, admin: { width: '25%' } },
-                { name: 'getQty', type: 'number', label: 'Отримай (шт.)', defaultValue: 1, min: 1, admin: { width: '25%' } },
-                { name: 'getPercent', type: 'number', label: 'Знижка на отримані, %', defaultValue: 100, min: 1, max: 100, admin: { width: '25%' } },
-                { name: 'maxUses', type: 'number', label: 'Разів на замовлення (0 — без ліміту)', defaultValue: 0, min: 0, admin: { width: '25%' } },
+                {
+                  name: 'buyQty',
+                  type: 'number',
+                  label: 'Купи (шт.)',
+                  defaultValue: 2,
+                  min: 1,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'getQty',
+                  type: 'number',
+                  label: 'Отримай (шт.)',
+                  defaultValue: 1,
+                  min: 1,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'getPercent',
+                  type: 'number',
+                  label: 'Знижка на отримані, %',
+                  defaultValue: 100,
+                  min: 1,
+                  max: 100,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'maxUses',
+                  type: 'number',
+                  label: 'Разів на замовлення (0 — без ліміту)',
+                  defaultValue: 0,
+                  min: 0,
+                  admin: { width: '25%' },
+                },
               ],
             },
             {
@@ -294,14 +438,33 @@ export const Discounts: CollectionConfig = {
               label: 'Кожен N-й товар',
               defaultValue: 2,
               min: 2,
-              admin: { condition: is('nth'), description: '2 — «другий товар зі знижкою». Знижка — на найдешевші.' },
+              admin: {
+                condition: is('nth'),
+                description: '2 — «другий товар зі знижкою». Знижка — на найдешевші.',
+              },
             },
             {
               type: 'row',
               admin: { condition: is('gift') },
               fields: [
-                { name: 'giftProduct', type: 'relationship', relationTo: 'products', hasMany: true, maxRows: 1, label: 'Подарунок (товар)', admin: { width: '50%' } },
-                { name: 'giftVariant', type: 'relationship', relationTo: 'variants', hasMany: true, maxRows: 1, label: 'Варіант подарунка (для товару з варіантами)', admin: { width: '50%' } },
+                {
+                  name: 'giftProduct',
+                  type: 'relationship',
+                  relationTo: 'products',
+                  hasMany: true,
+                  maxRows: 1,
+                  label: 'Подарунок (товар)',
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'giftVariant',
+                  type: 'relationship',
+                  relationTo: 'variants',
+                  hasMany: true,
+                  maxRows: 1,
+                  label: 'Варіант подарунка (для товару з варіантами)',
+                  admin: { width: '50%' },
+                },
               ],
             },
             amountField({
@@ -310,13 +473,21 @@ export const Discounts: CollectionConfig = {
               overrides: {
                 name: 'amount',
                 label: 'Сума знижки',
-                admin: { condition: (data) => is('products', 'order')(data) && (data?.type === 'fixed' || data?.type === 'fixedPerItem') },
+                admin: {
+                  condition: (data) =>
+                    is('products', 'order')(data) &&
+                    (data?.type === 'fixed' || data?.type === 'fixedPerItem'),
+                },
               },
             }),
             amountField({
               currenciesConfig,
               currency: UAH,
-              overrides: { name: 'fixedPrice', label: 'Ціна за одиницю', admin: { condition: (data) => is('products')(data) && data?.type === 'fixedPrice' } },
+              overrides: {
+                name: 'fixedPrice',
+                label: 'Ціна за одиницю',
+                admin: { condition: (data) => is('products')(data) && data?.type === 'fixedPrice' },
+              },
             }),
             amountField({
               currenciesConfig,
@@ -324,22 +495,53 @@ export const Discounts: CollectionConfig = {
               overrides: {
                 name: 'minSubtotal',
                 label: 'Мінімальна сума',
-                admin: { description: 'Знижка спрацює, коли в кошику товарів, на які вона діє, на цю суму або більше. Для знижки на замовлення й доставку — вже з урахуванням інших знижок.' },
+                admin: {
+                  description:
+                    'Знижка спрацює, коли в кошику товарів, на які вона діє, на цю суму або більше. Для знижки на замовлення й доставку — вже з урахуванням інших знижок.',
+                },
               },
             }),
-            { name: 'minQuantity', type: 'number', label: 'Мінімальна кількість придатних товарів', min: 0, admin: { condition: is(...SCOPED) } },
+            {
+              name: 'minQuantity',
+              type: 'number',
+              label: 'Мінімальна кількість придатних товарів',
+              min: 0,
+              admin: { condition: is(...SCOPED) },
+            },
             {
               type: 'row',
               fields: [
-                { name: 'startsAt', type: 'date', label: 'Діє з', admin: { width: '50%', date: { pickerAppearance: 'dayAndTime' } } },
-                { name: 'endsAt', type: 'date', label: 'Діє до', admin: { width: '50%', date: { pickerAppearance: 'dayAndTime' } } },
+                {
+                  name: 'startsAt',
+                  type: 'date',
+                  label: 'Діє з',
+                  admin: { width: '50%', date: { pickerAppearance: 'dayAndTime' } },
+                },
+                {
+                  name: 'endsAt',
+                  type: 'date',
+                  label: 'Діє до',
+                  admin: { width: '50%', date: { pickerAppearance: 'dayAndTime' } },
+                },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'usageLimit', type: 'number', label: 'Ліміт використань (усього)', min: 1, admin: { width: '50%' } },
-                { name: 'timesUsed', type: 'number', label: 'Використано', defaultValue: 0, admin: { width: '50%', readOnly: true } },
+                {
+                  name: 'usageLimit',
+                  type: 'number',
+                  label: 'Ліміт використань (усього)',
+                  min: 1,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'timesUsed',
+                  type: 'number',
+                  label: 'Використано',
+                  defaultValue: 0,
+                  admin: { width: '50%', readOnly: true },
+                },
               ],
             },
             {
@@ -357,21 +559,52 @@ export const Discounts: CollectionConfig = {
                   ],
                   admin: { width: '50%' },
                 },
-                { name: 'perCustomerLimit', type: 'number', label: 'Разів на покупця', min: 0, admin: { width: '50%', description: '1 — один раз (за email або телефоном). Порожньо або 0 — без обмеження.' } },
+                {
+                  name: 'perCustomerLimit',
+                  type: 'number',
+                  label: 'Разів на покупця',
+                  min: 0,
+                  admin: {
+                    width: '50%',
+                    description:
+                      '1 — один раз (за email або телефоном). Порожньо або 0 — без обмеження.',
+                  },
+                },
               ],
             },
             {
               name: 'combinesWith',
               type: 'group',
               label: 'Поєднується з',
-              admin: { description: 'Дві знижки діють разом, лише якщо кожна дозволяє клас іншої. На одну одиницю товару — не більше однієї знижки на товари. Знижки на товари — це й «Підписка», «Більше — вигідніше» та набори: зніміть «зі знижками на товари», щоб промокод не додавався до них.' },
+              admin: {
+                description:
+                  'Дві знижки діють разом, лише якщо кожна дозволяє клас іншої. На одну одиницю товару — не більше однієї знижки на товари. Знижки на товари — це й «Підписка», «Більше — вигідніше» та набори: зніміть «зі знижками на товари», щоб промокод не додавався до них.',
+              },
               fields: [
                 {
                   type: 'row',
                   fields: [
-                    { name: 'product', type: 'checkbox', label: 'зі знижками на товари', defaultValue: true, admin: { width: '33%' } },
-                    { name: 'order', type: 'checkbox', label: 'зі знижками на замовлення', defaultValue: true, admin: { width: '33%' } },
-                    { name: 'shipping', type: 'checkbox', label: 'з безкоштовною доставкою', defaultValue: true, admin: { width: '34%' } },
+                    {
+                      name: 'product',
+                      type: 'checkbox',
+                      label: 'зі знижками на товари',
+                      defaultValue: true,
+                      admin: { width: '33%' },
+                    },
+                    {
+                      name: 'order',
+                      type: 'checkbox',
+                      label: 'зі знижками на замовлення',
+                      defaultValue: true,
+                      admin: { width: '33%' },
+                    },
+                    {
+                      name: 'shipping',
+                      type: 'checkbox',
+                      label: 'з безкоштовною доставкою',
+                      defaultValue: true,
+                      admin: { width: '34%' },
+                    },
                   ],
                 },
               ],
@@ -389,23 +622,51 @@ export const Discounts: CollectionConfig = {
               type: 'email',
               label: 'Тільки для пошти',
               index: true,
-              admin: { condition: (data) => data?.trigger !== 'automatic', description: 'Особистий код (напр. виграш на колесі): при оформленні працює лише з цією поштою.' },
+              admin: {
+                condition: (data) => data?.trigger !== 'automatic',
+                description:
+                  'Особистий код (напр. виграш на колесі): при оформленні працює лише з цією поштою.',
+              },
             },
           ],
         },
         {
           label: 'Коди',
           description: 'Унікальні одноразові коди, що ведуть до цієї знижки (розсилки, партнери).',
-          fields: [{ name: 'codesPanel', type: 'ui', admin: { components: { Field: '@/components/admin/Discounts/CodesPanel#CodesPanel' } } }],
+          fields: [
+            {
+              name: 'codesPanel',
+              type: 'ui',
+              admin: {
+                components: { Field: '@/components/admin/Discounts/CodesPanel#CodesPanel' },
+              },
+            },
+          ],
         },
         {
           label: 'Перевірка',
           description: 'Попередження й розрахунок на тестовому кошику — так, як порахує сайт.',
-          fields: [{ name: 'checkPanel', type: 'ui', admin: { components: { Field: '@/components/admin/Discounts/CheckPanel#CheckPanel' } } }],
+          fields: [
+            {
+              name: 'checkPanel',
+              type: 'ui',
+              admin: {
+                components: { Field: '@/components/admin/Discounts/CheckPanel#CheckPanel' },
+              },
+            },
+          ],
         },
         {
           label: 'Результати',
-          fields: [{ name: 'statsPanel', type: 'ui', admin: { components: { Field: '@/components/admin/Discounts/StatsPanel#StatsPanel' } } }],
+          fields: [
+            {
+              name: 'statsPanel',
+              type: 'ui',
+              admin: {
+                components: { Field: '@/components/admin/Discounts/StatsPanel#StatsPanel' },
+              },
+            },
+          ],
         },
       ],
     },

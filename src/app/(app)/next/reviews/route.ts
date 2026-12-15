@@ -21,7 +21,12 @@ export async function POST(req: NextRequest): Promise<Response> {
       body = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === 'string'))
       for (const v of form.getAll('photos').slice(0, 4)) {
         if (typeof v === 'string') continue
-        files.push({ data: Buffer.from(await v.arrayBuffer()), mimetype: v.type, name: v.name, size: v.size })
+        files.push({
+          data: Buffer.from(await v.arrayBuffer()),
+          mimetype: v.type,
+          name: v.name,
+          size: v.size,
+        })
       }
     }
   } else {
@@ -38,6 +43,9 @@ export async function POST(req: NextRequest): Promise<Response> {
     return Response.json(r, { status: r.ok ? 200 : 400 })
   } catch (e) {
     console.error('review:', (e as Error).message)
-    return Response.json({ ok: false, message: 'Не вдалося надіслати. Спробуйте ще раз.' }, { status: 500 })
+    return Response.json(
+      { ok: false, message: 'Не вдалося надіслати. Спробуйте ще раз.' },
+      { status: 500 },
+    )
   }
 }

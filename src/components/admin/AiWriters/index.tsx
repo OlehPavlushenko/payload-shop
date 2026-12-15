@@ -48,7 +48,10 @@ export const AiFaqButton: React.FC<{ path?: string }> = ({ path }) => {
   async function run() {
     setBusy(true)
     try {
-      const { items } = await call<{ items: { question: string; answer: string }[] }>('faq', { collection: collectionSlug, id })
+      const { items } = await call<{ items: { question: string; answer: string }[] }>('faq', {
+        collection: collectionSlug,
+        id,
+      })
       for (const it of items) {
         addFieldRow({
           path: arrayPath,
@@ -59,7 +62,9 @@ export const AiFaqButton: React.FC<{ path?: string }> = ({ path }) => {
           },
         })
       }
-      toast.success(`Додано ${items.length} питань у кінець списку — перечитайте, виправте й збережіть`)
+      toast.success(
+        `Додано ${items.length} питань у кінець списку — перечитайте, виправте й збережіть`,
+      )
     } catch (e) {
       toast.error((e as Error).message)
     } finally {
@@ -104,7 +109,9 @@ export const AiIntroButton: React.FC = () => {
       <button className="op-btn" disabled={busy || !id} onClick={run} type="button">
         <Busy busy={busy} idle="✨ Написати короткий опис (ШІ)" working="Claude пише…" />
       </button>
-      <p className="op-muted">2–3 речення: що це за розділ і як вибрати — готова відповідь для Google.</p>
+      <p className="op-muted">
+        2–3 речення: що це за розділ і як вибрати — готова відповідь для Google.
+      </p>
     </div>
   )
 }
@@ -130,9 +137,9 @@ export const AiArticle: React.FC = () => {
     <div className="ai-writer ai-writer--article op-card">
       <h3>✨ Чернетка статті з ШІ</h3>
       <p className="op-muted">
-        Напишіть питання, яке люди шукають у Google («Як приймати NMN?», «Чим відрізняється колаген 1 і 3 типу?»). Claude
-        напише відповідь-статтю з посиланнями на ваші товари й збереже її чернеткою; текст і SEO-поля замінюються. Перечитайте
-        перед публікацією.
+        Напишіть питання, яке люди шукають у Google («Як приймати NMN?», «Чим відрізняється колаген
+        1 і 3 типу?»). Claude напише відповідь-статтю з посиланнями на ваші товари й збереже її
+        чернеткою; текст і SEO-поля замінюються. Перечитайте перед публікацією.
       </p>
       <div className="op-row">
         <input
@@ -143,7 +150,12 @@ export const AiArticle: React.FC = () => {
           placeholder="Тема або питання читача"
           value={topic}
         />
-        <button className="op-btn op-btn--primary" disabled={busy || !id || topic.trim().length < 5} onClick={run} type="button">
+        <button
+          className="op-btn op-btn--primary"
+          disabled={busy || !id || topic.trim().length < 5}
+          onClick={run}
+          type="button"
+        >
           <Busy busy={busy} idle="Написати чернетку" working="Пишемо (до хвилини)…" />
         </button>
       </div>
@@ -157,7 +169,13 @@ export const AiDescription: React.FC = () => {
   const [busy, setBusy] = useState(false)
 
   async function run() {
-    if (modified && !window.confirm('Є незбережені зміни — вони пропадуть. Спершу збережіть товар. Писати опис зараз?')) return
+    if (
+      modified &&
+      !window.confirm(
+        'Є незбережені зміни — вони пропадуть. Спершу збережіть товар. Писати опис зараз?',
+      )
+    )
+      return
     setBusy(true)
     try {
       await call('description', { id })
@@ -207,7 +225,10 @@ export const AiReviewReply: React.FC = () => {
       <button className="op-btn" disabled={busy || !id} onClick={run} type="button">
         <Busy busy={busy} idle="✨ Чернетка відповіді (ШІ)" working="Claude пише…" />
       </button>
-      <p className="op-muted">За оцінкою й текстом відгуку та даними товару. Знижок і повернень ШІ не обіцяє — це вирішуєте ви.</p>
+      <p className="op-muted">
+        За оцінкою й текстом відгуку та даними товару. Знижок і повернень ШІ не обіцяє — це
+        вирішуєте ви.
+      </p>
     </div>
   )
 }

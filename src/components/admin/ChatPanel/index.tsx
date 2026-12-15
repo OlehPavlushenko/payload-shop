@@ -15,8 +15,23 @@ import '../ui/controls.scss'
 import './index.scss'
 import { kyivTime } from '@/lib/admin/format'
 
-type Msg = { from: 'buyer' | 'manager' | 'system'; text: string; at: string; by?: string | null; rating?: 'up' | 'down' | null }
-type Thread = { name: string; contact: string; status: 'open' | 'closed'; page?: string | null; productTitle?: string | null; cart?: string | null; messages?: Msg[]; needsReply?: boolean }
+type Msg = {
+  from: 'buyer' | 'manager' | 'system'
+  text: string
+  at: string
+  by?: string | null
+  rating?: 'up' | 'down' | null
+}
+type Thread = {
+  name: string
+  contact: string
+  status: 'open' | 'closed'
+  page?: string | null
+  productTitle?: string | null
+  cart?: string | null
+  messages?: Msg[]
+  needsReply?: boolean
+}
 
 const when = (s: string) => kyivTime(s)
 
@@ -41,7 +56,12 @@ export const ChatPanel: React.FC = () => {
 
   const act = useCallback(
     async (body: object) => {
-      const r = await fetch(`/api/chat-threads/${id}/manage`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      const r = await fetch(`/api/chat-threads/${id}/manage`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
       const d = await r.json().catch(() => ({}))
       if (!d.ok) toast.error(d.message || 'Не вдалося')
       return !!d.ok
@@ -52,7 +72,10 @@ export const ChatPanel: React.FC = () => {
   useEffect(() => {
     if (!id) return
     void load().then(() => act({ action: 'seen' }))
-    const tick = window.setInterval(() => document.visibilityState === 'visible' && void load(), 8000)
+    const tick = window.setInterval(
+      () => document.visibilityState === 'visible' && void load(),
+      8000,
+    )
     return () => window.clearInterval(tick)
   }, [id, load, act])
 
@@ -66,14 +89,24 @@ export const ChatPanel: React.FC = () => {
   const phone = t.contact.startsWith('+') ? t.contact : null
   const msgs = t.messages ?? []
   const openKb = (i: number) =>
-    setKb({ i, answer: msgs[i].text, question: [...msgs.slice(0, i)].reverse().find((m) => m.from === 'buyer')?.text ?? '' })
+    setKb({
+      i,
+      answer: msgs[i].text,
+      question: [...msgs.slice(0, i)].reverse().find((m) => m.from === 'buyer')?.text ?? '',
+    })
   async function saveKb() {
-    if (!kb || kb.question.trim().length < 3 || kb.answer.trim().length < 3) return toast.error('Потрібні питання й відповідь')
+    if (!kb || kb.question.trim().length < 3 || kb.answer.trim().length < 3)
+      return toast.error('Потрібні питання й відповідь')
     const r = await fetch('/api/chat-knowledge', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: kb.question.trim(), answer: kb.answer.trim(), source: 'chat', active: true }),
+      body: JSON.stringify({
+        question: kb.question.trim(),
+        answer: kb.answer.trim(),
+        source: 'chat',
+        active: true,
+      }),
     }).catch(() => null)
     if (!r?.ok) return toast.error('Не вдалося зберегти')
     toast.success('Додано в базу знань помічника')
@@ -95,9 +128,17 @@ export const ChatPanel: React.FC = () => {
         <div>
           <h2>{t.name}</h2>
           <p>
-            {phone ? <a href={`tel:${phone}`}>{phone}</a> : <a href={`mailto:${t.contact}`}>{t.contact}</a>}
+            {phone ? (
+              <a href={`tel:${phone}`}>{phone}</a>
+            ) : (
+              <a href={`mailto:${t.contact}`}>{t.contact}</a>
+            )}
             {' · '}
-            <a href={`/admin/customers?q=${encodeURIComponent(phone ? phone.slice(-9) : t.contact)}`}>знайти серед покупців</a>
+            <a
+              href={`/admin/customers?q=${encodeURIComponent(phone ? phone.slice(-9) : t.contact)}`}
+            >
+              знайти серед покупців
+            </a>
           </p>
           {(t.page || t.productTitle) && (
             <p className="chat-panel__meta">
@@ -114,7 +155,13 @@ export const ChatPanel: React.FC = () => {
           )}
           {t.cart && <p className="chat-panel__meta">Кошик: {t.cart}</p>}
         </div>
-        <button className="op-btn op-btn--ghost" onClick={async () => (await act({ action: t.status === 'open' ? 'close' : 'reopen' })) && load()} type="button">
+        <button
+          className="op-btn op-btn--ghost"
+          onClick={async () =>
+            (await act({ action: t.status === 'open' ? 'close' : 'reopen' })) && load()
+          }
+          type="button"
+        >
           {t.status === 'open' ? 'Закрити розмову' : 'Відновити розмову'}
         </button>
       </header>
@@ -141,14 +188,27 @@ export const ChatPanel: React.FC = () => {
                 <div className="chat-panel__kbform">
                   <label>
                     Питання покупця
-                    <input className="op-input op-input--wide" onChange={(e) => setKb({ ...kb, question: e.target.value })} value={kb.question} />
+                    <input
+                      className="op-input op-input--wide"
+                      onChange={(e) => setKb({ ...kb, question: e.target.value })}
+                      value={kb.question}
+                    />
                   </label>
                   <label>
                     Відповідь, якою помічник відповідатиме
-                    <textarea className="op-textarea" onChange={(e) => setKb({ ...kb, answer: e.target.value })} rows={3} value={kb.answer} />
+                    <textarea
+                      className="op-textarea"
+                      onChange={(e) => setKb({ ...kb, answer: e.target.value })}
+                      rows={3}
+                      value={kb.answer}
+                    />
                   </label>
                   <div className="op-row op-row--tight">
-                    <button className="op-btn op-btn--primary" onClick={() => void saveKb()} type="button">
+                    <button
+                      className="op-btn op-btn--primary"
+                      onClick={() => void saveKb()}
+                      type="button"
+                    >
                       Зберегти
                     </button>
                     <button className="op-btn" onClick={() => setKb(null)} type="button">
@@ -174,13 +234,18 @@ export const ChatPanel: React.FC = () => {
           rows={2}
           value={text}
         />
-        <button className="op-btn op-btn--primary" disabled={busy || !text.trim()} onClick={() => void reply()} type="button">
+        <button
+          className="op-btn op-btn--primary"
+          disabled={busy || !text.trim()}
+          onClick={() => void reply()}
+          type="button"
+        >
           Надіслати
         </button>
       </div>
       <p className="chat-panel__hint">
-        Відповісти можна й у Telegram — реплаєм на повідомлення бота про цей чат; <b>/kb</b> реплаєм на відповідь додає її в{' '}
-        <Link href="/admin/assistant">базу знань помічника</Link>.
+        Відповісти можна й у Telegram — реплаєм на повідомлення бота про цей чат; <b>/kb</b> реплаєм
+        на відповідь додає її в <Link href="/admin/assistant">базу знань помічника</Link>.
       </p>
     </div>
   )

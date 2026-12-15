@@ -37,10 +37,14 @@ test('checkout with cash on delivery → thank-you page', async ({ page, stubDel
 
   await main.getByRole('button', { name: 'Підтвердити замовлення' }).click()
   await page.waitForURL(/\/checkout\/thank-you\?/)
-  await expect(page.getByRole('heading', { level: 1, name: /Дякуємо! Замовлення прийнято/ })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { level: 1, name: /Дякуємо! Замовлення прийнято/ }),
+  ).toBeVisible()
   const numberText = await page.getByText(/Номер замовлення №\d+/).innerText()
   const number = numberText.match(/№(\d+)/)![1]
-  await expect(page.getByRole('main').getByRole('link', { name: PRODUCT.title }).first()).toBeVisible()
+  await expect(
+    page.getByRole('main').getByRole('link', { name: PRODUCT.title }).first(),
+  ).toBeVisible()
   await expect(page.getByText(STUB_BRANCH.name)).toBeVisible()
   writeFileSync(`data/smoke/order-${info.project.name}.txt`, number)
 })

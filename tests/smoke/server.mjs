@@ -13,7 +13,15 @@
 // The server's output goes to data/smoke/server.log (tests/smoke/teardown.ts sums up its «[OUTBOUND_OFF]» lines).
 // Uses node:sqlite, node:child_process.
 import { spawn, spawnSync } from 'node:child_process'
-import { createWriteStream, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -77,11 +85,15 @@ const env = {
 
 delete env.NODE_ENV
 
-const prep = spawnSync(process.execPath, [path.join(root, 'node_modules/payload/bin.js'), 'run', 'tests/smoke/prepare.ts'], {
-  cwd: root,
-  env,
-  stdio: ['ignore', openSync(logFile, 'a'), openSync(logFile, 'a')],
-})
+const prep = spawnSync(
+  process.execPath,
+  [path.join(root, 'node_modules/payload/bin.js'), 'run', 'tests/smoke/prepare.ts'],
+  {
+    cwd: root,
+    env,
+    stdio: ['ignore', openSync(logFile, 'a'), openSync(logFile, 'a')],
+  },
+)
 if (prep.status !== 0) {
   console.error('[smoke] prepare failed, see data/smoke/server.log')
   process.exit(1)
@@ -94,7 +106,14 @@ if (process.env.SMOKE_SKIP_BUILD !== '1' || !existsSync(path.join(root, '.next/s
   const nextEnv = path.join(root, 'next-env.d.ts')
   const nextEnvBefore = existsSync(nextEnv) ? readFileSync(nextEnv, 'utf8') : null
   // The storefront's slots for the client (src/themes/active; CLIENT from the environment or .env)
-  if (spawnSync(process.execPath, [path.join(root, 'scripts/theme-link.mjs')], { cwd: root, env, stdio: 'inherit' }).status !== 0) process.exit(1)
+  if (
+    spawnSync(process.execPath, [path.join(root, 'scripts/theme-link.mjs')], {
+      cwd: root,
+      env,
+      stdio: 'inherit',
+    }).status !== 0
+  )
+    process.exit(1)
   console.log('[smoke] building into .next/smoke …')
   const build = spawnSync(process.execPath, [nextBin, 'build'], {
     cwd: root,

@@ -27,7 +27,9 @@ export async function GET(req: NextRequest): Promise<Response> {
   const previewSecret = searchParams.get('previewSecret')
 
   if (previewSecret !== expectedSecret()) {
-    return new Response('У вас немає доступу до попереднього перегляду цієї сторінки', { status: 403 })
+    return new Response('У вас немає доступу до попереднього перегляду цієї сторінки', {
+      status: 403,
+    })
   }
 
   if (!path) {
@@ -49,14 +51,18 @@ export async function GET(req: NextRequest): Promise<Response> {
     }))
   } catch (error) {
     payload.logger.error({ err: error }, 'Error verifying token for live preview')
-    return new Response('У вас немає доступу до попереднього перегляду цієї сторінки', { status: 403 })
+    return new Response('У вас немає доступу до попереднього перегляду цієї сторінки', {
+      status: 403,
+    })
   }
 
   const draft = await draftMode()
 
   if (!isStaff(user)) {
     draft.disable()
-    return new Response('У вас немає доступу до попереднього перегляду цієї сторінки', { status: 403 })
+    return new Response('У вас немає доступу до попереднього перегляду цієї сторінки', {
+      status: 403,
+    })
   }
 
   draft.enable()

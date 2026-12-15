@@ -17,14 +17,21 @@ import { optionPhotos } from '@/components/product/variantPhotos'
 import { promoPrice } from '@/lib/discounts/promoBadges'
 import { discountPercent } from '@/lib/sale'
 import type { Media, Product } from '@/payload-types'
-import { useNewDays, usePromoBadge, useRenderedAt, useVariantDisplay } from '@/providers/ShopSettings'
+import {
+  useNewDays,
+  usePromoBadge,
+  useRenderedAt,
+  useVariantDisplay,
+} from '@/providers/ShopSettings'
 
 export type ProductCardData = Pick<
   Product,
   'id' | 'title' | 'slug' | 'gallery' | 'priceInUAH' | 'enableVariants' | 'inventory' | 'categories'
 > &
   // Optional so callers that don't select it still type-check; select it to show sales.
-  Partial<Pick<Product, 'compareAtPriceInUAH' | 'ratingAvg' | 'ratingCount' | 'createdAt' | 'isNew'>>
+  Partial<
+    Pick<Product, 'compareAtPriceInUAH' | 'ratingAvg' | 'ratingCount' | 'createdAt' | 'isNew'>
+  >
 
 /** The card's one status badge: its text and kind (the look picks the colours). */
 export type CardStatus = { kind: 'sale' | 'new' | 'few'; label: string }
@@ -52,25 +59,47 @@ export function useProductCard(product: ProductCardData) {
     .map((g) => media(g.image))
     .filter((m): m is Media => !!m?.url)
   const [first, second] = images
-  const swatches = product.enableVariants ? optionPhotos(product.gallery).filter((p) => p.label) : []
+  const swatches = product.enableVariants
+    ? optionPhotos(product.gallery).filter((p) => p.label)
+    : []
   const href = `/products/${product.slug}`
   const soldOut = !product.enableVariants && (product.inventory ?? 0) <= 0
   const price = product.priceInUAH
   const compareAt = product.enableVariants ? null : product.compareAtPriceInUAH
   const percent = discountPercent(price, compareAt)
-  const promo = usePromoBadge({ id: product.id, categories: product.categories, onSale: percent > 0 })
+  const promo = usePromoBadge({
+    id: product.id,
+    categories: product.categories,
+    onSale: percent > 0,
+  })
   // An automatic discount on every unit lowers the card price too (the usual price crossed out)
   const promoted = promoPrice(promo, price)
-  const isNew = !!product.isNew || (!!newDays && !!product.createdAt && now - Date.parse(product.createdAt) < newDays * 86400_000)
-  const left = !product.enableVariants && !soldOut && (product.inventory ?? 0) <= 5 ? (product.inventory ?? 0) : 0
+  const isNew =
+    !!product.isNew ||
+    (!!newDays && !!product.createdAt && now - Date.parse(product.createdAt) < newDays * 86400_000)
+  const left =
+    !product.enableVariants && !soldOut && (product.inventory ?? 0) <= 5
+      ? (product.inventory ?? 0)
+      : 0
   const status: CardStatus | null =
-    percent > 0 ? { kind: 'sale', label: `−${percent}%` } : isNew ? { kind: 'new', label: 'Новинка' } : left > 0 ? { kind: 'few', label: `Залишилось ${left}` } : null
+    percent > 0
+      ? { kind: 'sale', label: `−${percent}%` }
+      : isNew
+        ? { kind: 'new', label: 'Новинка' }
+        : left > 0
+          ? { kind: 'few', label: `Залишилось ${left}` }
+          : null
 
   // A simple product already in the cart: its line (the «+» becomes «− У кошику: N +»)
-  const line = product.enableVariants ? undefined : (cart?.items ?? []).find((i) => lineProductId(i.product) === product.id)
+  const line = product.enableVariants
+    ? undefined
+    : (cart?.items ?? []).find((i) => lineProductId(i.product) === product.id)
   // A product with variants: how many units of all its variants are in the cart
   const variantsInCart = product.enableVariants
-    ? (cart?.items ?? []).reduce((n, i) => n + (lineProductId(i.product) === product.id ? (i.quantity ?? 0) : 0), 0)
+    ? (cart?.items ?? []).reduce(
+        (n, i) => n + (lineProductId(i.product) === product.id ? (i.quantity ?? 0) : 0),
+        0,
+      )
     : 0
 
   // A product with variants just added somewhere (quick view, product page): a ✓ for a few seconds
@@ -96,7 +125,14 @@ export function useProductCard(product: ProductCardData) {
     setAdding(true)
     try {
       await addItem({ product: product.id })
-      announceCartAdd({ productId: product.id, title: product.title, image: first?.url ?? null, price: price ?? 0, quantity: 1, categories: product.categories })
+      announceCartAdd({
+        productId: product.id,
+        title: product.title,
+        image: first?.url ?? null,
+        price: price ?? 0,
+        quantity: 1,
+        categories: product.categories,
+      })
     } catch {
       toast.error('Не вдалося додати товар. Спробуйте ще раз.')
     } finally {

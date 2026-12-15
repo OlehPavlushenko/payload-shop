@@ -18,11 +18,26 @@ import { sizedImage, sizedSrcSet } from '@/utilities/sizedImage'
 // Five stars filled to the rating (4,6 → four and three fifths): a faint row, the gold row clipped over it
 function Stars({ value, className = 'size-3.5' }: { value: number; className?: string }) {
   const row = (cls: string) =>
-    Array.from({ length: 5 }, (_, i) => <Star aria-hidden className={`${className} shrink-0 ${cls}`} fill="currentColor" key={i} strokeWidth={0} />)
+    Array.from({ length: 5 }, (_, i) => (
+      <Star
+        aria-hidden
+        className={`${className} shrink-0 ${cls}`}
+        fill="currentColor"
+        key={i}
+        strokeWidth={0}
+      />
+    ))
   return (
-    <span aria-label={`Оцінка ${value.toLocaleString('uk-UA')} з 5`} className="relative flex w-fit gap-0.5" role="img">
+    <span
+      aria-label={`Оцінка ${value.toLocaleString('uk-UA')} з 5`}
+      className="relative flex w-fit gap-0.5"
+      role="img"
+    >
       {row('text-current opacity-25')}
-      <span className="absolute inset-y-0 left-0 flex gap-0.5 overflow-hidden" style={{ width: `${Math.max(0, Math.min(100, (value / 5) * 100))}%` }}>
+      <span
+        className="absolute inset-y-0 left-0 flex gap-0.5 overflow-hidden"
+        style={{ width: `${Math.max(0, Math.min(100, (value / 5) * 100))}%` }}
+      >
         {row('text-[#e0a526]')}
       </span>
     </span>
@@ -106,7 +121,9 @@ export async function ShopReviews({
         fixed={
           <div className="flex items-center gap-4 rounded-[calc(var(--radius)*1.6)] bg-primary px-5 py-4 text-primary-foreground lg:h-full lg:flex-col lg:items-stretch lg:justify-between lg:gap-6 lg:p-7">
             <div className="flex items-center gap-4 lg:grid lg:gap-3">
-              <p className="text-[40px] leading-none font-bold tracking-tight lg:text-[64px]">{score}</p>
+              <p className="text-[40px] leading-none font-bold tracking-tight lg:text-[64px]">
+                {score}
+              </p>
               <div className="grid gap-1.5 lg:gap-3">
                 <Stars className="size-4 lg:size-5" value={avg} />
                 <p className="text-sm lg:text-base">

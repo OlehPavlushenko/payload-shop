@@ -31,10 +31,18 @@ function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T>
 // ── Nova Poshta ──
 type NpAnswer<T> = { success: boolean; data: T[]; errors?: string[] }
 /** A Nova Poshta API call; T is the shape of the rows this method answers with. */
-export async function np<T = Record<string, unknown>>(modelName: string, calledMethod: string, methodProperties: object, tries = 4): Promise<T[]> {
+export async function np<T = Record<string, unknown>>(
+  modelName: string,
+  calledMethod: string,
+  methodProperties: object,
+  tries = 4,
+): Promise<T[]> {
   const apiKey = process.env.NOVA_POSHTA_API_KEY
   // Errors are worded for the manager (they reach the order panel's toast)
-  if (!apiKey) throw new Error('Нова Пошта не підключена: потрібен ключ API Нової Пошти — передайте його розробнику, він впише його на сервері.')
+  if (!apiKey)
+    throw new Error(
+      'Нова Пошта не підключена: потрібен ключ API Нової Пошти — передайте його розробнику, він впише його на сервері.',
+    )
   const d = (await fetch('https://api.novaposhta.ua/v2.0/json/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -55,25 +63,95 @@ export async function np<T = Record<string, unknown>>(modelName: string, calledM
 }
 
 type NpSettlements = { Addresses?: { Warehouses: number; DeliveryCity: string; Present: string }[] }
-type NpWarehouse = { Ref: string; Description: string; Number: string | number; CategoryOfWarehouse?: string; TypeOfWarehouse?: string }
+type NpWarehouse = {
+  Ref: string
+  Description: string
+  Number: string | number
+  CategoryOfWarehouse?: string
+  TypeOfWarehouse?: string
+}
 
 // A city typed in Latin letters («Kyiv», «Kiev», «lviv»): Nova Poshta's search refuses them. Big cities by their
 // usual spellings (also the start of one: «kyi», «khar»), else a letter-by-letter Ukrainian transliteration.
 const LATIN_CITIES: Record<string, string> = {
-  kyiv: 'Київ', kiev: 'Київ', kiew: 'Київ', lviv: 'Львів', lvov: 'Львів', odesa: 'Одеса', odessa: 'Одеса',
-  kharkiv: 'Харків', kharkov: 'Харків', dnipro: 'Дніпро', dnepr: 'Дніпро', zaporizhzhia: 'Запоріжжя',
-  zaporozhye: 'Запоріжжя', vinnytsia: 'Вінниця', vinnitsa: 'Вінниця', poltava: 'Полтава', chernihiv: 'Чернігів',
-  chernivtsi: 'Чернівці', cherkasy: 'Черкаси', sumy: 'Суми', zhytomyr: 'Житомир', rivne: 'Рівне', lutsk: 'Луцьк',
-  ternopil: 'Тернопіль', uzhhorod: 'Ужгород', 'ivano-frankivsk': 'Івано-Франківськ', khmelnytskyi: 'Хмельницький',
-  kropyvnytskyi: 'Кропивницький', mykolaiv: 'Миколаїв', kherson: 'Херсон', bila: 'Біла Церква', irpin: 'Ірпінь',
-  bucha: 'Буча', brovary: 'Бровари', boryspil: 'Бориспіль', kremenchuk: 'Кременчук', mukachevo: 'Мукачево',
+  kyiv: 'Київ',
+  kiev: 'Київ',
+  kiew: 'Київ',
+  lviv: 'Львів',
+  lvov: 'Львів',
+  odesa: 'Одеса',
+  odessa: 'Одеса',
+  kharkiv: 'Харків',
+  kharkov: 'Харків',
+  dnipro: 'Дніпро',
+  dnepr: 'Дніпро',
+  zaporizhzhia: 'Запоріжжя',
+  zaporozhye: 'Запоріжжя',
+  vinnytsia: 'Вінниця',
+  vinnitsa: 'Вінниця',
+  poltava: 'Полтава',
+  chernihiv: 'Чернігів',
+  chernivtsi: 'Чернівці',
+  cherkasy: 'Черкаси',
+  sumy: 'Суми',
+  zhytomyr: 'Житомир',
+  rivne: 'Рівне',
+  lutsk: 'Луцьк',
+  ternopil: 'Тернопіль',
+  uzhhorod: 'Ужгород',
+  'ivano-frankivsk': 'Івано-Франківськ',
+  khmelnytskyi: 'Хмельницький',
+  kropyvnytskyi: 'Кропивницький',
+  mykolaiv: 'Миколаїв',
+  kherson: 'Херсон',
+  bila: 'Біла Церква',
+  irpin: 'Ірпінь',
+  bucha: 'Буча',
+  brovary: 'Бровари',
+  boryspil: 'Бориспіль',
+  kremenchuk: 'Кременчук',
+  mukachevo: 'Мукачево',
 }
 const LATIN_PAIRS: [string, string][] = [
-  ['shch', 'щ'], ['zh', 'ж'], ['kh', 'х'], ['ts', 'ц'], ['ch', 'ч'], ['sh', 'ш'], ['yu', 'ю'], ['ya', 'я'],
-  ['ye', 'є'], ['yi', 'ї'], ['ia', 'я'], ['iu', 'ю'], ['ie', 'є'], ['a', 'а'], ['b', 'б'], ['v', 'в'], ['h', 'г'],
-  ['g', 'г'], ['d', 'д'], ['e', 'е'], ['z', 'з'], ['y', 'и'], ['i', 'і'], ['j', 'й'], ['k', 'к'], ['l', 'л'],
-  ['m', 'м'], ['n', 'н'], ['o', 'о'], ['p', 'п'], ['r', 'р'], ['s', 'с'], ['t', 'т'], ['u', 'у'], ['f', 'ф'],
-  ['c', 'к'], ['w', 'в'], ['x', 'кс'], ['q', 'к'],
+  ['shch', 'щ'],
+  ['zh', 'ж'],
+  ['kh', 'х'],
+  ['ts', 'ц'],
+  ['ch', 'ч'],
+  ['sh', 'ш'],
+  ['yu', 'ю'],
+  ['ya', 'я'],
+  ['ye', 'є'],
+  ['yi', 'ї'],
+  ['ia', 'я'],
+  ['iu', 'ю'],
+  ['ie', 'є'],
+  ['a', 'а'],
+  ['b', 'б'],
+  ['v', 'в'],
+  ['h', 'г'],
+  ['g', 'г'],
+  ['d', 'д'],
+  ['e', 'е'],
+  ['z', 'з'],
+  ['y', 'и'],
+  ['i', 'і'],
+  ['j', 'й'],
+  ['k', 'к'],
+  ['l', 'л'],
+  ['m', 'м'],
+  ['n', 'н'],
+  ['o', 'о'],
+  ['p', 'п'],
+  ['r', 'р'],
+  ['s', 'с'],
+  ['t', 'т'],
+  ['u', 'у'],
+  ['f', 'ф'],
+  ['c', 'к'],
+  ['w', 'в'],
+  ['x', 'кс'],
+  ['q', 'к'],
 ]
 export function cyrillicCity(q: string): string {
   const s = q.trim().toLowerCase()
@@ -84,7 +162,7 @@ export function cyrillicCity(q: string): string {
     if (hit) return LATIN_CITIES[hit]
   }
   let out = ''
-  for (let i = 0; i < s.length; ) {
+  for (let i = 0; i < s.length;) {
     const pair = LATIN_PAIRS.find(([lat]) => s.startsWith(lat, i))
     if (pair) {
       out += pair[1]
@@ -113,18 +191,27 @@ async function npCities(typed: string): Promise<Place[]> {
 
 // Postomat and branch types in Nova Poshta's directory (TypeOfWarehouseRef)
 const NP_POSTOMAT = 'f9316480-5f2d-425d-bc2c-ac7cd29decf0'
-const npPostomat = (w: NpWarehouse) => w.CategoryOfWarehouse === 'Postomat' || w.TypeOfWarehouse === NP_POSTOMAT || /поштомат/i.test(w.Description)
+const npPostomat = (w: NpWarehouse) =>
+  w.CategoryOfWarehouse === 'Postomat' ||
+  w.TypeOfWarehouse === NP_POSTOMAT ||
+  /поштомат/i.test(w.Description)
 // «Відділення №25 (до 30 кг на одне місце): вул. …» → «Відділення №25: вул. …» (the weight note only cut the address off)
 const npName = (d: string) => d.replace(/\s*\(до\s+\d+\s*кг[^)]*\)/i, '').trim()
 const npRows = (rows: NpWarehouse[], type: string) =>
-  rows.filter((w) => (type === 'postomat' ? npPostomat(w) : !npPostomat(w))).map((w) => ({ id: w.Ref, name: npName(w.Description) }))
+  rows
+    .filter((w) => (type === 'postomat' ? npPostomat(w) : !npPostomat(w)))
+    .map((w) => ({ id: w.Ref, name: npName(w.Description) }))
 
 // Every branch of the city, page by page (Kyiv has thousands of branches and postomats: ~10 s the first time)
 const npCity = (city: string) =>
   cached(`np:w:${city}`, 6 * HOUR, async () => {
     const rows: NpWarehouse[] = []
     for (let page = 1; page <= 30; page++) {
-      const part = await np<NpWarehouse>('Address', 'getWarehouses', { CityRef: city, Limit: '500', Page: String(page) })
+      const part = await np<NpWarehouse>('Address', 'getWarehouses', {
+        CityRef: city,
+        Limit: '500',
+        Page: String(page),
+      })
       rows.push(...part)
       if (part.length < 500) break
       await wait(350)
@@ -142,13 +229,24 @@ async function npPoints(city: string, type: string, q: string): Promise<Place[]>
     const all = await npCity(city)
     return npRows(
       all
-        .filter((w) => (num ? String(w.Number).startsWith(num) || match(w.Description, q) : match(w.Description, q)))
-        .sort((a, b) => (num ? Number(String(b.Number) === num) - Number(String(a.Number) === num) : 0) || Number(a.Number) - Number(b.Number)),
+        .filter((w) =>
+          num
+            ? String(w.Number).startsWith(num) || match(w.Description, q)
+            : match(w.Description, q),
+        )
+        .sort(
+          (a, b) =>
+            (num ? Number(String(b.Number) === num) - Number(String(a.Number) === num) : 0) ||
+            Number(a.Number) - Number(b.Number),
+        ),
       type,
     )
   }
   // Not loaded yet: start the full load in the background and answer from Nova Poshta's own search now
-  void npCity(city).then(() => npLoaded.add(city), () => {})
+  void npCity(city).then(
+    () => npLoaded.add(city),
+    () => {},
+  )
   const rows = await cached(`np:q:${city}:${type}:${norm(text)}`, HOUR, () =>
     np<NpWarehouse>('Address', 'getWarehouses', {
       CityRef: city,
@@ -162,7 +260,13 @@ async function npPoints(city: string, type: string, q: string): Promise<Place[]>
 }
 
 // ── Meest: one public list of every branch ──
-type MeestBranch = { br_id: string | number; city_id: string; city: { ua: string }; num_showcase: string; type_public?: { ua?: string } }
+type MeestBranch = {
+  br_id: string | number
+  city_id: string
+  city: { ua: string }
+  num_showcase: string
+  type_public?: { ua?: string }
+}
 const meest = () =>
   cached('meest', 12 * HOUR, async () => {
     const r = await fetch('https://publicapi.meest.com/branches', { cache: 'no-store' })
@@ -171,7 +275,11 @@ const meest = () =>
   })
 
 const points = (n: number) =>
-  n % 10 === 1 && n % 100 !== 11 ? 'пункт' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'пункти' : 'пунктів'
+  n % 10 === 1 && n % 100 !== 11
+    ? 'пункт'
+    : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
+      ? 'пункти'
+      : 'пунктів'
 
 async function meestCities(q: string): Promise<Place[]> {
   // Same names for different places (the city Миколаїв and a village): count each one's points, the bigger first
@@ -182,7 +290,8 @@ async function meestCities(q: string): Promise<Place[]> {
     c.count++
     seen.set(b.city_id, c)
   }
-  const exact = (c: { name: string }) => (norm(c.name) === norm(q) ? 0 : norm(c.name).startsWith(norm(q)) ? 1 : 2)
+  const exact = (c: { name: string }) =>
+    norm(c.name) === norm(q) ? 0 : norm(c.name).startsWith(norm(q)) ? 1 : 2
   return [...seen.values()]
     .sort((a, b) => exact(a) - exact(b) || b.count - a.count)
     .slice(0, 20)
@@ -194,7 +303,10 @@ async function meestPoints(city: string, type: string, q: string): Promise<Place
   return (await meest())
     .filter((b) => b.city_id === city)
     .filter((b) => (type === 'postomat' ? locker(b) : !locker(b)))
-    .map((b) => ({ id: String(b.br_id), name: `${b.type_public?.ua || 'Відділення'} №${b.num_showcase}` }))
+    .map((b) => ({
+      id: String(b.br_id),
+      name: `${b.type_public?.ua || 'Відділення'} №${b.num_showcase}`,
+    }))
     .filter((b) => match(b.name, q))
     .sort((a, b) => a.name.localeCompare(b.name, 'uk', { numeric: true }))
 }
@@ -202,13 +314,15 @@ async function meestPoints(city: string, type: string, q: string): Promise<Place
 // ── Delivery (delivery-auto.com) ──
 type DaCity = { id: string | number; name: string; IsWarehouse: boolean }
 type DaWarehouse = { id: string | number; name: string; address: string }
-const da = <T,>(p: string): Promise<T[]> =>
+const da = <T>(p: string): Promise<T[]> =>
   fetch(`https://www.delivery-auto.com/api/v4/Public/${p}`, { cache: 'no-store' })
     .then((r) => r.json())
     .then((d: { data?: T[] }) => d.data ?? [])
 
 async function daCities(q: string): Promise<Place[]> {
-  const all = await cached('da:cities', 24 * HOUR, () => da<DaCity>('GetAreasList?culture=uk-UA&fl_all=true'))
+  const all = await cached('da:cities', 24 * HOUR, () =>
+    da<DaCity>('GetAreasList?culture=uk-UA&fl_all=true'),
+  )
   return all
     .filter((c) => c.IsWarehouse && match(c.name, q))
     .sort((a, b) => a.name.length - b.name.length)
@@ -220,7 +334,9 @@ async function daPoints(city: string, q: string): Promise<Place[]> {
   const all = await cached(`da:w:${city}`, 6 * HOUR, () =>
     da<DaWarehouse>(`GetWarehousesList?CityId=${encodeURIComponent(city)}&culture=uk-UA`),
   )
-  return all.map((w) => ({ id: String(w.id), name: `${w.name}, ${w.address}` })).filter((w) => match(w.name, q))
+  return all
+    .map((w) => ({ id: String(w.id), name: `${w.name}, ${w.address}` }))
+    .filter((w) => match(w.name, q))
 }
 
 /** Cities of a carrier that delivers there (2+ letters typed). */
@@ -233,7 +349,12 @@ export async function findCities(carrier: Carrier, q: string): Promise<Place[]> 
 }
 
 /** Branches (or postomats) of a city, filtered by what was typed; at most 60. */
-export async function findPoints(carrier: Carrier, city: string, type: string, q: string): Promise<Place[]> {
+export async function findPoints(
+  carrier: Carrier,
+  city: string,
+  type: string,
+  q: string,
+): Promise<Place[]> {
   if (!city) return []
   const list =
     carrier === 'np'

@@ -12,7 +12,11 @@ export async function addProductToCart(page: Page) {
   await page.goto(`/products/${PRODUCT.slug}`)
   await expect(page.getByRole('heading', { level: 1, name: PRODUCT.title })).toBeVisible()
   if (isPhone(page)) {
-    await page.getByRole('main').getByRole('button', { name: 'У кошик', exact: true }).first().click()
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: 'У кошик', exact: true })
+      .first()
+      .click()
     const added = page.getByRole('dialog', { name: 'Додано в кошик' })
     await expect(added).toBeVisible()
     await expect(added.getByText(PRODUCT.title)).toBeVisible()
@@ -21,6 +25,10 @@ export async function addProductToCart(page: Page) {
   await page.getByRole('main').getByRole('button', { name: 'У кошик', exact: true }).first().click()
   const drawer = page.getByRole('dialog', { name: /^Кошик \(\d+\)/ })
   await expect(drawer).toBeVisible()
-  await expect(drawer.getByRole('list', { name: 'Товари в кошику' }).getByRole('link', { name: PRODUCT.title })).toBeVisible()
+  await expect(
+    drawer
+      .getByRole('list', { name: 'Товари в кошику' })
+      .getByRole('link', { name: PRODUCT.title }),
+  ).toBeVisible()
   return drawer
 }

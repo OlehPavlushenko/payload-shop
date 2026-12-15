@@ -10,24 +10,43 @@ import { getPayload } from 'payload'
 import { STAFF_ROLES } from '@/access/roles'
 
 const [email, role = 'admin'] = process.argv.slice(2).filter((a) => !a.endsWith('.ts'))
-if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !(STAFF_ROLES as string[]).includes(role)) {
+if (
+  !email ||
+  !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+  !(STAFF_ROLES as string[]).includes(role)
+) {
   console.log(`pnpm owner:link <e-mail> [${STAFF_ROLES.join('|')}]`)
   process.exit(1)
 }
 
 const payload = await getPayload({ config })
 const lower = email.toLowerCase()
-const found = await payload.find({ collection: 'users', where: { email: { equals: lower } }, limit: 1, depth: 0, overrideAccess: true })
+const found = await payload.find({
+  collection: 'users',
+  where: { email: { equals: lower } },
+  limit: 1,
+  depth: 0,
+  overrideAccess: true,
+})
 if (!found.docs.length) {
   await payload.create({
     collection: 'users',
     overrideAccess: true,
     disableVerificationEmail: true,
-    data: { email: lower, password: randomBytes(24).toString('hex'), roles: [role], _verified: true } as never,
+    data: {
+      email: lower,
+      password: randomBytes(24).toString('hex'),
+      roles: [role],
+      _verified: true,
+    } as never,
   })
   console.log(`Створено обліковий запис ${lower} (${role}).`)
 }
-const token = await payload.forgotPassword({ collection: 'users', data: { email: lower }, disableEmail: true })
+const token = await payload.forgotPassword({
+  collection: 'users',
+  data: { email: lower },
+  disableEmail: true,
+})
 const site = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 console.log(`\nОдноразове посилання (1 година): ${site}/admin/reset/${token}\n`)
 process.exit(0)

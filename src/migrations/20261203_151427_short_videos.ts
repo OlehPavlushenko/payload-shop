@@ -18,11 +18,21 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`pages_blocks_short_videos\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`pages_blocks_short_videos_items_order_idx\` ON \`pages_blocks_short_videos_items\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_short_videos_items_parent_id_idx\` ON \`pages_blocks_short_videos_items\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_short_videos_items_video_idx\` ON \`pages_blocks_short_videos_items\` (\`video_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_short_videos_items_poster_idx\` ON \`pages_blocks_short_videos_items\` (\`poster_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_short_videos_items_product_idx\` ON \`pages_blocks_short_videos_items\` (\`product_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_short_videos_items_order_idx\` ON \`pages_blocks_short_videos_items\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_short_videos_items_parent_id_idx\` ON \`pages_blocks_short_videos_items\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_short_videos_items_video_idx\` ON \`pages_blocks_short_videos_items\` (\`video_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_short_videos_items_poster_idx\` ON \`pages_blocks_short_videos_items\` (\`poster_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_short_videos_items_product_idx\` ON \`pages_blocks_short_videos_items\` (\`product_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`pages_blocks_short_videos\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -34,9 +44,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`pages\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`pages_blocks_short_videos_order_idx\` ON \`pages_blocks_short_videos\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_short_videos_parent_id_idx\` ON \`pages_blocks_short_videos\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_short_videos_path_idx\` ON \`pages_blocks_short_videos\` (\`_path\`);`)
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_short_videos_order_idx\` ON \`pages_blocks_short_videos\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_short_videos_parent_id_idx\` ON \`pages_blocks_short_videos\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_short_videos_path_idx\` ON \`pages_blocks_short_videos\` (\`_path\`);`,
+  )
   await db.run(sql`CREATE TABLE \`_pages_v_blocks_short_videos_items\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -53,11 +69,21 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`_pages_v_blocks_short_videos\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_short_videos_items_order_idx\` ON \`_pages_v_blocks_short_videos_items\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_short_videos_items_parent_id_idx\` ON \`_pages_v_blocks_short_videos_items\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_short_videos_items_video_idx\` ON \`_pages_v_blocks_short_videos_items\` (\`video_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_short_videos_items_poster_idx\` ON \`_pages_v_blocks_short_videos_items\` (\`poster_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_short_videos_items_product_idx\` ON \`_pages_v_blocks_short_videos_items\` (\`product_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_short_videos_items_order_idx\` ON \`_pages_v_blocks_short_videos_items\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_short_videos_items_parent_id_idx\` ON \`_pages_v_blocks_short_videos_items\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_short_videos_items_video_idx\` ON \`_pages_v_blocks_short_videos_items\` (\`video_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_short_videos_items_poster_idx\` ON \`_pages_v_blocks_short_videos_items\` (\`poster_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_short_videos_items_product_idx\` ON \`_pages_v_blocks_short_videos_items\` (\`product_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`_pages_v_blocks_short_videos\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -70,9 +96,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`_pages_v\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_short_videos_order_idx\` ON \`_pages_v_blocks_short_videos\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_short_videos_parent_id_idx\` ON \`_pages_v_blocks_short_videos\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_short_videos_path_idx\` ON \`_pages_v_blocks_short_videos\` (\`_path\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_short_videos_order_idx\` ON \`_pages_v_blocks_short_videos\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_short_videos_parent_id_idx\` ON \`_pages_v_blocks_short_videos\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_short_videos_path_idx\` ON \`_pages_v_blocks_short_videos\` (\`_path\`);`,
+  )
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {

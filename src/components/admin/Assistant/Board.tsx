@@ -23,9 +23,24 @@ export type Entry = {
   authorName: string
   updatedAt: string
 }
-export type Disliked = { key: string; thread: number; name: string; at: string; question: string; answer: string; productTitle: string }
+export type Disliked = {
+  key: string
+  thread: number
+  name: string
+  at: string
+  question: string
+  answer: string
+  productTitle: string
+}
 type Product = { id: number; title: string }
-type Draft = { id?: number; question: string; answer: string; product: number | null; active: boolean; source: string }
+type Draft = {
+  id?: number
+  question: string
+  answer: string
+  product: number | null
+  active: boolean
+  source: string
+}
 type TryResult = {
   ok: boolean
   message?: string
@@ -36,8 +51,20 @@ type TryResult = {
   total: number
 }
 
-const SOURCES: Record<string, string> = { manual: 'вручну', chat: 'з чату', telegram: 'з Telegram', test: 'з перевірки' }
-const when = (iso: string) => new Date(iso).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' })
+const SOURCES: Record<string, string> = {
+  manual: 'вручну',
+  chat: 'з чату',
+  telegram: 'з Telegram',
+  test: 'з перевірки',
+}
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('uk-UA', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Kyiv',
+  })
 const cost = (n: number) => (n <= 0 ? '$0' : n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(2)}`)
 
 /** «[Назва](/products/slug)» → a link to the storefront, as the chat window shows it. */
@@ -54,7 +81,17 @@ function withLinks(text: string): React.ReactNode {
   })
 }
 
-export function Board({ entries, disliked, products, state }: { entries: Entry[]; disliked: Disliked[]; products: Product[]; state: { tone: 'good' | 'warn' | 'bad'; text: string } }) {
+export function Board({
+  entries,
+  disliked,
+  products,
+  state,
+}: {
+  entries: Entry[]
+  disliked: Disliked[]
+  products: Product[]
+  state: { tone: 'good' | 'warn' | 'bad'; text: string }
+}) {
   const [draft, setDraft] = useState<Draft | null>(null)
   // Each «Виправити» / «Змінити» opens a fresh editor (a new key), even while one is open
   const [opened, setOpened] = useState(0)
@@ -62,7 +99,13 @@ export function Board({ entries, disliked, products, state }: { entries: Entry[]
   const edit = (d: Draft) => {
     setDraft(d)
     setOpened((n) => n + 1)
-    window.setTimeout(() => document.getElementById('assistant-editor')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30)
+    window.setTimeout(
+      () =>
+        document
+          .getElementById('assistant-editor')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      30,
+    )
   }
 
   return (
@@ -72,7 +115,10 @@ export function Board({ entries, disliked, products, state }: { entries: Entry[]
         <TryBox edit={edit} products={products} />
         <section className="op-card assistant__card">
           <h2>Не допомогло</h2>
-          <p className="op-muted">Відповіді помічника, які покупці позначили 👎 за 30 днів. Виправте — і наступного разу він відповість так, як треба.</p>
+          <p className="op-muted">
+            Відповіді помічника, які покупці позначили 👎 за 30 днів. Виправте — і наступного разу
+            він відповість так, як треба.
+          </p>
           {disliked.length ? (
             <ul className="assistant__list">
               {disliked.map((d) => (
@@ -80,7 +126,19 @@ export function Board({ entries, disliked, products, state }: { entries: Entry[]
                   <p className="assistant__q">{d.question || '—'}</p>
                   <p className="assistant__a assistant__a--bad">{withLinks(d.answer)}</p>
                   <div className="op-row op-row--tight">
-                    <button className="op-btn" onClick={() => edit({ question: d.question, answer: d.answer, product: productId(d.productTitle), active: true, source: 'chat' })} type="button">
+                    <button
+                      className="op-btn"
+                      onClick={() =>
+                        edit({
+                          question: d.question,
+                          answer: d.answer,
+                          product: productId(d.productTitle),
+                          active: true,
+                          source: 'chat',
+                        })
+                      }
+                      type="button"
+                    >
                       Виправити
                     </button>
                     <a className="op-mini" href={`/admin/collections/chat-threads/${d.thread}`}>
@@ -96,7 +154,9 @@ export function Board({ entries, disliked, products, state }: { entries: Entry[]
         </section>
       </div>
       <div className="assistant__col">
-        {draft && <Editor draft={draft} key={opened} onDone={() => setDraft(null)} products={products} />}
+        {draft && (
+          <Editor draft={draft} key={opened} onDone={() => setDraft(null)} products={products} />
+        )}
         <Knowledge edit={edit} entries={entries} />
       </div>
     </div>
@@ -133,11 +193,22 @@ function TryBox({ products, edit }: { products: Product[]; edit: (d: Draft) => v
       <form className="assistant__try" onSubmit={ask}>
         <label>
           <span>Питання, як написав би покупець</span>
-          <textarea className="op-textarea" maxLength={1000} onChange={(e) => setQuestion(e.target.value)} placeholder="Напр.: Чи можна пити колаген під час вагітності?" rows={3} value={question} />
+          <textarea
+            className="op-textarea"
+            maxLength={1000}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Напр.: Чи можна пити колаген під час вагітності?"
+            rows={3}
+            value={question}
+          />
         </label>
         <label>
           <span>Зі сторінки товару</span>
-          <select className="op-input op-input--wide" onChange={(e) => setProduct(Number(e.target.value) || null)} value={product ?? ''}>
+          <select
+            className="op-input op-input--wide"
+            onChange={(e) => setProduct(Number(e.target.value) || null)}
+            value={product ?? ''}
+          >
             <option value="">— не з товару (загальне питання)</option>
             {products.map((p) => (
               <option key={p.id} value={p.id}>
@@ -147,10 +218,16 @@ function TryBox({ products, edit }: { products: Product[]; edit: (d: Draft) => v
           </select>
         </label>
         <div className="op-row">
-          <button className="op-btn op-btn--primary op-btn--lg" disabled={busy || question.trim().length < 2} type="submit">
+          <button
+            className="op-btn op-btn--primary op-btn--lg"
+            disabled={busy || question.trim().length < 2}
+            type="submit"
+          >
             {busy ? 'Думає…' : 'Запитати'}
           </button>
-          <span className="op-muted">Відповідь бачите лише ви — покупцям нічого не надсилається.</span>
+          <span className="op-muted">
+            Відповідь бачите лише ви — покупцям нічого не надсилається.
+          </span>
         </div>
       </form>
       {error && <p className="assistant__error">{error}</p>}
@@ -161,7 +238,9 @@ function TryBox({ products, edit }: { products: Product[]; edit: (d: Draft) => v
               <p className="assistant__a">{withLinks(res.answer.text)}</p>
               <p className="op-muted">
                 {res.answer.handoff ? 'Передає менеджеру · ' : ''}
-                {res.answer.model.replace('claude-', 'Claude ').replace(/-(\d)-(\d)$/, ' $1.$2')} · {cost(res.answer.usd)}
+                {res.answer.model
+                  .replace('claude-', 'Claude ')
+                  .replace(/-(\d)-(\d)$/, ' $1.$2')} · {cost(res.answer.usd)}
               </p>
             </>
           ) : (
@@ -175,7 +254,19 @@ function TryBox({ products, edit }: { products: Product[]; edit: (d: Draft) => v
                 : 'База знань порожня — відповідає лише з товарів і сторінок магазину.'}
           </p>
           <div className="op-row">
-            <button className="op-btn" onClick={() => edit({ question, answer: res.answer?.text ?? '', product, active: true, source: 'test' })} type="button">
+            <button
+              className="op-btn"
+              onClick={() =>
+                edit({
+                  question,
+                  answer: res.answer?.text ?? '',
+                  product,
+                  active: true,
+                  source: 'test',
+                })
+              }
+              type="button"
+            >
               {res.answer ? 'Виправити й зберегти' : 'Написати відповідь'}
             </button>
           </div>
@@ -185,7 +276,15 @@ function TryBox({ products, edit }: { products: Product[]; edit: (d: Draft) => v
   )
 }
 
-function Editor({ draft, products, onDone }: { draft: Draft; products: Product[]; onDone: () => void }) {
+function Editor({
+  draft,
+  products,
+  onDone,
+}: {
+  draft: Draft
+  products: Product[]
+  onDone: () => void
+}) {
   const router = useRouter()
   const [d, setD] = useState(draft)
   const [busy, setBusy] = useState(false)
@@ -193,10 +292,17 @@ function Editor({ draft, products, onDone }: { draft: Draft; products: Product[]
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
-    if (d.question.trim().length < 3 || d.answer.trim().length < 3) return setError('Напишіть питання й відповідь.')
+    if (d.question.trim().length < 3 || d.answer.trim().length < 3)
+      return setError('Напишіть питання й відповідь.')
     setBusy(true)
     setError('')
-    const body = { question: d.question.trim(), answer: d.answer.trim(), product: d.product, active: d.active, ...(d.id ? {} : { source: d.source }) }
+    const body = {
+      question: d.question.trim(),
+      answer: d.answer.trim(),
+      product: d.product,
+      active: d.active,
+      ...(d.id ? {} : { source: d.source }),
+    }
     const r = await fetch(d.id ? `/api/chat-knowledge/${d.id}` : '/api/chat-knowledge', {
       method: d.id ? 'PATCH' : 'POST',
       credentials: 'include',
@@ -210,20 +316,41 @@ function Editor({ draft, products, onDone }: { draft: Draft; products: Product[]
   }
 
   return (
-    <form className="op-card assistant__card assistant__editor" id="assistant-editor" onSubmit={save}>
+    <form
+      className="op-card assistant__card assistant__editor"
+      id="assistant-editor"
+      onSubmit={save}
+    >
       <h2>{d.id ? `Відповідь №${d.id}` : 'Нова відповідь у базу знань'}</h2>
       <label>
         <span>Питання покупця</span>
-        <input className="op-input op-input--wide" maxLength={500} onChange={(e) => setD({ ...d, question: e.target.value })} value={d.question} />
+        <input
+          className="op-input op-input--wide"
+          maxLength={500}
+          onChange={(e) => setD({ ...d, question: e.target.value })}
+          value={d.question}
+        />
       </label>
       <label>
         <span>Відповідь магазину</span>
-        <textarea className="op-textarea" maxLength={2000} onChange={(e) => setD({ ...d, answer: e.target.value })} rows={5} value={d.answer} />
-        <small className="op-muted">Факти й умови так, як вони є. Товар — посиланням: [Назва](/products/адреса).</small>
+        <textarea
+          className="op-textarea"
+          maxLength={2000}
+          onChange={(e) => setD({ ...d, answer: e.target.value })}
+          rows={5}
+          value={d.answer}
+        />
+        <small className="op-muted">
+          Факти й умови так, як вони є. Товар — посиланням: [Назва](/products/адреса).
+        </small>
       </label>
       <label>
         <span>Про товар</span>
-        <select className="op-input op-input--wide" onChange={(e) => setD({ ...d, product: Number(e.target.value) || null })} value={d.product ?? ''}>
+        <select
+          className="op-input op-input--wide"
+          onChange={(e) => setD({ ...d, product: Number(e.target.value) || null })}
+          value={d.product ?? ''}
+        >
           <option value="">— загальне питання</option>
           {products.map((p) => (
             <option key={p.id} value={p.id}>
@@ -233,7 +360,11 @@ function Editor({ draft, products, onDone }: { draft: Draft; products: Product[]
         </select>
       </label>
       <label className="op-check">
-        <input checked={d.active} onChange={(e) => setD({ ...d, active: e.target.checked })} type="checkbox" />
+        <input
+          checked={d.active}
+          onChange={(e) => setD({ ...d, active: e.target.checked })}
+          type="checkbox"
+        />
         <span>Використовувати</span>
       </label>
       {error && <p className="assistant__error">{error}</p>}
@@ -255,13 +386,22 @@ function Knowledge({ entries, edit }: { entries: Entry[]; edit: (d: Draft) => vo
   const [busy, setBusy] = useState<number | null>(null)
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase()
-    return s ? entries.filter((e) => `${e.question} ${e.answer} ${e.productTitle}`.toLowerCase().includes(s)) : entries
+    return s
+      ? entries.filter((e) =>
+          `${e.question} ${e.answer} ${e.productTitle}`.toLowerCase().includes(s),
+        )
+      : entries
   }, [entries, q])
 
   async function call(id: number, method: 'PATCH' | 'DELETE', body?: object) {
     if (method === 'DELETE' && !window.confirm('Видалити цю відповідь із бази знань?')) return
     setBusy(id)
-    await fetch(`/api/chat-knowledge/${id}`, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).catch(() => null)
+    await fetch(`/api/chat-knowledge/${id}`, {
+      method,
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    }).catch(() => null)
     setBusy(null)
     router.refresh()
   }
@@ -272,15 +412,30 @@ function Knowledge({ entries, edit }: { entries: Entry[]; edit: (d: Draft) => vo
         <h2>
           База знань <span className="op-muted">{entries.length}</span>
         </h2>
-        <button className="op-btn op-btn--primary" onClick={() => edit({ question: '', answer: '', product: null, active: true, source: 'manual' })} type="button">
+        <button
+          className="op-btn op-btn--primary"
+          onClick={() =>
+            edit({ question: '', answer: '', product: null, active: true, source: 'manual' })
+          }
+          type="button"
+        >
           + Додати відповідь
         </button>
       </div>
       <p className="op-muted">
-        Помічник читає ці відповіді першими й тримається їх. Додавайте те, про що питають найчастіше: повернення, як приймати, протипоказання, терміни. З
-        Telegram: відповідайте <b>/kb</b> на відповідь у чаті (або <b>/kb текст</b> на питання покупця).
+        Помічник читає ці відповіді першими й тримається їх. Додавайте те, про що питають
+        найчастіше: повернення, як приймати, протипоказання, терміни. З Telegram: відповідайте{' '}
+        <b>/kb</b> на відповідь у чаті (або <b>/kb текст</b> на питання покупця).
       </p>
-      {entries.length > 5 && <input aria-label="Пошук у базі знань" className="op-input op-input--wide" onChange={(e) => setQ(e.target.value)} placeholder="Пошук…" value={q} />}
+      {entries.length > 5 && (
+        <input
+          aria-label="Пошук у базі знань"
+          className="op-input op-input--wide"
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Пошук…"
+          value={q}
+        />
+      )}
       {shown.length ? (
         <ul className="assistant__list">
           {shown.map((e) => (
@@ -294,13 +449,37 @@ function Knowledge({ entries, edit }: { entries: Entry[]; edit: (d: Draft) => vo
                 {!e.active && ' · не використовується'}
               </p>
               <div className="op-row op-row--tight">
-                <button className="op-btn" disabled={busy === e.id} onClick={() => edit({ id: e.id, question: e.question, answer: e.answer, product: e.product, active: e.active, source: e.source })} type="button">
+                <button
+                  className="op-btn"
+                  disabled={busy === e.id}
+                  onClick={() =>
+                    edit({
+                      id: e.id,
+                      question: e.question,
+                      answer: e.answer,
+                      product: e.product,
+                      active: e.active,
+                      source: e.source,
+                    })
+                  }
+                  type="button"
+                >
                   Змінити
                 </button>
-                <button className="op-btn" disabled={busy === e.id} onClick={() => call(e.id, 'PATCH', { active: !e.active })} type="button">
+                <button
+                  className="op-btn"
+                  disabled={busy === e.id}
+                  onClick={() => call(e.id, 'PATCH', { active: !e.active })}
+                  type="button"
+                >
                   {e.active ? 'Вимкнути' : 'Увімкнути'}
                 </button>
-                <button className="op-mini" disabled={busy === e.id} onClick={() => call(e.id, 'DELETE')} type="button">
+                <button
+                  className="op-mini"
+                  disabled={busy === e.id}
+                  onClick={() => call(e.id, 'DELETE')}
+                  type="button"
+                >
                   видалити
                 </button>
               </div>
@@ -308,7 +487,11 @@ function Knowledge({ entries, edit }: { entries: Entry[]; edit: (d: Draft) => vo
           ))}
         </ul>
       ) : (
-        <p className="assistant__empty">{entries.length ? 'Нічого не знайдено.' : 'Поки порожньо. Перевірте помічника зліва й виправте першу відповідь — вона з’явиться тут.'}</p>
+        <p className="assistant__empty">
+          {entries.length
+            ? 'Нічого не знайдено.'
+            : 'Поки порожньо. Перевірте помічника зліва й виправте першу відповідь — вона з’явиться тут.'}
+        </p>
       )}
     </section>
   )

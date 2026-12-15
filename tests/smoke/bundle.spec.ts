@@ -25,7 +25,9 @@ test('a bundle set as a gift → packaging and card in the order', async ({ page
 
   // The set panel: beside the products on desktops, a sheet from the phone bar
   if (isPhone(page)) await page.getByRole('button', { name: 'Показати набір' }).click()
-  const panel = isPhone(page) ? page.getByRole('dialog', { name: 'Ваш набір' }) : page.getByRole('complementary', { name: 'Ваш набір' })
+  const panel = isPhone(page)
+    ? page.getByRole('dialog', { name: 'Ваш набір' })
+    : page.getByRole('complementary', { name: 'Ваш набір' })
   await panel.getByRole('button', { name: /Зробити подарунком/ }).click()
 
   const gift = page.getByRole('dialog', { name: 'Зробити набір подарунком' })
@@ -34,7 +36,9 @@ test('a bundle set as a gift → packaging and card in the order', async ({ page
   await gift.getByRole('textbox', { name: /Текст листівки/ }).fill(CARD)
   await gift.getByRole('button', { name: 'Готово' }).click()
   await expect(gift).toBeHidden()
-  await expect(panel.getByRole('button', { name: /Це подарунок/ })).toContainText('Подарункова коробка + листівка')
+  await expect(panel.getByRole('button', { name: /Це подарунок/ })).toContainText(
+    'Подарункова коробка + листівка',
+  )
   await expect(panel.getByText('+79 ₴')).toBeVisible()
 
   await panel.getByRole('button', { name: 'Додати набір у кошик' }).click()

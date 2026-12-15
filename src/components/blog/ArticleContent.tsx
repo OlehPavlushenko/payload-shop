@@ -19,19 +19,40 @@ type Props = { data: SerializedEditorState; headings: TocHeading[]; id: string; 
 
 export function ArticleContent({ data, headings, id, className }: Props) {
   let next = 0
-  const converters: JSXConvertersFunction<DefaultNodeTypes | SerializedBlockNode<ArticleProductsFields>> = ({ defaultConverters }) => ({
+  const converters: JSXConvertersFunction<
+    DefaultNodeTypes | SerializedBlockNode<ArticleProductsFields>
+  > = ({ defaultConverters }) => ({
     ...defaultConverters,
     // «Товари» placed in the text (blocks/ArticleProducts)
     blocks: {
-      articleProducts: ({ node }) => <ArticleProductsBlock heading={node.fields.heading} products={node.fields.products as never} />,
+      articleProducts: ({ node }) => (
+        <ArticleProductsBlock
+          heading={node.fields.heading}
+          products={node.fields.products as never}
+        />
+      ),
     },
     // A photo from the media library inside the text
     upload: ({ node }) => {
-      const m = node.value as { url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | number
+      const m = node.value as
+        | {
+            url?: string | null
+            alt?: string | null
+            width?: number | null
+            height?: number | null
+          }
+        | number
       if (typeof m !== 'object' || !m?.url) return null
       return (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt={m.alt ?? ''} className="h-auto w-full rounded-(--radius)" height={m.height ?? undefined} loading="lazy" src={sizedImage(m.url, 828)} width={m.width ?? undefined} />
+        <img
+          alt={m.alt ?? ''}
+          className="h-auto w-full rounded-(--radius)"
+          height={m.height ?? undefined}
+          loading="lazy"
+          src={sizedImage(m.url, 828)}
+          width={m.width ?? undefined}
+        />
       )
     },
     heading: ({ node, nodesToJSX }) => {

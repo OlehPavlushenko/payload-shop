@@ -25,7 +25,17 @@ import { bundleDefs } from '@/lib/bundles.server'
 import type { BundleClaim } from '@/lib/bundles'
 import { cartLinesIn, giftInfo } from './lines'
 
-import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
+import {
+  CARRIERS,
+  checkForm,
+  deliveryLine,
+  digits,
+  formatPhone,
+  methodFor,
+  PAYMENTS,
+  type CheckoutForm,
+  type FormErrors,
+} from './options'
 import { cardReady, paymentFields, WAYFORPAY_URL } from './wayforpay.server'
 import { codCheck } from './codGuard.server'
 import { verifiedBuyerByEmail } from '@/lib/linkGuestOrders.server'
@@ -80,7 +90,10 @@ export async function linesFromDb(
   payload: Payload,
   wanted: OrderItemInput[],
   held: Map<string, number> = new Map(),
-): Promise<{ ok: true; lines: OrderLine[]; stock: StockLine[] } | { ok: false; status: number; message: string }> {
+): Promise<
+  | { ok: true; lines: OrderLine[]; stock: StockLine[] }
+  | { ok: false; status: number; message: string }
+> {
   const fail = (status: number, message: string) => ({ ok: false as const, status, message })
   const products = await payload.find({
     collection: 'products',
@@ -107,17 +120,31 @@ export async function linesFromDb(
   const stock: StockLine[] = []
   for (const w of wanted) {
     const p = products.docs.find((d) => d.id === w.product) as Product | undefined
-    if (!p || p._status !== 'published') return fail(409, 'Один із товарів більше не продається. Оновіть кошик.')
-    const v = w.variant ? (variants.docs.find((d) => d.id === w.variant) as Variant | undefined) : undefined
-    if (p.enableVariants && (!v || idOf(v.product) !== p.id)) return fail(409, `Оберіть варіант для «${p.title}».`)
+    if (!p || p._status !== 'published')
+      return fail(409, 'Один із товарів більше не продається. Оновіть кошик.')
+    const v = w.variant
+      ? (variants.docs.find((d) => d.id === w.variant) as Variant | undefined)
+      : undefined
+    if (p.enableVariants && (!v || idOf(v.product) !== p.id))
+      return fail(409, `Оберіть варіант для «${p.title}».`)
     // A variant only of this product, and only when it has variants: never another product's (cheaper) price
-    if (w.variant && (!p.enableVariants || !v || idOf(v.product) !== p.id)) return fail(409, 'Кошик змінився. Оновіть сторінку.')
+    if (w.variant && (!p.enableVariants || !v || idOf(v.product) !== p.id))
+      return fail(409, 'Кошик змінився. Оновіть сторінку.')
     const price = (v ? v.priceInUAH : p.priceInUAH) ?? 0
     if (price <= 0) return fail(409, `«${p.title}» зараз без ціни. Напишіть нам.`)
-    const inventory = ((v ? v.inventory : p.inventory) ?? 0) + (held.get(stockKey(v ? 'variants' : 'products', v ? v.id : p.id)) ?? 0)
-    const already = lines.filter((l) => l.product === p.id && l.variant === (v?.id ?? null)).reduce((s, l) => s + l.quantity, 0)
+    const inventory =
+      ((v ? v.inventory : p.inventory) ?? 0) +
+      (held.get(stockKey(v ? 'variants' : 'products', v ? v.id : p.id)) ?? 0)
+    const already = lines
+      .filter((l) => l.product === p.id && l.variant === (v?.id ?? null))
+      .reduce((s, l) => s + l.quantity, 0)
     if (inventory < already + w.quantity) {
-      return fail(409, inventory > 0 ? `«${p.title}»: у наявності лише ${inventory} шт.` : `«${p.title}» закінчився.`)
+      return fail(
+        409,
+        inventory > 0
+          ? `«${p.title}»: у наявності лише ${inventory} шт.`
+          : `«${p.title}» закінчився.`,
+      )
     }
     stock.push({ collection: v ? 'variants' : 'products', id: v ? v.id : p.id, qty: w.quantity })
     const media = (m: unknown) => (m && typeof m === 'object' ? (m as Media) : null)
@@ -125,7 +152,10 @@ export async function linesFromDb(
       product: p.id,
       variant: v?.id ?? null,
       title: p.title,
-      options: (v?.options ?? []).map((o) => (typeof o === 'object' ? o.label : '')).filter(Boolean).join(' / '),
+      options: (v?.options ?? [])
+        .map((o) => (typeof o === 'object' ? o.label : ''))
+        .filter(Boolean)
+        .join(' / '),
       slug: p.slug ?? '',
       image: media(p.gallery?.[0]?.image)?.url ?? null,
       price,
@@ -144,19 +174,43 @@ export function tagSets(lines: OrderLine[], claims: BundleClaim[]) {
   claims.forEach((c, k) => {
     const first = lines.find((l) => l.set?.key === k && !l.set.wrap)
     if (!first?.set) return
-    first.set.claim = { slug: c.slug, products: c.products, ...(c.variants ? { variants: c.variants } : {}) }
+    first.set.claim = {
+      slug: c.slug,
+      products: c.products,
+      ...(c.variants ? { variants: c.variants } : {}),
+    }
     if (!c.gift) return
-    const wrapLine = c.gift.wrap ? lines.find((l) => l.product === c.gift!.wrap && !l.gift && !l.set) : undefined
+    const wrapLine = c.gift.wrap
+      ? lines.find((l) => l.product === c.gift!.wrap && !l.gift && !l.set)
+      : undefined
     if (wrapLine) wrapLine.set = { key: k, title: first.set.title, wrap: true }
     if (c.gift.card) first.set.card = c.gift.card
   })
 }
 
 /** The engine's split onto the lines (discounts, total); a gift line appended, onto stock while one is left. */
-export async function splitDiscounts(payload: Payload, lines: OrderLine[], stock: StockLine[], r: Priced, held: Map<string, number> = new Map()) {
+export async function splitDiscounts(
+  payload: Payload,
+  lines: OrderLine[],
+  stock: StockLine[],
+  r: Priced,
+  held: Map<string, number> = new Map(),
+) {
   r.lines.forEach((rl, k) => {
     if (rl.gift) {
-      lines.push({ product: rl.product, variant: rl.variant, title: rl.title ?? 'Подарунок', options: rl.options ?? '', slug: '', image: null, price: rl.price, quantity: 1, gift: true, discounts: rl.discounts, total: rl.total })
+      lines.push({
+        product: rl.product,
+        variant: rl.variant,
+        title: rl.title ?? 'Подарунок',
+        options: rl.options ?? '',
+        slug: '',
+        image: null,
+        price: rl.price,
+        quantity: 1,
+        gift: true,
+        discounts: rl.discounts,
+        total: rl.total,
+      })
       return
     }
     lines[k].discounts = rl.discounts
@@ -164,7 +218,9 @@ export async function splitDiscounts(payload: Payload, lines: OrderLine[], stock
   })
   // Which set each line is in (the engine's sets; index = the line's place before the gifts)
   for (const set of r.sets ?? []) {
-    for (const { index } of set.lines) if (lines[index] && !lines[index].gift) lines[index].set = { key: set.claim, title: set.title, percent: set.percent }
+    for (const { index } of set.lines)
+      if (lines[index] && !lines[index].gift)
+        lines[index].set = { key: set.claim, title: set.title, percent: set.percent }
   }
   for (const g of r.lines.filter((l) => l.gift)) {
     // The gift's link and photo for the order page and e-mails
@@ -175,9 +231,25 @@ export async function splitDiscounts(payload: Payload, lines: OrderLine[], stock
       gl.image = gp.image
     }
     const coll = g.variant ? 'variants' : 'products'
-    const doc = (await payload.findByID({ collection: coll, id: (g.variant ?? g.product) as number, depth: 0, overrideAccess: true }).catch(() => null)) as { inventory?: number | null } | null
-    const taken = stock.filter((s) => s.collection === coll && s.id === (g.variant ?? g.product)).reduce((n, s) => n + s.qty, 0)
-    if ((doc?.inventory ?? 0) + (held.get(stockKey(coll, (g.variant ?? g.product) as number)) ?? 0) - taken - 1 >= 0) stock.push({ collection: coll, id: (g.variant ?? g.product) as number, qty: 1 })
+    const doc = (await payload
+      .findByID({
+        collection: coll,
+        id: (g.variant ?? g.product) as number,
+        depth: 0,
+        overrideAccess: true,
+      })
+      .catch(() => null)) as { inventory?: number | null } | null
+    const taken = stock
+      .filter((s) => s.collection === coll && s.id === (g.variant ?? g.product))
+      .reduce((n, s) => n + s.qty, 0)
+    if (
+      (doc?.inventory ?? 0) +
+        (held.get(stockKey(coll, (g.variant ?? g.product) as number)) ?? 0) -
+        taken -
+        1 >=
+      0
+    )
+      stock.push({ collection: coll, id: (g.variant ?? g.product) as number, qty: 1 })
   }
 }
 
@@ -186,9 +258,17 @@ export type PlaceResult =
   | { ok: true; order: Order; subscribed?: SubPick[] }
   | { ok: false; status: number; message: string; errors?: FormErrors }
 
-const fail = (status: number, message: string, errors?: FormErrors): PlaceResult => ({ ok: false, status, message, errors })
+const fail = (status: number, message: string, errors?: FormErrors): PlaceResult => ({
+  ok: false,
+  status,
+  message,
+  errors,
+})
 
-const str = (v: unknown, max = 200) => String(v ?? '').trim().slice(0, max)
+const str = (v: unknown, max = 200) =>
+  String(v ?? '')
+    .trim()
+    .slice(0, max)
 
 /** The form as sent, cut to known fields and sizes. */
 export function cleanForm(raw: Partial<CheckoutForm> | undefined): CheckoutForm {
@@ -231,11 +311,18 @@ export async function nextNumber(payload: Payload) {
 
 /** Creates an order under the next free number; on a clash with a parallel order the next one (5 tries).
  * null when every try clashed; other errors are thrown. */
-export async function createWithNumber(payload: Payload, data: (orderNumber: number) => RequiredDataFromCollectionSlug<'orders'>) {
+export async function createWithNumber(
+  payload: Payload,
+  data: (orderNumber: number) => RequiredDataFromCollectionSlug<'orders'>,
+) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const orderNumber = (await nextNumber(payload)) + attempt
     try {
-      return await payload.create({ collection: 'orders', overrideAccess: true, data: data(orderNumber) })
+      return await payload.create({
+        collection: 'orders',
+        overrideAccess: true,
+        data: data(orderNumber),
+      })
     } catch (e) {
       if (!/unique|orderNumber|order_number/i.test(String((e as Error).message))) throw e
     }
@@ -303,26 +390,46 @@ async function placeOrderNow(
     strict: true,
   })
   // A code that doesn't work stops the order (the buyer sees why); one that lost to a better discount doesn't
-  if (priced.code && !priced.code.ok && !priced.code.info) return fail(409, `${priced.code.message} Приберіть код або введіть інший.`)
+  if (priced.code && !priced.code.ok && !priced.code.info)
+    return fail(409, `${priced.code.message} Приберіть код або введіть інший.`)
   const r = priced.result
   // The total went UP since the page priced it (a price changed, a discount ended): the buyer confirms the new sum
   // first. A lower total goes through; managers' and renewal orders don't send it.
-  const expected = typeof body.expectedGoods === 'number' && Number.isFinite(body.expectedGoods) ? body.expectedGoods : null
+  const expected =
+    typeof body.expectedGoods === 'number' && Number.isFinite(body.expectedGoods)
+      ? body.expectedGoods
+      : null
   if (expected !== null && r.goods > expected)
-    return fail(409, `Сума змінилась: тепер ${formatUAH(r.goods)} замість ${formatUAH(expected)} — ціна або знижка оновилась. Перевірте замовлення й натисніть ще раз.`)
+    return fail(
+      409,
+      `Сума змінилась: тепер ${formatUAH(r.goods)} замість ${formatUAH(expected)} — ціна або знижка оновилась. Перевірте замовлення й натисніть ще раз.`,
+    )
   // «Підписка»: the lines that got it (a product that doesn't allow it is simply bought once); a new subscription needs
   // the ticked consent and a card or cash on delivery (as the shop allows)
-  const subscribed = !renewal && !staff ? cleanSubs(body.subscribe).filter((x) => priced.subscribed.includes(subKey(x.product, x.variant))) : []
+  const subscribed =
+    !renewal && !staff
+      ? cleanSubs(body.subscribe).filter((x) =>
+          priced.subscribed.includes(subKey(x.product, x.variant)),
+        )
+      : []
   if (subscribed.length) {
     const rules = subRulesOf(settings.subscriptions)
-    if (body.subscribeConsent !== true) return fail(400, 'Підтвердіть умови підписки — галочка над кнопкою замовлення.')
+    if (body.subscribeConsent !== true)
+      return fail(400, 'Підтвердіть умови підписки — галочка над кнопкою замовлення.')
     if (form.payment === 'bank' || (form.payment === 'cod' && !rules.cod))
-      return fail(400, rules.cod ? 'Підписку можна оплачувати карткою або при отриманні.' : 'Підписку можна оплачувати лише карткою.', { payment: 'Оберіть інший спосіб оплати' })
+      return fail(
+        400,
+        rules.cod
+          ? 'Підписку можна оплачувати карткою або при отриманні.'
+          : 'Підписку можна оплачувати лише карткою.',
+        { payment: 'Оберіть інший спосіб оплати' },
+      )
   }
   // Each line with its split; a gift line after them (sold at 1 ₴, taken off stock too)
   await splitDiscounts(payload, lines, stock, r)
   const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
-  const sumOf = (pick: (a: (typeof r.applied)[number]) => boolean) => r.applied.filter(pick).reduce((s, a) => s + a.amount, 0)
+  const sumOf = (pick: (a: (typeof r.applied)[number]) => boolean) =>
+    r.applied.filter(pick).reduce((s, a) => s + a.amount, 0)
   const volume = sumOf((a) => a.builtin === 'volume')
   const bundle = sumOf((a) => a.builtin === 'bundle')
   const subscription = sumOf((a) => a.builtin === 'subscription')
@@ -335,7 +442,10 @@ async function placeOrderNow(
   let bonusSpent = 0
   if (body.useBonus && userId && bonusRules.enabled) {
     const balance = await bonusBalance(payload, userId)
-    bonusSpent = Math.min(Math.floor(balance / 100) * 100, bonusMaxSpend(afterDiscounts, bonusRules))
+    bonusSpent = Math.min(
+      Math.floor(balance / 100) * 100,
+      bonusMaxSpend(afterDiscounts, bonusRules),
+    )
   }
   const afterBonus = afterDiscounts - bonusSpent
   // Earned on what is paid for goods (certificate money included), whole hryvnias; logged-in buyers only
@@ -353,10 +463,21 @@ async function placeOrderNow(
   // ── Cash on delivery guardrails (lib/checkout/codGuard): the limit and refusals stop the public checkout, a
   // prepayment by card may be asked; the risk notes go on every cash order (a manager's order too) ──
   // No WayForPay keys on a live shop: no card order (it couldn't be paid)
-  if (form.payment === 'card' && total > 0 && !cardReady()) return fail(409, 'Оплата карткою зараз недоступна. Оберіть оплату при отриманні або переказом.', { payment: 'Оберіть інший спосіб оплати' })
-  const cod = form.payment === 'cod' && total > 0 ? await codCheck(payload, settings, form.phone, total) : null
+  if (form.payment === 'card' && total > 0 && !cardReady())
+    return fail(
+      409,
+      'Оплата карткою зараз недоступна. Оберіть оплату при отриманні або переказом.',
+      { payment: 'Оберіть інший спосіб оплати' },
+    )
+  const cod =
+    form.payment === 'cod' && total > 0
+      ? await codCheck(payload, settings, form.phone, total)
+      : null
   const guarded = !staff && !renewal
-  if (cod && guarded && !cod.allowed) return fail(409, cod.reason ?? 'Накладений платіж недоступний.', { payment: 'Оберіть інший спосіб оплати' })
+  if (cod && guarded && !cod.allowed)
+    return fail(409, cod.reason ?? 'Накладений платіж недоступний.', {
+      payment: 'Оберіть інший спосіб оплати',
+    })
   const prepay = cod && guarded ? cod.prepay : 0
   const codStatus = prepay ? 'pending' : 'cod'
   // «Зробити подарунком» sets: the set, its packaging (a line of this order) and the card, for the manager — also
@@ -366,9 +487,16 @@ async function placeOrderNow(
     .map((c, k) => {
       const g = c.gift
       if (!g) return ''
-      const title = r.sets.find((s) => s.claim === k)?.title ?? builders.find((b) => b.slug === c.slug)?.title ?? 'Набір'
+      const title =
+        r.sets.find((s) => s.claim === k)?.title ??
+        builders.find((b) => b.slug === c.slug)?.title ??
+        'Набір'
       const wrapLine = g.wrap ? lines.find((l) => l.product === g.wrap && !l.gift) : undefined
-      return [`🎁 ${title}`, wrapLine ? `пакування: ${wrapLine.title}` : 'без пакування', g.card ? `листівка: «${g.card}»` : 'без листівки'].join('\n')
+      return [
+        `🎁 ${title}`,
+        wrapLine ? `пакування: ${wrapLine.title}` : 'без пакування',
+        g.card ? `листівка: «${g.card}»` : 'без листівки',
+      ].join('\n')
     })
     .filter(Boolean)
     .join('\n\n')
@@ -380,7 +508,11 @@ async function placeOrderNow(
   const owner = userId ? null : ((await verifiedBuyerByEmail(payload, form.email))?.id ?? null)
   let order: Order | null = await createWithNumber(payload, (orderNumber) => ({
     orderNumber,
-    items: lines.map((l) => ({ product: l.product, variant: l.variant ?? undefined, quantity: l.quantity })),
+    items: lines.map((l) => ({
+      product: l.product,
+      variant: l.variant ?? undefined,
+      quantity: l.quantity,
+    })),
     customer: userId ?? owner ?? undefined,
     customerEmail: form.email || undefined,
     status: staff?.confirmed || renewal?.confirmed ? 'confirmed' : 'processing',
@@ -388,7 +520,13 @@ async function placeOrderNow(
     currency: 'UAH',
     // Nothing left to pay (bonuses / a certificate covered it): paid already
     paymentStatus: total === 0 ? 'paid' : form.payment === 'cod' ? codStatus : 'pending',
-    contact: { fullName: form.fullName, phone: form.phone, dontCall: form.dontCall, comment: form.comment, giftNote },
+    contact: {
+      fullName: form.fullName,
+      phone: form.phone,
+      dontCall: form.dontCall,
+      comment: form.comment,
+      giftNote,
+    },
     delivery: {
       carrier: form.carrier,
       method: form.method,
@@ -403,7 +541,11 @@ async function placeOrderNow(
       zip: form.carrier === 'ukrposhta' ? form.zip : '',
       free,
     },
-    payment: { type: form.payment, ...(prepay ? { prepay } : {}), ...(cod?.risk.length ? { risk: cod.risk.join(' · ') } : {}) },
+    payment: {
+      type: form.payment,
+      ...(prepay ? { prepay } : {}),
+      ...(cod?.risk.length ? { risk: cod.risk.join(' · ') } : {}),
+    },
     totals: {
       subtotal,
       volumeDiscount: volume,
@@ -419,9 +561,19 @@ async function placeOrderNow(
       giftCard: gift?.use ?? 0,
     },
     source: staff
-      ? { channel: staff.channel, firstChannel: staff.channel, utmSource: 'manager', utmMedium: staff.by }
+      ? {
+          channel: staff.channel,
+          firstChannel: staff.channel,
+          utmSource: 'manager',
+          utmMedium: staff.by,
+        }
       : renewal
-        ? { channel: 'subscription', firstChannel: 'subscription', utmSource: 'subscription', utmMedium: `№${renewal.ref}` }
+        ? {
+            channel: 'subscription',
+            firstChannel: 'subscription',
+            utmSource: 'subscription',
+            utmMedium: `№${renewal.ref}`,
+          }
         : sourceOf(body.attribution),
     ...(renewal ? { subscription: { ref: renewal.ref, seq: renewal.seq } } : {}),
     lines,
@@ -433,24 +585,47 @@ async function placeOrderNow(
   await takeStock(payload, stock, `Замовлення №${order.orderNumber}`)
   // A generated one-off code: its use and the order
   if (priced.uniqueCode) {
-    const c = await payload.findByID({ collection: 'discount-codes', id: priced.uniqueCode, depth: 0, overrideAccess: true }).catch(() => null)
+    const c = await payload
+      .findByID({
+        collection: 'discount-codes',
+        id: priced.uniqueCode,
+        depth: 0,
+        overrideAccess: true,
+      })
+      .catch(() => null)
     if (c)
       await payload
-        .update({ collection: 'discount-codes', id: c.id, data: { timesUsed: (c.timesUsed ?? 0) + 1, lastOrder: order.orderNumber, usedAt: new Date().toISOString() }, overrideAccess: true })
+        .update({
+          collection: 'discount-codes',
+          id: c.id,
+          data: {
+            timesUsed: (c.timesUsed ?? 0) + 1,
+            lastOrder: order.orderNumber,
+            usedAt: new Date().toISOString(),
+          },
+          overrideAccess: true,
+        })
         .catch((e) => payload.logger.error(`discount code use ${c.code}: ${(e as Error).message}`))
   }
   // Each discount document that applied counts one use
   for (const id of priced.used) {
-    const d = await payload.findByID({ collection: 'discounts', id, depth: 0, overrideAccess: true }).catch(() => null)
+    const d = await payload
+      .findByID({ collection: 'discounts', id, depth: 0, overrideAccess: true })
+      .catch(() => null)
     if (d)
       await payload
-        .update({ collection: 'discounts', id, data: { timesUsed: (d.timesUsed ?? 0) + 1 }, overrideAccess: true })
+        .update({
+          collection: 'discounts',
+          id,
+          data: { timesUsed: (d.timesUsed ?? 0) + 1 },
+          overrideAccess: true,
+        })
         .catch((e) => payload.logger.error(`discount use ${d.code}: ${(e as Error).message}`))
   }
   // Bonuses and certificate money, once the order exists (a cancellation gives them back: lib/orderMoney.server)
   if (userId && (bonusSpent || bonusEarn)) {
-    await recordOrderBonuses(payload, userId, order.orderNumber!, bonusSpent, bonusEarn).catch((e) =>
-      payload.logger.error(`bonuses №${order!.orderNumber}: ${(e as Error).message}`),
+    await recordOrderBonuses(payload, userId, order.orderNumber!, bonusSpent, bonusEarn).catch(
+      (e) => payload.logger.error(`bonuses №${order!.orderNumber}: ${(e as Error).message}`),
     )
   }
   if (gift?.use) {
@@ -462,7 +637,11 @@ async function placeOrderNow(
         id: order.id,
         overrideAccess: true,
         context: { moneySkip: true },
-        data: { amount: total + gift.use - taken, totals: { ...order.totals, giftCard: taken }, paymentStatus: form.payment === 'cod' ? codStatus : 'pending' },
+        data: {
+          amount: total + gift.use - taken,
+          totals: { ...order.totals, giftCard: taken },
+          paymentStatus: form.payment === 'cod' ? codStatus : 'pending',
+        },
       })
     }
   }
@@ -470,7 +649,11 @@ async function placeOrderNow(
 }
 
 /** An order by its number and the secret token from its link, or null. */
-export async function orderByToken(payload: Payload, number: unknown, token: unknown): Promise<Order | null> {
+export async function orderByToken(
+  payload: Payload,
+  number: unknown,
+  token: unknown,
+): Promise<Order | null> {
   const n = Number(number)
   const t = String(token ?? '')
   if (!Number.isInteger(n) || !/^[0-9a-f-]{36}$/.test(t)) return null
@@ -489,10 +672,14 @@ export const thankYouPath = (o: Pick<Order, 'orderNumber' | 'accessToken'>) =>
 
 /** A cash-on-delivery order still waiting for its prepayment by card (lib/checkout/codGuard). */
 export const awaitsPrepay = (o: Pick<Order, 'payment' | 'status'>) =>
-  o.payment?.type === 'cod' && (o.payment?.prepay ?? 0) > 0 && !o.payment?.prepaid && o.status !== 'cancelled'
+  o.payment?.type === 'cod' &&
+  (o.payment?.prepay ?? 0) > 0 &&
+  !o.payment?.prepaid &&
+  o.status !== 'cancelled'
 
 /** What the card pays now, kopecks: the prepayment of a cash-on-delivery order, else the whole sum. */
-export const cardDue = (o: Pick<Order, 'payment' | 'status' | 'amount'>) => (awaitsPrepay(o) ? (o.payment?.prepay ?? 0) : (o.amount ?? 0))
+export const cardDue = (o: Pick<Order, 'payment' | 'status' | 'amount'>) =>
+  awaitsPrepay(o) ? (o.payment?.prepay ?? 0) : (o.amount ?? 0)
 
 /** The WayForPay form for an order (amounts in hryvnias). A new reference per attempt: WayForPay refuses one it has seen.
  * A cash-on-delivery order with a prepayment pays only that, as one line «Передоплата за замовлення №…». */
@@ -502,13 +689,21 @@ export function cardPayment(order: Order, origin: string) {
   const total = cardDue(order) / 100
   // Each line at its price after discounts (the stored split) when that adds up to the sum in whole kopecks per
   // unit; with bonuses or a certificate, or kopecks that don't divide, one line for the whole order
-  const each = lines.map((l) => (typeof l.total === 'number' ? l.total : l.price * l.quantity) / l.quantity)
-  const exact = each.every((x) => Number.isInteger(x)) && lines.reduce((s, l, i) => s + each[i] * l.quantity, 0) === (order.amount ?? 0)
+  const each = lines.map(
+    (l) => (typeof l.total === 'number' ? l.total : l.price * l.quantity) / l.quantity,
+  )
+  const exact =
+    each.every((x) => Number.isInteger(x)) &&
+    lines.reduce((s, l, i) => s + each[i] * l.quantity, 0) === (order.amount ?? 0)
   const products = prepay
     ? [{ name: `Передоплата за замовлення №${order.orderNumber}`, price: total, count: 1 }]
     : !exact
-    ? [{ name: `Замовлення №${order.orderNumber}`, price: total, count: 1 }]
-    : lines.map((l, i) => ({ name: (l.options ? `${l.title} (${l.options})` : l.title).slice(0, 120), price: each[i] / 100, count: l.quantity }))
+      ? [{ name: `Замовлення №${order.orderNumber}`, price: total, count: 1 }]
+      : lines.map((l, i) => ({
+          name: (l.options ? `${l.title} (${l.options})` : l.title).slice(0, 120),
+          price: each[i] / 100,
+          count: l.quantity,
+        }))
   const [firstName, ...rest] = (order.contact?.fullName ?? '').split(' ')
   return {
     action: WAYFORPAY_URL,

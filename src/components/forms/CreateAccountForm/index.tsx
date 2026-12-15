@@ -35,28 +35,27 @@ export const CreateAccountForm: React.FC = () => {
     register,
   } = useForm<FormData>()
 
-  const onSubmit = useCallback(
-    async (data: FormData) => {
-      setError(null)
-      const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users`, {
-        body: JSON.stringify({ ...data, passwordConfirm: data.password }),
-        headers: { 'Content-Type': 'application/json' },
-        method: 'POST',
-      })
-      if (response.status >= 500) {
-        // Payload creates the user before sending the confirmation letter; a server error here is the letter
-        setMailFailed(true)
-        setSentTo(data.email)
-        return
-      }
-      if (!response.ok) {
-        setError('Не вдалося створити акаунт. Можливо, ця пошта вже зареєстрована — спробуйте увійти.')
-        return
-      }
+  const onSubmit = useCallback(async (data: FormData) => {
+    setError(null)
+    const response = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/users`, {
+      body: JSON.stringify({ ...data, passwordConfirm: data.password }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+    })
+    if (response.status >= 500) {
+      // Payload creates the user before sending the confirmation letter; a server error here is the letter
+      setMailFailed(true)
       setSentTo(data.email)
-    },
-    [],
-  )
+      return
+    }
+    if (!response.ok) {
+      setError(
+        'Не вдалося створити акаунт. Можливо, ця пошта вже зареєстрована — спробуйте увійти.',
+      )
+      return
+    }
+    setSentTo(data.email)
+  }, [])
 
   if (sentTo) {
     return (
@@ -67,28 +66,43 @@ export const CreateAccountForm: React.FC = () => {
           {mailFailed ? 'Акаунт для ' : 'Ми надіслали лист на '}
           <b className="text-heading">{sentTo}</b>
           {mailFailed ? ' створено. ' : '. '}
-          Натисніть у листі «Підтвердити пошту» — і можна входити. Замовлення на цю адресу зʼявляться в кабінеті.
+          Натисніть у листі «Підтвердити пошту» — і можна входити. Замовлення на цю адресу
+          зʼявляться в кабінеті.
         </p>
         {mailFailed ? (
           <p className="text-sm text-muted-foreground">
-            Лист зараз не відправився — поштовий сервер магазину не відповів. Надішліть його ще раз за хвилину.
+            Лист зараз не відправився — поштовий сервер магазину не відповів. Надішліть його ще раз
+            за хвилину.
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">Листа немає кілька хвилин? Перевірте «Спам».</p>
+          <p className="text-sm text-muted-foreground">
+            Листа немає кілька хвилин? Перевірте «Спам».
+          </p>
         )}
         <button
           className="justify-self-start text-sm font-medium text-primary underline-offset-4 hover:underline disabled:opacity-60"
           disabled={resent !== 'idle'}
           onClick={async () => {
             setResent('sending')
-            await fetch('/next/auth/resend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: sentTo }) }).catch(() => {})
+            await fetch('/next/auth/resend', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: sentTo }),
+            }).catch(() => {})
             setResent('sent')
           }}
           type="button"
         >
-          {resent === 'sent' ? 'Надіслали ще раз' : resent === 'sending' ? 'Надсилаю…' : 'Надіслати лист ще раз'}
+          {resent === 'sent'
+            ? 'Надіслали ще раз'
+            : resent === 'sending'
+              ? 'Надсилаю…'
+              : 'Надіслати лист ще раз'}
         </button>
-        <Link className="text-sm font-medium text-primary underline-offset-4 hover:underline" href={`/login${allParams}`}>
+        <Link
+          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          href={`/login${allParams}`}
+        >
           До входу
         </Link>
       </div>
@@ -99,22 +113,54 @@ export const CreateAccountForm: React.FC = () => {
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-1">
         <FormItem>
-          <FieldLabel htmlFor="name" required>Імʼя</FieldLabel>
-          <Input autoComplete="name" aria-invalid={!!errors.name || undefined} aria-required id="name" placeholder="Як до вас звертатися" {...register('name', { required: 'Вкажіть імʼя.' })} />
+          <FieldLabel htmlFor="name" required>
+            Імʼя
+          </FieldLabel>
+          <Input
+            autoComplete="name"
+            aria-invalid={!!errors.name || undefined}
+            aria-required
+            id="name"
+            placeholder="Як до вас звертатися"
+            {...register('name', { required: 'Вкажіть імʼя.' })}
+          />
           <FormError message={errors.name?.message} />
         </FormItem>
         <FormItem>
-          <FieldLabel htmlFor="email" required>Електронна пошта</FieldLabel>
-          <Input autoComplete="email" aria-invalid={!!errors.email || undefined} aria-required id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Перевірте адресу пошти, напр. name@gmail.com.' } })} />
+          <FieldLabel htmlFor="email" required>
+            Електронна пошта
+          </FieldLabel>
+          <Input
+            autoComplete="email"
+            aria-invalid={!!errors.email || undefined}
+            aria-required
+            id="email"
+            placeholder="you@example.com"
+            type="email"
+            {...register('email', {
+              required: 'Вкажіть електронну пошту.',
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: 'Перевірте адресу пошти, напр. name@gmail.com.',
+              },
+            })}
+          />
           <FormError message={errors.email?.message} />
         </FormItem>
         <FormItem>
-          <FieldLabel htmlFor="password" required>Пароль</FieldLabel>
+          <FieldLabel htmlFor="password" required>
+            Пароль
+          </FieldLabel>
           <PasswordInput
             autoComplete="new-password"
-            aria-invalid={!!errors.password || undefined} aria-required id="password"
+            aria-invalid={!!errors.password || undefined}
+            aria-required
+            id="password"
             placeholder="Щонайменше 8 символів"
-            {...register('password', { required: 'Придумайте пароль.', minLength: { value: 8, message: 'Щонайменше 8 символів.' } })}
+            {...register('password', {
+              required: 'Придумайте пароль.',
+              minLength: { value: 8, message: 'Щонайменше 8 символів.' },
+            })}
           />
           <FormError message={errors.password?.message} />
         </FormItem>
@@ -124,11 +170,16 @@ export const CreateAccountForm: React.FC = () => {
       <FormError className="mb-2 min-h-10" message={error} />
       <Button className="relative w-full" disabled={isSubmitting} size="lg" type="submit">
         <span className={isSubmitting ? 'invisible' : undefined}>Створити акаунт</span>
-        {isSubmitting && <span className="absolute inset-0 grid place-items-center">Створюємо…</span>}
+        {isSubmitting && (
+          <span className="absolute inset-0 grid place-items-center">Створюємо…</span>
+        )}
       </Button>
       <p className="mt-5 text-center text-sm text-muted-foreground">
         Вже маєте акаунт?{' '}
-        <Link className="font-medium text-primary underline-offset-4 hover:underline" href={`/login${allParams}`}>
+        <Link
+          className="font-medium text-primary underline-offset-4 hover:underline"
+          href={`/login${allParams}`}
+        >
           Увійти
         </Link>
       </p>

@@ -13,7 +13,10 @@ import { subByKey, subView } from '@/lib/subscriptions.server'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = { title: 'Ваша підписка', robots: { index: false, follow: false } }
+export const metadata: Metadata = {
+  title: 'Ваша підписка',
+  robots: { index: false, follow: false },
+}
 
 export default async function SubscriptionPage({ params }: { params: Promise<{ key: string }> }) {
   if (!featureOn('subscriptions')) notFound()
@@ -28,7 +31,11 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ k
         {/* The way back: the cabinet's subscriptions (a guest from a reminder link lands on the sign-in) */}
         <Breadcrumbs
           className="mb-4"
-          items={[{ label: 'Мій кабінет', href: '/account' }, { label: 'Підписки', href: '/account/subscriptions' }, { label: 'Ваша підписка' }]}
+          items={[
+            { label: 'Мій кабінет', href: '/account' },
+            { label: 'Підписки', href: '/account/subscriptions' },
+            { label: 'Ваша підписка' },
+          ]}
         />
         <SubscriptionManage initial={view} />
       </div>

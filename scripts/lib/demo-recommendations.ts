@@ -3,11 +3,25 @@
 // (sets the list again); the other recommendation settings keep their values. Used by scripts/seed-demo.ts.
 import type { Payload } from 'payload'
 
-const CART_UPSELL = ['kolagen-active-morskyi-kolagen', 'anti-age-code', 'healthy-detox-box', 'express-detox-box', 'melanin-plus']
+const CART_UPSELL = [
+  'kolagen-active-morskyi-kolagen',
+  'anti-age-code',
+  'healthy-detox-box',
+  'express-detox-box',
+  'melanin-plus',
+]
 
 export async function seedDemoRecommendations(payload: Payload): Promise<string> {
-  const { docs } = await payload.find({ collection: 'products', where: { slug: { in: CART_UPSELL } }, limit: 20, depth: 0, select: { slug: true } })
-  const ids = CART_UPSELL.map((s) => docs.find((d) => d.slug === s)?.id).filter((id): id is number => !!id)
+  const { docs } = await payload.find({
+    collection: 'products',
+    where: { slug: { in: CART_UPSELL } },
+    limit: 20,
+    depth: 0,
+    select: { slug: true },
+  })
+  const ids = CART_UPSELL.map((s) => docs.find((d) => d.slug === s)?.id).filter(
+    (id): id is number => !!id,
+  )
   const current = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
   await payload.updateGlobal({
     slug: 'checkout-settings',

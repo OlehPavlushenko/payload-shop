@@ -15,9 +15,15 @@ export function BulkStatusGuard() {
   if (String(selectAll) === 'allAvailable') return null // SelectAllStatus.AllAvailable (the enum is not exported)
   const ids = new Set([...selected].filter(([, on]) => on).map(([id]) => String(id)))
   if (!ids.size) return null
-  const statuses = (data?.docs ?? []).filter((d) => ids.has(String(d.id))).map((d) => (d as { _status?: string })._status)
+  const statuses = (data?.docs ?? [])
+    .filter((d) => ids.has(String(d.id)))
+    .map((d) => (d as { _status?: string })._status)
   if (statuses.length !== ids.size) return null
-  const hide = statuses.every((s) => s === 'published') ? t('version:publish') : statuses.every((s) => s !== 'published') ? t('version:unpublish') : null
+  const hide = statuses.every((s) => s === 'published')
+    ? t('version:publish')
+    : statuses.every((s) => s !== 'published')
+      ? t('version:unpublish')
+      : null
   if (!hide) return null
   return <style>{`.list-selection button[aria-label=${JSON.stringify(hide)}]{display:none}`}</style>
 }

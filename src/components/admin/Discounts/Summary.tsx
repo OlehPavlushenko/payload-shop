@@ -13,7 +13,13 @@ import './index.scss'
 
 type Fields = Record<string, { value?: unknown }>
 const ids = (v: unknown): number[] =>
-  (Array.isArray(v) ? v : []).map((x) => (x && typeof x === 'object' ? ((x as { value?: number; id?: number }).value ?? (x as { id?: number }).id) : x)).filter((x): x is number => typeof x === 'number')
+  (Array.isArray(v) ? v : [])
+    .map((x) =>
+      x && typeof x === 'object'
+        ? ((x as { value?: number; id?: number }).value ?? (x as { id?: number }).id)
+        : x,
+    )
+    .filter((x): x is number => typeof x === 'number')
 
 function useTitles(collection: 'categories' | 'products', list: number[]) {
   const [titles, setTitles] = useState<string[]>([])
@@ -22,16 +28,28 @@ function useTitles(collection: 'categories' | 'products', list: number[]) {
   if (!key && titles.length) setTitles([])
   useEffect(() => {
     if (!key) return
-    const q = key.split(',').map((id, i) => `where[id][in][${i}]=${id}`).join('&')
+    const q = key
+      .split(',')
+      .map((id, i) => `where[id][in][${i}]=${id}`)
+      .join('&')
     fetch(`/api/${collection}?${q}&depth=0&limit=20&select[title]=true`, { credentials: 'include' })
       .then((r) => r.json())
-      .then((d: { docs?: { title?: string }[] }) => setTitles((d.docs ?? []).map((x) => x.title ?? '').filter(Boolean)))
+      .then((d: { docs?: { title?: string }[] }) =>
+        setTitles((d.docs ?? []).map((x) => x.title ?? '').filter(Boolean)),
+      )
       .catch(() => setTitles([]))
   }, [collection, key])
   return titles
 }
 
-const dateUk = (v: unknown) => (typeof v === 'string' && v ? new Date(v).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' }) : '')
+const dateUk = (v: unknown) =>
+  typeof v === 'string' && v
+    ? new Date(v).toLocaleDateString('uk-UA', {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'Europe/Kyiv',
+      })
+    : ''
 
 export const Summary: React.FC = () => {
   const f = useFormFields(([fields]) => fields as Fields)
@@ -80,16 +98,29 @@ export const Summary: React.FC = () => {
     }
   })()
   const min = n('minSubtotal') ? `від ${formatUAH(n('minSubtotal'))}` : ''
-  const trigger = v('trigger') === 'automatic' ? 'автоматично' : `код ${String(v('code') ?? '') || '…'}`
-  const allows = ['combinesWith.product', 'combinesWith.order', 'combinesWith.shipping'].map((k) => f[k]?.value !== false)
+  const trigger =
+    v('trigger') === 'automatic' ? 'автоматично' : `код ${String(v('code') ?? '') || '…'}`
+  const allows = ['combinesWith.product', 'combinesWith.order', 'combinesWith.shipping'].map(
+    (k) => f[k]?.value !== false,
+  )
   const names = ['товарними', 'на замовлення', 'доставкою']
   const combines = allows.every(Boolean)
     ? 'поєднується з усіма'
     : allows.some(Boolean)
       ? `поєднується лише з: ${names.filter((_, i) => allows[i]).join(', ')}`
       : 'не поєднується з іншими'
-  const who = v('eligibility') === 'firstOrder' ? 'лише перше замовлення' : v('eligibility') === 'loggedIn' ? 'зареєстрованим' : ''
-  const dates = [v('startsAt') ? `з ${dateUk(v('startsAt'))}` : '', v('endsAt') ? `до ${dateUk(v('endsAt'))}` : ''].filter(Boolean).join(' ')
+  const who =
+    v('eligibility') === 'firstOrder'
+      ? 'лише перше замовлення'
+      : v('eligibility') === 'loggedIn'
+        ? 'зареєстрованим'
+        : ''
+  const dates = [
+    v('startsAt') ? `з ${dateUk(v('startsAt'))}` : '',
+    v('endsAt') ? `до ${dateUk(v('endsAt'))}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
   const parts = [benefit, min, trigger, who, combines, dates].filter(Boolean)
   const off = v('active') === false
 

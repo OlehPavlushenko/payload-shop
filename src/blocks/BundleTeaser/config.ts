@@ -11,8 +11,19 @@ export const BundleTeaser: Block = {
   interfaceName: 'BundleTeaserBlock',
   labels: { singular: 'Набір-конструктор', plural: 'Набори-конструктори' },
   fields: [
-    { name: 'builder', type: 'text', label: 'Адреса конструктора', required: true, admin: { description: 'Як у «Набори-конструктори», напр. detox' } },
-    { name: 'heading', type: 'text', label: 'Заголовок (інакше — назва конструктора)', admin: { description: ACCENT_HINT } },
+    {
+      name: 'builder',
+      type: 'text',
+      label: 'Адреса конструктора',
+      required: true,
+      admin: { description: 'Як у «Набори-конструктори», напр. detox' },
+    },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Заголовок (інакше — назва конструктора)',
+      admin: { description: ACCENT_HINT },
+    },
     { name: 'buttonLabel', type: 'text', label: 'Кнопка', defaultValue: 'Зібрати набір' },
   ],
 }

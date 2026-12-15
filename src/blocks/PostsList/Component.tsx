@@ -15,7 +15,13 @@ import { formatDateTime } from '@/utilities/formatDateTime'
 
 import { SectionHeading } from '../shared/SectionHeading'
 
-export const PostsListBlock: React.FC<Props> = async ({ eyebrow, heading, linkLabel, limit, layout }) => {
+export const PostsListBlock: React.FC<Props> = async ({
+  eyebrow,
+  heading,
+  linkLabel,
+  limit,
+  layout,
+}) => {
   const payload = await getPayload({ config: configPromise })
   const { docs: posts } = await payload.find({
     collection: 'posts',
@@ -25,7 +31,14 @@ export const PostsListBlock: React.FC<Props> = async ({ eyebrow, heading, linkLa
     pagination: false,
     sort: '-publishedAt',
     where: { _status: { equals: 'published' } },
-    select: { title: true, slug: true, heroImage: true, coverImage: true, excerpt: true, publishedAt: true },
+    select: {
+      title: true,
+      slug: true,
+      heroImage: true,
+      coverImage: true,
+      excerpt: true,
+      publishedAt: true,
+    },
   })
   if (!posts.length) return null
   const date = (at?: string | null) =>

@@ -9,19 +9,50 @@ export const BeforeAfter: Block = {
   interfaceName: 'BeforeAfterBlock',
   labels: { singular: 'До / після', plural: 'До / після' },
   fields: [
-    { name: 'heading', type: 'text', label: 'Заголовок (необовʼязково)', admin: { description: ACCENT_HINT } },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Заголовок (необовʼязково)',
+      admin: { description: ACCENT_HINT },
+    },
     {
       type: 'row',
       fields: [
-        { name: 'before', type: 'upload', label: 'Фото «до» (ліворуч)', relationTo: 'media', required: true, admin: { width: '50%' } },
-        { name: 'after', type: 'upload', label: 'Фото «після» (праворуч)', relationTo: 'media', required: true, admin: { width: '50%' } },
+        {
+          name: 'before',
+          type: 'upload',
+          label: 'Фото «до» (ліворуч)',
+          relationTo: 'media',
+          required: true,
+          admin: { width: '50%' },
+        },
+        {
+          name: 'after',
+          type: 'upload',
+          label: 'Фото «після» (праворуч)',
+          relationTo: 'media',
+          required: true,
+          admin: { width: '50%' },
+        },
       ],
     },
     {
       type: 'row',
       fields: [
-        { name: 'beforeLabel', type: 'text', label: 'Підпис «до»', defaultValue: 'До', admin: { width: '33%' } },
-        { name: 'afterLabel', type: 'text', label: 'Підпис «після»', defaultValue: 'Після', admin: { width: '33%' } },
+        {
+          name: 'beforeLabel',
+          type: 'text',
+          label: 'Підпис «до»',
+          defaultValue: 'До',
+          admin: { width: '33%' },
+        },
+        {
+          name: 'afterLabel',
+          type: 'text',
+          label: 'Підпис «після»',
+          defaultValue: 'Після',
+          admin: { width: '33%' },
+        },
         {
           name: 'start',
           type: 'number',

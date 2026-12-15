@@ -21,7 +21,8 @@ function load() {
   return cache
 }
 
-export const taxonomyPath = (id: number | null | undefined): string | null => (id ? (load().byId.get(id) ?? null) : null)
+export const taxonomyPath = (id: number | null | undefined): string | null =>
+  id ? (load().byId.get(id) ?? null) : null
 
 /** Entries whose path has every typed word (or the typed id), the shortest paths (the broader ones) first. */
 export function searchTaxonomy(query: string, limit = 20): TaxonomyEntry[] {
@@ -38,6 +39,8 @@ export function searchTaxonomy(query: string, limit = 20): TaxonomyEntry[] {
       const p = e.path.toLowerCase()
       return words.every((w) => p.includes(w))
     })
-    .sort((a, b) => a.path.split('>').length - b.path.split('>').length || a.path.localeCompare(b.path))
+    .sort(
+      (a, b) => a.path.split('>').length - b.path.split('>').length || a.path.localeCompare(b.path),
+    )
     .slice(0, limit)
 }

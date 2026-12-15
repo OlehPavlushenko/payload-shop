@@ -12,13 +12,19 @@ import type { CheckoutForm } from '@/lib/checkout/options'
 
 export type DeliveryEstimate = { cost: number; codFee: number }
 
-export function useDeliveryEstimate(form: Pick<CheckoutForm, 'carrier' | 'method' | 'cityRef'>, toPayKop: number) {
+export function useDeliveryEstimate(
+  form: Pick<CheckoutForm, 'carrier' | 'method' | 'cityRef'>,
+  toPayKop: number,
+) {
   const amount = Math.max(100, Math.ceil(toPayKop / 100 / 100) * 100)
   const key =
     form.carrier === 'np' && form.cityRef
       ? `city=${encodeURIComponent(form.cityRef)}&method=${form.method}&amount=${amount}&cod=1`
       : ''
-  const [found, setFound] = useState<{ key: string; value: DeliveryEstimate | null }>({ key: '', value: null })
+  const [found, setFound] = useState<{ key: string; value: DeliveryEstimate | null }>({
+    key: '',
+    value: null,
+  })
 
   useEffect(() => {
     if (!key) return

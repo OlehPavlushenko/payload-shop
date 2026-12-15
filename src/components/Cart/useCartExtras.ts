@@ -95,17 +95,29 @@ export function useRecommended(inCartIDs: number[], active: boolean, limit = 10)
     let live = true
     ;(async () => {
       const [cartDocs, hits, upsell] = await Promise.all([
-        inCartIDs.length ? get<Product>(`/api/products?${query({ id: inCartIDs }, ['relatedProducts'])}`) : [],
-        get<{ id: number }>(`/api/categories?where[slug][equals]=hit-products&depth=0&limit=1&select[slug]=true`),
+        inCartIDs.length
+          ? get<Product>(`/api/products?${query({ id: inCartIDs }, ['relatedProducts'])}`)
+          : [],
+        get<{ id: number }>(
+          `/api/categories?where[slug][equals]=hit-products&depth=0&limit=1&select[slug]=true`,
+        ),
         getUpsellIDs(),
       ])
-      const related = cartDocs.flatMap((d) => (d.relatedProducts ?? []).map((r) => (typeof r === 'object' ? r.id : r)))
+      const related = cartDocs.flatMap((d) =>
+        (d.relatedProducts ?? []).map((r) => (typeof r === 'object' ? r.id : r)),
+      )
       const hitDocs = hits[0]
-        ? await get<Product>(`/api/products?${query({ categories: [hits[0].id] }, ['title'])}&sort=-ratingCount`)
+        ? await get<Product>(
+            `/api/products?${query({ categories: [hits[0].id] }, ['title'])}&sort=-ratingCount`,
+          )
         : []
-      const order = [...new Set([...upsell, ...related, ...hitDocs.map((d) => d.id)])].filter((id) => !inCartIDs.includes(id))
+      const order = [...new Set([...upsell, ...related, ...hitDocs.map((d) => d.id)])].filter(
+        (id) => !inCartIDs.includes(id),
+      )
       if (!order.length) return live && setProducts([])
-      const cards = await get<Product>(`/api/products?${query({ id: order.slice(0, 40) }, [...CARD_FIELDS, 'ratingAvg'], 1)}`)
+      const cards = await get<Product>(
+        `/api/products?${query({ id: order.slice(0, 40) }, [...CARD_FIELDS, 'ratingAvg'], 1)}`,
+      )
       const byId = new Map(cards.map((c) => [c.id, c]))
       const list = order
         .map((id) => byId.get(id))

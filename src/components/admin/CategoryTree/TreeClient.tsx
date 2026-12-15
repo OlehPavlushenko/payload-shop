@@ -17,14 +17,24 @@ import type { CatNode } from '@/lib/categories/tree.server'
 
 export type Tab = 'catalog' | 'brands' | 'collections'
 
-const TAB_LABEL: Record<Tab, string> = { catalog: 'Каталог', brands: 'Бренди', collections: 'Добірки' }
+const TAB_LABEL: Record<Tab, string> = {
+  catalog: 'Каталог',
+  brands: 'Бренди',
+  collections: 'Добірки',
+}
 const EDIT = (id: number) => `/admin/collections/categories/${id}`
-const byOrder = (a: CatNode, b: CatNode) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || a.title.localeCompare(b.title, 'uk')
+const byOrder = (a: CatNode, b: CatNode) =>
+  (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || a.title.localeCompare(b.title, 'uk')
 
 const goods = (n: number) => {
   const m10 = n % 10
   const m100 = n % 100
-  const word = m10 === 1 && m100 !== 11 ? 'товар' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'товари' : 'товарів'
+  const word =
+    m10 === 1 && m100 !== 11
+      ? 'товар'
+      : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)
+        ? 'товари'
+        : 'товарів'
   return `${n} ${word}`
 }
 
@@ -43,7 +53,12 @@ async function post(path: string, body: object) {
 function Thumb({ n, logo = false }: { n: CatNode; logo?: boolean }) {
   return n.image ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img alt="" className={`cat-tree__thumb${logo ? ' is-logo' : ''}`} loading="lazy" src={n.image} />
+    <img
+      alt=""
+      className={`cat-tree__thumb${logo ? ' is-logo' : ''}`}
+      loading="lazy"
+      src={n.image}
+    />
   ) : (
     <span aria-hidden className="cat-tree__thumb is-empty">
       {n.title.slice(0, 1)}
@@ -53,7 +68,12 @@ function Thumb({ n, logo = false }: { n: CatNode; logo?: boolean }) {
 
 function Count({ n }: { n: CatNode }) {
   return (
-    <span className="cat-tree__count" title={n.live !== n.products ? `${n.products - n.live} — чернетки, на сайті не видно` : undefined}>
+    <span
+      className="cat-tree__count"
+      title={
+        n.live !== n.products ? `${n.products - n.live} — чернетки, на сайті не видно` : undefined
+      }
+    >
       {goods(n.products)}
       {n.live !== n.products && <small> · на сайті {n.live}</small>}
     </span>
@@ -64,7 +84,10 @@ function MenuBadge({ n }: { n: CatNode }) {
   if (n.menu === 'top') return <span className="op-badge op-badge--good">У верхньому меню</span>
   if (n.menu === 'sub') return <span className="op-badge op-badge--good">У меню</span>
   return (
-    <span className="op-badge op-badge--warn" title="На сайті сторінка є, але в шапці посилання на неї немає">
+    <span
+      className="op-badge op-badge--warn"
+      title="На сайті сторінка є, але в шапці посилання на неї немає"
+    >
       Немає в меню
     </span>
   )
@@ -72,7 +95,14 @@ function MenuBadge({ n }: { n: CatNode }) {
 
 function SiteLink({ n }: { n: CatNode }) {
   return (
-    <a aria-label={`«${n.title}» на сайті`} className="cat-tree__site" href={n.href} rel="noreferrer" target="_blank" title="Відкрити на сайті">
+    <a
+      aria-label={`«${n.title}» на сайті`}
+      className="cat-tree__site"
+      href={n.href}
+      rel="noreferrer"
+      target="_blank"
+      title="Відкрити на сайті"
+    >
       <ExternalLink aria-hidden size={15} />
     </a>
   )
@@ -101,14 +131,24 @@ export function TreeClient({
 
   const sections = useMemo(() => nodes.filter((n) => n.kind === 'section').sort(byOrder), [nodes])
   const sectionIds = new Set(sections.map((s) => s.id))
-  const kids = (id: number) => nodes.filter((n) => n.kind === 'category' && n.parent === id).sort(byOrder)
-  const orphans = nodes.filter((n) => n.kind === 'category' && (n.parent == null || !sectionIds.has(n.parent))).sort(byOrder)
-  const brands = nodes.filter((n) => n.kind === 'brand').sort((a, b) => a.title.localeCompare(b.title, 'uk'))
+  const kids = (id: number) =>
+    nodes.filter((n) => n.kind === 'category' && n.parent === id).sort(byOrder)
+  const orphans = nodes
+    .filter((n) => n.kind === 'category' && (n.parent == null || !sectionIds.has(n.parent)))
+    .sort(byOrder)
+  const brands = nodes
+    .filter((n) => n.kind === 'brand')
+    .sort((a, b) => a.title.localeCompare(b.title, 'uk'))
   const sets = nodes.filter((n) => n.kind === 'collection').sort(byOrder)
-  const counts: Record<Tab, number> = { catalog: sections.length + nodes.filter((n) => n.kind === 'category').length, brands: brands.length, collections: sets.length }
+  const counts: Record<Tab, number> = {
+    catalog: sections.length + nodes.filter((n) => n.kind === 'category').length,
+    brands: brands.length,
+    collections: sets.length,
+  }
 
   const needle = q.trim().toLowerCase()
-  const hit = (n: CatNode) => !needle || n.title.toLowerCase().includes(needle) || n.slug.includes(needle)
+  const hit = (n: CatNode) =>
+    !needle || n.title.toLowerCase().includes(needle) || n.slug.includes(needle)
   const canDrag = canEdit && !needle
 
   const switchTab = (t: Tab) => {
@@ -169,7 +209,8 @@ export function TreeClient({
     const ids = kids(parent)
       .filter((k) => k.id !== d.id)
       .map((k) => k.id)
-    const at = target.kind === 'section' ? ids.length : ids.indexOf(target.id) + (o.pos === 'after' ? 1 : 0)
+    const at =
+      target.kind === 'section' ? ids.length : ids.indexOf(target.id) + (o.pos === 'after' ? 1 : 0)
     ids.splice(at, 0, d.id)
     void place(parent, ids)
   }
@@ -204,16 +245,27 @@ export function TreeClient({
           },
         }
       : {}
-  const lineClass = (n: CatNode) => (over?.id === n.id ? ` is-drop-${over.pos}` : '') + (drag?.id === n.id ? ' is-dragging' : '')
+  const lineClass = (n: CatNode) =>
+    (over?.id === n.id ? ` is-drop-${over.pos}` : '') + (drag?.id === n.id ? ' is-dragging' : '')
 
   function Arrows({ n, first, last }: { n: CatNode; first: boolean; last: boolean }) {
     if (!canDrag) return null
     return (
       <span className="cat-tree__arrows">
-        <button aria-label={`«${n.title}» вище`} disabled={first} onClick={() => move(n, -1)} type="button">
+        <button
+          aria-label={`«${n.title}» вище`}
+          disabled={first}
+          onClick={() => move(n, -1)}
+          type="button"
+        >
           <ArrowUp aria-hidden size={14} />
         </button>
-        <button aria-label={`«${n.title}» нижче`} disabled={last} onClick={() => move(n, 1)} type="button">
+        <button
+          aria-label={`«${n.title}» нижче`}
+          disabled={last}
+          onClick={() => move(n, 1)}
+          type="button"
+        >
           <ArrowDown aria-hidden size={14} />
         </button>
       </span>
@@ -221,7 +273,12 @@ export function TreeClient({
   }
 
   async function syncMenu() {
-    if (!window.confirm('Підпункти верхнього меню стануть у тому ж порядку, що й категорії тут; відсутні категорії додадуться. Інші посилання меню залишаться після них. Продовжити?')) return
+    if (
+      !window.confirm(
+        'Підпункти верхнього меню стануть у тому ж порядку, що й категорії тут; відсутні категорії додадуться. Інші посилання меню залишаться після них. Продовжити?',
+      )
+    )
+      return
     setSyncing(true)
     try {
       const r = await post('sync-menu', {})
@@ -233,7 +290,9 @@ export function TreeClient({
     }
   }
 
-  const notInMenu = nodes.filter((n) => n.kind === 'category' && n.menu == null && n.parent != null && sectionIds.has(n.parent)).length
+  const notInMenu = nodes.filter(
+    (n) => n.kind === 'category' && n.menu == null && n.parent != null && sectionIds.has(n.parent),
+  ).length
 
   return (
     <>
@@ -254,11 +313,26 @@ export function TreeClient({
           ))}
         </nav>
         <div className="orders-list__search" role="search">
-          <svg aria-hidden fill="none" height="16" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="16">
+          <svg
+            aria-hidden
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            width="16"
+          >
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <input aria-label="Знайти в дереві" onChange={(e) => setQ(e.target.value)} placeholder="Знайти категорію чи бренд" title="Фільтрує список нижче за назвою або адресою (slug)" type="search" value={q} />
+          <input
+            aria-label="Знайти в дереві"
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Знайти категорію чи бренд"
+            title="Фільтрує список нижче за назвою або адресою (slug)"
+            type="search"
+            value={q}
+          />
         </div>
       </div>
 
@@ -267,14 +341,16 @@ export function TreeClient({
           <p className="cat-tree__note">
             {manualMenus === 0 ? (
               <span>
-                Підпункти верхнього меню беруться звідси: порядок тут — порядок у меню сайту. Самі розділи, назви й промо-плитки — у{' '}
+                Підпункти верхнього меню беруться звідси: порядок тут — порядок у меню сайту. Самі
+                розділи, назви й промо-плитки — у{' '}
                 <Link href="/admin/globals/header">«Шапка й меню»</Link>.
               </span>
             ) : (
               <>
                 <span>
-                  {manualMenus === 1 ? 'Один розділ' : `Розділів: ${manualMenus}`} у <Link href="/admin/globals/header">«Шапка й меню»</Link> мають
-                  власні підпункти (галочку «Підпункти з дерева» знято).
+                  {manualMenus === 1 ? 'Один розділ' : `Розділів: ${manualMenus}`} у{' '}
+                  <Link href="/admin/globals/header">«Шапка й меню»</Link> мають власні підпункти
+                  (галочку «Підпункти з дерева» знято).
                   {notInMenu > 0 ? ` Категорій, яких немає в меню: ${notInMenu}.` : ''}
                 </span>
                 {canEdit && (
@@ -306,8 +382,15 @@ export function TreeClient({
                 {shown.length ? (
                   <ul className="cat-tree__kids">
                     {shown.map((k, ki) => (
-                      <li className={`cat-tree__row${lineClass(k)}`} key={k.id} {...dragHandle(k)} {...dropZone(k)}>
-                        {canDrag && <GripVertical aria-hidden className="cat-tree__grip" size={16} />}
+                      <li
+                        className={`cat-tree__row${lineClass(k)}`}
+                        key={k.id}
+                        {...dragHandle(k)}
+                        {...dropZone(k)}
+                      >
+                        {canDrag && (
+                          <GripVertical aria-hidden className="cat-tree__grip" size={16} />
+                        )}
                         <Thumb n={k} />
                         <a className="cat-tree__title" href={EDIT(k.id)}>
                           {k.title}
@@ -322,8 +405,9 @@ export function TreeClient({
                 ) : (
                   !needle && (
                     <p className="cat-tree__empty" {...dropZone(s, true)}>
-                      Категорій немає{s.products ? ` — ${goods(s.products)} лежать прямо в розділі` : ''}. Перетягніть сюди категорію або
-                      створіть нову з розділом «{s.title}».
+                      Категорій немає
+                      {s.products ? ` — ${goods(s.products)} лежать прямо в розділі` : ''}.
+                      Перетягніть сюди категорію або створіть нову з розділом «{s.title}».
                     </p>
                   )
                 )}
@@ -350,7 +434,9 @@ export function TreeClient({
                   </li>
                 ))}
               </ul>
-              <p className="cat-tree__empty">Перетягніть категорію в розділ або оберіть «Розділ» у самій категорії.</p>
+              <p className="cat-tree__empty">
+                Перетягніть категорію в розділ або оберіть «Розділ» у самій категорії.
+              </p>
             </section>
           )}
         </>
@@ -359,7 +445,10 @@ export function TreeClient({
       {tab === 'brands' && (
         <>
           <p className="cat-tree__note">
-            <span>Бренд — сторінка /brands/… і пункт у фільтрі «Бренд». Логотип — поле «Зображення» бренду.</span>
+            <span>
+              Бренд — сторінка /brands/… і пункт у фільтрі «Бренд». Логотип — поле «Зображення»
+              бренду.
+            </span>
           </p>
           <ul className="cat-tree__brands">
             {brands.filter(hit).map((b) => (
@@ -380,8 +469,8 @@ export function TreeClient({
         <>
           <p className="cat-tree__note">
             <span>
-              Добірка — набір товарів поза меню: хіти, новинки, набори, лендинг. Її показують блоки на сторінках («Список
-              товарів», «Карусель») або посилання.
+              Добірка — набір товарів поза меню: хіти, новинки, набори, лендинг. Її показують блоки
+              на сторінках («Список товарів», «Карусель») або посилання.
             </span>
           </p>
           <div className="orders-list__card">
@@ -400,7 +489,9 @@ export function TreeClient({
                       </span>
                     ))}
                     {c.menu && <span className="op-badge op-badge--good">У меню</span>}
-                    {!c.landing && !c.usedOn.length && !c.menu && <span className="op-badge op-badge--warn">Ніде не використовується</span>}
+                    {!c.landing && !c.usedOn.length && !c.menu && (
+                      <span className="op-badge op-badge--warn">Ніде не використовується</span>
+                    )}
                   </span>
                   <Count n={c} />
                   <SiteLink n={c} />

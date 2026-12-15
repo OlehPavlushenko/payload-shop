@@ -19,7 +19,13 @@ type Props = {
   hideActions?: boolean
 }
 
-export const AddressItem: React.FC<Props> = ({ address, actions, hideActions = false, beforeActions, afterActions }) => {
+export const AddressItem: React.FC<Props> = ({
+  address,
+  actions,
+  hideActions = false,
+  beforeActions,
+  afterActions,
+}) => {
   if (!address) return null
   const name = [address.firstName, address.lastName].filter(Boolean).join(' ')
   const place = [address.city, address.state, address.postalCode].filter(Boolean).join(', ')
@@ -38,7 +44,11 @@ export const AddressItem: React.FC<Props> = ({ address, actions, hideActions = f
             {address.addressLine2 && <>, {address.addressLine2}</>}
           </p>
           {place && <p className="text-foreground">{place}</p>}
-          {address.country && <p className="text-muted-foreground">{countryNames.of(address.country) ?? address.country}</p>}
+          {address.country && (
+            <p className="text-muted-foreground">
+              {countryNames.of(address.country) ?? address.country}
+            </p>
+          )}
         </div>
       </div>
       {!hideActions && address.id && (
@@ -46,7 +56,12 @@ export const AddressItem: React.FC<Props> = ({ address, actions, hideActions = f
           {actions ?? (
             <>
               {beforeActions}
-              <CreateAddressModal addressID={address.id} buttonText="Редагувати" initialData={address} modalTitle="Редагувати адресу" />
+              <CreateAddressModal
+                addressID={address.id}
+                buttonText="Редагувати"
+                initialData={address}
+                modalTitle="Редагувати адресу"
+              />
               {afterActions}
             </>
           )}

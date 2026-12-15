@@ -7,7 +7,8 @@ import type { HeroSliderBlock as Props, Media } from '@/payload-types'
 import { HeroSliderClient } from '../lazy'
 import type { Slide } from './Component.client'
 
-const media = (m: unknown): Media | null => (m && typeof m === 'object' && (m as Media).url ? (m as Media) : null)
+const media = (m: unknown): Media | null =>
+  m && typeof m === 'object' && (m as Media).url ? (m as Media) : null
 
 export const HeroSliderBlock: React.FC<Props> = ({ slides, autoplay, effect }) => {
   const ready: Slide[] = (slides ?? []).flatMap((s) => {

@@ -27,17 +27,39 @@ export const Quiz: GlobalConfig = {
   slug: 'quiz',
   label: 'Підбір за 30 секунд',
   access: { read: () => true, update: allow('content') },
-  admin: { description: 'Квіз на /quiz: кілька питань — і добірка товарів під відповіді. Анонс на головну — блок «Підбір (квіз)».' },
+  admin: {
+    description:
+      'Квіз на /quiz: кілька питань — і добірка товарів під відповіді. Анонс на головну — блок «Підбір (квіз)».',
+  },
   fields: [
     { name: 'enabled', type: 'checkbox', label: 'Увімкнено', defaultValue: true },
     {
       type: 'row',
       fields: [
-        { name: 'title', type: 'text', label: 'Заголовок', defaultValue: 'Підбір за 30 секунд', admin: { width: '50%' } },
-        { name: 'results', type: 'number', label: 'Товарів у результаті', defaultValue: 4, min: 2, max: 8, admin: { width: '50%' } },
+        {
+          name: 'title',
+          type: 'text',
+          label: 'Заголовок',
+          defaultValue: 'Підбір за 30 секунд',
+          admin: { width: '50%' },
+        },
+        {
+          name: 'results',
+          type: 'number',
+          label: 'Товарів у результаті',
+          defaultValue: 4,
+          min: 2,
+          max: 8,
+          admin: { width: '50%' },
+        },
       ],
     },
-    { name: 'intro', type: 'textarea', label: 'Вступ', defaultValue: 'Дайте відповідь на 3 питання — підберемо те, що підійде саме вам.' },
+    {
+      name: 'intro',
+      type: 'textarea',
+      label: 'Вступ',
+      defaultValue: 'Дайте відповідь на 3 питання — підберемо те, що підійде саме вам.',
+    },
     {
       name: 'questions',
       type: 'array',
@@ -50,7 +72,13 @@ export const Quiz: GlobalConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'question', type: 'text', label: 'Питання', required: true, admin: { width: '65%' } },
+            {
+              name: 'question',
+              type: 'text',
+              label: 'Питання',
+              required: true,
+              admin: { width: '65%' },
+            },
             {
               // No defaultValue (a schema default rebuilds the table on SQLite)
               name: 'kind',
@@ -61,7 +89,10 @@ export const Quiz: GlobalConfig = {
                 { label: 'Формат (капсули, порошок…)', value: 'form' },
                 { label: 'Бюджет', value: 'budget' },
               ],
-              admin: { width: '35%', description: 'Від цього залежить, що вказувати у відповідях.' },
+              admin: {
+                width: '35%',
+                description: 'Від цього залежить, що вказувати у відповідях.',
+              },
             },
           ],
         },
@@ -78,10 +109,41 @@ export const Quiz: GlobalConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'purposes', type: 'select', label: 'Для чого', hasMany: true, options: PURPOSE_OPTIONS, admin: { width: '50%', condition: forKinds('need') } },
-                { name: 'features', type: 'select', label: 'Особливості', hasMany: true, options: FEATURE_OPTIONS, admin: { width: '50%', condition: forKinds('need') } },
-                { name: 'forms', type: 'select', label: 'Форма випуску', hasMany: true, options: FORM_OPTIONS, admin: { width: '50%', condition: forKinds('form') } },
-                { name: 'maxPrice', type: 'number', label: 'Ціна до, ₴', min: 0, admin: { width: '50%', condition: forKinds('budget'), description: 'Порожньо — без обмеження.' } },
+                {
+                  name: 'purposes',
+                  type: 'select',
+                  label: 'Для чого',
+                  hasMany: true,
+                  options: PURPOSE_OPTIONS,
+                  admin: { width: '50%', condition: forKinds('need') },
+                },
+                {
+                  name: 'features',
+                  type: 'select',
+                  label: 'Особливості',
+                  hasMany: true,
+                  options: FEATURE_OPTIONS,
+                  admin: { width: '50%', condition: forKinds('need') },
+                },
+                {
+                  name: 'forms',
+                  type: 'select',
+                  label: 'Форма випуску',
+                  hasMany: true,
+                  options: FORM_OPTIONS,
+                  admin: { width: '50%', condition: forKinds('form') },
+                },
+                {
+                  name: 'maxPrice',
+                  type: 'number',
+                  label: 'Ціна до, ₴',
+                  min: 0,
+                  admin: {
+                    width: '50%',
+                    condition: forKinds('budget'),
+                    description: 'Порожньо — без обмеження.',
+                  },
+                },
               ],
             },
           ],
@@ -91,8 +153,23 @@ export const Quiz: GlobalConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'promoCode', type: 'text', label: 'Промокод за email', admin: { width: '40%', description: 'Показується після того, як покупець залишить email. Порожньо — без промокоду.' } },
-        { name: 'promoText', type: 'text', label: 'Текст пропозиції', defaultValue: 'Залиште email — і отримайте −10% на перше замовлення', admin: { width: '60%' } },
+        {
+          name: 'promoCode',
+          type: 'text',
+          label: 'Промокод за email',
+          admin: {
+            width: '40%',
+            description:
+              'Показується після того, як покупець залишить email. Порожньо — без промокоду.',
+          },
+        },
+        {
+          name: 'promoText',
+          type: 'text',
+          label: 'Текст пропозиції',
+          defaultValue: 'Залиште email — і отримайте −10% на перше замовлення',
+          admin: { width: '60%' },
+        },
       ],
     },
     {
@@ -111,7 +188,10 @@ export const Quiz: GlobalConfig = {
           label: 'Підказка для ШІ',
           maxLength: 600,
           access: { read: allowField('content') },
-          admin: { description: 'Необовʼязково. Що врахувати, напр.: «Новачкам радимо почати зі Start Box», «Не радимо більше 3 товарів одразу».' },
+          admin: {
+            description:
+              'Необовʼязково. Що врахувати, напр.: «Новачкам радимо почати зі Start Box», «Не радимо більше 3 товарів одразу».',
+          },
         },
       ],
     },

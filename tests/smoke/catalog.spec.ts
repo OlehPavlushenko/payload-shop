@@ -23,7 +23,10 @@ test('category: a filter changes the URL and the count', async ({ page }) => {
   const byBrand = await productCount(page)
 
   const url = page.url()
-  await page.getByRole('list', { name: 'Швидкі фільтри' }).getByRole('button', { name: 'до 300 ₴' }).click()
+  await page
+    .getByRole('list', { name: 'Швидкі фільтри' })
+    .getByRole('button', { name: 'до 300 ₴' })
+    .click()
   await expect.poll(() => page.url()).not.toBe(url)
   await expect.poll(() => productCount(page)).toBeLessThan(byBrand)
 })

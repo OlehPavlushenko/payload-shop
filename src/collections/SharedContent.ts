@@ -25,7 +25,12 @@ export const SharedContent: CollectionConfig = {
   labels: { singular: 'Спільний блок', plural: 'Спільні блоки' },
   // They show on the cached product pages (lib/productPages.server)
   hooks: { afterChange: [refreshAllProductPages], afterDelete: [refreshAllProductPages] },
-  access: { create: allow('content'), delete: allow('content'), read: allow('content'), update: allow('content') },
+  access: {
+    create: allow('content'),
+    delete: allow('content'),
+    read: allow('content'),
+    update: allow('content'),
+  },
   admin: {
     useAsTitle: 'title',
     group: 'Контент',
@@ -39,7 +44,13 @@ export const SharedContent: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'title', type: 'text', label: 'Назва (для себе)', required: true, admin: { width: '60%' } },
+        {
+          name: 'title',
+          type: 'text',
+          label: 'Назва (для себе)',
+          required: true,
+          admin: { width: '60%' },
+        },
         {
           name: 'kind',
           type: 'select',
@@ -65,18 +76,33 @@ export const SharedContent: CollectionConfig = {
         { name: 'answer', type: 'textarea', label: 'Відповідь', required: true },
       ],
     },
-    { name: 'heading', type: 'text', label: 'Заголовок тексту', admin: { condition: (data) => data?.kind === 'text', description: 'Необовʼязково.' } },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Заголовок тексту',
+      admin: { condition: (data) => data?.kind === 'text', description: 'Необовʼязково.' },
+    },
     {
       name: 'text',
       type: 'textarea',
       label: 'Текст',
-      admin: { condition: (data) => data?.kind === 'text', description: 'Порожній рядок між абзацами. На сторінці згортається до кількох рядків.' },
+      admin: {
+        condition: (data) => data?.kind === 'text',
+        description: 'Порожній рядок між абзацами. На сторінці згортається до кількох рядків.',
+      },
     },
     {
       type: 'collapsible',
       label: 'Де показувати',
       fields: [
-        { name: 'target', type: 'select', label: 'Сторінки', required: true, defaultValue: 'all-categories', options: [...SHARED_TARGETS] },
+        {
+          name: 'target',
+          type: 'select',
+          label: 'Сторінки',
+          required: true,
+          defaultValue: 'all-categories',
+          options: [...SHARED_TARGETS],
+        },
         {
           name: 'categories',
           type: 'relationship',
@@ -114,8 +140,20 @@ export const SharedContent: CollectionConfig = {
               ],
               admin: { width: '40%' },
             },
-            { name: 'order', type: 'number', label: 'Порядок', defaultValue: 0, admin: { width: '30%', description: 'Менше — вище.' } },
-            { name: 'enabled', type: 'checkbox', label: 'Увімкнено', defaultValue: true, admin: { width: '30%' } },
+            {
+              name: 'order',
+              type: 'number',
+              label: 'Порядок',
+              defaultValue: 0,
+              admin: { width: '30%', description: 'Менше — вище.' },
+            },
+            {
+              name: 'enabled',
+              type: 'checkbox',
+              label: 'Увімкнено',
+              defaultValue: true,
+              admin: { width: '30%' },
+            },
           ],
         },
       ],
@@ -128,5 +166,8 @@ export const noSharedField = {
   name: 'noShared',
   type: 'checkbox' as const,
   label: 'Не показувати спільні блоки',
-  admin: { position: 'sidebar' as const, description: 'Лише власні питання й тексти, без «Спільних блоків».' },
+  admin: {
+    position: 'sidebar' as const,
+    description: 'Лише власні питання й тексти, без «Спільних блоків».',
+  },
 }

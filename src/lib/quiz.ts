@@ -4,7 +4,13 @@
 // shared by the /quiz page (client) and tests; labels from lib/productFilters.
 import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS } from './productFilters'
 
-export type QuizAnswer = { label: string; purposes?: string[] | null; forms?: string[] | null; features?: string[] | null; maxPrice?: number | null }
+export type QuizAnswer = {
+  label: string
+  purposes?: string[] | null
+  forms?: string[] | null
+  features?: string[] | null
+  maxPrice?: number | null
+}
 export type QuizProduct = {
   id: number
   title: string
@@ -20,9 +26,14 @@ export type QuizProduct = {
 }
 export type Ranked = QuizProduct & { score: number; why: string }
 
-const label = (list: { value: string; label: string }[], v: string) => list.find((o) => o.value === v)?.label ?? v
+const label = (list: { value: string; label: string }[], v: string) =>
+  list.find((o) => o.value === v)?.label ?? v
 
-export function rankProducts(products: QuizProduct[], answers: QuizAnswer[], count: number): Ranked[] {
+export function rankProducts(
+  products: QuizProduct[],
+  answers: QuizAnswer[],
+  count: number,
+): Ranked[] {
   const out: Ranked[] = []
   for (const p of products) {
     let score = 0
@@ -65,7 +76,11 @@ function fitsAnswer(p: QuizProduct, a: QuizAnswer): boolean {
 // Answers worth offering after the ones already given: those at least one product fits together with every earlier
 // answer — so «Втома» is never followed by «Крем, гель, скраб» when the shop has no such product for energy.
 // If nothing would be left, every answer is offered (the ranking then still picks the closest products).
-export function answersThatFit(products: QuizProduct[], given: QuizAnswer[], options: QuizAnswer[]): boolean[] {
+export function answersThatFit(
+  products: QuizProduct[],
+  given: QuizAnswer[],
+  options: QuizAnswer[],
+): boolean[] {
   const pool = products.filter((p) => given.every((a) => fitsAnswer(p, a)))
   const fit = options.map((a) => pool.some((p) => fitsAnswer(p, a)))
   return fit.some(Boolean) ? fit : options.map(() => true)

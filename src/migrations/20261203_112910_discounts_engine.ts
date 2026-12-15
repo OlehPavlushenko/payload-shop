@@ -20,11 +20,19 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   `)
   await db.run(sql`CREATE INDEX \`discounts_rels_order_idx\` ON \`discounts_rels\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`discounts_rels_parent_idx\` ON \`discounts_rels\` (\`parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`discounts_rels_parent_idx\` ON \`discounts_rels\` (\`parent_id\`);`,
+  )
   await db.run(sql`CREATE INDEX \`discounts_rels_path_idx\` ON \`discounts_rels\` (\`path\`);`)
-  await db.run(sql`CREATE INDEX \`discounts_rels_products_id_idx\` ON \`discounts_rels\` (\`products_id\`);`)
-  await db.run(sql`CREATE INDEX \`discounts_rels_categories_id_idx\` ON \`discounts_rels\` (\`categories_id\`);`)
-  await db.run(sql`CREATE INDEX \`discounts_rels_variants_id_idx\` ON \`discounts_rels\` (\`variants_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`discounts_rels_products_id_idx\` ON \`discounts_rels\` (\`products_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`discounts_rels_categories_id_idx\` ON \`discounts_rels\` (\`categories_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`discounts_rels_variants_id_idx\` ON \`discounts_rels\` (\`variants_id\`);`,
+  )
   await db.run(sql`ALTER TABLE \`orders\` ADD \`totals_applied\` text;`)
   await db.run(sql`ALTER TABLE \`orders\` ADD \`totals_discount_total\` numeric;`)
   await db.run(sql`ALTER TABLE \`discounts\` ADD \`trigger\` text DEFAULT 'code';`)

@@ -21,9 +21,7 @@ import { stateOptions } from './options'
 export const State: React.FC<
   StateField & {
     control: Control<FieldValues>
-    errors: Partial<
-      FieldErrorsImpl<FieldValues>
-    >
+    errors: Partial<FieldErrorsImpl<FieldValues>>
   }
 > = ({ name, control, errors, label, required, width }) => {
   return (

@@ -25,7 +25,10 @@ export default async function ComingSoonPage() {
   const opensAt = ahead(s.opensAt)
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-background" data-section="coming-soon">
+    <div
+      className="relative flex min-h-dvh flex-col overflow-hidden bg-background"
+      data-section="coming-soon"
+    >
       {/* A soft green glow behind the column: the shop's colour without a band */}
       <div
         aria-hidden
@@ -33,13 +36,24 @@ export default async function ComingSoonPage() {
       />
       <main className="relative mx-auto flex w-full max-w-xl flex-1 flex-col items-center px-5 pt-14 pb-10 text-center md:pt-24">
         {logo?.url && logo.width && logo.height ? (
-          <Image alt={logo.alt || name} className="h-10 w-auto md:h-12" height={logo.height} priority src={logo.url} width={logo.width} />
+          <Image
+            alt={logo.alt || name}
+            className="h-10 w-auto md:h-12"
+            height={logo.height}
+            priority
+            src={logo.url}
+            width={logo.width}
+          />
         ) : (
           <span className="font-heading text-3xl font-bold text-heading">{name}</span>
         )}
 
-        <h1 className="mt-10 text-[34px] leading-tight md:mt-14 md:text-5xl">{s.closed ? s.heading : 'Магазин уже відкритий'}</h1>
-        {s.closed && s.text && <p className="mt-4 max-w-md text-base text-muted-foreground md:text-lg">{s.text}</p>}
+        <h1 className="mt-10 text-[34px] leading-tight md:mt-14 md:text-5xl">
+          {s.closed ? s.heading : 'Магазин уже відкритий'}
+        </h1>
+        {s.closed && s.text && (
+          <p className="mt-4 max-w-md text-base text-muted-foreground md:text-lg">{s.text}</p>
+        )}
 
         {!s.closed ? (
           // A full page load: the shop has its own root layout
@@ -65,7 +79,10 @@ export default async function ComingSoonPage() {
         </span>
         {/* A route handler (sets the cookie and redirects), not a page */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a className="underline-offset-4 hover:text-heading hover:underline" href="/next/store-access/admin">
+        <a
+          className="underline-offset-4 hover:text-heading hover:underline"
+          href="/next/store-access/admin"
+        >
           Я адміністратор — увійти
         </a>
       </footer>

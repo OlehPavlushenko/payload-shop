@@ -41,13 +41,21 @@ export function Pager({ page, perPage, total, href, onPage, empty }: Props) {
         {label}
       </a>
     ) : (
-      <button aria-label={aria} className="admin-pager__btn" key={key} onClick={() => onPage?.(p)} type="button">
+      <button
+        aria-label={aria}
+        className="admin-pager__btn"
+        key={key}
+        onClick={() => onPage?.(p)}
+        type="button"
+      >
         {label}
       </button>
     )
   return (
     <footer className="admin-pager">
-      <span className="admin-pager__count">{total ? `${from}–${to} з ${total}` : (empty ?? 'Порожньо')}</span>
+      <span className="admin-pager__count">
+        {total ? `${from}–${to} з ${total}` : (empty ?? 'Порожньо')}
+      </span>
       {pages > 1 && (
         <nav aria-label="Сторінки" className="admin-pager__pages">
           {page > 1 ? (

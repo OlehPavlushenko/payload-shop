@@ -6,9 +6,20 @@
 import { sql } from '@payloadcms/db-sqlite'
 import type { Payload } from 'payload'
 
-export type TrackEvent = { type: 'visit' | 'view' | 'wishlist' | 'cart' | 'checkout' | 'anyView' | 'anyCart'; product?: number }
+export type TrackEvent = {
+  type: 'visit' | 'view' | 'wishlist' | 'cart' | 'checkout' | 'anyView' | 'anyCart'
+  product?: number
+}
 
-const COLUMN = { visit: 'visits', view: 'views', wishlist: 'wishlist', cart: 'cart', checkout: 'checkout', anyView: 'views', anyCart: 'cart' } as const
+const COLUMN = {
+  visit: 'visits',
+  view: 'views',
+  wishlist: 'wishlist',
+  cart: 'cart',
+  checkout: 'checkout',
+  anyView: 'views',
+  anyCart: 'cart',
+} as const
 const STORE_LEVEL = new Set(['visit', 'checkout', 'anyView', 'anyCart'])
 
 // One formatter for every call: toLocaleDateString(…, { timeZone }) builds a new one each time (~80 µs), which
@@ -27,7 +38,8 @@ export function kyivMidnight(day: string): Date {
 
 export async function record(payload: Payload, events: TrackEvent[]) {
   const day = kyivDay()
-  const db = (payload.db as unknown as { drizzle: { run: (q: unknown) => Promise<unknown> } }).drizzle
+  const db = (payload.db as unknown as { drizzle: { run: (q: unknown) => Promise<unknown> } })
+    .drizzle
   for (const e of events.slice(0, 20)) {
     const col = COLUMN[e.type]
     if (!col) continue

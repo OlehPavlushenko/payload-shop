@@ -18,5 +18,8 @@ export async function GET(): Promise<Response> {
   const rules = bonusSettingsOf(settings.bonuses)
   const loggedIn = user?.collection === 'users'
   const balance = loggedIn && rules.enabled ? await bonusBalance(payload, user.id) : 0
-  return Response.json({ ...rules, loggedIn, balance }, { headers: { 'Cache-Control': 'private, no-store' } })
+  return Response.json(
+    { ...rules, loggedIn, balance },
+    { headers: { 'Cache-Control': 'private, no-store' } },
+  )
 }

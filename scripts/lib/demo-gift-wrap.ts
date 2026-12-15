@@ -84,7 +84,9 @@ const lexical = (text: string) => ({
         version: 1,
         direction: 'ltr' as const,
         textFormat: 0,
-        children: [{ type: 'text', text, format: 0, detail: 0, mode: 'normal', style: '', version: 1 }],
+        children: [
+          { type: 'text', text, format: 0, detail: 0, mode: 'normal', style: '', version: 1 },
+        ],
       },
     ],
   },
@@ -92,8 +94,18 @@ const lexical = (text: string) => ({
 
 async function picture(payload: Payload, w: (typeof WRAPS)[number]): Promise<number> {
   // An earlier drawing of this packaging goes (the -v2 file)
-  await payload.delete({ collection: 'media', where: { filename: { equals: w.file.replace('-v3', '-v2') } }, overrideAccess: true })
-  const found = await payload.find({ collection: 'media', where: { filename: { equals: w.file } }, limit: 1, depth: 0, overrideAccess: true })
+  await payload.delete({
+    collection: 'media',
+    where: { filename: { equals: w.file.replace('-v3', '-v2') } },
+    overrideAccess: true,
+  })
+  const found = await payload.find({
+    collection: 'media',
+    where: { filename: { equals: w.file } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   if (found.docs[0]) return found.docs[0].id
   const data = await sharp(Buffer.from(w.svg)).png().toBuffer()
   const doc = await payload.create({
@@ -106,13 +118,33 @@ async function picture(payload: Payload, w: (typeof WRAPS)[number]): Promise<num
 }
 
 /** The packaging products and the Bundles global's gift; returns the products' ids. */
-export async function seedGiftWrap(payload: Payload, context: Record<string, unknown>): Promise<number[]> {
+export async function seedGiftWrap(
+  payload: Payload,
+  context: Record<string, unknown>,
+): Promise<number[]> {
   const ids: number[] = []
   // Their own «Добірка» (a collection, outside the menu): every product needs a category
-  const cat = await payload.find({ collection: 'categories', where: { slug: { equals: 'podarunkove-pakuvannia' } }, limit: 1, depth: 0, overrideAccess: true })
+  const cat = await payload.find({
+    collection: 'categories',
+    where: { slug: { equals: 'podarunkove-pakuvannia' } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   const category =
     cat.docs[0]?.id ??
-    (await payload.create({ collection: 'categories', data: { title: 'Подарункове пакування', slug: 'podarunkove-pakuvannia', kind: 'collection' } as never, overrideAccess: true, context })).id
+    (
+      await payload.create({
+        collection: 'categories',
+        data: {
+          title: 'Подарункове пакування',
+          slug: 'podarunkove-pakuvannia',
+          kind: 'collection',
+        } as never,
+        overrideAccess: true,
+        context,
+      })
+    ).id
   for (const w of WRAPS) {
     const image = await picture(payload, w)
     const data = {
@@ -131,12 +163,34 @@ export async function seedGiftWrap(payload: Payload, context: Record<string, unk
       categories: [category],
       meta: { title: w.title, description: w.text, image },
     }
-    const found = await payload.find({ collection: 'products', where: { slug: { equals: w.slug } }, limit: 1, depth: 0, overrideAccess: true })
+    const found = await payload.find({
+      collection: 'products',
+      where: { slug: { equals: w.slug } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
     const doc = found.docs[0]
-      ? await payload.update({ collection: 'products', id: found.docs[0].id, data: data as never, overrideAccess: true, context })
-      : await payload.create({ collection: 'products', data: data as never, overrideAccess: true, context })
+      ? await payload.update({
+          collection: 'products',
+          id: found.docs[0].id,
+          data: data as never,
+          overrideAccess: true,
+          context,
+        })
+      : await payload.create({
+          collection: 'products',
+          data: data as never,
+          overrideAccess: true,
+          context,
+        })
     ids.push(doc.id)
   }
-  await payload.updateGlobal({ slug: 'bundles', data: { gift: { enabled: true, card: true, wraps: ids } } as never, overrideAccess: true, context })
+  await payload.updateGlobal({
+    slug: 'bundles',
+    data: { gift: { enabled: true, card: true, wraps: ids } } as never,
+    overrideAccess: true,
+    context,
+  })
   return ids
 }

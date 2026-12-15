@@ -18,7 +18,10 @@ export function WishlistNote({ className }: { className?: string }) {
       ) : (
         <>
           Товари, які ви зберегли. Список зберігається на цьому пристрої —{' '}
-          <Link className="text-heading underline underline-offset-4 hover:text-primary" href="/login?redirect=/wishlist">
+          <Link
+            className="text-heading underline underline-offset-4 hover:text-primary"
+            href="/login?redirect=/wishlist"
+          >
             увійдіть
           </Link>
           , щоб не загубити його.

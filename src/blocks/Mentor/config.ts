@@ -20,7 +20,13 @@ export const Mentor: Block = {
     {
       type: 'row',
       fields: [
-        { name: 'photo', type: 'upload', relationTo: 'media', label: 'Фото', admin: { width: '50%' } },
+        {
+          name: 'photo',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Фото',
+          admin: { width: '50%' },
+        },
         { name: 'name', type: 'text', label: 'Імʼя', required: true, admin: { width: '50%' } },
       ],
     },
@@ -28,7 +34,12 @@ export const Mentor: Block = {
       type: 'row',
       fields: [
         { name: 'role', type: 'text', label: 'Кваліфікація / роль', admin: { width: '50%' } },
-        { name: 'responds', type: 'text', label: 'Як швидко відповідає', admin: { width: '50%', description: 'Напр. «Відповідаю протягом години».' } },
+        {
+          name: 'responds',
+          type: 'text',
+          label: 'Як швидко відповідає',
+          admin: { width: '50%', description: 'Напр. «Відповідаю протягом години».' },
+        },
       ],
     },
     { name: 'quote', type: 'textarea', label: 'Кілька слів від себе' },
@@ -42,8 +53,20 @@ export const Mentor: Block = {
         {
           type: 'row',
           fields: [
-            { name: 'value', type: 'text', label: 'Значення', required: true, admin: { width: '35%' } },
-            { name: 'label', type: 'text', label: 'Підпис', required: true, admin: { width: '65%' } },
+            {
+              name: 'value',
+              type: 'text',
+              label: 'Значення',
+              required: true,
+              admin: { width: '35%' },
+            },
+            {
+              name: 'label',
+              type: 'text',
+              label: 'Підпис',
+              required: true,
+              admin: { width: '65%' },
+            },
           ],
         },
       ],
@@ -56,7 +79,12 @@ export const Mentor: Block = {
         { name: 'phone', type: 'text', label: 'Телефон', admin: { width: '33%' } },
       ],
     },
-    { name: 'note', type: 'text', label: 'Примітка під карткою', admin: { description: 'Напр. «Уже маєте наставника в CHOICE? Пишіть йому».' } },
+    {
+      name: 'note',
+      type: 'text',
+      label: 'Примітка під карткою',
+      admin: { description: 'Напр. «Уже маєте наставника в CHOICE? Пишіть йому».' },
+    },
     { name: 'storiesTitle', type: 'text', label: 'Заголовок історій' },
     {
       name: 'stories',
@@ -70,11 +98,21 @@ export const Mentor: Block = {
           fields: [
             { name: 'name', type: 'text', label: 'Імʼя', required: true, admin: { width: '34%' } },
             { name: 'city', type: 'text', label: 'Місто', admin: { width: '33%' } },
-            { name: 'since', type: 'text', label: 'У команді', admin: { width: '33%', description: 'Напр. «з 2024».' } },
+            {
+              name: 'since',
+              type: 'text',
+              label: 'У команді',
+              admin: { width: '33%', description: 'Напр. «з 2024».' },
+            },
           ],
         },
         { name: 'text', type: 'textarea', label: 'Історія', required: true },
-        { name: 'tag', type: 'text', label: 'Формат', admin: { description: 'Напр. «Для себе», «Команда».' } },
+        {
+          name: 'tag',
+          type: 'text',
+          label: 'Формат',
+          admin: { description: 'Напр. «Для себе», «Команда».' },
+        },
       ],
     },
   ],

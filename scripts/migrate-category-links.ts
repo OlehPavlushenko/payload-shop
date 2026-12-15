@@ -8,7 +8,12 @@ import { getPayload } from 'payload'
 import { categoryPath } from '../src/lib/categoryPath'
 
 const payload = await getPayload({ config })
-const { docs: cats } = await payload.find({ collection: 'categories', pagination: false, depth: 0, select: { slug: true, kind: true } })
+const { docs: cats } = await payload.find({
+  collection: 'categories',
+  pagination: false,
+  depth: 0,
+  select: { slug: true, kind: true },
+})
 const kind = new Map(cats.map((c) => [c.slug, c.kind]))
 
 let changed = 0
@@ -20,7 +25,8 @@ const fix = (v: unknown): unknown => {
     })
   }
   if (Array.isArray(v)) return v.map(fix)
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)]))
+  if (v && typeof v === 'object')
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)]))
   return v
 }
 const context = { disableRevalidate: true }
@@ -53,7 +59,10 @@ console.log(`links rewritten: ${changed}`)
 const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 await fetch(`${serverUrl}/next/revalidate`, {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
+  headers: {
+    'Content-Type': 'application/json',
+    'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '',
+  },
   body: JSON.stringify({ tags: ['global_header', 'global_footer', 'global_promo'], paths: ['/'] }),
 }).catch(() => {})
 process.exit(0)

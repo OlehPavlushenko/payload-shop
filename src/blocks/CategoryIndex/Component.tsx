@@ -19,7 +19,12 @@ import type { IndexRow, IndexSection } from './CategoryIndexClient'
 export async function CategoryIndexBlock({ hidden, perPage }: Props) {
   const payload = await getPayload({ config: configPromise })
   const tree = await getCategoryTree()
-  const skip = new Set((hidden ?? '').split(',').map((s) => s.trim()).filter(Boolean))
+  const skip = new Set(
+    (hidden ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  )
   const { docs: categories } = await payload.find({
     collection: 'categories',
     pagination: false,
@@ -50,7 +55,9 @@ export async function CategoryIndexBlock({ hidden, perPage }: Props) {
         .map(async (c) => {
           const products = await payload.find({
             collection: 'products',
-            where: { and: [{ _status: { equals: 'published' } }, { categories: { contains: c.id } }] },
+            where: {
+              and: [{ _status: { equals: 'published' } }, { categories: { contains: c.id } }],
+            },
             limit: 4,
             depth: 1,
             select: { title: true, gallery: true },
@@ -79,7 +86,9 @@ export async function CategoryIndexBlock({ hidden, perPage }: Props) {
   // Chips in the menu's order (sections by sortOrder), then brands and collections; only the ones with rows
   const used = new Set(rows.map((r) => r.section))
   const sections: IndexSection[] = [
-    ...tree.nodes.filter((n) => n.kind === 'section' && used.has(n.slug)).map((n) => ({ key: n.slug, label: n.title })),
+    ...tree.nodes
+      .filter((n) => n.kind === 'section' && used.has(n.slug))
+      .map((n) => ({ key: n.slug, label: n.title })),
     ...(used.has('brands') ? [{ key: 'brands', label: 'Бренди' }] : []),
     ...(used.has('collections') ? [{ key: 'collections', label: 'Добірки' }] : []),
     ...(used.has('other') ? [{ key: 'other', label: 'Інше' }] : []),

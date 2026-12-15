@@ -77,7 +77,11 @@ const contactOk = (s: string) =>
 /** «Телефон або email» decides by the first character: + or a digit = a phone (letters dropped while typing). */
 const isPhoneInput = (s: string) => /^[\s(]*[+\d]/.test(s)
 const contactHint = (s: string) =>
-  isPhoneInput(s) ? 'Телефон: +380 XX XXX XX XX' : s.includes('@') ? 'Пошта: name@mail.com' : 'Телефон або пошта'
+  isPhoneInput(s)
+    ? 'Телефон: +380 XX XXX XX XX'
+    : s.includes('@')
+      ? 'Пошта: name@mail.com'
+      : 'Телефон або пошта'
 
 declare global {
   interface Window {
@@ -359,7 +363,9 @@ export function ChatWindow({
                 </span>
                 {/* The hint sits on the label line: no reserved empty row under the field */}
                 <span className="text-xs font-normal text-destructive">
-                  {(touched || contactLeft) && !contactOk(form.contact) ? contactHint(form.contact) : ''}
+                  {(touched || contactLeft) && !contactOk(form.contact)
+                    ? contactHint(form.contact)
+                    : ''}
                 </span>
               </span>
               <input
@@ -371,11 +377,15 @@ export function ChatWindow({
                 onBlur={() => {
                   setContactLeft(form.contact.trim().length > 0)
                   // A whole phone number reads back as «+380 98 733 86 93»
-                  if (isPhoneInput(form.contact) && contactOk(form.contact)) setForm({ ...form, contact: formatPhone(form.contact) })
+                  if (isPhoneInput(form.contact) && contactOk(form.contact))
+                    setForm({ ...form, contact: formatPhone(form.contact) })
                 }}
                 onChange={(e) => {
                   const v = e.target.value
-                  setForm({ ...form, contact: isPhoneInput(v) ? v.replace(/[^\d+\s()-]/g, '').slice(0, 19) : v })
+                  setForm({
+                    ...form,
+                    contact: isPhoneInput(v) ? v.replace(/[^\d+\s()-]/g, '').slice(0, 19) : v,
+                  })
                 }}
                 placeholder="+380… або you@mail.com"
                 required

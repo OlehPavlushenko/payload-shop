@@ -35,12 +35,24 @@ export type Row = {
   status: string
 }
 
-const TRACK: Record<string, string> = { good: 'good', ready: 'warn', bad: 'bad', way: 'muted', new: 'muted' }
+const TRACK: Record<string, string> = {
+  good: 'good',
+  ready: 'warn',
+  bad: 'bad',
+  way: 'muted',
+  new: 'muted',
+}
 
 const uah = uahExact
 const when = (s: string) => kyivTime(s)
 
-export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: string; text: string } }) {
+export function OrdersTable({
+  rows,
+  empty,
+}: {
+  rows: Row[]
+  empty?: { title: string; text: string }
+}) {
   const router = useRouter()
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [busy, setBusy] = useState('')
@@ -93,16 +105,35 @@ export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: str
             'Позначте замовлення, щоб змінити кілька одразу'
           )}
         </span>
-        <button className="op-btn" disabled={!picked.size || !!busy} onClick={() => run('confirm', 'Підтверджено')} type="button">
+        <button
+          className="op-btn"
+          disabled={!picked.size || !!busy}
+          onClick={() => run('confirm', 'Підтверджено')}
+          type="button"
+        >
           Підтвердити
         </button>
-        <button className="op-btn" disabled={!picked.size || !!busy} onClick={() => run('waybill', 'Створено ТТН')} type="button">
+        <button
+          className="op-btn"
+          disabled={!picked.size || !!busy}
+          onClick={() => run('waybill', 'Створено ТТН')}
+          type="button"
+        >
           <span className="op-swap">
-            <span style={busy === 'waybill' ? { visibility: 'hidden' } : undefined}>Створити ТТН</span>
-            <span style={busy === 'waybill' ? undefined : { visibility: 'hidden' }}>Створюємо…</span>
+            <span style={busy === 'waybill' ? { visibility: 'hidden' } : undefined}>
+              Створити ТТН
+            </span>
+            <span style={busy === 'waybill' ? undefined : { visibility: 'hidden' }}>
+              Створюємо…
+            </span>
           </span>
         </button>
-        <button className="op-btn" disabled={!picked.size || !!busy} onClick={() => run('paid', 'Позначено оплаченими')} type="button">
+        <button
+          className="op-btn"
+          disabled={!picked.size || !!busy}
+          onClick={() => run('paid', 'Позначено оплаченими')}
+          type="button"
+        >
           Оплачено
         </button>
         <a
@@ -111,9 +142,14 @@ export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: str
           href={withLabel.length ? `/api/orders/labels/pdf?ids=${withLabel.join(',')}` : undefined}
           rel="noreferrer"
           target="_blank"
-          title={picked.size && !withLabel.length ? 'Серед вибраних немає замовлень із ТТН Нової Пошти' : undefined}
+          title={
+            picked.size && !withLabel.length
+              ? 'Серед вибраних немає замовлень із ТТН Нової Пошти'
+              : undefined
+          }
         >
-          Наклейки PDF{withLabel.length && withLabel.length !== picked.size ? ` (${withLabel.length})` : ''}
+          Наклейки PDF
+          {withLabel.length && withLabel.length !== picked.size ? ` (${withLabel.length})` : ''}
         </a>
       </div>
 
@@ -142,19 +178,39 @@ export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: str
               const stage = [stageLabel(r.status), stageTone(r.status)]
               // A cancelled order doesn't wait for money; a cash order's failed card payment was its prepayment
               const paid =
-                r.status === 'cancelled' && (r.paymentStatus === 'pending' || r.paymentStatus === 'failed')
+                r.status === 'cancelled' &&
+                (r.paymentStatus === 'pending' || r.paymentStatus === 'failed')
                   ? ['Не оплачено', 'muted']
                   : r.paymentType === 'cod' && r.paymentStatus === 'failed'
                     ? ['Передоплата не пройшла', 'bad']
                     : [paymentLabel(r.paymentStatus), paymentTone(r.paymentStatus)]
               return (
-                <tr className={r.status === 'cancelled' ? 'is-cancelled' : r.status === 'processing' ? 'is-new' : ''} key={r.id} onClick={() => open(r.id)}>
+                <tr
+                  className={
+                    r.status === 'cancelled'
+                      ? 'is-cancelled'
+                      : r.status === 'processing'
+                        ? 'is-new'
+                        : ''
+                  }
+                  key={r.id}
+                  onClick={() => open(r.id)}
+                >
                   <td onClick={(e) => e.stopPropagation()}>
-                    <input aria-label={`Вибрати №${r.number}`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} type="checkbox" />
+                    <input
+                      aria-label={`Вибрати №${r.number}`}
+                      checked={picked.has(r.id)}
+                      onChange={() => toggle(r.id)}
+                      type="checkbox"
+                    />
                   </td>
                   <td>
                     <span className="orders-list__line">
-                      <a className="orders-list__num" href={`/admin/collections/orders/${r.id}`} onClick={(e) => e.stopPropagation()}>
+                      <a
+                        className="orders-list__num"
+                        href={`/admin/collections/orders/${r.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         №{r.number}
                       </a>
                       <span className={`op-badge op-badge--${stage[1]}`}>{stage[0]}</span>
@@ -179,10 +235,18 @@ export function OrdersTable({ rows, empty }: { rows: Row[]; empty?: { title: str
                     {r.waybill ? (
                       <span className="orders-list__line">
                         <span className="orders-list__ttn">{r.waybill}</span>
-                        {r.track && <span className={`op-badge op-badge--${TRACK[r.track.stage] ?? 'muted'}`}>{r.track.status}</span>}
+                        {r.track && (
+                          <span className={`op-badge op-badge--${TRACK[r.track.stage] ?? 'muted'}`}>
+                            {r.track.status}
+                          </span>
+                        )}
                       </span>
                     ) : (
-                      ['processing', 'confirmed'].includes(r.status) && <span className="op-badge op-badge--warn">{r.isNp ? 'ТТН ще немає' : 'Впишіть ТТН'}</span>
+                      ['processing', 'confirmed'].includes(r.status) && (
+                        <span className="op-badge op-badge--warn">
+                          {r.isNp ? 'ТТН ще немає' : 'Впишіть ТТН'}
+                        </span>
+                      )
                     )}
                   </td>
                   <td>

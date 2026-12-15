@@ -77,7 +77,11 @@ export function SliderSection({
     'flex size-10 items-center justify-center rounded-full border border-border bg-card text-heading transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-40'
 
   return (
-    <Carousel aria-label={plainText(label)} opts={{ align: 'start', slidesToScroll: 'auto' }} setApi={setApi}>
+    <Carousel
+      aria-label={plainText(label)}
+      opts={{ align: 'start', slidesToScroll: 'auto' }}
+      setApi={setApi}
+    >
       <SectionHeading
         aside={
           // Arrows only when the cards overflow (one viewed product had two dead arrows); invisible keeps the row height

@@ -15,13 +15,24 @@ import './index.scss'
 
 const API = '/api/globals/shop-import'
 type State = ImportState & { running: ImportProgress | null }
-const uah = (kop: number | null) => (kop == null ? '—' : `${Math.round(kop / 100).toLocaleString('uk-UA')} ₴`)
+const uah = (kop: number | null) =>
+  kop == null ? '—' : `${Math.round(kop / 100).toLocaleString('uk-UA')} ₴`
 /** 1 товар, 2 товари, 5 товарів */
 const plural = (n: number, one: string, few: string, many: string) => {
-  const t = n % 100, u = n % 10
+  const t = n % 100,
+    u = n % 10
   return t >= 11 && t <= 14 ? many : u === 1 ? one : u >= 2 && u <= 4 ? few : many
 }
-const when = (iso?: string) => (iso ? new Date(iso).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '')
+const when = (iso?: string) =>
+  iso
+    ? new Date(iso).toLocaleString('uk-UA', {
+        timeZone: 'Europe/Kyiv',
+        day: 'numeric',
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : ''
 
 export function ShopImportPanel() {
   const [state, setState] = useState<State | null>(null)
@@ -54,7 +65,8 @@ export function ShopImportPanel() {
 
   const read = async () => {
     const file = fileRef.current?.files?.[0]
-    if (!file && !url.trim()) return setNote({ ok: false, text: 'Оберіть файл або вставте посилання на фід.' })
+    if (!file && !url.trim())
+      return setNote({ ok: false, text: 'Оберіть файл або вставте посилання на фід.' })
     setBusy(true)
     setNote(null)
     try {
@@ -64,7 +76,12 @@ export function ShopImportPanel() {
         form.append('file', file)
         r = await fetch(`${API}/read`, { method: 'POST', credentials: 'include', body: form })
       } else {
-        r = await fetch(`${API}/read`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: url.trim() }) })
+        r = await fetch(`${API}/read`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: url.trim() }),
+        })
       }
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j.message || j.errors?.[0]?.message || 'Не вдалося прочитати файл')
@@ -81,7 +98,12 @@ export function ShopImportPanel() {
     setBusy(true)
     setNote(null)
     try {
-      const r = await fetch(`${API}/run`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ publish, redirects }) })
+      const r = await fetch(`${API}/run`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ publish, redirects }),
+      })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j.message || j.errors?.[0]?.message || 'Не вдалося почати')
       await load()
@@ -102,14 +124,26 @@ export function ShopImportPanel() {
       <div className="shop-import__box">
         <b>1. Файл зі старого магазину</b>
         <p>
-          Prom.ua: «Товари та послуги → Експорт» (XLSX або CSV) чи посилання на YML-фід. Horoshop: «Імпорт/експорт → Експорт»
-          або YML. WooCommerce: «Товари → Експорт» (CSV). Rozetka чи будь-яка платформа: YML-фід. Підійде й таблиця з
-          колонками «Назва», «Ціна», «Артикул», «Фото», «Категорія».
+          Prom.ua: «Товари та послуги → Експорт» (XLSX або CSV) чи посилання на YML-фід. Horoshop:
+          «Імпорт/експорт → Експорт» або YML. WooCommerce: «Товари → Експорт» (CSV). Rozetka чи
+          будь-яка платформа: YML-фід. Підійде й таблиця з колонками «Назва», «Ціна», «Артикул»,
+          «Фото», «Категорія».
         </p>
         <div className="shop-import__source">
-          <input accept=".xml,.yml,.csv,.xlsx,.txt" disabled={busy || running} ref={fileRef} type="file" />
+          <input
+            accept=".xml,.yml,.csv,.xlsx,.txt"
+            disabled={busy || running}
+            ref={fileRef}
+            type="file"
+          />
           <span className="shop-import__or">або</span>
-          <input disabled={busy || running} onChange={(e) => setUrl(e.target.value)} placeholder="https://старий-магазин.ua/feed.xml" type="url" value={url} />
+          <input
+            disabled={busy || running}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="https://старий-магазин.ua/feed.xml"
+            type="url"
+            value={url}
+          />
           <button disabled={busy || running} onClick={read} type="button">
             {busy && !prog ? 'Читаємо…' : 'Прочитати'}
           </button>
@@ -128,21 +162,39 @@ export function ShopImportPanel() {
           </p>
           <div className="shop-import__stats">
             <span>
-              <em>{rep.products}</em>{plural(rep.products, 'товар', 'товари', 'товарів')} ({rep.create} нових, {rep.update} оновиться)
+              <em>{rep.products}</em>
+              {plural(rep.products, 'товар', 'товари', 'товарів')} ({rep.create} нових, {rep.update}{' '}
+              оновиться)
             </span>
             <span>
-              <em>{rep.variants}</em>{plural(rep.variants, 'варіант', 'варіанти', 'варіантів')} у {rep.withVariants} {plural(rep.withVariants, 'товарі', 'товарах', 'товарах')}
+              <em>{rep.variants}</em>
+              {plural(rep.variants, 'варіант', 'варіанти', 'варіантів')} у {rep.withVariants}{' '}
+              {plural(rep.withVariants, 'товарі', 'товарах', 'товарах')}
             </span>
             <span>
-              <em>{rep.categories.total + rep.brands.total}</em>{plural(rep.categories.total + rep.brands.total, 'категорія чи бренд', 'категорії й бренди', 'категорій і брендів')} ({rep.categories.create + rep.brands.create} нових)
+              <em>{rep.categories.total + rep.brands.total}</em>
+              {plural(
+                rep.categories.total + rep.brands.total,
+                'категорія чи бренд',
+                'категорії й бренди',
+                'категорій і брендів',
+              )}{' '}
+              ({rep.categories.create + rep.brands.create} нових)
             </span>
             <span>
-              <em>{rep.photos}</em>фото · {rep.redirects} {plural(rep.redirects, 'стара адреса', 'старі адреси', 'старих адрес')}
+              <em>{rep.photos}</em>фото · {rep.redirects}{' '}
+              {plural(rep.redirects, 'стара адреса', 'старі адреси', 'старих адрес')}
             </span>
           </div>
           {(rep.noPrice.length > 0 || rep.noPhoto > 0 || rep.warnings.length > 0) && (
             <ul className="shop-import__list">
-              {rep.noPrice.length > 0 && <li>Без ціни ({rep.noPrice.length}): {rep.noPrice.slice(0, 5).join(', ')}{rep.noPrice.length > 5 ? '…' : ''} — перенесуться з ціною 0, приховайте чи заповніть.</li>}
+              {rep.noPrice.length > 0 && (
+                <li>
+                  Без ціни ({rep.noPrice.length}): {rep.noPrice.slice(0, 5).join(', ')}
+                  {rep.noPrice.length > 5 ? '…' : ''} — перенесуться з ціною 0, приховайте чи
+                  заповніть.
+                </li>
+              )}
               {rep.noPhoto > 0 && <li>Без фото: {rep.noPhoto}.</li>}
               {rep.warnings.map((w) => (
                 <li key={w}>{w}</li>
@@ -173,16 +225,32 @@ export function ShopImportPanel() {
           </table>
           <div className="shop-import__opts">
             <label>
-              <input checked={publish} disabled={running} onChange={(e) => setPublish(e.target.checked)} type="checkbox" />
+              <input
+                checked={publish}
+                disabled={running}
+                onChange={(e) => setPublish(e.target.checked)}
+                type="checkbox"
+              />
               Одразу показати товари на сайті (інакше — чернетками, опублікуєте після перевірки)
             </label>
             <label>
-              <input checked={redirects} disabled={running} onChange={(e) => setRedirects(e.target.checked)} type="checkbox" />
-              Переадресації зі старих адрес товарів і категорій (301) — Google перенесе позиції на нові сторінки
+              <input
+                checked={redirects}
+                disabled={running}
+                onChange={(e) => setRedirects(e.target.checked)}
+                type="checkbox"
+              />
+              Переадресації зі старих адрес товарів і категорій (301) — Google перенесе позиції на
+              нові сторінки
             </label>
           </div>
           <div>
-            <button className="shop-import__go" disabled={busy || running} onClick={run} type="button">
+            <button
+              className="shop-import__go"
+              disabled={busy || running}
+              onClick={run}
+              type="button"
+            >
               {running ? 'Переносимо…' : rep.update ? 'Перенести (оновити наявні)' : 'Перенести'}
             </button>
           </div>
@@ -194,11 +262,22 @@ export function ShopImportPanel() {
           <b>3. {prog ? `Переносимо: ${prog.stage.toLowerCase()}` : `Готово — ${when(res?.at)}`}</b>
           {prog && (
             <>
-              <div aria-label="Хід перенесення" className="shop-import__bar" role="progressbar" aria-valuemax={prog.total} aria-valuenow={prog.done}>
-                <i style={{ width: `${prog.total ? Math.round((prog.done / prog.total) * 100) : 0}%` }} />
+              <div
+                aria-label="Хід перенесення"
+                className="shop-import__bar"
+                role="progressbar"
+                aria-valuemax={prog.total}
+                aria-valuenow={prog.done}
+              >
+                <i
+                  style={{
+                    width: `${prog.total ? Math.round((prog.done / prog.total) * 100) : 0}%`,
+                  }}
+                />
               </div>
               <p>
-                {prog.done} з {prog.total} · фото {prog.photos} · сторінку можна закрити, перенесення триває на сервері.
+                {prog.done} з {prog.total} · фото {prog.photos} · сторінку можна закрити,
+                перенесення триває на сервері.
               </p>
             </>
           )}
@@ -206,7 +285,8 @@ export function ShopImportPanel() {
             <>
               <p className={res.failed ? 'shop-import__err' : 'shop-import__ok'}>
                 Створено {res.created}, оновлено {res.updated}
-                {res.failed ? `, з помилкою ${res.failed}` : ''} · фото {res.photos} · переадресацій {res.redirects}
+                {res.failed ? `, з помилкою ${res.failed}` : ''} · фото {res.photos} · переадресацій{' '}
+                {res.redirects}
                 {res.publish ? '' : ' · товари збережено чернетками'}
               </p>
               {res.errors.length > 0 && (
@@ -217,15 +297,19 @@ export function ShopImportPanel() {
                 </ul>
               )}
               <p>
-                <Link href="/admin/collections/products">Товари</Link> · <Link href="/admin/catalog">Категорії й бренди</Link> ·{' '}
-                <Link href="/admin/collections/redirects">Переадресації</Link>. Повторне перенесення того самого файлу оновить ціни й наявність,
-                а не створить копії.
+                <Link href="/admin/collections/products">Товари</Link> ·{' '}
+                <Link href="/admin/catalog">Категорії й бренди</Link> ·{' '}
+                <Link href="/admin/collections/redirects">Переадресації</Link>. Повторне перенесення
+                того самого файлу оновить ціни й наявність, а не створить копії.
               </p>
             </>
           )}
         </div>
       )}
-      <p aria-live="polite" className={`shop-import__note ${note ? (note.ok ? 'shop-import__ok' : 'shop-import__err') : ''}`}>
+      <p
+        aria-live="polite"
+        className={`shop-import__note ${note ? (note.ok ? 'shop-import__ok' : 'shop-import__err') : ''}`}
+      >
         {note?.text}
       </p>
     </div>

@@ -24,7 +24,10 @@ const RESET =
   'not-prose my-8 leading-normal [&_a]:no-underline! [&_ul]:list-none! [&_ul]:pl-0! [&_li]:m-0! [&_li::marker]:content-none [&_h3]:mt-0! [&_h3]:text-[15px]! [&_h3]:leading-5! [&_p]:mt-0!'
 
 export async function ArticleProductsBlock({ heading, products }: Props) {
-  const ids = (products ?? []).map((p) => (typeof p === 'object' ? p.id : p)).filter(Boolean).slice(0, 4)
+  const ids = (products ?? [])
+    .map((p) => (typeof p === 'object' ? p.id : p))
+    .filter(Boolean)
+    .slice(0, 4)
   if (!ids.length) return null
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
@@ -35,28 +38,64 @@ export async function ArticleProductsBlock({ heading, products }: Props) {
     overrideAccess: false,
     select: cardSelect,
   })
-  const list = ids.map((id) => docs.find((d) => d.id === id)).filter(Boolean).map((d) => trimCard(d!)) as ProductCardData[]
+  const list = ids
+    .map((id) => docs.find((d) => d.id === id))
+    .filter(Boolean)
+    .map((d) => trimCard(d!)) as ProductCardData[]
   if (!list.length) return null
 
   if (list.length === 1) {
     const p = list[0]
     const img = p.gallery?.[0]?.image as Media | undefined
     return (
-      <aside aria-label={plainText(heading) || 'Товар зі статті'} className={`${RESET} rounded-[calc(var(--radius)*1.4)] border bg-card p-4 sm:p-5`}>
-        {heading && <p className="mb-3 text-sm font-semibold tracking-[0.06em] text-muted-foreground uppercase">{plainText(heading)}</p>}
+      <aside
+        aria-label={plainText(heading) || 'Товар зі статті'}
+        className={`${RESET} rounded-[calc(var(--radius)*1.4)] border bg-card p-4 sm:p-5`}
+      >
+        {heading && (
+          <p className="mb-3 text-sm font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+            {plainText(heading)}
+          </p>
+        )}
         <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[112px_minmax(0,1fr)_auto]">
-          <Link className="relative block aspect-square overflow-hidden rounded-(--radius) bg-muted" href={`/products/${p.slug}`}>
+          <Link
+            className="relative block aspect-square overflow-hidden rounded-(--radius) bg-muted"
+            href={`/products/${p.slug}`}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {img?.url && <img alt={img.alt || p.title} className="absolute inset-0 size-full object-cover" loading="lazy" src={sizedImage(img.url, 384)} />}
+            {img?.url && (
+              <img
+                alt={img.alt || p.title}
+                className="absolute inset-0 size-full object-cover"
+                loading="lazy"
+                src={sizedImage(img.url, 384)}
+              />
+            )}
           </Link>
           <div className="grid gap-1">
-            <Link className="font-semibold leading-snug text-heading no-underline! hover:text-primary" href={`/products/${p.slug}`}>
+            <Link
+              className="font-semibold leading-snug text-heading no-underline! hover:text-primary"
+              href={`/products/${p.slug}`}
+            >
               {p.title}
             </Link>
-            <PriceTag compareAt={p.enableVariants ? null : p.compareAtPriceInUAH} prefix={p.enableVariants ? 'від' : undefined} price={p.priceInUAH} />
+            <PriceTag
+              compareAt={p.enableVariants ? null : p.compareAtPriceInUAH}
+              prefix={p.enableVariants ? 'від' : undefined}
+              price={p.priceInUAH}
+            />
           </div>
           <div className="col-span-2 sm:col-span-1">
-            <ArticleBuyButton product={{ id: p.id, slug: p.slug ?? '', title: p.title, image: img?.url ?? null, price: p.priceInUAH ?? 0, variants: !!p.enableVariants }} />
+            <ArticleBuyButton
+              product={{
+                id: p.id,
+                slug: p.slug ?? '',
+                title: p.title,
+                image: img?.url ?? null,
+                price: p.priceInUAH ?? 0,
+                variants: !!p.enableVariants,
+              }}
+            />
           </div>
         </div>
       </aside>
@@ -65,11 +104,24 @@ export async function ArticleProductsBlock({ heading, products }: Props) {
 
   return (
     <aside aria-label={plainText(heading) || 'Товари зі статті'} className={RESET}>
-      {heading && <p className="mb-3 text-sm font-semibold tracking-[0.06em] text-muted-foreground uppercase">{plainText(heading)}</p>}
+      {heading && (
+        <p className="mb-3 text-sm font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+          {plainText(heading)}
+        </p>
+      )}
       {/* Two side by side; three or four: a sideways row on phones (native scroll), a grid from 640px */}
-      <ul className={list.length === 2 ? 'grid grid-cols-2 gap-4' : 'flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible'}>
+      <ul
+        className={
+          list.length === 2
+            ? 'grid grid-cols-2 gap-4'
+            : 'flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible'
+        }
+      >
         {list.map((p) => (
-          <li className={list.length === 2 ? undefined : 'w-[62%] shrink-0 snap-start sm:w-auto'} key={p.id}>
+          <li
+            className={list.length === 2 ? undefined : 'w-[62%] shrink-0 snap-start sm:w-auto'}
+            key={p.id}
+          >
             <ProductCard product={p} sizes="(min-width: 768px) 220px, 45vw" />
           </li>
         ))}

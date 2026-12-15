@@ -10,7 +10,11 @@ const regular = { received: 3, refused: 0 }
 describe('codVerdict', () => {
   it('is off without settings', () => {
     expect(codVerdict(null, 500000, regular)).toEqual({ allowed: true, prepay: 0, risk: [] })
-    expect(codVerdict({}, 500000, fresh)).toEqual({ allowed: true, prepay: 0, risk: ['Перше замовлення'] })
+    expect(codVerdict({}, 500000, fresh)).toEqual({
+      allowed: true,
+      prepay: 0,
+      risk: ['Перше замовлення'],
+    })
   })
   it('limits the sum', () => {
     const v = codVerdict({ maxAmount: 3000 }, 300100, regular)

@@ -30,15 +30,17 @@ export const SearchStatus: React.FC = () => {
         {!s ? (
           <span className="op-badge op-badge--muted">Перевіряємо…</span>
         ) : s.closed ? (
-          <span className="op-badge op-badge--warn">Магазин закритий — пошуковикам нічого не надсилаємо</span>
+          <span className="op-badge op-badge--warn">
+            Магазин закритий — пошуковикам нічого не надсилаємо
+          </span>
         ) : s.indexNow ? (
           <span className="op-badge op-badge--good">IndexNow увімкнено</span>
         ) : (
           <span className="op-badge op-badge--muted">IndexNow запрацює на справжньому домені</span>
         )}
         <span className="op-muted">
-          Опублікували чи змінили товар, категорію, статтю — адреса за 15 с іде в Bing (а через нього в ChatGPT і Copilot).
-          Google бере зміни з sitemap.
+          Опублікували чи змінили товар, категорію, статтю — адреса за 15 с іде в Bing (а через
+          нього в ChatGPT і Copilot). Google бере зміни з sitemap.
         </span>
       </p>
       <p className="op-row op-row--tight">

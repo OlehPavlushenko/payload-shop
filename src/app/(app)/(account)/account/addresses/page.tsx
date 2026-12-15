@@ -14,11 +14,17 @@ import { AccountHeading } from '@/components/account/AccountHeading'
 export default async function AddressesPage() {
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: await getHeaders() })
-  if (!user) redirect(`/login?redirect=/account/addresses&warning=${encodeURIComponent('Увійдіть, щоб відкрити особистий кабінет.')}`)
+  if (!user)
+    redirect(
+      `/login?redirect=/account/addresses&warning=${encodeURIComponent('Увійдіть, щоб відкрити особистий кабінет.')}`,
+    )
 
   return (
     <section className="flex flex-col gap-6">
-      <AccountHeading text="Куди привезти замовлення: адреса для курʼєра або Укрпошти." title="Адреси" />
+      <AccountHeading
+        text="Куди привезти замовлення: адреса для курʼєра або Укрпошти."
+        title="Адреси"
+      />
       <AddressListing />
     </section>
   )

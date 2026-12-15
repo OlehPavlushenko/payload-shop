@@ -12,10 +12,15 @@ export async function mediaFromUrl(
   const u = new URL(url)
   const base = decodeURIComponent(u.pathname.split('/').pop() ?? 'image')
   const filename = `${prefix}-${base}`.replace(/[^\w.-]+/g, '-')
-  const found = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1 })
+  const found = await payload.find({
+    collection: 'media',
+    where: { filename: { equals: filename } },
+    limit: 1,
+  })
   if (found.docs[0]) return found.docs[0].id as number
 
-  if (u.hostname === 'cdn.shopify.com' && !/\.svg$/i.test(base)) u.searchParams.set('width', String(width))
+  if (u.hostname === 'cdn.shopify.com' && !/\.svg$/i.test(base))
+    u.searchParams.set('width', String(width))
   const res = await fetch(u)
   if (!res.ok) {
     payload.logger.warn(`image ${url}: HTTP ${res.status}, skipped`)
@@ -26,7 +31,12 @@ export async function mediaFromUrl(
   const doc = await payload.create({
     collection: 'media',
     data: { alt },
-    file: { data, mimetype: res.headers.get('content-type') ?? `image/${ext}`, name: filename, size: data.length },
+    file: {
+      data,
+      mimetype: res.headers.get('content-type') ?? `image/${ext}`,
+      name: filename,
+      size: data.length,
+    },
   })
   return doc.id as number
 }

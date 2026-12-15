@@ -39,7 +39,11 @@ const UNTRACKED_STOCK = 100
 // Shopify CDN resizes on the fly: keep uploads reasonable (Media has no image sizes yet).
 const IMAGE_WIDTH = 1600
 
-type ShopifyImage = { id: string; alt: string | null; image: { url: string; altText: string | null } }
+type ShopifyImage = {
+  id: string
+  alt: string | null
+  image: { url: string; altText: string | null }
+}
 type ShopifyVariant = {
   id: string
   title: string
@@ -136,29 +140,44 @@ const postEditorConfig = await editorConfigFactory.fromFeatures({
 })
 const heroEditorConfig = await editorConfigFactory.fromFeatures({
   config: payload.config,
-  features: ({ rootFeatures }) => [...rootFeatures, HeadingFeature({ enabledHeadingSizes: ['h1'] })],
+  features: ({ rootFeatures }) => [
+    ...rootFeatures,
+    HeadingFeature({ enabledHeadingSizes: ['h1'] }),
+  ],
 })
 const noRevalidate = { disableRevalidate: true }
 
 // Shopify storefront links → ours (see scripts/lib/shopify-links.ts).
 const categoryHandles = new Set(
-  data.collections.filter((c) => !SKIP_COLLECTIONS.has(c.handle) && c.products.length).map((c) => c.handle),
+  data.collections
+    .filter((c) => !SKIP_COLLECTIONS.has(c.handle) && c.products.length)
+    .map((c) => c.handle),
 )
 const rewriteLinks = (html: string) => rewriteShopifyLinks(html, categoryHandles)
-const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const toKopecks = (price: string) => Math.round(Number(price) * 100)
 const isDefaultOption = (p: ShopifyProduct) =>
-  p.options.length === 1 && p.options[0].name === 'Title' && p.options[0].values[0] === 'Default Title'
+  p.options.length === 1 &&
+  p.options[0].name === 'Title' &&
+  p.options[0].values[0] === 'Default Title'
 const plainText = (html: string) =>
-  html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 const metaDescription = (html: string) => {
   const text = plainText(html)
   return text.length <= 160 ? text : text.slice(0, 157).replace(/\s+\S*$/, '') + '…'
 }
 /** The old price in kopecks when it is above the price (a real sale), else null. */
 const compareAt = (v: ShopifyVariant) =>
-  v.compareAtPrice && Number(v.compareAtPrice) > Number(v.price) ? toKopecks(v.compareAtPrice) : null
+  v.compareAtPrice && Number(v.compareAtPrice) > Number(v.price)
+    ? toKopecks(v.compareAtPrice)
+    : null
 // bioharmony.landing (JSON) → the products' `landing` group; arrays of strings become rows of { text }.
 const rows = (list?: string[]) => (list ?? []).filter(Boolean).map((text) => ({ text }))
 const landingOf = (l?: Landing | null) =>
@@ -184,19 +203,64 @@ const landingOf = (l?: Landing | null) =>
         source: l.source || null,
       }
     : undefined
-const stock = (v: ShopifyVariant) => (v.tracked ? Math.max(0, v.inventoryQuantity) : UNTRACKED_STOCK)
+const stock = (v: ShopifyVariant) =>
+  v.tracked ? Math.max(0, v.inventoryQuantity) : UNTRACKED_STOCK
 
 const UA: Record<string, string> = {
-  а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i',
-  й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh',
-  ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia', "'": '', '’': '', 'ʼ': '',
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'h',
+  ґ: 'g',
+  д: 'd',
+  е: 'e',
+  є: 'ie',
+  ж: 'zh',
+  з: 'z',
+  и: 'y',
+  і: 'i',
+  ї: 'i',
+  й: 'i',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ф: 'f',
+  х: 'kh',
+  ц: 'ts',
+  ч: 'ch',
+  ш: 'sh',
+  щ: 'shch',
+  ь: '',
+  ю: 'iu',
+  я: 'ia',
+  "'": '',
+  '’': '',
+  ʼ: '',
 }
 const slugify = (s: string) =>
-  [...s.toLowerCase()].map((c) => UA[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  [...s.toLowerCase()]
+    .map((c) => UA[c] ?? c)
+    .join('')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
 
 // 1. Clear the catalog (children first) and the posts.
 const clear: CollectionSlug[] = [
-  'transactions', 'orders', 'carts', 'variants', 'products', 'variantOptions', 'variantTypes', 'categories',
+  'transactions',
+  'orders',
+  'carts',
+  'variants',
+  'products',
+  'variantOptions',
+  'variantTypes',
+  'categories',
   'posts',
   'discounts',
 ]
@@ -215,7 +279,10 @@ const categoryIdByHandle = new Map<string, number>()
 for (const c of data.collections) {
   if (SKIP_COLLECTIONS.has(c.handle) || c.products.length === 0) continue
   const image = c.image
-    ? await mediaFor({ id: '', alt: c.image.altText, image: { url: c.image.url, altText: c.image.altText } }, c.title)
+    ? await mediaFor(
+        { id: '', alt: c.image.altText, image: { url: c.image.url, altText: c.image.altText } },
+        c.title,
+      )
     : null
   const doc = await payload.create({
     collection: 'categories',
@@ -230,7 +297,8 @@ for (const c of data.collections) {
 }
 log(`categories: ${categoryIdByHandle.size}`)
 const categoriesOf = (handle: string) =>
-  data.collections.filter((c) => categoryIdByHandle.has(c.handle) && c.products.includes(handle))
+  data.collections
+    .filter((c) => categoryIdByHandle.has(c.handle) && c.products.includes(handle))
     .map((c) => categoryIdByHandle.get(c.handle)!)
 
 // 3. Variant types (one per option name across the store) and their options.
@@ -240,7 +308,10 @@ for (const p of data.products) {
   if (isDefaultOption(p)) continue
   for (const o of p.options) {
     if (!typeIdByName.has(o.name)) {
-      const t = await payload.create({ collection: 'variantTypes', data: { label: o.name, name: slugify(o.name) } })
+      const t = await payload.create({
+        collection: 'variantTypes',
+        data: { label: o.name, name: slugify(o.name) },
+      })
       typeIdByName.set(o.name, t.id)
     }
     for (const value of o.values) {
@@ -248,7 +319,11 @@ for (const p of data.products) {
       if (optionId.has(key)) continue
       const opt = await payload.create({
         collection: 'variantOptions',
-        data: { label: value, value: slugify(value) || value, variantType: typeIdByName.get(o.name)! },
+        data: {
+          label: value,
+          value: slugify(value) || value,
+          variantType: typeIdByName.get(o.name)!,
+        },
       })
       optionId.set(key, opt.id)
     }
@@ -265,7 +340,11 @@ async function mediaFor(img: ShopifyImage, fallbackAlt: string): Promise<number 
     : createHash('sha1').update(url.pathname).digest('hex').slice(0, 12)
   const ext = (url.pathname.match(/\.(\w+)$/)?.[1] ?? 'jpg').toLowerCase()
   const filename = `shopify-${id}.${ext}`
-  const found = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1 })
+  const found = await payload.find({
+    collection: 'media',
+    where: { filename: { equals: filename } },
+    limit: 1,
+  })
   if (found.docs[0]) return found.docs[0].id
   url.searchParams.set('width', String(IMAGE_WIDTH))
   const res = await fetch(url)
@@ -277,7 +356,12 @@ async function mediaFor(img: ShopifyImage, fallbackAlt: string): Promise<number 
   const doc = await payload.create({
     collection: 'media',
     data: { alt: img.alt || img.image.altText || fallbackAlt },
-    file: { data: buffer, mimetype: res.headers.get('content-type') ?? `image/${ext}`, name: filename, size: buffer.length },
+    file: {
+      data: buffer,
+      mimetype: res.headers.get('content-type') ?? `image/${ext}`,
+      name: filename,
+      size: buffer.length,
+    },
   })
   return doc.id
 }
@@ -369,7 +453,9 @@ for (const p of data.products) {
       variantsCreated++
     }
   }
-  log(`${created}/${data.products.length} ${p.handle}${hasVariants ? ` (${p.variants.length} variants)` : ''}`)
+  log(
+    `${created}/${data.products.length} ${p.handle}${hasVariants ? ` (${p.variants.length} variants)` : ''}`,
+  )
 }
 
 log(`products: ${created}, variants: ${variantsCreated}`)
@@ -401,7 +487,10 @@ log(`discounts: ${discountsCreated}`)
 let postsCreated = 0
 for (const a of data.articles ?? []) {
   const heroImage = a.image
-    ? await mediaFor({ id: '', alt: a.image.altText, image: { url: a.image.url, altText: a.image.altText } }, a.title)
+    ? await mediaFor(
+        { id: '', alt: a.image.altText, image: { url: a.image.url, altText: a.image.altText } },
+        a.title,
+      )
     : null
   const excerpt = a.summary ? plainText(a.summary) : metaDescription(a.body)
   await payload.create({
@@ -417,7 +506,11 @@ for (const a of data.articles ?? []) {
       tags: a.tags?.length ? a.tags : undefined,
       heroImage,
       excerpt,
-      content: convertHTMLToLexical({ editorConfig: postEditorConfig, html: rewriteLinks(a.body), JSDOM }),
+      content: convertHTMLToLexical({
+        editorConfig: postEditorConfig,
+        html: rewriteLinks(a.body),
+        JSDOM,
+      }),
       meta: { title: a.title, description: excerpt.slice(0, 160), image: heroImage },
     },
   })
@@ -457,7 +550,11 @@ for (const pg of data.pages ?? []) {
           columns: [
             {
               size: 'full',
-              richText: convertHTMLToLexical({ editorConfig: postEditorConfig, html: rewriteLinks(pg.body), JSDOM }),
+              richText: convertHTMLToLexical({
+                editorConfig: postEditorConfig,
+                html: rewriteLinks(pg.body),
+                JSDOM,
+              }),
             },
           ],
         },
@@ -468,7 +565,9 @@ for (const pg of data.pages ?? []) {
   pagesImported++
 }
 const emptyPages = (data.pages ?? []).filter((pg) => !plainText(pg.body)).map((pg) => pg.handle)
-log(`pages: ${pagesImported}${emptyPages.length ? ` (no text, skipped: ${emptyPages.join(', ')})` : ''}`)
+log(
+  `pages: ${pagesImported}${emptyPages.length ? ` (no text, skipped: ${emptyPages.join(', ')})` : ''}`,
+)
 
 // 8. «Блог» in the header menu, once.
 if (postsCreated) {
@@ -490,7 +589,10 @@ const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 try {
   const res = await fetch(`${serverUrl}/next/revalidate`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '',
+    },
     body: JSON.stringify({ tags: ['global_header', 'global_footer'], paths: ['/'] }),
   })
   log(res.ok ? 'storefront caches cleared' : `storefront revalidate: HTTP ${res.status}`)
@@ -498,6 +600,10 @@ try {
   payload.logger.warn(`storefront at ${serverUrl} not reachable; its caches refresh on restart`)
 }
 
-log(`done: ${data.shop.name} →${categoryIdByHandle.size} categories, ${created} products, ${postsCreated} posts, ${pagesImported} pages`)
-await applyCollectionOrder(payload, data.collections ?? [], { disableRevalidate: true }).then((n) => log(`collection order: ${n} categories`))
+log(
+  `done: ${data.shop.name} →${categoryIdByHandle.size} categories, ${created} products, ${postsCreated} posts, ${pagesImported} pages`,
+)
+await applyCollectionOrder(payload, data.collections ?? [], { disableRevalidate: true }).then((n) =>
+  log(`collection order: ${n} categories`),
+)
 process.exit(0)

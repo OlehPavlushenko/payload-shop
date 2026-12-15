@@ -344,7 +344,9 @@ export async function seedStartBox(
       text: 'Вкажіть, що купуєте щомісяця, — порахуємо різницю між роздрібною і партнерською ціною.',
       discount: 30,
       starter: calc.get('start-box-healthy-slim') ?? null,
-      items: CALC.flatMap(([slug, qty]) => (calc.get(slug) ? [{ product: calc.get(slug), qty }] : [])),
+      items: CALC.flatMap(([slug, qty]) =>
+        calc.get(slug) ? [{ product: calc.get(slug), qty }] : [],
+      ),
       buttonLabel: 'Хочу партнерську ціну',
       buttonUrl: '#zaiavka',
       note: 'Розрахунок лише за знижкою на ваші власні покупки. Ціни — з нашого каталогу; знижку встановлює CHOICE.',
@@ -434,7 +436,12 @@ export async function seedStartBox(
       ranks: [
         { name: 'Лідер Групи', points: '1 400', months: '3 міс.', gift: 'Набір мерчу CHOICE' },
         { name: 'Лідер Мережі', points: '2 400', months: '3 міс.', gift: 'Кільцева LED-лампа' },
-        { name: 'Бізнес-Організатор', points: '4 000', months: '4 міс.', gift: 'Бездротові навушники' },
+        {
+          name: 'Бізнес-Організатор',
+          points: '4 000',
+          months: '4 міс.',
+          gift: 'Бездротові навушники',
+        },
         { name: 'Лідер Організації', points: '7 800', months: '4 міс.', gift: 'Смарт-годинник' },
         { name: 'Майстер', points: '15 600', months: '6 міс.', gift: 'Ноутбук' },
       ],

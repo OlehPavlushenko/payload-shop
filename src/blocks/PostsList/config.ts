@@ -18,7 +18,9 @@ export const PostsList: Block = {
       name: 'eyebrow',
       type: 'text',
       label: 'Надзаголовок',
-      admin: { description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.' },
+      admin: {
+        description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.',
+      },
     },
     {
       type: 'row',

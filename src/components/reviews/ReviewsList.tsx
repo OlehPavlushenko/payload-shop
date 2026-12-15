@@ -39,7 +39,12 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [at, setAt] = useState(0)
   const open = (url: string) => {
-    setAt(Math.max(0, all.findIndex((p) => p.url === url)))
+    setAt(
+      Math.max(
+        0,
+        all.findIndex((p) => p.url === url),
+      ),
+    )
     dialog.current?.showModal()
   }
   const step = (d: number) => setAt((i) => (i + d + all.length) % all.length)
@@ -54,7 +59,9 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
               aria-pressed={onlyPhotos}
               className={cn(
                 'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors',
-                onlyPhotos ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
+                onlyPhotos
+                  ? 'border-heading bg-heading text-background'
+                  : 'bg-card text-heading hover:border-heading',
               )}
               onClick={() => {
                 setOnlyPhotos(!onlyPhotos)
@@ -63,16 +70,33 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
               type="button"
             >
               З фото
-              <span className={cn('text-[11px] tabular-nums', onlyPhotos ? 'opacity-70' : 'text-muted-foreground')}>{withPhotos}</span>
+              <span
+                className={cn(
+                  'text-[11px] tabular-nums',
+                  onlyPhotos ? 'opacity-70' : 'text-muted-foreground',
+                )}
+              >
+                {withPhotos}
+              </span>
               {onlyPhotos && <X aria-hidden className="size-3.5" />}
             </button>
           </div>
           <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-thin">
             {all.map((p) => (
               <li className="shrink-0" key={p.url}>
-                <button aria-label={`Відкрити фото від ${p.by}`} className="block size-20 overflow-hidden rounded-(--radius) bg-muted transition-shadow hover:ring-2 hover:ring-primary/40 md:size-24" onClick={() => open(p.url)} type="button">
+                <button
+                  aria-label={`Відкрити фото від ${p.by}`}
+                  className="block size-20 overflow-hidden rounded-(--radius) bg-muted transition-shadow hover:ring-2 hover:ring-primary/40 md:size-24"
+                  onClick={() => open(p.url)}
+                  type="button"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img alt={p.alt} className="size-full object-cover transition-transform hover:scale-105" loading="lazy" src={sizedImage(p.url, 256)} />
+                  <img
+                    alt={p.alt}
+                    className="size-full object-cover transition-transform hover:scale-105"
+                    loading="lazy"
+                    src={sizedImage(p.url, 256)}
+                  />
                 </button>
               </li>
             ))}
@@ -91,17 +115,34 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
                 </span>
               )}
               <span className="ml-auto text-xs text-muted-foreground">
-                {new Date(r.createdAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })}
+                {new Date(r.createdAt).toLocaleDateString('uk-UA', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
               </span>
             </div>
             <Stars value={r.rating} />
-            <p className="text-[15px] leading-relaxed whitespace-pre-line text-foreground">{r.text}</p>
+            <p className="text-[15px] leading-relaxed whitespace-pre-line text-foreground">
+              {r.text}
+            </p>
             {r.photos.length > 0 && (
               <div className="flex gap-2 pt-1">
                 {r.photos.map((p) => (
-                  <button aria-label="Відкрити фото" className="size-16 overflow-hidden rounded-(--radius) bg-muted transition-shadow hover:ring-2 hover:ring-primary/40" key={p.url} onClick={() => open(p.url)} type="button">
+                  <button
+                    aria-label="Відкрити фото"
+                    className="size-16 overflow-hidden rounded-(--radius) bg-muted transition-shadow hover:ring-2 hover:ring-primary/40"
+                    key={p.url}
+                    onClick={() => open(p.url)}
+                    type="button"
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img alt={p.alt} className="size-full object-cover" loading="lazy" src={sizedImage(p.url, 128)} />
+                    <img
+                      alt={p.alt}
+                      className="size-full object-cover"
+                      loading="lazy"
+                      src={sizedImage(p.url, 128)}
+                    />
                   </button>
                 ))}
               </div>
@@ -121,7 +162,8 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
           onClick={() => setCount((c) => c + PAGE)}
           type="button"
         >
-          Показати ще {Math.min(PAGE, left)} {pluralUk(Math.min(PAGE, left), ['відгук', 'відгуки', 'відгуків'])} (залишилось {left})
+          Показати ще {Math.min(PAGE, left)}{' '}
+          {pluralUk(Math.min(PAGE, left), ['відгук', 'відгуки', 'відгуків'])} (залишилось {left})
         </button>
       )}
 
@@ -138,19 +180,39 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
         {all[at] && (
           <div className="relative grid place-items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt={all[at].alt} className="max-h-[86dvh] w-full object-contain" loading="lazy" src={sizedImage(all[at].url, 828)} />
+            <img
+              alt={all[at].alt}
+              className="max-h-[86dvh] w-full object-contain"
+              loading="lazy"
+              src={sizedImage(all[at].url, 828)}
+            />
             <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white">
               {all[at].by} · {at + 1} / {all.length}
             </span>
-            <button aria-label="Закрити" className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/85" onClick={() => dialog.current?.close()} type="button">
+            <button
+              aria-label="Закрити"
+              className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/85"
+              onClick={() => dialog.current?.close()}
+              type="button"
+            >
               <X className="size-5" />
             </button>
             {all.length > 1 && (
               <>
-                <button aria-label="Попереднє фото" className="absolute top-1/2 left-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/85" onClick={() => step(-1)} type="button">
+                <button
+                  aria-label="Попереднє фото"
+                  className="absolute top-1/2 left-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/85"
+                  onClick={() => step(-1)}
+                  type="button"
+                >
                   <ChevronLeft className="size-5" />
                 </button>
-                <button aria-label="Наступне фото" className="absolute top-1/2 right-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/85" onClick={() => step(1)} type="button">
+                <button
+                  aria-label="Наступне фото"
+                  className="absolute top-1/2 right-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/85"
+                  onClick={() => step(1)}
+                  type="button"
+                >
                   <ChevronRight className="size-5" />
                 </button>
               </>

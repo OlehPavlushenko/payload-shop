@@ -10,7 +10,15 @@ import React, { useState } from 'react'
 import { REMARK_STATUSES, remarkLink, type RemarkDoc } from '@/lib/remarks'
 
 const when = (iso?: string | null) =>
-  iso ? new Date(iso).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' }) : ''
+  iso
+    ? new Date(iso).toLocaleString('uk-UA', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Europe/Kyiv',
+      })
+    : ''
 
 export function Board({ docs, empty }: { docs: RemarkDoc[]; empty: string }) {
   if (!docs.length) return <p className="remarks__empty">{empty}</p>
@@ -54,15 +62,27 @@ function Card({ doc }: { doc: RemarkDoc }) {
         <a className="remarks__page" href={remarkLink(doc)} target="_blank">
           {doc.path} ↗
         </a>
-        <a className="remarks__same" href={`/admin/remarks?status=all&page=${encodeURIComponent(doc.path)}`}>
+        <a
+          className="remarks__same"
+          href={`/admin/remarks?status=all&page=${encodeURIComponent(doc.path)}`}
+        >
           усі з цієї сторінки
         </a>
       </div>
       <p className="remarks__text">{doc.text}</p>
       {doc.hasShot && (
-        <a className="remarks__shot" href={`/api/remarks/${doc.id}/shot`} target="_blank" title="Знімок екрана: відкрити повністю">
+        <a
+          className="remarks__shot"
+          href={`/api/remarks/${doc.id}/shot`}
+          target="_blank"
+          title="Знімок екрана: відкрити повністю"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element -- a private picture of the team, not for the optimizer */}
-          <img alt={`Знімок екрана до зауваження №${doc.id}`} loading="lazy" src={`/api/remarks/${doc.id}/shot`} />
+          <img
+            alt={`Знімок екрана до зауваження №${doc.id}`}
+            loading="lazy"
+            src={`/api/remarks/${doc.id}/shot`}
+          />
         </a>
       )}
       {doc.pin?.elementText && <p className="remarks__meta">Місце: «{doc.pin.elementText}»</p>}
@@ -102,10 +122,16 @@ function Card({ doc }: { doc: RemarkDoc }) {
         onSubmit={async (e) => {
           e.preventDefault()
           if (!reply.trim()) return
-          if (await patch({ replies: [...(doc.replies ?? []), { text: reply.trim() }] })) setReply('')
+          if (await patch({ replies: [...(doc.replies ?? []), { text: reply.trim() }] }))
+            setReply('')
         }}
       >
-        <input aria-label={`Відповідь на №${doc.id}`} onChange={(e) => setReply(e.target.value)} placeholder="Відповісти або уточнити…" value={reply} />
+        <input
+          aria-label={`Відповідь на №${doc.id}`}
+          onChange={(e) => setReply(e.target.value)}
+          placeholder="Відповісти або уточнити…"
+          value={reply}
+        />
         <button disabled={busy || !reply.trim()} type="submit">
           Відповісти
         </button>

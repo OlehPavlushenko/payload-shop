@@ -28,5 +28,7 @@ await payload.updateGlobal({
   context: { disableRevalidate: true },
 })
 
-console.log(`promo popup: off · wheel: ${promo.wheel?.enabled ? 'on' : 'OFF (turn it on in the admin)'} · A/B tests: off`)
+console.log(
+  `promo popup: off · wheel: ${promo.wheel?.enabled ? 'on' : 'OFF (turn it on in the admin)'} · A/B tests: off`,
+)
 process.exit(0)

@@ -14,14 +14,38 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { can } from '@/access/roles'
-import { addManagerEmail, managerEmailsState, removeManagerEmail, testManagerEmail } from '@/lib/managerEmails.server'
-import { linkTelegram, myTelegram, notify, notifyState, telegramLink, testMyTelegram, unlinkTelegram } from '@/lib/notify.server'
+import {
+  addManagerEmail,
+  managerEmailsState,
+  removeManagerEmail,
+  testManagerEmail,
+} from '@/lib/managerEmails.server'
+import {
+  linkTelegram,
+  myTelegram,
+  notify,
+  notifyState,
+  telegramLink,
+  testMyTelegram,
+  unlinkTelegram,
+} from '@/lib/notify.server'
 
-const body = async (req: PayloadRequest) => ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
+const body = async (req: PayloadRequest) =>
+  ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
 const guard =
-  (fn: (req: PayloadRequest) => Promise<unknown>, job: 'owner' | 'staff' = 'owner'): Endpoint['handler'] =>
+  (
+    fn: (req: PayloadRequest) => Promise<unknown>,
+    job: 'owner' | 'staff' = 'owner',
+  ): Endpoint['handler'] =>
   async (req) => {
-    if (!can(req.user, job)) return Response.json({ ok: false, message: job === 'owner' ? 'Лише для власника' : 'Лише для працівників магазину' }, { status: 403 })
+    if (!can(req.user, job))
+      return Response.json(
+        {
+          ok: false,
+          message: job === 'owner' ? 'Лише для власника' : 'Лише для працівників магазину',
+        },
+        { status: 403 },
+      )
     try {
       return Response.json({ ok: true, ...((await fn(req)) as object) })
     } catch (e) {
@@ -32,24 +56,86 @@ const guard =
 export const notifyEndpoints: Endpoint[] = [
   { path: '/notify', method: 'get', handler: guard(async (req) => notifyState(req.payload)) },
   { path: '/notify/link', method: 'post', handler: guard(async () => telegramLink()) },
-  { path: '/notify/check', method: 'post', handler: guard(async (req) => ({ chat: await linkTelegram(req.payload, String((await body(req)).code ?? '')) })) },
-  { path: '/notify/unlink', method: 'post', handler: guard(async (req) => unlinkTelegram(req.payload, Number((await body(req)).id))) },
+  {
+    path: '/notify/check',
+    method: 'post',
+    handler: guard(async (req) => ({
+      chat: await linkTelegram(req.payload, String((await body(req)).code ?? '')),
+    })),
+  },
+  {
+    path: '/notify/unlink',
+    method: 'post',
+    handler: guard(async (req) => unlinkTelegram(req.payload, Number((await body(req)).id))),
+  },
   // The managers' e-mails for «Нове замовлення» letters
-  { path: '/notify/emails', method: 'get', handler: guard(async (req) => managerEmailsState(req.payload)) },
-  { path: '/notify/emails/add', method: 'post', handler: guard(async (req) => addManagerEmail(req.payload, (await body(req)).email)) },
-  { path: '/notify/emails/remove', method: 'post', handler: guard(async (req) => removeManagerEmail(req.payload, (await body(req)).email)) },
-  { path: '/notify/emails/test', method: 'post', handler: guard(async (req) => testManagerEmail(req.payload, (await body(req)).email)) },
+  {
+    path: '/notify/emails',
+    method: 'get',
+    handler: guard(async (req) => managerEmailsState(req.payload)),
+  },
+  {
+    path: '/notify/emails/add',
+    method: 'post',
+    handler: guard(async (req) => addManagerEmail(req.payload, (await body(req)).email)),
+  },
+  {
+    path: '/notify/emails/remove',
+    method: 'post',
+    handler: guard(async (req) => removeManagerEmail(req.payload, (await body(req)).email)),
+  },
+  {
+    path: '/notify/emails/test',
+    method: 'post',
+    handler: guard(async (req) => testManagerEmail(req.payload, (await body(req)).email)),
+  },
   // A staff member's own Telegram, from their profile
-  { path: '/notify/mine', method: 'get', handler: guard(async (req) => myTelegram(req.payload, Number(req.user!.id)), 'staff') },
-  { path: '/notify/mine/link', method: 'post', handler: guard(async () => telegramLink(), 'staff') },
-  { path: '/notify/mine/check', method: 'post', handler: guard(async (req) => ({ chat: await linkTelegram(req.payload, String((await body(req)).code ?? ''), Number(req.user!.id)) }), 'staff') },
-  { path: '/notify/mine/unlink', method: 'post', handler: guard(async (req) => unlinkTelegram(req.payload, Number((await body(req)).id), Number(req.user!.id)), 'staff') },
-  { path: '/notify/mine/test', method: 'post', handler: guard(async (req) => testMyTelegram(req.payload, Number(req.user!.id)), 'staff') },
+  {
+    path: '/notify/mine',
+    method: 'get',
+    handler: guard(async (req) => myTelegram(req.payload, Number(req.user!.id)), 'staff'),
+  },
+  {
+    path: '/notify/mine/link',
+    method: 'post',
+    handler: guard(async () => telegramLink(), 'staff'),
+  },
+  {
+    path: '/notify/mine/check',
+    method: 'post',
+    handler: guard(
+      async (req) => ({
+        chat: await linkTelegram(
+          req.payload,
+          String((await body(req)).code ?? ''),
+          Number(req.user!.id),
+        ),
+      }),
+      'staff',
+    ),
+  },
+  {
+    path: '/notify/mine/unlink',
+    method: 'post',
+    handler: guard(
+      async (req) =>
+        unlinkTelegram(req.payload, Number((await body(req)).id), Number(req.user!.id)),
+      'staff',
+    ),
+  },
+  {
+    path: '/notify/mine/test',
+    method: 'post',
+    handler: guard(async (req) => testMyTelegram(req.payload, Number(req.user!.id)), 'staff'),
+  },
   {
     path: '/notify/test',
     method: 'post',
     handler: guard(async (req) => {
-      await notify(req.payload, null, { title: '🔔 Тестове сповіщення магазину', lines: [['Усе працює', 'так']] })
+      await notify(req.payload, null, {
+        title: '🔔 Тестове сповіщення магазину',
+        lines: [['Усе працює', 'так']],
+      })
       return {}
     }),
   },
@@ -58,11 +144,24 @@ export const notifyEndpoints: Endpoint[] = [
     path: '/sms',
     method: 'get',
     handler: guard(async (req) => {
-      const { providerKeySet, providerOf, smsBalance, smsSettings, viberOn } = await import('@/lib/sms.server')
+      const { providerKeySet, providerOf, smsBalance, smsSettings, viberOn } =
+        await import('@/lib/sms.server')
       const s = await smsSettings(req.payload)
       const provider = providerOf(s)
-      const last = await req.payload.find({ collection: 'sms-log', sort: '-createdAt', limit: 8, depth: 0, overrideAccess: true })
-      return { provider, keySet: providerKeySet(provider), balance: await smsBalance(s), last: last.docs, viber: viberOn(s) ? { sender: s.viberSender!.trim(), only: !!s.viberOnly } : null }
+      const last = await req.payload.find({
+        collection: 'sms-log',
+        sort: '-createdAt',
+        limit: 8,
+        depth: 0,
+        overrideAccess: true,
+      })
+      return {
+        provider,
+        keySet: providerKeySet(provider),
+        balance: await smsBalance(s),
+        last: last.docs,
+        viber: viberOn(s) ? { sender: s.viberSender!.trim(), only: !!s.viberOnly } : null,
+      }
     }),
   },
   {
@@ -71,7 +170,11 @@ export const notifyEndpoints: Endpoint[] = [
     handler: guard(async (req) => {
       const { sendSms } = await import('@/lib/sms.server')
       const b = await body(req)
-      const r = await sendSms(req.payload, { phone: String(b.phone ?? ''), text: 'Тестове SMS від магазину: усе працює.', event: 'test' })
+      const r = await sendSms(req.payload, {
+        phone: String(b.phone ?? ''),
+        text: 'Тестове SMS від магазину: усе працює.',
+        event: 'test',
+      })
       if (!r.ok) throw new Error(r.error || 'Не надіслано')
       return { id: r.id }
     }),

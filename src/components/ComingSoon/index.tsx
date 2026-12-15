@@ -35,11 +35,17 @@ export function Countdown({ to }: { to: string }) {
     { label: 'хвилин', v: left === null ? null : Math.floor(left / 60_000) % 60 },
     { label: 'секунд', v: left === null ? null : Math.floor(left / 1000) % 60 },
   ]
-  const date = new Date(to).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })
+  const date = new Date(to).toLocaleDateString('uk-UA', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Europe/Kyiv',
+  })
 
   return (
     <div className="mt-9 w-full" data-section="countdown">
-      <p className="text-sm font-semibold tracking-wide text-primary uppercase">Відкриваємося {date}</p>
+      <p className="text-sm font-semibold tracking-wide text-primary uppercase">
+        Відкриваємося {date}
+      </p>
       <div aria-live="off" className="mt-3 grid grid-cols-4 gap-2 sm:gap-3" role="timer">
         {parts.map((p) => (
           <div className="rounded-(--radius) border bg-card px-1 py-3 sm:py-4" key={p.label}>
@@ -78,16 +84,25 @@ export function NotifyForm() {
       if (res.ok) return setState('done')
       const body = await res.json().catch(() => null)
       // Already subscribed counts as done
-      setState(res.status === 400 && JSON.stringify(body ?? '').includes('email') ? 'done' : 'error')
+      setState(
+        res.status === 400 && JSON.stringify(body ?? '').includes('email') ? 'done' : 'error',
+      )
     } catch {
       setState('error')
     }
   }
 
-  const message = invalid ? 'Вкажіть правильний e-mail, напр. name@gmail.com' : state === 'error' ? 'Не вдалося підписатися. Спробуйте ще раз.' : ''
+  const message = invalid
+    ? 'Вкажіть правильний e-mail, напр. name@gmail.com'
+    : state === 'error'
+      ? 'Не вдалося підписатися. Спробуйте ще раз.'
+      : ''
 
   return (
-    <div className="mt-9 w-full rounded-[calc(var(--radius)*2)] border bg-card p-5 text-left sm:p-6" data-section="notify">
+    <div
+      className="mt-9 w-full rounded-[calc(var(--radius)*2)] border bg-card p-5 text-left sm:p-6"
+      data-section="notify"
+    >
       <h2 className="text-lg font-semibold text-heading">Повідомити про відкриття</h2>
       {/* Form and thank-you share one reserved height */}
       <div className="mt-3 min-h-33 sm:min-h-[4.75rem]">
@@ -99,7 +114,10 @@ export function NotifyForm() {
           <form className="flex flex-col gap-2 sm:flex-row" noValidate onSubmit={onSubmit}>
             <label className="relative flex-1">
               <span className="sr-only">Ваш e-mail</span>
-              <Mail aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Mail
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+              />
               <input
                 aria-describedby="notify-msg"
                 aria-invalid={invalid || undefined}
@@ -173,15 +191,25 @@ export function PasswordForm() {
         onClick={() => setOpen((v) => !v)}
         type="button"
       >
-        <KeyRound aria-hidden className="size-4" />
-        Є пароль? Увійти до магазину
+        <KeyRound aria-hidden className="size-4" />Є пароль? Увійти до магазину
       </button>
-      <div className={`grid transition-[grid-template-rows] duration-200 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`} id="store-password">
+      <div
+        className={`grid transition-[grid-template-rows] duration-200 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+        id="store-password"
+      >
         <div className="overflow-hidden">
-          <form className="mx-auto mt-4 flex max-w-sm gap-2 px-px pt-px" inert={!open} noValidate onSubmit={onSubmit}>
+          <form
+            className="mx-auto mt-4 flex max-w-sm gap-2 px-px pt-px"
+            inert={!open}
+            noValidate
+            onSubmit={onSubmit}
+          >
             <label className="relative flex-1">
               <span className="sr-only">Пароль</span>
-              <KeyRound aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <KeyRound
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+              />
               <input
                 aria-describedby="password-msg"
                 aria-invalid={!!error || undefined}
@@ -194,7 +222,12 @@ export function PasswordForm() {
                 type="password"
               />
             </label>
-            <button aria-label="Увійти" className={`${button} px-4`} disabled={sending} type="submit">
+            <button
+              aria-label="Увійти"
+              className={`${button} px-4`}
+              disabled={sending}
+              type="submit"
+            >
               <ArrowRight aria-hidden className="size-5" />
             </button>
           </form>

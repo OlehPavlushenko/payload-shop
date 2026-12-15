@@ -25,7 +25,18 @@ export default async function QuizPage() {
     pagination: false,
     depth: 0,
     overrideAccess: false,
-    select: { title: true, slug: true, gallery: true, priceInUAH: true, compareAtPriceInUAH: true, purpose: true, form: true, features: true, ratingAvg: true, enableVariants: true },
+    select: {
+      title: true,
+      slug: true,
+      gallery: true,
+      priceInUAH: true,
+      compareAtPriceInUAH: true,
+      purpose: true,
+      form: true,
+      features: true,
+      ratingAvg: true,
+      enableVariants: true,
+    },
   })
   // The first photos, read in one query (urls by media id)
   const firstId = (p: (typeof docs)[number]) => {
@@ -33,7 +44,13 @@ export default async function QuizPage() {
     return typeof img === 'object' ? img?.id : img
   }
   const mediaIds = docs.map(firstId).filter((x): x is number => !!x)
-  const { docs: media } = await payload.find({ collection: 'media', where: { id: { in: mediaIds } }, pagination: false, depth: 0, select: { url: true, filename: true } })
+  const { docs: media } = await payload.find({
+    collection: 'media',
+    where: { id: { in: mediaIds } },
+    pagination: false,
+    depth: 0,
+    select: { url: true, filename: true },
+  })
   const urlOf = new Map(media.map((m) => [m.id, (m as Media).url ?? null]))
   const products: QuizProduct[] = docs.map((p) => {
     const mid = firstId(p)
@@ -63,7 +80,13 @@ export default async function QuizPage() {
           promoText={quiz.promoText ?? ''}
           questions={(quiz.questions ?? []).map((q) => ({
             question: q.question,
-            answers: (q.answers ?? []).map((a) => ({ label: a.label, purposes: a.purposes ?? [], forms: a.forms ?? [], features: a.features ?? [], maxPrice: a.maxPrice ?? null })),
+            answers: (q.answers ?? []).map((a) => ({
+              label: a.label,
+              purposes: a.purposes ?? [],
+              forms: a.forms ?? [],
+              features: a.features ?? [],
+              maxPrice: a.maxPrice ?? null,
+            })),
           }))}
           results={quiz.results ?? 4}
           title={quiz.title ?? 'Підбір за 30 секунд'}

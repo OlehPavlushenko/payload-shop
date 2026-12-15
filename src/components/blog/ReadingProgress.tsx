@@ -47,7 +47,11 @@ export function ReadingProgress({ contentId }: { contentId: string }) {
       className="pointer-events-none fixed inset-x-0 top-(--header-visible,0px) z-60 h-1 bg-primary/12 opacity-0 transition-[top,opacity] duration-300 motion-reduce:transition-none"
       role="progressbar"
     >
-      <div className="h-full origin-left rounded-r-full bg-primary" ref={bar} style={{ transform: 'scaleX(0)' }} />
+      <div
+        className="h-full origin-left rounded-r-full bg-primary"
+        ref={bar}
+        style={{ transform: 'scaleX(0)' }}
+      />
     </div>
   )
 }

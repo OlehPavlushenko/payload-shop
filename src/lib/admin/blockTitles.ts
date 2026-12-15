@@ -17,8 +17,15 @@ type AnyField = Field & {
 export function withRowTitles(fields: Field[]): Field[] {
   return fields.map((f) => {
     const field = f as AnyField
-    if (field.type === 'tabs' && field.tabs) return { ...field, tabs: field.tabs.map((t) => ({ ...t, fields: withRowTitles(t.fields) })) } as Field
-    if ((field.type === 'group' || field.type === 'row' || field.type === 'collapsible') && field.fields) {
+    if (field.type === 'tabs' && field.tabs)
+      return {
+        ...field,
+        tabs: field.tabs.map((t) => ({ ...t, fields: withRowTitles(t.fields) })),
+      } as Field
+    if (
+      (field.type === 'group' || field.type === 'row' || field.type === 'collapsible') &&
+      field.fields
+    ) {
       return { ...field, fields: withRowTitles(field.fields) } as Field
     }
     if (field.type !== 'array' || !field.fields) return field as Field
@@ -28,7 +35,13 @@ export function withRowTitles(fields: Field[]): Field[] {
     return {
       ...field,
       fields: inner,
-      admin: { ...field.admin, components: { ...field.admin?.components, RowLabel: { path: ITEM, clientProps: { singular } } } },
+      admin: {
+        ...field.admin,
+        components: {
+          ...field.admin?.components,
+          RowLabel: { path: ITEM, clientProps: { singular } },
+        },
+      },
     } as Field
   })
 }
@@ -43,7 +56,9 @@ export const withBlockTitles = (blocks: Block[]): Block[] =>
         ...b.admin?.components,
         Label: {
           path: '@/components/admin/BlockTitle#BlockTitle',
-          clientProps: { label: typeof b.labels?.singular === 'string' ? b.labels.singular : b.slug },
+          clientProps: {
+            label: typeof b.labels?.singular === 'string' ? b.labels.singular : b.slug,
+          },
         },
       },
     },

@@ -31,8 +31,14 @@ async function accessToken() {
     }),
     cache: 'no-store',
   })
-  const d = (await r.json()) as { access_token?: string; expires_in?: number; message?: string; error_description?: string }
-  if (!r.ok || !d.access_token) throw new Error(d.error_description || d.message || `SendPulse: вхід не вдався (${r.status})`)
+  const d = (await r.json()) as {
+    access_token?: string
+    expires_in?: number
+    message?: string
+    error_description?: string
+  }
+  if (!r.ok || !d.access_token)
+    throw new Error(d.error_description || d.message || `SendPulse: вхід не вдався (${r.status})`)
   token = { value: d.access_token, until: Date.now() + ((d.expires_in ?? 3600) - 60) * 1000 }
   return token.value
 }
@@ -68,7 +74,12 @@ async function bookId(payload: Payload): Promise<number> {
   return made.id
 }
 
-export type Contact = { email: string; name?: string | null; phone?: string | null; source?: string | null }
+export type Contact = {
+  email: string
+  name?: string | null
+  phone?: string | null
+  source?: string | null
+}
 
 /** Adds contacts to the book (SendPulse ignores ones already there); false = not sent (no keys or nobody). */
 export async function addContacts(payload: Payload, list: Contact[]): Promise<boolean> {
@@ -94,8 +105,18 @@ export async function newsletterState(payload: Payload) {
   if (!sendpulseConfigured()) return { configured: false as const }
   try {
     const id = await bookId(payload)
-    const [book] = await sp<{ name: string; all_email_qty: number; active_email_qty: number }[]>('GET', `/addressbooks/${id}`)
-    return { configured: true as const, ok: true, bookId: id, name: book?.name, total: book?.all_email_qty ?? 0, active: book?.active_email_qty ?? 0 }
+    const [book] = await sp<{ name: string; all_email_qty: number; active_email_qty: number }[]>(
+      'GET',
+      `/addressbooks/${id}`,
+    )
+    return {
+      configured: true as const,
+      ok: true,
+      bookId: id,
+      name: book?.name,
+      total: book?.all_email_qty ?? 0,
+      active: book?.active_email_qty ?? 0,
+    }
   } catch (e) {
     return { configured: true as const, ok: false, error: (e as Error).message }
   }

@@ -13,16 +13,32 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`products_id\`) REFERENCES \`products\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`checkout_settings_rels_order_idx\` ON \`checkout_settings_rels\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`checkout_settings_rels_parent_idx\` ON \`checkout_settings_rels\` (\`parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`checkout_settings_rels_path_idx\` ON \`checkout_settings_rels\` (\`path\`);`)
-  await db.run(sql`CREATE INDEX \`checkout_settings_rels_products_id_idx\` ON \`checkout_settings_rels\` (\`products_id\`);`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`recommendations_checkout_addons\` integer DEFAULT true;`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`recommendations_addon_max_price\` numeric DEFAULT 700;`)
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_rels_order_idx\` ON \`checkout_settings_rels\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_rels_parent_idx\` ON \`checkout_settings_rels\` (\`parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_rels_path_idx\` ON \`checkout_settings_rels\` (\`path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_rels_products_id_idx\` ON \`checkout_settings_rels\` (\`products_id\`);`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` ADD \`recommendations_checkout_addons\` integer DEFAULT true;`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` ADD \`recommendations_addon_max_price\` numeric DEFAULT 700;`,
+  )
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.run(sql`DROP TABLE \`checkout_settings_rels\`;`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` DROP COLUMN \`recommendations_checkout_addons\`;`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` DROP COLUMN \`recommendations_addon_max_price\`;`)
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` DROP COLUMN \`recommendations_checkout_addons\`;`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` DROP COLUMN \`recommendations_addon_max_price\`;`,
+  )
 }

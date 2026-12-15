@@ -12,15 +12,37 @@ const strip = (v: unknown): unknown =>
   Array.isArray(v)
     ? v.map(strip)
     : v && typeof v === 'object'
-      ? Object.fromEntries(Object.entries(v as Record<string, unknown>).filter(([k]) => k !== 'id').map(([k, x]) => [k, strip(x)]))
+      ? Object.fromEntries(
+          Object.entries(v as Record<string, unknown>)
+            .filter(([k]) => k !== 'id')
+            .map(([k, x]) => [k, strip(x)]),
+        )
       : v
 
-export async function ensureDemoAb(payload: Payload, ctx: Record<string, unknown> = { disableRevalidate: true }) {
-  const { docs } = await payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, depth: 0, limit: 1, draft: false, overrideAccess: true })
+export async function ensureDemoAb(
+  payload: Payload,
+  ctx: Record<string, unknown> = { disableRevalidate: true },
+) {
+  const { docs } = await payload.find({
+    collection: 'pages',
+    where: { slug: { equals: 'home' } },
+    depth: 0,
+    limit: 1,
+    draft: false,
+    overrideAccess: true,
+  })
   const home = docs[0]
   if (!home) return null
   const layout = [...(home.layout ?? [])]
-  const existing = (await payload.find({ collection: 'ab-tests', where: { title: { equals: TITLE } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+  const existing = (
+    await payload.find({
+      collection: 'ab-tests',
+      where: { title: { equals: TITLE } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+  ).docs[0]
   let sections = (existing?.sections ?? null) as Record<string, 'a' | 'b'> | null
   const has = (id?: string | null) => !!id && layout.some((b) => b.id === id)
   if (!sections || !Object.keys(sections).every(has)) {
@@ -29,10 +51,21 @@ export async function ensureDemoAb(payload: Payload, ctx: Record<string, unknown
     const original = layout[at]
     // Right under the flush top blocks (hero slider, trust bar, stories)
     let to = 0
-    while (to < layout.length && ['heroSlider', 'trustBar', 'stories'].includes(layout[to].blockType)) to++
+    while (
+      to < layout.length &&
+      ['heroSlider', 'trustBar', 'stories'].includes(layout[to].blockType)
+    )
+      to++
     if (to >= at) return null
     layout.splice(to, 0, strip(original) as (typeof layout)[number])
-    const saved = await payload.update({ collection: 'pages', id: home.id, data: { layout }, draft: false, overrideAccess: true, context: ctx })
+    const saved = await payload.update({
+      collection: 'pages',
+      id: home.id,
+      data: { layout },
+      draft: false,
+      overrideAccess: true,
+      context: ctx,
+    })
     const copy = saved.layout?.[to]
     const orig = saved.layout?.[at + 1]
     if (!copy?.id || !orig?.id) throw new Error('Block ids missing after save')
@@ -49,7 +82,18 @@ export async function ensureDemoAb(payload: Payload, ctx: Record<string, unknown
     sections,
   }
   const t = existing
-    ? await payload.update({ collection: 'ab-tests', id: existing.id, data, overrideAccess: true, context: ctx })
-    : await payload.create({ collection: 'ab-tests', data: { ...data, status: 'draft' }, overrideAccess: true, context: ctx })
+    ? await payload.update({
+        collection: 'ab-tests',
+        id: existing.id,
+        data,
+        overrideAccess: true,
+        context: ctx,
+      })
+    : await payload.create({
+        collection: 'ab-tests',
+        data: { ...data, status: 'draft' },
+        overrideAccess: true,
+        context: ctx,
+      })
   return t
 }

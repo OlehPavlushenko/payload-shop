@@ -20,7 +20,8 @@ export function cleanWishlist(input: unknown): WishlistItem[] {
   for (const raw of input) {
     if (!raw || typeof raw !== 'object') continue
     const r = raw as Record<string, unknown>
-    const id = typeof r.id === 'number' || (typeof r.id === 'string' && r.id.length <= 64) ? r.id : null
+    const id =
+      typeof r.id === 'number' || (typeof r.id === 'string' && r.id.length <= 64) ? r.id : null
     const slug = str(r.slug, 200)
     if (id === null || !slug || seen.has(String(id))) continue
     seen.add(String(id))

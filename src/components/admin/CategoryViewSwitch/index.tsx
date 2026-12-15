@@ -18,21 +18,38 @@ const pill: React.CSSProperties = {
 
 export function CategoryViewSwitch() {
   return (
-    <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+    <div
+      style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}
+    >
       <div
         aria-label="Вигляд"
         role="group"
-        style={{ background: 'var(--theme-elevation-50)', border: '1px solid var(--theme-elevation-150)', borderRadius: 999, display: 'inline-flex', gap: 2, padding: 3 }}
+        style={{
+          background: 'var(--theme-elevation-50)',
+          border: '1px solid var(--theme-elevation-150)',
+          borderRadius: 999,
+          display: 'inline-flex',
+          gap: 2,
+          padding: 3,
+        }}
       >
         <Link href="/admin/catalog" style={{ ...pill, color: 'var(--theme-elevation-800)' }}>
           Деревом
         </Link>
-        <span aria-current="page" style={{ ...pill, background: 'var(--theme-elevation-900)', color: 'var(--theme-elevation-0)' }}>
+        <span
+          aria-current="page"
+          style={{
+            ...pill,
+            background: 'var(--theme-elevation-900)',
+            color: 'var(--theme-elevation-0)',
+          }}
+        >
           Таблицею
         </span>
       </div>
       <span style={{ color: 'var(--theme-elevation-500)', fontSize: 13 }}>
-        Таблиця — для імпорту й експорту CSV («⋮») і масових змін. Порядок і розділи зручніше міняти деревом.
+        Таблиця — для імпорту й експорту CSV («⋮») і масових змін. Порядок і розділи зручніше міняти
+        деревом.
       </span>
     </div>
   )

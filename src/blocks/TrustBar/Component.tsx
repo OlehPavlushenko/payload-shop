@@ -23,7 +23,11 @@ export const TrustBarBlock: React.FC<Props> = ({ items }) => {
             </span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-heading">{item.title}</p>
-              {item.text && <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground max-lg:whitespace-nowrap">{item.text}</p>}
+              {item.text && (
+                <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground max-lg:whitespace-nowrap">
+                  {item.text}
+                </p>
+              )}
             </div>
           </li>
         ))}

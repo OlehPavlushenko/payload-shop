@@ -337,7 +337,11 @@ export async function CatalogView({
                     <LoadMore
                       key="more"
                       capped={shown < total && page >= MAX_PAGES}
-                      href={shown < total && page < MAX_PAGES ? linkWith({ page: String(page + 1) }) : null}
+                      href={
+                        shown < total && page < MAX_PAGES
+                          ? linkWith({ page: String(page + 1) })
+                          : null
+                      }
                       perPage={perPage}
                       shown={shown}
                       total={total}

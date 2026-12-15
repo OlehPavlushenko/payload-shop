@@ -22,7 +22,9 @@ export function shopifyPath(url: string, categoryHandles: Set<string>): string {
     case 'collections':
       if (!parts[0]) return '/categories'
       if (COLLECTION_PAGES[parts[0]]) return COLLECTION_PAGES[parts[0]]
-      return categoryHandles.has(parts[0]) ? categoryPath(parts[0], BRAND_CATEGORIES.includes(parts[0]) ? 'brand' : null) : '/shop'
+      return categoryHandles.has(parts[0])
+        ? categoryPath(parts[0], BRAND_CATEGORIES.includes(parts[0]) ? 'brand' : null)
+        : '/shop'
     case 'blogs':
       return `/blog${parts[1] ? `/${parts[1]}` : ''}`
     case 'pages':

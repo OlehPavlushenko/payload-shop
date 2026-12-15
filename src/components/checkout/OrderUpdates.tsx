@@ -12,7 +12,8 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 
-export type ReceiptState = { kind: 'ready'; url: string } | { kind: 'pending' } | { kind: 'carrier' } | null
+export type ReceiptState =
+  { kind: 'ready'; url: string } | { kind: 'pending' } | { kind: 'carrier' } | null
 
 type Props = {
   order: number
@@ -24,14 +25,26 @@ type Props = {
 }
 
 const ask = (order: number, token: string, check = false) =>
-  fetch(`/next/checkout/telegram?order=${order}&t=${token}${check ? '&check=1' : ''}`, { cache: 'no-store' })
+  fetch(`/next/checkout/telegram?order=${order}&t=${token}${check ? '&check=1' : ''}`, {
+    cache: 'no-store',
+  })
     .then((r) => r.json() as Promise<{ ok: boolean; linked: boolean; receiptUrl: string | null }>)
     .catch(() => null)
 
-function Card({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+function Card({
+  icon,
+  title,
+  children,
+}: {
+  icon: React.ReactNode
+  title: string
+  children: React.ReactNode
+}) {
   return (
     <div className="flex gap-4 rounded-(--radius) bg-card p-5 shadow-sm">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">{icon}</span>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+        {icon}
+      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h2 className="font-semibold text-heading">{title}</h2>
         {children}
@@ -40,7 +53,17 @@ function Card({ icon, title, children }: { icon: React.ReactNode; title: string;
   )
 }
 
-function TelegramCard({ order, token, url, linked: initial }: { order: number; token: string; url: string; linked: boolean }) {
+function TelegramCard({
+  order,
+  token,
+  url,
+  linked: initial,
+}: {
+  order: number
+  token: string
+  url: string
+  linked: boolean
+}) {
   const [state, setState] = useState<'idle' | 'waiting' | 'linked'>(initial ? 'linked' : 'idle')
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -64,15 +87,23 @@ function TelegramCard({ order, token, url, linked: initial }: { order: number; t
 
   return (
     <Card icon={<Send className="size-5" />} title="Статус у Telegram">
-      <p className="text-sm text-muted-foreground">Підтвердження, номер ТТН і чек — у месенджер, без пошти.</p>
+      <p className="text-sm text-muted-foreground">
+        Підтвердження, номер ТТН і чек — у месенджер, без пошти.
+      </p>
       <div className="mt-2 flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2">
         {state === 'linked' ? (
           <span className="inline-flex items-center gap-2 text-sm font-medium text-primary">
-            <Check className="size-4" strokeWidth={3} /> Підписано — повідомлення прийдуть у Telegram
+            <Check className="size-4" strokeWidth={3} /> Підписано — повідомлення прийдуть у
+            Telegram
           </span>
         ) : (
           <>
-            <Button asChild onClick={start} size="sm" variant={state === 'waiting' ? 'outline' : 'default'}>
+            <Button
+              asChild
+              onClick={start}
+              size="sm"
+              variant={state === 'waiting' ? 'outline' : 'default'}
+            >
               <a href={url} rel="noopener noreferrer" target="_blank">
                 {state === 'waiting' ? 'Відкрити ще раз' : 'Підписатися в Telegram'}
               </a>
@@ -89,7 +120,17 @@ function TelegramCard({ order, token, url, linked: initial }: { order: number; t
   )
 }
 
-function ReceiptCard({ order, token, receipt, email }: { order: number; token: string; receipt: NonNullable<ReceiptState>; email?: string | null }) {
+function ReceiptCard({
+  order,
+  token,
+  receipt,
+  email,
+}: {
+  order: number
+  token: string
+  receipt: NonNullable<ReceiptState>
+  email?: string | null
+}) {
   const [url, setUrl] = useState(receipt.kind === 'ready' ? receipt.url : null)
   const [gaveUp, setGaveUp] = useState(false)
 
@@ -145,7 +186,9 @@ export function OrderUpdates({ order, token, telegramUrl, linked, receipt, email
   if (!telegramUrl && !receipt) return null
   return (
     <div className={telegramUrl && receipt ? 'grid gap-4 md:grid-cols-2' : 'grid gap-4'}>
-      {telegramUrl && <TelegramCard linked={linked} order={order} token={token} url={telegramUrl} />}
+      {telegramUrl && (
+        <TelegramCard linked={linked} order={order} token={token} url={telegramUrl} />
+      )}
       {receipt && <ReceiptCard email={email} order={order} receipt={receipt} token={token} />}
     </div>
   )

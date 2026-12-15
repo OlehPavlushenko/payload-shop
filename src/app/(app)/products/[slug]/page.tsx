@@ -84,7 +84,16 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       ...(description ? { description } : {}),
       url: absUrl(`/products/${product.slug}`),
       ...(seoImage?.url
-        ? { images: [{ alt: seoImage.alt || product.title, height: seoImage.height ?? undefined, url: absUrl(seoImage.url), width: seoImage.width ?? undefined }] }
+        ? {
+            images: [
+              {
+                alt: seoImage.alt || product.title,
+                height: seoImage.height ?? undefined,
+                url: absUrl(seoImage.url),
+                width: seoImage.width ?? undefined,
+              },
+            ],
+          }
         : {}),
     },
     robots: {
@@ -131,9 +140,18 @@ export default async function ProductPage({ params }: Args) {
   // Product structured data: every photo, the brand (its brand category), one Offer per variant (or the product's own),
   // the rating only when there are published reviews. Prices are the current ones in hryvnias.
   const url = absUrl(`/products/${product.slug}`)
-  const brandCat = product.categories?.find((c): c is Category => typeof c === 'object' && c?.kind === 'brand')
-  const images = [...new Set([metaImage?.url, ...gallery.map((g) => g.image?.url)].filter((u): u is string => !!u).map((u) => absUrl(u)))].slice(0, 10)
-  const inStock = (n?: number | null) => ((n ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock')
+  const brandCat = product.categories?.find(
+    (c): c is Category => typeof c === 'object' && c?.kind === 'brand',
+  )
+  const images = [
+    ...new Set(
+      [metaImage?.url, ...gallery.map((g) => g.image?.url)]
+        .filter((u): u is string => !!u)
+        .map((u) => absUrl(u)),
+    ),
+  ].slice(0, 10)
+  const inStock = (n?: number | null) =>
+    (n ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
   // Merchant listing extras Google recommends: returns within 14 days (the shop's policy page), delivery across Ukraine
   const terms = {
     hasMerchantReturnPolicy: {
@@ -154,7 +172,11 @@ export default async function ProductPage({ params }: Args) {
       },
     },
   }
-  const variantDocs = product.enableVariants ? (product.variants?.docs ?? []).filter((v): v is Variant => typeof v === 'object' && typeof v.priceInUAH === 'number') : []
+  const variantDocs = product.enableVariants
+    ? (product.variants?.docs ?? []).filter(
+        (v): v is Variant => typeof v === 'object' && typeof v.priceInUAH === 'number',
+      )
+    : []
   const offers = variantDocs.length
     ? variantDocs.map((v) => ({
         '@type': 'Offer',
@@ -168,7 +190,17 @@ export default async function ProductPage({ params }: Args) {
         ...terms,
       }))
     : prices.length
-      ? [{ '@type': 'Offer', price: (prices[0] / 100).toFixed(2), priceCurrency: 'UAH', availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition', url, ...terms }]
+      ? [
+          {
+            '@type': 'Offer',
+            price: (prices[0] / 100).toFixed(2),
+            priceCurrency: 'UAH',
+            availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+            url,
+            ...terms,
+          },
+        ]
       : []
   const productJsonLd = {
     '@context': 'https://schema.org',
@@ -180,14 +212,25 @@ export default async function ProductPage({ params }: Args) {
     ...(product.sku ? { sku: product.sku } : {}),
     ...(brandCat ? { brand: { '@type': 'Brand', name: brandCat.title } } : {}),
     ...((product.ratingCount ?? 0) > 0
-      ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number((product.ratingAvg ?? 0).toFixed(1)), reviewCount: product.ratingCount, bestRating: 5, worstRating: 1 } }
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: Number((product.ratingAvg ?? 0).toFixed(1)),
+            reviewCount: product.ratingCount,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
       : {}),
     ...(offers.length ? { offers } : {}),
   }
 
   const category = product.categories?.find((c): c is Category => typeof c === 'object')
   const related = await queryRelatedProducts(product)
-  const [boughtTogether, setPercent] = await Promise.all([queryBoughtTogether(product), getPayload({ config: configPromise }).then(togetherPercent)])
+  const [boughtTogether, setPercent] = await Promise.all([
+    queryBoughtTogether(product),
+    getPayload({ config: configPromise }).then(togetherPercent),
+  ])
   const supply = product.landing?.supply
   const subtitle = product.landing?.subtitle
   const shared = await sharedForProduct(product)
@@ -200,7 +243,9 @@ export default async function ProductPage({ params }: Args) {
         data={[
           productJsonLd,
           breadcrumbLd([
-            ...(category ? [{ name: category.title, path: categoryPath(category.slug ?? '', category.kind) }] : []),
+            ...(category
+              ? [{ name: category.title, path: categoryPath(category.slug ?? '', category.kind) }]
+              : []),
             { name: product.title, path: `/products/${product.slug}` },
           ]),
         ]}
@@ -221,7 +266,10 @@ export default async function ProductPage({ params }: Args) {
           </div>
 
           <div>
-            <nav aria-label="Навігаційний ланцюжок" className="mb-4 hidden text-sm text-muted-foreground md:block">
+            <nav
+              aria-label="Навігаційний ланцюжок"
+              className="mb-4 hidden text-sm text-muted-foreground md:block"
+            >
               <ol className="flex items-center gap-x-1.5 whitespace-nowrap">
                 <li className="flex">
                   <HomeCrumb />
@@ -229,7 +277,10 @@ export default async function ProductPage({ params }: Args) {
                 {category?.slug && (
                   <li className="flex shrink-0 items-center gap-x-1.5">
                     <span aria-hidden>/</span>
-                    <Link className="hover:text-primary" href={categoryPath(category.slug, category.kind)}>
+                    <Link
+                      className="hover:text-primary"
+                      href={categoryPath(category.slug, category.kind)}
+                    >
                       {category.title}
                     </Link>
                   </li>
@@ -250,12 +301,18 @@ export default async function ProductPage({ params }: Args) {
                 {brandCat.title}
               </Link>
             )}
-            <h1 className="mb-3 text-[22px] leading-tight sm:text-[26px] lg:text-[32px]">{product.title}</h1>
+            <h1 className="mb-3 text-[22px] leading-tight sm:text-[26px] lg:text-[32px]">
+              {product.title}
+            </h1>
             {(product.ratingCount ?? 0) > 0 && (
-              <a className="mb-3 flex w-fit items-center gap-2 text-sm text-muted-foreground hover:text-heading" href="#reviews">
+              <a
+                className="mb-3 flex w-fit items-center gap-2 text-sm text-muted-foreground hover:text-heading"
+                href="#reviews"
+              >
                 <Stars value={product.ratingAvg ?? 0} />
                 <span className="tabular-nums">
-                  {(product.ratingAvg ?? 0).toLocaleString('uk-UA', { maximumFractionDigits: 1 })} · {product.ratingCount}{' '}
+                  {(product.ratingAvg ?? 0).toLocaleString('uk-UA', { maximumFractionDigits: 1 })} ·{' '}
+                  {product.ratingCount}{' '}
                   {pluralUk(product.ratingCount ?? 0, ['відгук', 'відгуки', 'відгуків'])}
                 </span>
               </a>
@@ -265,12 +322,18 @@ export default async function ProductPage({ params }: Args) {
             {/* The theme's bh_sub block: the subtitle (its own line when chips follow, so a chip never wraps alone) and the chips */}
             {(subtitle || volume || supply) && (
               <p className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] leading-snug text-muted-foreground md:text-base">
-                {subtitle && <span className={volume || supply ? 'basis-full' : undefined}>{subtitle}</span>}
+                {subtitle && (
+                  <span className={volume || supply ? 'basis-full' : undefined}>{subtitle}</span>
+                )}
                 {volume && (
-                  <span className="rounded-full bg-muted px-3 py-0.5 text-sm text-heading">{volume}</span>
+                  <span className="rounded-full bg-muted px-3 py-0.5 text-sm text-heading">
+                    {volume}
+                  </span>
                 )}
                 {supply && (
-                  <span className="rounded-full bg-muted px-3 py-0.5 text-sm text-heading">Вистачає на {supply}</span>
+                  <span className="rounded-full bg-muted px-3 py-0.5 text-sm text-heading">
+                    Вистачає на {supply}
+                  </span>
                 )}
               </p>
             )}

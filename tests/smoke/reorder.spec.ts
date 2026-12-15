@@ -7,9 +7,15 @@ import { SMOKE_REORDER } from './env'
 import { expect, test } from './fixtures'
 
 test('reorder link refills the checkout', async ({ page }) => {
-  const { ref, title } = JSON.parse(readFileSync(SMOKE_REORDER.file, 'utf8')) as { ref: string; title: string }
+  const { ref, title } = JSON.parse(readFileSync(SMOKE_REORDER.file, 'utf8')) as {
+    ref: string
+    title: string
+  }
   await page.goto(`/checkout?reorder=${ref}&utm_source=reorder&utm_medium=email`)
-  await expect(page.locator('#co-name, input[autocomplete="name"]').first()).toHaveValue(SMOKE_REORDER.name, { timeout: 20_000 })
+  await expect(page.locator('#co-name, input[autocomplete="name"]').first()).toHaveValue(
+    SMOKE_REORDER.name,
+    { timeout: 20_000 },
+  )
   await expect(page.locator('input[type="tel"]').first()).toHaveValue(/50 123 45 67/)
   await expect(page.getByText(title).first()).toBeAttached()
   await expect(page).toHaveURL(/\/checkout$/)

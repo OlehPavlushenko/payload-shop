@@ -83,7 +83,12 @@ export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Pro
             <div className="header-start flex items-center gap-2">
               <div className="md:hidden">
                 <Suspense fallback={<div className="size-11" />}>
-                  <MobileMenu help={help} logo={<Logo logo={header.logo} siteName={siteName} />} menu={menu} thumbs={thumbs} />
+                  <MobileMenu
+                    help={help}
+                    logo={<Logo logo={header.logo} siteName={siteName} />}
+                    menu={menu}
+                    thumbs={thumbs}
+                  />
                 </Suspense>
               </div>
               <div className="md:hidden">
@@ -109,7 +114,11 @@ export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Pro
             </Link>
 
             <Suspense fallback={<div className="header-search hidden h-11 md:block" />}>
-              <Search className="header-search mx-auto hidden max-w-2xl md:block" mode="dropdown" terms={terms} />
+              <Search
+                className="header-search mx-auto hidden max-w-2xl md:block"
+                mode="dropdown"
+                terms={terms}
+              />
             </Suspense>
 
             <div className="header-end flex items-center justify-end gap-1 md:gap-1.5">

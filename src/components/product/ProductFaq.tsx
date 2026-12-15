@@ -35,7 +35,11 @@ export function ProductFaq({ faq }: { faq: Product['faq'] }) {
         eyebrow="FAQ"
         heading="Питання та відповіді"
         layout="split"
-        questions={questions.map((q, i) => ({ id: q.id ?? String(i), question: q.question, answer: q.answer }))}
+        questions={questions.map((q, i) => ({
+          id: q.id ?? String(i),
+          question: q.question,
+          answer: q.answer,
+        }))}
         text="Не знайшли відповіді? Напишіть нам — підкажемо."
       />
     </div>

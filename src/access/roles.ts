@@ -18,7 +18,16 @@ import type { Access, FieldAccess } from 'payload'
 
 export type Role = 'admin' | 'manager' | 'editor' | 'developer' | 'tester' | 'customer'
 /** setup = setting the shop up (apps, integrations, the move); develop = offering apps to this shop (developer only). */
-export type Job = 'owner' | 'orders' | 'content' | 'reviews' | 'staff' | 'analytics' | 'setup' | 'develop' | 'remarks'
+export type Job =
+  | 'owner'
+  | 'orders'
+  | 'content'
+  | 'reviews'
+  | 'staff'
+  | 'analytics'
+  | 'setup'
+  | 'develop'
+  | 'remarks'
 
 export const ROLE_OPTIONS: { value: Role; label: string }[] = [
   { value: 'admin', label: 'Власник (усе)' },

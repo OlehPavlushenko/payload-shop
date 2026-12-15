@@ -16,16 +16,29 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (off) return off
   if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
   if (!rateLimit(`callback:${ipOf(req)}`, 3, 10 * 60_000)) {
-    return Response.json({ ok: false, message: 'Запит уже надіслано — ми зателефонуємо. Або наберіть нас самі.' }, { status: 429 })
+    return Response.json(
+      { ok: false, message: 'Запит уже надіслано — ми зателефонуємо. Або наберіть нас самі.' },
+      { status: 429 },
+    )
   }
   const body = await req.json().catch(() => null)
   if (!body || typeof body !== 'object') return Response.json({ ok: false }, { status: 400 })
   try {
     const payload = await getPayload({ config: configPromise })
-    const { cookie, ...r } = await requestCallback(payload, body, draftTokenOf(req.headers.get('cookie'), body.key))
-    return Response.json(r, { status: r.ok ? 200 : 400, ...(cookie ? { headers: { 'Set-Cookie': cookie } } : {}) })
+    const { cookie, ...r } = await requestCallback(
+      payload,
+      body,
+      draftTokenOf(req.headers.get('cookie'), body.key),
+    )
+    return Response.json(r, {
+      status: r.ok ? 200 : 400,
+      ...(cookie ? { headers: { 'Set-Cookie': cookie } } : {}),
+    })
   } catch (e) {
     console.error('callback:', (e as Error).message)
-    return Response.json({ ok: false, message: 'Не вдалося надіслати. Зателефонуйте нам, будь ласка.' }, { status: 500 })
+    return Response.json(
+      { ok: false, message: 'Не вдалося надіслати. Зателефонуйте нам, будь ласка.' },
+      { status: 500 },
+    )
   }
 }

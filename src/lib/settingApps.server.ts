@@ -10,7 +10,9 @@ type Groups = Record<string, { enabled?: boolean | null } | null | undefined>
 
 /** Every setting app with its current state. */
 export async function settingApps(payload: Payload) {
-  const doc = (await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }).catch(() => null)) as Groups | null
+  const doc = (await payload
+    .findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+    .catch(() => null)) as Groups | null
   return (Object.keys(SETTING_APPS) as SettingAppKey[]).map((key) => {
     const def = SETTING_APPS[key]
     const enabled = doc?.[def.group]?.enabled
@@ -21,7 +23,11 @@ export async function settingApps(payload: Payload) {
 /** Switch one: its group's `enabled`, the rest of the group kept as it is. Returns the saved state. */
 export async function setSettingApp(req: PayloadRequest, key: SettingAppKey, on: boolean) {
   const def = SETTING_APPS[key]
-  const doc = (await req.payload.findGlobal({ slug: def.global, depth: 0, overrideAccess: true })) as unknown as Groups
+  const doc = (await req.payload.findGlobal({
+    slug: def.global,
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as Groups
   const group = { ...(doc?.[def.group] ?? {}), enabled: on }
   const saved = (await req.payload.updateGlobal({
     slug: def.global,

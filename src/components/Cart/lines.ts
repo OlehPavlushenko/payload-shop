@@ -54,7 +54,12 @@ export function useCartLines(cart: Cart | undefined) {
   )
   // «Збери свій набір» (lib/bundles): the buyer's sets, as the order will count them
   const sets = useBundleDiscount(
-    lines.map((l) => ({ product: l.product.id, variant: l.variant?.id ?? null, price: l.price, quantity: l.item.quantity || 0 })),
+    lines.map((l) => ({
+      product: l.product.id,
+      variant: l.variant?.id ?? null,
+      price: l.price,
+      quantity: l.item.quantity || 0,
+    })),
   )
   // «Більше — вигідніше» (lib/quantityBreaks) on the units outside the sets, as the order will count it
   const shopVolume = useShopVolume()
@@ -88,27 +93,67 @@ export function useCartLines(cart: Cart | undefined) {
 }
 
 /** The cart lines as the pricing endpoint takes them. */
-export function pricingItems(lines: { product: Product; variant: Variant | null; item: CartItem }[]) {
-  return lines.map((l) => ({ product: l.product.id, variant: l.variant?.id ?? null, quantity: l.item.quantity || 0 }))
+export function pricingItems(
+  lines: { product: Product; variant: Variant | null; item: CartItem }[],
+) {
+  return lines.map((l) => ({
+    product: l.product.id,
+    variant: l.variant?.id ?? null,
+    quantity: l.item.quantity || 0,
+  }))
 }
 
-type BundleGroupRow = { slug: string; title: string; count: number; percent: number; discount: number; claim: number }
+type BundleGroupRow = {
+  slug: string
+  title: string
+  count: number
+  percent: number
+  discount: number
+  claim: number
+}
 
 /** The discount rows of the summary: the engine's (a set shown per group as the builder counts it), or before its
  * first answer the sets and «Більше — вигідніше» counted in the browser. */
 export function discountRowsOf(p: CartPrice | null, groups: BundleGroupRow[], volume: number) {
   // The engine's sets when it has answered (they match the cards), else the ones counted here
-  const list: { slug: string; title: string; count: number; percent: number; discount: number; claim: number }[] = p?.sets
-    ? p.sets.map((s) => ({ slug: s.slug, title: s.title, count: s.lines.length, percent: s.percent, discount: s.lines.reduce((x, l) => x + l.amount, 0), claim: s.claim }))
+  const list: {
+    slug: string
+    title: string
+    count: number
+    percent: number
+    discount: number
+    claim: number
+  }[] = p?.sets
+    ? p.sets.map((s) => ({
+        slug: s.slug,
+        title: s.title,
+        count: s.lines.length,
+        percent: s.percent,
+        discount: s.lines.reduce((x, l) => x + l.amount, 0),
+        claim: s.claim,
+      }))
     : groups
   // Two sets of one builder: «… (2-й набір)» so the rows don't look doubled
   const setRows = list.map((g, i) => {
     const nth = list.slice(0, i + 1).filter((x) => x.slug === g.slug).length
-    return { id: `set-${g.slug}-${g.claim}`, label: `${g.title}${nth > 1 ? ` (${nth}-й)` : ''}: ${g.count} шт. −${g.percent}%`, amount: g.discount }
+    return {
+      id: `set-${g.slug}-${g.claim}`,
+      label: `${g.title}${nth > 1 ? ` (${nth}-й)` : ''}: ${g.count} шт. −${g.percent}%`,
+      amount: g.discount,
+    }
   })
-  if (!p) return [...setRows, ...(volume > 0 ? [{ id: 'volume', label: 'Більше — вигідніше', amount: volume }] : [])]
+  if (!p)
+    return [
+      ...setRows,
+      ...(volume > 0 ? [{ id: 'volume', label: 'Більше — вигідніше', amount: volume }] : []),
+    ]
   return p.rows.flatMap((r) => {
-    if (r.id === 'bundle' && setRows.length && setRows.reduce((s, x) => s + x.amount, 0) === r.amount) return setRows
+    if (
+      r.id === 'bundle' &&
+      setRows.length &&
+      setRows.reduce((s, x) => s + x.amount, 0) === r.amount
+    )
+      return setRows
     return [{ id: r.id, label: r.label, amount: r.amount }]
   })
 }
@@ -123,7 +168,9 @@ export function lineImage(product: Product, variant: Variant | null) {
       g.variantOption && typeof g.variantOption === 'object' ? g.variantOption.id : g.variantOption
     return id != null && variantOptionIDs.includes(id)
   })
-  return media(variantImage?.image) ?? media(product.gallery?.[0]?.image) ?? media(product.meta?.image)
+  return (
+    media(variantImage?.image) ?? media(product.gallery?.[0]?.image) ?? media(product.meta?.image)
+  )
 }
 
 /** «Чорний / 500 мл». */

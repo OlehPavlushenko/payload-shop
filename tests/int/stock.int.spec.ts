@@ -14,7 +14,12 @@ vi.mock('@/lib/notify.server', () => ({
 
 const { oneAtATime, returnStock, takeStock } = await import('@/lib/stock.server')
 
-function fakePayload(rows: Record<string, { inventory: number; title: string; product?: { id: number; title: string } }>) {
+function fakePayload(
+  rows: Record<
+    string,
+    { inventory: number; title: string; product?: { id: number; title: string } }
+  >,
+) {
   const log: string[] = []
   return {
     rows,
@@ -26,7 +31,15 @@ function fakePayload(rows: Record<string, { inventory: number; title: string; pr
       if (!row) throw new Error('not found')
       return { ...row }
     },
-    update: async ({ collection, id, data }: { collection: string; id: number; data: { inventory: number } }) => {
+    update: async ({
+      collection,
+      id,
+      data,
+    }: {
+      collection: string
+      id: number
+      data: { inventory: number }
+    }) => {
       await new Promise((r) => setTimeout(r, 5))
       rows[`${collection}/${id}`].inventory = data.inventory
       log.push(`${collection}/${id}=${data.inventory}`)
@@ -37,13 +50,15 @@ function fakePayload(rows: Record<string, { inventory: number; title: string; pr
 describe('oneAtATime', () => {
   it('runs jobs in order without overlap, an error does not stop the next', async () => {
     const steps: string[] = []
-    const job = (name: string, ms: number, fail = false) => async () => {
-      steps.push(`${name}:start`)
-      await new Promise((r) => setTimeout(r, ms))
-      steps.push(`${name}:end`)
-      if (fail) throw new Error(name)
-      return name
-    }
+    const job =
+      (name: string, ms: number, fail = false) =>
+      async () => {
+        steps.push(`${name}:start`)
+        await new Promise((r) => setTimeout(r, ms))
+        steps.push(`${name}:end`)
+        if (fail) throw new Error(name)
+        return name
+      }
     const a = oneAtATime(job('a', 30))
     const b = oneAtATime(job('b', 1, true))
     const c = oneAtATime(job('c', 1))
@@ -77,7 +92,9 @@ describe('takeStock / returnStock', () => {
 
   it('a cancel queued during a checkout does not lose either change', async () => {
     const p = fakePayload({ 'products/1': { inventory: 10, title: 'Крем' } })
-    const checkout = oneAtATime(() => takeStock(p as never, [{ collection: 'products', id: 1, qty: 3 }]))
+    const checkout = oneAtATime(() =>
+      takeStock(p as never, [{ collection: 'products', id: 1, qty: 3 }]),
+    )
     const cancel = returnStock(p as never, [{ collection: 'products', id: 1, qty: 2 }])
     await Promise.all([checkout, cancel])
     expect(p.rows['products/1'].inventory).toBe(9)

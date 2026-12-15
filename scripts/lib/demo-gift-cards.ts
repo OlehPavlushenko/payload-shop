@@ -11,9 +11,28 @@ const CARDS = [
 
 export async function seedDemoGiftCards(payload: Payload): Promise<string> {
   for (const c of CARDS) {
-    const data = { code: c.code, status: 'active' as const, initial: c.uah * 100, balance: c.uah * 100, recipientName: 'Тест', uses: [] }
-    const found = await payload.find({ collection: 'gift-cards', where: { code: { equals: c.code } }, limit: 1, depth: 0, overrideAccess: true })
-    if (found.docs[0]) await payload.update({ collection: 'gift-cards', id: found.docs[0].id, data, overrideAccess: true })
+    const data = {
+      code: c.code,
+      status: 'active' as const,
+      initial: c.uah * 100,
+      balance: c.uah * 100,
+      recipientName: 'Тест',
+      uses: [],
+    }
+    const found = await payload.find({
+      collection: 'gift-cards',
+      where: { code: { equals: c.code } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (found.docs[0])
+      await payload.update({
+        collection: 'gift-cards',
+        id: found.docs[0].id,
+        data,
+        overrideAccess: true,
+      })
     else await payload.create({ collection: 'gift-cards', data, overrideAccess: true })
   }
   return `demo gift cards: ${CARDS.map((c) => c.code).join(', ')}`

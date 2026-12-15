@@ -44,14 +44,33 @@ import { useBuyBox } from './useBuyBox'
 import { PurchaseOptions, useSubscribeChoice } from './PurchaseOptions'
 
 export function ProductBuyBox({ product }: { product: Product }) {
-  const { price, optionsLabel, thumb, room, inventory, breaks, promo, promoted, shown, crossed, barImage, quantity, setQuantity, freeLine, freeWhere, max } =
-    useBuyBox(product)
+  const {
+    price,
+    optionsLabel,
+    thumb,
+    room,
+    inventory,
+    breaks,
+    promo,
+    promoted,
+    shown,
+    crossed,
+    barImage,
+    quantity,
+    setQuantity,
+    freeLine,
+    freeWhere,
+    max,
+  } = useBuyBox(product)
   const sub = useSubscribeChoice(product)
   // «Курс прийому» for consumables with «Вистачає на …» unless the shop shows pieces; the guarantee line
   const course = useCourse()
   const packDays = course.pieces ? null : packDaysOf(product)
   // «Підписка» chosen: the price on top is the subscription's (the usual one crossed out), unless a sale is lower
-  const subUnit = sub.days != null && sub.percent && price ? price - Math.round((price * sub.percent) / 10000) * 100 : null
+  const subUnit =
+    sub.days != null && sub.percent && price
+      ? price - Math.round((price * sub.percent) / 10000) * 100
+      : null
   const topPrice = subUnit !== null && subUnit < (shown ?? Infinity) ? subUnit : shown
   const topCrossed = topPrice !== shown ? price : crossed
   const buyRef = useRef<HTMLDivElement>(null)
@@ -123,10 +142,20 @@ export function ProductBuyBox({ product }: { product: Product }) {
           {!(room === 0 && inventory === 0) && (
             <QuantityStepper max={max} onChange={setQuantity} value={Math.min(quantity, max)} />
           )}
-          <AddToCart className="h-12 min-w-0 flex-1" product={product} quantity={quantity} subscribeDays={sub.days} />
+          <AddToCart
+            className="h-12 min-w-0 flex-1"
+            product={product}
+            quantity={quantity}
+            subscribeDays={sub.days}
+          />
           <WishlistButton
             className="size-12 shrink-0"
-            product={{ id: product.id, slug: product.slug, title: product.title, image: thumb?.url ?? undefined }}
+            product={{
+              id: product.id,
+              slug: product.slug,
+              title: product.title,
+              image: thumb?.url ?? undefined,
+            }}
             variant="outline"
           />
         </div>
@@ -134,14 +163,21 @@ export function ProductBuyBox({ product }: { product: Product }) {
         {/* The shop's guarantee line (CheckoutSettings.course.guarantee), only while it can be bought */}
         {course.guarantee && !(room === 0 && inventory === 0) && (
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
-            <RotateCcw aria-hidden className="mt-px size-4.5 shrink-0 p-px text-primary" strokeWidth={1.9} />
+            <RotateCcw
+              aria-hidden
+              className="mt-px size-4.5 shrink-0 p-px text-primary"
+              strokeWidth={1.9}
+            />
             <span>
               {/* The last two words and «· умови» never break apart */}
               {course.guarantee.replace(/\s+(\S+)\s*$/, '\u00a0$1')}
               {course.guaranteeLink && (
                 <>
                   {'\u00a0· '}
-                  <Link className="underline underline-offset-2 hover:text-heading" href={course.guaranteeLink}>
+                  <Link
+                    className="underline underline-offset-2 hover:text-heading"
+                    href={course.guaranteeLink}
+                  >
                     умови
                   </Link>
                 </>
@@ -150,11 +186,20 @@ export function ProductBuyBox({ product }: { product: Product }) {
           </p>
         )}
         {/* Out of stock: «Повідомити про наявність» (e-mail or Telegram); otherwise the delivery date */}
-        {room === 0 && inventory === 0 ? <StockAlert productId={product.id} /> : <DeliveryEstimate />}
+        {room === 0 && inventory === 0 ? (
+          <StockAlert productId={product.id} />
+        ) : (
+          <DeliveryEstimate />
+        )}
         {/* Quiet extras: compare and the price watch */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
           <CompareButton
-            product={{ id: product.id, slug: product.slug ?? '', title: product.title, image: thumb?.url ?? null }}
+            product={{
+              id: product.id,
+              slug: product.slug ?? '',
+              title: product.title,
+              image: thumb?.url ?? null,
+            }}
             variant="text"
           />
           <WatchTelegram kind="price" productId={product.id} />
@@ -162,27 +207,41 @@ export function ProductBuyBox({ product }: { product: Product }) {
       </div>
 
       <ul className="rounded-(--radius) border border-border bg-card px-4">
-        <InfoRow icon={<Truck className="size-4.5" strokeWidth={1.75} />} title="Відправимо за 1 робочий день">
+        <InfoRow
+          icon={<Truck className="size-4.5" strokeWidth={1.75} />}
+          title="Відправимо за 1 робочий день"
+        >
           {/* Parts break only at «·»: never a lone «умови» on a line */}
           Нова Пошта, Укрпошта, Meest ·{' '}
           <span className="whitespace-nowrap">
             1–3 дні ·{' '}
-            <Link className="underline underline-offset-2 hover:text-heading" href="/delivery-and-payment">
+            <Link
+              className="underline underline-offset-2 hover:text-heading"
+              href="/delivery-and-payment"
+            >
               умови
             </Link>
           </span>
         </InfoRow>
-        <InfoRow
-          icon={<Gift className="size-4.5" strokeWidth={1.75} />}
-          title={freeLine}
-        >
+        <InfoRow icon={<Gift className="size-4.5" strokeWidth={1.75} />} title={freeLine}>
           {/* The same rule as the cart and checkout: a courier is never free */}
-          {freeWhere && <><span className="whitespace-nowrap">{freeWhere} ·</span>{' '}</>}
-          <span className="whitespace-nowrap">Оплата при отриманні</span> <span className="whitespace-nowrap">або карткою онлайн</span>
+          {freeWhere && (
+            <>
+              <span className="whitespace-nowrap">{freeWhere} ·</span>{' '}
+            </>
+          )}
+          <span className="whitespace-nowrap">Оплата при отриманні</span>{' '}
+          <span className="whitespace-nowrap">або карткою онлайн</span>
         </InfoRow>
-        <InfoRow icon={<ShieldCheck className="size-4.5" strokeWidth={1.75} />} title="Оригінал від CHOICE">
+        <InfoRow
+          icon={<ShieldCheck className="size-4.5" strokeWidth={1.75} />}
+          title="Оригінал від CHOICE"
+        >
           Офіційний представник ·{' '}
-          <Link className="whitespace-nowrap underline underline-offset-2 hover:text-heading" href="/certificates">
+          <Link
+            className="whitespace-nowrap underline underline-offset-2 hover:text-heading"
+            href="/certificates"
+          >
             сертифікати якості
           </Link>
         </InfoRow>
@@ -195,7 +254,9 @@ export function ProductBuyBox({ product }: { product: Product }) {
         data-floating-bottom
         className={cn(
           'fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-190 items-center gap-3 rounded-full border border-border bg-card py-2 pr-2 pl-2 shadow-[0_8px_30px_rgb(0_0_0/0.14)] transition-[translate,opacity] duration-300 md:bottom-5',
-          buyVisible ? 'pointer-events-none translate-y-[140%] opacity-0' : 'translate-y-0 opacity-100',
+          buyVisible
+            ? 'pointer-events-none translate-y-[140%] opacity-0'
+            : 'translate-y-0 opacity-100',
         )}
         inert={buyVisible}
         role="region"
@@ -217,17 +278,10 @@ export function ProductBuyBox({ product }: { product: Product }) {
         )}
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-sm font-medium text-heading">{product.title}</p>
-          {optionsLabel && (
-            <p className="truncate text-xs text-muted-foreground">{optionsLabel}</p>
-          )}
+          {optionsLabel && <p className="truncate text-xs text-muted-foreground">{optionsLabel}</p>}
           <PriceTag className="sm:hidden" compareAt={crossed} price={shown} size="sm" />
         </div>
-        <PriceTag
-          className="hidden shrink-0 sm:flex"
-          compareAt={crossed}
-          price={shown}
-          size="sm"
-        />
+        <PriceTag className="hidden shrink-0 sm:flex" compareAt={crossed} price={shown} size="sm" />
         <AddToCart
           className="h-11 min-w-0 shrink rounded-full px-6"
           product={product}

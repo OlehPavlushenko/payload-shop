@@ -119,7 +119,12 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
     )
 
   return (
-    <div className={cn('grid gap-x-10 lg:items-start', filterable && !top && 'lg:grid-cols-[248px_minmax(0,1fr)]')}>
+    <div
+      className={cn(
+        'grid gap-x-10 lg:items-start',
+        filterable && !top && 'lg:grid-cols-[248px_minmax(0,1fr)]',
+      )}
+    >
       {filterable && !top && <FilterSidebar />}
       <div className="min-w-0">
         <div

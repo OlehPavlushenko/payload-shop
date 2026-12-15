@@ -11,11 +11,11 @@ import { getPayload } from 'payload'
 import { LoginForm } from '@/components/forms/LoginForm'
 import { redirect } from 'next/navigation'
 
-
 type SP = Promise<Record<string, string | string[] | undefined>>
 const keepQuery = async (sp: SP) => {
   const q = new URLSearchParams()
-  for (const [k, v] of Object.entries(await sp)) if (k === 'redirect' && typeof v === 'string') q.set(k, v)
+  for (const [k, v] of Object.entries(await sp))
+    if (k === 'redirect' && typeof v === 'string') q.set(k, v)
   return q.size ? `?${q}` : ''
 }
 
@@ -29,7 +29,12 @@ export default async function Login({ searchParams }: { searchParams: SP }) {
   }
 
   return (
-    <AuthShell query={await keepQuery(searchParams)} tab="login" text="Раді бачити знову! Увійдіть, щоб бачити замовлення й оформлювати швидше." title="Вхід до кабінету">
+    <AuthShell
+      query={await keepQuery(searchParams)}
+      tab="login"
+      text="Раді бачити знову! Увійдіть, щоб бачити замовлення й оформлювати швидше."
+      title="Вхід до кабінету"
+    >
       <LoginForm />
     </AuthShell>
   )

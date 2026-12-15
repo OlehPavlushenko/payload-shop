@@ -29,7 +29,12 @@ export function CancelDialog({ dialog, busy, onCancel, onRefund, order }: Props)
   const prepaid = prepayToReturn(order)
   const close = () => dialog.current?.close()
   return (
-    <dialog aria-label="Скасувати замовлення" className="op-dialog" onClick={(e) => e.target === e.currentTarget && close()} ref={dialog}>
+    <dialog
+      aria-label="Скасувати замовлення"
+      className="op-dialog"
+      onClick={(e) => e.target === e.currentTarget && close()}
+      ref={dialog}
+    >
       <div className="op-dialog__box">
         <header className="op-dialog__head">
           <h2>Скасувати замовлення?</h2>
@@ -41,23 +46,37 @@ export function CancelDialog({ dialog, busy, onCancel, onRefund, order }: Props)
           <span className="op-dialog__hint">Причина</span>
           <div aria-label="Причина скасування" className="op-row" role="group">
             {CANCEL_REASONS.map((r) => (
-              <button aria-pressed={reason === r.value} className={`op-chip${reason === r.value ? ' is-on' : ''}`} key={r.value} onClick={() => setReason(r.value)} type="button">
+              <button
+                aria-pressed={reason === r.value}
+                className={`op-chip${reason === r.value ? ' is-on' : ''}`}
+                key={r.value}
+                onClick={() => setReason(r.value)}
+                type="button"
+              >
                 {r.label}
               </button>
             ))}
           </div>
         </div>
-        <input aria-label="Коментар" className="op-input op-input--wide" onChange={(e) => setComment(e.target.value)} placeholder="Коментар (піде в нотатку менеджера)" value={comment} />
+        <input
+          aria-label="Коментар"
+          className="op-input op-input--wide"
+          onChange={(e) => setComment(e.target.value)}
+          placeholder="Коментар (піде в нотатку менеджера)"
+          value={comment}
+        />
         {paid ? (
           <p className="op-note op-note--warn">
-            Замовлення вже оплачене. Спочатку поверніть кошти — повернення запише суму, поверне гроші (карткою — через WayForPay) і видасть чек повернення.
+            Замовлення вже оплачене. Спочатку поверніть кошти — повернення запише суму, поверне
+            гроші (карткою — через WayForPay) і видасть чек повернення.
           </p>
         ) : blocked ? (
           <p className="op-note op-note--warn">{blocked}</p>
         ) : (
           <p className="op-note">
             Товари повернуться на склад. Покупець отримає повідомлення про скасування.
-            {prepaid > 0 && ` Передоплату ${uah(prepaid)} покупець уже вніс карткою — поверніть її (кабінет WayForPay або переказ); нагадування буде в нотатці.`}
+            {prepaid > 0 &&
+              ` Передоплату ${uah(prepaid)} покупець уже вніс карткою — поверніть її (кабінет WayForPay або переказ); нагадування буде в нотатці.`}
           </p>
         )}
         <div className="op-row op-dialog__foot">
@@ -69,7 +88,12 @@ export function CancelDialog({ dialog, busy, onCancel, onRefund, order }: Props)
               Спочатку повернути кошти
             </button>
           ) : (
-            <button className="op-btn op-btn--danger" disabled={busy || !reason || !!blocked} onClick={() => onCancel(reason, comment)} type="button">
+            <button
+              className="op-btn op-btn--danger"
+              disabled={busy || !reason || !!blocked}
+              onClick={() => onCancel(reason, comment)}
+              type="button"
+            >
               <Label busy={busy} idle="Скасувати замовлення" working="Скасовуємо…" />
             </button>
           )}

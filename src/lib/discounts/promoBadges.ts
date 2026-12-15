@@ -23,7 +23,10 @@ export type PromoBadge = {
 }
 
 /** A unit's price after the badge (kopecks), or null when the badge doesn't lower every unit. */
-export function promoPrice(badge: PromoBadge | null | undefined, price: number | null | undefined): number | null {
+export function promoPrice(
+  badge: PromoBadge | null | undefined,
+  price: number | null | undefined,
+): number | null {
   const u = badge?.unit
   if (!u || !price) return null
   const after =
@@ -39,21 +42,37 @@ export function promoPrice(badge: PromoBadge | null | undefined, price: number |
 
 type ProductRef = { id: number; categories?: unknown; onSale?: boolean }
 
-const idOf = (v: unknown) => (typeof v === 'number' ? v : v && typeof v === 'object' ? (v as { id?: number }).id : undefined)
+const idOf = (v: unknown) =>
+  typeof v === 'number' ? v : v && typeof v === 'object' ? (v as { id?: number }).id : undefined
 
 /** The badge for a product (the highest priority that matches), or null. */
-export function badgeFor(badges: PromoBadge[] | null | undefined, product: ProductRef): PromoBadge | null {
+export function badgeFor(
+  badges: PromoBadge[] | null | undefined,
+  product: ProductRef,
+): PromoBadge | null {
   if (!badges?.length) return null
-  const cats = (Array.isArray(product.categories) ? product.categories : []).map(idOf).filter((x): x is number => typeof x === 'number')
+  const cats = (Array.isArray(product.categories) ? product.categories : [])
+    .map(idOf)
+    .filter((x): x is number => typeof x === 'number')
   for (const b of badges) {
     if (b.skipSale && product.onSale) continue
-    if (b.excludeProducts.includes(product.id) || cats.some((c) => b.excludeCategories.includes(c))) continue
-    if (b.all || b.products.includes(product.id) || cats.some((c) => b.categories.includes(c))) return b
+    if (b.excludeProducts.includes(product.id) || cats.some((c) => b.excludeCategories.includes(c)))
+      continue
+    if (b.all || b.products.includes(product.id) || cats.some((c) => b.categories.includes(c)))
+      return b
   }
   return null
 }
 
-const UNTIL_DAY = ['до неділі', 'до понеділка', 'до вівторка', 'до середи', 'до четверга', 'до п’ятниці', 'до суботи']
+const UNTIL_DAY = [
+  'до неділі',
+  'до понеділка',
+  'до вівторка',
+  'до середи',
+  'до четверга',
+  'до п’ятниці',
+  'до суботи',
+]
 
 /** «до неділі» within a week, «лише сьогодні» on the last day, else «до 15 грудня» (Kyiv time). */
 export function untilText(endsAt: string | null | undefined, now = new Date()): string {
@@ -62,7 +81,11 @@ export function untilText(endsAt: string | null | undefined, now = new Date()): 
   const kyiv = (d: Date) => new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }))
   const e = kyiv(end)
   const n = kyiv(now)
-  const days = Math.round((Date.UTC(e.getFullYear(), e.getMonth(), e.getDate()) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000)
+  const days = Math.round(
+    (Date.UTC(e.getFullYear(), e.getMonth(), e.getDate()) -
+      Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) /
+      86400000,
+  )
   if (days <= 0) return 'лише сьогодні'
   if (days < 7) return UNTIL_DAY[e.getDay()]
   return `до ${end.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })}`

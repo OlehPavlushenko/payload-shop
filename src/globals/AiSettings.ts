@@ -16,9 +16,16 @@ import { AI_MODELS, DEFAULT_LIMIT_USD } from '@/lib/ai/models'
 import { revalidateGlobal } from './revalidateGlobal'
 
 const owner =
-  (fn: (req: PayloadRequest) => Promise<object>, job: 'owner' | 'content' | 'reviews' = 'owner'): Endpoint['handler'] =>
+  (
+    fn: (req: PayloadRequest) => Promise<object>,
+    job: 'owner' | 'content' | 'reviews' = 'owner',
+  ): Endpoint['handler'] =>
   async (req) => {
-    if (!can(req.user, job)) return Response.json({ ok: false, message: job === 'owner' ? 'Лише для власника' : 'Немає доступу' }, { status: 403 })
+    if (!can(req.user, job))
+      return Response.json(
+        { ok: false, message: job === 'owner' ? 'Лише для власника' : 'Немає доступу' },
+        { status: 403 },
+      )
     try {
       return Response.json({ ok: true, ...(await fn(req)) })
     } catch (e) {
@@ -26,7 +33,8 @@ const owner =
     }
   }
 
-const body = async (req: PayloadRequest) => ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
+const body = async (req: PayloadRequest) =>
+  ((await req.json?.().catch(() => ({}))) ?? {}) as Record<string, unknown>
 const idOf = (v: unknown) => {
   const n = Number(v)
   if (!Number.isInteger(n) || n <= 0) throw new Error('Спершу збережіть сторінку')
@@ -41,20 +49,33 @@ const endpoints: Endpoint[] = [
     handler: owner(async (req) => {
       const b = await body(req)
       const collection = b.collection === 'categories' ? 'categories' : 'products'
-      return { items: await (await import('@/lib/ai/writers.server')).suggestFaq(req, collection, idOf(b.id)) }
+      return {
+        items: await (
+          await import('@/lib/ai/writers.server')
+        ).suggestFaq(req, collection, idOf(b.id)),
+      }
     }, 'content'),
   },
   {
     path: '/intro',
     method: 'post',
-    handler: owner(async (req) => ({ text: await (await import('@/lib/ai/writers.server')).writeIntro(req, idOf((await body(req)).id)) }), 'content'),
+    handler: owner(
+      async (req) => ({
+        text: await (
+          await import('@/lib/ai/writers.server')
+        ).writeIntro(req, idOf((await body(req)).id)),
+      }),
+      'content',
+    ),
   },
   {
     path: '/article',
     method: 'post',
     handler: owner(async (req) => {
       const b = await body(req)
-      const topic = String(b.topic ?? '').trim().slice(0, 300)
+      const topic = String(b.topic ?? '')
+        .trim()
+        .slice(0, 300)
       if (topic.length < 5) throw new Error('Напишіть тему або питання читача')
       return (await import('@/lib/ai/writers.server')).writeArticle(req, idOf(b.id), topic)
     }, 'content'),
@@ -63,14 +84,23 @@ const endpoints: Endpoint[] = [
     path: '/description',
     method: 'post',
     handler: owner(async (req) => {
-      await (await import('@/lib/ai/writers.server')).writeProductDescription(req, idOf((await body(req)).id))
+      await (
+        await import('@/lib/ai/writers.server')
+      ).writeProductDescription(req, idOf((await body(req)).id))
       return {}
     }, 'content'),
   },
   {
     path: '/review-reply',
     method: 'post',
-    handler: owner(async (req) => ({ text: await (await import('@/lib/ai/writers.server')).writeReviewReply(req, idOf((await body(req)).id)) }), 'reviews'),
+    handler: owner(
+      async (req) => ({
+        text: await (
+          await import('@/lib/ai/writers.server')
+        ).writeReviewReply(req, idOf((await body(req)).id)),
+      }),
+      'reviews',
+    ),
   },
   {
     path: '/spend',
@@ -84,7 +114,8 @@ const endpoints: Endpoint[] = [
       const { askAI } = await import('@/lib/ai.server')
       const r = await askAI(req.payload, {
         task: 'test',
-        system: 'Ти помічник українського інтернет-магазину. Відповідай українською, одним коротким реченням.',
+        system:
+          'Ти помічник українського інтернет-магазину. Відповідай українською, одним коротким реченням.',
         prompt: 'Привітайся з власником магазину і скажи, що звʼязок працює.',
         maxTokens: 400,
         userId: Number(req.user?.id) || null,
@@ -107,12 +138,19 @@ export const AiSettings: GlobalConfig = {
   // The storefront reads «enabled» through getCachedGlobal (the chat's «AI-помічник»): saving drops that copy
   hooks: { afterChange: [revalidateGlobal] },
   fields: [
-    { name: 'spend', type: 'ui', admin: { components: { Field: '@/components/admin/AiSpend#AiSpend' } } },
+    {
+      name: 'spend',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/AiSpend#AiSpend' } },
+    },
     {
       name: 'enabled',
       type: 'checkbox',
       label: 'Увімкнути ШІ',
-      admin: { description: 'Якщо вимкнути — «Згенерувати» пише за шаблонами, як раніше, і нічого не витрачає.' },
+      admin: {
+        description:
+          'Якщо вимкнути — «Згенерувати» пише за шаблонами, як раніше, і нічого не витрачає.',
+      },
     },
     {
       name: 'smartSearch',
@@ -127,10 +165,14 @@ export const AiSettings: GlobalConfig = {
       name: 'model',
       type: 'radio',
       label: 'Модель',
-      options: AI_MODELS.map((m) => ({ label: `${m.label} — $${m.input} / $${m.output} за 1 млн токенів`, value: m.id })),
+      options: AI_MODELS.map((m) => ({
+        label: `${m.label} — $${m.input} / $${m.output} за 1 млн токенів`,
+        value: m.id,
+      })),
       admin: {
         layout: 'vertical',
-        description: 'Ціна — за мільйон токенів на вході / на виході (≈ 700 тис. слів). Один SEO-заголовок на Haiku коштує соті частки цента.',
+        description:
+          'Ціна — за мільйон токенів на вході / на виході (≈ 700 тис. слів). Один SEO-заголовок на Haiku коштує соті частки цента.',
       },
     },
     {

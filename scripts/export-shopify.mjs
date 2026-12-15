@@ -17,13 +17,20 @@ if (!store) throw new Error('SHOPIFY_STORE_NAME is not set')
 const out = resolve(process.argv[2] || 'data/shopify-export.json')
 
 async function getToken() {
-  const { SHOPIFY_CLIENT_ID: id, SHOPIFY_CLIENT_SECRET: secret, SHOPIFY_ADMIN_API_PASSWORD: legacy } =
-    process.env
+  const {
+    SHOPIFY_CLIENT_ID: id,
+    SHOPIFY_CLIENT_SECRET: secret,
+    SHOPIFY_ADMIN_API_PASSWORD: legacy,
+  } = process.env
   if (id && secret) {
     const res = await fetch(`https://${store}/admin/oauth/access_token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ grant_type: 'client_credentials', client_id: id, client_secret: secret }),
+      body: new URLSearchParams({
+        grant_type: 'client_credentials',
+        client_id: id,
+        client_secret: secret,
+      }),
     })
     const body = await res.json().catch(() => ({}))
     if (!res.ok || !body.access_token) throw new Error(`Token grant failed (${res.status})`)
@@ -42,7 +49,8 @@ async function gql(query, variables = {}) {
     body: JSON.stringify({ query, variables }),
   })
   const body = await res.json()
-  if (!res.ok || body.errors) throw new Error(`GraphQL ${res.status}: ${JSON.stringify(body.errors)}`)
+  if (!res.ok || body.errors)
+    throw new Error(`GraphQL ${res.status}: ${JSON.stringify(body.errors)}`)
   return body.data
 }
 
@@ -163,11 +171,18 @@ const discounts = await all(
   .catch((e) => (console.warn(`discounts skipped: ${e.message.slice(0, 120)}`), []))
 
 // Spin-wheel segments (metaobjects bh_spin_prize, read_metaobjects), in wheel order.
-const spinPrizes = await gql(`{ metaobjects(type: "bh_spin_prize", first: 50) { nodes { fields { key value } } } }`)
+const spinPrizes = await gql(
+  `{ metaobjects(type: "bh_spin_prize", first: 50) { nodes { fields { key value } } } }`,
+)
   .then((d) =>
     d.metaobjects.nodes
       .map((n) => Object.fromEntries(n.fields.map((f) => [f.key, f.value])))
-      .map((p) => ({ ...p, weight: Number(p.weight), position: Number(p.position), empty: p.empty === 'true' }))
+      .map((p) => ({
+        ...p,
+        weight: Number(p.weight),
+        position: Number(p.position),
+        empty: p.empty === 'true',
+      }))
       .sort((a, b) => a.position - b.position),
   )
   .catch((e) => (console.warn(`spin prizes skipped: ${e.message.slice(0, 120)}`), []))

@@ -8,7 +8,11 @@ export const DEFAULT_AFTER_DAYS = 12
 export const ASK_UNTIL_DAYS = 45
 
 /** 'wait' (too early), 'ask' or 'late' (never ask). */
-export function reviewAskState(receivedAt: string | null | undefined, now: Date, afterDays = DEFAULT_AFTER_DAYS): 'wait' | 'ask' | 'late' {
+export function reviewAskState(
+  receivedAt: string | null | undefined,
+  now: Date,
+  afterDays = DEFAULT_AFTER_DAYS,
+): 'wait' | 'ask' | 'late' {
   const at = Date.parse(receivedAt ?? '')
   if (!Number.isFinite(at)) return 'wait'
   const days = (now.getTime() - at) / DAY

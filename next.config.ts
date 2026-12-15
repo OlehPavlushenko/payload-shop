@@ -20,10 +20,16 @@ const NEXT_PUBLIC_SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://loc
 
 // The shop's version (package.json, set by pnpm release) and the commit it was built from, shown in the admin
 // («Налаштування → Для розробника»), so it's clear what a client's shop runs
-const SHOP_VERSION = JSON.parse(readFileSync(path.join(dirname, 'package.json'), 'utf8')).version as string
+const SHOP_VERSION = JSON.parse(readFileSync(path.join(dirname, 'package.json'), 'utf8'))
+  .version as string
 let SHOP_COMMIT = ''
 try {
-  SHOP_COMMIT = execSync('git rev-parse --short HEAD', { cwd: dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  SHOP_COMMIT = execSync('git rev-parse --short HEAD', {
+    cwd: dirname,
+    stdio: ['ignore', 'pipe', 'ignore'],
+  })
+    .toString()
+    .trim()
 } catch {
   // Not a git checkout: the version alone
 }
@@ -31,7 +37,10 @@ try {
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   env: { SHOP_VERSION, SHOP_COMMIT },
-  typescript: { tsconfigPath: process.env.NEXT_TSCONFIG || 'tsconfig.json', ignoreBuildErrors: process.env.SMOKE_BUILD === '1' },
+  typescript: {
+    tsconfigPath: process.env.NEXT_TSCONFIG || 'tsconfig.json',
+    ignoreBuildErrors: process.env.SMOKE_BUILD === '1',
+  },
   // Temporarily required on Windows until Next.js fixes Turbopack Sass resolution.
   // See: https://github.com/vercel/next.js/issues/86431
   sassOptions: {
@@ -41,7 +50,10 @@ const nextConfig: NextConfig = {
     // In dev the media URL is http://localhost:3000/..., a private IP that Next 16 refuses to optimize.
     // On a client's VPS the URL is the shop's public domain, so this stays off in production (LOCAL_IMAGES=1: a
     // local production build, scripts/client-preview.mjs).
-    dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production' || process.env.SMOKE_BUILD === '1' || process.env.LOCAL_IMAGES === '1',
+    dangerouslyAllowLocalIP:
+      process.env.NODE_ENV !== 'production' ||
+      process.env.SMOKE_BUILD === '1' ||
+      process.env.LOCAL_IMAGES === '1',
     localPatterns: [
       {
         pathname: '/api/media/file/**',

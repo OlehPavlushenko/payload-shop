@@ -61,8 +61,17 @@ export const Media: CollectionConfig = {
     beforeOperation: [
       ({ operation, req }) => {
         const file = req.file
-        if ((operation === 'create' || operation === 'update') && file?.mimetype?.startsWith('video/') && file.size > VIDEO_MAX)
-          throw new APIError('Відео завелике: до 50 МБ. Стисніть його або вкоротіть до 30 с.', 400, null, true)
+        if (
+          (operation === 'create' || operation === 'update') &&
+          file?.mimetype?.startsWith('video/') &&
+          file.size > VIDEO_MAX
+        )
+          throw new APIError(
+            'Відео завелике: до 50 МБ. Стисніть його або вкоротіть до 30 с.',
+            400,
+            null,
+            true,
+          )
       },
     ],
     beforeChange: [
@@ -81,7 +90,8 @@ export const Media: CollectionConfig = {
       required: true,
       validate: () => true as const,
       admin: {
-        description: 'Що на фото — для пошуковиків і незрячих. Можна лишити порожнім: підставиться назва файлу.',
+        description:
+          'Що на фото — для пошуковиків і незрячих. Можна лишити порожнім: підставиться назва файлу.',
         components: { Label: '@/components/admin/MediaAltLabel#MediaAltLabel' },
       },
     },

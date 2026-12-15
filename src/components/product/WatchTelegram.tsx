@@ -60,11 +60,19 @@ export function WatchTelegram({
   if (!url) return <div aria-hidden className={cn(big ? 'min-h-12' : 'min-h-6', className)} />
 
   const Icon = kind === 'stock' ? BellRing : TrendingDown
-  const label = ownLabel ?? (kind === 'stock' ? 'Повідомити в Telegram, коли зʼявиться' : 'Стежити за ціною')
+  const label =
+    ownLabel ?? (kind === 'stock' ? 'Повідомити в Telegram, коли зʼявиться' : 'Стежити за ціною')
 
   if (state === 'done') {
     return (
-      <p className={cn('flex items-center gap-2 text-sm font-medium text-primary', big ? 'min-h-12 justify-center' : 'min-h-6', className)} role="status">
+      <p
+        className={cn(
+          'flex items-center gap-2 text-sm font-medium text-primary',
+          big ? 'min-h-12 justify-center' : 'min-h-6',
+          className,
+        )}
+        role="status"
+      >
         <Check aria-hidden className="size-4" /> Готово — напишемо в Telegram
       </p>
     )

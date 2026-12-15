@@ -20,17 +20,29 @@ const PER_IP_HOUR = 15
 const MAX_PRODUCTS = 12
 
 // On globalThis so a dev reload of this module doesn't forget paid answers
-const store = globalThis as unknown as { __smartSearch?: { cache: Map<string, { at: number; value: SmartResult }>; pending: Map<string, Promise<SmartResult | null>> } }
+const store = globalThis as unknown as {
+  __smartSearch?: {
+    cache: Map<string, { at: number; value: SmartResult }>
+    pending: Map<string, Promise<SmartResult | null>>
+  }
+}
 const { cache, pending } = (store.__smartSearch ??= { cache: new Map(), pending: new Map() })
 
-const keyOf = (q: string) => q.toLocaleLowerCase('uk').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+const keyOf = (q: string) =>
+  q
+    .toLocaleLowerCase('uk')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
 
 /** A query that reads like a sentence: 3+ words, or a «для / до / від / щось / подарунок…» phrase. */
 export function wantsSmartSearch(q: string, plainCount: number): boolean {
   const words = keyOf(q).split(' ').filter(Boolean)
   if (!words.length || words.join('').length < 3) return false
   if (plainCount === 0) return true
-  return words.length >= 3 || words.some((w) => ['для', 'від', 'проти', 'щось', 'що', 'подарунок', 'порадьте'].includes(w))
+  return (
+    words.length >= 3 ||
+    words.some((w) => ['для', 'від', 'проти', 'щось', 'що', 'подарунок', 'порадьте'].includes(w))
+  )
 }
 
 /** Is the feature on (AI enabled, the key set, «Розумний пошук» ticked)? */
@@ -68,13 +80,25 @@ async function ask(payload: Payload, q: string): Promise<SmartResult | null> {
   })
   if (!res.ok) return null
   const a = JSON.parse(res.text) as { slugs?: unknown; note?: unknown }
-  const slugs = Array.isArray(a.slugs) ? [...new Set(a.slugs.filter((x): x is string => typeof x === 'string'))].slice(0, MAX_PRODUCTS) : []
+  const slugs = Array.isArray(a.slugs)
+    ? [...new Set(a.slugs.filter((x): x is string => typeof x === 'string'))].slice(0, MAX_PRODUCTS)
+    : []
   // A number stays with its «грн» on the line
-  return { slugs, note: String(a.note ?? '').trim().slice(0, 160).replace(/(\d) (?=грн|₴)/g, '$1\u00a0') }
+  return {
+    slugs,
+    note: String(a.note ?? '')
+      .trim()
+      .slice(0, 160)
+      .replace(/(\d) (?=грн|₴)/g, '$1\u00a0'),
+  }
 }
 
 /** The AI pick for `q`, or null (off, over the limit, rate-limited, failed). `ip` limits fresh questions. */
-export async function smartSearch(payload: Payload, q: string, ip: string): Promise<SmartResult | null> {
+export async function smartSearch(
+  payload: Payload,
+  q: string,
+  ip: string,
+): Promise<SmartResult | null> {
   const key = keyOf(q)
   if (!key || !(await smartSearchOn())) return null
   const hit = cache.get(key)

@@ -12,14 +12,17 @@ type Doc = { id?: number | string; title?: string | null; name?: string | null }
 const titleOf = (d: Doc) => d.title || d.name || (d.id != null ? `#${d.id}` : '—')
 
 export function RelationCell({ cellData, field }: DefaultCellComponentProps) {
-  const relationTo = 'relationTo' in field && typeof field.relationTo === 'string' ? field.relationTo : null
+  const relationTo =
+    'relationTo' in field && typeof field.relationTo === 'string' ? field.relationTo : null
   const id = typeof cellData === 'number' || typeof cellData === 'string' ? cellData : null
   const [loaded, setLoaded] = useState<string | null>(null)
 
   useEffect(() => {
     if (id == null || !relationTo) return
     let live = true
-    fetch(`/api/${relationTo}/${id}?depth=0&select[title]=true&select[name]=true`, { credentials: 'include' })
+    fetch(`/api/${relationTo}/${id}?depth=0&select[title]=true&select[name]=true`, {
+      credentials: 'include',
+    })
       .then((r) => (r.ok ? r.json() : null))
       .then((d: Doc | null) => live && setLoaded(d ? titleOf(d) : `#${id}`))
       .catch(() => live && setLoaded(`#${id}`))

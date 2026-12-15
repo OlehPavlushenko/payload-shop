@@ -10,9 +10,24 @@ import { toast } from '@/lib/toast'
 
 import { cn } from '@/utilities/cn'
 
-import { COMPARE_MAX, compareHref, getCompare, toggleCompare, useCompare, type CompareItem } from './store'
+import {
+  COMPARE_MAX,
+  compareHref,
+  getCompare,
+  toggleCompare,
+  useCompare,
+  type CompareItem,
+} from './store'
 
-export function CompareButton({ product, variant = 'icon', className }: { product: CompareItem; variant?: 'icon' | 'text'; className?: string }) {
+export function CompareButton({
+  product,
+  variant = 'icon',
+  className,
+}: {
+  product: CompareItem
+  variant?: 'icon' | 'text'
+  className?: string
+}) {
   const on = useCompare().some((i) => i.id === product.id)
 
   function onClick(e: React.MouseEvent) {
@@ -22,7 +37,10 @@ export function CompareButton({ product, variant = 'icon', className }: { produc
     if (r === 'full') {
       toast(`Порівнювати можна до ${COMPARE_MAX} товарів`, {
         description: 'Приберіть один із доданих, щоб додати цей.',
-        action: { label: 'Порівняти', onClick: () => window.location.assign(compareHref(getCompare())) },
+        action: {
+          label: 'Порівняти',
+          onClick: () => window.location.assign(compareHref(getCompare())),
+        },
       })
     }
   }
@@ -31,14 +49,26 @@ export function CompareButton({ product, variant = 'icon', className }: { produc
     return (
       <button
         aria-pressed={on}
-        className={cn('inline-flex h-8 items-center gap-1.5 text-sm transition-colors', on ? 'font-medium text-primary' : 'text-muted-foreground hover:text-heading', className)}
+        className={cn(
+          'inline-flex h-8 items-center gap-1.5 text-sm transition-colors',
+          on ? 'font-medium text-primary' : 'text-muted-foreground hover:text-heading',
+          className,
+        )}
         onClick={onClick}
         type="button"
       >
-        {on ? <Check aria-hidden className="size-4" /> : <ArrowRightLeft aria-hidden className="size-4" strokeWidth={1.8} />}
+        {on ? (
+          <Check aria-hidden className="size-4" />
+        ) : (
+          <ArrowRightLeft aria-hidden className="size-4" strokeWidth={1.8} />
+        )}
         {on ? 'У порівнянні' : 'Порівняти'}
         {on && (
-          <Link className="ml-1 underline-offset-4 hover:underline" href={compareHref(getCompare())} onClick={(e) => e.stopPropagation()}>
+          <Link
+            className="ml-1 underline-offset-4 hover:underline"
+            href={compareHref(getCompare())}
+            onClick={(e) => e.stopPropagation()}
+          >
             · дивитися
           </Link>
         )}

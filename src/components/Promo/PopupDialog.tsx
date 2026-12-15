@@ -103,7 +103,9 @@ export function CodeChip({ code, tone = 'sale' }: { code: string; tone?: 'sale' 
       title="Скопіювати"
       type="button"
     >
-      <span className="text-[clamp(17px,5vw,22px)] font-extrabold tracking-[0.06em] whitespace-nowrap text-heading">{code}</span>
+      <span className="text-[clamp(17px,5vw,22px)] font-extrabold tracking-[0.06em] whitespace-nowrap text-heading">
+        {code}
+      </span>
       <small className="text-xs text-muted-foreground" aria-live="polite">
         {copied ? 'скопійовано' : 'копіювати'}
       </small>

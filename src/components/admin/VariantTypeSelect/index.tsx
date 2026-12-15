@@ -14,7 +14,14 @@ export const VariantTypeSelect: TextFieldClientComponent = ({ field, path }) => 
   useEffect(() => {
     fetch('/api/variantTypes?limit=100&depth=0', { credentials: 'include' })
       .then((r) => r.json())
-      .then((d) => setTypes((d.docs ?? []).map((t: { name: string; label: string }) => ({ name: t.name, label: t.label }))))
+      .then((d) =>
+        setTypes(
+          (d.docs ?? []).map((t: { name: string; label: string }) => ({
+            name: t.name,
+            label: t.label,
+          })),
+        ),
+      )
       .catch(() => setTypes([]))
   }, [])
 
@@ -25,7 +32,15 @@ export const VariantTypeSelect: TextFieldClientComponent = ({ field, path }) => 
         className="variant-type-select"
         disabled={!types}
         onChange={(e) => setValue(e.target.value)}
-        style={{ width: '100%', height: 40, borderRadius: 'var(--style-radius-s, 6px)', border: '1px solid var(--theme-elevation-150)', background: 'var(--theme-input-bg)', color: 'var(--theme-text)', padding: '0 10px' }}
+        style={{
+          width: '100%',
+          height: 40,
+          borderRadius: 'var(--style-radius-s, 6px)',
+          border: '1px solid var(--theme-elevation-150)',
+          background: 'var(--theme-input-bg)',
+          color: 'var(--theme-text)',
+          padding: '0 10px',
+        }}
         value={value ?? ''}
       >
         <option value="">{types ? 'Оберіть тип…' : 'Завантаження…'}</option>
@@ -35,7 +50,11 @@ export const VariantTypeSelect: TextFieldClientComponent = ({ field, path }) => 
           </option>
         ))}
       </select>
-      {typeof field.admin?.description === 'string' && <p className="field-description" style={{ marginTop: 6 }}>{field.admin.description}</p>}
+      {typeof field.admin?.description === 'string' && (
+        <p className="field-description" style={{ marginTop: 6 }}>
+          {field.admin.description}
+        </p>
+      )}
     </div>
   )
 }

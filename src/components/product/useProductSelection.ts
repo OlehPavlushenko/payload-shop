@@ -47,7 +47,8 @@ export function useProductSelection(product: Product) {
     // ?option=<id> (a card's colour swatch): the cheapest variant in stock with that option
     const wantedOption = searchParams.get('option')
     const fromOption = wantedOption
-      ? (byPrice.find((v) => inStock(v) && optionIDs(v).includes(wantedOption)) ?? byPrice.find((v) => optionIDs(v).includes(wantedOption)))
+      ? (byPrice.find((v) => inStock(v) && optionIDs(v).includes(wantedOption)) ??
+        byPrice.find((v) => optionIDs(v).includes(wantedOption)))
       : undefined
     const selectedVariant = hasVariants ? (fromURL ?? fromOption ?? defaultVariant) : undefined
     const selectedIDs = new Set(selectedVariant ? optionIDs(selectedVariant) : [])

@@ -13,7 +13,14 @@ import { redirect } from 'next/navigation'
 import type { Payload } from 'payload'
 import React from 'react'
 
-import { CARRIERS, stageLabel, stageTone, PAYMENTS, type Carrier, type PaymentType } from '@/lib/checkout/options'
+import {
+  CARRIERS,
+  stageLabel,
+  stageTone,
+  PAYMENTS,
+  type Carrier,
+  type PaymentType,
+} from '@/lib/checkout/options'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import { pluralUk } from '@/lib/plural'
@@ -41,13 +48,35 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
   if (!can(user, 'orders') && !can(user, 'content')) redirect('/admin/remarks')
   if (!can(user, 'orders')) return <ContentHome name={user?.name} payload={payload} />
   const owner = can(user, 'owner')
-  const { refused, refusalShare, avg, channelList, cityList, days, inCur, inPrev, low, max, paidShare, pays, period, prevAvg, prevRevenue, prevSeries, recent, revenue, series, tasks, topList, urgent } = await loadDashboard(
-    payload,
-    String(searchParams?.period ?? '7'),
-  )
+  const {
+    refused,
+    refusalShare,
+    avg,
+    channelList,
+    cityList,
+    days,
+    inCur,
+    inPrev,
+    low,
+    max,
+    paidShare,
+    pays,
+    period,
+    prevAvg,
+    prevRevenue,
+    prevSeries,
+    recent,
+    revenue,
+    series,
+    tasks,
+    topList,
+    urgent,
+  } = await loadDashboard(payload, String(searchParams?.period ?? '7'))
 
   const access = owner
-    ? ((await payload.findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true }).catch(() => null)) as {
+    ? ((await payload
+        .findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true })
+        .catch(() => null)) as {
         closed?: boolean | null
         hideFromSearch?: boolean | null
       } | null)
@@ -89,7 +118,9 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
       {demo && (
         <Link className="shop-dash__closed" href="/admin/globals/store-access">
           <b>Режим демо: сайт прихований від пошукових систем</b>
-          <span>Покупці за посиланням бачать магазин і можуть замовляти, але Google його не показує.</span>
+          <span>
+            Покупці за посиланням бачать магазин і можуть замовляти, але Google його не показує.
+          </span>
           <em>Вимкнути в день запуску →</em>
         </Link>
       )}
@@ -137,11 +168,19 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
           value={String(inCur.length)}
         />
         <Kpi delta={pct(avg, prevAvg)} label="Середній чек" value={uah(avg)} />
-        <Kpi hint="Оплачені карткою чи переказом і накладені, які покупець уже забрав" label="Гроші вже отримано" value={`${paidShare}%`} />
+        <Kpi
+          hint="Оплачені карткою чи переказом і накладені, які покупець уже забрав"
+          label="Гроші вже отримано"
+          value={`${paidShare}%`}
+        />
         {/* Shown once some cash-on-delivery parcel of the period was received or left at the post office */}
         {refusalShare !== null && (
           <Kpi
-            hint={refused ? `${refused} не забрали. Захист — у «Оформлення замовлення» → «Накладений платіж»` : 'Жодної відмови за період'}
+            hint={
+              refused
+                ? `${refused} не забрали. Захист — у «Оформлення замовлення» → «Накладений платіж»`
+                : 'Жодної відмови за період'
+            }
             label="Відмови від накладеного"
             value={`${refusalShare}%`}
           />
@@ -226,9 +265,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
                     </td>
                     <td className="shop-dash__num">{uah(o.amount ?? 0)}</td>
                     <td>
-                      <span
-                        className={`op-badge op-badge--${stageTone(o.status)}`}
-                      >
+                      <span className={`op-badge op-badge--${stageTone(o.status)}`}>
                         {stageLabel(o.status)}
                       </span>
                     </td>
@@ -302,7 +339,17 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
   )
 }
 
-function Kpi({ label, value, delta, hint }: { label: string; value: string; delta?: number; hint?: string }) {
+function Kpi({
+  label,
+  value,
+  delta,
+  hint,
+}: {
+  label: string
+  value: string
+  delta?: number
+  hint?: string
+}) {
   return (
     <div className="shop-dash__kpi" title={hint}>
       <span>{label}</span>

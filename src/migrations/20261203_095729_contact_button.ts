@@ -10,10 +10,16 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`parent_id\`) REFERENCES \`footer\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`footer_contact_button_channels_order_idx\` ON \`footer_contact_button_channels\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`footer_contact_button_channels_parent_idx\` ON \`footer_contact_button_channels\` (\`parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`footer_contact_button_channels_order_idx\` ON \`footer_contact_button_channels\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`footer_contact_button_channels_parent_idx\` ON \`footer_contact_button_channels\` (\`parent_id\`);`,
+  )
   await db.run(sql`ALTER TABLE \`footer\` ADD \`contact_button_enabled\` integer DEFAULT true;`)
-  await db.run(sql`ALTER TABLE \`footer\` ADD \`contact_button_label\` text DEFAULT 'Напишіть нам';`)
+  await db.run(
+    sql`ALTER TABLE \`footer\` ADD \`contact_button_label\` text DEFAULT 'Напишіть нам';`,
+  )
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {

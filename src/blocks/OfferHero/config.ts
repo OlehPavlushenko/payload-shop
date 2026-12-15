@@ -14,7 +14,13 @@ export const OfferHero: Block = {
   fields: [
     { name: 'image', type: 'upload', relationTo: 'media', label: 'Фото' },
     { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
-    { name: 'heading', type: 'text', label: 'Заголовок', required: true, admin: { description: ACCENT_HINT } },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Заголовок',
+      required: true,
+      admin: { description: ACCENT_HINT },
+    },
     { name: 'text', type: 'textarea', label: 'Текст' },
     {
       name: 'points',

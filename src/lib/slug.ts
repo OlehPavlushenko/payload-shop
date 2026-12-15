@@ -7,16 +7,55 @@ import type { CollectionSlug } from 'payload'
 import type { Slugify } from 'payload/shared'
 
 const MAP: Record<string, string> = {
-  а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i',
-  к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch',
-  ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia', ы: 'y', э: 'e', ъ: '', ё: 'e', "'": '', 'ʼ': '', '’': '',
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'h',
+  ґ: 'g',
+  д: 'd',
+  е: 'e',
+  є: 'ie',
+  ж: 'zh',
+  з: 'z',
+  и: 'y',
+  і: 'i',
+  ї: 'i',
+  й: 'i',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ф: 'f',
+  х: 'kh',
+  ц: 'ts',
+  ч: 'ch',
+  ш: 'sh',
+  щ: 'shch',
+  ь: '',
+  ю: 'iu',
+  я: 'ia',
+  ы: 'y',
+  э: 'e',
+  ъ: '',
+  ё: 'e',
+  "'": '',
+  ʼ: '',
+  '’': '',
 }
 // At the start of a word є, ї, й, ю, я are written ye, yi, y, yu, ya
 const FIRST: Record<string, string> = { є: 'ye', ї: 'yi', й: 'y', ю: 'yu', я: 'ya' }
 
 /** «Олії для тіла» → «olii-dlia-tila». */
 export function slugify(text: string): string {
-  const lower = String(text ?? '').toLowerCase().replace(/зг/g, 'zgh')
+  const lower = String(text ?? '')
+    .toLowerCase()
+    .replace(/зг/g, 'zgh')
   let out = ''
   for (let i = 0; i < lower.length; i++) {
     const ch = lower[i]
@@ -42,7 +81,9 @@ export const shopSlugify =
       const candidate = n === 1 ? base : `${base}-${n}`
       const { totalDocs } = await req.payload.count({
         collection,
-        where: { and: [{ slug: { equals: candidate } }, ...(id ? [{ id: { not_equals: id } }] : [])] },
+        where: {
+          and: [{ slug: { equals: candidate } }, ...(id ? [{ id: { not_equals: id } }] : [])],
+        },
         overrideAccess: true,
         req,
       })

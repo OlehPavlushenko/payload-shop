@@ -3,7 +3,10 @@
 // e-mail (/verify-email) — an unverified address could belong to someone else. Server only; Payload Local API.
 import type { Payload } from 'payload'
 
-export async function linkGuestOrders(payload: Payload, user: { id: number; email?: string | null }) {
+export async function linkGuestOrders(
+  payload: Payload,
+  user: { id: number; email?: string | null },
+) {
   const email = user.email?.trim().toLowerCase()
   if (!email) return 0
   const { docs } = await payload.find({
@@ -18,7 +21,13 @@ export async function linkGuestOrders(payload: Payload, user: { id: number; emai
   for (const o of docs) {
     // «like» is a contains match: keep only the exact address
     if (o.customerEmail?.trim().toLowerCase() !== email) continue
-    await payload.update({ collection: 'orders', id: o.id, data: { customer: user.id }, overrideAccess: true, context: { buyerTelegramSkip: true } })
+    await payload.update({
+      collection: 'orders',
+      id: o.id,
+      data: { customer: user.id },
+      overrideAccess: true,
+      context: { buyerTelegramSkip: true },
+    })
     linked++
   }
   return linked

@@ -9,14 +9,19 @@ import React, { useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/utilities/cn'
 
-export const PasswordInput = React.forwardRef<HTMLInputElement, Omit<React.ComponentProps<'input'>, 'type'>>(function PasswordInput(
-  { className, ...props },
-  ref,
-) {
+export const PasswordInput = React.forwardRef<
+  HTMLInputElement,
+  Omit<React.ComponentProps<'input'>, 'type'>
+>(function PasswordInput({ className, ...props }, ref) {
   const [shown, setShown] = useState(false)
   return (
     <div className="relative">
-      <Input className={cn('pr-11', className)} ref={ref} type={shown ? 'text' : 'password'} {...props} />
+      <Input
+        className={cn('pr-11', className)}
+        ref={ref}
+        type={shown ? 'text' : 'password'}
+        {...props}
+      />
       <button
         aria-label={shown ? 'Сховати пароль' : 'Показати пароль'}
         aria-pressed={shown}
@@ -25,7 +30,11 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, Omit<React.Compo
         tabIndex={-1}
         type="button"
       >
-        {shown ? <EyeOff aria-hidden className="size-4.5" /> : <Eye aria-hidden className="size-4.5" />}
+        {shown ? (
+          <EyeOff aria-hidden className="size-4.5" />
+        ) : (
+          <Eye aria-hidden className="size-4.5" />
+        )}
       </button>
     </div>
   )

@@ -56,11 +56,27 @@ function Column({
   )
 }
 
-export function FitCheckBlock({ eyebrow, heading, text, yesTitle, yes, noTitle, no, promiseTitle, promises }: Props) {
+export function FitCheckBlock({
+  eyebrow,
+  heading,
+  text,
+  yesTitle,
+  yes,
+  noTitle,
+  no,
+  promiseTitle,
+  promises,
+}: Props) {
   if (!yes?.length && !no?.length && !promises?.length) return null
   return (
     <section className="container">
-      <SectionIntro align="center" className="mb-8 md:mb-12" eyebrow={eyebrow} heading={heading} text={text} />
+      <SectionIntro
+        align="center"
+        className="mb-8 md:mb-12"
+        eyebrow={eyebrow}
+        heading={heading}
+        text={text}
+      />
       <div className="grid gap-4 lg:grid-cols-3 lg:gap-5">
         <Column items={yes} kind="yes" title={yesTitle} />
         <Column items={no} kind="no" title={noTitle} />

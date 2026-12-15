@@ -24,7 +24,9 @@ export const LoginForm: React.FC = () => {
   const searchParams = useSearchParams()
   const allParams = searchParams.toString() ? `?${searchParams.toString()}` : ''
   // Where to go after logging in: fixed when the form opens
-  const [redirect] = useState(() => getSafeRedirect({ fallbackTo: '/account', redirectTo: searchParams.get('redirect') ?? '' }))
+  const [redirect] = useState(() =>
+    getSafeRedirect({ fallbackTo: '/account', redirectTo: searchParams.get('redirect') ?? '' }),
+  )
   const { login } = useAuth()
   const router = useRouter()
   const [error, setError] = useState<null | string>(null)
@@ -48,7 +50,11 @@ export const LoginForm: React.FC = () => {
         const unverified = e instanceof Error && e.message === 'unverified'
         setUnverified(unverified ? data.email : null)
         setResent(false)
-        setError(unverified ? 'Спершу підтвердіть пошту: ми надіслали лист із посиланням, коли ви реєструвалися.' : 'Невірна пошта або пароль. Спробуйте ще раз.')
+        setError(
+          unverified
+            ? 'Спершу підтвердіть пошту: ми надіслали лист із посиланням, коли ви реєструвалися.'
+            : 'Невірна пошта або пароль. Спробуйте ще раз.',
+        )
       }
     },
     [login, redirect, router],
@@ -58,18 +64,45 @@ export const LoginForm: React.FC = () => {
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-1">
         <FormItem>
-          <FieldLabel htmlFor="email" required>Електронна пошта</FieldLabel>
-          <Input autoComplete="email" aria-invalid={!!errors.email || undefined} aria-required id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Перевірте адресу пошти, напр. name@gmail.com.' } })} />
+          <FieldLabel htmlFor="email" required>
+            Електронна пошта
+          </FieldLabel>
+          <Input
+            autoComplete="email"
+            aria-invalid={!!errors.email || undefined}
+            aria-required
+            id="email"
+            placeholder="you@example.com"
+            type="email"
+            {...register('email', {
+              required: 'Вкажіть електронну пошту.',
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: 'Перевірте адресу пошти, напр. name@gmail.com.',
+              },
+            })}
+          />
           <FormError message={errors.email?.message} />
         </FormItem>
         <FormItem>
           <div className="flex items-baseline justify-between gap-3">
-            <FieldLabel htmlFor="password" required>Пароль</FieldLabel>
-            <Link className="text-sm text-primary underline-offset-4 hover:underline" href={`/forgot-password${allParams}`}>
+            <FieldLabel htmlFor="password" required>
+              Пароль
+            </FieldLabel>
+            <Link
+              className="text-sm text-primary underline-offset-4 hover:underline"
+              href={`/forgot-password${allParams}`}
+            >
               Забули пароль?
             </Link>
           </div>
-          <PasswordInput autoComplete="current-password" aria-invalid={!!errors.password || undefined} aria-required id="password" {...register('password', { required: 'Введіть пароль.' })} />
+          <PasswordInput
+            autoComplete="current-password"
+            aria-invalid={!!errors.password || undefined}
+            aria-required
+            id="password"
+            {...register('password', { required: 'Введіть пароль.' })}
+          />
           <FormError message={errors.password?.message} />
         </FormItem>
       </div>
@@ -91,7 +124,11 @@ export const LoginForm: React.FC = () => {
               <button
                 className="font-medium text-primary underline-offset-4 hover:underline"
                 onClick={async () => {
-                  await fetch('/next/auth/resend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: unverified }) }).catch(() => {})
+                  await fetch('/next/auth/resend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: unverified }),
+                  }).catch(() => {})
                   setResent(true)
                 }}
                 type="button"
@@ -103,7 +140,10 @@ export const LoginForm: React.FC = () => {
         ) : (
           <>
             Немає акаунта?{' '}
-            <Link className="font-medium text-primary underline-offset-4 hover:underline" href={`/create-account${allParams}`}>
+            <Link
+              className="font-medium text-primary underline-offset-4 hover:underline"
+              href={`/create-account${allParams}`}
+            >
               Зареєструватися
             </Link>
           </>

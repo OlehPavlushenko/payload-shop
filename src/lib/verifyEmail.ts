@@ -6,9 +6,14 @@ import { getServerSideURL } from '@/utilities/getURL'
 
 export const VERIFY_SUBJECT = 'Підтвердіть пошту'
 
-export function verifyEmailHTML(token: string, user?: { name?: string | null; roles?: string[] | null }) {
+export function verifyEmailHTML(
+  token: string,
+  user?: { name?: string | null; roles?: string[] | null },
+) {
   const admin = isStaff(user)
-  const url = admin ? `${getServerSideURL()}/admin/users/verify/${token}` : `${getServerSideURL()}/verify-email?token=${encodeURIComponent(token)}`
+  const url = admin
+    ? `${getServerSideURL()}/admin/users/verify/${token}`
+    : `${getServerSideURL()}/verify-email?token=${encodeURIComponent(token)}`
   const hi = user?.name ? `Вітаємо, ${esc(user.name)}!` : 'Вітаємо!'
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1c2a1d">
 <p>${hi}</p><p>Дякуємо за реєстрацію. Підтвердіть, будь ласка, пошту — після цього можна увійти, а замовлення на цю адресу зʼявляться в кабінеті:</p>

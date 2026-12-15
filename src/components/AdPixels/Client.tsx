@@ -27,20 +27,39 @@ function loadGoogle(ids: AdIds, analytics: boolean, marketing: boolean) {
       // eslint-disable-next-line prefer-rest-params
       window.dataLayer!.push(arguments)
     }
-    window.gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
-    addScript(`${ids.gtm ?? 'https://www.googletagmanager.com'}/gtag/js?id=${encodeURIComponent(id)}`)
+    window.gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    })
+    addScript(
+      `${ids.gtm ?? 'https://www.googletagmanager.com'}/gtag/js?id=${encodeURIComponent(id)}`,
+    )
     window.gtag('js', new Date())
   }
   const m = marketing ? 'granted' : 'denied'
-  window.gtag('consent', 'update', { analytics_storage: analytics ? 'granted' : 'denied', ad_storage: m, ad_user_data: m, ad_personalization: m })
-  if (ids.ga4 && analytics) window.gtag('config', ids.ga4, { ...(ids.gtm && { server_container_url: ids.gtm }) })
+  window.gtag('consent', 'update', {
+    analytics_storage: analytics ? 'granted' : 'denied',
+    ad_storage: m,
+    ad_user_data: m,
+    ad_personalization: m,
+  })
+  if (ids.ga4 && analytics)
+    window.gtag('config', ids.ga4, { ...(ids.gtm && { server_container_url: ids.gtm }) })
   if (ids.ads && marketing) window.gtag('config', ids.ads, { allow_enhanced_conversions: true })
 }
 
 function loadMeta(pixel: string) {
   if (window.fbq) return window.fbq('consent', 'grant')
   // Meta's own snippet: calls wait in a queue until fbevents.js loads and sets callMethod
-  type Stub = ((...args: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue: unknown[]; push: unknown; loaded: boolean; version: string }
+  type Stub = ((...args: unknown[]) => void) & {
+    callMethod?: (...a: unknown[]) => void
+    queue: unknown[]
+    push: unknown
+    loaded: boolean
+    version: string
+  }
   const n = function fbq(...args: unknown[]) {
     if (n.callMethod) n.callMethod(...args)
     else n.queue.push(args)

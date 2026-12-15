@@ -17,7 +17,14 @@ export function burstConfetti(from: Element | null) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   canvas.width = window.innerWidth * dpr
   canvas.height = window.innerHeight * dpr
-  Object.assign(canvas.style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh', pointerEvents: 'none', zIndex: '90' })
+  Object.assign(canvas.style, {
+    position: 'fixed',
+    inset: '0',
+    width: '100vw',
+    height: '100vh',
+    pointerEvents: 'none',
+    zIndex: '90',
+  })
   canvas.setAttribute('aria-hidden', 'true')
   document.body.appendChild(canvas)
   const ctx = canvas.getContext('2d')

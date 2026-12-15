@@ -32,12 +32,19 @@ const RULES =
 function productExtras(d: Doc): string {
   const l = (d.landing ?? {}) as Doc
   const specs = Array.isArray(d.specs)
-    ? (d.specs as Doc[]).filter((s) => str(s.value)).map((s) => `${str(s.name)}: ${str(s.value)} ${str(s.unit)}`.trim())
+    ? (d.specs as Doc[])
+        .filter((s) => str(s.value))
+        .map((s) => `${str(s.name)}: ${str(s.value)} ${str(s.unit)}`.trim())
     : []
   const parts: [string, string[]][] = [
     ['Переваги', rows(l.benefits)],
     ['Як приймати', rows(l.usage)],
-    ['Активні компоненти', Array.isArray(l.actives) ? (l.actives as Doc[]).map((a) => [str(a.name), str(a.text)].filter(Boolean).join(' — ')) : []],
+    [
+      'Активні компоненти',
+      Array.isArray(l.actives)
+        ? (l.actives as Doc[]).map((a) => [str(a.name), str(a.text)].filter(Boolean).join(' — '))
+        : [],
+    ],
     ['Склад', rows(l.composition)],
     ['Результат', rows(l.results)],
     ['Не містить', rows(l.freeFrom)],
@@ -51,8 +58,18 @@ function productExtras(d: Doc): string {
     .join('\n')
 }
 
-async function load(req: PayloadRequest, collection: 'products' | 'categories', id: number): Promise<Doc> {
-  return (await req.payload.findByID({ collection, id, depth: 0, draft: true, overrideAccess: true })) as unknown as Doc
+async function load(
+  req: PayloadRequest,
+  collection: 'products' | 'categories',
+  id: number,
+): Promise<Doc> {
+  return (await req.payload.findByID({
+    collection,
+    id,
+    depth: 0,
+    draft: true,
+    overrideAccess: true,
+  })) as unknown as Doc
 }
 
 /** A category's facts plus its products (names and prices) for the FAQ and the intro. */
@@ -66,7 +83,9 @@ async function categoryFacts(req: PayloadRequest, d: Doc): Promise<string> {
     select: { title: true, priceInUAH: true },
     overrideAccess: true,
   })
-  const list = products.docs.map((p) => `${p.title}${p.priceInUAH ? ` — ${Math.round(p.priceInUAH / 100)} грн` : ''}`)
+  const list = products.docs.map(
+    (p) => `${p.title}${p.priceInUAH ? ` — ${Math.round(p.priceInUAH / 100)} грн` : ''}`,
+  )
   return list.length ? `${base}\nТовари розділу: ${list.join('; ')}` : base
 }
 
@@ -90,7 +109,11 @@ const FAQ_SCHEMA = {
 export type FaqItem = { question: string; answer: string }
 
 /** 5–6 questions buyers ask, each answered in 2–3 sentences from the data; skips the questions already there. */
-export async function suggestFaq(req: PayloadRequest, collection: 'products' | 'categories', id: number): Promise<FaqItem[]> {
+export async function suggestFaq(
+  req: PayloadRequest,
+  collection: 'products' | 'categories',
+  id: number,
+): Promise<FaqItem[]> {
   const d = await load(req, collection, id)
   const facts =
     collection === 'products'
@@ -113,7 +136,10 @@ export async function suggestFaq(req: PayloadRequest, collection: 'products' | '
   })
   if (!res.ok) throw new Error(res.reason)
   const items = (JSON.parse(res.text) as { items: FaqItem[] }).items
-  return items.map((i) => ({ question: str(i.question), answer: str(i.answer) })).filter((i) => i.question && i.answer).slice(0, 8)
+  return items
+    .map((i) => ({ question: str(i.question), answer: str(i.answer) }))
+    .filter((i) => i.question && i.answer)
+    .slice(0, 8)
 }
 
 /** A category's «Короткий опис» as a direct answer: what the section is and how to choose, 2–3 sentences. */
@@ -149,7 +175,11 @@ const ARTICLE_SCHEMA = {
  * Writes the blog post `id` as a draft answering `topic`: a 2–3 sentence answer first, then H2 sections, lists, a
  * short summary, links to the shop's products that fit. Returns the new title. The post stays a draft.
  */
-export async function writeArticle(req: PayloadRequest, id: number, topic: string): Promise<{ title: string }> {
+export async function writeArticle(
+  req: PayloadRequest,
+  id: number,
+  topic: string,
+): Promise<{ title: string }> {
   const { payload } = req
   const products = await payload.find({
     collection: 'products',
@@ -172,11 +202,19 @@ export async function writeArticle(req: PayloadRequest, id: number, topic: strin
     .map((p) => {
       const l = (p.landing ?? {}) as Doc
       // Key actives, so «a product with NMN» is found by what's inside, not only by its name
-      const actives = Array.isArray(l.actives) ? (l.actives as Doc[]).map((a) => str(a.name)).filter(Boolean).slice(0, 6).join(', ') : ''
+      const actives = Array.isArray(l.actives)
+        ? (l.actives as Doc[])
+            .map((a) => str(a.name))
+            .filter(Boolean)
+            .slice(0, 6)
+            .join(', ')
+        : ''
       return `- ${p.title} (${Math.round((p.priceInUAH ?? 0) / 100)} грн): /products/${p.slug}${str(l.subtitle) ? ` — ${str(l.subtitle)}` : ''}${actives ? ` [містить: ${actives}]` : ''}`
     })
     .join('\n')
-  const sections = categories.docs.map((c) => `- ${c.title}: ${categoryPath(c.slug as string, c.kind)}`).join('\n')
+  const sections = categories.docs
+    .map((c) => `- ${c.title}: ${categoryPath(c.slug as string, c.kind)}`)
+    .join('\n')
   const site = process.env.SITE_NAME || 'Магазин'
 
   const res = await askAI(payload, {
@@ -194,10 +232,25 @@ export async function writeArticle(req: PayloadRequest, id: number, topic: strin
     userId: Number(req.user?.id) || null,
   })
   if (!res.ok) throw new Error(res.reason)
-  const a = JSON.parse(res.text) as { title: string; excerpt: string; html: string; metaTitle: string; metaDescription: string }
-  const editorConfig = await editorConfigFactory.fromFeatures({ config: payload.config, features: ({ rootFeatures }) => postContentFeatures(rootFeatures) })
+  const a = JSON.parse(res.text) as {
+    title: string
+    excerpt: string
+    html: string
+    metaTitle: string
+    metaDescription: string
+  }
+  const editorConfig = await editorConfigFactory.fromFeatures({
+    config: payload.config,
+    features: ({ rootFeatures }) => postContentFeatures(rootFeatures),
+  })
   const content = convertHTMLToLexical({ editorConfig, html: a.html, JSDOM })
-  const current = (await payload.findByID({ collection: 'posts', id, depth: 0, draft: true, overrideAccess: true })) as unknown as Doc
+  const current = (await payload.findByID({
+    collection: 'posts',
+    id,
+    depth: 0,
+    draft: true,
+    overrideAccess: true,
+  })) as unknown as Doc
   await payload.update({
     collection: 'posts',
     id,
@@ -208,7 +261,11 @@ export async function writeArticle(req: PayloadRequest, id: number, topic: strin
       title: str(current.title) || str(a.title),
       excerpt: str(a.excerpt),
       content: content as never,
-      meta: { ...((current.meta as Doc) ?? {}), title: str(a.metaTitle), description: str(a.metaDescription) },
+      meta: {
+        ...((current.meta as Doc) ?? {}),
+        title: str(a.metaTitle),
+        description: str(a.metaDescription),
+      },
     } as never,
   })
   return { title: str(current.title) || str(a.title) }
@@ -218,15 +275,29 @@ export async function writeArticle(req: PayloadRequest, id: number, topic: strin
  *  for a poor one — sorry, what the shop can do, and how to reach it; no refunds or gifts promised. */
 export async function writeReviewReply(req: PayloadRequest, id: number): Promise<string> {
   const { payload } = req
-  const r = (await payload.findByID({ collection: 'reviews', id, depth: 0, overrideAccess: true })) as unknown as Doc
+  const r = (await payload.findByID({
+    collection: 'reviews',
+    id,
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as Doc
   const productId = typeof r.product === 'object' && r.product ? (r.product as Doc).id : r.product
   const product = productId
-    ? ((await payload.findByID({ collection: 'products', id: productId as number, depth: 0, overrideAccess: true }).catch(() => null)) as unknown as Doc | null)
+    ? ((await payload
+        .findByID({
+          collection: 'products',
+          id: productId as number,
+          depth: 0,
+          overrideAccess: true,
+        })
+        .catch(() => null)) as unknown as Doc | null)
     : null
   const footer = await payload.findGlobal({ slug: 'footer', depth: 0, overrideAccess: true })
   const c = footer.contacts ?? {}
   const contacts = [c.phone, c.email].filter(Boolean).join(', ')
-  const facts = product ? `Товар: ${str(product.title)}\n${productExtras(product)}`.slice(0, 2500) : 'Відгук про магазин загалом.'
+  const facts = product
+    ? `Товар: ${str(product.title)}\n${productExtras(product)}`.slice(0, 2500)
+    : 'Відгук про магазин загалом.'
   const site = process.env.SITE_NAME || 'Магазин'
   const res = await askAI(payload, {
     task: 'review-reply',
@@ -265,7 +336,17 @@ export async function writeProductDescription(req: PayloadRequest, id: number): 
   })
   if (!res.ok) throw new Error(res.reason)
   const html = res.text.replace(/^```(?:html)?\s*|\s*```$/g, '').trim()
-  const editorConfig = await editorConfigFactory.fromFeatures({ config: payload.config, features: ({ rootFeatures }) => productContentFeatures(rootFeatures) })
+  const editorConfig = await editorConfigFactory.fromFeatures({
+    config: payload.config,
+    features: ({ rootFeatures }) => productContentFeatures(rootFeatures),
+  })
   const description = convertHTMLToLexical({ editorConfig, html, JSDOM })
-  await payload.update({ collection: 'products', id, draft: true, overrideAccess: true, req, data: { description: description as never } })
+  await payload.update({
+    collection: 'products',
+    id,
+    draft: true,
+    overrideAccess: true,
+    req,
+    data: { description: description as never },
+  })
 }

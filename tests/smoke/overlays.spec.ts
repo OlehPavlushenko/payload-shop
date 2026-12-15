@@ -16,7 +16,11 @@ test('search panel and cart drawer close on a link to the page already open', as
 
   await page.goto(`/products/${PRODUCT.slug}`)
   const drawer = await addProductToCart(page)
-  await drawer.getByRole('list', { name: 'Товари в кошику' }).getByRole('link', { name: PRODUCT.title }).first().click()
+  await drawer
+    .getByRole('list', { name: 'Товари в кошику' })
+    .getByRole('link', { name: PRODUCT.title })
+    .first()
+    .click()
   await expect(drawer).toBeHidden()
   await expect(page.locator('body')).not.toHaveAttribute('data-scroll-locked', /.*/)
 })

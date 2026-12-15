@@ -10,7 +10,10 @@ function runScript(tests: AbLive[], cookie: string, search = '') {
   const added: string[] = []
   const doc = {
     cookie,
-    documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v), removeAttribute: (k: string) => delete attrs[k] },
+    documentElement: {
+      setAttribute: (k: string, v: string) => (attrs[k] = v),
+      removeAttribute: (k: string) => delete attrs[k],
+    },
     head: { appendChild: (n: { textContent: string }) => added.push(n.textContent) },
     createElement: () => ({ id: '', textContent: '' }),
   }

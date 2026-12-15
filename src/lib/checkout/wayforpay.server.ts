@@ -13,12 +13,17 @@ export const WAYFORPAY_URL = 'https://secure.wayforpay.com/pay'
 const TEST = { login: 'test_merch_n1', secret: 'flk3409refn54t54t*FNJRET' }
 
 /** A demo on a live server that takes test cards on purpose (WAYFORPAY_TEST=1, no own keys). */
-const testOnPurpose = () => process.env.WAYFORPAY_TEST === '1' && !process.env.WAYFORPAY_SECRET_KEY?.trim()
+const testOnPurpose = () =>
+  process.env.WAYFORPAY_TEST === '1' && !process.env.WAYFORPAY_SECRET_KEY?.trim()
 
 function creds() {
   const login = process.env.WAYFORPAY_MERCHANT_LOGIN || TEST.login
   const secret = process.env.WAYFORPAY_SECRET_KEY || TEST.secret
-  if (process.env.NODE_ENV === 'production' && !process.env.WAYFORPAY_SECRET_KEY && !testOnPurpose()) {
+  if (
+    process.env.NODE_ENV === 'production' &&
+    !process.env.WAYFORPAY_SECRET_KEY &&
+    !testOnPurpose()
+  ) {
     throw new Error('WAYFORPAY_SECRET_KEY is not set')
   }
   return { login, secret, test: login === TEST.login }
@@ -28,10 +33,14 @@ export const isTestMerchant = () => creds().test
 
 /** Card payments can be taken: a live shop needs its own keys or WAYFORPAY_TEST=1 (without them the checkout
  *  hides the card and asks no card prepayment for cash on delivery); development and tests use the test merchant. */
-export const cardReady = () => process.env.NODE_ENV !== 'production' || !!process.env.WAYFORPAY_SECRET_KEY?.trim() || testOnPurpose()
+export const cardReady = () =>
+  process.env.NODE_ENV !== 'production' ||
+  !!process.env.WAYFORPAY_SECRET_KEY?.trim() ||
+  testOnPurpose()
 
 /** The shop's payment methods as offered to buyers: «card» only when cardReady(). */
-export const offeredPayments = <T extends string>(list: T[]) => list.filter((p) => p !== 'card' || cardReady())
+export const offeredPayments = <T extends string>(list: T[]) =>
+  list.filter((p) => p !== 'card' || cardReady())
 /** The merchant login and secret (the refund call signs with them, lib/checkout/refund.server). */
 export const wfpCreds = () => creds()
 
@@ -86,14 +95,29 @@ export function paymentFields(o: {
   }
 }
 
-const ANSWER_KEYS = ['merchantAccount', 'orderReference', 'amount', 'currency', 'authCode', 'cardPan', 'transactionStatus', 'reasonCode']
+const ANSWER_KEYS = [
+  'merchantAccount',
+  'orderReference',
+  'amount',
+  'currency',
+  'authCode',
+  'cardPan',
+  'transactionStatus',
+  'reasonCode',
+]
 
 export type WfpAnswer = Record<string, string | number | undefined>
 
 /** Is this answer really from WayForPay (signature over its fields)? */
 export function answerSigned(data: WfpAnswer) {
   const { secret } = creds()
-  return timingSafeEqualStr(hmac(secret, ANSWER_KEYS.map((k) => String(data[k] ?? ''))), String(data.merchantSignature ?? ''))
+  return timingSafeEqualStr(
+    hmac(
+      secret,
+      ANSWER_KEYS.map((k) => String(data[k] ?? '')),
+    ),
+    String(data.merchantSignature ?? ''),
+  )
 }
 
 export const PENDING = ['Pending', 'InProcessing', 'WaitingAuthComplete']
@@ -102,5 +126,10 @@ export const PENDING = ['Pending', 'InProcessing', 'WaitingAuthComplete']
 export function acceptReply(orderReference: string) {
   const { secret } = creds()
   const time = Math.floor(Date.now() / 1000)
-  return { orderReference, status: 'accept', time, signature: hmac(secret, [orderReference, 'accept', time]) }
+  return {
+    orderReference,
+    status: 'accept',
+    time,
+    signature: hmac(secret, [orderReference, 'accept', time]),
+  }
 }

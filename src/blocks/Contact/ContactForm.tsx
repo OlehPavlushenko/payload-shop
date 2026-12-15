@@ -23,7 +23,12 @@ export type ContactField = {
   width: number | null
 }
 
-type Props = { formId: number | string; heading: string; submitLabel: string; fields: ContactField[] }
+type Props = {
+  formId: number | string
+  heading: string
+  submitLabel: string
+  fields: ContactField[]
+}
 
 const control =
   'w-full rounded-(--radius) border border-input bg-background px-4 text-base text-heading sm:text-[15px] placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-destructive'
@@ -40,7 +45,8 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
     const v = String(raw ?? '').trim()
     if (f.required && !v) return `Заповніть поле «${capitaliseFirstLetter(f.label || f.name)}».`
     if (f.type === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) return 'Перевірте адресу пошти.'
-    if (f.name === 'phone' && v && digits(formatPhone(v)).length !== 12) return 'Телефон у форматі +380 XX XXX XX XX.'
+    if (f.name === 'phone' && v && digits(formatPhone(v)).length !== 12)
+      return 'Телефон у форматі +380 XX XXX XX XX.'
     return ''
   }
 
@@ -65,7 +71,10 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           form: formId,
-          submissionData: fields.map((f) => ({ field: f.name, value: String(data.get(f.name) ?? '').trim() })),
+          submissionData: fields.map((f) => ({
+            field: f.name,
+            value: String(data.get(f.name) ?? '').trim(),
+          })),
         }),
       })
       if (res.ok) setSentHeight(formRef.current?.offsetHeight ?? null)
@@ -77,26 +86,45 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
 
   return (
     <div className="grid content-start gap-5 rounded-(--radius) bg-muted p-5 sm:p-6 lg:p-8">
-      <h2 className="text-xl leading-7 text-heading"><Accent text={heading} /></h2>
+      <h2 className="text-xl leading-7 text-heading">
+        <Accent text={heading} />
+      </h2>
       {state === 'sent' ? (
         // A clear «sent» card at the top of the room the form had (no jump below it; a centred line in a tall empty
         // box read like nothing happened)
-        <div aria-live="polite" className="grid content-start" role="status" style={sentHeight ? { minHeight: Math.min(sentHeight, 360) } : undefined}>
+        <div
+          aria-live="polite"
+          className="grid content-start"
+          role="status"
+          style={sentHeight ? { minHeight: Math.min(sentHeight, 360) } : undefined}
+        >
           <div className="grid justify-items-center gap-3 rounded-(--radius) bg-card px-5 py-8 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
               <Check aria-hidden className="size-6" strokeWidth={2.25} />
             </span>
-            <p className="font-heading text-lg font-semibold text-heading">Повідомлення надіслано</p>
-            <p className="max-w-80 text-sm text-balance text-muted-foreground">
-              Дякуємо! Ми відповімо в робочий час — зазвичай протягом дня — на вказаний телефон чи пошту.
+            <p className="font-heading text-lg font-semibold text-heading">
+              Повідомлення надіслано
             </p>
-            <button className="mt-1 text-sm font-medium text-primary underline underline-offset-4" onClick={() => setState('idle')} type="button">
+            <p className="max-w-80 text-sm text-balance text-muted-foreground">
+              Дякуємо! Ми відповімо в робочий час — зазвичай протягом дня — на вказаний телефон чи
+              пошту.
+            </p>
+            <button
+              className="mt-1 text-sm font-medium text-primary underline underline-offset-4"
+              onClick={() => setState('idle')}
+              type="button"
+            >
               Написати ще одне
             </button>
           </div>
         </div>
       ) : (
-        <form className="grid gap-x-4 gap-y-3 sm:grid-cols-2" noValidate onSubmit={onSubmit} ref={formRef}>
+        <form
+          className="grid gap-x-4 gap-y-3 sm:grid-cols-2"
+          noValidate
+          onSubmit={onSubmit}
+          ref={formRef}
+        >
           {fields.map((f) => {
             const id = `contact-${f.name}`
             const err = errors[f.name]
@@ -105,7 +133,12 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
               <div className={cn('grid gap-1.5', !half && 'sm:col-span-2')} key={f.name}>
                 <label className="text-sm font-medium text-heading" htmlFor={id}>
                   {f.label}
-                  {f.required && <span aria-hidden className="text-sale"> *</span>}
+                  {f.required && (
+                    <span aria-hidden className="text-sale">
+                      {' '}
+                      *
+                    </span>
+                  )}
                 </label>
                 {f.type === 'textarea' ? (
                   <textarea
@@ -124,13 +157,22 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
                     aria-describedby={err ? `${id}-err` : undefined}
                     aria-invalid={!!err}
                     aria-required={f.required || undefined}
-                    autoComplete={f.type === 'email' ? 'email' : f.name === 'phone' ? 'tel' : f.name === 'name' ? 'name' : undefined}
+                    autoComplete={
+                      f.type === 'email'
+                        ? 'email'
+                        : f.name === 'phone'
+                          ? 'tel'
+                          : f.name === 'name'
+                            ? 'name'
+                            : undefined
+                    }
                     className={cn(control, 'h-11')}
                     id={id}
                     inputMode={f.name === 'phone' ? 'tel' : undefined}
                     name={f.name}
                     onBlur={(e) => {
-                      if (f.name === 'phone' && e.target.value.trim()) e.target.value = formatPhone(e.target.value)
+                      if (f.name === 'phone' && e.target.value.trim())
+                        e.target.value = formatPhone(e.target.value)
                       setErrors((x) => ({ ...x, [f.name]: check(f, e.target.value) }))
                     }}
                     onChange={() => err && setErrors((x) => ({ ...x, [f.name]: '' }))}
@@ -138,7 +180,11 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
                     type={f.type === 'email' ? 'email' : f.name === 'phone' ? 'tel' : 'text'}
                   />
                 )}
-                <p aria-live="polite" className="min-h-4.5 text-[13px] leading-4.5 text-destructive" id={`${id}-err`}>
+                <p
+                  aria-live="polite"
+                  className="min-h-4.5 text-[13px] leading-4.5 text-destructive"
+                  id={`${id}-err`}
+                >
                   {err}
                 </p>
               </div>
@@ -147,10 +193,14 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
           <div className="grid gap-2 sm:col-span-2">
             <Button className="w-full" disabled={state === 'sending'} type="submit">
               <span className={state === 'sending' ? 'invisible' : undefined}>{submitLabel}</span>
-              {state === 'sending' && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
+              {state === 'sending' && (
+                <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>
+              )}
             </Button>
             <p aria-live="polite" className="min-h-5 text-sm text-destructive" role="status">
-              {state === 'error' ? 'Не вдалося надіслати. Спробуйте ще раз або зателефонуйте нам.' : ''}
+              {state === 'error'
+                ? 'Не вдалося надіслати. Спробуйте ще раз або зателефонуйте нам.'
+                : ''}
             </p>
           </div>
         </form>

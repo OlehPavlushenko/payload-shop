@@ -31,7 +31,10 @@ export function SectionHeading({ eyebrow, heading, linkLabel, href, aside, class
         href={href}
       >
         {linkLabel}
-        <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+        <ArrowRight
+          aria-hidden
+          className="size-3.5 transition-transform group-hover:translate-x-0.5"
+        />
       </Link>
     ) : null
   return (
@@ -40,7 +43,9 @@ export function SectionHeading({ eyebrow, heading, linkLabel, href, aside, class
         <div className="grid min-w-0 gap-2.5">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           <div className="flex items-baseline gap-x-7">
-            <h2 className="sec-title min-w-0 text-heading"><Accent text={heading} /></h2>
+            <h2 className="sec-title min-w-0 text-heading">
+              <Accent text={heading} />
+            </h2>
             {link && <span className="shrink-0 max-md:hidden">{link}</span>}
           </div>
         </div>
@@ -70,6 +75,9 @@ export function SectionHeading({ eyebrow, heading, linkLabel, href, aside, class
 
 /** A category's page (a populated doc): /brands/<slug> for a brand, else /catalog/<slug>; no category → /shop. */
 export function categoryHref(category: unknown): string {
-  const c = category && typeof category === 'object' ? (category as { slug?: string | null; kind?: string | null }) : null
+  const c =
+    category && typeof category === 'object'
+      ? (category as { slug?: string | null; kind?: string | null })
+      : null
   return c?.slug ? categoryPath(encodeURIComponent(c.slug), c.kind) : '/shop'
 }

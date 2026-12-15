@@ -11,8 +11,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`search_panel\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`search_panel_quick_links_order_idx\` ON \`search_panel_quick_links\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`search_panel_quick_links_parent_id_idx\` ON \`search_panel_quick_links\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`search_panel_quick_links_order_idx\` ON \`search_panel_quick_links\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`search_panel_quick_links_parent_id_idx\` ON \`search_panel_quick_links\` (\`_parent_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`search_panel\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`products_heading\` text DEFAULT 'Часто купують',
@@ -24,7 +28,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`products_category_id\`) REFERENCES \`categories\`(\`id\`) ON UPDATE no action ON DELETE set null
   );
   `)
-  await db.run(sql`CREATE INDEX \`search_panel_products_category_idx\` ON \`search_panel\` (\`products_category_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`search_panel_products_category_idx\` ON \`search_panel\` (\`products_category_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`search_panel_rels\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`order\` integer,
@@ -35,10 +41,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`categories_id\`) REFERENCES \`categories\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`search_panel_rels_order_idx\` ON \`search_panel_rels\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`search_panel_rels_parent_idx\` ON \`search_panel_rels\` (\`parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`search_panel_rels_path_idx\` ON \`search_panel_rels\` (\`path\`);`)
-  await db.run(sql`CREATE INDEX \`search_panel_rels_categories_id_idx\` ON \`search_panel_rels\` (\`categories_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`search_panel_rels_order_idx\` ON \`search_panel_rels\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`search_panel_rels_parent_idx\` ON \`search_panel_rels\` (\`parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`search_panel_rels_path_idx\` ON \`search_panel_rels\` (\`path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`search_panel_rels_categories_id_idx\` ON \`search_panel_rels\` (\`categories_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`cookie_banner\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`enabled\` integer DEFAULT true,
@@ -67,12 +81,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`promo\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`INSERT INTO \`__new_promo_search_quick_links\`("_order", "_parent_id", "id", "label", "url") SELECT "_order", "_parent_id", "id", "label", "url" FROM \`promo_search_quick_links\`;`)
+  await db.run(
+    sql`INSERT INTO \`__new_promo_search_quick_links\`("_order", "_parent_id", "id", "label", "url") SELECT "_order", "_parent_id", "id", "label", "url" FROM \`promo_search_quick_links\`;`,
+  )
   await db.run(sql`DROP TABLE \`promo_search_quick_links\`;`)
-  await db.run(sql`ALTER TABLE \`__new_promo_search_quick_links\` RENAME TO \`promo_search_quick_links\`;`)
+  await db.run(
+    sql`ALTER TABLE \`__new_promo_search_quick_links\` RENAME TO \`promo_search_quick_links\`;`,
+  )
   await db.run(sql`PRAGMA foreign_keys=ON;`)
-  await db.run(sql`CREATE INDEX \`promo_search_quick_links_order_idx\` ON \`promo_search_quick_links\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`promo_search_quick_links_parent_id_idx\` ON \`promo_search_quick_links\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`promo_search_quick_links_order_idx\` ON \`promo_search_quick_links\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`promo_search_quick_links_parent_id_idx\` ON \`promo_search_quick_links\` (\`_parent_id\`);`,
+  )
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
@@ -90,10 +112,18 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`promo\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`INSERT INTO \`__new_promo_search_quick_links\`("_order", "_parent_id", "id", "label", "url") SELECT "_order", "_parent_id", "id", "label", "url" FROM \`promo_search_quick_links\`;`)
+  await db.run(
+    sql`INSERT INTO \`__new_promo_search_quick_links\`("_order", "_parent_id", "id", "label", "url") SELECT "_order", "_parent_id", "id", "label", "url" FROM \`promo_search_quick_links\`;`,
+  )
   await db.run(sql`DROP TABLE \`promo_search_quick_links\`;`)
-  await db.run(sql`ALTER TABLE \`__new_promo_search_quick_links\` RENAME TO \`promo_search_quick_links\`;`)
+  await db.run(
+    sql`ALTER TABLE \`__new_promo_search_quick_links\` RENAME TO \`promo_search_quick_links\`;`,
+  )
   await db.run(sql`PRAGMA foreign_keys=ON;`)
-  await db.run(sql`CREATE INDEX \`promo_search_quick_links_order_idx\` ON \`promo_search_quick_links\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`promo_search_quick_links_parent_id_idx\` ON \`promo_search_quick_links\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`promo_search_quick_links_order_idx\` ON \`promo_search_quick_links\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`promo_search_quick_links_parent_id_idx\` ON \`promo_search_quick_links\` (\`_parent_id\`);`,
+  )
 }

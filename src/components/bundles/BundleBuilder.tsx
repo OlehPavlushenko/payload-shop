@@ -31,7 +31,20 @@ import { useAddMany } from '@/components/Cart/useAddMany'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { track } from '@/lib/analytics'
-import { addClaim, bundleDiscount, bundlePercent, itemKey, nextTier, readClaims, updateClaim, type BundleClaim, type BundleDef, type BundleGift, type BundleItem, type BundleTier } from '@/lib/bundles'
+import {
+  addClaim,
+  bundleDiscount,
+  bundlePercent,
+  itemKey,
+  nextTier,
+  readClaims,
+  updateClaim,
+  type BundleClaim,
+  type BundleDef,
+  type BundleGift,
+  type BundleItem,
+  type BundleTier,
+} from '@/lib/bundles'
 import type { GiftOffer } from '@/lib/bundles.server'
 
 import { GiftDialog } from './GiftDialog'
@@ -54,9 +67,21 @@ export type BundleProduct = {
   /** Its variants when the builder takes products with variants (price = the cheapest, «від»). */
   variants: BundleVariant[]
 }
-export type BundleVariant = { id: number; label: string; price: number; inStock: boolean; image: string | null }
+export type BundleVariant = {
+  id: number
+  label: string
+  price: number
+  inStock: boolean
+  image: string | null
+}
 /** A unit in the set as shown: the product, its variant, the price and the name with the variant. */
-type Unit = BundleItem & { p: BundleProduct; v: BundleVariant | null; price: number; title: string; image: string | null }
+type Unit = BundleItem & {
+  p: BundleProduct
+  v: BundleVariant | null
+  price: number
+  title: string
+  image: string | null
+}
 export type BundleTab = { id: number; title: string; count: number }
 export type BundlePresetView = { title: string; products: number[] }
 
@@ -72,8 +97,10 @@ const minus = (a: BundleItem[], b: BundleItem[]) => {
     return n === 0
   })
 }
-const toItems = (c: { products: number[]; variants?: (number | null)[] }): BundleItem[] => c.products.map((product, i) => ({ product, variant: c.variants?.[i] ?? null }))
-const sameGift = (a: BundleGift | null, b: BundleGift | null) => (a?.wrap ?? null) === (b?.wrap ?? null) && (a?.card ?? '') === (b?.card ?? '') && !!a === !!b
+const toItems = (c: { products: number[]; variants?: (number | null)[] }): BundleItem[] =>
+  c.products.map((product, i) => ({ product, variant: c.variants?.[i] ?? null }))
+const sameGift = (a: BundleGift | null, b: BundleGift | null) =>
+  (a?.wrap ?? null) === (b?.wrap ?? null) && (a?.card ?? '') === (b?.card ?? '') && !!a === !!b
 const items = (n: number) => (n === 1 ? 'товар' : n >= 2 && n <= 4 ? 'товари' : 'товарів')
 
 export function BundleBuilder({
@@ -106,13 +133,29 @@ export function BundleBuilder({
   const { cart, decrementItem } = useCart()
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
   // The set being edited (its index in the stored claims and its products then), or a set of this builder in the cart
-  const [editing, setEditing] = useState<{ index: number; items: BundleItem[]; gift: BundleGift | null } | null>(null)
+  const [editing, setEditing] = useState<{
+    index: number
+    items: BundleItem[]
+    gift: BundleGift | null
+  } | null>(null)
   const [existing, setExisting] = useState<number | null>(null)
   // Once in the browser (claims and the draft live in browser storage), and again if the builder changes: read them
   // (adjusted while rendering, not in an effect)
   const mounted = useMounted()
-  const [readFor, setReadFor] = useState<{ byId: Map<number, BundleProduct>; max: number; slug: string; edit?: number | null } | null>(null)
-  if (mounted && (!readFor || readFor.byId !== byId || readFor.max !== def.max || readFor.slug !== def.slug || readFor.edit !== edit)) {
+  const [readFor, setReadFor] = useState<{
+    byId: Map<number, BundleProduct>
+    max: number
+    slug: string
+    edit?: number | null
+  } | null>(null)
+  if (
+    mounted &&
+    (!readFor ||
+      readFor.byId !== byId ||
+      readFor.max !== def.max ||
+      readFor.slug !== def.slug ||
+      readFor.edit !== edit)
+  ) {
     setReadFor({ byId, max: def.max, slug: def.slug, edit })
     const claims = readClaims()
     const index = edit ?? NaN
@@ -133,7 +176,9 @@ export function BundleBuilder({
         if (Array.isArray(draft))
           setPicked(
             draft
-              .map((x) => (typeof x === 'number' ? { product: x, variant: null } : (x as BundleItem)))
+              .map((x) =>
+                typeof x === 'number' ? { product: x, variant: null } : (x as BundleItem),
+              )
               .filter((i) => {
                 const p = i && byId.get(i.product)
                 if (!p) return false
@@ -142,22 +187,42 @@ export function BundleBuilder({
               })
               .slice(0, def.max),
           )
-        const g = offer ? (JSON.parse(sessionStorage.getItem(GIFT_DRAFT(def.slug)) ?? 'null') as BundleGift | null) : null
-        if (g && typeof g === 'object') setGift({ wrap: offer?.wraps.some((w) => w.id === g.wrap && w.inStock) ? g.wrap : null, card: typeof g.card === 'string' ? g.card : '' })
+        const g = offer
+          ? (JSON.parse(
+              sessionStorage.getItem(GIFT_DRAFT(def.slug)) ?? 'null',
+            ) as BundleGift | null)
+          : null
+        if (g && typeof g === 'object')
+          setGift({
+            wrap: offer?.wraps.some((w) => w.id === g.wrap && w.inStock) ? g.wrap : null,
+            card: typeof g.card === 'string' ? g.card : '',
+          })
       } catch {
         // no draft
       }
     }
   }
   const unchanged =
-    !!editing && editing.items.length === picked.length && !minus(editing.items, picked).length && sameGift(editing.gift, gift)
+    !!editing &&
+    editing.items.length === picked.length &&
+    !minus(editing.items, picked).length &&
+    sameGift(editing.gift, gift)
   const wrap = gift?.wrap ? (offer?.wraps.find((w) => w.id === gift.wrap) ?? null) : null
 
   const chosen: Unit[] = picked.flatMap((i) => {
     const p = byId.get(i.product)
     if (!p) return []
     const v = i.variant ? (p.variants.find((x) => x.id === i.variant) ?? null) : null
-    return [{ ...i, p, v, price: v?.price ?? p.price, title: v ? `${p.title} · ${v.label}` : p.title, image: v?.image ?? p.image }]
+    return [
+      {
+        ...i,
+        p,
+        v,
+        price: v?.price ?? p.price,
+        title: v ? `${p.title} · ${v.label}` : p.title,
+        image: v?.image ?? p.image,
+      },
+    ]
   })
   const count = chosen.length
   // The variant each variant product's tile (and its quick look) offers: the one last put in the set, else the
@@ -170,7 +235,8 @@ export function BundleBuilder({
   }
   const lookVariant = look ? (look.variants.find((v) => v.id === variantFor(look)) ?? null) : null
   const unitsOf = (product: number, variant?: number | null) =>
-    picked.filter((i) => i.product === product && (variant === undefined || i.variant === variant)).length
+    picked.filter((i) => i.product === product && (variant === undefined || i.variant === variant))
+      .length
   const percent = bundlePercent(def.tiers, count)
   const next = nextTier(def.tiers, count)
   const sum = chosen.reduce((s, p) => s + p.price, 0)
@@ -200,7 +266,12 @@ export function BundleBuilder({
   }
   // One more unit (that variant): while the set has room and the builder allows that many of it
   const addUnit = (product: number, variant: number | null) =>
-    change((p) => (p.length >= def.max || p.filter((i) => i.product === product && i.variant === variant).length >= repeat ? p : [...p, { product, variant }]))
+    change((p) =>
+      p.length >= def.max ||
+      p.filter((i) => i.product === product && i.variant === variant).length >= repeat
+        ? p
+        : [...p, { product, variant }],
+    )
   const removeAt = (index: number) => change((p) => p.filter((_, k) => k !== index))
   // The product's last added unit (the tile's «−» / «✓ У наборі»)
   const removeLast = (product: number) =>
@@ -228,7 +299,10 @@ export function BundleBuilder({
     slug: def.slug,
     products: picked.map((i) => i.product),
     ...(picked.some((i) => i.variant !== null) ? { variants: picked.map((i) => i.variant) } : {}),
-    ...(gift ? { gift: { ...(wrap ? { wrap: wrap.id } : {}), ...(gift.card ? { card: gift.card } : {}) } } : {}) })
+    ...(gift
+      ? { gift: { ...(wrap ? { wrap: wrap.id } : {}), ...(gift.card ? { card: gift.card } : {}) } }
+      : {}),
+  })
 
   const add = async () => {
     setState('busy')
@@ -242,10 +316,15 @@ export function BundleBuilder({
         const newWrap = wrap?.id ?? null
         if (oldWrap && oldWrap !== newWrap) gone.push({ product: oldWrap, variant: null })
         if (newWrap && oldWrap !== newWrap) fresh.push({ product: newWrap, variant: null })
-        const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number | null | undefined))
+        const idOf = (v: unknown) =>
+          v && typeof v === 'object' ? (v as { id: number }).id : (v as number | null | undefined)
         for (const g of gone) {
           const line = (cart?.items ?? [])
-            .filter((it) => idOf(it.product) === g.product && (g.variant === null || idOf(it.variant) === g.variant))
+            .filter(
+              (it) =>
+                idOf(it.product) === g.product &&
+                (g.variant === null || idOf(it.variant) === g.variant),
+            )
             .sort((a, b) => (a.quantity ?? 0) - (b.quantity ?? 0))[0]
           if (line?.id) await decrementItem(line.id)
         }
@@ -262,7 +341,10 @@ export function BundleBuilder({
         return
       }
       await addMany(
-        [...picked, ...(wrap ? [{ product: wrap.id, variant: null }] : [])].map((i) => ({ product: i.product, ...(i.variant ? { variant: i.variant } : {}) })),
+        [...picked, ...(wrap ? [{ product: wrap.id, variant: null }] : [])].map((i) => ({
+          product: i.product,
+          ...(i.variant ? { variant: i.variant } : {}),
+        })),
         (n) => setAdded(n),
       )
       addClaim(claimOf())
@@ -279,14 +361,17 @@ export function BundleBuilder({
 
   // A ready set: its products, each variant product with its first variant in stock (nothing sold out)
   const presetItems = (ids: number[]): BundleItem[] =>
-    ids.flatMap((id): BundleItem[] => {
-      const p = byId.get(id)
-      if (!p?.inStock) return []
-      if (!p.variants.length) return [{ product: id, variant: null }]
-      const v = p.variants.find((x) => x.inStock)
-      return v ? [{ product: id, variant: v.id }] : []
-    }).slice(0, def.max)
-  const isPicked = (list: BundleItem[]) => list.length === picked.length && !minus(list, picked).length
+    ids
+      .flatMap((id): BundleItem[] => {
+        const p = byId.get(id)
+        if (!p?.inStock) return []
+        if (!p.variants.length) return [{ product: id, variant: null }]
+        const v = p.variants.find((x) => x.inStock)
+        return v ? [{ product: id, variant: v.id }] : []
+      })
+      .slice(0, def.max)
+  const isPicked = (list: BundleItem[]) =>
+    list.length === picked.length && !minus(list, picked).length
   const topGift = def.gift ?? null
   const plusGift = (last: boolean) => (topGift && last ? ' + подарунок' : '')
   const hint = !count
@@ -328,7 +413,17 @@ export function BundleBuilder({
       done={done}
       editing={!!editing}
       existing={existing}
-      gift={offer ? { on: !!gift, wrap, card: gift?.card ?? '', hasWraps: offer.wraps.length > 0, open: () => setGiftOpen(true) } : null}
+      gift={
+        offer
+          ? {
+              on: !!gift,
+              wrap,
+              card: gift?.card ?? '',
+              hasWraps: offer.wraps.length > 0,
+              open: () => setGiftOpen(true),
+            }
+          : null
+      }
       hint={hint}
       onAdd={add}
       onRemove={removeAt}
@@ -349,14 +444,20 @@ export function BundleBuilder({
             <span>
               <b>Ви змінюєте набір із кошика.</b> Додані товари підуть у кошик, прибрані — з нього.
             </span>
-            <button className="font-medium text-primary hover:underline" onClick={openCartDrawer} type="button">
+            <button
+              className="font-medium text-primary hover:underline"
+              onClick={openCartDrawer}
+              type="button"
+            >
               Повернутися в кошик
             </button>
           </p>
         )}
         {/* The rules first on phones (desktops see them in the panel beside) */}
         <div className="rounded-(--radius) border bg-card p-4 lg:hidden">
-          <p className="mb-3 text-sm text-muted-foreground">Знижка росте з кожним новим товаром у наборі:</p>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Знижка росте з кожним новим товаром у наборі:
+          </p>
           <TierLadder count={count} gift={!!topGift} tiers={def.tiers} />
           {topGift && <TopGiftLine count={count} gift={topGift} top={top.count} />}
         </div>
@@ -397,9 +498,17 @@ export function BundleBuilder({
                           const img = p?.variants.find((v) => v.id === i.variant)?.image ?? p?.image
                           return img ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img alt="" className="aspect-square w-full max-w-10 rounded-[calc(var(--radius)*0.6)] bg-muted object-cover" key={k} src={sizedImage(img, 96)} />
+                            <img
+                              alt=""
+                              className="aspect-square w-full max-w-10 rounded-[calc(var(--radius)*0.6)] bg-muted object-cover"
+                              key={k}
+                              src={sizedImage(img, 96)}
+                            />
                           ) : (
-                            <span className="aspect-square w-full max-w-10 rounded-[calc(var(--radius)*0.6)] bg-muted" key={k} />
+                            <span
+                              className="aspect-square w-full max-w-10 rounded-[calc(var(--radius)*0.6)] bg-muted"
+                              key={k}
+                            />
                           )
                         })}
                         {list.length > 5 && (
@@ -413,9 +522,19 @@ export function BundleBuilder({
                         <span className="whitespace-nowrap">
                           {list.length} {items(list.length)}
                           {pct > 0 && <b className="ml-1 text-sale">−{pct}%</b>}
-                          {withGift > 0 && <Gift aria-label="і подарунок" className="ml-1 inline size-3.5 align-[-2px] text-sale" />}
+                          {withGift > 0 && (
+                            <Gift
+                              aria-label="і подарунок"
+                              className="ml-1 inline size-3.5 align-[-2px] text-sale"
+                            />
+                          )}
                         </span>
-                        <span className={cn('font-medium whitespace-nowrap', on ? 'text-primary' : 'text-heading')}>
+                        <span
+                          className={cn(
+                            'font-medium whitespace-nowrap',
+                            on ? 'text-primary' : 'text-heading',
+                          )}
+                        >
                           {on ? 'Обрано ✓' : formatUAH(sum - bundleDiscount(sum, pct) + withGift)}
                         </span>
                       </span>
@@ -427,13 +546,26 @@ export function BundleBuilder({
           </section>
         )}
         {tabs.length > 0 && (
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Категорії">
-            {[{ id: null, title: 'Усі', count: products.length } as { id: number | null; title: string; count: number }, ...tabs].map((t) => (
+          <div
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0"
+            role="tablist"
+            aria-label="Категорії"
+          >
+            {[
+              { id: null, title: 'Усі', count: products.length } as {
+                id: number | null
+                title: string
+                count: number
+              },
+              ...tabs,
+            ].map((t) => (
               <button
                 aria-selected={tab === t.id}
                 className={cn(
                   'h-9 shrink-0 rounded-full border px-4 text-sm whitespace-nowrap transition-colors',
-                  tab === t.id ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading/50',
+                  tab === t.id
+                    ? 'border-heading bg-heading text-background'
+                    : 'bg-card text-heading hover:border-heading/50',
                 )}
                 key={t.id ?? 'all'}
                 onClick={() => setTab(t.id)}
@@ -467,7 +599,11 @@ export function BundleBuilder({
       </div>
 
       {/* Desktops: the set beside the products, sticking under the header (--sticky-top from StickyHeader) */}
-      <aside aria-label="Ваш набір" data-floating-avoid className="sticky top-(--sticky-top,24px) hidden rounded-[calc(var(--radius)*1.6)] border bg-card p-5 transition-[top] duration-300 lg:block">
+      <aside
+        aria-label="Ваш набір"
+        data-floating-avoid
+        className="sticky top-(--sticky-top,24px) hidden rounded-[calc(var(--radius)*1.6)] border bg-card p-5 transition-[top] duration-300 lg:block"
+      >
         {summary}
       </aside>
 
@@ -478,56 +614,97 @@ export function BundleBuilder({
       >
         {/* In line with the page (the same side padding as .container) */}
         <div>
-        <p aria-live="polite" className="mb-2 truncate text-xs font-medium text-heading">
-          {done ? 'Набір у кошику ✓' : hint}
-        </p>
-        <div className="flex items-center gap-3">
-          <button aria-label="Показати набір" className="flex min-w-0 flex-1 items-center gap-2.5 text-left" onClick={() => setSheet(true)} type="button">
-            <span className="flex shrink-0 -space-x-2 max-[379px]:-space-x-3.5">
-              {Array.from({ length: def.max }, (_, i) => {
-                const p = chosen[i]
-                return p?.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" className="size-8 rounded-full border-2 border-card bg-muted object-cover" key={i} src={sizedImage(p.image, 64)} />
-                ) : (
-                  <span className={cn('size-8 rounded-full border-2', p ? 'border-card bg-primary' : 'border-dashed border-muted-foreground/40 bg-card')} key={i} />
-                )
-              })}
-            </span>
-            <span className="flex min-w-0 flex-col leading-tight">
-              <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                {count} з {def.max}
-                {percent > 0 && <b className="ml-1 text-sale">−{percent}%</b>}
-                {gift && <Gift aria-label="Подарунок" className="ml-1.5 inline size-3.5 align-[-2px] text-primary" />}
-              </span>
-              <b className="text-base whitespace-nowrap text-heading tabular-nums">{formatUAH(total)}</b>
-            </span>
-            <ChevronUp aria-hidden className="size-4 shrink-0 text-muted-foreground max-[379px]:hidden" />
-          </button>
-          {done ? (
-            <button className="h-11 w-28 shrink-0 rounded-(--radius) border border-primary text-sm font-semibold text-primary" onClick={openCartDrawer} type="button">
-              До кошика
-            </button>
-          ) : (
+          <p aria-live="polite" className="mb-2 truncate text-xs font-medium text-heading">
+            {done ? 'Набір у кошику ✓' : hint}
+          </p>
+          <div className="flex items-center gap-3">
             <button
-              className="h-11 w-28 shrink-0 rounded-(--radius) bg-primary text-sm font-semibold text-primary-foreground transition-colors disabled:opacity-60 [@media(hover:hover)]:hover:bg-primary-hover [@media(hover:hover)]:disabled:hover:bg-primary"
-              disabled={ctaOff}
-              onClick={add}
+              aria-label="Показати набір"
+              className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+              onClick={() => setSheet(true)}
               type="button"
             >
-              {count < first.count ? `Ще ${first.count - count}` : editing ? 'Зберегти' : 'У кошик'}
+              <span className="flex shrink-0 -space-x-2 max-[379px]:-space-x-3.5">
+                {Array.from({ length: def.max }, (_, i) => {
+                  const p = chosen[i]
+                  return p?.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      alt=""
+                      className="size-8 rounded-full border-2 border-card bg-muted object-cover"
+                      key={i}
+                      src={sizedImage(p.image, 64)}
+                    />
+                  ) : (
+                    <span
+                      className={cn(
+                        'size-8 rounded-full border-2',
+                        p
+                          ? 'border-card bg-primary'
+                          : 'border-dashed border-muted-foreground/40 bg-card',
+                      )}
+                      key={i}
+                    />
+                  )
+                })}
+              </span>
+              <span className="flex min-w-0 flex-col leading-tight">
+                <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                  {count} з {def.max}
+                  {percent > 0 && <b className="ml-1 text-sale">−{percent}%</b>}
+                  {gift && (
+                    <Gift
+                      aria-label="Подарунок"
+                      className="ml-1.5 inline size-3.5 align-[-2px] text-primary"
+                    />
+                  )}
+                </span>
+                <b className="text-base whitespace-nowrap text-heading tabular-nums">
+                  {formatUAH(total)}
+                </b>
+              </span>
+              <ChevronUp
+                aria-hidden
+                className="size-4 shrink-0 text-muted-foreground max-[379px]:hidden"
+              />
             </button>
-          )}
-        </div>
+            {done ? (
+              <button
+                className="h-11 w-28 shrink-0 rounded-(--radius) border border-primary text-sm font-semibold text-primary"
+                onClick={openCartDrawer}
+                type="button"
+              >
+                До кошика
+              </button>
+            ) : (
+              <button
+                className="h-11 w-28 shrink-0 rounded-(--radius) bg-primary text-sm font-semibold text-primary-foreground transition-colors disabled:opacity-60 [@media(hover:hover)]:hover:bg-primary-hover [@media(hover:hover)]:disabled:hover:bg-primary"
+                disabled={ctaOff}
+                onClick={add}
+                type="button"
+              >
+                {count < first.count
+                  ? `Ще ${first.count - count}`
+                  : editing
+                    ? 'Зберегти'
+                    : 'У кошик'}
+              </button>
+            )}
+          </div>
         </div>
       </div>
       {/* Room for the phone bar so it never covers the last products */}
       <div aria-hidden className="h-44 lg:hidden" />
 
       <Sheet onOpenChange={setSheet} open={sheet}>
-        <SheetContent className="max-h-[88dvh] overflow-y-auto rounded-t-[calc(var(--radius)*1.6)] px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]" side="bottom">
+        <SheetContent
+          className="max-h-[88dvh] overflow-y-auto rounded-t-[calc(var(--radius)*1.6)] px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]"
+          side="bottom"
+        >
           <SheetTitle className="sr-only">Ваш набір</SheetTitle>
-          <SheetDescription className="sr-only">Обрані товари, знижка й сума набору.</SheetDescription>
+          <SheetDescription className="sr-only">
+            Обрані товари, знижка й сума набору.
+          </SheetDescription>
           <div className="mx-auto w-full max-w-xl">{summary}</div>
         </SheetContent>
       </Sheet>
@@ -552,14 +729,27 @@ export function BundleBuilder({
               <div className="relative aspect-square bg-muted sm:aspect-auto sm:min-h-[340px]">
                 {(lookVariant?.image ?? look.image) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" className="absolute inset-0 size-full object-cover" src={sizedImage((lookVariant?.image ?? look.image)!, 640)} />
+                  <img
+                    alt=""
+                    className="absolute inset-0 size-full object-cover"
+                    src={sizedImage((lookVariant?.image ?? look.image)!, 640)}
+                  />
                 )}
               </div>
               <div className="flex flex-col gap-3 p-5 sm:p-6">
-                <DialogTitle className="pr-6 font-heading text-xl leading-tight text-heading">{look.title}</DialogTitle>
-                <p className="text-lg font-semibold text-heading tabular-nums">{formatUAH(lookVariant?.price ?? look.price)}</p>
-                <DialogDescription className="line-clamp-6 text-sm leading-relaxed text-muted-foreground">{look.text || 'Опис — на сторінці товару.'}</DialogDescription>
-                <Link className="text-sm font-medium text-primary hover:underline" href={`/products/${look.slug}`}>
+                <DialogTitle className="pr-6 font-heading text-xl leading-tight text-heading">
+                  {look.title}
+                </DialogTitle>
+                <p className="text-lg font-semibold text-heading tabular-nums">
+                  {formatUAH(lookVariant?.price ?? look.price)}
+                </p>
+                <DialogDescription className="line-clamp-6 text-sm leading-relaxed text-muted-foreground">
+                  {look.text || 'Опис — на сторінці товару.'}
+                </DialogDescription>
+                <Link
+                  className="text-sm font-medium text-primary hover:underline"
+                  href={`/products/${look.slug}`}
+                >
                   Детальніше про товар →
                 </Link>
                 <div className="mt-auto pt-2">
@@ -585,11 +775,22 @@ export function BundleBuilder({
 }
 
 /** The tiers as chips: reached ones filled, the next one outlined, the rest quiet. */
-function TierLadder({ tiers, count, gift = false }: { tiers: BundleTier[]; count: number; gift?: boolean }) {
+function TierLadder({
+  tiers,
+  count,
+  gift = false,
+}: {
+  tiers: BundleTier[]
+  count: number
+  gift?: boolean
+}) {
   const next = nextTier(tiers, count)
   const last = tiers[tiers.length - 1]
   return (
-    <ol className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${tiers.length}, minmax(0, 1fr))` }}>
+    <ol
+      className="grid gap-1.5"
+      style={{ gridTemplateColumns: `repeat(${tiers.length}, minmax(0, 1fr))` }}
+    >
       {tiers.map((t) => {
         const reached = count >= t.count
         const isNext = next?.count === t.count
@@ -598,7 +799,11 @@ function TierLadder({ tiers, count, gift = false }: { tiers: BundleTier[]; count
             className={cn(
               'relative flex flex-col items-center rounded-(--radius) border px-1 py-1.5 text-center transition-colors',
               // Reached: filled; the next goal: a dashed outline (a solid one read as «chosen» with nothing picked)
-              reached ? 'border-primary bg-primary text-primary-foreground' : isNext ? 'border-dashed border-primary/70 bg-primary/5 text-heading' : 'border-border bg-muted/60 text-muted-foreground',
+              reached
+                ? 'border-primary bg-primary text-primary-foreground'
+                : isNext
+                  ? 'border-dashed border-primary/70 bg-primary/5 text-heading'
+                  : 'border-border bg-muted/60 text-muted-foreground',
             )}
             key={t.count}
           >
@@ -607,7 +812,10 @@ function TierLadder({ tiers, count, gift = false }: { tiers: BundleTier[]; count
             </span>
             <b className="text-base leading-6 tabular-nums">−{t.percent}%</b>
             {gift && t === last && (
-              <span className="absolute -top-2 -right-1.5 grid size-5 place-items-center rounded-full bg-sale text-white shadow-sm" title="+ подарунок">
+              <span
+                className="absolute -top-2 -right-1.5 grid size-5 place-items-center rounded-full bg-sale text-white shadow-sm"
+                title="+ подарунок"
+              >
                 <Gift aria-label="і подарунок" className="size-3" />
               </span>
             )}
@@ -619,20 +827,34 @@ function TierLadder({ tiers, count, gift = false }: { tiers: BundleTier[]; count
 }
 
 /** «За N товарів — <gift> у подарунок»: the full-set gift under the ladder (✓ once reached; one line, no jump). */
-function TopGiftLine({ gift, count, top }: { gift: NonNullable<BundleDef['gift']>; count: number; top: number }) {
+function TopGiftLine({
+  gift,
+  count,
+  top,
+}: {
+  gift: NonNullable<BundleDef['gift']>
+  count: number
+  top: number
+}) {
   const got = count >= top
   return (
     <p className="mt-2.5 flex items-center gap-2.5 text-xs leading-4">
       {gift.image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt="" className="size-9 shrink-0 rounded-[calc(var(--radius)*0.6)] bg-muted object-cover" src={sizedImage(gift.image, 96)} />
+        <img
+          alt=""
+          className="size-9 shrink-0 rounded-[calc(var(--radius)*0.6)] bg-muted object-cover"
+          src={sizedImage(gift.image, 96)}
+        />
       ) : (
         <span className="grid size-9 shrink-0 place-items-center rounded-[calc(var(--radius)*0.6)] bg-muted">
           <Gift aria-hidden className="size-4 text-sale" />
         </span>
       )}
       <span className="grid min-w-0">
-        <span className={cn('truncate', got ? 'font-medium text-primary' : 'text-muted-foreground')}>
+        <span
+          className={cn('truncate', got ? 'font-medium text-primary' : 'text-muted-foreground')}
+        >
           {got ? 'Подарунок ваш ✓' : `Подарунок за ${top} ${items(top)}:`}
         </span>
         <span className="truncate font-medium text-heading">{gift.title}</span>
@@ -659,28 +881,60 @@ function SetSummary(props: {
   editing: boolean
   existing: number | null
   /** «Зробити подарунком» (null: the shop doesn't offer it). */
-  gift: { on: boolean; wrap: { title: string; price: number } | null; card: string; hasWraps: boolean; open: () => void } | null
+  gift: {
+    on: boolean
+    wrap: { title: string; price: number } | null
+    card: string
+    hasWraps: boolean
+    open: () => void
+  } | null
   onAdd: () => void
   onRemove: (index: number) => void
   onStartOver: () => void
 }) {
-  const { def, chosen, count, percent, sum, discount, total, hint, cta, ctaOff, state, done, editing, existing } = props
+  const {
+    def,
+    chosen,
+    count,
+    percent,
+    sum,
+    discount,
+    total,
+    hint,
+    cta,
+    ctaOff,
+    state,
+    done,
+    editing,
+    existing,
+  } = props
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {/* Room on the right in the phone sheet for its close button */}
       <div className="flex items-baseline justify-between gap-3 max-lg:pr-8">
-        <h2 className="text-lg font-bold text-heading">{editing ? 'Змінюєте набір' : 'Ваш набір'}</h2>
+        <h2 className="text-lg font-bold text-heading">
+          {editing ? 'Змінюєте набір' : 'Ваш набір'}
+        </h2>
         <span className="text-sm text-muted-foreground tabular-nums">
           {count} з {def.max}
         </span>
       </div>
-      <ul className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${def.max}, minmax(0, 1fr))` }}>
+      <ul
+        className="grid gap-1.5"
+        style={{ gridTemplateColumns: `repeat(${def.max}, minmax(0, 1fr))` }}
+      >
         {Array.from({ length: def.max }, (_, i) => {
           const p = chosen[i]
           return (
             <li className="aspect-square min-w-0" key={i}>
               {p ? (
-                <button aria-label={`Прибрати «${p.title}»`} className="group relative block size-full overflow-hidden rounded-(--radius) bg-muted ring-1 ring-primary" onClick={() => props.onRemove(i)} title={p.title} type="button">
+                <button
+                  aria-label={`Прибрати «${p.title}»`}
+                  className="group relative block size-full overflow-hidden rounded-(--radius) bg-muted ring-1 ring-primary"
+                  onClick={() => props.onRemove(i)}
+                  title={p.title}
+                  type="button"
+                >
                   {p.image && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img alt="" className="size-full object-cover" src={sizedImage(p.image, 256)} />
@@ -690,7 +944,10 @@ function SetSummary(props: {
                   </span>
                 </button>
               ) : (
-                <span aria-hidden className="grid size-full place-items-center rounded-(--radius) border-2 border-dashed border-muted-foreground/35 text-xs text-muted-foreground tabular-nums">
+                <span
+                  aria-hidden
+                  className="grid size-full place-items-center rounded-(--radius) border-2 border-dashed border-muted-foreground/35 text-xs text-muted-foreground tabular-nums"
+                >
                   {i + 1}
                 </span>
               )}
@@ -700,7 +957,9 @@ function SetSummary(props: {
       </ul>
       <div>
         <TierLadder count={count} gift={!!def.gift} tiers={def.tiers} />
-        {def.gift && <TopGiftLine count={count} gift={def.gift} top={def.tiers[def.tiers.length - 1].count} />}
+        {def.gift && (
+          <TopGiftLine count={count} gift={def.gift} top={def.tiers[def.tiers.length - 1].count} />
+        )}
       </div>
       {/* The hint and one small line under it: the rule, or «у кошику — зібрати ще один / змінити» (same room) */}
       <div className="min-h-10 text-sm font-medium text-heading">
@@ -709,19 +968,28 @@ function SetSummary(props: {
           {done ? (
             <>
               Набір у кошику ✓ ·{' '}
-              <button className="font-medium text-primary hover:underline" onClick={props.onStartOver} type="button">
+              <button
+                className="font-medium text-primary hover:underline"
+                onClick={props.onStartOver}
+                type="button"
+              >
                 Зібрати ще один
               </button>
             </>
           ) : !editing && existing !== null ? (
             <>
               Такий набір уже в кошику ·{' '}
-              <Link className="font-medium text-primary hover:underline" href={`/bundle/${def.slug}?edit=${existing}`}>
+              <Link
+                className="font-medium text-primary hover:underline"
+                href={`/bundle/${def.slug}?edit=${existing}`}
+              >
                 змінити його
               </Link>
             </>
+          ) : props.repeat > 1 ? (
+            'Знижка на весь набір; рахуються всі штуки.'
           ) : (
-            props.repeat > 1 ? 'Знижка на весь набір; рахуються всі штуки.' : 'Знижка на весь набір; рахуються різні товари.'
+            'Знижка на весь набір; рахуються різні товари.'
           )}
         </p>
       </div>
@@ -732,13 +1000,21 @@ function SetSummary(props: {
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Знижка набору{percent ? ` −${percent}%` : ''}</dt>
-          <dd className={discount ? 'font-semibold text-sale' : 'text-muted-foreground'}>{discount ? `−${formatUAH(discount)}` : '—'}</dd>
+          <dd className={discount ? 'font-semibold text-sale' : 'text-muted-foreground'}>
+            {discount ? `−${formatUAH(discount)}` : '—'}
+          </dd>
         </div>
         {/* Always there when the builder gives a gift, so reaching it moves nothing */}
         {def.gift && (
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Подарунок</dt>
-            <dd className={count >= def.tiers[def.tiers.length - 1].count ? 'text-heading' : 'text-muted-foreground'}>
+            <dd
+              className={
+                count >= def.tiers[def.tiers.length - 1].count
+                  ? 'text-heading'
+                  : 'text-muted-foreground'
+              }
+            >
               {count >= def.tiers[def.tiers.length - 1].count ? `+${formatUAH(100)}` : '—'}
             </dd>
           </div>
@@ -747,7 +1023,9 @@ function SetSummary(props: {
         {props.gift?.hasWraps && (
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Пакування</dt>
-            <dd className={props.gift.wrap ? 'text-heading' : 'text-muted-foreground'}>{props.gift.wrap ? `+${formatUAH(props.gift.wrap.price)}` : '—'}</dd>
+            <dd className={props.gift.wrap ? 'text-heading' : 'text-muted-foreground'}>
+              {props.gift.wrap ? `+${formatUAH(props.gift.wrap.price)}` : '—'}
+            </dd>
           </div>
         )}
         <div className="mt-1 flex items-baseline justify-between">
@@ -757,7 +1035,11 @@ function SetSummary(props: {
       </dl>
       {/* One h-12 button in every state, so the panel keeps its height */}
       {done ? (
-        <button className="flex h-12 items-center justify-center gap-2 rounded-(--radius) border-2 border-primary font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground" onClick={openCartDrawer} type="button">
+        <button
+          className="flex h-12 items-center justify-center gap-2 rounded-(--radius) border-2 border-primary font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          onClick={openCartDrawer}
+          type="button"
+        >
           <Check className="size-5" /> До кошика
         </button>
       ) : (
@@ -783,20 +1065,35 @@ function SetSummary(props: {
 }
 
 /** The gift row under the button: one height whether the set is a gift or not. */
-function GiftRow({ on, wrap, card, hasWraps, open }: NonNullable<Parameters<typeof SetSummary>[0]['gift']>) {
-  const what = on ? [wrap?.title, card ? 'листівка' : ''].filter(Boolean).join(' + ') || 'без пакування й листівки' : hasWraps ? 'пакування й листівка' : 'листівка з побажанням'
+function GiftRow({
+  on,
+  wrap,
+  card,
+  hasWraps,
+  open,
+}: NonNullable<Parameters<typeof SetSummary>[0]['gift']>) {
+  const what = on
+    ? [wrap?.title, card ? 'листівка' : ''].filter(Boolean).join(' + ') ||
+      'без пакування й листівки'
+    : hasWraps
+      ? 'пакування й листівка'
+      : 'листівка з побажанням'
   return (
     <button
       className={cn(
         'flex h-12 w-full min-w-0 items-center gap-3 rounded-(--radius) border px-3 text-left transition-colors',
-        on ? 'border-primary/50 bg-primary/5 hover:bg-primary/10' : 'border-dashed border-muted-foreground/40 hover:border-primary hover:bg-primary/5',
+        on
+          ? 'border-primary/50 bg-primary/5 hover:bg-primary/10'
+          : 'border-dashed border-muted-foreground/40 hover:border-primary hover:bg-primary/5',
       )}
       onClick={open}
       type="button"
     >
       <Gift aria-hidden className="size-5 shrink-0 text-primary" />
       <span className="flex min-w-0 flex-1 flex-col leading-tight">
-        <span className="text-sm font-semibold text-heading">{on ? 'Це подарунок' : 'Зробити подарунком'}</span>
+        <span className="text-sm font-semibold text-heading">
+          {on ? 'Це подарунок' : 'Зробити подарунком'}
+        </span>
         <span className="truncate text-xs text-muted-foreground">{what}</span>
       </span>
       <span className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-primary">
@@ -822,16 +1119,42 @@ type Controls = {
   onVariant: (variant: number) => void
 }
 
-function ProductTile({ product: p, controls, onLook }: { product: BundleProduct; controls: Controls; onLook: () => void }) {
+function ProductTile({
+  product: p,
+  controls,
+  onLook,
+}: {
+  product: BundleProduct
+  controls: Controls
+  onLook: () => void
+}) {
   const on = controls.units > 0
   const v = p.variants.find((x) => x.id === controls.variant) ?? null
   const image = v?.image ?? p.image
   return (
-    <li className={cn('flex min-w-0 flex-col gap-2 rounded-[calc(var(--radius)*1.2)] border bg-card p-2.5 transition-colors', on && 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]')}>
-      <button aria-label={`Швидкий перегляд: ${p.title}`} className="group relative block aspect-square overflow-hidden rounded-(--radius) bg-muted" onClick={onLook} type="button">
+    <li
+      className={cn(
+        'flex min-w-0 flex-col gap-2 rounded-[calc(var(--radius)*1.2)] border bg-card p-2.5 transition-colors',
+        on && 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]',
+      )}
+    >
+      <button
+        aria-label={`Швидкий перегляд: ${p.title}`}
+        className="group relative block aspect-square overflow-hidden rounded-(--radius) bg-muted"
+        onClick={onLook}
+        type="button"
+      >
         {image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img alt="" className={cn('size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]', !p.inStock && 'opacity-50')} loading="lazy" src={sizedImage(image, 640)} />
+          <img
+            alt=""
+            className={cn(
+              'size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]',
+              !p.inStock && 'opacity-50',
+            )}
+            loading="lazy"
+            src={sizedImage(image, 640)}
+          />
         )}
         {on && (
           <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
@@ -842,9 +1165,13 @@ function ProductTile({ product: p, controls, onLook }: { product: BundleProduct;
           Детальніше
         </span>
       </button>
-      <span className="line-clamp-3 min-h-15 text-sm leading-5 font-medium text-heading">{p.title}</span>
+      <span className="line-clamp-3 min-h-15 text-sm leading-5 font-medium text-heading">
+        {p.title}
+      </span>
       {/* The offered variant's price (variant products), else the product's */}
-      <span className="text-sm font-semibold text-heading tabular-nums">{formatUAH(v?.price ?? p.price)}</span>
+      <span className="text-sm font-semibold text-heading tabular-nums">
+        {formatUAH(v?.price ?? p.price)}
+      </span>
       <div className="mt-auto min-w-0">
         <TileControls product={p} {...controls} />
       </div>
@@ -855,13 +1182,31 @@ function ProductTile({ product: p, controls, onLook }: { product: BundleProduct;
 /** The variant to add (a select, for products with variants) and the button: «+ У набір» / «✓ У наборі» when each
  *  product goes in once, a − N + stepper when the builder takes repeats or variants; greyed with the reason when it
  *  can't go in. One height in every state. */
-function TileControls({ product, full, repeat, units, unitsOf, onAdd, onRemove, variant, onVariant }: Controls & { product: BundleProduct }) {
+function TileControls({
+  product,
+  full,
+  repeat,
+  units,
+  unitsOf,
+  onAdd,
+  onRemove,
+  variant,
+  onVariant,
+}: Controls & { product: BundleProduct }) {
   const chosen = product.variants.find((v) => v.id === variant) ?? null
   const inStock = product.variants.length ? !!chosen?.inStock : product.inStock
   const atLimit = unitsOf(product.variants.length ? variant : null) >= repeat
   const canAdd = inStock && !full && !atLimit
   const simple = repeat === 1 && !product.variants.length
-  const reason = !inStock ? 'Немає в наявності' : full ? 'Набір заповнено' : atLimit ? (repeat === 1 ? 'Цей варіант уже в наборі' : `Не більше ${repeat} шт.`) : ''
+  const reason = !inStock
+    ? 'Немає в наявності'
+    : full
+      ? 'Набір заповнено'
+      : atLimit
+        ? repeat === 1
+          ? 'Цей варіант уже в наборі'
+          : `Не більше ${repeat} шт.`
+        : ''
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
@@ -911,11 +1256,19 @@ function TileControls({ product, full, repeat, units, unitsOf, onAdd, onRemove, 
       ) : units > 0 ? (
         // − N +: «+» adds the chosen variant, «−» takes the last added unit of this product out
         <div className="flex h-10 items-center justify-between gap-1 rounded-(--radius) bg-primary text-primary-foreground">
-          <button aria-label={`Прибрати одну: ${product.title}`} className="grid h-full w-9 shrink-0 place-items-center rounded-l-(--radius) hover:bg-primary-hover sm:w-10" onClick={onRemove} type="button">
+          <button
+            aria-label={`Прибрати одну: ${product.title}`}
+            className="grid h-full w-9 shrink-0 place-items-center rounded-l-(--radius) hover:bg-primary-hover sm:w-10"
+            onClick={onRemove}
+            type="button"
+          >
             <Minus className="size-4" />
           </button>
           {/* Phones: just «× 2» (the photo's badge says «У наборі») */}
-          <span className="min-w-0 truncate text-sm font-semibold tabular-nums" title={reason || undefined}>
+          <span
+            className="min-w-0 truncate text-sm font-semibold tabular-nums"
+            title={reason || undefined}
+          >
             <span className="sm:hidden">× {units}</span>
             <span className="max-sm:hidden">У наборі: {units}</span>
           </span>
@@ -934,7 +1287,9 @@ function TileControls({ product, full, repeat, units, unitsOf, onAdd, onRemove, 
         <button
           className={cn(
             'flex h-10 w-full items-center justify-center gap-1.5 rounded-(--radius) text-sm font-semibold transition-colors',
-            canAdd ? 'border border-primary text-primary hover:bg-primary hover:text-primary-foreground' : 'cursor-not-allowed bg-muted text-muted-foreground',
+            canAdd
+              ? 'border border-primary text-primary hover:bg-primary hover:text-primary-foreground'
+              : 'cursor-not-allowed bg-muted text-muted-foreground',
           )}
           disabled={!canAdd}
           onClick={() => onAdd(product.variants.length ? variant : null)}

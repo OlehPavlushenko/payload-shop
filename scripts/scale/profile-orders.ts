@@ -18,7 +18,13 @@ async function timed(label: string, sqlite: boolean, counted: boolean) {
   const t = performance.now()
   const rows = await ordersSince(payload, from, { counted })
   db.name = name
-  console.log(label.padEnd(36), String(Math.round(performance.now() - t)).padStart(6), 'ms', rows.length, 'orders')
+  console.log(
+    label.padEnd(36),
+    String(Math.round(performance.now() - t)).padStart(6),
+    'ms',
+    rows.length,
+    'orders',
+  )
   return rows
 }
 
@@ -31,7 +37,11 @@ for (const counted of [false, true]) {
   for (const o of fast) {
     const s = byId.get(o.id)
     // Refunds compare by their sum: SQL returns one entry with the total, the Local API each refund
-    const norm = (x: typeof o) => ({ ...x, createdAt: new Date(x.createdAt).toISOString(), refunds: refundedSum(x) })
+    const norm = (x: typeof o) => ({
+      ...x,
+      createdAt: new Date(x.createdAt).toISOString(),
+      refunds: refundedSum(x),
+    })
     const a = JSON.stringify(norm(o))
     const b = JSON.stringify(s && norm(s))
     if (a !== b) {

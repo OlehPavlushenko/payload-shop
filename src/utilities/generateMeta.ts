@@ -11,23 +11,34 @@ import type { Page, Post, Product } from '../payload-types'
 
 import { mergeOpenGraph } from './mergeOpenGraph'
 
-export const generateMeta = async (args: { doc: Page | Post | Product | null; path?: string }): Promise<Metadata> => {
+export const generateMeta = async (args: {
+  doc: Page | Post | Product | null
+  path?: string
+}): Promise<Metadata> => {
   const { doc, path } = args || {}
-  const image = typeof doc?.meta?.image === 'object' && doc.meta.image !== null && 'url' in doc.meta.image ? doc.meta.image : null
+  const image =
+    typeof doc?.meta?.image === 'object' && doc.meta.image !== null && 'url' in doc.meta.image
+      ? doc.meta.image
+      : null
   const home = path === '/'
   const title = doc?.meta?.title || doc?.title || siteName()
   // No SEO description of its own (the home page, an info page): the shop's «about» text from the Footer global
-  const description = doc?.meta?.description || (await getCachedGlobal('footer', 0)()).about || undefined
+  const description =
+    doc?.meta?.description || (await getCachedGlobal('footer', 0)()).about || undefined
 
   return {
-    ...(home ? { title: { absolute: doc?.meta?.title || siteName() } } : { title: seoTitle(doc?.meta?.title, doc?.title || siteName()) }),
+    ...(home
+      ? { title: { absolute: doc?.meta?.title || siteName() } }
+      : { title: seoTitle(doc?.meta?.title, doc?.title || siteName()) }),
     description,
     ...(path ? { alternates: { canonical: path } } : {}),
     openGraph: mergeOpenGraph({
       title,
       ...(description ? { description } : {}),
       ...(path ? { url: absUrl(path) } : {}),
-      images: image?.url ? [{ url: absUrl(image.url), alt: image.alt || title }] : await defaultOgImage(),
+      images: image?.url
+        ? [{ url: absUrl(image.url), alt: image.alt || title }]
+        : await defaultOgImage(),
     }),
   }
 }

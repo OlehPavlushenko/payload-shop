@@ -63,7 +63,9 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- for a result restored from storage, and on a layout switch
   }, [wide])
 
-  const stops = segments.map((s, i) => `${s.color || '#6a9a5f'} ${i * step}deg ${(i + 1) * step}deg`).join(', ')
+  const stops = segments
+    .map((s, i) => `${s.color || '#6a9a5f'} ${i * step}deg ${(i + 1) * step}deg`)
+    .join(', ')
 
   async function turnTo(index: number) {
     const el = spin.current
@@ -78,11 +80,14 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
       el.style.transform = `rotate(${to}deg)`
       return
     }
-    const anim = el.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], {
-      duration: SPIN_MS,
-      easing: 'cubic-bezier(0.12, 0.62, 0.08, 1)',
-      fill: 'forwards',
-    })
+    const anim = el.animate(
+      [{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }],
+      {
+        duration: SPIN_MS,
+        easing: 'cubic-bezier(0.12, 0.62, 0.08, 1)',
+        fill: 'forwards',
+      },
+    )
     // The pointer flicks every time a peg passes it
     let last = Math.floor((from - p) / step)
     const tick = () => {
@@ -93,7 +98,11 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
       if (seg !== last) {
         last = seg
         pointer.current?.animate(
-          [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-24deg)' }, { transform: 'rotate(0deg)' }],
+          [
+            { transform: 'rotate(0deg)' },
+            { transform: 'rotate(-24deg)' },
+            { transform: 'rotate(0deg)' },
+          ],
           { duration: 150, easing: 'ease-out' },
         )
       }
@@ -123,7 +132,8 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
         body: JSON.stringify({ email }),
       })
       const data = (await res.json()) as Result & { error?: string }
-      if (!res.ok || data.error) throw new Error(data.error || 'Колесо зараз не крутиться. Спробуйте за хвилину.')
+      if (!res.ok || data.error)
+        throw new Error(data.error || 'Колесо зараз не крутиться. Спробуйте за хвилину.')
       if (!data.already) await turnTo(data.index)
       onResult(data)
       if (!data.empty && !still()) burstConfetti(pointer.current)
@@ -139,7 +149,11 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
       <div className="absolute inset-0" ref={spin}>
         <div className="bh-wheel__disc" style={{ background: `conic-gradient(${stops})` }}>
           {segments.map((s, i) => (
-            <span className="bh-wheel__sep" key={`s${i}`} style={{ '--i': i, '--n': n } as React.CSSProperties} />
+            <span
+              className="bh-wheel__sep"
+              key={`s${i}`}
+              style={{ '--i': i, '--n': n } as React.CSSProperties}
+            />
           ))}
           {segments.map((s, i) => {
             const a = ((i * 2 + 1) * 180) / n - 90
@@ -147,7 +161,9 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
               <span
                 className={cn('bh-wheel__label', a > 90 && a < 270 && 'bh-wheel__label--flip')}
                 key={s.id ?? i}
-                style={{ '--i': i, '--n': n, color: s.textColor || '#ffffff' } as React.CSSProperties}
+                style={
+                  { '--i': i, '--n': n, color: s.textColor || '#ffffff' } as React.CSSProperties
+                }
               >
                 <span>{s.label}</span>
               </span>
@@ -156,7 +172,11 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
         </div>
         <div className="bh-wheel__rim">
           {segments.map((s, i) => (
-            <span className="bh-wheel__peg" key={`p${i}`} style={{ '--i': i, '--n': n } as React.CSSProperties} />
+            <span
+              className="bh-wheel__peg"
+              key={`p${i}`}
+              style={{ '--i': i, '--n': n } as React.CSSProperties}
+            />
           ))}
         </div>
       </div>
@@ -177,12 +197,19 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
   const body = (
     <div className="grid gap-3">
       {settings.eyebrow && (
-        <p className="text-xs font-bold tracking-[0.1em] text-[#e2b33d] uppercase">{settings.eyebrow}</p>
+        <p className="text-xs font-bold tracking-[0.1em] text-[#e2b33d] uppercase">
+          {settings.eyebrow}
+        </p>
       )}
-      <h2 className="text-[28px] leading-[1.05] text-white lg:text-[clamp(30px,2.6vw,40px)]" id={titleId}>
+      <h2
+        className="text-[28px] leading-[1.05] text-white lg:text-[clamp(30px,2.6vw,40px)]"
+        id={titleId}
+      >
         {settings.heading}
       </h2>
-      {settings.text && <p className="text-[15px] leading-relaxed text-white/75">{settings.text}</p>}
+      {settings.text && (
+        <p className="text-[15px] leading-relaxed text-white/75">{settings.text}</p>
+      )}
 
       {result ? (
         <div className="mt-1 grid gap-3" role="status">
@@ -193,7 +220,8 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
             </p>
           ) : result.mailed ? (
             <p className="text-[17px] leading-normal text-white">
-              З цим email колесо вже крутили: приз — <strong className="text-[#e2b33d]">{result.label}</strong>. Код ми надіслали на{' '}
+              З цим email колесо вже крутили: приз —{' '}
+              <strong className="text-[#e2b33d]">{result.label}</strong>. Код ми надіслали на{' '}
               <strong className="font-semibold break-all">{result.email}</strong> — перевірте пошту.
             </p>
           ) : (
@@ -209,9 +237,12 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
                 Код застосовано до кошика — знижка буде при оформленні.
                 {result.code.includes('-') && (
                   <>
-                    {' '}Код особистий: діє 14 днів і лише з поштою{' '}
-                    <strong className="font-semibold break-all text-white">{result.email || 'яку ви вказали'}</strong>
-                    {' '}— вкажіть її при оформленні.
+                    {' '}
+                    Код особистий: діє 14 днів і лише з поштою{' '}
+                    <strong className="font-semibold break-all text-white">
+                      {result.email || 'яку ви вказали'}
+                    </strong>{' '}
+                    — вкажіть її при оформленні.
                   </>
                 )}
               </p>
@@ -271,7 +302,9 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
           </button>
           {/* The error takes the note's place (one grid cell): nothing below moves. */}
           <div className="grid text-xs leading-5" id={`${titleId}-msg`}>
-            <p className={error ? 'invisible [grid-area:1/1]' : '[grid-area:1/1] text-white/55'}>{settings.note}</p>
+            <p className={error ? 'invisible [grid-area:1/1]' : '[grid-area:1/1] text-white/55'}>
+              {settings.note}
+            </p>
             <p className="text-sm text-[#f3a9aa] [grid-area:1/1]" role="alert">
               {error}
             </p>
@@ -330,7 +363,9 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
         /* Desktop: the wheel cut by the screen's left edge, the form on the right */
         <div className="flex h-full items-center">
           <div className="relative h-full w-[43%] shrink-0">
-            <div className="absolute top-1/2 right-8.5 w-[min(640px,86vh)] -translate-y-1/2">{wheel('right')}</div>
+            <div className="absolute top-1/2 right-8.5 w-[min(640px,86vh)] -translate-y-1/2">
+              {wheel('right')}
+            </div>
           </div>
           <div className="max-h-full overflow-y-auto py-10 pr-12 pl-16">{body}</div>
         </div>

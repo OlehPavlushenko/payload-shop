@@ -21,7 +21,13 @@ export const ImageFeatures: Block = {
     {
       type: 'row',
       fields: [
-        { name: 'image', type: 'upload', relationTo: 'media', label: 'Фото', admin: { width: '50%' } },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Фото',
+          admin: { width: '50%' },
+        },
         {
           name: 'imagePosition',
           type: 'select',
@@ -54,7 +60,13 @@ export const ImageFeatures: Block = {
               defaultValue: 'check',
               admin: { width: '30%' },
             },
-            { name: 'title', type: 'text', label: 'Заголовок', required: true, admin: { width: '70%' } },
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Заголовок',
+              required: true,
+              admin: { width: '70%' },
+            },
           ],
         },
         { name: 'text', type: 'textarea', label: 'Текст' },

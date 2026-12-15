@@ -45,7 +45,14 @@ export const SHOWN_KEY = 'bh-popup-shown'
 export const SUBSCRIBED_KEY = 'bh-subscribed'
 export const WHEEL_CODE_KEY = 'bh-wheel-code'
 
-export const BLOCKED_PATHS = ['/checkout', '/cart', '/account', '/orders', '/login', '/create-account']
+export const BLOCKED_PATHS = [
+  '/checkout',
+  '/cart',
+  '/account',
+  '/orders',
+  '/login',
+  '/create-account',
+]
 /** Pages where it never opens by itself and the wheel's side button stays away: choosing a product or a set. */
 export const AUTO_BLOCKED = [...BLOCKED_PATHS, '/products', '/bundle']
 
@@ -77,7 +84,10 @@ const visitorBusy = () => {
     return true
   }
   if (Date.now() - bannerAt < 15_000) return true
-  return 'searchOpen' in document.documentElement.dataset || !!a?.closest('input, textarea, select, [contenteditable="true"]')
+  return (
+    'searchOpen' in document.documentElement.dataset ||
+    !!a?.closest('input, textarea, select, [contenteditable="true"]')
+  )
 }
 
 /**

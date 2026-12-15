@@ -15,7 +15,12 @@ export async function accountOrders(limit = 0) {
   if (user.email) {
     await payload.update({
       collection: 'orders',
-      where: { and: [{ customerEmail: { equals: user.email.toLowerCase() } }, { customer: { exists: false } }] },
+      where: {
+        and: [
+          { customerEmail: { equals: user.email.toLowerCase() } },
+          { customer: { exists: false } },
+        ],
+      },
       data: { customer: user.id },
       overrideAccess: true,
     })

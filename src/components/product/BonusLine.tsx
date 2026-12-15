@@ -16,7 +16,10 @@ export function BonusLine({ price, className }: { price?: number | null; classNa
   const n = rules && price ? bonusEarned(price, rules) / 100 : 0
   if (!n) return null
   return (
-    <span className={cn('inline-flex items-center gap-1.5 text-sm text-muted-foreground', className)} title="Бонуси нараховуються зареєстрованим покупцям, коли замовлення отримано. 1 бонус = 1 ₴.">
+    <span
+      className={cn('inline-flex items-center gap-1.5 text-sm text-muted-foreground', className)}
+      title="Бонуси нараховуються зареєстрованим покупцям, коли замовлення отримано. 1 бонус = 1 ₴."
+    >
       <Sparkles aria-hidden className="size-3.5 text-primary" strokeWidth={1.75} />
       <span>
         <b className="font-semibold text-heading">+{bonusWord(n)}</b>

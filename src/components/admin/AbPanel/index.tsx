@@ -17,8 +17,16 @@ import '../ui/controls.scss'
 import './index.scss'
 
 const uah = (k: number) => `${Math.round(k / 100).toLocaleString('uk-UA')} ₴`
-const pct = (x: number, n: number) => (n ? `${((x / n) * 100).toLocaleString('uk-UA', { maximumFractionDigits: 1 })}%` : '—')
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' }) : '—')
+const pct = (x: number, n: number) =>
+  n ? `${((x / n) * 100).toLocaleString('uk-UA', { maximumFractionDigits: 1 })}%` : '—'
+const day = (iso: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString('uk-UA', {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'Europe/Kyiv',
+      })
+    : '—'
 
 const ROWS: { key: keyof AbNumbers | 'rpv'; label: string; rate?: boolean }[] = [
   { key: 'visitors', label: 'Відвідувачі' },
@@ -63,7 +71,8 @@ export const AbPanel: React.FC = () => {
         })
         const data = await res.json().catch(() => ({}))
         if (data.view) setView(data.view)
-        if (action !== 'view') setMsg({ ok: !!data.ok, text: data.message || (data.ok ? 'Готово.' : 'Не вдалося.') })
+        if (action !== 'view')
+          setMsg({ ok: !!data.ok, text: data.message || (data.ok ? 'Готово.' : 'Не вдалося.') })
         // The sidebar's state and dates come from the saved document
         if (data.ok && action !== 'view') router.refresh()
       } catch {
@@ -77,7 +86,12 @@ export const AbPanel: React.FC = () => {
   useEffect(() => {
     if (!id) return
     let live = true
-    fetch(`/api/ab-tests/${id}/manage`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{"action":"view"}' })
+    fetch(`/api/ab-tests/${id}/manage`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"action":"view"}',
+    })
       .then((r) => r.json())
       .then((d) => live && d.view && setView(d.view))
       .catch(() => {})
@@ -90,9 +104,10 @@ export const AbPanel: React.FC = () => {
     return (
       <div className="ab-panel">
         <div className="op-note ab-panel__rules">
-          <b>Як це працює.</b> Частина відвідувачів бачить варіант B, решта — A (як зараз); кожен бачить свій варіант завжди.
-          Рахуються лише ті, хто відкрив сторінку експерименту. <b>Правила:</b> спершу запишіть гіпотезу; одна перевірка на
-          сторінку; не зупиняйте раніше ніж за 2 тижні й без достатньої кількості замовлень — інакше «переможе» випадковість.
+          <b>Як це працює.</b> Частина відвідувачів бачить варіант B, решта — A (як зараз); кожен
+          бачить свій варіант завжди. Рахуються лише ті, хто відкрив сторінку експерименту.{' '}
+          <b>Правила:</b> спершу запишіть гіпотезу; одна перевірка на сторінку; не зупиняйте раніше
+          ніж за 2 тижні й без достатньої кількості замовлень — інакше «переможе» випадковість.
           Збережіть, потім позначте секції й натисніть «Запустити».
         </div>
       </div>
@@ -103,7 +118,13 @@ export const AbPanel: React.FC = () => {
   const v = view
   const st = AB_STATUS[v.status]
   const goalKey = GOAL_ROW[v.goal]
-  const btn = (action: string, label: string, kind = 'primary', extra: Record<string, unknown> = {}, confirmText?: string) => (
+  const btn = (
+    action: string,
+    label: string,
+    kind = 'primary',
+    extra: Record<string, unknown> = {},
+    confirmText?: string,
+  ) => (
     <button
       className={`op-btn op-btn--${kind}`}
       disabled={!!busy}
@@ -128,7 +149,8 @@ export const AbPanel: React.FC = () => {
         <div className="ab-panel__title">
           <span className={`op-badge op-badge--${st.tone}`}>{st.label}</span>
           <span className="op-muted">
-            Мета: {AB_GOALS[v.goal]} · B бачать {v.split}%{v.startedAt ? ` · з ${day(v.startedAt)}, ${v.days} дн.` : ''}
+            Мета: {AB_GOALS[v.goal]} · B бачать {v.split}%
+            {v.startedAt ? ` · з ${day(v.startedAt)}, ${v.days} дн.` : ''}
             {v.status === 'done' && v.winner ? ` · застосовано ${v.winner.toUpperCase()}` : ''}
           </span>
         </div>
@@ -143,7 +165,8 @@ export const AbPanel: React.FC = () => {
               </a>
             </>
           )}
-          {(v.status === 'draft' || v.status === 'stopped') && btn('start', v.startedAt ? 'Продовжити' : 'Запустити')}
+          {(v.status === 'draft' || v.status === 'stopped') &&
+            btn('start', v.startedAt ? 'Продовжити' : 'Запустити')}
           {v.status === 'running' && btn('stop', 'Зупинити', 'ghost')}
         </div>
       </header>
@@ -190,13 +213,30 @@ export const AbPanel: React.FC = () => {
           <p className={`op-note ab-panel__verdict is-${v.verdict.kind}`}>{v.verdict.text}</p>
           {v.status !== 'done' && (
             <div className="op-row">
-              {btn('apply', 'Застосувати B', v.verdict.kind === 'b' ? 'primary' : 'ghost', { winner: 'b' }, v.kind === 'theme' ? 'Зробити вигляд B постійним для всіх?' : `Зробити B постійним? Секції «Лише A» (${v.sectionsA}) буде прибрано зі сторінки.`)}
-              {btn('apply', 'Залишити A', 'ghost', { winner: 'a' }, v.kind === 'theme' ? 'Завершити й залишити вигляд як був?' : `Завершити й залишити A? Секції «Лише B» (${v.sectionsB}) буде прибрано зі сторінки.`)}
+              {btn(
+                'apply',
+                'Застосувати B',
+                v.verdict.kind === 'b' ? 'primary' : 'ghost',
+                { winner: 'b' },
+                v.kind === 'theme'
+                  ? 'Зробити вигляд B постійним для всіх?'
+                  : `Зробити B постійним? Секції «Лише A» (${v.sectionsA}) буде прибрано зі сторінки.`,
+              )}
+              {btn(
+                'apply',
+                'Залишити A',
+                'ghost',
+                { winner: 'a' },
+                v.kind === 'theme'
+                  ? 'Завершити й залишити вигляд як був?'
+                  : `Завершити й залишити A? Секції «Лише B» (${v.sectionsB}) буде прибрано зі сторінки.`,
+              )}
             </div>
           )}
           <p className="op-muted">
-            Замовлення й виручка — без скасованих і повернених. Шанс рахується за байєсівською моделлю; висновок — не раніше ніж за{' '}
-            {v.min.days} днів, {v.min.visitors} відвідувачів і {v.min.goals} цільових дій у кожному варіанті.
+            Замовлення й виручка — без скасованих і повернених. Шанс рахується за байєсівською
+            моделлю; висновок — не раніше ніж за {v.min.days} днів, {v.min.visitors} відвідувачів і{' '}
+            {v.min.goals} цільових дій у кожному варіанті.
           </p>
         </section>
       )}

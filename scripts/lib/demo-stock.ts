@@ -13,10 +13,23 @@ export const DEMO_STOCK: Record<string, number> = {
 export async function applyDemoStock(payload: Payload, context: RequestContext) {
   let n = 0
   for (const [slug, inventory] of Object.entries(DEMO_STOCK)) {
-    const { docs } = await payload.find({ collection: 'products', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true, select: { inventory: true } })
+    const { docs } = await payload.find({
+      collection: 'products',
+      where: { slug: { equals: slug } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+      select: { inventory: true },
+    })
     const p = docs[0]
     if (!p || p.inventory === inventory) continue
-    await payload.update({ collection: 'products', id: p.id, data: { inventory }, overrideAccess: true, context })
+    await payload.update({
+      collection: 'products',
+      id: p.id,
+      data: { inventory },
+      overrideAccess: true,
+      context,
+    })
     n++
   }
   return n

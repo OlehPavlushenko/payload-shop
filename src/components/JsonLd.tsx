@@ -7,7 +7,11 @@ export function JsonLd({ data }: { data: object | object[] }) {
   return (
     <>
       {list.map((d, i) => (
-        <script dangerouslySetInnerHTML={{ __html: JSON.stringify(d).replace(/</g, '\\u003c') }} key={i} type="application/ld+json" />
+        <script
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(d).replace(/</g, '\\u003c') }}
+          key={i}
+          type="application/ld+json"
+        />
       ))}
     </>
   )

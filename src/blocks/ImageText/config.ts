@@ -19,7 +19,13 @@ export const ImageText: Block = {
     {
       type: 'row',
       fields: [
-        { name: 'image', type: 'upload', relationTo: 'media', label: 'Фото', admin: { width: '50%' } },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Фото',
+          admin: { width: '50%' },
+        },
         {
           name: 'video',
           type: 'upload',

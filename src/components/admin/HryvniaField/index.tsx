@@ -8,14 +8,18 @@ import { FieldDescription, FieldLabel, useField } from '@payloadcms/ui'
 import type { NumberFieldClientComponent } from 'payload'
 import React, { useState } from 'react'
 
-const toText = (kop?: number | null) => (typeof kop === 'number' ? String(kop / 100).replace('.', ',') : '')
+const toText = (kop?: number | null) =>
+  typeof kop === 'number' ? String(kop / 100).replace('.', ',') : ''
 
 export const HryvniaField: NumberFieldClientComponent = ({ field, path, readOnly }) => {
-  const { value, setValue, showError, errorMessage } = useField<number>({ path: path ?? field.name })
+  const { value, setValue, showError, errorMessage } = useField<number>({
+    path: path ?? field.name,
+  })
   // What the manager is typing (kept while the field has focus, so «49,» doesn't jump)
   const [draft, setDraft] = useState<string | null>(null)
   const label = typeof field.label === 'string' ? field.label : field.name
-  const description = typeof field.admin?.description === 'string' ? field.admin.description : undefined
+  const description =
+    typeof field.admin?.description === 'string' ? field.admin.description : undefined
 
   return (
     <div className={`field-type number${showError ? ' error' : ''}`} style={{ flex: '1 1 auto' }}>
@@ -36,7 +40,16 @@ export const HryvniaField: NumberFieldClientComponent = ({ field, path, readOnly
           type="text"
           value={draft ?? toText(value)}
         />
-        <span aria-hidden style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--theme-elevation-500)' }}>
+        <span
+          aria-hidden
+          style={{
+            position: 'absolute',
+            right: 12,
+            top: '50%',
+            transform: 'translateY(-50%)',
+            color: 'var(--theme-elevation-500)',
+          }}
+        >
           ₴
         </span>
       </div>

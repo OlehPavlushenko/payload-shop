@@ -11,9 +11,20 @@ export const CategoryList: Block = {
     {
       type: 'row',
       fields: [
-        { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '40%', description: ACCENT_HINT } },
+        {
+          name: 'heading',
+          type: 'text',
+          label: 'Заголовок',
+          admin: { width: '40%', description: ACCENT_HINT },
+        },
         { name: 'linkLabel', type: 'text', label: 'Текст посилання', admin: { width: '30%' } },
-        { name: 'linkUrl', type: 'text', label: 'Посилання', defaultValue: '/shop', admin: { width: '30%' } },
+        {
+          name: 'linkUrl',
+          type: 'text',
+          label: 'Посилання',
+          defaultValue: '/shop',
+          admin: { width: '30%' },
+        },
       ],
     },
     {
@@ -38,7 +49,10 @@ export const CategoryList: Block = {
               type: 'upload',
               relationTo: 'media',
               label: 'Фото',
-              admin: { description: 'Якщо порожньо — фото першого товару категорії.', width: '50%' },
+              admin: {
+                description: 'Якщо порожньо — фото першого товару категорії.',
+                width: '50%',
+              },
             },
           ],
         },

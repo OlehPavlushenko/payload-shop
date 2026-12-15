@@ -67,7 +67,8 @@
   --shop-green: #4a8a42;
   --shop-green-ink: #2f6a2a;
   --shop-card-shadow: 0 1px 2px rgb(30 40 30 / 0.05), 0 1px 1px rgb(30 40 30 / 0.03);
-  --font-body: var(--admin-font, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body:
+    var(--admin-font, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   // The rich text editor (product description, posts) types in --font-serif: the same face as the rest
   --font-serif: var(--font-body);
 }
@@ -92,8 +93,15 @@ body {
   accent-color: var(--shop-green);
 }
 
-h1, h2, h3, h4 { letter-spacing: -0.01em; }
-h1 { font-weight: 600; }
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.01em;
+}
+h1 {
+  font-weight: 600;
+}
 
 // ── Navigation column: white (dark: the card step), so the page reads as paper next to it ──────────
 .nav {
@@ -114,19 +122,34 @@ h1 { font-weight: 600; }
   background-color: var(--shop-green);
   color: #fff;
   box-shadow: 0 1px 2px rgb(30 60 30 / 0.2);
-  &:hover:not(.btn--disabled), &:focus-visible:not(.btn--disabled) { background-color: var(--shop-green-ink); color: #fff; }
-  &.btn--disabled { background-color: var(--theme-elevation-200); color: var(--theme-elevation-500); box-shadow: none; }
+  &:hover:not(.btn--disabled),
+  &:focus-visible:not(.btn--disabled) {
+    background-color: var(--shop-green-ink);
+    color: #fff;
+  }
+  &.btn--disabled {
+    background-color: var(--theme-elevation-200);
+    color: var(--theme-elevation-500);
+    box-shadow: none;
+  }
 }
 html[data-theme='dark'] .btn--style-primary {
   color: #10200e;
-  &:hover:not(.btn--disabled), &:focus-visible:not(.btn--disabled) { color: #10200e; }
+  &:hover:not(.btn--disabled),
+  &:focus-visible:not(.btn--disabled) {
+    color: #10200e;
+  }
 }
 .btn--style-secondary {
   background-color: var(--theme-elevation-0);
   box-shadow: inset 0 0 0 1px var(--theme-elevation-200);
-  &:hover:not(.btn--disabled) { box-shadow: inset 0 0 0 1px var(--theme-elevation-400); }
+  &:hover:not(.btn--disabled) {
+    box-shadow: inset 0 0 0 1px var(--theme-elevation-400);
+  }
 }
-.btn--style-pill { border-radius: 999px; }
+.btn--style-pill {
+  border-radius: 999px;
+}
 
 // ── Fields ──────────────────────────────────────────────────────────────────────────────────────────
 .field-type input:not([type='checkbox']):not([type='radio']),
@@ -142,55 +165,128 @@ html[data-theme='dark'] .btn--style-primary {
   border-color: var(--shop-green) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop-green) 18%, transparent) !important;
 }
-.field-label { font-weight: 500; }
+.field-label {
+  font-weight: 500;
+}
 
 // ── Breadcrumbs and page headers ────────────────────────────────────────────────────────────────────
 .step-nav {
   font-size: 13px;
   // The home link holds the shop's leaf badge (components/admin/Graphics ShopIcon): room for its full width
-  .step-nav__home { width: auto !important; min-width: 24px; overflow: visible; display: inline-flex; align-items: center; }
-  a { color: var(--theme-elevation-600); text-decoration: none; }
-  a:hover { color: var(--theme-text); }
+  .step-nav__home {
+    width: auto !important;
+    min-width: 24px;
+    overflow: visible;
+    display: inline-flex;
+    align-items: center;
+  }
+  a {
+    color: var(--theme-elevation-600);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--theme-text);
+  }
   // A long last crumb («Налаштування / Штучний інтелект») ends with «…» instead of pushing the avatar off a phone
   // (separators and the other crumbs keep their size; the current one keeps at least ~8 letters)
-  min-width: 0; overflow: hidden;
-  > * { flex-shrink: 0; }
-  > :last-child { flex-shrink: 1; min-width: min(8em, 40vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  min-width: 0;
+  overflow: hidden;
+  > * {
+    flex-shrink: 0;
+  }
+  > :last-child {
+    flex-shrink: 1;
+    min-width: min(8em, 40vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 // Radio circles stay round when a long label wraps
-.radio-input__styled-radio { flex-shrink: 0; }
-.app-header__step-nav-wrapper { min-width: 0; overflow: hidden; }
-.app-header__account { flex-shrink: 0; }
-.render-title, .collection-list__header h1, .doc-header__title { font-weight: 600; letter-spacing: -0.015em; }
+.radio-input__styled-radio {
+  flex-shrink: 0;
+}
+.app-header__step-nav-wrapper {
+  min-width: 0;
+  overflow: hidden;
+}
+.app-header__account {
+  flex-shrink: 0;
+}
+.render-title,
+.collection-list__header h1,
+.doc-header__title {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
 
 // ── List views: the search bar and the table as one white card ───────────────────────────────────────
-.list-controls__wrap, .search-bar {
+.list-controls__wrap,
+.search-bar {
   border-radius: var(--style-radius-m);
 }
-.collection-list .table, .list-drawer .table, .relationship-table .table {
+.collection-list .table,
+.list-drawer .table,
+.relationship-table .table {
   background: var(--theme-elevation-0);
   border: 1px solid var(--theme-elevation-150);
   border-radius: var(--style-radius-l);
   box-shadow: var(--shop-card-shadow);
-  table { border-collapse: collapse; }
+  table {
+    border-collapse: collapse;
+  }
   thead th {
-    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
-    color: var(--theme-elevation-500); background: var(--theme-elevation-0);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--theme-elevation-500);
+    background: var(--theme-elevation-0);
     border-bottom: 1px solid var(--theme-elevation-150);
-    padding-top: 12px; padding-bottom: 12px;
+    padding-top: 12px;
+    padding-bottom: 12px;
   }
   tbody tr {
-    &:nth-child(odd) { background: transparent; }
-    td { border-bottom: 1px solid var(--theme-elevation-100); padding-top: 12px; padding-bottom: 12px; vertical-align: middle; }
-    &:last-child td { border-bottom: 0; }
-    &:hover td { background: var(--theme-elevation-50); }
+    &:nth-child(odd) {
+      background: transparent;
+    }
+    td {
+      border-bottom: 1px solid var(--theme-elevation-100);
+      padding-top: 12px;
+      padding-bottom: 12px;
+      vertical-align: middle;
+    }
+    &:last-child td {
+      border-bottom: 0;
+    }
+    &:hover td {
+      background: var(--theme-elevation-50);
+    }
   }
-  td a { color: var(--theme-text); font-weight: 500; text-decoration: none; }
-  td a:hover { color: var(--shop-green-ink); text-decoration: underline; text-underline-offset: 3px; }
+  td a {
+    color: var(--theme-text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  td a:hover {
+    color: var(--shop-green-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   // Relationship cells (e.g. «Категорії») load their titles after the table: one line with «…» in a fixed width,
   // so rows don't grow and columns don't shift when the names arrive
-  td:has(.relationship-cell) { width: 260px; max-width: 260px; white-space: nowrap; }
-  .relationship-cell { display: block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  td:has(.relationship-cell) {
+    width: 260px;
+    max-width: 260px;
+    white-space: nowrap;
+  }
+  .relationship-cell {
+    display: block;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 // The list search row as a white bar
 .list-controls__wrap {
@@ -198,19 +294,31 @@ html[data-theme='dark'] .btn--style-primary {
   border: 1px solid var(--theme-elevation-150);
   box-shadow: var(--shop-card-shadow);
 }
-.collection-list__no-results, .no-results {
-  padding: 40px 24px; border-radius: var(--style-radius-l); text-align: center;
-  background: var(--theme-elevation-0); border: 1px dashed var(--theme-elevation-200);
+.collection-list__no-results,
+.no-results {
+  padding: 40px 24px;
+  border-radius: var(--style-radius-l);
+  text-align: center;
+  background: var(--theme-elevation-0);
+  border: 1px dashed var(--theme-elevation-200);
 }
 
 // Pills (filters, columns, statuses)
-.pill { border-radius: 999px; }
+.pill {
+  border-radius: 999px;
+}
 
 // ── Tabs inside a document: a green underline under the current one ────────────────────────────────
 .tabs-field__tab-button {
   font-weight: 500;
-  &.tabs-field__tab-button--active, &[aria-selected='true'] { color: var(--theme-text); }
-  &.tabs-field__tab-button--active::after, &[aria-selected='true']::after { background: var(--shop-green) !important; }
+  &.tabs-field__tab-button--active,
+  &[aria-selected='true'] {
+    color: var(--theme-text);
+  }
+  &.tabs-field__tab-button--active::after,
+  &[aria-selected='true']::after {
+    background: var(--shop-green) !important;
+  }
 }
 
 // ── Array and group rows: soft cards ────────────────────────────────────────────────────────────────
@@ -219,20 +327,40 @@ html[data-theme='dark'] .btn--style-primary {
   border-color: var(--theme-elevation-150);
   background: var(--theme-elevation-0);
   box-shadow: var(--shop-card-shadow);
-  .collapsible__toggle-wrap { border-radius: var(--style-radius-m) var(--style-radius-m) 0 0; background: var(--theme-elevation-0); }
-  &.collapsible--collapsed .collapsible__toggle-wrap { border-radius: var(--style-radius-m); }
+  .collapsible__toggle-wrap {
+    border-radius: var(--style-radius-m) var(--style-radius-m) 0 0;
+    background: var(--theme-elevation-0);
+  }
+  &.collapsible--collapsed .collapsible__toggle-wrap {
+    border-radius: var(--style-radius-m);
+  }
 }
-html[data-theme='dark'] .collapsible { background: var(--theme-elevation-50); .collapsible__toggle-wrap { background: var(--theme-elevation-50); } }
+html[data-theme='dark'] .collapsible {
+  background: var(--theme-elevation-50);
+  .collapsible__toggle-wrap {
+    background: var(--theme-elevation-50);
+  }
+}
 
 // Document sidebar: the same paper as the page, a soft divider
-.document-fields__sidebar-wrap, .document-fields__sidebar { border-color: var(--theme-elevation-100) !important; }
+.document-fields__sidebar-wrap,
+.document-fields__sidebar {
+  border-color: var(--theme-elevation-100) !important;
+}
 
 // Popups and drawers: rounded
-.popup__content, .popup-button-list { border-radius: var(--style-radius-m); }
-.drawer__content { border-radius: var(--style-radius-l) 0 0 var(--style-radius-l); }
+.popup__content,
+.popup-button-list {
+  border-radius: var(--style-radius-m);
+}
+.drawer__content {
+  border-radius: var(--style-radius-l) 0 0 var(--style-radius-l);
+}
 
 // Toasts
-.payload-toast-container .payload-toast-item { border-radius: var(--style-radius-m); }
+.payload-toast-container .payload-toast-item {
+  border-radius: var(--style-radius-m);
+}
 
 // ── Login and the other minimal pages: a centred white card with the shop logo ──────────────────────
 .template-minimal {
@@ -246,24 +374,47 @@ html[data-theme='dark'] .collapsible { background: var(--theme-elevation-50); .c
     max-width: 440px !important;
   }
 }
-html[data-theme='dark'] .template-minimal__wrap { box-shadow: none; }
-.login__brand { display: flex; justify-content: center; margin-bottom: 20px !important; }
+html[data-theme='dark'] .template-minimal__wrap {
+  box-shadow: none;
+}
+.login__brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px !important;
+}
 @media (max-width: 520px) {
-  .template-minimal__wrap { padding: 26px 20px 22px !important; border-radius: 14px; }
+  .template-minimal__wrap {
+    padding: 26px 20px 22px !important;
+    border-radius: 14px;
+  }
 }
 
 // The «Before login» note under the logo: muted, not a wall of text
-.shop-before-login { font-size: 13px; line-height: 1.5; color: var(--theme-elevation-600); text-align: center; margin: 0 0 18px; }
+.shop-before-login {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--theme-elevation-600);
+  text-align: center;
+  margin: 0 0 18px;
+}
 
 // Price fields of the ecommerce plugin (formattedPrice) don't pass the row width: in a row they take their share
 // like the others (the product form's «Ціна · Стара ціна · Артикул · Залишок» row), the input fills it
-.row__fields > .field-type.formattedPrice { --field-width: 25%; }
-.row__fields > .field-type.formattedPrice input { width: 100%; }
+.row__fields > .field-type.formattedPrice {
+  --field-width: 25%;
+}
+.row__fields > .field-type.formattedPrice input {
+  width: 100%;
+}
 
 // Product photos: compact rows (thumbnail + name), closer together — eight photos no longer take half a screen
 #field-gallery {
-  .array-field__draggable-rows { gap: 6px; }
-  .array-field__row > .collapsible__toggle-wrap { padding-block: 4px; }
+  .array-field__draggable-rows {
+    gap: 6px;
+  }
+  .array-field__row > .collapsible__toggle-wrap {
+    padding-block: 4px;
+  }
 }
 
 // Bulk edit drawer («Редагувати» over selected rows): the two buttons in the narrow sidebar wrapped to two lines
@@ -271,7 +422,11 @@ html[data-theme='dark'] .template-minimal__wrap { box-shadow: none; }
 .edit-many__document-actions {
   flex-direction: column;
   gap: 8px;
-  .btn { width: 100%; margin: 0; white-space: nowrap; }
+  .btn {
+    width: 100%;
+    margin: 0;
+    white-space: nowrap;
+  }
 }
 
 // Phones: Payload cut the document title to one line («Суперфуди взимку: як підт…») and let the status row
@@ -290,10 +445,16 @@ html[data-theme='dark'] .template-minimal__wrap { box-shadow: none; }
     flex-wrap: wrap;
     row-gap: 2px;
     overflow: visible;
-    &::after { display: none; }
-    li { white-space: nowrap; }
+    &::after {
+      display: none;
+    }
+    li {
+      white-space: nowrap;
+    }
   }
-  .doc-controls__content { overflow: visible; }
+  .doc-controls__content {
+    overflow: visible;
+  }
 }
 
 // A document with one view only (settings pages like «Попапи й колесо», «Підбір за 30 секунд»): Payload still drew

@@ -6,20 +6,46 @@ import { describe, expect, it } from 'vitest'
 
 import { orderComposition, subSummary } from '@/lib/orders/composition'
 
-const line = (title: string, price: number, extra: Record<string, unknown> = {}) => ({ title, price, quantity: 1, slug: title, image: null, ...extra })
+const line = (title: string, price: number, extra: Record<string, unknown> = {}) => ({
+  title,
+  price,
+  quantity: 1,
+  slug: title,
+  image: null,
+  ...extra,
+})
 const bundle = (amount: number) => ({ id: 'bundle', title: 'x', class: 'product', amount })
 
 describe('order composition', () => {
   it('new orders: one card per set, the rest after, discounts once', () => {
     const c = orderComposition({
       lines: [
-        line('A', 10000, { discounts: [bundle(1000)], set: { key: 0, title: 'Детокс', percent: 10 } }),
-        line('B', 20000, { discounts: [bundle(2000)], set: { key: 0, title: 'Детокс', percent: 10, card: 'Вітаю' } }),
-        line('C', 30000, { discounts: [bundle(3000)], set: { key: 1, title: 'Комплект «Купують разом»', percent: 10 } }),
-        line('D', 30000, { discounts: [bundle(3000)], set: { key: 1, title: 'Комплект «Купують разом»', percent: 10 } }),
+        line('A', 10000, {
+          discounts: [bundle(1000)],
+          set: { key: 0, title: 'Детокс', percent: 10 },
+        }),
+        line('B', 20000, {
+          discounts: [bundle(2000)],
+          set: { key: 0, title: 'Детокс', percent: 10, card: 'Вітаю' },
+        }),
+        line('C', 30000, {
+          discounts: [bundle(3000)],
+          set: { key: 1, title: 'Комплект «Купують разом»', percent: 10 },
+        }),
+        line('D', 30000, {
+          discounts: [bundle(3000)],
+          set: { key: 1, title: 'Комплект «Купують разом»', percent: 10 },
+        }),
         line('Пакет', 3500, { set: { key: 0, title: 'Детокс', wrap: true } }),
-        line('E', 12960, { quantity: 3, discounts: [{ id: 'subscription', title: 'Підписка', amount: 2590 }] }),
-        line('Шейкер', 28900, { gift: true, total: 100, discounts: [{ id: 'd12', title: 'Шейкер у подарунок', amount: 28800 }] }),
+        line('E', 12960, {
+          quantity: 3,
+          discounts: [{ id: 'subscription', title: 'Підписка', amount: 2590 }],
+        }),
+        line('Шейкер', 28900, {
+          gift: true,
+          total: 100,
+          discounts: [{ id: 'd12', title: 'Шейкер у подарунок', amount: 28800 }],
+        }),
       ],
       totals: {
         applied: [
@@ -60,11 +86,23 @@ describe('order composition', () => {
 
   it('older orders: lines with a set discount as one card, packaging from the gift note', () => {
     const c = orderComposition({
-      lines: [line('A', 10000, { discounts: [bundle(1000)] }), line('Пакет', 3500), line('B', 5000)],
-      totals: { bundleNote: 'Детокс', applied: [{ id: 'bundle', title: 'Детокс', amount: 1000, builtin: 'bundle' }] },
+      lines: [
+        line('A', 10000, { discounts: [bundle(1000)] }),
+        line('Пакет', 3500),
+        line('B', 5000),
+      ],
+      totals: {
+        bundleNote: 'Детокс',
+        applied: [{ id: 'bundle', title: 'Детокс', amount: 1000, builtin: 'bundle' }],
+      },
       contact: { giftNote: '🎁 Детокс\nпакування: Пакет\nлистівка: «Привіт»' },
     } as never)
-    expect(c.groups[0]).toMatchObject({ kind: 'set', title: 'Набір «Детокс»', saving: 1000, card: 'Привіт' })
+    expect(c.groups[0]).toMatchObject({
+      kind: 'set',
+      title: 'Набір «Детокс»',
+      saving: 1000,
+      card: 'Привіт',
+    })
     expect(c.groups[0].wrap?.title).toBe('Пакет')
     expect(c.groups[1].lines.map((l) => l.title)).toEqual(['B'])
     expect(c.rows).toEqual([{ label: 'Набір «Детокс»', amount: 1000 }])
@@ -75,7 +113,11 @@ describe('order composition', () => {
       {
         lines: [
           line('A', 10000, { product: 1, discounts: [bundle(1000)] }),
-          line('Колаген', 12960, { product: 2, quantity: 3, discounts: [bundle(1000), { id: 'subscription', title: 'Підписка', amount: 2590 }] }),
+          line('Колаген', 12960, {
+            product: 2,
+            quantity: 3,
+            discounts: [bundle(1000), { id: 'subscription', title: 'Підписка', amount: 2590 }],
+          }),
         ],
         totals: { bundleNote: 'Детокс' },
         contact: {},

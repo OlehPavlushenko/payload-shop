@@ -47,7 +47,18 @@ type Props = {
   noTrigger?: boolean
 }
 
-export function ReviewForm({ productId, productTitle, variant = 'default', orderRef, defaultName, open: openProp, onOpenChange, initialRating = 0, onSent, noTrigger }: Props) {
+export function ReviewForm({
+  productId,
+  productTitle,
+  variant = 'default',
+  orderRef,
+  defaultName,
+  open: openProp,
+  onOpenChange,
+  initialRating = 0,
+  onSent,
+  noTrigger,
+}: Props) {
   const [openOwn, setOpenOwn] = useState(false)
   const open = openProp ?? openOwn
   const setOpen = (o: boolean) => {
@@ -101,7 +112,13 @@ export function ReviewForm({ productId, productTitle, variant = 'default', order
       body.set('text', String(f.get('text') ?? ''))
       body.set('company', honeypot.current?.value ?? '')
       if (orderRef) body.set('order', orderRef)
-      photos.forEach((p, i) => body.append('photos', p.blob, `photo-${i + 1}.${p.blob.type === 'image/webp' ? 'webp' : 'jpg'}`))
+      photos.forEach((p, i) =>
+        body.append(
+          'photos',
+          p.blob,
+          `photo-${i + 1}.${p.blob.type === 'image/webp' ? 'webp' : 'jpg'}`,
+        ),
+      )
       const r = await fetch('/next/reviews', { method: 'POST', body })
       const d = await r.json()
       if (!d.ok) throw new Error(d.message)
@@ -137,7 +154,10 @@ export function ReviewForm({ productId, productTitle, variant = 'default', order
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[4px]" />
         <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[calc(100%-2.5rem)] max-w-125 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-card p-6 shadow-[0_24px_60px_rgb(0_0_0/0.18)] outline-none">
-          <DialogPrimitive.Close aria-label="Закрити" className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full hover:bg-muted">
+          <DialogPrimitive.Close
+            aria-label="Закрити"
+            className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full hover:bg-muted"
+          >
             <X className="size-5" strokeWidth={1.8} />
           </DialogPrimitive.Close>
           {state === 'done' ? (
@@ -145,7 +165,9 @@ export function ReviewForm({ productId, productTitle, variant = 'default', order
               <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <Check className="size-7" strokeWidth={3} />
               </span>
-              <DialogPrimitive.Title className="font-heading text-xl font-bold text-heading">Дякуємо за відгук!</DialogPrimitive.Title>
+              <DialogPrimitive.Title className="font-heading text-xl font-bold text-heading">
+                Дякуємо за відгук!
+              </DialogPrimitive.Title>
               <DialogPrimitive.Description className="text-sm text-muted-foreground">
                 Він з’явиться на сторінці після перевірки — зазвичай протягом дня.
               </DialogPrimitive.Description>
@@ -157,30 +179,70 @@ export function ReviewForm({ productId, productTitle, variant = 'default', order
             </div>
           ) : (
             <form className="flex flex-col gap-4" noValidate onSubmit={send}>
-              <DialogPrimitive.Title className="pr-8 font-heading text-xl font-bold text-heading">Ваш відгук</DialogPrimitive.Title>
-              <DialogPrimitive.Description className="-mt-2 text-sm text-muted-foreground">{productTitle}</DialogPrimitive.Description>
+              <DialogPrimitive.Title className="pr-8 font-heading text-xl font-bold text-heading">
+                Ваш відгук
+              </DialogPrimitive.Title>
+              <DialogPrimitive.Description className="-mt-2 text-sm text-muted-foreground">
+                {productTitle}
+              </DialogPrimitive.Description>
               <fieldset>
                 <legend className="mb-2 text-sm text-foreground">Оцінка *</legend>
                 <div className="-ml-1.5 flex" onMouseLeave={() => setHover(0)} role="radiogroup">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <label className="flex size-10 cursor-pointer items-center justify-center rounded-md has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50" key={n} onMouseEnter={() => setHover(n)}>
-                      <input checked={rating === n} className="sr-only" name="rating" onChange={() => setRating(n)} type="radio" value={n} />
+                    <label
+                      className="flex size-10 cursor-pointer items-center justify-center rounded-md has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+                      key={n}
+                      onMouseEnter={() => setHover(n)}
+                    >
+                      <input
+                        checked={rating === n}
+                        className="sr-only"
+                        name="rating"
+                        onChange={() => setRating(n)}
+                        type="radio"
+                        value={n}
+                      />
                       <span className="sr-only">{n} з 5</span>
-                      <Star aria-hidden className={cn('size-8', n <= shown ? 'fill-amber-400 text-amber-400' : 'fill-muted text-muted-foreground/40')} strokeWidth={1.5} />
+                      <Star
+                        aria-hidden
+                        className={cn(
+                          'size-8',
+                          n <= shown
+                            ? 'fill-amber-400 text-amber-400'
+                            : 'fill-muted text-muted-foreground/40',
+                        )}
+                        strokeWidth={1.5}
+                      />
                     </label>
                   ))}
                 </div>
               </fieldset>
               <label className="flex flex-col gap-1.5 text-sm">
                 Ім’я *
-                <Input autoComplete="given-name" className="h-11 placeholder:text-muted-foreground/70" defaultValue={defaultName} maxLength={60} name="name" placeholder="Олена" required />
+                <Input
+                  autoComplete="given-name"
+                  className="h-11 placeholder:text-muted-foreground/70"
+                  defaultValue={defaultName}
+                  maxLength={60}
+                  name="name"
+                  placeholder="Олена"
+                  required
+                />
               </label>
               {!orderRef && (
-              <label className="flex flex-col gap-1.5 text-sm">
-                Електронна пошта (необов’язково)
-                <Input autoComplete="email" className="h-11 placeholder:text-muted-foreground/70" name="email" placeholder="Та, з якою замовляли" type="email" />
-                <span className="text-xs text-muted-foreground">Не показується. «Підтверджена покупка» — якщо ви увійшли в кабінет</span>
-              </label>
+                <label className="flex flex-col gap-1.5 text-sm">
+                  Електронна пошта (необов’язково)
+                  <Input
+                    autoComplete="email"
+                    className="h-11 placeholder:text-muted-foreground/70"
+                    name="email"
+                    placeholder="Та, з якою замовляли"
+                    type="email"
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    Не показується. «Підтверджена покупка» — якщо ви увійшли в кабінет
+                  </span>
+                </label>
               )}
               <label className="flex flex-col gap-1.5 text-sm">
                 Відгук *
@@ -196,7 +258,10 @@ export function ReviewForm({ productId, productTitle, variant = 'default', order
                 <span>Фото (необовʼязково, до 3)</span>
                 <div className="flex gap-2">
                   {photos.map((p, i) => (
-                    <span className="relative size-16 overflow-hidden rounded-(--radius) bg-muted" key={p.url}>
+                    <span
+                      className="relative size-16 overflow-hidden rounded-(--radius) bg-muted"
+                      key={p.url}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img alt={`Фото ${i + 1}`} className="size-full object-cover" src={p.url} />
                       <button
@@ -223,9 +288,24 @@ export function ReviewForm({ productId, productTitle, variant = 'default', order
                     </button>
                   )}
                 </div>
-                <input accept="image/jpeg,image/png,image/webp,image/heic,image/*" className="sr-only" multiple onChange={(e) => pick(e.target.files)} ref={fileInput} tabIndex={-1} type="file" />
+                <input
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/*"
+                  className="sr-only"
+                  multiple
+                  onChange={(e) => pick(e.target.files)}
+                  ref={fileInput}
+                  tabIndex={-1}
+                  type="file"
+                />
               </div>
-              <input aria-hidden autoComplete="off" className="absolute -left-[9999px] size-px opacity-0" name="company" ref={honeypot} tabIndex={-1} />
+              <input
+                aria-hidden
+                autoComplete="off"
+                className="absolute -left-[9999px] size-px opacity-0"
+                name="company"
+                ref={honeypot}
+                tabIndex={-1}
+              />
               <p aria-live="polite" className="-my-2 min-h-5 text-sm text-destructive">
                 {error}
               </p>

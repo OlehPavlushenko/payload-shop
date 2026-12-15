@@ -7,8 +7,11 @@ import { RelationshipField, SelectField, useFormFields } from '@payloadcms/ui'
 import type { RelationshipFieldClientComponent, SelectFieldClientComponent } from 'payload'
 import React from 'react'
 
-const useKind = () => useFormFields(([fields]) => fields.kind?.value as string | undefined) ?? 'sections'
+const useKind = () =>
+  useFormFields(([fields]) => fields.kind?.value as string | undefined) ?? 'sections'
 
-export const AbSectionsTarget: RelationshipFieldClientComponent = (props) => (useKind() === 'sections' ? <RelationshipField {...props} /> : null)
+export const AbSectionsTarget: RelationshipFieldClientComponent = (props) =>
+  useKind() === 'sections' ? <RelationshipField {...props} /> : null
 
-export const AbThemeB: SelectFieldClientComponent = (props) => (useKind() === 'theme' ? <SelectField {...props} /> : null)
+export const AbThemeB: SelectFieldClientComponent = (props) =>
+  useKind() === 'theme' ? <SelectField {...props} /> : null

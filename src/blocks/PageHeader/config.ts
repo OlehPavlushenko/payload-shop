@@ -28,8 +28,20 @@ export const PageHeader: Block = {
         {
           type: 'row',
           fields: [
-            { name: 'label', type: 'text', label: 'Текст', required: true, admin: { width: '50%' } },
-            { name: 'url', type: 'text', label: 'Посилання', required: true, admin: { width: '50%' } },
+            {
+              name: 'label',
+              type: 'text',
+              label: 'Текст',
+              required: true,
+              admin: { width: '50%' },
+            },
+            {
+              name: 'url',
+              type: 'text',
+              label: 'Посилання',
+              required: true,
+              admin: { width: '50%' },
+            },
           ],
         },
       ],

@@ -38,15 +38,21 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l)
 }
 
-const drop = (key: string) => update({ ...state, removed: state.removed.filter((r) => r.key !== key) })
+const drop = (key: string) =>
+  update({ ...state, removed: state.removed.filter((r) => r.key !== key) })
 
-const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number | undefined))
+const idOf = (v: unknown) =>
+  v && typeof v === 'object' ? (v as { id: number }).id : (v as number | undefined)
 
 /**
  * Removes a line with «Повернути»: the line is hidden at once, `remove` runs, then the row appears (or, if the
  * removal failed, the line shows again).
  */
-export async function removeWithUndo(item: CartItem, items: CartItem[] | null | undefined, remove: () => Promise<unknown>) {
+export async function removeWithUndo(
+  item: CartItem,
+  items: CartItem[] | null | undefined,
+  remove: () => Promise<unknown>,
+) {
   const id = String(item.id)
   const product = idOf(item.product)
   const list = items ?? []
@@ -69,20 +75,30 @@ export async function removeWithUndo(item: CartItem, items: CartItem[] | null | 
         title: item.product && typeof item.product === 'object' ? item.product.title : 'Товар',
       }
     : null
-  update({ removed: row ? [...state.removed, row] : state.removed, pending: state.pending.filter((p) => p !== id) })
+  update({
+    removed: row ? [...state.removed, row] : state.removed,
+    pending: state.pending.filter((p) => p !== id),
+  })
   if (row) window.setTimeout(() => drop(row.key), KEEP_MS)
 }
 
 /** The lines removed in the last seconds and the ones being removed now (their ids). */
 export function useRemovedLines(): State {
-  return useSyncExternalStore(subscribe, () => state, () => EMPTY)
+  return useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => EMPTY,
+  )
 }
 
 export function RemovedRow({ row }: { row: Removed }) {
   const { addItem } = useCart()
   const [busy, setBusy] = useState(false)
   return (
-    <li className="flex min-h-14 items-center gap-3 border-b border-border py-2 text-sm text-muted-foreground last:border-b-0" data-label="">
+    <li
+      className="flex min-h-14 items-center gap-3 border-b border-border py-2 text-sm text-muted-foreground last:border-b-0"
+      data-label=""
+    >
       <span className="flex min-w-0 flex-1 items-baseline gap-1">
         <span className="min-w-0 truncate text-heading">{row.title}</span>
         <span className="shrink-0 whitespace-nowrap">— видалено</span>

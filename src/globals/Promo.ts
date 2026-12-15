@@ -137,7 +137,11 @@ export const Promo: GlobalConfig = {
             { name: 'note', type: 'textarea', label: 'Примітка під формою' },
             { name: 'missText', type: 'textarea', label: 'Текст, коли приз не випав' },
             triggers,
-            { name: 'preview', type: 'ui', admin: { components: { Field: '@/components/admin/WheelFields#WheelPreview' } } },
+            {
+              name: 'preview',
+              type: 'ui',
+              admin: { components: { Field: '@/components/admin/WheelFields#WheelPreview' } },
+            },
             {
               name: 'segments',
               type: 'array',
@@ -163,11 +167,24 @@ export const Promo: GlobalConfig = {
                       label: 'Код знижки',
                       required: true,
                       access: { read: allowField('content') },
-                      admin: { components: { Field: '@/components/admin/WheelFields#SectorCodeField' } },
+                      admin: {
+                        components: { Field: '@/components/admin/WheelFields#SectorCodeField' },
+                      },
                       // A sector without a prize needs no code: a placeholder keeps the column filled (no fake MISS1…5)
-                      hooks: { beforeValidate: [({ value, siblingData }) => (siblingData?.empty && !value ? EMPTY_CODE : value)] },
-                      validate: (value: unknown, { siblingData }: { siblingData: { empty?: boolean } }) =>
-                        siblingData?.empty || (typeof value === 'string' && value.trim() && value !== EMPTY_CODE) ? true : 'Вкажіть код знижки з «Знижок» або позначте «Без призу»',
+                      hooks: {
+                        beforeValidate: [
+                          ({ value, siblingData }) =>
+                            siblingData?.empty && !value ? EMPTY_CODE : value,
+                        ],
+                      },
+                      validate: (
+                        value: unknown,
+                        { siblingData }: { siblingData: { empty?: boolean } },
+                      ) =>
+                        siblingData?.empty ||
+                        (typeof value === 'string' && value.trim() && value !== EMPTY_CODE)
+                          ? true
+                          : 'Вкажіть код знижки з «Знижок» або позначте «Без призу»',
                     },
                     {
                       name: 'weight',
@@ -206,14 +223,34 @@ export const Promo: GlobalConfig = {
         {
           name: 'socialProof',
           label: 'Соціальний доказ',
-          description: 'На картці й сторінці товару: «Купили 5 разів за тиждень», а на сторінці товару ще «Найбільше замовлень з міста Київ». Лише справжні цифри із замовлень за 7 днів (без скасованих); поки замовлень менше за пороги нижче — нічого не показується.',
+          description:
+            'На картці й сторінці товару: «Купили 5 разів за тиждень», а на сторінці товару ще «Найбільше замовлень з міста Київ». Лише справжні цифри із замовлень за 7 днів (без скасованих); поки замовлень менше за пороги нижче — нічого не показується.',
           fields: [
-            { name: 'enabled', type: 'checkbox', label: 'Показувати «Купили N разів за тиждень»', defaultValue: true },
+            {
+              name: 'enabled',
+              type: 'checkbox',
+              label: 'Показувати «Купили N разів за тиждень»',
+              defaultValue: true,
+            },
             {
               type: 'row',
               fields: [
-                { name: 'minWeek', type: 'number', label: '«Купили N разів» — від скількох продажів за тиждень', defaultValue: 3, min: 1, admin: { width: '50%' } },
-                { name: 'minCity', type: 'number', label: '«Найбільше з міста…» — від скількох замовлень з одного міста', defaultValue: 2, min: 1, admin: { width: '50%' } },
+                {
+                  name: 'minWeek',
+                  type: 'number',
+                  label: '«Купили N разів» — від скількох продажів за тиждень',
+                  defaultValue: 3,
+                  min: 1,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'minCity',
+                  type: 'number',
+                  label: '«Найбільше з міста…» — від скількох замовлень з одного міста',
+                  defaultValue: 2,
+                  min: 1,
+                  admin: { width: '50%' },
+                },
               ],
             },
           ],
@@ -234,14 +271,31 @@ export const Promo: GlobalConfig = {
           name: 'newsletter',
           label: 'Розсилка (SendPulse)',
           admin: { condition: () => false },
-          description: 'Підписники з сайту автоматично потрапляють в адресну книгу SendPulse — там пишете й надсилаєте розсилки.',
+          description:
+            'Підписники з сайту автоматично потрапляють в адресну книгу SendPulse — там пишете й надсилаєте розсилки.',
           fields: [
-            { name: 'status', type: 'ui', admin: { components: { Field: '@/components/admin/NewsletterStatus#NewsletterStatus' } } },
+            {
+              name: 'status',
+              type: 'ui',
+              admin: {
+                components: { Field: '@/components/admin/NewsletterStatus#NewsletterStatus' },
+              },
+            },
             {
               type: 'row',
               fields: [
-                { name: 'bookName', type: 'text', label: 'Назва адресної книги', admin: { width: '60%', description: 'Створиться сама при першій синхронізації.' } },
-                { name: 'bookId', type: 'number', label: 'ID книги в SendPulse', admin: { width: '40%', readOnly: true } },
+                {
+                  name: 'bookName',
+                  type: 'text',
+                  label: 'Назва адресної книги',
+                  admin: { width: '60%', description: 'Створиться сама при першій синхронізації.' },
+                },
+                {
+                  name: 'bookId',
+                  type: 'number',
+                  label: 'ID книги в SendPulse',
+                  admin: { width: '40%', readOnly: true },
+                },
               ],
             },
           ],
@@ -260,7 +314,10 @@ export const Promo: GlobalConfig = {
               label: 'Швидкі посилання',
               labels: { singular: 'Посилання', plural: 'Посилання' },
               maxRows: 8,
-              admin: { initCollapsed: true, components: { RowLabel: '@/components/admin/MarketingRows#LinkRow' } },
+              admin: {
+                initCollapsed: true,
+                components: { RowLabel: '@/components/admin/MarketingRows#LinkRow' },
+              },
               fields: [
                 {
                   type: 'row',

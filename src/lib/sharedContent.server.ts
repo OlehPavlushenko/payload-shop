@@ -19,13 +19,18 @@ export type TextPiece = { id: string; heading?: string | null; text: string }
 export const FALLBACK_FAQ: FaqItem[] = [
   {
     question: 'Як обрати програму?',
-    answer: 'Напишіть нам: консультант підбере продукти під вашу мету — детокс, імунітет, вага чи догляд.',
+    answer:
+      'Напишіть нам: консультант підбере продукти під вашу мету — детокс, імунітет, вага чи догляд.',
   },
   {
     question: 'Скільки триває доставка?',
-    answer: 'Зазвичай 1–3 робочі дні по Україні. Після відправлення надішлемо номер ТТН на пошту й у Telegram.',
+    answer:
+      'Зазвичай 1–3 робочі дні по Україні. Після відправлення надішлемо номер ТТН на пошту й у Telegram.',
   },
-  { question: 'Чи можна повернути товар?', answer: 'Так, протягом 14 днів, якщо товар не використовувався.' },
+  {
+    question: 'Чи можна повернути товар?',
+    answer: 'Так, протягом 14 днів, якщо товар не використовувався.',
+  },
 ]
 
 const allShared = cache(async () => {
@@ -38,11 +43,14 @@ const allShared = cache(async () => {
     sort: ['order', 'createdAt'],
     overrideAccess: true,
   })
-  const any = totalDocs > 0 || (await payload.count({ collection: 'shared-content', overrideAccess: true })).totalDocs > 0
+  const any =
+    totalDocs > 0 ||
+    (await payload.count({ collection: 'shared-content', overrideAccess: true })).totalDocs > 0
   return { docs, any }
 })
 
-const ids = (v: SharedContent['categories'] | SharedContent['products']) => (v ?? []).map((x) => (typeof x === 'object' && x ? x.id : (x as number)))
+const ids = (v: SharedContent['categories'] | SharedContent['products']) =>
+  (v ?? []).map((x) => (typeof x === 'object' && x ? x.id : (x as number)))
 
 /** A category id and all its ancestors (for «with sub-categories» matching). */
 async function withAncestors(categoryIds: number[]) {
@@ -58,24 +66,40 @@ async function withAncestors(categoryIds: number[]) {
   return out
 }
 
-type Resolved = { faqBefore: FaqItem[]; faqAfter: FaqItem[]; textBefore: TextPiece[]; textAfter: TextPiece[]; any: boolean }
+type Resolved = {
+  faqBefore: FaqItem[]
+  faqAfter: FaqItem[]
+  textBefore: TextPiece[]
+  textAfter: TextPiece[]
+  any: boolean
+}
 
 function collect(pieces: SharedContent[]): Resolved {
   const r: Resolved = { faqBefore: [], faqAfter: [], textBefore: [], textAfter: [], any: true }
   for (const p of pieces) {
     const before = p.position === 'before'
     if (p.kind === 'faq') {
-      const items = (p.faq ?? []).filter((q) => q.question && q.answer).map((q) => ({ id: `s${p.id}-${q.id}`, question: q.question, answer: q.answer }))
+      const items = (p.faq ?? [])
+        .filter((q) => q.question && q.answer)
+        .map((q) => ({ id: `s${p.id}-${q.id}`, question: q.question, answer: q.answer }))
       ;(before ? r.faqBefore : r.faqAfter).push(...items)
     } else if (p.text?.trim()) {
-      ;(before ? r.textBefore : r.textAfter).push({ id: `s${p.id}`, heading: p.heading, text: p.text })
+      ;(before ? r.textBefore : r.textAfter).push({
+        id: `s${p.id}`,
+        heading: p.heading,
+        text: p.text,
+      })
     }
   }
   return r
 }
 
 /** Shared pieces for a category page (a brand page if its kind is «brand»). */
-export async function sharedForCategory(category: { id: number; kind?: string | null; noShared?: boolean | null }): Promise<Resolved> {
+export async function sharedForCategory(category: {
+  id: number
+  kind?: string | null
+  noShared?: boolean | null
+}): Promise<Resolved> {
   const { docs, any } = await allShared()
   if (category.noShared) return { ...collect([]), any }
   const up = await withAncestors([category.id])
@@ -93,10 +117,16 @@ export async function sharedForCategory(category: { id: number; kind?: string | 
 }
 
 /** Shared pieces for a product page. */
-export async function sharedForProduct(product: { id: number; categories?: unknown[] | null; noShared?: boolean | null }): Promise<Resolved> {
+export async function sharedForProduct(product: {
+  id: number
+  categories?: unknown[] | null
+  noShared?: boolean | null
+}): Promise<Resolved> {
   const { docs, any } = await allShared()
   if (product.noShared) return { ...collect([]), any }
-  const own = (product.categories ?? []).map((c) => (typeof c === 'object' && c ? (c as { id: number }).id : (c as number))).filter(Boolean)
+  const own = (product.categories ?? [])
+    .map((c) => (typeof c === 'object' && c ? (c as { id: number }).id : (c as number)))
+    .filter(Boolean)
   const up = await withAncestors(own)
   const pieces = docs.filter((d) => {
     if (d.target === 'all-products') return true
@@ -111,4 +141,8 @@ export async function sharedForProduct(product: { id: number; categories?: unkno
 }
 
 /** Own + shared FAQ in page order. */
-export const mergeFaq = (own: FaqItem[] | null | undefined, s: Resolved) => [...s.faqBefore, ...(own ?? []).filter((q) => q.question && q.answer), ...s.faqAfter]
+export const mergeFaq = (own: FaqItem[] | null | undefined, s: Resolved) => [
+  ...s.faqBefore,
+  ...(own ?? []).filter((q) => q.question && q.answer),
+  ...s.faqAfter,
+]

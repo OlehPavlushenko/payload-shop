@@ -16,15 +16,36 @@ export async function catalogueLines(payload: Payload): Promise<string> {
       depth: 0,
       sort: 'title',
       overrideAccess: true,
-      select: { title: true, slug: true, priceInUAH: true, inventory: true, enableVariants: true, landing: true, categories: true },
+      select: {
+        title: true,
+        slug: true,
+        priceInUAH: true,
+        inventory: true,
+        enableVariants: true,
+        landing: true,
+        categories: true,
+      },
     }),
-    payload.find({ collection: 'categories', limit: 500, depth: 0, pagination: false, overrideAccess: true, select: { title: true, kind: true } }),
+    payload.find({
+      collection: 'categories',
+      limit: 500,
+      depth: 0,
+      pagination: false,
+      overrideAccess: true,
+      select: { title: true, kind: true },
+    }),
   ])
   const section = new Map(cats.filter((c) => c.kind !== 'brand').map((c) => [c.id, c.title]))
   return docs
     .map((p) => {
       const l = (p.landing ?? {}) as Doc
-      const actives = Array.isArray(l.actives) ? (l.actives as Doc[]).map((a) => one(a.name)).filter(Boolean).slice(0, 5).join(', ') : ''
+      const actives = Array.isArray(l.actives)
+        ? (l.actives as Doc[])
+            .map((a) => one(a.name))
+            .filter(Boolean)
+            .slice(0, 5)
+            .join(', ')
+        : ''
       const sections = (p.categories ?? [])
         .map((c) => section.get(typeof c === 'object' && c ? c.id : (c as number)))
         .filter(Boolean)

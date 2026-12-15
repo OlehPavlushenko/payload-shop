@@ -19,10 +19,22 @@ export const ReviewPhotos: CollectionConfig = {
     update: ({ req: { user } }) => can(user, 'reviews'),
     delete: ({ req: { user } }) => can(user, 'reviews'),
   },
-  admin: { useAsTitle: 'filename', defaultColumns: ['filename', 'public', 'createdAt'], description: 'Фото, які покупці додали до відгуків. Видно на сайті лише після публікації відгуку.' },
+  admin: {
+    useAsTitle: 'filename',
+    defaultColumns: ['filename', 'public', 'createdAt'],
+    description:
+      'Фото, які покупці додали до відгуків. Видно на сайті лише після публікації відгуку.',
+  },
   fields: [
     { name: 'alt', type: 'text', label: 'Опис' },
-    { name: 'public', type: 'checkbox', label: 'Видно на сайті', defaultValue: false, index: true, admin: { readOnly: true, description: 'Ставиться сам, коли відгук опубліковано.' } },
+    {
+      name: 'public',
+      type: 'checkbox',
+      label: 'Видно на сайті',
+      defaultValue: false,
+      index: true,
+      admin: { readOnly: true, description: 'Ставиться сам, коли відгук опубліковано.' },
+    },
   ],
   upload: {
     staticDir: path.resolve(dirname, '../../review-photos'),

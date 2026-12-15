@@ -11,8 +11,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`parent_id\`) REFERENCES \`checkout_settings\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`checkout_settings_reorder_channels_order_idx\` ON \`checkout_settings_reorder_channels\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`checkout_settings_reorder_channels_parent_idx\` ON \`checkout_settings_reorder_channels\` (\`parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_reorder_channels_order_idx\` ON \`checkout_settings_reorder_channels\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_reorder_channels_parent_idx\` ON \`checkout_settings_reorder_channels\` (\`parent_id\`);`,
+  )
   await db.run(sql`ALTER TABLE \`orders\` ADD \`reorder_sent_at\` text;`)
   await db.run(sql`ALTER TABLE \`orders\` ADD \`reorder_via\` text;`)
   await db.run(sql`ALTER TABLE \`orders\` ADD \`reorder_code\` text;`)

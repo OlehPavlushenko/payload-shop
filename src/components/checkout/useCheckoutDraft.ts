@@ -33,15 +33,33 @@ type Args = {
   enabled?: boolean
 }
 
-export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCart, enabled = true }: Args) {
+export function useCheckoutDraft({
+  form,
+  items,
+  ready,
+  setForm,
+  addItem,
+  clearCart,
+  enabled = true,
+}: Args) {
   const key = useRef('')
   // The manager's resume link in the address (read in the browser only), and the link already handled
-  const resumeParam = useSyncExternalStore(noSubscribe, () => new URLSearchParams(location.search).get('resume'), () => null)
-  const resumeRef = resumeParam && /^[\w-]{8,64}\.[0-9a-f]{16,64}$/.test(resumeParam) ? resumeParam : null
-  const reorderParam = useSyncExternalStore(noSubscribe, () => new URLSearchParams(location.search).get('reorder'), () => null)
+  const resumeParam = useSyncExternalStore(
+    noSubscribe,
+    () => new URLSearchParams(location.search).get('resume'),
+    () => null,
+  )
+  const resumeRef =
+    resumeParam && /^[\w-]{8,64}\.[0-9a-f]{16,64}$/.test(resumeParam) ? resumeParam : null
+  const reorderParam = useSyncExternalStore(
+    noSubscribe,
+    () => new URLSearchParams(location.search).get('reorder'),
+    () => null,
+  )
   const reorderRef = reorderParam && REORDER_REF.test(reorderParam) ? reorderParam : null
   const [handled, setHandled] = useState<string | null>(null)
-  const resuming = (!!resumeRef && handled !== resumeRef) || (!!reorderRef && handled !== reorderRef)
+  const resuming =
+    (!!resumeRef && handled !== resumeRef) || (!!reorderRef && handled !== reorderRef)
 
   useEffect(() => {
     try {
@@ -63,10 +81,16 @@ export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCa
     if (!ref) return
     ;(async () => {
       try {
-        const d = await (await fetch(`/next/checkout/resume?ref=${encodeURIComponent(ref)}`, { cache: 'no-store' })).json()
+        const d = await (
+          await fetch(`/next/checkout/resume?ref=${encodeURIComponent(ref)}`, { cache: 'no-store' })
+        ).json()
         if (d.ok && d.items?.length) {
           await clearCart().catch(() => {})
-          for (const i of d.items) await addItem({ product: i.product, ...(i.variant ? { variant: i.variant } : {}) }, i.quantity)
+          for (const i of d.items)
+            await addItem(
+              { product: i.product, ...(i.variant ? { variant: i.variant } : {}) },
+              i.quantity,
+            )
           setForm((f) => ({ ...f, ...d.form, comment: d.form?.comment ?? '' }))
           key.current = d.key
           localStorage.setItem(STORE, JSON.stringify({ key: d.key }))
@@ -87,10 +111,16 @@ export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCa
     if (!ref) return
     ;(async () => {
       try {
-        const d = await (await fetch(`/next/reorder?ref=${encodeURIComponent(ref)}`, { cache: 'no-store' })).json()
+        const d = await (
+          await fetch(`/next/reorder?ref=${encodeURIComponent(ref)}`, { cache: 'no-store' })
+        ).json()
         if (d.ok && d.items?.length) {
           await clearCart().catch(() => {})
-          for (const i of d.items) await addItem({ product: i.product, ...(i.variant ? { variant: i.variant } : {}) }, i.quantity)
+          for (const i of d.items)
+            await addItem(
+              { product: i.product, ...(i.variant ? { variant: i.variant } : {}) },
+              i.quantity,
+            )
           setForm((f) => ({ ...f, ...d.form, comment: '' }))
           if (d.code) saveDiscountCode(d.code)
         }
@@ -108,7 +138,9 @@ export function useCheckoutDraft({ form, items, ready, setForm, addItem, clearCa
   const itemsSig = JSON.stringify(items)
   useEffect(() => {
     if (!enabled || !ready || resuming || !items.length) return
-    const reachable = digits(formatPhone(form.phone)).length === 12 || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())
+    const reachable =
+      digits(formatPhone(form.phone)).length === 12 ||
+      /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())
     if (!reachable) return
     const t = window.setTimeout(() => {
       void fetch('/next/checkout/draft', {

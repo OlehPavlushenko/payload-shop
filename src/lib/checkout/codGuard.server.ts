@@ -32,12 +32,19 @@ export async function codHistory(payload: Payload, phone: string): Promise<CodHi
 }
 
 /** The rules as set; no card prepayment while the shop can't take cards (no WayForPay keys, cardReady). */
-export const codSettingsOf = (s: Pick<CheckoutSetting, 'codGuard'> | null | undefined): CodGuardSettings => {
+export const codSettingsOf = (
+  s: Pick<CheckoutSetting, 'codGuard'> | null | undefined,
+): CodGuardSettings => {
   const g = (s?.codGuard ?? {}) as CodGuardSettings
   return cardReady() ? g : { ...g, prepay: null }
 }
 
 /** The verdict for this phone and sum (kopecks). */
-export async function codCheck(payload: Payload, settings: Pick<CheckoutSetting, 'codGuard'> | null | undefined, phone: string, total: number): Promise<CodVerdict> {
+export async function codCheck(
+  payload: Payload,
+  settings: Pick<CheckoutSetting, 'codGuard'> | null | undefined,
+  phone: string,
+  total: number,
+): Promise<CodVerdict> {
   return codVerdict(codSettingsOf(settings), total, await codHistory(payload, phone))
 }

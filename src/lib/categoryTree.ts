@@ -9,7 +9,13 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-export type TreeNode = { id: number; slug: string; title: string; kind: string; parent: number | null }
+export type TreeNode = {
+  id: number
+  slug: string
+  title: string
+  kind: string
+  parent: number | null
+}
 export type Crumb = { label: string; href: string }
 
 export const getCategoryTree = cache(async () => {
@@ -26,7 +32,10 @@ export const getCategoryTree = cache(async () => {
     slug: d.slug ?? '',
     title: d.title,
     kind: d.kind ?? 'category',
-    parent: typeof d.parent === 'object' && d.parent ? d.parent.id : ((d.parent as number | null) ?? null),
+    parent:
+      typeof d.parent === 'object' && d.parent
+        ? d.parent.id
+        : ((d.parent as number | null) ?? null),
   }))
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const bySlug = new Map(nodes.map((n) => [n.slug, n]))
@@ -58,7 +67,11 @@ export const getCategoryTree = cache(async () => {
     const kids = nodes.filter((n) => n.parent === parentId && n.kind !== 'brand')
     return [
       { label: 'Усі', url: categoryPath(parent.slug, parent.kind), current: parent.id === node.id },
-      ...kids.map((k) => ({ label: k.title, url: categoryPath(k.slug, k.kind), current: k.id === node.id })),
+      ...kids.map((k) => ({
+        label: k.title,
+        url: categoryPath(k.slug, k.kind),
+        current: k.id === node.id,
+      })),
     ]
   }
 

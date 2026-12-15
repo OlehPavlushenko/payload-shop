@@ -12,11 +12,11 @@ import { getPayload } from 'payload'
 import { CreateAccountForm } from '@/components/forms/CreateAccountForm'
 import { redirect } from 'next/navigation'
 
-
 type SP = Promise<Record<string, string | string[] | undefined>>
 const keepQuery = async (sp: SP) => {
   const q = new URLSearchParams()
-  for (const [k, v] of Object.entries(await sp)) if (k === 'redirect' && typeof v === 'string') q.set(k, v)
+  for (const [k, v] of Object.entries(await sp))
+    if (k === 'redirect' && typeof v === 'string') q.set(k, v)
   return q.size ? `?${q}` : ''
 }
 
@@ -30,7 +30,12 @@ export default async function CreateAccount({ searchParams }: { searchParams: SP
   }
 
   return (
-    <AuthShell query={await keepQuery(searchParams)} tab="register" text="Займе хвилину, а замовлення оформлюватимуться швидше." title="Створити акаунт">
+    <AuthShell
+      query={await keepQuery(searchParams)}
+      tab="register"
+      text="Займе хвилину, а замовлення оформлюватимуться швидше."
+      title="Створити акаунт"
+    >
       <CreateAccountForm />
     </AuthShell>
   )

@@ -13,13 +13,27 @@ import { cn } from '@/utilities/cn'
 
 const Ctx = createContext<SocialProof>({})
 
-export function SocialProofProvider({ data, children }: { data: SocialProof; children: React.ReactNode }) {
+export function SocialProofProvider({
+  data,
+  children,
+}: {
+  data: SocialProof
+  children: React.ReactNode
+}) {
   return <Ctx.Provider value={data}>{children}</Ctx.Provider>
 }
 
 export const useSocialProof = (id: number) => useContext(Ctx)[id]
 
-export function SocialProofLine({ id, variant = 'card', className }: { id: number; variant?: 'card' | 'page'; className?: string }) {
+export function SocialProofLine({
+  id,
+  variant = 'card',
+  className,
+}: {
+  id: number
+  variant?: 'card' | 'page'
+  className?: string
+}) {
   const p = useSocialProof(id)
   if (!p) return null
   const bought = `Купили ${p.week} ${pluralUk(p.week, ['раз', 'рази', 'разів'])} за тиждень`

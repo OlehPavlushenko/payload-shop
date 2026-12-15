@@ -37,19 +37,43 @@ let tokenCache: { token: string; until: number } | null = null
 async function accessToken(): Promise<string> {
   if (tokenCache && tokenCache.until > Date.now() + 60_000) return tokenCache.token
   const key = serviceKey()
-  if (!key) throw new MerchantError('Ключ сервісного акаунта Google не задано на сервері (GOOGLE_SERVICE_ACCOUNT_FILE).')
+  if (!key)
+    throw new MerchantError(
+      'Ключ сервісного акаунта Google не задано на сервері (GOOGLE_SERVICE_ACCOUNT_FILE).',
+    )
   const now = Math.floor(Date.now() / 1000)
   const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
-  const claims = b64url(JSON.stringify({ iss: key.client_email, scope: SCOPE, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }))
-  const signature = createSign('RSA-SHA256').update(`${head}.${claims}`).sign(key.private_key).toString('base64url')
+  const claims = b64url(
+    JSON.stringify({
+      iss: key.client_email,
+      scope: SCOPE,
+      aud: 'https://oauth2.googleapis.com/token',
+      iat: now,
+      exp: now + 3600,
+    }),
+  )
+  const signature = createSign('RSA-SHA256')
+    .update(`${head}.${claims}`)
+    .sign(key.private_key)
+    .toString('base64url')
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${head}.${claims}.${signature}` }),
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: `${head}.${claims}.${signature}`,
+    }),
     signal: AbortSignal.timeout(20_000),
   })
-  const j = (await r.json().catch(() => ({}))) as { access_token?: string; expires_in?: number; error_description?: string }
-  if (!r.ok || !j.access_token) throw new MerchantError(`Google не видав доступ сервісному акаунту: ${j.error_description ?? r.status}`)
+  const j = (await r.json().catch(() => ({}))) as {
+    access_token?: string
+    expires_in?: number
+    error_description?: string
+  }
+  if (!r.ok || !j.access_token)
+    throw new MerchantError(
+      `Google не видав доступ сервісному акаунту: ${j.error_description ?? r.status}`,
+    )
   tokenCache = { token: j.access_token, until: Date.now() + (j.expires_in ?? 3600) * 1000 }
   return j.access_token
 }
@@ -64,22 +88,32 @@ export class MerchantError extends Error {
 
 /** Google's answer → a message the owner can act on. */
 function explain(status: number, message: string): string {
-  if (status === 401 && /regist/i.test(message)) return 'Проект Google Cloud ще не зареєстровано в Merchant API (scripts/merchant-register.ts, один раз).'
+  if (status === 401 && /regist/i.test(message))
+    return 'Проект Google Cloud ще не зареєстровано в Merchant API (scripts/merchant-register.ts, один раз).'
   if (status === 401) return 'Google не прийняв ключ сервісного акаунта.'
-  if (status === 403) return 'Немає доступу до цього Merchant Center: додайте адресу сервісного акаунта в Merchant Center → Люди з доступом «Адміністратор».'
+  if (status === 403)
+    return 'Немає доступу до цього Merchant Center: додайте адресу сервісного акаунта в Merchant Center → Люди з доступом «Адміністратор».'
   if (status === 404) return 'Такого Merchant Center не знайдено — перевірте ідентифікатор.'
-  if (status === 429) return 'Google просить зачекати (забагато запитів). Спробуйте за кілька хвилин.'
+  if (status === 429)
+    return 'Google просить зачекати (забагато запитів). Спробуйте за кілька хвилин.'
   return `Google відповів ${status}: ${message}`
 }
 
-export async function merchantApi<T = Record<string, unknown>>(method: 'GET' | 'POST' | 'DELETE' | 'PATCH', path: string, body?: unknown): Promise<T> {
+export async function merchantApi<T = Record<string, unknown>>(
+  method: 'GET' | 'POST' | 'DELETE' | 'PATCH',
+  path: string,
+  body?: unknown,
+): Promise<T> {
   if (outboundOff()) {
     logBlocked(`merchant ${method} ${path.split('?')[0]}`)
     throw new MerchantError('Зовнішні запити вимкнено (OUTBOUND_OFF).')
   }
   const r = await fetch(`${BASE}${path}`, {
     method,
-    headers: { Authorization: `Bearer ${await accessToken()}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: {
+      Authorization: `Bearer ${await accessToken()}`,
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+    },
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(30_000),
   })

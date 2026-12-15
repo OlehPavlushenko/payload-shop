@@ -62,8 +62,20 @@ function SlidePicture({ slide, first }: { slide: Slide; first: boolean }) {
     ...(first ? { fetchPriority: 'high' as const, loading: 'eager' as const } : {}),
   })
   if (first) {
-    preload(rest.src, { as: 'image', fetchPriority: 'high', imageSizes: '100vw', imageSrcSet: mobile, media: `(max-width: ${WIDE_FROM - 1}px)` })
-    preload(desktopSrc, { as: 'image', fetchPriority: 'high', imageSizes: DESKTOP_SIZES, imageSrcSet: desktop, media: `(min-width: ${WIDE_FROM}px)` })
+    preload(rest.src, {
+      as: 'image',
+      fetchPriority: 'high',
+      imageSizes: '100vw',
+      imageSrcSet: mobile,
+      media: `(max-width: ${WIDE_FROM - 1}px)`,
+    })
+    preload(desktopSrc, {
+      as: 'image',
+      fetchPriority: 'high',
+      imageSizes: DESKTOP_SIZES,
+      imageSrcSet: desktop,
+      media: `(min-width: ${WIDE_FROM}px)`,
+    })
   }
   return (
     <picture className="absolute inset-0">
@@ -115,7 +127,11 @@ export function HeroSliderClient({
       }
       const cur = selected
       const next =
-        to === 'next' ? (cur + 1) % slides.length : to === 'prev' ? (cur - 1 + slides.length) % slides.length : to
+        to === 'next'
+          ? (cur + 1) % slides.length
+          : to === 'prev'
+            ? (cur - 1 + slides.length) % slides.length
+            : to
       if (next === cur) return
       setMoved(true)
       setPrev(cur)
@@ -146,7 +162,10 @@ export function HeroSliderClient({
       photo.getAnimations().forEach((a) => a.cancel())
       photo
         .animate(
-          [{ clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+          [
+            { clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' },
+            { clipPath: 'inset(0 0 0 0)' },
+          ],
           timing,
         )
         .finished.then(
@@ -252,11 +271,7 @@ export function HeroSliderClient({
                   aria-hidden
                   className={cn(
                     'absolute inset-0',
-                    current
-                      ? 'z-20 opacity-100'
-                      : under
-                        ? 'z-10 opacity-100'
-                        : 'z-0 opacity-0',
+                    current ? 'z-20 opacity-100' : under ? 'z-10 opacity-100' : 'z-0 opacity-0',
                   )}
                   key={slide.id}
                   ref={(el) => {
@@ -264,8 +279,14 @@ export function HeroSliderClient({
                   }}
                 >
                   <div
-                    className={cn('absolute inset-0 ease-out motion-reduce:!scale-100 motion-reduce:transition-none', live ? 'scale-100' : 'scale-[1.05]')}
-                    style={{ transitionProperty: 'transform', transitionDuration: live ? `${Math.max(autoplay, 6) + 3}s` : '0s' }}
+                    className={cn(
+                      'absolute inset-0 ease-out motion-reduce:!scale-100 motion-reduce:transition-none',
+                      live ? 'scale-100' : 'scale-[1.05]',
+                    )}
+                    style={{
+                      transitionProperty: 'transform',
+                      transitionDuration: live ? `${Math.max(autoplay, 6) + 3}s` : '0s',
+                    }}
                   >
                     <SlidePicture first={i === 0} slide={slide} />
                   </div>
@@ -309,9 +330,13 @@ export function HeroSliderClient({
                         {slide.eyebrow}
                       </p>
                     )}
-                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading text-balance lg:text-[clamp(2.25rem,0.6rem+2.8vw,4rem)]"><Accent text={slide.heading} /></h2>
+                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading text-balance lg:text-[clamp(2.25rem,0.6rem+2.8vw,4rem)]">
+                      <Accent text={slide.heading} />
+                    </h2>
                     {slide.text && (
-                      <p className="mt-3 text-lg text-pretty text-muted-foreground lg:mt-4 lg:text-lg">{slide.text}</p>
+                      <p className="mt-3 text-lg text-pretty text-muted-foreground lg:mt-4 lg:text-lg">
+                        {slide.text}
+                      </p>
                     )}
                     {slide.buttonLabel && slide.buttonUrl && (
                       <Button asChild className="mt-7 h-12 px-8 text-base">
@@ -347,7 +372,9 @@ export function HeroSliderClient({
                         {slide.eyebrow}
                       </p>
                     )}
-                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading lg:text-[clamp(2.5rem,1.3rem+1.6vw,3.25rem)]"><Accent text={slide.heading} /></h2>
+                    <h2 className="text-[34px] leading-[1.05] tracking-[-0.03em] text-heading lg:text-[clamp(2.5rem,1.3rem+1.6vw,3.25rem)]">
+                      <Accent text={slide.heading} />
+                    </h2>
                     {slide.text && (
                       <p className="mt-3 text-lg text-muted-foreground lg:mt-4 lg:text-base">
                         {slide.text}
@@ -372,7 +399,10 @@ export function HeroSliderClient({
             {autoplay > 0 && (
               <button
                 aria-label={playing ? 'Зупинити автопрокрутку' : 'Увімкнути автопрокрутку'}
-                className={cn(round, 'size-8 max-lg:[&:not(:focus-visible)]:sr-only lg:bg-transparent lg:backdrop-blur-none')}
+                className={cn(
+                  round,
+                  'size-8 max-lg:[&:not(:focus-visible)]:sr-only lg:bg-transparent lg:backdrop-blur-none',
+                )}
                 onClick={() => setPlayChoice(!playing)}
                 type="button"
               >

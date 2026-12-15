@@ -69,7 +69,9 @@ export default async function PostPage({ params }: Args) {
     datePublished: post.publishedAt || undefined,
     dateModified: post.updatedAt,
     // No author named → the shop itself (Google wants an author for an article)
-    author: post.authorName ? { '@type': 'Person', name: post.authorName } : { '@type': 'Organization', name: siteName(), url: siteUrl() },
+    author: post.authorName
+      ? { '@type': 'Person', name: post.authorName }
+      : { '@type': 'Organization', name: siteName(), url: siteUrl() },
     keywords: tags.length ? tags.join(', ') : undefined,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     inLanguage: 'uk',
@@ -121,7 +123,7 @@ export default async function PostPage({ params }: Args) {
         <div className="container mb-12">
           <div className="relative aspect-[16/9] overflow-hidden rounded-(--radius) bg-muted">
             <Media
-            htmlElement={null}
+              htmlElement={null}
               fill
               imgClassName="object-cover"
               priority
@@ -178,10 +180,7 @@ export default async function PostPage({ params }: Args) {
       </div>
 
       {related.length > 0 && (
-        <section
-          aria-labelledby="read-next"
-          className="mt-16 border-t pt-12 pb-(--section-gap)"
-        >
+        <section aria-labelledby="read-next" className="mt-16 border-t pt-12 pb-(--section-gap)">
           <div className="container grid gap-6">
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <h2 className="text-2xl leading-8" id="read-next">

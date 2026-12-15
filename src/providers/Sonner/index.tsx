@@ -9,7 +9,9 @@ import { TOASTER_EVENT } from '@/lib/toast'
 import { useTheme } from '@/providers/Theme'
 import { useIdle } from '@/utilities/useIdle'
 
-const LazyToaster = dynamic(() => import('./LazyToaster').then((m) => m.LazyToaster), { ssr: false })
+const LazyToaster = dynamic(() => import('./LazyToaster').then((m) => m.LazyToaster), {
+  ssr: false,
+})
 
 export const SonnerProvider = ({ children }: { children?: React.ReactNode }) => {
   const { theme } = useTheme()

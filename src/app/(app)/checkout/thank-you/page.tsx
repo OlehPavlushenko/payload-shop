@@ -65,27 +65,67 @@ export default async function ThankYou({ searchParams }: Props) {
               : 'accepted'
 
   const head = {
-    paid: { icon: 'ok', title: 'Дякуємо! Замовлення оплачено', text: 'Оплату отримали. Готуємо посилку до відправлення.' },
-    accepted: { icon: 'ok', title: 'Дякуємо! Замовлення прийнято', text: order.delivery?.method === 'courier' ? 'Оплата — кур’єру при отриманні.' : 'Оплата — при отриманні посилки.' },
-    bank: { icon: 'ok', title: 'Замовлення прийнято', text: 'Залишилось оплатити за реквізитами нижче — відправимо, щойно надійдуть кошти.' },
-    waiting: { icon: 'wait', title: 'Чекаємо підтвердження оплати', text: 'Банк ще обробляє платіж. Сторінка оновиться сама.' },
-    failed: { icon: 'fail', title: 'Оплата не пройшла', text: 'Замовлення збережене. Спробуйте оплатити ще раз або оберіть оплату при отриманні.' },
-    cancelled: { icon: 'fail', title: 'Замовлення скасовано', text: 'Якщо це помилка — напишіть нам.' },
+    paid: {
+      icon: 'ok',
+      title: 'Дякуємо! Замовлення оплачено',
+      text: 'Оплату отримали. Готуємо посилку до відправлення.',
+    },
+    accepted: {
+      icon: 'ok',
+      title: 'Дякуємо! Замовлення прийнято',
+      text:
+        order.delivery?.method === 'courier'
+          ? 'Оплата — кур’єру при отриманні.'
+          : 'Оплата — при отриманні посилки.',
+    },
+    bank: {
+      icon: 'ok',
+      title: 'Замовлення прийнято',
+      text: 'Залишилось оплатити за реквізитами нижче — відправимо, щойно надійдуть кошти.',
+    },
+    waiting: {
+      icon: 'wait',
+      title: 'Чекаємо підтвердження оплати',
+      text: 'Банк ще обробляє платіж. Сторінка оновиться сама.',
+    },
+    failed: {
+      icon: 'fail',
+      title: 'Оплата не пройшла',
+      text: 'Замовлення збережене. Спробуйте оплатити ще раз або оберіть оплату при отриманні.',
+    },
+    cancelled: {
+      icon: 'fail',
+      title: 'Замовлення скасовано',
+      text: 'Якщо це помилка — напишіть нам.',
+    },
   }[state]
   // Cash on delivery with a prepayment: say what the card paid / pays and what is left for the post office
   const prepay = type === 'cod' ? (order.payment?.prepay ?? 0) : 0
   if (prepay) {
     const rest = formatUAH((order.amount ?? 0) - prepay)
-    if (state === 'waiting') Object.assign(head, { title: 'Чекаємо передоплату', text: `Передоплата ${formatUAH(prepay)} обробляється. Решту ${rest} — при отриманні.` })
-    if (state === 'failed') Object.assign(head, { title: 'Передоплата не пройшла', text: `Замовлення збережене. Спробуйте оплатити передоплату ${formatUAH(prepay)} ще раз.` })
-    if (state === 'accepted') Object.assign(head, { text: `Передоплату ${formatUAH(prepay)} отримали. Решту ${rest} — при отриманні посилки.` })
+    if (state === 'waiting')
+      Object.assign(head, {
+        title: 'Чекаємо передоплату',
+        text: `Передоплата ${formatUAH(prepay)} обробляється. Решту ${rest} — при отриманні.`,
+      })
+    if (state === 'failed')
+      Object.assign(head, {
+        title: 'Передоплата не пройшла',
+        text: `Замовлення збережене. Спробуйте оплатити передоплату ${formatUAH(prepay)} ще раз.`,
+      })
+    if (state === 'accepted')
+      Object.assign(head, {
+        text: `Передоплату ${formatUAH(prepay)} отримали. Решту ${rest} — при отриманні посилки.`,
+      })
   }
   // A gift certificate purchase: where the code went (it is issued once the payment arrives)
   const gift = order.gift?.recipientEmail ? order.gift : null
   if (gift && state === 'paid') {
     Object.assign(head, {
       title: 'Дякуємо! Сертифікат надіслано',
-      text: gift.codes ? `Код ${gift.codes} уже на ${gift.recipientEmail}.` : `Надсилаємо сертифікат на ${gift.recipientEmail}.`,
+      text: gift.codes
+        ? `Код ${gift.codes} уже на ${gift.recipientEmail}.`
+        : `Надсилаємо сертифікат на ${gift.recipientEmail}.`,
     })
   }
 
@@ -93,7 +133,11 @@ export default async function ThankYou({ searchParams }: Props) {
   const fiscal = checkboxConfigured()
   const receipt: ReceiptState = order.payment?.receiptUrl
     ? { kind: 'ready', url: order.payment.receiptUrl }
-    : fiscal && state === 'paid' && type === 'card' && settings.fiscal?.cardAuto !== false && !order.payment?.receiptError
+    : fiscal &&
+        state === 'paid' &&
+        type === 'card' &&
+        settings.fiscal?.cardAuto !== false &&
+        !order.payment?.receiptError
       ? { kind: 'pending' }
       : fiscal && state === 'accepted' && type === 'cod' && settings.fiscal?.codByCarrier !== false
         ? { kind: 'carrier' }
@@ -103,8 +147,8 @@ export default async function ThankYou({ searchParams }: Props) {
   const call = gift
     ? ''
     : order.contact?.dontCall
-    ? 'Не телефонуватимемо — надішлемо номер ТТН, коли відправимо.'
-    : 'Менеджер зателефонує, щоб підтвердити замовлення.'
+      ? 'Не телефонуватимемо — надішлемо номер ТТН, коли відправимо.'
+      : 'Менеджер зателефонує, щоб підтвердити замовлення.'
 
   return (
     <>
@@ -112,7 +156,18 @@ export default async function ThankYou({ searchParams }: Props) {
       {featureOn('ads') && (state === 'paid' || state === 'accepted' || state === 'bank') && (
         <AdPurchase
           email={order.customerEmail}
-          items={((order.lines as { product: number; variant: number | null; title: string; options?: string; price: number; quantity: number }[] | null) ?? []).map((l) => ({
+          items={(
+            (order.lines as
+              | {
+                  product: number
+                  variant: number | null
+                  title: string
+                  options?: string
+                  price: number
+                  quantity: number
+                }[]
+              | null) ?? []
+          ).map((l) => ({
             id: l.product,
             variant: l.variant,
             title: l.title,
@@ -131,12 +186,24 @@ export default async function ThankYou({ searchParams }: Props) {
             <span
               className={cn(
                 'flex size-16 items-center justify-center rounded-full text-white',
-                head.icon === 'ok' ? 'bg-primary' : head.icon === 'wait' ? 'bg-amber-500' : 'bg-destructive',
+                head.icon === 'ok'
+                  ? 'bg-primary'
+                  : head.icon === 'wait'
+                    ? 'bg-amber-500'
+                    : 'bg-destructive',
               )}
             >
-              {head.icon === 'ok' ? <Check className="size-8" strokeWidth={3} /> : head.icon === 'wait' ? <Clock className="size-8" /> : <X className="size-8" strokeWidth={3} />}
+              {head.icon === 'ok' ? (
+                <Check className="size-8" strokeWidth={3} />
+              ) : head.icon === 'wait' ? (
+                <Clock className="size-8" />
+              ) : (
+                <X className="size-8" strokeWidth={3} />
+              )}
             </span>
-            <h1 className="font-heading text-[clamp(1.7rem,1.2vw+1.3rem,2.3rem)] font-bold text-balance text-heading">{head.title}</h1>
+            <h1 className="font-heading text-[clamp(1.7rem,1.2vw+1.3rem,2.3rem)] font-bold text-balance text-heading">
+              {head.title}
+            </h1>
             <p className="text-sm text-muted-foreground">
               Номер замовлення <b className="text-heading tabular-nums">№{order.orderNumber}</b>
               {order.customerEmail && <> · підтвердження на {order.customerEmail}</>}
@@ -147,7 +214,11 @@ export default async function ThankYou({ searchParams }: Props) {
 
             {state === 'failed' && order.accessToken && (
               <div className="mt-2">
-                <PaymentRetry order={order.orderNumber!} prepay={!!prepay} token={order.accessToken} />
+                <PaymentRetry
+                  order={order.orderNumber!}
+                  prepay={!!prepay}
+                  token={order.accessToken}
+                />
               </div>
             )}
 
@@ -162,15 +233,24 @@ export default async function ThankYou({ searchParams }: Props) {
                   <dt className="text-muted-foreground">ЄДРПОУ / ІПН</dt>
                   <dd className="text-heading tabular-nums">{settings.bank?.code}</dd>
                   <dt className="text-muted-foreground">Сума</dt>
-                  <dd className="font-semibold text-heading tabular-nums">{formatUAH(order.amount ?? 0)}</dd>
+                  <dd className="font-semibold text-heading tabular-nums">
+                    {formatUAH(order.amount ?? 0)}
+                  </dd>
                   <dt className="text-muted-foreground">Призначення</dt>
                   <dd className="text-heading">Оплата замовлення №{order.orderNumber}</dd>
                 </dl>
-                {settings.bank?.note && <p className="mt-3 text-xs text-sale">{settings.bank.note}</p>}
+                {settings.bank?.note && (
+                  <p className="mt-3 text-xs text-sale">{settings.bank.note}</p>
+                )}
               </div>
             )}
 
-            <Button asChild className="mt-3 px-8" size="lg" variant={state === 'failed' ? 'ghost' : 'default'}>
+            <Button
+              asChild
+              className="mt-3 px-8"
+              size="lg"
+              variant={state === 'failed' ? 'ghost' : 'default'}
+            >
               <Link href="/shop">Продовжити покупки</Link>
             </Button>
           </div>
@@ -188,7 +268,10 @@ export default async function ThankYou({ searchParams }: Props) {
 
           {/* «Підписка» (app subscriptions): the order belongs to one — the page to manage it */}
           {/* A subscription is its own card inside the order (OrderDetails → lib/orders/composition) */}
-          <OrderDetails order={order} subs={featureOn('subscriptions') ? await orderSubs(payload, order) : []} />
+          <OrderDetails
+            order={order}
+            subs={featureOn('subscriptions') ? await orderSubs(payload, order) : []}
+          />
         </div>
       </section>
 
@@ -197,7 +280,9 @@ export default async function ThankYou({ searchParams }: Props) {
           <ProductListBlock
             blockType="productList"
             category={hits[0]}
-            exclude={(order.items ?? []).map((i) => (typeof i.product === 'object' ? i.product?.id : i.product)).filter((x): x is number => typeof x === 'number')}
+            exclude={(order.items ?? [])
+              .map((i) => (typeof i.product === 'object' ? i.product?.id : i.product))
+              .filter((x): x is number => typeof x === 'number')}
             heading="Вам також сподобається"
             layout="slider"
             limit={8}

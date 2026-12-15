@@ -122,12 +122,21 @@ export function StockAlert({ productId, className }: { productId: number; classN
         ) : fix && state !== 'done' && state !== 'idle' ? (
           <span className="text-muted-foreground">
             Можливо, {fix}?{' '}
-            <button className="font-medium text-heading underline underline-offset-4" onClick={() => setEmail(fix)} type="button">
+            <button
+              className="font-medium text-heading underline underline-offset-4"
+              onClick={() => setEmail(fix)}
+              type="button"
+            >
               Виправити
             </button>
           </span>
         ) : (
-          <WatchTelegram kind="stock" label="або повідомити в Telegram" plain productId={productId} />
+          <WatchTelegram
+            kind="stock"
+            label="або повідомити в Telegram"
+            plain
+            productId={productId}
+          />
         )}
       </div>
     </div>

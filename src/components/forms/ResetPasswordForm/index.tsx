@@ -47,7 +47,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (!token) {
     return (
       <div className="flex flex-col items-start gap-4">
-        <p className="text-[15px] text-muted-foreground">У посиланні немає коду відновлення. Попросіть новий лист — це займе хвилину.</p>
+        <p className="text-[15px] text-muted-foreground">
+          У посиланні немає коду відновлення. Попросіть новий лист — це займе хвилину.
+        </p>
         <Button asChild>
           <Link href="/forgot-password">Надіслати новий лист</Link>
         </Button>
@@ -59,21 +61,35 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
       <div className="flex flex-col gap-1">
         <FormItem>
-          <FieldLabel htmlFor="password" required>Новий пароль</FieldLabel>
+          <FieldLabel htmlFor="password" required>
+            Новий пароль
+          </FieldLabel>
           <PasswordInput
             autoComplete="new-password"
-            aria-invalid={!!errors.password || undefined} aria-required id="password"
+            aria-invalid={!!errors.password || undefined}
+            aria-required
+            id="password"
             placeholder="Щонайменше 8 символів"
-            {...register('password', { required: 'Придумайте пароль.', minLength: { value: 8, message: 'Щонайменше 8 символів.' } })}
+            {...register('password', {
+              required: 'Придумайте пароль.',
+              minLength: { value: 8, message: 'Щонайменше 8 символів.' },
+            })}
           />
           <FormError message={errors.password?.message} />
         </FormItem>
         <FormItem>
-          <FieldLabel htmlFor="passwordConfirm" required>Повторіть пароль</FieldLabel>
+          <FieldLabel htmlFor="passwordConfirm" required>
+            Повторіть пароль
+          </FieldLabel>
           <PasswordInput
             autoComplete="new-password"
-            aria-invalid={!!errors.passwordConfirm || undefined} aria-required id="passwordConfirm"
-            {...register('passwordConfirm', { required: 'Повторіть пароль.', validate: (v, values) => v === values.password || 'Паролі не збігаються' })}
+            aria-invalid={!!errors.passwordConfirm || undefined}
+            aria-required
+            id="passwordConfirm"
+            {...register('passwordConfirm', {
+              required: 'Повторіть пароль.',
+              validate: (v, values) => v === values.password || 'Паролі не збігаються',
+            })}
           />
           <FormError message={errors.passwordConfirm?.message} />
         </FormItem>
@@ -81,7 +97,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <FormError className="mb-2 min-h-10" message={error} />
       <Button className="relative w-full" disabled={isSubmitting} size="lg" type="submit">
         <span className={isSubmitting ? 'invisible' : undefined}>Зберегти пароль</span>
-        {isSubmitting && <span className="absolute inset-0 grid place-items-center">Зберігаємо…</span>}
+        {isSubmitting && (
+          <span className="absolute inset-0 grid place-items-center">Зберігаємо…</span>
+        )}
       </Button>
     </form>
   )

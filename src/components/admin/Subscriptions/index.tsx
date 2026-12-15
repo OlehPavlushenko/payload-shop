@@ -21,12 +21,35 @@ import './index.scss'
 
 const PER_PAGE = 25
 const today = () => `${kyivDay()}T00:00:00.000Z`
-const soon = () => `${new Date(Date.parse(`${kyivDay()}T00:00:00Z`) + 8 * 86_400_000).toISOString().slice(0, 10)}T00:00:00.000Z`
+const soon = () =>
+  `${new Date(Date.parse(`${kyivDay()}T00:00:00Z`) + 8 * 86_400_000).toISOString().slice(0, 10)}T00:00:00.000Z`
 
 const TABS: { key: string; label: string; where: () => Where }[] = [
-  { key: 'call', label: 'Потрібен дзвінок', where: () => ({ and: [{ status: { equals: 'active' } }, { 'cycle.needsCall': { equals: true } }] as Where[] }) },
-  { key: 'soon', label: 'Найближчі 7 днів', where: () => ({ and: [{ status: { equals: 'active' } }, { nextDate: { greater_than_equal: today() } }, { nextDate: { less_than: soon() } }] as Where[] }) },
-  { key: 'late', label: 'Прострочені', where: () => ({ and: [{ status: { equals: 'active' } }, { nextDate: { less_than: today() } }] as Where[] }) },
+  {
+    key: 'call',
+    label: 'Потрібен дзвінок',
+    where: () => ({
+      and: [{ status: { equals: 'active' } }, { 'cycle.needsCall': { equals: true } }] as Where[],
+    }),
+  },
+  {
+    key: 'soon',
+    label: 'Найближчі 7 днів',
+    where: () => ({
+      and: [
+        { status: { equals: 'active' } },
+        { nextDate: { greater_than_equal: today() } },
+        { nextDate: { less_than: soon() } },
+      ] as Where[],
+    }),
+  },
+  {
+    key: 'late',
+    label: 'Прострочені',
+    where: () => ({
+      and: [{ status: { equals: 'active' } }, { nextDate: { less_than: today() } }] as Where[],
+    }),
+  },
   { key: 'active', label: 'Активні', where: () => ({ status: { equals: 'active' } }) },
   { key: 'pending', label: 'Очікують оплати', where: () => ({ status: { equals: 'pending' } }) },
   { key: 'paused', label: 'На паузі', where: () => ({ status: { equals: 'paused' } }) },
@@ -34,7 +57,12 @@ const TABS: { key: string; label: string; where: () => Where }[] = [
 ]
 /** 30 days before this request (ISO), for a where clause. */
 const monthAgo = () => new Date(Date.now() - 30 * 86_400_000).toISOString()
-const TONE: Record<string, string> = { active: 'good', pending: 'warn', paused: 'muted', cancelled: 'bad' }
+const TONE: Record<string, string> = {
+  active: 'good',
+  pending: 'warn',
+  paused: 'muted',
+  cancelled: 'bad',
+}
 
 export async function Subscriptions(props: AdminViewServerProps) {
   const { initPageResult, searchParams } = props
@@ -43,16 +71,38 @@ export async function Subscriptions(props: AdminViewServerProps) {
     return (
       <AdminPage job="orders" props={props} title={title}>
         <p>
-          Додаток «Підписка на товари» вимкнено. Увімкнути: <Link href="/admin/apps">Налаштування → Додатки</Link>.
+          Додаток «Підписка на товари» вимкнено. Увімкнути:{' '}
+          <Link href="/admin/apps">Налаштування → Додатки</Link>.
         </p>
       </AdminPage>
     )
   const payload = initPageResult.req.payload
-  const q = String(firstParam(searchParams?.q) ?? '').trim().slice(0, 60)
-  const search: Where[] = q ? [{ or: [{ 'contact.fullName': { like: q } }, { 'contact.phone': { like: q.replace(/[^\d+]/g, '') || q } }, { title: { like: q } }] }] : []
-  const counts = await Promise.all(TABS.map((t) => payload.count({ collection: 'subscriptions', where: { and: [t.where(), ...search] }, overrideAccess: true })))
+  const q = String(firstParam(searchParams?.q) ?? '')
+    .trim()
+    .slice(0, 60)
+  const search: Where[] = q
+    ? [
+        {
+          or: [
+            { 'contact.fullName': { like: q } },
+            { 'contact.phone': { like: q.replace(/[^\d+]/g, '') || q } },
+            { title: { like: q } },
+          ],
+        },
+      ]
+    : []
+  const counts = await Promise.all(
+    TABS.map((t) =>
+      payload.count({
+        collection: 'subscriptions',
+        where: { and: [t.where(), ...search] },
+        overrideAccess: true,
+      }),
+    ),
+  )
   const first = TABS.findIndex((t, i) => t.key === 'call' && counts[i].totalDocs > 0)
-  const tab = TABS.find((t) => t.key === firstParam(searchParams?.tab)) ?? TABS[first >= 0 ? first : 3]
+  const tab =
+    TABS.find((t) => t.key === firstParam(searchParams?.tab)) ?? TABS[first >= 0 ? first : 3]
   const page = Math.max(1, Number(firstParam(searchParams?.page)) || 1)
   const [list, cancelled] = await Promise.all([
     payload.find({
@@ -66,7 +116,9 @@ export async function Subscriptions(props: AdminViewServerProps) {
     }),
     payload.find({
       collection: 'subscriptions',
-      where: { and: [{ status: { equals: 'cancelled' } }, { 'cancel.at': { greater_than: monthAgo() } }] },
+      where: {
+        and: [{ status: { equals: 'cancelled' } }, { 'cancel.at': { greater_than: monthAgo() } }],
+      },
       pagination: false,
       depth: 0,
       overrideAccess: true,
@@ -75,10 +127,12 @@ export async function Subscriptions(props: AdminViewServerProps) {
   ])
   const n = (key: string) => counts[TABS.findIndex((t) => t.key === key)].totalDocs
   const reasons = new Map<string, number>()
-  for (const c of cancelled.docs) reasons.set(c.cancel?.reason ?? 'other', (reasons.get(c.cancel?.reason ?? 'other') ?? 0) + 1)
+  for (const c of cancelled.docs)
+    reasons.set(c.cancel?.reason ?? 'other', (reasons.get(c.cancel?.reason ?? 'other') ?? 0) + 1)
   const topReason = [...reasons].sort((a, b) => b[1] - a[1])[0]
   const saved = cancelled.docs.filter((c) => c.cancel?.saved).length
-  const link = (t: string, p = 1) => `/admin/subscriptions?${new URLSearchParams({ tab: t, ...(q ? { q } : {}), ...(p > 1 ? { page: String(p) } : {}) })}`
+  const link = (t: string, p = 1) =>
+    `/admin/subscriptions?${new URLSearchParams({ tab: t, ...(q ? { q } : {}), ...(p > 1 ? { page: String(p) } : {}) })}`
 
   return (
     <AdminPage
@@ -92,12 +146,16 @@ export async function Subscriptions(props: AdminViewServerProps) {
         <div className="op-card">
           <h3>Активні</h3>
           <span className="op-big">{n('active')}</span>
-          <span className="op-muted">{n('pending') ? `ще ${n('pending')} чекають оплати` : 'усі оплачені'}</span>
+          <span className="op-muted">
+            {n('pending') ? `ще ${n('pending')} чекають оплати` : 'усі оплачені'}
+          </span>
         </div>
         <div className="op-card">
           <h3>Доставки за 7 днів</h3>
           <span className="op-big">{n('soon')}</span>
-          <span className="op-muted">{n('late') ? `прострочено: ${n('late')}` : 'без прострочених'}</span>
+          <span className="op-muted">
+            {n('late') ? `прострочено: ${n('late')}` : 'без прострочених'}
+          </span>
         </div>
         <div className="op-card">
           <h3>На паузі</h3>
@@ -108,7 +166,9 @@ export async function Subscriptions(props: AdminViewServerProps) {
           <h3>Скасовано за 30 днів</h3>
           <span className="op-big">{cancelled.docs.length}</span>
           <span className="op-muted">
-            {topReason ? `Частіше: «${CANCEL_REASONS[topReason[0] as CancelReason] ?? topReason[0]}»` : 'Нікого'}
+            {topReason
+              ? `Частіше: «${CANCEL_REASONS[topReason[0] as CancelReason] ?? topReason[0]}»`
+              : 'Нікого'}
             {saved ? ` · ${saved} спершу обрали іншу пропозицію` : ''}
           </span>
         </div>
@@ -124,11 +184,25 @@ export async function Subscriptions(props: AdminViewServerProps) {
         </nav>
         <form action="/admin/subscriptions" className="orders-list__search" role="search">
           <input name="tab" type="hidden" value={tab.key} />
-          <svg aria-hidden fill="none" height="16" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="16">
+          <svg
+            aria-hidden
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            width="16"
+          >
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <input aria-label="Пошук" defaultValue={q} name="q" placeholder="Ім’я, телефон або товар" type="search" />
+          <input
+            aria-label="Пошук"
+            defaultValue={q}
+            name="q"
+            placeholder="Ім’я, телефон або товар"
+            type="search"
+          />
         </form>
       </div>
 
@@ -159,7 +233,9 @@ export async function Subscriptions(props: AdminViewServerProps) {
                       <small>{s.contact?.phone}</small>
                     </td>
                     <td className="subs__box">
-                      {(s.lines ?? []).map((l) => `${l.title}${(l.quantity ?? 1) > 1 ? ` × ${l.quantity}` : ''}`).join(', ')}
+                      {(s.lines ?? [])
+                        .map((l) => `${l.title}${(l.quantity ?? 1) > 1 ? ` × ${l.quantity}` : ''}`)
+                        .join(', ')}
                       <small>{intervalLabel(s.days ?? 30)}</small>
                     </td>
                     <td data-label="Доставка:">
@@ -167,10 +243,26 @@ export async function Subscriptions(props: AdminViewServerProps) {
                         <span className="op-muted">—</span>
                       ) : (
                         <>
-                          <b className="subs__nowrap">{dayUk(status === 'paused' ? s.pausedUntil : s.nextDate)}</b>
-                          {status === 'active' && <small className={`subs__nowrap${left < 0 ? ' is-warn' : ''}`}>{left < 0 ? `минуло ${-left} дн.` : left === 0 ? 'сьогодні' : `через ${left} дн.`}</small>}
-                          {s.cycle?.needsCall && <span className="op-badge op-badge--bad subs__block">Потрібен дзвінок</span>}
-                          {!s.cycle?.needsCall && s.cycle?.remindedAt && status === 'active' && <small className="is-good">нагадування надіслано</small>}
+                          <b className="subs__nowrap">
+                            {dayUk(status === 'paused' ? s.pausedUntil : s.nextDate)}
+                          </b>
+                          {status === 'active' && (
+                            <small className={`subs__nowrap${left < 0 ? ' is-warn' : ''}`}>
+                              {left < 0
+                                ? `минуло ${-left} дн.`
+                                : left === 0
+                                  ? 'сьогодні'
+                                  : `через ${left} дн.`}
+                            </small>
+                          )}
+                          {s.cycle?.needsCall && (
+                            <span className="op-badge op-badge--bad subs__block">
+                              Потрібен дзвінок
+                            </span>
+                          )}
+                          {!s.cycle?.needsCall && s.cycle?.remindedAt && status === 'active' && (
+                            <small className="is-good">нагадування надіслано</small>
+                          )}
                         </>
                       )}
                     </td>
@@ -179,8 +271,12 @@ export async function Subscriptions(props: AdminViewServerProps) {
                       <b>{s.count ?? 1}</b>
                     </td>
                     <td>
-                      <span className={`op-badge op-badge--${TONE[status]}`}>{SUB_STATUS[status].label}</span>
-                      {status === 'cancelled' && s.cancel?.reason && <small>{CANCEL_REASONS[s.cancel.reason as CancelReason]}</small>}
+                      <span className={`op-badge op-badge--${TONE[status]}`}>
+                        {SUB_STATUS[status].label}
+                      </span>
+                      {status === 'cancelled' && s.cancel?.reason && (
+                        <small>{CANCEL_REASONS[s.cancel.reason as CancelReason]}</small>
+                      )}
                     </td>
                   </tr>
                 )
@@ -190,12 +286,23 @@ export async function Subscriptions(props: AdminViewServerProps) {
           {!list.docs.length && (
             <p className="orders-list__empty">
               <b>{q ? 'Нічого не знайдено' : 'Тут порожньо'}</b>
-              <span>{tab.key === 'call' ? 'Усі покупці відповіли на нагадування.' : 'Підписки з’являться, коли покупці оформлять товар підпискою.'}</span>
+              <span>
+                {tab.key === 'call'
+                  ? 'Усі покупці відповіли на нагадування.'
+                  : 'Підписки з’являться, коли покупці оформлять товар підпискою.'}
+              </span>
             </p>
           )}
         </div>
       </div>
-      {list.totalDocs > PER_PAGE && <Pager href={(p) => link(tab.key, p)} page={page} perPage={PER_PAGE} total={list.totalDocs} />}
+      {list.totalDocs > PER_PAGE && (
+        <Pager
+          href={(p) => link(tab.key, p)}
+          page={page}
+          perPage={PER_PAGE}
+          total={list.totalDocs}
+        />
+      )}
     </AdminPage>
   )
 }

@@ -41,7 +41,13 @@ export const HeroSlider: Block = {
           ],
         },
         { name: 'eyebrow', type: 'text', label: 'Надзаголовок' },
-        { name: 'heading', type: 'text', label: 'Заголовок', required: true, admin: { description: ACCENT_HINT } },
+        {
+          name: 'heading',
+          type: 'text',
+          label: 'Заголовок',
+          required: true,
+          admin: { description: ACCENT_HINT },
+        },
         { name: 'text', type: 'textarea', label: 'Текст' },
         {
           type: 'row',

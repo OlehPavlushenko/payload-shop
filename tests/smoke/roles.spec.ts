@@ -18,36 +18,91 @@ async function signIn(request: APIRequestContext, who: { email: string; password
 }
 
 test('roles: each staff role gets only its own part of the admin', async ({ page, request }) => {
-  const { docs } = (await (await request.get('/api/products?limit=1&depth=0')).json()) as { docs: { id: number }[] }
+  const { docs } = (await (await request.get('/api/products?limit=1&depth=0')).json()) as {
+    docs: { id: number }[]
+  }
   const product = `/api/products/${docs[0].id}`
   const json = { 'content-type': 'application/json' }
 
   const m = await signIn(request, SMOKE_STAFF.manager)
   expect((await request.get('/api/subscribers?limit=1', { headers: m })).status()).toBe(200)
-  expect((await request.patch(product, { headers: { ...m, ...json }, data: {} })).status()).toBe(403)
+  expect((await request.patch(product, { headers: { ...m, ...json }, data: {} })).status()).toBe(
+    403,
+  )
   expect((await request.get('/api/discounts?limit=1', { headers: m })).status()).toBe(403)
-  expect((await request.post('/api/globals/checkout-settings', { headers: { ...m, ...json }, data: {} })).status()).toBe(403)
-  expect((await request.post('/api/redirects', { headers: { ...m, ...json }, data: { from: '/smoke-m', type: '301', to: { type: 'custom', url: '/' } } })).status()).toBe(403)
+  expect(
+    (
+      await request.post('/api/globals/checkout-settings', { headers: { ...m, ...json }, data: {} })
+    ).status(),
+  ).toBe(403)
+  expect(
+    (
+      await request.post('/api/redirects', {
+        headers: { ...m, ...json },
+        data: { from: '/smoke-m', type: '301', to: { type: 'custom', url: '/' } },
+      })
+    ).status(),
+  ).toBe(403)
 
   const e = await signIn(request, SMOKE_STAFF.editor)
   expect((await request.get('/api/subscribers?limit=1', { headers: e })).status()).toBe(403)
-  expect((await request.patch(product, { headers: { ...e, ...json }, data: {} })).status()).toBe(200)
-  expect((await request.post('/api/redirects', { headers: { ...e, ...json }, data: { from: '/smoke-old', type: '301', to: { type: 'custom', url: '/' } } })).status()).toBe(201)
+  expect((await request.patch(product, { headers: { ...e, ...json }, data: {} })).status()).toBe(
+    200,
+  )
+  expect(
+    (
+      await request.post('/api/redirects', {
+        headers: { ...e, ...json },
+        data: { from: '/smoke-old', type: '301', to: { type: 'custom', url: '/' } },
+      })
+    ).status(),
+  ).toBe(201)
 
   const d = await signIn(request, SMOKE_STAFF.developer)
   // Orders: like any signed-in person, only «their own» (none) — never the shop's
-  expect(((await (await request.get('/api/orders?limit=1', { headers: d })).json()) as { totalDocs: number }).totalDocs).toBe(0)
+  expect(
+    (
+      (await (await request.get('/api/orders?limit=1', { headers: d })).json()) as {
+        totalDocs: number
+      }
+    ).totalDocs,
+  ).toBe(0)
   expect((await request.get('/api/subscribers?limit=1', { headers: d })).status()).toBe(403)
-  const users = (await (await request.get('/api/users?limit=5', { headers: d })).json()) as { totalDocs: number }
+  const users = (await (await request.get('/api/users?limit=5', { headers: d })).json()) as {
+    totalDocs: number
+  }
   expect(users.totalDocs).toBe(1) // only itself
-  expect((await request.patch(product, { headers: { ...d, ...json }, data: {} })).status()).toBe(200)
-  expect((await request.post('/api/globals/shop-apps/toggle', { headers: { ...d, ...json }, data: { key: 'quiz', offer: true } })).status()).toBe(200)
-  expect((await request.post('/api/globals/shop-apps/toggle', { headers: { ...m, ...json }, data: { key: 'quiz', offer: true } })).status()).toBe(403)
+  expect((await request.patch(product, { headers: { ...d, ...json }, data: {} })).status()).toBe(
+    200,
+  )
+  expect(
+    (
+      await request.post('/api/globals/shop-apps/toggle', {
+        headers: { ...d, ...json },
+        data: { key: 'quiz', offer: true },
+      })
+    ).status(),
+  ).toBe(200)
+  expect(
+    (
+      await request.post('/api/globals/shop-apps/toggle', {
+        headers: { ...m, ...json },
+        data: { key: 'quiz', offer: true },
+      })
+    ).status(),
+  ).toBe(403)
 
   for (const h of [m, e, d]) {
-    const { user } = (await (await request.get('/api/users/me', { headers: h })).json()) as { user: { id: number } }
-    await request.patch(`/api/users/${user.id}`, { headers: { ...h, ...json }, data: { roles: ['admin'] } })
-    const after = (await (await request.get('/api/users/me', { headers: h })).json()) as { user: { roles: string[] } }
+    const { user } = (await (await request.get('/api/users/me', { headers: h })).json()) as {
+      user: { id: number }
+    }
+    await request.patch(`/api/users/${user.id}`, {
+      headers: { ...h, ...json },
+      data: { roles: ['admin'] },
+    })
+    const after = (await (await request.get('/api/users/me', { headers: h })).json()) as {
+      user: { roles: string[] }
+    }
     expect(after.user.roles).not.toContain('admin')
   }
 

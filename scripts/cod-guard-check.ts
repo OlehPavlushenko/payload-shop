@@ -13,24 +13,39 @@ import { cardPayment, placeOrder } from '@/lib/checkout/placeOrder.server'
 import { codUAH } from '@/lib/checkout/novaposhta.server'
 import { settle } from '@/lib/checkout/settle.server'
 
-if (!/data\/(smoke|scale|cod-check)\//.test(process.env.DATABASE_URL ?? '')) throw new Error('Run it on a copy: data/cod-check, data/smoke or data/scale')
+if (!/data\/(smoke|scale|cod-check)\//.test(process.env.DATABASE_URL ?? ''))
+  throw new Error('Run it on a copy: data/cod-check, data/smoke or data/scale')
 const payload = await getPayload({ config })
 const ok = (cond: unknown, what: string) => {
   console.log(cond ? '  ✓' : '  ✗', what)
   if (!cond) process.exitCode = 1
 }
 
-const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+const settings = await payload.findGlobal({
+  slug: 'checkout-settings',
+  depth: 0,
+  overrideAccess: true,
+})
 await payload.updateGlobal({
   slug: 'checkout-settings',
   overrideAccess: true,
   context: { disableRevalidate: true },
-  data: { payments: ['card', 'cod', 'bank'], codGuard: { prepay: 150, prepayFor: 'new', refusals: 1, maxAmount: null, riskFrom: null } },
+  data: {
+    payments: ['card', 'cod', 'bank'],
+    codGuard: { prepay: 150, prepayFor: 'new', refusals: 1, maxAmount: null, riskFrom: null },
+  },
 })
 
 const { docs: products } = await payload.find({
   collection: 'products',
-  where: { and: [{ enableVariants: { not_equals: true } }, { inventory: { greater_than: 5 } }, { priceInUAH: { greater_than: 50000 } }, { _status: { equals: 'published' } }] },
+  where: {
+    and: [
+      { enableVariants: { not_equals: true } },
+      { inventory: { greater_than: 5 } },
+      { priceInUAH: { greater_than: 50000 } },
+      { _status: { equals: 'published' } },
+    ],
+  },
   limit: 1,
   depth: 0,
   overrideAccess: true,
@@ -56,7 +71,10 @@ console.log(`New buyer ${phone}, «${product.title}»:`)
 const first = await placeOrder(payload, body)
 if (!first.ok) throw new Error(first.message)
 const order = first.order
-ok(order.paymentStatus === 'pending' && order.payment?.prepay === 15000, `prepay asked: ${order.paymentStatus}, ${order.payment?.prepay}`)
+ok(
+  order.paymentStatus === 'pending' && order.payment?.prepay === 15000,
+  `prepay asked: ${order.paymentStatus}, ${order.payment?.prepay}`,
+)
 ok(order.payment?.risk?.includes('Перше замовлення'), `risk: ${order.payment?.risk}`)
 const pay = cardPayment(order, 'http://localhost:3000')
 ok(pay.fields.amount === '150', `card form amount: ${pay.fields.amount}`)
@@ -72,20 +90,48 @@ const answer: Record<string, string> = {
   transactionStatus: 'Approved',
   reasonCode: '1100',
 }
-const keys = ['merchantAccount', 'orderReference', 'amount', 'currency', 'authCode', 'cardPan', 'transactionStatus', 'reasonCode']
-answer.merchantSignature = createHmac('md5', 'flk3409refn54t54t*FNJRET').update(keys.map((k) => answer[k]).join(';')).digest('hex')
+const keys = [
+  'merchantAccount',
+  'orderReference',
+  'amount',
+  'currency',
+  'authCode',
+  'cardPan',
+  'transactionStatus',
+  'reasonCode',
+]
+answer.merchantSignature = createHmac('md5', 'flk3409refn54t54t*FNJRET')
+  .update(keys.map((k) => answer[k]).join(';'))
+  .digest('hex')
 const settled = await settle(payload, answer)
 ok(settled.status === 'ok', `settle: ${settled.status}`)
-ok(settled.order?.paymentStatus === 'cod' && settled.order?.payment?.prepaid === 15000, `after prepay: ${settled.order?.paymentStatus}, prepaid ${settled.order?.payment?.prepaid}`)
+ok(
+  settled.order?.paymentStatus === 'cod' && settled.order?.payment?.prepaid === 15000,
+  `after prepay: ${settled.order?.paymentStatus}, prepaid ${settled.order?.payment?.prepaid}`,
+)
 ok(settled.order?.payment?.type === 'cod', 'stays cash on delivery')
-ok(codUAH(settled.order!) === Math.round(((order.amount ?? 0) - 15000) / 100), `waybill cash part: ${codUAH(settled.order!)} ₴ of ${(order.amount ?? 0) / 100} ₴`)
+ok(
+  codUAH(settled.order!) === Math.round(((order.amount ?? 0) - 15000) / 100),
+  `waybill cash part: ${codUAH(settled.order!)} ₴ of ${(order.amount ?? 0) / 100} ₴`,
+)
 
 // The parcel is left at the post office
-await payload.update({ collection: 'orders', id: order.id, overrideAccess: true, data: { status: 'cancelled', cancelReason: 'refused' }, context: { moneySkip: true } })
+await payload.update({
+  collection: 'orders',
+  id: order.id,
+  overrideAccess: true,
+  data: { status: 'cancelled', cancelReason: 'refused' },
+  context: { moneySkip: true },
+})
 const second = await placeOrder(payload, body)
 ok(!second.ok && second.status === 409, `after a refusal: ${second.ok ? 'placed' : second.message}`)
 const card = await placeOrder(payload, { ...body, form: { ...form, payment: 'card' } })
 ok(card.ok && card.order.paymentStatus === 'pending', 'a card order still goes through')
 
-await payload.updateGlobal({ slug: 'checkout-settings', overrideAccess: true, context: { disableRevalidate: true }, data: { codGuard: settings.codGuard ?? {} } })
+await payload.updateGlobal({
+  slug: 'checkout-settings',
+  overrideAccess: true,
+  context: { disableRevalidate: true },
+  data: { codGuard: settings.codGuard ?? {} },
+})
 process.exit(process.exitCode ?? 0)

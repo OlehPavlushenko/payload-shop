@@ -47,7 +47,9 @@ export function WishlistButton({
       (id) => (
         <div className="flex items-center gap-3 rounded-xl bg-[#3f6a3a] py-2 pr-4 pl-2 text-sm text-white shadow-[0_10px_30px_rgb(0_0_0/0.25)]">
           <span className="relative size-9 shrink-0 overflow-hidden rounded-lg bg-white/90">
-            {product.image && <Image alt="" className="object-cover" fill sizes="36px" src={product.image} />}
+            {product.image && (
+              <Image alt="" className="object-cover" fill sizes="36px" src={product.image} />
+            )}
           </span>
           <span>{added ? 'Додано в обране' : 'Прибрано з обраного'}</span>
           <button

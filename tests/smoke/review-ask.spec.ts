@@ -7,7 +7,10 @@ import { SMOKE_REORDER } from './env'
 import { expect, test } from './fixtures'
 
 test('review page from the ask: rate a product of the order', async ({ page }) => {
-  const { reviewRef, title } = JSON.parse(readFileSync(SMOKE_REORDER.file, 'utf8')) as { reviewRef: string; title: string }
+  const { reviewRef, title } = JSON.parse(readFileSync(SMOKE_REORDER.file, 'utf8')) as {
+    reviewRef: string
+    title: string
+  }
   await page.goto(`/review/${reviewRef}?utm_source=review_ask&utm_medium=email`)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('як вам покупка?')
   const card = page.locator('li', { hasText: title })

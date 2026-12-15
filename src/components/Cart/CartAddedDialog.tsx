@@ -77,16 +77,24 @@ export function CartAddedDialog() {
   // The subscription: the bigger of the two discounts per unit, as the engine does (whole hryvnias per line)
   const subRules = useSubRules()
   const subs = useSubs()
-  const lineVariant = line?.variant && typeof line.variant === 'object' ? (line.variant as Variant) : null
+  const lineVariant =
+    line?.variant && typeof line.variant === 'object' ? (line.variant as Variant) : null
   const subPercent = lineProduct ? productSubPercent(lineProduct, subRules) : null
   const subscribed =
-    !!item && subs.some((x) => x.product === item.productId && x.variant === (item.variantId ?? null))
-  const subOff = subscribed && subPercent ? Math.round((base * qty * subPercent) / 100 / 100) * 100 : 0
+    !!item &&
+    subs.some((x) => x.product === item.productId && x.variant === (item.variantId ?? null))
+  const subOff =
+    subscribed && subPercent ? Math.round((base * qty * subPercent) / 100 / 100) * 100 : 0
   const total = base * qty - Math.max(off, subOff)
   const unit = qty > 0 ? Math.round(total / qty) : base
   const count = (cart?.items ?? []).reduce((n, i) => n + (i.quantity || 0), 0)
   // The tier that gave the line its price, said in words (only when it, not the subscription, is applied)
-  const tier = off > 0 && off >= subOff ? tiersFor(lineProduct, shopVolume).tiers.filter((x) => qty >= x.quantity).at(-1) : undefined
+  const tier =
+    off > 0 && off >= subOff
+      ? tiersFor(lineProduct, shopVolume)
+          .tiers.filter((x) => qty >= x.quantity)
+          .at(-1)
+      : undefined
   // The goods as the drawer counts them (the engine: gifts, sets, codes), priced only while the sheet is open
   const cartLines = useCartLines(cart ?? undefined)
   const pricing = useCartPricing({
@@ -157,7 +165,9 @@ export function CartAddedDialog() {
                 )}
               </span>
               <span className="min-w-0 flex-1 pt-0.5 text-sm leading-snug">
-                <span className="line-clamp-2 font-medium text-heading">{tieNumbers(item.title)}</span>
+                <span className="line-clamp-2 font-medium text-heading">
+                  {tieNumbers(item.title)}
+                </span>
                 {item.options && (
                   <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                     {item.options}
@@ -167,8 +177,12 @@ export function CartAddedDialog() {
               </span>
               {/* The line's sum as the drawer shows it (a unit price of a discounted pair would show kopecks) */}
               <span className="flex shrink-0 flex-col items-end pt-0.5 leading-tight">
-                <b className="text-[15px] font-semibold text-heading tabular-nums">{formatUAH(qty > 1 ? total : unit)}</b>
-                {qty > 1 && <span className="text-xs text-muted-foreground tabular-nums">{qty} шт.</span>}
+                <b className="text-[15px] font-semibold text-heading tabular-nums">
+                  {formatUAH(qty > 1 ? total : unit)}
+                </b>
+                {qty > 1 && (
+                  <span className="text-xs text-muted-foreground tabular-nums">{qty} шт.</span>
+                )}
                 {tier && (
                   <span className="mt-0.5 text-xs font-medium whitespace-nowrap text-primary tabular-nums">
                     −{tier.percent}% за {tier.quantity} шт.
@@ -178,7 +192,12 @@ export function CartAddedDialog() {
             </div>
           )}
           {item && goods > 0 && (
-            <FreeShipping freeByCode={!!p?.freeShipping} goals={p?.goals} subtotal={goods} threshold={p ? p.freeShippingFrom : undefined} />
+            <FreeShipping
+              freeByCode={!!p?.freeShipping}
+              goals={p?.goals}
+              subtotal={goods}
+              threshold={p ? p.freeShippingFrom : undefined}
+            />
           )}
 
           <Link

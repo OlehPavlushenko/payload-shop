@@ -63,7 +63,8 @@ export function abBucket(visitor: string, test: number): number {
   return (h >>> 0) % 100
 }
 
-export const abVariant = (visitor: string, t: Pick<AbLive, 'i' | 's'>): 'a' | 'b' => (abBucket(visitor, t.i) < t.s ? 'b' : 'a')
+export const abVariant = (visitor: string, t: Pick<AbLive, 'i' | 's'>): 'a' | 'b' =>
+  abBucket(visitor, t.i) < t.s ? 'b' : 'a'
 
 /** «12b.15a» → [[12,'b'], [15,'a']] (the exposed tests; junk dropped). */
 export function parseExposed(raw: string | null | undefined): [number, 'a' | 'b'][] {
@@ -84,14 +85,20 @@ export const cookieOf = (cookie: string | null | undefined, name: string) =>
  * (client navigation never re-runs this script). JSON of the tests only — numbers and fixed option strings.
  */
 export function abScript(tests: AbLive[]): string {
-  const data = JSON.stringify(tests.map((t) => ({ i: t.i, s: t.s, ...(t.t ? { t: t.t } : {}) }))).replace(/</g, '\\u003c')
+  const data = JSON.stringify(
+    tests.map((t) => ({ i: t.i, s: t.s, ...(t.t ? { t: t.t } : {}) })),
+  ).replace(/</g, '\\u003c')
   return `(function(){try{var T=${data},d=document,h=d.documentElement,m=/(?:^|;\\s*)${AB_COOKIE}=([a-z0-9]{6,20})/.exec(d.cookie),id=m?m[1]:'';if(!id){id=Math.random().toString(36).slice(2,12)+Date.now().toString(36).slice(-4);d.cookie='${AB_COOKIE}='+id+';path=/;max-age=31536000;samesite=lax'}var f=/[?&]ab=(\\d+)([ab])/.exec(location.search),fr=window.self!==window.top,css='',seen={};T.forEach(function(t){var s=id+':'+t.i,x=2166136261;for(var k=0;k<s.length;k++){x^=s.charCodeAt(k);x=Math.imul(x,16777619)}var v=((x>>>0)%100)<t.s?'b':'a';if(f&&+f[1]===t.i)v=f[2];else if(fr)v='a';seen[t.i]=v;if(v==='b'){var F=':is(.sec--band,.sec--flush)+[data-ab="'+t.i+':',N='+.sec:not(.sec--band,.sec--flush){padding-top:';css+='[data-ab="'+t.i+':a"]{display:none!important}[data-ab="'+t.i+':b"]{display:block!important}'+F+'b"]:not(.sec--band,.sec--flush)'+N+'0}'+F+'a"]'+N+'var(--section-gap)}';if(t.t){var kv=t.t.split(':');if(kv[1]==='default')h.removeAttribute('data-'+kv[0]);else h.setAttribute('data-'+kv[0],kv[1])}}});window.__bhAb={id:id,v:seen,forced:f?+f[1]:0};if(css){var st=d.createElement('style');st.id='ab-css';st.textContent=css;d.head.appendChild(st)}}catch(e){}})()`
 }
 
 /** Standard normal CDF (Zelen & Severo), enough for a «chance B is better». */
 function phi(z: number) {
   const t = 1 / (1 + 0.2316419 * Math.abs(z))
-  const p = 0.3989423 * Math.exp((-z * z) / 2) * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))))
+  const p =
+    0.3989423 *
+    Math.exp((-z * z) / 2) *
+    t *
+    (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))))
   return z > 0 ? 1 - p : p
 }
 
@@ -115,15 +122,33 @@ export const AB_MIN = { days: 14, visitors: 200, goals: 30 }
 
 export type AbVerdict = { kind: 'early' | 'b' | 'a' | 'same'; text: string }
 
-export function abVerdict(days: number, a: { n: number; x: number }, b: { n: number; x: number }, chance: number): AbVerdict {
+export function abVerdict(
+  days: number,
+  a: { n: number; x: number },
+  b: { n: number; x: number },
+  chance: number,
+): AbVerdict {
   const left: string[] = []
   if (days < AB_MIN.days) left.push(`ще ${AB_MIN.days - days} дн.`)
   const n = Math.min(a.n, b.n)
   const x = Math.min(a.x, b.x)
-  if (n < AB_MIN.visitors) left.push(`≥ ${AB_MIN.visitors} відвідувачів у кожному варіанті (зараз ${n})`)
+  if (n < AB_MIN.visitors)
+    left.push(`≥ ${AB_MIN.visitors} відвідувачів у кожному варіанті (зараз ${n})`)
   if (x < AB_MIN.goals) left.push(`≥ ${AB_MIN.goals} цільових дій у кожному (зараз ${x})`)
-  if (left.length) return { kind: 'early', text: `Зарано робити висновок: потрібно ${left.join(', ')}.` }
-  if (chance >= 0.95) return { kind: 'b', text: `B краще з імовірністю ${Math.round(chance * 100)}% — можна застосувати B.` }
-  if (chance <= 0.05) return { kind: 'a', text: `A краще з імовірністю ${Math.round((1 - chance) * 100)}% — залиште A.` }
-  return { kind: 'same', text: `Різниці не видно (шанс, що B краще, — ${Math.round(chance * 100)}%). Можна залишити A або чекати далі.` }
+  if (left.length)
+    return { kind: 'early', text: `Зарано робити висновок: потрібно ${left.join(', ')}.` }
+  if (chance >= 0.95)
+    return {
+      kind: 'b',
+      text: `B краще з імовірністю ${Math.round(chance * 100)}% — можна застосувати B.`,
+    }
+  if (chance <= 0.05)
+    return {
+      kind: 'a',
+      text: `A краще з імовірністю ${Math.round((1 - chance) * 100)}% — залиште A.`,
+    }
+  return {
+    kind: 'same',
+    text: `Різниці не видно (шанс, що B краще, — ${Math.round(chance * 100)}%). Можна залишити A або чекати далі.`,
+  }
 }

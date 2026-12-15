@@ -8,13 +8,28 @@ import type { Payload, RequestContext } from 'payload'
 
 import type { Media } from '@/payload-types'
 
-export async function seedReviewPhotos(payload: Payload, context: RequestContext, domain = '@demo.local') {
+export async function seedReviewPhotos(
+  payload: Payload,
+  context: RequestContext,
+  domain = '@demo.local',
+) {
   // Old demo photos (their reviews were just re-created)
-  await payload.delete({ collection: 'review-photos', where: { filename: { like: 'demo-review-' } }, overrideAccess: true, context })
+  await payload.delete({
+    collection: 'review-photos',
+    where: { filename: { like: 'demo-review-' } },
+    overrideAccess: true,
+    context,
+  })
 
   const { docs: reviews } = await payload.find({
     collection: 'reviews',
-    where: { and: [{ email: { like: domain } }, { status: { equals: 'approved' } }, { rating: { greater_than_equal: 4 } }] },
+    where: {
+      and: [
+        { email: { like: domain } },
+        { status: { equals: 'approved' } },
+        { rating: { greater_than_equal: 4 } },
+      ],
+    },
     sort: 'id',
     limit: 200,
     depth: 0,
@@ -29,7 +44,13 @@ export async function seedReviewPhotos(payload: Payload, context: RequestContext
     const pid = typeof r.product === 'object' && r.product ? r.product.id : (r.product as number)
     if (seen.has(pid)) continue
     seen.add(pid)
-    const product = await payload.findByID({ collection: 'products', id: pid, depth: 1, overrideAccess: true, select: { title: true, gallery: true } })
+    const product = await payload.findByID({
+      collection: 'products',
+      id: pid,
+      depth: 1,
+      overrideAccess: true,
+      select: { title: true, gallery: true },
+    })
     const files = (product.gallery ?? [])
       .map((g) => g.image)
       .filter((m): m is Media => !!m && typeof m === 'object' && !!m.filename)
@@ -47,11 +68,22 @@ export async function seedReviewPhotos(payload: Payload, context: RequestContext
         context,
         data: { alt: `Фото покупця: ${product.title}`, public: false },
         // A clear demo name, so the next run can find and replace them
-        file: { data, name: `demo-review-${r.id}-${i + 1}${ext}`, mimetype: ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg', size: data.length },
+        file: {
+          data,
+          name: `demo-review-${r.id}-${i + 1}${ext}`,
+          mimetype: ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg',
+          size: data.length,
+        },
       })
       photos.push(photo.id)
     }
-    await payload.update({ collection: 'reviews', id: r.id, overrideAccess: true, context, data: { photos: photos.map((photo) => ({ photo })) } })
+    await payload.update({
+      collection: 'reviews',
+      id: r.id,
+      overrideAccess: true,
+      context,
+      data: { photos: photos.map((photo) => ({ photo })) },
+    })
     done++
   }
   return done

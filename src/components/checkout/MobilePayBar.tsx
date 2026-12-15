@@ -30,13 +30,19 @@ export function MobilePayBar({ total, label, hidden }: Props) {
     const el = document.getElementById('co-submit')
     if (!el) return
     // Shown while the order button is below the screen (not once the buyer is past it)
-    const io = new IntersectionObserver(([e]) => setButtonSeen(e.isIntersecting || e.boundingClientRect.top < 0), { threshold: 0.2 })
+    const io = new IntersectionObserver(
+      ([e]) => setButtonSeen(e.isIntersecting || e.boundingClientRect.top < 0),
+      { threshold: 0.2 },
+    )
     io.observe(el)
     return () => io.disconnect()
   }, [])
 
   useEffect(() => {
-    const field = (t: EventTarget | null) => !!(t as HTMLElement | null)?.closest?.('input:not([type="checkbox"]):not([type="radio"]), textarea, select')
+    const field = (t: EventTarget | null) =>
+      !!(t as HTMLElement | null)?.closest?.(
+        'input:not([type="checkbox"]):not([type="radio"]), textarea, select',
+      )
     const onIn = (e: FocusEvent) => setTyping(field(e.target))
     const onOut = () => setTyping(false)
     document.addEventListener('focusin', onIn)
@@ -61,7 +67,9 @@ export function MobilePayBar({ total, label, hidden }: Props) {
       <div className="container flex items-center justify-between gap-4">
         <p className="flex flex-col leading-tight">
           <span className="text-xs text-muted-foreground">{label}</span>
-          <b className="font-heading text-lg font-bold whitespace-nowrap text-heading tabular-nums">{formatUAH(total)}</b>
+          <b className="font-heading text-lg font-bold whitespace-nowrap text-heading tabular-nums">
+            {formatUAH(total)}
+          </b>
         </p>
         <button
           className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[var(--btn-radius)] bg-(--cta) px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[color-mix(in_oklab,var(--cta)_90%,black)]"

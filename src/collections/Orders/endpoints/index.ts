@@ -11,4 +11,9 @@ import { exportEndpoints } from './export'
 import { manageEndpoints } from './manage'
 import { manualEndpoints } from './manual'
 
-export const orderEndpoints: Endpoint[] = [...exportEndpoints, ...manualEndpoints, ...bulkEndpoints, ...manageEndpoints]
+export const orderEndpoints: Endpoint[] = [
+  ...exportEndpoints,
+  ...manualEndpoints,
+  ...bulkEndpoints,
+  ...manageEndpoints,
+]

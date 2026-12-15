@@ -22,7 +22,11 @@ import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping'
 
 export type Installments = { enabled: boolean; maxMonths: number; minSum: number }
 export type SwatchMode = 'colour' | 'photo'
-export type VariantDisplay = { swatch: SwatchMode; byType: Record<string, SwatchMode>; cardButton: 'quick' | 'page' }
+export type VariantDisplay = {
+  swatch: SwatchMode
+  byType: Record<string, SwatchMode>
+  cardButton: 'quick' | 'page'
+}
 type Settings = {
   freeShipping: number
   volume?: ShopVolume | null
@@ -39,10 +43,17 @@ type Settings = {
   /** «Курс прийому» look and the guarantee line under «У кошик» (CheckoutSettings.course). */
   course?: CourseSettings | null
 }
-export type CourseSettings = { pieces: boolean; guarantee: string | null; guaranteeLink: string | null }
+export type CourseSettings = {
+  pieces: boolean
+  guarantee: string | null
+  guaranteeLink: string | null
+}
 const Ctx = createContext<Settings>({ freeShipping: FREE_SHIPPING_THRESHOLD })
 
-export function ShopSettingsProvider({ children, ...settings }: Settings & { children: React.ReactNode }) {
+export function ShopSettingsProvider({
+  children,
+  ...settings
+}: Settings & { children: React.ReactNode }) {
   useEffect(() => {
     rememberVisit()
     track('visit')
@@ -64,7 +75,8 @@ export const useShopVolume = () => useContext(Ctx).volume ?? null
 export const useDelivery = () => useContext(Ctx).delivery ?? null
 
 /** «Курс прийому» look (true unless the shop shows plain pieces) and the guarantee line. */
-export const useCourse = () => useContext(Ctx).course ?? { pieces: false, guarantee: null, guaranteeLink: null }
+export const useCourse = () =>
+  useContext(Ctx).course ?? { pieces: false, guarantee: null, guaranteeLink: null }
 
 /** «Оплата частинами» settings, or null when off. */
 export const useInstallments = () => {
@@ -89,7 +101,8 @@ export const useBonusRules = () => {
 export const useVariantDisplay = () => {
   const v = useContext(Ctx).variantDisplay
   return {
-    swatchFor: (typeName?: string | null): SwatchMode => (typeName && v?.byType[typeName]) || v?.swatch || 'colour',
+    swatchFor: (typeName?: string | null): SwatchMode =>
+      (typeName && v?.byType[typeName]) || v?.swatch || 'colour',
     cardButton: v?.cardButton ?? 'quick',
   }
 }

@@ -16,9 +16,15 @@ if (!serviceEmail()) {
   process.exit(1)
 }
 try {
-  const r = await merchantApi('POST', `/accounts/v1/accounts/${merchantId}/developerRegistration:registerGcp`, developerEmail ? { developerEmail } : {})
+  const r = await merchantApi(
+    'POST',
+    `/accounts/v1/accounts/${merchantId}/developerRegistration:registerGcp`,
+    developerEmail ? { developerEmail } : {},
+  )
   console.log('Зареєстровано:', JSON.stringify(r))
-  console.log('Google вмикає доступ протягом ~5 хвилин; далі — «Перевірити й підключити» в адмінці.')
+  console.log(
+    'Google вмикає доступ протягом ~5 хвилин; далі — «Перевірити й підключити» в адмінці.',
+  )
 } catch (e) {
   console.error('Не вдалося:', (e as Error).message)
   process.exit(1)

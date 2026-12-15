@@ -39,7 +39,8 @@ export const ReviewsWallBlock: React.FC<Props> = ({
   limit,
 }) => {
   if (source === 'shop') return <ShopReviews eyebrow={eyebrow} heading={heading} limit={limit} />
-  if (source === 'shopWall') return <ShopReviewsWall eyebrow={eyebrow} heading={heading} limit={limit} text={text} />
+  if (source === 'shopWall')
+    return <ShopReviewsWall eyebrow={eyebrow} heading={heading} limit={limit} text={text} />
   if (!reviews?.length) return null
   const score = Number(String(rating ?? '').replace(',', '.'))
   return (

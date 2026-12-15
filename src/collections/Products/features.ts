@@ -9,7 +9,10 @@ import {
   type LexicalEditorProps,
 } from '@payloadcms/richtext-lexical'
 
-type FeaturesFn = Extract<NonNullable<LexicalEditorProps['features']>, (...args: never[]) => unknown>
+type FeaturesFn = Extract<
+  NonNullable<LexicalEditorProps['features']>,
+  (...args: never[]) => unknown
+>
 type Features = ReturnType<FeaturesFn>
 
 export const productContentFeatures = (rootFeatures: Features): Features => [

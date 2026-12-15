@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('next/cache', () => ({ unstable_cache: (f: unknown) => f }))
 
-const { buildVocabulary, correctWith, distance, swapLayout } = await import('@/lib/search/fuzzy.server')
+const { buildVocabulary, correctWith, distance, swapLayout } =
+  await import('@/lib/search/fuzzy.server')
 
 const vocab = buildVocabulary([
   'Денний крем Age Control',

@@ -44,7 +44,8 @@ export function PaymentStep({ state, payments, estimate, cod }: Props) {
           <label
             className={cn(
               'flex cursor-pointer items-center gap-4 rounded-[14px] border border-border bg-card px-4 py-3.5 transition-colors hover:border-primary/50 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
-              form.payment === p && 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--primary)]',
+              form.payment === p &&
+                'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--primary)]',
               p === 'cod' && codOff && 'cursor-not-allowed opacity-60 hover:border-border',
             )}
             key={p}

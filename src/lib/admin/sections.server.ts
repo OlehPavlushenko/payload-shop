@@ -10,14 +10,22 @@ export type SectionRow = { id: string; type: string; label: string; title: strin
 export type SectionsOwner = { collection: 'pages' | 'categories'; id: number }
 
 /** blockType → «Слайдер на весь екран» from the collection's `layout` blocks field (in tabs, rows, groups too). */
-export function blockLabels(payload: Payload, collection: 'pages' | 'categories'): Record<string, string> {
+export function blockLabels(
+  payload: Payload,
+  collection: 'pages' | 'categories',
+): Record<string, string> {
   const out: Record<string, string> = {}
   const walk = (fields: Field[]) => {
     for (const f of fields) {
       if (f.type === 'blocks' && 'name' in f && f.name === 'layout') {
         for (const b of (f.blocks ?? []) as Block[]) {
           const l = b.labels?.singular
-          out[b.slug] = typeof l === 'string' ? l : (l && typeof l === 'object' ? ((l as Record<string, string>).uk ?? Object.values(l)[0]) : null) || b.slug
+          out[b.slug] =
+            typeof l === 'string'
+              ? l
+              : (l && typeof l === 'object'
+                  ? ((l as Record<string, string>).uk ?? Object.values(l)[0])
+                  : null) || b.slug
         }
       }
       if ('fields' in f && Array.isArray(f.fields)) walk(f.fields as Field[])
@@ -29,22 +37,39 @@ export function blockLabels(payload: Payload, collection: 'pages' | 'categories'
 }
 
 const labelOf = (l: unknown, fallback: string): string =>
-  typeof l === 'string' ? l : l && typeof l === 'object' ? ((l as Record<string, string>).uk ?? Object.values(l as Record<string, string>)[0] ?? fallback) : fallback
+  typeof l === 'string'
+    ? l
+    : l && typeof l === 'object'
+      ? ((l as Record<string, string>).uk ??
+        Object.values(l as Record<string, string>)[0] ??
+        fallback)
+      : fallback
 
-export type QuickField = { name: string; label: string; type: 'text' | 'textarea' | 'number' | 'checkbox' | 'select'; options?: { value: string; label: string }[] }
+export type QuickField = {
+  name: string
+  label: string
+  type: 'text' | 'textarea' | 'number' | 'checkbox' | 'select'
+  options?: { value: string; label: string }[]
+}
 export type BlockInfo = { slug: string; label: string; image: string | null; fields: QuickField[] }
 
 function quickFields(fields: Field[], out: QuickField[] = []): QuickField[] {
   for (const f of fields) {
     if (out.length >= 8) break
-    const admin = (f as { admin?: { hidden?: boolean; condition?: unknown; readOnly?: boolean } }).admin
+    const admin = (f as { admin?: { hidden?: boolean; condition?: unknown; readOnly?: boolean } })
+      .admin
     if (admin?.hidden || admin?.condition || admin?.readOnly) continue
     if (f.type === 'row' || (f.type === 'collapsible' && !('name' in f))) {
       quickFields(f.fields, out)
       continue
     }
     if (!('name' in f) || f.name === 'blockName') continue
-    if (f.type === 'text' || f.type === 'textarea' || f.type === 'number' || f.type === 'checkbox') {
+    if (
+      f.type === 'text' ||
+      f.type === 'textarea' ||
+      f.type === 'number' ||
+      f.type === 'checkbox'
+    ) {
       if ('hasMany' in f && f.hasMany) continue
       out.push({ name: f.name, label: labelOf(f.label, f.name), type: f.type })
     } else if (f.type === 'select' && !f.hasMany) {
@@ -52,7 +77,11 @@ function quickFields(fields: Field[], out: QuickField[] = []): QuickField[] {
         name: f.name,
         label: labelOf(f.label, f.name),
         type: 'select',
-        options: f.options.map((o) => (typeof o === 'string' ? { value: o, label: o } : { value: o.value, label: labelOf(o.label, o.value) })),
+        options: f.options.map((o) =>
+          typeof o === 'string'
+            ? { value: o, label: o }
+            : { value: o.value, label: labelOf(o.label, o.value) },
+        ),
       })
     }
   }
@@ -66,7 +95,12 @@ export function blockCatalog(payload: Payload, collection: 'pages' | 'categories
     for (const f of fields) {
       if (f.type === 'blocks' && 'name' in f && f.name === 'layout') {
         for (const b of (f.blocks ?? []) as Block[]) {
-          out.push({ slug: b.slug, label: labelOf(b.labels?.singular, b.slug), image: b.imageURL ?? null, fields: quickFields(b.fields) })
+          out.push({
+            slug: b.slug,
+            label: labelOf(b.labels?.singular, b.slug),
+            image: b.imageURL ?? null,
+            fields: quickFields(b.fields),
+          })
         }
       }
       if ('fields' in f && Array.isArray(f.fields)) walk(f.fields as Field[])
@@ -82,7 +116,8 @@ const TITLE_KEYS = ['blockName', 'heading', 'title', 'label', 'eyebrow', 'text']
 export function sectionTitle(block: Record<string, unknown>): string {
   for (const k of TITLE_KEYS) {
     const v = block[k]
-    if (typeof v === 'string' && v.trim()) return v.replace(/\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 80)
+    if (typeof v === 'string' && v.trim())
+      return v.replace(/\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 80)
   }
   // The first slide / item's heading (hero slider, promo grid…)
   for (const v of Object.values(block)) {
@@ -97,8 +132,19 @@ export function sectionTitle(block: Record<string, unknown>): string {
 export async function sectionsOf(payload: Payload, owner: SectionsOwner): Promise<SectionRow[]> {
   const doc =
     owner.collection === 'pages'
-      ? await payload.findByID({ collection: 'pages', id: owner.id, depth: 0, draft: true, overrideAccess: true })
-      : await payload.findByID({ collection: 'categories', id: owner.id, depth: 0, overrideAccess: true })
+      ? await payload.findByID({
+          collection: 'pages',
+          id: owner.id,
+          depth: 0,
+          draft: true,
+          overrideAccess: true,
+        })
+      : await payload.findByID({
+          collection: 'categories',
+          id: owner.id,
+          depth: 0,
+          overrideAccess: true,
+        })
   const labels = blockLabels(payload, owner.collection)
   return ((doc.layout ?? []) as unknown as Record<string, unknown>[]).map((b) => ({
     id: String(b.id ?? ''),

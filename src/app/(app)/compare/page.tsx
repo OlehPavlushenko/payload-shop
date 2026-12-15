@@ -15,11 +15,23 @@ import type { Media } from '@/payload-types'
 
 import { CompareTable, type CompareColumn, type CompareRow } from './CompareTable'
 
-const label = (options: { value: string; label: string }[], v?: string | null) => options.find((o) => o.value === v)?.label ?? ''
+const label = (options: { value: string; label: string }[], v?: string | null) =>
+  options.find((o) => o.value === v)?.label ?? ''
 
-export default async function ComparePage({ searchParams }: { searchParams: Promise<{ ids?: string }> }) {
+export default async function ComparePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ids?: string }>
+}) {
   const { ids = '' } = await searchParams
-  const wanted = [...new Set(ids.split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 4)
+  const wanted = [
+    ...new Set(
+      ids
+        .split(',')
+        .map(Number)
+        .filter((n) => Number.isInteger(n) && n > 0),
+    ),
+  ].slice(0, 4)
 
   let columns: CompareColumn[] = []
   let rows: CompareRow[] = []
@@ -32,12 +44,29 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
         pagination: false,
         depth: 1,
         overrideAccess: false,
-        select: { title: true, slug: true, gallery: true, priceInUAH: true, compareAtPriceInUAH: true, enableVariants: true, inventory: true, ratingAvg: true, ratingCount: true, form: true, purpose: true, features: true, specs: true, categories: true },
+        select: {
+          title: true,
+          slug: true,
+          gallery: true,
+          priceInUAH: true,
+          compareAtPriceInUAH: true,
+          enableVariants: true,
+          inventory: true,
+          ratingAvg: true,
+          ratingCount: true,
+          form: true,
+          purpose: true,
+          features: true,
+          specs: true,
+          categories: true,
+        },
       }),
       getCategoryTree(),
     ])
     const brandIds = new Map(tree.brands.map((b) => [b.id, b.title]))
-    const products = wanted.map((id) => docs.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => !!d)
+    const products = wanted
+      .map((id) => docs.find((d) => d.id === id))
+      .filter((d): d is NonNullable<typeof d> => !!d)
 
     columns = products.map((p) => {
       const img = p.gallery?.[0]?.image
@@ -56,16 +85,41 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     })
 
     const brand = (p: (typeof products)[number]) =>
-      (p.categories ?? []).map((c) => brandIds.get(typeof c === 'object' ? c.id : c)).find(Boolean) ?? ''
+      (p.categories ?? [])
+        .map((c) => brandIds.get(typeof c === 'object' ? c.id : c))
+        .find(Boolean) ?? ''
     rows = [
       { group: 'Основне', label: 'Бренд', values: products.map(brand) },
-      { group: 'Основне', label: 'Форма випуску', values: products.map((p) => label(FORM_OPTIONS, p.form)) },
-      { group: 'Основне', label: 'Для чого', values: products.map((p) => ((p.purpose ?? []) as string[]).map((v) => label(PURPOSE_OPTIONS, v)).filter(Boolean).join(', ')) },
-      { group: 'Основне', label: 'Особливості', values: products.map((p) => ((p.features ?? []) as string[]).map((v) => label(FEATURE_OPTIONS, v)).filter(Boolean).join(', ')) },
+      {
+        group: 'Основне',
+        label: 'Форма випуску',
+        values: products.map((p) => label(FORM_OPTIONS, p.form)),
+      },
+      {
+        group: 'Основне',
+        label: 'Для чого',
+        values: products.map((p) =>
+          ((p.purpose ?? []) as string[])
+            .map((v) => label(PURPOSE_OPTIONS, v))
+            .filter(Boolean)
+            .join(', '),
+        ),
+      },
+      {
+        group: 'Основне',
+        label: 'Особливості',
+        values: products.map((p) =>
+          ((p.features ?? []) as string[])
+            .map((v) => label(FEATURE_OPTIONS, v))
+            .filter(Boolean)
+            .join(', '),
+        ),
+      },
     ]
     // «Характеристики»: every spec name any of the products has, in the order first met
     const names: string[] = []
-    for (const p of products) for (const s of p.specs ?? []) if (s.name && !names.includes(s.name)) names.push(s.name)
+    for (const p of products)
+      for (const s of p.specs ?? []) if (s.name && !names.includes(s.name)) names.push(s.name)
     for (const name of names) {
       rows.push({
         group: 'Характеристики',
@@ -81,7 +135,11 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <div className="sec sec--flush" data-section="page-header">
-        <PageHeaderBand crumbs={[]} heading="Порівняння товарів" text="До 4 товарів поруч: ціна, рейтинг, склад і характеристики." />
+        <PageHeaderBand
+          crumbs={[]}
+          heading="Порівняння товарів"
+          text="До 4 товарів поруч: ціна, рейтинг, склад і характеристики."
+        />
       </div>
       <div className="sec">
         <div className="container">
@@ -92,4 +150,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   )
 }
 
-export const metadata: Metadata = { title: 'Порівняння товарів', robots: { index: false, follow: true } }
+export const metadata: Metadata = {
+  title: 'Порівняння товарів',
+  robots: { index: false, follow: true },
+}

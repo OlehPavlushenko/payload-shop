@@ -12,7 +12,8 @@ import { untilText, type PromoBadge } from './promoBadges'
 export const PROMO_BADGES_TAG = 'promo-badges'
 
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
-const ids = (v: unknown) => (Array.isArray(v) ? v.map(idOf).filter((x): x is number => typeof x === 'number') : [])
+const ids = (v: unknown) =>
+  Array.isArray(v) ? v.map(idOf).filter((x): x is number => typeof x === 'number') : []
 
 export const getPromoBadges = unstable_cache(
   async (): Promise<PromoBadge[]> => {
@@ -20,7 +21,13 @@ export const getPromoBadges = unstable_cache(
     const now = Date.now()
     const { docs } = await payload.find({
       collection: 'discounts',
-      where: { and: [{ trigger: { equals: 'automatic' } }, { active: { equals: true } }, { appliesTo: { in: ['all', 'products', 'categories'] } }] },
+      where: {
+        and: [
+          { trigger: { equals: 'automatic' } },
+          { active: { equals: true } },
+          { appliesTo: { in: ['all', 'products', 'categories'] } },
+        ],
+      },
       pagination: false,
       depth: 0,
       overrideAccess: true,
@@ -36,7 +43,13 @@ export const getPromoBadges = unstable_cache(
     if (!live.length) return []
 
     // Each category with all its subcategories
-    const { docs: cats } = await payload.find({ collection: 'categories', pagination: false, depth: 0, overrideAccess: true, select: { parent: true } })
+    const { docs: cats } = await payload.find({
+      collection: 'categories',
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+      select: { parent: true },
+    })
     const children = new Map<number, number[]>()
     for (const c of cats) {
       const p = c.parent ? idOf(c.parent) : null
@@ -63,7 +76,13 @@ export const getPromoBadges = unstable_cache(
             : d.type === 'fixedPrice'
               ? { type: 'fixedPrice', price: d.fixedPrice ?? 0 }
               : d.type === 'bxgy'
-                ? { type: 'bxgy', buyQty: d.buyQty ?? 2, getQty: d.getQty ?? 1, getPercent: d.getPercent ?? 100, maxUses: d.maxUses ?? 0 }
+                ? {
+                    type: 'bxgy',
+                    buyQty: d.buyQty ?? 2,
+                    getQty: d.getQty ?? 1,
+                    getPercent: d.getPercent ?? 100,
+                    maxUses: d.maxUses ?? 0,
+                  }
                 : d.type === 'nthItem'
                   ? { type: 'nthItem', nth: d.nth ?? 2, percent: d.percent ?? 0 }
                   : null

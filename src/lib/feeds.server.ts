@@ -37,7 +37,13 @@ export type FeedOffer = {
   params: { name: string; value: string }[]
 }
 
-export type FeedCategory = { id: number; parentId: number | null; title: string; url: string; /** Rozetka rz_id (own or inherited). */ rozetkaId: string | null }
+export type FeedCategory = {
+  id: number
+  parentId: number | null
+  title: string
+  url: string
+  /** Rozetka rz_id (own or inherited). */ rozetkaId: string | null
+}
 
 type LexNode = { type?: string; text?: string; children?: LexNode[]; tag?: string }
 
@@ -45,12 +51,20 @@ type LexNode = { type?: string; text?: string; children?: LexNode[]; tag?: strin
 function lexicalParagraphs(value: unknown): string[] {
   const root = (value as { root?: LexNode } | null)?.root
   if (!root) return []
-  const text = (n: LexNode): string => (n.type === 'linebreak' ? '\n' : (n.text ?? '') + (n.children ?? []).map(text).join(''))
+  const text = (n: LexNode): string =>
+    n.type === 'linebreak' ? '\n' : (n.text ?? '') + (n.children ?? []).map(text).join('')
   const out: string[] = []
   const walk = (n: LexNode) => {
     if (n.type === 'list') return (n.children ?? []).forEach(walk)
-    if (n.type === 'listitem' || n.type === 'paragraph' || n.type === 'heading' || n.type === 'quote') {
-      const t = text(n).replace(/[ \t]+/g, ' ').trim()
+    if (
+      n.type === 'listitem' ||
+      n.type === 'paragraph' ||
+      n.type === 'heading' ||
+      n.type === 'quote'
+    ) {
+      const t = text(n)
+        .replace(/[ \t]+/g, ' ')
+        .trim()
       if (t) out.push(n.type === 'listitem' ? `• ${t}` : t)
       return
     }
@@ -60,7 +74,8 @@ function lexicalParagraphs(value: unknown): string[] {
   return out
 }
 
-const escHtml = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
+const escHtml = (s: string) =>
+  s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)
 const mediaUrl = (m: unknown) => (m && typeof m === 'object' ? ((m as Media).url ?? null) : null)
 /** The shop is closed («Доступ до магазину»): feeds stay empty like the sitemap. */
 export const feedsClosed = async () => !!(await getStoreAccess().catch(() => null))?.closed
@@ -70,18 +85,29 @@ export const feedsClosed = async () => !!(await getStoreAccess().catch(() => nul
  * Google Merchant's title rule: brand + what the product is + its key property + volume, up to 150 characters, no
  * promo words («CHOICE Anti-Age Code, комплекс антиоксидантів, 60 капсул»). The subtitle's first clause says what it is.
  */
-export function shoppingTitle(p: { title: string; brand?: string | null; subtitle?: string | null; volume?: string | null }): string {
+export function shoppingTitle(p: {
+  title: string
+  brand?: string | null
+  subtitle?: string | null
+  volume?: string | null
+}): string {
   const parts: string[] = []
-  const name = p.brand && !p.title.toLowerCase().includes(p.brand.toLowerCase()) ? `${p.brand} ${p.title}` : p.title
+  const name =
+    p.brand && !p.title.toLowerCase().includes(p.brand.toLowerCase())
+      ? `${p.brand} ${p.title}`
+      : p.title
   parts.push(name)
   const what = (p.subtitle ?? '').split(/[.,;:(]|\s[—–-]\s/)[0]?.trim()
   if (what && what.length <= 70 && !name.toLowerCase().includes(what.toLowerCase())) {
-    parts.push(/^\p{Lu}[\p{Lu}\d-]/u.test(what) ? what : what.charAt(0).toLowerCase() + what.slice(1))
+    parts.push(
+      /^\p{Lu}[\p{Lu}\d-]/u.test(what) ? what : what.charAt(0).toLowerCase() + what.slice(1),
+    )
   }
   const volume = p.volume?.trim()
   if (volume && !name.includes(volume)) parts.push(volume)
   let out = parts.join(', ')
-  while (out.length > 150 && parts.length > 1) out = (parts.splice(parts.length - 2, 1), parts.join(', '))
+  while (out.length > 150 && parts.length > 1)
+    out = (parts.splice(parts.length - 2, 1), parts.join(', '))
   return out.slice(0, 150)
 }
 
@@ -111,52 +137,96 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
         landing: true,
       },
     }),
-    payload.find({ collection: 'categories', pagination: false, overrideAccess: false, depth: 0, select: { title: true, slug: true, kind: true, parent: true, marketplaces: true } }),
+    payload.find({
+      collection: 'categories',
+      pagination: false,
+      overrideAccess: false,
+      depth: 0,
+      select: { title: true, slug: true, kind: true, parent: true, marketplaces: true },
+    }),
     // Option types («Колір», «Об’єм») sit one level deeper than depth 2 reaches
-    payload.find({ collection: 'variantTypes', pagination: false, overrideAccess: false, depth: 0, select: { label: true } }),
+    payload.find({
+      collection: 'variantTypes',
+      pagination: false,
+      overrideAccess: false,
+      depth: 0,
+      select: { label: true },
+    }),
   ])
-  const typeLabel = new Map((typesRes.docs as Pick<VariantType, 'id' | 'label'>[]).map((t) => [t.id, t.label]))
+  const typeLabel = new Map(
+    (typesRes.docs as Pick<VariantType, 'id' | 'label'>[]).map((t) => [t.id, t.label]),
+  )
 
-  const cats = categoriesRes.docs as Pick<Category, 'id' | 'title' | 'slug' | 'kind' | 'parent' | 'marketplaces'>[]
+  const cats = categoriesRes.docs as Pick<
+    Category,
+    'id' | 'title' | 'slug' | 'kind' | 'parent' | 'marketplaces'
+  >[]
   const byId = new Map(cats.map((c) => [c.id, c]))
-  const parentOf = (c: (typeof cats)[number]) => (c.parent == null ? null : typeof c.parent === 'object' ? c.parent.id : c.parent)
+  const parentOf = (c: (typeof cats)[number]) =>
+    c.parent == null ? null : typeof c.parent === 'object' ? c.parent.id : c.parent
   /** A marketplace category: the category's own, else the nearest parent's. */
   const mapped = <K extends 'google' | 'prom' | 'rozetka'>(id: number | null, key: K) => {
-    for (let c = id == null ? undefined : byId.get(id), guard = 0; c && guard < 8; c = byId.get(parentOf(c) ?? -1), guard++) {
+    for (
+      let c = id == null ? undefined : byId.get(id), guard = 0;
+      c && guard < 8;
+      c = byId.get(parentOf(c) ?? -1), guard++
+    ) {
       const v = c.marketplaces?.[key]
-      if (v != null && String(v).trim() !== '') return v as NonNullable<NonNullable<Category['marketplaces']>[K]>
+      if (v != null && String(v).trim() !== '')
+        return v as NonNullable<NonNullable<Category['marketplaces']>[K]>
     }
     return null
   }
   // Marketplace trees: sections and categories only (brands and collections are labels, not places in a tree)
-  const isTree = (c?: (typeof cats)[number]) => !!c && (c.kind === 'category' || c.kind === 'section' || !c.kind)
+  const isTree = (c?: (typeof cats)[number]) =>
+    !!c && (c.kind === 'category' || c.kind === 'section' || !c.kind)
   const categories: FeedCategory[] = cats.filter(isTree).map((c) => {
     const p = parentOf(c)
     const rz = mapped(c.id, 'rozetka')
-    return { id: c.id, parentId: p != null && isTree(byId.get(p)) ? p : null, title: c.title, url: absUrl(categoryPath(c.slug ?? '', c.kind)), rozetkaId: rz ? String(rz).trim() : null }
+    return {
+      id: c.id,
+      parentId: p != null && isTree(byId.get(p)) ? p : null,
+      title: c.title,
+      url: absUrl(categoryPath(c.slug ?? '', c.kind)),
+      rozetkaId: rz ? String(rz).trim() : null,
+    }
   })
   const chain = (id: number): string[] => {
     const names: string[] = []
-    for (let c = byId.get(id), guard = 0; c && guard < 8; c = byId.get(parentOf(c) ?? -1), guard++) names.unshift(c.title)
+    for (let c = byId.get(id), guard = 0; c && guard < 8; c = byId.get(parentOf(c) ?? -1), guard++)
+      names.unshift(c.title)
     return names
   }
 
   const offers: FeedOffer[] = []
   for (const p of productsRes.docs as Product[]) {
     if (!p.slug) continue
-    const productCats = (p.categories ?? []).filter((c): c is Category => typeof c === 'object' && !!c)
+    const productCats = (p.categories ?? []).filter(
+      (c): c is Category => typeof c === 'object' && !!c,
+    )
     const brand = productCats.find((c) => c.kind === 'brand')?.title ?? null
-    const main = productCats.find((c) => c.kind === 'category') ?? productCats.find((c) => isTree(c)) ?? null
+    const main =
+      productCats.find((c) => c.kind === 'category') ?? productCats.find((c) => isTree(c)) ?? null
     const paragraphs = lexicalParagraphs(p.description)
     if (!paragraphs.length) {
       const fallback = p.meta?.description || p.landing?.purpose
       if (fallback) paragraphs.push(fallback)
     }
     const text = paragraphs.join('\n\n').slice(0, 4900) || p.title
-    const html = (paragraphs.length ? paragraphs : [p.title]).map((t) => `<p>${escHtml(t).replace(/\n/g, '<br>')}</p>`).join('')
+    const html = (paragraphs.length ? paragraphs : [p.title])
+      .map((t) => `<p>${escHtml(t).replace(/\n/g, '<br>')}</p>`)
+      .join('')
     const gallery = p.gallery ?? []
-    const photos = [...new Set([...gallery.map((g) => mediaUrl(g.image)), mediaUrl(p.meta?.image)].filter((u): u is string => !!u))].map((u) => absUrl(u))
-    const specs = (p.specs ?? []).filter((s) => s.name && s.value).map((s) => ({ name: s.name, value: [s.value, s.unit].filter(Boolean).join(' ') }))
+    const photos = [
+      ...new Set(
+        [...gallery.map((g) => mediaUrl(g.image)), mediaUrl(p.meta?.image)].filter(
+          (u): u is string => !!u,
+        ),
+      ),
+    ].map((u) => absUrl(u))
+    const specs = (p.specs ?? [])
+      .filter((s) => s.name && s.value)
+      .map((s) => ({ name: s.name, value: [s.value, s.unit].filter(Boolean).join(' ') }))
     const base = {
       text,
       html,
@@ -164,26 +234,53 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
       categoryId: main?.id ?? null,
       categoryPath: main ? chain(main.id) : [],
       // A brand or collection may carry one too (a product only in «Start Box»): the main category first
-      googleCategory: mapped(main?.id ?? null, 'google') ?? productCats.map((c) => mapped(c.id, 'google')).find((v) => v != null) ?? null,
+      googleCategory:
+        mapped(main?.id ?? null, 'google') ??
+        productCats.map((c) => mapped(c.id, 'google')).find((v) => v != null) ??
+        null,
       promCategory: (() => {
-        const v = mapped(main?.id ?? null, 'prom') ?? productCats.map((c) => mapped(c.id, 'prom')).find((x) => x != null)
+        const v =
+          mapped(main?.id ?? null, 'prom') ??
+          productCats.map((c) => mapped(c.id, 'prom')).find((x) => x != null)
         return v ? String(v).trim() : null
       })(),
     }
     const url = absUrl(`/products/${p.slug}`)
-    const shopping = p.meta?.shoppingTitle?.trim() || shoppingTitle({ title: p.title, brand, subtitle: p.landing?.subtitle, volume: p.landing?.volume })
+    const shopping =
+      p.meta?.shoppingTitle?.trim() ||
+      shoppingTitle({
+        title: p.title,
+        brand,
+        subtitle: p.landing?.subtitle,
+        volume: p.landing?.volume,
+      })
 
     const variants = p.enableVariants
-      ? (p.variants?.docs ?? []).filter((v): v is Variant => typeof v === 'object' && !!v && v._status !== 'draft')
+      ? (p.variants?.docs ?? []).filter(
+          (v): v is Variant => typeof v === 'object' && !!v && v._status !== 'draft',
+        )
       : []
     if (variants.length) {
       for (const v of variants) {
-        const opts = (v.options ?? []).filter((o): o is VariantOption => typeof o === 'object' && !!o)
-        const params = opts.map((o) => ({ name: typeLabel.get(typeof o.variantType === 'object' ? o.variantType.id : o.variantType) || 'Варіант', value: o.label }))
+        const opts = (v.options ?? []).filter(
+          (o): o is VariantOption => typeof o === 'object' && !!o,
+        )
+        const params = opts.map((o) => ({
+          name:
+            typeLabel.get(typeof o.variantType === 'object' ? o.variantType.id : o.variantType) ||
+            'Варіант',
+          value: o.label,
+        }))
         // The variant's own photos first (gallery rows tied to one of its options), then the rest
         const optIds = new Set(opts.map((o) => o.id))
         const own = gallery
-          .filter((g) => g.variantOption != null && optIds.has(typeof g.variantOption === 'object' ? g.variantOption.id : g.variantOption))
+          .filter(
+            (g) =>
+              g.variantOption != null &&
+              optIds.has(
+                typeof g.variantOption === 'object' ? g.variantOption.id : g.variantOption,
+              ),
+          )
           .map((g) => mediaUrl(g.image))
           .filter((u): u is string => !!u)
           .map((u) => absUrl(u))
@@ -194,7 +291,10 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
           ...base,
           id: `${p.id}-${v.id}`,
           groupId: String(p.id),
-          title: `${p.title} — ${opts.map((o) => o.label).join(', ') || v.title || ''}`.replace(/ — $/, ''),
+          title: `${p.title} — ${opts.map((o) => o.label).join(', ') || v.title || ''}`.replace(
+            / — $/,
+            '',
+          ),
           shoppingTitle: [shopping, ...opts.map((o) => o.label)].join(', ').slice(0, 150),
           url: `${url}?variant=${v.id}`,
           images: [...new Set([...own, ...photos])].slice(0, 10),
@@ -227,7 +327,11 @@ export async function loadFeed(): Promise<{ offers: FeedOffer[]; categories: Fee
   return { offers, categories }
 }
 
-const x = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!)
+const x = (s: unknown) =>
+  String(s ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!,
+  )
 const cdata = (s: string) => `<![CDATA[${s.replace(/]]>/g, ']]]]><![CDATA[>')}]]>`
 const money = (n: number) => n.toFixed(2)
 const isColor = (name: string) => /кол[іi]р|колор|цвет|colou?r/i.test(name)
@@ -254,8 +358,12 @@ export function googleFeed(offers: FeedOffer[]): string {
       ...(o.sku ? [`<g:mpn>${x(o.sku)}</g:mpn>`] : []),
       '<g:identifier_exists>no</g:identifier_exists>',
       '<g:condition>new</g:condition>',
-      ...(o.googleCategory ? [`<g:google_product_category>${o.googleCategory}</g:google_product_category>`] : []),
-      ...(o.categoryPath.length ? [`<g:product_type>${x(o.categoryPath.join(' > '))}</g:product_type>`] : []),
+      ...(o.googleCategory
+        ? [`<g:google_product_category>${o.googleCategory}</g:google_product_category>`]
+        : []),
+      ...(o.categoryPath.length
+        ? [`<g:product_type>${x(o.categoryPath.join(' > '))}</g:product_type>`]
+        : []),
       ...(o.groupId ? [`<g:item_group_id>${x(o.groupId)}</g:item_group_id>`] : []),
       ...(color ? [`<g:color>${x(color)}</g:color>`] : []),
       ...(size ? [`<g:size>${x(size)}</g:size>`] : []),
@@ -277,12 +385,22 @@ export function googleFeed(offers: FeedOffer[]): string {
 }
 
 /** YML (yml_catalog) for Rozetka and Prom: the same offers; they differ in the old-price and stock tag names. */
-export function ymlFeed(offers: FeedOffer[], categories: FeedCategory[], market: 'rozetka' | 'prom'): string {
+export function ymlFeed(
+  offers: FeedOffer[],
+  categories: FeedCategory[],
+  market: 'rozetka' | 'prom',
+): string {
   const shop = siteName()
   // Only the categories offers use, plus their parents (marketplaces reject offers pointing at unknown ids)
   const used = new Set<number>()
   const byId = new Map(categories.map((c) => [c.id, c]))
-  for (const o of offers) for (let id = o.categoryId, g = 0; id != null && g < 8; id = byId.get(id)?.parentId ?? null, g++) used.add(id)
+  for (const o of offers)
+    for (
+      let id = o.categoryId, g = 0;
+      id != null && g < 8;
+      id = byId.get(id)?.parentId ?? null, g++
+    )
+      used.add(id)
   const cats = categories.filter((c) => used.has(c.id))
   const date = new Date().toISOString().slice(0, 16).replace('T', ' ')
   const offerXml = offers
@@ -292,14 +410,24 @@ export function ymlFeed(offers: FeedOffer[], categories: FeedCategory[], market:
       const tags = [
         `<url>${x(o.url)}</url>`,
         `<price>${money(o.price)}</price>`,
-        ...(o.oldPrice ? [market === 'rozetka' ? `<price_old>${money(o.oldPrice)}</price_old>` : `<oldprice>${money(o.oldPrice)}</oldprice>`] : []),
+        ...(o.oldPrice
+          ? [
+              market === 'rozetka'
+                ? `<price_old>${money(o.oldPrice)}</price_old>`
+                : `<oldprice>${money(o.oldPrice)}</oldprice>`,
+            ]
+          : []),
         '<currencyId>UAH</currencyId>',
         `<categoryId>${o.categoryId}</categoryId>`,
-        ...(market === 'prom' && o.promCategory ? [`<portal_category_id>${x(o.promCategory)}</portal_category_id>`] : []),
+        ...(market === 'prom' && o.promCategory
+          ? [`<portal_category_id>${x(o.promCategory)}</portal_category_id>`]
+          : []),
         ...o.images.map((u) => `<picture>${x(u)}</picture>`),
         `<vendor>${x(o.brand ?? shop)}</vendor>`,
         ...(o.sku ? [`<vendorCode>${x(o.sku)}</vendorCode>`] : []),
-        market === 'rozetka' ? `<stock_quantity>${o.quantity}</stock_quantity>` : `<quantity_in_stock>${o.quantity}</quantity_in_stock>`,
+        market === 'rozetka'
+          ? `<stock_quantity>${o.quantity}</stock_quantity>`
+          : `<quantity_in_stock>${o.quantity}</quantity_in_stock>`,
         `<name>${x(o.title)}</name>`,
         `<name_ua>${x(o.title)}</name_ua>`,
         `<description>${cdata(o.html)}</description>`,
@@ -339,7 +467,13 @@ export function hotlineFeed(offers: FeedOffer[], categories: FeedCategory[]): st
   const used = new Set<number>()
   const byId = new Map(categories.map((c) => [c.id, c]))
   const items = offers.filter((o) => o.quantity > 0 && o.categoryId != null)
-  for (const o of items) for (let id = o.categoryId, g = 0; id != null && g < 8; id = byId.get(id)?.parentId ?? null, g++) used.add(id)
+  for (const o of items)
+    for (
+      let id = o.categoryId, g = 0;
+      id != null && g < 8;
+      id = byId.get(id)?.parentId ?? null, g++
+    )
+      used.add(id)
   const cats = categories.filter((c) => used.has(c.id))
   const firmId = (process.env.HOTLINE_FIRM_ID ?? '').trim()
   const date = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Kyiv' }).slice(0, 16)
@@ -368,7 +502,10 @@ export function hotlineFeed(offers: FeedOffer[], categories: FeedCategory[]): st
     `<firmName>${x(shop)}</firmName>`,
     ...(firmId ? [`<firmId>${x(firmId)}</firmId>`] : []),
     '<categories>',
-    ...cats.map((c) => `<category><id>${c.id}</id>${c.parentId != null && used.has(c.parentId) ? `<parentId>${c.parentId}</parentId>` : ''}<name>${x(c.title)}</name></category>`),
+    ...cats.map(
+      (c) =>
+        `<category><id>${c.id}</id>${c.parentId != null && used.has(c.parentId) ? `<parentId>${c.parentId}</parentId>` : ''}<name>${x(c.title)}</name></category>`,
+    ),
     '</categories>',
     '<items>',
     ...itemXml,

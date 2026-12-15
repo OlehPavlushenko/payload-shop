@@ -8,7 +8,16 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { useMounted } from '@/utilities/useBrowser'
-import { CARRIERS, checkForm, EMPTY_FORM, methodFor, type Carrier, type CheckoutForm, type FormErrors, type PaymentType } from '@/lib/checkout/options'
+import {
+  CARRIERS,
+  checkForm,
+  EMPTY_FORM,
+  methodFor,
+  type Carrier,
+  type CheckoutForm,
+  type FormErrors,
+  type PaymentType,
+} from '@/lib/checkout/options'
 
 const STORE = 'bh-checkout-form'
 /** Fields a carrier / method switch brings up empty. */
@@ -45,12 +54,23 @@ export function useCheckoutForm({ carriers, payments, user }: Args) {
   if (mounted && !restored) {
     setRestored(true)
     try {
-      const saved = JSON.parse(localStorage.getItem(STORE) || 'null') as Partial<CheckoutForm> | null
+      const saved = JSON.parse(
+        localStorage.getItem(STORE) || 'null',
+      ) as Partial<CheckoutForm> | null
       if (saved) {
         setForm((f) => {
-          const carrier = saved.carrier && carriers.includes(saved.carrier) ? saved.carrier : f.carrier
-          const payment = saved.payment && payments.includes(saved.payment) ? saved.payment : f.payment
-          return { ...f, ...saved, carrier, payment, method: methodFor(carrier, saved.method ?? 'warehouse'), comment: '' }
+          const carrier =
+            saved.carrier && carriers.includes(saved.carrier) ? saved.carrier : f.carrier
+          const payment =
+            saved.payment && payments.includes(saved.payment) ? saved.payment : f.payment
+          return {
+            ...f,
+            ...saved,
+            carrier,
+            payment,
+            method: methodFor(carrier, saved.method ?? 'warehouse'),
+            comment: '',
+          }
         })
       }
     } catch {
@@ -61,7 +81,11 @@ export function useCheckoutForm({ carriers, payments, user }: Args) {
   const [filledFor, setFilledFor] = useState<Args['user']>(null)
   if (restored && user && user !== filledFor) {
     setFilledFor(user)
-    setForm((f) => ({ ...f, fullName: f.fullName || user.name || '', email: f.email || user.email || '' }))
+    setForm((f) => ({
+      ...f,
+      fullName: f.fullName || user.name || '',
+      email: f.email || user.email || '',
+    }))
   }
 
   useEffect(() => {

@@ -33,7 +33,13 @@ const manage: Endpoint = {
       return Response.json({ ok: true })
     }
     if (b.action === 'seen') {
-      await req.payload.update({ collection: 'chat-threads', id, data: { needsReply: false }, overrideAccess: true, context: { chatSkip: true } })
+      await req.payload.update({
+        collection: 'chat-threads',
+        id,
+        data: { needsReply: false },
+        overrideAccess: true,
+        context: { chatSkip: true },
+      })
       return Response.json({ ok: true })
     }
     return Response.json({ ok: false, message: 'Невідома дія' }, { status: 400 })
@@ -44,17 +50,27 @@ export const ChatThreads: CollectionConfig = {
   slug: 'chat-threads',
   labels: { singular: 'Чат', plural: 'Чати' },
   // Threads start from the site's chat window only (lib/chat.server, overrideAccess)
-  access: { create: () => false, read: allow('orders'), update: allow('orders'), delete: allow('orders') },
+  access: {
+    create: () => false,
+    read: allow('orders'),
+    update: allow('orders'),
+    delete: allow('orders'),
+  },
   endpoints: [manage],
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'contact', 'status', 'needsReply', 'lastMessageAt', 'productTitle'],
-    description: 'Розмови з вікна чату на сайті. Менеджери відповідають у Telegram (відповіддю на повідомлення бота) або тут.',
+    description:
+      'Розмови з вікна чату на сайті. Менеджери відповідають у Telegram (відповіддю на повідомлення бота) або тут.',
     listSearchableFields: ['name', 'contact'],
   },
   defaultSort: '-lastMessageAt',
   fields: [
-    { name: 'panel', type: 'ui', admin: { components: { Field: '@/components/admin/ChatPanel#ChatPanel' } } },
+    {
+      name: 'panel',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/ChatPanel#ChatPanel' } },
+    },
     // Data behind the conversation: the panel above shows who wrote, the page, the cart and the state, so here it is
     // folded and read-only (no second form to edit); the list's columns still show it. No admin.condition on the
     // required fields: that would make their columns nullable (a schema change).
@@ -66,8 +82,21 @@ export const ChatThreads: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'name', type: 'text', label: 'Імʼя', required: true, admin: { width: '34%', readOnly: true } },
-            { name: 'contact', type: 'text', label: 'Телефон або email', required: true, index: true, admin: { width: '33%', readOnly: true } },
+            {
+              name: 'name',
+              type: 'text',
+              label: 'Імʼя',
+              required: true,
+              admin: { width: '34%', readOnly: true },
+            },
+            {
+              name: 'contact',
+              type: 'text',
+              label: 'Телефон або email',
+              required: true,
+              index: true,
+              admin: { width: '33%', readOnly: true },
+            },
             {
               name: 'status',
               type: 'select',
@@ -85,28 +114,69 @@ export const ChatThreads: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'needsReply', type: 'checkbox', label: 'Чекає відповіді', index: true, admin: { width: '34%', readOnly: true } },
-            { name: 'lastMessageAt', access: systemOnly, type: 'date', label: 'Останнє повідомлення', index: true, admin: { width: '33%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
-            { name: 'unreadBuyer', access: systemOnly, type: 'number', label: 'Непрочитані покупцем', defaultValue: 0, admin: { width: '33%', readOnly: true } },
+            {
+              name: 'needsReply',
+              type: 'checkbox',
+              label: 'Чекає відповіді',
+              index: true,
+              admin: { width: '34%', readOnly: true },
+            },
+            {
+              name: 'lastMessageAt',
+              access: systemOnly,
+              type: 'date',
+              label: 'Останнє повідомлення',
+              index: true,
+              admin: { width: '33%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+            },
+            {
+              name: 'unreadBuyer',
+              access: systemOnly,
+              type: 'number',
+              label: 'Непрочитані покупцем',
+              defaultValue: 0,
+              admin: { width: '33%', readOnly: true },
+            },
           ],
         },
         {
           type: 'row',
           fields: [
-            { name: 'page', type: 'text', label: 'Сторінка', admin: { width: '50%', readOnly: true } },
-            { name: 'productTitle', type: 'text', label: 'Товар', admin: { width: '50%', readOnly: true } },
+            {
+              name: 'page',
+              type: 'text',
+              label: 'Сторінка',
+              admin: { width: '50%', readOnly: true },
+            },
+            {
+              name: 'productTitle',
+              type: 'text',
+              label: 'Товар',
+              admin: { width: '50%', readOnly: true },
+            },
           ],
         },
-        { name: 'cart', type: 'textarea', label: 'Кошик на момент звернення', admin: { readOnly: true } },
+        {
+          name: 'cart',
+          type: 'textarea',
+          label: 'Кошик на момент звернення',
+          admin: { readOnly: true },
+        },
       ],
     },
     {
-      name: 'messages', access: systemOnly,
+      name: 'messages',
+      access: systemOnly,
       type: 'array',
       label: 'Повідомлення',
       admin: { hidden: true },
       fields: [
-        { name: 'from', type: 'select', required: true, options: ['buyer', 'manager', 'system'].map((v) => ({ value: v, label: v })) },
+        {
+          name: 'from',
+          type: 'select',
+          required: true,
+          options: ['buyer', 'manager', 'system'].map((v) => ({ value: v, label: v })),
+        },
         { name: 'text', type: 'textarea', required: true },
         { name: 'at', type: 'date', required: true },
         { name: 'by', type: 'text' },
@@ -114,11 +184,25 @@ export const ChatThreads: CollectionConfig = {
         // assistant's messages — their copies in the managers' chats («chat:message,…»), for «/kb» (lib/chat.server)
         { name: 'tg', type: 'text' },
         // The buyer's 👍 / 👎 on an assistant's answer
-        { name: 'rating', type: 'select', options: [{ value: 'up', label: '👍' }, { value: 'down', label: '👎' }] },
+        {
+          name: 'rating',
+          type: 'select',
+          options: [
+            { value: 'up', label: '👍' },
+            { value: 'down', label: '👎' },
+          ],
+        },
       ],
     },
     { name: 'token', access: systemOnly, type: 'text', admin: { hidden: true } },
-    { name: 'key', access: systemOnly, type: 'text', unique: true, index: true, admin: { hidden: true } },
+    {
+      name: 'key',
+      access: systemOnly,
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: { hidden: true },
+    },
     // The bot's messages for this thread in the managers' chats: [{ c: chat id, m: message id }]
     { name: 'tgMessages', access: systemOnly, type: 'json', admin: { hidden: true } },
   ],

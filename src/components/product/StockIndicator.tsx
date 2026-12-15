@@ -22,17 +22,17 @@ export const StockIndicator: React.FC<{ product: Product }> = ({ product }) => {
     <p aria-live="polite" className="flex h-6 items-center gap-2 text-sm text-foreground">
       {/* An 18 px icon column, as the guarantee and delivery lines under it */}
       <span aria-hidden className="flex size-4.5 shrink-0 items-center justify-center">
-      <span
-        aria-hidden
-        className={cn(
-          'size-2 shrink-0 rounded-full',
-          !inStock
-            ? 'bg-muted-foreground/60'
-            : low
-              ? 'bg-chart-3 ring-4 ring-chart-3/20'
-              : 'bg-primary ring-4 ring-primary/15',
-        )}
-      />
+        <span
+          aria-hidden
+          className={cn(
+            'size-2 shrink-0 rounded-full',
+            !inStock
+              ? 'bg-muted-foreground/60'
+              : low
+                ? 'bg-chart-3 ring-4 ring-chart-3/20'
+                : 'bg-primary ring-4 ring-primary/15',
+          )}
+        />
       </span>
       {!inStock
         ? 'Немає в наявності'

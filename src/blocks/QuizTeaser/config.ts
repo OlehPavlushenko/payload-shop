@@ -11,8 +11,19 @@ export const QuizTeaser: Block = {
   interfaceName: 'QuizTeaserBlock',
   labels: { singular: 'Підбір (квіз)', plural: 'Підбір (квіз)' },
   fields: [
-    { name: 'heading', type: 'text', label: 'Заголовок', defaultValue: 'Не знаєте, з чого почати?', admin: { description: ACCENT_HINT } },
-    { name: 'text', type: 'textarea', label: 'Текст', defaultValue: 'Дайте відповідь на 3 питання — і ми підберемо продукти саме під вас.' },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Заголовок',
+      defaultValue: 'Не знаєте, з чого почати?',
+      admin: { description: ACCENT_HINT },
+    },
+    {
+      name: 'text',
+      type: 'textarea',
+      label: 'Текст',
+      defaultValue: 'Дайте відповідь на 3 питання — і ми підберемо продукти саме під вас.',
+    },
     { name: 'buttonLabel', type: 'text', label: 'Кнопка', defaultValue: 'Пройти підбір' },
     { name: 'image', type: 'upload', label: 'Картинка (необовʼязково)', relationTo: 'media' },
   ],

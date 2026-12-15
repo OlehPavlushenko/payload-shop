@@ -18,7 +18,8 @@ test('bought together: the set with its discount lands in the cart', async ({ pa
 
   // Desktop: the drawer opens; phone: open the cart page's drawer from the header
   const drawer = page.getByRole('dialog', { name: /^Кошик \(\d+\)/ })
-  if (isPhone(page) && !(await drawer.isVisible())) await page.getByRole('button', { name: /Кошик/ }).first().click()
+  if (isPhone(page) && !(await drawer.isVisible()))
+    await page.getByRole('button', { name: /Кошик/ }).first().click()
   await expect(drawer).toBeVisible()
   const set = drawer.getByRole('group', { name: 'Набір «Комплект «Купують разом»»' })
   await expect(set).toBeVisible()

@@ -21,7 +21,8 @@ import { esc } from '@/lib/html'
 
 // A buyer's orders, carts and addresses: not on staff profiles (they don't buy from this account)
 // Only a saved buyer's form lists their orders, carts and addresses (a new account has none)
-const buyerOnly = (data: Partial<{ id: number; roles: string[] | null }>) => !!data?.id && !(data?.roles ?? []).some((r) => r !== 'customer')
+const buyerOnly = (data: Partial<{ id: number; roles: string[] | null }>) =>
+  !!data?.id && !(data?.roles ?? []).some((r) => r !== 'customer')
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -34,7 +35,8 @@ export const Users: CollectionConfig = {
     create: publicAccess,
     delete: adminOnly,
     // Managers see the buyers behind orders; the rest only themselves
-    read: ({ req: { user } }) => (can(user, 'orders') ? true : user ? { id: { equals: user.id } } : false),
+    read: ({ req: { user } }) =>
+      can(user, 'orders') ? true : user ? { id: { equals: user.id } } : false,
     unlock: adminOnly,
     update: adminOrSelf,
   },
@@ -54,7 +56,12 @@ export const Users: CollectionConfig = {
       },
       ({ args, operation, req }) => {
         const data = (args as { data?: { roles?: string[] } }).data
-        if (operation !== 'create' || !can(req.user, 'owner') || !data?.roles?.some((r) => STAFF_ROLES.includes(r as never))) return args
+        if (
+          operation !== 'create' ||
+          !can(req.user, 'owner') ||
+          !data?.roles?.some((r) => STAFF_ROLES.includes(r as never))
+        )
+          return args
         data.roles = data.roles.filter((r) => r !== 'customer')
         return { ...args, disableVerificationEmail: true }
       },
@@ -64,7 +71,13 @@ export const Users: CollectionConfig = {
       ({ data, originalDoc, operation, req }) => {
         const before = String(originalDoc?.email ?? '').toLowerCase()
         const after = typeof data.email === 'string' ? data.email.toLowerCase() : before
-        if (operation !== 'update' || after === before || req.payloadAPI === 'local' || can(req.user, 'owner')) return data
+        if (
+          operation !== 'update' ||
+          after === before ||
+          req.payloadAPI === 'local' ||
+          can(req.user, 'owner')
+        )
+          return data
         data._verified = false
         data._verificationToken = randomBytes(20).toString('hex')
         req.context.verifyNewEmail = data._verificationToken
@@ -78,13 +91,21 @@ export const Users: CollectionConfig = {
         delete req.context.verifyNewEmail
         await req.payload
           .sendEmail({ to: doc.email, subject: VERIFY_SUBJECT, html: verifyEmailHTML(token, doc) })
-          .catch((e: unknown) => req.payload.logger.error({ err: e }, 'verify letter for a new e-mail failed'))
+          .catch((e: unknown) =>
+            req.payload.logger.error({ err: e }, 'verify letter for a new e-mail failed'),
+          )
         return doc
       },
       async ({ doc, operation, req }) => {
         const staff = (doc.roles ?? []).some((r: string) => STAFF_ROLES.includes(r as never))
         if (operation === 'create' && staff && !doc._verified && can(req.user, 'owner')) {
-          await req.payload.update({ collection: 'users', id: doc.id, data: { _verified: true }, overrideAccess: true, req })
+          await req.payload.update({
+            collection: 'users',
+            id: doc.id,
+            data: { _verified: true },
+            overrideAccess: true,
+            req,
+          })
         }
         return doc
       },
@@ -101,11 +122,18 @@ export const Users: CollectionConfig = {
     tokenExpiration: 1209600,
     // The login cookie: HTTPS-only on a real domain, not sent with other sites' requests (SameSite=Lax is what
     // protects the admin from cross-site forms; Payload's csrf list would also refuse API clients without Origin)
-    cookies: { secure: (process.env.NEXT_PUBLIC_SERVER_URL ?? '').startsWith('https://'), sameSite: 'Lax' },
+    cookies: {
+      secure: (process.env.NEXT_PUBLIC_SERVER_URL ?? '').startsWith('https://'),
+      sameSite: 'Lax',
+    },
     // Confirm the e-mail before the first login (so orders by that address can join the cabinet safely)
     verify: {
       generateEmailSubject: () => VERIFY_SUBJECT,
-      generateEmailHTML: (args) => verifyEmailHTML(args?.token ?? '', args?.user as { name?: string | null; roles?: string[] | null } | undefined),
+      generateEmailHTML: (args) =>
+        verifyEmailHTML(
+          args?.token ?? '',
+          args?.user as { name?: string | null; roles?: string[] | null } | undefined,
+        ),
     },
     // The reset letter: buyers go to the storefront's /reset-password, admins to the admin's own reset page
     forgotPassword: {
@@ -118,7 +146,9 @@ export const Users: CollectionConfig = {
         const token = args?.token ?? ''
         const user = args?.user as { name?: string | null; roles?: string[] | null } | undefined
         const admin = isStaff(user)
-        const url = admin ? `${getServerSideURL()}/admin/reset/${token}` : `${getServerSideURL()}/reset-password?token=${encodeURIComponent(token)}`
+        const url = admin
+          ? `${getServerSideURL()}/admin/reset/${token}`
+          : `${getServerSideURL()}/reset-password?token=${encodeURIComponent(token)}`
         const hi = user?.name ? `Вітаємо, ${esc(user.name)}!` : 'Вітаємо!'
         return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1c2a1d">
 <p>${hi}</p><p>Ви попросили новий пароль. Натисніть кнопку — посилання діє годину:</p>

@@ -27,7 +27,10 @@ export function CompactCart() {
       <ShoppingBag className="size-4.5" strokeWidth={1.75} />
       Кошик
       {quantity > 0 && (
-        <span data-cart-badge="" className="grid h-5 min-w-5 place-items-center rounded-full bg-background px-1 text-[11px] font-bold text-primary tabular-nums">
+        <span
+          data-cart-badge=""
+          className="grid h-5 min-w-5 place-items-center rounded-full bg-background px-1 text-[11px] font-bold text-primary tabular-nums"
+        >
           {quantity}
         </span>
       )}

@@ -53,7 +53,9 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 function matchSql(q: string): SQL | null {
   const t = q.trim()
   if (!t) return null
-  const words = [...new Set([t, t.toLowerCase(), cap(t.toLowerCase()), t.toUpperCase()])].map((w) => `%${w}%`)
+  const words = [...new Set([t, t.toLowerCase(), cap(t.toLowerCase()), t.toUpperCase()])].map(
+    (w) => `%${w}%`,
+  )
   const digits = t.replace(/\D/g, '')
   const parts: SQL[] = words.map((w) => sql`name LIKE ${w} OR email LIKE ${w}`)
   if (digits.length >= 3) parts.push(sql`k LIKE ${`%${digits}%`}`)
@@ -79,11 +81,15 @@ export async function loadBuyers(
       COALESCE(SUM(spent), 0) AS spent
     FROM g`)) as Record<string, number | null>[]
 
-  const [countRow] = (await db.all(sql`WITH o AS (${ORDERS}), g AS (${GROUPED}) SELECT COUNT(*) AS n FROM g ${where}`)) as { n: number }[]
+  const [countRow] = (await db.all(
+    sql`WITH o AS (${ORDERS}), g AS (${GROUPED}) SELECT COUNT(*) AS n FROM g ${where}`,
+  )) as { n: number }[]
 
   // The latest non-empty value of a column among the buyer's orders (the first order for the channel)
   const latest = (col: string) =>
-    sql.raw(`(SELECT o2.${col} FROM o o2 WHERE o2.k = g.k AND COALESCE(o2.${col}, '') <> '' ORDER BY o2.created_at DESC LIMIT 1)`)
+    sql.raw(
+      `(SELECT o2.${col} FROM o o2 WHERE o2.k = g.k AND COALESCE(o2.${col}, '') <> '' ORDER BY o2.created_at DESC LIMIT 1)`,
+    )
   const rows = (await db.all(sql`
     WITH o AS (${ORDERS}), g AS (${GROUPED})
     SELECT g.k AS key, g.orders, g.spent, g.cancelled, g.last,

@@ -7,7 +7,8 @@ type Texts = { description: string; seoText: string }
 
 const TEXTS: Record<string, Texts> = {
   'zdorov-ya': {
-    description: 'Фітокомплекси, нутрієнти, детокс-програми й суперфуди CHOICE — щоденна підтримка організму.',
+    description:
+      'Фітокомплекси, нутрієнти, детокс-програми й суперфуди CHOICE — щоденна підтримка організму.',
     seoText: `Розділ «Здоров’я» зібрав продукти CHOICE для щоденної турботи про себе: рослинні фітокомплекси, вітаміни й мінерали, програми очищення, протеїнові коктейлі та суперфуди. Усі товари — від українського виробника, з прозорим складом і сертифікатами.
 
 ## Як обрати
@@ -27,7 +28,8 @@ const TEXTS: Record<string, Texts> = {
 Опишіть тип шкіри й побажання консультанту — порадимо базовий догляд на ранок і вечір без зайвих кроків.`,
   },
   'dlya-domu': {
-    description: 'Еко-засоби Green Max для прання, кухні й прибирання — безпечні для дітей і тварин.',
+    description:
+      'Еко-засоби Green Max для прання, кухні й прибирання — безпечні для дітей і тварин.',
     seoText: `«Для дому» — це концентровані еко-засоби Green Max: гелі для прання, засоби для посуду, кухні, ванної та прибирання. Вони біорозкладні, без агресивного хлору й фосфатів і підходять для дому, де є діти та тварини.
 
 ## Чому концентрати вигідніші
@@ -152,7 +154,8 @@ const TEXTS: Record<string, Texts> = {
   },
   // Brand pages («Про бренд» under the products)
   'choice-phyto': {
-    description: 'Фітокомплекси CHOICE з рослинних екстрактів — травлення, імунітет, нервова система, чоловіче здоров’я.',
+    description:
+      'Фітокомплекси CHOICE з рослинних екстрактів — травлення, імунітет, нервова система, чоловіче здоров’я.',
     seoText: `Choice Phyto — лінійка фітокомплексів українського виробника CHOICE. Кожен комплекс поєднує екстракти трав, ягід і грибів у капсулах, які зручно приймати курсом.
 
 ## Для чого
@@ -162,7 +165,8 @@ const TEXTS: Record<string, Texts> = {
 Зазвичай — курс 1 місяць, по 1–2 капсули на день під час їди. Точне дозування — у картці товару; якщо приймаєте ліки, порадьтеся з лікарем.`,
   },
   'white-mandarin': {
-    description: 'Натуральна косметика White Mandarin: догляд за обличчям і тілом з рослинними формулами.',
+    description:
+      'Натуральна косметика White Mandarin: догляд за обличчям і тілом з рослинними формулами.',
     seoText: `White Mandarin — українська натуральна косметика від CHOICE: креми, сироватки, засоби для тіла й волосся на основі рослинних олій та екстрактів, без SLS і парабенів.
 
 ## Що обрати
@@ -182,7 +186,8 @@ const TEXTS: Record<string, Texts> = {
 Протеїновий коктейль — 1–2 рази на день замість перекусу; детокс-бокси — курсом за інструкцією всередині набору.`,
   },
   'green-max': {
-    description: 'Еко-засоби Green Max для прання, кухні й прибирання — безпечні для дому з дітьми.',
+    description:
+      'Еко-засоби Green Max для прання, кухні й прибирання — безпечні для дому з дітьми.',
     seoText: `Green Max — еко-засоби для дому від CHOICE: прання, посуд, кухня, ванна. Концентровані, біорозкладні, без хлору й фосфатів.
 
 ## Чому обирають
@@ -221,7 +226,10 @@ const TEXTS: Record<string, Texts> = {
 }
 
 /** Fills empty category descriptions and SEO texts with the demo copy. */
-export async function seedCategoryTexts(payload: Payload, context: Record<string, unknown>): Promise<string> {
+export async function seedCategoryTexts(
+  payload: Payload,
+  context: Record<string, unknown>,
+): Promise<string> {
   let done = 0
   for (const [slug, t] of Object.entries(TEXTS)) {
     const found = await payload.find({
@@ -237,7 +245,13 @@ export async function seedCategoryTexts(payload: Payload, context: Record<string
     if (!cat.description?.trim()) data.description = t.description
     if (!cat.seoText?.trim()) data.seoText = t.seoText
     if (!Object.keys(data).length) continue
-    await payload.update({ collection: 'categories', id: cat.id, data, overrideAccess: true, context })
+    await payload.update({
+      collection: 'categories',
+      id: cat.id,
+      data,
+      overrideAccess: true,
+      context,
+    })
     done++
   }
   return `category texts: ${done} filled of ${Object.keys(TEXTS).length}`

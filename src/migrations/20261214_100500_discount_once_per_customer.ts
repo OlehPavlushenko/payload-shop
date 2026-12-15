@@ -6,7 +6,9 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-sqlite'
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.run(sql`UPDATE \`discounts\` SET \`per_customer_limit\` = 1
     WHERE \`once_per_customer\` = 1 AND \`only_email\` IS NULL AND (\`per_customer_limit\` IS NULL OR \`per_customer_limit\` = 0);`)
-  await db.run(sql`DELETE FROM \`payload_preferences_rels\` WHERE \`parent_id\` IN (SELECT \`id\` FROM \`payload_preferences\` WHERE \`key\` = 'collection-discounts');`)
+  await db.run(
+    sql`DELETE FROM \`payload_preferences_rels\` WHERE \`parent_id\` IN (SELECT \`id\` FROM \`payload_preferences\` WHERE \`key\` = 'collection-discounts');`,
+  )
   await db.run(sql`DELETE FROM \`payload_preferences\` WHERE \`key\` = 'collection-discounts';`)
 }
 

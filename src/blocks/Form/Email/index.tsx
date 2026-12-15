@@ -14,9 +14,7 @@ import { capitaliseFirstLetter } from '@/utilities/capitaliseFirstLetter'
 
 export const Email: React.FC<
   EmailField & {
-    errors: Partial<
-      FieldErrorsImpl<FieldValues>
-    >
+    errors: Partial<FieldErrorsImpl<FieldValues>>
     register: UseFormRegister<FieldValues>
   }
 > = ({ name, defaultValue, errors, label, register, required: requiredFromProps, width }) => {
@@ -48,7 +46,9 @@ export const Email: React.FC<
           })}
         />
 
-        <FormError message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined} />
+        <FormError
+          message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined}
+        />
       </FormItem>
     </Width>
   )

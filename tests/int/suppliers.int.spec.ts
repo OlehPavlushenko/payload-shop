@@ -29,16 +29,41 @@ describe('cells', () => {
 
 describe('files', () => {
   it('CSV with «;», a BOM and Ukrainian headers', async () => {
-    const csv = '﻿Артикул;Найменування;Ціна, грн;Наявність\r\nA-1;Крем;"219,00";15\r\nA-2;Спрей;249;немає\r\n'
+    const csv =
+      '﻿Артикул;Найменування;Ціна, грн;Наявність\r\nA-1;Крем;"219,00";15\r\nA-2;Спрей;249;немає\r\n'
     const { format, rows } = await parseSupplierFile(Buffer.from(csv), 'price.csv', 'auto', {})
     expect(format).toBe('csv')
     expect(rows).toEqual([
-      { sku: 'A-1', name: 'Крем', price: 219, oldPrice: null, stock: 15, available: true, description: null, pictures: [], vendor: null, category: null },
-      { sku: 'A-2', name: 'Спрей', price: 249, oldPrice: null, stock: null, available: false, description: null, pictures: [], vendor: null, category: null },
+      {
+        sku: 'A-1',
+        name: 'Крем',
+        price: 219,
+        oldPrice: null,
+        stock: 15,
+        available: true,
+        description: null,
+        pictures: [],
+        vendor: null,
+        category: null,
+      },
+      {
+        sku: 'A-2',
+        name: 'Спрей',
+        price: 249,
+        oldPrice: null,
+        stock: null,
+        available: false,
+        description: null,
+        pictures: [],
+        vendor: null,
+        category: null,
+      },
     ])
   })
   it('says which headers it saw when the SKU column is missing', async () => {
-    await expect(parseSupplierFile(Buffer.from('Колонка1;Колонка2\nx;y\n'), 'a.csv', 'auto', {})).rejects.toThrow(/Колонка1, Колонка2/)
+    await expect(
+      parseSupplierFile(Buffer.from('Колонка1;Колонка2\nx;y\n'), 'a.csv', 'auto', {}),
+    ).rejects.toThrow(/Колонка1, Колонка2/)
   })
   it('YML offers (Prom / Rozetka tags), with what new products need: category, brand, photos, text', async () => {
     const yml = `<?xml version="1.0"?><yml_catalog><shop><categories><category id="5">Аксесуари</category></categories><offers>
@@ -48,8 +73,30 @@ describe('files', () => {
     const { format, rows } = await parseSupplierFile(Buffer.from(yml), 'feed', 'auto', {})
     expect(format).toBe('yml')
     expect(rows).toEqual([
-      { sku: 'B-1', name: 'Шейкер', price: 329, oldPrice: 399, stock: 7, available: true, description: 'Для коктейлів', pictures: ['https://example.com/a.jpg'], vendor: 'Biotech', category: 'Аксесуари' },
-      { sku: 'B-2', name: 'Кришка', price: 99, oldPrice: null, stock: null, available: false, description: null, pictures: [], vendor: null, category: null },
+      {
+        sku: 'B-1',
+        name: 'Шейкер',
+        price: 329,
+        oldPrice: 399,
+        stock: 7,
+        available: true,
+        description: 'Для коктейлів',
+        pictures: ['https://example.com/a.jpg'],
+        vendor: 'Biotech',
+        category: 'Аксесуари',
+      },
+      {
+        sku: 'B-2',
+        name: 'Кришка',
+        price: 99,
+        oldPrice: null,
+        stock: null,
+        available: false,
+        description: null,
+        pictures: [],
+        vendor: null,
+        category: null,
+      },
     ])
   })
 })
@@ -72,7 +119,9 @@ describe('plan', () => {
     { id: 4, title: 'Старий', sku: 'A-4', priceInUAH: 10000, inventory: 5, enableVariants: false },
   ]
   const payload = {
-    find: async ({ collection }: { collection: string }) => ({ docs: collection === 'products' ? products : [] }),
+    find: async ({ collection }: { collection: string }) => ({
+      docs: collection === 'products' ? products : [],
+    }),
   } as unknown as Payload
   const supplier = { id: 1, name: 't', missing: 'zero', linked: ['p:4'] } as SupplierDoc
 

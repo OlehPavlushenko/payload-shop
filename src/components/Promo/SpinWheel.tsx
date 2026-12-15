@@ -49,7 +49,9 @@ export function SpinWheel({ settings }: Props) {
   const segments = settings.segments ?? []
   const enabled = !!settings.enabled && segments.length > 1
   const pathname = usePathname()
-  const [won, setWon] = useState(() => (typeof window === 'undefined' ? null : store.get(WHEEL_CODE_KEY)))
+  const [won, setWon] = useState(() =>
+    typeof window === 'undefined' ? null : store.get(WHEEL_CODE_KEY),
+  )
   const { open, setOpen, close } = usePopupTrigger('wheel', settings.triggers ?? {}, enabled, !!won)
 
   // What this browser remembers (read after hydration; utilities/useBrowser keeps it in memory when storage is blocked)
@@ -122,7 +124,8 @@ export function SpinWheel({ settings }: Props) {
   useEffect(() => {
     if (!present) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) hide()
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]'))
+        hide()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -131,7 +134,8 @@ export function SpinWheel({ settings }: Props) {
   if (!enabled) return null
 
   // The gift button: not on checkout, product or set builder pages, not after a miss, not while hidden, and with a prize only while its code is in the cart
-  const prizeLive = !!result && !result.empty && !!result.code && cartCode === result.code.toUpperCase()
+  const prizeLive =
+    !!result && !result.empty && !!result.code && cartCode === result.code.toUpperCase()
   const showLauncher =
     mounted &&
     settings.launcher !== false &&

@@ -34,7 +34,10 @@ export function RelatedProducts({ products }: { products: ProductCardData[] }) {
               className="basis-[56%] sm:basis-1/3 lg:basis-1/4 xl:basis-1/5"
               key={product.id}
             >
-              <ProductCard product={product} sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, 46vw" />
+              <ProductCard
+                product={product}
+                sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, 46vw"
+              />
             </CarouselItem>
           ))}
         </CarouselContent>

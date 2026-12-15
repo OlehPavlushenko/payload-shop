@@ -4,7 +4,10 @@ import { HeadingFeature } from '@payloadcms/richtext-lexical'
 import type { LexicalEditorProps } from '@payloadcms/richtext-lexical'
 
 // The editor's own feature list type (as lexicalEditor({ features }) hands it over)
-type FeaturesFn = Extract<NonNullable<LexicalEditorProps['features']>, (...args: never[]) => unknown>
+type FeaturesFn = Extract<
+  NonNullable<LexicalEditorProps['features']>,
+  (...args: never[]) => unknown
+>
 type Features = ReturnType<FeaturesFn>
 
 export const postContentFeatures = (rootFeatures: Features): Features => [

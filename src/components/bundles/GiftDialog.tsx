@@ -16,7 +16,13 @@ import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 import { sizedImage } from '@/utilities/sizedImage'
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; offer: GiftOffer; gift: BundleGift | null; onSave: (gift: BundleGift | null) => void }
+type Props = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  offer: GiftOffer
+  gift: BundleGift | null
+  onSave: (gift: BundleGift | null) => void
+}
 
 export function GiftDialog({ open, onOpenChange, offer, gift, onSave }: Props) {
   return (
@@ -30,9 +36,21 @@ export function GiftDialog({ open, onOpenChange, offer, gift, onSave }: Props) {
 }
 
 function GiftForm({ offer, gift, onSave }: Omit<Props, 'open' | 'onOpenChange'>) {
-  const [wrap, setWrap] = useState<number | null>(gift?.wrap && offer.wraps.some((w) => w.id === gift.wrap && w.inStock) ? gift.wrap : null)
+  const [wrap, setWrap] = useState<number | null>(
+    gift?.wrap && offer.wraps.some((w) => w.id === gift.wrap && w.inStock) ? gift.wrap : null,
+  )
   const [card, setCard] = useState(gift?.card ?? '')
-  const choices = [{ id: null, title: 'Без пакування', price: 0, image: null, inStock: true, text: 'Звичайна коробка доставки' }, ...offer.wraps]
+  const choices = [
+    {
+      id: null,
+      title: 'Без пакування',
+      price: 0,
+      image: null,
+      inStock: true,
+      text: 'Звичайна коробка доставки',
+    },
+    ...offer.wraps,
+  ]
 
   return (
     <div className="grid gap-5">
@@ -41,9 +59,13 @@ function GiftForm({ offer, gift, onSave }: Omit<Props, 'open' | 'onOpenChange'>)
           <Gift aria-hidden className="size-5" />
         </span>
         <div className="grid gap-1">
-          <DialogTitle className="font-heading text-xl leading-tight text-heading">Зробити набір подарунком</DialogTitle>
+          <DialogTitle className="font-heading text-xl leading-tight text-heading">
+            Зробити набір подарунком
+          </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
-            {offer.wraps.length ? 'Оберіть пакування й напишіть кілька теплих слів — ми вкладемо листівку.' : 'Напишіть кілька теплих слів — ми вкладемо листівку в посилку.'}
+            {offer.wraps.length
+              ? 'Оберіть пакування й напишіть кілька теплих слів — ми вкладемо листівку.'
+              : 'Напишіть кілька теплих слів — ми вкладемо листівку в посилку.'}
           </DialogDescription>
         </div>
       </div>
@@ -57,17 +79,30 @@ function GiftForm({ offer, gift, onSave }: Omit<Props, 'open' | 'onOpenChange'>)
               <label
                 className={cn(
                   'flex min-h-16 cursor-pointer items-center gap-3 rounded-(--radius) border p-2.5 transition-colors has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
-                  on ? 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'hover:border-primary/50',
+                  on
+                    ? 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--color-primary)]'
+                    : 'hover:border-primary/50',
                   !w.inStock && 'cursor-not-allowed opacity-55 hover:border-border',
                 )}
                 key={w.id ?? 'none'}
               >
-                <input checked={on} className="sr-only" disabled={!w.inStock} name="wrap" onChange={() => setWrap(w.id)} type="radio" />
+                <input
+                  checked={on}
+                  className="sr-only"
+                  disabled={!w.inStock}
+                  name="wrap"
+                  onChange={() => setWrap(w.id)}
+                  type="radio"
+                />
                 <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-[calc(var(--radius)*0.8)] bg-muted text-muted-foreground">
                   {w.image ? (
                     // The drawings sit small on a wide backdrop: zoom in for a 44 px tile
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img alt="" className="size-full scale-[1.7] object-cover" src={sizedImage(w.image, 256)} />
+                    <img
+                      alt=""
+                      className="size-full scale-[1.7] object-cover"
+                      src={sizedImage(w.image, 256)}
+                    />
                   ) : (
                     <PackageOpen aria-hidden className="size-5" />
                   )}
@@ -76,11 +111,24 @@ function GiftForm({ offer, gift, onSave }: Omit<Props, 'open' | 'onOpenChange'>)
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-tight">
                   <span className="truncate text-sm font-medium text-heading">{w.title}</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    <b className="font-semibold text-heading tabular-nums">{!w.inStock ? 'Немає в наявності' : w.price ? `+${formatUAH(w.price)}` : '0 ₴'}</b>
+                    <b className="font-semibold text-heading tabular-nums">
+                      {!w.inStock
+                        ? 'Немає в наявності'
+                        : w.price
+                          ? `+${formatUAH(w.price)}`
+                          : '0 ₴'}
+                    </b>
                     {w.inStock && w.text && <span className="max-sm:hidden"> · {w.text}</span>}
                   </span>
                 </span>
-                <span className={cn('grid size-5 shrink-0 place-items-center rounded-full border', on ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40')}>
+                <span
+                  className={cn(
+                    'grid size-5 shrink-0 place-items-center rounded-full border',
+                    on
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-muted-foreground/40',
+                  )}
+                >
                   {on && <Check aria-hidden className="size-3" strokeWidth={3} />}
                 </span>
               </label>
@@ -93,7 +141,9 @@ function GiftForm({ offer, gift, onSave }: Omit<Props, 'open' | 'onOpenChange'>)
         <div className="grid gap-2">
           <label className="grid text-sm font-semibold text-heading" htmlFor="gift-card">
             Текст листівки
-            <span className="text-xs font-normal text-muted-foreground">Безкоштовно, необовʼязково</span>
+            <span className="text-xs font-normal text-muted-foreground">
+              Безкоштовно, необовʼязково
+            </span>
           </label>
           <Textarea
             className="h-36 resize-none field-sizing-fixed sm:h-28"

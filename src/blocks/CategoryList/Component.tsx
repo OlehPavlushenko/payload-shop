@@ -16,7 +16,12 @@ import { SliderSection } from '../shared/SliderSection'
 const asMedia = (m: unknown): MediaDoc | null =>
   m && typeof m === 'object' && (m as MediaDoc).url ? (m as MediaDoc) : null
 
-export const CategoryListBlock: React.FC<Props> = async ({ heading, linkLabel, linkUrl, items }) => {
+export const CategoryListBlock: React.FC<Props> = async ({
+  heading,
+  linkLabel,
+  linkUrl,
+  items,
+}) => {
   const cards = (items ?? []).filter((i) => i.category && typeof i.category === 'object')
   if (!cards.length) return null
   const payload = await getPayload({ config: configPromise })
@@ -32,7 +37,10 @@ export const CategoryListBlock: React.FC<Props> = async ({ heading, linkLabel, l
         overrideAccess: false,
         pagination: false,
         where: {
-          and: [{ categories: { in: [(item.category as Category).id] } }, { _status: { equals: 'published' } }],
+          and: [
+            { categories: { in: [(item.category as Category).id] } },
+            { _status: { equals: 'published' } },
+          ],
         },
         select: { gallery: true },
       })

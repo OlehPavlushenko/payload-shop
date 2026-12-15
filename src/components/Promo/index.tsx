@@ -30,14 +30,20 @@ const popupProducts = (ids: number[]) =>
         select: cardSelect,
       })
       // Keep the order chosen in the admin; only what the card reads (populated categories are huge)
-      return ids.map((id) => docs.find((d) => d.id === id)).filter(Boolean).map((d) => trimCard(d!)) as ProductCardData[]
+      return ids
+        .map((id) => docs.find((d) => d.id === id))
+        .filter(Boolean)
+        .map((d) => trimCard(d!)) as ProductCardData[]
     },
     ['promo-popup-products', ids.join(',')],
     { tags: ['global_promo'], revalidate: 600 },
   )()
 
 export async function Overlays() {
-  const [promo, cookies] = await Promise.all([getCachedGlobal('promo', 0)(), getCachedGlobal('cookie-banner', 0)()])
+  const [promo, cookies] = await Promise.all([
+    getCachedGlobal('promo', 0)(),
+    getCachedGlobal('cookie-banner', 0)(),
+  ])
   // The wheel's prize codes stay on the server (/next/spin hands out personal copies): never in the page's data
   const ids = (promo.popup?.products ?? []).map((p) => (typeof p === 'object' ? p.id : p))
   // The popup and the wheel belong to the «popups» feature (lib/features); the cookie banner is always there
@@ -47,10 +53,15 @@ export async function Overlays() {
   return (
     <>
       {popups && promo.popup?.enabled && <PromoPopup products={products} settings={promo.popup} />}
-      {popups && promo.wheel?.enabled && <SpinWheel settings={{ ...promo.wheel, segments: (promo.wheel.segments ?? []).map((seg) => ({ ...seg, code: '' })) }} />}
-      {cookies?.enabled && (
-        <CookieBanner heading={cookies.heading} text={cookies.text} />
+      {popups && promo.wheel?.enabled && (
+        <SpinWheel
+          settings={{
+            ...promo.wheel,
+            segments: (promo.wheel.segments ?? []).map((seg) => ({ ...seg, code: '' })),
+          }}
+        />
       )}
+      {cookies?.enabled && <CookieBanner heading={cookies.heading} text={cookies.text} />}
     </>
   )
 }

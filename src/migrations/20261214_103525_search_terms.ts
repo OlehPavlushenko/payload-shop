@@ -11,8 +11,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`search_panel\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`search_panel_terms_order_idx\` ON \`search_panel_terms\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`search_panel_terms_parent_id_idx\` ON \`search_panel_terms\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`search_panel_terms_order_idx\` ON \`search_panel_terms\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`search_panel_terms_parent_id_idx\` ON \`search_panel_terms\` (\`_parent_id\`);`,
+  )
   await db.run(sql`INSERT INTO \`search_panel_terms\` (\`_order\`, \`_parent_id\`, \`id\`, \`term\`)
     SELECT h.\`_order\`, (SELECT \`id\` FROM \`search_panel\` ORDER BY \`id\` LIMIT 1), h.\`id\`, h.\`term\`
     FROM \`header_search_terms\` h

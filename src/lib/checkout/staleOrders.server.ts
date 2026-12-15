@@ -24,7 +24,12 @@ export async function cancelStaleOrders(payload: Payload): Promise<number> {
           or: [
             { 'payment.type': { equals: 'card' } },
             // cash on delivery still waiting for its card prepayment
-            { and: [{ 'payment.type': { equals: 'cod' } }, { 'payment.prepay': { greater_than: 0 } }] },
+            {
+              and: [
+                { 'payment.type': { equals: 'cod' } },
+                { 'payment.prepay': { greater_than: 0 } },
+              ],
+            },
           ],
         },
       ],
@@ -46,12 +51,21 @@ export async function cancelStaleOrders(payload: Payload): Promise<number> {
       data: {
         status: 'cancelled',
         cancelReason: 'declined',
-        managerNote: [o.managerNote, `Скасовано автоматично: оплату карткою не отримано за ${STALE_DAYS} дні.`].filter(Boolean).join('\n'),
+        managerNote: [
+          o.managerNote,
+          `Скасовано автоматично: оплату карткою не отримано за ${STALE_DAYS} дні.`,
+        ]
+          .filter(Boolean)
+          .join('\n'),
       },
     })
     await returnStock(
       payload,
-      ((o.lines ?? []) as OrderLine[]).map((l) => ({ collection: l.variant ? 'variants' : 'products', id: (l.variant ?? l.product) as number, qty: l.quantity })),
+      ((o.lines ?? []) as OrderLine[]).map((l) => ({
+        collection: l.variant ? 'variants' : 'products',
+        id: (l.variant ?? l.product) as number,
+        qty: l.quantity,
+      })),
       `Скасування №${o.orderNumber} (не оплачено)`,
     )
     n++

@@ -17,7 +17,12 @@ const path = (u: string) => {
 
 export async function GET(): Promise<Response> {
   const payload = await getPayload({ config: configPromise })
-  const { docs } = await payload.find({ collection: 'redirects', pagination: false, depth: 1, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'redirects',
+    pagination: false,
+    depth: 1,
+    overrideAccess: true,
+  })
   const map: Record<string, { to: string; permanent: boolean }> = {}
   for (const r of docs) {
     const from = path(r.from ?? '')
@@ -26,7 +31,12 @@ export async function GET(): Promise<Response> {
     if (t?.type === 'custom') to = t.url ?? ''
     else if (t?.reference && typeof t.reference.value === 'object') {
       const slug = (t.reference.value as { slug?: string }).slug
-      to = t.reference.relationTo === 'products' ? `/products/${slug}` : t.reference.relationTo === 'posts' ? `/blog/${slug}` : `/${slug === 'home' ? '' : slug}`
+      to =
+        t.reference.relationTo === 'products'
+          ? `/products/${slug}`
+          : t.reference.relationTo === 'posts'
+            ? `/blog/${slug}`
+            : `/${slug === 'home' ? '' : slug}`
     }
     if (from && to && from !== path(to)) map[from] = { to, permanent: r.type !== '302' }
   }

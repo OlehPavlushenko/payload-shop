@@ -16,7 +16,12 @@ const time = async <T>(label: string, f: () => Promise<T> | T) => {
 }
 for (let i = 0; i < 2; i++) {
   const docs = (await time('scopeFromSql all', () => scopeFromSql(payload, undefined)))!
-  await time('variantFacets', () => variantFacets(payload, docs.filter((p) => p.enableVariants).map((p) => p.id)))
+  await time('variantFacets', () =>
+    variantFacets(
+      payload,
+      docs.filter((p) => p.enableVariants).map((p) => p.id),
+    ),
+  )
   void toFacetCounts
 }
 process.exit(0)

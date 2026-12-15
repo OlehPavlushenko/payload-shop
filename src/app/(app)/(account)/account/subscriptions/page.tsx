@@ -26,17 +26,22 @@ export default async function MySubscriptions() {
   if (!user || user.collection !== 'users') redirect('/login?redirect=/account/subscriptions')
   const subs = await buyerSubscriptions(payload, user)
 
-  const heading = <AccountHeading text="Що й коли привеземо. Перенести, пропустити чи скасувати доставку." title="Мої підписки" />
+  const heading = (
+    <AccountHeading
+      text="Що й коли привеземо. Перенести, пропустити чи скасувати доставку."
+      title="Мої підписки"
+    />
+  )
   if (!subs.length)
     return (
       <div className="flex flex-col gap-6">
         {heading}
         <EmptyState
-        cta="До каталогу"
-        href="/shop"
-        icon={Repeat}
-        text="Оформіть товар підпискою на його сторінці — і отримуйте його регулярно зі знижкою. Перед кожною доставкою нагадаємо."
-        title="Підписок поки немає"
+          cta="До каталогу"
+          href="/shop"
+          icon={Repeat}
+          text="Оформіть товар підпискою на його сторінці — і отримуйте його регулярно зі знижкою. Перед кожною доставкою нагадаємо."
+          title="Підписок поки немає"
         />
       </div>
     )
@@ -57,7 +62,11 @@ export default async function MySubscriptions() {
                   <Repeat aria-hidden className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 font-medium text-heading">{(s.lines ?? []).map((l) => `${l.title}${(l.quantity ?? 1) > 1 ? ` × ${l.quantity}` : ''}`).join(', ')}</span>
+                  <span className="line-clamp-2 font-medium text-heading">
+                    {(s.lines ?? [])
+                      .map((l) => `${l.title}${(l.quantity ?? 1) > 1 ? ` × ${l.quantity}` : ''}`)
+                      .join(', ')}
+                  </span>
                   <span className="mt-0.5 block text-sm text-muted-foreground">
                     {intervalLabel(s.days ?? 30)}
                     {status === 'active' && ` · наступна ${dayUk(s.nextDate)}`}
@@ -67,7 +76,11 @@ export default async function MySubscriptions() {
                 <span
                   className={cn(
                     'hidden shrink-0 rounded-full px-3 py-1 text-xs font-semibold sm:inline',
-                    status === 'active' ? 'bg-primary/10 text-primary' : status === 'cancelled' ? 'bg-destructive/10 text-destructive' : 'bg-secondary text-muted-foreground',
+                    status === 'active'
+                      ? 'bg-primary/10 text-primary'
+                      : status === 'cancelled'
+                        ? 'bg-destructive/10 text-destructive'
+                        : 'bg-secondary text-muted-foreground',
                   )}
                 >
                   {SUB_STATUS[status].label}

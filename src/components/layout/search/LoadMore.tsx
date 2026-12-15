@@ -40,7 +40,10 @@ export function LoadMore({
   // What the next press shows: desktop the next page; a phone the hidden half, then half of the next page
   const nextDesktop = Math.min(perPage, total - shown)
   const nextPhone = open ? Math.min(Math.ceil(perPage / 2), total - shown) : later
-  const button = buttonVariants({ variant: 'outline', className: 'aria-busy:pointer-events-none aria-busy:opacity-60' })
+  const button = buttonVariants({
+    variant: 'outline',
+    className: 'aria-busy:pointer-events-none aria-busy:opacity-60',
+  })
 
   // As many pages as one page may hold: the count and a hint; phones can still open their hidden half
   if (capped) {
@@ -50,14 +53,23 @@ export function LoadMore({
           Показано <span className={cn(!open && 'max-md:hidden')}>{shown}</span>
           {!open && <span className="md:hidden">{phoneShown}</span>} з {total}
         </p>
-        <span aria-hidden className="h-0.75 w-60 max-w-full rounded-full" style={bar(open ? shown : phoneShown, total)} />
+        <span
+          aria-hidden
+          className="h-0.75 w-60 max-w-full rounded-full"
+          style={bar(open ? shown : phoneShown, total)}
+        />
         {!open && later > 0 ? (
           <button className={cn(button, 'md:hidden')} onClick={reveal} type="button">
             Показати ще {later}
           </button>
         ) : null}
         {/* The button's height, so the count above doesn't move when the hint takes its place on phones */}
-        <p className={cn('grid min-h-11 max-w-[36ch] place-content-center text-sm text-balance text-heading md:min-h-0 md:max-w-none', !open && later > 0 && 'max-md:hidden')}>
+        <p
+          className={cn(
+            'grid min-h-11 max-w-[36ch] place-content-center text-sm text-balance text-heading md:min-h-0 md:max-w-none',
+            !open && later > 0 && 'max-md:hidden',
+          )}
+        >
           Щоб побачити інші, звузьте вибір фільтрами або сортуванням.
         </p>
       </li>
@@ -72,7 +84,11 @@ export function LoadMore({
         <p className="text-sm text-muted-foreground">
           Показано {phoneShown} з {total}
         </p>
-        <span aria-hidden className="h-0.75 w-60 max-w-full rounded-full" style={bar(phoneShown, total)} />
+        <span
+          aria-hidden
+          className="h-0.75 w-60 max-w-full rounded-full"
+          style={bar(phoneShown, total)}
+        />
         <button className={button} onClick={reveal} type="button">
           Показати ще {later}
         </button>
@@ -91,7 +107,13 @@ export function LoadMore({
         className={cn('h-0.75 w-60 max-w-full rounded-full', !open && 'max-md:hidden')}
         style={bar(shown, total)}
       />
-      {!open && <span aria-hidden className="h-0.75 w-60 max-w-full rounded-full md:hidden" style={bar(phoneShown, total)} />}
+      {!open && (
+        <span
+          aria-hidden
+          className="h-0.75 w-60 max-w-full rounded-full md:hidden"
+          style={bar(phoneShown, total)}
+        />
+      )}
       <Link
         aria-busy={pending}
         className={button}

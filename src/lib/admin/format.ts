@@ -4,7 +4,8 @@
 // The sign follows a no-break space, so a sum never wraps. Order stage and payment labels with their badge tones live in lib/checkout/options. Plain TypeScript, no imports.
 
 /** Whole hryvnias, for numbers and tiles: «12 480 ₴». */
-export const uahWhole = (kop?: number | null) => `${Math.round((kop ?? 0) / 100).toLocaleString('uk-UA')} ₴`
+export const uahWhole = (kop?: number | null) =>
+  `${Math.round((kop ?? 0) / 100).toLocaleString('uk-UA')} ₴`
 
 /** Exact hryvnias, for tables and orders: «1 262,55 ₴», «549,10 ₴», «549 ₴» (kopecks only when there are some). */
 export const uahExact = (kop?: number | null) =>
@@ -14,13 +15,26 @@ const KYIV = 'Europe/Kyiv'
 
 /** «5 груд., 14:32» in Kyiv time; long: «5 грудня, 14:32». */
 export const kyivTime = (iso?: string | null, month: 'short' | 'long' = 'short') =>
-  iso ? new Date(iso).toLocaleString('uk-UA', { timeZone: KYIV, day: 'numeric', month, hour: '2-digit', minute: '2-digit' }) : ''
+  iso
+    ? new Date(iso).toLocaleString('uk-UA', {
+        timeZone: KYIV,
+        day: 'numeric',
+        month,
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : ''
 
 /** «05.12.2026, 14:32:10» in Kyiv time (exports). */
-export const kyivFull = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('uk-UA', { timeZone: KYIV }) : '')
+export const kyivFull = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleString('uk-UA', { timeZone: KYIV }) : ''
 
 /** «м. Київ, Київська обл.» → «Київ». */
-export const cityShort = (city?: string | null) => String(city ?? '').replace(/^(м\.|с\.|смт\.?)\s*/i, '').split(',')[0].trim()
+export const cityShort = (city?: string | null) =>
+  String(city ?? '')
+    .replace(/^(м\.|с\.|смт\.?)\s*/i, '')
+    .split(',')[0]
+    .trim()
 
 /** A search param's first value (Next gives a string or an array). */
 export const firstParam = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined

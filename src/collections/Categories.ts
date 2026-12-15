@@ -7,7 +7,12 @@
 // «feeds»; picker search GET /api/categories/google-taxonomy, lib/feeds/googleTaxonomy.server).
 // Admin labels in Ukrainian.
 import { revalidateTag } from '@/lib/revalidate'
-import { MetaDescriptionField, MetaTitleField, OverviewField, PreviewField } from '@payloadcms/plugin-seo/fields'
+import {
+  MetaDescriptionField,
+  MetaTitleField,
+  OverviewField,
+  PreviewField,
+} from '@payloadcms/plugin-seo/fields'
 import { slugField } from 'payload'
 import type { CollectionConfig, Where } from 'payload'
 
@@ -107,7 +112,12 @@ export const Categories: CollectionConfig = {
       handler: async (req) => {
         if (!can(req.user, 'content')) return fail('Лише для контент-менеджера чи власника', 403)
         const b = await jsonBody<{ parent: number | null; ids: number[] }>(req)
-        const ids = Array.isArray(b.ids) ? b.ids.map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 500) : []
+        const ids = Array.isArray(b.ids)
+          ? b.ids
+              .map(Number)
+              .filter((n) => Number.isInteger(n) && n > 0)
+              .slice(0, 500)
+          : []
         const parent = b.parent == null ? null : Number(b.parent)
         try {
           return Response.json({ ok: true, ...(await saveOrder(req.payload, parent, ids)) })
@@ -133,7 +143,9 @@ export const Categories: CollectionConfig = {
         const url = new URL(req.url ?? '', 'http://x')
         const id = Number(url.searchParams.get('id'))
         if (id) return Response.json({ path: taxonomyPath(id) })
-        return Response.json({ results: searchTaxonomy((url.searchParams.get('q') ?? '').slice(0, 80)) })
+        return Response.json({
+          results: searchTaxonomy((url.searchParams.get('q') ?? '').slice(0, 80)),
+        })
       },
     },
   ],
@@ -168,12 +180,16 @@ export const Categories: CollectionConfig = {
       label: 'Розділ',
       relationTo: 'categories',
       // Only a category lives inside a section (sections, brands and collections are top level)
-      filterOptions: ({ id }): Where => (id ? { and: [{ kind: { equals: 'section' } }, { id: { not_equals: id } }] } : { kind: { equals: 'section' } }),
+      filterOptions: ({ id }): Where =>
+        id
+          ? { and: [{ kind: { equals: 'section' } }, { id: { not_equals: id } }] }
+          : { kind: { equals: 'section' } },
       admin: {
         position: 'sidebar',
         condition: (data) => (data?.kind ?? 'category') === 'category',
         components: { Cell: '@/components/admin/RelationCell#RelationCell' },
-        description: 'Напр. «Фітокомплекси» → «Здоров’я»: від нього хлібні крихти й чипи на сторінці. Порядок — перетягуванням у «Категорії й бренди».',
+        description:
+          'Напр. «Фітокомплекси» → «Здоров’я»: від нього хлібні крихти й чипи на сторінці. Порядок — перетягуванням у «Категорії й бренди».',
       },
     },
     {
@@ -182,17 +198,24 @@ export const Categories: CollectionConfig = {
       label: 'Доповнюють',
       relationTo: 'categories',
       hasMany: true,
-      filterOptions: ({ id }): Where => (id ? { and: [{ kind: { equals: 'category' } }, { id: { not_equals: id } }] } : { kind: { equals: 'category' } }),
+      filterOptions: ({ id }): Where =>
+        id
+          ? { and: [{ kind: { equals: 'category' } }, { id: { not_equals: id } }] }
+          : { kind: { equals: 'category' } },
       admin: {
         position: 'sidebar',
-        description: 'Категорії, з яких підбирати «Часто купують разом» до товарів цієї (напр. протеїни → колаген, шейкери).',
+        description:
+          'Категорії, з яких підбирати «Часто купують разом» до товарів цієї (напр. протеїни → колаген, шейкери).',
       },
     },
     {
       name: 'sortOrder',
       type: 'number',
       label: 'Порядок',
-      admin: { position: 'sidebar', description: 'Менше — раніше серед сусідніх. Зручніше перетягувати в «Категорії й бренди».' },
+      admin: {
+        position: 'sidebar',
+        description: 'Менше — раніше серед сусідніх. Зручніше перетягувати в «Категорії й бренди».',
+      },
     },
     {
       name: 'image',
@@ -201,7 +224,11 @@ export const Categories: CollectionConfig = {
       relationTo: 'media',
       admin: { description: 'Для плиток і списків категорій.' },
     },
-    { name: 'aiIntro', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiIntroButton' } } },
+    {
+      name: 'aiIntro',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/AiWriters#AiIntroButton' } },
+    },
     {
       name: 'description',
       type: 'textarea',
@@ -224,7 +251,11 @@ export const Categories: CollectionConfig = {
         OverviewField({ titlePath: 'meta.title', descriptionPath: 'meta.description' }),
         MetaTitleField({ hasGenerateFn: true, overrides: { label: 'Заголовок для Google' } }),
         MetaDescriptionField({ hasGenerateFn: true, overrides: { label: 'Опис для Google' } }),
-        PreviewField({ hasGenerateFn: true, titlePath: 'meta.title', descriptionPath: 'meta.description' }),
+        PreviewField({
+          hasGenerateFn: true,
+          titlePath: 'meta.title',
+          descriptionPath: 'meta.description',
+        }),
       ],
     },
     {
@@ -252,13 +283,20 @@ export const Categories: CollectionConfig = {
               name: 'prom',
               type: 'text',
               label: 'Prom: номер категорії порталу',
-              admin: { width: '50%', description: 'portal_category_id з довідника Prom (кабінет → Товари → Імпорт → категорії).' },
+              admin: {
+                width: '50%',
+                description:
+                  'portal_category_id з довідника Prom (кабінет → Товари → Імпорт → категорії).',
+              },
             },
             {
               name: 'rozetka',
               type: 'text',
               label: 'Rozetka: номер категорії (rz_id)',
-              admin: { width: '50%', description: 'Номер категорії Rozetka, який дає менеджер маркетплейсу.' },
+              admin: {
+                width: '50%',
+                description: 'Номер категорії Rozetka, який дає менеджер маркетплейсу.',
+              },
             },
           ],
         },
@@ -276,8 +314,20 @@ export const Categories: CollectionConfig = {
           'Перетягніть, щоб задати, які товари показувати першими. Товари категорії, яких тут немає, йдуть після них.',
       },
     },
-    { name: 'aiFaq', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiFaqButton' } } },
-    { ...productFaqField, label: 'Варто знати (питання під товарами)', admin: { ...productFaqField.admin, description: 'Власні питання категорії. Спільні для багатьох категорій — у «Контент → Спільні блоки».' } },
+    {
+      name: 'aiFaq',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/AiWriters#AiFaqButton' } },
+    },
+    {
+      ...productFaqField,
+      label: 'Варто знати (питання під товарами)',
+      admin: {
+        ...productFaqField.admin,
+        description:
+          'Власні питання категорії. Спільні для багатьох категорій — у «Контент → Спільні блоки».',
+      },
+    },
     specTemplateField,
     noSharedField,
     // Sections hidden in the theme editor's page builder (block ids; RenderBlocks leaves them out)

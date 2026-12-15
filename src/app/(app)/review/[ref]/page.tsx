@@ -13,7 +13,10 @@ import { reviewPagePayload } from '@/lib/reviewAsk.server'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = { title: 'Як вам покупка?', robots: { index: false, follow: false } }
+export const metadata: Metadata = {
+  title: 'Як вам покупка?',
+  robots: { index: false, follow: false },
+}
 
 export default async function ReviewOrderPage({ params }: { params: Promise<{ ref: string }> }) {
   if (!featureOn('reviews')) notFound()
@@ -24,7 +27,13 @@ export default async function ReviewOrderPage({ params }: { params: Promise<{ re
   return (
     <section className="bg-muted pt-8 pb-12 md:pt-10 lg:pb-16">
       <div className="container max-w-2xl">
-        <OrderReview items={data.items} name={data.name} orderNumber={data.orderNumber} refKey={ref} reward={data.reward} />
+        <OrderReview
+          items={data.items}
+          name={data.name}
+          orderNumber={data.orderNumber}
+          refKey={ref}
+          reward={data.reward}
+        />
       </div>
     </section>
   )

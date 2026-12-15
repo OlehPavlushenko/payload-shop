@@ -16,8 +16,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`chat_threads\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`chat_threads_messages_order_idx\` ON \`chat_threads_messages\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`chat_threads_messages_parent_id_idx\` ON \`chat_threads_messages\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`chat_threads_messages_order_idx\` ON \`chat_threads_messages\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`chat_threads_messages_parent_id_idx\` ON \`chat_threads_messages\` (\`_parent_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`chat_threads\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`name\` text NOT NULL,
@@ -38,11 +42,19 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   `)
   await db.run(sql`CREATE INDEX \`chat_threads_contact_idx\` ON \`chat_threads\` (\`contact\`);`)
   await db.run(sql`CREATE INDEX \`chat_threads_status_idx\` ON \`chat_threads\` (\`status\`);`)
-  await db.run(sql`CREATE INDEX \`chat_threads_needs_reply_idx\` ON \`chat_threads\` (\`needs_reply\`);`)
-  await db.run(sql`CREATE INDEX \`chat_threads_last_message_at_idx\` ON \`chat_threads\` (\`last_message_at\`);`)
+  await db.run(
+    sql`CREATE INDEX \`chat_threads_needs_reply_idx\` ON \`chat_threads\` (\`needs_reply\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`chat_threads_last_message_at_idx\` ON \`chat_threads\` (\`last_message_at\`);`,
+  )
   await db.run(sql`CREATE UNIQUE INDEX \`chat_threads_key_idx\` ON \`chat_threads\` (\`key\`);`)
-  await db.run(sql`CREATE INDEX \`chat_threads_updated_at_idx\` ON \`chat_threads\` (\`updated_at\`);`)
-  await db.run(sql`CREATE INDEX \`chat_threads_created_at_idx\` ON \`chat_threads\` (\`created_at\`);`)
+  await db.run(
+    sql`CREATE INDEX \`chat_threads_updated_at_idx\` ON \`chat_threads\` (\`updated_at\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`chat_threads_created_at_idx\` ON \`chat_threads\` (\`created_at\`);`,
+  )
   await db.run(sql`CREATE TABLE \`footer_contact_button_chat_days\` (
   	\`order\` integer NOT NULL,
   	\`parent_id\` integer NOT NULL,
@@ -51,16 +63,32 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`parent_id\`) REFERENCES \`footer\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`footer_contact_button_chat_days_order_idx\` ON \`footer_contact_button_chat_days\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`footer_contact_button_chat_days_parent_idx\` ON \`footer_contact_button_chat_days\` (\`parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`footer_contact_button_chat_days_order_idx\` ON \`footer_contact_button_chat_days\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`footer_contact_button_chat_days_parent_idx\` ON \`footer_contact_button_chat_days\` (\`parent_id\`);`,
+  )
   await db.run(sql`ALTER TABLE \`pages_blocks_hero_slider\` ADD \`effect\` text DEFAULT 'fade';`)
   await db.run(sql`ALTER TABLE \`_pages_v_blocks_hero_slider\` ADD \`effect\` text DEFAULT 'fade';`)
-  await db.run(sql`ALTER TABLE \`payload_locked_documents_rels\` ADD \`chat_threads_id\` integer REFERENCES chat_threads(id);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_chat_threads_id_idx\` ON \`payload_locked_documents_rels\` (\`chat_threads_id\`);`)
-  await db.run(sql`ALTER TABLE \`footer\` ADD \`contact_button_chat_enabled\` integer DEFAULT true;`)
-  await db.run(sql`ALTER TABLE \`footer\` ADD \`contact_button_chat_reply_time\` text DEFAULT '15 хвилин';`)
-  await db.run(sql`ALTER TABLE \`footer\` ADD \`contact_button_chat_greeting\` text DEFAULT 'Вітаємо! Напишіть питання — підкажемо з вибором, доставкою чи оплатою.';`)
-  await db.run(sql`ALTER TABLE \`footer\` ADD \`contact_button_chat_hours_from\` numeric DEFAULT 9;`)
+  await db.run(
+    sql`ALTER TABLE \`payload_locked_documents_rels\` ADD \`chat_threads_id\` integer REFERENCES chat_threads(id);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_chat_threads_id_idx\` ON \`payload_locked_documents_rels\` (\`chat_threads_id\`);`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`footer\` ADD \`contact_button_chat_enabled\` integer DEFAULT true;`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`footer\` ADD \`contact_button_chat_reply_time\` text DEFAULT '15 хвилин';`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`footer\` ADD \`contact_button_chat_greeting\` text DEFAULT 'Вітаємо! Напишіть питання — підкажемо з вибором, доставкою чи оплатою.';`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`footer\` ADD \`contact_button_chat_hours_from\` numeric DEFAULT 9;`,
+  )
   await db.run(sql`ALTER TABLE \`footer\` ADD \`contact_button_chat_hours_to\` numeric DEFAULT 20;`)
   await db.run(sql`ALTER TABLE \`footer\` ADD \`contact_button_chat_ai\` integer DEFAULT false;`)
 }
@@ -130,39 +158,101 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   	FOREIGN KEY (\`product_watches_id\`) REFERENCES \`product_watches\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`INSERT INTO \`__new_payload_locked_documents_rels\`("id", "order", "parent_id", "path", "orders_id", "form_submissions_id", "products_id", "reviews_id", "categories_id", "gift_cards_id", "bonus_entries_id", "discounts_id", "subscribers_id", "pages_id", "posts_id", "media_id", "shared_content_id", "users_id", "redirects_id", "forms_id", "checkout_drafts_id", "product_stats_id", "carts_id", "transactions_id", "addresses_id", "variants_id", "variant_types_id", "variant_options_id", "review_photos_id", "product_watches_id") SELECT "id", "order", "parent_id", "path", "orders_id", "form_submissions_id", "products_id", "reviews_id", "categories_id", "gift_cards_id", "bonus_entries_id", "discounts_id", "subscribers_id", "pages_id", "posts_id", "media_id", "shared_content_id", "users_id", "redirects_id", "forms_id", "checkout_drafts_id", "product_stats_id", "carts_id", "transactions_id", "addresses_id", "variants_id", "variant_types_id", "variant_options_id", "review_photos_id", "product_watches_id" FROM \`payload_locked_documents_rels\`;`)
+  await db.run(
+    sql`INSERT INTO \`__new_payload_locked_documents_rels\`("id", "order", "parent_id", "path", "orders_id", "form_submissions_id", "products_id", "reviews_id", "categories_id", "gift_cards_id", "bonus_entries_id", "discounts_id", "subscribers_id", "pages_id", "posts_id", "media_id", "shared_content_id", "users_id", "redirects_id", "forms_id", "checkout_drafts_id", "product_stats_id", "carts_id", "transactions_id", "addresses_id", "variants_id", "variant_types_id", "variant_options_id", "review_photos_id", "product_watches_id") SELECT "id", "order", "parent_id", "path", "orders_id", "form_submissions_id", "products_id", "reviews_id", "categories_id", "gift_cards_id", "bonus_entries_id", "discounts_id", "subscribers_id", "pages_id", "posts_id", "media_id", "shared_content_id", "users_id", "redirects_id", "forms_id", "checkout_drafts_id", "product_stats_id", "carts_id", "transactions_id", "addresses_id", "variants_id", "variant_types_id", "variant_options_id", "review_photos_id", "product_watches_id" FROM \`payload_locked_documents_rels\`;`,
+  )
   await db.run(sql`DROP TABLE \`payload_locked_documents_rels\`;`)
-  await db.run(sql`ALTER TABLE \`__new_payload_locked_documents_rels\` RENAME TO \`payload_locked_documents_rels\`;`)
+  await db.run(
+    sql`ALTER TABLE \`__new_payload_locked_documents_rels\` RENAME TO \`payload_locked_documents_rels\`;`,
+  )
   await db.run(sql`PRAGMA foreign_keys=ON;`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_order_idx\` ON \`payload_locked_documents_rels\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_parent_idx\` ON \`payload_locked_documents_rels\` (\`parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_path_idx\` ON \`payload_locked_documents_rels\` (\`path\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_orders_id_idx\` ON \`payload_locked_documents_rels\` (\`orders_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_form_submissions_id_idx\` ON \`payload_locked_documents_rels\` (\`form_submissions_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_products_id_idx\` ON \`payload_locked_documents_rels\` (\`products_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_reviews_id_idx\` ON \`payload_locked_documents_rels\` (\`reviews_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_categories_id_idx\` ON \`payload_locked_documents_rels\` (\`categories_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_gift_cards_id_idx\` ON \`payload_locked_documents_rels\` (\`gift_cards_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_bonus_entries_id_idx\` ON \`payload_locked_documents_rels\` (\`bonus_entries_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_discounts_id_idx\` ON \`payload_locked_documents_rels\` (\`discounts_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_subscribers_id_idx\` ON \`payload_locked_documents_rels\` (\`subscribers_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_pages_id_idx\` ON \`payload_locked_documents_rels\` (\`pages_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_posts_id_idx\` ON \`payload_locked_documents_rels\` (\`posts_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_media_id_idx\` ON \`payload_locked_documents_rels\` (\`media_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_shared_content_id_idx\` ON \`payload_locked_documents_rels\` (\`shared_content_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_users_id_idx\` ON \`payload_locked_documents_rels\` (\`users_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_redirects_id_idx\` ON \`payload_locked_documents_rels\` (\`redirects_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_forms_id_idx\` ON \`payload_locked_documents_rels\` (\`forms_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_checkout_drafts_id_idx\` ON \`payload_locked_documents_rels\` (\`checkout_drafts_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_product_stats_id_idx\` ON \`payload_locked_documents_rels\` (\`product_stats_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_carts_id_idx\` ON \`payload_locked_documents_rels\` (\`carts_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_transactions_id_idx\` ON \`payload_locked_documents_rels\` (\`transactions_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_addresses_id_idx\` ON \`payload_locked_documents_rels\` (\`addresses_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_variants_id_idx\` ON \`payload_locked_documents_rels\` (\`variants_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_variant_types_id_idx\` ON \`payload_locked_documents_rels\` (\`variant_types_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_variant_options_id_idx\` ON \`payload_locked_documents_rels\` (\`variant_options_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_review_photos_id_idx\` ON \`payload_locked_documents_rels\` (\`review_photos_id\`);`)
-  await db.run(sql`CREATE INDEX \`payload_locked_documents_rels_product_watches_id_idx\` ON \`payload_locked_documents_rels\` (\`product_watches_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_order_idx\` ON \`payload_locked_documents_rels\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_parent_idx\` ON \`payload_locked_documents_rels\` (\`parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_path_idx\` ON \`payload_locked_documents_rels\` (\`path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_orders_id_idx\` ON \`payload_locked_documents_rels\` (\`orders_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_form_submissions_id_idx\` ON \`payload_locked_documents_rels\` (\`form_submissions_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_products_id_idx\` ON \`payload_locked_documents_rels\` (\`products_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_reviews_id_idx\` ON \`payload_locked_documents_rels\` (\`reviews_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_categories_id_idx\` ON \`payload_locked_documents_rels\` (\`categories_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_gift_cards_id_idx\` ON \`payload_locked_documents_rels\` (\`gift_cards_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_bonus_entries_id_idx\` ON \`payload_locked_documents_rels\` (\`bonus_entries_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_discounts_id_idx\` ON \`payload_locked_documents_rels\` (\`discounts_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_subscribers_id_idx\` ON \`payload_locked_documents_rels\` (\`subscribers_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_pages_id_idx\` ON \`payload_locked_documents_rels\` (\`pages_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_posts_id_idx\` ON \`payload_locked_documents_rels\` (\`posts_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_media_id_idx\` ON \`payload_locked_documents_rels\` (\`media_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_shared_content_id_idx\` ON \`payload_locked_documents_rels\` (\`shared_content_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_users_id_idx\` ON \`payload_locked_documents_rels\` (\`users_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_redirects_id_idx\` ON \`payload_locked_documents_rels\` (\`redirects_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_forms_id_idx\` ON \`payload_locked_documents_rels\` (\`forms_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_checkout_drafts_id_idx\` ON \`payload_locked_documents_rels\` (\`checkout_drafts_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_product_stats_id_idx\` ON \`payload_locked_documents_rels\` (\`product_stats_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_carts_id_idx\` ON \`payload_locked_documents_rels\` (\`carts_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_transactions_id_idx\` ON \`payload_locked_documents_rels\` (\`transactions_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_addresses_id_idx\` ON \`payload_locked_documents_rels\` (\`addresses_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_variants_id_idx\` ON \`payload_locked_documents_rels\` (\`variants_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_variant_types_id_idx\` ON \`payload_locked_documents_rels\` (\`variant_types_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_variant_options_id_idx\` ON \`payload_locked_documents_rels\` (\`variant_options_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_review_photos_id_idx\` ON \`payload_locked_documents_rels\` (\`review_photos_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`payload_locked_documents_rels_product_watches_id_idx\` ON \`payload_locked_documents_rels\` (\`product_watches_id\`);`,
+  )
   await db.run(sql`ALTER TABLE \`pages_blocks_hero_slider\` DROP COLUMN \`effect\`;`)
   await db.run(sql`ALTER TABLE \`_pages_v_blocks_hero_slider\` DROP COLUMN \`effect\`;`)
   await db.run(sql`ALTER TABLE \`footer\` DROP COLUMN \`contact_button_chat_enabled\`;`)

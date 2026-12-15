@@ -13,7 +13,19 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 // AI assistants' crawlers (search and answers: OpenAI, Perplexity, Anthropic, Apple, Common Crawl; Google-Extended =
 // Gemini). Each gets its own group: «Пошукові системи й ШІ» allows them the shop (same closed paths as everybody)
 // or blocks them. Google's own AI answers come from Googlebot (the * group).
-const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Perplexity-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'Google-Extended', 'Applebot-Extended', 'CCBot']
+const AI_BOTS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'PerplexityBot',
+  'Perplexity-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'Google-Extended',
+  'Applebot-Extended',
+  'CCBot',
+]
 
 export const dynamic = 'force-dynamic'
 
@@ -40,11 +52,18 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     '/find-order',
     '/discount',
   ]
-  const blockAi = hidden || (await getCachedGlobal('search-engines', 0)().catch(() => null))?.aiBots === 'block'
+  const blockAi =
+    hidden || (await getCachedGlobal('search-engines', 0)().catch(() => null))?.aiBots === 'block'
   return {
     rules: [
       { userAgent: '*', allow: ['/', '/api/media/file/'], disallow: closedPaths },
-      blockAi ? { userAgent: AI_BOTS, disallow: '/' } : { userAgent: AI_BOTS, allow: ['/', '/api/media/file/', '/llms.txt'], disallow: closedPaths },
+      blockAi
+        ? { userAgent: AI_BOTS, disallow: '/' }
+        : {
+            userAgent: AI_BOTS,
+            allow: ['/', '/api/media/file/', '/llms.txt'],
+            disallow: closedPaths,
+          },
     ],
     ...(hidden ? {} : { sitemap: `${base}/sitemap.xml` }),
   }

@@ -21,11 +21,16 @@ const CLOSED = ['cancelled', 'refunded', 'partiallyRefunded']
 
 /** A cash order still waiting for its card prepayment. */
 export const prepayDue = (o: O) =>
-  o.payment?.type === 'cod' && (o.payment?.prepay ?? 0) > 0 && !o.payment?.prepaid && o.paymentStatus !== 'paid'
+  o.payment?.type === 'cod' &&
+  (o.payment?.prepay ?? 0) > 0 &&
+  !o.payment?.prepaid &&
+  o.paymentStatus !== 'paid'
 
 /** What the buyer pays at the post office, kopecks: 0 unless cash on delivery not marked paid; less a prepayment. */
 export const cashDue = (o: O) =>
-  o.payment?.type === 'cod' && o.paymentStatus !== 'paid' ? Math.max(0, (o.amount ?? 0) - (o.payment?.prepaid ?? 0)) : 0
+  o.payment?.type === 'cod' && o.paymentStatus !== 'paid'
+    ? Math.max(0, (o.amount ?? 0) - (o.payment?.prepaid ?? 0))
+    : 0
 
 /** Why the order still waits for money before it may go out, or null. */
 export function unpaidReason(o: O): string | null {
@@ -39,21 +44,25 @@ export function unpaidReason(o: O): string | null {
 
 /** Why the order can't be moved to this stage, or null. */
 export function stageBlock(o: O, to: string): string | null {
-  if (CLOSED.includes(o.status ?? '')) return 'Замовлення скасоване або повернене — етап не змінюється.'
+  if (CLOSED.includes(o.status ?? ''))
+    return 'Замовлення скасоване або повернене — етап не змінюється.'
   // «Покупець отримав» by mistake: one step back to «Відправлене»; further back the goods would look unsent
   if (o.status === 'completed' && to !== 'completed' && to !== 'shipped')
     return 'Отримане замовлення можна повернути лише на «Відправлене». Якщо покупець повертає товар — «Повернення коштів».'
   if (to === 'shipped' || to === 'completed') {
     const unpaid = unpaidReason(o)
-    if (unpaid) return `${unpaid} Відправити можна після оплати: дочекайтесь її або позначте «Оплачено», коли гроші прийшли.`
+    if (unpaid)
+      return `${unpaid} Відправити можна після оплати: дочекайтесь її або позначте «Оплачено», коли гроші прийшли.`
   }
-  if (to === 'completed' && o.status !== 'shipped') return '«Отримане» — лише після «Відправлене»: спершу відправте замовлення.'
+  if (to === 'completed' && o.status !== 'shipped')
+    return '«Отримане» — лише після «Відправлене»: спершу відправте замовлення.'
   return null
 }
 
 /** Why a ТТН can't be made for the order yet, or null. */
 export function waybillBlock(o: O): string | null {
-  if (CLOSED.includes(o.status ?? '') || o.status === 'completed') return 'Замовлення закрите — ТТН не потрібна.'
+  if (CLOSED.includes(o.status ?? '') || o.status === 'completed')
+    return 'Замовлення закрите — ТТН не потрібна.'
   const unpaid = unpaidReason(o)
   return unpaid ? `${unpaid} ТТН створюється після оплати.` : null
 }
@@ -61,8 +70,10 @@ export function waybillBlock(o: O): string | null {
 /** Why the order can't be cancelled (the goods go back to stock), or null. */
 export function cancelBlock(o: O, reason?: string): string | null {
   if (o.status === 'cancelled') return 'Замовлення вже скасоване.'
-  if (CLOSED.includes(o.status ?? '')) return 'По замовленню вже є повернення — решту оформіть через «Повернення коштів».'
-  if (o.status === 'completed') return 'Отримане замовлення не скасовують — лише «Повернення коштів».'
+  if (CLOSED.includes(o.status ?? ''))
+    return 'По замовленню вже є повернення — решту оформіть через «Повернення коштів».'
+  if (o.status === 'completed')
+    return 'Отримане замовлення не скасовують — лише «Повернення коштів».'
   if (o.paymentStatus === 'paid')
     return 'Замовлення вже оплачене: спочатку оформіть «Повернення коштів» — воно поверне гроші й товари.'
   // The parcel is on its way: cancelling would put goods on the shelf that aren't there
@@ -75,14 +86,23 @@ export function cancelBlock(o: O, reason?: string): string | null {
 export const prepayToReturn = (o: O) => (o.payment?.type === 'cod' ? (o.payment?.prepaid ?? 0) : 0)
 
 /** «Позначити оплаченим»: what it does now ('paid' | 'prepaid') or why it can't, for the button and the endpoints. */
-export function paidAction(o: O): { kind: 'paid' | 'prepaid'; label: string } | { kind: null; why: string } {
-  if (o.status === 'cancelled' || CLOSED.includes(o.paymentStatus ?? '') || CLOSED.includes(o.status ?? ''))
+export function paidAction(
+  o: O,
+): { kind: 'paid' | 'prepaid'; label: string } | { kind: null; why: string } {
+  if (
+    o.status === 'cancelled' ||
+    CLOSED.includes(o.paymentStatus ?? '') ||
+    CLOSED.includes(o.status ?? '')
+  )
     return { kind: null, why: 'Замовлення скасоване або гроші вже повернули.' }
   if (o.paymentStatus === 'paid') return { kind: null, why: 'Вже оплачено.' }
   if (prepayDue(o)) return { kind: 'prepaid', label: 'Передоплату отримано' }
   // Cash on delivery is paid at the post office: «оплачено» before the parcel goes would make the ТТН without the cash
   if (o.payment?.type === 'cod' && o.status !== 'shipped' && o.status !== 'completed')
-    return { kind: null, why: 'Накладений платіж позначають оплаченим, коли гроші прийшли від перевізника — після відправки.' }
+    return {
+      kind: null,
+      why: 'Накладений платіж позначають оплаченим, коли гроші прийшли від перевізника — після відправки.',
+    }
   return { kind: 'paid', label: 'Позначити оплаченим' }
 }
 
@@ -94,6 +114,7 @@ export function receiptBlock(o: O, codByCarrier = true): string | null {
     return (o.payment?.prepaid ?? 0) > 0
       ? 'Суму на пошті фіскалізує Нова Пошта («Контроль оплати»). Чек на передоплату карткою поки видайте в кабінеті Checkbox.'
       : 'Чек за накладений платіж видає Нова Пошта («Контроль оплати») — магазину видавати не треба.'
-  if (o.paymentStatus !== 'paid' && o.paymentStatus !== 'partiallyRefunded') return 'Чек видається, коли гроші отримані (оплату позначено).'
+  if (o.paymentStatus !== 'paid' && o.paymentStatus !== 'partiallyRefunded')
+    return 'Чек видається, коли гроші отримані (оплату позначено).'
   return null
 }

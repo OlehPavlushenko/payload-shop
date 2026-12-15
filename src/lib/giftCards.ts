@@ -13,7 +13,10 @@ export function newGiftCode() {
 
 /** «gift abcd efgh» → «GIFT-ABCD-EFGH» (spaces, dashes and case don't matter). */
 export function normalizeGiftCode(input: string) {
-  const s = input.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^GIFT/, '')
+  const s = input
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .replace(/^GIFT/, '')
   return s.length === 8 ? `GIFT-${s.slice(0, 4)}-${s.slice(4)}` : ''
 }
 

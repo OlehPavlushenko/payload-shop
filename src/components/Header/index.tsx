@@ -23,8 +23,15 @@ export async function Header() {
   const navItems = (cached.navItems ?? [])
     .filter((i) => pathOn(i.link?.url))
     .map((i) => ({ ...i, children: i.children?.filter((c) => pathOn(c.link?.url)) }))
-  const header = { ...cached, searchTerms: search?.terms ?? [], navItems: await withTreeChildren(navItems) }
-  const [thumbs, links] = await Promise.all([header.megaPhotos !== false ? menuThumbs() : {}, helpLinks()])
+  const header = {
+    ...cached,
+    searchTerms: search?.terms ?? [],
+    navItems: await withTreeChildren(navItems),
+  }
+  const [thumbs, links] = await Promise.all([
+    header.megaPhotos !== false ? menuThumbs() : {},
+    helpLinks(),
+  ])
   const help = { phone: footer.contacts?.phone, hours: footer.contacts?.hours, ...links }
 
   return (

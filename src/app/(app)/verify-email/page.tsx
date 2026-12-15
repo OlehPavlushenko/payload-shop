@@ -50,16 +50,27 @@ async function confirmOnce(token: string): Promise<Result> {
   return { ok: true, name: user.name ?? '', linked }
 }
 
-export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
+export default async function VerifyEmailPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string }>
+}) {
   const { token = '' } = await searchParams
   const r = await confirm(token)
 
   if (!r.ok) {
     return (
-      <AuthShell text="Посилання вже використане або неправильне. Якщо пошту вже підтверджено — просто увійдіть." title="Не вдалося підтвердити">
+      <AuthShell
+        text="Посилання вже використане або неправильне. Якщо пошту вже підтверджено — просто увійдіть."
+        title="Не вдалося підтвердити"
+      >
         <div className="grid gap-5">
           <p className="flex items-start gap-3 rounded-(--radius) bg-muted px-4 py-3 text-sm text-heading">
-            <CircleAlert aria-hidden className="mt-px size-5 shrink-0 text-muted-foreground" strokeWidth={2} />
+            <CircleAlert
+              aria-hidden
+              className="mt-px size-5 shrink-0 text-muted-foreground"
+              strokeWidth={2}
+            />
             <span>Потрібне нове посилання? Увійдіть — і ми надішлемо його ще раз.</span>
           </p>
           <Button asChild size="lg">
@@ -71,14 +82,25 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
   }
 
   return (
-    <AuthShell text={r.name.trim() ? `Дякуємо, ${r.name.trim()}! Тепер можна увійти в кабінет.` : 'Дякуємо! Тепер можна увійти в кабінет.'} title="Пошту підтверджено">
+    <AuthShell
+      text={
+        r.name.trim()
+          ? `Дякуємо, ${r.name.trim()}! Тепер можна увійти в кабінет.`
+          : 'Дякуємо! Тепер можна увійти в кабінет.'
+      }
+      title="Пошту підтверджено"
+    >
       <div className="grid gap-5">
         {/* The check sits with its message in one note (a lone icon read like something was missing next to it) */}
         <p className="flex items-start gap-3 rounded-(--radius) bg-primary/10 px-4 py-3 text-sm text-heading">
           <CircleCheck aria-hidden className="mt-px size-5 shrink-0 text-primary" strokeWidth={2} />
           <span>
             Адресу підтверджено.
-            {r.linked === 1 ? ' Ваше замовлення без реєстрації вже в кабінеті.' : r.linked > 1 ? ` Ваші замовлення без реєстрації (${r.linked}) вже в кабінеті.` : ''}
+            {r.linked === 1
+              ? ' Ваше замовлення без реєстрації вже в кабінеті.'
+              : r.linked > 1
+                ? ` Ваші замовлення без реєстрації (${r.linked}) вже в кабінеті.`
+                : ''}
           </span>
         </p>
         <Button asChild size="lg">

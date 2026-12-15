@@ -13,10 +13,17 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
     payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }),
     payload.findGlobal({ slug: 'footer', depth: 0, overrideAccess: true }),
     payload
-      .find({ collection: 'pages', where: { slug: { equals: 'terms-and-conditions' } }, limit: 1, depth: 0, overrideAccess: true })
+      .find({
+        collection: 'pages',
+        where: { slug: { equals: 'terms-and-conditions' } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
       .catch(() => ({ docs: [] })),
   ])
-  const contacts = (footer as { contacts?: { phone?: string | null; email?: string | null } }).contacts
+  const contacts = (footer as { contacts?: { phone?: string | null; email?: string | null } })
+    .contacts
   const chats = Array.isArray(cs.notify?.telegram) ? cs.notify.telegram.length : 0
   const termsPath = (cs.termsLink || '/terms-and-conditions').replace(/^\//, '')
 
@@ -29,7 +36,9 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
     {
       ok: !!process.env.NOVA_POSHTA_API_KEY && !!cs.novaPoshta?.pointRef,
       label: 'Нова Пошта: ключ і відділення відправлення',
-      hint: process.env.NOVA_POSHTA_API_KEY ? 'Оберіть відділення, з якого відправляєте.' : 'Передайте розробнику ключ API з кабінету Нової Пошти (Налаштування → Безпека).',
+      hint: process.env.NOVA_POSHTA_API_KEY
+        ? 'Оберіть відділення, з якого відправляєте.'
+        : 'Передайте розробнику ключ API з кабінету Нової Пошти (Налаштування → Безпека).',
       href: '/admin/globals/checkout-settings',
     },
     {
@@ -40,7 +49,9 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
     {
       ok: !!process.env.TELEGRAM_BOT_TOKEN && chats > 0,
       label: 'Сповіщення менеджерам у Telegram',
-      hint: process.env.TELEGRAM_BOT_TOKEN ? 'Натисніть «Підключити Telegram» і Start у боті.' : 'Створіть бота в @BotFather і передайте розробнику його токен.',
+      hint: process.env.TELEGRAM_BOT_TOKEN
+        ? 'Натисніть «Підключити Telegram» і Start у боті.'
+        : 'Створіть бота в @BotFather і передайте розробнику його токен.',
       href: '/admin/globals/checkout-settings',
     },
     {
@@ -56,12 +67,20 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
       href: '/admin/globals/promo',
     },
     {
-      ok: !!process.env.CHECKBOX_LICENSE_KEY && (!!process.env.CHECKBOX_PIN || (!!process.env.CHECKBOX_LOGIN && !!process.env.CHECKBOX_PASSWORD)),
+      ok:
+        !!process.env.CHECKBOX_LICENSE_KEY &&
+        (!!process.env.CHECKBOX_PIN ||
+          (!!process.env.CHECKBOX_LOGIN && !!process.env.CHECKBOX_PASSWORD)),
       label: 'Фіскальні чеки (Checkbox)',
       hint: 'Для оплати карткою потрібен чек ПРРО. Передайте розробнику ключ ліцензії каси й PIN касира з кабінету Checkbox.',
       href: '/admin/globals/checkout-settings',
     },
-    { ok: !!contacts?.phone && !!contacts?.email, label: 'Телефон і email магазину', hint: 'Показуються в підвалі й листах.', href: '/admin/globals/footer' },
+    {
+      ok: !!contacts?.phone && !!contacts?.email,
+      label: 'Телефон і email магазину',
+      hint: 'Показуються в підвалі й листах.',
+      href: '/admin/globals/footer',
+    },
     {
       ok: offer.docs.length > 0 || termsPath !== 'terms-and-conditions',
       label: 'Публічна оферта',
@@ -81,7 +100,10 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
   return (
     <section className="shop-dash__card shop-dash__setup">
       <h2>
-        Готовність до продажів <span>· {done} з {items.length}</span>
+        Готовність до продажів{' '}
+        <span>
+          · {done} з {items.length}
+        </span>
       </h2>
       <div className="shop-dash__progress" aria-hidden>
         <i style={{ width: `${(done / items.length) * 100}%` }} />

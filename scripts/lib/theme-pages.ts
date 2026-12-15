@@ -21,7 +21,15 @@ import type { Payload } from 'payload'
 import type { Category, Page } from '../../src/payload-types'
 import { mediaFromUrl } from './media'
 import { COLLECTION_PAGES, shopifyPath } from './shopify-links'
-import { blocksOf, readThemeJson, sectionsOf, shopImageUrl, str, type ThemeSection, type ThemeTemplate } from './theme'
+import {
+  blocksOf,
+  readThemeJson,
+  sectionsOf,
+  shopImageUrl,
+  str,
+  type ThemeSection,
+  type ThemeTemplate,
+} from './theme'
 
 type ShopPage = { handle: string; title: string; body?: string }
 type Options = {
@@ -41,7 +49,10 @@ type CategoryBlock = NonNullable<Category['layout']>[number]
 // Shopify page handles whose template suffix differs from the handle.
 const PAGE_TEMPLATE_ALIASES: Record<string, string> = { 'delivery-and-payment': 'delivery' }
 // Collection handles whose template suffix is not the handle (with or without dashes).
-const CATEGORY_TEMPLATE_ALIASES: Record<string, string> = { 'dobra-izha': 'izha', 'white-mandarin': 'wm' }
+const CATEGORY_TEMPLATE_ALIASES: Record<string, string> = {
+  'dobra-izha': 'izha',
+  'white-mandarin': 'wm',
+}
 // Theme templates of pages that are not Shopify pages here.
 const EXTRA_PAGES = [
   { slug: 'brands', title: 'Бренди', template: 'collection.brand.json' },
@@ -54,11 +65,21 @@ const CONTACT_FORM_TITLE = 'Напишіть нам'
 const fixText = (s: string) =>
   s
     .replace(/1\s?000\s*(грн|₴)/g, '2 500 ₴')
-    .replace('Реквізити надішлемо в SMS після оформлення замовлення.', 'Реквізити покажемо одразу після оформлення й надішлемо на пошту.')
+    .replace(
+      'Реквізити надішлемо в SMS після оформлення замовлення.',
+      'Реквізити покажемо одразу після оформлення й надішлемо на пошту.',
+    )
     .replace('надішлемо SMS з номером ТТН', 'надішлемо номер ТТН на пошту й у Telegram')
     .replace(/^SMS з номером ТТН$/, 'Номер ТТН на пошту й у Telegram')
 
-const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" }
+const entities: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  nbsp: ' ',
+  '#39': "'",
+}
 /** Theme rich text → paragraphs separated by a blank line, <strong> → **bold**. */
 function paragraphs(html: unknown): string | null {
   const text = str(html)
@@ -78,9 +99,17 @@ const ratioOf = (v: unknown, allowed: string[], fallback: string) => {
   const r = str(v).replace(/\s/g, '')
   return allowed.includes(r) ? r : fallback
 }
-const background = (s: Record<string, unknown>) => (str(s.color_scheme) === 'scheme-2' ? 'secondary' : 'none')
+const background = (s: Record<string, unknown>) =>
+  str(s.color_scheme) === 'scheme-2' ? 'secondary' : 'none'
 
-export async function importThemePages({ payload, themeDir, cdn, storeKey, pages, context = {} }: Options) {
+export async function importThemePages({
+  payload,
+  themeDir,
+  cdn,
+  storeKey,
+  pages,
+  context = {},
+}: Options) {
   const log = (msg: string) => payload.logger.info(`theme pages: ${msg}`)
   const { docs: categories } = await payload.find({
     collection: 'categories',
@@ -126,16 +155,38 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
             version: 1,
             direction: 'ltr' as const,
             textFormat: 0,
-            children: [{ type: 'text', text: 'Дякуємо! Ми відповімо протягом дня.', format: 0, detail: 0, mode: 'normal', style: '', version: 1 }],
+            children: [
+              {
+                type: 'text',
+                text: 'Дякуємо! Ми відповімо протягом дня.',
+                format: 0,
+                detail: 0,
+                mode: 'normal',
+                style: '',
+                version: 1,
+              },
+            ],
           },
         ],
       },
     },
     fields: [
       { blockType: 'text' as const, name: 'name', label: 'Імʼя', width: 50, required: false },
-      { blockType: 'email' as const, name: 'email', label: 'Електронна пошта', width: 50, required: true },
+      {
+        blockType: 'email' as const,
+        name: 'email',
+        label: 'Електронна пошта',
+        width: 50,
+        required: true,
+      },
       { blockType: 'text' as const, name: 'phone', label: 'Телефон', width: 100, required: false },
-      { blockType: 'textarea' as const, name: 'message', label: 'Повідомлення', width: 100, required: true },
+      {
+        blockType: 'textarea' as const,
+        name: 'message',
+        label: 'Повідомлення',
+        width: 100,
+        required: true,
+      },
     ],
   }
   const existingForm = await payload.find({
@@ -145,12 +196,21 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
     depth: 0,
   })
   const formId = existingForm.docs[0]
-    ? (await payload.update({ collection: 'forms', id: existingForm.docs[0].id, data: formData as never })).id
+    ? (
+        await payload.update({
+          collection: 'forms',
+          id: existingForm.docs[0].id,
+          data: formData as never,
+        })
+      ).id
     : (await payload.create({ collection: 'forms', data: formData as never })).id
 
   // ── Sections → blocks ────────────────────────────────────────────────────────────────────────────
   const skipped: string[] = []
-  async function toBlock(section: ThemeSection, pageTitle: string): Promise<PageBlock | CategoryBlock | null> {
+  async function toBlock(
+    section: ThemeSection,
+    pageTitle: string,
+  ): Promise<PageBlock | CategoryBlock | null> {
     const s = section.settings ?? {}
     const blocks = blocksOf(section)
     switch (section.type) {
@@ -171,7 +231,12 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
             text: paragraphs(s.text)?.replace(/\n\n/g, ' ') ?? null,
             // The theme's about-us-cta is a blurred backdrop for a text banner — beside features it read as an empty
             // box, so the photo column gets a real photo
-            image: await image(/about-us-cta/.test(str(s.image) ?? '') ? 'shopify://shop_images/home_about.webp' : s.image, heading),
+            image: await image(
+              /about-us-cta/.test(str(s.image) ?? '')
+                ? 'shopify://shop_images/home_about.webp'
+                : s.image,
+              heading,
+            ),
             imagePosition: str(s.image_position) === 'left' ? 'left' : 'right',
             // The theme's stock photos (a woman in the grass beside «Як оплатити») say nothing about delivery or
             // payment: those sections get a drawn picture that fits (components/InfoVisual)
@@ -198,7 +263,15 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
           blockType: 'imageText',
           image: await image(s.image, heading),
           // Stock photos beside «офіційний партнер» / «провідник у світ турботи» → drawn pictures (components/InfoVisual)
-          visual: /офіційн\S* партнер/i.test(heading) ? 'partner' : /провідник/i.test(heading) ? 'range' : /завод/i.test(heading) ? 'factory' : /патент/i.test(heading) ? 'sprout' : null,
+          visual: /офіційн\S* партнер/i.test(heading)
+            ? 'partner'
+            : /провідник/i.test(heading)
+              ? 'range'
+              : /завод/i.test(heading)
+                ? 'factory'
+                : /патент/i.test(heading)
+                  ? 'sprout'
+                  : null,
           video: await video(s.video, heading),
           imagePosition: str(s.image_position) === 'right' ? 'right' : 'left',
           imageWidth: width === 'small' || width === 'large' ? width : 'medium',
@@ -331,7 +404,11 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
         const items = []
         for (const b of blocks) {
           const name = str(b.settings?.name)
-          items.push({ logo: await image(b.settings?.image, name), name, url: path(b.settings?.link) })
+          items.push({
+            logo: await image(b.settings?.image, name),
+            name,
+            url: path(b.settings?.link),
+          })
         }
         return {
           blockType: 'brands',
@@ -390,7 +467,8 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
   const targets: { slug: string; title: string; template: string }[] = []
   for (const pg of pages) {
     const file = `page.${PAGE_TEMPLATE_ALIASES[pg.handle] ?? pg.handle}.json`
-    if (existsSync(join(themeDir, 'templates', file))) targets.push({ slug: pg.handle, title: pg.title, template: file })
+    if (existsSync(join(themeDir, 'templates', file)))
+      targets.push({ slug: pg.handle, title: pg.title, template: file })
   }
   targets.push(...EXTRA_PAGES.filter((p) => existsSync(join(themeDir, 'templates', p.template))))
 
@@ -402,12 +480,19 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
     if (t.slug === 'reviews-about-us')
       for (const b of layout)
         if (b.blockType === 'reviewsWall')
-          Object.assign(b, { source: 'shopWall', limit: 16, text: 'Справжні відгуки покупців — з фото та позначкою перевіреної покупки.' })
+          Object.assign(b, {
+            source: 'shopWall',
+            limit: 16,
+            text: 'Справжні відгуки покупців — з фото та позначкою перевіреної покупки.',
+          })
     // «Питання та відповіді»: the questions are the page itself — no card under the header band and no second
     // heading repeating the page's h1 (the text and the consultant card stay)
     if (t.slug === 'faqs')
-      for (const b of layout) if (b.blockType === 'faq') Object.assign(b, { background: 'none', eyebrow: null, heading: null })
-    const header = layout.find((b) => b.blockType === 'pageHeader') as Extract<PageBlock, { blockType: 'pageHeader' }> | undefined
+      for (const b of layout)
+        if (b.blockType === 'faq')
+          Object.assign(b, { background: 'none', eyebrow: null, heading: null })
+    const header = layout.find((b) => b.blockType === 'pageHeader') as
+      Extract<PageBlock, { blockType: 'pageHeader' }> | undefined
     await payload.delete({ collection: 'pages', where: { slug: { equals: t.slug } }, context })
     await payload.create({
       collection: 'pages',
@@ -418,7 +503,10 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
         _status: 'published',
         hero: { type: 'none' },
         layout,
-        meta: { title: t.title, description: header?.text?.replace(/\*\*/g, '').replace(/\n+/g, ' ') ?? null },
+        meta: {
+          title: t.title,
+          description: header?.text?.replace(/\*\*/g, '').replace(/\n+/g, ' ') ?? null,
+        },
       },
     })
     done.push(t.slug)
@@ -434,7 +522,9 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
       .map((n) => `collection.${n}.json`)
       .find((f) => !COLLECTION_PAGES[handle] && existsSync(join(themeDir, 'templates', f)))
     if (!file) continue
-    const layout = (await layoutOf(file, handle)).filter((b) => b.blockType !== 'pageHeader') as CategoryBlock[]
+    const layout = (await layoutOf(file, handle)).filter(
+      (b) => b.blockType !== 'pageHeader',
+    ) as CategoryBlock[]
     // The catalogue header is already a beige band: a brand story right under it on beige too merged into one
     // huge band with an empty gap under the title (2026-12-04), so the first image-text sits on white
     const first = layout[0] as { blockType?: string; background?: string } | undefined
@@ -445,10 +535,18 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
   log(`category layouts: ${brandDone.join(', ') || 'none'}`)
 
   // ── Home: «Усі категорії» → the category list page ──────────────────────────────────────────────
-  const home = (await payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, limit: 1, depth: 0 })).docs[0]
+  const home = (
+    await payload.find({
+      collection: 'pages',
+      where: { slug: { equals: 'home' } },
+      limit: 1,
+      depth: 0,
+    })
+  ).docs[0]
   if (home) {
     const layout = home.layout.map((b) =>
-      (b.blockType === 'categoryTiles' || b.blockType === 'categoryList') && (!b.linkUrl || b.linkUrl === '/shop')
+      (b.blockType === 'categoryTiles' || b.blockType === 'categoryList') &&
+      (!b.linkUrl || b.linkUrl === '/shop')
         ? { ...b, linkUrl: '/categories' }
         : b,
     )
@@ -461,9 +559,11 @@ export async function importThemePages({ payload, themeDir, cdn, storeKey, pages
   const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
   await fetch(`${serverUrl}/next/revalidate`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '',
+    },
     body: JSON.stringify({ paths: ['/', '/shop', ...done.map((slug) => `/${slug}`)] }),
   }).catch(() => null)
   return { pages: done, categories: brandDone }
 }
-

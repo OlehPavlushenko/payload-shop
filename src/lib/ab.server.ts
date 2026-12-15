@@ -17,7 +17,18 @@ import { getPayload, type Payload, type PayloadRequest } from 'payload'
 
 import { can } from '@/access/roles'
 import { fail, jsonBody, routeId } from '@/lib/api.server'
-import { AB_MIN, abVerdict, chanceBBetter, cookieOf, ABX_COOKIE, parseExposed, type AbGoal, type AbLive, type AbStatus, type AbVerdict } from '@/lib/ab'
+import {
+  AB_MIN,
+  abVerdict,
+  chanceBBetter,
+  cookieOf,
+  ABX_COOKIE,
+  parseExposed,
+  type AbGoal,
+  type AbLive,
+  type AbStatus,
+  type AbVerdict,
+} from '@/lib/ab'
 import { kyivDay } from '@/lib/analytics.server'
 import { categoryPath } from '@/lib/categoryPath'
 import { featureOn } from '@/lib/features'
@@ -30,9 +41,9 @@ type Sections = Record<string, 'a' | 'b'>
 
 const sectionsOf = (v: unknown): Sections =>
   Object.fromEntries(
-    Object.entries(v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {}).filter(
-      (e): e is [string, 'a' | 'b'] => e[1] === 'a' || e[1] === 'b',
-    ),
+    Object.entries(
+      v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {},
+    ).filter((e): e is [string, 'a' | 'b'] => e[1] === 'a' || e[1] === 'b'),
   )
 
 /** The storefront address of the test's page (null for a theme test or a missing page). */
@@ -81,7 +92,8 @@ export async function getAb(): Promise<{ live: AbLive[]; marks: Marks }> {
   const ab = await loadAb().catch(() => ({ live: [] as AbLive[], marks: {} as Marks }))
   if (featureOn('abTests')) return ab
   const marks: Marks = {}
-  for (const [block, m] of Object.entries(ab.marks)) if (m === 'hide' || m.endsWith(':b')) marks[block] = 'hide'
+  for (const [block, m] of Object.entries(ab.marks))
+    if (m === 'hide' || m.endsWith(':b')) marks[block] = 'hide'
   return { live: [], marks }
 }
 
@@ -99,7 +111,8 @@ const STEP_COLUMN = { view: 'visitors', cart: 'carts', checkout: 'checkouts' } a
 
 export async function recordAb(payload: Payload, events: AbEvent[]) {
   const day = kyivDay()
-  const db = (payload.db as unknown as { drizzle: { run: (q: unknown) => Promise<unknown> } }).drizzle
+  const db = (payload.db as unknown as { drizzle: { run: (q: unknown) => Promise<unknown> } })
+    .drizzle
   for (const e of events.slice(0, 20)) {
     const col = STEP_COLUMN[e.step]
     const test = Math.floor(Number(e.test))
@@ -123,7 +136,13 @@ export function exposedOf(headers: Headers): string[] {
     .map(([t, v]) => `${t}:${v}`)
 }
 
-export type AbNumbers = { visitors: number; carts: number; checkouts: number; orders: number; revenue: number }
+export type AbNumbers = {
+  visitors: number
+  carts: number
+  checkouts: number
+  orders: number
+  revenue: number
+}
 export type AbView = {
   id: number
   status: AbStatus
@@ -144,13 +163,21 @@ export type AbView = {
   min: typeof AB_MIN
 }
 
-const GOAL_KEY: Record<AbGoal, keyof AbNumbers> = { order: 'orders', checkout: 'checkouts', cart: 'carts' }
+const GOAL_KEY: Record<AbGoal, keyof AbNumbers> = {
+  order: 'orders',
+  checkout: 'checkouts',
+  cart: 'carts',
+}
 
 async function ordersOf(payload: Payload, test: number, since: string) {
   const out = { a: { orders: 0, revenue: 0 }, b: { orders: 0, revenue: 0 } }
   const add = (ab: unknown, amount: number, status: string | null) => {
     if (status === 'cancelled' || status === 'refunded') return
-    const list: unknown[] = Array.isArray(ab) ? ab : typeof ab === 'string' ? (JSON.parse(ab) as unknown[]) : []
+    const list: unknown[] = Array.isArray(ab)
+      ? ab
+      : typeof ab === 'string'
+        ? (JSON.parse(ab) as unknown[])
+        : []
     for (const x of list) {
       const m = /^(\d+):([ab])$/.exec(String(x))
       if (m && Number(m[1]) === test) {
@@ -161,8 +188,14 @@ async function ordersOf(payload: Payload, test: number, since: string) {
   }
   if ((payload.db as { name?: string }).name === 'sqlite') {
     try {
-      const db = (payload.db as unknown as { drizzle: { all: (q: unknown) => Promise<Record<string, unknown>[]> } }).drizzle
-      const rows = await db.all(sql`select o.amount, o.status, o.ab from orders o where o.ab is not null and o.created_at >= ${since}`)
+      const db = (
+        payload.db as unknown as {
+          drizzle: { all: (q: unknown) => Promise<Record<string, unknown>[]> }
+        }
+      ).drizzle
+      const rows = await db.all(
+        sql`select o.amount, o.status, o.ab from orders o where o.ab is not null and o.created_at >= ${since}`,
+      )
       for (const r of rows) add(r.ab, Number(r.amount) || 0, (r.status as string) ?? null)
       return out
     } catch (e) {
@@ -185,7 +218,13 @@ export async function abView(payload: Payload, t: AbTest): Promise<AbView> {
   const zero = (): AbNumbers => ({ visitors: 0, carts: 0, checkouts: 0, orders: 0, revenue: 0 })
   const a = zero()
   const b = zero()
-  const { docs } = await payload.find({ collection: 'ab-stats', where: { test: { equals: t.id } }, pagination: false, depth: 0, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'ab-stats',
+    where: { test: { equals: t.id } },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  })
   for (const r of docs) {
     const n = r.variant === 'b' ? b : a
     n.visitors += r.visitors ?? 0
@@ -203,7 +242,9 @@ export async function abView(payload: Payload, t: AbTest): Promise<AbView> {
   const rb = { n: b.visitors, x: Math.min(b[k], b.visitors) }
   const chance = chanceBBetter(ra, rb)
   const end = t.stoppedAt && t.status !== 'running' ? Date.parse(t.stoppedAt) : Date.now()
-  const days = t.startedAt ? Math.max(0, Math.floor((end - Date.parse(t.startedAt)) / 86400_000)) : 0
+  const days = t.startedAt
+    ? Math.max(0, Math.floor((end - Date.parse(t.startedAt)) / 86400_000))
+    : 0
   const s = sectionsOf(t.sections)
   return {
     id: t.id,
@@ -219,14 +260,21 @@ export async function abView(payload: Payload, t: AbTest): Promise<AbView> {
     a,
     b,
     chance,
-    verdict: t.startedAt ? abVerdict(days, ra, rb, chance) : { kind: 'early', text: 'Ще не запущено.' },
+    verdict: t.startedAt
+      ? abVerdict(days, ra, rb, chance)
+      : { kind: 'early', text: 'Ще не запущено.' },
     sectionsA: Object.values(s).filter((v) => v === 'a').length,
     sectionsB: Object.values(s).filter((v) => v === 'b').length,
     min: AB_MIN,
   }
 }
 
-const THEME_FIELD = { header: 'headerLayout', card: 'cardStyle', product: 'productLayout', footer: 'footerStyle' } as const
+const THEME_FIELD = {
+  header: 'headerLayout',
+  card: 'cardStyle',
+  product: 'productLayout',
+  footer: 'footerStyle',
+} as const
 
 /** The finished test's winner made permanent: the losing variant's own sections leave the page, or B's theme option stays. */
 async function applyWinner(payload: Payload, t: AbTest, winner: 'a' | 'b', req: PayloadRequest) {
@@ -235,21 +283,52 @@ async function applyWinner(payload: Payload, t: AbTest, winner: 'a' | 'b', req: 
     const [attr, value] = t.themeB.split(':') as [keyof typeof THEME_FIELD, string]
     const field = THEME_FIELD[attr]
     if (!field) return
-    await payload.updateGlobal({ slug: 'site-theme', data: { [field]: value === 'default' ? null : value }, req })
+    await payload.updateGlobal({
+      slug: 'site-theme',
+      data: { [field]: value === 'default' ? null : value },
+      req,
+    })
     return
   }
   const loser = winner === 'a' ? 'b' : 'a'
-  const drop = new Set(Object.entries(sectionsOf(t.sections)).filter(([, v]) => v === loser).map(([id]) => id))
+  const drop = new Set(
+    Object.entries(sectionsOf(t.sections))
+      .filter(([, v]) => v === loser)
+      .map(([id]) => id),
+  )
   if (!drop.size) return
-  const keep = <B extends { id?: string | null }>(layout: B[] | null | undefined) => (layout ?? []).filter((b) => !b.id || !drop.has(b.id))
+  const keep = <B extends { id?: string | null }>(layout: B[] | null | undefined) =>
+    (layout ?? []).filter((b) => !b.id || !drop.has(b.id))
   const pageId = t.page && typeof t.page === 'object' ? t.page.id : t.page
   const catId = t.category && typeof t.category === 'object' ? t.category.id : t.category
   if (pageId) {
-    const page = await payload.findByID({ collection: 'pages', id: pageId, depth: 0, draft: false, overrideAccess: true })
-    await payload.update({ collection: 'pages', id: pageId, data: { layout: keep(page.layout) }, draft: false, req })
+    const page = await payload.findByID({
+      collection: 'pages',
+      id: pageId,
+      depth: 0,
+      draft: false,
+      overrideAccess: true,
+    })
+    await payload.update({
+      collection: 'pages',
+      id: pageId,
+      data: { layout: keep(page.layout) },
+      draft: false,
+      req,
+    })
   } else if (catId) {
-    const cat = await payload.findByID({ collection: 'categories', id: catId, depth: 0, overrideAccess: true })
-    await payload.update({ collection: 'categories', id: catId, data: { layout: keep(cat.layout) }, req })
+    const cat = await payload.findByID({
+      collection: 'categories',
+      id: catId,
+      depth: 0,
+      overrideAccess: true,
+    })
+    await payload.update({
+      collection: 'categories',
+      id: catId,
+      data: { layout: keep(cat.layout) },
+      req,
+    })
   }
 }
 
@@ -259,13 +338,21 @@ export async function manageEndpoint(req: PayloadRequest): Promise<Response> {
   if (!id) return fail('Не знайдено', 404)
   const { payload } = req
   const body = await jsonBody<{ action: string; winner: string }>(req)
-  const t = await payload.findByID({ collection: 'ab-tests', id, depth: 1, overrideAccess: true }).catch(() => null)
+  const t = await payload
+    .findByID({ collection: 'ab-tests', id, depth: 1, overrideAccess: true })
+    .catch(() => null)
   if (!t) return fail('Не знайдено', 404)
   const answer = async (message?: string) => {
-    const fresh = await payload.findByID({ collection: 'ab-tests', id, depth: 1, overrideAccess: true })
+    const fresh = await payload.findByID({
+      collection: 'ab-tests',
+      id,
+      depth: 1,
+      overrideAccess: true,
+    })
     return Response.json({ ok: true, message, view: await abView(payload, fresh) })
   }
-  const set = (data: Partial<AbTest>) => payload.update({ collection: 'ab-tests', id, data, overrideAccess: true, req })
+  const set = (data: Partial<AbTest>) =>
+    payload.update({ collection: 'ab-tests', id, data, overrideAccess: true, req })
 
   switch (body.action) {
     case 'view':
@@ -275,7 +362,8 @@ export async function manageEndpoint(req: PayloadRequest): Promise<Response> {
       if (t.kind === 'sections') {
         const s = Object.values(sectionsOf(t.sections))
         if (!pathOf(t)) return fail('Оберіть сторінку або категорію й збережіть.')
-        if (!s.length) return fail('Позначте секції «Лише A» чи «Лише B», інакше варіанти однакові.')
+        if (!s.length)
+          return fail('Позначте секції «Лише A» чи «Лише B», інакше варіанти однакові.')
       } else if (!t.themeB) return fail('Оберіть, що змінює варіант B, і збережіть.')
       // One running test per page, one theme test at a time
       const { docs: running } = await payload.find({
@@ -285,10 +373,21 @@ export async function manageEndpoint(req: PayloadRequest): Promise<Response> {
         depth: 1,
         overrideAccess: true,
       })
-      const clash = running.find((r) => (t.kind === 'theme' ? r.kind === 'theme' : r.kind === 'sections' && pathOf(r) === pathOf(t)))
-      if (clash) return fail(`На цій сторінці вже йде «${clash.title}». Одна перевірка на сторінку — інакше результати змішаються.`)
-      await set({ status: 'running', startedAt: t.startedAt ?? new Date().toISOString(), stoppedAt: null })
-      return answer(t.startedAt ? 'Продовжено.' : 'Запущено. Перші висновки — не раніше ніж за 2 тижні.')
+      const clash = running.find((r) =>
+        t.kind === 'theme' ? r.kind === 'theme' : r.kind === 'sections' && pathOf(r) === pathOf(t),
+      )
+      if (clash)
+        return fail(
+          `На цій сторінці вже йде «${clash.title}». Одна перевірка на сторінку — інакше результати змішаються.`,
+        )
+      await set({
+        status: 'running',
+        startedAt: t.startedAt ?? new Date().toISOString(),
+        stoppedAt: null,
+      })
+      return answer(
+        t.startedAt ? 'Продовжено.' : 'Запущено. Перші висновки — не раніше ніж за 2 тижні.',
+      )
     }
     case 'stop':
       if (t.status !== 'running') return fail('Експеримент не йде.')
@@ -304,7 +403,11 @@ export async function manageEndpoint(req: PayloadRequest): Promise<Response> {
         return fail(`Не вдалося змінити сторінку: ${(e as Error).message}`, 500)
       }
       await set({ status: 'done', winner, stoppedAt: t.stoppedAt ?? new Date().toISOString() })
-      return answer(winner === 'b' ? 'Застосовано B: тепер усі бачать його.' : 'Залишено A: секції B прибрано зі сторінки.')
+      return answer(
+        winner === 'b'
+          ? 'Застосовано B: тепер усі бачать його.'
+          : 'Залишено A: секції B прибрано зі сторінки.',
+      )
     }
     default:
       return fail('Невідома дія')

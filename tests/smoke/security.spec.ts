@@ -5,10 +5,19 @@
 import { SMOKE_STAFF } from './env'
 import { expect, test } from './fixtures'
 
-test('security: money, codes, preview, redirects and staff-only tables', async ({ page, request }) => {
+test('security: money, codes, preview, redirects and staff-only tables', async ({
+  page,
+  request,
+}) => {
   // 1. A foreign variant on a product without variants → refused
-  const plain = (await (await request.get('/api/products?limit=1&depth=0&where[enableVariants][not_equals]=true&where[_status][equals]=published')).json()) as { docs: { id: number }[] }
-  const variant = (await (await request.get('/api/variants?limit=1&depth=0')).json()) as { docs: { id: number }[] }
+  const plain = (await (
+    await request.get(
+      '/api/products?limit=1&depth=0&where[enableVariants][not_equals]=true&where[_status][equals]=published',
+    )
+  ).json()) as { docs: { id: number }[] }
+  const variant = (await (await request.get('/api/variants?limit=1&depth=0')).json()) as {
+    docs: { id: number }[]
+  }
   expect(plain.docs.length && variant.docs.length).toBeTruthy()
   const r = await request.post('/next/checkout', {
     data: {
@@ -33,11 +42,15 @@ test('security: money, codes, preview, redirects and staff-only tables', async (
   expect(answer.message).toContain('Кошик змінився')
 
   // 2. The wheel's codes never leave the server
-  const promo = (await (await request.get('/api/globals/promo')).json()) as { wheel?: { segments?: { code?: string }[] } }
+  const promo = (await (await request.get('/api/globals/promo')).json()) as {
+    wheel?: { segments?: { code?: string }[] }
+  }
   expect((promo.wheel?.segments ?? []).some((s) => s.code)).toBe(false)
 
   // 3. Draft preview: no secret / no staff → refused
-  expect((await request.get('/next/preview?previewSecret=&path=/', { maxRedirects: 0 })).status()).toBe(403)
+  expect(
+    (await request.get('/next/preview?previewSecret=&path=/', { maxRedirects: 0 })).status(),
+  ).toBe(403)
 
   // 4. A discount link can't send people to another site
   await page.goto('/discount/SMOKE?redirect=/%5Cevil.example')
@@ -49,7 +62,9 @@ test('security: money, codes, preview, redirects and staff-only tables', async (
   const { token } = (await login.json()) as { token: string }
   const auth = { Authorization: `JWT ${token}` }
   expect((await request.get('/api/exports?limit=1', { headers: auth })).status()).toBe(403)
-  expect([401, 403]).toContain((await request.get('/api/payload-jobs/run', { headers: auth })).status())
+  expect([401, 403]).toContain(
+    (await request.get('/api/payload-jobs/run', { headers: auth })).status(),
+  )
 
   // 6. The orders list: nothing for a content manager
   await page.request.post('/api/users/login', { data: SMOKE_STAFF.editor })

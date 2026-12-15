@@ -21,12 +21,18 @@ test('admin theme editor: live preview, contrast warning, save', async ({ page }
   // A colour typed in the editor reaches the frame without saving
   await page.locator('.theme-editor__color').first().locator('.theme-editor__hex').fill('#b5532c')
   await expect
-    .poll(() => frame.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--primary').trim()))
+    .poll(() =>
+      frame
+        .locator('html')
+        .evaluate((el) => getComputedStyle(el).getPropertyValue('--primary').trim()),
+    )
     .toBe('#b5532c')
   await expect(page.getByText('Є незбережені зміни')).toBeVisible()
 
   // A pale text colour is warned about
-  const text = page.locator('.theme-editor__color').filter({ has: page.locator('.theme-editor__color-name', { hasText: /^Текст$/ }) })
+  const text = page
+    .locator('.theme-editor__color')
+    .filter({ has: page.locator('.theme-editor__color-name', { hasText: /^Текст$/ }) })
   await text.locator('.theme-editor__hex').fill('#dddddd')
   await expect(page.getByText(/Текст погано видно на фоні сторінки/)).toBeVisible()
   await page.screenshot({ path: 'data/smoke/shots/admin-theme.png' })
@@ -44,7 +50,11 @@ test('admin theme editor: live preview, contrast warning, save', async ({ page }
   await expect(frame.locator('html')).toHaveAttribute('data-product', 'reverse')
   await expect(frame.locator('html')).toHaveAttribute('data-footer', 'dark')
   await expect
-    .poll(() => frame.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--btn-radius').trim()))
+    .poll(() =>
+      frame
+        .locator('html')
+        .evaluate((el) => getComputedStyle(el).getPropertyValue('--btn-radius').trim()),
+    )
     .toBe('999px')
   await page.screenshot({ path: 'data/smoke/shots/admin-theme-layout.png' })
 
@@ -52,7 +62,11 @@ test('admin theme editor: live preview, contrast warning, save', async ({ page }
   await page.getByRole('tab', { name: 'Каталог' }).click()
   await expect(frame.locator('main').first()).toBeVisible({ timeout: 30_000 })
   await expect
-    .poll(() => frame.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--primary').trim()))
+    .poll(() =>
+      frame
+        .locator('html')
+        .evaluate((el) => getComputedStyle(el).getPropertyValue('--primary').trim()),
+    )
     .toBe('#b5532c')
   await expect(frame.locator('main a[href^="/products/"]').first()).toBeVisible({ timeout: 30_000 })
   await page.screenshot({ path: 'data/smoke/shots/admin-theme-phone.png' })

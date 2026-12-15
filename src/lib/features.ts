@@ -43,7 +43,8 @@ export function setAppChoices(value: unknown) {
 }
 
 /** Offered to this shop by the developer, else by its config (the owner can see and switch it). */
-export const featureOffered = (key: FeatureKey) => !forcedOff.has(key) && (store.__shopOffered?.[key] ?? client.features[key] === true)
+export const featureOffered = (key: FeatureKey) =>
+  !forcedOff.has(key) && (store.__shopOffered?.[key] ?? client.features[key] === true)
 
 export function featureOn(key: FeatureKey): boolean {
   if (!featureOffered(key)) return false
@@ -57,11 +58,25 @@ export function featureGate(key: FeatureKey): Response | null {
 
 /** Every feature with its label and state («Додатки», the developer's list). */
 export const featureList = () =>
-  (Object.keys(FEATURES) as FeatureKey[]).map((key) => ({ key, label: FEATURES[key].label, text: FEATURES[key].text, offered: featureOffered(key), on: featureOn(key) }))
+  (Object.keys(FEATURES) as FeatureKey[]).map((key) => ({
+    key,
+    label: FEATURES[key].label,
+    text: FEATURES[key].text,
+    offered: featureOffered(key),
+    on: featureOn(key),
+  }))
 
-const offBlocks = () => new Set((Object.keys(FEATURES) as FeatureKey[]).filter((k) => !featureOn(k)).flatMap((k) => (FEATURES[k] as { blocks?: string[] }).blocks ?? []))
+const offBlocks = () =>
+  new Set(
+    (Object.keys(FEATURES) as FeatureKey[])
+      .filter((k) => !featureOn(k))
+      .flatMap((k) => (FEATURES[k] as { blocks?: string[] }).blocks ?? []),
+  )
 
-const offPaths = () => (Object.keys(FEATURES) as FeatureKey[]).filter((k) => !featureOn(k)).flatMap((k) => (FEATURES[k] as { paths?: string[] }).paths ?? [])
+const offPaths = () =>
+  (Object.keys(FEATURES) as FeatureKey[])
+    .filter((k) => !featureOn(k))
+    .flatMap((k) => (FEATURES[k] as { paths?: string[] }).paths ?? [])
 
 /** Does a link lead somewhere that is on? False for an address of a feature that is off (/bundle, /bundle/…, /quiz):
  * the header and footer menus leave such links out. */
@@ -72,4 +87,5 @@ export function pathOn(url: string | null | undefined) {
 }
 
 /** Is a layout block shown? False for the blocks of a feature that is off (RenderBlocks leaves them out). */
-export const blockOn = (blockType: string | null | undefined) => !blockType || !offBlocks().has(blockType)
+export const blockOn = (blockType: string | null | undefined) =>
+  !blockType || !offBlocks().has(blockType)

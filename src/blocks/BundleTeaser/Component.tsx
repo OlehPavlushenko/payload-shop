@@ -51,7 +51,9 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
       }
     >
       <div className="grid gap-4">
-        <h2 className="sec-title text-heading"><Accent text={heading || b.title} /></h2>
+        <h2 className="sec-title text-heading">
+          <Accent text={heading || b.title} />
+        </h2>
         {b.text && <p className="max-w-[52ch] text-foreground">{b.text}</p>}
         {/* Phones: equal steps, the count over the discount (in one row they wrapped 2 + 1); wider: pills in a row */}
         <ul

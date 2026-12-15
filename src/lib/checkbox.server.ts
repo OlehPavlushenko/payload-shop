@@ -21,7 +21,10 @@ const API = () => (process.env.CHECKBOX_API_URL || 'https://api.checkbox.ua').re
 // OUTBOUND_OFF=1 (smoke tests): counts as not configured, and any call is refused before the network
 export const checkboxConfigured = () =>
   !outboundOff() &&
-  !!(process.env.CHECKBOX_LICENSE_KEY && (process.env.CHECKBOX_PIN || (process.env.CHECKBOX_LOGIN && process.env.CHECKBOX_PASSWORD)))
+  !!(
+    process.env.CHECKBOX_LICENSE_KEY &&
+    (process.env.CHECKBOX_PIN || (process.env.CHECKBOX_LOGIN && process.env.CHECKBOX_PASSWORD))
+  )
 
 let token: string | null = null
 
@@ -48,7 +51,10 @@ async function call<T>(method: string, path: string, body?: unknown, retry = tru
     return call(method, path, body, false)
   }
   const d = (await r.json().catch(() => ({}))) as T & { message?: string; detail?: unknown }
-  if (!r.ok) throw new Error(`Checkbox ${r.status}: ${d.message ?? ''} ${d.detail ? JSON.stringify(d.detail).slice(0, 300) : ''}`.trim())
+  if (!r.ok)
+    throw new Error(
+      `Checkbox ${r.status}: ${d.message ?? ''} ${d.detail ? JSON.stringify(d.detail).slice(0, 300) : ''}`.trim(),
+    )
   return d
 }
 
@@ -57,12 +63,20 @@ async function signIn() {
   const pin = process.env.CHECKBOX_PIN
   const r = await fetch(`${API()}/api/v1/cashier/${pin ? 'signinPinCode' : 'signin'}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(pin ? { 'X-License-Key': process.env.CHECKBOX_LICENSE_KEY ?? '' } : {}) },
-    body: JSON.stringify(pin ? { pin_code: pin } : { login: process.env.CHECKBOX_LOGIN, password: process.env.CHECKBOX_PASSWORD }),
+    headers: {
+      'Content-Type': 'application/json',
+      ...(pin ? { 'X-License-Key': process.env.CHECKBOX_LICENSE_KEY ?? '' } : {}),
+    },
+    body: JSON.stringify(
+      pin
+        ? { pin_code: pin }
+        : { login: process.env.CHECKBOX_LOGIN, password: process.env.CHECKBOX_PASSWORD },
+    ),
     cache: 'no-store',
   })
   const d = (await r.json().catch(() => ({}))) as { access_token?: string; message?: string }
-  if (!r.ok || !d.access_token) throw new Error(`Checkbox: вхід касира не вдався (${d.message ?? r.status})`)
+  if (!r.ok || !d.access_token)
+    throw new Error(`Checkbox: вхід касира не вдався (${d.message ?? r.status})`)
   return d.access_token
 }
 
@@ -92,11 +106,17 @@ export function receiptPayload(order: Order) {
   const offs = receiptOffs(order)
   const goods = lines.map((l, i) => {
     const off = offs[i] ?? 0
-    const name = (l.options ? `${l.title} (${l.options})` : l.title)
+    const name = l.options ? `${l.title} (${l.options})` : l.title
     return {
-      good: { code: `${l.product}${l.variant ? `-${l.variant}` : ''}`, name: ((l as { gift?: boolean }).gift ? `Подарунок: ${name}` : name).slice(0, 256), price: l.price },
+      good: {
+        code: `${l.product}${l.variant ? `-${l.variant}` : ''}`,
+        name: ((l as { gift?: boolean }).gift ? `Подарунок: ${name}` : name).slice(0, 256),
+        price: l.price,
+      },
       quantity: l.quantity * 1000,
-      ...(off > 0 ? { discounts: [{ type: 'DISCOUNT', mode: 'VALUE', value: off, name: 'Знижка' }] } : {}),
+      ...(off > 0
+        ? { discounts: [{ type: 'DISCOUNT', mode: 'VALUE', value: off, name: 'Знижка' }] }
+        : {}),
     }
   })
   return {
@@ -104,8 +124,24 @@ export function receiptPayload(order: Order) {
     header: `Замовлення №${order.orderNumber}`,
     goods,
     payments: [
-      ...((order.amount ?? 0) > 0 ? [{ type: 'CASHLESS', value: order.amount ?? 0, label: order.payment?.type === 'card' ? 'Картка (WayForPay)' : 'Безготівкова оплата' }] : []),
-      ...(gift > 0 ? [{ type: 'CASHLESS', value: gift, label: `Подарунковий сертифікат ${order.totals?.giftCardCode ?? ''}`.trim() }] : []),
+      ...((order.amount ?? 0) > 0
+        ? [
+            {
+              type: 'CASHLESS',
+              value: order.amount ?? 0,
+              label: order.payment?.type === 'card' ? 'Картка (WayForPay)' : 'Безготівкова оплата',
+            },
+          ]
+        : []),
+      ...(gift > 0
+        ? [
+            {
+              type: 'CASHLESS',
+              value: gift,
+              label: `Подарунковий сертифікат ${order.totals?.giftCardCode ?? ''}`.trim(),
+            },
+          ]
+        : []),
     ],
     ...(order.customerEmail ? { delivery: { emails: [order.customerEmail] } } : {}),
   }
@@ -143,7 +179,12 @@ export async function issueReceipt(payload: Payload, order: Order) {
     const message = (e as Error).message
     payload.logger.error(`receipt №${order.orderNumber}: ${message}`)
     await payload
-      .update({ collection: 'orders', id: order.id, overrideAccess: true, data: { payment: { ...order.payment, receiptError: message.slice(0, 250) } } })
+      .update({
+        collection: 'orders',
+        id: order.id,
+        overrideAccess: true,
+        data: { payment: { ...order.payment, receiptError: message.slice(0, 250) } },
+      })
       .catch(() => {})
     return { ok: false as const, message }
   }
@@ -154,7 +195,11 @@ export async function issueReceipt(payload: Payload, order: Order) {
  * as on the sale), related to the original receipt. Waits for fiscalisation like the sale. Never throws. */
 export async function refundReceipt(
   order: Order,
-  plan: { lines: { index: number; quantity: number; price: number; title: string }[]; money: number; gift: number },
+  plan: {
+    lines: { index: number; quantity: number; price: number; title: string }[]
+    money: number
+    gift: number
+  },
 ): Promise<{ id?: string; url?: string; fiscal?: string; error?: string }> {
   try {
     const lines = (order.lines ?? []) as OrderLine[]
@@ -166,7 +211,9 @@ export async function refundReceipt(
     const stored = plan.lines.map((p) => {
       const l = lines[p.index]
       const sum = p.price * p.quantity
-      return l && typeof l.total === 'number' && l.quantity ? Math.max(0, sum - Math.min(sum, Math.round((l.total * p.quantity) / l.quantity))) : null
+      return l && typeof l.total === 'number' && l.quantity
+        ? Math.max(0, sum - Math.min(sum, Math.round((l.total * p.quantity) / l.quantity)))
+        : null
     })
     const off1 = stored.every((d) => d !== null)
       ? (stored as number[])
@@ -184,10 +231,16 @@ export async function refundReceipt(
       const l = lines[p.index]
       const d = disc[i]
       return {
-        good: { code: `${l?.product ?? p.index}${l?.variant ? `-${l.variant}` : ''}`, name: p.title.slice(0, 256), price: p.price },
+        good: {
+          code: `${l?.product ?? p.index}${l?.variant ? `-${l.variant}` : ''}`,
+          name: p.title.slice(0, 256),
+          price: p.price,
+        },
         quantity: p.quantity * 1000,
         is_return: true,
-        ...(d > 0 ? { discounts: [{ type: 'DISCOUNT', mode: 'VALUE', value: d, name: 'Знижка' }] } : {}),
+        ...(d > 0
+          ? { discounts: [{ type: 'DISCOUNT', mode: 'VALUE', value: d, name: 'Знижка' }] }
+          : {}),
       }
     })
     await ensureShift()
@@ -197,8 +250,25 @@ export async function refundReceipt(
       related_receipt_id: order.payment?.receiptId ?? undefined,
       goods,
       payments: [
-        ...(plan.money > 0 ? [{ type: 'CASHLESS', value: plan.money, label: order.payment?.type === 'card' ? 'Картка (WayForPay)' : 'Безготівкова оплата' }] : []),
-        ...(plan.gift > 0 ? [{ type: 'CASHLESS', value: plan.gift, label: `Подарунковий сертифікат ${order.totals?.giftCardCode ?? ''}`.trim() }] : []),
+        ...(plan.money > 0
+          ? [
+              {
+                type: 'CASHLESS',
+                value: plan.money,
+                label:
+                  order.payment?.type === 'card' ? 'Картка (WayForPay)' : 'Безготівкова оплата',
+              },
+            ]
+          : []),
+        ...(plan.gift > 0
+          ? [
+              {
+                type: 'CASHLESS',
+                value: plan.gift,
+                label: `Подарунковий сертифікат ${order.totals?.giftCardCode ?? ''}`.trim(),
+              },
+            ]
+          : []),
       ],
       ...(order.customerEmail ? { delivery: { emails: [order.customerEmail] } } : {}),
     })
@@ -206,7 +276,12 @@ export async function refundReceipt(
       await wait(1000)
       receipt = await call<Receipt>('GET', `/receipts/${receipt.id}`)
     }
-    return { id: receipt.id, url: receipt.tax_url ?? '', fiscal: receipt.fiscal_code ?? '', ...(receipt.status === 'ERROR' ? { error: 'Checkbox: чек повернення з помилкою' } : {}) }
+    return {
+      id: receipt.id,
+      url: receipt.tax_url ?? '',
+      fiscal: receipt.fiscal_code ?? '',
+      ...(receipt.status === 'ERROR' ? { error: 'Checkbox: чек повернення з помилкою' } : {}),
+    }
   } catch (e) {
     return { error: (e as Error).message.slice(0, 250) }
   }

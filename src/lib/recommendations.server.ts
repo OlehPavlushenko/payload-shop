@@ -31,7 +31,9 @@ type CoPurchases = Record<number, [number, number][]>
 export function pairsFromOrders(orders: { lines?: unknown }[], top = 12): CoPurchases {
   const pairs = new Map<number, Map<number, number>>()
   for (const o of orders) {
-    const ids = [...new Set(((o.lines ?? []) as OrderLine[]).map((l) => Number(l.product)).filter(Boolean))]
+    const ids = [
+      ...new Set(((o.lines ?? []) as OrderLine[]).map((l) => Number(l.product)).filter(Boolean)),
+    ]
     for (const a of ids)
       for (const b of ids) {
         if (a === b) continue
@@ -58,11 +60,19 @@ export const getCoPurchases = unstable_cache(
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
 
 async function hitIDs(payload: Payload): Promise<number[]> {
-  const cat = await payload.find({ collection: 'categories', where: { slug: { equals: 'hit-products' } }, limit: 1, depth: 0, select: { slug: true } })
+  const cat = await payload.find({
+    collection: 'categories',
+    where: { slug: { equals: 'hit-products' } },
+    limit: 1,
+    depth: 0,
+    select: { slug: true },
+  })
   if (!cat.docs[0]) return []
   const { docs } = await payload.find({
     collection: 'products',
-    where: { and: [{ categories: { in: [cat.docs[0].id] } }, { _status: { equals: 'published' } }] },
+    where: {
+      and: [{ categories: { in: [cat.docs[0].id] } }, { _status: { equals: 'published' } }],
+    },
     sort: '-ratingCount',
     limit: 20,
     depth: 0,
@@ -84,7 +94,12 @@ async function categoryInfo(payload: Payload): Promise<Map<number, CatInfo>> {
     overrideAccess: true,
     select: { kind: true, complements: true },
   })
-  return new Map(docs.map((c) => [c.id, { kind: c.kind ?? 'category', complements: (c.complements ?? []).map(idOf).filter(Boolean) }]))
+  return new Map(
+    docs.map((c) => [
+      c.id,
+      { kind: c.kind ?? 'category', complements: (c.complements ?? []).map(idOf).filter(Boolean) },
+    ]),
+  )
 }
 
 /**
@@ -94,10 +109,14 @@ async function categoryInfo(payload: Payload): Promise<Map<number, CatInfo>> {
  * category or a complement with it, or were bought together at least STRONG_PAIR times; «Схожі товари»; the same
  * category (sections and brands are too wide to count).
  */
-export async function boughtTogetherIDs(product: Pick<Product, 'id' | 'boughtTogether' | 'relatedProducts' | 'categories'>, limit = 8): Promise<number[]> {
+export async function boughtTogetherIDs(
+  product: Pick<Product, 'id' | 'boughtTogether' | 'relatedProducts' | 'categories'>,
+  limit = 8,
+): Promise<number[]> {
   const out: number[] = []
   const add = (ids: number[]) => {
-    for (const id of ids) if (id && id !== product.id && !out.includes(id) && out.length < limit) out.push(id)
+    for (const id of ids)
+      if (id && id !== product.id && !out.includes(id) && out.length < limit) out.push(id)
   }
   add((product.boughtTogether ?? []).map(idOf))
   if (out.length >= limit) return out
@@ -106,7 +125,9 @@ export async function boughtTogetherIDs(product: Pick<Product, 'id' | 'boughtTog
   const cats = await categoryInfo(payload)
   const all = (product.categories ?? []).map(idOf).filter(Boolean)
   const own = all.filter((id) => cats.get(id)?.kind === 'category')
-  const comp = [...new Set(own.flatMap((id) => cats.get(id)?.complements ?? []))].filter((id) => !own.includes(id))
+  const comp = [...new Set(own.flatMap((id) => cats.get(id)?.complements ?? []))].filter(
+    (id) => !own.includes(id),
+  )
   const co = (await getCoPurchases())[product.id] ?? []
   const coCount = new Map(co)
   const published = { _status: { equals: 'published' } } as const
@@ -132,7 +153,9 @@ export async function boughtTogetherIDs(product: Pick<Product, 'id' | 'boughtTog
       select: { categories: true },
     })
     const near = new Set([...own, ...comp])
-    const fits = new Set(docs.filter((d) => (d.categories ?? []).map(idOf).some((c) => near.has(c))).map((d) => d.id))
+    const fits = new Set(
+      docs.filter((d) => (d.categories ?? []).map(idOf).some((c) => near.has(c))).map((d) => d.id),
+    )
     add(co.filter(([id, n]) => fits.has(id) || n >= STRONG_PAIR).map(([id]) => id))
   }
 
@@ -152,7 +175,11 @@ export async function boughtTogetherIDs(product: Pick<Product, 'id' | 'boughtTog
   return out
 }
 
-type Settings = { cartUpsell?: unknown[] | null; checkoutAddons?: boolean | null; addonMaxPrice?: number | null }
+type Settings = {
+  cartUpsell?: unknown[] | null
+  checkoutAddons?: boolean | null
+  addonMaxPrice?: number | null
+}
 
 async function settings(payload: Payload): Promise<Settings> {
   const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
@@ -166,10 +193,20 @@ export async function upsellIDs(): Promise<number[]> {
   return list.length ? list : (await hitIDs(payload)).slice(0, 8)
 }
 
-export type Addon = { id: number; slug: string; title: string; image: string | null; price: number; compareAt: number | null }
+export type Addon = {
+  id: number
+  slug: string
+  title: string
+  image: string | null
+  price: number
+  compareAt: number | null
+}
 
 /** «Додати до замовлення» for the products in the cart: 2–3 inexpensive simple in-stock products not in it. */
-export async function checkoutAddons(inCart: number[], count = 3): Promise<{ enabled: boolean; items: Addon[] }> {
+export async function checkoutAddons(
+  inCart: number[],
+  count = 3,
+): Promise<{ enabled: boolean; items: Addon[] }> {
   const payload = await getPayload({ config: configPromise })
   const s = await settings(payload)
   if (s.checkoutAddons === false) return { enabled: false, items: [] }
@@ -177,9 +214,11 @@ export async function checkoutAddons(inCart: number[], count = 3): Promise<{ ena
   // Candidates, best first: what was bought with the cart's products (summed), the cart list, the bestsellers
   const co = await getCoPurchases()
   const score = new Map<number, number>()
-  for (const id of inCart) for (const [other, n] of co[id] ?? []) score.set(other, (score.get(other) ?? 0) + n)
+  for (const id of inCart)
+    for (const [other, n] of co[id] ?? []) score.set(other, (score.get(other) ?? 0) + n)
   const order: number[] = []
-  const add = (ids: number[]) => ids.forEach((id) => id && !inCart.includes(id) && !order.includes(id) && order.push(id))
+  const add = (ids: number[]) =>
+    ids.forEach((id) => id && !inCart.includes(id) && !order.includes(id) && order.push(id))
   add([...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id))
   add(((s.cartUpsell ?? []) as unknown[]).map(idOf))
   add(await hitIDs(payload))
@@ -190,12 +229,23 @@ export async function checkoutAddons(inCart: number[], count = 3): Promise<{ ena
     where: { and: [{ id: { in: order.slice(0, 40) } }, { _status: { equals: 'published' } }] },
     limit: 40,
     depth: 1,
-    select: { title: true, slug: true, gallery: true, priceInUAH: true, compareAtPriceInUAH: true, enableVariants: true, inventory: true },
+    select: {
+      title: true,
+      slug: true,
+      gallery: true,
+      priceInUAH: true,
+      compareAtPriceInUAH: true,
+      enableVariants: true,
+      inventory: true,
+    },
   })
   const byId = new Map(docs.map((d) => [d.id, d as Product]))
   const ok = order
     .map((id) => byId.get(id))
-    .filter((p): p is Product => !!p && !p.enableVariants && (p.inventory ?? 0) > 0 && typeof p.priceInUAH === 'number')
+    .filter(
+      (p): p is Product =>
+        !!p && !p.enableVariants && (p.inventory ?? 0) > 0 && typeof p.priceInUAH === 'number',
+    )
   const max = (s.addonMaxPrice ?? 700) * 100 // prices are stored in kopecks
   const cheap = max > 0 ? ok.filter((p) => (p.priceInUAH ?? 0) <= max) : ok
   const pick = [...cheap, ...ok.filter((p) => !cheap.includes(p))].slice(0, count)
@@ -203,14 +253,22 @@ export async function checkoutAddons(inCart: number[], count = 3): Promise<{ ena
   return {
     enabled: true,
     items: pick.map((p) => {
-      const img = p.gallery?.find((g) => !(g as { video?: unknown }).video && typeof g.image === 'object' && (g.image as Media)?.url)?.image as Media | undefined
+      const img = p.gallery?.find(
+        (g) =>
+          !(g as { video?: unknown }).video &&
+          typeof g.image === 'object' &&
+          (g.image as Media)?.url,
+      )?.image as Media | undefined
       return {
         id: p.id,
         slug: p.slug ?? '',
         title: p.title,
         image: img?.url ?? null,
         price: p.priceInUAH ?? 0,
-        compareAt: p.compareAtPriceInUAH && p.compareAtPriceInUAH > (p.priceInUAH ?? 0) ? p.compareAtPriceInUAH : null,
+        compareAt:
+          p.compareAtPriceInUAH && p.compareAtPriceInUAH > (p.priceInUAH ?? 0)
+            ? p.compareAtPriceInUAH
+            : null,
       }
     }),
   }
@@ -220,7 +278,12 @@ export async function checkoutAddons(inCart: number[], count = 3): Promise<{ ena
  *  Strong signals first — the manager's «Купують разом», real co-purchases, «Схожі товари» — then the narrowest
  *  categories the seeds are in (sub-categories, not whole sections like «Здоровʼя», which would bring toothpaste
  *  for a collagen viewer), then the bestsellers. Each seed weighs by how recent its view was. */
-export async function forYouIDs(viewed: number[], saved: number[], skip: number[], limit = 8): Promise<number[]> {
+export async function forYouIDs(
+  viewed: number[],
+  saved: number[],
+  skip: number[],
+  limit = 8,
+): Promise<number[]> {
   const payload = await getPayload({ config: configPromise })
   const seeds = [...new Set([...viewed.slice(0, 8), ...saved.slice(0, 6)])]
   if (!seeds.length) return []
@@ -232,12 +295,21 @@ export async function forYouIDs(viewed: number[], saved: number[], skip: number[
       depth: 0,
       select: { boughtTogether: true, relatedProducts: true, categories: true },
     }),
-    payload.find({ collection: 'categories', pagination: false, depth: 0, select: { kind: true, parent: true } }),
+    payload.find({
+      collection: 'categories',
+      pagination: false,
+      depth: 0,
+      select: { kind: true, parent: true },
+    }),
     getCoPurchases(),
   ])
   // Leaf categories: ordinary ones (not brands or collections like «Хіти продажів») with no sub-categories
   const parents = new Set(cats.map((c) => idOf(c.parent)).filter(Boolean))
-  const leaf = new Set(cats.filter((c) => (c.kind ?? 'category') === 'category' && !parents.has(c.id)).map((c) => c.id))
+  const leaf = new Set(
+    cats
+      .filter((c) => (c.kind ?? 'category') === 'category' && !parents.has(c.id))
+      .map((c) => c.id),
+  )
 
   const leaveOut = new Set([...seeds, ...skip, ...(await packagingIDs(payload))])
   const score = new Map<number, number>()
@@ -250,28 +322,38 @@ export async function forYouIDs(viewed: number[], saved: number[], skip: number[
     const weight = v >= 0 ? 1 / (v + 1) : 0.4 // a saved product counts like a view from a while ago
     ;(product.boughtTogether ?? []).map(idOf).forEach((id, r) => add(id, weight * (3 / (r + 1))))
     // A pair bought together once may be chance; it counts once it repeats
-    ;(co[product.id] ?? []).forEach(([id, n], r) => add(id, weight * (n >= 2 ? (2 * Math.min(n, 4)) / (r + 1) : 0.15)))
+    ;(co[product.id] ?? []).forEach(([id, n], r) =>
+      add(id, weight * (n >= 2 ? (2 * Math.min(n, 4)) / (r + 1) : 0.15)),
+    )
     ;(product.relatedProducts ?? []).map(idOf).forEach((id, r) => add(id, weight * (1.5 / (r + 1))))
-    for (const c of (product.categories ?? []).map(idOf)) if (leaf.has(c)) near.set(c, (near.get(c) ?? 0) + weight)
+    for (const c of (product.categories ?? []).map(idOf))
+      if (leaf.has(c)) near.set(c, (near.get(c) ?? 0) + weight)
   }
   if (near.size) {
     const { docs: same } = await payload.find({
       collection: 'products',
-      where: { and: [{ categories: { in: [...near.keys()] } }, { _status: { equals: 'published' } }] },
+      where: {
+        and: [{ categories: { in: [...near.keys()] } }, { _status: { equals: 'published' } }],
+      },
       pagination: false,
       depth: 0,
       select: { categories: true },
     })
     // A small, precise category («Колаген та Anti-Age») says more than a big one («Нутрієнти»); matches add up
     const size = new Map<number, number>()
-    for (const p of same) for (const c of (p.categories ?? []).map(idOf)) if (near.has(c)) size.set(c, (size.get(c) ?? 0) + 1)
+    for (const p of same)
+      for (const c of (p.categories ?? []).map(idOf))
+        if (near.has(c)) size.set(c, (size.get(c) ?? 0) + 1)
     for (const p of same) {
-      const w = (p.categories ?? []).map(idOf).reduce((sum, c) => sum + (near.get(c) ?? 0) / Math.sqrt(size.get(c) ?? 1), 0)
+      const w = (p.categories ?? [])
+        .map(idOf)
+        .reduce((sum, c) => sum + (near.get(c) ?? 0) / Math.sqrt(size.get(c) ?? 1), 0)
       add(p.id, 2 * w)
     }
   }
   const out = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id)
-  if (out.length < limit) for (const id of await hitIDs(payload)) if (!leaveOut.has(id) && !out.includes(id)) out.push(id)
+  if (out.length < limit)
+    for (const id of await hitIDs(payload)) if (!leaveOut.has(id) && !out.includes(id)) out.push(id)
   return out.slice(0, limit + 6)
 }
 

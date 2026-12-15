@@ -13,14 +13,21 @@ export const CatalogGrid: Block = {
   interfaceName: 'CatalogGridBlock',
   labels: { singular: 'Товари категорії', plural: 'Товари категорії' },
   fields: [
-    { name: 'heading', type: 'text', label: 'Заголовок над товарами', admin: { description: `Необовʼязково, напр. «Оберіть свій Start Box». ${ACCENT_HINT}` } },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Заголовок над товарами',
+      admin: { description: `Необовʼязково, напр. «Оберіть свій Start Box». ${ACCENT_HINT}` },
+    },
     { name: 'text', type: 'textarea', label: 'Текст під заголовком' },
     {
       name: 'filters',
       type: 'checkbox',
       label: 'Фільтри й сортування',
       defaultValue: true,
-      admin: { description: 'Вимкніть для сторінки-лендингу з кількома товарами: буде проста сітка.' },
+      admin: {
+        description: 'Вимкніть для сторінки-лендингу з кількома товарами: буде проста сітка.',
+      },
     },
     {
       type: 'row',

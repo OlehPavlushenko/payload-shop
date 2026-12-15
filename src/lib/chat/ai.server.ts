@@ -39,7 +39,9 @@ function textsOf(v: unknown, out: string[] = [], depth = 0): string[] {
     return out
   }
   if (typeof v !== 'object') return out
-  for (const [k, x] of Object.entries(v as Doc)) if (!['id', 'blockType', 'type', 'format', 'url', 'slug', 'version', 'direction'].includes(k)) textsOf(x, out, depth + 1)
+  for (const [k, x] of Object.entries(v as Doc))
+    if (!['id', 'blockType', 'type', 'format', 'url', 'slug', 'version', 'direction'].includes(k))
+      textsOf(x, out, depth + 1)
   return out
 }
 
@@ -47,7 +49,15 @@ async function shopFacts(payload: Payload): Promise<string> {
   const [footer, settings, page] = await Promise.all([
     payload.findGlobal({ slug: 'footer', depth: 0, overrideAccess: true }),
     payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }),
-    payload.find({ collection: 'pages', where: { slug: { equals: 'delivery-and-payment' } }, depth: 0, limit: 1, overrideAccess: true }).then((r) => r.docs[0]),
+    payload
+      .find({
+        collection: 'pages',
+        where: { slug: { equals: 'delivery-and-payment' } },
+        depth: 0,
+        limit: 1,
+        overrideAccess: true,
+      })
+      .then((r) => r.docs[0]),
   ])
   const c = footer.contacts ?? {}
   const carriers = (settings.carriers ?? []).map((x) => CARRIERS[x]?.label).filter(Boolean)
@@ -59,7 +69,12 @@ async function shopFacts(payload: Payload): Promise<string> {
     payments.length && `Оплата: ${payments.join('; ')}.`,
     (c.phone || c.email) && `Контакти: ${[c.phone, c.email].filter(Boolean).join(', ')}.`,
     c.hours && `Години роботи: ${c.hours}.`,
-    page && `Сторінка «Доставка й оплата» (/delivery-and-payment): ${textsOf((page as unknown as Doc).layout).join(' ').slice(0, 2500)}`,
+    page &&
+      `Сторінка «Доставка й оплата» (/delivery-and-payment): ${textsOf(
+        (page as unknown as Doc).layout,
+      )
+        .join(' ')
+        .slice(0, 2500)}`,
   ]
   return lines.filter(Boolean).join('\n')
 }
@@ -67,9 +82,18 @@ async function shopFacts(payload: Payload): Promise<string> {
 type ProductRef = { id?: number | null; title?: string | null }
 
 async function findProduct(payload: Payload, ref: ProductRef): Promise<Doc | null> {
-  if (ref.id) return (await payload.findByID({ collection: 'products', id: ref.id, depth: 0, overrideAccess: true }).catch(() => null)) as unknown as Doc | null
+  if (ref.id)
+    return (await payload
+      .findByID({ collection: 'products', id: ref.id, depth: 0, overrideAccess: true })
+      .catch(() => null)) as unknown as Doc | null
   if (!ref.title) return null
-  const { docs } = await payload.find({ collection: 'products', where: { title: { equals: ref.title } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'products',
+    where: { title: { equals: ref.title } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   return (docs[0] as unknown as Doc) ?? null
 }
 
@@ -77,10 +101,21 @@ async function findProduct(payload: Payload, ref: ProductRef): Promise<Doc | nul
 async function productFacts(payload: Payload, p: Doc | null): Promise<string> {
   if (!p) return ''
   const l = (p.landing ?? {}) as Doc
-  const rows = (v: unknown) => (Array.isArray(v) ? v.map((r) => one((r as Doc).text)).filter(Boolean).join('; ') : '')
-  const faq = Array.isArray(p.faq) ? (p.faq as Doc[]).map((f) => `${one(f.question)} — ${one(f.answer)}`).join(' | ') : ''
+  const rows = (v: unknown) =>
+    Array.isArray(v)
+      ? v
+          .map((r) => one((r as Doc).text))
+          .filter(Boolean)
+          .join('; ')
+      : ''
+  const faq = Array.isArray(p.faq)
+    ? (p.faq as Doc[]).map((f) => `${one(f.question)} — ${one(f.answer)}`).join(' | ')
+    : ''
   const actives = Array.isArray(l.actives)
-    ? (l.actives as Doc[]).map((a) => [one(a.name), one(a.text).slice(0, 160)].filter(Boolean).join(': ')).filter(Boolean).join('; ')
+    ? (l.actives as Doc[])
+        .map((a) => [one(a.name), one(a.text).slice(0, 160)].filter(Boolean).join(': '))
+        .filter(Boolean)
+        .join('; ')
     : ''
   const reviews = (
     await payload.find({
@@ -109,7 +144,8 @@ async function productFacts(payload: Payload, p: Doc | null): Promise<string> {
     rows(l.storage) && `Зберігання: ${rows(l.storage)}`,
     faq && `Питання й відповіді: ${faq}`,
     Number(p.ratingCount) > 0 && `Оцінка покупців: ${p.ratingAvg} з 5 (${p.ratingCount} відгуків).`,
-    reviews.length && `Відгуки: ${reviews.map((r) => `«${one(r.text).slice(0, 200)}» (${r.rating}/5)`).join(' ')}`,
+    reviews.length &&
+      `Відгуки: ${reviews.map((r) => `«${one(r.text).slice(0, 200)}» (${r.rating}/5)`).join(' ')}`,
   ]
     .filter(Boolean)
     .join('\n')
@@ -117,7 +153,13 @@ async function productFacts(payload: Payload, p: Doc | null): Promise<string> {
 }
 
 // ── «База знань» ──
-export type KnowledgeEntry = { id: number; question: string; answer: string; product: number | null; productTitle: string }
+export type KnowledgeEntry = {
+  id: number
+  question: string
+  answer: string
+  product: number | null
+  productTitle: string
+}
 
 async function knowledge(payload: Payload): Promise<KnowledgeEntry[]> {
   const { docs } = await payload.find({
@@ -129,23 +171,50 @@ async function knowledge(payload: Payload): Promise<KnowledgeEntry[]> {
     sort: '-updatedAt',
     select: { question: true, answer: true, product: true },
   })
-  const ids = [...new Set(docs.map((d) => (typeof d.product === 'object' && d.product ? d.product.id : d.product)).filter((x): x is number => typeof x === 'number'))]
+  const ids = [
+    ...new Set(
+      docs
+        .map((d) => (typeof d.product === 'object' && d.product ? d.product.id : d.product))
+        .filter((x): x is number => typeof x === 'number'),
+    ),
+  ]
   const titles = ids.length
     ? new Map(
-        (await payload.find({ collection: 'products', where: { id: { in: ids } }, pagination: false, depth: 0, overrideAccess: true, select: { title: true } })).docs.map((p) => [p.id, p.title]),
+        (
+          await payload.find({
+            collection: 'products',
+            where: { id: { in: ids } },
+            pagination: false,
+            depth: 0,
+            overrideAccess: true,
+            select: { title: true },
+          })
+        ).docs.map((p) => [p.id, p.title]),
       )
     : new Map<number, string>()
   return docs.map((d) => {
     const product = typeof d.product === 'object' && d.product ? d.product.id : (d.product ?? null)
-    return { id: d.id, question: d.question, answer: d.answer, product, productTitle: (product && titles.get(product)) || '' }
+    return {
+      id: d.id,
+      question: d.question,
+      answer: d.answer,
+      product,
+      productTitle: (product && titles.get(product)) || '',
+    }
   })
 }
 
 /** Word stems (first 5 letters of words ≥ 3): «повернути», «повернення» and «повернуть» meet. */
-const stems = (s: string) => new Set((s.toLowerCase().match(/[\p{L}\d]{3,}/gu) ?? []).map((w) => w.slice(0, 5)))
+const stems = (s: string) =>
+  new Set((s.toLowerCase().match(/[\p{L}\d]{3,}/gu) ?? []).map((w) => w.slice(0, 5)))
 
 /** The entries for this conversation: all while the base is small, else the best word matches and the product's own. */
-export function pickKnowledge(entries: KnowledgeEntry[], query: string, productId: number | null, all = ALL_KNOWLEDGE_UP_TO): KnowledgeEntry[] {
+export function pickKnowledge(
+  entries: KnowledgeEntry[],
+  query: string,
+  productId: number | null,
+  all = ALL_KNOWLEDGE_UP_TO,
+): KnowledgeEntry[] {
   const q = stems(query)
   const scored = entries
     .map((e) => {
@@ -166,7 +235,12 @@ export function pickKnowledge(entries: KnowledgeEntry[], query: string, productI
 }
 
 const knowledgeText = (list: KnowledgeEntry[]) =>
-  list.map((e) => `[${e.id}]${e.productTitle ? ` (про «${e.productTitle}»)` : ''} Питання: ${one(e.question)}\nВідповідь: ${e.answer.trim()}`).join('\n\n')
+  list
+    .map(
+      (e) =>
+        `[${e.id}]${e.productTitle ? ` (про «${e.productTitle}»)` : ''} Питання: ${one(e.question)}\nВідповідь: ${e.answer.trim()}`,
+    )
+    .join('\n\n')
 
 // ── The answer ──
 const SCHEMA = {
@@ -189,16 +263,44 @@ const SYSTEM =
   'Не став діагнозів і не обіцяй лікування; про ліки, вагітність, хвороби — порадь лікаря. ' +
   'handoff=true, якщо питання про конкретне замовлення, оплату, що не пройшла, повернення (якщо в базі знань немає відповіді), скаргу, оптову ціну, знижку на домовленість, або відповіді немає в даних — тоді answer: коротко, що питання передано менеджеру і він відповість тут. Інакше handoff=false.'
 
-type Reply = { ok: true; text: string; handoff: boolean; used: number[]; picked: KnowledgeEntry[]; model: string; usd: number } | { ok: false; reason: string; picked: KnowledgeEntry[] }
+type Reply =
+  | {
+      ok: true
+      text: string
+      handoff: boolean
+      used: number[]
+      picked: KnowledgeEntry[]
+      model: string
+      usd: number
+    }
+  | { ok: false; reason: string; picked: KnowledgeEntry[] }
 
-async function reply(payload: Payload, turns: Turn[], product: ProductRef, userId: number | null): Promise<Reply> {
-  const [facts, list, base, p, settings] = await Promise.all([shopFacts(payload), catalogueLines(payload), knowledge(payload), findProduct(payload, product), aiSettings(payload)])
-  const buyerWords = turns.filter((m) => m.from === 'buyer').slice(-3).map((m) => m.text).join(' ')
+async function reply(
+  payload: Payload,
+  turns: Turn[],
+  product: ProductRef,
+  userId: number | null,
+): Promise<Reply> {
+  const [facts, list, base, p, settings] = await Promise.all([
+    shopFacts(payload),
+    catalogueLines(payload),
+    knowledge(payload),
+    findProduct(payload, product),
+    aiSettings(payload),
+  ])
+  const buyerWords = turns
+    .filter((m) => m.from === 'buyer')
+    .slice(-3)
+    .map((m) => m.text)
+    .join(' ')
   const picked = pickKnowledge(base, `${buyerWords} ${one(p?.title)}`, (p?.id as number) ?? null)
   const productText = await productFacts(payload, p)
   const transcript = turns
     .slice(-12)
-    .map((m) => `${m.from === 'buyer' ? 'Покупець' : m.from === 'system' ? 'Система' : m.by || 'Менеджер'}: ${m.text}`)
+    .map(
+      (m) =>
+        `${m.from === 'buyer' ? 'Покупець' : m.from === 'system' ? 'Система' : m.by || 'Менеджер'}: ${m.text}`,
+    )
     .join('\n')
 
   const res = await askAI(payload, {
@@ -216,13 +318,26 @@ async function reply(payload: Payload, turns: Turn[], product: ProductRef, userI
   })
   if (!res.ok) return { ok: false, reason: res.reason, picked }
   const a = JSON.parse(res.text) as { answer: string; handoff: boolean; used?: number[] }
-  const text = String(a.answer ?? '').trim().slice(0, 1200)
+  const text = String(a.answer ?? '')
+    .trim()
+    .slice(0, 1200)
   if (!text) return { ok: false, reason: 'Порожня відповідь', picked }
   const known = new Set(picked.map((e) => e.id))
-  return { ok: true, text, handoff: Boolean(a.handoff), used: (a.used ?? []).filter((id) => known.has(id)), picked, model: res.model, usd: res.usd }
+  return {
+    ok: true,
+    text,
+    handoff: Boolean(a.handoff),
+    used: (a.used ?? []).filter((id) => known.has(id)),
+    picked,
+    model: res.model,
+    usd: res.usd,
+  }
 }
 
-export async function answerWithAI(payload: Payload, thread: ChatThread): Promise<{ text: string; handoff: boolean } | null> {
+export async function answerWithAI(
+  payload: Payload,
+  thread: ChatThread,
+): Promise<{ text: string; handoff: boolean } | null> {
   const msgs = thread.messages ?? []
   const last = msgs[msgs.length - 1]
   if (!last || last.from !== 'buyer') return null
@@ -243,13 +358,30 @@ export type TryResult = {
 }
 
 /** «Навчання помічника»: the answer a buyer would get to this question (on this product's page), sent nowhere. */
-export async function tryAssistant(payload: Payload, question: string, productId: number | null, userId: number | null): Promise<TryResult> {
+export async function tryAssistant(
+  payload: Payload,
+  question: string,
+  productId: number | null,
+  userId: number | null,
+): Promise<TryResult> {
   const r = await reply(payload, [{ from: 'buyer', text: question }], { id: productId }, userId)
-  const total = await payload.count({ collection: 'chat-knowledge', where: { active: { equals: true } }, overrideAccess: true }).then((c) => c.totalDocs)
+  const total = await payload
+    .count({
+      collection: 'chat-knowledge',
+      where: { active: { equals: true } },
+      overrideAccess: true,
+    })
+    .then((c) => c.totalDocs)
   if (!r.ok) {
     // Without the AI: the entries that match the question best, so the page still shows what the base has
     const best = pickKnowledge(r.picked, question, productId, 0).slice(0, 3)
-    return { answer: null, reason: r.reason, used: best.map((e) => ({ id: e.id, question: e.question })), picked: r.picked.length, total }
+    return {
+      answer: null,
+      reason: r.reason,
+      used: best.map((e) => ({ id: e.id, question: e.question })),
+      picked: r.picked.length,
+      total,
+    }
   }
   const byId = new Map(r.picked.map((e) => [e.id, e]))
   return {

@@ -303,7 +303,10 @@ async function Results({
       {/* With results, phones and tablets start with the white filter bar right under the header band (a strip of
           page background sat between them) */}
       <div
-        className={cn('container pb-10 md:pb-14', listed ? 'max-lg:pt-0 lg:pt-14' : 'pt-10 md:pt-14')}
+        className={cn(
+          'container pb-10 md:pb-14',
+          listed ? 'max-lg:pt-0 lg:pt-14' : 'pt-10 md:pt-14',
+        )}
         data-section="search-results"
       >
         {body}
@@ -382,7 +385,8 @@ export default async function SearchPage({ searchParams }: Props) {
         text,
         cats.map((c) => c.id),
       )
-      const count = (await payload.count({ collection: 'products', overrideAccess: false, where })).totalDocs
+      const count = (await payload.count({ collection: 'products', overrideAccess: false, where }))
+        .totalDocs
       return { cats, where, count }
     }
     let { where: plainWhere, count: plainCount } = await plain(q)
@@ -413,9 +417,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
   // Chips before a search: the search panel's categories (global search-panel)
   const panel = q ? null : await getCachedGlobal('search-panel', 1)()
-  const chips = (panel?.categories ?? []).filter(
-    (c): c is Category => !!c && typeof c === 'object',
-  )
+  const chips = (panel?.categories ?? []).filter((c): c is Category => !!c && typeof c === 'object')
 
   return (
     <>

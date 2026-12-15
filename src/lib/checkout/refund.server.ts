@@ -25,7 +25,13 @@ import type { OrderLine } from './placeOrder.server'
 import { isTestMerchant, wfpCreds } from './wayforpay.server'
 
 export type RefundRequest = { all?: boolean; lines?: { index: number; quantity: number }[] }
-export type RefundPart = { index: number; title: string; quantity: number; price: number; value: number }
+export type RefundPart = {
+  index: number
+  title: string
+  quantity: number
+  price: number
+  value: number
+}
 export type RefundPlan = {
   lines: RefundPart[]
   goods: number
@@ -53,7 +59,8 @@ export const MANUAL_METHODS = [
 
 /** May this order be refunded now? Money must have been taken (or the order covered by a certificate / bonuses). */
 export function refundable(order: Order) {
-  if (order.status === 'cancelled' || order.status === 'refunded') return 'Замовлення вже скасоване або повернене.'
+  if (order.status === 'cancelled' || order.status === 'refunded')
+    return 'Замовлення вже скасоване або повернене.'
   const paid = order.paymentStatus === 'paid' || order.paymentStatus === 'partiallyRefunded'
   const codTaken = order.payment?.type === 'cod' && order.status === 'completed'
   if (!paid && !codTaken) return 'Кошти ще не отримані — замовлення можна просто скасувати.'
@@ -65,7 +72,8 @@ function before(order: Order) {
   const qty = new Map<number, number>()
   const sums = { goods: 0, money: 0, gift: 0, bonus: 0, bonusVoid: 0 }
   for (const r of order.refunds ?? []) {
-    for (const l of (r.lines ?? []) as RefundPart[]) qty.set(l.index, (qty.get(l.index) ?? 0) + l.quantity)
+    for (const l of (r.lines ?? []) as RefundPart[])
+      qty.set(l.index, (qty.get(l.index) ?? 0) + l.quantity)
     sums.goods += r.goods ?? 0
     sums.money += r.money ?? 0
     sums.gift += r.gift ?? 0
@@ -92,7 +100,8 @@ export function planRefund(order: Order, req: RefundRequest): RefundPlan | { err
       const i = Math.floor(Number(w.index))
       const q = Math.floor(Number(w.quantity))
       if (!lines[i] || q <= 0) continue
-      if (q > left[i]) return { error: `«${lines[i].title}»: можна повернути не більше ${left[i]} шт.` }
+      if (q > left[i])
+        return { error: `«${lines[i].title}»: можна повернути не більше ${left[i]} шт.` }
       wanted.set(i, q)
     }
   if (!wanted.size) return { error: 'Оберіть, що повертаємо.' }
@@ -125,7 +134,10 @@ export function planRefund(order: Order, req: RefundRequest): RefundPlan | { err
       full,
     }
   }
-  const goods = Math.min(parts.reduce((s, p) => s + p.value, 0), paidGoods - prev.sums.goods)
+  const goods = Math.min(
+    parts.reduce((s, p) => s + p.value, 0),
+    paidGoods - prev.sums.goods,
+  )
   const share = (x: number) => (paidGoods ? (goods * x) / paidGoods : 0)
   // Bonuses move in whole hryvnias (1 бонус = 1 ₴); the rounding rest goes with the money
   const bonus = Math.min(Math.floor(share(B) / 100) * 100, B - prev.sums.bonus)
@@ -138,21 +150,44 @@ export function planRefund(order: Order, req: RefundRequest): RefundPlan | { err
 // ── WayForPay REFUND ──
 async function wfpRefund(order: Order, amount: number, comment: string) {
   const ref = order.payment?.reference
-  if (!ref) return { ok: false, status: 'Немає номера платежу WayForPay — поверніть вручну в кабінеті WayForPay' }
+  if (!ref)
+    return {
+      ok: false,
+      status: 'Немає номера платежу WayForPay — поверніть вручну в кабінеті WayForPay',
+    }
   const { login, secret } = wfpCreds()
   const sum = Number((amount / 100).toFixed(2))
-  const merchantSignature = createHmac('md5', secret).update([login, ref, sum, 'UAH'].join(';')).digest('hex')
+  const merchantSignature = createHmac('md5', secret)
+    .update([login, ref, sum, 'UAH'].join(';'))
+    .digest('hex')
   try {
     const r = await fetch('https://api.wayforpay.com/api', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ transactionType: 'REFUND', merchantAccount: login, orderReference: ref, amount: sum, currency: 'UAH', comment: comment.slice(0, 200) || 'Повернення', merchantSignature, apiVersion: 1 }),
+      body: JSON.stringify({
+        transactionType: 'REFUND',
+        merchantAccount: login,
+        orderReference: ref,
+        amount: sum,
+        currency: 'UAH',
+        comment: comment.slice(0, 200) || 'Повернення',
+        merchantSignature,
+        apiVersion: 1,
+      }),
       cache: 'no-store',
     })
-    const d = (await r.json().catch(() => ({}))) as { transactionStatus?: string; reason?: string; reasonCode?: number | string }
+    const d = (await r.json().catch(() => ({}))) as {
+      transactionStatus?: string
+      reason?: string
+      reasonCode?: number | string
+    }
     const tx = String(d.transactionStatus ?? '')
     const ok = ['Refunded', 'Voided', 'RefundInProcessing'].includes(tx)
-    return { ok, status: `${tx || 'немає статусу'}${d.reasonCode ? ` ${d.reasonCode}` : ''}${d.reason ? ` ${d.reason}` : ''}`.trim() }
+    return {
+      ok,
+      status:
+        `${tx || 'немає статусу'}${d.reasonCode ? ` ${d.reasonCode}` : ''}${d.reason ? ` ${d.reason}` : ''}`.trim(),
+    }
   } catch (e) {
     return { ok: false, status: `WayForPay недоступний: ${(e as Error).message}` }
   }
@@ -176,7 +211,12 @@ async function bonusBack(payload: Payload, order: Order, back: number, voidEarne
     if (e.kind === 'spent' && back) next = Math.min(0, amt + back)
     if (e.kind === 'earned' && voidEarned) next = Math.max(0, amt - voidEarned)
     if (next === amt) continue
-    await payload.update({ collection: 'bonus-entries', id: e.id, overrideAccess: true, data: next === 0 ? { amount: 0, status: 'void' } : { amount: next } })
+    await payload.update({
+      collection: 'bonus-entries',
+      id: e.id,
+      overrideAccess: true,
+      data: next === 0 ? { amount: 0, status: 'void' } : { amount: next },
+    })
   }
 }
 
@@ -185,12 +225,23 @@ async function restock(payload: Payload, order: Order, parts: RefundPart[]) {
   const items: StockItem[] = []
   for (const p of parts) {
     const l = lines[p.index]
-    if (l) items.push({ collection: l.variant ? 'variants' : 'products', id: (l.variant ?? l.product) as number, qty: p.quantity })
+    if (l)
+      items.push({
+        collection: l.variant ? 'variants' : 'products',
+        id: (l.variant ?? l.product) as number,
+        qty: p.quantity,
+      })
   }
   await returnStock(payload, items, `Повернення №${order.orderNumber}`)
 }
 
-export type RefundInput = RefundRequest & { reason?: string; restock?: boolean; method?: string; comment?: string; by?: string }
+export type RefundInput = RefundRequest & {
+  reason?: string
+  restock?: boolean
+  method?: string
+  comment?: string
+  by?: string
+}
 
 // One refund at a time per order (two clicks / two managers must not give the money back twice). Not the stock queue
 // (lib/stock.server oneAtATime): restock → returnStock queues itself there and would wait on us.
@@ -203,20 +254,29 @@ export function executeRefund(payload: Payload, order: Order, input: RefundInput
   const run = prev
     .catch(() => {})
     .then(async () => {
-      const fresh = await payload.findByID({ collection: 'orders', id: order.id, depth: 0, overrideAccess: true })
+      const fresh = await payload.findByID({
+        collection: 'orders',
+        id: order.id,
+        depth: 0,
+        overrideAccess: true,
+      })
       return refundNow(payload, fresh, input)
     })
   refundLocks.set(order.id, run)
-  void run.finally(() => {
-    if (refundLocks.get(order.id) === run) refundLocks.delete(order.id)
-  }).catch(() => {})
+  void run
+    .finally(() => {
+      if (refundLocks.get(order.id) === run) refundLocks.delete(order.id)
+    })
+    .catch(() => {})
   return run
 }
 
 async function refundNow(payload: Payload, order: Order, input: RefundInput) {
   const plan = planRefund(order, input)
   if ('error' in plan) return { ok: false as const, message: plan.error }
-  const comment = String(input.comment ?? '').trim().slice(0, 500)
+  const comment = String(input.comment ?? '')
+    .trim()
+    .slice(0, 500)
   const reason = REFUND_REASONS.some((r) => r.value === input.reason) ? input.reason! : 'other'
   const card = order.payment?.type === 'card' && !!order.payment?.reference
 
@@ -225,15 +285,24 @@ async function refundNow(payload: Payload, order: Order, input: RefundInput) {
   let wfpStatus = ''
   if (plan.money > 0) {
     if (card) {
-      const w = await wfpRefund(order, plan.money, comment || `Повернення по замовленню №${order.orderNumber}`)
+      const w = await wfpRefund(
+        order,
+        plan.money,
+        comment || `Повернення по замовленню №${order.orderNumber}`,
+      )
       method = 'card'
       if (!w.ok) {
-        if (!isTestMerchant()) return { ok: false as const, message: `WayForPay не повернув кошти: ${w.status}` }
+        if (!isTestMerchant())
+          return { ok: false as const, message: `WayForPay не повернув кошти: ${w.status}` }
         // The public test merchant has no real payment to give back: the rest is still done, marked
         wfpStatus = `тестовий режим: повернення не відправлено (${w.status})`
       } else wfpStatus = w.status
     } else {
-      if (!MANUAL_METHODS.some((m) => m.value === input.method)) return { ok: false as const, message: 'Вкажіть, як повернули кошти: переказ на картку чи готівкою.' }
+      if (!MANUAL_METHODS.some((m) => m.value === input.method))
+        return {
+          ok: false as const,
+          message: 'Вкажіть, як повернули кошти: переказ на картку чи готівкою.',
+        }
       method = input.method!
     }
   }
@@ -241,7 +310,8 @@ async function refundNow(payload: Payload, order: Order, input: RefundInput) {
   // 2. The return receipt, if the order had a fiscal receipt
   let receipt: { id?: string; url?: string; fiscal?: string; error?: string } = {}
   if (order.payment?.receiptId && plan.money + plan.gift > 0) {
-    if (!checkboxConfigured()) receipt = { error: 'Checkbox не підключено — чек повернення не видано' }
+    if (!checkboxConfigured())
+      receipt = { error: 'Checkbox не підключено — чек повернення не видано' }
     else receipt = await refundReceipt(order, plan)
   }
 
@@ -286,7 +356,9 @@ async function refundNow(payload: Payload, order: Order, input: RefundInput) {
   })
   if (plan.full) {
     const { blockBoughtCard } = await import('@/lib/orderMoney.server')
-    await blockBoughtCard(payload, updated).catch((e) => payload.logger.error(`refund №${order.orderNumber}: certificate: ${(e as Error).message}`))
+    await blockBoughtCard(payload, updated).catch((e) =>
+      payload.logger.error(`refund №${order.orderNumber}: certificate: ${(e as Error).message}`),
+    )
   }
   const { orderRefunded } = await import('@/lib/emails.server')
   void orderRefunded(payload, updated, entry)
@@ -294,4 +366,5 @@ async function refundNow(payload: Payload, order: Order, input: RefundInput) {
 }
 
 /** The refunded money and certificate sums of an order (for revenue: what the shop finally kept). */
-export const refundedSum = (o: Pick<Order, 'refunds'>) => (o.refunds ?? []).reduce((s, r) => s + (r.money ?? 0), 0)
+export const refundedSum = (o: Pick<Order, 'refunds'>) =>
+  (o.refunds ?? []).reduce((s, r) => s + (r.money ?? 0), 0)

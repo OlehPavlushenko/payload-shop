@@ -40,7 +40,9 @@ const RULES: Rule[] = [
     label: 'кошики',
     where: (): Where => {
       const old: Where = { updatedAt: { less_than: ago(RETENTION_DAYS.carts) } }
-      const done: Where = { or: [{ customer: { exists: false } }, { purchasedAt: { exists: true } }] }
+      const done: Where = {
+        or: [{ customer: { exists: false } }, { purchasedAt: { exists: true } }],
+      }
       return { and: [old, done] }
     },
   },
@@ -77,26 +79,29 @@ const RULES: Rule[] = [
   {
     collection: 'product-watches',
     label: 'старі e-mail підписки на наявність',
-    where: (): Where => ({ and: [{ email: { exists: true } }, { createdAt: { less_than: ago(RETENTION_DAYS.stockEmails) } }] }),
+    where: (): Where => ({
+      and: [
+        { email: { exists: true } },
+        { createdAt: { less_than: ago(RETENTION_DAYS.stockEmails) } },
+      ],
+    }),
   },
   {
     collection: 'product-stats',
     label: 'статистика товарів',
     where: () => ({ day: { less_than: ago(RETENTION_DAYS.productStats).slice(0, 10) } }),
   },
-  ...(['products', 'posts', 'pages'] as const).map(
-    (collection): Rule => ({
-      collection,
-      label: `порожні чернетки (${collection})`,
-      where: (): Where => ({
-        and: [
-          { _status: { equals: 'draft' } },
-          { or: [{ title: { exists: false } }, { title: { equals: '' } }] },
-          { updatedAt: { less_than: ago(1) } },
-        ],
-      }),
+  ...(['products', 'posts', 'pages'] as const).map((collection): Rule => ({
+    collection,
+    label: `порожні чернетки (${collection})`,
+    where: (): Where => ({
+      and: [
+        { _status: { equals: 'draft' } },
+        { or: [{ title: { exists: false } }, { title: { equals: '' } }] },
+        { updatedAt: { less_than: ago(1) } },
+      ],
     }),
-  ),
+  })),
 ]
 
 /** Deletes what is past its time; returns how many of each were removed. */

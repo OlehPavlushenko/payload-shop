@@ -36,7 +36,12 @@ export const BrandsBlock: React.FC<Props> = ({
         )}
       >
         {item.logo && typeof item.logo === 'object' ? (
-          <span className={cn('relative block w-full', strip ? 'h-full max-h-10 md:max-h-11' : 'h-12 max-w-[75%] sm:h-16 lg:h-20')}>
+          <span
+            className={cn(
+              'relative block w-full',
+              strip ? 'h-full max-h-10 md:max-h-11' : 'h-12 max-w-[75%] sm:h-16 lg:h-20',
+            )}
+          >
             <Media
               fill
               imgClassName={cn(
@@ -97,11 +102,21 @@ export const BrandsBlock: React.FC<Props> = ({
             ? '-mx-[clamp(1rem,4vw,3rem)] flex snap-x overflow-x-auto border-y scrollbar-none lg:mx-0 lg:grid lg:grid-cols-(--n) lg:overflow-visible [&::-webkit-scrollbar]:hidden'
             : 'grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4',
         )}
-        style={strip ? ({ '--n': `repeat(${Math.min(items.length, 6)},minmax(0,1fr))` } as React.CSSProperties) : undefined}
+        style={
+          strip
+            ? ({
+                '--n': `repeat(${Math.min(items.length, 6)},minmax(0,1fr))`,
+              } as React.CSSProperties)
+            : undefined
+        }
       >
         {tiles.map((t, i) => (
           <li
-            className={strip ? 'w-[38%] shrink-0 snap-start border-l first:border-l-0 sm:w-1/4 lg:w-auto' : undefined}
+            className={
+              strip
+                ? 'w-[38%] shrink-0 snap-start border-l first:border-l-0 sm:w-1/4 lg:w-auto'
+                : undefined
+            }
             key={i}
           >
             {t}

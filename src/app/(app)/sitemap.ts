@@ -24,13 +24,37 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         overrideAccess: false,
         ...(published ? { where: { _status: { equals: 'published' } } } : {}),
         depth: collection === 'products' ? 1 : 0,
-        select: { slug: true, updatedAt: true, ...(collection === 'categories' ? { kind: true } : {}), ...(collection === 'products' ? { gallery: true } : {}) },
+        select: {
+          slug: true,
+          updatedAt: true,
+          ...(collection === 'categories' ? { kind: true } : {}),
+          ...(collection === 'products' ? { gallery: true } : {}),
+        },
       })
-      .then((r) => r.docs as { slug?: string | null; updatedAt: string; kind?: string | null; gallery?: { image?: unknown }[] | null }[])
+      .then(
+        (r) =>
+          r.docs as {
+            slug?: string | null
+            updatedAt: string
+            kind?: string | null
+            gallery?: { image?: unknown }[] | null
+          }[],
+      )
       .catch(() => [])
-  const [products, categories, pages, posts, bundles] = await Promise.all([find('products'), find('categories', false), find('pages'), find('posts'), bundleDefs(payload).catch(() => [])])
+  const [products, categories, pages, posts, bundles] = await Promise.all([
+    find('products'),
+    find('categories', false),
+    find('pages'),
+    find('posts'),
+    bundleDefs(payload).catch(() => []),
+  ])
 
-  const at = (p: string, d?: string, priority = 0.6, images?: string[]): MetadataRoute.Sitemap[number] => ({
+  const at = (
+    p: string,
+    d?: string,
+    priority = 0.6,
+    images?: string[],
+  ): MetadataRoute.Sitemap[number] => ({
     url: `${base}${p}`,
     ...(d ? { lastModified: new Date(d) } : {}),
     priority,
@@ -38,7 +62,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   })
   const photos = (g?: { image?: unknown }[] | null) =>
     (g ?? [])
-      .map((x) => (x.image && typeof x.image === 'object' ? (x.image as { url?: string | null }).url : null))
+      .map((x) =>
+        x.image && typeof x.image === 'object' ? (x.image as { url?: string | null }).url : null,
+      )
       .filter((u): u is string => !!u)
       .slice(0, 5)
       .map((u) => `${base}${u}`)
@@ -51,10 +77,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     at('/brands', undefined, 0.6),
     at('/categories', undefined, 0.6),
     at('/blog', undefined, 0.6),
-    ...(bundles.length ? [at('/bundle', undefined, 0.7), ...bundles.map((b) => at(`/bundle/${b.slug}`, undefined, 0.7))] : []),
-    ...categories.filter((c) => c.slug).map((c) => at(categoryPath(c.slug!, c.kind), c.updatedAt, 0.8)),
-    ...products.filter((p) => p.slug).map((p) => at(`/products/${p.slug}`, p.updatedAt, 0.8, photos(p.gallery))),
-    ...pages.filter((p) => p.slug && !skip.has(p.slug)).map((p) => at(`/${p.slug}`, p.updatedAt, 0.5)),
+    ...(bundles.length
+      ? [
+          at('/bundle', undefined, 0.7),
+          ...bundles.map((b) => at(`/bundle/${b.slug}`, undefined, 0.7)),
+        ]
+      : []),
+    ...categories
+      .filter((c) => c.slug)
+      .map((c) => at(categoryPath(c.slug!, c.kind), c.updatedAt, 0.8)),
+    ...products
+      .filter((p) => p.slug)
+      .map((p) => at(`/products/${p.slug}`, p.updatedAt, 0.8, photos(p.gallery))),
+    ...pages
+      .filter((p) => p.slug && !skip.has(p.slug))
+      .map((p) => at(`/${p.slug}`, p.updatedAt, 0.5)),
     ...posts.filter((p) => p.slug).map((p) => at(`/blog/${p.slug}`, p.updatedAt, 0.6)),
   ]
 }

@@ -31,6 +31,7 @@ export default async function Checkout() {
 
 export const metadata: Metadata = {
   title: 'Оформлення замовлення',
-  description: 'Оформлення замовлення: доставка Новою Поштою, Укрпоштою, Meest, оплата карткою або при отриманні.',
+  description:
+    'Оформлення замовлення: доставка Новою Поштою, Укрпоштою, Meest, оплата карткою або при отриманні.',
   robots: { index: false },
 }

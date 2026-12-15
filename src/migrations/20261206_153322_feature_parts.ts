@@ -17,12 +17,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`promo\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`INSERT INTO \`__new_promo_wheel_segments\`("_order", "_parent_id", "id", "label", "code", "weight", "empty", "color", "text_color") SELECT "_order", "_parent_id", "id", "label", "code", "weight", "empty", "color", "text_color" FROM \`promo_wheel_segments\`;`)
+  await db.run(
+    sql`INSERT INTO \`__new_promo_wheel_segments\`("_order", "_parent_id", "id", "label", "code", "weight", "empty", "color", "text_color") SELECT "_order", "_parent_id", "id", "label", "code", "weight", "empty", "color", "text_color" FROM \`promo_wheel_segments\`;`,
+  )
   await db.run(sql`DROP TABLE \`promo_wheel_segments\`;`)
   await db.run(sql`ALTER TABLE \`__new_promo_wheel_segments\` RENAME TO \`promo_wheel_segments\`;`)
   await db.run(sql`PRAGMA foreign_keys=ON;`)
-  await db.run(sql`CREATE INDEX \`promo_wheel_segments_order_idx\` ON \`promo_wheel_segments\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`promo_wheel_segments_parent_id_idx\` ON \`promo_wheel_segments\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`promo_wheel_segments_order_idx\` ON \`promo_wheel_segments\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`promo_wheel_segments_parent_id_idx\` ON \`promo_wheel_segments\` (\`_parent_id\`);`,
+  )
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
@@ -40,10 +46,16 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`promo\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`INSERT INTO \`__new_promo_wheel_segments\`("_order", "_parent_id", "id", "label", "code", "weight", "empty", "color", "text_color") SELECT "_order", "_parent_id", "id", "label", "code", "weight", "empty", "color", "text_color" FROM \`promo_wheel_segments\`;`)
+  await db.run(
+    sql`INSERT INTO \`__new_promo_wheel_segments\`("_order", "_parent_id", "id", "label", "code", "weight", "empty", "color", "text_color") SELECT "_order", "_parent_id", "id", "label", "code", "weight", "empty", "color", "text_color" FROM \`promo_wheel_segments\`;`,
+  )
   await db.run(sql`DROP TABLE \`promo_wheel_segments\`;`)
   await db.run(sql`ALTER TABLE \`__new_promo_wheel_segments\` RENAME TO \`promo_wheel_segments\`;`)
   await db.run(sql`PRAGMA foreign_keys=ON;`)
-  await db.run(sql`CREATE INDEX \`promo_wheel_segments_order_idx\` ON \`promo_wheel_segments\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`promo_wheel_segments_parent_id_idx\` ON \`promo_wheel_segments\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`promo_wheel_segments_order_idx\` ON \`promo_wheel_segments\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`promo_wheel_segments_parent_id_idx\` ON \`promo_wheel_segments\` (\`_parent_id\`);`,
+  )
 }

@@ -5,8 +5,19 @@
 // or hidden; on desktops a left column or a bar above the grid). Without a saved setup the defaults below apply. Plain TypeScript, shared by the server pages
 // (components/catalog/CatalogView, app/(app)/search) and the storefront filters (components/filters).
 
-export type FilterSource = 'price' | 'stock' | 'sale' | 'rating' | 'brand' | 'category' | 'form' | 'purpose' | 'features' | 'variant'
-export type FilterDisplay = 'slider' | 'toggle' | 'checkbox' | 'chips' | 'tiles' | 'stars' | 'swatches'
+export type FilterSource =
+  | 'price'
+  | 'stock'
+  | 'sale'
+  | 'rating'
+  | 'brand'
+  | 'category'
+  | 'form'
+  | 'purpose'
+  | 'features'
+  | 'variant'
+export type FilterDisplay =
+  'slider' | 'toggle' | 'checkbox' | 'chips' | 'tiles' | 'stars' | 'swatches'
 
 export type FilterGroupConfig = {
   source: FilterSource
@@ -38,7 +49,11 @@ export const SOURCES: { value: FilterSource; label: string; displays: FilterDisp
   { value: 'purpose', label: 'Для чого', displays: ['tiles', 'checkbox', 'chips'] },
   { value: 'form', label: 'Форма випуску', displays: ['checkbox', 'chips', 'tiles'] },
   { value: 'features', label: 'Особливості', displays: ['chips', 'checkbox'] },
-  { value: 'variant', label: 'Варіант товару (колір, розмір…)', displays: ['swatches', 'chips', 'checkbox'] },
+  {
+    value: 'variant',
+    label: 'Варіант товару (колір, розмір…)',
+    displays: ['swatches', 'chips', 'checkbox'],
+  },
 ]
 
 export const DISPLAYS: { value: FilterDisplay; label: string }[] = [
@@ -51,7 +66,11 @@ export const DISPLAYS: { value: FilterDisplay; label: string }[] = [
   { value: 'swatches', label: 'Кружечки кольорів (свотчі)' },
 ]
 
-const g = (source: FilterSource, display: FilterDisplay, extra: Partial<FilterGroupConfig> = {}): FilterGroupConfig => ({
+const g = (
+  source: FilterSource,
+  display: FilterDisplay,
+  extra: Partial<FilterGroupConfig> = {},
+): FilterGroupConfig => ({
   source,
   label: SOURCES.find((s) => s.value === source)!.label.replace(' (пошук)', ''),
   display,
@@ -78,24 +97,45 @@ export const DEFAULT_FILTERS: FilterConfig = {
 }
 
 type Saved = {
-  groups?: { source?: string | null; label?: string | null; display?: string | null; initial?: number | null; collapsed?: boolean | null; quick?: boolean | null; enabled?: boolean | null; variantType?: string | null }[] | null
+  groups?:
+    | {
+        source?: string | null
+        label?: string | null
+        display?: string | null
+        initial?: number | null
+        collapsed?: boolean | null
+        quick?: boolean | null
+        enabled?: boolean | null
+        variantType?: string | null
+      }[]
+    | null
   zero?: string | null
   layout?: string | null
 } | null
 
 /** A group's key: its source, or «variant:<type>» (several variant groups can live side by side). */
-export const groupKey = (g: { source: string; variantType?: string }) => (g.source === 'variant' ? `variant:${g.variantType ?? ''}` : g.source)
+export const groupKey = (g: { source: string; variantType?: string }) =>
+  g.source === 'variant' ? `variant:${g.variantType ?? ''}` : g.source
 
 /** The saved setup with gaps filled; an empty list means «use the defaults» (plus one group per variant type
  * found: colours as swatches, the rest as chips). A display the source can't use falls back to its first. */
-export function resolveFilterConfig(saved: Saved | undefined, variantTypes: { name: string; label: string; colour: boolean }[] = []): FilterConfig {
+export function resolveFilterConfig(
+  saved: Saved | undefined,
+  variantTypes: { name: string; label: string; colour: boolean }[] = [],
+): FilterConfig {
   const rows = saved?.groups ?? []
   const zero = saved?.zero === 'hide' ? 'hide' : 'grey'
   const layout = saved?.layout === 'top' ? 'top' : 'sidebar'
   if (!rows.length) {
-    const auto = variantTypes.map((t) => g('variant', t.colour ? 'swatches' : 'chips', { label: t.label, variantType: t.name }))
+    const auto = variantTypes.map((t) =>
+      g('variant', t.colour ? 'swatches' : 'chips', { label: t.label, variantType: t.name }),
+    )
     const groups = [...DEFAULT_FILTERS.groups]
-    groups.splice(groups.findIndex((x) => x.source === 'brand'), 0, ...auto)
+    groups.splice(
+      groups.findIndex((x) => x.source === 'brand'),
+      0,
+      ...auto,
+    )
     return { ...DEFAULT_FILTERS, groups, zero, layout }
   }
   const seen = new Set<string>()
@@ -109,7 +149,9 @@ export function resolveFilterConfig(saved: Saved | undefined, variantTypes: { na
     seen.add(key)
     const def = DEFAULT_FILTERS.groups.find((d) => d.source === src.value)
     const typeLabel = variantTypes.find((t) => t.name === r.variantType)?.label
-    const display = src.displays.includes(r.display as FilterDisplay) ? (r.display as FilterDisplay) : src.displays[0]
+    const display = src.displays.includes(r.display as FilterDisplay)
+      ? (r.display as FilterDisplay)
+      : src.displays[0]
     groups.push({
       source: src.value,
       label: r.label?.trim() || typeLabel || def?.label || src.label,

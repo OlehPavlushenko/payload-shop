@@ -78,4 +78,5 @@ export function useCompare(): CompareItem[] {
   return useSyncExternalStore(subscribe, getCompare, () => EMPTY)
 }
 
-export const compareHref = (items: { id: number }[]) => `/compare?ids=${items.map((i) => i.id).join(',')}`
+export const compareHref = (items: { id: number }[]) =>
+  `/compare?ids=${items.map((i) => i.id).join(',')}`

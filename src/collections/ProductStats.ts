@@ -10,12 +10,26 @@ import { allow } from '@/access/roles'
 export const ProductStats: CollectionConfig = {
   slug: 'product-stats',
   labels: { singular: 'Статистика дня', plural: 'Статистика інтересу' },
-  access: { create: allow('owner'), read: allow('analytics'), update: allow('owner'), delete: allow('owner') },
-  admin: { useAsTitle: 'key', defaultColumns: ['day', 'product', 'views', 'wishlist', 'cart', 'checkout', 'visits'] },
+  access: {
+    create: allow('owner'),
+    read: allow('analytics'),
+    update: allow('owner'),
+    delete: allow('owner'),
+  },
+  admin: {
+    useAsTitle: 'key',
+    defaultColumns: ['day', 'product', 'views', 'wishlist', 'cart', 'checkout', 'visits'],
+  },
   fields: [
     { name: 'key', type: 'text', required: true, unique: true, index: true },
     { name: 'day', type: 'text', required: true, index: true },
-    { name: 'product', type: 'number', required: true, index: true, admin: { description: '0 — увесь магазин' } },
+    {
+      name: 'product',
+      type: 'number',
+      required: true,
+      index: true,
+      admin: { description: '0 — увесь магазин' },
+    },
     { name: 'visits', type: 'number', defaultValue: 0 },
     { name: 'views', type: 'number', defaultValue: 0 },
     { name: 'wishlist', type: 'number', defaultValue: 0 },

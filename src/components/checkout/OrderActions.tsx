@@ -12,7 +12,15 @@ import React, { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { postToPayment } from '@/lib/checkout/postToPayment'
 
-export function PaymentRetry({ order, token, prepay = false }: { order: number; token: string; prepay?: boolean }) {
+export function PaymentRetry({
+  order,
+  token,
+  prepay = false,
+}: {
+  order: number
+  token: string
+  prepay?: boolean
+}) {
   const router = useRouter()
   const [busy, setBusy] = useState<null | 'card' | 'cod'>(null)
   const [error, setError] = useState<string | null>(null)
@@ -49,7 +57,13 @@ export function PaymentRetry({ order, token, prepay = false }: { order: number; 
         </Button>
         {/* A prepayment order is already «при отриманні»: only its prepayment is retried */}
         {!prepay && (
-          <Button className="min-w-55" disabled={!!busy} onClick={() => act('cod')} size="lg" variant="outline">
+          <Button
+            className="min-w-55"
+            disabled={!!busy}
+            onClick={() => act('cod')}
+            size="lg"
+            variant="outline"
+          >
             {busy === 'cod' && <Loader2 className="size-4 animate-spin" />}
             Оплачу при отриманні
           </Button>

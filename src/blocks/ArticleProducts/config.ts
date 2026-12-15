@@ -8,7 +8,12 @@ export const ArticleProducts: Block = {
   interfaceName: 'ArticleProductsBlock',
   labels: { singular: 'Товари', plural: 'Товари' },
   fields: [
-    { name: 'heading', type: 'text', label: 'Заголовок (необовʼязково)', admin: { placeholder: 'Що ми радимо' } },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Заголовок (необовʼязково)',
+      admin: { placeholder: 'Що ми радимо' },
+    },
     {
       name: 'products',
       type: 'relationship',

@@ -13,7 +13,8 @@ export const CookieBanner: GlobalConfig = {
   label: 'Cookie-банер',
   access: { read: () => true, update: allow('content') },
   admin: {
-    description: 'Повідомлення про cookie внизу сайту. Від вибору покупця залежить, чи вмикаються рекламні пікселі (Google, Meta).',
+    description:
+      'Повідомлення про cookie внизу сайту. Від вибору покупця залежить, чи вмикаються рекламні пікселі (Google, Meta).',
   },
   fields: [
     { name: 'enabled', type: 'checkbox', label: 'Показувати банер', defaultValue: true },

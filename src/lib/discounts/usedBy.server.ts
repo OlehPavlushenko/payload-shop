@@ -16,13 +16,22 @@ export async function discountUsers(payload: Payload): Promise<Record<string, st
   const [promo, quiz, settings] = await Promise.all([
     payload.findGlobal({ slug: 'promo', depth: 0, overrideAccess: true }).catch(() => null),
     payload.findGlobal({ slug: 'quiz', depth: 0, overrideAccess: true }).catch(() => null),
-    payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }).catch(() => null),
+    payload
+      .findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+      .catch(() => null),
   ])
-  const p = promo as { popup?: { discountCode?: string }; wheel?: { segments?: { code?: string; empty?: boolean }[] } } | null
-  for (const s of p?.wheel?.segments ?? []) if (!s.empty) add(s.code, 'Колесо фортуни — зразок для персональних кодів, тримайте вимкненою')
+  const p = promo as {
+    popup?: { discountCode?: string }
+    wheel?: { segments?: { code?: string; empty?: boolean }[] }
+  } | null
+  for (const s of p?.wheel?.segments ?? [])
+    if (!s.empty) add(s.code, 'Колесо фортуни — зразок для персональних кодів, тримайте вимкненою')
   add(p?.popup?.discountCode, 'Промо-попап')
   add((quiz as { promoCode?: string } | null)?.promoCode, 'Квіз «Підбір за 30 секунд»')
-  const c = settings as { reorder?: { discountCode?: string }; reviewAsk?: { photoDiscountCode?: string } } | null
+  const c = settings as {
+    reorder?: { discountCode?: string }
+    reviewAsk?: { photoDiscountCode?: string }
+  } | null
   add(c?.reorder?.discountCode, '«Курс закінчується» — зразок для персональних кодів')
   add(c?.reviewAsk?.photoDiscountCode, 'Нагорода за відгук з фото — зразок для персональних кодів')
   return out
@@ -32,7 +41,8 @@ export const discountUsedBy: Endpoint = {
   path: '/used-by',
   method: 'get',
   handler: async (req) => {
-    if (!can(req.user, 'content')) return Response.json({ message: 'Немає доступу' }, { status: 403 })
+    if (!can(req.user, 'content'))
+      return Response.json({ message: 'Немає доступу' }, { status: 403 })
     return Response.json(await discountUsers(req.payload))
   },
 }

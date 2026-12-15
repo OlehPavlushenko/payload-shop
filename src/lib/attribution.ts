@@ -52,7 +52,12 @@ const host = (url?: string) => {
     return ''
   }
 }
-const has = (s: unknown, ...words: string[]) => words.some((w) => String(s ?? '').toLowerCase().includes(w))
+const has = (s: unknown, ...words: string[]) =>
+  words.some((w) =>
+    String(s ?? '')
+      .toLowerCase()
+      .includes(w),
+  )
 
 export function channelOf(t: Touch = {}): Channel {
   const src = t.utm_source
@@ -60,12 +65,22 @@ export function channelOf(t: Touch = {}): Channel {
   const ref = host(t.referrer)
   if (t.gclid || (has(src, 'google') && has(med, 'cpc', 'paid', 'ppc'))) return 'google_ads'
   if (t.fbclid && has(med, 'cpc', 'paid', 'ads')) return 'meta_ads'
-  if (has(src, 'facebook', 'instagram', 'meta', 'fb', 'ig') && has(med, 'cpc', 'paid', 'ads', 'cpm')) return 'meta_ads'
+  if (
+    has(src, 'facebook', 'instagram', 'meta', 'fb', 'ig') &&
+    has(med, 'cpc', 'paid', 'ads', 'cpm')
+  )
+    return 'meta_ads'
   if (t.ttclid || (has(src, 'tiktok') && has(med, 'cpc', 'paid', 'ads'))) return 'tiktok_ads'
-  if (has(med, 'email', 'newsletter') || has(src, 'klaviyo', 'mailchimp', 'esputnik', 'sendpulse')) return 'email'
+  if (has(med, 'email', 'newsletter') || has(src, 'klaviyo', 'mailchimp', 'esputnik', 'sendpulse'))
+    return 'email'
   if (has(src, 'telegram') || has(ref, 't.me', 'telegram')) return 'telegram'
   if (has(src, 'viber') || has(ref, 'viber')) return 'viber'
-  if (t.fbclid || has(src, 'facebook', 'instagram', 'tiktok') || has(ref, 'facebook', 'instagram', 'tiktok', 'youtube')) return 'social'
+  if (
+    t.fbclid ||
+    has(src, 'facebook', 'instagram', 'tiktok') ||
+    has(ref, 'facebook', 'instagram', 'tiktok', 'youtube')
+  )
+    return 'social'
   if (has(ref, 'google.', 'bing.', 'duckduckgo', 'yahoo.', 'ecosia')) return 'organic_search'
   if (src || med) return 'campaign'
   if (ref) return 'referral'
@@ -126,7 +141,10 @@ export function rememberVisit() {
   try {
     const url = new URL(location.href)
     const p = url.searchParams
-    const ref = document.referrer && host(document.referrer) !== url.host.replace(/^www\./, '') ? document.referrer : ''
+    const ref =
+      document.referrer && host(document.referrer) !== url.host.replace(/^www\./, '')
+        ? document.referrer
+        : ''
     const touch: Touch = {
       utm_source: p.get('utm_source') ?? undefined,
       utm_medium: p.get('utm_medium') ?? undefined,
@@ -145,7 +163,11 @@ export function rememberVisit() {
     if (saved.first && !marked) return
     localStorage.setItem(
       KEY,
-      JSON.stringify({ first: saved.first ?? touch, last: marked || !saved.last ? touch : saved.last, savedAt: Date.now() }),
+      JSON.stringify({
+        first: saved.first ?? touch,
+        last: marked || !saved.last ? touch : saved.last,
+        savedAt: Date.now(),
+      }),
     )
   } catch {
     // storage blocked: no attribution

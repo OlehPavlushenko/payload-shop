@@ -18,7 +18,12 @@ export function TimelineWithGrowth({ intro, steps }: { intro: React.ReactNode; s
     <section className="container grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
       <div className="max-lg:contents lg:sticky lg:top-28 lg:grid lg:gap-8 lg:self-start">
         {intro}
-        <Growth className="max-lg:sticky max-lg:top-[4.75rem] max-lg:z-20" label={steps[stage - 1]?.title ?? ''} stage={stage} total={steps.length} />
+        <Growth
+          className="max-lg:sticky max-lg:top-[4.75rem] max-lg:z-20"
+          label={steps[stage - 1]?.title ?? ''}
+          stage={stage}
+          total={steps.length}
+        />
       </div>
       <TimelineSteps onReached={setReached} steps={steps} />
     </section>

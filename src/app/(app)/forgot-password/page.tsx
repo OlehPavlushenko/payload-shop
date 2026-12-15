@@ -9,7 +9,10 @@ import { ForgotPasswordForm } from '@/components/forms/ForgotPasswordForm'
 
 export default async function ForgotPasswordPage() {
   return (
-    <AuthShell text="Вкажіть email акаунта — надішлемо посилання для нового пароля." title="Відновлення пароля">
+    <AuthShell
+      text="Вкажіть email акаунта — надішлемо посилання для нового пароля."
+      title="Відновлення пароля"
+    >
       <ForgotPasswordForm />
     </AuthShell>
   )

@@ -23,8 +23,8 @@ export function NoAccess({ initPageResult, params, searchParams }: AdminViewServ
       <div className="gutter--left gutter--right" style={{ paddingTop: 48, paddingBottom: 48 }}>
         <h1 style={{ marginBottom: 8 }}>Немає доступу</h1>
         <p style={{ color: 'var(--theme-elevation-600)', marginBottom: 20, maxWidth: 560 }}>
-          Цей розділ не входить у вашу роль. Якщо він потрібен для роботи — попросіть власника магазину додати роль у
-          «Налаштування → Акаунти».
+          Цей розділ не входить у вашу роль. Якщо він потрібен для роботи — попросіть власника
+          магазину додати роль у «Налаштування → Акаунти».
         </p>
         <Link href="/admin">← На головну</Link>
       </div>

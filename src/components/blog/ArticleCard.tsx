@@ -13,7 +13,15 @@ import { cn } from '@/utilities/cn'
 
 export type CardPost = Pick<
   Post,
-  'id' | 'title' | 'slug' | 'heroImage' | 'coverImage' | 'excerpt' | 'publishedAt' | 'tags' | 'content'
+  | 'id'
+  | 'title'
+  | 'slug'
+  | 'heroImage'
+  | 'coverImage'
+  | 'excerpt'
+  | 'publishedAt'
+  | 'tags'
+  | 'content'
 >
 
 type Props = {
@@ -77,7 +85,9 @@ export function ArticleCard({
         <Heading
           className={cn(
             'm-0 font-heading text-heading transition-colors group-hover:text-primary',
-            featured ? 'text-2xl leading-8 text-balance lg:text-[2.5rem] lg:leading-[1.1]' : 'text-lg leading-7',
+            featured
+              ? 'text-2xl leading-8 text-balance lg:text-[2.5rem] lg:leading-[1.1]'
+              : 'text-lg leading-7',
           )}
         >
           <Link
@@ -91,7 +101,9 @@ export function ArticleCard({
           <p
             className={cn(
               'm-0 text-sm leading-5',
-              featured ? 'line-clamp-3 md:line-clamp-4 md:text-base md:leading-6 lg:text-lg lg:leading-7' : 'line-clamp-3',
+              featured
+                ? 'line-clamp-3 md:line-clamp-4 md:text-base md:leading-6 lg:text-lg lg:leading-7'
+                : 'line-clamp-3',
             )}
           >
             {post.excerpt}

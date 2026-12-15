@@ -29,12 +29,17 @@ type Drizzle = { all: (q: unknown) => Promise<Record<string, unknown>[]> }
 const SKIPPED = ['cancelled', 'refunded'] as const
 
 /** Orders created at or after `fromIso`, newest first; `counted` leaves out cancelled and refunded ones. */
-export async function ordersSince(payload: Payload, fromIso: string, { counted = false } = {}): Promise<PeriodOrder[]> {
+export async function ordersSince(
+  payload: Payload,
+  fromIso: string,
+  { counted = false } = {},
+): Promise<PeriodOrder[]> {
   if ((payload.db as { name?: string }).name === 'sqlite') {
     try {
       const db = (payload.db as unknown as { drizzle: Drizzle }).drizzle
       const skip = counted ? sql` and o.status not in ('cancelled', 'refunded')` : sql``
-      const rows = await db.all(sql`select o.id, o.amount, o.status, o.cancel_reason as cr, o.payment_status as ps, o.created_at as at, o.lines,
+      const rows =
+        await db.all(sql`select o.id, o.amount, o.status, o.cancel_reason as cr, o.payment_status as ps, o.created_at as at, o.lines,
         o.payment_type as pt, o.delivery_city as city, o.source_channel as ch,
         (select coalesce(sum(r.money), 0) from orders_refunds r where r._parent_id = o.id) as refunded
         from orders o where o.created_at >= ${fromIso}${skip} order by o.created_at desc`)
@@ -56,7 +61,9 @@ export async function ordersSince(payload: Payload, fromIso: string, { counted =
     }
   }
   const where: Where = counted
-    ? { and: [{ createdAt: { greater_than_equal: fromIso } }, { status: { not_in: [...SKIPPED] } }] }
+    ? {
+        and: [{ createdAt: { greater_than_equal: fromIso } }, { status: { not_in: [...SKIPPED] } }],
+      }
     : { createdAt: { greater_than_equal: fromIso } }
   const { docs } = await payload.find({
     collection: 'orders',
@@ -65,7 +72,18 @@ export async function ordersSince(payload: Payload, fromIso: string, { counted =
     pagination: false,
     depth: 0,
     overrideAccess: true,
-    select: { amount: true, status: true, cancelReason: true, paymentStatus: true, createdAt: true, lines: true, payment: true, delivery: true, source: true, refunds: true },
+    select: {
+      amount: true,
+      status: true,
+      cancelReason: true,
+      paymentStatus: true,
+      createdAt: true,
+      lines: true,
+      payment: true,
+      delivery: true,
+      source: true,
+      refunds: true,
+    },
   })
   return docs.map((o) => ({
     id: o.id,

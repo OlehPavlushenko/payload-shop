@@ -16,7 +16,11 @@ import './index.scss'
 
 const TABS: { key: string; label: string; where: Where }[] = [
   { key: 'open', label: 'Відкриті', where: { status: { in: OPEN_STATUSES } } },
-  ...REMARK_STATUSES.map((s) => ({ key: s.value, label: s.label, where: { status: { equals: s.value } } })),
+  ...REMARK_STATUSES.map((s) => ({
+    key: s.value,
+    label: s.label,
+    where: { status: { equals: s.value } },
+  })),
   { key: 'all', label: 'Усі', where: {} },
 ]
 
@@ -27,10 +31,25 @@ export async function RemarksView(props: AdminViewServerProps) {
   const page = (firstParam(props.searchParams?.page) ?? '').trim()
   const onPage: Where = page ? { path: { equals: page } } : {}
   const [counts, { docs }] = await Promise.all([
-    Promise.all(TABS.map((t) => payload.count({ collection: 'remarks', where: { and: [t.where, onPage] }, overrideAccess: true }).then((r) => r.totalDocs))),
-    payload.find({ collection: 'remarks', where: { and: [tab.where, onPage] }, sort: '-createdAt', limit: 200, depth: 0, overrideAccess: true, select: { shot: false } }),
+    Promise.all(
+      TABS.map((t) =>
+        payload
+          .count({ collection: 'remarks', where: { and: [t.where, onPage] }, overrideAccess: true })
+          .then((r) => r.totalDocs),
+      ),
+    ),
+    payload.find({
+      collection: 'remarks',
+      where: { and: [tab.where, onPage] },
+      sort: '-createdAt',
+      limit: 200,
+      depth: 0,
+      overrideAccess: true,
+      select: { shot: false },
+    }),
   ])
-  const href = (status: string) => `/admin/remarks?status=${status}${page ? `&page=${encodeURIComponent(page)}` : ''}`
+  const href = (status: string) =>
+    `/admin/remarks?status=${status}${page ? `&page=${encodeURIComponent(page)}` : ''}`
 
   return (
     <AdminPage
@@ -55,11 +74,15 @@ export async function RemarksView(props: AdminViewServerProps) {
         </nav>
         {page && (
           <p className="remarks__filter">
-            Сторінка <code>{page}</code> <a href={`/admin/remarks?status=${tab.key}`}>× усі сторінки</a>
+            Сторінка <code>{page}</code>{' '}
+            <a href={`/admin/remarks?status=${tab.key}`}>× усі сторінки</a>
           </p>
         )}
       </div>
-      <Board docs={docs as unknown as RemarkDoc[]} empty={tab.key === 'open' ? 'Відкритих зауважень немає.' : 'Тут порожньо.'} />
+      <Board
+        docs={docs as unknown as RemarkDoc[]}
+        empty={tab.key === 'open' ? 'Відкритих зауважень немає.' : 'Тут порожньо.'}
+      />
     </AdminPage>
   )
 }

@@ -13,7 +13,8 @@ import './index.scss'
 
 type Row = { id: string; type: string; label: string; title: string }
 type Marks = Record<string, 'a' | 'b'>
-const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number | null | undefined)) ?? null
+const idOf = (v: unknown) =>
+  (v && typeof v === 'object' ? (v as { id: number }).id : (v as number | null | undefined)) ?? null
 const CHOICES: { v: '' | 'a' | 'b'; label: string }[] = [
   { v: '', label: 'Обом' },
   { v: 'a', label: 'Лише A' },
@@ -64,8 +65,9 @@ export const AbSections: JSONFieldClientComponent = ({ field, path, readOnly }) 
       ) : (
         <>
           <p className="op-muted">
-            Зазвичай: продублюйте секцію на сторінці й змініть копію (заголовок, фото, місце), потім позначте оригінал «Лише A», а
-            копію — «Лише B». Секції «Лише B» відвідувачі не бачать, поки експеримент не запущено.
+            Зазвичай: продублюйте секцію на сторінці й змініть копію (заголовок, фото, місце), потім
+            позначте оригінал «Лише A», а копію — «Лише B». Секції «Лише B» відвідувачі не бачать,
+            поки експеримент не запущено.
             {locked && ' Поки експеримент іде, позначки не змінюються — зупиніть його.'}
           </p>
           <ol className="ab-sections__list">
@@ -78,7 +80,11 @@ export const AbSections: JSONFieldClientComponent = ({ field, path, readOnly }) 
                     <b>{r.label}</b>
                     <span>{r.title && r.title !== r.label ? r.title : ' '}</span>
                   </span>
-                  <span className="ab-sections__seg" role="radiogroup" aria-label={`Хто бачить «${r.title || r.label}»`}>
+                  <span
+                    className="ab-sections__seg"
+                    role="radiogroup"
+                    aria-label={`Хто бачить «${r.title || r.label}»`}
+                  >
                     {CHOICES.map((c) => (
                       <button
                         aria-checked={v === c.v}

@@ -10,15 +10,27 @@ import type { GiftCard, Order } from '@/payload-types'
 import { GIFT_DEFAULTS, newGiftCode, normalizeGiftCode } from './giftCards'
 
 /** The certificate for a code if it can pay now, else a reason. */
-export async function usableGiftCard(payload: Payload, input: string): Promise<{ ok: true; card: GiftCard } | { ok: false; message: string }> {
+export async function usableGiftCard(
+  payload: Payload,
+  input: string,
+): Promise<{ ok: true; card: GiftCard } | { ok: false; message: string }> {
   const code = normalizeGiftCode(input)
   if (!code) return { ok: false, message: 'Код сертифіката має вигляд GIFT-XXXX-XXXX.' }
-  const { docs } = await payload.find({ collection: 'gift-cards', where: { code: { equals: code } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'gift-cards',
+    where: { code: { equals: code } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   const card = docs[0]
   if (!card) return { ok: false, message: 'Такого сертифіката немає. Перевірте код.' }
-  if (card.status === 'blocked') return { ok: false, message: 'Цей сертифікат заблоковано. Напишіть нам.' }
-  if (card.expiresAt && Date.parse(card.expiresAt) < Date.now()) return { ok: false, message: 'Термін дії сертифіката минув.' }
-  if ((card.balance ?? 0) <= 0) return { ok: false, message: 'На сертифікаті не залишилось коштів.' }
+  if (card.status === 'blocked')
+    return { ok: false, message: 'Цей сертифікат заблоковано. Напишіть нам.' }
+  if (card.expiresAt && Date.parse(card.expiresAt) < Date.now())
+    return { ok: false, message: 'Термін дії сертифіката минув.' }
+  if ((card.balance ?? 0) <= 0)
+    return { ok: false, message: 'На сертифікаті не залишилось коштів.' }
   return { ok: true, card }
 }
 
@@ -31,29 +43,51 @@ function onGiftCards<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /** Takes `amount` off the certificate for an order (re-read first: never more than is left). Returns what was taken. */
-export const spendGiftCard = (payload: Payload, cardId: number, orderNumber: number, amount: number) =>
-  onGiftCards(() => spendNow(payload, cardId, orderNumber, amount))
+export const spendGiftCard = (
+  payload: Payload,
+  cardId: number,
+  orderNumber: number,
+  amount: number,
+) => onGiftCards(() => spendNow(payload, cardId, orderNumber, amount))
 
 async function spendNow(payload: Payload, cardId: number, orderNumber: number, amount: number) {
-  const card = await payload.findByID({ collection: 'gift-cards', id: cardId, depth: 0, overrideAccess: true })
+  const card = await payload.findByID({
+    collection: 'gift-cards',
+    id: cardId,
+    depth: 0,
+    overrideAccess: true,
+  })
   const take = Math.max(0, Math.min(amount, card.balance ?? 0))
   if (!take) return 0
   await payload.update({
     collection: 'gift-cards',
     id: cardId,
     overrideAccess: true,
-    data: { balance: (card.balance ?? 0) - take, uses: [...(card.uses ?? []), { orderNumber, amount: take, at: new Date().toISOString(), returned: false }] },
+    data: {
+      balance: (card.balance ?? 0) - take,
+      uses: [
+        ...(card.uses ?? []),
+        { orderNumber, amount: take, at: new Date().toISOString(), returned: false },
+      ],
+    },
   })
   return take
 }
 
 /** A cancelled order's certificate money goes back (each use once). */
-export const returnGiftCard = (payload: Payload, order: Pick<Order, 'orderNumber' | 'totals'>) => onGiftCards(() => returnNow(payload, order))
+export const returnGiftCard = (payload: Payload, order: Pick<Order, 'orderNumber' | 'totals'>) =>
+  onGiftCards(() => returnNow(payload, order))
 
 async function returnNow(payload: Payload, order: Pick<Order, 'orderNumber' | 'totals'>) {
   const code = order.totals?.giftCardCode
   if (!code || !order.orderNumber) return
-  const { docs } = await payload.find({ collection: 'gift-cards', where: { code: { equals: code } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'gift-cards',
+    where: { code: { equals: code } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   const card = docs[0]
   if (!card) return
   let back = 0
@@ -63,16 +97,31 @@ async function returnNow(payload: Payload, order: Pick<Order, 'orderNumber' | 't
     return { ...u, returned: true }
   })
   if (!back) return
-  await payload.update({ collection: 'gift-cards', id: card.id, overrideAccess: true, data: { balance: (card.balance ?? 0) + back, uses } })
+  await payload.update({
+    collection: 'gift-cards',
+    id: card.id,
+    overrideAccess: true,
+    data: { balance: (card.balance ?? 0) + back, uses },
+  })
 }
 
 /** A refund: `amount` of the order's certificate money goes back (its uses shrink, so a later cancellation returns
  * only the rest); never more than the order took from it. */
-export const refundGiftCard = (payload: Payload, order: Pick<Order, 'orderNumber' | 'totals'>, amount: number) =>
+export const refundGiftCard = (
+  payload: Payload,
+  order: Pick<Order, 'orderNumber' | 'totals'>,
+  amount: number,
+) =>
   onGiftCards(async () => {
     const code = order.totals?.giftCardCode
     if (!amount || !code) return
-    const { docs } = await payload.find({ collection: 'gift-cards', where: { code: { equals: code } }, limit: 1, depth: 0, overrideAccess: true })
+    const { docs } = await payload.find({
+      collection: 'gift-cards',
+      where: { code: { equals: code } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
     const card = docs[0]
     if (!card) return
     let rest = amount
@@ -85,14 +134,23 @@ export const refundGiftCard = (payload: Payload, order: Pick<Order, 'orderNumber
     })
     const back = amount - rest
     if (!back) return
-    await payload.update({ collection: 'gift-cards', id: card.id, overrideAccess: true, data: { balance: (card.balance ?? 0) + back, uses } })
+    await payload.update({
+      collection: 'gift-cards',
+      id: card.id,
+      overrideAccess: true,
+      data: { balance: (card.balance ?? 0) + back, uses },
+    })
   })
 
 /** A paid certificate purchase: the certificate (once), its letter, its code kept on the order. */
 export async function issueGiftCards(payload: Payload, order: Order) {
   const g = order.gift
   if (!g?.recipientEmail || g.codes) return
-  const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+  const settings = await payload.findGlobal({
+    slug: 'checkout-settings',
+    depth: 0,
+    overrideAccess: true,
+  })
   const months = settings.giftCards?.months || GIFT_DEFAULTS.months
   const expires = new Date()
   expires.setMonth(expires.getMonth() + months)
@@ -132,5 +190,11 @@ export async function issueGiftCards(payload: Payload, order: Order) {
     payload.logger.error(`gift card letter ${card!.code}: ${(e as Error).message}`)
     return false
   })
-  if (sent) await payload.update({ collection: 'gift-cards', id: card.id, overrideAccess: true, data: { sentAt: new Date().toISOString() } })
+  if (sent)
+    await payload.update({
+      collection: 'gift-cards',
+      id: card.id,
+      overrideAccess: true,
+      data: { sentAt: new Date().toISOString() },
+    })
 }

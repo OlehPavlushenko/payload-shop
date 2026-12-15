@@ -13,11 +13,19 @@ import { VERIFY_SUBJECT, verifyEmailHTML } from '@/lib/verifyEmail'
 export async function POST(req: NextRequest): Promise<Response> {
   const ok = Response.json({ ok: true })
   const ipKey = `resend:${ipOf(req)}`
-  if (!rateAllowed(ipKey, 3, 3600_000)) return Response.json({ ok: false, message: 'Забагато спроб. Спробуйте за годину.' }, { status: 429 })
+  if (!rateAllowed(ipKey, 3, 3600_000))
+    return Response.json(
+      { ok: false, message: 'Забагато спроб. Спробуйте за годину.' },
+      { status: 429 },
+    )
 
   const b = (await req.json().catch(() => ({}))) as { email?: string }
-  const email = String(b.email ?? '').trim().toLowerCase().slice(0, 200)
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ ok: false, message: 'Вкажіть пошту.' }, { status: 400 })
+  const email = String(b.email ?? '')
+    .trim()
+    .toLowerCase()
+    .slice(0, 200)
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return Response.json({ ok: false, message: 'Вкажіть пошту.' }, { status: 400 })
   if (!rateLimit(`resend-email:${email}`, 1, 60_000)) return ok
   rateHit(ipKey, 3600_000)
 
@@ -35,10 +43,18 @@ export async function POST(req: NextRequest): Promise<Response> {
   let token = user._verificationToken
   if (!token) {
     token = randomBytes(20).toString('hex')
-    await payload.db.updateOne({ collection: 'users', id: user.id, data: { _verificationToken: token } })
+    await payload.db.updateOne({
+      collection: 'users',
+      id: user.id,
+      data: { _verificationToken: token },
+    })
   }
   try {
-    await payload.sendEmail({ to: user.email, subject: VERIFY_SUBJECT, html: verifyEmailHTML(token, user) })
+    await payload.sendEmail({
+      to: user.email,
+      subject: VERIFY_SUBJECT,
+      html: verifyEmailHTML(token, user),
+    })
   } catch (e) {
     payload.logger.error(`resend verification: ${(e as Error).message}`)
   }

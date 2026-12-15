@@ -15,7 +15,15 @@ const AUTHOR = 'Демо'
 
 const slugs = [...new Set(KNOWLEDGE.map((k) => k.product).filter((s): s is string => Boolean(s)))]
 const products = new Map(
-  (await payload.find({ collection: 'products', where: { slug: { in: slugs } }, pagination: false, depth: 0, select: { slug: true } })).docs.map((p) => [p.slug, p.id]),
+  (
+    await payload.find({
+      collection: 'products',
+      where: { slug: { in: slugs } },
+      pagination: false,
+      depth: 0,
+      select: { slug: true },
+    })
+  ).docs.map((p) => [p.slug, p.id]),
 )
 
 let created = 0
@@ -24,8 +32,22 @@ let kept = 0
 for (const k of KNOWLEDGE) {
   const product = k.product ? (products.get(k.product) ?? null) : null
   if (k.product && !product) console.warn(`no product ${k.product} — saved as a general answer`)
-  const data = { question: k.question, answer: k.answer, product, active: true, source: 'manual' as const, authorName: AUTHOR }
-  const old = (await payload.find({ collection: 'chat-knowledge', where: { question: { equals: k.question } }, limit: 1, depth: 0 })).docs[0]
+  const data = {
+    question: k.question,
+    answer: k.answer,
+    product,
+    active: true,
+    source: 'manual' as const,
+    authorName: AUTHOR,
+  }
+  const old = (
+    await payload.find({
+      collection: 'chat-knowledge',
+      where: { question: { equals: k.question } },
+      limit: 1,
+      depth: 0,
+    })
+  ).docs[0]
   if (!old) {
     await payload.create({ collection: 'chat-knowledge', data })
     created++
@@ -34,11 +56,22 @@ for (const k of KNOWLEDGE) {
     updated++
   } else kept++
 }
-console.log(`knowledge: ${created} new, ${updated} updated, ${kept} kept (${KNOWLEDGE.length} in the demo)`)
+console.log(
+  `knowledge: ${created} new, ${updated} updated, ${kept} kept (${KNOWLEDGE.length} in the demo)`,
+)
 
 if (process.argv.includes('--try') || process.env.TRY === '1') {
   const { tryAssistant } = await import('@/lib/chat/ai.server')
-  const all = new Map((await payload.find({ collection: 'products', pagination: false, depth: 0, select: { slug: true } })).docs.map((p) => [p.slug, p.id]))
+  const all = new Map(
+    (
+      await payload.find({
+        collection: 'products',
+        pagination: false,
+        depth: 0,
+        select: { slug: true },
+      })
+    ).docs.map((p) => [p.slug, p.id]),
+  )
   const pid = (slug: string) => all.get(slug) ?? null
   const asks: [string, number | null][] = [
     ['Чи можна повернути протеїн, якщо не сподобався смак?', null],
@@ -50,7 +83,9 @@ if (process.argv.includes('--try') || process.env.TRY === '1') {
   ]
   for (const [q, p] of asks) {
     const r = await tryAssistant(payload, q, p, null)
-    console.log(`\n? ${q}\n→ ${r.answer?.text ?? r.reason}\n  [база: ${r.used.map((u) => u.id).join(', ') || '—'}${r.answer?.handoff ? ', передає менеджеру' : ''}]`)
+    console.log(
+      `\n? ${q}\n→ ${r.answer?.text ?? r.reason}\n  [база: ${r.used.map((u) => u.id).join(', ') || '—'}${r.answer?.handoff ? ', передає менеджеру' : ''}]`,
+    )
   }
 }
 process.exit(0)

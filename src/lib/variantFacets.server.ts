@@ -6,8 +6,13 @@ import type { Payload } from 'payload'
 
 import { swatchBackground } from './swatch'
 
-export type VariantOpt = { type: string; typeLabel: string; value: string; label: string; swatch?: string }
-
+export type VariantOpt = {
+  type: string
+  typeLabel: string
+  value: string
+  label: string
+  swatch?: string
+}
 
 export async function variantFacets(payload: Payload, productIds: number[]) {
   const byProduct = new Map<number, string[]>()
@@ -15,20 +20,37 @@ export async function variantFacets(payload: Payload, productIds: number[]) {
   const [{ docs: variants }, { docs: opts }] = await Promise.all([
     payload.find({
       collection: 'variants',
-      where: { and: [{ product: { in: productIds } }, { _status: { equals: 'published' } }, { inventory: { greater_than: 0 } }] },
+      where: {
+        and: [
+          { product: { in: productIds } },
+          { _status: { equals: 'published' } },
+          { inventory: { greater_than: 0 } },
+        ],
+      },
       pagination: false,
       depth: 0,
       overrideAccess: true,
       select: { product: true, options: true },
     }),
-    payload.find({ collection: 'variantOptions', pagination: false, depth: 1, overrideAccess: true }),
+    payload.find({
+      collection: 'variantOptions',
+      pagination: false,
+      depth: 1,
+      overrideAccess: true,
+    }),
   ])
   const optById = new Map<number, VariantOpt>()
   for (const o of opts) {
     const t = typeof o.variantType === 'object' && o.variantType ? o.variantType : null
     if (!t) continue
     const swatch = swatchBackground((o as { swatch?: string | null }).swatch, o.label)
-    optById.set(o.id, { type: t.name, typeLabel: t.label, value: o.value, label: o.label, ...(swatch ? { swatch } : {}) })
+    optById.set(o.id, {
+      type: t.name,
+      typeLabel: t.label,
+      value: o.value,
+      label: o.label,
+      ...(swatch ? { swatch } : {}),
+    })
   }
   const used = new Set<number>()
   for (const v of variants) {
@@ -46,7 +68,10 @@ export async function variantFacets(payload: Payload, productIds: number[]) {
     byProduct.set(pid, list)
   }
   // Only the options some product here has, in the admin's order
-  const options = opts.filter((o) => used.has(o.id)).map((o) => optById.get(o.id)!).filter(Boolean)
+  const options = opts
+    .filter((o) => used.has(o.id))
+    .map((o) => optById.get(o.id)!)
+    .filter(Boolean)
   return { byProduct, options }
 }
 
@@ -55,7 +80,9 @@ export function productsWithOptions(byProduct: Map<number, string[]>, chosen: st
   if (!chosen.length) return []
   const types = [...new Set(chosen.map((o) => o.slice(0, o.indexOf(':'))))]
   return [...byProduct.entries()]
-    .filter(([, opts]) => types.every((t) => chosen.some((o) => o.startsWith(`${t}:`) && opts.includes(o))))
+    .filter(([, opts]) =>
+      types.every((t) => chosen.some((o) => o.startsWith(`${t}:`) && opts.includes(o))),
+    )
     .map(([id]) => id)
 }
 
@@ -63,7 +90,11 @@ export function productsWithOptions(byProduct: Map<number, string[]>, chosen: st
 export function variantTypesOf(options: VariantOpt[]) {
   const out = new Map<string, { name: string; label: string; colour: boolean }>()
   for (const o of options) {
-    const t = out.get(o.type) ?? { name: o.type, label: o.typeLabel, colour: /колір|відтін|color|colour/i.test(o.typeLabel) }
+    const t = out.get(o.type) ?? {
+      name: o.type,
+      label: o.typeLabel,
+      colour: /колір|відтін|color|colour/i.test(o.typeLabel),
+    }
     out.set(o.type, t)
   }
   return [...out.values()]
@@ -71,9 +102,14 @@ export function variantTypesOf(options: VariantOpt[]) {
 
 /** Drop the variant types only one product of the scope has (a lone shaker's colours on a page of supplements
  * looked like a template leftover): a group is worth a filter when at least `min` products differ by it. */
-export function optionsWorthFiltering(byProduct: Map<number, string[]>, options: VariantOpt[], min = 2) {
+export function optionsWorthFiltering(
+  byProduct: Map<number, string[]>,
+  options: VariantOpt[],
+  min = 2,
+) {
   const products = new Map<string, number>()
   for (const keys of byProduct.values())
-    for (const t of new Set(keys.map((k) => k.slice(0, k.indexOf(':'))))) products.set(t, (products.get(t) ?? 0) + 1)
+    for (const t of new Set(keys.map((k) => k.slice(0, k.indexOf(':')))))
+      products.set(t, (products.get(t) ?? 0) + 1)
   return options.filter((o) => (products.get(o.type) ?? 0) >= min)
 }

@@ -12,14 +12,47 @@ import { can } from '@/access/roles'
 
 import './index.scss'
 
-type Row = { id: number; createdAt: string; phone: string; event: string; orderNumber?: number | null; status: string; parts?: number | null; error?: string | null }
-type State = { provider: 'turbosms' | 'sendpulse'; keySet: boolean; balance: string | null; last: Row[]; viber: { sender: string; only: boolean } | null }
+type Row = {
+  id: number
+  createdAt: string
+  phone: string
+  event: string
+  orderNumber?: number | null
+  status: string
+  parts?: number | null
+  error?: string | null
+}
+type State = {
+  provider: 'turbosms' | 'sendpulse'
+  keySet: boolean
+  balance: string | null
+  last: Row[]
+  viber: { sender: string; only: boolean } | null
+}
 
 const API = '/api/globals/checkout-settings/sms'
-const EVENT: Record<string, string> = { placed: 'прийнято', shipped: 'відправлено', cancelled: 'скасовано', reorder: 'курс закінчується', review: 'відгук', subscription: 'підписка', test: 'тест' }
+const EVENT: Record<string, string> = {
+  placed: 'прийнято',
+  shipped: 'відправлено',
+  cancelled: 'скасовано',
+  reorder: 'курс закінчується',
+  review: 'відгук',
+  subscription: 'підписка',
+  test: 'тест',
+}
 const NAME = { turbosms: 'TurboSMS', sendpulse: 'SendPulse' }
-const KEY = { turbosms: 'TURBOSMS_TOKEN', sendpulse: 'SENDPULSE_CLIENT_ID / SENDPULSE_CLIENT_SECRET' }
-const when = (iso: string) => new Date(iso).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const KEY = {
+  turbosms: 'TURBOSMS_TOKEN',
+  sendpulse: 'SENDPULSE_CLIENT_ID / SENDPULSE_CLIENT_SECRET',
+}
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('uk-UA', {
+    timeZone: 'Europe/Kyiv',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 
 export default function SmsPanel() {
   // The server key names are for the developer; the owner reads «напишіть розробнику» (admin pass 2026-12-14)
@@ -41,9 +74,18 @@ export default function SmsPanel() {
     setBusy(true)
     setNote(null)
     try {
-      const r = await fetch(`${API}/test`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) })
+      const r = await fetch(`${API}/test`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone }),
+      })
       const j = await r.json()
-      setNote(j.ok ? { ok: true, text: 'Надіслано. SMS приходить за кілька секунд.' } : { ok: false, text: j.message || 'Не надіслано' })
+      setNote(
+        j.ok
+          ? { ok: true, text: 'Надіслано. SMS приходить за кілька секунд.' }
+          : { ok: false, text: j.message || 'Не надіслано' },
+      )
       const s = await read()
       if (s.ok) setState(s as State)
     } finally {
@@ -58,7 +100,8 @@ export default function SmsPanel() {
           state.keySet ? (
             <span data-tone="ok">
               {NAME[state.provider]} підключено{state.balance ? ` · баланс ${state.balance}` : ''}
-              {state.viber && ` · спершу Viber «${state.viber.sender}»${state.viber.only ? ' (без SMS)' : ', не доставлено — SMS'}`}
+              {state.viber &&
+                ` · спершу Viber «${state.viber.sender}»${state.viber.only ? ' (без SMS)' : ', не доставлено — SMS'}`}
             </span>
           ) : (
             <span data-tone="warn">
@@ -73,13 +116,24 @@ export default function SmsPanel() {
         )}
       </div>
       <div className="sms-panel__test">
-        <input inputMode="tel" onChange={(e) => setPhone(e.target.value)} placeholder="Ваш телефон для тесту" value={phone} />
-        <button disabled={busy || phone.replace(/\D/g, '').length < 10} onClick={test} type="button">
+        <input
+          inputMode="tel"
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="Ваш телефон для тесту"
+          value={phone}
+        />
+        <button
+          disabled={busy || phone.replace(/\D/g, '').length < 10}
+          onClick={test}
+          type="button"
+        >
           {busy ? 'Надсилаємо…' : 'Надіслати тестове SMS'}
         </button>
         <small>Спершу збережіть налаштування (сервіс і імʼя відправника).</small>
       </div>
-      <p className={`sms-panel__note${note ? (note.ok ? ' is-ok' : ' is-bad') : ''}`}>{note?.text ?? ''}</p>
+      <p className={`sms-panel__note${note ? (note.ok ? ' is-ok' : ' is-bad') : ''}`}>
+        {note?.text ?? ''}
+      </p>
       {state?.last.length ? (
         <details className="sms-panel__log">
           <summary>Останні SMS ({state.last.length})</summary>
@@ -92,7 +146,11 @@ export default function SmsPanel() {
                   {EVENT[r.event] ?? r.event}
                   {r.orderNumber ? ` №${r.orderNumber}` : ''}
                 </span>
-                <span data-tone={r.status === 'sent' ? 'ok' : 'bad'}>{r.status === 'sent' ? `надіслано${r.parts && r.parts > 1 ? ` (${r.parts} SMS)` : ''}` : r.error || 'не надіслано'}</span>
+                <span data-tone={r.status === 'sent' ? 'ok' : 'bad'}>
+                  {r.status === 'sent'
+                    ? `надіслано${r.parts && r.parts > 1 ? ` (${r.parts} SMS)` : ''}`
+                    : r.error || 'не надіслано'}
+                </span>
               </li>
             ))}
           </ul>

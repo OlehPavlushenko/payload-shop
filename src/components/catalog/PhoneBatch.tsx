@@ -24,7 +24,9 @@ export function PhoneBatchProvider({
   const [openPage, setOpenPage] = useState(0)
   const open = later === 0 || openPage === page
   return (
-    <BatchContext.Provider value={{ open, later, reveal: () => setOpenPage(page) }}>{children}</BatchContext.Provider>
+    <BatchContext.Provider value={{ open, later, reveal: () => setOpenPage(page) }}>
+      {children}
+    </BatchContext.Provider>
   )
 }
 

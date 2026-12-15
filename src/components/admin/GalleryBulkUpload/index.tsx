@@ -10,12 +10,24 @@ import React, { useRef, useState } from 'react'
 
 import './index.scss'
 
-type Job = { key: string; name: string; kind: 'photo' | 'video'; progress: number; state: 'wait' | 'up' | 'done' | 'error'; error?: string }
+type Job = {
+  key: string
+  name: string
+  kind: 'photo' | 'video'
+  progress: number
+  state: 'wait' | 'up' | 'done' | 'error'
+  error?: string
+}
 
 const VIDEO_MAX = 50 * 1024 * 1024
 
 /** POST a file to Media; resolves with the new doc's id. */
-function upload(file: Blob, name: string, alt: string, onProgress: (p: number) => void): Promise<number> {
+function upload(
+  file: Blob,
+  name: string,
+  alt: string,
+  onProgress: (p: number) => void,
+): Promise<number> {
   return new Promise((resolve, reject) => {
     const body = new FormData()
     body.append('file', file, name)
@@ -76,10 +88,13 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
   const busy = jobs.some((j) => j.state === 'wait' || j.state === 'up')
   const input = useRef<HTMLInputElement>(null)
 
-  const patch = (key: string, p: Partial<Job>) => setJobs((all) => all.map((j) => (j.key === key ? { ...j, ...p } : j)))
+  const patch = (key: string, p: Partial<Job>) =>
+    setJobs((all) => all.map((j) => (j.key === key ? { ...j, ...p } : j)))
 
   const run = async (files: File[]) => {
-    const list = files.filter((f) => f.type.startsWith('image/') || f.type === 'video/mp4' || f.type === 'video/webm')
+    const list = files.filter(
+      (f) => f.type.startsWith('image/') || f.type === 'video/mp4' || f.type === 'video/webm',
+    )
     if (!list.length) return
     const batch: Job[] = list.map((f, i) => ({
       key: `${Date.now()}-${i}`,
@@ -104,13 +119,21 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
         if (job.kind === 'video') {
           const cover = await coverOf(file)
           if (!cover) throw new Error('не вдалося прочитати відео')
-          image = await upload(cover, file.name.replace(/\.[^.]+$/, '') + '-cover.jpg', alt, (p) => patch(job.key, { progress: p * 0.1 }))
-          video = await upload(file, file.name, alt, (p) => patch(job.key, { progress: 0.1 + p * 0.9 }))
+          image = await upload(cover, file.name.replace(/\.[^.]+$/, '') + '-cover.jpg', alt, (p) =>
+            patch(job.key, { progress: p * 0.1 }),
+          )
+          video = await upload(file, file.name, alt, (p) =>
+            patch(job.key, { progress: 0.1 + p * 0.9 }),
+          )
         } else {
           image = await upload(file, file.name, alt, (p) => patch(job.key, { progress: p }))
         }
         const value = (v: number | null) => ({ initialValue: v, valid: true, value: v })
-        addFieldRow({ path, schemaPath: path, subFieldState: { image: value(image), video: value(video) } })
+        addFieldRow({
+          path,
+          schemaPath: path,
+          subFieldState: { image: value(image), video: value(video) },
+        })
         patch(job.key, { state: 'done', progress: 1 })
       } catch (e) {
         patch(job.key, { state: 'error', error: e instanceof Error ? e.message : 'помилка' })
@@ -120,7 +143,9 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
 
   return (
     <div className="gallery-bulk">
-      <p className="gallery-bulk__hint">Перше фото — головне. Перетягніть рядки, щоб змінити порядок.</p>
+      <p className="gallery-bulk__hint">
+        Перше фото — головне. Перетягніть рядки, щоб змінити порядок.
+      </p>
       <div
         className={`gallery-bulk__drop${over ? ' is-over' : ''}`}
         onDragLeave={() => setOver(false)}
@@ -136,11 +161,19 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
       >
         <span>
           Перетягніть сюди кілька фото й відео або{' '}
-          <button className="gallery-bulk__pick" disabled={busy} onClick={() => input.current?.click()} type="button">
+          <button
+            className="gallery-bulk__pick"
+            disabled={busy}
+            onClick={() => input.current?.click()}
+            type="button"
+          >
             виберіть файли
           </button>
         </span>
-        <small>Відео: MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30 с — обкладинку зробимо з першого кадру.</small>
+        <small>
+          Відео: MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30 с — обкладинку зробимо з
+          першого кадру.
+        </small>
         <input
           accept="image/*,video/mp4,video/webm"
           hidden
@@ -165,12 +198,20 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
                 <span style={{ transform: `scaleX(${j.progress})` }} />
               </span>
               <span className="gallery-bulk__state">
-                {j.state === 'done' ? 'додано ✓' : j.state === 'error' ? j.error : j.state === 'up' ? `${Math.round(j.progress * 100)}%` : 'у черзі'}
+                {j.state === 'done'
+                  ? 'додано ✓'
+                  : j.state === 'error'
+                    ? j.error
+                    : j.state === 'up'
+                      ? `${Math.round(j.progress * 100)}%`
+                      : 'у черзі'}
               </span>
             </li>
           ))}
           {!busy && jobs.some((j) => j.state === 'done') && (
-            <li className="gallery-bulk__save">Не забудьте натиснути «Опублікувати зміни» (або «Зберегти чернетку»).</li>
+            <li className="gallery-bulk__save">
+              Не забудьте натиснути «Опублікувати зміни» (або «Зберегти чернетку»).
+            </li>
           )}
         </ul>
       )}

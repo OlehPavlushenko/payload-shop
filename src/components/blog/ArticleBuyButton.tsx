@@ -11,7 +11,16 @@ import { toast } from '@/lib/toast'
 
 import { announceCartAdd } from '@/components/Cart/cartDrawer'
 
-type Props = { product: { id: number; slug: string; title: string; image?: string | null; price: number; variants: boolean } }
+type Props = {
+  product: {
+    id: number
+    slug: string
+    title: string
+    image?: string | null
+    price: number
+    variants: boolean
+  }
+}
 
 const cls =
   'relative inline-flex h-11 w-full items-center justify-center rounded-(--btn-radius) bg-primary px-5 text-sm font-semibold text-primary-foreground no-underline! transition-colors hover:bg-primary-hover sm:w-auto'
@@ -36,7 +45,13 @@ export function ArticleBuyButton({ product }: Props) {
         setBusy(true)
         try {
           await addItem({ product: product.id })
-          announceCartAdd({ productId: product.id, title: product.title, image: product.image ?? null, price: product.price, quantity: 1 })
+          announceCartAdd({
+            productId: product.id,
+            title: product.title,
+            image: product.image ?? null,
+            price: product.price,
+            quantity: 1,
+          })
         } catch {
           toast.error('Не вдалося додати товар. Спробуйте ще раз.')
         } finally {

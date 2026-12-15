@@ -17,22 +17,48 @@ import { accountPath, merchantApi, MerchantError, serviceKey } from './api.serve
 export const LANG = 'uk'
 export const LABEL = 'UA'
 
-export type MerchantIssue = { offerId: string; title: string; problems: { text: string; severity: string; attribute?: string }[] }
-export type MerchantStatus = { checkedAt: string; total: number; approved: number; pending: number; disapproved: number; issues: MerchantIssue[] }
+export type MerchantIssue = {
+  offerId: string
+  title: string
+  problems: { text: string; severity: string; attribute?: string }[]
+}
+export type MerchantStatus = {
+  checkedAt: string
+  total: number
+  approved: number
+  pending: number
+  disapproved: number
+  issues: MerchantIssue[]
+}
 export type MerchantDoc = {
   merchantId?: string | null
   dataSource?: string | null
   sent?: Record<string, string[]> | null
   status?: MerchantStatus | null
-  lastPush?: { at: string; sent: number; deleted: number; failed: number; error?: string | null } | null
+  lastPush?: {
+    at: string
+    sent: number
+    deleted: number
+    failed: number
+    error?: string | null
+  } | null
 }
 
-const settings = async (payload: Payload) => (await payload.findGlobal({ slug: 'google-merchant', overrideAccess: true, depth: 0 })) as MerchantDoc
+const settings = async (payload: Payload) =>
+  (await payload.findGlobal({
+    slug: 'google-merchant',
+    overrideAccess: true,
+    depth: 0,
+  })) as MerchantDoc
 
 /** Ready to send: the app on, a Merchant ID with its data source, the key on the server. */
-export const merchantReady = (s: MerchantDoc) => featureOn('merchant') && !!s.merchantId && !!s.dataSource && !!serviceKey()
+export const merchantReady = (s: MerchantDoc) =>
+  featureOn('merchant') && !!s.merchantId && !!s.dataSource && !!serviceKey()
 
-const money = (uah: number) => ({ amountMicros: String(Math.round(uah * 1_000_000)), currencyCode: 'UAH' })
+const money = (uah: number) => ({
+  amountMicros: String(Math.round(uah * 1_000_000)),
+  currencyCode: 'UAH',
+})
 const isColor = (name: string) => /кол[іi]р|колор|цвет|colou?r/i.test(name)
 const isSize = (name: string) => /розм[іi]р|размер|size/i.test(name)
 
@@ -89,7 +115,8 @@ export function pushProducts(payload: Payload, which: 'all' | string[]) {
     const byProduct = new Map<string, FeedOffer[]>()
     for (const o of offers) byProduct.set(productOf(o), [...(byProduct.get(productOf(o)) ?? []), o])
     const sent: Record<string, string[]> = { ...(s.sent ?? {}) }
-    const scope = which === 'all' ? [...new Set([...byProduct.keys(), ...Object.keys(sent)])] : which
+    const scope =
+      which === 'all' ? [...new Set([...byProduct.keys(), ...Object.keys(sent)])] : which
     const account = accountPath(s.merchantId!)
     const ds = encodeURIComponent(s.dataSource!)
     let pushed = 0
@@ -101,7 +128,11 @@ export function pushProducts(payload: Payload, which: 'all' | string[]) {
       const ok: string[] = []
       for (const o of now) {
         try {
-          await merchantApi('POST', `/products/v1/${account}/productInputs:insert?dataSource=${ds}`, toInput(o, shop))
+          await merchantApi(
+            'POST',
+            `/products/v1/${account}/productInputs:insert?dataSource=${ds}`,
+            toInput(o, shop),
+          )
           ok.push(o.id)
           pushed++
         } catch (e) {
@@ -113,7 +144,10 @@ export function pushProducts(payload: Payload, which: 'all' | string[]) {
       const gone = (sent[id] ?? []).filter((offerId) => !now.some((o) => o.id === offerId))
       for (const offerId of gone) {
         try {
-          await merchantApi('DELETE', `/products/v1/${account}/productInputs/${encodeURIComponent(`${LANG}~${LABEL}~${offerId}`)}?dataSource=${ds}`)
+          await merchantApi(
+            'DELETE',
+            `/products/v1/${account}/productInputs/${encodeURIComponent(`${LANG}~${LABEL}~${offerId}`)}?dataSource=${ds}`,
+          )
           deleted++
         } catch (e) {
           // Already gone in Google: forget it too
@@ -127,8 +161,19 @@ export function pushProducts(payload: Payload, which: 'all' | string[]) {
       if (ok.length) sent[id] = ok
       else delete sent[id]
     }
-    const lastPush = { at: new Date().toISOString(), sent: pushed, deleted, failed, error: lastError }
-    await payload.updateGlobal({ slug: 'google-merchant', overrideAccess: true, context: { disableRevalidate: true }, data: { sent, lastPush } as never })
+    const lastPush = {
+      at: new Date().toISOString(),
+      sent: pushed,
+      deleted,
+      failed,
+      error: lastError,
+    }
+    await payload.updateGlobal({
+      slug: 'google-merchant',
+      overrideAccess: true,
+      context: { disableRevalidate: true },
+      data: { sent, lastPush } as never,
+    })
     return lastPush
   })
 }
@@ -137,8 +182,17 @@ type ApiProduct = {
   offerId?: string
   productAttributes?: { title?: string }
   productStatus?: {
-    destinationStatuses?: { approvedCountries?: string[]; pendingCountries?: string[]; disapprovedCountries?: string[] }[]
-    itemLevelIssues?: { severity?: string; description?: string; detail?: string; attribute?: string }[]
+    destinationStatuses?: {
+      approvedCountries?: string[]
+      pendingCountries?: string[]
+      disapprovedCountries?: string[]
+    }[]
+    itemLevelIssues?: {
+      severity?: string
+      description?: string
+      detail?: string
+      attribute?: string
+    }[]
   }
 }
 
@@ -146,7 +200,14 @@ type ApiProduct = {
 export async function refreshStatus(payload: Payload): Promise<MerchantStatus> {
   const s = await settings(payload)
   if (!merchantReady(s)) throw new MerchantError('Google Merchant не підключено.')
-  const status: MerchantStatus = { checkedAt: new Date().toISOString(), total: 0, approved: 0, pending: 0, disapproved: 0, issues: [] }
+  const status: MerchantStatus = {
+    checkedAt: new Date().toISOString(),
+    total: 0,
+    approved: 0,
+    pending: 0,
+    disapproved: 0,
+    issues: [],
+  }
   let pageToken = ''
   for (let page = 0; page < 20; page++) {
     const j = await merchantApi<{ products?: ApiProduct[]; nextPageToken?: string }>(
@@ -161,26 +222,53 @@ export async function refreshStatus(payload: Payload): Promise<MerchantStatus> {
       else status.approved++
       const problems = (p.productStatus?.itemLevelIssues ?? [])
         .filter((i) => i.severity === 'DISAPPROVED' || i.severity === 'DEMOTED')
-        .map((i) => ({ text: [i.description, i.detail].filter(Boolean).join(' — '), severity: i.severity ?? '', attribute: i.attribute }))
-      if (problems.length && status.issues.length < 100) status.issues.push({ offerId: p.offerId ?? '', title: p.productAttributes?.title ?? '', problems })
+        .map((i) => ({
+          text: [i.description, i.detail].filter(Boolean).join(' — '),
+          severity: i.severity ?? '',
+          attribute: i.attribute,
+        }))
+      if (problems.length && status.issues.length < 100)
+        status.issues.push({
+          offerId: p.offerId ?? '',
+          title: p.productAttributes?.title ?? '',
+          problems,
+        })
     }
     if (!j.nextPageToken) break
     pageToken = j.nextPageToken
   }
-  await payload.updateGlobal({ slug: 'google-merchant', overrideAccess: true, context: { disableRevalidate: true }, data: { status } as never })
+  await payload.updateGlobal({
+    slug: 'google-merchant',
+    overrideAccess: true,
+    context: { disableRevalidate: true },
+    data: { status } as never,
+  })
   return status
 }
 
 /** Find or create the shop's API data source in Merchant Center (products go into it). */
 export async function ensureDataSource(merchantId: string): Promise<string> {
   const account = accountPath(merchantId)
-  const list = await merchantApi<{ dataSources?: { name: string; input?: string; primaryProductDataSource?: unknown; displayName?: string }[] }>('GET', `/datasources/v1/${account}/dataSources?pageSize=100`)
-  const mine = (list.dataSources ?? []).find((d) => d.input === 'API' && d.primaryProductDataSource && d.displayName === DATA_SOURCE_NAME)
+  const list = await merchantApi<{
+    dataSources?: {
+      name: string
+      input?: string
+      primaryProductDataSource?: unknown
+      displayName?: string
+    }[]
+  }>('GET', `/datasources/v1/${account}/dataSources?pageSize=100`)
+  const mine = (list.dataSources ?? []).find(
+    (d) => d.input === 'API' && d.primaryProductDataSource && d.displayName === DATA_SOURCE_NAME,
+  )
   if (mine) return mine.name
-  const made = await merchantApi<{ name: string }>('POST', `/datasources/v1/${account}/dataSources`, {
-    displayName: DATA_SOURCE_NAME,
-    primaryProductDataSource: { contentLanguage: LANG, feedLabel: LABEL, countries: ['UA'] },
-  })
+  const made = await merchantApi<{ name: string }>(
+    'POST',
+    `/datasources/v1/${account}/dataSources`,
+    {
+      displayName: DATA_SOURCE_NAME,
+      primaryProductDataSource: { contentLanguage: LANG, feedLabel: LABEL, countries: ['UA'] },
+    },
+  )
   return made.name
 }
 export const DATA_SOURCE_NAME = 'Товари з сайту (API)'
@@ -229,7 +317,9 @@ export async function merchantNightly(payload: Payload) {
   try {
     const r = await pushProducts(payload, 'all')
     const s = await refreshStatus(payload)
-    payload.logger.info(`[merchant] nightly: sent ${r.sent}, deleted ${r.deleted}, failed ${r.failed}; approved ${s.approved}, rejected ${s.disapproved}`)
+    payload.logger.info(
+      `[merchant] nightly: sent ${r.sent}, deleted ${r.deleted}, failed ${r.failed}; approved ${s.approved}, rejected ${s.disapproved}`,
+    )
   } catch (e) {
     payload.logger.warn(`[merchant] nightly failed: ${(e as Error).message}`)
   }

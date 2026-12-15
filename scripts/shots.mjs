@@ -36,7 +36,8 @@ const out = opt('--out', join(tmpdir(), 'payload-shop-shots'))
 mkdirSync(out, { recursive: true })
 
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  executablePath:
+    process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
 })
 
 for (const theme of themes) {
@@ -57,7 +58,14 @@ for (const theme of themes) {
       await page.goto(base + path, { waitUntil: 'networkidle', timeout: 180000 })
       for (const css of clicks) {
         // A thing already gone (a dismissed banner on the next page) is skipped
-        const ok = await page.locator(css).first().click({ timeout: 5000 }).then(() => true, () => false)
+        const ok = await page
+          .locator(css)
+          .first()
+          .click({ timeout: 5000 })
+          .then(
+            () => true,
+            () => false,
+          )
         if (ok) await page.waitForTimeout(600)
       }
       await page.waitForTimeout(400)
@@ -81,7 +89,7 @@ for (const theme of themes) {
         if (broken.length) n.push(`${broken.length} broken image(s)`)
         return n
       })
-      const name = `${(path.replace(/\W+/g, '_').replace(/^_|_$/g, '') || 'home')}-${width}-${theme}.png`
+      const name = `${path.replace(/\W+/g, '_').replace(/^_|_$/g, '') || 'home'}-${width}-${theme}.png`
       await page.screenshot({ path: join(out, name), fullPage: full })
       const problems = [...notes, ...errors.map((e) => `JS error: ${e}`)]
       console.log(`${join(out, name)}${problems.length ? '\n  ! ' + problems.join('\n  ! ') : ''}`)

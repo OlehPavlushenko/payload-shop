@@ -12,14 +12,22 @@ import type { Order } from '@/payload-types'
 
 import { stage, STEPS } from './shared'
 
-type Props = { order: Order; busy: string; toStage: (status: string) => void; cancelled: boolean; partly: boolean }
+type Props = {
+  order: Order
+  busy: string
+  toStage: (status: string) => void
+  cancelled: boolean
+  partly: boolean
+}
 
 export function StageBar({ order, busy, toStage, cancelled, partly }: Props) {
   if (cancelled || partly) {
     return (
       <div className={`order-panel__cancelled${partly ? ' is-partly' : ''}`}>
         <b>{stage(order.status)?.label}</b>
-        {order.cancelReason && <span>{CANCEL_REASONS.find((r) => r.value === order.cancelReason)?.label}</span>}
+        {order.cancelReason && (
+          <span>{CANCEL_REASONS.find((r) => r.value === order.cancelReason)?.label}</span>
+        )}
       </div>
     )
   }
@@ -27,28 +35,29 @@ export function StageBar({ order, busy, toStage, cancelled, partly }: Props) {
   const why = STEPS.map((s, i) => (i === at ? null : stageBlock(order, s.value)))
   // The reason shown under the stepper: the next step's, else the first blocked one ahead
   // (the order of the steps needs no note: «Отримане — лише після Відправлене» is obvious from «Нове»)
-  const note = why[at + 1] ?? why.find((w, i) => i > at && w && !w.startsWith('«Отримане» — лише')) ?? null
+  const note =
+    why[at + 1] ?? why.find((w, i) => i > at && w && !w.startsWith('«Отримане» — лише')) ?? null
   return (
     <>
-    <ol className="op-steps">
-      {STEPS.map((s, i) => (
-        <li className={i < at ? 'is-done' : i === at ? 'is-current' : ''} key={s.value}>
-          <button
-            disabled={!!busy || i === at || !!why[i]}
-            onClick={() => toStage(s.value)}
-            title={i === at ? s.hint : (why[i] ?? `Перевести в «${s.label}»`)}
-            type="button"
-          >
-            <span className="op-steps__dot">{i < at ? '✓' : i + 1}</span>
-            <span className="op-steps__text">
-              <b>{s.label}</b>
-              <small>{s.hint}</small>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ol>
-    {note && <p className="op-note op-note--warn">{note}</p>}
+      <ol className="op-steps">
+        {STEPS.map((s, i) => (
+          <li className={i < at ? 'is-done' : i === at ? 'is-current' : ''} key={s.value}>
+            <button
+              disabled={!!busy || i === at || !!why[i]}
+              onClick={() => toStage(s.value)}
+              title={i === at ? s.hint : (why[i] ?? `Перевести в «${s.label}»`)}
+              type="button"
+            >
+              <span className="op-steps__dot">{i < at ? '✓' : i + 1}</span>
+              <span className="op-steps__text">
+                <b>{s.label}</b>
+                <small>{s.hint}</small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      {note && <p className="op-note op-note--warn">{note}</p>}
     </>
   )
 }

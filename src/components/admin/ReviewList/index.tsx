@@ -41,9 +41,16 @@ export function ReviewTabs() {
     fontWeight: active ? 600 : 400,
   })
   return (
-    <nav aria-label="Які відгуки показати" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 12px' }}>
+    <nav
+      aria-label="Які відгуки показати"
+      style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '0 0 12px' }}
+    >
       {TABS.map((t) => (
-        <a key={t.key} href={`${BASE}?where[status][equals]=${t.key}`} style={tab(current === t.key)}>
+        <a
+          key={t.key}
+          href={`${BASE}?where[status][equals]=${t.key}`}
+          style={tab(current === t.key)}
+        >
           {t.label}
           {t.key === 'pending' && pending ? (
             <span
@@ -73,7 +80,10 @@ export function StarsCell({ cellData }: DefaultCellComponentProps) {
   const n = Math.max(0, Math.min(5, Math.round(Number(cellData) || 0)))
   if (!n) return <span style={{ opacity: 0.4 }}>—</span>
   return (
-    <span aria-label={`${n} з 5`} style={{ color: '#d4a017', letterSpacing: 1, whiteSpace: 'nowrap' }}>
+    <span
+      aria-label={`${n} з 5`}
+      style={{ color: '#d4a017', letterSpacing: 1, whiteSpace: 'nowrap' }}
+    >
       {'★'.repeat(n)}
       <span style={{ opacity: 0.25 }}>{'★'.repeat(5 - n)}</span>
     </span>
@@ -81,10 +91,22 @@ export function StarsCell({ cellData }: DefaultCellComponentProps) {
 }
 
 export function ShortTextCell({ cellData }: DefaultCellComponentProps) {
-  const t = String(cellData ?? '').replace(/\s+/g, ' ').trim()
+  const t = String(cellData ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
   if (!t) return <span style={{ opacity: 0.4 }}>—</span>
   return (
-    <span title={t} style={{ display: 'inline-block', maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', verticalAlign: 'bottom' }}>
+    <span
+      title={t}
+      style={{
+        display: 'inline-block',
+        maxWidth: 360,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+        verticalAlign: 'bottom',
+      }}
+    >
       {t}
     </span>
   )

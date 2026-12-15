@@ -15,8 +15,22 @@ import { sizedImage } from '@/utilities/sizedImage'
 
 type Item = { id: number; title: string; slug: string; image: string | null; rated: number | null }
 
-export function OrderReview({ refKey, orderNumber, name, items, reward }: { refKey: string; orderNumber: number; name: string; items: Item[]; reward: string | null }) {
-  const [rated, setRated] = useState<Record<number, number>>(() => Object.fromEntries(items.filter((i) => i.rated).map((i) => [i.id, i.rated!])))
+export function OrderReview({
+  refKey,
+  orderNumber,
+  name,
+  items,
+  reward,
+}: {
+  refKey: string
+  orderNumber: number
+  name: string
+  items: Item[]
+  reward: string | null
+}) {
+  const [rated, setRated] = useState<Record<number, number>>(() =>
+    Object.fromEntries(items.filter((i) => i.rated).map((i) => [i.id, i.rated!])),
+  )
   const [open, setOpen] = useState<{ id: number; rating: number } | null>(null)
   const [hover, setHover] = useState<{ id: number; n: number } | null>(null)
   const left = items.filter((i) => !rated[i.id]).length
@@ -28,13 +42,16 @@ export function OrderReview({ refKey, orderNumber, name, items, reward }: { refK
         <h1 className="font-heading text-3xl font-bold text-balance text-heading md:text-4xl">
           {name ? (
             <>
-              <span className="whitespace-nowrap">{name},</span> <span className="whitespace-nowrap">як вам</span> покупка?
+              <span className="whitespace-nowrap">{name},</span>{' '}
+              <span className="whitespace-nowrap">як вам</span> покупка?
             </>
           ) : (
             'Як вам покупка?'
           )}
         </h1>
-        <p className="text-muted-foreground">Оцініть товари — це хвилина, а іншим покупцям допоможе з вибором.</p>
+        <p className="text-muted-foreground">
+          Оцініть товари — це хвилина, а іншим покупцям допоможе з вибором.
+        </p>
       </header>
 
       {reward && (
@@ -43,7 +60,8 @@ export function OrderReview({ refKey, orderNumber, name, items, reward }: { refK
             <Camera aria-hidden className="size-5" strokeWidth={1.8} />
           </span>
           <p className="text-sm">
-            <b className="font-semibold">{reward}.</b> Додайте фото до відгуку — надішлемо одноразовий код, щойно його опублікуємо.
+            <b className="font-semibold">{reward}.</b> Додайте фото до відгуку — надішлемо
+            одноразовий код, щойно його опублікуємо.
           </p>
         </div>
       )}
@@ -53,22 +71,46 @@ export function OrderReview({ refKey, orderNumber, name, items, reward }: { refK
           const mine = rated[item.id]
           const shown = hover?.id === item.id ? hover.n : 0
           return (
-            <li className="flex items-center gap-4 rounded-2xl bg-card p-3 pr-4 sm:p-4" key={item.id}>
-              <Link className="size-16 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-20" href={`/products/${item.slug}`}>
+            <li
+              className="flex items-center gap-4 rounded-2xl bg-card p-3 pr-4 sm:p-4"
+              key={item.id}
+            >
+              <Link
+                className="size-16 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-20"
+                href={`/products/${item.slug}`}
+              >
                 {item.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" className="size-full object-contain" loading="lazy" src={sizedImage(item.image, 256)} />
+                  <img
+                    alt=""
+                    className="size-full object-contain"
+                    loading="lazy"
+                    src={sizedImage(item.image, 256)}
+                  />
                 )}
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <Link className="line-clamp-2 text-sm font-medium hover:underline sm:text-base" href={`/products/${item.slug}`}>
+                <Link
+                  className="line-clamp-2 text-sm font-medium hover:underline sm:text-base"
+                  href={`/products/${item.slug}`}
+                >
                   {item.title}
                 </Link>
                 {mine ? (
                   <p className="flex h-10 items-center gap-2 text-sm text-muted-foreground">
                     <span aria-label={`Ваша оцінка: ${mine} з 5`} className="flex" role="img">
                       {[1, 2, 3, 4, 5].map((n) => (
-                        <Star aria-hidden className={cn('size-4', n <= mine ? 'fill-amber-400 text-amber-400' : 'fill-muted text-muted-foreground/40')} key={n} strokeWidth={1.5} />
+                        <Star
+                          aria-hidden
+                          className={cn(
+                            'size-4',
+                            n <= mine
+                              ? 'fill-amber-400 text-amber-400'
+                              : 'fill-muted text-muted-foreground/40',
+                          )}
+                          key={n}
+                          strokeWidth={1.5}
+                        />
                       ))}
                     </span>
                     <span className="flex items-center gap-1 text-primary">
@@ -77,7 +119,12 @@ export function OrderReview({ refKey, orderNumber, name, items, reward }: { refK
                     </span>
                   </p>
                 ) : (
-                  <div aria-label={`Оцініть «${item.title}»`} className="-ml-1.5 flex h-10 items-center" onMouseLeave={() => setHover(null)} role="group">
+                  <div
+                    aria-label={`Оцініть «${item.title}»`}
+                    className="-ml-1.5 flex h-10 items-center"
+                    onMouseLeave={() => setHover(null)}
+                    role="group"
+                  >
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
                         aria-label={`${n} з 5`}
@@ -87,7 +134,16 @@ export function OrderReview({ refKey, orderNumber, name, items, reward }: { refK
                         onMouseEnter={() => setHover({ id: item.id, n })}
                         type="button"
                       >
-                        <Star aria-hidden className={cn('size-7', n <= shown ? 'fill-amber-400 text-amber-400' : 'fill-muted text-muted-foreground/40')} strokeWidth={1.5} />
+                        <Star
+                          aria-hidden
+                          className={cn(
+                            'size-7',
+                            n <= shown
+                              ? 'fill-amber-400 text-amber-400'
+                              : 'fill-muted text-muted-foreground/40',
+                          )}
+                          strokeWidth={1.5}
+                        />
                       </button>
                     ))}
                   </div>

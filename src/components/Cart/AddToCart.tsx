@@ -57,7 +57,8 @@ export function AddToCart({ product, quantity = 1, className, size = 'lg', subsc
     try {
       const count = Math.min(quantity, room)
       await addItem({ product: product.id, variant: selectedVariant?.id ?? undefined }, count)
-      if (subscribeDays !== undefined) setSub(product.id, selectedVariant?.id ?? null, subscribeDays)
+      if (subscribeDays !== undefined)
+        setSub(product.id, selectedVariant?.id ?? null, subscribeDays)
       // The chosen variant's own photo (as the cart line shows it), else the first photo
       const photo = lineImage(product, (selectedVariant as Variant | null) ?? null)
       announceCartAdd({
@@ -86,7 +87,9 @@ export function AddToCart({ product, quantity = 1, className, size = 'lg', subsc
       type="button"
     >
       {/* In a narrow row the label shortens with «…» instead of pushing the row wider than the screen */}
-      <span className="min-w-0 truncate">{soldOut ? 'Закінчився' : room <= 0 ? 'Усе вже в кошику' : 'У кошик'}</span>
+      <span className="min-w-0 truncate">
+        {soldOut ? 'Закінчився' : room <= 0 ? 'Усе вже в кошику' : 'У кошик'}
+      </span>
     </Button>
   )
 }

@@ -26,7 +26,10 @@ export async function sendOrderAccessEmail({
     const { docs: orders } = await payload.find({
       collection: 'orders',
       where: {
-        and: [{ orderNumber: { equals: Number(orderID) || -1 } }, { customerEmail: { equals: email.trim().toLowerCase() } }],
+        and: [
+          { orderNumber: { equals: Number(orderID) || -1 } },
+          { customerEmail: { equals: email.trim().toLowerCase() } },
+        ],
       },
       limit: 1,
       depth: 0,

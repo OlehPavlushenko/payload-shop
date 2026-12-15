@@ -25,7 +25,13 @@ export async function AssistantView(props: AdminViewServerProps) {
   const { payload } = req
   const since = monthAgo()
   const [kb, products, threads, ai, chat] = await Promise.all([
-    payload.find({ collection: 'chat-knowledge', sort: '-updatedAt', limit: 1000, depth: 0, overrideAccess: true }),
+    payload.find({
+      collection: 'chat-knowledge',
+      sort: '-updatedAt',
+      limit: 1000,
+      depth: 0,
+      overrideAccess: true,
+    }),
     payload.find({
       collection: 'products',
       where: { _status: { equals: 'published' } },
@@ -37,7 +43,12 @@ export async function AssistantView(props: AdminViewServerProps) {
     }),
     payload.find({
       collection: 'chat-threads',
-      where: { and: [{ 'messages.rating': { equals: 'down' } }, { lastMessageAt: { greater_than: since } }] },
+      where: {
+        and: [
+          { 'messages.rating': { equals: 'down' } },
+          { lastMessageAt: { greater_than: since } },
+        ],
+      },
       sort: '-lastMessageAt',
       limit: 30,
       depth: 0,
@@ -65,24 +76,27 @@ export async function AssistantView(props: AdminViewServerProps) {
 
   // A 👎 answer whose question is already in the base counts as fixed
   const fixed = new Set(entries.map((e) => e.question.trim().toLowerCase()))
-  const disliked: Disliked[] = threads.docs.flatMap((t) => {
-    const msgs = t.messages ?? []
-    return msgs.flatMap((m, i) =>
-      m.by === AI_NAME && m.rating === 'down'
-        ? [
-            {
-              key: `${t.id}-${m.id ?? i}`,
-              thread: t.id,
-              name: t.name,
-              at: m.at,
-              answer: m.text,
-              question: [...msgs.slice(0, i)].reverse().find((x) => x.from === 'buyer')?.text ?? '',
-              productTitle: t.productTitle ?? '',
-            },
-          ]
-        : [],
-    )
-  }).filter((d) => !fixed.has(d.question.trim().toLowerCase()))
+  const disliked: Disliked[] = threads.docs
+    .flatMap((t) => {
+      const msgs = t.messages ?? []
+      return msgs.flatMap((m, i) =>
+        m.by === AI_NAME && m.rating === 'down'
+          ? [
+              {
+                key: `${t.id}-${m.id ?? i}`,
+                thread: t.id,
+                name: t.name,
+                at: m.at,
+                answer: m.text,
+                question:
+                  [...msgs.slice(0, i)].reverse().find((x) => x.from === 'buyer')?.text ?? '',
+                productTitle: t.productTitle ?? '',
+              },
+            ]
+          : [],
+      )
+    })
+    .filter((d) => !fixed.has(d.question.trim().toLowerCase()))
 
   const model = modelById(ai.chatModel ?? ai.model).label
   const state = !ai.enabled
@@ -90,7 +104,10 @@ export async function AssistantView(props: AdminViewServerProps) {
     : !ai.hasKey
       ? { tone: 'bad', text: 'Немає ключа ANTHROPIC_API_KEY на сервері.' }
       : !chat.ai
-        ? { tone: 'warn', text: `Перевірка працює (${model}), але в чаті помічник вимкнений: «Контент → Підвал → Чат на сайті → AI-помічник».` }
+        ? {
+            tone: 'warn',
+            text: `Перевірка працює (${model}), але в чаті помічник вимкнений: «Контент → Підвал → Чат на сайті → AI-помічник».`,
+          }
         : { tone: 'good', text: `Помічник відповідає в чаті · ${model}` }
 
   return (

@@ -2,7 +2,11 @@
 // components/admin/BlogCover + ./coverEndpoint), excerpt, rich text, author and date, SEO tab, drafts with autosave. Revalidates /blog and the post page on change.
 // The rich text features are shared with scripts/import-shopify.ts (postContentFeatures) so imported
 // HTML only produces nodes this editor knows.
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionConfig,
+} from 'payload'
 import { slugField } from 'payload'
 
 import {
@@ -33,12 +37,17 @@ import { postHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { coverEndpoint, coverOptionsEndpoint } from './coverEndpoint'
 
-const revalidatePost: CollectionAfterChangeHook<Post> = ({ doc, previousDoc, req: { context } }) => {
+const revalidatePost: CollectionAfterChangeHook<Post> = ({
+  doc,
+  previousDoc,
+  req: { context },
+}) => {
   if (context.disableRevalidate) return doc
   if (doc._status === 'published' || previousDoc?._status === 'published') {
     revalidatePath('/blog')
     revalidatePath(`/blog/${doc.slug}`)
-    if (previousDoc?.slug && previousDoc.slug !== doc.slug) revalidatePath(`/blog/${previousDoc.slug}`)
+    if (previousDoc?.slug && previousDoc.slug !== doc.slug)
+      revalidatePath(`/blog/${previousDoc.slug}`)
   }
   return doc
 }
@@ -67,7 +76,17 @@ export const Posts: CollectionConfig = {
   admin: {
     group: 'Контент',
     defaultColumns: ['title', 'publishedAt', '_status', 'updatedAt'],
-    components: { views: { edit: { history: { Component: '@/components/admin/ChangeHistory#ChangeHistory', path: '/history', tab: { label: 'Історія', href: '/history', order: 250 } } } } },
+    components: {
+      views: {
+        edit: {
+          history: {
+            Component: '@/components/admin/ChangeHistory#ChangeHistory',
+            path: '/history',
+            tab: { label: 'Історія', href: '/history', order: 250 },
+          },
+        },
+      },
+    },
     livePreview: {
       url: ({ data, req }) => generatePreviewPath({ slug: data?.slug, collection: 'posts', req }),
     },
@@ -89,8 +108,16 @@ export const Posts: CollectionConfig = {
         {
           label: 'Вміст',
           fields: [
-            { name: 'aiArticle', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiArticle' } } },
-            { name: 'blogCover', type: 'ui', admin: { components: { Field: '@/components/admin/BlogCover#BlogCover' } } },
+            {
+              name: 'aiArticle',
+              type: 'ui',
+              admin: { components: { Field: '@/components/admin/AiWriters#AiArticle' } },
+            },
+            {
+              name: 'blogCover',
+              type: 'ui',
+              admin: { components: { Field: '@/components/admin/BlogCover#BlogCover' } },
+            },
             {
               type: 'row',
               fields: [
@@ -99,14 +126,21 @@ export const Posts: CollectionConfig = {
                   type: 'upload',
                   label: 'Головне фото',
                   relationTo: 'media',
-                  admin: { width: '50%', description: 'Широке (16:9): угорі статті й у соцмережах.' },
+                  admin: {
+                    width: '50%',
+                    description: 'Широке (16:9): угорі статті й у соцмережах.',
+                  },
                 },
                 {
                   name: 'coverImage',
                   type: 'upload',
                   label: 'Обкладинка для списків',
                   relationTo: 'media',
-                  admin: { width: '50%', description: '4:3, у картках блогу й на головній. Порожньо — береться головне фото.' },
+                  admin: {
+                    width: '50%',
+                    description:
+                      '4:3, у картках блогу й на головній. Порожньо — береться головне фото.',
+                  },
                 },
               ],
             },

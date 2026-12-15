@@ -18,8 +18,16 @@ const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true, buyerTelegramSkip: true, skipHooks: true }
 const log = (m: string) => payload.logger.info(m)
 
-async function wipe(collection: CollectionSlug, where: Record<string, unknown> = { id: { exists: true } }) {
-  const r = await payload.delete({ collection, where: where as never, overrideAccess: true, context: ctx })
+async function wipe(
+  collection: CollectionSlug,
+  where: Record<string, unknown> = { id: { exists: true } },
+) {
+  const r = await payload.delete({
+    collection,
+    where: where as never,
+    overrideAccess: true,
+    context: ctx,
+  })
   log(`${collection}: ${r.docs.length} deleted`)
 }
 
@@ -33,9 +41,23 @@ await wipe('form-submissions')
 // Buyer accounts only: every staff role stays (owner, manager, editor, developer, tester — access/roles STAFF_ROLES).
 // Roles is a list: filter in code — «not_in» on a list field missed buyers
 {
-  const { docs } = await payload.find({ collection: 'users', pagination: false, depth: 0, overrideAccess: true, select: { roles: true } })
-  const ids = docs.filter((u) => !(u.roles ?? []).some((r) => (STAFF_ROLES as string[]).includes(r))).map((u) => u.id)
-  if (ids.length) await payload.delete({ collection: 'users', where: { id: { in: ids } }, overrideAccess: true, context: ctx })
+  const { docs } = await payload.find({
+    collection: 'users',
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: { roles: true },
+  })
+  const ids = docs
+    .filter((u) => !(u.roles ?? []).some((r) => (STAFF_ROLES as string[]).includes(r)))
+    .map((u) => u.id)
+  if (ids.length)
+    await payload.delete({
+      collection: 'users',
+      where: { id: { in: ids } },
+      overrideAccess: true,
+      context: ctx,
+    })
   log(`users: ${ids.length} deleted`)
 }
 await wipe('subscribers')
@@ -46,8 +68,20 @@ await wipe('bonus-entries')
 await wipe('discounts', { onlyEmail: { exists: true } })
 
 // Discount codes stay, their usage counters start again
-const { docs: codes } = await payload.find({ collection: 'discounts', pagination: false, depth: 0, overrideAccess: true })
-for (const c of codes) await payload.update({ collection: 'discounts', id: c.id, data: { timesUsed: 0 } as never, overrideAccess: true, context: ctx })
+const { docs: codes } = await payload.find({
+  collection: 'discounts',
+  pagination: false,
+  depth: 0,
+  overrideAccess: true,
+})
+for (const c of codes)
+  await payload.update({
+    collection: 'discounts',
+    id: c.id,
+    data: { timesUsed: 0 } as never,
+    overrideAccess: true,
+    context: ctx,
+  })
 log(`discounts: ${codes.length} counters reset`)
 // Generated one-off codes stay (they may be handed out already); their uses go back to zero
 const oneOff = await payload.update({
@@ -70,17 +104,25 @@ const { docs: low } = await payload.find({
   select: { inventory: true, slug: true },
 })
 // The demo's own stock cases (out of stock, «Залишилось 3») stay as they are
-for (const p of low.filter((x) => !(x.slug && x.slug in DEMO_STOCK))) await payload.update({ collection: 'products', id: p.id, data: { inventory: 100 }, overrideAccess: true, context: ctx })
+for (const p of low.filter((x) => !(x.slug && x.slug in DEMO_STOCK)))
+  await payload.update({
+    collection: 'products',
+    id: p.id,
+    data: { inventory: 100 },
+    overrideAccess: true,
+    context: ctx,
+  })
 log(`products: stock back to 100 on ${low.length}`)
 
 // The e-mail copies written without SMTP
 const dir = path.resolve(process.cwd(), 'data/emails')
 let files = 0
 try {
-  for (const f of readdirSync(dir)) if (f.endsWith('.html')) {
-    rmSync(path.join(dir, f))
-    files++
-  }
+  for (const f of readdirSync(dir))
+    if (f.endsWith('.html')) {
+      rmSync(path.join(dir, f))
+      files++
+    }
 } catch {
   // no folder: nothing to remove
 }
@@ -90,7 +132,10 @@ log(`data/emails: ${files} removed`)
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '',
+    },
     body: JSON.stringify({ paths: ['/'] }),
   })
 } catch {

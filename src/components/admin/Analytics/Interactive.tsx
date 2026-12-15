@@ -10,15 +10,41 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Pager } from '../Pager'
 
 export type KpiKind = 'uah' | 'count' | 'pct'
-export type Kpi = { key: string; label: string; kind: KpiKind; total: number; prevTotal: number | null; series: number[]; prev: number[] }
-export type ProductRow = { id: number; title: string; image: string | null; views: number; wishlist: number; cart: number; bought: number; orders: number }
+export type Kpi = {
+  key: string
+  label: string
+  kind: KpiKind
+  total: number
+  prevTotal: number | null
+  series: number[]
+  prev: number[]
+}
+export type ProductRow = {
+  id: number
+  title: string
+  image: string | null
+  views: number
+  wishlist: number
+  cart: number
+  bought: number
+  orders: number
+}
 
 const fmt = (kind: KpiKind, v: number) =>
-  kind === 'uah' ? `${Math.round(v).toLocaleString('uk-UA')} ₴` : kind === 'pct' ? `${v.toLocaleString('uk-UA', { maximumFractionDigits: 1 })}%` : Math.round(v).toLocaleString('uk-UA')
+  kind === 'uah'
+    ? `${Math.round(v).toLocaleString('uk-UA')} ₴`
+    : kind === 'pct'
+      ? `${v.toLocaleString('uk-UA', { maximumFractionDigits: 1 })}%`
+      : Math.round(v).toLocaleString('uk-UA')
 // Axis labels: thousands as «тис.» on the whole axis once its top reaches 10 000
 const short = (kind: KpiKind, v: number, top: number) =>
-  kind === 'uah' && top >= 10000 ? (v ? `${(v / 1000).toLocaleString('uk-UA', { maximumFractionDigits: 1 })} тис.` : '0') : fmt(kind, v).replace(' ₴', '')
-const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })
+  kind === 'uah' && top >= 10000
+    ? v
+      ? `${(v / 1000).toLocaleString('uk-UA', { maximumFractionDigits: 1 })} тис.`
+      : '0'
+    : fmt(kind, v).replace(' ₴', '')
+const dayLabel = (d: string) =>
+  new Date(`${d}T12:00:00`).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })
 
 /** Change against the period before: a percent for sums, percentage points for a rate; null when there's nothing to compare. */
 function change(k: Kpi): { text: string; up: boolean } | null {
@@ -35,7 +61,10 @@ function Delta({ k }: { k: Kpi }) {
   const c = change(k)
   if (!c) return <span className="an-delta is-none">—</span>
   return (
-    <span className={`an-delta ${c.up ? 'is-up' : 'is-down'}`} title="Порівняно з попереднім періодом">
+    <span
+      className={`an-delta ${c.up ? 'is-up' : 'is-down'}`}
+      title="Порівняно з попереднім періодом"
+    >
       {c.up ? '↑' : '↓'} {c.text}
     </span>
   )
@@ -45,7 +74,10 @@ function Spark({ s }: { s: number[] }) {
   const w = 160
   const h = 34
   const max = Math.max(...s, 1)
-  const pts = s.map((v, i) => [s.length > 1 ? (i / (s.length - 1)) * w : w / 2, h - 3 - (v / max) * (h - 8)])
+  const pts = s.map((v, i) => [
+    s.length > 1 ? (i / (s.length - 1)) * w : w / 2,
+    h - 3 - (v / max) * (h - 8),
+  ])
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')
   return (
     <svg aria-hidden className="an-spark" preserveAspectRatio="none" viewBox={`0 0 ${w} ${h}`}>
@@ -83,7 +115,8 @@ function LineChart({ k, days }: { k: Kpi; days: string[] }) {
   const max = step * 4
   const x = (i: number) => L + (n > 1 ? (i / (n - 1)) * (W - L - R) : (W - L - R) / 2)
   const y = (v: number) => T + (1 - v / max) * (H - T - B)
-  const path = (a: number[]) => a.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ')
+  const path = (a: number[]) =>
+    a.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ')
   const labelEvery = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L) / 90))))
 
   const onMove = (e: React.PointerEvent<SVGRectElement>) => {
@@ -92,7 +125,8 @@ function LineChart({ k, days }: { k: Kpi; days: string[] }) {
     setHover(Math.max(0, Math.min(n - 1, Math.round(((px - L) / (W - L - R)) * (n - 1)))))
   }
   const h = hover
-  const diff = h != null && k.prev[h] ? Math.round(((k.series[h] - k.prev[h]) / k.prev[h]) * 100) : null
+  const diff =
+    h != null && k.prev[h] ? Math.round(((k.series[h] - k.prev[h]) / k.prev[h]) * 100) : null
 
   return (
     <div className="an-chart" ref={box}>
@@ -107,15 +141,25 @@ function LineChart({ k, days }: { k: Kpi; days: string[] }) {
         ))}
         {days.map((d, i) => {
           // Every labelEvery-th day, and the last one when it isn't too close to the previous label
-          const shown = i % labelEvery === 0 || (i === n - 1 && i - (i - (i % labelEvery)) >= labelEvery * 0.6)
+          const shown =
+            i % labelEvery === 0 || (i === n - 1 && i - (i - (i % labelEvery)) >= labelEvery * 0.6)
           if (!shown) return null
           return (
-            <text className="an-chart__axis" key={d} textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'} x={x(i)} y={H - 8}>
+            <text
+              className="an-chart__axis"
+              key={d}
+              textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}
+              x={x(i)}
+              y={H - 8}
+            >
               {dayLabel(d)}
             </text>
           )
         })}
-        <path className="an-chart__area" d={`${path(k.series)} L${x(n - 1)} ${y(0)} L${x(0)} ${y(0)}Z`} />
+        <path
+          className="an-chart__area"
+          d={`${path(k.series)} L${x(n - 1)} ${y(0)} L${x(0)} ${y(0)}Z`}
+        />
         <path className="an-chart__prev" d={path(k.prev)} />
         <path className="an-chart__line" d={path(k.series)} />
         {h != null && (
@@ -124,11 +168,28 @@ function LineChart({ k, days }: { k: Kpi; days: string[] }) {
             <circle className="an-chart__dot" cx={x(h)} cy={y(k.series[h])} r={5} />
           </>
         )}
-        <rect fill="transparent" height={H} onPointerLeave={() => setHover(null)} onPointerMove={onMove} width={W - L - R} x={L} y={0} />
+        <rect
+          fill="transparent"
+          height={H}
+          onPointerLeave={() => setHover(null)}
+          onPointerMove={onMove}
+          width={W - L - R}
+          x={L}
+          y={0}
+        />
       </svg>
       {h != null && (
-        <div className="an-chart__tip" style={{ left: Math.min(Math.max(x(h), 90), W - 90), top: y(k.series[h]) }}>
-          <b>{new Date(`${days[h]}T12:00:00`).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', weekday: 'short' })}</b>
+        <div
+          className="an-chart__tip"
+          style={{ left: Math.min(Math.max(x(h), 90), W - 90), top: y(k.series[h]) }}
+        >
+          <b>
+            {new Date(`${days[h]}T12:00:00`).toLocaleDateString('uk-UA', {
+              day: 'numeric',
+              month: 'long',
+              weekday: 'short',
+            })}
+          </b>
           <span>
             {fmt(k.kind, k.series[h])} · раніше {fmt(k.kind, k.prev[h] ?? 0)}
             {diff != null && ` (${diff >= 0 ? '+' : ''}${diff}%)`}
@@ -147,7 +208,13 @@ export function KpiPanel({ kpis, days }: { kpis: Kpi[]; days: string[] }) {
     <>
       <div className="an-kpis">
         {kpis.map((x, i) => (
-          <button aria-pressed={i === at} className={`an-kpi${i === at ? ' is-on' : ''}`} key={x.key} onClick={() => setAt(i)} type="button">
+          <button
+            aria-pressed={i === at}
+            className={`an-kpi${i === at ? ' is-on' : ''}`}
+            key={x.key}
+            onClick={() => setAt(i)}
+            type="button"
+          >
             <span className="an-kpi__label">{x.label}</span>
             <span className="an-kpi__row">
               <b>{fmt(x.kind, x.total)}</b>
@@ -163,7 +230,9 @@ export function KpiPanel({ kpis, days }: { kpis: Kpi[]; days: string[] }) {
             <h2>{k.label} по днях</h2>
             <p>
               {fmt(k.kind, k.total)} за період
-              {c ? `, ${c.up ? 'більше' : 'менше'} на ${c.text}, ніж у попередньому` : ', з попереднім періодом ще нема з чим порівняти'}
+              {c
+                ? `, ${c.up ? 'більше' : 'менше'} на ${c.text}, ніж у попередньому`
+                : ', з попереднім періодом ще нема з чим порівняти'}
             </p>
           </div>
           <div className="an-legend">
@@ -189,8 +258,18 @@ const COLS: Col[] = [
   { key: 'cart', label: 'У кошик', v: (r) => r.cart },
   { key: 'bought', label: 'Купили', v: (r) => r.bought },
   // Rates: red below the first, green from the second
-  { key: 'vc', label: 'Перегляд → кошик', v: (r) => (r.views ? pct(r.cart, r.views) : -1), rate: [5, 15] },
-  { key: 'cb', label: 'Кошик → покупка', v: (r) => (r.cart ? pct(r.orders, r.cart) : -1), rate: [20, 50] },
+  {
+    key: 'vc',
+    label: 'Перегляд → кошик',
+    v: (r) => (r.views ? pct(r.cart, r.views) : -1),
+    rate: [5, 15],
+  },
+  {
+    key: 'cb',
+    label: 'Кошик → покупка',
+    v: (r) => (r.cart ? pct(r.orders, r.cart) : -1),
+    rate: [20, 50],
+  },
 ]
 
 /** Products per page of the table (./Pager below it). */
@@ -199,7 +278,10 @@ const TABLE_PAGE = 20
 export function ProductsTable({ rows, initial }: { rows: ProductRow[]; initial: string }) {
   const [sort, setSort] = useState(COLS.some((c) => c.key === initial) ? initial : 'views')
   const [page, setPage] = useState(1)
-  const max = useMemo(() => Object.fromEntries(COLS.map((c) => [c.key, Math.max(1, ...rows.map(c.v))])), [rows])
+  const max = useMemo(
+    () => Object.fromEntries(COLS.map((c) => [c.key, Math.max(1, ...rows.map(c.v))])),
+    [rows],
+  )
   const col = COLS.find((c) => c.key === sort)!
   const sorted = useMemo(() => [...rows].sort((a, b) => col.v(b) - col.v(a)), [rows, col])
   const list = sorted.slice((page - 1) * TABLE_PAGE, page * TABLE_PAGE)
@@ -211,13 +293,19 @@ export function ProductsTable({ rows, initial }: { rows: ProductRow[]; initial: 
           <tr>
             <th>Товар</th>
             {COLS.map((c) => (
-              <th aria-sort={c.key === sort ? 'descending' : 'none'} className={`is-num${c.key === sort ? ' is-on' : ''}`} key={c.key}>
+              <th
+                aria-sort={c.key === sort ? 'descending' : 'none'}
+                className={`is-num${c.key === sort ? ' is-on' : ''}`}
+                key={c.key}
+              >
                 <button
                   onClick={() => {
                     setSort(c.key)
                     setPage(1)
                   }}
-                  title="Упорядкувати за цією колонкою" type="button">
+                  title="Упорядкувати за цією колонкою"
+                  type="button"
+                >
                   {c.label}
                   <i aria-hidden>▼</i>
                 </button>
@@ -238,7 +326,12 @@ export function ProductsTable({ rows, initial }: { rows: ProductRow[]; initial: 
               {COLS.map((c) => {
                 const v = c.v(r)
                 if (c.rate) {
-                  if (v < 0) return <td className="is-num an-muted" key={c.key}>—</td>
+                  if (v < 0)
+                    return (
+                      <td className="is-num an-muted" key={c.key}>
+                        —
+                      </td>
+                    )
                   const tone = v < c.rate[0] ? 'is-bad' : v >= c.rate[1] ? 'is-good' : 'is-warn'
                   return (
                     <td className="is-num" key={c.key}>
@@ -263,7 +356,9 @@ export function ProductsTable({ rows, initial }: { rows: ProductRow[]; initial: 
         </tbody>
       </table>
       {!rows.length && <p className="orders-list__empty">Даних за період ще немає.</p>}
-      {rows.length > TABLE_PAGE && <Pager onPage={setPage} page={page} perPage={TABLE_PAGE} total={rows.length} />}
+      {rows.length > TABLE_PAGE && (
+        <Pager onPage={setPage} page={page} perPage={TABLE_PAGE} total={rows.length} />
+      )}
     </div>
   )
 }

@@ -18,7 +18,9 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   	FOREIGN KEY (\`logo_id\`) REFERENCES \`media\`(\`id\`) ON UPDATE no action ON DELETE set null
   );
   `)
-  await db.run(sql`INSERT INTO \`__new_header\`("id", "logo_id", "mega_photos", "updated_at", "created_at") SELECT "id", "logo_id", "mega_photos", "updated_at", "created_at" FROM \`header\`;`)
+  await db.run(
+    sql`INSERT INTO \`__new_header\`("id", "logo_id", "mega_photos", "updated_at", "created_at") SELECT "id", "logo_id", "mega_photos", "updated_at", "created_at" FROM \`header\`;`,
+  )
   await db.run(sql`DROP TABLE \`header\`;`)
   await db.run(sql`ALTER TABLE \`__new_header\` RENAME TO \`header\`;`)
   await db.run(sql`PRAGMA foreign_keys=ON;`)

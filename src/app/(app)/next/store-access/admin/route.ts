@@ -15,7 +15,12 @@ export async function GET(req: NextRequest): Promise<Response> {
   const payload = await getPayload({ config: configPromise })
   const admin = await requireAdmin(payload, req)
   if (!admin) {
-    return new Response(null, { status: 303, headers: { Location: `/admin/login?redirect=${encodeURIComponent('/next/store-access/admin')}` } })
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: `/admin/login?redirect=${encodeURIComponent('/next/store-access/admin')}`,
+      },
+    })
   }
   const s = await getStoreAccess()
   const headers = new Headers({ Location: '/' })

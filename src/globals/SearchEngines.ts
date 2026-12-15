@@ -27,8 +27,15 @@ export const SearchEngines: GlobalConfig = {
       method: 'get',
       handler: async (req) => {
         if (!can(req.user, 'content')) return Response.json({ ok: false }, { status: 403 })
-        const access = (await req.payload.findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true }).catch(() => null)) as { closed?: boolean } | null
-        return Response.json({ ok: true, site: process.env.NEXT_PUBLIC_SERVER_URL ?? '', indexNow: indexNowLive(), closed: Boolean(access?.closed) })
+        const access = (await req.payload
+          .findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true })
+          .catch(() => null)) as { closed?: boolean } | null
+        return Response.json({
+          ok: true,
+          site: process.env.NEXT_PUBLIC_SERVER_URL ?? '',
+          indexNow: indexNowLive(),
+          closed: Boolean(access?.closed),
+        })
       },
     },
   ],
@@ -49,7 +56,11 @@ export const SearchEngines: GlobalConfig = {
     ],
   },
   fields: [
-    { name: 'status', type: 'ui', admin: { components: { Field: '@/components/admin/SearchStatus#SearchStatus' } } },
+    {
+      name: 'status',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/SearchStatus#SearchStatus' } },
+    },
     {
       name: 'aiBots',
       type: 'radio',
@@ -73,13 +84,19 @@ export const SearchEngines: GlobalConfig = {
           name: 'googleVerification',
           type: 'text',
           label: 'Код Google Search Console',
-          admin: { width: '50%', description: 'Search Console → Додати ресурс → «Тег HTML»: значення content="…".' },
+          admin: {
+            width: '50%',
+            description: 'Search Console → Додати ресурс → «Тег HTML»: значення content="…".',
+          },
         },
         {
           name: 'bingVerification',
           type: 'text',
           label: 'Код Bing Webmaster Tools',
-          admin: { width: '50%', description: 'Bing Webmaster → «Мета-тег»: значення content="…" (msvalidate.01).' },
+          admin: {
+            width: '50%',
+            description: 'Bing Webmaster → «Мета-тег»: значення content="…" (msvalidate.01).',
+          },
         },
       ],
     },

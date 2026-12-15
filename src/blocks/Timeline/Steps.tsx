@@ -13,7 +13,13 @@ import { useMediaQuery } from '@/utilities/useBrowser'
 type Step = { id: string; label: string; title: string; text: string | null }
 
 /** `onReached`: how many steps are lit (the picture beside follows it); steps.length before measuring. */
-export function TimelineSteps({ steps, onReached }: { steps: Step[]; onReached?: (n: number) => void }) {
+export function TimelineSteps({
+  steps,
+  onReached,
+}: {
+  steps: Step[]
+  onReached?: (n: number) => void
+}) {
   const list = useRef<HTMLOListElement>(null)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   // -1: not measured yet (server, no JS) → everything lit
@@ -63,7 +69,11 @@ export function TimelineSteps({ steps, onReached }: { steps: Step[]; onReached?:
   return (
     <ol className="relative grid gap-10 md:gap-14" ref={list}>
       {/* The track and its fill run between the first and the last circle's centres */}
-      <span aria-hidden className="absolute top-5 left-5 w-px -translate-x-1/2 bg-border" style={{ bottom: tail }}>
+      <span
+        aria-hidden
+        className="absolute top-5 left-5 w-px -translate-x-1/2 bg-border"
+        style={{ bottom: tail }}
+      >
         <span
           className="absolute inset-x-0 top-0 origin-top bg-primary transition-transform duration-150 ease-out"
           style={{ height: '100%', transform: `scaleY(${fill})` }}
@@ -73,21 +83,35 @@ export function TimelineSteps({ steps, onReached }: { steps: Step[]; onReached?:
         const lit = !live || i < reached
         const current = live && i === reached - 1
         return (
-          <li className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 md:gap-x-6" key={s.id}>
+          <li
+            className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 md:gap-x-6"
+            key={s.id}
+          >
             <span
               aria-hidden
               className={cn(
                 'relative z-10 grid size-10 place-items-center rounded-full border text-[13px] font-semibold tabular-nums transition-[background-color,color,border-color,box-shadow] duration-300',
-                lit ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background text-muted-foreground',
+                lit
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-background text-muted-foreground',
                 current && 'shadow-[0_0_0_6px_color-mix(in_oklab,var(--primary)_16%,transparent)]',
               )}
               data-dot
             >
               {s.label}
             </span>
-            <div className={cn('grid content-start gap-2 pt-1.5 transition-opacity duration-300', lit ? 'opacity-100' : 'opacity-45')}>
+            <div
+              className={cn(
+                'grid content-start gap-2 pt-1.5 transition-opacity duration-300',
+                lit ? 'opacity-100' : 'opacity-45',
+              )}
+            >
               <h3 className="text-lg leading-7 font-semibold text-heading md:text-xl">{s.title}</h3>
-              {s.text && <p className="max-w-[56ch] text-[15px] leading-relaxed text-muted-foreground">{s.text}</p>}
+              {s.text && (
+                <p className="max-w-[56ch] text-[15px] leading-relaxed text-muted-foreground">
+                  {s.text}
+                </p>
+              )}
             </div>
           </li>
         )

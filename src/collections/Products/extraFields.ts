@@ -63,7 +63,10 @@ export const landingField: GroupField = {
           name: 'supply',
           type: 'text',
           label: 'Вистачає на',
-          admin: { width: '25%', description: 'Напр. «15 днів», «25 прань». Видно під назвою й у «Купують разом».' },
+          admin: {
+            width: '25%',
+            description: 'Напр. «15 днів», «25 прань». Видно під назвою й у «Купують разом».',
+          },
         },
       ],
     },
@@ -75,7 +78,10 @@ export const landingField: GroupField = {
       type: 'array',
       label: 'Що всередині (активні компоненти)',
       labels: { singular: 'Компонент', plural: 'Компоненти' },
-      admin: { initCollapsed: true, components: { RowLabel: '@/components/admin/RowTitle#RowTitle' } },
+      admin: {
+        initCollapsed: true,
+        components: { RowLabel: '@/components/admin/RowTitle#RowTitle' },
+      },
       fields: [
         { name: 'name', type: 'text', label: 'Назва', required: true },
         { name: 'text', type: 'textarea', label: 'Опис' },
@@ -124,10 +130,31 @@ export const specsField: ArrayField = {
     {
       type: 'row',
       fields: [
-        { name: 'name', type: 'text', label: 'Назва', required: true, admin: { width: '34%', placeholder: 'Обʼєм' } },
-        { name: 'value', type: 'text', label: 'Значення', admin: { width: '30%', placeholder: '30' } },
-        { name: 'unit', type: 'text', label: 'Одиниця', admin: { width: '14%', placeholder: 'капсул' } },
-        { name: 'group', type: 'text', label: 'Група', admin: { width: '22%', placeholder: 'Загальне' } },
+        {
+          name: 'name',
+          type: 'text',
+          label: 'Назва',
+          required: true,
+          admin: { width: '34%', placeholder: 'Обʼєм' },
+        },
+        {
+          name: 'value',
+          type: 'text',
+          label: 'Значення',
+          admin: { width: '30%', placeholder: '30' },
+        },
+        {
+          name: 'unit',
+          type: 'text',
+          label: 'Одиниця',
+          admin: { width: '14%', placeholder: 'капсул' },
+        },
+        {
+          name: 'group',
+          type: 'text',
+          label: 'Група',
+          admin: { width: '22%', placeholder: 'Загальне' },
+        },
       ],
     },
   ],
@@ -142,7 +169,8 @@ export const specTemplateField: ArrayField = {
   admin: {
     initCollapsed: true,
     components: { RowLabel: '@/components/admin/SpecRowLabel#SpecRowLabel' },
-    description: 'Назви, які підставляються в «Характеристики» нового товару цієї категорії (значення менеджер вписує сам).',
+    description:
+      'Назви, які підставляються в «Характеристики» нового товару цієї категорії (значення менеджер вписує сам).',
   },
   fields: [
     {
@@ -160,11 +188,20 @@ export const specTemplateField: ArrayField = {
 export const filterFields: Field = {
   type: 'collapsible',
   label: 'Фільтри в каталозі',
-  admin: { initCollapsed: false, description: 'За цими полями покупці фільтрують товари. Імпорт заповнює їх автоматично.' },
+  admin: {
+    initCollapsed: false,
+    description: 'За цими полями покупці фільтрують товари. Імпорт заповнює їх автоматично.',
+  },
   fields: [
     { name: 'form', type: 'select', label: 'Форма випуску', options: FORM_OPTIONS, index: true },
     { name: 'purpose', type: 'select', hasMany: true, label: 'Для чого', options: PURPOSE_OPTIONS },
-    { name: 'features', type: 'select', hasMany: true, label: 'Особливості', options: FEATURE_OPTIONS },
+    {
+      name: 'features',
+      type: 'select',
+      hasMany: true,
+      label: 'Особливості',
+      options: FEATURE_OPTIONS,
+    },
   ],
 }
 
@@ -173,8 +210,24 @@ const tierFields: Field[] = [
   {
     type: 'row',
     fields: [
-      { name: 'quantity', type: 'number', label: 'Від, шт.', required: true, min: 2, max: 99, admin: { width: '50%' } },
-      { name: 'percent', type: 'number', label: 'Знижка, %', required: true, min: 1, max: 90, admin: { width: '50%' } },
+      {
+        name: 'quantity',
+        type: 'number',
+        label: 'Від, шт.',
+        required: true,
+        min: 2,
+        max: 99,
+        admin: { width: '50%' },
+      },
+      {
+        name: 'percent',
+        type: 'number',
+        label: 'Знижка, %',
+        required: true,
+        min: 1,
+        max: 90,
+        admin: { width: '50%' },
+      },
     ],
   },
 ]
@@ -185,7 +238,11 @@ export const volumeTiers = (description: string): Field[] => [
     label: 'Сходинки',
     labels: { singular: 'Сходинка', plural: 'Сходинки' },
     maxRows: 3,
-    admin: { description, initCollapsed: true, components: { RowLabel: '@/components/admin/MarketingRows#TierRow' } },
+    admin: {
+      description,
+      initCollapsed: true,
+      components: { RowLabel: '@/components/admin/MarketingRows#TierRow' },
+    },
     fields: tierFields,
   },
   {
@@ -203,7 +260,10 @@ export const volumeField: Field = {
   name: 'volume',
   type: 'group',
   label: 'Більше — вигідніше',
-  admin: { description: 'Знижка за кількість одного товару: плитки «1 шт · 2 шт −10% · 3 шт −15%» на сторінці товару.' },
+  admin: {
+    description:
+      'Знижка за кількість одного товару: плитки «1 шт · 2 шт −10% · 3 шт −15%» на сторінці товару.',
+  },
   fields: [
     {
       name: 'mode',
@@ -218,7 +278,14 @@ export const volumeField: Field = {
     },
     // Shown only for «own»
     ...volumeTiers('Напр. від 2 шт. −10%, від 3 шт. −15%.').map(
-      (f): Field => ({ ...f, admin: { ...(f as { admin?: object }).admin, condition: (_: unknown, sibling: { mode?: string }) => sibling?.mode === 'own' } }) as Field,
+      (f): Field =>
+        ({
+          ...f,
+          admin: {
+            ...(f as { admin?: object }).admin,
+            condition: (_: unknown, sibling: { mode?: string }) => sibling?.mode === 'own',
+          },
+        }) as Field,
     ),
   ],
 }
@@ -229,7 +296,9 @@ export const subscriptionField: Field = {
   name: 'subscription',
   type: 'group',
   label: 'Підписка',
-  admin: { description: 'Покупець може оформити товар підпискою зі знижкою й отримувати його регулярно.' },
+  admin: {
+    description: 'Покупець може оформити товар підпискою зі знижкою й отримувати його регулярно.',
+  },
   fields: [
     {
       type: 'row',
@@ -264,7 +333,11 @@ export const subscriptionField: Field = {
           label: 'Одна упаковка на, днів',
           min: 1,
           max: 180,
-          admin: { width: '40%', description: 'Порожньо — з «Вистачає на». Від цього залежить, скільки упаковок у доставці.' },
+          admin: {
+            width: '40%',
+            description:
+              'Порожньо — з «Вистачає на». Від цього залежить, скільки упаковок у доставці.',
+          },
         },
         {
           name: 'plans',
@@ -273,7 +346,8 @@ export const subscriptionField: Field = {
           admin: {
             width: '60%',
             placeholder: '30:2, 60:4',
-            description: '«днів:упаковок» через кому, до 3 планів. Порожньо — 1, 2 і 3 упаковки за запасом (на 15 днів → 15, 30, 45 днів).',
+            description:
+              '«днів:упаковок» через кому, до 3 планів. Порожньо — 1, 2 і 3 упаковки за запасом (на 15 днів → 15, 30, 45 днів).',
           },
         },
       ],

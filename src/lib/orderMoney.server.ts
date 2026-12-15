@@ -16,21 +16,39 @@ import { issueGiftCards, returnGiftCard } from './giftCards.server'
  * runs with moneySkip, so lib/checkout/refund.server calls this itself). */
 export async function blockBoughtCard(payload: Payload, doc: Order) {
   if (!doc.gift?.codes) return
-  const { docs } = await payload.find({ collection: 'gift-cards', where: { code: { equals: doc.gift.codes } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'gift-cards',
+    where: { code: { equals: doc.gift.codes } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   const card = docs[0]
   if (card && !(card.uses ?? []).some((u) => !u.returned)) {
-    await payload.update({ collection: 'gift-cards', id: card.id, overrideAccess: true, data: { status: 'blocked' } })
+    await payload.update({
+      collection: 'gift-cards',
+      id: card.id,
+      overrideAccess: true,
+      data: { status: 'blocked' },
+    })
   }
 }
 
-export const orderMoneyHook: CollectionAfterChangeHook<Order> = async ({ doc, previousDoc, operation, req }) => {
+export const orderMoneyHook: CollectionAfterChangeHook<Order> = async ({
+  doc,
+  previousDoc,
+  operation,
+  req,
+}) => {
   if (req.context.moneySkip || operation !== 'update' || !doc.orderNumber) return doc
   const payload = req.payload
   try {
     const paidNow = doc.paymentStatus === 'paid' && previousDoc?.paymentStatus !== 'paid'
-    if (paidNow && doc.gift?.recipientEmail && !doc.gift.codes && doc.status !== 'cancelled') await issueGiftCards(payload, doc)
+    if (paidNow && doc.gift?.recipientEmail && !doc.gift.codes && doc.status !== 'cancelled')
+      await issueGiftCards(payload, doc)
 
-    if (doc.status === 'completed' && previousDoc?.status !== 'completed') await activateOrderBonuses(payload, doc.orderNumber)
+    if (doc.status === 'completed' && previousDoc?.status !== 'completed')
+      await activateOrderBonuses(payload, doc.orderNumber)
 
     const gone = (s?: string | null) => s === 'cancelled' || s === 'refunded'
     if (gone(doc.status) && !gone(previousDoc?.status)) {

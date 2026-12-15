@@ -23,7 +23,10 @@ import { thankYouPath } from './placeOrder.server'
 import { answerSigned, PENDING, wfpCreds, type WfpAnswer } from './wayforpay.server'
 import { smsOrderPlaced } from '@/lib/smsOrders.server'
 
-export type Settled = { order: Order | null; status: 'ok' | 'pending' | 'fail' | 'invalid' | 'mismatch' }
+export type Settled = {
+  order: Order | null
+  status: 'ok' | 'pending' | 'fail' | 'invalid' | 'mismatch'
+}
 
 const queues = new Map<string, Promise<unknown>>()
 
@@ -66,7 +69,8 @@ function moneyAlert(payload: Payload, order: Order, data: WfpAnswer, why: string
   })
 }
 
-const addLog = (order: Order, note: string) => [order.payment?.log, note].filter(Boolean).join('\n').slice(-4000)
+const addLog = (order: Order, note: string) =>
+  [order.payment?.log, note].filter(Boolean).join('\n').slice(-4000)
 
 async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
   const ref = String(data.orderReference ?? '')
@@ -85,46 +89,91 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
     String(data.currency ?? '') === 'UAH' &&
     Math.round(Number(data.amount) * 100) === expected
   if (!sameMoney) {
-    payload.logger.error(`wayforpay ${ref}: answer ${data.merchantAccount} ${data.amount} ${data.currency} ≠ order ${expected} UAH`)
+    payload.logger.error(
+      `wayforpay ${ref}: answer ${data.merchantAccount} ${data.amount} ${data.currency} ≠ order ${expected} UAH`,
+    )
     const note = `[${new Date().toISOString()}] ${ref}: ${String(data.transactionStatus ?? '')} — сума/валюта/мерчант не збігаються з замовленням (${data.amount} ${data.currency}), не враховано`
     const updated = await payload.update({
       collection: 'orders',
       id: order.id,
       overrideAccess: true,
-      data: { payment: { ...order.payment, log: [order.payment?.log, note].filter(Boolean).join('\n').slice(-4000) } },
+      data: {
+        payment: {
+          ...order.payment,
+          log: [order.payment?.log, note].filter(Boolean).join('\n').slice(-4000),
+        },
+      },
     })
     // Money taken for a sum the order no longer has: the managers return it (the order stays as it was)
-    if (String(data.transactionStatus ?? '') === 'Approved' && !order.payment?.log?.includes(`${ref}: Approved — сума`))
-      moneyAlert(payload, order, data, `сума не збігається із замовленням (${formatUAH(expected)}) — його змінили під час оплати`)
+    if (
+      String(data.transactionStatus ?? '') === 'Approved' &&
+      !order.payment?.log?.includes(`${ref}: Approved — сума`)
+    )
+      moneyAlert(
+        payload,
+        order,
+        data,
+        `сума не збігається із замовленням (${formatUAH(expected)}) — його змінили під час оплати`,
+      )
     // Signed by WayForPay, so it is accepted (no endless retries) and the buyer sees the order, which stays as it was
     return { order: updated, status: 'mismatch' }
   }
 
   const tx = String(data.transactionStatus ?? '')
   const status = tx === 'Approved' ? 'ok' : PENDING.includes(tx) ? 'pending' : 'fail'
-  const line = `[${new Date().toISOString()}] ${ref}: ${tx} ${data.reasonCode ?? ''} ${data.reason ?? ''}`.trim()
+  const line =
+    `[${new Date().toISOString()}] ${ref}: ${tx} ${data.reasonCode ?? ''} ${data.reason ?? ''}`.trim()
   const paid = prepayOrder ? !!order.payment?.prepaid : order.paymentStatus === 'paid'
   // Money already returned (or the order cancelled): an old signed answer sent again changes nothing
-  if (order.paymentStatus === 'refunded' || order.paymentStatus === 'partiallyRefunded' || order.status === 'cancelled') {
-    payload.logger.warn(`wayforpay ${ref}: ${tx} for order ${order.orderNumber} (${order.paymentStatus}, ${order.status}) ignored`)
+  if (
+    order.paymentStatus === 'refunded' ||
+    order.paymentStatus === 'partiallyRefunded' ||
+    order.status === 'cancelled'
+  ) {
+    payload.logger.warn(
+      `wayforpay ${ref}: ${tx} for order ${order.orderNumber} (${order.paymentStatus}, ${order.status}) ignored`,
+    )
     // Paid after the order was cancelled (the buyer kept the payment page open): logged once, the managers return it
     if (tx === 'Approved' && !order.payment?.log?.includes(`${ref}: Approved`)) {
       const updated = await payload.update({
         collection: 'orders',
         id: order.id,
         overrideAccess: true,
-        data: { payment: { ...order.payment, log: addLog(order, `${line} — замовлення вже скасоване / повернене, гроші треба повернути`) } },
+        data: {
+          payment: {
+            ...order.payment,
+            log: addLog(
+              order,
+              `${line} — замовлення вже скасоване / повернене, гроші треба повернути`,
+            ),
+          },
+        },
       })
-      moneyAlert(payload, order, data, order.status === 'cancelled' ? 'замовлення вже скасоване' : 'гроші за замовлення вже повернули')
+      moneyAlert(
+        payload,
+        order,
+        data,
+        order.status === 'cancelled'
+          ? 'замовлення вже скасоване'
+          : 'гроші за замовлення вже повернули',
+      )
       return { order: updated, status: 'mismatch' }
     }
     return { order, status: 'mismatch' }
   }
   // The same answer twice (browser + server) is logged once
-  const log = order.payment?.log?.includes(line.slice(27)) ? order.payment.log : [order.payment?.log, line].filter(Boolean).join('\n')
+  const log = order.payment?.log?.includes(line.slice(27))
+    ? order.payment.log
+    : [order.payment?.log, line].filter(Boolean).join('\n')
 
   const done = paid || status === 'ok'
-  const paymentStatus = done ? (prepayOrder ? 'cod' : 'paid') : status === 'pending' ? 'pending' : 'failed'
+  const paymentStatus = done
+    ? prepayOrder
+      ? 'cod'
+      : 'paid'
+    : status === 'pending'
+      ? 'pending'
+      : 'failed'
   const updated = await payload.update({
     collection: 'orders',
     id: order.id,
@@ -132,14 +181,30 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
     data: {
       paymentStatus,
       payment: prepayOrder
-        ? { ...order.payment, reference: ref, log: log.slice(-4000), ...(done ? { prepaid: order.payment?.prepay } : {}) }
+        ? {
+            ...order.payment,
+            reference: ref,
+            log: log.slice(-4000),
+            ...(done ? { prepaid: order.payment?.prepay } : {}),
+          }
         : { ...order.payment, type: 'card', reference: ref, log: log.slice(-4000) },
     },
   })
   // A second payment of an already paid order (another attempt, another tab): the managers return one of them
   const prevRef = order.payment?.reference
-  if (status === 'ok' && paid && prevRef && prevRef !== ref && !order.payment?.log?.includes(`${ref}: Approved`))
-    moneyAlert(payload, order, data, `замовлення вже оплачене платежем ${prevRef} — це друга оплата`)
+  if (
+    status === 'ok' &&
+    paid &&
+    prevRef &&
+    prevRef !== ref &&
+    !order.payment?.log?.includes(`${ref}: Approved`)
+  )
+    moneyAlert(
+      payload,
+      order,
+      data,
+      `замовлення вже оплачене платежем ${prevRef} — це друга оплата`,
+    )
   // Paid now (the first time): the buyer's confirmation email
   if (status === 'ok' && !paid) {
     void orderPlaced(payload, updated)
@@ -147,10 +212,14 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
     // The sale to GA4 / Meta from the server (app «ads»)
     void sendPurchase(payload, updated)
     // The fiscal receipt for the card payment (Checkbox), if switched on
-    if (!prepayOrder) void payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }).then((s) => {
-      // A gift certificate is a prepayment: its receipt is issued when it pays for goods (lib/checkbox.server)
-      if (s.fiscal?.cardAuto !== false && !updated.gift?.recipientEmail) return issueReceipt(payload, updated)
-    })
+    if (!prepayOrder)
+      void payload
+        .findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+        .then((s) => {
+          // A gift certificate is a prepayment: its receipt is issued when it pays for goods (lib/checkbox.server)
+          if (s.fiscal?.cardAuto !== false && !updated.gift?.recipientEmail)
+            return issueReceipt(payload, updated)
+        })
   }
   // The first decline of this order: the managers hear of it (they can call and offer cash on delivery)
   if (status === 'fail' && !paid && order.paymentStatus !== 'failed') {
@@ -163,7 +232,10 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
         ['Причина', String(data.reason ?? data.reasonCode ?? '')],
       ],
       buttons: [['Відкрити «Незавершені»', `${siteUrl()}/admin/recovery`]],
-      copy: ['Посилання для клієнта (оплатити ще раз або при отриманні)', `${siteUrl()}${thankYouPath(order)}`],
+      copy: [
+        'Посилання для клієнта (оплатити ще раз або при отриманні)',
+        `${siteUrl()}${thankYouPath(order)}`,
+      ],
     })
   }
   return { order: updated, status }

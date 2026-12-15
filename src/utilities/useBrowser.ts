@@ -41,10 +41,14 @@ export function useMediaQuery(query: string, server = false): boolean {
 
 export type StorageArea = 'local' | 'session'
 
-const memory: Record<StorageArea, Map<string, string | null>> = { local: new Map(), session: new Map() }
+const memory: Record<StorageArea, Map<string, string | null>> = {
+  local: new Map(),
+  session: new Map(),
+}
 const listeners = new Set<() => void>()
 
-const areaOf = (area: StorageArea): Storage => (area === 'session' ? window.sessionStorage : window.localStorage)
+const areaOf = (area: StorageArea): Storage =>
+  area === 'session' ? window.sessionStorage : window.localStorage
 
 /** The stored string (null when absent, blocked or on the server). */
 export function readStored(key: string, area: StorageArea = 'local'): string | null {

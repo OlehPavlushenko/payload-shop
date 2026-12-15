@@ -13,13 +13,19 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(): Promise<Response> {
   const s = await getStoreAccess()
-  return Response.json({ closed: s.closed, hideFromSearch: s.hideFromSearch, version: s.version }, { headers: { 'Cache-Control': 'no-store' } })
+  return Response.json(
+    { closed: s.closed, hideFromSearch: s.hideFromSearch, version: s.version },
+    { headers: { 'Cache-Control': 'no-store' } },
+  )
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
   if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
   if (!rateLimit(`store-access:${ipOf(req)}`, 8, 10 * 60_000)) {
-    return Response.json({ ok: false, message: 'Забагато спроб. Спробуйте за кілька хвилин.' }, { status: 429 })
+    return Response.json(
+      { ok: false, message: 'Забагато спроб. Спробуйте за кілька хвилин.' },
+      { status: 429 },
+    )
   }
   const body = (await req.json().catch(() => null)) as { password?: unknown } | null
   const given = typeof body?.password === 'string' ? body.password.trim() : ''

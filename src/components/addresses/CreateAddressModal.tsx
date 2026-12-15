@@ -9,7 +9,14 @@ import React, { useState } from 'react'
 
 import { AddressForm } from '@/components/forms/AddressForm'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import type { Address } from '@/payload-types'
 
 type Props = {
@@ -56,7 +63,11 @@ export const CreateAddressModal: React.FC<Props> = ({
               <Plus aria-hidden className="size-5" />
             </span>
             <span className="font-semibold text-heading">{buttonText}</span>
-            {tileText && <span className="max-w-72 text-sm text-balance text-muted-foreground">{tileText}</span>}
+            {tileText && (
+              <span className="max-w-72 text-sm text-balance text-muted-foreground">
+                {tileText}
+              </span>
+            )}
           </button>
         ) : (
           <Button size="sm" variant="outline">
@@ -67,7 +78,9 @@ export const CreateAddressModal: React.FC<Props> = ({
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{modalTitle}</DialogTitle>
-          <DialogDescription>Адресу буде збережено в кабінеті й підставлено при оформленні.</DialogDescription>
+          <DialogDescription>
+            Адресу буде збережено в кабінеті й підставлено при оформленні.
+          </DialogDescription>
         </DialogHeader>
         <AddressForm
           addressID={addressID}

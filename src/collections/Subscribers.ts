@@ -25,7 +25,10 @@ const PUBLIC_SOURCES = ['footer', 'popup', 'quiz', 'coming-soon']
 const state: Endpoint = {
   path: '/newsletter',
   method: 'get',
-  handler: async (req) => (isAdmin(req.user) ? Response.json(await newsletterState(req.payload)) : Response.json({}, { status: 403 })),
+  handler: async (req) =>
+    isAdmin(req.user)
+      ? Response.json(await newsletterState(req.payload))
+      : Response.json({}, { status: 403 }),
 }
 
 // POST /api/subscribers/newsletter/sync — every subscriber not yet in SendPulse is sent there (admins)
@@ -34,12 +37,31 @@ const syncAll: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!isAdmin(req.user)) return Response.json({}, { status: 403 })
-    const { docs } = await req.payload.find({ collection: 'subscribers', where: { syncedAt: { exists: false } }, pagination: false, depth: 0, overrideAccess: true })
-    if (!sendpulseConfigured()) return Response.json({ ok: false, message: 'Спершу додайте ключі SendPulse' }, { status: 400 })
+    const { docs } = await req.payload.find({
+      collection: 'subscribers',
+      where: { syncedAt: { exists: false } },
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (!sendpulseConfigured())
+      return Response.json(
+        { ok: false, message: 'Спершу додайте ключі SendPulse' },
+        { status: 400 },
+      )
     try {
-      await addContacts(req.payload, docs.map((d) => ({ email: d.email, name: d.name, phone: d.phone, source: d.source })))
+      await addContacts(
+        req.payload,
+        docs.map((d) => ({ email: d.email, name: d.name, phone: d.phone, source: d.source })),
+      )
       const now = new Date().toISOString()
-      for (const d of docs) await req.payload.update({ collection: 'subscribers', id: d.id, data: { syncedAt: now, syncError: '' }, overrideAccess: true })
+      for (const d of docs)
+        await req.payload.update({
+          collection: 'subscribers',
+          id: d.id,
+          data: { syncedAt: now, syncError: '' },
+          overrideAccess: true,
+        })
       return Response.json({ ok: true, sent: docs.length })
     } catch (e) {
       return Response.json({ ok: false, message: (e as Error).message }, { status: 502 })
@@ -72,19 +94,40 @@ export const Subscribers: CollectionConfig = {
     beforeChange: [
       ({ data, operation, req }) => {
         if (operation !== 'create' || isAdmin(req.user) || req.payloadAPI === 'local') return data
-        if (!rateLimit(`subscribe:${ipOf(req)}`, 5, 10 * 60_000)) throw new APIError('Забагато спроб. Спробуйте за кілька хвилин.', 429, null, true)
-        return { ...data, source: PUBLIC_SOURCES.includes(String(data.source)) ? data.source : 'footer' }
+        if (!rateLimit(`subscribe:${ipOf(req)}`, 5, 10 * 60_000))
+          throw new APIError('Забагато спроб. Спробуйте за кілька хвилин.', 429, null, true)
+        return {
+          ...data,
+          source: PUBLIC_SOURCES.includes(String(data.source)) ? data.source : 'footer',
+        }
       },
     ],
     // A new subscriber goes to SendPulse at once (never blocks the visitor)
     afterChange: [
       ({ doc, operation, req }) => {
         if (operation !== 'create') return doc
-        void addContacts(req.payload, [{ email: doc.email, name: doc.name, phone: doc.phone, source: doc.source }])
+        void addContacts(req.payload, [
+          { email: doc.email, name: doc.name, phone: doc.phone, source: doc.source },
+        ])
           .then(async (sent) => {
-            if (sent) await req.payload.update({ collection: 'subscribers', id: doc.id, data: { syncedAt: new Date().toISOString(), syncError: '' }, overrideAccess: true })
+            if (sent)
+              await req.payload.update({
+                collection: 'subscribers',
+                id: doc.id,
+                data: { syncedAt: new Date().toISOString(), syncError: '' },
+                overrideAccess: true,
+              })
           })
-          .catch((e) => req.payload.update({ collection: 'subscribers', id: doc.id, data: { syncError: String(e.message).slice(0, 200) }, overrideAccess: true }).catch(() => {}))
+          .catch((e) =>
+            req.payload
+              .update({
+                collection: 'subscribers',
+                id: doc.id,
+                data: { syncError: String(e.message).slice(0, 200) },
+                overrideAccess: true,
+              })
+              .catch(() => {}),
+          )
         return doc
       },
     ],
@@ -123,8 +166,20 @@ export const Subscribers: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'syncedAt', type: 'date', label: 'У SendPulse з', access: adminOnlyWrite, admin: { width: '50%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
-        { name: 'syncError', type: 'text', label: 'Помилка SendPulse', access: adminOnlyWrite, admin: { width: '50%', readOnly: true } },
+        {
+          name: 'syncedAt',
+          type: 'date',
+          label: 'У SendPulse з',
+          access: adminOnlyWrite,
+          admin: { width: '50%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+        },
+        {
+          name: 'syncError',
+          type: 'text',
+          label: 'Помилка SendPulse',
+          access: adminOnlyWrite,
+          admin: { width: '50%', readOnly: true },
+        },
       ],
     },
     // The wheel (POST /next/spin): one spin per address — the result is kept, a second spin returns it
@@ -133,14 +188,32 @@ export const Subscribers: CollectionConfig = {
       type: 'group',
       label: 'Колесо фортуни',
       access: adminOnlyWrite,
-      admin: { condition: (data) => !!data?.wheel?.spunAt, description: 'Крутив один раз; повторна спроба покаже той самий виграш.' },
+      admin: {
+        condition: (data) => !!data?.wheel?.spunAt,
+        description: 'Крутив один раз; повторна спроба покаже той самий виграш.',
+      },
       fields: [
         {
           type: 'row',
           fields: [
-            { name: 'spunAt', type: 'date', label: 'Крутив', admin: { width: '34%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
-            { name: 'prize', type: 'text', label: 'Виграш', admin: { width: '33%', readOnly: true } },
-            { name: 'code', type: 'text', label: 'Особистий код', admin: { width: '33%', readOnly: true } },
+            {
+              name: 'spunAt',
+              type: 'date',
+              label: 'Крутив',
+              admin: { width: '34%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+            },
+            {
+              name: 'prize',
+              type: 'text',
+              label: 'Виграш',
+              admin: { width: '33%', readOnly: true },
+            },
+            {
+              name: 'code',
+              type: 'text',
+              label: 'Особистий код',
+              admin: { width: '33%', readOnly: true },
+            },
           ],
         },
         { name: 'segment', type: 'number', admin: { hidden: true } },

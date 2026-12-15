@@ -25,10 +25,22 @@ import { useStepNav } from '@payloadcms/ui'
 import React, { useEffect } from 'react'
 
 import type { Job } from '@/access/roles'
-import { C, MENU, SETTINGS_PAGES, type Counts, type MenuIcon, type MenuSection, type MenuSub } from '@/lib/admin/menu'
+import {
+  C,
+  MENU,
+  SETTINGS_PAGES,
+  type Counts,
+  type MenuIcon,
+  type MenuSection,
+  type MenuSub,
+} from '@/lib/admin/menu'
 
 type Sub = Omit<MenuSub, 'badge'> & { badge?: number }
-type Section = Omit<MenuSection, 'icon' | 'badge' | 'subs'> & { icon: LucideIcon; badge?: number; subs?: Sub[] }
+type Section = Omit<MenuSection, 'icon' | 'badge' | 'subs'> & {
+  icon: LucideIcon
+  badge?: number
+  subs?: Sub[]
+}
 
 const ICONS: Record<MenuIcon, LucideIcon> = {
   house: House,
@@ -84,10 +96,17 @@ const OWN_CRUMBS: Record<string, { label: string; url?: string }[]> = {
   '/admin/orders/new': [{ label: 'Замовлення', url: `${C}/orders` }, { label: 'Нове замовлення' }],
   '/admin/help': [{ label: 'Довідка' }],
   '/admin/remarks': [{ label: 'Зауваження' }],
-  '/admin/assistant': [{ label: 'Клієнти', url: '/admin/customers' }, { label: 'Навчання помічника' }],
+  '/admin/assistant': [
+    { label: 'Клієнти', url: '/admin/customers' },
+    { label: 'Навчання помічника' },
+  ],
   '/admin/catalog': [{ label: 'Товари', url: `${C}/products` }, { label: 'Категорії й бренди' }],
   // The plain table of the same page (Payload's list sets no crumbs)
-  [`${C}/categories`]: [{ label: 'Товари', url: `${C}/products` }, { label: 'Категорії й бренди', url: '/admin/catalog' }, { label: 'Таблицею' }],
+  [`${C}/categories`]: [
+    { label: 'Товари', url: `${C}/products` },
+    { label: 'Категорії й бренди', url: '/admin/catalog' },
+    { label: 'Таблицею' },
+  ],
 }
 
 // Payload's crumb for a collection list that has the shop's own page instead (a category's form → the tree)
@@ -99,12 +118,21 @@ function parentOf(path: string, list: Section[], settingsOn: boolean) {
     return path === '/admin/settings' ? null : { label: 'Налаштування', url: '/admin/settings' }
   for (const s of list) {
     if (under(path, s.href)) continue
-    if ((s.subs ?? []).some((x) => [x.href, ...(x.also ?? [])].some((h) => under(path, h)))) return { label: s.label, url: s.href }
+    if ((s.subs ?? []).some((x) => [x.href, ...(x.also ?? [])].some((h) => under(path, h))))
+      return { label: s.label, url: s.href }
   }
   return null
 }
 
-export function ShopNavClient({ counts, jobs, off }: { counts: Counts; jobs: Job[]; off: string[] }) {
+export function ShopNavClient({
+  counts,
+  jobs,
+  off,
+}: {
+  counts: Counts
+  jobs: Job[]
+  off: string[]
+}) {
   const path = usePathname()
   const list = forJobs(sections(counts), jobs, off)
   const settingsOn = SETTINGS.some((h) => under(path, h))
@@ -121,7 +149,9 @@ export function ShopNavClient({ counts, jobs, off }: { counts: Counts; jobs: Job
       return
     }
     if (stepNav.some((x) => x.url && CRUMB_URL[x.url])) {
-      setStepNav(stepNav.map((x) => (x.url && CRUMB_URL[x.url] ? { ...x, url: CRUMB_URL[x.url] } : x)))
+      setStepNav(
+        stepNav.map((x) => (x.url && CRUMB_URL[x.url] ? { ...x, url: CRUMB_URL[x.url] } : x)),
+      )
       return
     }
     if (!parent || !stepNav.length || stepNav[0]?.url === parent.url) return
@@ -173,7 +203,11 @@ export function ShopNavClient({ counts, jobs, off }: { counts: Counts; jobs: Job
         )
       })}
       <div className="shop-nav__spacer" />
-      <Link aria-current={under(path, '/admin/help') ? 'page' : undefined} className={`shop-nav__item${under(path, '/admin/help') ? ' is-open' : ''}`} href="/admin/help">
+      <Link
+        aria-current={under(path, '/admin/help') ? 'page' : undefined}
+        className={`shop-nav__item${under(path, '/admin/help') ? ' is-open' : ''}`}
+        href="/admin/help"
+      >
         <CircleHelp aria-hidden size={18} strokeWidth={1.8} />
         <span>Довідка</span>
       </Link>

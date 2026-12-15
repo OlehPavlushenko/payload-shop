@@ -5,7 +5,11 @@ import type { Payload, RequestContext } from 'payload'
 
 type Collection = { handle: string; products?: string[] }
 
-export async function applyCollectionOrder(payload: Payload, collections: Collection[], context: RequestContext) {
+export async function applyCollectionOrder(
+  payload: Payload,
+  collections: Collection[],
+  context: RequestContext,
+) {
   const [{ docs: cats }, { docs: products }] = await Promise.all([
     payload.find({ collection: 'categories', pagination: false, depth: 0, select: { slug: true } }),
     payload.find({ collection: 'products', pagination: false, depth: 0, select: { slug: true } }),
@@ -17,7 +21,12 @@ export async function applyCollectionOrder(payload: Payload, collections: Collec
     if (!cat || !c.products?.length) continue
     const order = c.products.map((h) => productId.get(h)).filter((id): id is number => !!id)
     if (!order.length) continue
-    await payload.update({ collection: 'categories', id: cat.id, data: { productOrder: order }, context })
+    await payload.update({
+      collection: 'categories',
+      id: cat.id,
+      data: { productOrder: order },
+      context,
+    })
     done++
   }
   return done

@@ -26,7 +26,13 @@ export const Timeline: Block = {
           type: 'row',
           fields: [
             { name: 'year', type: 'text', label: 'Рік або номер', admin: { width: '30%' } },
-            { name: 'title', type: 'text', label: 'Заголовок', required: true, admin: { width: '70%' } },
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Заголовок',
+              required: true,
+              admin: { width: '70%' },
+            },
           ],
         },
         { name: 'text', type: 'textarea', label: 'Текст' },
@@ -36,8 +42,16 @@ export const Timeline: Block = {
       name: 'visual',
       type: 'select',
       label: 'Ілюстрація зліва',
-      options: [{ label: 'Зерно проростає крок за кроком (зерно → паросток → захист → упаковка)', value: 'growth' }],
-      admin: { description: 'Порожньо — ліворуч лише заголовок. Ілюстрація змінюється разом з етапом, до якого докрутив покупець.' },
+      options: [
+        {
+          label: 'Зерно проростає крок за кроком (зерно → паросток → захист → упаковка)',
+          value: 'growth',
+        },
+      ],
+      admin: {
+        description:
+          'Порожньо — ліворуч лише заголовок. Ілюстрація змінюється разом з етапом, до якого докрутив покупець.',
+      },
     },
     backgroundField,
   ],

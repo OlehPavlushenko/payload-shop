@@ -23,7 +23,12 @@ const PER_IP_HOUR = 10
 /** Bump when the prompt changes, so the kept answers are asked again. */
 const PROMPT_V = 2
 
-const store = globalThis as unknown as { __quizAi?: { cache: Map<string, { at: number; value: QuizAiResult }>; pending: Map<string, Promise<QuizAiResult | null>> } }
+const store = globalThis as unknown as {
+  __quizAi?: {
+    cache: Map<string, { at: number; value: QuizAiResult }>
+    pending: Map<string, Promise<QuizAiResult | null>>
+  }
+}
 const { cache, pending } = (store.__quizAi ??= { cache: new Map(), pending: new Map() })
 
 /** Is the AI pick on for the storefront: both apps, the quiz's «ai» switch, AI enabled with a key? */
@@ -53,10 +58,14 @@ const SCHEMA = {
   additionalProperties: false,
 }
 
-const labelOf = (list: { value: string; label: string }[], v: string) => list.find((o) => o.value === v)?.label ?? v
+const labelOf = (list: { value: string; label: string }[], v: string) =>
+  list.find((o) => o.value === v)?.label ?? v
 
 /** The buyer's answers as lines «Питання — Відповідь (підказка: …)», and the strictest price limit, in hryvnias. */
-function describe(quiz: Quiz, answers: number[]): { lines: string[]; maxPrice: number | null } | null {
+function describe(
+  quiz: Quiz,
+  answers: number[],
+): { lines: string[]; maxPrice: number | null } | null {
   const qs = quiz.questions ?? []
   if (answers.length !== qs.length) return null
   let maxPrice: number | null = null
@@ -70,21 +79,36 @@ function describe(quiz: Quiz, answers: number[]): { lines: string[]; maxPrice: n
       ...(a.features ?? []).map((v) => labelOf(FEATURE_OPTIONS, v)),
     ]
     if (a.maxPrice) maxPrice = maxPrice === null ? a.maxPrice : Math.min(maxPrice, a.maxPrice)
-    lines.push(`- ${q.question} — ${a.label}${hints.length ? ` (повʼязано з: ${hints.join(', ')})` : ''}${a.maxPrice ? ` [ціна до ${a.maxPrice} грн]` : ''}`)
+    lines.push(
+      `- ${q.question} — ${a.label}${hints.length ? ` (повʼязано з: ${hints.join(', ')})` : ''}${a.maxPrice ? ` [ціна до ${a.maxPrice} грн]` : ''}`,
+    )
   }
   return { lines, maxPrice }
 }
 
-type FilterDoc = { slug?: string | null; form?: string | null; purpose?: string[] | null; features?: string[] | null }
+type FilterDoc = {
+  slug?: string | null
+  form?: string | null
+  purpose?: string[] | null
+  features?: string[] | null
+}
 
 /** The products' filter values (form, «для чого», features) as lines, the same words the answers are tied to. */
 const filters = (docs: FilterDoc[]) =>
   docs
     .filter((p) => p.slug && (p.form || p.purpose?.length || p.features?.length))
-    .map((p) => `${p.slug}: ${p.form ? labelOf(FORM_OPTIONS, p.form) : '—'}; ${(p.purpose ?? []).map((v) => labelOf(PURPOSE_OPTIONS, v)).join(', ') || '—'}; ${(p.features ?? []).map((v) => labelOf(FEATURE_OPTIONS, v)).join(', ') || '—'}`)
+    .map(
+      (p) =>
+        `${p.slug}: ${p.form ? labelOf(FORM_OPTIONS, p.form) : '—'}; ${(p.purpose ?? []).map((v) => labelOf(PURPOSE_OPTIONS, v)).join(', ') || '—'}; ${(p.features ?? []).map((v) => labelOf(FEATURE_OPTIONS, v)).join(', ') || '—'}`,
+    )
     .join('\n')
 
-async function ask(payload: Payload, quiz: Quiz, lines: string[], maxPrice: number | null): Promise<QuizAiResult | null> {
+async function ask(
+  payload: Payload,
+  quiz: Quiz,
+  lines: string[],
+  maxPrice: number | null,
+): Promise<QuizAiResult | null> {
   const count = quiz.results ?? 4
   const [catalogue, products] = await Promise.all([
     catalogueLines(payload),
@@ -94,7 +118,15 @@ async function ask(payload: Payload, quiz: Quiz, lines: string[], maxPrice: numb
       pagination: false,
       depth: 0,
       overrideAccess: true,
-      select: { slug: true, priceInUAH: true, inventory: true, enableVariants: true, form: true, purpose: true, features: true },
+      select: {
+        slug: true,
+        priceInUAH: true,
+        inventory: true,
+        enableVariants: true,
+        form: true,
+        purpose: true,
+        features: true,
+      },
     }),
   ])
   const note = quiz.ai?.note?.trim()
@@ -120,7 +152,10 @@ async function ask(payload: Payload, quiz: Quiz, lines: string[], maxPrice: numb
   const seen = new Set<string>()
   const picks = (Array.isArray(a.picks) ? a.picks : [])
     .map((x) => x as { slug?: unknown; why?: unknown })
-    .filter((x): x is { slug: string; why: string } => typeof x.slug === 'string' && typeof x.why === 'string')
+    .filter(
+      (x): x is { slug: string; why: string } =>
+        typeof x.slug === 'string' && typeof x.why === 'string',
+    )
     .filter((x) => {
       const p = bySlug.get(x.slug)
       if (!p || seen.has(x.slug)) return false
@@ -133,11 +168,22 @@ async function ask(payload: Payload, quiz: Quiz, lines: string[], maxPrice: numb
     .map((x) => ({ slug: x.slug, why: x.why.replace(/\s+/g, ' ').trim().slice(0, 160) }))
   // Fewer than two is no pick: the rules do better
   if (picks.length < Math.min(2, count)) return null
-  return { summary: String(a.summary ?? '').replace(/\s+/g, ' ').trim().slice(0, 160).replace(/(\d) (?=грн|₴)/g, '$1 '), picks }
+  return {
+    summary: String(a.summary ?? '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 160)
+      .replace(/(\d) (?=грн|₴)/g, '$1 '),
+    picks,
+  }
 }
 
 /** The AI pick for these answers (indexes per question), or null: off, bad answers, rate-limited, failed. */
-export async function quizAiPick(payload: Payload, answers: number[], ip: string): Promise<QuizAiResult | null> {
+export async function quizAiPick(
+  payload: Payload,
+  answers: number[],
+  ip: string,
+): Promise<QuizAiResult | null> {
   const quiz = await getCachedGlobal('quiz', 0)().catch(() => null)
   if (!quiz || !(await quizAiOn(payload, quiz))) return null
   const d = describe(quiz, answers)

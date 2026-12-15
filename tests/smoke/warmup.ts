@@ -19,7 +19,11 @@ const ROUTES = [
 export default async function warmup() {
   const started = Date.now()
   for (const route of ROUTES) {
-    await fetch(SMOKE_URL + encodeURI(route), { signal: AbortSignal.timeout(180_000) }).catch(() => null)
+    await fetch(SMOKE_URL + encodeURI(route), { signal: AbortSignal.timeout(180_000) }).catch(
+      () => null,
+    )
   }
-  console.log(`[smoke] warm-up of ${ROUTES.length} routes: ${Math.round((Date.now() - started) / 1000)} s`)
+  console.log(
+    `[smoke] warm-up of ${ROUTES.length} routes: ${Math.round((Date.now() - started) / 1000)} s`,
+  )
 }

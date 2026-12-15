@@ -308,7 +308,9 @@ function BentoTile({
               !big && 'max-md:hidden',
             )}
           >
-            {big && tile.text && !tags.length ? <span className="max-md:hidden">{tile.text} · </span> : null}
+            {big && tile.text && !tags.length ? (
+              <span className="max-md:hidden">{tile.text} · </span>
+            ) : null}
             {count} {pluralUk(count, ['товар', 'товари', 'товарів'])}
           </span>
         </span>

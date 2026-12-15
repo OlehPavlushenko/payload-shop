@@ -54,7 +54,9 @@ export function SavingsCalcClient({ items, discount, starter, button, note }: Pr
                 href={`/products/${it.slug}`}
                 tabIndex={-1}
               >
-                {it.image && <Image alt="" className="object-cover" fill sizes="64px" src={it.image} />}
+                {it.image && (
+                  <Image alt="" className="object-cover" fill sizes="64px" src={it.image} />
+                )}
               </Link>
               <div className="min-w-0 flex-1">
                 <Link
@@ -65,7 +67,9 @@ export function SavingsCalcClient({ items, discount, starter, button, note }: Pr
                 </Link>
                 <p className="mt-1 text-[13px] tabular-nums">
                   <span className="text-muted-foreground line-through">{formatUAH(it.price)}</span>{' '}
-                  <span className="font-semibold text-primary">{formatUAH(partner(it.price, discount))}</span>
+                  <span className="font-semibold text-primary">
+                    {formatUAH(partner(it.price, discount))}
+                  </span>
                 </p>
               </div>
               <div
@@ -114,7 +118,10 @@ export function SavingsCalcClient({ items, discount, starter, button, note }: Pr
               <span className="tabular-nums">{formatUAH(retail)}</span>
             </div>
             <div className="mt-1.5 h-2.5 rounded-full bg-background/20">
-              <div className="h-full rounded-full bg-background/55" style={{ width: retail ? '100%' : '0%' }} />
+              <div
+                className="h-full rounded-full bg-background/55"
+                style={{ width: retail ? '100%' : '0%' }}
+              />
             </div>
           </div>
           <div>
@@ -144,15 +151,19 @@ export function SavingsCalcClient({ items, discount, starter, button, note }: Pr
         </div>
         {starter && (
           <p className="mt-5 rounded-xl bg-background/10 px-4 py-3 text-sm leading-5">
-            + <span className="font-semibold tabular-nums">{formatUAH(starter.saving)}</span> вигоди вже на
-            першому замовленні —{' '}
+            + <span className="font-semibold tabular-nums">{formatUAH(starter.saving)}</span> вигоди
+            вже на першому замовленні —{' '}
             <Link className="underline underline-offset-2" href={`/products/${starter.slug}`}>
               {tieNumbers(starter.title)}
             </Link>
           </p>
         )}
         {button && (
-          <Button asChild className="mt-6 w-full bg-background text-heading hover:bg-background/90" size="lg">
+          <Button
+            asChild
+            className="mt-6 w-full bg-background text-heading hover:bg-background/90"
+            size="lg"
+          >
             <Link href={button.url}>
               {button.label}
               <ArrowRight aria-hidden className="size-4" />

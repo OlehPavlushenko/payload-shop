@@ -14,9 +14,18 @@ export async function GET(req: NextRequest): Promise<Response> {
   const amount = Math.round(Number(sp.get('amount')))
   const phone = (sp.get('phone') ?? '').slice(0, 40)
   if (!Number.isFinite(amount) || amount <= 0) return Response.json({ allowed: true, prepay: 0 })
-  if (!rateLimit(`cod:${ipOf(req)}`, 30, 60_000)) return Response.json({ allowed: true, prepay: 0 }, { status: 429 })
+  if (!rateLimit(`cod:${ipOf(req)}`, 30, 60_000))
+    return Response.json({ allowed: true, prepay: 0 }, { status: 429 })
   const payload = await getPayload({ config: configPromise })
-  const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+  const settings = await payload.findGlobal({
+    slug: 'checkout-settings',
+    depth: 0,
+    overrideAccess: true,
+  })
   const v = await codCheck(payload, settings, phone, amount)
-  return Response.json({ allowed: v.allowed, ...(v.reason ? { reason: v.reason } : {}), prepay: v.prepay })
+  return Response.json({
+    allowed: v.allowed,
+    ...(v.reason ? { reason: v.reason } : {}),
+    prepay: v.prepay,
+  })
 }

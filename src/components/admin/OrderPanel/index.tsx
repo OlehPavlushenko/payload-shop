@@ -76,9 +76,20 @@ export const OrderPanel: React.FC = () => {
   const { order, others } = data
   // A stage change, with a question before «Відправлене» without a ТТН
   const toStage = (status: string) => {
-    if (status === 'shipped' && !order.delivery?.waybill && !window.confirm('ТТН ще немає. Позначити замовлення відправленим без ТТН?')) return
+    if (
+      status === 'shipped' &&
+      !order.delivery?.waybill &&
+      !window.confirm('ТТН ще немає. Позначити замовлення відправленим без ТТН?')
+    )
+      return
     // Nova Poshta doesn't show the parcel as received yet
-    if (status === 'completed' && data.track && data.track.stage !== 'good' && !window.confirm(`Нова Пошта показує: «${data.track.status}». Позначити, що покупець отримав?`)) return
+    if (
+      status === 'completed' &&
+      data.track &&
+      data.track.stage !== 'good' &&
+      !window.confirm(`Нова Пошта показує: «${data.track.status}». Позначити, що покупець отримав?`)
+    )
+      return
     void act('stage', { status }, true, `Етап: ${stage(status)?.label ?? status}`)
   }
   const next = NEXT[order.status ?? '']
@@ -91,12 +102,22 @@ export const OrderPanel: React.FC = () => {
   const partly = order.status === 'partiallyRefunded'
   // Money taken (or covered by a certificate / bonuses): a refund, not a plain cancel (lib/checkout/refund.server)
   const canRefund =
-    !cancelled && (order.paymentStatus === 'paid' || partly || (order.payment?.type === 'cod' && order.status === 'completed'))
+    !cancelled &&
+    (order.paymentStatus === 'paid' ||
+      partly ||
+      (order.payment?.type === 'cod' && order.status === 'completed'))
   const refunds = order.refunds ?? []
   // «Змінити товари»: before the ТТН, payment, receipt or a refund (the server checks the same: editOrder.server)
   const editable =
-    (order.status === 'processing' || order.status === 'confirmed') && !order.delivery?.waybill && order.paymentStatus !== 'paid' && !order.payment?.receiptUrl && !refunds.length
-  const refundedMoney = refunds.reduce((s, r) => s + (r.money ?? 0) + (r.gift ?? 0) + (r.bonus ?? 0), 0)
+    (order.status === 'processing' || order.status === 'confirmed') &&
+    !order.delivery?.waybill &&
+    order.paymentStatus !== 'paid' &&
+    !order.payment?.receiptUrl &&
+    !refunds.length
+  const refundedMoney = refunds.reduce(
+    (s, r) => s + (r.money ?? 0) + (r.gift ?? 0) + (r.bonus ?? 0),
+    0,
+  )
   const phone = order.contact?.phone ?? ''
   const digits = phone.replace(/\D/g, '')
   const lines = (order.lines ?? []) as OrderLine[]
@@ -125,24 +146,44 @@ export const OrderPanel: React.FC = () => {
           </p>
           {/* «Підписка» (lib/subscriptions.server): the order that started it, or its N-th delivery */}
           {order.subscription?.ref && (
-            <a className="op-badge op-badge--good order-panel__sub" href={`/admin/collections/subscriptions/${order.subscription.ref}`}>
-              ↻ Підписка · {(order.subscription.seq ?? 1) <= 1 ? 'перше замовлення' : `доставка №${order.subscription.seq}`}
+            <a
+              className="op-badge op-badge--good order-panel__sub"
+              href={`/admin/collections/subscriptions/${order.subscription.ref}`}
+            >
+              ↻ Підписка ·{' '}
+              {(order.subscription.seq ?? 1) <= 1
+                ? 'перше замовлення'
+                : `доставка №${order.subscription.seq}`}
             </a>
           )}
         </div>
         <div className="order-panel__actions">
           {next && !cancelled && (
-            <button className="op-btn op-btn--primary op-btn--lg" disabled={!!busy || !!nextBlocked} onClick={() => toStage(next.status)} title={nextBlocked ?? undefined} type="button">
+            <button
+              className="op-btn op-btn--primary op-btn--lg"
+              disabled={!!busy || !!nextBlocked}
+              onClick={() => toStage(next.status)}
+              title={nextBlocked ?? undefined}
+              type="button"
+            >
               <Label busy={busy === 'stage'} idle={next.label} working="Зачекайте…" />
             </button>
           )}
           {canRefund && (
-            <button className="op-btn op-btn--ghost op-btn--lg" onClick={() => refundDialog.current?.showModal()} type="button">
+            <button
+              className="op-btn op-btn--ghost op-btn--lg"
+              onClick={() => refundDialog.current?.showModal()}
+              type="button"
+            >
               Повернення коштів
             </button>
           )}
           {!cancelled && !partly && order.status !== 'completed' && !closedCancel && (
-            <button className="op-btn op-btn--ghost op-btn--lg" onClick={() => cancelDialog.current?.showModal()} type="button">
+            <button
+              className="op-btn op-btn--ghost op-btn--lg"
+              onClick={() => cancelDialog.current?.showModal()}
+              type="button"
+            >
               Скасувати
             </button>
           )}
@@ -158,7 +199,11 @@ export const OrderPanel: React.FC = () => {
             <h3>
               Товари <span>{lines.reduce((s, l) => s + l.quantity, 0)} шт.</span>
               {editable && (
-                <button className="op-mini op-print" onClick={() => editDialog.current?.showModal()} type="button">
+                <button
+                  className="op-mini op-print"
+                  onClick={() => editDialog.current?.showModal()}
+                  type="button"
+                >
                   Змінити товари
                 </button>
               )}
@@ -183,12 +228,21 @@ export const OrderPanel: React.FC = () => {
               </button>
             </h3>
             {comp.groups.map((g, gi) => (
-              <section className={`op-group${g.kind === 'set' ? ' is-set' : g.kind === 'subscription' ? ' is-sub' : ''}`} key={gi}>
+              <section
+                className={`op-group${g.kind === 'set' ? ' is-set' : g.kind === 'subscription' ? ' is-sub' : ''}`}
+                key={gi}
+              >
                 {g.kind === 'subscription' && (
                   <header className="op-group__head">
                     <b>
                       ↻ {subSummary(g).title}
-                      {subSummary(g).status && <i className={`op-badge ${g.sub?.status === 'cancelled' ? 'is-sale' : 'is-sub'}`}>{subSummary(g).status}</i>}
+                      {subSummary(g).status && (
+                        <i
+                          className={`op-badge ${g.sub?.status === 'cancelled' ? 'is-sale' : 'is-sub'}`}
+                        >
+                          {subSummary(g).status}
+                        </i>
+                      )}
                     </b>
                     <span>
                       {g.percent ? `−${g.percent}% за підписку` : 'знижка підписки'}
@@ -199,7 +253,9 @@ export const OrderPanel: React.FC = () => {
                       {g.sub?.id && (
                         <>
                           {' '}
-                          <a href={`/admin/collections/subscriptions/${g.sub.id}`}>Відкрити підписку №{g.sub.id}</a>
+                          <a href={`/admin/collections/subscriptions/${g.sub.id}`}>
+                            Відкрити підписку №{g.sub.id}
+                          </a>
                         </>
                       )}
                     </small>
@@ -303,7 +359,16 @@ export const OrderPanel: React.FC = () => {
             </dl>
           </section>
 
-          <TtnCard act={act} busy={busy} cancelled={cancelled} order={order} price={price} sender={data.sender} track={data.track} trackUrl={data.trackUrl} />
+          <TtnCard
+            act={act}
+            busy={busy}
+            cancelled={cancelled}
+            order={order}
+            price={price}
+            sender={data.sender}
+            track={data.track}
+            trackUrl={data.trackUrl}
+          />
         </div>
 
         {/* ── Right: buyer, payment, note ── */}
@@ -327,7 +392,11 @@ export const OrderPanel: React.FC = () => {
               <>
                 <div className="op-phone">
                   <a href={`tel:+${digits}`}>{phone}</a>
-                  <button className="op-mini" onClick={() => copy(phone, 'Номер скопійовано')} type="button">
+                  <button
+                    className="op-mini"
+                    onClick={() => copy(phone, 'Номер скопійовано')}
+                    type="button"
+                  >
                     копіювати
                   </button>
                 </div>
@@ -335,26 +404,51 @@ export const OrderPanel: React.FC = () => {
                   <a className="op-chip" href={`viber://chat?number=%2B${digits}`}>
                     Viber
                   </a>
-                  <a className="op-chip" href={`https://t.me/+${digits}`} rel="noopener noreferrer" target="_blank">
+                  <a
+                    className="op-chip"
+                    href={`https://t.me/+${digits}`}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
                     Telegram
                   </a>
-                  <a className="op-chip" href={`https://wa.me/${digits}`} rel="noopener noreferrer" target="_blank">
+                  <a
+                    className="op-chip"
+                    href={`https://wa.me/${digits}`}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
                     WhatsApp
                   </a>
                 </div>
               </>
             )}
             <div className="op-row op-row--tight">
-              {order.contact?.telegramChat && <span className="op-badge op-badge--good">Отримує статус у Telegram</span>}
-              {order.contact?.dontCall && <span className="op-badge op-badge--warn">Просить не телефонувати</span>}
+              {order.contact?.telegramChat && (
+                <span className="op-badge op-badge--good">Отримує статус у Telegram</span>
+              )}
+              {order.contact?.dontCall && (
+                <span className="op-badge op-badge--warn">Просить не телефонувати</span>
+              )}
             </div>
-            {order.contact?.comment && <blockquote className="op-quote">{order.contact.comment}</blockquote>}
+            {order.contact?.comment && (
+              <blockquote className="op-quote">{order.contact.comment}</blockquote>
+            )}
             {order.contact?.giftNote && (
               <blockquote className="op-quote op-quote--gift">
                 {order.contact.giftNote}
                 {cardTexts(order.contact.giftNote).length > 0 && (
-                  <button className="op-mini op-quote__action" onClick={() => printCards(cardTexts(order.contact?.giftNote), order.orderNumber ?? '')} type="button">
-                    {cardTexts(order.contact.giftNote).length > 1 ? 'Надрукувати листівки' : 'Надрукувати листівку'} (A6)
+                  <button
+                    className="op-mini op-quote__action"
+                    onClick={() =>
+                      printCards(cardTexts(order.contact?.giftNote), order.orderNumber ?? '')
+                    }
+                    type="button"
+                  >
+                    {cardTexts(order.contact.giftNote).length > 1
+                      ? 'Надрукувати листівки'
+                      : 'Надрукувати листівку'}{' '}
+                    (A6)
                   </button>
                 )}
               </blockquote>
@@ -377,7 +471,14 @@ export const OrderPanel: React.FC = () => {
             )}
           </section>
 
-          <PaymentCard act={act} busy={busy} cancelled={cancelled} codByCarrier={data.codByCarrier} fiscal={data.fiscal} order={order} />
+          <PaymentCard
+            act={act}
+            busy={busy}
+            cancelled={cancelled}
+            codByCarrier={data.codByCarrier}
+            fiscal={data.fiscal}
+            order={order}
+          />
 
           <section className="op-card">
             <h3>Нотатка менеджера</h3>
@@ -416,7 +517,9 @@ export const OrderPanel: React.FC = () => {
         />
       )}
       {editable && <EditDialog dialog={editDialog} order={order} />}
-      {canRefund && <RefundDialog dialog={refundDialog} onDone={() => window.location.reload()} order={order} />}
+      {canRefund && (
+        <RefundDialog dialog={refundDialog} onDone={() => window.location.reload()} order={order} />
+      )}
     </div>
   )
 }

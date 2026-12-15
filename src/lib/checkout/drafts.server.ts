@@ -27,9 +27,18 @@ import { cityShort } from '@/lib/admin/format'
 const KEY = /^[\w-]{8,64}$/
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
-export type DraftLine = { product: number; variant: number | null; title: string; options: string; price: number; quantity: number; image: string | null }
+export type DraftLine = {
+  product: number
+  variant: number | null
+  title: string
+  options: string
+  price: number
+  quantity: number
+  image: string | null
+}
 
-export const siteUrl = () => (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+export const siteUrl = () =>
+  (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 /** The cookie with «<key>.<token>» of this browser's draft (httpOnly, sent to /next/checkout/*). */
 export const DRAFT_COOKIE = 'bh-draft'
 export const draftCookie = (key: string, token: string) =>
@@ -40,13 +49,20 @@ export function draftTokenOf(cookieHeader: string | null, key: unknown) {
   return m && m[1] === key ? m[2] : ''
 }
 
-export const resumeUrl = (key: string, token: string) => `${siteUrl()}/checkout?resume=${key}.${token}`
+export const resumeUrl = (key: string, token: string) =>
+  `${siteUrl()}/checkout?resume=${key}.${token}`
 
 async function priceLines(payload: Payload, raw: unknown): Promise<DraftLine[]> {
   const wanted = cartLinesIn(raw)
   if (!wanted.length) return []
   const [{ docs: products }, { docs: variants }] = await Promise.all([
-    payload.find({ collection: 'products', where: { id: { in: wanted.map((w) => w.product) } }, depth: 1, limit: 100, overrideAccess: true }),
+    payload.find({
+      collection: 'products',
+      where: { id: { in: wanted.map((w) => w.product) } },
+      depth: 1,
+      limit: 100,
+      overrideAccess: true,
+    }),
     payload.find({
       collection: 'variants',
       where: { id: { in: wanted.map((w) => w.variant).filter(Boolean) as number[] } },
@@ -58,14 +74,19 @@ async function priceLines(payload: Payload, raw: unknown): Promise<DraftLine[]> 
   return wanted.flatMap((w) => {
     const p = products.find((d) => d.id === w.product) as Product | undefined
     if (!p) return []
-    const v = w.variant ? (variants.find((d) => d.id === w.variant) as Variant | undefined) : undefined
+    const v = w.variant
+      ? (variants.find((d) => d.id === w.variant) as Variant | undefined)
+      : undefined
     const img = p.gallery?.[0]?.image
     return [
       {
         product: p.id,
         variant: v?.id ?? null,
         title: p.title,
-        options: (v?.options ?? []).map((o) => (typeof o === 'object' ? o.label : '')).filter(Boolean).join(' / '),
+        options: (v?.options ?? [])
+          .map((o) => (typeof o === 'object' ? o.label : ''))
+          .filter(Boolean)
+          .join(' / '),
         price: (v ? v.priceInUAH : p.priceInUAH) ?? 0,
         quantity: w.quantity,
         image: typeof img === 'object' && img ? (img.url ?? null) : null,
@@ -75,11 +96,24 @@ async function priceLines(payload: Payload, raw: unknown): Promise<DraftLine[]> 
 }
 
 async function byKey(payload: Payload, key: string) {
-  const { docs } = await payload.find({ collection: 'checkout-drafts', where: { key: { equals: key } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'checkout-drafts',
+    where: { key: { equals: key } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   return docs[0] ?? null
 }
 
-type Body = { key?: unknown; form?: Partial<CheckoutForm>; items?: unknown; attribution?: unknown; name?: unknown; phone?: unknown }
+type Body = {
+  key?: unknown
+  form?: Partial<CheckoutForm>
+  items?: unknown
+  attribution?: unknown
+  name?: unknown
+  phone?: unknown
+}
 
 const cut = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
 
@@ -92,8 +126,12 @@ function cleanDraftForm(raw: unknown): Partial<CheckoutForm> {
     phone: cut(r.phone, 40),
     dontCall: r.dontCall === true,
     subscribe: r.subscribe === true,
-    carrier: (typeof r.carrier === 'string' && r.carrier in CARRIERS ? r.carrier : 'np') as CheckoutForm['carrier'],
-    method: (typeof r.method === 'string' && r.method in METHODS ? r.method : 'warehouse') as CheckoutForm['method'],
+    carrier: (typeof r.carrier === 'string' && r.carrier in CARRIERS
+      ? r.carrier
+      : 'np') as CheckoutForm['carrier'],
+    method: (typeof r.method === 'string' && r.method in METHODS
+      ? r.method
+      : 'warehouse') as CheckoutForm['method'],
     city: cut(r.city, 160),
     cityRef: cut(r.cityRef, 64),
     point: cut(r.point, 240),
@@ -102,19 +140,29 @@ function cleanDraftForm(raw: unknown): Partial<CheckoutForm> {
     street: cut(r.street, 160),
     house: cut(r.house, 20),
     apartment: cut(r.apartment, 20),
-    payment: (typeof r.payment === 'string' && r.payment in PAYMENTS ? r.payment : 'card') as CheckoutForm['payment'],
+    payment: (typeof r.payment === 'string' && r.payment in PAYMENTS
+      ? r.payment
+      : 'card') as CheckoutForm['payment'],
     comment: cut(r.comment, 1000),
   }
 }
 
 /** Upserts the draft (an existing one only with its token): the draft, its token and whether it is new; null when
  *  there's nothing to keep yet or the token doesn't match. */
-async function upsert(payload: Payload, b: Body, token: string, extra: Record<string, unknown> = {}) {
+async function upsert(
+  payload: Payload,
+  b: Body,
+  token: string,
+  extra: Record<string, unknown> = {},
+) {
   const key = String(b.key ?? '')
   if (!KEY.test(key)) return null
   const f = cleanDraftForm(b.form)
   const phone = formatPhone(String(b.phone ?? f.phone ?? ''))
-  const email = String(f.email ?? '').trim().toLowerCase().slice(0, 160)
+  const email = String(f.email ?? '')
+    .trim()
+    .toLowerCase()
+    .slice(0, 160)
   const okPhone = digits(phone).length === 12
   const okEmail = EMAIL.test(email)
   if (!okPhone && !okEmail) return null
@@ -122,7 +170,9 @@ async function upsert(payload: Payload, b: Body, token: string, extra: Record<st
   const lines = await priceLines(payload, b.items)
   const src = sourceOf(b.attribution)
   const data = {
-    fullName: String(b.name ?? f.fullName ?? '').trim().slice(0, 120),
+    fullName: String(b.name ?? f.fullName ?? '')
+      .trim()
+      .slice(0, 120),
     phone: okPhone ? phone : '',
     email: okEmail ? email : '',
     city: cityShort(String(f.city ?? '')).slice(0, 80),
@@ -139,22 +189,40 @@ async function upsert(payload: Payload, b: Body, token: string, extra: Record<st
     if (!cur.token || !timingSafeEqualStr(token, cur.token)) return null
     if (cur.state === 'ordered') return { draft: cur, token: cur.token, created: false }
     // A manager's work stays: a handled draft opens again only for a new callback
-    const draft = await payload.update({ collection: 'checkout-drafts', id: cur.id, overrideAccess: true, data: { ...data, ...(cur.state === 'handled' && !extra.reason ? { state: 'handled' } : {}) } as never })
+    const draft = await payload.update({
+      collection: 'checkout-drafts',
+      id: cur.id,
+      overrideAccess: true,
+      data: {
+        ...data,
+        ...(cur.state === 'handled' && !extra.reason ? { state: 'handled' } : {}),
+      } as never,
+    })
     return { draft, token: cur.token, created: false }
   }
   const fresh = randomUUID().replace(/-/g, '')
-  const draft = await payload.create({ collection: 'checkout-drafts', overrideAccess: true, data: { key, token: fresh, state: 'open', reason: 'not_confirmed', ...data } as never })
+  const draft = await payload.create({
+    collection: 'checkout-drafts',
+    overrideAccess: true,
+    data: { key, token: fresh, state: 'open', reason: 'not_confirmed', ...data } as never,
+  })
   return { draft, token: fresh, created: true }
 }
 
 /** The autosave; `token` = the cookie's token for this key. { ok, cookie } — a new draft's cookie for the route to set. */
 export async function saveDraft(payload: Payload, b: Body, token: string) {
   const r = await upsert(payload, b, token)
-  return r ? { ok: true as const, cookie: r.created ? draftCookie(r.draft.key, r.token) : null } : { ok: false as const, cookie: null }
+  return r
+    ? { ok: true as const, cookie: r.created ? draftCookie(r.draft.key, r.token) : null }
+    : { ok: false as const, cookie: null }
 }
 
 export async function requestCallback(payload: Payload, b: Body, token: string) {
-  const r = await upsert(payload, b, token, { reason: 'callback', state: 'open', callbackAt: new Date().toISOString() })
+  const r = await upsert(payload, b, token, {
+    reason: 'callback',
+    state: 'open',
+    callbackAt: new Date().toISOString(),
+  })
   if (!r) return { ok: false as const, message: 'Вкажіть телефон у форматі +380…', cookie: null }
   const d = r.draft
   const items = ((d.items ?? []) as DraftLine[]).map((l) => `${l.title} × ${l.quantity}`).join(', ')
@@ -179,8 +247,22 @@ export async function resumeDraft(payload: Payload, ref: string) {
   if (!KEY.test(key ?? '') || !token) return null
   const d = await byKey(payload, key)
   if (!d || !timingSafeEqualStr(token, d.token) || d.state === 'ordered') return null
-  await payload.update({ collection: 'checkout-drafts', id: d.id, overrideAccess: true, data: { resumedAt: new Date().toISOString() } })
-  return { key, token, items: ((d.items ?? []) as DraftLine[]).map(({ product, variant, quantity }) => ({ product, variant, quantity })), form: d.form ?? {} }
+  await payload.update({
+    collection: 'checkout-drafts',
+    id: d.id,
+    overrideAccess: true,
+    data: { resumedAt: new Date().toISOString() },
+  })
+  return {
+    key,
+    token,
+    items: ((d.items ?? []) as DraftLine[]).map(({ product, variant, quantity }) => ({
+      product,
+      variant,
+      quantity,
+    })),
+    form: d.form ?? {},
+  }
 }
 
 /** The order from this checkout: the draft is closed; a buyer the shop brought back marks the order recovered. */
@@ -192,8 +274,13 @@ export async function markOrdered(payload: Payload, key: unknown, order: Order) 
   const email = (order.customerEmail ?? '').toLowerCase()
   // By the phone (the number a manager calls); an e-mail closes only drafts that have no phone — a typed e-mail alone
   // shouldn't close (and claim as «recovered») another buyer's attempt that has a number to call
-  const noPhone: Where = { or: [{ phone: { exists: false } }, { phone: { equals: '' } }, { phone: { equals: null } }] }
-  const same: Where[] = [...(phone ? [{ phone: { equals: phone } }] : []), ...(email ? [{ and: [{ email: { equals: email } }, noPhone] }] : [])]
+  const noPhone: Where = {
+    or: [{ phone: { exists: false } }, { phone: { equals: '' } }, { phone: { equals: null } }],
+  }
+  const same: Where[] = [
+    ...(phone ? [{ phone: { equals: phone } }] : []),
+    ...(email ? [{ and: [{ email: { equals: email } }, noPhone] }] : []),
+  ]
   const { docs: others } = same.length
     ? await payload.find({
         collection: 'checkout-drafts',
@@ -203,14 +290,31 @@ export async function markOrdered(payload: Payload, key: unknown, order: Order) 
         overrideAccess: true,
       })
     : { docs: [] }
-  const drafts = [...(own && own.state !== 'ordered' ? [own] : []), ...others.filter((d) => d.id !== own?.id)]
+  const drafts = [
+    ...(own && own.state !== 'ordered' ? [own] : []),
+    ...others.filter((d) => d.id !== own?.id),
+  ]
   if (!drafts.length) return
   for (const d of drafts) {
-    await payload.update({ collection: 'checkout-drafts', id: d.id, overrideAccess: true, data: { state: 'ordered', orderNumber: order.orderNumber } })
+    await payload.update({
+      collection: 'checkout-drafts',
+      id: d.id,
+      overrideAccess: true,
+      data: { state: 'ordered', orderNumber: order.orderNumber },
+    })
   }
-  const recovered = drafts.some((d) => d.resumedAt) ? 'link' : drafts.some((d) => d.callbackAt || d.handledAt) ? 'call' : null
+  const recovered = drafts.some((d) => d.resumedAt)
+    ? 'link'
+    : drafts.some((d) => d.callbackAt || d.handledAt)
+      ? 'call'
+      : null
   if (recovered) {
-    await payload.update({ collection: 'orders', id: order.id, overrideAccess: true, data: { recovery: { ...order.recovery, recovered } } })
+    await payload.update({
+      collection: 'orders',
+      id: order.id,
+      overrideAccess: true,
+      data: { recovery: { ...order.recovery, recovered } },
+    })
   }
 }
 
@@ -220,9 +324,25 @@ export async function recoveryCount(payload: Payload) {
   const since = new Date(Date.now() - 30 * 86400_000).toISOString()
   // Calls set for later («Заплановані») don't count until their time comes
   const nowIso = new Date().toISOString()
-  const due = (field: string) => ({ or: [{ [field]: { exists: false } }, { [field]: { equals: null } }, { [field]: { less_than_equal: nowIso } }] })
+  const due = (field: string) => ({
+    or: [
+      { [field]: { exists: false } },
+      { [field]: { equals: null } },
+      { [field]: { less_than_equal: nowIso } },
+    ],
+  })
   const [d, o] = await Promise.all([
-    payload.count({ collection: 'checkout-drafts', overrideAccess: true, where: { and: [{ state: { equals: 'open' } }, { updatedAt: { greater_than_equal: since } }, due('callAgainAt')] } }),
+    payload.count({
+      collection: 'checkout-drafts',
+      overrideAccess: true,
+      where: {
+        and: [
+          { state: { equals: 'open' } },
+          { updatedAt: { greater_than_equal: since } },
+          due('callAgainAt'),
+        ],
+      },
+    }),
     payload.count({
       collection: 'orders',
       overrideAccess: true,
@@ -232,8 +352,23 @@ export async function recoveryCount(payload: Payload) {
           { status: { not_in: ['cancelled', 'refunded'] } },
           // Like the «Незавершені» list: a declined card, or a card order still unpaid after 30 minutes
           { 'payment.type': { equals: 'card' } },
-          { or: [{ paymentStatus: { equals: 'failed' } }, { and: [{ paymentStatus: { equals: 'pending' } }, { createdAt: { less_than: new Date(Date.now() - 30 * 60_000).toISOString() } }] }] },
-          { or: [{ 'recovery.handled': { equals: false } }, { 'recovery.handled': { exists: false } }] },
+          {
+            or: [
+              { paymentStatus: { equals: 'failed' } },
+              {
+                and: [
+                  { paymentStatus: { equals: 'pending' } },
+                  { createdAt: { less_than: new Date(Date.now() - 30 * 60_000).toISOString() } },
+                ],
+              },
+            ],
+          },
+          {
+            or: [
+              { 'recovery.handled': { equals: false } },
+              { 'recovery.handled': { exists: false } },
+            ],
+          },
           due('recovery.callAgainAt'),
         ],
       },

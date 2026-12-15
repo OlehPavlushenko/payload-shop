@@ -52,17 +52,30 @@ export function CompareBar() {
         {items.map((i) =>
           i.image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img alt="" className="size-8 rounded-full border-2 border-card object-cover" key={i.id} src={sizedImage(i.image, 64)} />
+            <img
+              alt=""
+              className="size-8 rounded-full border-2 border-card object-cover"
+              key={i.id}
+              src={sizedImage(i.image, 64)}
+            />
           ) : (
             <span className="size-8 rounded-full border-2 border-card bg-muted" key={i.id} />
           ),
         )}
       </span>
-      <Link className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover" href={compareHref(items)}>
+      <Link
+        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+        href={compareHref(items)}
+      >
         <ArrowRightLeft aria-hidden className="size-4" />
         Порівняти ({items.length})
       </Link>
-      <button aria-label="Очистити порівняння" className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-heading" onClick={clearCompare} type="button">
+      <button
+        aria-label="Очистити порівняння"
+        className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-heading"
+        onClick={clearCompare}
+        type="button"
+      >
         <X className="size-4" />
       </button>
     </div>

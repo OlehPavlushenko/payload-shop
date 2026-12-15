@@ -9,8 +9,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`parent_id\`) REFERENCES \`checkout_settings\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`checkout_settings_review_ask_channels_order_idx\` ON \`checkout_settings_review_ask_channels\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`checkout_settings_review_ask_channels_parent_idx\` ON \`checkout_settings_review_ask_channels\` (\`parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_review_ask_channels_order_idx\` ON \`checkout_settings_review_ask_channels\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_review_ask_channels_parent_idx\` ON \`checkout_settings_review_ask_channels\` (\`parent_id\`);`,
+  )
   await db.run(sql`ALTER TABLE \`orders\` ADD \`review_ask_received_at\` text;`)
   await db.run(sql`ALTER TABLE \`orders\` ADD \`review_ask_sent_at\` text;`)
   await db.run(sql`ALTER TABLE \`orders\` ADD \`review_ask_via\` text;`)
@@ -34,5 +38,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   await db.run(sql`ALTER TABLE \`reviews\` DROP COLUMN \`reward_via\`;`)
   await db.run(sql`ALTER TABLE \`checkout_settings\` DROP COLUMN \`review_ask_enabled\`;`)
   await db.run(sql`ALTER TABLE \`checkout_settings\` DROP COLUMN \`review_ask_after_days\`;`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` DROP COLUMN \`review_ask_photo_discount_code\`;`)
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` DROP COLUMN \`review_ask_photo_discount_code\`;`,
+  )
 }

@@ -29,9 +29,26 @@ export const Formats: Block = {
         {
           type: 'row',
           fields: [
-            { name: 'icon', type: 'select', label: 'Іконка', options: iconOptions, admin: { width: '30%' } },
-            { name: 'title', type: 'text', label: 'Назва', required: true, admin: { width: '45%' } },
-            { name: 'badge', type: 'text', label: 'Значок', admin: { width: '25%', description: 'Напр. «Найчастіше».' } },
+            {
+              name: 'icon',
+              type: 'select',
+              label: 'Іконка',
+              options: iconOptions,
+              admin: { width: '30%' },
+            },
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Назва',
+              required: true,
+              admin: { width: '45%' },
+            },
+            {
+              name: 'badge',
+              type: 'text',
+              label: 'Значок',
+              admin: { width: '25%', description: 'Напр. «Найчастіше».' },
+            },
           ],
         },
         { name: 'text', type: 'textarea', label: 'Опис' },

@@ -186,8 +186,16 @@ export async function importThemeOverlays(
 
   await payload.updateGlobal({ slug: 'promo', data, context: opts.context })
   // Since 2026-12-14 the storefront reads these two from globals of their own
-  await payload.updateGlobal({ slug: 'search-panel', data: data.search as never, context: opts.context })
-  await payload.updateGlobal({ slug: 'cookie-banner', data: data.cookies as never, context: opts.context })
+  await payload.updateGlobal({
+    slug: 'search-panel',
+    data: data.search as never,
+    context: opts.context,
+  })
+  await payload.updateGlobal({
+    slug: 'cookie-banner',
+    data: data.cookies as never,
+    context: opts.context,
+  })
   payload.logger.info(
     `promo: popup ${data.popup?.enabled ? 'on' : 'off'} (${data.popup?.products?.length} products), ` +
       `wheel ${data.wheel?.segments?.length} segments (${opts.spinPrizes?.length ? 'export' : 'fallback'}), ` +

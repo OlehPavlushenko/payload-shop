@@ -21,23 +21,35 @@ type Builder = {
   topGift?: (number | { id: number })[] | null
 }
 
-const idOf = (v: number | { id: number } | null | undefined) => (v && typeof v === 'object' ? v.id : (v ?? null))
+const idOf = (v: number | { id: number } | null | undefined) =>
+  v && typeof v === 'object' ? v.id : (v ?? null)
 
 export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
   // The app «Збери набір» off: no builders anywhere — the pages 404, the cart and the order count no sets
   if (!featureOn('bundles')) return []
-  const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as { builders?: Builder[] | null }
+  const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
+    builders?: Builder[] | null
+  }
   const builders = (g.builders ?? []).filter((b) => b.enabled !== false && b.slug && b.title)
   const out: BundleDef[] = []
   for (const b of builders) {
     const listed = (b.products ?? []).map(idOf).filter((x): x is number => !!x)
     const cat = idOf(b.category)
-    const or = [...(listed.length ? [{ id: { in: listed } }] : []), ...(cat ? [{ categories: { in: [cat] } }] : [])]
+    const or = [
+      ...(listed.length ? [{ id: { in: listed } }] : []),
+      ...(cat ? [{ categories: { in: [cat] } }] : []),
+    ]
     if (!or.length) continue
     const { docs } = await payload.find({
       collection: 'products',
       // Products with variants only when the builder takes them (the buyer then picks a variant)
-      where: { and: [{ _status: { equals: 'published' } }, ...(b.variants ? [] : [{ enableVariants: { not_equals: true } }]), { or }] } as never,
+      where: {
+        and: [
+          { _status: { equals: 'published' } },
+          ...(b.variants ? [] : [{ enableVariants: { not_equals: true } }]),
+          { or },
+        ],
+      } as never,
       pagination: false,
       depth: 0,
       overrideAccess: true,
@@ -48,7 +60,9 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
     // The gift for a full set: a published product without variants, with a price; out of stock = not given
     const giftId = (b.topGift ?? []).map(idOf).find((x): x is number => !!x)
     const gp = giftId
-      ? ((await payload.findByID({ collection: 'products', id: giftId, depth: 1, overrideAccess: true }).catch(() => null)) as {
+      ? ((await payload
+          .findByID({ collection: 'products', id: giftId, depth: 1, overrideAccess: true })
+          .catch(() => null)) as {
           id: number
           title: string
           _status?: string | null
@@ -65,7 +79,10 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
             product: gp.id,
             price: gp.priceInUAH,
             title: gp.title,
-            image: gimg && typeof gimg === 'object' ? ((gimg as { url?: string | null }).url ?? null) : null,
+            image:
+              gimg && typeof gimg === 'object'
+                ? ((gimg as { url?: string | null }).url ?? null)
+                : null,
             available: (gp.inventory ?? 0) > 0,
             left: gp.inventory ?? 0,
           }
@@ -84,13 +101,24 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
   return out
 }
 
-export type GiftWrap = { id: number; title: string; price: number; image: string | null; inStock: boolean; text: string }
+export type GiftWrap = {
+  id: number
+  title: string
+  price: number
+  image: string | null
+  inStock: boolean
+  text: string
+}
 export type GiftOffer = { card: boolean; wraps: GiftWrap[] }
 
 /** «Зробити подарунком» for the builder pages: the free card and the packaging products (published, priced), or null when off. */
 export async function bundleGift(payload: Payload): Promise<GiftOffer | null> {
   const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
-    gift?: { enabled?: boolean | null; card?: boolean | null; wraps?: (number | { id: number })[] | null } | null
+    gift?: {
+      enabled?: boolean | null
+      card?: boolean | null
+      wraps?: (number | { id: number })[] | null
+    } | null
   }
   if (!g.gift?.enabled || !featureOn('bundles')) return null
   const ids = (g.gift.wraps ?? []).map(idOf).filter((x): x is number => !!x)
@@ -98,15 +126,34 @@ export async function bundleGift(payload: Payload): Promise<GiftOffer | null> {
   if (ids.length) {
     const { docs } = await payload.find({
       collection: 'products',
-      where: { and: [{ id: { in: ids } }, { _status: { equals: 'published' } }, { enableVariants: { not_equals: true } }] } as never,
+      where: {
+        and: [
+          { id: { in: ids } },
+          { _status: { equals: 'published' } },
+          { enableVariants: { not_equals: true } },
+        ],
+      } as never,
       pagination: false,
       depth: 1,
       overrideAccess: true,
-      select: { title: true, priceInUAH: true, inventory: true, gallery: true, meta: { description: true } },
+      select: {
+        title: true,
+        priceInUAH: true,
+        inventory: true,
+        gallery: true,
+        meta: { description: true },
+      },
     })
     for (const id of ids) {
       const d = docs.find((x) => x.id === id) as
-        | { id: number; title: string; priceInUAH?: number | null; inventory?: number | null; gallery?: { image?: unknown }[] | null; meta?: { description?: string | null } | null }
+        | {
+            id: number
+            title: string
+            priceInUAH?: number | null
+            inventory?: number | null
+            gallery?: { image?: unknown }[] | null
+            meta?: { description?: string | null } | null
+          }
         | undefined
       if (!d || !d.priceInUAH) continue
       const img = d.gallery?.[0]?.image
@@ -114,7 +161,8 @@ export async function bundleGift(payload: Payload): Promise<GiftOffer | null> {
         id: d.id,
         title: d.title,
         price: d.priceInUAH,
-        image: img && typeof img === 'object' ? ((img as { url?: string | null }).url ?? null) : null,
+        image:
+          img && typeof img === 'object' ? ((img as { url?: string | null }).url ?? null) : null,
         inStock: (d.inventory ?? 0) > 0,
         text: d.meta?.description ?? '',
       })
@@ -130,10 +178,19 @@ export type BundlePreset = { title: string; products: number[] }
 /** A builder's «Готові набори» (title + products, as saved; the page keeps only the products it offers). */
 export async function bundlePresets(payload: Payload, slug: string): Promise<BundlePreset[]> {
   const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
-    builders?: { slug?: string | null; presets?: { title?: string | null; products?: (number | { id: number })[] | null }[] | null }[] | null
+    builders?:
+      | {
+          slug?: string | null
+          presets?:
+            { title?: string | null; products?: (number | { id: number })[] | null }[] | null
+        }[]
+      | null
   }
   const b = (g.builders ?? []).find((x) => x.slug === slug)
   return (b?.presets ?? [])
-    .map((p) => ({ title: p.title ?? '', products: (p.products ?? []).map(idOf).filter((x): x is number => !!x) }))
+    .map((p) => ({
+      title: p.title ?? '',
+      products: (p.products ?? []).map(idOf).filter((x): x is number => !!x),
+    }))
     .filter((p) => p.title && p.products.length)
 }

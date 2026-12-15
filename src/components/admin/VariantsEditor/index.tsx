@@ -15,14 +15,30 @@ import './index.scss'
 
 type Option = { name: string; values: string[] }
 type Cell = { price: string; compareAt: string; inventory: string; sku: string; active: boolean }
-type Variant = { values: string[]; price: number; compareAt: number | null; inventory: number; sku: string; active: boolean }
+type Variant = {
+  values: string[]
+  price: number
+  compareAt: number | null
+  inventory: number
+  sku: string
+  active: boolean
+}
 
 const keyOf = (values: string[]) => values.map((v) => v.trim().toLowerCase()).join(' / ')
 const toUah = (kop?: number | null) => (kop ? String(kop / 100).replace('.', ',') : '')
-const toKop = (s: string) => Math.round(Number(String(s).replace(',', '.').replace(/[^\d.]/g, '')) * 100) || 0
+const toKop = (s: string) =>
+  Math.round(
+    Number(
+      String(s)
+        .replace(',', '.')
+        .replace(/[^\d.]/g, ''),
+    ) * 100,
+  ) || 0
 
 function combos(options: Option[]): string[][] {
-  return options.reduce<string[][]>((acc, o) => acc.flatMap((c) => o.values.map((v) => [...c, v])), [[]]).filter((c) => c.length === options.length && c.length > 0)
+  return options
+    .reduce<string[][]>((acc, o) => acc.flatMap((c) => o.values.map((v) => [...c, v])), [[]])
+    .filter((c) => c.length === options.length && c.length > 0)
 }
 
 export const VariantsEditor: React.FC = () => {
@@ -48,10 +64,18 @@ export const VariantsEditor: React.FC = () => {
         setBasePrice(d.basePrice ?? 0)
         const c: Record<string, Cell> = {}
         for (const v of d.variants ?? []) {
-          c[keyOf(v.values)] = { price: toUah(v.price), compareAt: toUah(v.compareAt), inventory: String(v.inventory ?? 0), sku: v.sku ?? '', active: v.active }
+          c[keyOf(v.values)] = {
+            price: toUah(v.price),
+            compareAt: toUah(v.compareAt),
+            inventory: String(v.inventory ?? 0),
+            sku: v.sku ?? '',
+            active: v.active,
+          }
         }
         setCells(c)
-        setBases(Object.fromEntries((d.variants ?? []).map((v) => [keyOf(v.values), v.inventory ?? 0])))
+        setBases(
+          Object.fromEntries((d.variants ?? []).map((v) => [keyOf(v.values), v.inventory ?? 0])),
+        )
         setHadVariants((d.variants ?? []).length > 0)
         setLoaded(true)
       })
@@ -60,10 +84,18 @@ export const VariantsEditor: React.FC = () => {
 
   const rows = useMemo(() => combos(options), [options])
   const cell = (values: string[]): Cell =>
-    cells[keyOf(values)] ?? { price: toUah(basePrice), compareAt: '', inventory: '0', sku: '', active: !hadVariants }
-  const setCell = (values: string[], patch: Partial<Cell>) => setCells((c) => ({ ...c, [keyOf(values)]: { ...cell(values), ...patch } }))
+    cells[keyOf(values)] ?? {
+      price: toUah(basePrice),
+      compareAt: '',
+      inventory: '0',
+      sku: '',
+      active: !hadVariants,
+    }
+  const setCell = (values: string[], patch: Partial<Cell>) =>
+    setCells((c) => ({ ...c, [keyOf(values)]: { ...cell(values), ...patch } }))
 
-  const setOption = (i: number, patch: Partial<Option>) => setOptions((o) => o.map((x, j) => (j === i ? { ...x, ...patch } : x)))
+  const setOption = (i: number, patch: Partial<Option>) =>
+    setOptions((o) => o.map((x, j) => (j === i ? { ...x, ...patch } : x)))
   const addValue = (i: number) => {
     const v = (drafts[i] ?? '').trim()
     if (!v || options[i].values.some((x) => x.toLowerCase() === v.toLowerCase())) return
@@ -78,7 +110,15 @@ export const VariantsEditor: React.FC = () => {
         options,
         rows: rows.map((values) => {
           const c = cell(values)
-          return { values, price: toKop(c.price), compareAt: c.compareAt ? toKop(c.compareAt) : null, inventory: Number(c.inventory) || 0, inventoryBase: bases[keyOf(values)] ?? null, sku: c.sku, active: c.active }
+          return {
+            values,
+            price: toKop(c.price),
+            compareAt: c.compareAt ? toKop(c.compareAt) : null,
+            inventory: Number(c.inventory) || 0,
+            inventoryBase: bases[keyOf(values)] ?? null,
+            sku: c.sku,
+            active: c.active,
+          }
         }),
       }
       const r = await fetch(`/api/products/${id}/variant-matrix`, {
@@ -97,7 +137,12 @@ export const VariantsEditor: React.FC = () => {
     }
   }
 
-  if (!id) return <p className="op-note">Збережіть товар — тоді тут можна додати варіанти (розмір, колір, об’єм…).</p>
+  if (!id)
+    return (
+      <p className="op-note">
+        Збережіть товар — тоді тут можна додати варіанти (розмір, колір, об’єм…).
+      </p>
+    )
   // While loading, the editor's frame at its empty size holds the place (the fields below don't jump)
   if (!loaded) {
     return (
@@ -111,7 +156,10 @@ export const VariantsEditor: React.FC = () => {
     <div className="variants-editor">
       <div className="variants-editor__head">
         <h3>Варіанти</h3>
-        <p className="op-muted">Якщо товар буває різного розміру, кольору чи об’єму. Без варіантів діють ціна й залишок вище.</p>
+        <p className="op-muted">
+          Якщо товар буває різного розміру, кольору чи об’єму. Без варіантів діють ціна й залишок
+          вище.
+        </p>
       </div>
 
       {options.map((o, i) => (
@@ -127,7 +175,11 @@ export const VariantsEditor: React.FC = () => {
             {o.values.map((v) => (
               <span className="variants-editor__chip" key={v}>
                 {v}
-                <button aria-label={`Прибрати ${v}`} onClick={() => setOption(i, { values: o.values.filter((x) => x !== v) })} type="button">
+                <button
+                  aria-label={`Прибрати ${v}`}
+                  onClick={() => setOption(i, { values: o.values.filter((x) => x !== v) })}
+                  type="button"
+                >
                   ×
                 </button>
               </span>
@@ -147,13 +199,21 @@ export const VariantsEditor: React.FC = () => {
               value={drafts[i] ?? ''}
             />
           </div>
-          <button className="op-mini" onClick={() => setOptions((x) => x.filter((_, j) => j !== i))} type="button">
+          <button
+            className="op-mini"
+            onClick={() => setOptions((x) => x.filter((_, j) => j !== i))}
+            type="button"
+          >
             прибрати опцію
           </button>
         </div>
       ))}
       {options.length < 3 && (
-        <button className="op-btn" onClick={() => setOptions((x) => [...x, { name: '', values: [] }])} type="button">
+        <button
+          className="op-btn"
+          onClick={() => setOptions((x) => [...x, { name: '', values: [] }])}
+          type="button"
+        >
           + Додати опцію (розмір, колір, об’єм…)
         </button>
       )}
@@ -162,12 +222,32 @@ export const VariantsEditor: React.FC = () => {
         <>
           <div className="variants-editor__fill">
             <span className="op-muted">Для всіх:</span>
-            <input className="op-input" onChange={(e) => setFill((f) => ({ ...f, price: e.target.value }))} placeholder="ціна, ₴" value={fill.price} />
-            <button className="op-btn op-btn--ghost" disabled={!fill.price} onClick={() => rows.forEach((v) => setCell(v, { price: fill.price }))} type="button">
+            <input
+              className="op-input"
+              onChange={(e) => setFill((f) => ({ ...f, price: e.target.value }))}
+              placeholder="ціна, ₴"
+              value={fill.price}
+            />
+            <button
+              className="op-btn op-btn--ghost"
+              disabled={!fill.price}
+              onClick={() => rows.forEach((v) => setCell(v, { price: fill.price }))}
+              type="button"
+            >
               Ціна для всіх
             </button>
-            <input className="op-input" onChange={(e) => setFill((f) => ({ ...f, inventory: e.target.value }))} placeholder="залишок, шт." value={fill.inventory} />
-            <button className="op-btn op-btn--ghost" disabled={!fill.inventory} onClick={() => rows.forEach((v) => setCell(v, { inventory: fill.inventory }))} type="button">
+            <input
+              className="op-input"
+              onChange={(e) => setFill((f) => ({ ...f, inventory: e.target.value }))}
+              placeholder="залишок, шт."
+              value={fill.inventory}
+            />
+            <button
+              className="op-btn op-btn--ghost"
+              disabled={!fill.inventory}
+              onClick={() => rows.forEach((v) => setCell(v, { inventory: fill.inventory }))}
+              type="button"
+            >
               Залишок для всіх
             </button>
           </div>
@@ -189,20 +269,45 @@ export const VariantsEditor: React.FC = () => {
                   return (
                     <tr className={c.active ? '' : 'is-off'} key={keyOf(values)}>
                       <td>
-                        <input aria-label="Продається" checked={c.active} onChange={(e) => setCell(values, { active: e.target.checked })} type="checkbox" />
+                        <input
+                          aria-label="Продається"
+                          checked={c.active}
+                          onChange={(e) => setCell(values, { active: e.target.checked })}
+                          type="checkbox"
+                        />
                       </td>
                       <td className="variants-editor__label">{values.join(' / ')}</td>
                       <td>
-                        <input className="op-input" inputMode="decimal" onChange={(e) => setCell(values, { price: e.target.value })} value={c.price} />
+                        <input
+                          className="op-input"
+                          inputMode="decimal"
+                          onChange={(e) => setCell(values, { price: e.target.value })}
+                          value={c.price}
+                        />
                       </td>
                       <td>
-                        <input className="op-input" inputMode="decimal" onChange={(e) => setCell(values, { compareAt: e.target.value })} placeholder="—" value={c.compareAt} />
+                        <input
+                          className="op-input"
+                          inputMode="decimal"
+                          onChange={(e) => setCell(values, { compareAt: e.target.value })}
+                          placeholder="—"
+                          value={c.compareAt}
+                        />
                       </td>
                       <td>
-                        <input className="op-input" inputMode="numeric" onChange={(e) => setCell(values, { inventory: e.target.value })} value={c.inventory} />
+                        <input
+                          className="op-input"
+                          inputMode="numeric"
+                          onChange={(e) => setCell(values, { inventory: e.target.value })}
+                          value={c.inventory}
+                        />
                       </td>
                       <td>
-                        <input className="op-input" onChange={(e) => setCell(values, { sku: e.target.value })} value={c.sku} />
+                        <input
+                          className="op-input"
+                          onChange={(e) => setCell(values, { sku: e.target.value })}
+                          value={c.sku}
+                        />
                       </td>
                     </tr>
                   )
@@ -215,11 +320,17 @@ export const VariantsEditor: React.FC = () => {
 
       {(options.length > 0 || rows.length > 0) && (
         <p className="op-row">
-          <button className="op-btn op-btn--primary" disabled={saving || options.some((o) => !o.name.trim() || !o.values.length)} onClick={save} type="button">
+          <button
+            className="op-btn op-btn--primary"
+            disabled={saving || options.some((o) => !o.name.trim() || !o.values.length)}
+            onClick={save}
+            type="button"
+          >
             {saving ? 'Зберігаємо…' : 'Зберегти варіанти'}
           </button>
           <span className="op-muted">
-            {rows.filter((v) => cell(v).active).length} з {rows.length} комбінацій у продажу. Зберігаються одразу, окремо від кнопки «Опублікувати».
+            {rows.filter((v) => cell(v).active).length} з {rows.length} комбінацій у продажу.
+            Зберігаються одразу, окремо від кнопки «Опублікувати».
           </span>
         </p>
       )}

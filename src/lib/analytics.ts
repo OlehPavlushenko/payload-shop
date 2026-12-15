@@ -28,7 +28,12 @@ function flush() {
   const body = JSON.stringify({ events: queue.splice(0, 20) })
   try {
     if (!navigator.sendBeacon?.('/next/track', new Blob([body], { type: 'application/json' }))) {
-      void fetch('/next/track', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'application/json' } })
+      void fetch('/next/track', {
+        method: 'POST',
+        body,
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+      })
     }
   } catch {
     // not counted

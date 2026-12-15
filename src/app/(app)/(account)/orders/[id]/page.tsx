@@ -33,12 +33,19 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: await getHeaders() })
 
-  const order = await payload.findByID({ collection: 'orders', id: Number(id), depth: 0, overrideAccess: true }).catch(() => null)
-  const owner = order && user && (typeof order.customer === 'object' ? order.customer?.id : order.customer) === user.id
+  const order = await payload
+    .findByID({ collection: 'orders', id: Number(id), depth: 0, overrideAccess: true })
+    .catch(() => null)
+  const owner =
+    order &&
+    user &&
+    (typeof order.customer === 'object' ? order.customer?.id : order.customer) === user.id
   const guest = order && accessToken && order.accessToken === accessToken
   if (!order || !(owner || guest)) notFound()
 
-  const steps = ORDER_STAGES.filter((s) => ['processing', 'confirmed', 'shipped', 'completed'].includes(s.value))
+  const steps = ORDER_STAGES.filter((s) =>
+    ['processing', 'confirmed', 'shipped', 'completed'].includes(s.value),
+  )
   const at = steps.findIndex((s) => s.value === order.status)
   const cancelled = order.status === 'cancelled' || order.status === 'refunded'
   const track = trackLink(order)
@@ -46,7 +53,10 @@ export default async function OrderPage({ params, searchParams }: Props) {
   return (
     <>
       {owner && (
-        <Link className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-heading" href="/orders">
+        <Link
+          className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-heading"
+          href="/orders"
+        >
           <ChevronLeft className="size-4" /> Усі замовлення
         </Link>
       )}
@@ -54,13 +64,25 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-heading text-2xl font-bold text-heading">Замовлення №{order.orderNumber}</h1>
-              <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STAGE_TONE[order.status ?? 'processing'])}>
+              <h1 className="font-heading text-2xl font-bold text-heading">
+                Замовлення №{order.orderNumber}
+              </h1>
+              <span
+                className={cn(
+                  'rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                  STAGE_TONE[order.status ?? 'processing'],
+                )}
+              >
                 {stageLabel(order.status)}
               </span>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              від {new Date(order.createdAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })}
+              від{' '}
+              {new Date(order.createdAt).toLocaleDateString('uk-UA', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -84,8 +106,18 @@ export default async function OrderPage({ params, searchParams }: Props) {
             {steps.map((s, i) => (
               <li className="flex flex-col gap-2" key={s.value}>
                 <span className={cn('h-1.5 rounded-full', i <= at ? 'bg-primary' : 'bg-muted')} />
-                <span className={cn('flex min-w-0 items-start gap-1 text-[11px] leading-tight wrap-break-word hyphens-auto sm:text-sm', i <= at ? 'font-semibold text-heading' : 'text-muted-foreground')}>
-                  {i <= at && <Check className="hidden size-3.5 shrink-0 text-primary sm:block" strokeWidth={3} />}
+                <span
+                  className={cn(
+                    'flex min-w-0 items-start gap-1 text-[11px] leading-tight wrap-break-word hyphens-auto sm:text-sm',
+                    i <= at ? 'font-semibold text-heading' : 'text-muted-foreground',
+                  )}
+                >
+                  {i <= at && (
+                    <Check
+                      className="hidden size-3.5 shrink-0 text-primary sm:block"
+                      strokeWidth={3}
+                    />
+                  )}
                   {s.label}
                 </span>
               </li>
@@ -93,7 +125,11 @@ export default async function OrderPage({ params, searchParams }: Props) {
           </ol>
         )}
       </div>
-      <OrderDetails order={order} subs={featureOn('subscriptions') ? await orderSubs(payload, order) : []} title="Склад замовлення" />
+      <OrderDetails
+        order={order}
+        subs={featureOn('subscriptions') ? await orderSubs(payload, order) : []}
+        title="Склад замовлення"
+      />
     </>
   )
 }

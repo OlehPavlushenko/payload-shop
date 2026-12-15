@@ -110,7 +110,11 @@ export function ShortVideosClient({
       <div className="mb-5 flex items-end justify-between gap-4">
         <div className="min-w-0">
           {eyebrow && <Eyebrow className="mb-2.5">{eyebrow}</Eyebrow>}
-          {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
+          {heading && (
+            <h2 className="sec-title text-heading">
+              <Accent text={heading} />
+            </h2>
+          )}
           {text && <p className="mt-1.5 text-muted-foreground">{text}</p>}
         </div>
         <div className="hidden shrink-0 gap-2 md:flex">
@@ -148,7 +152,10 @@ export function ShortVideosClient({
 
       <dialog
         aria-label="Відео"
-        className={cn('m-0 h-dvh max-h-none w-screen max-w-none p-0 backdrop:bg-black/90', wide ? 'bg-[#0d120e]/95' : 'bg-transparent')}
+        className={cn(
+          'm-0 h-dvh max-h-none w-screen max-w-none p-0 backdrop:bg-black/90',
+          wide ? 'bg-[#0d120e]/95' : 'bg-transparent',
+        )}
         onCancel={(e) => {
           e.preventDefault()
           close()
@@ -206,7 +213,14 @@ function Card({ v, onOpen, wide }: { v: ShortVideo; onOpen: () => void; wide: bo
           srcSet={sizedSrcSet(v.poster, [384, 640, 828])}
         />
       )}
-      <video className="absolute inset-0 size-full object-cover" loop muted playsInline preload="none" ref={video}>
+      <video
+        className="absolute inset-0 size-full object-cover"
+        loop
+        muted
+        playsInline
+        preload="none"
+        ref={video}
+      >
         <source src={v.video.url} type={v.video.type} />
       </video>
     </>
@@ -646,7 +660,11 @@ function ViewerProduct({ p, onNavigate }: { p: ShortVideoProduct; onNavigate: ()
     <div className="flex items-center gap-3 rounded-2xl bg-white/95 p-2 text-heading shadow-lg backdrop-blur">
       {p.image && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt="" className="size-12 shrink-0 rounded-xl object-cover" src={sizedImage(p.image, 128)} />
+        <img
+          alt=""
+          className="size-12 shrink-0 rounded-xl object-cover"
+          src={sizedImage(p.image, 128)}
+        />
       )}
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-sm leading-snug font-semibold">{p.title}</p>

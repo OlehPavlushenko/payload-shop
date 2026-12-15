@@ -20,7 +20,8 @@ export const Subscriptions: CollectionConfig = {
     group: 'Магазин',
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'nextDate', 'payment', 'count', 'createdAt'],
-    description: 'Покупці, що отримують товари регулярно. Перед кожною доставкою покупець отримує нагадування й підтверджує її.',
+    description:
+      'Покупці, що отримують товари регулярно. Перед кожною доставкою покупець отримує нагадування й підтверджує її.',
   },
   defaultSort: 'nextDate',
   access: {
@@ -48,7 +49,11 @@ export const Subscriptions: CollectionConfig = {
   },
   fields: [
     // What the manager sees on top: the box, the next date, the history and the buttons
-    { name: 'panel', type: 'ui', admin: { components: { Field: '@/components/admin/SubscriptionPanel#SubscriptionPanel' } } },
+    {
+      name: 'panel',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/SubscriptionPanel#SubscriptionPanel' } },
+    },
     { name: 'title', type: 'text', label: 'Підписка', admin: { hidden: true } },
     // The raw data under the panel (it shows all of it): folded, for checks only
     {
@@ -59,10 +64,43 @@ export const Subscriptions: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'status', type: 'select', label: 'Стан', options: options(SUB_STATUS), index: true, admin: { width: '25%', readOnly: true } },
-            { name: 'days', type: 'number', label: 'Кожні, днів', min: 7, max: 180, admin: { width: '25%', readOnly: true } },
-            { name: 'nextDate', type: 'date', label: 'Наступна доставка', index: true, admin: { width: '25%', readOnly: true, date: { pickerAppearance: 'dayOnly', displayFormat: 'd.MM.yyyy' } } },
-            { name: 'pausedUntil', type: 'date', label: 'Пауза до', admin: { width: '25%', readOnly: true, date: { pickerAppearance: 'dayOnly', displayFormat: 'd.MM.yyyy' } } },
+            {
+              name: 'status',
+              type: 'select',
+              label: 'Стан',
+              options: options(SUB_STATUS),
+              index: true,
+              admin: { width: '25%', readOnly: true },
+            },
+            {
+              name: 'days',
+              type: 'number',
+              label: 'Кожні, днів',
+              min: 7,
+              max: 180,
+              admin: { width: '25%', readOnly: true },
+            },
+            {
+              name: 'nextDate',
+              type: 'date',
+              label: 'Наступна доставка',
+              index: true,
+              admin: {
+                width: '25%',
+                readOnly: true,
+                date: { pickerAppearance: 'dayOnly', displayFormat: 'd.MM.yyyy' },
+              },
+            },
+            {
+              name: 'pausedUntil',
+              type: 'date',
+              label: 'Пауза до',
+              admin: {
+                width: '25%',
+                readOnly: true,
+                date: { pickerAppearance: 'dayOnly', displayFormat: 'd.MM.yyyy' },
+              },
+            },
           ],
         },
         {
@@ -75,9 +113,28 @@ export const Subscriptions: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'product', type: 'relationship', relationTo: 'products', label: 'Товар', admin: { width: '40%' } },
-                { name: 'variant', type: 'relationship', relationTo: 'variants', label: 'Варіант', admin: { width: '25%' } },
-                { name: 'quantity', type: 'number', label: 'Кількість', min: 1, max: 99, admin: { width: '15%' } },
+                {
+                  name: 'product',
+                  type: 'relationship',
+                  relationTo: 'products',
+                  label: 'Товар',
+                  admin: { width: '40%' },
+                },
+                {
+                  name: 'variant',
+                  type: 'relationship',
+                  relationTo: 'variants',
+                  label: 'Варіант',
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'quantity',
+                  type: 'number',
+                  label: 'Кількість',
+                  min: 1,
+                  max: 99,
+                  admin: { width: '15%' },
+                },
                 { name: 'title', type: 'text', label: 'Назва', admin: { width: '20%' } },
               ],
             },
@@ -86,10 +143,35 @@ export const Subscriptions: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'payment', type: 'select', label: 'Оплата', options: [{ value: 'card', label: 'Картка' }, { value: 'cod', label: 'При отриманні' }], admin: { width: '25%', readOnly: true } },
-            { name: 'count', type: 'number', label: 'Доставок', admin: { width: '25%', readOnly: true, description: 'Разом із першим замовленням.' } },
-            { name: 'originOrder', type: 'number', label: 'Перше замовлення №', index: true, admin: { width: '25%', readOnly: true } },
-            { name: 'lastOrder', type: 'number', label: 'Останнє замовлення №', admin: { width: '25%', readOnly: true } },
+            {
+              name: 'payment',
+              type: 'select',
+              label: 'Оплата',
+              options: [
+                { value: 'card', label: 'Картка' },
+                { value: 'cod', label: 'При отриманні' },
+              ],
+              admin: { width: '25%', readOnly: true },
+            },
+            {
+              name: 'count',
+              type: 'number',
+              label: 'Доставок',
+              admin: { width: '25%', readOnly: true, description: 'Разом із першим замовленням.' },
+            },
+            {
+              name: 'originOrder',
+              type: 'number',
+              label: 'Перше замовлення №',
+              index: true,
+              admin: { width: '25%', readOnly: true },
+            },
+            {
+              name: 'lastOrder',
+              type: 'number',
+              label: 'Останнє замовлення №',
+              admin: { width: '25%', readOnly: true },
+            },
           ],
         },
         {
@@ -102,13 +184,32 @@ export const Subscriptions: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'fullName', type: 'text', label: 'Ім’я', admin: { width: '34%' } },
-                { name: 'phone', type: 'text', label: 'Телефон', index: true, admin: { width: '33%' } },
-                { name: 'email', type: 'text', label: 'E-mail', index: true, admin: { width: '33%' } },
+                {
+                  name: 'phone',
+                  type: 'text',
+                  label: 'Телефон',
+                  index: true,
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'email',
+                  type: 'text',
+                  label: 'E-mail',
+                  index: true,
+                  admin: { width: '33%' },
+                },
               ],
             },
           ],
         },
-        { name: 'customer', type: 'relationship', relationTo: 'users', label: 'Акаунт', index: true, admin: { readOnly: true } },
+        {
+          name: 'customer',
+          type: 'relationship',
+          relationTo: 'users',
+          label: 'Акаунт',
+          index: true,
+          admin: { readOnly: true },
+        },
         {
           name: 'consent',
           type: 'group',
@@ -116,7 +217,12 @@ export const Subscriptions: CollectionConfig = {
           admin: { readOnly: true },
           fields: [
             { name: 'version', type: 'number', label: 'Версія тексту' },
-            { name: 'at', type: 'date', label: 'Коли', admin: { date: { pickerAppearance: 'dayAndTime', displayFormat: 'd.MM.yyyy HH:mm' } } },
+            {
+              name: 'at',
+              type: 'date',
+              label: 'Коли',
+              admin: { date: { pickerAppearance: 'dayAndTime', displayFormat: 'd.MM.yyyy HH:mm' } },
+            },
             { name: 'ip', type: 'text', label: 'IP' },
             { name: 'text', type: 'textarea', label: 'Текст' },
           ],
@@ -129,7 +235,12 @@ export const Subscriptions: CollectionConfig = {
           fields: [
             { name: 'reason', type: 'select', label: 'Причина', options: options(CANCEL_REASONS) },
             { name: 'note', type: 'text', label: 'Коментар' },
-            { name: 'at', type: 'date', label: 'Коли', admin: { date: { displayFormat: 'd.MM.yyyy HH:mm' } } },
+            {
+              name: 'at',
+              type: 'date',
+              label: 'Коли',
+              admin: { date: { displayFormat: 'd.MM.yyyy HH:mm' } },
+            },
             { name: 'saved', type: 'checkbox', label: 'Покупець спершу обрав іншу пропозицію' },
           ],
         },

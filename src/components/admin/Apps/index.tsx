@@ -35,7 +35,10 @@ type Card = {
 
 /** The page's sections; an app not listed here goes to «Інше». */
 const GROUPS: { title: string; keys: string[] }[] = [
-  { title: 'Продажі й знижки', keys: ['bundles', 'volume', 'subscriptions', 'bonuses', 'giftCards', 'installments'] },
+  {
+    title: 'Продажі й знижки',
+    keys: ['bundles', 'volume', 'subscriptions', 'bonuses', 'giftCards', 'installments'],
+  },
   { title: 'Залучення покупців', keys: ['popups', 'quiz', 'quizAi', 'abTests'] },
   { title: 'Сервіс для покупців', keys: ['chat', 'reviews', 'recovery', 'sms'] },
   { title: 'Канали продажу й реклама', keys: ['feeds', 'merchant', 'ads'] },
@@ -58,9 +61,22 @@ function CardList({ cards, develop }: { cards: Card[]; develop?: boolean }) {
             )}
           </div>
           <div className="shop-apps__switches">
-            {develop && a.offered !== undefined && <AppSwitch app={a.key} label={`${a.label}: запропонувати`} mode="offer" on={a.offered} />}
+            {develop && a.offered !== undefined && (
+              <AppSwitch
+                app={a.key}
+                label={`${a.label}: запропонувати`}
+                mode="offer"
+                on={a.offered}
+              />
+            )}
             {/* Not offered: the switch stays in its place, greyed (no jump when the offer changes) */}
-            <AppSwitch app={a.key} disabled={a.locked || (develop && a.offered === false)} label={a.label} on={a.on} setting={a.setting} />
+            <AppSwitch
+              app={a.key}
+              disabled={a.locked || (develop && a.offered === false)}
+              label={a.label}
+              on={a.on}
+              setting={a.setting}
+            />
           </div>
         </li>
       ))}
@@ -74,12 +90,21 @@ export async function Apps(props: AdminViewServerProps) {
   const apps: Card[] = featureList()
     .filter((f) => develop || f.offered)
     .map((f) => ({ ...f, manage: FEATURES[f.key].manage }))
-  const [setting, health] = await Promise.all([settingApps(props.initPageResult.req.payload), appHealth(props.initPageResult.req.payload)])
+  const [setting, health] = await Promise.all([
+    settingApps(props.initPageResult.req.payload),
+    appHealth(props.initPageResult.req.payload),
+  ])
   // Money-related built-in ones (bonuses, gift cards, discounts, SMS) are switched by the owner only
-  const all: Card[] = [...apps, ...setting.map((a) => ({ ...a, setting: true, locked: !owner }))].map((c) => ({ ...c, note: health[c.key] }))
+  const all: Card[] = [
+    ...apps,
+    ...setting.map((a) => ({ ...a, setting: true, locked: !owner })),
+  ].map((c) => ({ ...c, note: health[c.key] }))
   const byKey = new Map(all.map((c) => [c.key, c]))
   const listed = new Set(GROUPS.flatMap((g) => g.keys))
-  const sections = [...GROUPS, { title: 'Інше', keys: all.filter((c) => !listed.has(c.key)).map((c) => c.key) }]
+  const sections = [
+    ...GROUPS,
+    { title: 'Інше', keys: all.filter((c) => !listed.has(c.key)).map((c) => c.key) },
+  ]
     .map((g) => ({ title: g.title, cards: g.keys.flatMap((k) => byKey.get(k) ?? []) }))
     .filter((g) => g.cards.length)
   return (
@@ -92,11 +117,16 @@ export async function Apps(props: AdminViewServerProps) {
     >
       {develop && (
         <p className="shop-apps__dev">
-          Ви розробник: лівий перемикач пропонує додаток цьому магазину (власник бачить лише запропоновані), правий — вмикає
-          його. Зняти пропозицію = вимкнути; дані додатка зберігаються.
+          Ви розробник: лівий перемикач пропонує додаток цьому магазину (власник бачить лише
+          запропоновані), правий — вмикає його. Зняти пропозицію = вимкнути; дані додатка
+          зберігаються.
         </p>
       )}
-      {!owner && <p className="shop-apps__dev">Можливості, повʼязані з грошима (бонуси, сертифікати, знижки, SMS), вмикає власник.</p>}
+      {!owner && (
+        <p className="shop-apps__dev">
+          Можливості, повʼязані з грошима (бонуси, сертифікати, знижки, SMS), вмикає власник.
+        </p>
+      )}
       {sections.length ? (
         sections.map((g) => (
           <section className="shop-apps__group" key={g.title}>

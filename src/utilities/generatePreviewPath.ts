@@ -12,7 +12,11 @@ const collectionPrefixMap = {
 
 /** The preview secret the links carry and app/(app)/next/preview checks. */
 export const previewSecret = () =>
-  process.env.PREVIEW_SECRET || createHash('sha256').update(`preview:${process.env.PAYLOAD_SECRET ?? ''}`).digest('hex').slice(0, 32)
+  process.env.PREVIEW_SECRET ||
+  createHash('sha256')
+    .update(`preview:${process.env.PAYLOAD_SECRET ?? ''}`)
+    .digest('hex')
+    .slice(0, 32)
 
 type Props = {
   collection: keyof typeof collectionPrefixMap

@@ -51,7 +51,12 @@ export async function Customers(props: AdminViewServerProps) {
 
   const pageWanted = Math.max(1, Number(one(searchParams?.page)) || 1)
   // Counted in the database (lib/customers.server): one page of buyers and the tiles, not every order
-  const { rows, total, totals } = await loadBuyers(payload, { q, sort, page: pageWanted, perPage: PER_PAGE })
+  const { rows, total, totals } = await loadBuyers(payload, {
+    q,
+    sort,
+    page: pageWanted,
+    perPage: PER_PAGE,
+  })
   const list: Buyer[] = rows.map((r) => ({
     ...r,
     city: cityShort(r.city),
@@ -84,117 +89,154 @@ export async function Customers(props: AdminViewServerProps) {
       .slice(0, 2)
       .join('')
       .toUpperCase()
-  const sortLink = (s: string) => `/admin/customers?sort=${s}${q ? `&q=${encodeURIComponent(q)}` : ''}`
+  const sortLink = (s: string) =>
+    `/admin/customers?sort=${s}${q ? `&q=${encodeURIComponent(q)}` : ''}`
   const page = pageWanted
   const pageLink = (p: number) => `${sortLink(sort)}${p > 1 ? `&page=${p}` : ''}`
 
   return (
-    <AdminPage className="customers" job="orders" props={props} subtitle="Усі, хто замовляв, зібрані із замовлень за телефоном. Натисніть імʼя, щоб побачити його замовлення." title="Покупці">
-
-        <div className="customers__kpis">
-          <div>
-            <span>Купили хоч раз</span>
-            <b>{buyers.toLocaleString('uk-UA')}</b>
-          </div>
-          <div>
-            <span>Повернулися ще раз</span>
-            <b>
-              {repeat} <small>{buyers ? Math.round((repeat / buyers) * 100) : 0}%</small>
-            </b>
-          </div>
-          <div>
-            <span>Середній чек</span>
-            <b>{uah(totalOrders ? totalSpent / totalOrders : 0)}</b>
-          </div>
-          <div>
-            <span>Купили разом</span>
-            <b>{uah(totalSpent)}</b>
-          </div>
+    <AdminPage
+      className="customers"
+      job="orders"
+      props={props}
+      subtitle="Усі, хто замовляв, зібрані із замовлень за телефоном. Натисніть імʼя, щоб побачити його замовлення."
+      title="Покупці"
+    >
+      <div className="customers__kpis">
+        <div>
+          <span>Купили хоч раз</span>
+          <b>{buyers.toLocaleString('uk-UA')}</b>
         </div>
-
-        <div className="orders-list__bar">
-          <nav aria-label="Сортування" className="orders-list__tabs">
-            <a aria-current={sort === 'spent' ? 'page' : undefined} href={sortLink('spent')}>
-              Найбільше купили
-            </a>
-            <a aria-current={sort === 'recent' ? 'page' : undefined} href={sortLink('recent')}>
-              Нещодавні
-            </a>
-          </nav>
-          <form action="/admin/customers" className="orders-list__search" method="get" role="search">
-            <input name="sort" type="hidden" value={sort} />
-            <svg aria-hidden fill="none" height="16" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="16">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input aria-label="Пошук" defaultValue={q} name="q" placeholder="Імʼя, телефон або email" type="search" />
-            {q && (
-              <a aria-label="Скинути пошук" className="orders-list__clear" href={`/admin/customers?sort=${sort}`}>
-                ×
-              </a>
-            )}
-          </form>
+        <div>
+          <span>Повернулися ще раз</span>
+          <b>
+            {repeat} <small>{buyers ? Math.round((repeat / buyers) * 100) : 0}%</small>
+          </b>
         </div>
+        <div>
+          <span>Середній чек</span>
+          <b>{uah(totalOrders ? totalSpent / totalOrders : 0)}</b>
+        </div>
+        <div>
+          <span>Купили разом</span>
+          <b>{uah(totalSpent)}</b>
+        </div>
+      </div>
 
-        <div className="orders-list__card">
-          <div className="orders-list__scroll">
-            <table className="orders-list__plain orders-list__cards">
-              <thead>
-                <tr>
-                  <th>Покупець</th>
-                  <th>Місто</th>
-                  <th>Перший візит</th>
-                  <th className="is-num">Замовлень</th>
-                  <th className="is-num">Купив на</th>
-                  <th>Останнє</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((b) => (
-                  <tr key={b.key}>
-                    <td>
-                      <span className="customers__who">
-                        <span aria-hidden className="customers__avatar">
-                          {initials(b.name)}
-                        </span>
-                        <span>
-                          <span className="orders-list__line">
-                            <a className="orders-list__num" href={`/admin/collections/orders?q=${encodeURIComponent(b.phone.replace(/\D/g, '') || b.email)}`}>
-                              {b.name || 'Без імені'}
-                            </a>
-                            {b.orders > 1 && <span className="op-badge op-badge--good">постійний</span>}
-                          </span>
-                          <small>
-                            {b.phone && <a href={`tel:${b.phone.replace(/\s/g, '')}`}>{b.phone}</a>}
-                            {b.email && ` · ${b.email}`}
-                          </small>
-                        </span>
+      <div className="orders-list__bar">
+        <nav aria-label="Сортування" className="orders-list__tabs">
+          <a aria-current={sort === 'spent' ? 'page' : undefined} href={sortLink('spent')}>
+            Найбільше купили
+          </a>
+          <a aria-current={sort === 'recent' ? 'page' : undefined} href={sortLink('recent')}>
+            Нещодавні
+          </a>
+        </nav>
+        <form action="/admin/customers" className="orders-list__search" method="get" role="search">
+          <input name="sort" type="hidden" value={sort} />
+          <svg
+            aria-hidden
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            width="16"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            aria-label="Пошук"
+            defaultValue={q}
+            name="q"
+            placeholder="Імʼя, телефон або email"
+            type="search"
+          />
+          {q && (
+            <a
+              aria-label="Скинути пошук"
+              className="orders-list__clear"
+              href={`/admin/customers?sort=${sort}`}
+            >
+              ×
+            </a>
+          )}
+        </form>
+      </div>
+
+      <div className="orders-list__card">
+        <div className="orders-list__scroll">
+          <table className="orders-list__plain orders-list__cards">
+            <thead>
+              <tr>
+                <th>Покупець</th>
+                <th>Місто</th>
+                <th>Перший візит</th>
+                <th className="is-num">Замовлень</th>
+                <th className="is-num">Купив на</th>
+                <th>Останнє</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((b) => (
+                <tr key={b.key}>
+                  <td>
+                    <span className="customers__who">
+                      <span aria-hidden className="customers__avatar">
+                        {initials(b.name)}
                       </span>
-                    </td>
-                    <td data-label="Місто">{b.city}</td>
-                    <td data-label="Перший візит">{b.firstChannel}</td>
-                    <td className="is-num" data-label="Замовлень">
-                      <b>{b.orders}</b>
-                      {b.cancelled > 0 && <small>+{b.cancelled} скас.</small>}
-                    </td>
-                    <td className="is-num" data-label="Купив на">
-                      <b>{uah(b.spent)}</b>
-                      {(b.bonus ?? 0) > 0 && <small>бонусів {Math.round(b.bonus! / 100)}</small>}
-                    </td>
-                    <td data-label="Останнє">{new Date(b.last).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {!list.length && (
-              <div className="orders-list__empty">
-                <b>{q ? `Нікого не знайшли за «${q}»` : 'Покупців ще немає'}</b>
-                <span>{q ? 'Перевірте імʼя чи телефон.' : 'Вони зʼявляться тут після перших замовлень.'}</span>
-              </div>
-            )}
-          </div>
+                      <span>
+                        <span className="orders-list__line">
+                          <a
+                            className="orders-list__num"
+                            href={`/admin/collections/orders?q=${encodeURIComponent(b.phone.replace(/\D/g, '') || b.email)}`}
+                          >
+                            {b.name || 'Без імені'}
+                          </a>
+                          {b.orders > 1 && (
+                            <span className="op-badge op-badge--good">постійний</span>
+                          )}
+                        </span>
+                        <small>
+                          {b.phone && <a href={`tel:${b.phone.replace(/\s/g, '')}`}>{b.phone}</a>}
+                          {b.email && ` · ${b.email}`}
+                        </small>
+                      </span>
+                    </span>
+                  </td>
+                  <td data-label="Місто">{b.city}</td>
+                  <td data-label="Перший візит">{b.firstChannel}</td>
+                  <td className="is-num" data-label="Замовлень">
+                    <b>{b.orders}</b>
+                    {b.cancelled > 0 && <small>+{b.cancelled} скас.</small>}
+                  </td>
+                  <td className="is-num" data-label="Купив на">
+                    <b>{uah(b.spent)}</b>
+                    {(b.bonus ?? 0) > 0 && <small>бонусів {Math.round(b.bonus! / 100)}</small>}
+                  </td>
+                  <td data-label="Останнє">
+                    {new Date(b.last).toLocaleDateString('uk-UA', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!list.length && (
+            <div className="orders-list__empty">
+              <b>{q ? `Нікого не знайшли за «${q}»` : 'Покупців ще немає'}</b>
+              <span>
+                {q ? 'Перевірте імʼя чи телефон.' : 'Вони зʼявляться тут після перших замовлень.'}
+              </span>
+            </div>
+          )}
         </div>
-        {total > PER_PAGE && <Pager href={pageLink} page={page} perPage={PER_PAGE} total={total} />}
+      </div>
+      {total > PER_PAGE && <Pager href={pageLink} page={page} perPage={PER_PAGE} total={total} />}
     </AdminPage>
   )
 }

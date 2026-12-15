@@ -19,18 +19,47 @@ import type { AbMark } from './PageBuilder'
 import './index.scss'
 
 const picture = (m: unknown): Picture | null =>
-  m && typeof m === 'object' && 'id' in m ? { id: (m as Media).id, url: (m as Media).url ?? '', name: (m as Media).filename ?? '' } : null
+  m && typeof m === 'object' && 'id' in m
+    ? { id: (m as Media).id, url: (m as Media).url ?? '', name: (m as Media).filename ?? '' }
+    : null
 
 export async function ThemeEditor(props: AdminViewServerProps) {
   const { payload } = props.initPageResult.req
   const [theme, header, products, pageDocs, catDocs, abDocs] = await Promise.all([
     payload.findGlobal({ slug: 'site-theme', depth: 0 }),
     payload.findGlobal({ slug: 'header', depth: 1 }),
-    payload.find({ collection: 'products', where: { _status: { equals: 'published' } }, sort: '-ratingCount', limit: 1, depth: 0, select: { slug: true } }),
-    payload.find({ collection: 'pages', pagination: false, depth: 0, draft: true, sort: 'title', select: { title: true, slug: true } }),
-    payload.find({ collection: 'categories', pagination: false, depth: 0, sort: 'title', select: { title: true, slug: true, kind: true, layout: true } }),
+    payload.find({
+      collection: 'products',
+      where: { _status: { equals: 'published' } },
+      sort: '-ratingCount',
+      limit: 1,
+      depth: 0,
+      select: { slug: true },
+    }),
+    payload.find({
+      collection: 'pages',
+      pagination: false,
+      depth: 0,
+      draft: true,
+      sort: 'title',
+      select: { title: true, slug: true },
+    }),
+    payload.find({
+      collection: 'categories',
+      pagination: false,
+      depth: 0,
+      sort: 'title',
+      select: { title: true, slug: true, kind: true, layout: true },
+    }),
     payload
-      .find({ collection: 'ab-tests', where: { kind: { equals: 'sections' } }, pagination: false, depth: 0, overrideAccess: true, select: { title: true, status: true, sections: true } })
+      .find({
+        collection: 'ab-tests',
+        where: { kind: { equals: 'sections' } },
+        pagination: false,
+        depth: 0,
+        overrideAccess: true,
+        select: { title: true, status: true, sections: true },
+      })
       .catch(() => ({ docs: [] })),
   ])
   // Sections that belong to an A/B test, for the builder's «A/B · варіант B» marks
@@ -38,7 +67,8 @@ export async function ThemeEditor(props: AdminViewServerProps) {
   for (const t of abDocs.docs) {
     const map = (t.sections ?? {}) as Record<string, string>
     for (const [id, v] of Object.entries(map)) {
-      if (v === 'a' || v === 'b') ab[id] = { variant: v, test: t.title ?? '', live: t.status === 'running' }
+      if (v === 'a' || v === 'b')
+        ab[id] = { variant: v, test: t.title ?? '', live: t.status === 'running' }
     }
   }
   // The page builder's choice: Головна first, the other pages, then category landings (a category with its own blocks)
@@ -46,10 +76,20 @@ export async function ThemeEditor(props: AdminViewServerProps) {
     ...pageDocs.docs
       .filter((p) => p.slug)
       .sort((a, b) => (a.slug === 'home' ? -1 : b.slug === 'home' ? 1 : 0))
-      .map((p) => ({ kind: 'pages' as const, id: p.id, label: p.slug === 'home' ? 'Головна' : p.title, path: p.slug === 'home' ? '/' : `/${p.slug}` })),
+      .map((p) => ({
+        kind: 'pages' as const,
+        id: p.id,
+        label: p.slug === 'home' ? 'Головна' : p.title,
+        path: p.slug === 'home' ? '/' : `/${p.slug}`,
+      })),
     ...catDocs.docs
       .filter((c) => c.slug && (c.layout?.length ?? 0) > 0)
-      .map((c) => ({ kind: 'categories' as const, id: c.id, label: c.title, path: categoryPath(c.slug!, c.kind) })),
+      .map((c) => ({
+        kind: 'categories' as const,
+        id: c.id,
+        label: c.title,
+        path: categoryPath(c.slug!, c.kind),
+      })),
   ]
   const product = products.docs[0]?.slug
   return (
@@ -71,13 +111,22 @@ export async function ThemeEditor(props: AdminViewServerProps) {
           cardStyle: theme.cardStyle ?? null,
           productLayout: theme.productLayout ?? null,
           footerStyle: theme.footerStyle ?? null,
-          colors: Object.fromEntries(Object.entries(theme.colors ?? {}).filter(([k]) => k !== 'id')) as Record<string, string | null>,
-          fonts: { heading: theme.fonts?.heading ?? null, body: theme.fonts?.body ?? null, accent: theme.fonts?.accent ?? null },
+          colors: Object.fromEntries(
+            Object.entries(theme.colors ?? {}).filter(([k]) => k !== 'id'),
+          ) as Record<string, string | null>,
+          fonts: {
+            heading: theme.fonts?.heading ?? null,
+            body: theme.fonts?.body ?? null,
+            accent: theme.fonts?.accent ?? null,
+          },
           grain: theme.grain ?? null,
         }}
         builder={{
           targets,
-          blocks: { pages: blockCatalog(payload, 'pages'), categories: blockCatalog(payload, 'categories') },
+          blocks: {
+            pages: blockCatalog(payload, 'pages'),
+            categories: blockCatalog(payload, 'categories'),
+          },
           secret: previewSecret(),
           ab,
         }}

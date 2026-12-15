@@ -18,8 +18,12 @@ const STEPS = [2, 3, 4, 5, 6, 8, 10, 12, 18, 24]
 function Marks() {
   return (
     <span aria-hidden className="inline-flex items-center gap-1">
-      <span className="rounded-[5px] border border-heading/25 px-1.5 py-0.75 text-[10px] leading-none font-bold text-heading">mono</span>
-      <span className="rounded-[5px] border border-heading/25 px-1.5 py-0.75 text-[10px] leading-none font-bold text-heading">Приват</span>
+      <span className="rounded-[5px] border border-heading/25 px-1.5 py-0.75 text-[10px] leading-none font-bold text-heading">
+        mono
+      </span>
+      <span className="rounded-[5px] border border-heading/25 px-1.5 py-0.75 text-[10px] leading-none font-bold text-heading">
+        Приват
+      </span>
     </span>
   )
 }
@@ -68,7 +72,10 @@ export function Installments({ price, className }: { price?: number | null; clas
             {n ? `${n} × ${formatUAH(monthly(n))}` : `від ${formatUAH(monthly(max))}/міс`}
           </b>
         </span>
-        <ChevronDown aria-hidden className={cn('size-4 transition-transform', open && 'rotate-180')} />
+        <ChevronDown
+          aria-hidden
+          className={cn('size-4 transition-transform', open && 'rotate-180')}
+        />
       </button>
       {open && (
         <div
@@ -80,13 +87,19 @@ export function Installments({ price, className }: { price?: number | null; clas
           <p className="mb-3 flex items-center justify-between gap-2 text-sm font-semibold text-heading">
             Оплата частинами <Marks />
           </p>
-          <div aria-label="Кількість місяців" className="mb-3 grid auto-cols-fr grid-flow-col gap-1" role="group">
+          <div
+            aria-label="Кількість місяців"
+            className="mb-3 grid auto-cols-fr grid-flow-col gap-1"
+            role="group"
+          >
             {months.map((k) => (
               <button
                 aria-pressed={chosen === k}
                 className={cn(
                   'h-8 rounded-full border text-[13px] tabular-nums transition-colors',
-                  chosen === k ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
+                  chosen === k
+                    ? 'border-heading bg-heading text-background'
+                    : 'bg-card text-heading hover:border-heading',
                 )}
                 key={k}
                 onClick={() => setN(k)}
@@ -98,7 +111,11 @@ export function Installments({ price, className }: { price?: number | null; clas
           </div>
           <p className="flex items-baseline justify-between text-sm">
             <span className="text-muted-foreground">
-              {chosen} {[2, 3, 4].includes(chosen % 10) && ![12, 13, 14].includes(chosen % 100) ? 'платежі' : 'платежів'} по
+              {chosen}{' '}
+              {[2, 3, 4].includes(chosen % 10) && ![12, 13, 14].includes(chosen % 100)
+                ? 'платежі'
+                : 'платежів'}{' '}
+              по
             </span>
             <b className="text-lg text-heading tabular-nums">{formatUAH(monthly(chosen))}</b>
           </p>
@@ -106,7 +123,9 @@ export function Installments({ price, className }: { price?: number | null; clas
             <span className="text-muted-foreground">Разом</span>
             <span className="tabular-nums">{formatUAH(price)}</span>
           </p>
-          <p className="mt-3 text-xs text-muted-foreground">Без переплати в демо. Умови залежать від банку; оформлення — під час оплати замовлення.</p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Без переплати в демо. Умови залежать від банку; оформлення — під час оплати замовлення.
+          </p>
         </div>
       )}
     </div>

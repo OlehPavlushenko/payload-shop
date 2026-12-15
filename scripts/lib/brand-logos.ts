@@ -21,7 +21,12 @@ export async function applyBrandLogos(payload: Payload, context: RequestContext)
   }
   const [{ docs: pages }, { docs: cats }] = await Promise.all([
     payload.find({ collection: 'pages', pagination: false, depth: 0, select: { layout: true } }),
-    payload.find({ collection: 'categories', pagination: false, depth: 0, select: { slug: true, kind: true, image: true, layout: true } }),
+    payload.find({
+      collection: 'categories',
+      pagination: false,
+      depth: 0,
+      select: { slug: true, kind: true, image: true, layout: true },
+    }),
   ])
   for (const p of pages) collect(p.layout)
   for (const c of cats) collect((c as { layout?: unknown }).layout)

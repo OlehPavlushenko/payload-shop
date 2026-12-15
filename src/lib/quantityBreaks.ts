@@ -5,18 +5,32 @@
 // server, so everyone sees the same discount. Amounts in kopecks. Plain TypeScript.
 
 export type Tier = { quantity: number; percent: number }
-export type VolumeRules = { mode?: 'default' | 'own' | 'off' | null; tiers?: Tier[] | null; popular?: number | null }
-export type ShopVolume = { enabled?: boolean | null; tiers?: Tier[] | null; popular?: number | null }
+export type VolumeRules = {
+  mode?: 'default' | 'own' | 'off' | null
+  tiers?: Tier[] | null
+  popular?: number | null
+}
+export type ShopVolume = {
+  enabled?: boolean | null
+  tiers?: Tier[] | null
+  popular?: number | null
+}
 
 const clean = (tiers?: Tier[] | null) =>
   (tiers ?? [])
-    .map((t) => ({ quantity: Math.floor(Number(t.quantity)), percent: Math.min(90, Math.max(0, Number(t.percent))) }))
+    .map((t) => ({
+      quantity: Math.floor(Number(t.quantity)),
+      percent: Math.min(90, Math.max(0, Number(t.percent))),
+    }))
     .filter((t) => t.quantity >= 2 && t.percent > 0)
     .sort((a, b) => a.quantity - b.quantity)
     .slice(0, 3)
 
 /** The tiers that apply to a product (empty = no quantity breaks) and which tile is «Популярний» (1-based, 0 = none). */
-export function tiersFor(product: { volume?: VolumeRules | null } | null | undefined, shop?: ShopVolume | null) {
+export function tiersFor(
+  product: { volume?: VolumeRules | null } | null | undefined,
+  shop?: ShopVolume | null,
+) {
   const v = product?.volume
   if (v?.mode === 'off') return { tiers: [] as Tier[], popular: 0 }
   if (v?.mode === 'own') return { tiers: clean(v.tiers), popular: Number(v.popular) || 0 }
@@ -29,7 +43,8 @@ export const percentFor = (tiers: Tier[], quantity: number) =>
   tiers.reduce((p, t) => (quantity >= t.quantity ? t.percent : p), 0)
 
 /** The price of one item after the discount (kopecks, rounded down to whole kopecks). */
-export const eachPrice = (price: number, percent: number) => Math.floor((price * (100 - percent)) / 100)
+export const eachPrice = (price: number, percent: number) =>
+  Math.floor((price * (100 - percent)) / 100)
 
 export type VolumeLine = { product: number; price: number; quantity: number; tiers: Tier[] }
 

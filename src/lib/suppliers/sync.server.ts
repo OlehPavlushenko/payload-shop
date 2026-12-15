@@ -79,21 +79,37 @@ export type RunSummary = {
 }
 
 const MAX_BYTES = 25 * 1024 * 1024
-const norm = (s?: string | null) => String(s ?? '').toLowerCase().replace(/[\s ]+/g, ' ').replace(/[«»"'’ʼ]/g, '').trim()
-const normSku = (s?: string | null) => String(s ?? '').toLowerCase().replace(/[\s ]/g, '')
+const norm = (s?: string | null) =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(/[\s ]+/g, ' ')
+    .replace(/[«»"'’ʼ]/g, '')
+    .trim()
+const normSku = (s?: string | null) =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(/[\s ]/g, '')
 
 // The address checks live in lib/safeFetch.server (redirects checked hop by hop, the body capped)
 export { assertPublicUrl } from '@/lib/safeFetch.server'
 
 /** Downloads the supplier's list (25 MB at most, 60 s). */
 export async function fetchSource(raw: string): Promise<{ buf: Buffer; name: string }> {
-  const { buf, url, status } = await safeFetch(raw, { maxBytes: MAX_BYTES, timeoutMs: 60_000, userAgent: 'ShopPriceSync/1.0' })
-  if (status >= 400) throw new Error(`Постачальник відповів помилкою ${status}. Перевірте посилання.`)
+  const { buf, url, status } = await safeFetch(raw, {
+    maxBytes: MAX_BYTES,
+    timeoutMs: 60_000,
+    userAgent: 'ShopPriceSync/1.0',
+  })
+  if (status >= 400)
+    throw new Error(`Постачальник відповів помилкою ${status}. Перевірте посилання.`)
   return { buf, name: url.pathname.split('/').pop() || 'feed' }
 }
 
 /** The supplier's price (hryvnias) → our price in kopecks by the record's rule. */
-export function retailPrice(s: Pick<SupplierDoc, 'priceMode' | 'markup' | 'rounding'>, supplierPrice: number): number {
+export function retailPrice(
+  s: Pick<SupplierDoc, 'priceMode' | 'markup' | 'rounding'>,
+  supplierPrice: number,
+): number {
   let uah = s.priceMode === 'markup' ? supplierPrice * (1 + (s.markup ?? 0) / 100) : supplierPrice
   switch (s.rounding ?? 'uah') {
     case 'uah':
@@ -112,27 +128,72 @@ export function retailPrice(s: Pick<SupplierDoc, 'priceMode' | 'markup' | 'round
   return Math.round(uah * 100)
 }
 
-type Target = { key: string; kind: 'product' | 'variant'; id: number; productId: number; title: string; sku: string | null; price: number | null; stock: number }
+type Target = {
+  key: string
+  kind: 'product' | 'variant'
+  id: number
+  productId: number
+  title: string
+  sku: string | null
+  price: number | null
+  stock: number
+}
 
 /** Every product (without variants) and variant we sell, with the keys to find them by. */
 async function catalogue(payload: Payload): Promise<Target[]> {
   const [products, variants, options] = await Promise.all([
-    payload.find({ collection: 'products', pagination: false, depth: 0, overrideAccess: true, select: { title: true, sku: true, priceInUAH: true, inventory: true, enableVariants: true } }),
-    payload.find({ collection: 'variants', pagination: false, depth: 0, overrideAccess: true, select: { product: true, options: true, sku: true, priceInUAH: true, inventory: true, title: true } }),
-    payload.find({ collection: 'variantOptions', pagination: false, depth: 0, overrideAccess: true, select: { label: true } }),
+    payload.find({
+      collection: 'products',
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+      select: { title: true, sku: true, priceInUAH: true, inventory: true, enableVariants: true },
+    }),
+    payload.find({
+      collection: 'variants',
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+      select: {
+        product: true,
+        options: true,
+        sku: true,
+        priceInUAH: true,
+        inventory: true,
+        title: true,
+      },
+    }),
+    payload.find({
+      collection: 'variantOptions',
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+      select: { label: true },
+    }),
   ])
   const label = new Map(options.docs.map((o) => [o.id, o.label]))
   const byId = new Map(products.docs.map((p) => [p.id, p]))
   const out: Target[] = []
   for (const p of products.docs) {
     if (p.enableVariants) continue
-    out.push({ key: `p:${p.id}`, kind: 'product', id: p.id, productId: p.id, title: p.title, sku: p.sku || null, price: p.priceInUAH ?? null, stock: p.inventory ?? 0 })
+    out.push({
+      key: `p:${p.id}`,
+      kind: 'product',
+      id: p.id,
+      productId: p.id,
+      title: p.title,
+      sku: p.sku || null,
+      price: p.priceInUAH ?? null,
+      stock: p.inventory ?? 0,
+    })
   }
   for (const v of variants.docs) {
     const pid = typeof v.product === 'object' ? v.product.id : v.product
     const p = byId.get(pid)
     if (!p?.enableVariants) continue
-    const opts = (v.options ?? []).map((o) => label.get(typeof o === 'object' ? o.id : o)).filter(Boolean)
+    const opts = (v.options ?? [])
+      .map((o) => label.get(typeof o === 'object' ? o.id : o))
+      .filter(Boolean)
     out.push({
       key: `v:${v.id}`,
       kind: 'variant',
@@ -148,7 +209,12 @@ async function catalogue(payload: Payload): Promise<Target[]> {
 }
 
 /** Matches the rows and works out what would change. Writes nothing. */
-export async function buildPlan(payload: Payload, s: SupplierDoc, rows: SupplierRow[], format: string): Promise<Plan & { seen: string[] }> {
+export async function buildPlan(
+  payload: Payload,
+  s: SupplierDoc,
+  rows: SupplierRow[],
+  format: string,
+): Promise<Plan & { seen: string[] }> {
   const targets = await catalogue(payload)
   const bySku = new Map<string, Target>()
   const byName = new Map<string, Target>()
@@ -169,19 +235,40 @@ export async function buildPlan(payload: Payload, s: SupplierDoc, rows: Supplier
   let unchanged = 0
   let noPrice = 0
   for (const r of rows) {
-    const t = (r.sku && bySku.get(normSku(r.sku))) || (s.matchByName && r.name ? byName.get(norm(r.name)) : undefined)
+    const t =
+      (r.sku && bySku.get(normSku(r.sku))) ||
+      (s.matchByName && r.name ? byName.get(norm(r.name)) : undefined)
     if (!t) {
       if (r.sku || r.name) notFound.push({ sku: r.sku, name: r.name, price: r.price })
       // A new product: needs a name and a price, and no product (or earlier row) with the same name or SKU
       const name = r.name?.trim()
       const k1 = r.sku ? `s:${normSku(r.sku)}` : ''
       const k2 = `n:${norm(name)}`
-      if (cats && name && r.price != null && r.price > 0 && !byName.has(norm(name)) && !(k1 && freshKeys.has(k1)) && !freshKeys.has(k2)) {
+      if (
+        cats &&
+        name &&
+        r.price != null &&
+        r.price > 0 &&
+        !byName.has(norm(name)) &&
+        !(k1 && freshKeys.has(k1)) &&
+        !freshKeys.has(k2)
+      ) {
         if (k1) freshKeys.add(k1)
         freshKeys.add(k2)
-        const stock = r.stock ?? (r.available === false ? 0 : r.available === true ? whenAvailable : 0)
-        const categories = [r.category, r.vendor].map((n) => cats.get(norm(n))?.title).filter((x): x is string => !!x)
-        fresh.push({ sku: r.sku, name, price: retailPrice(s, r.price), stock, photos: Math.min(5, r.pictures?.length ?? 0), categories, row: r })
+        const stock =
+          r.stock ?? (r.available === false ? 0 : r.available === true ? whenAvailable : 0)
+        const categories = [r.category, r.vendor]
+          .map((n) => cats.get(norm(n))?.title)
+          .filter((x): x is string => !!x)
+        fresh.push({
+          sku: r.sku,
+          name,
+          price: retailPrice(s, r.price),
+          stock,
+          photos: Math.min(5, r.pictures?.length ?? 0),
+          categories,
+          row: r,
+        })
       }
       continue
     }
@@ -226,14 +313,42 @@ export async function buildPlan(payload: Payload, s: SupplierDoc, rows: Supplier
     for (const key of s.linked as string[]) {
       const t = byKey.get(key)
       if (!t || seen.has(key) || t.stock === 0) continue
-      changes.push({ key, kind: t.kind, id: t.id, productId: t.productId, title: t.title, sku: t.sku, oldPrice: t.price, newPrice: null, oldStock: t.stock, newStock: 0, suspicious: false, missing: true })
+      changes.push({
+        key,
+        kind: t.kind,
+        id: t.id,
+        productId: t.productId,
+        title: t.title,
+        sku: t.sku,
+        oldPrice: t.price,
+        newPrice: null,
+        oldStock: t.stock,
+        newStock: 0,
+        suspicious: false,
+        missing: true,
+      })
     }
   }
-  return { format, rows: rows.length, matched: seen.size, unchanged, changes, notFound, noPrice, newProducts: fresh.slice(0, MAX_NEW), newMore: Math.max(0, fresh.length - MAX_NEW), seen: [...seen] }
+  return {
+    format,
+    rows: rows.length,
+    matched: seen.size,
+    unchanged,
+    changes,
+    notFound,
+    noPrice,
+    newProducts: fresh.slice(0, MAX_NEW),
+    newMore: Math.max(0, fresh.length - MAX_NEW),
+    seen: [...seen],
+  }
 }
 
 /** Writes the changes (suspicious ones only when confirmed). Returns how many were written and held back. */
-export async function applyPlan(payload: Payload, plan: Plan, includeSuspicious: boolean): Promise<{ applied: number; held: number; failed: number }> {
+export async function applyPlan(
+  payload: Payload,
+  plan: Plan,
+  includeSuspicious: boolean,
+): Promise<{ applied: number; held: number; failed: number }> {
   let applied = 0
   let held = 0
   let failed = 0
@@ -246,7 +361,8 @@ export async function applyPlan(payload: Payload, plan: Plan, includeSuspicious:
     const data: Record<string, number> = {}
     if (c.newPrice != null) data.priceInUAH = c.newPrice
     // A variant shows its own price only with the plugin's «enabled» switch on
-    if (c.newPrice != null && c.kind === 'variant') (data as Record<string, unknown>).priceInUAHEnabled = true
+    if (c.newPrice != null && c.kind === 'variant')
+      (data as Record<string, unknown>).priceInUAHEnabled = true
     if (c.newStock != null) data.inventory = c.newStock
     try {
       // In the stock queue (lib/stock.server), one row at a time: a checkout taking stock never interleaves with it
@@ -269,7 +385,10 @@ export async function applyPlan(payload: Payload, plan: Plan, includeSuspicious:
 }
 
 /** Creates the plan's new products as drafts. Returns how many were made and the keys to remember them by. */
-export async function createNewProducts(payload: Payload, plan: Plan): Promise<{ created: number; failed: number; keys: string[] }> {
+export async function createNewProducts(
+  payload: Payload,
+  plan: Plan,
+): Promise<{ created: number; failed: number; keys: string[] }> {
   if (!plan.newProducts.length) return { created: 0, failed: 0, keys: [] }
   const cats = await categoryIndex(payload)
   let created = 0
@@ -292,17 +411,42 @@ export async function createNewProducts(payload: Payload, plan: Plan): Promise<{
 export async function runSupplier(
   payload: Payload,
   s: SupplierDoc,
-  opts: { mode: RunSummary['mode']; file?: { buf: Buffer; name: string }; includeSuspicious?: boolean },
+  opts: {
+    mode: RunSummary['mode']
+    file?: { buf: Buffer; name: string }
+    includeSuspicious?: boolean
+  },
 ): Promise<{ plan?: Plan; summary: RunSummary }> {
   const source = opts.file ? `файл ${opts.file.name}` : s.sourceUrl || ''
-  const summary: RunSummary = { at: new Date().toISOString(), mode: opts.mode, source, rows: 0, matched: 0, changed: 0, applied: 0, held: 0, notFound: 0 }
+  const summary: RunSummary = {
+    at: new Date().toISOString(),
+    mode: opts.mode,
+    source,
+    rows: 0,
+    matched: 0,
+    changed: 0,
+    applied: 0,
+    held: 0,
+    notFound: 0,
+  }
   try {
-    if (!opts.file && !s.sourceUrl) throw new Error('Вкажіть посилання на прайс постачальника або завантажте файл.')
+    if (!opts.file && !s.sourceUrl)
+      throw new Error('Вкажіть посилання на прайс постачальника або завантажте файл.')
     const src = opts.file ?? (await fetchSource(s.sourceUrl!))
-    const { format, rows } = await parseSupplierFile(src.buf, src.name, s.format ?? 'auto', s.columns ?? {})
+    const { format, rows } = await parseSupplierFile(
+      src.buf,
+      src.name,
+      s.format ?? 'auto',
+      s.columns ?? {},
+    )
     if (!rows.length) throw new Error('У файлі не знайдено жодного товару.')
     const { seen, ...plan } = await buildPlan(payload, s, rows, format)
-    Object.assign(summary, { rows: plan.rows, matched: plan.matched, changed: plan.changes.length, notFound: plan.notFound.length })
+    Object.assign(summary, {
+      rows: plan.rows,
+      matched: plan.matched,
+      changed: plan.changes.length,
+      notFound: plan.notFound.length,
+    })
     if (opts.mode !== 'preview') {
       const r = await applyPlan(payload, plan, !!opts.includeSuspicious)
       summary.applied = r.applied
@@ -310,14 +454,30 @@ export async function runSupplier(
       const n = await createNewProducts(payload, plan)
       summary.created = n.created
       const failed = r.failed + n.failed
-      if (failed) summary.error = `Не вдалося записати ${failed} змін (подробиці в журналі сервера).`
+      if (failed)
+        summary.error = `Не вдалося записати ${failed} змін (подробиці в журналі сервера).`
       // Remember what this supplier covers, for «немає в прайсі → 0» next time
-      await payload.update({ collection: 'suppliers', id: s.id, data: { linked: [...seen, ...n.keys], lastRun: summary } as never, overrideAccess: true, context: { supplierSync: true } })
+      await payload.update({
+        collection: 'suppliers',
+        id: s.id,
+        data: { linked: [...seen, ...n.keys], lastRun: summary } as never,
+        overrideAccess: true,
+        context: { supplierSync: true },
+      })
     }
     return { plan, summary }
   } catch (e) {
     summary.error = (e as Error).message
-    if (opts.mode !== 'preview') await payload.update({ collection: 'suppliers', id: s.id, data: { lastRun: summary } as never, overrideAccess: true, context: { supplierSync: true } }).catch(() => {})
+    if (opts.mode !== 'preview')
+      await payload
+        .update({
+          collection: 'suppliers',
+          id: s.id,
+          data: { lastRun: summary } as never,
+          overrideAccess: true,
+          context: { supplierSync: true },
+        })
+        .catch(() => {})
     return { summary }
   }
 }

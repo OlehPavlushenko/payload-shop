@@ -70,58 +70,120 @@ export function CourseRow({
 }) {
   return (
     <label className={cn(ROW, checked && TILE_ON, disabled && 'cursor-not-allowed opacity-50')}>
-      <input checked={checked} className="sr-only" disabled={disabled} name={name} onChange={onSelect} type="radio" />
-      <span aria-hidden className={cn('flex size-4.5 shrink-0 items-center justify-center rounded-full border-[1.5px]', checked ? 'border-primary' : 'border-input')}>
+      <input
+        checked={checked}
+        className="sr-only"
+        disabled={disabled}
+        name={name}
+        onChange={onSelect}
+        type="radio"
+      />
+      <span
+        aria-hidden
+        className={cn(
+          'flex size-4.5 shrink-0 items-center justify-center rounded-full border-[1.5px]',
+          checked ? 'border-primary' : 'border-input',
+        )}
+      >
         {checked && <span className="size-2.5 rounded-full bg-primary" />}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-semibold text-heading">
           <span className="whitespace-nowrap">{title}</span>
-          {chip && <span className="rounded-full bg-primary/10 px-1.5 text-[11px] leading-4.5 font-semibold text-(--brand-ink) tabular-nums">{chip}</span>}
+          {chip && (
+            <span className="rounded-full bg-primary/10 px-1.5 text-[11px] leading-4.5 font-semibold text-(--brand-ink) tabular-nums">
+              {chip}
+            </span>
+          )}
         </span>
         <span className="text-xs text-muted-foreground tabular-nums">{sub}</span>
       </span>
       <span className="flex shrink-0 flex-col items-end tabular-nums">
-        <span className="text-sm font-semibold whitespace-nowrap text-heading">{formatUAH(Math.round(sum / 100) * 100)}</span>
-        {full != null && full > sum && <span className="text-xs whitespace-nowrap text-muted-foreground line-through">{formatUAH(Math.round(full / 100) * 100)}</span>}
+        <span className="text-sm font-semibold whitespace-nowrap text-heading">
+          {formatUAH(Math.round(sum / 100) * 100)}
+        </span>
+        {full != null && full > sum && (
+          <span className="text-xs whitespace-nowrap text-muted-foreground line-through">
+            {formatUAH(Math.round(full / 100) * 100)}
+          </span>
+        )}
       </span>
       {badge && (
-        <span className="absolute -top-2.5 left-10 rounded-full bg-primary px-2 py-px text-[10px] leading-3.5 font-semibold whitespace-nowrap text-primary-foreground">{badge}</span>
+        <span className="absolute -top-2.5 left-10 rounded-full bg-primary px-2 py-px text-[10px] leading-3.5 font-semibold whitespace-nowrap text-primary-foreground">
+          {badge}
+        </span>
       )}
     </label>
   )
 }
 
-export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange, promoted, bare, packDays }: Props) {
+export function QuantityBreaks({
+  tiers,
+  popular,
+  price,
+  quantity,
+  max,
+  onChange,
+  promoted,
+  bare,
+  packDays,
+}: Props) {
   // Only tiers that beat the automatic discount (they don't add up) — none left: no block at all
   const useful = promoted ? tiers.filter((t) => eachPrice(price, t.percent) < promoted) : tiers
-  if (packDays) return <Course {...{ useful, tiers, popular, price, quantity, max, onChange, promoted, bare, packDays }} />
+  if (packDays)
+    return (
+      <Course
+        {...{ useful, tiers, popular, price, quantity, max, onChange, promoted, bare, packDays }}
+      />
+    )
   if (!useful.length && !bare) return null
-  const tiles = useful.length ? [{ quantity: 1, percent: 0 }, ...useful] : [1, 2, 3].map((q) => ({ quantity: q, percent: 0 }))
+  const tiles = useful.length
+    ? [{ quantity: 1, percent: 0 }, ...useful]
+    : [1, 2, 3].map((q) => ({ quantity: q, percent: 0 }))
   // «Популярний» is set by the tile's place among all tiles (1 шт. is the first)
   const popularQty = [{ quantity: 1 }, ...tiers][popular - 1]?.quantity
   const chosen = tiles.reduce((c, t, i) => (quantity >= t.quantity ? i : c), 0)
 
-  const best = Math.max(...tiles.map((t) => (price > 0 ? Math.round((1 - Math.min(eachPrice(price, t.percent), promoted ?? Infinity) / price) * 100) : 0)))
+  const best = Math.max(
+    ...tiles.map((t) =>
+      price > 0
+        ? Math.round(
+            (1 - Math.min(eachPrice(price, t.percent), promoted ?? Infinity) / price) * 100,
+          )
+        : 0,
+    ),
+  )
 
   return (
     <fieldset className="flex flex-col" data-floating-avoid>
-      <legend className={cn('mb-2 flex w-full items-baseline justify-between gap-3 text-sm font-semibold text-heading', bare && 'sr-only')}>
+      <legend
+        className={cn(
+          'mb-2 flex w-full items-baseline justify-between gap-3 text-sm font-semibold text-heading',
+          bare && 'sr-only',
+        )}
+      >
         Більше — вигідніше
-        {best > 0 && <span className="text-xs font-medium text-muted-foreground">економія до {best}%</span>}
+        {best > 0 && (
+          <span className="text-xs font-medium text-muted-foreground">економія до {best}%</span>
+        )}
       </legend>
-      <div className={cn('grid gap-2', tiles.length === 2 ? 'grid-cols-2' : tiles.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4')}>
+      <div
+        className={cn(
+          'grid gap-2',
+          tiles.length === 2
+            ? 'grid-cols-2'
+            : tiles.length === 3
+              ? 'grid-cols-3'
+              : 'grid-cols-2 sm:grid-cols-4',
+        )}
+      >
         {tiles.map((t, i) => {
           const off = t.quantity > max
           const each = Math.min(eachPrice(price, t.percent), promoted ?? Infinity)
           const saved = price > 0 ? Math.round((1 - each / price) * 100) : 0
           return (
             <label
-              className={cn(
-                TILE,
-                chosen === i && TILE_ON,
-                off && 'cursor-not-allowed opacity-50',
-              )}
+              className={cn(TILE, chosen === i && TILE_ON, off && 'cursor-not-allowed opacity-50')}
               key={t.quantity}
             >
               <input
@@ -152,8 +214,12 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
               </span>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {/* Whole hryvnias: «1 877,20 ₴ / шт.» didn't fit a phone tile; the cart counts the exact sum */}
-                <span className="whitespace-nowrap">{formatUAH(Math.round((useful.length ? each : each * t.quantity) / 100) * 100)}</span>
-                {t.quantity > 1 && useful.length > 0 && <span className="whitespace-nowrap"> / шт.</span>}
+                <span className="whitespace-nowrap">
+                  {formatUAH(Math.round((useful.length ? each : each * t.quantity) / 100) * 100)}
+                </span>
+                {t.quantity > 1 && useful.length > 0 && (
+                  <span className="whitespace-nowrap"> / шт.</span>
+                )}
               </span>
             </label>
           )
@@ -163,8 +229,21 @@ export function QuantityBreaks({ tiers, popular, price, quantity, max, onChange,
   )
 }
 
-function Course({ useful, tiers, popular, price, quantity, max, onChange, promoted, bare, packDays }: Omit<Props, 'packDays'> & { useful: Tier[]; packDays: number }) {
-  const options = useful.length ? [{ quantity: 1, percent: 0 }, ...useful] : [1, 2, 3].map((q) => ({ quantity: q, percent: 0 }))
+function Course({
+  useful,
+  tiers,
+  popular,
+  price,
+  quantity,
+  max,
+  onChange,
+  promoted,
+  bare,
+  packDays,
+}: Omit<Props, 'packDays'> & { useful: Tier[]; packDays: number }) {
+  const options = useful.length
+    ? [{ quantity: 1, percent: 0 }, ...useful]
+    : [1, 2, 3].map((q) => ({ quantity: q, percent: 0 }))
   const each = options.map((t) => Math.min(eachPrice(price, t.percent), promoted ?? Infinity))
   const chosen = options.reduce((c, t, i) => (quantity >= t.quantity ? i : c), 0)
   const best = bestTile(each)
@@ -173,9 +252,16 @@ function Course({ useful, tiers, popular, price, quantity, max, onChange, promot
   const top = Math.max(0, ...options.map((_, i) => saved(i)))
   return (
     <fieldset className="flex flex-col" data-floating-avoid>
-      <legend className={cn('mb-2 flex w-full items-baseline justify-between gap-3 text-sm font-semibold text-heading', bare && 'sr-only')}>
+      <legend
+        className={cn(
+          'mb-2 flex w-full items-baseline justify-between gap-3 text-sm font-semibold text-heading',
+          bare && 'sr-only',
+        )}
+      >
         Курс прийому
-        {top > 0 && <span className="text-xs font-medium text-muted-foreground">економія до {top}%</span>}
+        {top > 0 && (
+          <span className="text-xs font-medium text-muted-foreground">економія до {top}%</span>
+        )}
       </legend>
       <div className="flex flex-col gap-2 pt-1">
         {options.map((t, i) => {
@@ -192,7 +278,8 @@ function Course({ useful, tiers, popular, price, quantity, max, onChange, promot
               onSelect={() => onChange(t.quantity)}
               sub={
                 <>
-                  <span className="whitespace-nowrap">{t.quantity} уп.</span> · <span className="whitespace-nowrap">{perDayText(each[i] / packDays)} / день</span>
+                  <span className="whitespace-nowrap">{t.quantity} уп.</span> ·{' '}
+                  <span className="whitespace-nowrap">{perDayText(each[i] / packDays)} / день</span>
                 </>
               }
               sum={each[i] * t.quantity}

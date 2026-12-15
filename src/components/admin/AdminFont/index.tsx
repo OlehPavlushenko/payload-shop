@@ -6,7 +6,11 @@
 import { Inter } from 'next/font/google'
 import React from 'react'
 
-const inter = Inter({ subsets: ['latin', 'cyrillic'], weight: ['400', '500', '600', '700'], display: 'swap' })
+const inter = Inter({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+})
 
 export function AdminFont({ children }: { children?: React.ReactNode }) {
   return (

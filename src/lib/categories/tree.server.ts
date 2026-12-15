@@ -34,10 +34,18 @@ export type CatNode = {
 }
 
 const idOf = (v: unknown): number | null =>
-  typeof v === 'number' ? v : v && typeof v === 'object' && 'id' in v ? Number((v as { id: number }).id) : null
+  typeof v === 'number'
+    ? v
+    : v && typeof v === 'object' && 'id' in v
+      ? Number((v as { id: number }).id)
+      : null
 
 type MenuLink = { link?: { url?: string | null } | null }
-type NavItem = MenuLink & { id?: string; autoChildren?: boolean | null; children?: (MenuLink & { id?: string })[] | null }
+type NavItem = MenuLink & {
+  id?: string
+  autoChildren?: boolean | null
+  children?: (MenuLink & { id?: string })[] | null
+}
 
 /** Ids of the categories a value of a «category» / «categories» field points at. */
 function idsIn(v: unknown): number[] {
@@ -72,17 +80,30 @@ export async function productCounts(payload: Payload): Promise<Counts> {
   const count: Counts = new Map()
   if ((payload.db as { name?: string }).name === 'sqlite') {
     try {
-      const db = (payload.db as unknown as { drizzle: { all: (q: unknown) => Promise<{ id: number; total: number; live: number }[]> } }).drizzle
+      const db = (
+        payload.db as unknown as {
+          drizzle: { all: (q: unknown) => Promise<{ id: number; total: number; live: number }[]> }
+        }
+      ).drizzle
       const rows = await db.all(
         sql`select r.categories_id as id, count(distinct p.id) as total, count(distinct case when p._status = 'published' then p.id end) as live from products_rels r join products p on p.id = r.parent_id where r.path = 'categories' and r.categories_id is not null and p.deleted_at is null group by r.categories_id`,
       )
       for (const r of rows) count.set(Number(r.id), { all: Number(r.total), live: Number(r.live) })
       return count
     } catch (e) {
-      payload.logger.warn({ msg: 'category counts: the SQL read failed, using the Local API', err: e })
+      payload.logger.warn({
+        msg: 'category counts: the SQL read failed, using the Local API',
+        err: e,
+      })
     }
   }
-  const { docs } = await payload.find({ collection: 'products', pagination: false, depth: 0, overrideAccess: true, select: { categories: true, _status: true } })
+  const { docs } = await payload.find({
+    collection: 'products',
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: { categories: true, _status: true },
+  })
   for (const p of docs) {
     for (const id of new Set(idsIn(p.categories))) {
       const c = count.get(id) ?? { all: 0, live: 0 }
@@ -94,7 +115,9 @@ export async function productCounts(payload: Payload): Promise<Counts> {
   return count
 }
 
-export async function loadCatalogWithMenu(payload: Payload): Promise<{ nodes: CatNode[]; manualMenus: number }> {
+export async function loadCatalogWithMenu(
+  payload: Payload,
+): Promise<{ nodes: CatNode[]; manualMenus: number }> {
   const [cats, products, header, pages] = await Promise.all([
     payload.find({
       collection: 'categories',
@@ -102,11 +125,25 @@ export async function loadCatalogWithMenu(payload: Payload): Promise<{ nodes: Ca
       depth: 1,
       overrideAccess: true,
       sort: ['sortOrder', 'title'],
-      select: { title: true, slug: true, kind: true, parent: true, sortOrder: true, image: true, layout: true },
+      select: {
+        title: true,
+        slug: true,
+        kind: true,
+        parent: true,
+        sortOrder: true,
+        image: true,
+        layout: true,
+      },
     }),
     productCounts(payload),
     payload.findGlobal({ slug: 'header', depth: 0, overrideAccess: true }).catch(() => null),
-    payload.find({ collection: 'pages', pagination: false, depth: 0, overrideAccess: true, select: { title: true, layout: true } }),
+    payload.find({
+      collection: 'pages',
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+      select: { title: true, layout: true },
+    }),
   ])
 
   const count = products
@@ -130,7 +167,9 @@ export async function loadCatalogWithMenu(payload: Payload): Promise<{ nodes: Ca
   }
 
   const sectionHref = new Map(
-    cats.docs.filter((d) => d.kind === 'section').map((d) => [d.id, categoryPath(d.slug ?? '', 'section')]),
+    cats.docs
+      .filter((d) => d.kind === 'section')
+      .map((d) => [d.id, categoryPath(d.slug ?? '', 'section')]),
   )
   const nodes: CatNode[] = cats.docs.map((d) => {
     const kind = (d.kind ?? 'category') as Kind
@@ -149,7 +188,8 @@ export async function loadCatalogWithMenu(payload: Payload): Promise<{ nodes: Ca
       live: count.get(d.id)?.live ?? 0,
       menu: top.has(href)
         ? 'top'
-        : sub.has(href) || (kind === 'category' && autoTops.has(sectionHref.get(idOf(d.parent) ?? -1) ?? ''))
+        : sub.has(href) ||
+            (kind === 'category' && autoTops.has(sectionHref.get(idOf(d.parent) ?? -1) ?? ''))
           ? 'sub'
           : null,
       usedOn: usedOn.get(d.id) ?? [],
@@ -157,15 +197,24 @@ export async function loadCatalogWithMenu(payload: Payload): Promise<{ nodes: Ca
     }
   })
   const sectionUrls = new Set(sectionHref.values())
-  const manualMenus = navItems.filter((i) => i.autoChildren === false && sectionUrls.has(i.link?.url ?? '')).length
+  const manualMenus = navItems.filter(
+    (i) => i.autoChildren === false && sectionUrls.has(i.link?.url ?? ''),
+  ).length
   return { nodes, manualMenus }
 }
 
 /** The order of one parent's children (ids in the new order); categories in the list move under that parent. */
 export async function saveOrder(payload: Payload, parent: number | null, ids: number[]) {
-  const all = await payload.find({ collection: 'categories', pagination: false, depth: 0, overrideAccess: true, select: { kind: true, parent: true, sortOrder: true } })
+  const all = await payload.find({
+    collection: 'categories',
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: { kind: true, parent: true, sortOrder: true },
+  })
   const byId = new Map(all.docs.map((d) => [d.id, d]))
-  if (parent != null && byId.get(parent)?.kind !== 'section') throw new Error('Категорію можна покласти лише в розділ')
+  if (parent != null && byId.get(parent)?.kind !== 'section')
+    throw new Error('Категорію можна покласти лише в розділ')
   let changed = 0
   for (const [i, id] of ids.entries()) {
     const d = byId.get(id)
@@ -184,7 +233,9 @@ export async function saveOrder(payload: Payload, parent: number | null, ids: nu
 /** The header menu's dropdowns follow the tree (see the file header). */
 export async function syncMenu(payload: Payload) {
   const nodes = await loadCatalog(payload)
-  const header = (await payload.findGlobal({ slug: 'header', depth: 0, overrideAccess: true })) as { navItems?: NavItem[] }
+  const header = (await payload.findGlobal({ slug: 'header', depth: 0, overrideAccess: true })) as {
+    navItems?: NavItem[]
+  }
   const items = header.navItems ?? []
   let added = 0
   let sections = 0
@@ -206,6 +257,11 @@ export async function syncMenu(payload: Payload) {
     const others = children.filter((c) => !kidUrls.has(c.link?.url ?? ''))
     return { ...item, children: [...ordered, ...others].slice(0, 12) }
   })
-  await payload.updateGlobal({ slug: 'header', data: { navItems } as never, overrideAccess: true, depth: 0 })
+  await payload.updateGlobal({
+    slug: 'header',
+    data: { navItems } as never,
+    overrideAccess: true,
+    depth: 0,
+  })
   return { sections, added }
 }

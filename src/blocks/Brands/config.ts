@@ -17,12 +17,19 @@ export const Brands: Block = {
       name: 'eyebrow',
       type: 'text',
       label: 'Надзаголовок',
-      admin: { description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.' },
+      admin: {
+        description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.',
+      },
     },
     {
       type: 'row',
       fields: [
-        { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '40%', description: ACCENT_HINT } },
+        {
+          name: 'heading',
+          type: 'text',
+          label: 'Заголовок',
+          admin: { width: '40%', description: ACCENT_HINT },
+        },
         { name: 'linkLabel', type: 'text', label: 'Текст посилання', admin: { width: '30%' } },
         { name: 'linkUrl', type: 'text', label: 'Посилання', admin: { width: '30%' } },
       ],
@@ -41,7 +48,12 @@ export const Brands: Block = {
           ],
           admin: { width: '50%' },
         },
-        { name: 'muted', type: 'checkbox', label: 'Сірі логотипи (кольорові при наведенні)', admin: { width: '50%' } },
+        {
+          name: 'muted',
+          type: 'checkbox',
+          label: 'Сірі логотипи (кольорові при наведенні)',
+          admin: { width: '50%' },
+        },
       ],
     },
     {
@@ -53,7 +65,13 @@ export const Brands: Block = {
         {
           type: 'row',
           fields: [
-            { name: 'logo', type: 'upload', relationTo: 'media', label: 'Логотип', admin: { width: '34%' } },
+            {
+              name: 'logo',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Логотип',
+              admin: { width: '34%' },
+            },
             { name: 'name', type: 'text', label: 'Назва', required: true, admin: { width: '33%' } },
             { name: 'url', type: 'text', label: 'Посилання', admin: { width: '33%' } },
           ],

@@ -8,7 +8,13 @@ import { RefreshCw } from 'lucide-react'
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
 
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function Error({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string }
+  reset: () => void
+}) {
   const [retrying, setRetrying] = useState(false)
   useEffect(() => {
     console.error(error)
@@ -22,7 +28,8 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         </span>
         <h1 className="mt-6 text-3xl md:text-[34px]">Щось пішло не так</h1>
         <p className="mt-4 max-w-md text-lg text-muted-foreground">
-          Сторінка не завантажилася — найчастіше це тимчасово. Спробуйте ще раз за хвилину, ваш кошик на місці.
+          Сторінка не завантажилася — найчастіше це тимчасово. Спробуйте ще раз за хвилину, ваш
+          кошик на місці.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
@@ -47,16 +54,24 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         </div>
         <p className="mt-6 text-sm text-muted-foreground">
           Або перейдіть до{' '}
-          <Link className="text-heading underline underline-offset-4 hover:text-primary" href="/shop">
+          <Link
+            className="text-heading underline underline-offset-4 hover:text-primary"
+            href="/shop"
+          >
             каталогу
           </Link>{' '}
           чи{' '}
-          <Link className="text-heading underline underline-offset-4 hover:text-primary" href="/contact">
+          <Link
+            className="text-heading underline underline-offset-4 hover:text-primary"
+            href="/contact"
+          >
             напишіть нам
           </Link>
           .
         </p>
-        {error.digest && <p className="mt-8 text-xs text-muted-foreground/70">Код помилки: {error.digest}</p>}
+        {error.digest && (
+          <p className="mt-8 text-xs text-muted-foreground/70">Код помилки: {error.digest}</p>
+        )}
       </div>
     </section>
   )

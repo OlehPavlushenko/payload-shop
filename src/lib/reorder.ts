@@ -10,13 +10,21 @@ export const TRANSIT_DAYS = 2
 export const DEFAULT_LEAD_DAYS = 5
 
 /** When to remind about this order, or null (nothing in it runs out by days). */
-export function reorderDue(createdAt: string, lines: ReorderLine[], leadDays = DEFAULT_LEAD_DAYS): { at: Date; line: ReorderLine; runOut: Date } | null {
+export function reorderDue(
+  createdAt: string,
+  lines: ReorderLine[],
+  leadDays = DEFAULT_LEAD_DAYS,
+): { at: Date; line: ReorderLine; runOut: Date } | null {
   const timed = lines.filter((l) => l.days && l.days > 0)
   if (!timed.length) return null
-  const line = timed.reduce((a, b) => ((b.days ?? 0) * Math.max(1, b.quantity) < (a.days ?? 0) * Math.max(1, a.quantity) ? b : a))
+  const line = timed.reduce((a, b) =>
+    (b.days ?? 0) * Math.max(1, b.quantity) < (a.days ?? 0) * Math.max(1, a.quantity) ? b : a,
+  )
   const start = Date.parse(createdAt) + TRANSIT_DAYS * DAY
   const runOut = new Date(start + (line.days ?? 0) * Math.max(1, line.quantity) * DAY)
-  const at = new Date(Math.max(runOut.getTime() - Math.max(0, leadDays) * DAY, Date.parse(createdAt) + 7 * DAY))
+  const at = new Date(
+    Math.max(runOut.getTime() - Math.max(0, leadDays) * DAY, Date.parse(createdAt) + 7 * DAY),
+  )
   return { at, line, runOut }
 }
 

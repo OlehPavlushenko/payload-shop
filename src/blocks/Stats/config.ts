@@ -26,8 +26,20 @@ export const Stats: Block = {
         {
           type: 'row',
           fields: [
-            { name: 'value', type: 'text', label: 'Значення', required: true, admin: { width: '30%' } },
-            { name: 'label', type: 'text', label: 'Підпис', required: true, admin: { width: '70%' } },
+            {
+              name: 'value',
+              type: 'text',
+              label: 'Значення',
+              required: true,
+              admin: { width: '30%' },
+            },
+            {
+              name: 'label',
+              type: 'text',
+              label: 'Підпис',
+              required: true,
+              admin: { width: '70%' },
+            },
           ],
         },
         { name: 'note', type: 'text', label: 'Примітка' },

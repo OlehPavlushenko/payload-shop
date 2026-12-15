@@ -12,7 +12,12 @@ export const Stories: Block = {
   interfaceName: 'StoriesBlock',
   labels: { singular: 'Сторіс', plural: 'Сторіс' },
   fields: [
-    { name: 'heading', type: 'text', label: 'Заголовок (необовʼязково)', admin: { description: ACCENT_HINT } },
+    {
+      name: 'heading',
+      type: 'text',
+      label: 'Заголовок (необовʼязково)',
+      admin: { description: ACCENT_HINT },
+    },
     {
       name: 'items',
       type: 'array',
@@ -20,17 +25,46 @@ export const Stories: Block = {
       labels: { singular: 'Історію', plural: 'Історії' },
       minRows: 1,
       maxRows: 12,
-      admin: { description: 'Вертикальне відео (MP4 / WebM, до 30 с) або фото — фото показується з повільним наближенням.' },
+      admin: {
+        description:
+          'Вертикальне відео (MP4 / WebM, до 30 с) або фото — фото показується з повільним наближенням.',
+      },
       fields: [
         {
           type: 'row',
           fields: [
-            { name: 'title', type: 'text', label: 'Підпис під кружечком', required: true, maxLength: 24, admin: { width: '50%' } },
-            { name: 'seconds', type: 'number', label: 'Тривалість фото, с', defaultValue: 6, min: 3, max: 20, admin: { width: '50%' } },
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Підпис під кружечком',
+              required: true,
+              maxLength: 24,
+              admin: { width: '50%' },
+            },
+            {
+              name: 'seconds',
+              type: 'number',
+              label: 'Тривалість фото, с',
+              defaultValue: 6,
+              min: 3,
+              max: 20,
+              admin: { width: '50%' },
+            },
           ],
         },
-        { name: 'media', type: 'upload', label: 'Відео або фото', relationTo: 'media', required: true },
-        { name: 'cover', type: 'upload', label: 'Обкладинка кружечка (для відео)', relationTo: 'media' },
+        {
+          name: 'media',
+          type: 'upload',
+          label: 'Відео або фото',
+          relationTo: 'media',
+          required: true,
+        },
+        {
+          name: 'cover',
+          type: 'upload',
+          label: 'Обкладинка кружечка (для відео)',
+          relationTo: 'media',
+        },
         { name: 'caption', type: 'text', label: 'Текст на історії', maxLength: 90 },
         {
           name: 'products',

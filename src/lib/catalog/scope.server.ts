@@ -60,17 +60,32 @@ type Drizzle = { all: (q: unknown) => Promise<Record<string, unknown>[]> }
  * `find({ draft: false })`. The ratings follow the reviews app as the field hook does. null = use the Local API
  * (a search, another database, or a query that failed after a schema change).
  */
-export async function scopeFromSql(payload: Payload, categoryId: number | null | undefined, q?: string): Promise<ScopeDoc[] | null> {
+export async function scopeFromSql(
+  payload: Payload,
+  categoryId: number | null | undefined,
+  q?: string,
+): Promise<ScopeDoc[] | null> {
   if (q || (payload.db as { name?: string }).name !== 'sqlite') return null
   const db = (payload.db as unknown as { drizzle: Drizzle }).drizzle
-  const inCat = categoryId !== undefined ? sql` and p.id in (select parent_id from products_rels where path = 'categories' and categories_id = ${categoryId ?? -1})` : sql``
+  const inCat =
+    categoryId !== undefined
+      ? sql` and p.id in (select parent_id from products_rels where path = 'categories' and categories_id = ${categoryId ?? -1})`
+      : sql``
   const scope = sql`select p.id from products p where p._status = 'published' and p.deleted_at is null${inCat}`
   try {
     const [rows, purposes, features, cats] = await Promise.all([
-      db.all(sql`select p.id, p.form, p.price_in_u_a_h as price, p.compare_at_price_in_u_a_h as old, p.rating_avg as rating, p.enable_variants as variants, p.inventory from products p where p._status = 'published' and p.deleted_at is null${inCat} order by p.id`),
-      db.all(sql`select parent_id as id, value from products_purpose where parent_id in (${scope}) order by parent_id, "order"`),
-      db.all(sql`select parent_id as id, value from products_features where parent_id in (${scope}) order by parent_id, "order"`),
-      db.all(sql`select parent_id as id, categories_id as cat from products_rels where path = 'categories' and categories_id is not null and parent_id in (${scope}) order by parent_id, "order"`),
+      db.all(
+        sql`select p.id, p.form, p.price_in_u_a_h as price, p.compare_at_price_in_u_a_h as old, p.rating_avg as rating, p.enable_variants as variants, p.inventory from products p where p._status = 'published' and p.deleted_at is null${inCat} order by p.id`,
+      ),
+      db.all(
+        sql`select parent_id as id, value from products_purpose where parent_id in (${scope}) order by parent_id, "order"`,
+      ),
+      db.all(
+        sql`select parent_id as id, value from products_features where parent_id in (${scope}) order by parent_id, "order"`,
+      ),
+      db.all(
+        sql`select parent_id as id, categories_id as cat from products_rels where path = 'categories' and categories_id is not null and parent_id in (${scope}) order by parent_id, "order"`,
+      ),
     ])
     const group = (list: Record<string, unknown>[], key: string) => {
       const m = new Map<number, unknown[]>()
@@ -92,13 +107,20 @@ export async function scopeFromSql(payload: Payload, categoryId: number | null |
       inventory: (r.inventory as number | null) ?? null,
     }))
   } catch (e) {
-    payload.logger.warn({ msg: 'catalogue scope: the SQL read failed, using the Local API', err: e })
+    payload.logger.warn({
+      msg: 'catalogue scope: the SQL read failed, using the Local API',
+      err: e,
+    })
     return null
   }
 }
 
 /** The same through the Local API (search pages, Postgres, or when the SQL read fails). */
-export async function scopeFromApi(payload: Payload, categoryId: number | null | undefined, q?: string): Promise<ScopeDoc[]> {
+export async function scopeFromApi(
+  payload: Payload,
+  categoryId: number | null | undefined,
+  q?: string,
+): Promise<ScopeDoc[]> {
   const { docs } = await payload.find({
     collection: 'products',
     draft: false,
@@ -121,14 +143,23 @@ export async function scopeFromApi(payload: Payload, categoryId: number | null |
   return docs as ScopeDoc[]
 }
 
-export async function catalogScope(payload: Payload, categoryId: number | null | undefined, q?: string): Promise<CatalogScope> {
+export async function catalogScope(
+  payload: Payload,
+  categoryId: number | null | undefined,
+  q?: string,
+): Promise<CatalogScope> {
   const [docs, tree] = await Promise.all([
-    scopeFromSql(payload, categoryId, q).then(async (fast) => fast ?? (await scopeFromApi(payload, categoryId, q))),
+    scopeFromSql(payload, categoryId, q).then(
+      async (fast) => fast ?? (await scopeFromApi(payload, categoryId, q)),
+    ),
     getCategoryTree(),
   ])
   const brandSlugById = new Map(tree.brands.map((b) => [b.id, b.slug]))
   // Colours, sizes… of the products' variants in stock; a type only one product has is no filter
-  const variants = await variantFacets(payload, docs.filter((p) => p.enableVariants).map((p) => p.id))
+  const variants = await variantFacets(
+    payload,
+    docs.filter((p) => p.enableVariants).map((p) => p.id),
+  )
   const options = optionsWorthFiltering(variants.byProduct, variants.options)
   // «Зі знижкою»: an old price or an automatic promo on the card (the same rule as the card's badge)
   const onSale = saleProductIds(docs, await getPromoBadges())
@@ -155,7 +186,11 @@ const g = globalThis as { __catalogScopes?: Map<string, Kept> }
 const kept = (g.__catalogScopes ??= new Map())
 
 /** catalogScope kept for SCOPE_TTL per category / search: the catalogue pages and the facets endpoint share it. */
-export function keptScope(payload: Payload, categoryId: number | null | undefined, q?: string): Promise<CatalogScope> {
+export function keptScope(
+  payload: Payload,
+  categoryId: number | null | undefined,
+  q?: string,
+): Promise<CatalogScope> {
   const key = `${categoryId ?? 'all'}|${q ?? ''}`
   const now = Date.now()
   for (const [k, v] of kept) if (now - v.at > SCOPE_TTL) kept.delete(k)

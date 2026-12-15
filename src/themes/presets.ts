@@ -122,13 +122,21 @@ export const RADII = {
 export type RadiusKey = keyof typeof RADII
 
 /** Fonts the owner may pick in the theme editor (all with Cyrillic), by what they suit. */
-export const FONT_CHOICES: { key: FontKey; label: string; roles: ('heading' | 'body' | 'accent')[] }[] = [
+export const FONT_CHOICES: {
+  key: FontKey
+  label: string
+  roles: ('heading' | 'body' | 'accent')[]
+}[] = [
   { key: 'inter', label: 'Inter — нейтральний, дуже читабельний', roles: ['body', 'heading'] },
   { key: 'manrope', label: 'Manrope — сучасний, округлий', roles: ['body', 'heading'] },
   { key: 'montserrat', label: 'Montserrat — геометричний, впевнений', roles: ['body', 'heading'] },
   { key: 'rubik', label: 'Rubik — мʼякий, дружній', roles: ['body', 'heading'] },
   { key: 'nunito', label: 'Nunito — заокруглений, легкий', roles: ['body', 'heading'] },
-  { key: 'archivo', label: 'Archivo — щільний для заголовків (кирилиця — Arial)', roles: ['heading'] },
+  {
+    key: 'archivo',
+    label: 'Archivo — щільний для заголовків (кирилиця — Arial)',
+    roles: ['heading'],
+  },
   { key: 'unbounded', label: 'Unbounded — широкий, сміливий', roles: ['heading'] },
   { key: 'comfortaa', label: 'Comfortaa — круглий, легковажний', roles: ['heading'] },
   { key: 'lora', label: 'Lora — з засічками, теплий', roles: ['heading', 'body'] },
@@ -140,15 +148,27 @@ export const FONT_CHOICES: { key: FontKey; label: string; roles: ('heading' | 'b
 ]
 
 /** The shop's default fonts (globals.css) for the presets that don't name their own. */
-export const BASE_FONTS: { sans: FontKey; heading: FontKey; accent: FontKey } = { sans: 'inter', heading: 'archivo', accent: 'cormorant' }
+export const BASE_FONTS: { sans: FontKey; heading: FontKey; accent: FontKey } = {
+  sans: 'inter',
+  heading: 'archivo',
+  accent: 'cormorant',
+}
 
 /** Colours the owner may change one by one, with the CSS variables each one sets. */
 export const COLOR_ROLES = [
   { key: 'background', label: 'Фон сторінки', tokens: ['background'] },
-  { key: 'band', label: 'Фон смуг і шапок розділів', tokens: ['cream', 'muted', 'secondary', 'accent'] },
+  {
+    key: 'band',
+    label: 'Фон смуг і шапок розділів',
+    tokens: ['cream', 'muted', 'secondary', 'accent'],
+  },
   { key: 'card', label: 'Картки й вікна', tokens: ['card', 'popover'] },
   { key: 'text', label: 'Текст', tokens: ['foreground', 'card-foreground', 'popover-foreground'] },
-  { key: 'heading', label: 'Заголовки', tokens: ['heading', 'secondary-foreground', 'accent-foreground'] },
+  {
+    key: 'heading',
+    label: 'Заголовки',
+    tokens: ['heading', 'secondary-foreground', 'accent-foreground'],
+  },
   { key: 'muted', label: 'Другорядний текст', tokens: ['muted-foreground'] },
   { key: 'border', label: 'Лінії й рамки', tokens: ['border', 'input'] },
   { key: 'cta', label: 'Кнопка оформлення замовлення', tokens: ['cta'] },

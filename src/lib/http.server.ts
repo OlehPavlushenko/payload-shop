@@ -18,15 +18,21 @@ export function ipOf(req: HeaderReq): string {
     if (cf) return cf
   }
   const xff = req.headers.get('x-forwarded-for')
-  const last = xff?.split(',').map((s) => s.trim()).filter(Boolean).pop()
+  const last = xff
+    ?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .pop()
   return last || req.headers.get('x-real-ip')?.trim() || 'local'
 }
 
 /** The site's own origin (behind a proxy too: x-forwarded-proto / x-forwarded-host). */
 function ownOrigin(req: HeaderReq) {
   const url = req.nextUrl?.origin ?? (req.url ? new URL(req.url).origin : '')
-  const proto = req.headers.get('x-forwarded-proto') ?? (url ? new URL(url).protocol.replace(':', '') : 'http')
-  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? (url ? new URL(url).host : '')
+  const proto =
+    req.headers.get('x-forwarded-proto') ?? (url ? new URL(url).protocol.replace(':', '') : 'http')
+  const host =
+    req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? (url ? new URL(url).host : '')
   return `${proto}://${host}`
 }
 
@@ -50,7 +56,9 @@ function recent(key: string, ms: number, now: number): number[] {
   // Old keys go once a minute (each after its own window), so the map doesn't grow with every visitor ever seen
   if (now - sweptAt > 60_000) {
     sweptAt = now
-    for (const [k, h] of hits) if (!h.list.length || now - h.list[h.list.length - 1] > Math.max(h.ms, 3600_000)) hits.delete(k)
+    for (const [k, h] of hits)
+      if (!h.list.length || now - h.list[h.list.length - 1] > Math.max(h.ms, 3600_000))
+        hits.delete(k)
   }
   const list = (hits.get(key)?.list ?? []).filter((t) => now - t < ms)
   hits.set(key, { ms, list })

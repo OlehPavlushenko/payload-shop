@@ -52,7 +52,12 @@ type Props = {
   draftItems: DraftItem[]
   termsLink?: string | null
   /** «Підписка» (app subscriptions): the consent box over the offer's, while the cart has subscribed lines. */
-  subscription?: { lines: string; checked: boolean; set: (v: boolean) => void; missing?: boolean } | null
+  subscription?: {
+    lines: string
+    checked: boolean
+    set: (v: boolean) => void
+    missing?: boolean
+  } | null
   /** The app «Незавершені» on: «Передзвоніть мені» under the button. */
   callback?: boolean
   /** The column's element (CheckoutPage keeps it sticky with ./ui useStickyFit). */
@@ -123,7 +128,10 @@ export function SummaryColumn({
           )}
           <CartGoals
             className="rounded-xl bg-muted px-3.5 py-3"
-            courier={form.method === 'courier' && (estimate ? `≈ ${estimate.cost} ₴, оплата кур’єру` : true)}
+            courier={
+              form.method === 'courier' &&
+              (estimate ? `≈ ${estimate.cost} ₴, оплата кур’єру` : true)
+            }
             freeByCode={!!p?.freeShipping}
             goals={p?.goals}
             hints={p?.hints ?? []}
@@ -145,11 +153,18 @@ export function SummaryColumn({
                     (it is part of the total) and the rest at the post office, with Nova Poshta's fee and delivery as separate estimates */}
                 {form.payment === 'cod' && prepay > 0 && money.toPay > prepay ? (
                   <p className="text-right text-xs text-balance text-muted-foreground">
-                    Зараз карткою <b className="font-semibold text-heading tabular-nums">{formatUAH(prepay)}</b> — входить у суму
-                    замовлення. На пошті{' '}
-                    <b className="font-semibold whitespace-nowrap text-heading tabular-nums">{formatUAH(money.toPay - prepay)}</b>
-                    {estimate?.codFee ? <> + ≈&nbsp;{estimate.codFee}&nbsp;₴ комісії Нової Пошти</> : null}
-                    {!free && estimate?.cost ? <> + ≈&nbsp;{estimate.cost}&nbsp;₴ доставка</> : null}
+                    Зараз карткою{' '}
+                    <b className="font-semibold text-heading tabular-nums">{formatUAH(prepay)}</b> —
+                    входить у суму замовлення. На пошті{' '}
+                    <b className="font-semibold whitespace-nowrap text-heading tabular-nums">
+                      {formatUAH(money.toPay - prepay)}
+                    </b>
+                    {estimate?.codFee ? (
+                      <> + ≈&nbsp;{estimate.codFee}&nbsp;₴ комісії Нової Пошти</>
+                    ) : null}
+                    {!free && estimate?.cost ? (
+                      <> + ≈&nbsp;{estimate.cost}&nbsp;₴ доставка</>
+                    ) : null}
                   </p>
                 ) : form.payment === 'cod' && estimate?.codFee ? (
                   <p className="text-right text-xs text-balance text-muted-foreground">
@@ -159,7 +174,13 @@ export function SummaryColumn({
                 <EarnNote state={money} />
               </>
             }
-            delivery={free ? 'Безкоштовно' : estimate ? `≈ ${estimate.cost} ₴ ${form.method === 'courier' ? 'кур’єру' : 'на пошті'}` : 'За тарифами перевізника'}
+            delivery={
+              free
+                ? 'Безкоштовно'
+                : estimate
+                  ? `≈ ${estimate.cost} ₴ ${form.method === 'courier' ? 'кур’єру' : 'на пошті'}`
+                  : 'За тарифами перевізника'
+            }
             discounts={rows}
             goods={p ? p.subtotal : subtotal}
             payments={[
@@ -181,14 +202,18 @@ export function SummaryColumn({
             <div
               className={cn(
                 'rounded-[10px] bg-secondary/60 p-3 outline outline-1 outline-transparent transition-colors',
-                subscription.missing && !subscription.checked && 'bg-destructive/8 outline-destructive/50',
+                subscription.missing &&
+                  !subscription.checked &&
+                  'bg-destructive/8 outline-destructive/50',
               )}
             >
               <CheckRow checked={subscription.checked} onChange={subscription.set}>
-                <span className="block font-semibold text-heading">Оформлюю підписку: {subscription.lines}</span>
+                <span className="block font-semibold text-heading">
+                  Оформлюю підписку: {subscription.lines}
+                </span>
                 <span className="mt-0.5 block text-xs text-pretty">
-                  Перед кожною доставкою отримаю нагадування, замовлення створюється лише після мого підтвердження. Скасувати
-                  можна будь&#8209;коли.
+                  Перед кожною доставкою отримаю нагадування, замовлення створюється лише після мого
+                  підтвердження. Скасувати можна будь&#8209;коли.
                 </span>
               </CheckRow>
             </div>

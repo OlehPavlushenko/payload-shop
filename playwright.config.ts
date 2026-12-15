@@ -33,11 +33,21 @@ export default defineConfig({
     actionTimeout: 20_000,
   },
   projects: [
-    { name: 'desktop', testIgnore: /admin\.spec/, use: { ...chrome, viewport: { width: 1440, height: 900 } } },
+    {
+      name: 'desktop',
+      testIgnore: /admin\.spec/,
+      use: { ...chrome, viewport: { width: 1440, height: 900 } },
+    },
     {
       name: 'phone',
       testMatch: /(home|product|checkout|landing|bundle|subscription)\.spec/,
-      use: { ...chrome, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+      use: {
+        ...chrome,
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+      },
     },
     {
       name: 'admin',

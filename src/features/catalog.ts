@@ -195,7 +195,9 @@ export type FeatureDef = {
   paths?: string[]
 }
 
-export type PartDef = { path: string } & ({ global: string; collection?: undefined } | { collection: string; global?: undefined })
+export type PartDef = { path: string } & (
+  { global: string; collection?: undefined } | { collection: string; global?: undefined }
+)
 
 export type FeatureKey = keyof typeof FEATURES
 

@@ -33,7 +33,8 @@ export async function captureView(pin: RemarkPin | null): Promise<string | null>
     for (const d of modals) d.setAttribute(MODAL, '')
     for (const img of Array.from(document.images)) {
       const r = img.getBoundingClientRect()
-      if (r.width === 0 || r.bottom < 0 || r.top > H || r.right < 0 || r.left > W) img.setAttribute(SKIP, '')
+      if (r.width === 0 || r.bottom < 0 || r.top > H || r.right < 0 || r.left > W)
+        img.setAttribute(SKIP, '')
     }
     const below = new Set<Element>()
     for (const el of Array.from(document.body.querySelectorAll('*'))) {
@@ -51,7 +52,10 @@ export async function captureView(pin: RemarkPin | null): Promise<string | null>
     }
     const leaveOut = (node: Node, alsoModals: boolean) =>
       node instanceof Element &&
-      (node.hasAttribute(UI) || node.tagName === 'VIDEO' || below.has(node) || (alsoModals && node.hasAttribute(MODAL)))
+      (node.hasAttribute(UI) ||
+        node.tagName === 'VIDEO' ||
+        below.has(node) ||
+        (alsoModals && node.hasAttribute(MODAL)))
     const canvas = await domToCanvas(document.documentElement, {
       ...common,
       width: W,
@@ -74,7 +78,14 @@ export async function captureView(pin: RemarkPin | null): Promise<string | null>
           backgroundColor: null,
           filter: (node) => !leaveOut(node, false),
           // Its own size, no scrollbars, and still the frame for its absolutely placed parts (the close button)
-          style: { position: 'relative', overflow: 'hidden', margin: '0', inset: 'auto', maxWidth: 'none', maxHeight: 'none' },
+          style: {
+            position: 'relative',
+            overflow: 'hidden',
+            margin: '0',
+            inset: 'auto',
+            maxWidth: 'none',
+            maxHeight: 'none',
+          },
         })
         ctx.drawImage(box, r.left * scale, r.top * scale, r.width * scale, r.height * scale)
       }

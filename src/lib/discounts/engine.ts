@@ -41,7 +41,15 @@ export type Benefit =
   | { type: 'fixedPrice'; price: number }
   | { type: 'bxgy'; buyQty: number; getQty: number; getPercent: number; maxUses: number }
   | { type: 'nthItem'; nth: number; percent: number }
-  | { type: 'gift'; product: number; variant: number | null; price: number; title: string; options: string; available: boolean }
+  | {
+      type: 'gift'
+      product: number
+      variant: number | null
+      price: number
+      title: string
+      options: string
+      available: boolean
+    }
   | { type: 'freeShipping' }
   | { type: 'volume'; tiers: Record<number, Tier[]> }
   /** «Підписка» (lib/subscriptions): the subscribed lines' percent by `product:variant`. */
@@ -89,13 +97,44 @@ export type EngineLine = {
   onSale: boolean
 }
 
-export type LineDiscount = { id: string; code?: string; title: string; class: DClass; amount: number }
-export type ResultLine = { index: number; product: number; variant: number | null; price: number; quantity: number; gift: boolean; title?: string; options?: string; discounts: LineDiscount[]; total: number }
+export type LineDiscount = {
+  id: string
+  code?: string
+  title: string
+  class: DClass
+  amount: number
+}
+export type ResultLine = {
+  index: number
+  product: number
+  variant: number | null
+  price: number
+  quantity: number
+  gift: boolean
+  title?: string
+  options?: string
+  discounts: LineDiscount[]
+  total: number
+}
 /** A «Збери свій набір» set as the engine counted it: which cart lines gave it a unit and what each unit got off
  * (the cart draws the set as a card from this, so it always matches the prices). */
-export type BundleSet = { claim: number; slug: string; title: string; percent: number; lines: { index: number; amount: number }[] }
+export type BundleSet = {
+  claim: number
+  slug: string
+  title: string
+  percent: number
+  lines: { index: number; amount: number }[]
+}
 export type Builtin = 'volume' | 'bundle' | 'subscription'
-export type Applied = { id: string; code?: string; title: string; class: DClass; amount: number; builtin?: Builtin; freeShipping?: boolean }
+export type Applied = {
+  id: string
+  code?: string
+  title: string
+  class: DClass
+  amount: number
+  builtin?: Builtin
+  freeShipping?: boolean
+}
 
 export type EngineInput = {
   lines: EngineLine[]
@@ -129,12 +168,14 @@ export type EngineResult = {
 /** The class a discount belongs to. */
 export function classOf(d: Pick<EngineDiscount, 'benefit' | 'appliesToOrder'>): DClass {
   if (d.benefit.type === 'freeShipping') return 'shipping'
-  if ((d.benefit.type === 'percent' || d.benefit.type === 'fixedPerOrder') && d.appliesToOrder) return 'order'
+  if ((d.benefit.type === 'percent' || d.benefit.type === 'fixedPerOrder') && d.appliesToOrder)
+    return 'order'
   return 'product'
 }
 
 /** Two discounts may stand together only when each allows the other's class. */
-export const combinable = (a: EngineDiscount, b: EngineDiscount) => a.combines[classOf(b)] && b.combines[classOf(a)]
+export const combinable = (a: EngineDiscount, b: EngineDiscount) =>
+  a.combines[classOf(b)] && b.combines[classOf(a)]
 
 /** A gift line costs the buyer 1 ₴ (registers refuse 0 ₴ lines). */
 export const GIFT_PRICE = 100
@@ -144,8 +185,14 @@ export const SHIPPING_VALUE = 7000
 // ── Money in messages: «1 000 ₴», «57,80 ₴» ──
 const whole = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 })
 const cents = new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-export const money = (kop: number) => `${kop % 100 === 0 ? whole.format(kop / 100) : cents.format(kop / 100)} ₴`
-const items = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'товар' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'товари' : 'товарів')
+export const money = (kop: number) =>
+  `${kop % 100 === 0 ? whole.format(kop / 100) : cents.format(kop / 100)} ₴`
+const items = (n: number) =>
+  n % 10 === 1 && n % 100 !== 11
+    ? 'товар'
+    : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
+      ? 'товари'
+      : 'товарів'
 
 /** Spread `total` over `weights` by the largest remainder: the parts are whole kopecks and add up to `total`. */
 export function allocate(total: number, weights: number[]): number[] {
@@ -186,8 +233,16 @@ function unitsOf(lines: EngineLine[], free: number[], ok: (i: number) => boolean
 /** A «2+1» / «N-й товар» sum spread over all the units of its sets by price (largest remainder), not put on the
  * free unit alone: a free unit on a line of its own would be a 0 ₴ line, which fiscal registers refuse, and a
  * refund of one unit returns its fair share. The buyer pays the same; each line shows its part. */
-function spreadOver(units: { i: number; price: number }[], off: number, claims: number[], amounts: number[]) {
-  const parts = allocate(off, units.map((u) => u.price))
+function spreadOver(
+  units: { i: number; price: number }[],
+  off: number,
+  claims: number[],
+  amounts: number[],
+) {
+  const parts = allocate(
+    off,
+    units.map((u) => u.price),
+  )
   units.forEach((u, k) => {
     claims[u.i]++
     amounts[u.i] += parts[k]
@@ -244,7 +299,10 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
       // The cheapest units are the ones given away (that's the sum); the next ones are the «bought» ones
       const given = units.slice(0, uses * b.getQty)
       const bought = units.slice(uses * b.getQty, uses * set)
-      const off = wholePercent(given.reduce((s, u) => s + u.price, 0), b.getPercent)
+      const off = wholePercent(
+        given.reduce((s, u) => s + u.price, 0),
+        b.getPercent,
+      )
       spreadOver([...given, ...bought], off, claims, amounts)
       break
     }
@@ -254,14 +312,19 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
       if (!k) break
       const cheap = units.slice(0, k)
       const rest = units.slice(k, k * Math.max(2, b.nth))
-      const off = wholePercent(cheap.reduce((s, u) => s + u.price, 0), b.percent)
+      const off = wholePercent(
+        cheap.reduce((s, u) => s + u.price, 0),
+        b.percent,
+      )
       spreadOver([...cheap, ...rest], off, claims, amounts)
       break
     }
     case 'volume': {
       // Per product, its tier by the product's free units (variants together)
       const byProduct = new Map<number, number[]>()
-      lines.forEach((l, i) => eligible(i) && byProduct.set(l.product, [...(byProduct.get(l.product) ?? []), i]))
+      lines.forEach(
+        (l, i) => eligible(i) && byProduct.set(l.product, [...(byProduct.get(l.product) ?? []), i]),
+      )
       for (const [product, idx] of byProduct) {
         const tiers = b.tiers[product] ?? []
         const qty = idx.reduce((s, i) => s + free[i], 0)
@@ -269,7 +332,10 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
         if (!pct) continue
         const sum = idx.reduce((s, i) => s + lines[i].price * free[i], 0)
         // Whole hryvnias, like the sets (no «−18,90 ₴» next to whole prices)
-        const part = allocate(Math.round((sum * pct) / 10000) * 100, idx.map((i) => lines[i].price * free[i]))
+        const part = allocate(
+          Math.round((sum * pct) / 10000) * 100,
+          idx.map((i) => lines[i].price * free[i]),
+        )
         idx.forEach((i, k) => {
           claims[i] = free[i]
           amounts[i] = part[k]
@@ -298,7 +364,9 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
         const picked: number[] = []
         const take = left.slice()
         for (const item of claimItems(c, def)) {
-          const cands = lines.map((l, i) => i).filter((i) => lineFits(lines[i], item) && take[i] > 0 && inScope(d.scope, lines[i]))
+          const cands = lines
+            .map((l, i) => i)
+            .filter((i) => lineFits(lines[i], item) && take[i] > 0 && inScope(d.scope, lines[i]))
           if (!cands.length) continue
           const i = cands.sort((x, y) => lines[x].price - lines[y].price)[0]
           take[i]--
@@ -308,13 +376,22 @@ function propose(d: EngineDiscount, lines: EngineLine[], free: number[]): Propos
         if (!pct) continue
         const sum = picked.reduce((s, i) => s + lines[i].price, 0)
         // Whole hryvnias, as the builder shows it (lib/bundles bundleDiscount)
-        const part = allocate(Math.round((sum * pct) / 10000) * 100, picked.map((i) => lines[i].price))
+        const part = allocate(
+          Math.round((sum * pct) / 10000) * 100,
+          picked.map((i) => lines[i].price),
+        )
         picked.forEach((i, n) => {
           left[i]--
           claims[i]++
           amounts[i] += part[n]
         })
-        sets.push({ claim: k, slug: def.slug, title: def.title, percent: pct, lines: picked.map((index, n) => ({ index, amount: part[n] })) })
+        sets.push({
+          claim: k,
+          slug: def.slug,
+          title: def.title,
+          percent: pct,
+          lines: picked.map((index, n) => ({ index, amount: part[n] })),
+        })
       }
       return { claims, amounts, total: amounts.reduce((s, a) => s + a, 0), sets }
     }
@@ -378,7 +455,9 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
   const ranked = products
     .filter(met)
     .map((d) => ({ d, first: propose(d, lines, free).total }))
-    .sort((a, b) => b.first - a.first || b.d.priority - a.d.priority || a.d.id.localeCompare(b.d.id))
+    .sort(
+      (a, b) => b.first - a.first || b.d.priority - a.d.priority || a.d.id.localeCompare(b.d.id),
+    )
   for (const { d } of ranked) {
     const p = propose(d, lines, free)
     if (p.total <= 0) continue
@@ -394,7 +473,18 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
     if (b.type !== 'gift' || !b.available || !met(d)) continue
     const amount = Math.max(0, b.price - GIFT_PRICE)
     const disc = entry(d, 'product', amount)
-    gifts.push({ index: lines.length + gifts.length, product: b.product, variant: b.variant, price: b.price, quantity: 1, gift: true, title: b.title, options: b.options, discounts: amount ? [disc] : [], total: b.price - amount })
+    gifts.push({
+      index: lines.length + gifts.length,
+      product: b.product,
+      variant: b.variant,
+      price: b.price,
+      quantity: 1,
+      gift: true,
+      title: b.title,
+      options: b.options,
+      discounts: amount ? [disc] : [],
+      total: b.price - amount,
+    })
     totals.set(d.id, (totals.get(d.id) ?? 0) + amount)
   }
   // «Збери свій набір»: a set at its builder's last tier brings the builder's gift (one per such set)
@@ -407,7 +497,9 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
       const top = def?.tiers[def.tiers.length - 1]
       if (!def?.gift?.available || !top || s.percent < top.percent) continue
       const given = givenTop.get(def.gift.product) ?? 0
-      const bought = lines.filter((l) => l.product === def.gift!.product).reduce((n, l) => n + l.quantity, 0)
+      const bought = lines
+        .filter((l) => l.product === def.gift!.product)
+        .reduce((n, l) => n + l.quantity, 0)
       if (def.gift.left !== undefined && given + bought >= def.gift.left) continue
       givenTop.set(def.gift.product, given + 1)
       const amount = Math.max(0, def.gift.price - GIFT_PRICE)
@@ -427,13 +519,21 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
     }
 
   // Order discounts on what is left of the lines (gift lines aside)
-  const left = () => lines.map((l, i) => l.price * l.quantity - perLine[i].reduce((s, x) => s + x.amount, 0))
-  for (const d of set.filter((x) => classOf(x) === 'order').sort((a, b) => b.priority - a.priority)) {
+  const left = () =>
+    lines.map((l, i) => l.price * l.quantity - perLine[i].reduce((s, x) => s + x.amount, 0))
+  for (const d of set
+    .filter((x) => classOf(x) === 'order')
+    .sort((a, b) => b.priority - a.priority)) {
     const weights = left().map((w, i) => (inScope(d.scope, lines[i]) ? w : 0))
     const base = weights.reduce((s, w) => s + w, 0)
     if (base <= 0 || base < d.minSubtotal) continue
     const b = d.benefit
-    const amount = b.type === 'percent' ? wholePercent(base, b.percent) : b.type === 'fixedPerOrder' ? Math.min(b.amount, base) : 0
+    const amount =
+      b.type === 'percent'
+        ? wholePercent(base, b.percent)
+        : b.type === 'fixedPerOrder'
+          ? Math.min(b.amount, base)
+          : 0
     if (amount <= 0) continue
     add(d, 'order', allocate(amount, weights))
   }
@@ -441,7 +541,9 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
   const goodsLeft = left().reduce((s, x) => s + x, 0)
   // Shipping: the shop's threshold or a free-shipping discount, counted after the discounts
   let freeShipping = threshold > 0 && goodsLeft >= threshold
-  const shipping = set.filter((d) => classOf(d) === 'shipping' && goodsLeft >= d.minSubtotal && goodsLeft > 0)
+  const shipping = set.filter(
+    (d) => classOf(d) === 'shipping' && goodsLeft >= d.minSubtotal && goodsLeft > 0,
+  )
   if (shipping.length) freeShipping = true
 
   const applied: Applied[] = []
@@ -449,14 +551,37 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
     const amount = totals.get(d.id) ?? 0
     const ship = classOf(d) === 'shipping' && shipping.includes(d)
     if (!amount && !ship) continue
-    applied.push({ id: d.id, ...(d.code && !d.automatic ? { code: d.code } : {}), title: d.title, class: classOf(d), amount, ...(d.builtin ? { builtin: d.builtin } : {}), ...(ship ? { freeShipping: true } : {}) })
+    applied.push({
+      id: d.id,
+      ...(d.code && !d.automatic ? { code: d.code } : {}),
+      title: d.title,
+      class: classOf(d),
+      amount,
+      ...(d.builtin ? { builtin: d.builtin } : {}),
+      ...(ship ? { freeShipping: true } : {}),
+    })
   }
-  const productDiscount = applied.filter((a) => a.class === 'product').reduce((s, a) => s + a.amount, 0)
+  const productDiscount = applied
+    .filter((a) => a.class === 'product')
+    .reduce((s, a) => s + a.amount, 0)
   const orderDiscount = applied.filter((a) => a.class === 'order').reduce((s, a) => s + a.amount, 0)
   const giftGoods = gifts.reduce((s, g) => s + g.total, 0)
   // A set with a discount that gives nothing isn't better than the same set without it
-  const benefit = productDiscount + orderDiscount + (shipping.length && !(threshold > 0 && goodsLeft >= threshold) ? SHIPPING_VALUE : 0)
-  return { perLine, gifts, applied, freeShipping, benefit, goods: goodsLeft + giftGoods, productDiscount, orderDiscount, sets }
+  const benefit =
+    productDiscount +
+    orderDiscount +
+    (shipping.length && !(threshold > 0 && goodsLeft >= threshold) ? SHIPPING_VALUE : 0)
+  return {
+    perLine,
+    gifts,
+    applied,
+    freeShipping,
+    benefit,
+    goods: goodsLeft + giftGoods,
+    productDiscount,
+    orderDiscount,
+    sets,
+  }
 }
 
 /** The discounts for a cart. */
@@ -468,9 +593,14 @@ export function priceCart(input: EngineInput): EngineResult {
 
   // Alone, what each candidate gives; those giving nothing stay out of the search
   const single = new Map(all.map((d) => [d.id, evaluate([d], lines, shippingThreshold)]))
-  const useful = all.filter((d) => (single.get(d.id)?.benefit ?? 0) > 0 || single.get(d.id)?.applied.length)
+  const useful = all.filter(
+    (d) => (single.get(d.id)?.benefit ?? 0) > 0 || single.get(d.id)?.applied.length,
+  )
 
-  let best: { set: EngineDiscount[]; ev: Evaluation } = { set: [], ev: evaluate([], lines, shippingThreshold) }
+  let best: { set: EngineDiscount[]; ev: Evaluation } = {
+    set: [],
+    ev: evaluate([], lines, shippingThreshold),
+  }
   const better = (set: EngineDiscount[], ev: Evaluation) => {
     if (ev.benefit !== best.ev.benefit) return ev.benefit > best.ev.benefit
     const pa = set.reduce((s, d) => s + d.priority, 0)
@@ -482,13 +612,16 @@ export function priceCart(input: EngineInput): EngineResult {
     for (let mask = 1; mask < 1 << useful.length; mask++) {
       const set = useful.filter((_, i) => mask & (1 << i))
       let ok = true
-      for (let a = 0; ok && a < set.length; a++) for (let b = a + 1; ok && b < set.length; b++) ok = combinable(set[a], set[b])
+      for (let a = 0; ok && a < set.length; a++)
+        for (let b = a + 1; ok && b < set.length; b++) ok = combinable(set[a], set[b])
       if (!ok) continue
       const ev = evaluate(set, lines, shippingThreshold)
       if (better(set, ev)) best = { set, ev }
     }
   } else {
-    const order = [...useful].sort((a, b) => (single.get(b.id)!.benefit - single.get(a.id)!.benefit) || b.priority - a.priority)
+    const order = [...useful].sort(
+      (a, b) => single.get(b.id)!.benefit - single.get(a.id)!.benefit || b.priority - a.priority,
+    )
     const set: EngineDiscount[] = []
     for (const d of order) if (set.every((x) => combinable(x, d))) set.push(d)
     best = { set, ev: evaluate(set, lines, shippingThreshold) }
@@ -498,7 +631,16 @@ export function priceCart(input: EngineInput): EngineResult {
   const out: ResultLine[] = lines.map((l, i) => {
     const disc = ev.perLine[i]
     const sum = l.price * l.quantity
-    return { index: i, product: l.product, variant: l.variant, price: l.price, quantity: l.quantity, gift: false, discounts: disc, total: Math.max(0, sum - disc.reduce((s, x) => s + x.amount, 0)) }
+    return {
+      index: i,
+      product: l.product,
+      variant: l.variant,
+      price: l.price,
+      quantity: l.quantity,
+      gift: false,
+      discounts: disc,
+      total: Math.max(0, sum - disc.reduce((s, x) => s + x.amount, 0)),
+    }
   })
   out.push(...ev.gifts)
 
@@ -512,12 +654,22 @@ export function priceCart(input: EngineInput): EngineResult {
       codeStatus = { ok: true }
       // Automatic discounts that gave way to the code
       for (const d of all)
-        if (d.automatic && !combinable(d, code) && (single.get(d.id)?.benefit ?? 0) > 0) notes.push(`«${d.title}» не діє разом із кодом ${label}.`)
+        if (d.automatic && !combinable(d, code) && (single.get(d.id)?.benefit ?? 0) > 0)
+          notes.push(`«${d.title}» не діє разом із кодом ${label}.`)
     } else if ((single.get(code.id)?.benefit ?? 0) <= 0) {
       codeStatus = { ok: false, message: whyNot(code, lines) }
     } else {
-      const winner = best.set.find((d) => !combinable(d, code)) ?? best.set.find((d) => classOf(d) === classOf(code)) ?? best.set[0]
-      codeStatus = { ok: false, info: true, message: winner ? `Застосовано вигіднішу знижку: «${winner.title}».` : `Код ${label} не дає знижки на цей кошик.` }
+      const winner =
+        best.set.find((d) => !combinable(d, code)) ??
+        best.set.find((d) => classOf(d) === classOf(code)) ??
+        best.set[0]
+      codeStatus = {
+        ok: false,
+        info: true,
+        message: winner
+          ? `Застосовано вигіднішу знижку: «${winner.title}».`
+          : `Код ${label} не дає знижки на цей кошик.`,
+      }
     }
   }
 
@@ -532,7 +684,10 @@ export function priceCart(input: EngineInput): EngineResult {
     freeShipping: ev.freeShipping,
     ...(codeStatus ? { code: codeStatus } : {}),
     notes,
-    hints: hintsFor(all.filter((d) => d.automatic && !best.set.some((x) => x.id === d.id)), lines),
+    hints: hintsFor(
+      all.filter((d) => d.automatic && !best.set.some((x) => x.id === d.id)),
+      lines,
+    ),
     goals: goalsFor(all, best.set),
     sets: ev.sets,
   }
@@ -542,11 +697,15 @@ export function priceCart(input: EngineInput): EngineResult {
 function whyNot(d: EngineDiscount, lines: EngineLine[]) {
   const code = d.code ?? ''
   const t = eligibleTotals(d, lines)
-  if (!t.qty) return `Код ${code} не діє на товари в кошику.${d.scopeLabel ? ` Діє на: ${d.scopeLabel}.` : ''}`
+  if (!t.qty)
+    return `Код ${code} не діє на товари в кошику.${d.scopeLabel ? ` Діє на: ${d.scopeLabel}.` : ''}`
   const on = d.scope.all ? '' : d.scopeLabel ? ` на товари ${d.scopeLabel}` : ''
-  if (t.sum < d.minSubtotal) return `Код ${code} діє від ${money(d.minSubtotal)}${on} — додайте ще ${money(d.minSubtotal - t.sum)}.`
-  if (t.qty < d.minQuantity) return `Код ${code} діє від ${d.minQuantity} шт. — додайте ще ${d.minQuantity - t.qty}.`
-  if (d.benefit.type === 'bxgy') return `Код ${code} діє, коли в кошику ${d.benefit.buyQty + d.benefit.getQty} ${items(d.benefit.buyQty + d.benefit.getQty)} з акції.`
+  if (t.sum < d.minSubtotal)
+    return `Код ${code} діє від ${money(d.minSubtotal)}${on} — додайте ще ${money(d.minSubtotal - t.sum)}.`
+  if (t.qty < d.minQuantity)
+    return `Код ${code} діє від ${d.minQuantity} шт. — додайте ще ${d.minQuantity - t.qty}.`
+  if (d.benefit.type === 'bxgy')
+    return `Код ${code} діє, коли в кошику ${d.benefit.buyQty + d.benefit.getQty} ${items(d.benefit.buyQty + d.benefit.getQty)} з акції.`
   return `Код ${code} не дає знижки на цей кошик.`
 }
 
@@ -561,8 +720,10 @@ function goalsFor(all: EngineDiscount[], applied: EngineDiscount[]): CartGoal[] 
     if (!d.automatic || !d.scope.all || d.minSubtotal <= 0) continue
     const b = d.benefit
     const reached = applied.some((x) => x.id === d.id)
-    if (b.type === 'gift' && (b.available || reached)) out.push({ at: d.minSubtotal, kind: 'gift', title: b.title, reached })
-    else if (b.type === 'percent' || b.type === 'fixedPerOrder') out.push({ at: d.minSubtotal, kind: 'discount', title: d.title, reached })
+    if (b.type === 'gift' && (b.available || reached))
+      out.push({ at: d.minSubtotal, kind: 'gift', title: b.title, reached })
+    else if (b.type === 'percent' || b.type === 'fixedPerOrder')
+      out.push({ at: d.minSubtotal, kind: 'discount', title: d.title, reached })
   }
   return out.sort((a, b) => a.at - b.at).slice(0, 2)
 }
@@ -574,19 +735,35 @@ function hintsFor(waiting: EngineDiscount[], lines: EngineLine[]) {
     const t = eligibleTotals(d, lines)
     const b = d.benefit
     if (b.type === 'gift' && b.available && t.qty > 0 && t.sum < d.minSubtotal) {
-      out.push({ text: `Ще ${money(d.minSubtotal - t.sum)} — і ${b.title} у подарунок`, gap: (d.minSubtotal - t.sum) / Math.max(1, d.minSubtotal) })
+      out.push({
+        text: `Ще ${money(d.minSubtotal - t.sum)} — і ${b.title} у подарунок`,
+        gap: (d.minSubtotal - t.sum) / Math.max(1, d.minSubtotal),
+      })
     } else if (b.type === 'gift' && b.available && !t.qty && d.scope.all && d.minSubtotal > 0) {
       out.push({ text: `Ще ${money(d.minSubtotal)} — і ${b.title} у подарунок`, gap: 1 })
     } else if (b.type === 'bxgy' && t.qty > 0) {
       const set = b.buyQty + b.getQty
       const need = set - (t.qty % set)
       if (t.qty < set || need < set)
-        out.push({ text: `${d.title}: додайте ще ${need} ${items(need)} з акції — і ${b.getPercent >= 100 ? 'найдешевший безкоштовно' : `найдешевший зі знижкою −${b.getPercent}%`}`, gap: need / set })
+        out.push({
+          text: `${d.title}: додайте ще ${need} ${items(need)} з акції — і ${b.getPercent >= 100 ? 'найдешевший безкоштовно' : `найдешевший зі знижкою −${b.getPercent}%`}`,
+          gap: need / set,
+        })
     } else if (b.type === 'nthItem' && t.qty > 0 && t.qty % b.nth !== 0) {
       const need = b.nth - (t.qty % b.nth)
-      out.push({ text: `${d.title}: додайте ще ${need} ${items(need)} з акції — і найдешевший зі знижкою −${b.percent}%`, gap: need / b.nth })
-    } else if ((b.type === 'percent' || b.type === 'fixedPerOrder') && t.qty > 0 && t.sum < d.minSubtotal) {
-      out.push({ text: `Ще ${money(d.minSubtotal - t.sum)} — і «${d.title}»`, gap: (d.minSubtotal - t.sum) / Math.max(1, d.minSubtotal) })
+      out.push({
+        text: `${d.title}: додайте ще ${need} ${items(need)} з акції — і найдешевший зі знижкою −${b.percent}%`,
+        gap: need / b.nth,
+      })
+    } else if (
+      (b.type === 'percent' || b.type === 'fixedPerOrder') &&
+      t.qty > 0 &&
+      t.sum < d.minSubtotal
+    ) {
+      out.push({
+        text: `Ще ${money(d.minSubtotal - t.sum)} — і «${d.title}»`,
+        gap: (d.minSubtotal - t.sum) / Math.max(1, d.minSubtotal),
+      })
     }
   }
   return out.sort((a, b) => a.gap - b.gap).map((h) => h.text)
@@ -601,7 +778,9 @@ export function badgeOf(d: Pick<EngineDiscount, 'benefit'>): string | null {
     case 'fixedPerItem':
       return `−${money(b.amount)}`
     case 'bxgy':
-      return b.getPercent >= 100 ? `${b.buyQty}+${b.getQty}` : `${b.buyQty + b.getQty}-й −${b.getPercent}%`
+      return b.getPercent >= 100
+        ? `${b.buyQty}+${b.getQty}`
+        : `${b.buyQty + b.getQty}-й −${b.getPercent}%`
     case 'nthItem':
       return `${b.nth}-й −${b.percent}%`
     case 'fixedPrice':

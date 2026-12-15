@@ -74,21 +74,21 @@
      then pads the card's content */
   /* The accent word of a heading (components/Accent): a serif italic, a little larger to match the grotesque
    capitals, in the dark green on section headings and in the text colour inside the hero and dark tiles */
-.accent {
-  font-family: var(--font-accent-family), Georgia, serif;
-  font-style: italic;
-  font-weight: 600;
-  font-size: 1.16em;
-  line-height: 0.9;
-  letter-spacing: -0.01em;
-  color: var(--accent-ink, #2f6a2a);
-}
-h1 .accent,
-.text-white .accent {
-  color: inherit;
-}
+  .accent {
+    font-family: var(--font-accent-family), Georgia, serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.16em;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    color: var(--accent-ink, #2f6a2a);
+  }
+  h1 .accent,
+  .text-white .accent {
+    color: inherit;
+  }
 
-/* A card right under a flush band (the page header): the section gap above it, not glued to the band */
+  /* A card right under a flush band (the page header): the section gap above it, not glued to the band */
   .sec--flush + .sec--card {
     margin-top: var(--section-gap);
   }
@@ -122,7 +122,7 @@ h1 .accent,
   }
   /* A page with a floating bar at the bottom (the buy bar of a product page): its room is under the footer,
      not a gap between the last section and the footer */
-  body:has([data-floating-bottom]) [data-section="footer"] {
+  body:has([data-floating-bottom]) [data-section='footer'] {
     padding-bottom: 5rem;
   }
 }
@@ -182,8 +182,8 @@ h1 .accent,
   /* The order buttons (components/checkout/orderCta) */
   --cta: var(--sale);
   /* Fonts: the faces of src/themes/fonts; a preset points these at others (lib/theme) */
-  --font-sans-family: "BH Hryvnia", var(--ff-inter);
-  --font-heading-family: "BH Hryvnia Heading", var(--ff-archivo);
+  --font-sans-family: 'BH Hryvnia', var(--ff-inter);
+  --font-heading-family: 'BH Hryvnia Heading', var(--ff-archivo);
   --font-accent-family: var(--ff-cormorant);
 }
 
@@ -342,7 +342,14 @@ textarea {
      transform utilities keep working), «not allowed» when disabled. In the base layer: a component's own utilities
      (transition-transform, hover colours) win. Local hover colours stay in the components.
      [data-no-press] opts an element out (sliders, drag handles). */
-  :where(button, [role='button'], summary, label[for], label:has(> input[type='checkbox']), label:has(> input[type='radio'])) {
+  :where(
+    button,
+    [role='button'],
+    summary,
+    label[for],
+    label:has(> input[type='checkbox']),
+    label:has(> input[type='radio'])
+  ) {
     cursor: pointer;
   }
   :where(button, [role='button'], a) {
@@ -365,9 +372,23 @@ textarea {
 }
 
 /* Stories (blocks/Stories): a photo slowly zooms in while it shows (Ken Burns); still for reduced motion */
-.story-kenburns { animation: story-zoom linear forwards; transform-origin: 50% 40%; }
-@keyframes story-zoom { from { scale: 1; } to { scale: 1.08; } }
-@media (prefers-reduced-motion: reduce) { .story-kenburns { animation: none; } }
+.story-kenburns {
+  animation: story-zoom linear forwards;
+  transform-origin: 50% 40%;
+}
+@keyframes story-zoom {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.08;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-kenburns {
+    animation: none;
+  }
+}
 
 /* Scrollbars of inner scrolling areas (the cart drawer, «Рекомендуємо», menus, search, filters, dialogs): thin, a
    rounded thumb in the site's border tone on a clear track, no arrows, a little darker on hover; light and dark
@@ -403,16 +424,38 @@ textarea {
    Unlayered, so they win over the utility classes of the same elements. */
 @media (min-width: 768px) {
   /* Header: logo in the middle, search on the left, account and cart on the right, the menu centred */
-  html[data-header='centered'] .header-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-  html[data-header='centered'] .header-start { grid-column: 2; grid-row: 1; }
-  html[data-header='centered'] .header-search { grid-column: 1; grid-row: 1; justify-self: start; width: 100%; max-width: 320px; margin: 0; }
-  html[data-header='centered'] .header-end { grid-column: 3; grid-row: 1; }
+  html[data-header='centered'] .header-row {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  html[data-header='centered'] .header-start {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  html[data-header='centered'] .header-search {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    width: 100%;
+    max-width: 320px;
+    margin: 0;
+  }
+  html[data-header='centered'] .header-end {
+    grid-column: 3;
+    grid-row: 1;
+  }
 }
 @media (min-width: 1024px) {
   /* The menu centred from 1024 px (narrower, the compact cart at its end would cover the last item); the cart
      stays at the right edge without pulling the items off centre */
-  html[data-header='centered'] .header-nav { position: relative; justify-content: center; }
-  html[data-header='centered'] .header-nav-end { position: absolute; right: clamp(1rem, 4vw, 3rem); margin: 0; }
+  html[data-header='centered'] .header-nav {
+    position: relative;
+    justify-content: center;
+  }
+  html[data-header='centered'] .header-nav-end {
+    position: absolute;
+    right: clamp(1rem, 4vw, 3rem);
+    margin: 0;
+  }
 }
 /* Product card in a frame: a card surface with a hairline, the photo inset */
 html[data-card='framed'] .product-card {
@@ -423,28 +466,50 @@ html[data-card='framed'] .product-card {
   border-radius: calc(var(--radius) + 6px);
   background: var(--card);
 }
-html[data-card='framed'] .product-card__info { flex: 1; padding: 10px 6px 6px; }
+html[data-card='framed'] .product-card__info {
+  flex: 1;
+  padding: 10px 6px 6px;
+}
 @media (max-width: 639px) {
   /* Phones: a thinner frame, so two-line names still fit */
-  html[data-card='framed'] .product-card { padding: 5px; }
-  html[data-card='framed'] .product-card__info { padding: 8px 3px 4px; }
+  html[data-card='framed'] .product-card {
+    padding: 5px;
+  }
+  html[data-card='framed'] .product-card__info {
+    padding: 8px 3px 4px;
+  }
 }
 /* Product card with centred text */
-html[data-card='centered'] .product-card__info { align-items: center; text-align: center; }
-html[data-card='centered'] .product-card__info > * { justify-content: center; }
+html[data-card='centered'] .product-card__info {
+  align-items: center;
+  text-align: center;
+}
+html[data-card='centered'] .product-card__info > * {
+  justify-content: center;
+}
 /* Product page: the photos on the right, or two even columns (desktop; phones stay one column) */
 @media (min-width: 768px) {
-  html[data-product='reverse'] .product-gallery { order: 2; }
+  html[data-product='reverse'] .product-gallery {
+    order: 2;
+  }
 }
 @media (min-width: 1024px) {
-  html[data-product='reverse'] .product-main { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  html[data-product='even'] .product-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html[data-product='reverse'] .product-main {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  html[data-product='even'] .product-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 /* Photos on the right: the thumbnails on the outer edge; narrower photo columns get smaller thumbnails */
-html[data-product='reverse'] .gallery-row { flex-direction: row-reverse; }
+html[data-product='reverse'] .gallery-row {
+  flex-direction: row-reverse;
+}
 @media (max-width: 1279px) {
   html[data-product='reverse'] .gallery-thumbs,
-  html[data-product='even'] .gallery-thumbs { width: 3.5rem; }
+  html[data-product='even'] .gallery-thumbs {
+    width: 3.5rem;
+  }
 }
 /* Dark footer: the colours of the dark panels; the footer parts keep their own classes and read these variables */
 html[data-footer='dark'] .site-footer {
@@ -470,9 +535,15 @@ html[data-footer='dark'] .site-footer {
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
-html[data-footer='dark'] .site-footer a[aria-current='page'] { color: #fff; }
-html[data-footer='dark'] .footer-logo img { filter: brightness(0) invert(1); }
-html[data-footer='dark'] .site-footer .pay-dark { outline: 1px solid var(--border); }
+html[data-footer='dark'] .site-footer a[aria-current='page'] {
+  color: #fff;
+}
+html[data-footer='dark'] .footer-logo img {
+  filter: brightness(0) invert(1);
+}
+html[data-footer='dark'] .site-footer .pay-dark {
+  outline: 1px solid var(--border);
+}
 
 /* Product page opened with a variant in the address: hidden with its place kept until the chosen variant is rendered (components/product/variantFlag) */
 html[data-pv] .product-main {

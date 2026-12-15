@@ -13,15 +13,31 @@ export type CartLineInput = { product: number; variant: number | null; quantity:
 export function cartLinesIn(raw: unknown, max = 50): CartLineInput[] {
   return (Array.isArray(raw) ? raw : [])
     .map((x) => (x ?? {}) as { product?: unknown; variant?: unknown; quantity?: unknown })
-    .map((x) => ({ product: Number(x.product), variant: x.variant ? Number(x.variant) : null, quantity: Math.floor(Number(x.quantity)) }))
-    .filter((x) => Number.isInteger(x.product) && x.quantity > 0 && x.quantity <= 99 && (x.variant === null || Number.isInteger(x.variant)))
+    .map((x) => ({
+      product: Number(x.product),
+      variant: x.variant ? Number(x.variant) : null,
+      quantity: Math.floor(Number(x.quantity)),
+    }))
+    .filter(
+      (x) =>
+        Number.isInteger(x.product) &&
+        x.quantity > 0 &&
+        x.quantity <= 99 &&
+        (x.variant === null || Number.isInteger(x.variant)),
+    )
     .slice(0, max)
 }
 
 /** A gift line's product: its title, page slug and first photo (null when the product is gone). */
 export async function giftInfo(payload: Payload, product: number) {
-  const p = (await payload.findByID({ collection: 'products', id: product, depth: 1, overrideAccess: true }).catch(() => null)) as Product | null
+  const p = (await payload
+    .findByID({ collection: 'products', id: product, depth: 1, overrideAccess: true })
+    .catch(() => null)) as Product | null
   if (!p) return null
   const img = p.gallery?.[0]?.image
-  return { title: p.title, slug: p.slug ?? '', image: img && typeof img === 'object' ? ((img as Media).url ?? null) : null }
+  return {
+    title: p.title,
+    slug: p.slug ?? '',
+    image: img && typeof img === 'object' ? ((img as Media).url ?? null) : null,
+  }
 }

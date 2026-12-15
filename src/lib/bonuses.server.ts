@@ -13,16 +13,47 @@ export async function bonusBalance(payload: Payload, customer: number) {
     overrideAccess: true,
     select: { amount: true },
   })
-  return Math.max(0, docs.reduce((s, e) => s + (e.amount ?? 0), 0))
+  return Math.max(
+    0,
+    docs.reduce((s, e) => s + (e.amount ?? 0), 0),
+  )
 }
 
 /** The order's ledger entries: spent (active at once) and earned (pending until «Отримане»). */
-export async function recordOrderBonuses(payload: Payload, customer: number, orderNumber: number, spent: number, earned: number) {
+export async function recordOrderBonuses(
+  payload: Payload,
+  customer: number,
+  orderNumber: number,
+  spent: number,
+  earned: number,
+) {
   if (spent > 0) {
-    await payload.create({ collection: 'bonus-entries', overrideAccess: true, data: { customer, orderNumber, kind: 'spent', amount: -spent, status: 'active', note: `Оплата замовлення №${orderNumber}` } })
+    await payload.create({
+      collection: 'bonus-entries',
+      overrideAccess: true,
+      data: {
+        customer,
+        orderNumber,
+        kind: 'spent',
+        amount: -spent,
+        status: 'active',
+        note: `Оплата замовлення №${orderNumber}`,
+      },
+    })
   }
   if (earned > 0) {
-    await payload.create({ collection: 'bonus-entries', overrideAccess: true, data: { customer, orderNumber, kind: 'earned', amount: earned, status: 'pending', note: `За замовлення №${orderNumber}` } })
+    await payload.create({
+      collection: 'bonus-entries',
+      overrideAccess: true,
+      data: {
+        customer,
+        orderNumber,
+        kind: 'earned',
+        amount: earned,
+        status: 'pending',
+        note: `За замовлення №${orderNumber}`,
+      },
+    })
   }
 }
 
@@ -30,7 +61,13 @@ export async function recordOrderBonuses(payload: Payload, customer: number, ord
 export async function activateOrderBonuses(payload: Payload, orderNumber: number) {
   await payload.update({
     collection: 'bonus-entries',
-    where: { and: [{ orderNumber: { equals: orderNumber } }, { kind: { equals: 'earned' } }, { status: { equals: 'pending' } }] },
+    where: {
+      and: [
+        { orderNumber: { equals: orderNumber } },
+        { kind: { equals: 'earned' } },
+        { status: { equals: 'pending' } },
+      ],
+    },
     data: { status: 'active' },
     overrideAccess: true,
   })
@@ -40,7 +77,13 @@ export async function activateOrderBonuses(payload: Payload, orderNumber: number
 export async function voidOrderBonuses(payload: Payload, orderNumber: number) {
   await payload.update({
     collection: 'bonus-entries',
-    where: { and: [{ orderNumber: { equals: orderNumber } }, { kind: { in: ['spent', 'earned'] } }, { status: { not_equals: 'void' } }] },
+    where: {
+      and: [
+        { orderNumber: { equals: orderNumber } },
+        { kind: { in: ['spent', 'earned'] } },
+        { status: { not_equals: 'void' } },
+      ],
+    },
     data: { status: 'void' },
     overrideAccess: true,
   })

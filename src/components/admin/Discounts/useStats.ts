@@ -15,7 +15,9 @@ export function useStats(days: number) {
   useEffect(() => {
     let live = true
     if (!cache.has(days)) {
-      const p = fetch(`/api/discounts/stats?days=${days}`, { credentials: 'include' }).then((r) => r.json() as Promise<StatsAnswer>)
+      const p = fetch(`/api/discounts/stats?days=${days}`, { credentials: 'include' }).then(
+        (r) => r.json() as Promise<StatsAnswer>,
+      )
       cache.set(days, p)
       // Fresh numbers on the next page open
       p.finally(() => setTimeout(() => cache.delete(days), 30000))

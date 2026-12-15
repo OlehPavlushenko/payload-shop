@@ -89,12 +89,14 @@ export function toggleTag(chosen: string[], tag: string): string[] {
 
 /** The picture for a post in lists and cards: its 4:3 list cover, else its main picture. */
 export function postPicture(post: { coverImage?: unknown; heroImage?: unknown }): Media | null {
-  for (const m of [post.coverImage, post.heroImage]) if (m && typeof m === 'object' && (m as Media).url) return m as Media
+  for (const m of [post.coverImage, post.heroImage])
+    if (m && typeof m === 'object' && (m as Media).url) return m as Media
   return null
 }
 
 /** The wide (16:9) picture for a post: its main picture, else the list cover. */
 export function postHeroPicture(post: { coverImage?: unknown; heroImage?: unknown }): Media | null {
-  for (const m of [post.heroImage, post.coverImage]) if (m && typeof m === 'object' && (m as Media).url) return m as Media
+  for (const m of [post.heroImage, post.coverImage])
+    if (m && typeof m === 'object' && (m as Media).url) return m as Media
   return null
 }

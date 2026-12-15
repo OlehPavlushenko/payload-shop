@@ -33,14 +33,28 @@ function useLookup(url: string | null) {
   return { list: url ? list : [], error }
 }
 
-export function BranchPicker({ act, busy, postomat }: { act: Act; busy: string; postomat: boolean }) {
+export function BranchPicker({
+  act,
+  busy,
+  postomat,
+}: {
+  act: Act
+  busy: string
+  postomat: boolean
+}) {
   const [cityQ, setCityQ] = useState('')
   const [city, setCity] = useState<Item | null>(null)
   const [pointQ, setPointQ] = useState('')
   const [point, setPoint] = useState<Item | null>(null)
-  const cities = useLookup(!city && cityQ.trim().length >= 2 ? `/next/delivery?carrier=np&list=cities&q=${encodeURIComponent(cityQ.trim())}` : null)
+  const cities = useLookup(
+    !city && cityQ.trim().length >= 2
+      ? `/next/delivery?carrier=np&list=cities&q=${encodeURIComponent(cityQ.trim())}`
+      : null,
+  )
   const points = useLookup(
-    city && !point ? `/next/delivery?carrier=np&list=points&city=${encodeURIComponent(city.id)}&type=${postomat ? 'postomat' : 'branch'}&q=${encodeURIComponent(pointQ.trim())}` : null,
+    city && !point
+      ? `/next/delivery?carrier=np&list=points&city=${encodeURIComponent(city.id)}&type=${postomat ? 'postomat' : 'branch'}&q=${encodeURIComponent(pointQ.trim())}`
+      : null,
   )
   const pick = (items: Item[], onPick: (i: Item) => void) => (
     <ul className="op-picker">
@@ -57,7 +71,8 @@ export function BranchPicker({ act, busy, postomat }: { act: Act; busy: string; 
   return (
     <div className="op-ttn op-branch">
       <p className="op-note op-note--warn">
-        Адресу в замовленні вписано вручну, а не вибрано з довідника Нової Пошти — ТТН так не створити. Оберіть місто й {postomat ? 'поштомат' : 'відділення'}:
+        Адресу в замовленні вписано вручну, а не вибрано з довідника Нової Пошти — ТТН так не
+        створити. Оберіть місто й {postomat ? 'поштомат' : 'відділення'}:
       </p>
       <div className="op-fields">
         <label>
@@ -95,7 +110,16 @@ export function BranchPicker({ act, busy, postomat }: { act: Act; busy: string; 
         <button
           className="op-btn op-btn--primary"
           disabled={!!busy || !city || !point}
-          onClick={() => city && point && act('setBranch', { cityRef: city.id, city: city.name, pointRef: point.id, point: point.name }, true, 'Відділення збережено')}
+          onClick={() =>
+            city &&
+            point &&
+            act(
+              'setBranch',
+              { cityRef: city.id, city: city.name, pointRef: point.id, point: point.name },
+              true,
+              'Відділення збережено',
+            )
+          }
           type="button"
         >
           <Label busy={busy === 'setBranch'} idle="Зберегти відділення" working="Зберігаємо…" />

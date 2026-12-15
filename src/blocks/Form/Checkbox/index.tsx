@@ -1,7 +1,13 @@
 // Form-builder «Прапорець» field: a checkbox with its label, a Ukrainian required message, the error in a reserved
 // line under it (components/forms/FormError).
 import type { CheckboxField } from '@payloadcms/plugin-form-builder/types'
-import type { FieldErrorsImpl, FieldValues, UseFormGetValues, UseFormRegister, UseFormSetValue } from 'react-hook-form'
+import type {
+  FieldErrorsImpl,
+  FieldValues,
+  UseFormGetValues,
+  UseFormRegister,
+  UseFormSetValue,
+} from 'react-hook-form'
 
 import { useFormContext } from 'react-hook-form'
 
@@ -15,9 +21,7 @@ import { FormError } from '@/components/forms/FormError'
 
 export const Checkbox: React.FC<
   CheckboxField & {
-    errors: Partial<
-      FieldErrorsImpl<FieldValues>
-    >
+    errors: Partial<FieldErrorsImpl<FieldValues>>
     getValues: UseFormGetValues<FieldValues>
     register: UseFormRegister<FieldValues>
     setValue: UseFormSetValue<FieldValues>
@@ -52,7 +56,9 @@ export const Checkbox: React.FC<
           )}
         </Label>
       </div>
-      <FormError message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined} />
+      <FormError
+        message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined}
+      />
     </Width>
   )
 }

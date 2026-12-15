@@ -36,7 +36,14 @@ type AnyField = Field & {
 
 function hide(field: AnyField, filterToo = false): AnyField {
   if (field.admin && 'disableListColumn' in field.admin) return field
-  return { ...field, admin: { ...field.admin, disableListColumn: true, ...(filterToo ? { disableListFilter: true } : {}) } } as AnyField
+  return {
+    ...field,
+    admin: {
+      ...field.admin,
+      disableListColumn: true,
+      ...(filterToo ? { disableListFilter: true } : {}),
+    },
+  } as AnyField
 }
 
 type Ctx = { keep: Set<string>; drop: string[]; labels: Record<string, string> }
@@ -50,13 +57,19 @@ function walk(fields: Field[], prefix: string, nested: boolean, ctx: Ctx): Field
         ...field,
         tabs: field.tabs.map((t) => {
           const named = 'name' in t && !!t.name
-          return { ...t, fields: walk(t.fields, named ? `${prefix}${t.name}.` : prefix, nested || named, ctx) }
+          return {
+            ...t,
+            fields: walk(t.fields, named ? `${prefix}${t.name}.` : prefix, nested || named, ctx),
+          }
         }),
       } as Field
     }
     if (field.type === 'group' && field.fields) {
       const named = !!field.name
-      const inner = { ...field, fields: walk(field.fields, named ? `${path}.` : prefix, nested || named, ctx) } as AnyField
+      const inner = {
+        ...field,
+        fields: walk(field.fields, named ? `${path}.` : prefix, nested || named, ctx),
+      } as AnyField
       return (named ? hide(inner) : inner) as Field
     }
     if ((field.type === 'row' || field.type === 'collapsible') && field.fields) {
@@ -79,12 +92,19 @@ const BOOL_CELL = '@/components/admin/BoolCell#BoolCell'
 function cells(fields: Field[]): Field[] {
   return fields.map((f) => {
     const field = f as AnyField
-    if (field.type === 'tabs' && field.tabs) return { ...field, tabs: field.tabs.map((t) => ({ ...t, fields: cells(t.fields) })) } as Field
-    if ((field.type === 'group' || field.type === 'row' || field.type === 'collapsible') && field.fields) {
+    if (field.type === 'tabs' && field.tabs)
+      return { ...field, tabs: field.tabs.map((t) => ({ ...t, fields: cells(t.fields) })) } as Field
+    if (
+      (field.type === 'group' || field.type === 'row' || field.type === 'collapsible') &&
+      field.fields
+    ) {
       return { ...field, fields: cells(field.fields) } as Field
     }
     if (field.type !== 'checkbox' || field.admin?.components?.Cell) return field as Field
-    return { ...field, admin: { ...field.admin, components: { ...field.admin?.components, Cell: BOOL_CELL } } } as Field
+    return {
+      ...field,
+      admin: { ...field.admin, components: { ...field.admin?.components, Cell: BOOL_CELL } },
+    } as Field
   })
 }
 
@@ -94,24 +114,43 @@ const BULK_OK = new Set(['number', 'select', 'checkbox', 'radio', 'date', 'relat
 function bulk(fields: Field[]): Field[] {
   return fields.map((f) => {
     const field = f as AnyField
-    if (field.type === 'tabs' && field.tabs) return { ...field, tabs: field.tabs.map((t) => ({ ...t, fields: bulk(t.fields) })) } as Field
-    if ((field.type === 'group' || field.type === 'row' || field.type === 'collapsible') && field.fields) {
+    if (field.type === 'tabs' && field.tabs)
+      return { ...field, tabs: field.tabs.map((t) => ({ ...t, fields: bulk(t.fields) })) } as Field
+    if (
+      (field.type === 'group' || field.type === 'row' || field.type === 'collapsible') &&
+      field.fields
+    ) {
       return { ...field, fields: bulk(field.fields) } as Field
     }
     if (field.admin && 'disableBulkEdit' in field.admin) return field as Field
     const unique = 'unique' in field && field.unique
-    const ok = BULK_OK.has(field.type) && !unique && field.admin?.hidden !== true && field.admin?.readOnly !== true
+    const ok =
+      BULK_OK.has(field.type) &&
+      !unique &&
+      field.admin?.hidden !== true &&
+      field.admin?.readOnly !== true
     return (ok ? field : { ...field, admin: { ...field.admin, disableBulkEdit: true } }) as Field
   })
 }
 
 function tidy(c: CollectionConfig): CollectionConfig {
-  const ctx: Ctx = { keep: new Set(c.admin?.defaultColumns ?? []), drop: NO_COLUMN_NAMES[c.slug] ?? [], labels: RELABEL[c.slug] ?? {} }
+  const ctx: Ctx = {
+    keep: new Set(c.admin?.defaultColumns ?? []),
+    drop: NO_COLUMN_NAMES[c.slug] ?? [],
+    labels: RELABEL[c.slug] ?? {},
+  }
   const fields = cells(bulk(walk(c.fields, '', false, ctx)))
   if (!(typeof c.versions === 'object' && c.versions?.drafts)) return { ...c, fields }
   // Drafts: the selection bar hides «Опублікувати» / «Скасувати публікацію» when it would change nothing
   const before = c.admin?.components?.beforeListTable ?? []
-  return { ...c, fields, admin: { ...c.admin, components: { ...c.admin?.components, beforeListTable: [...before, GUARD] } } }
+  return {
+    ...c,
+    fields,
+    admin: {
+      ...c.admin,
+      components: { ...c.admin?.components, beforeListTable: [...before, GUARD] },
+    },
+  }
 }
 
 export const tidyColumns: Plugin = (config: Config): Config => ({

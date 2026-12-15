@@ -28,7 +28,19 @@ type Props = {
   empty?: string
 }
 
-export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeholder, disabled, invalid, describedBy, empty = 'Нічого не знайдено' }: Props) {
+export function Lookup({
+  id,
+  value,
+  onChange,
+  onPick,
+  url,
+  minChars = 2,
+  placeholder,
+  disabled,
+  invalid,
+  describedBy,
+  empty = 'Нічого не знайдено',
+}: Props) {
   const [open, setOpen] = useState(false)
   const [items, setItems] = useState<Suggestion[]>([])
   // The address whose answer came last (loading while the one for the typed text isn't it)
@@ -87,7 +99,10 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
     setOpen(false)
   }
 
-  const showList = open && !disabled && (loading || items.length > 0 || failed || (query !== null && query.trim().length >= minChars))
+  const showList =
+    open &&
+    !disabled &&
+    (loading || items.length > 0 || failed || (query !== null && query.trim().length >= minChars))
 
   return (
     <div className="relative" ref={box}>
@@ -116,7 +131,11 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
             e.preventDefault()
             setOpen(true)
             if (!items.length) return
-            setActive((a) => (e.key === 'ArrowDown' ? (a + 1) % items.length : (a - 1 + items.length) % items.length))
+            setActive((a) =>
+              e.key === 'ArrowDown'
+                ? (a + 1) % items.length
+                : (a - 1 + items.length) % items.length,
+            )
           } else if (e.key === 'Enter' && showList && items[active]) {
             e.preventDefault()
             pick(items[active])
@@ -132,7 +151,10 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
         value={value}
       />
       {loading && (
-        <Loader2 aria-hidden className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+        <Loader2
+          aria-hidden
+          className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground"
+        />
       )}
       {showList && (
         <ul
@@ -164,7 +186,10 @@ export function Lookup({ id, value, onChange, onPick, url, minChars = 2, placeho
                 'Шукаємо…'
               ) : failed ? (
                 <span className="grid justify-items-start gap-1.5">
-                  <span>Довідник перевізника зараз не відповідає. Спробуйте ще раз або оберіть іншого перевізника.</span>
+                  <span>
+                    Довідник перевізника зараз не відповідає. Спробуйте ще раз або оберіть іншого
+                    перевізника.
+                  </span>
                   <button
                     className="font-medium text-primary underline underline-offset-4"
                     onClick={() => {

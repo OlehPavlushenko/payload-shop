@@ -48,10 +48,13 @@ function IndexView({ rows, sections, perPage, params }: Props & { params: URLSea
   const top = React.useRef<HTMLDivElement>(null)
   const [query, setQuery] = React.useState('')
 
-  const section = sections.some((s) => s.key === params.get('section')) ? params.get('section')! : ''
+  const section = sections.some((s) => s.key === params.get('section'))
+    ? params.get('section')!
+    : ''
   const q = query.trim().toLocaleLowerCase('uk')
   const filtered = rows.filter(
-    (r) => (!section || r.section === section) && (!q || r.title.toLocaleLowerCase('uk').includes(q)),
+    (r) =>
+      (!section || r.section === section) && (!q || r.title.toLocaleLowerCase('uk').includes(q)),
   )
   const pages = Math.max(1, Math.ceil(filtered.length / perPage))
   const page = q ? 1 : Math.min(pages, Math.max(1, Number(params.get('page')) || 1))
@@ -71,7 +74,8 @@ function IndexView({ rows, sections, perPage, params }: Props & { params: URLSea
     e.preventDefault()
     router.push(to, { scroll: false })
     const el = top.current
-    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (el && el.getBoundingClientRect().top < 0)
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const counts = new Map<string, number>()
@@ -105,7 +109,12 @@ function IndexView({ rows, sections, perPage, params }: Props & { params: URLSea
                   scroll={false}
                 >
                   {s.label}
-                  <span className={cn('text-xs tabular-nums', on ? 'text-background/70' : 'text-muted-foreground')}>
+                  <span
+                    className={cn(
+                      'text-xs tabular-nums',
+                      on ? 'text-background/70' : 'text-muted-foreground',
+                    )}
+                  >
                     {s.key ? (counts.get(s.key) ?? 0) : rows.length}
                   </span>
                 </Link>
@@ -114,7 +123,10 @@ function IndexView({ rows, sections, perPage, params }: Props & { params: URLSea
           </nav>
           <label className="relative block md:w-72">
             <span className="sr-only">Знайти категорію</span>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+            />
             <input
               className="h-10 w-full rounded-full border border-input bg-card pr-10 pl-10 text-sm text-heading placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
               onChange={(e) => setQuery(e.target.value)}
@@ -149,14 +161,21 @@ function IndexView({ rows, sections, perPage, params }: Props & { params: URLSea
       )}
 
       {pages > 1 && (
-        <nav aria-label="Сторінки категорій" className="mt-10 flex items-center justify-center gap-1.5 md:mt-12">
+        <nav
+          aria-label="Сторінки категорій"
+          className="mt-10 flex items-center justify-center gap-1.5 md:mt-12"
+        >
           <PagerLink disabled={page <= 1} href={href({ page: page - 1 })} label="Назад" onGo={go}>
             <ArrowLeft aria-hidden className="size-4" />
             <span className="max-sm:sr-only">Назад</span>
           </PagerLink>
           {pageList(page, pages).map((p, i) =>
             p === 0 ? (
-              <span aria-hidden className="grid size-10 place-items-center text-muted-foreground" key={`gap-${i}`}>
+              <span
+                aria-hidden
+                className="grid size-10 place-items-center text-muted-foreground"
+                key={`gap-${i}`}
+              >
                 …
               </span>
             ) : (
@@ -176,7 +195,12 @@ function IndexView({ rows, sections, perPage, params }: Props & { params: URLSea
               </Link>
             ),
           )}
-          <PagerLink disabled={page >= pages} href={href({ page: page + 1 })} label="Далі" onGo={go}>
+          <PagerLink
+            disabled={page >= pages}
+            href={href({ page: page + 1 })}
+            label="Далі"
+            onGo={go}
+          >
             <span className="max-sm:sr-only">Далі</span>
             <ArrowRight aria-hidden className="size-4" />
           </PagerLink>
@@ -213,7 +237,8 @@ function PagerLink({
   onGo: (e: React.MouseEvent, to: string) => void
   children: React.ReactNode
 }) {
-  const cls = 'inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors'
+  const cls =
+    'inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors'
   if (disabled)
     return (
       <span aria-disabled className={cn(cls, 'border-border text-muted-foreground/50')}>
@@ -241,14 +266,19 @@ function Row({ row, index }: { row: IndexRow; index: number }) {
         className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b py-6 lg:grid-cols-[48px_minmax(0,1fr)_minmax(0,400px)_auto] lg:gap-12 lg:py-8"
         href={row.href}
       >
-        <span aria-hidden className="self-start text-sm font-semibold text-muted-foreground tabular-nums">
+        <span
+          aria-hidden
+          className="self-start text-sm font-semibold text-muted-foreground tabular-nums"
+        >
           {String(index + 1).padStart(2, '0')}
         </span>
         <span className="grid gap-2">
           <span className="font-heading text-[30px] leading-[1.1] font-bold tracking-[-0.025em] text-heading transition-colors group-hover:text-primary md:text-[36px]">
             {row.title}
           </span>
-          {row.description && <span className="max-w-140 text-muted-foreground">{row.description}</span>}
+          {row.description && (
+            <span className="max-w-140 text-muted-foreground">{row.description}</span>
+          )}
           <span className="text-sm font-medium text-heading">{row.countLabel}</span>
         </span>
         <span aria-hidden className="col-start-2 col-end-4 grid grid-cols-4 gap-2 lg:col-auto">
@@ -268,7 +298,10 @@ function Row({ row, index }: { row: IndexRow; index: number }) {
         </span>
         <span className="col-start-3 row-start-1 inline-flex items-center gap-1 self-start text-sm font-semibold whitespace-nowrap text-heading group-hover:text-primary lg:col-auto lg:row-auto lg:self-center">
           До категорії
-          <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight
+            aria-hidden
+            className="size-3.5 transition-transform group-hover:translate-x-0.5"
+          />
         </span>
       </Link>
     </li>

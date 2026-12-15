@@ -20,7 +20,9 @@ export type StoreAccessState = {
 
 export async function getStoreAccess(): Promise<StoreAccessState> {
   const payload = await getPayload({ config: configPromise })
-  const g = (await payload.findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true }).catch(() => null)) as {
+  const g = (await payload
+    .findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true })
+    .catch(() => null)) as {
     closed?: boolean | null
     hideFromSearch?: boolean | null
     password?: string | null

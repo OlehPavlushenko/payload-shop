@@ -21,20 +21,35 @@ for (let i = 0; i < args.length; i += 2) {
     console.error(`${file}: no such file`)
     continue
   }
-  const { docs } = await payload.find({ collection: 'media', where: { filename: { equals: name } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'media',
+    where: { filename: { equals: name } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   const doc = docs[0]
   if (!doc) {
     console.error(`${name}: not in Медіа`)
     continue
   }
-  const updated = await payload.update({ collection: 'media', id: doc.id, filePath: file, data: {}, overrideAccess: true })
+  const updated = await payload.update({
+    collection: 'media',
+    id: doc.id,
+    filePath: file,
+    data: {},
+    overrideAccess: true,
+  })
   console.log(`${name} (#${doc.id}) → ${updated.filename} ${updated.width}×${updated.height}`)
 }
 
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '',
+    },
     body: JSON.stringify({ paths: ['/'] }),
   })
 } catch {

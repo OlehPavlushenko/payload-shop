@@ -16,7 +16,8 @@ export function ApplyDiscount({ code, redirectTo }: { code: string; redirectTo: 
 
   return (
     <p className="container py-24 text-center text-muted-foreground" role="status">
-      Промокод <strong className="text-heading">{normalizeCode(code)}</strong> збережено — застосуємо його в кошику.
+      Промокод <strong className="text-heading">{normalizeCode(code)}</strong> збережено —
+      застосуємо його в кошику.
     </p>
   )
 }

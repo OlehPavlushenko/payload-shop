@@ -13,7 +13,8 @@ export type CodAdvice = { allowed: boolean; reason?: string; prepay: number }
 
 export function useCodGuard(phone: string, toPayKop: number, onBlocked?: () => void) {
   const p = formatPhone(phone)
-  const key = toPayKop > 0 ? `phone=${encodeURIComponent(p.length === 17 ? p : '')}&amount=${toPayKop}` : ''
+  const key =
+    toPayKop > 0 ? `phone=${encodeURIComponent(p.length === 17 ? p : '')}&amount=${toPayKop}` : ''
   const [found, setFound] = useState<CodAdvice | null>(null)
   const blocked = useRef(onBlocked)
   useEffect(() => {

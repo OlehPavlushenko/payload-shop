@@ -12,13 +12,18 @@ import type { Block, CollectionConfig, Config, Field, GlobalConfig, Plugin } fro
 import { FEATURES, type FeatureDef, type FeatureKey } from '@/features/catalog'
 import { featureOn } from '@/lib/features'
 
-type BlocksFilter = Extract<NonNullable<Extract<Field, { type: 'blocks' }>['filterOptions']>, (...a: never[]) => unknown>
+type BlocksFilter = Extract<
+  NonNullable<Extract<Field, { type: 'blocks' }>['filterOptions']>,
+  (...a: never[]) => unknown
+>
 type FilterArgs = Parameters<BlocksFilter>[0]
 
 const keys = Object.keys(FEATURES) as FeatureKey[]
 const def = (k: FeatureKey): FeatureDef => FEATURES[k]
-const ownerOf = (list: 'collections' | 'globals' | 'blocks', slug: string) => keys.find((k) => def(k)[list]?.includes(slug))
-const offBlocks = () => new Set(keys.filter((k) => !featureOn(k)).flatMap((k) => def(k).blocks ?? []))
+const ownerOf = (list: 'collections' | 'globals' | 'blocks', slug: string) =>
+  keys.find((k) => def(k)[list]?.includes(slug))
+const offBlocks = () =>
+  new Set(keys.filter((k) => !featureOn(k)).flatMap((k) => def(k).blocks ?? []))
 
 /** Every blocks field: the chooser leaves out the blocks of features that are off (unless already on the page). */
 function withBlockFilter(fields: Field[]): Field[] {
@@ -34,19 +39,30 @@ function withBlockFilter(fields: Field[]): Field[] {
           const allowed = base === true ? slugs : base
           const off = offBlocks()
           if (!off.size) return base
-          const present = new Set(((args.siblingData as Record<string, unknown> | undefined)?.[f.name] as { blockType?: string }[] | undefined)?.map((b) => b.blockType) ?? [])
+          const present = new Set(
+            (
+              (args.siblingData as Record<string, unknown> | undefined)?.[f.name] as
+                { blockType?: string }[] | undefined
+            )?.map((b) => b.blockType) ?? [],
+          )
           return allowed.filter((s) => !off.has(s) || present.has(s))
         },
       }
     }
-    if (f.type === 'tabs') return { ...f, tabs: f.tabs.map((t) => ({ ...t, fields: withBlockFilter(t.fields) })) }
-    if ('fields' in f && Array.isArray(f.fields)) return { ...f, fields: withBlockFilter(f.fields) } as Field
+    if (f.type === 'tabs')
+      return { ...f, tabs: f.tabs.map((t) => ({ ...t, fields: withBlockFilter(t.fields) })) }
+    if ('fields' in f && Array.isArray(f.fields))
+      return { ...f, fields: withBlockFilter(f.fields) } as Field
     return f
   })
 }
 
 /** A global's or collection's named tab or group at `path` («contactButton.chat») gets a condition: shown while the feature is on. */
-function withParts(fields: Field[], parts: { path: string[]; key: FeatureKey }[], depth = 0): Field[] {
+function withParts(
+  fields: Field[],
+  parts: { path: string[]; key: FeatureKey }[],
+  depth = 0,
+): Field[] {
   return fields.map((f) => {
     if (f.type === 'tabs') {
       return {
@@ -55,7 +71,9 @@ function withParts(fields: Field[], parts: { path: string[]; key: FeatureKey }[]
           const hit = 'name' in t && t.name ? parts.filter((p) => p.path[depth] === t.name) : []
           const done = hit.filter((p) => p.path.length === depth + 1).map((p) => p.key)
           const inner = hit.length ? withParts(t.fields, hit, depth + 1) : t.fields
-          return done.length ? { ...t, fields: inner, admin: { ...t.admin, condition: () => done.some(featureOn) } } : { ...t, fields: inner }
+          return done.length
+            ? { ...t, fields: inner, admin: { ...t.admin, condition: () => done.some(featureOn) } }
+            : { ...t, fields: inner }
         }),
       }
     }
@@ -64,13 +82,24 @@ function withParts(fields: Field[], parts: { path: string[]; key: FeatureKey }[]
     if (!hit.length) return f
     // A part listed by several features shows while any of them is on
     const done = hit.filter((p) => p.path.length === depth + 1).map((p) => p.key)
-    const next = 'fields' in f && Array.isArray(f.fields) ? { ...f, fields: withParts(f.fields, hit, depth + 1) } : f
-    return (done.length ? { ...next, admin: { ...next.admin, condition: () => done.some(featureOn) } } : next) as Field
+    const next =
+      'fields' in f && Array.isArray(f.fields)
+        ? { ...f, fields: withParts(f.fields, hit, depth + 1) }
+        : f
+    return (
+      done.length
+        ? { ...next, admin: { ...next.admin, condition: () => done.some(featureOn) } }
+        : next
+    ) as Field
   })
 }
 
 const partsOf = (where: 'global' | 'collection', slug: string) =>
-  keys.flatMap((k) => (def(k).parts ?? []).filter((p) => p[where] === slug).map((p) => ({ path: p.path.split('.'), key: k })))
+  keys.flatMap((k) =>
+    (def(k).parts ?? [])
+      .filter((p) => p[where] === slug)
+      .map((p) => ({ path: p.path.split('.'), key: k })),
+  )
 
 const placeCollection = (c: CollectionConfig): CollectionConfig => {
   const owner = ownerOf('collections', c.slug)
@@ -78,7 +107,9 @@ const placeCollection = (c: CollectionConfig): CollectionConfig => {
   return {
     ...c,
     fields: withBlockFilter(parts.length ? withParts(c.fields, parts) : c.fields),
-    ...(owner ? { admin: { ...c.admin, hidden: () => !featureOn(owner) || c.admin?.hidden === true } } : {}),
+    ...(owner
+      ? { admin: { ...c.admin, hidden: () => !featureOn(owner) || c.admin?.hidden === true } }
+      : {}),
   }
 }
 
@@ -88,7 +119,9 @@ const placeGlobal = (g: GlobalConfig): GlobalConfig => {
   return {
     ...g,
     fields: withBlockFilter(parts.length ? withParts(g.fields, parts) : g.fields),
-    ...(owner ? { admin: { ...g.admin, hidden: () => !featureOn(owner) || g.admin?.hidden === true } } : {}),
+    ...(owner
+      ? { admin: { ...g.admin, hidden: () => !featureOn(owner) || g.admin?.hidden === true } }
+      : {}),
   }
 }
 

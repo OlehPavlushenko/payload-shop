@@ -22,9 +22,26 @@ function comingSundayEnd(now = new Date()) {
 
 export async function seedDemoDiscounts(payload: Payload) {
   const catId = async (slug: string) =>
-    (await payload.find({ collection: 'categories', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]?.id
+    (
+      await payload.find({
+        collection: 'categories',
+        where: { slug: { equals: slug } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+    ).docs[0]?.id
   const productId = async (slug: string) =>
-    (await payload.find({ collection: 'products', where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true, draft: false })).docs[0]?.id
+    (
+      await payload.find({
+        collection: 'products',
+        where: { slug: { equals: slug } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+        draft: false,
+      })
+    ).docs[0]?.id
 
   const greenMax = await catId('green-max')
   const teeth = await catId('zdorov-ya-zubiv')
@@ -47,30 +64,114 @@ export async function seedDemoDiscounts(payload: Payload) {
   const base = { active: true, combinesWith: { product: true, order: true, shipping: true } }
   const list: Record<string, unknown>[] = [
     ...(greenMax
-      ? [{ ...base, code: 'AUTO-GREENMAX10', title: '−10% на Green Max', trigger: 'automatic', appliesTo: 'categories', categories: [greenMax], type: 'percentage', percent: 10, endsAt: comingSundayEnd() }]
+      ? [
+          {
+            ...base,
+            code: 'AUTO-GREENMAX10',
+            title: '−10% на Green Max',
+            trigger: 'automatic',
+            appliesTo: 'categories',
+            categories: [greenMax],
+            type: 'percentage',
+            percent: 10,
+            endsAt: comingSundayEnd(),
+          },
+        ]
       : []),
     ...(teeth
-      ? [{ ...base, code: 'AUTO-PASTE-2PLUS1', title: '2+1 на зубні пасти', trigger: 'automatic', appliesTo: 'categories', categories: [teeth], type: 'bxgy', buyQty: 2, getQty: 1, getPercent: 100, maxUses: 0 }]
+      ? [
+          {
+            ...base,
+            code: 'AUTO-PASTE-2PLUS1',
+            title: '2+1 на зубні пасти',
+            trigger: 'automatic',
+            appliesTo: 'categories',
+            categories: [teeth],
+            type: 'bxgy',
+            buyQty: 2,
+            getQty: 1,
+            getPercent: 100,
+            maxUses: 0,
+          },
+        ]
       : []),
     // «Курс закінчується» reminders make one-off codes from it (CheckoutSettings.reorder.discountCode)
-    { ...base, code: 'REPEAT', title: 'Знижка на повторне замовлення', trigger: 'code', appliesTo: 'order', type: 'percentage', percent: 5 },
+    {
+      ...base,
+      code: 'REPEAT',
+      title: 'Знижка на повторне замовлення',
+      trigger: 'code',
+      appliesTo: 'order',
+      type: 'percentage',
+      percent: 5,
+    },
     // «Відгук після отримання»: a published review with a photo earns a one-off code from it (CheckoutSettings.reviewAsk)
-    { ...base, code: 'PHOTO', title: '−10% за відгук із фото', trigger: 'code', appliesTo: 'order', type: 'percentage', percent: 10 },
+    {
+      ...base,
+      code: 'PHOTO',
+      title: '−10% за відгук із фото',
+      trigger: 'code',
+      appliesTo: 'order',
+      type: 'percentage',
+      percent: 10,
+    },
     // No «free shipping from …» discount here: the shop's own threshold (Оформлення й доставка) is the one place for it
     ...(shaker
-      ? [{ ...base, code: 'AUTO-GIFT-SHAKER', title: 'Шейкер у подарунок', trigger: 'automatic', appliesTo: 'order', type: 'gift', giftProduct: [shaker], giftVariant: shakerVariant ? [shakerVariant] : [], minSubtotal: 150000 }]
+      ? [
+          {
+            ...base,
+            code: 'AUTO-GIFT-SHAKER',
+            title: 'Шейкер у подарунок',
+            trigger: 'automatic',
+            appliesTo: 'order',
+            type: 'gift',
+            giftProduct: [shaker],
+            giftVariant: shakerVariant ? [shakerVariant] : [],
+            minSubtotal: 150000,
+          },
+        ]
       : []),
     ...(krasa
-      ? [{ ...base, code: 'KRASA15', title: '−15% на «Красу»', trigger: 'code', appliesTo: 'categories', categories: [krasa], excludeCategories: collagen ? [collagen] : [], skipSaleItems: true, type: 'percentage', percent: 15 }]
+      ? [
+          {
+            ...base,
+            code: 'KRASA15',
+            title: '−15% на «Красу»',
+            trigger: 'code',
+            appliesTo: 'categories',
+            categories: [krasa],
+            excludeCategories: collagen ? [collagen] : [],
+            skipSaleItems: true,
+            type: 'percentage',
+            percent: 15,
+          },
+        ]
       : []),
   ]
 
-  await payload.delete({ collection: 'discounts', where: { code: { equals: 'AUTO-BIOX10' } }, overrideAccess: true })
+  await payload.delete({
+    collection: 'discounts',
+    where: { code: { equals: 'AUTO-BIOX10' } },
+    overrideAccess: true,
+  })
   let n = 0
   for (const data of list) {
-    const { docs } = await payload.find({ collection: 'discounts', where: { code: { equals: data.code as string } }, limit: 1, depth: 0, overrideAccess: true })
-    if (docs[0]) await payload.update({ collection: 'discounts', id: docs[0].id, data: data as never, overrideAccess: true })
-    else await payload.create({ collection: 'discounts', data: data as never, overrideAccess: true })
+    const { docs } = await payload.find({
+      collection: 'discounts',
+      where: { code: { equals: data.code as string } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (docs[0])
+      await payload.update({
+        collection: 'discounts',
+        id: docs[0].id,
+        data: data as never,
+        overrideAccess: true,
+      })
+    else
+      await payload.create({ collection: 'discounts', data: data as never, overrideAccess: true })
     n++
   }
   return `demo discounts: ${n} (Green Max −10%, 2+1 на пасти, доставка від 2000 ₴, подарунок від 1500 ₴, KRASA15)`

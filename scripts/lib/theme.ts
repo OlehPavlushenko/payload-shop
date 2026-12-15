@@ -5,7 +5,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export type ThemeBlock = { type: string; disabled?: boolean; settings?: Record<string, unknown> }
-export type ThemeSection = ThemeBlock & { blocks?: Record<string, ThemeBlock>; block_order?: string[] }
+export type ThemeSection = ThemeBlock & {
+  blocks?: Record<string, ThemeBlock>
+  block_order?: string[]
+}
 export type ThemeTemplate = { sections: Record<string, ThemeSection>; order: string[] }
 
 export function readThemeJson<T>(themeDir: string, file: string): T {
@@ -20,12 +23,21 @@ export function sectionsOf(t: ThemeTemplate): ThemeSection[] {
 
 /** Enabled blocks of a section, in order. */
 export function blocksOf(s: ThemeSection): ThemeBlock[] {
-  return (s.block_order ?? []).map((id) => s.blocks?.[id]).filter((b): b is ThemeBlock => !!b && !b.disabled)
+  return (s.block_order ?? [])
+    .map((id) => s.blocks?.[id])
+    .filter((b): b is ThemeBlock => !!b && !b.disabled)
 }
 
 export const str = (v: unknown): string => (typeof v === 'string' ? v : '')
 
-const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" }
+const entities: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  nbsp: ' ',
+  '#39': "'",
+}
 
 /** Theme rich text → one line of plain text; <strong>/<b> become **bold**. */
 export function htmlToText(html: unknown): string {

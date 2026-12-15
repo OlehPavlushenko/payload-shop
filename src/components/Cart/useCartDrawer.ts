@@ -43,14 +43,51 @@ export function useCartDrawer() {
     }
   }, [])
 
-  const { items, lines, productIDs, totalQuantity, subtotal, savings, volume, bundle, bundleGroups, bundlePartial, bundleClaims } = useCartLines(cart)
+  const {
+    items,
+    lines,
+    productIDs,
+    totalQuantity,
+    subtotal,
+    savings,
+    volume,
+    bundle,
+    bundleGroups,
+    bundlePartial,
+    bundleClaims,
+  } = useCartLines(cart)
   // «Підписка»: the lines the buyer subscribes to (components/subscription/useSubs)
   const subs = subsFor(useSubs(), pricingItems(lines))
-  const pricing = useCartPricing({ items: pricingItems(lines), bundles: bundleClaims, subscribe: subs })
+  const pricing = useCartPricing({
+    items: pricingItems(lines),
+    bundles: bundleClaims,
+    subscribe: subs,
+  })
   const p = pricing.priced
   const total = p ? p.goods : Math.max(0, subtotal - bundle - volume)
   const allSavings = savings + (p ? p.discountTotal : bundle + volume)
   const rows = discountRowsOf(p, bundleGroups, volume)
 
-  return { cart, isOpen, setIsOpen, onCheckout, items, lines, productIDs, totalQuantity, subtotal, savings, volume, bundle, bundleGroups, bundlePartial, bundleClaims, pricing, p, total, allSavings, rows }
+  return {
+    cart,
+    isOpen,
+    setIsOpen,
+    onCheckout,
+    items,
+    lines,
+    productIDs,
+    totalQuantity,
+    subtotal,
+    savings,
+    volume,
+    bundle,
+    bundleGroups,
+    bundlePartial,
+    bundleClaims,
+    pricing,
+    p,
+    total,
+    allSavings,
+    rows,
+  }
 }

@@ -72,6 +72,8 @@ describe('OUTBOUND_OFF', () => {
 
     expect(fetchMock).not.toHaveBeenCalled()
     expect(payload.sendEmail).not.toHaveBeenCalled()
-    expect(console.info).toHaveBeenCalledWith(expect.stringContaining('[OUTBOUND_OFF] blocked: email'))
+    expect(console.info).toHaveBeenCalledWith(
+      expect.stringContaining('[OUTBOUND_OFF] blocked: email'),
+    )
   })
 })

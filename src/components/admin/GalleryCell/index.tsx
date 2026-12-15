@@ -15,7 +15,13 @@ export function GalleryCell({ cellData }: DefaultCellComponentProps) {
   const first = rows[0]?.image
   const given = first && typeof first === 'object' ? first.url : null
   // A bare id, or a populated image the list loaded without its URL
-  const id = given ? null : typeof first === 'number' ? first : first && typeof first === 'object' ? (first.id ?? null) : null
+  const id = given
+    ? null
+    : typeof first === 'number'
+      ? first
+      : first && typeof first === 'object'
+        ? (first.id ?? null)
+        : null
   const [fetched, setFetched] = useState<string | null>(null)
   useEffect(() => {
     if (id == null) return
@@ -48,10 +54,20 @@ export function GalleryCell({ cellData }: DefaultCellComponentProps) {
       >
         {url && (
           // eslint-disable-next-line @next/next/no-img-element -- a 96 px optimised thumbnail
-          <img alt="" height={44} src={sizedImage(url, 96)} style={{ height: '100%', objectFit: 'cover', width: '100%' }} width={44} />
+          <img
+            alt=""
+            height={44}
+            src={sizedImage(url, 96)}
+            style={{ height: '100%', objectFit: 'cover', width: '100%' }}
+            width={44}
+          />
         )}
       </span>
-      {rows.length > 1 && <span style={{ color: 'var(--theme-elevation-500)', fontSize: 12 }}>+{rows.length - 1}</span>}
+      {rows.length > 1 && (
+        <span style={{ color: 'var(--theme-elevation-500)', fontSize: 12 }}>
+          +{rows.length - 1}
+        </span>
+      )}
     </span>
   )
 }

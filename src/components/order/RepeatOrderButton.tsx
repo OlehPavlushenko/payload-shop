@@ -14,7 +14,15 @@ import { cn } from '@/utilities/cn'
 
 type Line = { product: number; variant: number | null; quantity: number }
 
-export function RepeatOrderButton({ lines, className, size = 'default' }: { lines: Line[]; className?: string; size?: 'default' | 'sm' | 'lg' }) {
+export function RepeatOrderButton({
+  lines,
+  className,
+  size = 'default',
+}: {
+  lines: Line[]
+  className?: string
+  size?: 'default' | 'sm' | 'lg'
+}) {
   const { addItem } = useCart()
   const [busy, setBusy] = useState(false)
 
@@ -23,7 +31,10 @@ export function RepeatOrderButton({ lines, className, size = 'default' }: { line
     let added = 0
     for (const l of lines) {
       try {
-        await addItem({ product: l.product, ...(l.variant ? { variant: l.variant } : {}) }, l.quantity)
+        await addItem(
+          { product: l.product, ...(l.variant ? { variant: l.variant } : {}) },
+          l.quantity,
+        )
         added++
       } catch {
         // sold out or removed: skip it
@@ -36,7 +47,14 @@ export function RepeatOrderButton({ lines, className, size = 'default' }: { line
   }
 
   return (
-    <Button className={cn('relative', className)} disabled={busy} onClick={repeat} size={size} type="button" variant="outline">
+    <Button
+      className={cn('relative', className)}
+      disabled={busy}
+      onClick={repeat}
+      size={size}
+      type="button"
+      variant="outline"
+    >
       <span className={cn('inline-flex items-center gap-2', busy && 'invisible')}>
         <RotateCcw aria-hidden className="size-4" />
         Повторити замовлення

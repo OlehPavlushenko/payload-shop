@@ -53,17 +53,28 @@ function cookieMap(header: string | null) {
 
 /** What the browser had at checkout, kept on the order until the purchase is sent. `fbclid` from the visit's ad
  * click (lib/attribution) makes _fbc when the pixel's own cookie is missing. */
-export function adContextOf(headers: Headers, extra: { fbclid?: string; gclid?: string; page?: string } = {}): AdContext {
+export function adContextOf(
+  headers: Headers,
+  extra: { fbclid?: string; gclid?: string; page?: string } = {},
+): AdContext {
   const c = cookieMap(headers.get('cookie'))
-  const flags = new Map((c.get('cookie_consent') ?? '').split(',').map((p) => p.split(':') as [string, string]))
+  const flags = new Map(
+    (c.get('cookie_consent') ?? '').split(',').map((p) => p.split(':') as [string, string]),
+  )
   // _ga = GA1.1.<random>.<seconds> → client id «<random>.<seconds>»; _ga_<stream> = GS1.1.<session>.… / GS2.1.s<session>$…
   const ga = c.get('_ga')?.split('.').slice(-2).join('.')
   const gs = [...c.entries()].find(([k]) => /^_ga_[A-Z0-9]+$/.test(k))?.[1]
   const session = gs?.match(/^GS1\.\d\.(\d+)/)?.[1] ?? gs?.match(/^GS2\.\d\.s(\d+)/)?.[1]
   const fbc = c.get('_fbc') ?? (extra.fbclid ? `fb.1.${Date.now()}.${extra.fbclid}` : undefined)
-  const ip = (headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || headers.get('x-real-ip') || undefined
+  const ip =
+    (headers.get('x-forwarded-for') ?? '').split(',')[0].trim() ||
+    headers.get('x-real-ip') ||
+    undefined
   return {
-    consent: { analytics: flags.get('analytics') === '1', marketing: flags.get('marketing') === '1' },
+    consent: {
+      analytics: flags.get('analytics') === '1',
+      marketing: flags.get('marketing') === '1',
+    },
     gaClientId: ga && /^\d+\.\d+$/.test(ga) ? ga : undefined,
     gaSessionId: session,
     fbp: c.get('_fbp'),
@@ -85,11 +96,25 @@ function phoneDigits(p?: string | null) {
 }
 
 async function settings(payload: Payload): Promise<Settings> {
-  return (await payload.findGlobal({ slug: 'ad-tracking', depth: 0, overrideAccess: true })) as Settings
+  return (await payload.findGlobal({
+    slug: 'ad-tracking',
+    depth: 0,
+    overrideAccess: true,
+  })) as Settings
 }
 
-type Line = { product: number; variant: number | null; title: string; options?: string; price: number; quantity: number; total?: number; gift?: boolean }
-const linesOf = (order: Order) => ((order.lines as Line[] | null) ?? []).filter((l) => l && l.quantity > 0)
+type Line = {
+  product: number
+  variant: number | null
+  title: string
+  options?: string
+  price: number
+  quantity: number
+  total?: number
+  gift?: boolean
+}
+const linesOf = (order: Order) =>
+  ((order.lines as Line[] | null) ?? []).filter((l) => l && l.quantity > 0)
 const itemId = (l: Line) => (l.variant ? `${l.product}-${l.variant}` : String(l.product))
 const uah = (kop: number) => Math.round(kop) / 100
 
@@ -125,7 +150,11 @@ function metaBody(order: Order, ctx: AdContext, site: string, testCode?: string)
           order_id: String(order.orderNumber),
           content_type: 'product',
           content_ids: lines.map(itemId),
-          contents: lines.map((l) => ({ id: itemId(l), quantity: l.quantity, item_price: uah(l.price) })),
+          contents: lines.map((l) => ({
+            id: itemId(l),
+            quantity: l.quantity,
+            item_price: uah(l.price),
+          })),
           num_items: lines.reduce((n, l) => n + l.quantity, 0),
         },
       },
@@ -141,7 +170,10 @@ function gaBody(order: Order, ctx: AdContext) {
   return {
     client_id: clientId,
     timestamp_micros: Date.now() * 1000,
-    consent: { ad_user_data: ctx.consent?.marketing ? 'GRANTED' : 'DENIED', ad_personalization: ctx.consent?.marketing ? 'GRANTED' : 'DENIED' },
+    consent: {
+      ad_user_data: ctx.consent?.marketing ? 'GRANTED' : 'DENIED',
+      ad_personalization: ctx.consent?.marketing ? 'GRANTED' : 'DENIED',
+    },
     events: [
       {
         name: 'purchase',
@@ -166,13 +198,19 @@ function gaBody(order: Order, ctx: AdContext) {
 
 async function postMeta(s: Settings, body: unknown) {
   const pixel = clean(s.meta?.pixelId)
-  const res = await fetch(`${META_API}/${encodeURIComponent(pixel)}/events?access_token=${encodeURIComponent(clean(s.meta?.accessToken))}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(10_000),
-  })
-  const json = (await res.json().catch(() => ({}))) as { error?: { message?: string }; events_received?: number }
+  const res = await fetch(
+    `${META_API}/${encodeURIComponent(pixel)}/events?access_token=${encodeURIComponent(clean(s.meta?.accessToken))}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10_000),
+    },
+  )
+  const json = (await res.json().catch(() => ({}))) as {
+    error?: { message?: string }
+    events_received?: number
+  }
   if (!res.ok || json.error) throw new Error(`Meta: ${json.error?.message ?? res.status}`)
   return json
 }
@@ -187,20 +225,33 @@ async function postGa(s: Settings, body: unknown, debug = false) {
   })
   if (!res.ok) throw new Error(`Google Analytics: ${res.status}`)
   if (!debug) return {}
-  const json = (await res.json().catch(() => ({}))) as { validationMessages?: { description?: string }[] }
+  const json = (await res.json().catch(() => ({}))) as {
+    validationMessages?: { description?: string }[]
+  }
   const bad = json.validationMessages?.[0]?.description
   if (bad) throw new Error(`Google Analytics: ${bad}`)
   return json
 }
 
 const metaReady = (s: Settings) => !!clean(s.meta?.pixelId) && !!clean(s.meta?.accessToken)
-const gaReady = (s: Settings) => /^G-[A-Z0-9]+$/.test(clean(s.ga4?.measurementId)) && !!clean(s.ga4?.apiSecret)
+const gaReady = (s: Settings) =>
+  /^G-[A-Z0-9]+$/.test(clean(s.ga4?.measurementId)) && !!clean(s.ga4?.apiSecret)
 
 async function count(payload: Payload, key: keyof Stats, error: string | null) {
   const s = await settings(payload)
   const was = s.stats?.[key] ?? { sent: 0, failed: 0 }
-  const now = { sent: was.sent + (error ? 0 : 1), failed: was.failed + (error ? 1 : 0), lastAt: new Date().toISOString(), lastError: error ?? was.lastError ?? null }
-  await payload.updateGlobal({ slug: 'ad-tracking', overrideAccess: true, data: { stats: { ...s.stats, [key]: now } }, context: { disableRevalidate: true } })
+  const now = {
+    sent: was.sent + (error ? 0 : 1),
+    failed: was.failed + (error ? 1 : 0),
+    lastAt: new Date().toISOString(),
+    lastError: error ?? was.lastError ?? null,
+  }
+  await payload.updateGlobal({
+    slug: 'ad-tracking',
+    overrideAccess: true,
+    data: { stats: { ...s.stats, [key]: now } },
+    context: { disableRevalidate: true },
+  })
 }
 
 /** The order is a sale now (cash / transfer placed, card paid): send it once to GA4 and Meta, as far as the buyer
@@ -247,9 +298,17 @@ export async function sendPurchase(payload: Payload, order: Order): Promise<void
     if (!jobs.length) return
     await Promise.all(jobs)
     // Sent: what identified the browser isn't needed any more
-    const done = (!ctx.consent.marketing || !metaReady(s) || sent.meta) && (!ctx.consent.analytics || !gaReady(s) || sent.ga4)
+    const done =
+      (!ctx.consent.marketing || !metaReady(s) || sent.meta) &&
+      (!ctx.consent.analytics || !gaReady(s) || sent.ga4)
     const next: AdContext = done ? { consent: ctx.consent, sent } : { ...ctx, sent }
-    await payload.update({ collection: 'orders', id: order.id, overrideAccess: true, data: { ads: next }, context: { disableRevalidate: true } })
+    await payload.update({
+      collection: 'orders',
+      id: order.id,
+      overrideAccess: true,
+      data: { ads: next },
+      context: { disableRevalidate: true },
+    })
   } catch (e) {
     payload.logger.error(`ads №${order.orderNumber}: ${(e as Error).message}`)
   }
@@ -260,8 +319,17 @@ export async function adState(payload: Payload) {
   const s = await settings(payload)
   return {
     on: featureOn('ads'),
-    ga4: { ready: gaReady(s), browser: !!clean(s.ga4?.measurementId), ...(s.stats?.ga4 ?? { sent: 0, failed: 0 }) },
-    meta: { ready: metaReady(s), browser: !!clean(s.meta?.pixelId), test: !!clean(s.meta?.testCode), ...(s.stats?.meta ?? { sent: 0, failed: 0 }) },
+    ga4: {
+      ready: gaReady(s),
+      browser: !!clean(s.ga4?.measurementId),
+      ...(s.stats?.ga4 ?? { sent: 0, failed: 0 }),
+    },
+    meta: {
+      ready: metaReady(s),
+      browser: !!clean(s.meta?.pixelId),
+      test: !!clean(s.meta?.testCode),
+      ...(s.stats?.meta ?? { sent: 0, failed: 0 }),
+    },
     googleAds: { ready: !!clean(s.googleAds?.conversionId) && !!clean(s.googleAds?.purchaseLabel) },
     serverGtm: clean(s.serverGtm?.url) || null,
     outboundOff: outboundOff(),
@@ -281,19 +349,29 @@ export async function sendTest(payload: Payload) {
     contact: { fullName: 'Тест Тестович', phone: '0500000000' },
     lines: [{ product: 1, variant: null, title: 'Тестовий товар', price: 100_00, quantity: 1 }],
   } as unknown as Order
-  const ctx: AdContext = { consent: { analytics: true, marketing: true }, ip: '127.0.0.1', ua: 'payload-shop test' }
+  const ctx: AdContext = {
+    consent: { analytics: true, marketing: true },
+    ip: '127.0.0.1',
+    ua: 'payload-shop test',
+  }
   const out: Record<string, string> = {}
   if (outboundOff()) return { blocked: 'OUTBOUND_OFF=1 — зовнішні запити вимкнені' }
   if (metaReady(s)) {
     const code = clean(s.meta?.testCode)
-    if (!code) out.meta = 'Заповніть «Код тестових подій», щоб перевірка не потрапила в справжню статистику.'
+    if (!code)
+      out.meta = 'Заповніть «Код тестових подій», щоб перевірка не потрапила в справжню статистику.'
     else
       out.meta = await postMeta(s, metaBody(order, ctx, siteUrl(), code)).then(
-        (r) => `Отримано подій: ${r.events_received ?? 0} — дивіться «Тестування подій» в Events Manager.`,
+        (r) =>
+          `Отримано подій: ${r.events_received ?? 0} — дивіться «Тестування подій» в Events Manager.`,
         (e: Error) => e.message,
       )
   } else out.meta = 'Не заповнено піксель і маркер.'
-  if (gaReady(s)) out.ga4 = await postGa(s, gaBody(order, ctx), true).then(() => 'Запит правильний — Google прийме покупки.', (e: Error) => e.message)
+  if (gaReady(s))
+    out.ga4 = await postGa(s, gaBody(order, ctx), true).then(
+      () => 'Запит правильний — Google прийме покупки.',
+      (e: Error) => e.message,
+    )
   else out.ga4 = 'Не заповнено ідентифікатор G-… і секрет.'
   return out
 }

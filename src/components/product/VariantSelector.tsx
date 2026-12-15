@@ -57,7 +57,8 @@ export function VariantSelector({ product }: { product: Product }) {
       {groups.map(({ type, options, chosen }) => {
         const labelID = `variant-type-${type.id}`
         // Photo swatches only when the shop chose «фото варіанта» for this type
-        const photo = (id: number | string) => (swatchFor(type.name) === 'photo' ? photoFor(photos, id) : undefined)
+        const photo = (id: number | string) =>
+          swatchFor(type.name) === 'photo' ? photoFor(photos, id) : undefined
         const swatchOf = (o: { label: string; swatch?: string | null }) =>
           swatchBackground(o.swatch, o.label)
         // A colour type whose options all have a colour: circles instead of pills

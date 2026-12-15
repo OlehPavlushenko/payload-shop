@@ -12,9 +12,14 @@ import type { Payload } from 'payload'
 type Drizzle = { all: (q: unknown) => Promise<Record<string, unknown>[]> }
 
 /** Lowercase, «ё» → «е», every apostrophe as ’. */
-export const normalizeWord = (w: string) => w.toLocaleLowerCase('uk').replace(/ё/g, 'е').replace(/['ʼ`‘]/g, '’')
+export const normalizeWord = (w: string) =>
+  w
+    .toLocaleLowerCase('uk')
+    .replace(/ё/g, 'е')
+    .replace(/['ʼ`‘]/g, '’')
 /** Words of a text: letters, digits and apostrophes inside a word. */
-export const wordsOf = (text: string) => (normalizeWord(text).match(/[\p{L}\d]+(?:’[\p{L}]+)*/gu) ?? []).filter((w) => w.length > 1)
+export const wordsOf = (text: string) =>
+  (normalizeWord(text).match(/[\p{L}\d]+(?:’[\p{L}]+)*/gu) ?? []).filter((w) => w.length > 1)
 
 // The Ukrainian keyboard over the English one (and back), for a word typed in the wrong layout
 const EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`"
@@ -41,7 +46,8 @@ export function distance(a: string, b: string, max: number): number {
     for (let j = 1; j <= n; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1
       let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1)
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        v = Math.min(v, prev2[j - 2] + 1)
       cur.push(v)
       if (v < best) best = v
     }
@@ -86,8 +92,19 @@ async function shopTitles(payload: Payload): Promise<string[]> {
     }
   }
   const [products, categories] = await Promise.all([
-    payload.find({ collection: 'products', where: { _status: { equals: 'published' } }, pagination: false, depth: 0, select: { title: true } }),
-    payload.find({ collection: 'categories', pagination: false, depth: 0, select: { title: true } }),
+    payload.find({
+      collection: 'products',
+      where: { _status: { equals: 'published' } },
+      pagination: false,
+      depth: 0,
+      select: { title: true },
+    }),
+    payload.find({
+      collection: 'categories',
+      pagination: false,
+      depth: 0,
+      select: { title: true },
+    }),
   ])
   return [...products.docs, ...categories.docs].map((d) => d.title ?? '')
 }
@@ -117,7 +134,9 @@ export function correctWord(word: string, vocab: Vocabulary): string {
     const rank = best
       ? tie(d, best.d) ||
         tie(part, best.part) ||
-        (part ? tie(v.length, best.w.length) || tie(best.f, f) : tie(best.f, f) || tie(v.length, best.w.length))
+        (part
+          ? tie(v.length, best.w.length) || tie(best.f, f)
+          : tie(best.f, f) || tie(v.length, best.w.length))
       : -1
     const better = rank < 0
     if (better) best = { w: v, d, part, f }

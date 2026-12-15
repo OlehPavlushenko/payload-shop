@@ -119,7 +119,9 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
                 image: first?.url ?? null,
               }}
             />
-            {quick && <QuickView onClose={() => setQuick(false)} open={quick} productId={product.id} />}
+            {quick && (
+              <QuickView onClose={() => setQuick(false)} open={quick} productId={product.id} />
+            )}
           </>
         )}
         <Link

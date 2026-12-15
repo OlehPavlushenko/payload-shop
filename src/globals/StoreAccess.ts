@@ -56,7 +56,8 @@ export const StoreAccess: GlobalConfig = {
       name: 'text',
       type: 'textarea',
       label: 'Текст',
-      defaultValue: 'Ми готуємо магазин натуральної косметики та суперфудів. Залиште e-mail — напишемо в день відкриття і дамо знижку на перше замовлення.',
+      defaultValue:
+        'Ми готуємо магазин натуральної косметики та суперфудів. Залиште e-mail — напишемо в день відкриття і дамо знижку на перше замовлення.',
     },
     {
       type: 'row',
@@ -65,14 +66,21 @@ export const StoreAccess: GlobalConfig = {
           name: 'opensAt',
           type: 'date',
           label: 'Дата відкриття (необовʼязково)',
-          admin: { width: '50%', date: { pickerAppearance: 'dayAndTime' }, description: 'Якщо вказати — на сторінці зворотний відлік.' },
+          admin: {
+            width: '50%',
+            date: { pickerAppearance: 'dayAndTime' },
+            description: 'Якщо вказати — на сторінці зворотний відлік.',
+          },
         },
         {
           name: 'notifyForm',
           type: 'checkbox',
           label: 'Форма «Повідомити про відкриття»',
           defaultValue: true,
-          admin: { width: '50%', description: 'E-mail потрапляє в «Підписники» (джерело «Скоро відкриття»).' },
+          admin: {
+            width: '50%',
+            description: 'E-mail потрапляє в «Підписники» (джерело «Скоро відкриття»).',
+          },
         },
       ],
     },

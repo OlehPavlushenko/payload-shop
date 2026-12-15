@@ -10,15 +10,29 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 export async function issueOneOffCode(payload: Payload, discountCode: string) {
   const code = discountCode.trim().toUpperCase()
   if (!code) return null
-  const { docs } = await payload.find({ collection: 'discounts', where: { and: [{ code: { equals: code } }, { active: { equals: true } }] }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'discounts',
+    where: { and: [{ code: { equals: code } }, { active: { equals: true } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   const d = docs[0]
   if (!d) return null
   for (let i = 0; i < 10; i++) {
     let c = `${code}-`
     for (let k = 0; k < 6; k++) c += ALPHABET[randomInt(ALPHABET.length)]
-    const { totalDocs } = await payload.count({ collection: 'discount-codes', where: { code: { equals: c } }, overrideAccess: true })
+    const { totalDocs } = await payload.count({
+      collection: 'discount-codes',
+      where: { code: { equals: c } },
+      overrideAccess: true,
+    })
     if (totalDocs) continue
-    await payload.create({ collection: 'discount-codes', overrideAccess: true, data: { code: c, discount: d.id, usageLimit: 1, timesUsed: 0 } })
+    await payload.create({
+      collection: 'discount-codes',
+      overrideAccess: true,
+      data: { code: c, discount: d.id, usageLimit: 1, timesUsed: 0 },
+    })
     return c
   }
   return null

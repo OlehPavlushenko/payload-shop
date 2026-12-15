@@ -14,9 +14,24 @@ import './index.scss'
 type Template = 'products' | 'order' | 'bxgy' | 'nth' | 'gift' | 'shipping'
 
 const CARDS: { value: Template; title: string; text: string; Icon: typeof Gift }[] = [
-  { value: 'products', title: 'Знижка на товари', text: '−% або сума на товари, категорії, бренди', Icon: Percent },
-  { value: 'order', title: 'Знижка на замовлення', text: '−% або сума на весь кошик', Icon: ReceiptText },
-  { value: 'bxgy', title: 'Купи X — отримай Y', text: '2+1: найдешевший безкоштовно', Icon: ShoppingBasket },
+  {
+    value: 'products',
+    title: 'Знижка на товари',
+    text: '−% або сума на товари, категорії, бренди',
+    Icon: Percent,
+  },
+  {
+    value: 'order',
+    title: 'Знижка на замовлення',
+    text: '−% або сума на весь кошик',
+    Icon: ReceiptText,
+  },
+  {
+    value: 'bxgy',
+    title: 'Купи X — отримай Y',
+    text: '2+1: найдешевший безкоштовно',
+    Icon: ShoppingBasket,
+  },
   { value: 'nth', title: 'Другий товар −P%', text: 'кожен N-й товар зі знижкою', Icon: Layers },
   { value: 'gift', title: 'Подарунок', text: 'товар за 1 ₴ від суми', Icon: Gift },
   { value: 'shipping', title: 'Безкоштовна доставка', text: 'від суми або з кодом', Icon: Truck },
@@ -40,7 +55,8 @@ export const TemplatePicker: React.FC = () => {
     template.setValue(t)
     if (!BENEFITS[t].includes(String(type.value))) type.setValue(BENEFITS[t][0])
     const scoped = t === 'products' || t === 'bxgy' || t === 'nth'
-    if (scoped && (!appliesTo.value || appliesTo.value === 'order')) appliesTo.setValue('categories')
+    if (scoped && (!appliesTo.value || appliesTo.value === 'order'))
+      appliesTo.setValue('categories')
     if (!scoped) appliesTo.setValue('order')
   }
 

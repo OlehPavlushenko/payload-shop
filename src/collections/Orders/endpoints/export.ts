@@ -35,7 +35,28 @@ const exportCsv: Endpoint = {
       return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
     }
     const money = (k?: number | null) => ((k ?? 0) / 100).toFixed(2).replace('.', ',')
-    const head = ['№', 'Дата', 'Етап', 'Покупець', 'Телефон', 'Email', 'Місто', 'Доставка', 'ТТН', 'Оплата', 'Стан оплати', 'Товари', 'Сума товарів', 'Промокод', 'Знижки', 'Сума знижок', 'До сплати', 'Канал', 'Кампанія', 'Коментар']
+    const head = [
+      '№',
+      'Дата',
+      'Етап',
+      'Покупець',
+      'Телефон',
+      'Email',
+      'Місто',
+      'Доставка',
+      'ТТН',
+      'Оплата',
+      'Стан оплати',
+      'Товари',
+      'Сума товарів',
+      'Промокод',
+      'Знижки',
+      'Сума знижок',
+      'До сплати',
+      'Канал',
+      'Кампанія',
+      'Коментар',
+    ]
     const rows = docs.map((o) => [
       o.orderNumber,
       new Date(o.createdAt).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }),
@@ -48,10 +69,14 @@ const exportCsv: Endpoint = {
       o.delivery?.waybill,
       PAYMENTS[(o.payment?.type ?? 'cod') as PaymentType]?.label,
       paymentLabel(o.paymentStatus),
-      ((o.lines ?? []) as OrderLine[]).map((l) => `${l.title}${l.options ? ` (${l.options})` : ''} × ${l.quantity}`).join(', '),
+      ((o.lines ?? []) as OrderLine[])
+        .map((l) => `${l.title}${l.options ? ` (${l.options})` : ''} × ${l.quantity}`)
+        .join(', '),
       money(o.totals?.subtotal),
       o.totals?.discountCode,
-      discountRows(o.totals).map((r) => r.label).join(', '),
+      discountRows(o.totals)
+        .map((r) => r.label)
+        .join(', '),
       money(discountRows(o.totals).reduce((s, r) => s + r.amount, 0)),
       money(o.amount),
       CHANNELS[(o.source?.channel ?? 'direct') as Channel],
@@ -61,7 +86,10 @@ const exportCsv: Endpoint = {
     const csv = '﻿' + [head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n')
     const date = new Date().toISOString().slice(0, 10)
     return new Response(csv, {
-      headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="orders-${date}.csv"` },
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="orders-${date}.csv"`,
+      },
     })
   },
 }

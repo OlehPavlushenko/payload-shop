@@ -42,7 +42,7 @@ disagree, the rule wins and the old code is fixed when you touch it.
   the old value until the new answer). Never a bare fetch in useEffect without a stale-answer guard.
 - Product pages are ISR: read ?variant / ?option via useProductParams, never useSearchParams() there.
 - Mutations: route handlers (`app/(app)/next/**/route.ts`) or Payload endpoints. No Server Actions.
-- Tailwind: classes in canonical form (`pnpm tw:canonical`), order by prettier-plugin-tailwindcss, theme variables not
+- Tailwind: classes in canonical form (`pnpm tw:canonical`; no class-sorting plugin: prettier-plugin-tailwindcss 0.6 cut the spaces in `${on ? ' is-x' : ''}` and broke classes, 2026-12-15), theme variables not
   hex, buttons `rounded-[var(--btn-radius)]`. Extract a component, not an @apply class. Admin: `op-*` classes
   (components/admin/ui), not inline `style={{}}` for new code.
 - No layout jumps: states swap inside reserved space.
@@ -52,10 +52,10 @@ disagree, the rule wins and the old code is fixed when you touch it.
 - Business rules live in `lib/**` (pure rule: `lib/x.ts` shared with the client and tests, like checkout/stageRules;
   Payload work: `lib/x.server.ts`). Collection hooks and endpoints only call them.
 - Endpoint shape (copy collections/Orders/endpoints/manual.ts):
-  1. role: `can(req.user, job)` else `fail(403, …)`;
+  1. role: `can(req.user, job)` else `fail('…', 403)`;
   2. input: `const body = await jsonBody(req)` + readers `int / str / ids` from `@/lib/api.server`;
   3. call lib;
-  4. answer `Response.json(data)`; errors ONLY `fail(status, 'Українське повідомлення')` → `{ ok: false, message }`.
+  4. answer `Response.json(data)`; errors ONLY `fail('Українське повідомлення', status)` → `{ ok: false, message }`.
   Same for Next route handlers. Status: 400 bad input, 401 no login, 403 no right, 404 none, 409 changed meanwhile,
   429 rate limit, 500 bug.
 - Endpoints of a collection live in `collections/<X>/endpoints.ts` (or endpoints/<name>.ts), not inline in index.ts
@@ -89,10 +89,10 @@ disagree, the rule wins and the old code is fixed when you touch it.
 | Need | Use |
 |---|---|
 | Endpoint error / body / id | `fail`, `jsonBody`, `int`, `str`, `ids`, `routeId` — `@/lib/api.server` |
-| Signed link / token (HMAC of PAYLOAD_SECRET) | `sign(purpose, value, len)` / `signedOk(…)` — `@/lib/sign.server` |
+| Signed link / token (HMAC of PAYLOAD_SECRET) | `sign(purpose, value, len)` — `@/lib/sign.server` (throws without the secret) |
 | Money for people | `formatUAH` (`@/lib/currency`), admin `uahWhole / uahExact` (`@/lib/admin/format`) |
-| Kyiv day / time | `kyivDay` (`@/lib/analytics.server`), `kyivTime` (`@/lib/admin/format`), `KYIV_TZ` — `@/lib/time` |
-| Phone to 380XXXXXXXXX | `normalizePhone` — `@/lib/phone` |
+| Kyiv day / time | `KYIV_TZ`, `kyivDate` — `@/lib/dates`; `kyivDay` (`@/lib/analytics.server`), `kyivTime` (`@/lib/admin/format`) |
+| Phone | `phoneDigits`, `phone380`, `formatPhone` — `@/lib/phone` |
 | Ukrainian plural | `plural(n, [one, few, many])` — `@/lib/plural` |
 | Raw SQLite | `sqlite(payload)` — `@/lib/db/sqlite.server` |
 | Browser fetch | `api()`, `useJson()` — `@/utilities/api` |
@@ -112,7 +112,7 @@ disagree, the rule wins and the old code is fixed when you touch it.
 
 - `pnpm lint` must be 0 errors (CI build stops on red). Pre-commit (simple-git-hooks + lint-staged): prettier --write
   + eslint on staged files. Don't skip hooks.
-- Prettier: single quotes, no semicolons, width 100, Tailwind class order. Format-only commits go into
+- Prettier: single quotes, no semicolons, width 100 (no plugins). Format-only commits go into
   `.git-blame-ignore-revs`.
 - New lint rule on old code: turn it on as error with `eslint --suppress-rule <rule>` (old places frozen in
   eslint-suppressions.json), clean them when touched, `--prune-suppressions`.

@@ -26,17 +26,25 @@ const SOURCE: Record<string, { label: string; tone: string }> = {
 // «6 грудня 2026» (without the «р.» that toLocaleDateString adds)
 const day = (iso: string) => {
   const d = new Date(iso)
-  const dm = d.toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long' })
+  const dm = d.toLocaleDateString('uk-UA', {
+    timeZone: 'Europe/Kyiv',
+    day: 'numeric',
+    month: 'long',
+  })
   return `${dm} ${d.toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv', year: 'numeric' }).replace(/\D/g, '')}`
 }
 
 export async function ChangeHistory(props: DocumentViewServerProps) {
   const { initPageResult, doc, searchParams } = props
   const { req } = initPageResult
-  if (!can(req.user, 'content')) return <p className="change-history__empty">Немає доступу до історії.</p>
+  if (!can(req.user, 'content'))
+    return <p className="change-history__empty">Немає доступу до історії.</p>
   const collection = initPageResult.collectionConfig?.slug ?? ''
   const id = Number((doc as { id?: number } | undefined)?.id)
-  if (!id) return <p className="change-history__empty">Збережіть запис — тоді тут зʼявиться історія змін.</p>
+  if (!id)
+    return (
+      <p className="change-history__empty">Збережіть запис — тоді тут зʼявиться історія змін.</p>
+    )
 
   const people = firstParam(searchParams?.who) === 'people'
   const page = Math.max(1, Number(firstParam(searchParams?.page)) || 1)
@@ -76,8 +84,8 @@ export async function ChangeHistory(props: DocumentViewServerProps) {
     <div className="change-history">
       <div className="change-history__bar">
         <p className="change-history__lead">
-          Що змінювалось на сайті і хто це зробив. Чернетки, які ще не опубліковані, тут не показуються; щоб повернути
-          старий стан — вкладка «Версії».
+          Що змінювалось на сайті і хто це зробив. Чернетки, які ще не опубліковані, тут не
+          показуються; щоб повернути старий стан — вкладка «Версії».
         </p>
         <nav aria-label="Фільтр" className="change-history__tabs">
           <a aria-current={!people ? 'page' : undefined} href={link({})}>
@@ -107,9 +115,13 @@ export async function ChangeHistory(props: DocumentViewServerProps) {
                     <span className="change-history__time">{kyivTime(r.createdAt).slice(-5)}</span>
                     <div className="change-history__body">
                       <p className="change-history__who">
-                        <span className={`change-history__src change-history__src--${src.tone}`}>{src.label}</span>
+                        <span className={`change-history__src change-history__src--${src.tone}`}>
+                          {src.label}
+                        </span>
                         <b>{r.source === 'admin' ? r.who : r.note || r.who}</b>
-                        {r.collection === 'variants' && <span className="change-history__variant">варіант «{r.docTitle}»</span>}
+                        {r.collection === 'variants' && (
+                          <span className="change-history__variant">варіант «{r.docTitle}»</span>
+                        )}
                       </p>
                       <ul className="change-history__changes">
                         {rows.map((c, i) => (
@@ -135,7 +147,14 @@ export async function ChangeHistory(props: DocumentViewServerProps) {
           </section>
         ))
       )}
-      {totalDocs > PER_PAGE && <Pager href={(p) => link({ who: people ? 'people' : undefined, page: p })} page={page} perPage={PER_PAGE} total={totalDocs} />}
+      {totalDocs > PER_PAGE && (
+        <Pager
+          href={(p) => link({ who: people ? 'people' : undefined, page: p })}
+          page={page}
+          perPage={PER_PAGE}
+          total={totalDocs}
+        />
+      )}
     </div>
   )
 }

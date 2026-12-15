@@ -5,8 +5,10 @@
 import { supplyDays } from './subscriptions'
 
 /** How many days one pack lasts, or null (no «Вистачає на …»). */
-export const packDaysOf = (p: { subscription?: { packDays?: number | null } | null; landing?: { supply?: string | null } | null }) =>
-  Number(p.subscription?.packDays) || supplyDays(p.landing?.supply)
+export const packDaysOf = (p: {
+  subscription?: { packDays?: number | null } | null
+  landing?: { supply?: string | null } | null
+}) => Number(p.subscription?.packDays) || supplyDays(p.landing?.supply)
 
 /** «30 днів» / «2 місяці»… kept in days: buyers compare «30 / 60 / 90 днів». */
 export function courseDays(days: number) {

@@ -44,7 +44,15 @@ describe('guide markdown', () => {
     expect(ul.items[0].map((x) => x.text).join('')).toBe('пункт один продовження')
     expect(ul.items[1].some((x) => x.kind === 'link')).toBe(false)
     const p = g.blocks[0] as { text: { kind: string }[] }
-    expect(p.text.map((x) => x.kind)).toEqual(['text', 'bold', 'text', 'code', 'text', 'link', 'text'])
+    expect(p.text.map((x) => x.kind)).toEqual([
+      'text',
+      'bold',
+      'text',
+      'code',
+      'text',
+      'link',
+      'text',
+    ])
   })
 })
 

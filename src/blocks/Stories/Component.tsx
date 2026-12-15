@@ -12,7 +12,8 @@ import type { Story } from './StoriesClient'
 import { Accent } from '@/components/Accent'
 
 const url = (m: unknown) => (m && typeof m === 'object' ? ((m as Media).url ?? null) : null)
-const isVideo = (m: unknown) => !!(m && typeof m === 'object' && (m as Media).mimeType?.startsWith('video'))
+const isVideo = (m: unknown) =>
+  !!(m && typeof m === 'object' && (m as Media).mimeType?.startsWith('video'))
 /** A photo taller than wide fills the 9:16 story; a square / wide one is shown whole over its own blurred copy. */
 const isTall = (m: unknown) => {
   const x = m && typeof m === 'object' ? (m as Media) : null
@@ -21,7 +22,11 @@ const isTall = (m: unknown) => {
 
 export const StoriesBlock: React.FC<Props> = async ({ heading, items }) => {
   if (!items?.length) return null
-  const ids = [...new Set(items.flatMap((i) => (i.products ?? []).map((p) => (typeof p === 'object' ? p.id : p))))]
+  const ids = [
+    ...new Set(
+      items.flatMap((i) => (i.products ?? []).map((p) => (typeof p === 'object' ? p.id : p))),
+    ),
+  ]
   const payload = await getPayload({ config: configPromise })
   const { docs } = ids.length
     ? await payload.find({
@@ -30,7 +35,14 @@ export const StoriesBlock: React.FC<Props> = async ({ heading, items }) => {
         depth: 1,
         pagination: false,
         overrideAccess: false,
-        select: { title: true, slug: true, gallery: true, priceInUAH: true, compareAtPriceInUAH: true, enableVariants: true },
+        select: {
+          title: true,
+          slug: true,
+          gallery: true,
+          priceInUAH: true,
+          compareAtPriceInUAH: true,
+          enableVariants: true,
+        },
       })
     : { docs: [] as Product[] }
   const byId = new Map(docs.map((p) => [p.id, p]))
@@ -53,14 +65,28 @@ export const StoriesBlock: React.FC<Props> = async ({ heading, items }) => {
           image: url(p.gallery?.[0]?.image),
           variants: !!p.enableVariants,
         }))
-      return { id: i.id ?? i.title, title: i.title, media, video, tall: video || isTall(i.media), cover: cover ?? products[0]?.image ?? null, caption: i.caption ?? '', seconds: i.seconds ?? 6, products }
+      return {
+        id: i.id ?? i.title,
+        title: i.title,
+        media,
+        video,
+        tall: video || isTall(i.media),
+        cover: cover ?? products[0]?.image ?? null,
+        caption: i.caption ?? '',
+        seconds: i.seconds ?? 6,
+        products,
+      }
     })
     .filter((s): s is Story => !!s)
 
   if (!stories.length) return null
   return (
     <div className="container">
-      {heading && <h2 className="sec-title mb-5 text-center text-heading"><Accent text={heading} /></h2>}
+      {heading && (
+        <h2 className="sec-title mb-5 text-center text-heading">
+          <Accent text={heading} />
+        </h2>
+      )}
       <StoriesClient stories={stories} />
     </div>
   )

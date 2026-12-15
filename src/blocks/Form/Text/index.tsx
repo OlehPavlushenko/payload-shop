@@ -19,17 +19,18 @@ const PHONE_RULE = 'Телефон у форматі +380 XX XXX XX XX.'
 
 export const Text: React.FC<
   TextField & {
-    errors: Partial<
-      FieldErrorsImpl<FieldValues>
-    >
+    errors: Partial<FieldErrorsImpl<FieldValues>>
     register: UseFormRegister<FieldValues>
   }
 > = ({ name, defaultValue, errors, label, register, required: requiredFromProps, width }) => {
   const phone = PHONE.test(name) || PHONE.test(label || '')
   const field = register(name, {
-    required: requiredFromProps ? `Заповніть поле «${capitaliseFirstLetter(label || name)}».` : undefined,
+    required: requiredFromProps
+      ? `Заповніть поле «${capitaliseFirstLetter(label || name)}».`
+      : undefined,
     validate: phone
-      ? (v: unknown) => !String(v ?? '').trim() || digits(formatPhone(String(v))).length === 12 || PHONE_RULE
+      ? (v: unknown) =>
+          !String(v ?? '').trim() || digits(formatPhone(String(v))).length === 12 || PHONE_RULE
       : undefined,
   })
   return (
@@ -57,7 +58,9 @@ export const Text: React.FC<
           }}
         />
 
-        <FormError message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined} />
+        <FormError
+          message={typeof errors?.[name]?.message === 'string' ? errors[name]?.message : undefined}
+        />
       </FormItem>
     </Width>
   )

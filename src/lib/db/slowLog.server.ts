@@ -21,7 +21,9 @@ export function slowSqlLog(payload: Payload): void {
       if (ms >= limit) {
         const q = a[0] as { sql?: string } | string
         const text = (typeof q === 'string' ? q : (q?.sql ?? '')).replace(/\s+/g, ' ')
-        console.log(`[slow sql] ${Math.round(ms)} ms ${text.length > 600 ? `${text.slice(0, 300)} … ${text.slice(-280)}` : text}`)
+        console.log(
+          `[slow sql] ${Math.round(ms)} ms ${text.length > 600 ? `${text.slice(0, 300)} … ${text.slice(-280)}` : text}`,
+        )
       }
     }
   }

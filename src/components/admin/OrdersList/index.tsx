@@ -47,7 +47,11 @@ export async function OrdersList(props: ListViewServerProps) {
   const where = (t: OrderTab) => orderWhere(t, q)
 
   const [counts, result] = await Promise.all([
-    Promise.all(TABS.map((t) => payload.count({ collection: 'orders', where: where(t), overrideAccess: true }))),
+    Promise.all(
+      TABS.map((t) =>
+        payload.count({ collection: 'orders', where: where(t), overrideAccess: true }),
+      ),
+    ),
     payload.find({
       collection: 'orders',
       where: where(tab),
@@ -91,7 +95,8 @@ export async function OrdersList(props: ListViewServerProps) {
   const link = (changes: Record<string, string | number | null>) => {
     const p = new URLSearchParams()
     const next = { tab: tab.key, q, page: 1, ...changes }
-    for (const [k, v] of Object.entries(next)) if (v && !(k === 'tab' && v === 'all') && !(k === 'page' && v === 1)) p.set(k, String(v))
+    for (const [k, v] of Object.entries(next))
+      if (v && !(k === 'tab' && v === 'all') && !(k === 'page' && v === 1)) p.set(k, String(v))
     const s = p.toString()
     return `/admin/collections/orders${s ? `?${s}` : ''}`
   }
@@ -104,7 +109,10 @@ export async function OrdersList(props: ListViewServerProps) {
           <p>Натисніть на номер, щоб відкрити замовлення: етап, дзвінок, оплата, ТТН.</p>
         </div>
         <div className="op-row">
-          <a className="op-btn" href={`/api/orders/export.csv?${new URLSearchParams({ tab: tab.key, q })}`}>
+          <a
+            className="op-btn"
+            href={`/api/orders/export.csv?${new URLSearchParams({ tab: tab.key, q })}`}
+          >
             Експорт в Excel ({result.totalDocs})
           </a>
           <Link className="op-btn op-btn--primary" href="/admin/orders/new">
@@ -116,19 +124,42 @@ export async function OrdersList(props: ListViewServerProps) {
       <div className="orders-list__bar">
         <nav aria-label="Етапи" className="orders-list__tabs">
           {TABS.map((t, i) => (
-            <a aria-current={t.key === tab.key ? 'page' : undefined} href={link({ tab: t.key })} key={t.key}>
+            <a
+              aria-current={t.key === tab.key ? 'page' : undefined}
+              href={link({ tab: t.key })}
+              key={t.key}
+            >
               {t.label} <span>{counts[i].totalDocs}</span>
             </a>
           ))}
         </nav>
 
-        <form action="/admin/collections/orders" className="orders-list__search" method="get" role="search">
+        <form
+          action="/admin/collections/orders"
+          className="orders-list__search"
+          method="get"
+          role="search"
+        >
           {tab.key !== 'all' && <input name="tab" type="hidden" value={tab.key} />}
-          <svg aria-hidden fill="none" height="16" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="16">
+          <svg
+            aria-hidden
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            width="16"
+          >
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <input aria-label="Пошук" defaultValue={q} name="q" placeholder="№, ім’я, телефон, email, місто або ТТН" type="search" />
+          <input
+            aria-label="Пошук"
+            defaultValue={q}
+            name="q"
+            placeholder="№, ім’я, телефон, email, місто або ТТН"
+            type="search"
+          />
           {q && (
             <a aria-label="Скинути пошук" className="orders-list__clear" href={link({ q: null })}>
               ×
@@ -140,15 +171,27 @@ export async function OrdersList(props: ListViewServerProps) {
       <OrdersTable
         empty={
           q
-            ? { title: `Нічого не знайшли за «${q}»`, text: 'Перевірте номер чи телефон або шукайте в «Усі».' }
+            ? {
+                title: `Нічого не знайшли за «${q}»`,
+                text: 'Перевірте номер чи телефон або шукайте в «Усі».',
+              }
             : tab.key === 'all'
-              ? { title: 'Замовлень ще немає', text: 'Щойно хтось оформить замовлення на сайті, воно зʼявиться тут.' }
+              ? {
+                  title: 'Замовлень ще немає',
+                  text: 'Щойно хтось оформить замовлення на сайті, воно зʼявиться тут.',
+                }
               : { title: `«${tab.label}» — порожньо`, text: 'Тут нічого не чекає на вас.' }
         }
         rows={rows}
       />
 
-      <Pager empty="Замовлень немає" href={(p) => link({ page: p })} page={page} perPage={PER_PAGE} total={result.totalDocs} />
+      <Pager
+        empty="Замовлень немає"
+        href={(p) => link({ page: p })}
+        page={page}
+        perPage={PER_PAGE}
+        total={result.totalDocs}
+      />
     </div>
   )
 }

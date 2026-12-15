@@ -15,17 +15,21 @@ export function useAddMany() {
     cartId.current = cart?.id
   }, [addItem, cart?.id])
 
-  return useCallback(async (items: { product: number; variant?: number }[], onEach?: (done: number) => void) => {
-    for (const [i, item] of items.entries()) {
-      const had = cartId.current
-      await add.current(item as never)
-      // The first add may create the cart: wait (up to 3 s) until the hook sees it
-      if (!had) {
-        const t0 = Date.now()
-        while (!cartId.current && Date.now() - t0 < 3000) await new Promise((r) => setTimeout(r, 50))
-        await new Promise((r) => setTimeout(r, 0))
+  return useCallback(
+    async (items: { product: number; variant?: number }[], onEach?: (done: number) => void) => {
+      for (const [i, item] of items.entries()) {
+        const had = cartId.current
+        await add.current(item as never)
+        // The first add may create the cart: wait (up to 3 s) until the hook sees it
+        if (!had) {
+          const t0 = Date.now()
+          while (!cartId.current && Date.now() - t0 < 3000)
+            await new Promise((r) => setTimeout(r, 50))
+          await new Promise((r) => setTimeout(r, 0))
+        }
+        onEach?.(i + 1)
       }
-      onEach?.(i + 1)
-    }
-  }, [])
+    },
+    [],
+  )
 }

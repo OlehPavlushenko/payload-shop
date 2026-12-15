@@ -30,7 +30,13 @@ function isPrivate(raw: string): boolean {
     a = [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.')
   }
   if (isIP(a) === 4) return PRIVATE_V4.some((r) => r.test(a))
-  return a === '::' || a === '::1' || /^(fc|fd|fe[89ab])/.test(a) || a.startsWith('::ffff:') || a.startsWith('64:ff9b:')
+  return (
+    a === '::' ||
+    a === '::1' ||
+    /^(fc|fd|fe[89ab])/.test(a) ||
+    a.startsWith('::ffff:') ||
+    a.startsWith('64:ff9b:')
+  )
 }
 
 /** The URL if it may be fetched; private addresses are refused on a live server (SUPPLIER_ALLOW_PRIVATE=1 allows). */
@@ -41,24 +47,40 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
   } catch {
     throw new Error('Посилання має починатися з http:// або https://')
   }
-  if (!/^https?:$/.test(url.protocol)) throw new Error('Посилання має починатися з http:// або https://')
-  if (url.username || url.password) throw new Error('Посилання без логіна й пароля в адресі, будь ласка.')
-  if (process.env.NODE_ENV !== 'production' || process.env.SUPPLIER_ALLOW_PRIVATE === '1') return url
+  if (!/^https?:$/.test(url.protocol))
+    throw new Error('Посилання має починатися з http:// або https://')
+  if (url.username || url.password)
+    throw new Error('Посилання без логіна й пароля в адресі, будь ласка.')
+  if (process.env.NODE_ENV !== 'production' || process.env.SUPPLIER_ALLOW_PRIVATE === '1')
+    return url
   const host = url.hostname.replace(/^\[|\]$/g, '')
   const addrs = isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address)
-  if (!addrs.length || addrs.some(isPrivate)) throw new Error('Це посилання веде у внутрішню мережу сервера — так не можна.')
+  if (!addrs.length || addrs.some(isPrivate))
+    throw new Error('Це посилання веде у внутрішню мережу сервера — так не можна.')
   return url
 }
 
-type Options = { maxBytes: number; timeoutMs: number; userAgent?: string; check?: (u: string) => Promise<URL> }
+type Options = {
+  maxBytes: number
+  timeoutMs: number
+  userAgent?: string
+  check?: (u: string) => Promise<URL>
+}
 
 /** GET with every redirect checked and the body capped. Throws a Ukrainian message when refused or too big. */
-export async function safeFetch(raw: string, o: Options): Promise<{ buf: Buffer; url: URL; status: number }> {
+export async function safeFetch(
+  raw: string,
+  o: Options,
+): Promise<{ buf: Buffer; url: URL; status: number }> {
   const check = o.check ?? assertPublicUrl
   const signal = AbortSignal.timeout(o.timeoutMs)
   let url = await check(raw.trim())
   for (let hop = 0; ; hop++) {
-    const res = await fetch(url, { signal, redirect: 'manual', headers: { 'User-Agent': o.userAgent ?? 'ShopFetch/1.0' } })
+    const res = await fetch(url, {
+      signal,
+      redirect: 'manual',
+      headers: { 'User-Agent': o.userAgent ?? 'ShopFetch/1.0' },
+    })
     const next = res.headers.get('location')
     if (res.status >= 300 && res.status < 400 && next) {
       if (hop >= 4) throw new Error('Забагато переадресацій за цим посиланням.')
@@ -67,7 +89,8 @@ export async function safeFetch(raw: string, o: Options): Promise<{ buf: Buffer;
       continue
     }
     if (!res.ok) return { buf: Buffer.alloc(0), url, status: res.status }
-    if (Number(res.headers.get('content-length') || 0) > o.maxBytes) throw new Error(`Файл більший за ${Math.round(o.maxBytes / 1048576)} МБ.`)
+    if (Number(res.headers.get('content-length') || 0) > o.maxBytes)
+      throw new Error(`Файл більший за ${Math.round(o.maxBytes / 1048576)} МБ.`)
     const chunks: Uint8Array[] = []
     let size = 0
     const reader = res.body?.getReader()

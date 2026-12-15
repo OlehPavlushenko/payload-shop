@@ -12,7 +12,13 @@ import { PRESETS, type PresetKey } from '@/themes/presets'
 
 import './index.scss'
 
-export function PresetCards({ value, onChange }: { value: string | null | undefined; onChange: (key: PresetKey) => void }) {
+export function PresetCards({
+  value,
+  onChange,
+}: {
+  value: string | null | undefined
+  onChange: (key: PresetKey) => void
+}) {
   const fallback = presetOf(null).key
   const current = (value && value in PRESETS ? value : fallback) as PresetKey
   return (
@@ -22,7 +28,14 @@ export function PresetCards({ value, onChange }: { value: string | null | undefi
         const [bg, surface, accent, ink] = p.swatches
         const radius = 'radius' in p && p.radius ? p.radius : '0.75rem'
         return (
-          <button aria-checked={current === key} className={`theme-presets__card${current === key ? ' is-on' : ''}`} key={key} onClick={() => onChange(key)} role="radio" type="button">
+          <button
+            aria-checked={current === key}
+            className={`theme-presets__card${current === key ? ' is-on' : ''}`}
+            key={key}
+            onClick={() => onChange(key)}
+            role="radio"
+            type="button"
+          >
             <span className="theme-presets__sample" style={{ background: bg }}>
               <span style={{ background: surface, borderRadius: radius }}>
                 <i style={{ background: ink }} />
@@ -32,7 +45,9 @@ export function PresetCards({ value, onChange }: { value: string | null | undefi
             </span>
             <b>
               {p.label}
-              {key === fallback && <small className="theme-presets__default">за замовчуванням</small>}
+              {key === fallback && (
+                <small className="theme-presets__default">за замовчуванням</small>
+              )}
             </b>
             <span className="theme-presets__text">{p.text}</span>
           </button>

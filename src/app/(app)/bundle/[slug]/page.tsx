@@ -17,7 +17,12 @@ import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 
 import { Accent } from '@/components/Accent'
-import { BundleBuilder, type BundleProduct, type BundleTab, type BundleVariant } from '@/components/bundles/BundleBuilder'
+import {
+  BundleBuilder,
+  type BundleProduct,
+  type BundleTab,
+  type BundleVariant,
+} from '@/components/bundles/BundleBuilder'
 import { bundleDefs, bundleGift, bundlePresets } from '@/lib/bundles.server'
 import { TOGETHER_PREFIX } from '@/lib/together.server'
 import type { Media } from '@/payload-types'
@@ -36,7 +41,11 @@ async function load(slug: string) {
   const all = await bundleDefs(payload)
   const chips =
     all.length > 1
-      ? all.map((d) => ({ label: (g.builders ?? []).find((b) => b.slug === d.slug)?.short || d.title, url: `/bundle/${d.slug}`, current: d.slug === slug }))
+      ? all.map((d) => ({
+          label: (g.builders ?? []).find((b) => b.slug === d.slug)?.short || d.title,
+          url: `/bundle/${d.slug}`,
+          current: d.slug === slug,
+        }))
       : null
   const { docs } = await payload.find({
     collection: 'products',
@@ -44,7 +53,18 @@ async function load(slug: string) {
     pagination: false,
     depth: 0,
     overrideAccess: false,
-    select: { title: true, slug: true, gallery: true, priceInUAH: true, compareAtPriceInUAH: true, ratingAvg: true, inventory: true, categories: true, enableVariants: true, meta: { description: true } },
+    select: {
+      title: true,
+      slug: true,
+      gallery: true,
+      priceInUAH: true,
+      compareAtPriceInUAH: true,
+      ratingAvg: true,
+      inventory: true,
+      categories: true,
+      enableVariants: true,
+      meta: { description: true },
+    },
   })
   // Variants of the products that have them (the builder takes such products only when «Товари з варіантами» is on)
   const withVariants = docs.filter((p) => p.enableVariants).map((p) => p.id)
@@ -58,7 +78,9 @@ async function load(slug: string) {
         select: { title: true, product: true, priceInUAH: true, inventory: true, options: true },
       })
     : { docs: [] }
-  const idOf = (x: unknown) => (x && typeof x === 'object' ? (x as { id: number }).id : (x as number | null | undefined)) ?? null
+  const idOf = (x: unknown) =>
+    (x && typeof x === 'object' ? (x as { id: number }).id : (x as number | null | undefined)) ??
+    null
   // A variant's photo: the gallery image tied to one of its options (as the cart shows it: Cart/lines lineImage)
   const variantImage = (p: (typeof docs)[number], v: (typeof vdocs)[number]) => {
     const opts = (v.options ?? []).map(idOf)
@@ -72,14 +94,20 @@ async function load(slug: string) {
         return {
           id: v.id,
           // «Шейкер — Синій — 700 мл» → «Синій / 700 мл» (the options, written as the cart writes them)
-          label: (v.title ?? '').startsWith(`${p.title} — `) ? (v.title ?? '').slice(p.title.length + 3).replace(/ — /g, ' / ') : (v.title ?? ''),
+          label: (v.title ?? '').startsWith(`${p.title} — `)
+            ? (v.title ?? '').slice(p.title.length + 3).replace(/ — /g, ' / ')
+            : (v.title ?? ''),
           price: v.priceInUAH ?? 0,
           inStock: (v.inventory ?? 0) > 0,
           image: img ? (urlOf.get(img) ?? null) : null,
         }
       })
   const ids = docs.map((p) => idOf(p.gallery?.[0]?.image))
-  const variantImages = docs.flatMap((p) => (p.enableVariants ? (p.gallery ?? []).filter((g) => g.variantOption).map((g) => idOf(g.image)) : []))
+  const variantImages = docs.flatMap((p) =>
+    p.enableVariants
+      ? (p.gallery ?? []).filter((g) => g.variantOption).map((g) => idOf(g.image))
+      : [],
+  )
   const { docs: media } = await payload.find({
     collection: 'media',
     where: { id: { in: [...ids, ...variantImages].filter(Boolean) as number[] } },
@@ -88,7 +116,8 @@ async function load(slug: string) {
     select: { url: true, filename: true },
   })
   const urlOf = new Map(media.map((m) => [m.id, (m as Media).url ?? null]))
-  const catIds = (p: (typeof docs)[number]) => (p.categories ?? []).map((c) => (typeof c === 'object' ? c.id : c))
+  const catIds = (p: (typeof docs)[number]) =>
+    (p.categories ?? []).map((c) => (typeof c === 'object' ? c.id : c))
   const products: BundleProduct[] = docs.flatMap((p, i) => {
     const variants = p.enableVariants ? variantsOf(p) : []
     // A product with variants but none priced can't go in
@@ -113,7 +142,13 @@ async function load(slug: string) {
   for (const p of products) for (const c of p.categories) counts.set(c, (counts.get(c) ?? 0) + 1)
   const candidates = [...counts].filter(([, n]) => n >= 2 && n < products.length).map(([id]) => id)
   const { docs: cats } = candidates.length
-    ? await payload.find({ collection: 'categories', where: { and: [{ id: { in: candidates } }, { kind: { equals: 'category' } }] }, pagination: false, depth: 0, select: { title: true, sortOrder: true } })
+    ? await payload.find({
+        collection: 'categories',
+        where: { and: [{ id: { in: candidates } }, { kind: { equals: 'category' } }] },
+        pagination: false,
+        depth: 0,
+        select: { title: true, sortOrder: true },
+      })
     : { docs: [] }
   const tabs: BundleTab[] = cats
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
@@ -121,7 +156,10 @@ async function load(slug: string) {
   // «Готові набори»: only the builder's products that are on sale now, enough for the first discount
   const offered = new Set(products.filter((p) => p.inStock).map((p) => p.id))
   const presets = (await bundlePresets(payload, slug))
-    .map((p) => ({ title: p.title, products: p.products.filter((id) => offered.has(id)).slice(0, def.max) }))
+    .map((p) => ({
+      title: p.title,
+      products: p.products.filter((id) => offered.has(id)).slice(0, def.max),
+    }))
     .filter((p) => p.products.length >= Math.max(2, def.tiers[0].count))
   return {
     // A gift out of stock is not offered (the cart wouldn't add it either)
@@ -141,7 +179,16 @@ export default async function BundlePage({ params, searchParams }: Args) {
   if (slug.startsWith(TOGETHER_PREFIX)) {
     const id = Number(slug.slice(TOGETHER_PREFIX.length))
     const payload = await getPayload({ config: configPromise })
-    const product = Number.isInteger(id) ? await payload.findByID({ collection: 'products', id, depth: 0, select: { slug: true }, disableErrors: true, overrideAccess: false }) : null
+    const product = Number.isInteger(id)
+      ? await payload.findByID({
+          collection: 'products',
+          id,
+          depth: 0,
+          select: { slug: true },
+          disableErrors: true,
+          overrideAccess: false,
+        })
+      : null
     if (!product?.slug) notFound()
     redirect(`/products/${product.slug}#together`)
   }
@@ -157,15 +204,25 @@ export default async function BundlePage({ params, searchParams }: Args) {
       <div className="sec sec--flush" data-section="page-header">
         <section className="bg-secondary">
           <div className="container grid gap-2 pt-5 lg:pt-7">
-            <Link className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-heading" href="/bundle">
+            <Link
+              className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-heading"
+              href="/bundle"
+            >
               <ArrowLeft aria-hidden className="size-4" /> Усі набори
             </Link>
             <h1 className="text-[30px] leading-[1.1] text-heading min-[1050px]:text-[40px]">
               <Accent text={data.def.title} />
             </h1>
-            {data.text && <p className="line-clamp-3 max-w-180 text-base leading-6 text-muted-foreground lg:line-clamp-2">{data.text}</p>}
+            {data.text && (
+              <p className="line-clamp-3 max-w-180 text-base leading-6 text-muted-foreground lg:line-clamp-2">
+                {data.text}
+              </p>
+            )}
             {data.chips ? (
-              <nav aria-label="Інші набори" className="-mx-[clamp(1rem,4vw,3rem)] mt-2 overflow-x-auto px-[clamp(1rem,4vw,3rem)] scrollbar-none">
+              <nav
+                aria-label="Інші набори"
+                className="-mx-[clamp(1rem,4vw,3rem)] mt-2 overflow-x-auto px-[clamp(1rem,4vw,3rem)] scrollbar-none"
+              >
                 <ul className="flex gap-6">
                   {data.chips.map((c) => (
                     <li className="shrink-0" key={c.url}>
@@ -173,7 +230,9 @@ export default async function BundlePage({ params, searchParams }: Args) {
                         aria-current={c.current ? 'page' : undefined}
                         className={cn(
                           'block border-b-2 pt-1 pb-3 text-[15px] font-medium whitespace-nowrap transition-colors',
-                          c.current ? 'border-heading text-heading' : 'border-transparent text-muted-foreground hover:text-heading',
+                          c.current
+                            ? 'border-heading text-heading'
+                            : 'border-transparent text-muted-foreground hover:text-heading',
                         )}
                         href={c.url}
                       >
@@ -191,7 +250,15 @@ export default async function BundlePage({ params, searchParams }: Args) {
       </div>
       <div className="sec pt-6! md:pt-8!">
         <div className="container">
-          <BundleBuilder def={data.def} edit={edit} gift={data.gift} key={edit ?? 'new'} presets={data.presets} products={data.products} tabs={data.tabs} />
+          <BundleBuilder
+            def={data.def}
+            edit={edit}
+            gift={data.gift}
+            key={edit ?? 'new'}
+            presets={data.presets}
+            products={data.products}
+            tabs={data.tabs}
+          />
         </div>
       </div>
     </>
@@ -202,5 +269,8 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { slug } = await params
   const g = await getCachedGlobal('bundles', 0)()
   const b = (g.builders ?? []).find((x) => x.slug === slug)
-  return { title: b?.title ?? 'Збери свій набір', description: b?.text ?? 'Складіть свій набір — і отримайте знижку, що росте з кожним товаром.' }
+  return {
+    title: b?.title ?? 'Збери свій набір',
+    description: b?.text ?? 'Складіть свій набір — і отримайте знижку, що росте з кожним товаром.',
+  }
 }

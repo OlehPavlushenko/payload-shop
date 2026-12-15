@@ -22,7 +22,13 @@ export type WallReview = {
 }
 
 /** dist: how many reviews gave 5, 4, 3, 2, 1 stars; verified: how many are verified purchases. */
-export type ShopReviews = { avg: number; count: number; dist: number[]; verified: number; items: WallReview[] }
+export type ShopReviews = {
+  avg: number
+  count: number
+  dist: number[]
+  verified: number
+  items: WallReview[]
+}
 
 const cachedShopReviews = unstable_cache(
   async (limit: number): Promise<ShopReviews> => {
@@ -56,7 +62,9 @@ const cachedShopReviews = unstable_cache(
     ])
     const count = all.docs.length
     const avg = count ? all.docs.reduce((s, r) => s + (r.rating ?? 0), 0) / count : 0
-    const dist = [5, 4, 3, 2, 1].map((n) => all.docs.filter((r) => Math.round(r.rating ?? 0) === n).length)
+    const dist = [5, 4, 3, 2, 1].map(
+      (n) => all.docs.filter((r) => Math.round(r.rating ?? 0) === n).length,
+    )
     const verified = all.docs.filter((r) => r.verified).length
 
     const photoOf = (r: (typeof best.docs)[number]) => {

@@ -10,7 +10,11 @@ import React, { useCallback, useEffect, useState } from 'react'
 
 import './index.scss'
 
-type Info = { total: number; used: number; recent: { code: string; timesUsed: number; usageLimit: number; lastOrder: number | null }[] }
+type Info = {
+  total: number
+  used: number
+  recent: { code: string; timesUsed: number; usageLimit: number; lastOrder: number | null }[]
+}
 
 export const CodesPanel: React.FC = () => {
   const { id } = useDocumentInfo()
@@ -28,8 +32,14 @@ export const CodesPanel: React.FC = () => {
   }, [id])
   useEffect(load, [load])
 
-  if (!id) return <p className="dsc-note">Спершу збережіть знижку — потім тут можна створити коди.</p>
-  if (automatic) return <p className="dsc-note">Автоматична знижка діє без коду. Щоб роздавати коди, оберіть «Як вмикається: Промокодом».</p>
+  if (!id)
+    return <p className="dsc-note">Спершу збережіть знижку — потім тут можна створити коди.</p>
+  if (automatic)
+    return (
+      <p className="dsc-note">
+        Автоматична знижка діє без коду. Щоб роздавати коди, оберіть «Як вмикається: Промокодом».
+      </p>
+    )
 
   async function generate() {
     setBusy(true)
@@ -38,7 +48,12 @@ export const CodesPanel: React.FC = () => {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, length: Number(form.length), count: Number(form.count), usageLimit: Number(form.usageLimit) }),
+        body: JSON.stringify({
+          ...form,
+          length: Number(form.length),
+          count: Number(form.count),
+          usageLimit: Number(form.usageLimit),
+        }),
       })
       const d = await r.json()
       if (!r.ok) throw new Error(d.message || 'Не вдалося створити коди')
@@ -51,7 +66,8 @@ export const CodesPanel: React.FC = () => {
     }
   }
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }))
   const sample = `${form.prefix.toUpperCase().replace(/[^A-Z0-9-]/g, '')}${'7K2QMXPA4RTB'.slice(0, Math.min(12, Math.max(6, Number(form.length) || 8)))}`
 
   return (
@@ -66,7 +82,10 @@ export const CodesPanel: React.FC = () => {
           <b>{info ? info.used.toLocaleString('uk-UA') : '…'}</b>
         </div>
         <div className="dsc-stats__action">
-          <a className="btn btn--style-secondary btn--size-small" href={`/api/discounts/${id}/codes.csv`}>
+          <a
+            className="btn btn--style-secondary btn--size-small"
+            href={`/api/discounts/${id}/codes.csv`}
+          >
             Завантажити CSV
           </a>
         </div>
@@ -89,13 +108,25 @@ export const CodesPanel: React.FC = () => {
           </label>
           <label>
             <span>Разів на код</span>
-            <input max={1000} min={1} onChange={set('usageLimit')} type="number" value={form.usageLimit} />
+            <input
+              max={1000}
+              min={1}
+              onChange={set('usageLimit')}
+              type="number"
+              value={form.usageLimit}
+            />
           </label>
         </div>
         <p className="dsc-note">
-          Приклад: <code>{sample}</code>. Без схожих символів (0/O, 1/I). Після створення кодів сама назва знижки як код не діє.
+          Приклад: <code>{sample}</code>. Без схожих символів (0/O, 1/I). Після створення кодів сама
+          назва знижки як код не діє.
         </p>
-        <button className="btn btn--style-primary btn--size-small" disabled={busy} onClick={generate} type="button">
+        <button
+          className="btn btn--style-primary btn--size-small"
+          disabled={busy}
+          onClick={generate}
+          type="button"
+        >
           {busy ? 'Створюємо…' : 'Створити коди'}
         </button>
       </section>
@@ -107,7 +138,11 @@ export const CodesPanel: React.FC = () => {
             {info.recent.map((c) => (
               <li key={c.code}>
                 <code>{c.code}</code>
-                <span>{c.timesUsed > 0 ? `використано ${c.timesUsed}/${c.usageLimit}${c.lastOrder ? ` · №${c.lastOrder}` : ''}` : 'вільний'}</span>
+                <span>
+                  {c.timesUsed > 0
+                    ? `використано ${c.timesUsed}/${c.usageLimit}${c.lastOrder ? ` · №${c.lastOrder}` : ''}`
+                    : 'вільний'}
+                </span>
               </li>
             ))}
           </ul>

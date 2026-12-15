@@ -58,7 +58,8 @@ const wanted = Object.entries(BLOCKS).filter(([slug]) => !only.length || only.in
 mkdirSync(OUT, { recursive: true })
 
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  executablePath:
+    process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
 })
 const context = await browser.newContext({
   viewport: { width: 1200, height: 900 },
@@ -94,13 +95,21 @@ for (const [path, blocks] of byPage) {
       missing.push(`${slug} (${path})`)
       continue
     }
-    if (hide) await page.locator(hide).first().evaluate((n) => (n.style.visibility = 'hidden'))
+    if (hide)
+      await page
+        .locator(hide)
+        .first()
+        .evaluate((n) => (n.style.visibility = 'hidden'))
     await el.scrollIntoViewIfNeeded()
     await page.waitForTimeout(400)
     const box = await el.boundingBox()
     const scrollY = await page.evaluate(() => window.scrollY)
     // Only the content column (the page margins would just shrink the picture), with a little air
-    let inner = await el.locator('.container').first().boundingBox().catch(() => null)
+    let inner = await el
+      .locator('.container')
+      .first()
+      .boundingBox()
+      .catch(() => null)
     // A low strip (stories, the trust bar): only as wide as what is in it, so it isn't a thin line in the frame
     if (box.height < box.width * 0.35) {
       inner = await el.evaluate((node) => {
@@ -130,7 +139,11 @@ for (const [path, blocks] of byPage) {
       .resize(W, H, { fit: 'contain', background: '#f5f4ef' })
       .webp({ quality: 78 })
       .toFile(join(OUT, `${slug}.webp`))
-    if (hide) await page.locator(hide).first().evaluate((n) => (n.style.visibility = ''))
+    if (hide)
+      await page
+        .locator(hide)
+        .first()
+        .evaluate((n) => (n.style.visibility = ''))
     console.log('ok', slug)
   }
 }

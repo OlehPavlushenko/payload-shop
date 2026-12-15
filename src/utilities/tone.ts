@@ -5,11 +5,16 @@ const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 
 const gam = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)
 
 /** The same tone as #rrggbb (for SVG renderers without oklch, e.g. the blog cover maker). */
-export function deeperToneHex(hex: string | null | undefined, darker = 0.17, richer = 0.05): string | undefined {
+export function deeperToneHex(
+  hex: string | null | undefined,
+  darker = 0.17,
+  richer = 0.05,
+): string | undefined {
   const t = deeperTone(hex, darker, richer)
   if (!t) return undefined
   const [L, C, H] = t.slice(6, -1).split(' ').map(Number)
-  const a = C * Math.cos((H * Math.PI) / 180), b = C * Math.sin((H * Math.PI) / 180)
+  const a = C * Math.cos((H * Math.PI) / 180),
+    b = C * Math.sin((H * Math.PI) / 180)
   const l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
   const m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
   const s_ = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
@@ -18,10 +23,23 @@ export function deeperToneHex(hex: string | null | undefined, darker = 0.17, ric
     -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
     -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
   ]
-  return '#' + rgb.map((c) => Math.round(Math.min(1, Math.max(0, gam(c))) * 255).toString(16).padStart(2, '0')).join('')
+  return (
+    '#' +
+    rgb
+      .map((c) =>
+        Math.round(Math.min(1, Math.max(0, gam(c))) * 255)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  )
 }
 
-export function deeperTone(hex: string | null | undefined, darker = 0.17, richer = 0.05): string | undefined {
+export function deeperTone(
+  hex: string | null | undefined,
+  darker = 0.17,
+  richer = 0.05,
+): string | undefined {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex ?? '')
   if (!m) return undefined
   const h6 = m[1].length === 3 ? [...m[1]].map((x) => x + x).join('') : m[1]

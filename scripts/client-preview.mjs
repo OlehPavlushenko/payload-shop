@@ -60,14 +60,26 @@ const env = {
 }
 delete env.NODE_ENV
 
-const link = (vars) => spawnSync(process.execPath, [path.join(root, 'scripts/theme-link.mjs')], { cwd: root, env: vars, stdio: 'inherit' }).status === 0
+const link = (vars) =>
+  spawnSync(process.execPath, [path.join(root, 'scripts/theme-link.mjs')], {
+    cwd: root,
+    env: vars,
+    stdio: 'inherit',
+  }).status === 0
 const nextBin = path.join(root, 'node_modules/next/dist/bin/next')
-if (!process.argv.includes('--skip-build') || !existsSync(path.join(root, `.next/client-${client}/BUILD_ID`))) {
+if (
+  !process.argv.includes('--skip-build') ||
+  !existsSync(path.join(root, `.next/client-${client}/BUILD_ID`))
+) {
   const nextEnv = path.join(root, 'next-env.d.ts')
   const nextEnvBefore = existsSync(nextEnv) ? readFileSync(nextEnv, 'utf8') : null
   if (!link(env)) process.exit(1)
   console.log(`[preview] building ${client} into .next/client-${client} (a few minutes) …`)
-  const build = spawnSync(process.execPath, [nextBin, 'build'], { cwd: root, env, stdio: ['ignore', 'inherit', 'inherit'] })
+  const build = spawnSync(process.execPath, [nextBin, 'build'], {
+    cwd: root,
+    env,
+    stdio: ['ignore', 'inherit', 'inherit'],
+  })
   // Back to the main client for `pnpm dev` and the editor
   const main = { ...process.env }
   delete main.CLIENT
@@ -76,8 +88,14 @@ if (!process.argv.includes('--skip-build') || !existsSync(path.join(root, `.next
   if (build.status !== 0) process.exit(1)
 }
 
-console.log(`[preview] ${client} at ${URL} (admin ${URL}/admin — the same logins as the copied database). Ctrl+C stops it.`)
-const next = spawn(process.execPath, [nextBin, 'start', '-p', PORT], { cwd: root, env, stdio: 'inherit' })
+console.log(
+  `[preview] ${client} at ${URL} (admin ${URL}/admin — the same logins as the copied database). Ctrl+C stops it.`,
+)
+const next = spawn(process.execPath, [nextBin, 'start', '-p', PORT], {
+  cwd: root,
+  env,
+  stdio: 'inherit',
+})
 const stop = () => next.kill()
 process.on('SIGINT', stop)
 process.on('SIGTERM', stop)

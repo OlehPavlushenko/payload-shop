@@ -13,12 +13,19 @@ import { AccountHeading } from '@/components/account/AccountHeading'
 
 export default async function Orders() {
   const { user, orders } = await accountOrders()
-  if (!user) redirect(`/login?redirect=/orders&warning=${encodeURIComponent('Увійдіть, щоб переглянути замовлення.')}`)
+  if (!user)
+    redirect(
+      `/login?redirect=/orders&warning=${encodeURIComponent('Увійдіть, щоб переглянути замовлення.')}`,
+    )
 
   return (
     <section className="flex flex-col gap-6">
       <AccountHeading
-        aside={orders.length > 0 ? <span className="text-sm text-muted-foreground">{orders.length} всього</span> : undefined}
+        aside={
+          orders.length > 0 ? (
+            <span className="text-sm text-muted-foreground">{orders.length} всього</span>
+          ) : undefined
+        }
         text="Статус, номер ТТН і повтор замовлення в один клік."
         title="Мої замовлення"
       />

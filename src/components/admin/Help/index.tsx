@@ -36,9 +36,24 @@ function Text({ parts }: { parts: Inline[] }) {
 }
 
 function Block({ b }: { b: GuideBlock }) {
-  if (b.kind === 'h2') return <h2 id={b.id}><Text parts={b.text} /></h2>
-  if (b.kind === 'h3') return <h3><Text parts={b.text} /></h3>
-  if (b.kind === 'p') return <p><Text parts={b.text} /></p>
+  if (b.kind === 'h2')
+    return (
+      <h2 id={b.id}>
+        <Text parts={b.text} />
+      </h2>
+    )
+  if (b.kind === 'h3')
+    return (
+      <h3>
+        <Text parts={b.text} />
+      </h3>
+    )
+  if (b.kind === 'p')
+    return (
+      <p>
+        <Text parts={b.text} />
+      </p>
+    )
   const Tag = b.kind === 'ol' ? 'ol' : 'ul'
   return (
     <Tag>
@@ -54,9 +69,17 @@ function Block({ b }: { b: GuideBlock }) {
 export async function Help(props: AdminViewServerProps) {
   const source = await readFile(GUIDE, 'utf8').catch(() => '')
   const guide = parseGuide(source)
-  const sections = guide.blocks.filter((b): b is Extract<GuideBlock, { kind: 'h2' }> => b.kind === 'h2')
+  const sections = guide.blocks.filter(
+    (b): b is Extract<GuideBlock, { kind: 'h2' }> => b.kind === 'h2',
+  )
   return (
-    <AdminPage className="shop-help" job="staff" props={props} subtitle="Що де лежить і як зробити щоденні справи" title={guide.title || 'Довідка'}>
+    <AdminPage
+      className="shop-help"
+      job="staff"
+      props={props}
+      subtitle="Що де лежить і як зробити щоденні справи"
+      title={guide.title || 'Довідка'}
+    >
       {guide.blocks.length ? (
         <div className="shop-help__body">
           <nav aria-label="Зміст" className="shop-help__toc">

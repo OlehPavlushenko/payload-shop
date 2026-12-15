@@ -27,7 +27,9 @@ export function AbTrack({ tests }: { tests: AbLive[] }) {
     const path = pathname.replace(/\/+$/, '') || '/'
     const live = new Set(tests.map((t) => t.i))
     // Only the tests still running are kept
-    const exposed = new Map(parseExposed(cookieOf(document.cookie, ABX_COOKIE)).filter(([t]) => live.has(t)))
+    const exposed = new Map(
+      parseExposed(cookieOf(document.cookie, ABX_COOKIE)).filter(([t]) => live.has(t)),
+    )
     let changed = exposed.size !== parseExposed(cookieOf(document.cookie, ABX_COOKIE)).length
     for (const t of tests) {
       if (t.p && !t.p.includes(path)) continue
@@ -40,7 +42,10 @@ export function AbTrack({ tests }: { tests: AbLive[] }) {
       trackAb(t.i, v)
     }
     if (changed) {
-      const value = [...exposed].slice(-8).map(([t, v]) => `${t}${v}`).join('.')
+      const value = [...exposed]
+        .slice(-8)
+        .map(([t, v]) => `${t}${v}`)
+        .join('.')
       document.cookie = `${ABX_COOKIE}=${value};path=/;max-age=${60 * 60 * 24 * 60};samesite=lax`
     }
   }, [pathname, tests])

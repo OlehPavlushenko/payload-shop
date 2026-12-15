@@ -38,9 +38,14 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
 
   // Branches chosen before, by carrier | method | city
   const chosen = useRef(new Map<string, { point: string; pointRef: string }>())
-  const slot = (carrier: Carrier, method: Method, city: string) => `${carrier}|${method}|${cityCore(city).toLowerCase()}`
+  const slot = (carrier: Carrier, method: Method, city: string) =>
+    `${carrier}|${method}|${cityCore(city).toLowerCase()}`
   useEffect(() => {
-    if (form.pointRef) chosen.current.set(slot(form.carrier, form.method, form.city), { point: form.point, pointRef: form.pointRef })
+    if (form.pointRef)
+      chosen.current.set(slot(form.carrier, form.method, form.city), {
+        point: form.point,
+        pointRef: form.pointRef,
+      })
   }, [form.carrier, form.method, form.city, form.point, form.pointRef])
   /** The branch chosen before for this carrier, method and city (or none). */
   const remembered = (carrier: Carrier, method: Method, city: string) =>
@@ -82,7 +87,12 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
       if (found)
         setForm((f) =>
           f.carrier === carrier
-            ? { ...f, city: found.name, cityRef: found.id, ...remembered(carrier, f.method, found.name) }
+            ? {
+                ...f,
+                city: found.name,
+                cityRef: found.id,
+                ...remembered(carrier, f.method, found.name),
+              }
             : f,
         )
     }
@@ -275,7 +285,11 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
             <Field
               error={errors.point}
               // The picked branch's address; before that a tip in the same line (nothing moves when the address comes)
-              hint={form.pointRef && form.point.includes(': ') ? form.point.split(': ').slice(1).join(': ') : 'Введіть номер або вулицю — і оберіть зі списку'}
+              hint={
+                form.pointRef && form.point.includes(': ')
+                  ? form.point.split(': ').slice(1).join(': ')
+                  : 'Введіть номер або вулицю — і оберіть зі списку'
+              }
               id="co-point"
               label={`${pointLabel} *`}
             >

@@ -10,7 +10,6 @@ import path from 'node:path'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 
-
 export type CoverParts = { tint: string }
 const DEFAULT: CoverParts = { tint: '#e9efe4' }
 const MEDIA_DIR = path.resolve(process.cwd(), 'public/media')
@@ -21,13 +20,37 @@ const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number })
 export async function coverParts(payload: Payload, productIds: number[]): Promise<CoverParts> {
   if (!productIds.length) return DEFAULT
   const [home, product, cats] = await Promise.all([
-    payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, depth: 0, limit: 1, overrideAccess: true }),
-    payload.findByID({ collection: 'products', id: productIds[0], depth: 0, overrideAccess: true, select: { categories: true } }).catch(() => null),
-    payload.find({ collection: 'categories', pagination: false, depth: 0, overrideAccess: true, select: { parent: true } }),
+    payload.find({
+      collection: 'pages',
+      where: { slug: { equals: 'home' } },
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+    }),
+    payload
+      .findByID({
+        collection: 'products',
+        id: productIds[0],
+        depth: 0,
+        overrideAccess: true,
+        select: { categories: true },
+      })
+      .catch(() => null),
+    payload.find({
+      collection: 'categories',
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+      select: { parent: true },
+    }),
   ])
   const tiles = (home.docs[0]?.layout ?? [])
     .filter((b) => b.blockType === 'categoryTiles')
-    .flatMap((b) => ((b as { tiles?: { category?: unknown; tint?: string | null; icon?: string | null }[] }).tiles ?? []))
+    .flatMap(
+      (b) =>
+        (b as { tiles?: { category?: unknown; tint?: string | null; icon?: string | null }[] })
+          .tiles ?? [],
+    )
   const byCategory = new Map(tiles.map((t) => [idOf(t.category), t]))
   const parentOf = new Map(cats.docs.map((c) => [c.id, idOf(c.parent)]))
   // The product's categories and their parents, nearest first
@@ -46,13 +69,22 @@ export async function productPhotos(payload: Payload, productIds: number[]): Pro
   const out: Buffer[] = []
   for (const id of productIds.slice(0, 3)) {
     const p = await payload
-      .findByID({ collection: 'products', id, depth: 1, overrideAccess: true, select: { gallery: true } })
+      .findByID({
+        collection: 'products',
+        id,
+        depth: 1,
+        overrideAccess: true,
+        select: { gallery: true },
+      })
       .catch(() => null)
-    const image = p?.gallery?.map((g) => g.image).find((m) => m && typeof m === 'object' && (m as { filename?: string }).filename) as
-      | { filename: string }
-      | undefined
+    const image = p?.gallery
+      ?.map((g) => g.image)
+      .find((m) => m && typeof m === 'object' && (m as { filename?: string }).filename) as
+      { filename: string } | undefined
     if (!image) continue
-    const file = await fs.readFile(path.join(MEDIA_DIR, path.basename(image.filename))).catch(() => null)
+    const file = await fs
+      .readFile(path.join(MEDIA_DIR, path.basename(image.filename)))
+      .catch(() => null)
     if (file) out.push(await sharp(file).resize(1000, 1000, { fit: 'cover' }).png().toBuffer())
   }
   return out
@@ -65,12 +97,19 @@ let backdrop: Promise<Buffer> | null = null
 /** A product photo (1000² on the shop's light backdrop) as a layer `h` px tall: the backdrop divided out (it turns
  *  white, the product and its shadow stay), cropped around the product, the edges faded to white. Multiplied onto
  *  the colour, white disappears: the product stands on the colour without a frame. */
-async function productLayer(photo: Buffer, h: number): Promise<{ data: Buffer; w: number; h: number }> {
+async function productLayer(
+  photo: Buffer,
+  h: number,
+): Promise<{ data: Buffer; w: number; h: number }> {
   const S = 1000
   backdrop ??= sharp(Buffer.from(BACKDROP)).removeAlpha().raw().toBuffer()
-  const [px, bd] = await Promise.all([sharp(photo).resize(S, S, { fit: 'cover' }).removeAlpha().raw().toBuffer(), backdrop])
+  const [px, bd] = await Promise.all([
+    sharp(photo).resize(S, S, { fit: 'cover' }).removeAlpha().raw().toBuffer(),
+    backdrop,
+  ])
   const flat = Buffer.alloc(px.length)
-  for (let i = 0; i < px.length; i++) flat[i] = Math.min(255, Math.round((px[i] * 255) / Math.max(1, bd[i])))
+  for (let i = 0; i < px.length; i++)
+    flat[i] = Math.min(255, Math.round((px[i] * 255) / Math.max(1, bd[i])))
   // The product sits within 15–85 % across and 12–86 % down (plus its shadow): keep a margin around it
   const crop = { left: 50, top: 40, width: 900, height: 900 }
   const w = Math.round((h * crop.width) / crop.height)
@@ -93,14 +132,21 @@ async function productLayer(photo: Buffer, h: number): Promise<{ data: Buffer; w
     const m = mask[i] / 255
     for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.round(rgb[i * 3 + c] * m + 255 * (1 - m))
   }
-  const data = await sharp(rgb, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer()
+  const data = await sharp(rgb, { raw: { width: w, height: h, channels: 3 } })
+    .png()
+    .toBuffer()
   return { data, w, h }
 }
 
 /** One cover picture: up to three product photos on the colour of `parts`, big and without frames. A wide picture
  *  (main photo) shows them side by side, the lead one in the middle; a squarer one (list cover, often cut to a
  *  square in small thumbnails) shows only the lead product, as large as fits. */
-export async function renderCover(photos: Buffer[], parts: CoverParts, width: number, height: number): Promise<Buffer> {
+export async function renderCover(
+  photos: Buffer[],
+  parts: CoverParts,
+  width: number,
+  height: number,
+): Promise<Buffer> {
   const W = width
   const H = height
   const wide = W / H > 1.5
@@ -130,7 +176,12 @@ export async function renderCover(photos: Buffer[], parts: CoverParts, width: nu
       order.map((i) => {
         const l = layers[i]
         // Products stand on one line: the bottoms meet a little above the bottom edge
-        return { input: l.data, left: Math.round(W * slots[i].x - l.w / 2), top: Math.round(H * (n <= 1 ? 0.96 : 0.99) - l.h), blend: 'multiply' as const }
+        return {
+          input: l.data,
+          left: Math.round(W * slots[i].x - l.w / 2),
+          top: Math.round(H * (n <= 1 ? 0.96 : 0.99) - l.h),
+          blend: 'multiply' as const,
+        }
       }),
     )
     .jpeg({ quality: 88, mozjpeg: true })

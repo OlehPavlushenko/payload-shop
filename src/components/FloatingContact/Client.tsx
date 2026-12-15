@@ -18,7 +18,9 @@ import { cn } from '@/utilities/cn'
 import { useFloatingLift } from '@/utilities/useFloatingLift'
 
 // The chat window is its own chunk, mounted once the page is idle (or at once when opened)
-const ChatWindow = dynamic(() => import('@/components/Chat/ChatWindow').then((m) => m.ChatWindow), { ssr: false })
+const ChatWindow = dynamic(() => import('@/components/Chat/ChatWindow').then((m) => m.ChatWindow), {
+  ssr: false,
+})
 
 export type Channel = {
   kind: 'telegram' | 'viber' | 'phone' | 'instagram'

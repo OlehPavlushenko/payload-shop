@@ -13,7 +13,18 @@ import React, { useState } from 'react'
 
 type Props = { heading: string; text?: string | null }
 
-const HIDDEN_ON = ['/login', '/create-account', '/forgot-password', '/reset-password', '/verify-email', '/find-order', '/account', '/orders', '/checkout', '/logout']
+const HIDDEN_ON = [
+  '/login',
+  '/create-account',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+  '/find-order',
+  '/account',
+  '/orders',
+  '/checkout',
+  '/logout',
+]
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -51,23 +62,35 @@ export function Newsletter({ heading, text }: Props) {
   if (HIDDEN_ON.some((p) => path === p || path.startsWith(`${p}/`))) return null
 
   // Short enough for one line in the narrow desktop column (the reserved line must not grow)
-  const message = invalid ? 'Перевірте email' : state === 'error' ? 'Не вдалося. Спробуйте ще раз.' : ''
+  const message = invalid
+    ? 'Перевірте email'
+    : state === 'error'
+      ? 'Не вдалося. Спробуйте ще раз.'
+      : ''
 
   return (
     <div className="mt-6 max-w-sm" data-section="newsletter">
       <p className="text-sm font-semibold text-heading">{heading}</p>
-      {text && <p className="mt-1 text-[13px] leading-5 text-muted-foreground text-pretty">{text}</p>}
+      {text && (
+        <p className="mt-1 text-[13px] leading-5 text-muted-foreground text-pretty">{text}</p>
+      )}
       {/* The thank-you line takes the form's place in the same height: nothing below moves */}
       <div className="mt-3 min-h-11">
         {state === 'done' ? (
-          <p className="flex h-11 items-center gap-2 text-sm font-semibold text-primary" role="status">
+          <p
+            className="flex h-11 items-center gap-2 text-sm font-semibold text-primary"
+            role="status"
+          >
             <Check aria-hidden className="size-4" /> Дякуємо! Ви підписані.
           </p>
         ) : (
           <form className="relative" noValidate onSubmit={onSubmit}>
             <label className="block cursor-text">
               <span className="sr-only">Ваш email</span>
-              <Mail aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Mail
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+              />
               <input
                 aria-describedby="newsletter-msg"
                 aria-invalid={invalid || undefined}
@@ -88,13 +111,22 @@ export function Newsletter({ heading, text }: Props) {
               title="Підписатися"
               type="submit"
             >
-              {state === 'sending' ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <ArrowRight aria-hidden className="size-4" />}
+              {state === 'sending' ? (
+                <LoaderCircle aria-hidden className="size-4 animate-spin" />
+              ) : (
+                <ArrowRight aria-hidden className="size-4" />
+              )}
             </button>
           </form>
         )}
       </div>
       {/* One reserved line for the message: appearing never moves the footer */}
-      <p aria-live="polite" className="mt-1.5 flex min-h-5 items-center gap-1.5 text-[13px] leading-5 font-medium text-sale" id="newsletter-msg" role={message ? 'alert' : undefined}>
+      <p
+        aria-live="polite"
+        className="mt-1.5 flex min-h-5 items-center gap-1.5 text-[13px] leading-5 font-medium text-sale"
+        id="newsletter-msg"
+        role={message ? 'alert' : undefined}
+      >
         {state !== 'done' && message && (
           <>
             <CircleAlert aria-hidden className="size-3.5 shrink-0" />

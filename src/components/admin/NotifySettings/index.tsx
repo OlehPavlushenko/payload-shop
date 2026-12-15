@@ -31,7 +31,13 @@ export const NotifySettings: React.FC<{ mine?: boolean }> = ({ mine = false }) =
   const [waiting, setWaiting] = useState(false)
   const timer = useRef<number | null>(null)
 
-  const load = useCallback(() => call(base).then(setS).catch((e) => toast.error(e.message)), [base])
+  const load = useCallback(
+    () =>
+      call(base)
+        .then(setS)
+        .catch((e) => toast.error(e.message)),
+    [base],
+  )
   useEffect(() => {
     void load()
     return () => {
@@ -63,7 +69,12 @@ export const NotifySettings: React.FC<{ mine?: boolean }> = ({ mine = false }) =
   }
 
   // While loading, keep about the size of the loaded block (bot line + button), so the form below stays put
-  if (!s) return <p className="op-muted" style={{ minHeight: 86, marginBottom: 16 }}>Завантаження…</p>
+  if (!s)
+    return (
+      <p className="op-muted" style={{ minHeight: 86, marginBottom: 16 }}>
+        Завантаження…
+      </p>
+    )
   if (!s.hasToken) {
     return (
       <p className="op-note" style={{ marginBottom: 16 }}>
@@ -87,7 +98,11 @@ export const NotifySettings: React.FC<{ mine?: boolean }> = ({ mine = false }) =
           {s.chats.map((c) => (
             <li key={c.id}>
               {c.name}{' '}
-              <button className="op-mini" onClick={() => call(`${base}/unlink`, { id: c.id }).then(load)} type="button">
+              <button
+                className="op-mini"
+                onClick={() => call(`${base}/unlink`, { id: c.id }).then(load)}
+                type="button"
+              >
                 відключити
               </button>
             </li>
@@ -95,11 +110,24 @@ export const NotifySettings: React.FC<{ mine?: boolean }> = ({ mine = false }) =
         </ul>
       )}
       <p className="op-row">
-        <button className="op-btn op-btn--primary" disabled={waiting} onClick={connect} type="button">
-          {waiting ? 'Чекаємо, поки натиснете Start у Telegram…' : mine && s.chats.length ? 'Підключити ще один' : 'Підключити Telegram'}
+        <button
+          className="op-btn op-btn--primary"
+          disabled={waiting}
+          onClick={connect}
+          type="button"
+        >
+          {waiting
+            ? 'Чекаємо, поки натиснете Start у Telegram…'
+            : mine && s.chats.length
+              ? 'Підключити ще один'
+              : 'Підключити Telegram'}
         </button>
         {s.chats.length > 0 && (
-          <button className="op-btn" onClick={() => call(`${base}/test`, {}).then(() => toast.success('Надіслано'))} type="button">
+          <button
+            className="op-btn"
+            onClick={() => call(`${base}/test`, {}).then(() => toast.success('Надіслано'))}
+            type="button"
+          >
             Надіслати тестове
           </button>
         )}
@@ -130,12 +158,22 @@ export const ManagerEmails: React.FC = () => {
   const [s, setS] = useState<EmailsState | null>(null)
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
-  const load = useCallback(() => call('/emails').then(setS).catch((e) => toast.error(e.message)), [])
+  const load = useCallback(
+    () =>
+      call('/emails')
+        .then(setS)
+        .catch((e) => toast.error(e.message)),
+    [],
+  )
   useEffect(() => {
     void load()
   }, [load])
 
-  const run = async (path: string, value: string, done?: (d: { added?: boolean; pending?: boolean }) => void) => {
+  const run = async (
+    path: string,
+    value: string,
+    done?: (d: { added?: boolean; pending?: boolean }) => void,
+  ) => {
     setBusy(true)
     try {
       const d = await call(path, { email: value })
@@ -154,14 +192,20 @@ export const ManagerEmails: React.FC = () => {
     })
 
   return (
-    <div className="field-type manager-emails" style={{ display: 'grid', gap: 10, marginBottom: 'var(--spacing-field)' }}>
+    <div
+      className="field-type manager-emails"
+      style={{ display: 'grid', gap: 10, marginBottom: 'var(--spacing-field)' }}
+    >
       <FieldLabel label="Листи про нові замовлення на пошту" />
       <p className="op-muted" style={{ margin: 0 }}>
-        Кому приходить лист про кожне нове замовлення (товари, сума, покупець). Порожньо — лише Telegram. Чужа адреса
-        спершу отримує лист «Підтвердіть адресу» — так листи з даними покупців не підуть не туди через описку.
+        Кому приходить лист про кожне нове замовлення (товари, сума, покупець). Порожньо — лише
+        Telegram. Чужа адреса спершу отримує лист «Підтвердіть адресу» — так листи з даними покупців
+        не підуть не туди через описку.
       </p>
       {!s ? (
-        <p className="op-muted" style={{ minHeight: 72, margin: 0 }}>Завантаження…</p>
+        <p className="op-muted" style={{ minHeight: 72, margin: 0 }}>
+          Завантаження…
+        </p>
       ) : (
         <>
           {(s.list.length > 0 || s.pending.length > 0) && (
@@ -171,10 +215,22 @@ export const ManagerEmails: React.FC = () => {
                   <span className="op-badge op-badge--good">отримує</span>
                   <span className="op-strong">{x.email}</span>
                   {x.name && <span className="op-muted">{x.name}</span>}
-                  <button className="op-mini" disabled={busy} onClick={() => run('/emails/test', x.email, () => toast.success('Тестовий лист надіслано'))} type="button">
+                  <button
+                    className="op-mini"
+                    disabled={busy}
+                    onClick={() =>
+                      run('/emails/test', x.email, () => toast.success('Тестовий лист надіслано'))
+                    }
+                    type="button"
+                  >
                     тестовий лист
                   </button>
-                  <button className="op-mini" disabled={busy} onClick={() => run('/emails/remove', x.email)} type="button">
+                  <button
+                    className="op-mini"
+                    disabled={busy}
+                    onClick={() => run('/emails/remove', x.email)}
+                    type="button"
+                  >
                     прибрати
                   </button>
                 </li>
@@ -183,10 +239,20 @@ export const ManagerEmails: React.FC = () => {
                 <li className="op-row" key={x.email}>
                   <span className="op-badge op-badge--warn">чекає підтвердження</span>
                   <span className="op-strong">{x.email}</span>
-                  <button className="op-mini" disabled={busy} onClick={() => add(x.email)} type="button">
+                  <button
+                    className="op-mini"
+                    disabled={busy}
+                    onClick={() => add(x.email)}
+                    type="button"
+                  >
                     надіслати лист ще раз
                   </button>
-                  <button className="op-mini" disabled={busy} onClick={() => run('/emails/remove', x.email)} type="button">
+                  <button
+                    className="op-mini"
+                    disabled={busy}
+                    onClick={() => run('/emails/remove', x.email)}
+                    type="button"
+                  >
                     прибрати
                   </button>
                 </li>
@@ -197,8 +263,16 @@ export const ManagerEmails: React.FC = () => {
             <div className="op-row">
               <span className="op-muted">Власник і менеджери:</span>
               {s.staff.map((u) => (
-                <button className="op-btn" disabled={busy} key={u.email} onClick={() => add(u.email)} title="Додати без підтвердження: це адреса входу в адмінку" type="button">
-                  + {u.name ? `${u.name} · ` : ''}{u.email}
+                <button
+                  className="op-btn"
+                  disabled={busy}
+                  key={u.email}
+                  onClick={() => add(u.email)}
+                  title="Додати без підтвердження: це адреса входу в адмінку"
+                  type="button"
+                >
+                  + {u.name ? `${u.name} · ` : ''}
+                  {u.email}
                 </button>
               ))}
             </div>
@@ -220,13 +294,19 @@ export const ManagerEmails: React.FC = () => {
               type="email"
               value={email}
             />
-            <button className="op-btn op-btn--primary" disabled={busy || !email.trim()} onClick={() => add(email.trim())} type="button">
+            <button
+              className="op-btn op-btn--primary"
+              disabled={busy || !email.trim()}
+              onClick={() => add(email.trim())}
+              type="button"
+            >
               Додати
             </button>
           </div>
           {!s.smtp && (
             <p className="op-note op-note--warn" style={{ margin: 0 }}>
-              Пошта магазину (SMTP) ще не налаштована: листи йдуть у тестову скриньку й не доходять до людей. Налаштовує розробник.
+              Пошта магазину (SMTP) ще не налаштована: листи йдуть у тестову скриньку й не доходять
+              до людей. Налаштовує розробник.
             </p>
           )}
         </>

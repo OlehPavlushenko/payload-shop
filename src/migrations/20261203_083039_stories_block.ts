@@ -17,10 +17,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`pages_blocks_stories\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`pages_blocks_stories_items_order_idx\` ON \`pages_blocks_stories_items\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_stories_items_parent_id_idx\` ON \`pages_blocks_stories_items\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_stories_items_media_idx\` ON \`pages_blocks_stories_items\` (\`media_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_stories_items_cover_idx\` ON \`pages_blocks_stories_items\` (\`cover_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_stories_items_order_idx\` ON \`pages_blocks_stories_items\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_stories_items_parent_id_idx\` ON \`pages_blocks_stories_items\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_stories_items_media_idx\` ON \`pages_blocks_stories_items\` (\`media_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_stories_items_cover_idx\` ON \`pages_blocks_stories_items\` (\`cover_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`pages_blocks_stories\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -31,9 +39,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`pages\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`pages_blocks_stories_order_idx\` ON \`pages_blocks_stories\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_stories_parent_id_idx\` ON \`pages_blocks_stories\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_stories_path_idx\` ON \`pages_blocks_stories\` (\`_path\`);`)
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_stories_order_idx\` ON \`pages_blocks_stories\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_stories_parent_id_idx\` ON \`pages_blocks_stories\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_stories_path_idx\` ON \`pages_blocks_stories\` (\`_path\`);`,
+  )
   await db.run(sql`CREATE TABLE \`_pages_v_blocks_stories_items\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -49,10 +63,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`_pages_v_blocks_stories\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_stories_items_order_idx\` ON \`_pages_v_blocks_stories_items\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_stories_items_parent_id_idx\` ON \`_pages_v_blocks_stories_items\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_stories_items_media_idx\` ON \`_pages_v_blocks_stories_items\` (\`media_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_stories_items_cover_idx\` ON \`_pages_v_blocks_stories_items\` (\`cover_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_stories_items_order_idx\` ON \`_pages_v_blocks_stories_items\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_stories_items_parent_id_idx\` ON \`_pages_v_blocks_stories_items\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_stories_items_media_idx\` ON \`_pages_v_blocks_stories_items\` (\`media_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_stories_items_cover_idx\` ON \`_pages_v_blocks_stories_items\` (\`cover_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`_pages_v_blocks_stories\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -64,9 +86,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`_pages_v\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_stories_order_idx\` ON \`_pages_v_blocks_stories\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_stories_parent_id_idx\` ON \`_pages_v_blocks_stories\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_stories_path_idx\` ON \`_pages_v_blocks_stories\` (\`_path\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_stories_order_idx\` ON \`_pages_v_blocks_stories\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_stories_parent_id_idx\` ON \`_pages_v_blocks_stories\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_stories_path_idx\` ON \`_pages_v_blocks_stories\` (\`_path\`);`,
+  )
   await db.run(sql`CREATE TABLE \`checkout_settings_delivery_work_days\` (
   	\`order\` integer NOT NULL,
   	\`parent_id\` integer NOT NULL,
@@ -75,14 +103,26 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`parent_id\`) REFERENCES \`checkout_settings\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`checkout_settings_delivery_work_days_order_idx\` ON \`checkout_settings_delivery_work_days\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`checkout_settings_delivery_work_days_parent_idx\` ON \`checkout_settings_delivery_work_days\` (\`parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_delivery_work_days_order_idx\` ON \`checkout_settings_delivery_work_days\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_delivery_work_days_parent_idx\` ON \`checkout_settings_delivery_work_days\` (\`parent_id\`);`,
+  )
   await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`delivery_cutoff\` text DEFAULT '16:00';`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`delivery_transit_days\` numeric DEFAULT 1;`)
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` ADD \`delivery_transit_days\` numeric DEFAULT 1;`,
+  )
   await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`delivery_holidays\` text;`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`installments_enabled\` integer DEFAULT true;`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`installments_max_months\` numeric DEFAULT 10;`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`installments_min_sum\` numeric DEFAULT 500;`)
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` ADD \`installments_enabled\` integer DEFAULT true;`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` ADD \`installments_max_months\` numeric DEFAULT 10;`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` ADD \`installments_min_sum\` numeric DEFAULT 500;`,
+  )
   await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`new_days\` numeric DEFAULT 30;`)
 }
 

@@ -10,17 +10,32 @@ import { newGiftCode } from '@/lib/giftCards'
 export const GiftCards: CollectionConfig = {
   slug: 'gift-cards',
   labels: { singular: 'Подарунковий сертифікат', plural: 'Подарункові сертифікати' },
-  access: { create: allow('orders'), read: allow('orders'), update: allow('orders'), delete: allow('owner') },
+  access: {
+    create: allow('orders'),
+    read: allow('orders'),
+    update: allow('orders'),
+    delete: allow('owner'),
+  },
   admin: {
     useAsTitle: 'code',
     defaultColumns: ['code', 'initial', 'balance', 'status', 'recipientEmail', 'expiresAt'],
-    description: 'Сертифікати, куплені на сайті, з’являються тут самі після оплати; тут можна створити й вручну (напр. для подарунка партнеру). Номінали, картинка й умови — у «Налаштування → Оформлення й доставка», вкладка «Знижки й бонуси».',
+    description:
+      'Сертифікати, куплені на сайті, з’являються тут самі після оплати; тут можна створити й вручну (напр. для подарунка партнеру). Номінали, картинка й умови — у «Налаштування → Оформлення й доставка», вкладка «Знижки й бонуси».',
   },
   fields: [
     {
       type: 'row',
       fields: [
-        { name: 'code', type: 'text', label: 'Код', required: true, unique: true, index: true, defaultValue: () => newGiftCode(), admin: { width: '34%' } },
+        {
+          name: 'code',
+          type: 'text',
+          label: 'Код',
+          required: true,
+          unique: true,
+          index: true,
+          defaultValue: () => newGiftCode(),
+          admin: { width: '34%' },
+        },
         {
           name: 'status',
           type: 'select',
@@ -38,20 +53,61 @@ export const GiftCards: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'initial', type: 'number', label: 'Номінал', required: true, min: 0, admin: { width: '50%', components: { Field: '@/components/admin/HryvniaField#HryvniaField', Cell: '@/components/admin/PriceCell#PriceCell' } } },
-        { name: 'balance', type: 'number', label: 'Залишок', required: true, min: 0, admin: { width: '50%', components: { Field: '@/components/admin/HryvniaField#HryvniaField', Cell: '@/components/admin/PriceCell#PriceCell' } } },
+        {
+          name: 'initial',
+          type: 'number',
+          label: 'Номінал',
+          required: true,
+          min: 0,
+          admin: {
+            width: '50%',
+            components: {
+              Field: '@/components/admin/HryvniaField#HryvniaField',
+              Cell: '@/components/admin/PriceCell#PriceCell',
+            },
+          },
+        },
+        {
+          name: 'balance',
+          type: 'number',
+          label: 'Залишок',
+          required: true,
+          min: 0,
+          admin: {
+            width: '50%',
+            components: {
+              Field: '@/components/admin/HryvniaField#HryvniaField',
+              Cell: '@/components/admin/PriceCell#PriceCell',
+            },
+          },
+        },
       ],
     },
     {
       type: 'row',
       fields: [
         { name: 'recipientName', type: 'text', label: 'Кому', admin: { width: '50%' } },
-        { name: 'recipientEmail', type: 'email', label: 'Email отримувача', admin: { width: '50%' } },
+        {
+          name: 'recipientEmail',
+          type: 'email',
+          label: 'Email отримувача',
+          admin: { width: '50%' },
+        },
       ],
     },
     { name: 'message', type: 'textarea', label: 'Побажання' },
-    { name: 'buyerOrder', type: 'number', label: 'Куплено замовленням №', admin: { readOnly: true } },
-    { name: 'sentAt', type: 'date', label: 'Лист надіслано', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+    {
+      name: 'buyerOrder',
+      type: 'number',
+      label: 'Куплено замовленням №',
+      admin: { readOnly: true },
+    },
+    {
+      name: 'sentAt',
+      type: 'date',
+      label: 'Лист надіслано',
+      admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+    },
     {
       name: 'uses',
       type: 'array',
@@ -62,9 +118,22 @@ export const GiftCards: CollectionConfig = {
           type: 'row',
           fields: [
             { name: 'orderNumber', type: 'number', label: 'Замовлення №', admin: { width: '25%' } },
-            { name: 'amount', type: 'number', label: 'Сума', admin: { width: '25%', components: { Field: '@/components/admin/HryvniaField#HryvniaField' } } },
+            {
+              name: 'amount',
+              type: 'number',
+              label: 'Сума',
+              admin: {
+                width: '25%',
+                components: { Field: '@/components/admin/HryvniaField#HryvniaField' },
+              },
+            },
             { name: 'at', type: 'date', label: 'Коли', admin: { width: '25%' } },
-            { name: 'returned', type: 'checkbox', label: 'Повернено (скасування)', admin: { width: '25%' } },
+            {
+              name: 'returned',
+              type: 'checkbox',
+              label: 'Повернено (скасування)',
+              admin: { width: '25%' },
+            },
           ],
         },
       ],

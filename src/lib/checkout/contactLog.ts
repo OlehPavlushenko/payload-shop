@@ -19,7 +19,10 @@ export const DECLINE_REASONS = ['Дорого', 'Доставка', 'Перед�
 export function readContact(b: unknown): ContactEntry | null {
   const c = (b ?? {}) as { outcome?: string; note?: string; until?: string }
   if (!c.outcome || !(c.outcome in CONTACT_OUTCOMES)) return null
-  const until = c.outcome === 'later' && c.until && !Number.isNaN(Date.parse(c.until)) ? new Date(c.until).toISOString() : undefined
+  const until =
+    c.outcome === 'later' && c.until && !Number.isNaN(Date.parse(c.until))
+      ? new Date(c.until).toISOString()
+      : undefined
   return {
     at: new Date().toISOString(),
     outcome: c.outcome as ContactOutcome,
@@ -28,6 +31,7 @@ export function readContact(b: unknown): ContactEntry | null {
   }
 }
 
-export const asLog = (v: unknown): ContactEntry[] => (Array.isArray(v) ? (v as ContactEntry[]).slice(-30) : [])
+export const asLog = (v: unknown): ContactEntry[] =>
+  Array.isArray(v) ? (v as ContactEntry[]).slice(-30) : []
 /** agreed / declined close the row. */
 export const closes = (o: ContactOutcome) => o === 'agreed' || o === 'declined'

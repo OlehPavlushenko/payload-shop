@@ -14,7 +14,12 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!sameOrigin(req)) return none()
   const body = (await req.json().catch(() => null)) as { answers?: unknown } | null
   const answers = Array.isArray(body?.answers) ? body.answers : null
-  if (!answers || answers.length > 6 || !answers.every((n) => Number.isInteger(n) && n >= 0 && n < 8)) return none()
+  if (
+    !answers ||
+    answers.length > 6 ||
+    !answers.every((n) => Number.isInteger(n) && n >= 0 && n < 8)
+  )
+    return none()
   const payload = await getPayload({ config: configPromise })
   const res = await quizAiPick(payload, answers as number[], ipOf(req))
   return res ? Response.json(res, { headers: { 'Cache-Control': 'no-store' } }) : none()

@@ -10,13 +10,20 @@ import { DatabaseSync } from 'node:sqlite'
 export default async function teardown() {
   const root = path.resolve(import.meta.dirname, '../..')
   const dir = path.join(root, 'data/smoke')
-  const before = JSON.parse(readFileSync(path.join(dir, 'dev-orders.json'), 'utf8')) as { orders: number; users: number }
+  const before = JSON.parse(readFileSync(path.join(dir, 'dev-orders.json'), 'utf8')) as {
+    orders: number
+    users: number
+  }
   const db = new DatabaseSync(path.join(root, 'payload-shop.db'), { readOnly: true })
-  const count = (table: string) => (db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n
+  const count = (table: string) =>
+    (db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n
   const after = { orders: count('orders'), users: count('users') }
   db.close()
-  console.log(`[smoke] dev DB: orders ${before.orders} → ${after.orders}, users ${before.users} → ${after.users}`)
-  if (after.orders !== before.orders || after.users !== before.users) throw new Error('The dev DB changed during the smoke run')
+  console.log(
+    `[smoke] dev DB: orders ${before.orders} → ${after.orders}, users ${before.users} → ${after.users}`,
+  )
+  if (after.orders !== before.orders || after.users !== before.users)
+    throw new Error('The dev DB changed during the smoke run')
 
   const log = path.join(dir, 'server.log')
   if (existsSync(log)) {

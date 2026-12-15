@@ -3,20 +3,36 @@
 // Plain function, safe in the browser (the checkout's e-mail field) and on the server.
 
 const DOMAINS = [
-  'gmail.com', 'ukr.net', 'i.ua', 'meta.ua', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com',
-  'email.ua', 'bigmir.net', 'online.ua', 'proton.me', 'protonmail.com', 'live.com',
+  'gmail.com',
+  'ukr.net',
+  'i.ua',
+  'meta.ua',
+  'outlook.com',
+  'hotmail.com',
+  'yahoo.com',
+  'icloud.com',
+  'email.ua',
+  'bigmir.net',
+  'online.ua',
+  'proton.me',
+  'protonmail.com',
+  'live.com',
 ]
 
 /** Edit distance with a cap (insert, delete, replace, swap of two neighbours). */
 function distance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1
-  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)])
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [
+    i,
+    ...Array<number>(b.length).fill(0),
+  ])
   for (let j = 1; j <= b.length; j++) d[0][j] = j
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1)
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1)
     }
   }
   return d[a.length][b.length]
@@ -24,7 +40,10 @@ function distance(a: string, b: string, max: number): number {
 
 /** The corrected address, or null. */
 export function emailSuggestion(email: string): string | null {
-  const m = email.trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/)
+  const m = email
+    .trim()
+    .toLowerCase()
+    .match(/^([^@\s]+)@([^@\s]+)$/)
   if (!m) return null
   const [, user, domain] = m
   if (DOMAINS.includes(domain)) return null

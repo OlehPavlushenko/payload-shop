@@ -4,10 +4,13 @@
 import type { PayloadRequest } from 'payload'
 
 /** An error answer: { ok: false, message } with the status. */
-export const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
+export const fail = (message: string, status = 400) =>
+  Response.json({ ok: false, message }, { status })
 
 /** The request's JSON body as an object ({} when there is none or it isn't JSON). */
-export async function jsonBody<T extends object = Record<string, unknown>>(req: PayloadRequest): Promise<Partial<T>> {
+export async function jsonBody<T extends object = Record<string, unknown>>(
+  req: PayloadRequest,
+): Promise<Partial<T>> {
   const b = await req.json?.().catch(() => null)
   return b && typeof b === 'object' && !Array.isArray(b) ? (b as Partial<T>) : {}
 }

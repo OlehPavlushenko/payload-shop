@@ -3,7 +3,18 @@
 // on phones). The form is a form-builder form read here with the Local API (forms are admin-only to read)
 // and sent by ./ContactForm. Uses getCachedGlobal, components/Media and lucide-react.
 import configPromise from '@payload-config'
-import { Clock, Facebook, Instagram, Mail, MapPin, MessageCircle, Music2, Phone, Send, Youtube } from 'lucide-react'
+import {
+  Clock,
+  Facebook,
+  Instagram,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Music2,
+  Phone,
+  Send,
+  Youtube,
+} from 'lucide-react'
 import { getPayload } from 'payload'
 import React from 'react'
 
@@ -29,7 +40,9 @@ async function loadForm(form: Props['form']): Promise<Form | null> {
   if (form && typeof form === 'object') return form as Form
   if (!form) return null
   const payload = await getPayload({ config: configPromise })
-  return payload.findByID({ collection: 'forms', id: form, depth: 0, overrideAccess: true }).catch(() => null)
+  return payload
+    .findByID({ collection: 'forms', id: form, depth: 0, overrideAccess: true })
+    .catch(() => null)
 }
 
 export async function ContactBlock({ text, image, formHeading, form, visual }: Props) {
@@ -39,7 +52,12 @@ export async function ContactBlock({ text, image, formHeading, form, visual }: P
   ])
   const c = footer.contacts ?? {}
   const items = [
-    c.phone && { icon: Phone, label: 'Телефон', value: c.phone, href: `tel:${c.phone.replace(/[^\d+]/g, '')}` },
+    c.phone && {
+      icon: Phone,
+      label: 'Телефон',
+      value: c.phone,
+      href: `tel:${c.phone.replace(/[^\d+]/g, '')}`,
+    },
     c.email && { icon: Mail, label: 'Email', value: c.email, href: `mailto:${c.email}` },
     c.address && { icon: MapPin, label: 'Адреса', value: c.address },
     c.hours && { icon: Clock, label: 'Години роботи', value: c.hours },
@@ -112,7 +130,12 @@ export async function ContactBlock({ text, image, formHeading, form, visual }: P
             image &&
             typeof image === 'object' && (
               <div className="relative mt-6 aspect-4/3 overflow-hidden rounded-(--radius) bg-muted">
-                <Media fill imgClassName="object-cover" resource={image} size="(min-width: 1024px) 40vw, 100vw" />
+                <Media
+                  fill
+                  imgClassName="object-cover"
+                  resource={image}
+                  size="(min-width: 1024px) 40vw, 100vw"
+                />
               </div>
             )
           )}

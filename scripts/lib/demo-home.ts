@@ -122,9 +122,11 @@ export async function curateDemoHome(
   layout.splice(favourites > -1 ? favourites + 1 : layout.length, 0, wall)
   // «Фаворити клієнтів» as a bento: the top hit big, two small ones, a buyer's review and a video — the reel of
   // another product of this list out of «Дивіться в дії» (not the big tile's own; a manager's own video stays)
-  const favList = layout.find((b) => b.blockType === 'productList') as (Block & Record<string, unknown>) | undefined
-  const reels = ((layout.find((b) => b.blockType === 'shortVideos') as Record<string, unknown> | undefined)?.items ??
-    []) as { video?: number; poster?: number; title?: string; product?: number }[]
+  const favList = layout.find((b) => b.blockType === 'productList') as
+    (Block & Record<string, unknown>) | undefined
+  const reels = ((
+    layout.find((b) => b.blockType === 'shortVideos') as Record<string, unknown> | undefined
+  )?.items ?? []) as { video?: number; poster?: number; title?: string; product?: number }[]
   if (favList) {
     const reel = reels.find((r) => /White Mandarin/i.test(r.title ?? '')) ?? reels[0]
     const bento = (favList.bento ?? {}) as Record<string, unknown>
@@ -145,7 +147,8 @@ export async function curateDemoHome(
     if (b.blockType === 'productList') firstProducts = false
     if (isFirst && EYEBROWS[b.blockType] && !b.eyebrow) b.eyebrow = EYEBROWS[b.blockType]
     // The blog's heading says more than «Блог» once the eyebrow says it
-    if (b.blockType === 'postsList' && (!b.heading || b.heading === 'Блог')) b.heading = 'Корисне про здоров’я та дім'
+    if (b.blockType === 'postsList' && (!b.heading || b.heading === 'Блог'))
+      b.heading = 'Корисне про здоров’я та дім'
   }
   accentHeadings(layout as unknown as Record<string, unknown>[])
   await payload.update({

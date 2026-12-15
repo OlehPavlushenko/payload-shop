@@ -25,15 +25,26 @@ export function PromoCodeField({ state, notes = [], className }: Props) {
 
   if (code) {
     const applied = !!status?.ok && (status.amount ?? 0) > 0
-    const text = [status && !status.ok ? status.message : status?.info ? status.message : null, ...notes].filter(Boolean).join(' ')
+    const text = [
+      status && !status.ok ? status.message : status?.info ? status.message : null,
+      ...notes,
+    ]
+      .filter(Boolean)
+      .join(' ')
     return (
       <div className={cn('text-sm', className)}>
         <div className="flex min-h-9 flex-wrap items-center gap-2">
           <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary pr-1 pl-3 font-semibold text-heading">
             <Tag aria-hidden className="size-3.5" />
             {code}
-            {applied && <span className="font-normal text-muted-foreground tabular-nums">· −{formatUAH(status!.amount!)}</span>}
-            {status?.ok && !applied && <span className="font-normal text-muted-foreground">· діє</span>}
+            {applied && (
+              <span className="font-normal text-muted-foreground tabular-nums">
+                · −{formatUAH(status!.amount!)}
+              </span>
+            )}
+            {status?.ok && !applied && (
+              <span className="font-normal text-muted-foreground">· діє</span>
+            )}
             <button
               aria-label={`Прибрати промокод ${code}`}
               className="ml-0.5 flex size-6 items-center justify-center rounded-full hover:bg-card"
@@ -46,7 +57,13 @@ export function PromoCodeField({ state, notes = [], className }: Props) {
           {checking && !status && <span className="text-muted-foreground">Перевіряємо…</span>}
         </div>
         {/* Always there while a code is entered: its text swaps in without moving what is below */}
-        <p aria-live="polite" className={cn('mt-0.5 min-h-4 text-xs leading-snug', status && !status.ok && !status.keep ? 'text-destructive' : 'text-muted-foreground')}>
+        <p
+          aria-live="polite"
+          className={cn(
+            'mt-0.5 min-h-4 text-xs leading-snug',
+            status && !status.ok && !status.keep ? 'text-destructive' : 'text-muted-foreground',
+          )}
+        >
           {text}
         </p>
       </div>
@@ -56,7 +73,10 @@ export function PromoCodeField({ state, notes = [], className }: Props) {
   if (!open) {
     return (
       <button
-        className={cn('flex min-h-9 items-center gap-1.5 text-sm font-medium text-heading underline-offset-4 hover:text-primary hover:underline', className)}
+        className={cn(
+          'flex min-h-9 items-center gap-1.5 text-sm font-medium text-heading underline-offset-4 hover:text-primary hover:underline',
+          className,
+        )}
         onClick={() => setOpen(true)}
         type="button"
       >

@@ -10,7 +10,9 @@ const live: Where = { status: { not_in: ['cancelled', 'refunded'] } }
 // May go out now: paid, or cash on delivery without a pending prepayment (lib/checkout/stageRules: no ТТН before the money)
 const shippable: Where = { paymentStatus: { in: ['paid', 'cod'] } }
 
-const noWaybill: Where = { or: [{ 'delivery.waybill': { exists: false } }, { 'delivery.waybill': { equals: '' } }] }
+const noWaybill: Where = {
+  or: [{ 'delivery.waybill': { exists: false } }, { 'delivery.waybill': { equals: '' } }],
+}
 
 export type OrderTab = { key: string; label: string; where: Where | null; extra?: boolean }
 
@@ -21,26 +23,43 @@ export const ORDER_TABS: OrderTab[] = [
   { key: 'shipped', label: 'Відправлені', where: { status: { equals: 'shipped' } } },
   { key: 'completed', label: 'Отримані', where: { status: { equals: 'completed' } } },
   { key: 'cancelled', label: 'Скасовані', where: { status: { in: ['cancelled', 'refunded'] } } },
-  { key: 'unpaid', label: 'Не оплачені', where: { and: [live, { paymentStatus: { in: ['pending', 'failed'] } }] } },
+  {
+    key: 'unpaid',
+    label: 'Не оплачені',
+    where: { and: [live, { paymentStatus: { in: ['pending', 'failed'] } }] },
+  },
   {
     key: 'nottn',
     label: 'Без ТТН',
     where: { and: [{ status: { in: ['processing', 'confirmed'] } }, noWaybill, shippable] },
   },
   // Opened from the Dashboard's «Потребує уваги»
-  { key: 'failed', label: 'Оплата не пройшла', extra: true, where: { and: [live, { paymentStatus: { equals: 'failed' } }] } },
+  {
+    key: 'failed',
+    label: 'Оплата не пройшла',
+    extra: true,
+    where: { and: [live, { paymentStatus: { equals: 'failed' } }] },
+  },
   {
     key: 'bank',
     label: 'Чекають переказу',
     extra: true,
-    where: { and: [live, { 'payment.type': { equals: 'bank' } }, { paymentStatus: { equals: 'pending' } }] },
+    where: {
+      and: [live, { 'payment.type': { equals: 'bank' } }, { paymentStatus: { equals: 'pending' } }],
+    },
   },
-  { key: 'ship', label: 'Зібрати й відправити', extra: true, where: { and: [{ status: { equals: 'confirmed' } }, noWaybill, shippable] } },
+  {
+    key: 'ship',
+    label: 'Зібрати й відправити',
+    extra: true,
+    where: { and: [{ status: { equals: 'confirmed' } }, noWaybill, shippable] },
+  },
 ]
 
 export const tabWhere = (key: string): Where => findTab(key).where ?? {}
 
-export const findTab = (key?: string | null) => ORDER_TABS.find((t) => t.key === key) ?? ORDER_TABS[0]
+export const findTab = (key?: string | null) =>
+  ORDER_TABS.find((t) => t.key === key) ?? ORDER_TABS[0]
 
 /** The search box as a Payload condition (null = no search). */
 export function orderSearch(q: string): Where | null {
@@ -54,7 +73,18 @@ export function orderSearch(q: string): Where | null {
       { 'delivery.waybill': { like: q } },
       { 'delivery.city': { like: q } },
       // Phones are kept as «+380 67 123 45 67»: the last 7 digits as «123 45 67»
-      ...(digits.length >= 4 ? [{ 'contact.phone': { like: digits.slice(-7).replace(/(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3').trim() } }] : []),
+      ...(digits.length >= 4
+        ? [
+            {
+              'contact.phone': {
+                like: digits
+                  .slice(-7)
+                  .replace(/(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3')
+                  .trim(),
+              },
+            },
+          ]
+        : []),
     ],
   }
 }

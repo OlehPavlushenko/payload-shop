@@ -6,7 +6,13 @@ import { useEffect } from 'react'
 
 import { adPurchase, adReady, type AdItem } from '@/lib/ads/browser'
 
-type Props = { number: number | string; total: number; items: AdItem[]; email?: string | null; phone?: string | null }
+type Props = {
+  number: number | string
+  total: number
+  items: AdItem[]
+  email?: string | null
+  phone?: string | null
+}
 
 export function AdPurchase(props: Props) {
   useEffect(() => {

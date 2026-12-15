@@ -18,7 +18,12 @@
 // touch them. Payload Local API.
 import config from '@payload-config'
 import { getPayload } from 'payload'
-import { seedArticleProducts, seedBeforeAfter, seedFooterGiftCards, seedMegaMenu } from './lib/demo-content'
+import {
+  seedArticleProducts,
+  seedBeforeAfter,
+  seedFooterGiftCards,
+  seedMegaMenu,
+} from './lib/demo-content'
 import { seedDemoSocials } from './lib/demo-socials'
 import { seedReviewPhotos } from './lib/demo-review-photos'
 import { seedVariantEdges } from './lib/demo-variant-edges'
@@ -37,7 +42,20 @@ const payload = await getPayload({ config })
 const ctx = { disableRevalidate: true }
 const DOMAIN = '@demo.local'
 
-const NAMES = ['Олена К.', 'Ірина П.', 'Андрій М.', 'Наталія В.', 'Оксана Д.', 'Сергій Т.', 'Тетяна Л.', 'Марія Г.', 'Віктор С.', 'Юлія Б.', 'Катерина Р.', 'Дмитро Ч.']
+const NAMES = [
+  'Олена К.',
+  'Ірина П.',
+  'Андрій М.',
+  'Наталія В.',
+  'Оксана Д.',
+  'Сергій Т.',
+  'Тетяна Л.',
+  'Марія Г.',
+  'Віктор С.',
+  'Юлія Б.',
+  'Катерина Р.',
+  'Дмитро Ч.',
+]
 const TEXTS: Record<string, string[]> = {
   capsules: [
     'Пʼю другий місяць, відчуваю різницю: менше втоми ввечері. Капсули невеликі, ковтати легко.',
@@ -55,13 +73,28 @@ const TEXTS: Record<string, string[]> = {
     'Приємний аромат, без різкого запаху. Підійшов до моєї чутливої шкіри.',
     'Гарний крем, але для зими мені трохи легкуватий.',
   ],
-  liquid: ['Справляється з усім, що обіцяли, і без хімічного запаху. Купую повторно.', 'Економний, вистачає надовго. Рекомендую.'],
-  spray: ['Пляма від вина зійшла з першого разу! Дуже задоволена.', 'Зручний розпилювач, працює добре.'],
-  paste: ['Дитина чистить зуби із задоволенням, смак не різкий.', 'Після місяця емаль менш чутлива. Буду брати ще.'],
-  set: ['Брала на подарунок — гарне пакування, мама в захваті.', 'Вигідніше, ніж окремо, і все потрібне в одній коробці.'],
+  liquid: [
+    'Справляється з усім, що обіцяли, і без хімічного запаху. Купую повторно.',
+    'Економний, вистачає надовго. Рекомендую.',
+  ],
+  spray: [
+    'Пляма від вина зійшла з першого разу! Дуже задоволена.',
+    'Зручний розпилювач, працює добре.',
+  ],
+  paste: [
+    'Дитина чистить зуби із задоволенням, смак не різкий.',
+    'Після місяця емаль менш чутлива. Буду брати ще.',
+  ],
+  set: [
+    'Брала на подарунок — гарне пакування, мама в захваті.',
+    'Вигідніше, ніж окремо, і все потрібне в одній коробці.',
+  ],
   default: ['Якісний продукт, все сподобалось.', 'Швидка доставка Новою Поштою, товар як на фото.'],
 }
-const REPLIES = ['Дякуємо за відгук! Раді, що підійшло 🌿', 'Дякуємо! Якщо будуть питання щодо курсу — пишіть, підкажемо.']
+const REPLIES = [
+  'Дякуємо за відгук! Раді, що підійшло 🌿',
+  'Дякуємо! Якщо будуть питання щодо курсу — пишіть, підкажемо.',
+]
 const SPECS: Record<string, { name: string; value: string; unit?: string; group?: string }[]> = {
   capsules: [
     { name: 'Кількість', value: '30', unit: 'капсул', group: 'Загальне' },
@@ -98,10 +131,15 @@ const SPECS: Record<string, { name: string; value: string; unit?: string; group?
 // Deterministic «random» so every run gives the same demo
 let seed = 7
 const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280
-const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)]
+const pick = <T>(a: T[]) => a[Math.floor(rnd() * a.length)]
 
 // Reviews: replace the demo ones
-const old = await payload.delete({ collection: 'reviews', where: { email: { like: DOMAIN } }, overrideAccess: true, context: ctx })
+const old = await payload.delete({
+  collection: 'reviews',
+  where: { email: { like: DOMAIN } },
+  overrideAccess: true,
+  context: ctx,
+})
 payload.logger.info(`demo reviews removed: ${old.docs.length}`)
 
 const { docs: products } = await payload.find({
@@ -149,7 +187,13 @@ let specs = 0
 for (const p of products) {
   const rows = SPECS[p.form ?? '']
   if (!rows || (p.specs?.length ?? 0) > 0) continue
-  await payload.update({ collection: 'products', id: p.id, data: { specs: rows } as never, overrideAccess: true, context: ctx })
+  await payload.update({
+    collection: 'products',
+    id: p.id,
+    data: { specs: rows } as never,
+    overrideAccess: true,
+    context: ctx,
+  })
   specs++
 }
 payload.logger.info(`specs filled on ${specs} products`)
@@ -157,19 +201,52 @@ payload.logger.info(`specs filled on ${specs} products`)
 // Stories on the home page (blocks/Stories), right under the hero: product photos with a slow zoom (a video can
 // replace any of them in the admin). Re-running replaces the block.
 const STORIES = [
-  { title: 'Колаген', product: 'Collagen Active, морський колаген', caption: 'Шкіра, волосся, суглоби — одна ложка на день' },
-  { title: 'Детокс', product: 'Express Detox Box', caption: 'Мʼякий детокс за 7 днів: усе в одній коробці' },
-  { title: 'Суперфуди', product: 'Пророщені зерна в стіках', caption: 'Сніданок за 30 секунд — пророщені зерна в стіках' },
-  { title: 'Імунітет', product: 'Immune Formula', caption: 'Зима без лікарняних: формула для імунітету' },
-  { title: 'Еко-дім', product: 'Еко-плямовивідник спрей для старих плям', caption: 'Старі плями — геть. Без хлору й запаху' },
+  {
+    title: 'Колаген',
+    product: 'Collagen Active, морський колаген',
+    caption: 'Шкіра, волосся, суглоби — одна ложка на день',
+  },
+  {
+    title: 'Детокс',
+    product: 'Express Detox Box',
+    caption: 'Мʼякий детокс за 7 днів: усе в одній коробці',
+  },
+  {
+    title: 'Суперфуди',
+    product: 'Пророщені зерна в стіках',
+    caption: 'Сніданок за 30 секунд — пророщені зерна в стіках',
+  },
+  {
+    title: 'Імунітет',
+    product: 'Immune Formula',
+    caption: 'Зима без лікарняних: формула для імунітету',
+  },
+  {
+    title: 'Еко-дім',
+    product: 'Еко-плямовивідник спрей для старих плям',
+    caption: 'Старі плями — геть. Без хлору й запаху',
+  },
 ]
 {
-  const { docs: homes } = await payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs: homes } = await payload.find({
+    collection: 'pages',
+    where: { slug: { equals: 'home' } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   const home = homes[0]
   if (home) {
     const items = []
     for (const st of STORIES) {
-      const { docs: ps } = await payload.find({ collection: 'products', where: { title: { equals: st.product } }, limit: 1, depth: 0, overrideAccess: true, select: { gallery: true } })
+      const { docs: ps } = await payload.find({
+        collection: 'products',
+        where: { title: { equals: st.product } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+        select: { gallery: true },
+      })
       const p = ps[0]
       const img = p?.gallery?.[0]?.image
       const media = typeof img === 'object' ? img?.id : img
@@ -180,7 +257,13 @@ const STORIES = [
     // Stories right under the hero
     const at = Math.max(0, layout.findIndex((b) => b.blockType === 'heroSlider') + 1)
     layout.splice(at, 0, { blockType: 'stories', items } as never)
-    await payload.update({ collection: 'pages', id: home.id, data: { layout, _status: 'published' } as never, overrideAccess: true, context: ctx })
+    await payload.update({
+      collection: 'pages',
+      id: home.id,
+      data: { layout, _status: 'published' } as never,
+      overrideAccess: true,
+      context: ctx,
+    })
     payload.logger.info(`home stories: ${items.length}`)
   }
 }
@@ -188,12 +271,23 @@ const STORIES = [
 // The product-finder quiz (globals/Quiz, /quiz) for BioHarmony, its QUIZ10 code, and a teaser on the home page
 // after the stories. Re-running rewrites them.
 {
-  const { totalDocs } = await payload.count({ collection: 'discounts', where: { code: { equals: 'QUIZ10' } }, overrideAccess: true })
+  const { totalDocs } = await payload.count({
+    collection: 'discounts',
+    where: { code: { equals: 'QUIZ10' } },
+    overrideAccess: true,
+  })
   if (!totalDocs) {
     await payload.create({
       collection: 'discounts',
       overrideAccess: true,
-      data: { code: 'QUIZ10', title: 'Квіз «Підбір за 30 секунд»', type: 'percentage', percent: 10, oncePerCustomer: true, active: true } as never,
+      data: {
+        code: 'QUIZ10',
+        title: 'Квіз «Підбір за 30 секунд»',
+        type: 'percentage',
+        percent: 10,
+        oncePerCustomer: true,
+        active: true,
+      } as never,
     })
   }
   await payload.updateGlobal({
@@ -237,15 +331,33 @@ const STORIES = [
       ],
     } as never,
   })
-  const { docs: homes } = await payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs: homes } = await payload.find({
+    collection: 'pages',
+    where: { slug: { equals: 'home' } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   const home = homes[0]
   if (home) {
     const layout = (home.layout ?? []).filter((b) => b.blockType !== 'quizTeaser')
     // After the first product list (or the stories)
     const after = layout.findIndex((b) => b.blockType === 'productList')
-    const at = after >= 0 ? after + 1 : Math.max(0, layout.findIndex((b) => b.blockType === 'stories') + 1)
-    layout.splice(at, 0, { blockType: 'quizTeaser', heading: 'Не знаєте, з чого почати?', text: 'Дайте відповідь на 3 питання — і ми підберемо продукти саме під вас. Займе пів хвилини.', buttonLabel: 'Пройти підбір' } as never)
-    await payload.update({ collection: 'pages', id: home.id, data: { layout, _status: 'published' } as never, overrideAccess: true, context: ctx })
+    const at =
+      after >= 0 ? after + 1 : Math.max(0, layout.findIndex((b) => b.blockType === 'stories') + 1)
+    layout.splice(at, 0, {
+      blockType: 'quizTeaser',
+      heading: 'Не знаєте, з чого почати?',
+      text: 'Дайте відповідь на 3 питання — і ми підберемо продукти саме під вас. Займе пів хвилини.',
+      buttonLabel: 'Пройти підбір',
+    } as never)
+    await payload.update({
+      collection: 'pages',
+      id: home.id,
+      data: { layout, _status: 'published' } as never,
+      overrideAccess: true,
+      context: ctx,
+    })
     payload.logger.info('home quiz teaser placed')
   }
 }
@@ -262,8 +374,21 @@ const DETOX_EXTRA = [
   'immune-formula',
 ]
 {
-  const { docs: cats } = await payload.find({ collection: 'categories', where: { slug: { equals: 'detoks' } }, limit: 1, depth: 0, overrideAccess: true })
-  const { docs: extra } = await payload.find({ collection: 'products', where: { slug: { in: DETOX_EXTRA } }, pagination: false, depth: 0, overrideAccess: true, select: { slug: true } })
+  const { docs: cats } = await payload.find({
+    collection: 'categories',
+    where: { slug: { equals: 'detoks' } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const { docs: extra } = await payload.find({
+    collection: 'products',
+    where: { slug: { in: DETOX_EXTRA } },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: { slug: true },
+  })
   if (cats[0]) {
     await payload.updateGlobal({
       slug: 'bundles',
@@ -287,13 +412,29 @@ const DETOX_EXTRA = [
         ],
       } as never,
     })
-    const { docs: homes } = await payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, limit: 1, depth: 0, overrideAccess: true })
+    const { docs: homes } = await payload.find({
+      collection: 'pages',
+      where: { slug: { equals: 'home' } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
     const home = homes[0]
     if (home) {
       const layout = (home.layout ?? []).filter((b) => b.blockType !== 'bundleTeaser')
       const at = layout.findIndex((b) => b.blockType === 'quizTeaser')
-      layout.splice(at >= 0 ? at + 1 : layout.length, 0, { blockType: 'bundleTeaser', builder: 'detox', buttonLabel: 'Зібрати набір' } as never)
-      await payload.update({ collection: 'pages', id: home.id, data: { layout, _status: 'published' } as never, overrideAccess: true, context: ctx })
+      layout.splice(at >= 0 ? at + 1 : layout.length, 0, {
+        blockType: 'bundleTeaser',
+        builder: 'detox',
+        buttonLabel: 'Зібрати набір',
+      } as never)
+      await payload.update({
+        collection: 'pages',
+        id: home.id,
+        data: { layout, _status: 'published' } as never,
+        overrideAccess: true,
+        context: ctx,
+      })
       payload.logger.info('home bundle teaser placed')
     }
   }
@@ -310,14 +451,31 @@ payload.logger.info(await seedDemoSocials(payload, ctx))
 payload.logger.info(await seedVariantEdges(payload))
 
 // Swatch colours of the demo variant options, matched to the product photos (the shaker's colours)
-const SWATCHES: Record<string, string> = { Чорний: '#1d1d1b', Білий: '#f4f4f2', Пурпуровий: '#c8277f', Зелений: '#1f9a5c', Синій: '#1f5ec9' }
+const SWATCHES: Record<string, string> = {
+  Чорний: '#1d1d1b',
+  Білий: '#f4f4f2',
+  Пурпуровий: '#c8277f',
+  Зелений: '#1f9a5c',
+  Синій: '#1f5ec9',
+}
 {
-  const { docs: opts } = await payload.find({ collection: 'variantOptions', pagination: false, depth: 0, overrideAccess: true })
+  const { docs: opts } = await payload.find({
+    collection: 'variantOptions',
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  })
   let n = 0
   for (const o of opts) {
     const hex = SWATCHES[o.label]
     if (hex && (o as { swatch?: string | null }).swatch !== hex) {
-      await payload.update({ collection: 'variantOptions', id: o.id, data: { swatch: hex } as never, overrideAccess: true, context: ctx })
+      await payload.update({
+        collection: 'variantOptions',
+        id: o.id,
+        data: { swatch: hex } as never,
+        overrideAccess: true,
+        context: ctx,
+      })
       n++
     }
   }
@@ -346,8 +504,14 @@ payload.logger.info(await curateDemoHome(payload, ctx))
 try {
   await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/next/revalidate`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
-    body: JSON.stringify({ paths: ['/', '/quiz', '/bundle/detox'], tags: ['global_quiz', 'global_bundles', 'global_header', 'global_footer', 'menu-thumbs'] }),
+    headers: {
+      'Content-Type': 'application/json',
+      'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '',
+    },
+    body: JSON.stringify({
+      paths: ['/', '/quiz', '/bundle/detox'],
+      tags: ['global_quiz', 'global_bundles', 'global_header', 'global_footer', 'menu-thumbs'],
+    }),
   })
 } catch {
   // server not running

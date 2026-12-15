@@ -42,7 +42,8 @@ export const ForgotPasswordForm: React.FC = () => {
         </span>
         <h2 className="text-lg font-semibold text-heading">Перевірте пошту</h2>
         <p className="text-[15px] text-muted-foreground">
-          Якщо акаунт з адресою <b className="text-heading">{sentTo}</b> існує, ми надіслали лист із посиланням для нового пароля. Посилання діє годину.
+          Якщо акаунт з адресою <b className="text-heading">{sentTo}</b> існує, ми надіслали лист із
+          посиланням для нового пароля. Посилання діє годину.
         </p>
         <Button asChild variant="outline">
           <Link href="/login">Повернутися до входу</Link>
@@ -54,14 +55,32 @@ export const ForgotPasswordForm: React.FC = () => {
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
       <FormItem>
-        <FieldLabel htmlFor="email" required>Електронна пошта</FieldLabel>
-        <Input autoComplete="email" aria-invalid={!!errors.email || undefined} aria-required id="email" placeholder="you@example.com" type="email" {...register('email', { required: 'Вкажіть електронну пошту.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Перевірте адресу пошти, напр. name@gmail.com.' } })} />
+        <FieldLabel htmlFor="email" required>
+          Електронна пошта
+        </FieldLabel>
+        <Input
+          autoComplete="email"
+          aria-invalid={!!errors.email || undefined}
+          aria-required
+          id="email"
+          placeholder="you@example.com"
+          type="email"
+          {...register('email', {
+            required: 'Вкажіть електронну пошту.',
+            pattern: {
+              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              message: 'Перевірте адресу пошти, напр. name@gmail.com.',
+            },
+          })}
+        />
         <FormError message={errors.email?.message} />
       </FormItem>
       <FormError className="mb-2 min-h-10" message={error} />
       <Button className="relative w-full" disabled={isSubmitting} size="lg" type="submit">
         <span className={isSubmitting ? 'invisible' : undefined}>Надіслати посилання</span>
-        {isSubmitting && <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>}
+        {isSubmitting && (
+          <span className="absolute inset-0 grid place-items-center">Надсилаємо…</span>
+        )}
       </Button>
       <p className="mt-5 text-center text-sm text-muted-foreground">
         Згадали пароль?{' '}

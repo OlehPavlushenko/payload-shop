@@ -13,8 +13,15 @@ test('admin apps: shop move report and ads page', async ({ page }) => {
 
   await page.goto('/admin/globals/shop-import')
   await expect(page.getByText('1. Файл зі старого магазину')).toBeVisible()
-  const csv = ['Артикул;Назва (UA);Ціна;Стара ціна;Розділ;Фото;Бренд;Наявність;Батьківський артикул', 'SM-1;Тестовий крем 50 мл;300;400;Догляд > Обличчя;;Smoke;В наявності;SM', 'SM-2;Тестовий крем 100 мл;500;;Догляд > Обличчя;;Smoke;Немає в наявності;SM', 'SM-3;Тестове мило;90;;Догляд > Тіло;;Smoke;В наявності;'].join('\n')
-  await page.locator('input[type=file]').setInputFiles({ name: 'horoshop.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
+  const csv = [
+    'Артикул;Назва (UA);Ціна;Стара ціна;Розділ;Фото;Бренд;Наявність;Батьківський артикул',
+    'SM-1;Тестовий крем 50 мл;300;400;Догляд > Обличчя;;Smoke;В наявності;SM',
+    'SM-2;Тестовий крем 100 мл;500;;Догляд > Обличчя;;Smoke;Немає в наявності;SM',
+    'SM-3;Тестове мило;90;;Догляд > Тіло;;Smoke;В наявності;',
+  ].join('\n')
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'horoshop.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
   await page.getByRole('button', { name: 'Прочитати' }).click()
   await expect(page.getByText('Експорт Horoshop')).toBeVisible()
   await expect(page.getByRole('cell', { name: 'Тестовий крем' })).toBeVisible()

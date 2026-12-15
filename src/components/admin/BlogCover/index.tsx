@@ -57,8 +57,9 @@ export const BlogCover: React.FC = () => {
       <div className="blog-cover__body">
         <h3>Обкладинка з товарів статті</h3>
         <p className="op-muted">
-          Товари зі статті (блок «Товари» або посилання) великим планом на кольорі розділу — як плитки категорій на
-          головній. Робить одразу головне фото (широке) й обкладинку для списків (4:3). Товари беруться зі збереженої статті.
+          Товари зі статті (блок «Товари» або посилання) великим планом на кольорі розділу — як
+          плитки категорій на головній. Робить одразу головне фото (широке) й обкладинку для списків
+          (4:3). Товари беруться зі збереженої статті.
         </p>
         <div aria-label="Колір" className="blog-cover__tints" role="radiogroup">
           <button
@@ -85,7 +86,12 @@ export const BlogCover: React.FC = () => {
           ))}
         </div>
         <div className="op-row">
-          <button className="op-btn op-btn--primary" disabled={busy || !id} onClick={make} type="button">
+          <button
+            className="op-btn op-btn--primary"
+            disabled={busy || !id}
+            onClick={make}
+            type="button"
+          >
             <span className="op-swap">
               <span style={{ visibility: busy ? 'hidden' : 'visible' }}>Зробити обкладинку</span>
               <span style={{ visibility: busy ? 'visible' : 'hidden' }}>Малюємо…</span>
@@ -95,7 +101,11 @@ export const BlogCover: React.FC = () => {
       </div>
       {/* The new list cover; the space is kept so the card doesn't jump */}
       <div className="blog-cover__preview">
-        {preview ? <img alt="" src={preview} /> : <span className="op-muted">Тут зʼявиться обкладинка</span>}
+        {preview ? (
+          <img alt="" src={preview} />
+        ) : (
+          <span className="op-muted">Тут зʼявиться обкладинка</span>
+        )}
       </div>
     </div>
   )

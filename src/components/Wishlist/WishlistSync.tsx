@@ -73,7 +73,10 @@ export function WishlistSync() {
     window.addEventListener('storage', onChange)
 
     void (async () => {
-      const res = await fetch('/next/wishlist', { credentials: 'include', cache: 'no-store' }).catch(() => null)
+      const res = await fetch('/next/wishlist', {
+        credentials: 'include',
+        cache: 'no-store',
+      }).catch(() => null)
       if (!alive || !res?.ok) return
       const data = (await res.json().catch(() => null)) as { items?: unknown } | null
       if (!alive) return

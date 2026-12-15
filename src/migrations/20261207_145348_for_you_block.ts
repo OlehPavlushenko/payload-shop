@@ -17,9 +17,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`pages\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`pages_blocks_for_you_order_idx\` ON \`pages_blocks_for_you\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_for_you_parent_id_idx\` ON \`pages_blocks_for_you\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_for_you_path_idx\` ON \`pages_blocks_for_you\` (\`_path\`);`)
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_for_you_order_idx\` ON \`pages_blocks_for_you\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_for_you_parent_id_idx\` ON \`pages_blocks_for_you\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_for_you_path_idx\` ON \`pages_blocks_for_you\` (\`_path\`);`,
+  )
   await db.run(sql`CREATE TABLE \`_pages_v_blocks_for_you\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -35,9 +41,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`_pages_v\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_for_you_order_idx\` ON \`_pages_v_blocks_for_you\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_for_you_parent_id_idx\` ON \`_pages_v_blocks_for_you\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_for_you_path_idx\` ON \`_pages_v_blocks_for_you\` (\`_path\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_for_you_order_idx\` ON \`_pages_v_blocks_for_you\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_for_you_parent_id_idx\` ON \`_pages_v_blocks_for_you\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_for_you_path_idx\` ON \`_pages_v_blocks_for_you\` (\`_path\`);`,
+  )
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {

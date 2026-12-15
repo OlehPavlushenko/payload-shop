@@ -40,7 +40,12 @@ export async function MentorBlock(props: Props) {
             <div className="grid gap-5 p-5 sm:grid-cols-[150px_minmax(0,1fr)] md:p-6">
               {img && (
                 <div className="relative aspect-4/3 overflow-hidden rounded-[calc(var(--radius)*1.2)] bg-secondary sm:aspect-[4/5]">
-                  <Media fill imgClassName="object-cover object-top" resource={img} size="(min-width: 640px) 160px, 100vw" />
+                  <Media
+                    fill
+                    imgClassName="object-cover object-top"
+                    resource={img}
+                    size="(min-width: 640px) 160px, 100vw"
+                  />
                 </div>
               )}
               <div className="min-w-0">
@@ -52,7 +57,9 @@ export async function MentorBlock(props: Props) {
                     {responds}
                   </p>
                 )}
-                {quote && <p className="mt-3 text-[15px] leading-6 text-foreground/85">«{quote}»</p>}
+                {quote && (
+                  <p className="mt-3 text-[15px] leading-6 text-foreground/85">«{quote}»</p>
+                )}
               </div>
             </div>
             {!!facts?.length && (
@@ -95,10 +102,15 @@ export async function MentorBlock(props: Props) {
         </div>
         {!!stories?.length && (
           <div>
-            {storiesTitle && <h3 className="mb-4 text-lg font-semibold text-heading">{storiesTitle}</h3>}
+            {storiesTitle && (
+              <h3 className="mb-4 text-lg font-semibold text-heading">{storiesTitle}</h3>
+            )}
             <ul className="grid gap-4 sm:grid-cols-2">
               {stories.map((s, i) => (
-                <li className="flex flex-col rounded-[calc(var(--radius)*1.6)] border bg-card p-5" key={s.id ?? i}>
+                <li
+                  className="flex flex-col rounded-[calc(var(--radius)*1.6)] border bg-card p-5"
+                  key={s.id ?? i}
+                >
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden
@@ -108,7 +120,9 @@ export async function MentorBlock(props: Props) {
                     </span>
                     <div className="min-w-0">
                       <p className="text-[15px] font-semibold text-heading">{s.name}</p>
-                      <p className="text-xs text-muted-foreground">{[s.city, s.since].filter(Boolean).join(' · ')}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {[s.city, s.since].filter(Boolean).join(' · ')}
+                      </p>
                     </div>
                   </div>
                   <p className="mt-3 flex-1 text-sm leading-6 text-foreground/85">{s.text}</p>

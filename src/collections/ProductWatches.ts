@@ -10,14 +10,27 @@ import { allow } from '@/access/roles'
 export const ProductWatches: CollectionConfig = {
   slug: 'product-watches',
   labels: { singular: 'Підписка на товар', plural: 'Підписки на товари' },
-  access: { create: allow('orders'), read: allow('orders'), update: allow('orders'), delete: allow('orders') },
+  access: {
+    create: allow('orders'),
+    read: allow('orders'),
+    update: allow('orders'),
+    delete: allow('orders'),
+  },
   admin: {
     group: 'Службове',
     defaultColumns: ['product', 'kind', 'email', 'price', 'createdAt'],
-    description: 'Покупці, що чекають на товар (Telegram або e-mail) чи нижчу ціну (Telegram). Заповнюється само.',
+    description:
+      'Покупці, що чекають на товар (Telegram або e-mail) чи нижчу ціну (Telegram). Заповнюється само.',
   },
   fields: [
-    { name: 'product', type: 'relationship', relationTo: 'products', label: 'Товар', required: true, index: true },
+    {
+      name: 'product',
+      type: 'relationship',
+      relationTo: 'products',
+      label: 'Товар',
+      required: true,
+      index: true,
+    },
     {
       name: 'kind',
       type: 'select',

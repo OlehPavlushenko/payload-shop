@@ -23,13 +23,23 @@ if (!files.length) {
 
 const payload = await getPayload({ config })
 const context = { disableRevalidate: true }
-type Row = { id?: string | null; image: number | { id: number }; video?: unknown; variantOption?: unknown }
+type Row = {
+  id?: string | null
+  image: number | { id: number }
+  video?: unknown
+  variantOption?: unknown
+}
 const idOf = (v: Row['image']) => (typeof v === 'object' ? v.id : v)
 let done = 0
 
 for (const f of files) {
   const productId = Number.parseInt(f, 10)
-  const product = await payload.findByID({ collection: 'products', id: productId, depth: 0, disableErrors: true })
+  const product = await payload.findByID({
+    collection: 'products',
+    id: productId,
+    depth: 0,
+    disableErrors: true,
+  })
   if (!product) {
     console.log(`${f}: no product ${productId}`)
     continue
@@ -37,12 +47,22 @@ for (const f of files) {
   const ext = path.extname(f).toLowerCase()
   const filename = `photo-${product.slug}${ext}`
   const gallery = ((product.gallery ?? []) as Row[]).map((r) => ({ ...r, image: idOf(r.image) }))
-  const { docs: existing } = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, depth: 0, limit: 1 })
+  const { docs: existing } = await payload.find({
+    collection: 'media',
+    where: { filename: { equals: filename } },
+    depth: 0,
+    limit: 1,
+  })
   const ours = existing[0]?.id
 
   if (undo) {
     if (!ours || !gallery.some((r) => r.image === ours)) continue
-    await payload.update({ collection: 'products', id: productId, data: { gallery: gallery.filter((r) => r.image !== ours) } as never, context })
+    await payload.update({
+      collection: 'products',
+      id: productId,
+      data: { gallery: gallery.filter((r) => r.image !== ours) } as never,
+      context,
+    })
     console.log(`${product.title}: removed`)
     done++
     continue
@@ -57,9 +77,17 @@ for (const f of files) {
   fs.copyFileSync(path.join(dir, f), tmp)
   let mediaId = ours
   if (ours && replace) {
-    await payload.update({ collection: 'media', id: ours, data: { alt: product.title }, filePath: tmp, overwriteExistingFiles: true })
+    await payload.update({
+      collection: 'media',
+      id: ours,
+      data: { alt: product.title },
+      filePath: tmp,
+      overwriteExistingFiles: true,
+    })
   } else if (!ours) {
-    mediaId = (await payload.create({ collection: 'media', data: { alt: product.title }, filePath: tmp })).id
+    mediaId = (
+      await payload.create({ collection: 'media', data: { alt: product.title }, filePath: tmp })
+    ).id
   }
   fs.rmSync(tmp, { force: true })
 
@@ -78,7 +106,10 @@ console.log(`products changed: ${done}`)
 const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 await fetch(`${serverUrl}/next/revalidate`, {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
+  headers: {
+    'Content-Type': 'application/json',
+    'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '',
+  },
   body: JSON.stringify({ paths: ['/'] }),
 }).catch(() => {})
 process.exit(0)

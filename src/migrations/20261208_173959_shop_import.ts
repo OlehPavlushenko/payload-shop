@@ -11,7 +11,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`ALTER TABLE \`products\` ADD \`import_key\` text;`)
   await db.run(sql`CREATE INDEX \`products_import_key_idx\` ON \`products\` (\`import_key\`);`)
   await db.run(sql`ALTER TABLE \`_products_v\` ADD \`version_import_key\` text;`)
-  await db.run(sql`CREATE INDEX \`_products_v_version_version_import_key_idx\` ON \`_products_v\` (\`version_import_key\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_products_v_version_version_import_key_idx\` ON \`_products_v\` (\`version_import_key\`);`,
+  )
   await db.run(sql`ALTER TABLE \`categories\` ADD \`import_key\` text;`)
   await db.run(sql`CREATE INDEX \`categories_import_key_idx\` ON \`categories\` (\`import_key\`);`)
 }

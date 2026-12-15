@@ -40,9 +40,13 @@ const products: Endpoint = {
     const q = (new URL(req.url ?? '', 'http://x').searchParams.get('q') ?? '').trim().slice(0, 80)
     // SQLite's LIKE ignores case for Latin letters only: «хлор» must find «Хлорофіл» too
     const low = q.toLowerCase()
-    const forms = [...new Set([q, low, low.charAt(0).toUpperCase() + low.slice(1), q.toUpperCase()])]
+    const forms = [
+      ...new Set([q, low, low.charAt(0).toUpperCase() + low.slice(1), q.toUpperCase()]),
+    ]
     const match = forms.flatMap((f): Where[] => [{ title: { like: f } }, { sku: { like: f } }])
-    const where: Where = { and: [{ _status: { equals: 'published' } }, ...(q ? [{ or: match }] : [])] }
+    const where: Where = {
+      and: [{ _status: { equals: 'published' } }, ...(q ? [{ or: match }] : [])],
+    }
     const { docs } = await req.payload.find({
       collection: 'products',
       where,
@@ -51,7 +55,14 @@ const products: Endpoint = {
       depth: 1,
       draft: false,
       overrideAccess: true,
-      select: { title: true, priceInUAH: true, inventory: true, enableVariants: true, gallery: true, sku: true },
+      select: {
+        title: true,
+        priceInUAH: true,
+        inventory: true,
+        enableVariants: true,
+        gallery: true,
+        sku: true,
+      },
     })
     const withVariants = docs.filter((d) => d.enableVariants).map((d) => d.id)
     const { docs: variants } = withVariants.length
@@ -81,7 +92,13 @@ const products: Endpoint = {
               .filter((v) => (typeof v.product === 'object' ? v.product.id : v.product) === d.id)
               .map((v) => ({
                 id: v.id,
-                label: (v.options ?? []).map((o) => (typeof o === 'object' ? o.label : '')).filter(Boolean).join(' / ') || v.title || `#${v.id}`,
+                label:
+                  (v.options ?? [])
+                    .map((o) => (typeof o === 'object' ? o.label : ''))
+                    .filter(Boolean)
+                    .join(' / ') ||
+                  v.title ||
+                  `#${v.id}`,
                 price: v.priceInUAH ?? 0,
                 inventory: v.inventory ?? 0,
               }))
@@ -105,11 +122,23 @@ const buyer: Endpoint = {
       limit: 1,
       depth: 0,
       overrideAccess: true,
-      select: { contact: true, customerEmail: true, delivery: true, orderNumber: true, createdAt: true },
+      select: {
+        contact: true,
+        customerEmail: true,
+        delivery: true,
+        orderNumber: true,
+        createdAt: true,
+      },
     })
     const o = docs[0]
     if (!o) return Response.json({ found: false })
-    const { count } = await req.payload.count({ collection: 'orders', where: { 'contact.phone': { equals: phone } }, overrideAccess: true }).then((r) => ({ count: r.totalDocs }))
+    const { count } = await req.payload
+      .count({
+        collection: 'orders',
+        where: { 'contact.phone': { equals: phone } },
+        overrideAccess: true,
+      })
+      .then((r) => ({ count: r.totalDocs }))
     return Response.json({
       found: true,
       orders: count,
@@ -128,17 +157,40 @@ const preview: Endpoint = {
     if (!can(req.user, 'orders')) return deny()
     const b = await jsonBody(req)
     const items = itemsOf(b.items)
-    if (!items.length) return Response.json({ lines: [], goods: 0, subtotal: 0, discountTotal: 0, applied: [], freeShipping: false, code: null, errors: [] })
+    if (!items.length)
+      return Response.json({
+        lines: [],
+        goods: 0,
+        subtotal: 0,
+        discountTotal: 0,
+        applied: [],
+        freeShipping: false,
+        code: null,
+        errors: [],
+      })
     const priced = await priceCartOnServer(req.payload, {
       items,
       code: typeof b.code === 'string' && b.code.trim() ? b.code.trim() : null,
-      customer: { email: typeof b.email === 'string' ? b.email : null, phone: typeof b.phone === 'string' ? formatPhone(b.phone) : null },
+      customer: {
+        email: typeof b.email === 'string' ? b.email : null,
+        phone: typeof b.phone === 'string' ? formatPhone(b.phone) : null,
+      },
     })
     const r = priced.result
     return Response.json({
       lines: r.lines.map((l) => {
         const src = priced.lines[l.index]
-        return { product: l.product, variant: l.variant, title: l.title ?? src?.title ?? '', options: l.options ?? src?.options ?? '', price: l.price, quantity: l.quantity, total: l.total, gift: l.gift, inventory: src?.inventory ?? null }
+        return {
+          product: l.product,
+          variant: l.variant,
+          title: l.title ?? src?.title ?? '',
+          options: l.options ?? src?.options ?? '',
+          price: l.price,
+          quantity: l.quantity,
+          total: l.total,
+          gift: l.gift,
+          inventory: src?.inventory ?? null,
+        }
       }),
       subtotal: r.subtotal,
       discountTotal: r.discountTotal,
@@ -157,21 +209,41 @@ const create: Endpoint = {
   handler: async (req) => {
     if (!can(req.user, 'orders')) return deny()
     const b = await jsonBody(req)
-    const channel = MANUAL_CHANNELS.some((c) => c.value === b.channel) ? (b.channel as Channel) : 'phone'
+    const channel = MANUAL_CHANNELS.some((c) => c.value === b.channel)
+      ? (b.channel as Channel)
+      : 'phone'
     const user = req.user as { name?: string | null; email?: string | null } | null
     const r = await placeOrder(
       req.payload,
-      { form: (b.form ?? {}) as Partial<CheckoutForm>, items: itemsOf(b.items), code: typeof b.code === 'string' ? b.code : null },
+      {
+        form: (b.form ?? {}) as Partial<CheckoutForm>,
+        items: itemsOf(b.items),
+        code: typeof b.code === 'string' ? b.code : null,
+      },
       null,
       { channel, confirmed: b.confirmed !== false, by: user?.name || user?.email || 'менеджер' },
     )
-    if (!r.ok) return Response.json({ ok: false, message: r.message, errors: r.errors }, { status: r.status })
+    if (!r.ok)
+      return Response.json(
+        { ok: false, message: r.message, errors: r.errors },
+        { status: r.status },
+      )
     const { order } = r
     // An unfinished checkout with the same phone closes; the buyer's «прийнято» (a card order: once it's paid)
-    await markOrdered(req.payload, undefined, order).catch((e) => req.payload.logger.error(`draft close: ${(e as Error).message}`))
-    if (order.customerEmail && (order.payment?.type !== 'card' || order.paymentStatus === 'paid')) void orderPlaced(req.payload, order)
-    if (order.payment?.type !== 'card' || order.paymentStatus === 'paid') smsOrderPlaced(req.payload, order)
-    return Response.json({ ok: true, id: order.id, number: order.orderNumber, link: `${siteUrl()}${thankYouPath(order)}`, channel: CHANNELS[channel] })
+    await markOrdered(req.payload, undefined, order).catch((e) =>
+      req.payload.logger.error(`draft close: ${(e as Error).message}`),
+    )
+    if (order.customerEmail && (order.payment?.type !== 'card' || order.paymentStatus === 'paid'))
+      void orderPlaced(req.payload, order)
+    if (order.payment?.type !== 'card' || order.paymentStatus === 'paid')
+      smsOrderPlaced(req.payload, order)
+    return Response.json({
+      ok: true,
+      id: order.id,
+      number: order.orderNumber,
+      link: `${siteUrl()}${thankYouPath(order)}`,
+      channel: CHANNELS[channel],
+    })
   },
 }
 

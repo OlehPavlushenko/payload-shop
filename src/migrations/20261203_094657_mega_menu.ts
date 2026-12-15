@@ -16,9 +16,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`header_nav_items\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`header_nav_items_promo_order_idx\` ON \`header_nav_items_promo\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`header_nav_items_promo_parent_id_idx\` ON \`header_nav_items_promo\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`header_nav_items_promo_image_idx\` ON \`header_nav_items_promo\` (\`image_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`header_nav_items_promo_order_idx\` ON \`header_nav_items_promo\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`header_nav_items_promo_parent_id_idx\` ON \`header_nav_items_promo\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`header_nav_items_promo_image_idx\` ON \`header_nav_items_promo\` (\`image_id\`);`,
+  )
   await db.run(sql`ALTER TABLE \`header\` ADD \`mega_photos\` integer DEFAULT true;`)
 }
 

@@ -8,7 +8,11 @@ import { getPayload } from 'payload'
 import { providerKeySet, SMS_DEFAULTS, type SmsSettings } from '@/lib/sms.server'
 
 const payload = await getPayload({ config: configPromise })
-const settings = (await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })) as {
+const settings = (await payload.findGlobal({
+  slug: 'checkout-settings',
+  depth: 0,
+  overrideAccess: true,
+})) as {
   sms?: SmsSettings & Record<string, unknown>
 }
 const sms = { ...(settings.sms ?? {}) }

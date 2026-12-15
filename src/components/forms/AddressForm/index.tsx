@@ -96,7 +96,11 @@ export const AddressForm: React.FC<Props> = ({
               window.location.reload()
               return
             }
-            setFailed(res?.status === 401 || res?.status === 403 ? 'Сесія закінчилась — увійдіть ще раз і збережіть адресу.' : 'Не вдалося зберегти адресу. Спробуйте ще раз.')
+            setFailed(
+              res?.status === 401 || res?.status === 403
+                ? 'Сесія закінчилась — увійдіть ще раз і збережіть адресу.'
+                : 'Не вдалося зберегти адресу. Спробуйте ще раз.',
+            )
             return
           }
           setFailed('Не вдалося зберегти адресу. Перевірте поля й спробуйте ще раз.')
@@ -113,7 +117,11 @@ export const AddressForm: React.FC<Props> = ({
 
   // An invalid field may be below the fold of the dialog: bring the first one into view
   const onInvalid = useCallback(() => {
-    requestAnimationFrame(() => document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
+    requestAnimationFrame(() =>
+      document
+        .querySelector('[aria-invalid="true"]')
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+    )
   }, [])
 
   return (
@@ -121,7 +129,9 @@ export const AddressForm: React.FC<Props> = ({
       <div className="mb-6 grid gap-x-4 gap-y-1 sm:grid-cols-2">
         <div className="contents">
           <FormItem>
-            <FieldLabel htmlFor="firstName" required>Ім’я</FieldLabel>
+            <FieldLabel htmlFor="firstName" required>
+              Ім’я
+            </FieldLabel>
             <Input
               id="firstName"
               autoComplete="given-name"
@@ -133,7 +143,9 @@ export const AddressForm: React.FC<Props> = ({
           </FormItem>
 
           <FormItem>
-            <FieldLabel htmlFor="lastName" required>Прізвище</FieldLabel>
+            <FieldLabel htmlFor="lastName" required>
+              Прізвище
+            </FieldLabel>
             <Input
               autoComplete="family-name"
               id="lastName"
@@ -147,7 +159,14 @@ export const AddressForm: React.FC<Props> = ({
 
         <FormItem>
           <Label htmlFor="phone">Телефон</Label>
-          <Input autoComplete="tel" id="phone" inputMode="tel" placeholder="+380 __ ___ __ __" type="tel" {...register('phone')} />
+          <Input
+            autoComplete="tel"
+            id="phone"
+            inputMode="tel"
+            placeholder="+380 __ ___ __ __"
+            type="tel"
+            {...register('phone')}
+          />
           <FormError message={errors.phone?.message} />
         </FormItem>
 
@@ -158,7 +177,9 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
 
         <FormItem className="sm:col-span-2">
-          <FieldLabel htmlFor="addressLine1" required>Адреса</FieldLabel>
+          <FieldLabel htmlFor="addressLine1" required>
+            Адреса
+          </FieldLabel>
           <Input
             id="addressLine1"
             autoComplete="address-line1"
@@ -176,7 +197,9 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
 
         <FormItem>
-          <FieldLabel htmlFor="city" required>Місто</FieldLabel>
+          <FieldLabel htmlFor="city" required>
+            Місто
+          </FieldLabel>
           <Input
             id="city"
             autoComplete="address-level2"
@@ -194,7 +217,9 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
 
         <FormItem>
-          <FieldLabel htmlFor="postalCode" required>Поштовий індекс</FieldLabel>
+          <FieldLabel htmlFor="postalCode" required>
+            Поштовий індекс
+          </FieldLabel>
           <Input
             id="postalCode"
             autoComplete="postal-code"
@@ -207,7 +232,9 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
 
         <FormItem>
-          <FieldLabel htmlFor="country" required>Країна</FieldLabel>
+          <FieldLabel htmlFor="country" required>
+            Країна
+          </FieldLabel>
 
           <Select
             {...register('country', {

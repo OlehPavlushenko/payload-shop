@@ -34,9 +34,7 @@ const localizedCountryOptions = countryOptions
 export const Country: React.FC<
   CountryField & {
     control: Control<FieldValues>
-    errors: Partial<
-      FieldErrorsImpl<FieldValues>
-    >
+    errors: Partial<FieldErrorsImpl<FieldValues>>
   }
 > = ({ name, control, errors, label, required, width }) => {
   return (

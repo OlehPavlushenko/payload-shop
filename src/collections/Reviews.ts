@@ -87,7 +87,8 @@ function refreshWall(context: Record<string, unknown>) {
 const afterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
   refreshWall(context)
   // Approved with a photo, from a «Відгук після отримання» link: the buyer gets the thank-you code (once)
-  if (doc.status === 'approved' && previousDoc?.status !== 'approved' && !context.rewardSkip) void rewardPhotoReview(req.payload, doc.id)
+  if (doc.status === 'approved' && previousDoc?.status !== 'approved' && !context.rewardSkip)
+    void rewardPhotoReview(req.payload, doc.id)
   await syncPhotos(req.payload, doc)
   const now = productOf(doc)
   const before = previousDoc ? productOf(previousDoc) : null
@@ -118,10 +119,17 @@ export const Reviews: CollectionConfig = {
     components: { beforeListTable: ['@/components/admin/ReviewList#ReviewTabs'] },
   },
   // The product's cached page shows the reviews and the rating (lib/productPages.server)
-  hooks: { afterChange: [afterChange, refreshProductOf()], afterDelete: [afterDelete, refreshProductOf()] },
+  hooks: {
+    afterChange: [afterChange, refreshProductOf()],
+    afterDelete: [afterDelete, refreshProductOf()],
+  },
   fields: [
     // «Опублікувати» / «Відхилити» in one click (components/admin/ReviewModeration)
-    { name: 'moderation', type: 'ui', admin: { components: { Field: '@/components/admin/ReviewModeration#ReviewModeration' } } },
+    {
+      name: 'moderation',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/ReviewModeration#ReviewModeration' } },
+    },
     {
       name: 'status',
       type: 'select',
@@ -180,7 +188,14 @@ export const Reviews: CollectionConfig = {
           access: { update: buyerWords },
           admin: { width: '25%', components: { Cell: '@/components/admin/ReviewList#StarsCell' } },
         },
-        { name: 'name', type: 'text', label: 'Ім’я', required: true, access: { update: buyerWords }, admin: { width: '35%' } },
+        {
+          name: 'name',
+          type: 'text',
+          label: 'Ім’я',
+          required: true,
+          access: { update: buyerWords },
+          admin: { width: '35%' },
+        },
         // Never public: approved reviews are readable by anyone, the buyer's e-mail only by admins
         {
           name: 'email',
@@ -216,7 +231,11 @@ export const Reviews: CollectionConfig = {
         },
       ],
     },
-    { name: 'aiReply', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiReviewReply' } } },
+    {
+      name: 'aiReply',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/AiWriters#AiReviewReply' } },
+    },
     {
       name: 'reply',
       type: 'textarea',

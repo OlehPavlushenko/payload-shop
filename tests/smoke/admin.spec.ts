@@ -29,7 +29,12 @@ test('admin: the order is listed, opens and is confirmed', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Розрахувати вартість' })).toBeVisible()
   // «Пакувальний лист» builds the page in a hidden iframe and prints it (headless: no dialog)
   await page.getByRole('button', { name: 'Пакувальний лист' }).click()
-  await expect(page.frameLocator('iframe[aria-hidden="true"]').last().getByRole('heading', { name: `Пакувальний лист · №${number}` })).toBeAttached()
+  await expect(
+    page
+      .frameLocator('iframe[aria-hidden="true"]')
+      .last()
+      .getByRole('heading', { name: `Пакувальний лист · №${number}` }),
+  ).toBeAttached()
 
   // The panel reloads the page after an action (OrderPanel/useOrderManage): wait for it, or the next goto collides
   const reloaded = page.waitForEvent('load')
@@ -38,7 +43,8 @@ test('admin: the order is listed, opens and is confirmed', async ({ page }) => {
   await expect(stage('Підтверджене')).toBeDisabled()
 
   // «Змінити товари»: one more piece of the first line → the new sum is shown before saving, then the order has it
-  const count = async () => Number((await page.locator('.op-card h3 span').first().innerText()).replace(/\D/g, ''))
+  const count = async () =>
+    Number((await page.locator('.op-card h3 span').first().innerText()).replace(/\D/g, ''))
   const before = await count()
   await page.getByRole('button', { name: 'Змінити товари' }).click()
   const edit = page.getByRole('dialog', { name: 'Змінити товари' })
@@ -52,5 +58,7 @@ test('admin: the order is listed, opens and is confirmed', async ({ page }) => {
   await expect.poll(count).toBe(before + 1)
 
   await page.goto('/admin/collections/orders')
-  await expect(page.getByRole('row', { name: new RegExp(`№${number}\\b`) })).toContainText('Підтверджене')
+  await expect(page.getByRole('row', { name: new RegExp(`№${number}\\b`) })).toContainText(
+    'Підтверджене',
+  )
 })

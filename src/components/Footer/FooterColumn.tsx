@@ -31,7 +31,9 @@ export function FooterColumn({
           type="button"
         >
           {heading}
-          <ChevronDown className={cn('size-4 transition-transform md:hidden', open && 'rotate-180')} />
+          <ChevronDown
+            className={cn('size-4 transition-transform md:hidden', open && 'rotate-180')}
+          />
         </button>
       </h2>
       <div className={cn('pb-5 md:block md:pb-0', open ? 'block' : 'hidden')} id={id}>

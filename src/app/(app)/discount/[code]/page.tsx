@@ -18,6 +18,9 @@ export default async function DiscountLinkPage({ params, searchParams }: Args) {
   const { code } = await params
   const { redirect } = await searchParams
   // Our own pages only: getSafeRedirect also refuses «/\evil», «/%09/evil» and the like that browsers read as another site
-  const target = getSafeRedirect({ redirectTo: typeof redirect === 'string' ? redirect : '', fallbackTo: '/shop' })
+  const target = getSafeRedirect({
+    redirectTo: typeof redirect === 'string' ? redirect : '',
+    fallbackTo: '/shop',
+  })
   return <ApplyDiscount code={decodeURIComponent(code)} redirectTo={target} />
 }

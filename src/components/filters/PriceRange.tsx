@@ -10,7 +10,6 @@ import React, { useState } from 'react'
 
 import { cn } from '@/utilities/cn'
 
-
 import './filters.css'
 
 type Props = {
@@ -42,13 +41,20 @@ export function pricePresets(prices: number[]): { label: string; min?: number; m
   ]
 }
 
-
 const digits = (v: string) => {
   const d = v.replace(/\D/g, '').slice(0, 7)
   return d === '' ? undefined : Number(d)
 }
 
-export function PriceRange({ floor, ceil, min, max, onCommit, prices = [], presets: withPresets = true }: Props) {
+export function PriceRange({
+  floor,
+  ceil,
+  min,
+  max,
+  onCommit,
+  prices = [],
+  presets: withPresets = true,
+}: Props) {
   const [lo, setLo] = useState<number | undefined>(min)
   const [hi, setHi] = useState<number | undefined>(max)
   // The applied range changed (the URL): the fields follow it (adjusted while rendering, not in an effect)
@@ -96,7 +102,10 @@ export function PriceRange({ floor, ceil, min, max, onCommit, prices = [], prese
           type="text"
           value={value ?? ''}
         />
-        <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground"
+        >
           ₴
         </span>
       </label>
@@ -125,7 +134,8 @@ export function PriceRange({ floor, ceil, min, max, onCommit, prices = [], prese
 
   // Histogram: how many products fall into each of BARS equal steps between the lowest and highest price
   const bins = Array.from({ length: BARS }, () => 0)
-  for (const p of prices) bins[Math.min(BARS - 1, Math.max(0, Math.floor(((p - floor) / span) * BARS)))]++
+  for (const p of prices)
+    bins[Math.min(BARS - 1, Math.max(0, Math.floor(((p - floor) / span) * BARS)))]++
   const tallest = Math.max(1, ...bins)
   const presets = withPresets ? pricePresets(prices) : []
 
@@ -139,7 +149,10 @@ export function PriceRange({ floor, ceil, min, max, onCommit, prices = [], prese
             const inside = to > loV && from < hiV
             return (
               <span
-                className={cn('flex-1 rounded-t-[2px] transition-colors', inside ? 'bg-primary/70' : 'bg-border')}
+                className={cn(
+                  'flex-1 rounded-t-[2px] transition-colors',
+                  inside ? 'bg-primary/70' : 'bg-border',
+                )}
                 key={i}
                 style={{ height: n ? `${Math.max(12, (n / tallest) * 100)}%` : '3px' }}
               />
@@ -172,7 +185,9 @@ export function PriceRange({ floor, ceil, min, max, onCommit, prices = [], prese
                 aria-pressed={on}
                 className={cn(
                   'h-7 rounded-full border px-2.5 text-[12px] transition-colors',
-                  on ? 'border-heading bg-heading text-background' : 'bg-card text-heading hover:border-heading',
+                  on
+                    ? 'border-heading bg-heading text-background'
+                    : 'bg-card text-heading hover:border-heading',
                 )}
                 key={p.label}
                 onClick={() => (on ? onCommit(undefined, undefined) : onCommit(p.min, p.max))}

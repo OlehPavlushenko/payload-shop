@@ -19,7 +19,11 @@ const BLOCKS: Record<string, string> = {
 }
 
 const FIELDS: Record<string, { label: string; description?: string }> = {
-  name: { label: 'Технічна назва', description: 'Латиницею, без пробілів (name, phone): так поле підписане в листі й у «Повідомленнях».' },
+  name: {
+    label: 'Технічна назва',
+    description:
+      'Латиницею, без пробілів (name, phone): так поле підписане в листі й у «Повідомленнях».',
+  },
   label: { label: 'Підпис на формі' },
   width: { label: 'Ширина, %', description: '50 — два поля в рядок, 100 — на всю ширину.' },
   defaultValue: { label: 'Заповнено заздалегідь' },
@@ -29,7 +33,12 @@ const FIELDS: Record<string, { label: string; description?: string }> = {
   value: { label: 'Значення (латиницею)' },
 }
 
-type AnyField = Field & { name?: string; fields?: Field[]; blocks?: Block[]; admin?: Record<string, unknown> }
+type AnyField = Field & {
+  name?: string
+  fields?: Field[]
+  blocks?: Block[]
+  admin?: Record<string, unknown>
+}
 
 function relabel(fields: Field[]): Field[] {
   return fields.map((f) => {
@@ -47,7 +56,10 @@ function relabel(fields: Field[]): Field[] {
 }
 
 // The form's own settings below the fields
-const TOP: Record<string, { label: string; description?: string; options?: Record<string, string> }> = {
+const TOP: Record<
+  string,
+  { label: string; description?: string; options?: Record<string, string> }
+> = {
   confirmationType: {
     label: 'Після відправки',
     description: 'Показати повідомлення на тій самій сторінці або перейти на іншу сторінку.',
@@ -68,9 +80,12 @@ export function formFieldsLabels(defaultFields: Field[]): Field[] {
     const field = f as AnyField & { options?: ({ value: string; label: unknown } | string)[] }
     const top = field.name ? TOP[field.name] : undefined
     if (top) {
-      const options = top.options && field.options
-        ? field.options.map((o) => (typeof o === 'string' ? o : { ...o, label: top.options?.[o.value] ?? o.label }))
-        : undefined
+      const options =
+        top.options && field.options
+          ? field.options.map((o) =>
+              typeof o === 'string' ? o : { ...o, label: top.options?.[o.value] ?? o.label },
+            )
+          : undefined
       return {
         ...field,
         label: top.label,

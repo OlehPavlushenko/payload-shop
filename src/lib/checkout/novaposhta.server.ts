@@ -25,7 +25,13 @@ function keep<T>(key: string, ms: number, load: () => Promise<T>): Promise<T> {
   return value
 }
 
-export type Sender = { cityRef?: string | null; city?: string | null; pointRef?: string | null; point?: string | null; weight?: number | null }
+export type Sender = {
+  cityRef?: string | null
+  city?: string | null
+  pointRef?: string | null
+  point?: string | null
+  weight?: number | null
+}
 
 export async function readSender(payload: Payload): Promise<Sender> {
   const s = await payload.findGlobal({ slug: 'checkout-settings', depth: 0 })
@@ -35,15 +41,33 @@ export async function readSender(payload: Payload): Promise<Sender> {
 /** The API key's own sender: counterparty, contact person, phone (kept an hour). */
 export function account() {
   return keep('account', 3600_000, async () => {
-    const [c] = await np<{ Ref: string; Description?: string }>('Counterparty', 'getCounterparties', { CounterpartyProperty: 'Sender', Page: '1' })
+    const [c] = await np<{ Ref: string; Description?: string }>(
+      'Counterparty',
+      'getCounterparties',
+      { CounterpartyProperty: 'Sender', Page: '1' },
+    )
     if (!c) throw new Error('У кабінеті Нової Пошти немає відправника')
-    const [p] = await np<{ Ref: string; Phones?: string; Description?: string }>('Counterparty', 'getCounterpartyContactPersons', { Ref: c.Ref, Page: '1' })
-    return { ref: c.Ref as string, contact: p?.Ref as string, phone: p?.Phones as string, name: (p?.Description || c.Description) as string }
+    const [p] = await np<{ Ref: string; Phones?: string; Description?: string }>(
+      'Counterparty',
+      'getCounterpartyContactPersons',
+      { Ref: c.Ref, Page: '1' },
+    )
+    return {
+      ref: c.Ref as string,
+      contact: p?.Ref as string,
+      phone: p?.Phones as string,
+      name: (p?.Description || c.Description) as string,
+    }
   })
 }
 
 const today = () =>
-  new Date().toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', year: 'numeric' })
+  new Date().toLocaleDateString('uk-UA', {
+    timeZone: 'Europe/Kyiv',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
 
 export type Parcel = { weight: number; seats: number; cod: boolean }
 
@@ -51,9 +75,12 @@ export type Parcel = { weight: number; seats: number; cod: boolean }
 function check(order: Order, sender: Sender) {
   const d = order.delivery
   if (d?.carrier !== 'np') return 'ТТН тут — лише для Нової Пошти'
-  if (d.method === 'courier') return 'Кур’єрську доставку оформіть у кабінеті Нової Пошти й впишіть номер ТТН'
-  if (!d.cityRef || !d.pointRef) return 'У замовленні немає відділення з довідника — оберіть його в картці «Доставка» замовлення'
-  if (!sender.cityRef || !sender.pointRef) return 'Оберіть відділення відправлення: Магазин → Оформлення замовлення → Нова Пошта'
+  if (d.method === 'courier')
+    return 'Кур’єрську доставку оформіть у кабінеті Нової Пошти й впишіть номер ТТН'
+  if (!d.cityRef || !d.pointRef)
+    return 'У замовленні немає відділення з довідника — оберіть його в картці «Доставка» замовлення'
+  if (!sender.cityRef || !sender.pointRef)
+    return 'Оберіть відділення відправлення: Магазин → Оформлення замовлення → Нова Пошта'
   return null
 }
 
@@ -68,16 +95,23 @@ export async function quote(payload: Payload, order: Order, parcel: Parcel) {
   const problem = check(order, sender)
   if (problem) throw new Error(problem)
   const sum = amountUAH(order)
-  const [p] = await np<{ Cost?: number | string; CostRedelivery?: number | string }>('InternetDocument', 'getDocumentPrice', {
-    CitySender: sender.cityRef,
-    CityRecipient: order.delivery!.cityRef,
-    Weight: String(Math.max(0.1, parcel.weight)),
-    SeatsAmount: String(Math.max(1, Math.round(parcel.seats))),
-    ServiceType: order.delivery?.method === 'postomat' ? 'WarehousePostomat' : 'WarehouseWarehouse',
-    CargoType: 'Parcel',
-    Cost: String(sum),
-    ...(parcel.cod ? { RedeliveryCalculate: { CargoType: 'Money', Amount: String(codUAH(order)) } } : {}),
-  })
+  const [p] = await np<{ Cost?: number | string; CostRedelivery?: number | string }>(
+    'InternetDocument',
+    'getDocumentPrice',
+    {
+      CitySender: sender.cityRef,
+      CityRecipient: order.delivery!.cityRef,
+      Weight: String(Math.max(0.1, parcel.weight)),
+      SeatsAmount: String(Math.max(1, Math.round(parcel.seats))),
+      ServiceType:
+        order.delivery?.method === 'postomat' ? 'WarehousePostomat' : 'WarehouseWarehouse',
+      CargoType: 'Parcel',
+      Cost: String(sum),
+      ...(parcel.cod
+        ? { RedeliveryCalculate: { CargoType: 'Money', Amount: String(codUAH(order)) } }
+        : {}),
+    },
+  )
   return { cost: Number(p?.Cost) || 0, codFee: Number(p?.CostRedelivery) || 0 }
 }
 
@@ -89,19 +123,31 @@ export async function estimate(
   const sender = await readSender(payload)
   if (!sender.cityRef || !/^[0-9a-f-]{36}$/.test(q.cityRef)) return null
   const sum = Math.max(100, Math.ceil(q.amountUAH / 100) * 100)
-  const service = q.method === 'courier' ? 'WarehouseDoors' : q.method === 'postomat' ? 'WarehousePostomat' : 'WarehouseWarehouse'
+  const service =
+    q.method === 'courier'
+      ? 'WarehouseDoors'
+      : q.method === 'postomat'
+        ? 'WarehousePostomat'
+        : 'WarehouseWarehouse'
   return keep(`est:${q.cityRef}|${service}|${sum}|${q.cod ? 1 : 0}`, 6 * 3600_000, async () => {
-    const [p] = await np<{ Cost?: number | string; CostRedelivery?: number | string }>('InternetDocument', 'getDocumentPrice', {
-      CitySender: sender.cityRef,
-      CityRecipient: q.cityRef,
-      Weight: String(Math.max(0.1, Number(sender.weight) || 0.5)),
-      SeatsAmount: '1',
-      ServiceType: service,
-      CargoType: 'Parcel',
-      Cost: String(sum),
-      ...(q.cod ? { RedeliveryCalculate: { CargoType: 'Money', Amount: String(sum) } } : {}),
-    })
-    return { cost: Math.round(Number(p?.Cost) || 0), codFee: Math.round(Number(p?.CostRedelivery) || 0) }
+    const [p] = await np<{ Cost?: number | string; CostRedelivery?: number | string }>(
+      'InternetDocument',
+      'getDocumentPrice',
+      {
+        CitySender: sender.cityRef,
+        CityRecipient: q.cityRef,
+        Weight: String(Math.max(0.1, Number(sender.weight) || 0.5)),
+        SeatsAmount: '1',
+        ServiceType: service,
+        CargoType: 'Parcel',
+        Cost: String(sum),
+        ...(q.cod ? { RedeliveryCalculate: { CargoType: 'Money', Amount: String(sum) } } : {}),
+      },
+    )
+    return {
+      cost: Math.round(Number(p?.Cost) || 0),
+      codFee: Math.round(Number(p?.CostRedelivery) || 0),
+    }
   })
 }
 
@@ -111,25 +157,40 @@ export async function createWaybill(payload: Payload, order: Order, parcel: Parc
   const problem = check(order, sender)
   if (problem) throw new Error(problem)
   const acc = await account()
-  const [first, ...rest] = String(order.contact?.fullName ?? '').trim().split(/\s+/)
+  const [first, ...rest] = String(order.contact?.fullName ?? '')
+    .trim()
+    .split(/\s+/)
   const tel = digits(order.contact?.phone ?? '')
   if (!first || !rest.length) throw new Error('Потрібні ім’я та прізвище отримувача')
   if (tel.length !== 12) throw new Error('Потрібен телефон отримувача')
-  const [person] = await np<{ Ref: string; ContactPerson?: { data?: { Ref: string }[] } }>('Counterparty', 'save', {
-    CounterpartyType: 'PrivatePerson',
-    CounterpartyProperty: 'Recipient',
-    // The form asks «Ім’я та прізвище» (Олена Коваленко)
-    FirstName: first,
-    LastName: rest.join(' '),
-    MiddleName: '',
-    Phone: tel,
-    Email: '',
-  })
+  const [person] = await np<{ Ref: string; ContactPerson?: { data?: { Ref: string }[] } }>(
+    'Counterparty',
+    'save',
+    {
+      CounterpartyType: 'PrivatePerson',
+      CounterpartyProperty: 'Recipient',
+      // The form asks «Ім’я та прізвище» (Олена Коваленко)
+      FirstName: first,
+      LastName: rest.join(' '),
+      MiddleName: '',
+      Phone: tel,
+      Email: '',
+    },
+  )
   const contact = person.ContactPerson?.data?.[0]?.Ref
   const sum = amountUAH(order)
   const lines = (order.lines ?? []) as Line[]
-  const description = lines.map((l) => l.title).join(', ').slice(0, 100) || 'Товари'
-  const [doc] = await np<{ IntDocNumber: string | number; Ref: string; CostOnSite?: number | string; EstimatedDeliveryDate?: string }>('InternetDocument', 'save', {
+  const description =
+    lines
+      .map((l) => l.title)
+      .join(', ')
+      .slice(0, 100) || 'Товари'
+  const [doc] = await np<{
+    IntDocNumber: string | number
+    Ref: string
+    CostOnSite?: number | string
+    EstimatedDeliveryDate?: string
+  }>('InternetDocument', 'save', {
     PayerType: order.delivery?.free ? 'Sender' : 'Recipient',
     PaymentMethod: order.delivery?.free ? 'NonCash' : 'Cash',
     DateTime: today(),
@@ -149,9 +210,20 @@ export async function createWaybill(payload: Payload, order: Order, parcel: Parc
     RecipientAddress: order.delivery!.pointRef,
     ContactRecipient: contact,
     RecipientsPhone: tel,
-    ...(parcel.cod ? { BackwardDeliveryData: [{ PayerType: 'Recipient', CargoType: 'Money', RedeliveryString: String(codUAH(order)) }] } : {}),
+    ...(parcel.cod
+      ? {
+          BackwardDeliveryData: [
+            { PayerType: 'Recipient', CargoType: 'Money', RedeliveryString: String(codUAH(order)) },
+          ],
+        }
+      : {}),
   })
-  return { number: String(doc.IntDocNumber), ref: String(doc.Ref), cost: Number(doc.CostOnSite) || 0, date: String(doc.EstimatedDeliveryDate ?? '') }
+  return {
+    number: String(doc.IntDocNumber),
+    ref: String(doc.Ref),
+    cost: Number(doc.CostOnSite) || 0,
+    date: String(doc.EstimatedDeliveryDate ?? ''),
+  }
 }
 
 export async function deleteWaybill(ref: string) {
@@ -160,7 +232,9 @@ export async function deleteWaybill(ref: string) {
 
 /** The 100×100 mm label(s) as one PDF (the link holds the key, so the server fetches it). */
 export async function labelPdf(number: string | string[]) {
-  const list = (Array.isArray(number) ? number : [number]).map((n) => `orders[]/${encodeURIComponent(n)}`).join('/')
+  const list = (Array.isArray(number) ? number : [number])
+    .map((n) => `orders[]/${encodeURIComponent(n)}`)
+    .join('/')
   const key = process.env.NOVA_POSHTA_API_KEY ?? ''
   const r = await fetch(
     `https://my.novaposhta.ua/orders/printMarking100x100/${list}/type/pdf/apiKey/${key}`,
@@ -170,7 +244,12 @@ export async function labelPdf(number: string | string[]) {
 }
 
 // ── Tracking ──
-export type Track = { status: string; stage: 'new' | 'way' | 'ready' | 'good' | 'bad'; until: string; place: string }
+export type Track = {
+  status: string
+  stage: 'new' | 'way' | 'ready' | 'good' | 'bad'
+  until: string
+  place: string
+}
 const STAGE = (code: unknown): Track['stage'] => {
   const c = Number(code)
   if ([9, 10, 11, 106].includes(c)) return 'good'
@@ -193,8 +272,16 @@ export async function trackParcels(list: { ttn: string; phone?: string | null }[
     return true
   })
   if (!todo.length || !process.env.NOVA_POSHTA_API_KEY) return out
-  const data = await np<{ Number: string; Status?: string; StatusCode?: string | number; DateReturnCargo?: string; WarehouseRecipient?: string }>('TrackingDocument', 'getStatusDocuments', {
-    Documents: todo.slice(0, 100).map(({ ttn, phone }) => ({ DocumentNumber: ttn, Phone: digits(phone ?? '') })),
+  const data = await np<{
+    Number: string
+    Status?: string
+    StatusCode?: string | number
+    DateReturnCargo?: string
+    WarehouseRecipient?: string
+  }>('TrackingDocument', 'getStatusDocuments', {
+    Documents: todo
+      .slice(0, 100)
+      .map(({ ttn, phone }) => ({ DocumentNumber: ttn, Phone: digits(phone ?? '') })),
   }).catch(() => [])
   for (const d of data) {
     const value: Track = {

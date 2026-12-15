@@ -18,12 +18,19 @@ export const ProductList: Block = {
       name: 'eyebrow',
       type: 'text',
       label: 'Надзаголовок',
-      admin: { description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.' },
+      admin: {
+        description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.',
+      },
     },
     {
       type: 'row',
       fields: [
-        { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '50%', description: ACCENT_HINT } },
+        {
+          name: 'heading',
+          type: 'text',
+          label: 'Заголовок',
+          admin: { width: '50%', description: ACCENT_HINT },
+        },
         { name: 'linkLabel', type: 'text', label: 'Текст посилання', admin: { width: '50%' } },
       ],
     },
@@ -88,18 +95,47 @@ export const ProductList: Block = {
         {
           type: 'row',
           fields: [
-            { name: 'video', type: 'upload', label: 'Відео (MP4, без звуку)', relationTo: 'media', admin: { width: '50%' } },
-            { name: 'poster', type: 'upload', label: 'Обкладинка', relationTo: 'media', admin: { width: '50%' } },
+            {
+              name: 'video',
+              type: 'upload',
+              label: 'Відео (MP4, без звуку)',
+              relationTo: 'media',
+              admin: { width: '50%' },
+            },
+            {
+              name: 'poster',
+              type: 'upload',
+              label: 'Обкладинка',
+              relationTo: 'media',
+              admin: { width: '50%' },
+            },
           ],
         },
         {
           type: 'row',
           fields: [
-            { name: 'title', type: 'text', label: 'Підпис', maxLength: 60, admin: { width: '50%' } },
-            { name: 'product', type: 'relationship', label: 'Товар у відео', relationTo: 'products', admin: { width: '50%' } },
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Підпис',
+              maxLength: 60,
+              admin: { width: '50%' },
+            },
+            {
+              name: 'product',
+              type: 'relationship',
+              label: 'Товар у відео',
+              relationTo: 'products',
+              admin: { width: '50%' },
+            },
           ],
         },
-        { name: 'showReview', type: 'checkbox', label: 'Показати відгук покупця', defaultValue: true },
+        {
+          name: 'showReview',
+          type: 'checkbox',
+          label: 'Показати відгук покупця',
+          defaultValue: true,
+        },
       ],
     },
     backgroundField,

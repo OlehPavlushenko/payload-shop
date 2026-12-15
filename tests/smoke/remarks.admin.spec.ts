@@ -89,7 +89,9 @@ test('remarks: a tester marks a place on a page, the team closes it', async ({ p
   // The screenshot taken on «Надіслати» is on the card (its own address, team only)
   const shot = card.locator('.remarks__shot img')
   await expect(shot).toBeVisible()
-  await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(300)
+  await expect
+    .poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(300)
   await page.screenshot({ path: 'data/smoke/shots/admin-remarks.png', fullPage: true })
   await card.getByRole('button', { name: 'Виправлено' }).click()
   await expect(card).toHaveCount(0)

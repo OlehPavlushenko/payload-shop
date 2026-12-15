@@ -32,7 +32,12 @@ export function ReviewTile({ review }: { review: WallReview }) {
             />
           ))}
         </span>
-        <Quote aria-hidden className="size-6 text-primary/40 max-md:hidden" fill="currentColor" strokeWidth={0} />
+        <Quote
+          aria-hidden
+          className="size-6 text-primary/40 max-md:hidden"
+          fill="currentColor"
+          strokeWidth={0}
+        />
       </div>
       {/* A short quote reads as a pull quote (larger on desktop), a long one stays at body size */}
       <blockquote
@@ -89,14 +94,26 @@ export function VideoTile({
 }) {
   const body = (
     <>
-      {poster && <Media fill imgClassName="object-cover" resource={poster} size="(min-width: 1024px) 25vw, 50vw" />}
+      {poster && (
+        <Media
+          fill
+          imgClassName="object-cover"
+          resource={poster}
+          size="(min-width: 1024px) 25vw, 50vw"
+        />
+      )}
       <BackgroundVideo poster={poster?.url ?? undefined} src={video.url!} />
-      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+      <span
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"
+      />
       <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-heading backdrop-blur md:text-xs">
         <Play aria-hidden className="size-3 fill-current" /> Відео
       </span>
       <span className="relative mt-auto grid gap-1 p-4 text-white md:p-5">
-        {title && <span className="text-sm leading-5 font-semibold md:text-lg md:leading-6">{title}</span>}
+        {title && (
+          <span className="text-sm leading-5 font-semibold md:text-lg md:leading-6">{title}</span>
+        )}
         {product && (
           <span className="line-clamp-1 text-xs text-white/80 group-hover:underline md:text-sm">
             {product.title} →

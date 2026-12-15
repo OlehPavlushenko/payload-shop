@@ -14,18 +14,34 @@ export const BonusEntries: CollectionConfig = {
     update: allow('orders'),
     delete: allow('orders'),
     // A buyer sees only their own entries
-    read: ({ req: { user } }) => (!user ? false : can(user, 'orders') ? true : { customer: { equals: user.id } }),
+    read: ({ req: { user } }) =>
+      !user ? false : can(user, 'orders') ? true : { customer: { equals: user.id } },
   },
   admin: {
     defaultColumns: ['customer', 'kind', 'amount', 'status', 'orderNumber', 'createdAt'],
-    description: 'Журнал бонусів покупців. Баланс — сума активних записів. 1 бонус = 1 ₴; щоб списати, впишіть суму з мінусом (−50).',
+    description:
+      'Журнал бонусів покупців. Баланс — сума активних записів. 1 бонус = 1 ₴; щоб списати, впишіть суму з мінусом (−50).',
   },
   fields: [
     {
       type: 'row',
       fields: [
-        { name: 'customer', type: 'relationship', relationTo: 'users', label: 'Покупець', required: true, index: true, admin: { width: '50%' } },
-        { name: 'orderNumber', type: 'number', label: 'Замовлення №', index: true, admin: { width: '50%' } },
+        {
+          name: 'customer',
+          type: 'relationship',
+          relationTo: 'users',
+          label: 'Покупець',
+          required: true,
+          index: true,
+          admin: { width: '50%' },
+        },
+        {
+          name: 'orderNumber',
+          type: 'number',
+          label: 'Замовлення №',
+          index: true,
+          admin: { width: '50%' },
+        },
       ],
     },
     {
@@ -44,7 +60,19 @@ export const BonusEntries: CollectionConfig = {
           ],
           admin: { width: '34%' },
         },
-        { name: 'amount', type: 'number', label: 'Сума (+ / −)', required: true, admin: { width: '33%', components: { Field: '@/components/admin/HryvniaField#HryvniaField', Cell: '@/components/admin/PriceCell#PriceCell' } } },
+        {
+          name: 'amount',
+          type: 'number',
+          label: 'Сума (+ / −)',
+          required: true,
+          admin: {
+            width: '33%',
+            components: {
+              Field: '@/components/admin/HryvniaField#HryvniaField',
+              Cell: '@/components/admin/PriceCell#PriceCell',
+            },
+          },
+        },
         {
           name: 'status',
           type: 'select',

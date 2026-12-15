@@ -17,16 +17,26 @@ export default async function FindOrderPage() {
   const { user } = await payload.auth({ headers: await getHeaders() })
 
   return (
-    <AuthShell note="account" text="Оформлювали без реєстрації? Вкажіть пошту й номер — надішлемо посилання на замовлення." title="Знайти замовлення">
+    <AuthShell
+      note="account"
+      text="Оформлювали без реєстрації? Вкажіть пошту й номер — надішлемо посилання на замовлення."
+      title="Знайти замовлення"
+    >
       <FindOrderForm initialEmail={user?.email} />
       {!user && (
         <p className="mt-5 text-center text-sm text-muted-foreground">
           Є кабінет?{' '}
-          <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/login">
+          <Link
+            className="font-medium text-primary underline-offset-4 hover:underline"
+            href="/login"
+          >
             Увійти
           </Link>
           {' · '}
-          <Link className="font-medium text-primary underline-offset-4 hover:underline" href="/create-account">
+          <Link
+            className="font-medium text-primary underline-offset-4 hover:underline"
+            href="/create-account"
+          >
             Створити акаунт
           </Link>
         </p>

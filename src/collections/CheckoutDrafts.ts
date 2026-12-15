@@ -38,13 +38,24 @@ const handle: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!can(req.user, 'orders')) return Response.json({ ok: false }, { status: 403 })
-    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { outcome?: string; note?: string; reopen?: boolean; contact?: unknown }
+    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as {
+      outcome?: string
+      note?: string
+      reopen?: boolean
+      contact?: unknown
+    }
     const id = routeId(req)
     if (!id) return Response.json({ ok: false, message: 'Чернетку не знайдено' }, { status: 404 })
     const contact = b.contact ? readContact(b.contact) : null
     if (b.contact) {
-      if (!contact) return Response.json({ ok: false, message: 'Оберіть результат розмови' }, { status: 400 })
-      const cur = await req.payload.findByID({ collection: 'checkout-drafts', id, depth: 0, overrideAccess: true })
+      if (!contact)
+        return Response.json({ ok: false, message: 'Оберіть результат розмови' }, { status: 400 })
+      const cur = await req.payload.findByID({
+        collection: 'checkout-drafts',
+        id,
+        depth: 0,
+        overrideAccess: true,
+      })
       const log = [...asLog(cur.contactLog), contact]
       const doc = await req.payload.update({
         collection: 'checkout-drafts',
@@ -72,7 +83,12 @@ const handle: Endpoint = {
       overrideAccess: true,
       data: b.reopen
         ? { state: 'open', handledAt: null }
-        : { state: 'handled', outcome: outcome as never, handledAt: new Date().toISOString(), ...(b.note ? { note: String(b.note).slice(0, 1000) } : {}) },
+        : {
+            state: 'handled',
+            outcome: outcome as never,
+            handledAt: new Date().toISOString(),
+            ...(b.note ? { note: String(b.note).slice(0, 1000) } : {}),
+          },
     })
     return Response.json({ ok: true, doc })
   },
@@ -82,20 +98,48 @@ export const CheckoutDrafts: CollectionConfig = {
   endpoints: [handle],
   slug: 'checkout-drafts',
   labels: { singular: 'Незавершене оформлення', plural: 'Незавершені оформлення' },
-  access: { create: allow('orders'), read: allow('orders'), update: allow('orders'), delete: allow('orders') },
+  access: {
+    create: allow('orders'),
+    read: allow('orders'),
+    update: allow('orders'),
+    delete: allow('orders'),
+  },
   admin: {
     useAsTitle: 'phone',
     defaultColumns: ['phone', 'fullName', 'reason', 'state', 'subtotal', 'updatedAt'],
-    description: 'Працюйте з ними у «Незавершені»: там дзвінок, посилання клієнту й позначка «Опрацьовано».',
+    description:
+      'Працюйте з ними у «Незавершені»: там дзвінок, посилання клієнту й позначка «Опрацьовано».',
   },
   fields: [
-    { name: 'key', type: 'text', required: true, unique: true, index: true, admin: { readOnly: true } },
+    {
+      name: 'key',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      admin: { readOnly: true },
+    },
     { name: 'token', type: 'text', admin: { hidden: true } },
     {
       type: 'row',
       fields: [
-        { name: 'reason', type: 'select', label: 'Що сталося', defaultValue: 'not_confirmed', options: DRAFT_REASONS, admin: { width: '50%' } },
-        { name: 'state', type: 'select', label: 'Стан', defaultValue: 'open', options: DRAFT_STATES, index: true, admin: { width: '50%' } },
+        {
+          name: 'reason',
+          type: 'select',
+          label: 'Що сталося',
+          defaultValue: 'not_confirmed',
+          options: DRAFT_REASONS,
+          admin: { width: '50%' },
+        },
+        {
+          name: 'state',
+          type: 'select',
+          label: 'Стан',
+          defaultValue: 'open',
+          options: DRAFT_STATES,
+          index: true,
+          admin: { width: '50%' },
+        },
       ],
     },
     {
@@ -113,22 +157,49 @@ export const CheckoutDrafts: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'channel', type: 'select', label: 'Канал', options: Object.entries(CHANNELS).map(([value, label]) => ({ value, label })), admin: { width: '50%' } },
+        {
+          name: 'channel',
+          type: 'select',
+          label: 'Канал',
+          options: Object.entries(CHANNELS).map(([value, label]) => ({ value, label })),
+          admin: { width: '50%' },
+        },
         { name: 'campaign', type: 'text', label: 'Кампанія', admin: { width: '50%' } },
       ],
     },
     {
       type: 'row',
       fields: [
-        { name: 'callbackAt', type: 'date', label: 'Попросив дзвінок', admin: { width: '33%', date: { pickerAppearance: 'dayAndTime' } } },
-        { name: 'resumedAt', type: 'date', label: 'Відкрив посилання', admin: { width: '33%', date: { pickerAppearance: 'dayAndTime' } } },
-        { name: 'handledAt', type: 'date', label: 'Опрацьовано', admin: { width: '34%', date: { pickerAppearance: 'dayAndTime' } } },
+        {
+          name: 'callbackAt',
+          type: 'date',
+          label: 'Попросив дзвінок',
+          admin: { width: '33%', date: { pickerAppearance: 'dayAndTime' } },
+        },
+        {
+          name: 'resumedAt',
+          type: 'date',
+          label: 'Відкрив посилання',
+          admin: { width: '33%', date: { pickerAppearance: 'dayAndTime' } },
+        },
+        {
+          name: 'handledAt',
+          type: 'date',
+          label: 'Опрацьовано',
+          admin: { width: '34%', date: { pickerAppearance: 'dayAndTime' } },
+        },
       ],
     },
     { name: 'outcome', type: 'select', label: 'Результат', options: OUTCOMES },
     { name: 'note', type: 'textarea', label: 'Нотатка менеджера' },
     // Calls from «Незавершені» (lib/checkout/contactLog): the log and «передзвонити» time
-    { name: 'callAgainAt', type: 'date', label: 'Передзвонити', index: true, admin: { date: { pickerAppearance: 'dayAndTime' } } },
+    {
+      name: 'callAgainAt',
+      type: 'date',
+      label: 'Передзвонити',
+      index: true,
+      admin: { date: { pickerAppearance: 'dayAndTime' } },
+    },
     { name: 'contactLog', type: 'json', label: 'Дзвінки', admin: { readOnly: true } },
     { name: 'orderNumber', type: 'number', label: 'Замовлення №', admin: { readOnly: true } },
   ],

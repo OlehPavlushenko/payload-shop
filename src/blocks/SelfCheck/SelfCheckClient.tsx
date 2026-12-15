@@ -9,7 +9,12 @@ import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utilities/cn'
 
-type Props = { items: string[]; idle: string; result: string; button: { label: string; url: string } | null }
+type Props = {
+  items: string[]
+  idle: string
+  result: string
+  button: { label: string; url: string } | null
+}
 
 export function SelfCheckClient({ items, idle, result, button }: Props) {
   const [on, setOn] = useState<boolean[]>(() => items.map(() => false))
@@ -42,7 +47,9 @@ export function SelfCheckClient({ items, idle, result, button }: Props) {
                   strokeWidth={3}
                 />
               </span>
-              <span className="text-[15px] leading-6 font-medium text-heading md:text-base">{t}</span>
+              <span className="text-[15px] leading-6 font-medium text-heading md:text-base">
+                {t}
+              </span>
             </button>
           </li>
         ))}

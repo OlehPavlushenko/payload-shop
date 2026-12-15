@@ -47,7 +47,14 @@ export async function SavingsCalcBlock({
     const p = byId.get(idOf(i.product) ?? -1)
     if (!p?.priceInUAH) return []
     return [
-      { id: p.id, title: p.title, slug: p.slug ?? '', image: photo(p), price: p.priceInUAH, qty: i.qty ?? 0 },
+      {
+        id: p.id,
+        title: p.title,
+        slug: p.slug ?? '',
+        image: photo(p),
+        price: p.priceInUAH,
+        qty: i.qty ?? 0,
+      },
     ]
   })
   const s = starterId ? byId.get(starterId) : undefined
@@ -58,7 +65,13 @@ export async function SavingsCalcBlock({
   if (!list.length) return null
   return (
     <section className="container">
-      <SectionIntro align="center" className="mb-8 md:mb-12" eyebrow={eyebrow} heading={heading} text={text} />
+      <SectionIntro
+        align="center"
+        className="mb-8 md:mb-12"
+        eyebrow={eyebrow}
+        heading={heading}
+        text={text}
+      />
       <SavingsCalcClient
         button={buttonLabel && buttonUrl ? { label: buttonLabel, url: buttonUrl } : null}
         discount={discount}

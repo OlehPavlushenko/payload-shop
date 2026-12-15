@@ -30,7 +30,11 @@ export function Cart() {
   useEffect(() => {
     if (ready) return
     const keep = (e: Event) => {
-      pending.current.push(e instanceof CustomEvent ? new CustomEvent(e.type, { detail: e.detail }) : new Event(e.type))
+      pending.current.push(
+        e instanceof CustomEvent
+          ? new CustomEvent(e.type, { detail: e.detail })
+          : new Event(e.type),
+      )
       setWanted(true)
     }
     window.addEventListener(CART_OPEN_EVENT, keep)
@@ -62,5 +66,11 @@ export function Cart() {
 function StandInButton({ onPress }: { onPress: () => void }) {
   const items = (useCart().cart as CartType | undefined)?.items ?? []
   const quantity = items.reduce((sum, item) => sum + (item.quantity || 0), 0)
-  return <OpenCartButton onClick={onPress} onPointerDown={() => void load()} quantity={quantity || undefined} />
+  return (
+    <OpenCartButton
+      onClick={onPress}
+      onPointerDown={() => void load()}
+      quantity={quantity || undefined}
+    />
+  )
 }

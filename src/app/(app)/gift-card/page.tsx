@@ -31,5 +31,6 @@ export default async function GiftCardPage() {
 
 export const metadata: Metadata = {
   title: 'Подарунковий сертифікат',
-  description: 'Електронний сертифікат на будь-яку суму: надішлемо на email одержувача одразу після оплати.',
+  description:
+    'Електронний сертифікат на будь-яку суму: надішлемо на email одержувача одразу після оплати.',
 }

@@ -10,7 +10,8 @@ import { reorderPayload } from '@/lib/reorder.server'
 
 export async function GET(req: NextRequest): Promise<Response> {
   const headers = { 'Cache-Control': 'no-store' }
-  if (!rateLimit(`reorder:${ipOf(req)}`, 20, 60_000)) return Response.json({ ok: false }, { status: 429, headers })
+  if (!rateLimit(`reorder:${ipOf(req)}`, 20, 60_000))
+    return Response.json({ ok: false }, { status: 429, headers })
   const ref = (req.nextUrl.searchParams.get('ref') ?? '').slice(0, 40)
   const payload = await getPayload({ config: configPromise })
   const d = await reorderPayload(payload, ref).catch(() => null)

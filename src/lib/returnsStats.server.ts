@@ -9,8 +9,22 @@ import type { Payload } from 'payload'
 
 const SENT = ['telegram', 'sms', 'email'] as const
 export type ReturnsStats = {
-  reorder: { on: boolean; sent: number; byChannel: Record<(typeof SENT)[number], number>; back: number; sum: number; codesUsed: number }
-  review: { on: boolean; asked: number; reviews: number; photos: number; rewards: number; rewardsUsed: number }
+  reorder: {
+    on: boolean
+    sent: number
+    byChannel: Record<(typeof SENT)[number], number>
+    back: number
+    sum: number
+    codesUsed: number
+  }
+  review: {
+    on: boolean
+    asked: number
+    reviews: number
+    photos: number
+    rewards: number
+    rewardsUsed: number
+  }
 }
 
 async function codesUsed(payload: Payload, prefix: string | null | undefined, fromIso: string) {
@@ -19,7 +33,13 @@ async function codesUsed(payload: Payload, prefix: string | null | undefined, fr
   const { totalDocs } = await payload.count({
     collection: 'discount-codes',
     overrideAccess: true,
-    where: { and: [{ code: { like: `${p}-` } }, { timesUsed: { greater_than: 0 } }, { updatedAt: { greater_than_equal: fromIso } }] },
+    where: {
+      and: [
+        { code: { like: `${p}-` } },
+        { timesUsed: { greater_than: 0 } },
+        { updatedAt: { greater_than_equal: fromIso } },
+      ],
+    },
   })
   return totalDocs
 }
@@ -39,13 +59,23 @@ export async function returnsStats(payload: Payload, fromIso: string): Promise<R
     }),
     payload.find({
       collection: 'orders',
-      where: { and: [{ createdAt: since }, { 'source.utmSource': { equals: 'reorder' } }, { status: { not_in: ['cancelled', 'refunded'] } }] },
+      where: {
+        and: [
+          { createdAt: since },
+          { 'source.utmSource': { equals: 'reorder' } },
+          { status: { not_in: ['cancelled', 'refunded'] } },
+        ],
+      },
       pagination: false,
       depth: 0,
       overrideAccess: true,
       select: { amount: true },
     }),
-    payload.count({ collection: 'orders', overrideAccess: true, where: { and: [{ 'reviewAsk.sentAt': since }, { 'reviewAsk.via': { in: [...SENT] } }] } }),
+    payload.count({
+      collection: 'orders',
+      overrideAccess: true,
+      where: { and: [{ 'reviewAsk.sentAt': since }, { 'reviewAsk.via': { in: [...SENT] } }] },
+    }),
     payload.find({
       collection: 'reviews',
       where: { and: [{ createdAt: since }, { orderNumber: { exists: true } }] },

@@ -42,7 +42,11 @@ type Export = {
   shop: { name: string; contactEmail?: string; primaryDomain?: { url: string } }
   products: { media: { image: { url: string } }[] }[]
   menus?: Menu[]
-  collections?: { handle: string; title: string; image?: { url: string; altText?: string | null } | null }[]
+  collections?: {
+    handle: string
+    title: string
+    image?: { url: string; altText?: string | null } | null
+  }[]
 }
 
 const arg = (name: string, fallback: string) => {
@@ -53,7 +57,10 @@ const themeDir = arg('--theme', '../bioharmony/loyalty-theme')
 const exportFile = arg('--export', 'data/shopify-export.json')
 
 const data: Export = JSON.parse(readFileSync(exportFile, 'utf8'))
-const settings = readThemeJson<{ current: Record<string, unknown> }>(themeDir, 'config/settings_data.json').current
+const settings = readThemeJson<{ current: Record<string, unknown> }>(
+  themeDir,
+  'config/settings_data.json',
+).current
 const headerGroup = readThemeJson<ThemeTemplate>(themeDir, 'sections/header-group.json')
 const footerGroup = readThemeJson<ThemeTemplate>(themeDir, 'sections/footer-group.json')
 
@@ -78,15 +85,26 @@ const menus: Menu[] = data.menus?.length
     ? JSON.parse(readFileSync(fallbackFile, 'utf8')).menus
     : []
 const menu = (handle: unknown) => menus.find((m) => m.handle === str(handle))
-log(`menus: ${menus.length} (${data.menus?.length ? 'export' : existsSync(fallbackFile) ? fallbackFile : 'none'})`)
+log(
+  `menus: ${menus.length} (${data.menus?.length ? 'export' : existsSync(fallbackFile) ? fallbackFile : 'none'})`,
+)
 
-const { docs: categories } = await payload.find({ collection: 'categories', pagination: false, select: { slug: true } })
+const { docs: categories } = await payload.find({
+  collection: 'categories',
+  pagination: false,
+  select: { slug: true },
+})
 const categoryHandles = new Set(categories.map((c) => c.slug))
 const path = (url: unknown) => (str(url) ? shopifyPath(str(url), categoryHandles) : '')
-const customLink = (label: string, url: unknown) => ({ type: 'custom' as const, label, url: path(url) || '/' })
+const customLink = (label: string, url: unknown) => ({
+  type: 'custom' as const,
+  label,
+  url: path(url) || '/',
+})
 
 // ── Header ─────────────────────────────────────────────────────────────────────────────────────────
-const sectionOf = (group: ThemeTemplate, type: string) => sectionsOf(group).find((s) => s.type === type)
+const sectionOf = (group: ThemeTemplate, type: string) =>
+  sectionsOf(group).find((s) => s.type === type)
 
 const announcementSection = sectionOf(headerGroup, 'announcement-bar')
 const headerSection = sectionOf(headerGroup, 'header')
@@ -110,7 +128,9 @@ const header: Partial<Header> = {
       .filter((c) => c.url !== item.url)
       .map((c) => ({ link: customLink(c.title, c.url) })),
   })),
-  marquee: marqueeSection ? blocksOf(marqueeSection).map((b) => ({ text: htmlToText(b.settings?.text) })) : [],
+  marquee: marqueeSection
+    ? blocksOf(marqueeSection).map((b) => ({ text: htmlToText(b.settings?.text) }))
+    : [],
 }
 // Popular search terms live in «Пошук на сайті» (search-panel.terms) since the admin pass 2026-12-14
 const terms = headerSection
@@ -136,7 +156,9 @@ const footer: Partial<Footer> = {
     heading: str(newsletterSection?.settings?.heading) || null,
     text: htmlToText(newsletterSection?.settings?.text).replace(/\*\*/g, '') || null,
   },
-  about: htmlToText(footerBlocks.find((b) => b.type === 'brand')?.settings?.text).replace(/\*\*/g, '') || null,
+  about:
+    htmlToText(footerBlocks.find((b) => b.type === 'brand')?.settings?.text).replace(/\*\*/g, '') ||
+    null,
   columns: footerBlocks
     .filter((b) => b.type === 'menu')
     .map((b) => {
@@ -170,7 +192,9 @@ const categoryId = (handle: unknown) => categories.find((c) => c.slug === str(ha
 const plain = (html: unknown) => htmlToText(html).replace(/\*\*/g, '') || null
 const collectionImage = async (handle: string) => {
   const c = data.collections?.find((x) => x.handle === handle)
-  return c?.image?.url ? mediaFromUrl(payload, c.image.url, c.image.altText || c.title, { prefix: 'collection' }) : null
+  return c?.image?.url
+    ? mediaFromUrl(payload, c.image.url, c.image.altText || c.title, { prefix: 'collection' })
+    : null
 }
 
 type Layout = NonNullable<Page['layout']>
@@ -197,7 +221,8 @@ for (const section of sectionsOf(homeTemplate)) {
           buttonUrl: path(st.button_link) || null,
         })
       }
-      if (slides.length) layout.push({ blockType: 'heroSlider', slides, autoplay: Number(s.autoplay ?? 6) })
+      if (slides.length)
+        layout.push({ blockType: 'heroSlider', slides, autoplay: Number(s.autoplay ?? 6) })
       break
     }
     case 'trust-bar':
@@ -255,7 +280,11 @@ for (const section of sectionsOf(homeTemplate)) {
       const items = []
       for (const b of blocks) {
         const name = str(b.settings?.name)
-        items.push({ logo: await image(b.settings?.image, name), name, url: path(b.settings?.link) || null })
+        items.push({
+          logo: await image(b.settings?.image, name),
+          name,
+          url: path(b.settings?.link) || null,
+        })
       }
       layout.push({
         blockType: 'brands',
@@ -329,7 +358,11 @@ for (const section of sectionsOf(homeTemplate)) {
 }
 
 // The template's demo `home` page goes; the theme's home page takes its place.
-await payload.delete({ collection: 'pages', where: { slug: { equals: 'home' } }, context: noRevalidate })
+await payload.delete({
+  collection: 'pages',
+  where: { slug: { equals: 'home' } },
+  context: noRevalidate,
+})
 await payload.create({
   collection: 'pages',
   context: noRevalidate,
@@ -343,14 +376,16 @@ await payload.create({
   },
 })
 log(
-  `home page: ${layout.map((b) => b.blockType).join(', ')}` + (skipped.length ? `; skipped: ${skipped.join(', ')}` : ''),
+  `home page: ${layout.map((b) => b.blockType).join(', ')}` +
+    (skipped.length ? `; skipped: ${skipped.join(', ')}` : ''),
 )
 
 // ── Overlays + search panel (Promo global) ──────────────────────────────────────────────────────────
 await importThemeOverlays(payload, {
   themeDir,
   headerGroup,
-  spinPrizes: (data as { spinPrizes?: Parameters<typeof importThemeOverlays>[1]['spinPrizes'] }).spinPrizes,
+  spinPrizes: (data as { spinPrizes?: Parameters<typeof importThemeOverlays>[1]['spinPrizes'] })
+    .spinPrizes,
   context: noRevalidate,
 })
 
@@ -376,8 +411,14 @@ const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 try {
   const res = await fetch(`${serverUrl}/next/revalidate`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
-    body: JSON.stringify({ tags: ['global_header', 'global_footer', 'global_promo'], paths: ['/'] }),
+    headers: {
+      'Content-Type': 'application/json',
+      'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '',
+    },
+    body: JSON.stringify({
+      tags: ['global_header', 'global_footer', 'global_promo'],
+      paths: ['/'],
+    }),
   })
   log(res.ok ? 'storefront caches cleared' : `storefront revalidate: HTTP ${res.status}`)
 } catch {

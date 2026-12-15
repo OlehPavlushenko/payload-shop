@@ -20,10 +20,25 @@ export async function ShopLogo() {
   const name = process.env.SITE_NAME || 'Магазин'
   if (logo?.url) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img alt={name} src={logo.url} style={{ display: 'block', height: 52, width: 'auto', maxWidth: 240 }} />
+    return (
+      <img
+        alt={name}
+        src={logo.url}
+        style={{ display: 'block', height: 52, width: 'auto', maxWidth: 240 }}
+      />
+    )
   }
   return (
-    <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--shop-green-ink)' }}>{name}</span>
+    <span
+      style={{
+        fontSize: 28,
+        fontWeight: 700,
+        letterSpacing: '-0.02em',
+        color: 'var(--shop-green-ink)',
+      }}
+    >
+      {name}
+    </span>
   )
 }
 

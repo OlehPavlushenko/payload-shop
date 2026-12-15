@@ -4,10 +4,38 @@
 // Plain TypeScript, no imports.
 
 export const CARRIERS = {
-  np: { label: 'Нова Пошта', days: '1–2 дні', logo: '/checkout/np.png', postomat: true, courier: true, directory: true },
-  ukrposhta: { label: 'Укрпошта', days: '3–5 днів', logo: '/checkout/ukrposhta-mark.png', postomat: false, courier: true, directory: false },
-  meest: { label: 'Meest', days: '1–3 дні', logo: '/checkout/meest.png', postomat: true, courier: false, directory: true },
-  delivery: { label: 'Delivery', days: '2–3 дні', logo: '/checkout/delivery.jpg', postomat: false, courier: false, directory: true },
+  np: {
+    label: 'Нова Пошта',
+    days: '1–2 дні',
+    logo: '/checkout/np.png',
+    postomat: true,
+    courier: true,
+    directory: true,
+  },
+  ukrposhta: {
+    label: 'Укрпошта',
+    days: '3–5 днів',
+    logo: '/checkout/ukrposhta-mark.png',
+    postomat: false,
+    courier: true,
+    directory: false,
+  },
+  meest: {
+    label: 'Meest',
+    days: '1–3 дні',
+    logo: '/checkout/meest.png',
+    postomat: true,
+    courier: false,
+    directory: true,
+  },
+  delivery: {
+    label: 'Delivery',
+    days: '2–3 дні',
+    logo: '/checkout/delivery.jpg',
+    postomat: false,
+    courier: false,
+    directory: true,
+  },
 } as const
 export type Carrier = keyof typeof CARRIERS
 
@@ -19,7 +47,10 @@ export const METHODS = {
 export type Method = keyof typeof METHODS
 
 export const PAYMENTS = {
-  card: { label: 'Оплата карткою онлайн', hint: 'Visa, Mastercard, Apple Pay, Google Pay — через WayForPay' },
+  card: {
+    label: 'Оплата карткою онлайн',
+    hint: 'Visa, Mastercard, Apple Pay, Google Pay — через WayForPay',
+  },
   cod: { label: 'Накладений платіж', hint: 'Оплата при отриманні, комісія перевізника ~2% + 20 ₴' },
   bank: { label: 'Переказ на рахунок', hint: 'Реквізити покажемо після оформлення' },
 } as const
@@ -78,7 +109,9 @@ export function formatPhone(input: string) {
   else if (d && !d.startsWith('380')) d = '380' + d
   d = d.slice(0, 12)
   if (!d) return ''
-  const p = [d.slice(0, 3), d.slice(3, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10, 12)].filter(Boolean)
+  const p = [d.slice(0, 3), d.slice(3, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10, 12)].filter(
+    Boolean,
+  )
   return '+' + p.join(' ')
 }
 
@@ -102,7 +135,8 @@ export function checkForm(f: CheckoutForm): FormErrors {
   if (name.split(/\s+/).filter(Boolean).length < 2) e.fullName = 'Вкажіть ім’я та прізвище'
   else if (!NAME.test(name)) e.fullName = 'Лише літери'
   if (f.email.trim() && !EMAIL.test(f.email.trim())) e.email = 'Перевірте email'
-  if (digits(f.phone).length !== 12 || !digits(f.phone).startsWith('380')) e.phone = 'Телефон у форматі +380 XX XXX XX XX'
+  if (digits(f.phone).length !== 12 || !digits(f.phone).startsWith('380'))
+    e.phone = 'Телефон у форматі +380 XX XXX XX XX'
   if (!CARRIERS[f.carrier]) e.carrier = 'Оберіть перевізника'
   if (!f.city.trim()) e.city = 'Вкажіть місто'
   if (f.method === 'courier') {
@@ -118,7 +152,12 @@ export function checkForm(f: CheckoutForm): FormErrors {
 }
 
 /** One line for the order and the thank-you page: «Нова Пошта, відділення: Відділення №3 …». */
-export function deliveryLine(f: Pick<CheckoutForm, 'carrier' | 'method' | 'city' | 'point' | 'zip' | 'street' | 'house' | 'apartment'>) {
+export function deliveryLine(
+  f: Pick<
+    CheckoutForm,
+    'carrier' | 'method' | 'city' | 'point' | 'zip' | 'street' | 'house' | 'apartment'
+  >,
+) {
   const carrier = CARRIERS[f.carrier]?.label ?? f.carrier
   if (f.method === 'courier') {
     return `${carrier}, кур’єр: ${f.city}, ${f.street} ${f.house}${f.apartment ? `, кв. ${f.apartment}` : ''}`
@@ -136,12 +175,19 @@ export const ORDER_STAGES = [
   { value: 'confirmed', label: 'Підтверджене', hint: 'Зібрати й створити ТТН', tone: 'muted' },
   { value: 'shipped', label: 'Відправлене', hint: 'Їде до покупця', tone: 'muted' },
   { value: 'completed', label: 'Отримане', hint: 'Покупець забрав', tone: 'good' },
-  { value: 'partiallyRefunded', label: 'Частково повернене', hint: 'Частину коштів повернули', tone: 'warn' },
+  {
+    value: 'partiallyRefunded',
+    label: 'Частково повернене',
+    hint: 'Частину коштів повернули',
+    tone: 'warn',
+  },
   { value: 'cancelled', label: 'Скасоване', hint: '', tone: 'bad' },
   { value: 'refunded', label: 'Повернене', hint: '', tone: 'bad' },
 ] as const satisfies readonly { value: string; label: string; hint: string; tone: Tone }[]
-export const stageLabel = (v?: string | null) => ORDER_STAGES.find((s) => s.value === v)?.label ?? v ?? ''
-export const stageTone = (v?: string | null): Tone => ORDER_STAGES.find((s) => s.value === v)?.tone ?? 'muted'
+export const stageLabel = (v?: string | null) =>
+  ORDER_STAGES.find((s) => s.value === v)?.label ?? v ?? ''
+export const stageTone = (v?: string | null): Tone =>
+  ORDER_STAGES.find((s) => s.value === v)?.tone ?? 'muted'
 
 // The order's payment state (orders.paymentStatus) with the admin badge's tone
 export const PAYMENT_STATUSES = [

@@ -23,12 +23,18 @@ import { useProductSelection } from './useProductSelection'
 
 export function useBuyBox(product: Product) {
   const { price, compareAt, optionsLabel, selectedVariant } = useProductSelection(product)
-  const firstImage = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
+  const firstImage = product.gallery?.find(
+    (g) => typeof g.image === 'object' && g.image?.url,
+  )?.image
   const thumb = typeof firstImage === 'object' ? firstImage : undefined
   const { room, inventory } = useCartRoom(product)
   const freeFrom = useFreeShipping()
   const breaks = tiersFor(product, useShopVolume())
-  const promo = usePromoBadge({ id: product.id, categories: product.categories, onSale: !!compareAt && compareAt > (price ?? 0) })
+  const promo = usePromoBadge({
+    id: product.id,
+    categories: product.categories,
+    onSale: !!compareAt && compareAt > (price ?? 0),
+  })
   // The price the cart will count (an automatic −10% etc.), the usual one crossed out
   const promoted = promoPrice(promo, price)
   const shown = promoted ?? price
@@ -67,5 +73,24 @@ export function useBuyBox(product: Product) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.id])
 
-  return { price, compareAt, optionsLabel, selectedVariant, thumb, room, inventory, breaks, promo, promoted, shown, crossed, barImage, quantity, setQuantity, freeLine, freeWhere, max }
+  return {
+    price,
+    compareAt,
+    optionsLabel,
+    selectedVariant,
+    thumb,
+    room,
+    inventory,
+    breaks,
+    promo,
+    promoted,
+    shown,
+    crossed,
+    barImage,
+    quantity,
+    setQuantity,
+    freeLine,
+    freeWhere,
+    max,
+  }
 }

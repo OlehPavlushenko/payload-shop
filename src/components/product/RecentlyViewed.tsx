@@ -45,7 +45,11 @@ export function RecentlyViewed({ productID }: { productID: number }) {
     const ids = before.slice(0, SHOW)
     if (!ids.length) return
 
-    const params = new URLSearchParams({ depth: '1', limit: String(ids.length), pagination: 'false' })
+    const params = new URLSearchParams({
+      depth: '1',
+      limit: String(ids.length),
+      pagination: 'false',
+    })
     ids.forEach((id, i) => params.append(`where[id][in][${i}]`, String(id)))
     for (const f of [
       'title',
@@ -84,7 +88,11 @@ export function RecentlyViewed({ productID }: { productID: number }) {
           <div
             className={cn(
               'hidden gap-2',
-              products.length > 5 ? 'md:flex' : products.length > 4 ? 'md:flex xl:hidden' : products.length > 3 && 'md:flex lg:hidden',
+              products.length > 5
+                ? 'md:flex'
+                : products.length > 4
+                  ? 'md:flex xl:hidden'
+                  : products.length > 3 && 'md:flex lg:hidden',
             )}
           >
             <CarouselPrevious className="static size-10 translate-y-0" />

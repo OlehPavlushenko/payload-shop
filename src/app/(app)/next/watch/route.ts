@@ -17,15 +17,24 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 export async function POST(req: NextRequest): Promise<Response> {
   if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
-  const body = (await req.json().catch(() => null)) as { product?: unknown; email?: unknown; company?: unknown } | null
+  const body = (await req.json().catch(() => null)) as {
+    product?: unknown
+    email?: unknown
+    company?: unknown
+  } | null
   const product = Number(body?.product)
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase().slice(0, 200) : ''
-  if (!Number.isInteger(product) || product <= 0) return Response.json({ ok: false }, { status: 400 })
-  if (!EMAIL.test(email)) return Response.json({ ok: false, message: 'Перевірте e-mail' }, { status: 400 })
+  if (!Number.isInteger(product) || product <= 0)
+    return Response.json({ ok: false }, { status: 400 })
+  if (!EMAIL.test(email))
+    return Response.json({ ok: false, message: 'Перевірте e-mail' }, { status: 400 })
   // A bot filled the hidden field: answer as if saved
   if (body?.company) return Response.json({ ok: true })
   if (!rateLimit(`watch:${ipOf(req)}`, 5, 60 * 60 * 1000)) {
-    return Response.json({ ok: false, message: 'Забагато спроб, спробуйте пізніше' }, { status: 429 })
+    return Response.json(
+      { ok: false, message: 'Забагато спроб, спробуйте пізніше' },
+      { status: 429 },
+    )
   }
   const payload = await getPayload({ config: configPromise })
   const ok = await watchByEmail(payload, product, email)
@@ -36,7 +45,8 @@ export async function GET(req: NextRequest): Promise<Response> {
   const sp = req.nextUrl.searchParams
   const product = Number(sp.get('product'))
   const kind = (sp.get('kind') === 'price' ? 'price' : 'stock') as WatchKind
-  if (!Number.isInteger(product) || product <= 0) return Response.json({ ok: false }, { status: 400 })
+  if (!Number.isInteger(product) || product <= 0)
+    return Response.json({ ok: false }, { status: 400 })
   const url = await watchLink(product, kind)
   if (!url) return Response.json({ ok: true, url: null, linked: false })
   const since = Number(sp.get('since'))

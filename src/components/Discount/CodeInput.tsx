@@ -21,7 +21,17 @@ type Props = {
   className?: string
 }
 
-export function CodeInput({ icon, label, placeholder, busy, error, onApply, onClose, onType, className }: Props) {
+export function CodeInput({
+  icon,
+  label,
+  placeholder,
+  busy,
+  error,
+  onApply,
+  onClose,
+  onType,
+  className,
+}: Props) {
   const [value, setValue] = useState('')
   const ready = !!value.trim() && !busy
 
@@ -45,7 +55,10 @@ export function CodeInput({ icon, label, placeholder, busy, error, onApply, onCl
     >
       <label className="relative block">
         <span className="sr-only">{label}</span>
-        <span aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground [&>svg]:size-4">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground [&>svg]:size-4"
+        >
           {icon}
         </span>
         <input
@@ -70,12 +83,18 @@ export function CodeInput({ icon, label, placeholder, busy, error, onApply, onCl
         <button
           className={cn(
             'absolute top-1.5 right-1.5 bottom-1.5 grid min-w-26 place-items-center rounded-[calc(var(--radius)-4px)] px-3 text-[13px] font-semibold transition-colors',
-            ready ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'bg-muted text-muted-foreground',
+            ready
+              ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+              : 'bg-muted text-muted-foreground',
           )}
           disabled={!ready}
           type="submit"
         >
-          {busy ? <Loader2 aria-label="Перевіряємо" className="size-4 animate-spin" /> : 'Застосувати'}
+          {busy ? (
+            <Loader2 aria-label="Перевіряємо" className="size-4 animate-spin" />
+          ) : (
+            'Застосувати'
+          )}
         </button>
       </label>
       <p className="mt-1 min-h-4 text-xs leading-snug text-destructive" role="alert">

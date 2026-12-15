@@ -19,7 +19,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
   if (off) return off
   const { file } = await params
   if (!FILES.includes(file as File)) return new Response('Not found', { status: 404 })
-  const { offers, categories } = (await feedsClosed()) ? { offers: [], categories: [] } : await loadFeed()
+  const { offers, categories } = (await feedsClosed())
+    ? { offers: [], categories: [] }
+    : await loadFeed()
   const body =
     file === 'google.xml' || file === 'meta.xml'
       ? googleFeed(offers)

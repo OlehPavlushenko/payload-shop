@@ -54,7 +54,12 @@ export function useOrderManage(id: string | number | undefined) {
     }
   }, [])
 
-  const act = async (action: string, body: Record<string, unknown> = {}, reload = true, done?: string) => {
+  const act = async (
+    action: string,
+    body: Record<string, unknown> = {},
+    reload = true,
+    done?: string,
+  ) => {
     setBusy(action)
     try {
       const r = await fetch(`/api/orders/${id}/manage`, {
@@ -66,9 +71,13 @@ export function useOrderManage(id: string | number | undefined) {
       const d = await r.json()
       if (!d.ok) throw new Error(d.message)
       if (d.quote) {
-        setPrice(`${d.quote.cost} ₴${d.quote.codFee ? ` + ${d.quote.codFee} ₴ за повернення грошей` : ''}`)
+        setPrice(
+          `${d.quote.cost} ₴${d.quote.codFee ? ` + ${d.quote.codFee} ₴ за повернення грошей` : ''}`,
+        )
       }
-      const message = d.waybill ? `ТТН ${d.waybill.number} створено — замовлення «Відправлене»` : (done ?? DONE[action])
+      const message = d.waybill
+        ? `ТТН ${d.waybill.number} створено — замовлення «Відправлене»`
+        : (done ?? DONE[action])
       if (reload) {
         if (message) sessionStorage.setItem(FLASH, message)
         window.location.reload()

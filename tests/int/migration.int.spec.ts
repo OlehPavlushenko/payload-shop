@@ -7,22 +7,119 @@ import { describe, expect, it } from 'vitest'
 
 import { readCatalogue } from '@/lib/migration/read.server'
 
-const csv = (rows: string[][]) => Buffer.from(rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n'))
+const csv = (rows: string[][]) =>
+  Buffer.from(rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n'))
 
 describe('WooCommerce CSV', () => {
   it('a variable product and its variations become one product with options', async () => {
     const file = csv([
-      ['ID', 'Type', 'SKU', 'Name', 'Published', 'Short description', 'Description', 'Sale price', 'Regular price', 'Categories', 'Images', 'Parent', 'Stock', 'In stock?', 'Brands', 'Attribute 1 name', 'Attribute 1 value(s)'],
-      ['10', 'simple', 'T-1', 'Чай зелений', '1', '', '<p>Смачний</p>', '', '120', 'Напої > Чай', 'https://a.ua/1.jpg, https://a.ua/2.jpg', '', '7', '1', 'Greenfield', '', ''],
-      ['20', 'variable', 'K-1', 'Кава', '1', '', 'Арабіка', '', '', 'Напої > Кава', 'https://a.ua/k.jpg', '', '', '1', '', 'Вага', '250 г, 1 кг'],
-      ['21', 'variation', 'K-1-250', 'Кава - 250 г', '1', '', '', '199', '249', '', '', 'id:20', '5', '1', '', 'Вага', '250 г'],
-      ['22', 'variation', 'K-1-1000', 'Кава - 1 кг', '1', '', '', '', '699', '', '', 'id:20', '0', '0', '', 'Вага', '1 кг'],
+      [
+        'ID',
+        'Type',
+        'SKU',
+        'Name',
+        'Published',
+        'Short description',
+        'Description',
+        'Sale price',
+        'Regular price',
+        'Categories',
+        'Images',
+        'Parent',
+        'Stock',
+        'In stock?',
+        'Brands',
+        'Attribute 1 name',
+        'Attribute 1 value(s)',
+      ],
+      [
+        '10',
+        'simple',
+        'T-1',
+        'Чай зелений',
+        '1',
+        '',
+        '<p>Смачний</p>',
+        '',
+        '120',
+        'Напої > Чай',
+        'https://a.ua/1.jpg, https://a.ua/2.jpg',
+        '',
+        '7',
+        '1',
+        'Greenfield',
+        '',
+        '',
+      ],
+      [
+        '20',
+        'variable',
+        'K-1',
+        'Кава',
+        '1',
+        '',
+        'Арабіка',
+        '',
+        '',
+        'Напої > Кава',
+        'https://a.ua/k.jpg',
+        '',
+        '',
+        '1',
+        '',
+        'Вага',
+        '250 г, 1 кг',
+      ],
+      [
+        '21',
+        'variation',
+        'K-1-250',
+        'Кава - 250 г',
+        '1',
+        '',
+        '',
+        '199',
+        '249',
+        '',
+        '',
+        'id:20',
+        '5',
+        '1',
+        '',
+        'Вага',
+        '250 г',
+      ],
+      [
+        '22',
+        'variation',
+        'K-1-1000',
+        'Кава - 1 кг',
+        '1',
+        '',
+        '',
+        '',
+        '699',
+        '',
+        '',
+        'id:20',
+        '0',
+        '0',
+        '',
+        'Вага',
+        '1 кг',
+      ],
     ])
     const c = await readCatalogue(file, 'wc-product-export.csv')
     expect(c.kind).toBe('woocommerce')
     expect(c.products).toHaveLength(2)
     const tea = c.products.find((p) => p.title === 'Чай зелений')!
-    expect(tea).toMatchObject({ sku: 'T-1', price: 12000, stock: 7, vendor: 'Greenfield', categoryPath: ['Напої', 'Чай'] })
+    expect(tea).toMatchObject({
+      sku: 'T-1',
+      price: 12000,
+      stock: 7,
+      vendor: 'Greenfield',
+      categoryPath: ['Напої', 'Чай'],
+    })
     expect(tea.pictures).toEqual(['https://a.ua/1.jpg', 'https://a.ua/2.jpg'])
     const coffee = c.products.find((p) => p.title === 'Кава')!
     expect(coffee.options).toEqual([{ name: 'Вага', values: ['250 г', '1 кг'] }])
@@ -36,14 +133,94 @@ describe('WooCommerce CSV', () => {
 
 describe('Prom table export', () => {
   it('reads Ukrainian headers, characteristics and variant groups', async () => {
-    const head = ['Код_товару', 'Назва_позиції', 'Опис', 'Ціна', 'Валюта', 'Посилання_зображення', 'Наявність', 'Кількість', 'Назва_групи', 'Виробник', 'Ідентифікатор_товару', 'ID_групи_різновидів', 'Продукт_на_сайті', 'Назва_Характеристики', 'Одиниця_виміру_Характеристики', 'Значення_Характеристики', 'Назва_Характеристики', 'Одиниця_виміру_Характеристики', 'Значення_Характеристики']
+    const head = [
+      'Код_товару',
+      'Назва_позиції',
+      'Опис',
+      'Ціна',
+      'Валюта',
+      'Посилання_зображення',
+      'Наявність',
+      'Кількість',
+      'Назва_групи',
+      'Виробник',
+      'Ідентифікатор_товару',
+      'ID_групи_різновидів',
+      'Продукт_на_сайті',
+      'Назва_Характеристики',
+      'Одиниця_виміру_Характеристики',
+      'Значення_Характеристики',
+      'Назва_Характеристики',
+      'Одиниця_виміру_Характеристики',
+      'Значення_Характеристики',
+    ]
     const file = Buffer.from(
       '﻿' +
         [
           head,
-          ['S-1', 'Футболка червона S', 'Бавовна', '350', 'UAH', 'https://img.ua/r.jpg', '+', '', 'Одяг', 'Brand', '1001', '77', 'https://shop.prom.ua/p1001-futbolka.html', 'Колір', '', 'Червоний', 'Розмір', '', 'S'],
-          ['S-2', 'Футболка червона M', 'Бавовна', '350', 'UAH', 'https://img.ua/r.jpg', '-', '', 'Одяг', 'Brand', '1002', '77', 'https://shop.prom.ua/p1002-futbolka.html', 'Колір', '', 'Червоний', 'Розмір', '', 'M'],
-          ['C-1', 'Чашка', '', '1 200,50', 'UAH', 'https://img.ua/c.jpg https://img.ua/c2.jpg', '+', '3', 'Посуд', '', '2001', '', 'https://shop.prom.ua/p2001-chashka.html', 'Обʼєм', 'мл', '300', '', '', ''],
+          [
+            'S-1',
+            'Футболка червона S',
+            'Бавовна',
+            '350',
+            'UAH',
+            'https://img.ua/r.jpg',
+            '+',
+            '',
+            'Одяг',
+            'Brand',
+            '1001',
+            '77',
+            'https://shop.prom.ua/p1001-futbolka.html',
+            'Колір',
+            '',
+            'Червоний',
+            'Розмір',
+            '',
+            'S',
+          ],
+          [
+            'S-2',
+            'Футболка червона M',
+            'Бавовна',
+            '350',
+            'UAH',
+            'https://img.ua/r.jpg',
+            '-',
+            '',
+            'Одяг',
+            'Brand',
+            '1002',
+            '77',
+            'https://shop.prom.ua/p1002-futbolka.html',
+            'Колір',
+            '',
+            'Червоний',
+            'Розмір',
+            '',
+            'M',
+          ],
+          [
+            'C-1',
+            'Чашка',
+            '',
+            '1 200,50',
+            'UAH',
+            'https://img.ua/c.jpg https://img.ua/c2.jpg',
+            '+',
+            '3',
+            'Посуд',
+            '',
+            '2001',
+            '',
+            'https://shop.prom.ua/p2001-chashka.html',
+            'Обʼєм',
+            'мл',
+            '300',
+            '',
+            '',
+            '',
+          ],
         ]
           .map((r) => r.join(';'))
           .join('\r\n'),
@@ -65,7 +242,13 @@ describe('Prom table export', () => {
 
 describe('Horoshop export', () => {
   it('groups rows by the parent SKU', async () => {
-    const file = Buffer.from(['Артикул;Назва (UA);Ціна;Стара ціна;Розділ;Фото;Бренд;Наявність;Батьківський артикул', 'H-1;Крем 50 мл;300;400;Догляд > Обличчя;https://h.ua/1.jpg;Nivea;В наявності;H', 'H-2;Крем 100 мл;500;;Догляд > Обличчя;https://h.ua/2.jpg;Nivea;Немає в наявності;H'].join('\n'))
+    const file = Buffer.from(
+      [
+        'Артикул;Назва (UA);Ціна;Стара ціна;Розділ;Фото;Бренд;Наявність;Батьківський артикул',
+        'H-1;Крем 50 мл;300;400;Догляд > Обличчя;https://h.ua/1.jpg;Nivea;В наявності;H',
+        'H-2;Крем 100 мл;500;;Догляд > Обличчя;https://h.ua/2.jpg;Nivea;Немає в наявності;H',
+      ].join('\n'),
+    )
     const c = await readCatalogue(file, 'horoshop.csv')
     expect(c.kind).toBe('horoshop')
     expect(c.products).toHaveLength(1)

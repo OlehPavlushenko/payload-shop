@@ -10,7 +10,10 @@ import { AccountHeading } from '@/components/account/AccountHeading'
 export default function AccountWishlistPage() {
   return (
     <>
-      <AccountHeading text="Товари, які ви зберегли сердечком. Список з вами на будь-якому пристрої." title="Обране" />
+      <AccountHeading
+        text="Товари, які ви зберегли сердечком. Список з вами на будь-якому пристрої."
+        title="Обране"
+      />
       <WishlistList />
     </>
   )

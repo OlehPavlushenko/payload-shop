@@ -27,7 +27,11 @@ export const getSocialProof = unstable_cache(
   async (): Promise<SocialProof> => {
     const payload = await getPayload({ config: configPromise })
     const promo = await payload.findGlobal({ slug: 'promo', depth: 0 })
-    const s = (promo as { socialProof?: { enabled?: boolean | null; minWeek?: number | null; minCity?: number | null } }).socialProof
+    const s = (
+      promo as {
+        socialProof?: { enabled?: boolean | null; minWeek?: number | null; minCity?: number | null }
+      }
+    ).socialProof
     if (s?.enabled === false) return {}
     const minWeek = Math.max(1, s?.minWeek ?? 3)
     const minCity = Math.max(1, s?.minCity ?? 2)

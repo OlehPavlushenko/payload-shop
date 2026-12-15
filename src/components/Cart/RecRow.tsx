@@ -46,11 +46,18 @@ export function RecRow({ product }: { product: ReturnType<typeof useRecommended>
 
   return (
     <li className="flex items-center gap-3 rounded-[10px] px-2 py-1.5 transition-colors hover:bg-muted/60">
-      <Link className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary" href={href} tabIndex={-1}>
+      <Link
+        className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary"
+        href={href}
+        tabIndex={-1}
+      >
         {media?.url && <Image alt="" className="object-cover" fill sizes="56px" src={media.url} />}
       </Link>
       <div className="min-w-0 flex-1">
-        <Link className="line-clamp-2 text-[13px] leading-snug font-medium text-balance text-heading hover:text-primary" href={href}>
+        <Link
+          className="line-clamp-2 text-[13px] leading-snug font-medium text-balance text-heading hover:text-primary"
+          href={href}
+        >
           {product.title}
         </Link>
         <p className="mt-0.5 text-[13px] font-semibold text-heading tabular-nums">
@@ -66,13 +73,20 @@ export function RecRow({ product }: { product: ReturnType<typeof useRecommended>
         </p>
       </div>
       {product.enableVariants ? (
-        <Link aria-label={`Обрати варіант: ${product.title}`} className="cart-hint grid size-8 shrink-0 place-items-center rounded-full border border-border bg-card text-heading transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground" data-hint="Обрати варіант" href={href}>
+        <Link
+          aria-label={`Обрати варіант: ${product.title}`}
+          className="cart-hint grid size-8 shrink-0 place-items-center rounded-full border border-border bg-card text-heading transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+          data-hint="Обрати варіант"
+          href={href}
+        >
           <Plus className="size-4" />
         </Link>
       ) : (
         <button
           aria-label={`Додати в кошик: ${product.title}`}
-          className={cn('cart-hint grid size-8 shrink-0 place-items-center rounded-full border border-border bg-card text-heading transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:opacity-60')}
+          className={cn(
+            'cart-hint grid size-8 shrink-0 place-items-center rounded-full border border-border bg-card text-heading transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground disabled:opacity-60',
+          )}
           data-hint="У кошик"
           disabled={adding || isLoading}
           onClick={add}

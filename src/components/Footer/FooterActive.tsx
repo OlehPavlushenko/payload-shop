@@ -20,7 +20,8 @@ export function FooterActive() {
       } catch {
         continue
       }
-      const same = url.origin === location.origin && (url.pathname.replace(/\/$/, '') || '/') === here
+      const same =
+        url.origin === location.origin && (url.pathname.replace(/\/$/, '') || '/') === here
       // The logo («на головну») is not a menu item
       if (same && !a.classList.contains('footer-logo')) a.setAttribute('aria-current', 'page')
       else a.removeAttribute('aria-current')

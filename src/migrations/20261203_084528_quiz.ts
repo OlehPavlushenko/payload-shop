@@ -17,10 +17,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`pages\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`pages_blocks_quiz_teaser_order_idx\` ON \`pages_blocks_quiz_teaser\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_quiz_teaser_parent_id_idx\` ON \`pages_blocks_quiz_teaser\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_quiz_teaser_path_idx\` ON \`pages_blocks_quiz_teaser\` (\`_path\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_quiz_teaser_image_idx\` ON \`pages_blocks_quiz_teaser\` (\`image_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_quiz_teaser_order_idx\` ON \`pages_blocks_quiz_teaser\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_quiz_teaser_parent_id_idx\` ON \`pages_blocks_quiz_teaser\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_quiz_teaser_path_idx\` ON \`pages_blocks_quiz_teaser\` (\`_path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_quiz_teaser_image_idx\` ON \`pages_blocks_quiz_teaser\` (\`image_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`_pages_v_blocks_quiz_teaser\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -36,10 +44,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`_pages_v\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_quiz_teaser_order_idx\` ON \`_pages_v_blocks_quiz_teaser\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_quiz_teaser_parent_id_idx\` ON \`_pages_v_blocks_quiz_teaser\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_quiz_teaser_path_idx\` ON \`_pages_v_blocks_quiz_teaser\` (\`_path\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_quiz_teaser_image_idx\` ON \`_pages_v_blocks_quiz_teaser\` (\`image_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_quiz_teaser_order_idx\` ON \`_pages_v_blocks_quiz_teaser\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_quiz_teaser_parent_id_idx\` ON \`_pages_v_blocks_quiz_teaser\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_quiz_teaser_path_idx\` ON \`_pages_v_blocks_quiz_teaser\` (\`_path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_quiz_teaser_image_idx\` ON \`_pages_v_blocks_quiz_teaser\` (\`image_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`quiz_questions_answers_purposes\` (
   	\`order\` integer NOT NULL,
   	\`parent_id\` text NOT NULL,
@@ -48,8 +64,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`parent_id\`) REFERENCES \`quiz_questions_answers\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`quiz_questions_answers_purposes_order_idx\` ON \`quiz_questions_answers_purposes\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`quiz_questions_answers_purposes_parent_idx\` ON \`quiz_questions_answers_purposes\` (\`parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`quiz_questions_answers_purposes_order_idx\` ON \`quiz_questions_answers_purposes\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`quiz_questions_answers_purposes_parent_idx\` ON \`quiz_questions_answers_purposes\` (\`parent_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`quiz_questions_answers_forms\` (
   	\`order\` integer NOT NULL,
   	\`parent_id\` text NOT NULL,
@@ -58,8 +78,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`parent_id\`) REFERENCES \`quiz_questions_answers\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`quiz_questions_answers_forms_order_idx\` ON \`quiz_questions_answers_forms\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`quiz_questions_answers_forms_parent_idx\` ON \`quiz_questions_answers_forms\` (\`parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`quiz_questions_answers_forms_order_idx\` ON \`quiz_questions_answers_forms\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`quiz_questions_answers_forms_parent_idx\` ON \`quiz_questions_answers_forms\` (\`parent_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`quiz_questions_answers_features\` (
   	\`order\` integer NOT NULL,
   	\`parent_id\` text NOT NULL,
@@ -68,8 +92,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`parent_id\`) REFERENCES \`quiz_questions_answers\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`quiz_questions_answers_features_order_idx\` ON \`quiz_questions_answers_features\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`quiz_questions_answers_features_parent_idx\` ON \`quiz_questions_answers_features\` (\`parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`quiz_questions_answers_features_order_idx\` ON \`quiz_questions_answers_features\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`quiz_questions_answers_features_parent_idx\` ON \`quiz_questions_answers_features\` (\`parent_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`quiz_questions_answers\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` text NOT NULL,
@@ -79,8 +107,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`quiz_questions\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`quiz_questions_answers_order_idx\` ON \`quiz_questions_answers\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`quiz_questions_answers_parent_id_idx\` ON \`quiz_questions_answers\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`quiz_questions_answers_order_idx\` ON \`quiz_questions_answers\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`quiz_questions_answers_parent_id_idx\` ON \`quiz_questions_answers\` (\`_parent_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`quiz_questions\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -90,7 +122,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   `)
   await db.run(sql`CREATE INDEX \`quiz_questions_order_idx\` ON \`quiz_questions\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`quiz_questions_parent_id_idx\` ON \`quiz_questions\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`quiz_questions_parent_id_idx\` ON \`quiz_questions\` (\`_parent_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`quiz\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`enabled\` integer DEFAULT true,

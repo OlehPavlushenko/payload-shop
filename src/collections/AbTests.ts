@@ -20,7 +20,12 @@ export const AbTests: CollectionConfig = {
       'Перевірка гіпотез: половина відвідувачів бачить варіант A (як зараз), половина — B. Правила: спершу запишіть гіпотезу, одна перевірка на сторінку, не зупиняйте раніше ніж за 2 тижні.',
   },
   defaultSort: '-createdAt',
-  access: { read: allow('analytics'), create: allow('analytics'), update: allow('analytics'), delete: allow('analytics') },
+  access: {
+    read: allow('analytics'),
+    create: allow('analytics'),
+    update: allow('analytics'),
+    delete: allow('analytics'),
+  },
   endpoints: [
     {
       // The page's / landing's sections for the picker (components/admin/AbSections)
@@ -31,7 +36,12 @@ export const AbTests: CollectionConfig = {
         if (!can(req.user, 'analytics')) return Response.json({ ok: false }, { status: 403 })
         const page = Number(req.searchParams.get('page'))
         const category = Number(req.searchParams.get('category'))
-        const owner = Number.isInteger(page) && page > 0 ? { collection: 'pages' as const, id: page } : Number.isInteger(category) && category > 0 ? { collection: 'categories' as const, id: category } : null
+        const owner =
+          Number.isInteger(page) && page > 0
+            ? { collection: 'pages' as const, id: page }
+            : Number.isInteger(category) && category > 0
+              ? { collection: 'categories' as const, id: category }
+              : null
         if (!owner) return Response.json({ ok: true, sections: [] })
         const { sectionsOf } = await import('@/lib/admin/sections.server')
         const sections = await sectionsOf(req.payload, owner).catch(() => [])
@@ -49,10 +59,23 @@ export const AbTests: CollectionConfig = {
       async ({ data, req, originalDoc }) => {
         const kind = data.kind ?? originalDoc?.kind
         if (kind === 'sections' && !data.page && !data.category) {
-          throw new ValidationError({ errors: [{ path: 'page', message: 'Оберіть сторінку або категорію, на якій перевіряєте секції.' }] }, req.t)
+          throw new ValidationError(
+            {
+              errors: [
+                {
+                  path: 'page',
+                  message: 'Оберіть сторінку або категорію, на якій перевіряєте секції.',
+                },
+              ],
+            },
+            req.t,
+          )
         }
         if (kind === 'theme' && !data.themeB) {
-          throw new ValidationError({ errors: [{ path: 'themeB', message: 'Оберіть, що змінює варіант B.' }] }, req.t)
+          throw new ValidationError(
+            { errors: [{ path: 'themeB', message: 'Оберіть, що змінює варіант B.' }] },
+            req.t,
+          )
         }
         return data
       },
@@ -73,14 +96,21 @@ export const AbTests: CollectionConfig = {
   },
   fields: [
     // Status, buttons, preview links and the results
-    { name: 'panel', type: 'ui', admin: { components: { Field: '@/components/admin/AbPanel#AbPanel' } } },
+    {
+      name: 'panel',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/AbPanel#AbPanel' } },
+    },
     { name: 'title', type: 'text', label: 'Назва', required: true },
     {
       name: 'hypothesis',
       type: 'textarea',
       label: 'Гіпотеза',
       required: true,
-      admin: { description: 'Якщо <зміна>, то <що покращиться>, бо <чому>. Напр.: «Якщо першим блоком показати відгуки, то замовлень стане більше, бо новим покупцям бракує довіри».' },
+      admin: {
+        description:
+          'Якщо <зміна>, то <що покращиться>, бо <чому>. Напр.: «Якщо першим блоком показати відгуки, то замовлень стане більше, бо новим покупцям бракує довіри».',
+      },
     },
     {
       type: 'row',
@@ -125,14 +155,22 @@ export const AbTests: CollectionConfig = {
           type: 'relationship',
           relationTo: 'pages',
           label: 'Сторінка',
-          admin: { width: '50%', description: 'Сторінка, де перевіряємо секції.', components: { Field: '@/components/admin/AbFields#AbSectionsTarget' } },
+          admin: {
+            width: '50%',
+            description: 'Сторінка, де перевіряємо секції.',
+            components: { Field: '@/components/admin/AbFields#AbSectionsTarget' },
+          },
         },
         {
           name: 'category',
           type: 'relationship',
           relationTo: 'categories',
           label: 'Категорія (лендинг)',
-          admin: { width: '50%', description: 'Або лендинг категорії з власними блоками.', components: { Field: '@/components/admin/AbFields#AbSectionsTarget' } },
+          admin: {
+            width: '50%',
+            description: 'Або лендинг категорії з власними блоками.',
+            components: { Field: '@/components/admin/AbFields#AbSectionsTarget' },
+          },
         },
       ],
     },
@@ -147,7 +185,10 @@ export const AbTests: CollectionConfig = {
       type: 'select',
       label: 'Варіант B (вигляд сайту)',
       options: AB_THEME_OPTIONS,
-      admin: { description: 'A — як зараз, B — з цією зміною на всіх сторінках.', components: { Field: '@/components/admin/AbFields#AbThemeB' } },
+      admin: {
+        description: 'A — як зараз, B — з цією зміною на всіх сторінках.',
+        components: { Field: '@/components/admin/AbFields#AbThemeB' },
+      },
     },
     {
       name: 'status',
@@ -157,8 +198,26 @@ export const AbTests: CollectionConfig = {
       options: Object.entries(AB_STATUS).map(([value, s]) => ({ value, label: s.label })),
       admin: { readOnly: true, position: 'sidebar' },
     },
-    { name: 'startedAt', type: 'date', label: 'Почато', admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMMM yyyy, HH:mm' } } },
-    { name: 'stoppedAt', type: 'date', label: 'Зупинено', admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMMM yyyy, HH:mm' } } },
+    {
+      name: 'startedAt',
+      type: 'date',
+      label: 'Почато',
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMMM yyyy, HH:mm' },
+      },
+    },
+    {
+      name: 'stoppedAt',
+      type: 'date',
+      label: 'Зупинено',
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMMM yyyy, HH:mm' },
+      },
+    },
     {
       name: 'winner',
       type: 'select',
@@ -176,8 +235,16 @@ export const AbTests: CollectionConfig = {
 export const AbStats: CollectionConfig = {
   slug: 'ab-stats',
   labels: { singular: 'Лічильник експерименту', plural: 'Лічильники експериментів' },
-  access: { create: allow('owner'), read: allow('analytics'), update: allow('owner'), delete: allow('owner') },
-  admin: { useAsTitle: 'key', defaultColumns: ['day', 'test', 'variant', 'visitors', 'carts', 'checkouts'] },
+  access: {
+    create: allow('owner'),
+    read: allow('analytics'),
+    update: allow('owner'),
+    delete: allow('owner'),
+  },
+  admin: {
+    useAsTitle: 'key',
+    defaultColumns: ['day', 'test', 'variant', 'visitors', 'carts', 'checkouts'],
+  },
   fields: [
     { name: 'key', type: 'text', required: true, unique: true, index: true },
     { name: 'test', type: 'number', required: true, index: true },

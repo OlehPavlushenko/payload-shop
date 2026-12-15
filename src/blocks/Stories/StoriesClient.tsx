@@ -20,8 +20,26 @@ import { cn } from '@/utilities/cn'
 import { sizedImage, sizedSrcSet } from '@/utilities/sizedImage'
 import { readStored, useStored, writeStored } from '@/utilities/useBrowser'
 
-export type StoryProduct = { id: number; title: string; slug: string; price: number; old: number | null; image: string | null; variants: boolean }
-export type Story = { id: string; title: string; media: string; video: boolean; tall: boolean; cover: string | null; caption: string; seconds: number; products: StoryProduct[] }
+export type StoryProduct = {
+  id: number
+  title: string
+  slug: string
+  price: number
+  old: number | null
+  image: string | null
+  variants: boolean
+}
+export type Story = {
+  id: string
+  title: string
+  media: string
+  video: boolean
+  tall: boolean
+  cover: string | null
+  caption: string
+  seconds: number
+  products: StoryProduct[]
+}
 
 const SEEN_KEY = 'bh-stories-seen'
 const parseSeen = (raw: string | null): string[] => {
@@ -63,7 +81,11 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
           still lies over them, so on desktop the box lets clicks through and only the circles take them. */}
       <div className="relative z-20 lg:pointer-events-none lg:-mt-22">
         <div className="-mx-4 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0 lg:mx-auto lg:max-w-[calc(100%-19rem)] [&::-webkit-scrollbar]:hidden">
-          <ul aria-label="Сторіс" data-floating-avoid="" className="mx-auto flex w-max snap-x snap-mandatory gap-3 px-1 pt-2 pb-1 sm:gap-6 lg:gap-3 lg:pt-3 xl:gap-6">
+          <ul
+            aria-label="Сторіс"
+            data-floating-avoid=""
+            className="mx-auto flex w-max snap-x snap-mandatory gap-3 px-1 pt-2 pb-1 sm:gap-6 lg:gap-3 lg:pt-3 xl:gap-6"
+          >
             {stories.map((s, i) => {
               const done = seen.includes(s.id)
               return (
@@ -102,12 +124,20 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
                         )}
                       </span>
                       {s.video && (
-                        <span aria-hidden className="absolute right-0.5 bottom-0.5 grid size-6 place-items-center rounded-full border-2 border-background bg-heading text-white sm:right-1 sm:bottom-1 lg:size-7">
+                        <span
+                          aria-hidden
+                          className="absolute right-0.5 bottom-0.5 grid size-6 place-items-center rounded-full border-2 border-background bg-heading text-white sm:right-1 sm:bottom-1 lg:size-7"
+                        >
                           <Play className="size-2.5 fill-current lg:size-3" />
                         </span>
                       )}
                     </span>
-                    <span className={cn('line-clamp-2 w-full text-center text-xs leading-tight sm:text-[13px]', done ? 'text-muted-foreground' : 'font-semibold text-heading')}>
+                    <span
+                      className={cn(
+                        'line-clamp-2 w-full text-center text-xs leading-tight sm:text-[13px]',
+                        done ? 'text-muted-foreground' : 'font-semibold text-heading',
+                      )}
+                    >
                       {s.title}
                     </span>
                   </button>
@@ -145,7 +175,19 @@ export function StoriesClient({ stories }: { stories: Story[] }) {
   )
 }
 
-function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]; index: number; onIndex: (i: number) => void; onClose: () => void; onSeen: (id: string) => void }) {
+function Viewer({
+  stories,
+  index,
+  onIndex,
+  onClose,
+  onSeen,
+}: {
+  stories: Story[]
+  index: number
+  onIndex: (i: number) => void
+  onClose: () => void
+  onSeen: (id: string) => void
+}) {
   const s = stories[index]
   const [progress, setProgress] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -259,32 +301,51 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
             className="story-kenburns absolute inset-0 size-full object-cover"
             key={s.media}
             src={sizedImage(s.media, 828)}
-            style={{ animationDuration: `${Math.max(3, s.seconds)}s`, animationPlayState: paused ? 'paused' : 'running' }}
+            style={{
+              animationDuration: `${Math.max(3, s.seconds)}s`,
+              animationPlayState: paused ? 'paused' : 'running',
+            }}
           />
         ) : (
           // A square / wide photo: whole, over its own blurred, darkened copy (no cut-off product)
           <React.Fragment key={s.media}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="" aria-hidden className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-2xl" src={sizedImage(s.media, 256)} />
+            <img
+              alt=""
+              aria-hidden
+              className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-2xl"
+              src={sizedImage(s.media, 256)}
+            />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               alt=""
               className="story-kenburns absolute inset-x-0 top-1/2 aspect-square w-full translate-y-[-58%] object-cover shadow-[0_20px_60px_-20px_rgb(0_0_0/0.6)]"
               src={sizedImage(s.media, 828)}
-              style={{ animationDuration: `${Math.max(3, s.seconds)}s`, animationPlayState: paused ? 'paused' : 'running' }}
+              style={{
+                animationDuration: `${Math.max(3, s.seconds)}s`,
+                animationPlayState: paused ? 'paused' : 'running',
+              }}
             />
           </React.Fragment>
         )}
         <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/45 via-transparent to-black/60" />
 
         {/* Tap zones (left third back, the rest forward), hold to pause, swipe down to close */}
-        <div className="absolute inset-0 touch-none" onPointerCancel={() => setPaused(false)} onPointerDown={onDown} onPointerUp={onUp} />
+        <div
+          className="absolute inset-0 touch-none"
+          onPointerCancel={() => setPaused(false)}
+          onPointerDown={onDown}
+          onPointerUp={onUp}
+        />
 
         {/* Progress bars */}
         <div aria-hidden className="absolute inset-x-3 top-3 flex gap-1">
           {stories.map((x, i) => (
             <span className="h-0.75 flex-1 overflow-hidden rounded-full bg-white/35" key={x.id}>
-              <span className="block h-full origin-left bg-white" style={{ transform: `scaleX(${i < index ? 1 : i > index ? 0 : progress})` }} />
+              <span
+                className="block h-full origin-left bg-white"
+                style={{ transform: `scaleX(${i < index ? 1 : i > index ? 0 : progress})` }}
+              />
             </span>
           ))}
         </div>
@@ -294,29 +355,52 @@ function Viewer({ stories, index, onIndex, onClose, onSeen }: { stories: Story[]
           <span className="flex min-w-0 flex-1 items-center gap-2">
             {s.cover && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img alt="" className="size-8 shrink-0 rounded-full border-2 border-white/80 object-cover" src={sizedImage(s.cover, 64)} />
+              <img
+                alt=""
+                className="size-8 shrink-0 rounded-full border-2 border-white/80 object-cover"
+                src={sizedImage(s.cover, 64)}
+              />
             )}
             <span className="truncate text-sm font-semibold drop-shadow">{s.title}</span>
             <span className="shrink-0 text-xs text-white/70 tabular-nums">
               {index + 1}/{stories.length}
             </span>
           </span>
-          <button aria-label={paused ? 'Продовжити' : 'Пауза'} className="grid size-9 place-items-center rounded-full bg-black/30 hover:bg-black/55" onClick={() => setPaused((p) => !p)} type="button">
+          <button
+            aria-label={paused ? 'Продовжити' : 'Пауза'}
+            className="grid size-9 place-items-center rounded-full bg-black/30 hover:bg-black/55"
+            onClick={() => setPaused((p) => !p)}
+            type="button"
+          >
             {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
           </button>
           {s.video && (
-            <button aria-label={muted ? 'Увімкнути звук' : 'Вимкнути звук'} className="grid size-9 place-items-center rounded-full bg-black/30 hover:bg-black/55" onClick={() => setMuted((m) => !m)} type="button">
+            <button
+              aria-label={muted ? 'Увімкнути звук' : 'Вимкнути звук'}
+              className="grid size-9 place-items-center rounded-full bg-black/30 hover:bg-black/55"
+              onClick={() => setMuted((m) => !m)}
+              type="button"
+            >
               {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
             </button>
           )}
-          <button aria-label="Закрити" className="grid size-9 place-items-center rounded-full bg-black/30 hover:bg-black/55" onClick={onClose} type="button">
+          <button
+            aria-label="Закрити"
+            className="grid size-9 place-items-center rounded-full bg-black/30 hover:bg-black/55"
+            onClick={onClose}
+            type="button"
+          >
             <X className="size-5" />
           </button>
         </div>
 
         {/* Caption and products */}
         <div className="absolute inset-x-3 bottom-4 grid gap-2.5">
-          {s.caption && <p className="text-lg leading-snug font-semibold text-white drop-shadow-md">{s.caption}</p>}
+          {s.caption && (
+            <p className="text-lg leading-snug font-semibold text-white drop-shadow-md">
+              {s.caption}
+            </p>
+          )}
           {s.products.map((p) => (
             <ProductChip key={p.id} onNavigate={onClose} p={p} />
           ))}
@@ -347,17 +431,27 @@ function ProductChip({ p, onNavigate }: { p: StoryProduct; onNavigate: () => voi
     <div className="relative z-10 flex items-center gap-3 rounded-2xl bg-white/95 p-2 pr-2.5 text-heading shadow-lg backdrop-blur">
       {p.image && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img alt="" className="size-12 shrink-0 rounded-xl object-cover" src={sizedImage(p.image, 128)} />
+        <img
+          alt=""
+          className="size-12 shrink-0 rounded-xl object-cover"
+          src={sizedImage(p.image, 128)}
+        />
       )}
       <Link className="min-w-0 flex-1" href={`/products/${p.slug}`} onClick={onNavigate}>
         <span className="line-clamp-1 text-sm font-semibold">{p.title}</span>
         <span className="flex items-baseline gap-2 text-sm tabular-nums">
           <b className={p.old && p.old > p.price ? 'text-sale' : ''}>{formatUAH(p.price)}</b>
-          {p.old && p.old > p.price && <s className="text-xs text-muted-foreground">{formatUAH(p.old)}</s>}
+          {p.old && p.old > p.price && (
+            <s className="text-xs text-muted-foreground">{formatUAH(p.old)}</s>
+          )}
         </span>
       </Link>
       {p.variants ? (
-        <Link className="inline-flex h-10 w-26 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover" href={`/products/${p.slug}`} onClick={onNavigate}>
+        <Link
+          className="inline-flex h-10 w-26 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+          href={`/products/${p.slug}`}
+          onClick={onNavigate}
+        >
           Обрати
         </Link>
       ) : (

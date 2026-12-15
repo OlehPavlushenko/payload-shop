@@ -12,15 +12,24 @@ import { categoryPath } from '@/lib/categoryPath'
 import { logBlocked, outboundOff } from '@/lib/notify.server'
 
 // The site address as lib/seo has it (not imported: lib/seo pulls the cached globals and with them the config)
-const siteUrl = () => (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+const siteUrl = () =>
+  (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
-export const indexNowKey = () => createHash('sha256').update(`${process.env.PAYLOAD_SECRET ?? ''}:indexnow`).digest('hex').slice(0, 32)
+export const indexNowKey = () =>
+  createHash('sha256')
+    .update(`${process.env.PAYLOAD_SECRET ?? ''}:indexnow`)
+    .digest('hex')
+    .slice(0, 32)
 export const KEY_PATH = '/indexnow-key.txt'
 
 /** Real public address (not localhost) — IndexNow only makes sense there. */
 export const indexNowLive = () => {
   const host = new URL(siteUrl()).hostname
-  return !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(host) && !host.endsWith('.local') && process.env.INDEXNOW_OFF !== '1'
+  return (
+    !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(host) &&
+    !host.endsWith('.local') &&
+    process.env.INDEXNOW_OFF !== '1'
+  )
 }
 
 const pathOf = (collection: string, d: Record<string, unknown>): string | null => {
@@ -49,14 +58,25 @@ async function flush(payload: Payload) {
   queue.clear()
   if (!urls.length) return
   if (outboundOff()) return logBlocked(`IndexNow: ${urls.length} addresses`)
-  const access = await payload.findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true }).catch(() => null)
-  if ((access as { closed?: boolean } | null)?.closed || (access as { hideFromSearch?: boolean } | null)?.hideFromSearch) return
+  const access = await payload
+    .findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true })
+    .catch(() => null)
+  if (
+    (access as { closed?: boolean } | null)?.closed ||
+    (access as { hideFromSearch?: boolean } | null)?.hideFromSearch
+  )
+    return
   const base = siteUrl()
   try {
     const r = await fetch('https://api.indexnow.org/indexnow', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify({ host: new URL(base).hostname, key: indexNowKey(), keyLocation: `${base}${KEY_PATH}`, urlList: urls }),
+      body: JSON.stringify({
+        host: new URL(base).hostname,
+        key: indexNowKey(),
+        keyLocation: `${base}${KEY_PATH}`,
+        urlList: urls,
+      }),
       signal: AbortSignal.timeout(15_000),
     })
     payload.logger.info(`IndexNow: ${urls.length} addresses → ${r.status}`)

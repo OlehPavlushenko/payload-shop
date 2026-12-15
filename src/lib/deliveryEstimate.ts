@@ -23,13 +23,42 @@ export type Estimate = {
   orderBy: string | null
 }
 
-const WEEKDAY_AT = ['у неділю', 'у понеділок', 'у вівторок', 'у середу', 'у четвер', 'у пʼятницю', 'у суботу']
-const MONTHS = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня']
+const WEEKDAY_AT = [
+  'у неділю',
+  'у понеділок',
+  'у вівторок',
+  'у середу',
+  'у четвер',
+  'у пʼятницю',
+  'у суботу',
+]
+const MONTHS = [
+  'січня',
+  'лютого',
+  'березня',
+  'квітня',
+  'травня',
+  'червня',
+  'липня',
+  'серпня',
+  'вересня',
+  'жовтня',
+  'листопада',
+  'грудня',
+]
 
 // Kyiv calendar day and minutes of the day for a moment
 function kyiv(now: Date) {
   const p = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Kyiv',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
       .formatToParts(now)
       .map((x) => [x.type, x.value]),
   )
@@ -41,7 +70,10 @@ function kyiv(now: Date) {
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86400_000)
 
-export function estimateDelivery(s: DeliverySettings | null | undefined, now = new Date()): Estimate {
+export function estimateDelivery(
+  s: DeliverySettings | null | undefined,
+  now = new Date(),
+): Estimate {
   const [h, m] = (s?.cutoff || '16:00').split(':').map(Number)
   const cutoff = (Number.isFinite(h) ? h : 16) * 60 + (Number.isFinite(m) ? m : 0)
   const work = new Set(s?.workDays?.length ? s.workDays : [1, 2, 3, 4, 5, 6])

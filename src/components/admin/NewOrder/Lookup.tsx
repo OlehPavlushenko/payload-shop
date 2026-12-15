@@ -22,7 +22,18 @@ type Props<T> = {
   id?: string
 }
 
-export function Lookup<T>({ value, onChange, onPick, load, minChars = 2, placeholder, disabled, empty = 'Нічого не знайшли', render, id }: Props<T>) {
+export function Lookup<T>({
+  value,
+  onChange,
+  onPick,
+  load,
+  minChars = 2,
+  placeholder,
+  disabled,
+  empty = 'Нічого не знайшли',
+  render,
+  id,
+}: Props<T>) {
   const listId = useId()
   const [open, setOpen] = useState(false)
   const [items, setItems] = useState<Option<T>[]>([])
@@ -112,7 +123,9 @@ export function Lookup<T>({ value, onChange, onPick, load, minChars = 2, placeho
               onMouseEnter={() => setActive(i)}
               role="option"
             >
-              {render ? render(o) : (
+              {render ? (
+                render(o)
+              ) : (
                 <>
                   <span>{o.label}</span>
                   {o.hint && <small>{o.hint}</small>}

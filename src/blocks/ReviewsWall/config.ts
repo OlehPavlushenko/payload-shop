@@ -29,7 +29,10 @@ export const ReviewsWall: Block = {
           options: [
             { label: 'Введені тут', value: 'manual' },
             { label: 'Відгуки з магазину (найкращі, з фото покупців)', value: 'shop' },
-            { label: 'Відгуки з магазину — стіною, зі зведенням (для сторінки відгуків)', value: 'shopWall' },
+            {
+              label: 'Відгуки з магазину — стіною, зі зведенням (для сторінки відгуків)',
+              value: 'shopWall',
+            },
           ],
           admin: { width: '50%' },
         },
@@ -40,7 +43,10 @@ export const ReviewsWall: Block = {
           defaultValue: 8,
           min: 3,
           max: 16,
-          admin: { width: '50%', condition: (_, s) => s?.source === 'shop' || s?.source === 'shopWall' },
+          admin: {
+            width: '50%',
+            condition: (_, s) => s?.source === 'shop' || s?.source === 'shopWall',
+          },
         },
       ],
     },

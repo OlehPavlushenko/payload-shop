@@ -19,9 +19,15 @@ test('quiz gives a pick without the AI', async ({ page }) => {
 })
 
 test('quiz AI endpoint stays closed', async ({ request, baseURL }) => {
-  const own = await request.post('/next/quiz/ai', { headers: { Origin: baseURL! }, data: { answers: [0, 0, 0] } })
+  const own = await request.post('/next/quiz/ai', {
+    headers: { Origin: baseURL! },
+    data: { answers: [0, 0, 0] },
+  })
   expect(await own.json()).toEqual({ picks: null })
-  const other = await request.post('/next/quiz/ai', { headers: { Origin: 'https://evil.example' }, data: { answers: [0, 0, 0] } })
+  const other = await request.post('/next/quiz/ai', {
+    headers: { Origin: 'https://evil.example' },
+    data: { answers: [0, 0, 0] },
+  })
   expect(await other.json()).toEqual({ picks: null })
   const quiz = await (await request.get('/api/globals/quiz')).json()
   expect(quiz.ai?.note).toBeUndefined()

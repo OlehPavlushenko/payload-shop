@@ -14,12 +14,17 @@ export async function POST(req: NextRequest): Promise<Response> {
   const off = featureGate('recovery')
   if (off) return off
   if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
-  if (!rateLimit(`draft:${ipOf(req)}`, 30, 60_000)) return Response.json({ ok: false }, { status: 429 })
+  if (!rateLimit(`draft:${ipOf(req)}`, 30, 60_000))
+    return Response.json({ ok: false }, { status: 429 })
   const body = await req.json().catch(() => null)
   if (!body || typeof body !== 'object') return Response.json({ ok: false }, { status: 400 })
   try {
     const payload = await getPayload({ config: configPromise })
-    const { ok, cookie } = await saveDraft(payload, body, draftTokenOf(req.headers.get('cookie'), body.key))
+    const { ok, cookie } = await saveDraft(
+      payload,
+      body,
+      draftTokenOf(req.headers.get('cookie'), body.key),
+    )
     return Response.json({ ok }, cookie ? { headers: { 'Set-Cookie': cookie } } : undefined)
   } catch (e) {
     console.error('draft:', (e as Error).message)

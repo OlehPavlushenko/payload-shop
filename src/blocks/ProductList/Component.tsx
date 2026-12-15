@@ -26,7 +26,18 @@ const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 45vw'
 
 // `exclude`: products not to offer (the thank-you page leaves out what was just bought)
 export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async (props) => {
-  const { eyebrow, heading, linkLabel, category, layout = 'slider', limit, text, image, bento, exclude } = props
+  const {
+    eyebrow,
+    heading,
+    linkLabel,
+    category,
+    layout = 'slider',
+    limit,
+    text,
+    image,
+    bento,
+    exclude,
+  } = props
   const categoryId = typeof category === 'object' ? category?.id : category
   if (!categoryId) return null
 
@@ -60,7 +71,9 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
   })
   // Sold-out products don't fill a showcase (a product with variants may still have some in stock)
   const shown = layout === 'banner' ? Math.min(limit ?? 4, 4) : (limit ?? 8)
-  const products = (docs as ProductCardData[]).filter((p) => p.enableVariants || (p.inventory ?? 0) > 0).slice(0, shown)
+  const products = (docs as ProductCardData[])
+    .filter((p) => p.enableVariants || (p.inventory ?? 0) > 0)
+    .slice(0, shown)
   if (!products.length) return null
 
   const href = categoryHref(category)
@@ -83,7 +96,10 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
                 size="(min-width: 1024px) 55vw, 100vw"
               />
             )}
-            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+            <span
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"
+            />
             <span className="relative block p-6 text-white md:p-8">
               {heading && (
                 <span className="block font-heading text-[28px] leading-[1.1] font-bold tracking-[-0.025em] md:text-[32px]">
@@ -115,7 +131,9 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
       v && typeof v === 'object'
         ? v
         : typeof v === 'number'
-          ? await payload.findByID({ collection, id: v, depth: 0, overrideAccess: false }).catch(() => null)
+          ? await payload
+              .findByID({ collection, id: v, depth: 0, overrideAccess: false })
+              .catch(() => null)
           : null
     const [video, poster, videoProduct] = (await Promise.all([
       doc(bento?.video, 'media'),
@@ -133,7 +151,8 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
       const about = items.filter((r) => r.product && slugs.has(r.product.slug))
       const unseen = about.filter((r) => items.indexOf(r) >= 8)
       // The longest one fills the tile best
-      const longest = (list: typeof items) => [...list].sort((x, y) => y.text.length - x.text.length)[0]
+      const longest = (list: typeof items) =>
+        [...list].sort((x, y) => y.text.length - x.text.length)[0]
       review = longest(unseen) ?? longest(about) ?? items.at(-1) ?? null
     }
 
@@ -160,7 +179,12 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
         {/* Tablets: 3 columns, the feature card 2 × 2 (in 2 columns it filled the width with a 640 px photo) */}
         <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4 lg:grid-cols-4 lg:gap-x-6">
           <li className="col-span-2 md:row-span-2">
-            <ProductCard feature priority={false} product={feature} sizes="(min-width: 1024px) 50vw, (min-width: 768px) 66vw, 100vw" />
+            <ProductCard
+              feature
+              priority={false}
+              product={feature}
+              sizes="(min-width: 1024px) 50vw, (min-width: 768px) 66vw, 100vw"
+            />
           </li>
           {cells.map((c, i) => (
             <li key={i}>{React.isValidElement(c) ? c : card(c as ProductCardData)}</li>
@@ -173,7 +197,10 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
         </ul>
         {/* Phones stop after the bento (the row of four would make it a long canvas): the rest is one tap away */}
         <Link
-          className={buttonVariants({ variant: 'outline', className: 'mt-8 h-12 w-full md:hidden' })}
+          className={buttonVariants({
+            variant: 'outline',
+            className: 'mt-8 h-12 w-full md:hidden',
+          })}
           href={href}
         >
           {linkLabel || 'Показати всі'} <ArrowRight aria-hidden className="size-4" />
@@ -199,7 +226,13 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
 
   return (
     <section className="container">
-      <SliderSection eyebrow={eyebrow} heading={heading} href={href} label={heading || 'Товари'} linkLabel={linkLabel}>
+      <SliderSection
+        eyebrow={eyebrow}
+        heading={heading}
+        href={href}
+        label={heading || 'Товари'}
+        linkLabel={linkLabel}
+      >
         {products.map((p) => (
           <ProductCard key={p.id} product={p} sizes={CARD_SIZES} />
         ))}

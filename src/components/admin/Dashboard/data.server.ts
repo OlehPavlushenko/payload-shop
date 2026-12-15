@@ -28,7 +28,6 @@ const ordersLink = (tab: string) => `/admin/collections/orders?tab=${tab}`
 export async function loadDashboard(payload: Payload, periodKey: string) {
   const period = PERIODS.find((p) => p.key === periodKey) ?? PERIODS[1]
 
-
   // Kyiv midnight of the first day of the period
   const now = new Date()
   const startOfToday = kyivMidnight(dayKey(now))
@@ -84,10 +83,15 @@ export async function loadDashboard(payload: Payload, periodKey: string) {
   })
 
   // A sale: not cancelled / refunded, and not a card or bank order whose money never came (cash on delivery counts)
-  const live = (o: Pick<Order, 'status' | 'paymentStatus'> & { payment?: { type?: string | null } | null }) =>
+  const live = (
+    o: Pick<Order, 'status' | 'paymentStatus'> & { payment?: { type?: string | null } | null },
+  ) =>
     o.status !== 'cancelled' &&
     o.status !== 'refunded' &&
-    !((o.payment?.type === 'card' || o.payment?.type === 'bank') && (o.paymentStatus === 'pending' || o.paymentStatus === 'failed'))
+    !(
+      (o.payment?.type === 'card' || o.payment?.type === 'bank') &&
+      (o.paymentStatus === 'pending' || o.paymentStatus === 'failed')
+    )
   const inCur = docs.filter((o) => new Date(o.createdAt) >= from && live(o))
   const inPrev = docs.filter((o) => new Date(o.createdAt) < from && live(o))
   // What the shop kept: the paid sum minus refunded money (lib/checkout/refund.server)
@@ -100,11 +104,18 @@ export async function loadDashboard(payload: Payload, periodKey: string) {
   // Refusals of cash on delivery: of the period's cash orders that ended (received or left at the post office), the
   // share left behind — what «Накладений платіж: захист від відмов» is for
   const codEnded = docs.filter((o) => new Date(o.createdAt) >= from && o.payment?.type === 'cod')
-  const refused = codEnded.filter((o) => o.status === 'cancelled' && o.cancelReason === 'refused').length
+  const refused = codEnded.filter(
+    (o) => o.status === 'cancelled' && o.cancelReason === 'refused',
+  ).length
   const received = codEnded.filter((o) => o.status === 'completed').length
-  const refusalShare = refused + received ? Math.round((refused / (refused + received)) * 100) : null
+  const refusalShare =
+    refused + received ? Math.round((refused / (refused + received)) * 100) : null
   const paidShare = inCur.length
-    ? Math.round((inCur.filter((o) => o.paymentStatus === 'paid' || o.status === 'completed').length / inCur.length) * 100)
+    ? Math.round(
+        (inCur.filter((o) => o.paymentStatus === 'paid' || o.status === 'completed').length /
+          inCur.length) *
+          100,
+      )
     : 0
 
   // Revenue by day (bars) and the period before (line)
@@ -205,5 +216,28 @@ export async function loadDashboard(payload: Payload, periodKey: string) {
   ]
   const urgent = tasks.filter((t) => t.tone !== 'muted').reduce((s, t) => s + t.n, 0)
 
-  return { refused, refusalShare, avg, channelList, cityList, days, inCur, inPrev, low, max, paidShare, pays, period, prevAvg, prevRevenue, prevSeries, recent, revenue, series, tasks, topList, urgent }
+  return {
+    refused,
+    refusalShare,
+    avg,
+    channelList,
+    cityList,
+    days,
+    inCur,
+    inPrev,
+    low,
+    max,
+    paidShare,
+    pays,
+    period,
+    prevAvg,
+    prevRevenue,
+    prevSeries,
+    recent,
+    revenue,
+    series,
+    tasks,
+    topList,
+    urgent,
+  }
 }

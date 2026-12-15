@@ -7,7 +7,14 @@ const SHAKER = 'sheiker-biotech-wave'
 
 export async function seedVariantEdges(payload: Payload) {
   const ctx = { disableRevalidate: true }
-  const { docs: products } = await payload.find({ collection: 'products', where: { slug: { equals: SHAKER } }, limit: 1, depth: 0, overrideAccess: true, draft: true })
+  const { docs: products } = await payload.find({
+    collection: 'products',
+    where: { slug: { equals: SHAKER } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+    draft: true,
+  })
   const product = products[0]
   if (!product) return 'no shaker'
   const { docs: variants } = await payload.find({
@@ -18,13 +25,20 @@ export async function seedVariantEdges(payload: Payload) {
     overrideAccess: true,
     draft: true,
   })
-  const labels = (v: (typeof variants)[number]) => (v.options ?? []).map((o) => (typeof o === 'object' ? o.label : '')).join(' · ')
+  const labels = (v: (typeof variants)[number]) =>
+    (v.options ?? []).map((o) => (typeof o === 'object' ? o.label : '')).join(' · ')
   let out = 0
   let gone = 0
   for (const v of variants) {
     const l = labels(v)
     if (l === 'Білий · 700 мл' && (v.inventory ?? 0) !== 0) {
-      await payload.update({ collection: 'variants', id: v.id, data: { inventory: 0 }, overrideAccess: true, context: ctx })
+      await payload.update({
+        collection: 'variants',
+        id: v.id,
+        data: { inventory: 0 },
+        overrideAccess: true,
+        context: ctx,
+      })
       out++
     }
     if (l === 'Пурпуровий · 700 мл') {

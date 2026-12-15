@@ -9,7 +9,11 @@ export const LOW_STOCK = 5
  * untouched field keeps the 8, instead of putting the sold pieces back). `base` = what the form showed; without it
  * the typed number is taken as is.
  */
-export function mergeStock(current: number, typed: number, base: number | null | undefined): number {
+export function mergeStock(
+  current: number,
+  typed: number,
+  base: number | null | undefined,
+): number {
   if (typeof base !== 'number' || !Number.isFinite(base)) return Math.max(0, Math.round(typed))
   return Math.max(0, Math.round(current + (typed - base)))
 }

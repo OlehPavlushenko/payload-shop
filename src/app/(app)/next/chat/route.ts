@@ -13,7 +13,8 @@ import { buyerSend, markRead, rateAnswer, readThread, startThread } from '@/lib/
 import { ipOf, sameOrigin } from '@/lib/http.server'
 import { featureGate } from '@/lib/features'
 
-const answer = (r: { ok: boolean; status?: number } & object) => Response.json(r, { status: r.ok ? 200 : (r.status ?? 400) })
+const answer = (r: { ok: boolean; status?: number } & object) =>
+  Response.json(r, { status: r.ok ? 200 : (r.status ?? 400) })
 
 export async function GET(req: NextRequest): Promise<Response> {
   const off = featureGate('chat')
@@ -31,9 +32,14 @@ export async function POST(req: NextRequest): Promise<Response> {
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>
   const payload = await getPayload({ config: configPromise })
   const ip = ipOf(req)
-  if (b.action === 'start') return answer(await startThread(payload, b, ip, req.headers.get('user-agent') ?? ''))
-  if (b.action === 'send') return answer(await buyerSend(payload, String(b.id ?? ''), String(b.token ?? ''), b.text, ip))
-  if (b.action === 'rate') return answer(await rateAnswer(payload, String(b.id ?? ''), String(b.token ?? ''), b.msg, b.rating))
+  if (b.action === 'start')
+    return answer(await startThread(payload, b, ip, req.headers.get('user-agent') ?? ''))
+  if (b.action === 'send')
+    return answer(await buyerSend(payload, String(b.id ?? ''), String(b.token ?? ''), b.text, ip))
+  if (b.action === 'rate')
+    return answer(
+      await rateAnswer(payload, String(b.id ?? ''), String(b.token ?? ''), b.msg, b.rating),
+    )
   if (b.action === 'read') {
     await markRead(payload, String(b.id ?? ''), String(b.token ?? ''))
     return Response.json({ ok: true })

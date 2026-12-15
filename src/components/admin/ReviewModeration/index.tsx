@@ -36,20 +36,38 @@ export function ReviewModeration() {
   }
 
   return (
-    <div className="op-row" style={{ alignItems: 'center', marginBottom: 'calc(var(--base) * 1.5)', minHeight: 40 }}>
+    <div
+      className="op-row"
+      style={{ alignItems: 'center', marginBottom: 'calc(var(--base) * 1.5)', minHeight: 40 }}
+    >
       <span className={`op-badge op-badge--${tone}`}>{text}</span>
       {status !== 'approved' && (
-        <button className="op-btn op-btn--primary" disabled={!!busy} onClick={() => set('approved', 'Відгук опубліковано')} type="button">
+        <button
+          className="op-btn op-btn--primary"
+          disabled={!!busy}
+          onClick={() => set('approved', 'Відгук опубліковано')}
+          type="button"
+        >
           {busy === 'approved' ? 'Публікуємо…' : 'Опублікувати'}
         </button>
       )}
       {status === 'pending' && (
-        <button className="op-btn" disabled={!!busy} onClick={() => set('rejected', 'Відгук відхилено')} type="button">
+        <button
+          className="op-btn"
+          disabled={!!busy}
+          onClick={() => set('rejected', 'Відгук відхилено')}
+          type="button"
+        >
           Відхилити
         </button>
       )}
       {status !== 'pending' && (
-        <button className="op-btn op-btn--ghost" disabled={!!busy} onClick={() => set('pending', 'Відгук знову на перевірці')} type="button">
+        <button
+          className="op-btn op-btn--ghost"
+          disabled={!!busy}
+          onClick={() => set('pending', 'Відгук знову на перевірці')}
+          type="button"
+        >
           {status === 'approved' ? 'Зняти з сайту' : 'Повернути на перевірку'}
         </button>
       )}

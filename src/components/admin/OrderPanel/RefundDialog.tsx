@@ -12,7 +12,14 @@ import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
 import { uahExact } from '@/lib/admin/format'
 
-type Plan = { goods: number; money: number; gift: number; bonus: number; bonusVoid: number; full: boolean }
+type Plan = {
+  goods: number
+  money: number
+  gift: number
+  bonus: number
+  bonusVoid: number
+  full: boolean
+}
 
 const REASONS = [
   { value: 'return', label: 'Повернув товар' },
@@ -42,7 +49,9 @@ export function RefundDialog({
   // What is left to refund on each line
   const left = useMemo(() => {
     const done = new Map<number, number>()
-    for (const r of order.refunds ?? []) for (const l of (r.lines ?? []) as { index: number; quantity: number }[]) done.set(l.index, (done.get(l.index) ?? 0) + l.quantity)
+    for (const r of order.refunds ?? [])
+      for (const l of (r.lines ?? []) as { index: number; quantity: number }[])
+        done.set(l.index, (done.get(l.index) ?? 0) + l.quantity)
     return lines.map((l, i) => l.quantity - (done.get(i) ?? 0))
   }, [lines, order.refunds])
 
@@ -101,7 +110,13 @@ export function RefundDialog({
   async function submit() {
     if (!ready) return
     setBusy(true)
-    const d = await call('refund', { lines: picked, reason, restock, method: needMethod ? method : undefined, comment })
+    const d = await call('refund', {
+      lines: picked,
+      reason,
+      restock,
+      method: needMethod ? method : undefined,
+      comment,
+    })
     setBusy(false)
     if (!d.ok) return setPlanError(d.message || 'Не вдалося')
     close()
@@ -111,7 +126,12 @@ export function RefundDialog({
   const chip = (on: boolean) => `op-chip${on ? ' is-on' : ''}`
 
   return (
-    <dialog aria-label="Повернення коштів" className="op-dialog op-refund" onClick={(e) => e.target === e.currentTarget && close()} ref={dialog}>
+    <dialog
+      aria-label="Повернення коштів"
+      className="op-dialog op-refund"
+      onClick={(e) => e.target === e.currentTarget && close()}
+      ref={dialog}
+    >
       <div className="op-dialog__box">
         <header className="op-dialog__head">
           <h2>Повернення коштів</h2>
@@ -133,14 +153,26 @@ export function RefundDialog({
                 <span className="op-refund__title">
                   {l.title}
                   {l.options ? <small> · {l.options}</small> : null}
-                  <small>{left[i] <= 0 ? 'уже повернуто' : `${uah(l.price)} · можна ${left[i]} шт.`}</small>
+                  <small>
+                    {left[i] <= 0 ? 'уже повернуто' : `${uah(l.price)} · можна ${left[i]} шт.`}
+                  </small>
                 </span>
                 <span className="op-refund__qty">
-                  <button aria-label="Менше" disabled={left[i] <= 0 || qty[i] <= 0} onClick={() => setQty((q) => q.map((x, j) => (j === i ? x - 1 : x)))} type="button">
+                  <button
+                    aria-label="Менше"
+                    disabled={left[i] <= 0 || qty[i] <= 0}
+                    onClick={() => setQty((q) => q.map((x, j) => (j === i ? x - 1 : x)))}
+                    type="button"
+                  >
                     −
                   </button>
                   <b>{left[i] <= 0 ? 0 : qty[i]}</b>
-                  <button aria-label="Більше" disabled={left[i] <= 0 || qty[i] >= left[i]} onClick={() => setQty((q) => q.map((x, j) => (j === i ? x + 1 : x)))} type="button">
+                  <button
+                    aria-label="Більше"
+                    disabled={left[i] <= 0 || qty[i] >= left[i]}
+                    onClick={() => setQty((q) => q.map((x, j) => (j === i ? x + 1 : x)))}
+                    type="button"
+                  >
                     +
                   </button>
                 </span>
@@ -153,7 +185,13 @@ export function RefundDialog({
           <span className="op-dialog__hint">Причина</span>
           <div aria-label="Причина повернення" className="op-row" role="group">
             {REASONS.map((r) => (
-              <button aria-pressed={reason === r.value} className={chip(reason === r.value)} key={r.value} onClick={() => setReason(r.value)} type="button">
+              <button
+                aria-pressed={reason === r.value}
+                className={chip(reason === r.value)}
+                key={r.value}
+                onClick={() => setReason(r.value)}
+                type="button"
+              >
                 {r.label}
               </button>
             ))}
@@ -207,10 +245,19 @@ export function RefundDialog({
 
         {needMethod && (
           <div>
-            <span className="op-dialog__hint">Як повернули гроші (оплата була {order.payment?.type === 'cod' ? 'при отриманні' : 'переказом'})</span>
+            <span className="op-dialog__hint">
+              Як повернули гроші (оплата була{' '}
+              {order.payment?.type === 'cod' ? 'при отриманні' : 'переказом'})
+            </span>
             <div aria-label="Спосіб повернення" className="op-row" role="group">
               {METHODS.map((m) => (
-                <button aria-pressed={method === m.value} className={chip(method === m.value)} key={m.value} onClick={() => setMethod(m.value)} type="button">
+                <button
+                  aria-pressed={method === m.value}
+                  className={chip(method === m.value)}
+                  key={m.value}
+                  onClick={() => setMethod(m.value)}
+                  type="button"
+                >
                   {m.label}
                 </button>
               ))}
@@ -218,10 +265,20 @@ export function RefundDialog({
           </div>
         )}
 
-        <input aria-label="Коментар" className="op-input op-input--wide" onChange={(e) => setComment(e.target.value)} placeholder="Коментар (необовʼязково)" value={comment} />
+        <input
+          aria-label="Коментар"
+          className="op-input op-input--wide"
+          onChange={(e) => setComment(e.target.value)}
+          placeholder="Коментар (необовʼязково)"
+          value={comment}
+        />
         <p className="op-note">
           {order.payment?.receiptId ? 'Буде видано чек повернення (Checkbox). ' : ''}
-          {plan?.full ? 'Замовлення стане «Повернене». ' : plan ? 'Замовлення стане «Частково повернене». ' : ''}
+          {plan?.full
+            ? 'Замовлення стане «Повернене». '
+            : plan
+              ? 'Замовлення стане «Частково повернене». '
+              : ''}
           Покупець отримає лист і повідомлення в Telegram, якщо підписаний.
         </p>
         {planError && plan && <p className="op-note op-note--bad">{planError}</p>}
@@ -230,9 +287,16 @@ export function RefundDialog({
           <button className="op-btn op-btn--ghost" onClick={close} type="button">
             Не повертати
           </button>
-          <button className="op-btn op-btn--danger" disabled={!ready} onClick={submit} type="button">
+          <button
+            className="op-btn op-btn--danger"
+            disabled={!ready}
+            onClick={submit}
+            type="button"
+          >
             <span className="op-swap">
-              <span style={busy ? { visibility: 'hidden' } : undefined}>Повернути {plan ? uah(plan.goods) : ''}</span>
+              <span style={busy ? { visibility: 'hidden' } : undefined}>
+                Повернути {plan ? uah(plan.goods) : ''}
+              </span>
               <span style={busy ? undefined : { visibility: 'hidden' }}>Повертаємо…</span>
             </span>
           </button>

@@ -59,7 +59,14 @@ export const FEATURE_OPTIONS: Option[] = [
 ]
 
 /** BioHarmony's brand collections: the import marks them kind «brand»; the storefront reads the kind (lib/categoryTree). */
-export const BRAND_CATEGORIES = ['choice-phyto', 'green-max', 'dobra-izha', 'pro-healthy', 'white-mandarin', 'biox']
+export const BRAND_CATEGORIES = [
+  'choice-phyto',
+  'green-max',
+  'dobra-izha',
+  'pro-healthy',
+  'white-mandarin',
+  'biox',
+]
 
 // ── Auto-fill for the import: rules over «title · product type · categories · description» ─────────────
 type Rule = [RegExp, string]
@@ -74,7 +81,10 @@ const FORM_RULES: Rule[] = [
   [/стік|саше/i, 'sachets'],
   [/краплі|рідк|засіб для (посуду|ванної|миття)|знежирювач|засіб від/i, 'liquid'],
   [/порош|коктейль|protein|суперфуд|formula|norm|collagen/i, 'powder'],
-  [/капсул|фітокомплекс|chitosan|omega|melanin|germicid|balance|intellect|forward|sabal|sanclean|immune|macrosorb|anti-age code/i, 'capsules'],
+  [
+    /капсул|фітокомплекс|chitosan|omega|melanin|germicid|balance|intellect|forward|sabal|sanclean|immune|macrosorb|anti-age code/i,
+    'capsules',
+  ],
 ]
 const PURPOSE_RULES: Rule[] = [
   [/імун|immune/i, 'immunity'],
@@ -104,7 +114,9 @@ const FEATURE_RULES: Rule[] = [
   [/набір|box|festive|святков/i, 'gift'],
 ]
 
-const matchAll = (rules: Rule[], text: string) => [...new Set(rules.filter(([re]) => re.test(text)).map(([, v]) => v))]
+const matchAll = (rules: Rule[], text: string) => [
+  ...new Set(rules.filter(([re]) => re.test(text)).map(([, v]) => v)),
+]
 
 /**
  * Filter values guessed from a product's texts; an admin can correct them. Form and purpose come from the
@@ -115,7 +127,7 @@ export function guessFilters(short: string, long = '') {
   return {
     form: matchAll(FORM_RULES, short)[0] ?? 'other',
     purpose: matchAll(PURPOSE_RULES, short),
-    features: matchAll(FEATURE_RULES, short + " · " + long),
+    features: matchAll(FEATURE_RULES, short + ' · ' + long),
   }
 }
 
@@ -139,8 +151,10 @@ export type FilterSelection = {
 }
 
 type Params = Record<string, string | string[] | undefined>
-const many = (v: string | string[] | undefined) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean)
-const valid = (list: string[], options: Option[]) => list.filter((v) => options.some((o) => o.value === v))
+const many = (v: string | string[] | undefined) =>
+  (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean)
+const valid = (list: string[], options: Option[]) =>
+  list.filter((v) => options.some((o) => o.value === v))
 const uah = (v: string | string[] | undefined) => {
   const n = Number(Array.isArray(v) ? v[0] : v)
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : undefined
@@ -183,11 +197,19 @@ export const activeFilterCount = (s: FilterSelection) =>
  * join in Payload's SQL (no row is both ids → nothing found), so the caller resolves the brand choice to
  * product ids from its product list (brandProductIds: the products having any chosen brand).
  */
-type SaleCandidate = { id: number; priceInUAH?: number | null; compareAtPriceInUAH?: number | null; categories?: unknown }
+type SaleCandidate = {
+  id: number
+  priceInUAH?: number | null
+  compareAtPriceInUAH?: number | null
+  categories?: unknown
+}
 
 /** The products a buyer sees as discounted, by the card's own rule: an old price above the price, or an automatic
  *  promo badge on the card (−10%, 2+1, «2-й −50%»; lib/discounts/promoBadges badgeFor). */
-export function saleProductIds(products: SaleCandidate[], badges: PromoBadge[] | null | undefined): Set<number> {
+export function saleProductIds(
+  products: SaleCandidate[],
+  badges: PromoBadge[] | null | undefined,
+): Set<number> {
   const out = new Set<number>()
   for (const p of products) {
     const onSale = (p.compareAtPriceInUAH ?? 0) > (p.priceInUAH ?? 0)
@@ -196,7 +218,12 @@ export function saleProductIds(products: SaleCandidate[], badges: PromoBadge[] |
   return out
 }
 
-export function filtersWhere(s: FilterSelection, brandProductIds: number[], optProductIds: number[] = [], saleIds?: number[]): Where[] {
+export function filtersWhere(
+  s: FilterSelection,
+  brandProductIds: number[],
+  optProductIds: number[] = [],
+  saleIds?: number[],
+): Where[] {
   const and: Where[] = []
   if (s.form.length) and.push({ form: { in: s.form } })
   if (s.purpose.length) and.push({ or: s.purpose.map((p) => ({ purpose: { contains: p } })) })
@@ -204,12 +231,17 @@ export function filtersWhere(s: FilterSelection, brandProductIds: number[], optP
   if (s.brand.length) and.push({ id: { in: brandProductIds.length ? brandProductIds : [-1] } })
   if (s.min != null) and.push({ priceInUAH: { greater_than_equal: s.min * 100 } })
   if (s.max != null) and.push({ priceInUAH: { less_than_equal: s.max * 100 } })
-  if (s.inStock) and.push({ or: [{ enableVariants: { equals: true } }, { inventory: { greater_than: 0 } }] })
+  if (s.inStock)
+    and.push({ or: [{ enableVariants: { equals: true } }, { inventory: { greater_than: 0 } }] })
   // Discounted: the page's saleProductIds (old price or a promo badge); without them, any old price
-  if (s.sale) and.push(saleIds ? { id: { in: saleIds.length ? saleIds : [-1] } } : { compareAtPriceInUAH: { greater_than: 0 } })
+  if (s.sale)
+    and.push(
+      saleIds
+        ? { id: { in: saleIds.length ? saleIds : [-1] } }
+        : { compareAtPriceInUAH: { greater_than: 0 } },
+    )
   if (s.rating) and.push({ ratingAvg: { greater_than_equal: s.rating } })
   // Variant choices are resolved by the page to product ids (lib/variantFacets), like brands
   if (s.opt.length) and.push({ id: { in: optProductIds.length ? optProductIds : [-1] } })
   return and
 }
-

@@ -12,11 +12,15 @@ type Place = { label?: { singular: string; plural: string }; description?: strin
 const COLLECTIONS: Record<string, Place> = {
   'form-submissions': {
     label: { singular: 'Повідомлення', plural: 'Повідомлення з сайту' },
-    description: 'Що покупці пишуть через форму «Напишіть нам» на сторінці «Контакти» (та інші форми сайту). Нове повідомлення одразу приходить менеджерам у Telegram. Створювати їх вручну не потрібно.',
+    description:
+      'Що покупці пишуть через форму «Напишіть нам» на сторінці «Контакти» (та інші форми сайту). Нове повідомлення одразу приходить менеджерам у Telegram. Створювати їх вручну не потрібно.',
   },
   categories: { label: { singular: 'Категорія', plural: 'Категорії й бренди' } },
   discounts: { label: { singular: 'Знижка', plural: 'Знижки й промокоди' } },
-  users: { label: { singular: 'Акаунт', plural: 'Акаунти' }, description: 'Адміністратори й покупці з кабінетом.' },
+  users: {
+    label: { singular: 'Акаунт', plural: 'Акаунти' },
+    description: 'Адміністратори й покупці з кабінетом.',
+  },
   forms: { label: { singular: 'Форма', plural: 'Форми сайту' } },
   exports: { label: { singular: 'Експорт', plural: 'Експорти (CSV)' } },
   imports: { label: { singular: 'Імпорт', plural: 'Імпорти (CSV)' } },
@@ -35,7 +39,11 @@ const placeCollection = (c: CollectionConfig): CollectionConfig => {
   return {
     ...c,
     ...(p.label ? { labels: p.label } : {}),
-    admin: { ...c.admin, ...(group ? { group } : {}), ...(p.description ? { description: p.description } : {}) },
+    admin: {
+      ...c.admin,
+      ...(group ? { group } : {}),
+      ...(p.description ? { description: p.description } : {}),
+    },
   }
 }
 
@@ -46,10 +54,16 @@ const placeGlobal = (g: GlobalConfig): GlobalConfig => {
 }
 
 // No «API» tab on documents (raw JSON is for developers; they use /api directly)
-const noApiTab = <T extends CollectionConfig | GlobalConfig>(c: T): T => ({ ...c, admin: { ...c.admin, hideAPIURL: true } })
+const noApiTab = <T extends CollectionConfig | GlobalConfig>(c: T): T => ({
+  ...c,
+  admin: { ...c.admin, hideAPIURL: true },
+})
 
 export const adminLayout: Plugin = (config: Config): Config => ({
   ...config,
-  collections: [...(config.collections ?? [])].map(placeCollection).map(noApiTab).sort((a, b) => rank(a.slug) - rank(b.slug)),
+  collections: [...(config.collections ?? [])]
+    .map(placeCollection)
+    .map(noApiTab)
+    .sort((a, b) => rank(a.slug) - rank(b.slug)),
   globals: (config.globals ?? []).map(placeGlobal).map(noApiTab),
 })

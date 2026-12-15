@@ -56,10 +56,14 @@ export type AiTokens = { input: number; output: number; cacheRead?: number; cach
 export function costUsd(modelId: string, t: AiTokens): number {
   const m = modelById(modelId)
   const usd =
-    (t.input * m.input + t.output * m.output + (t.cacheRead ?? 0) * m.cacheRead + (t.cacheWrite ?? 0) * m.input * 1.25) /
+    (t.input * m.input +
+      t.output * m.output +
+      (t.cacheRead ?? 0) * m.cacheRead +
+      (t.cacheWrite ?? 0) * m.input * 1.25) /
     1_000_000
   return Math.round(usd * 1e6) / 1e6
 }
 
 /** «$0.0012», «$1.35», «<$0.0001»: small sums keep their digits. */
-export const usd = (n: number) => (n <= 0 ? '$0' : n < 0.0001 ? '<$0.0001' : n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(2)}`)
+export const usd = (n: number) =>
+  n <= 0 ? '$0' : n < 0.0001 ? '<$0.0001' : n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(2)}`

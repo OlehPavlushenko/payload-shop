@@ -74,7 +74,11 @@ export async function POST(req: Request): Promise<Response> {
     })
   }
 
-  const short = (d: { id: string; title: string; amount: number }) => ({ id: d.id, title: d.title, amount: d.amount })
+  const short = (d: { id: string; title: string; amount: number }) => ({
+    id: d.id,
+    title: d.title,
+    amount: d.amount,
+  })
   const codeHit = priced.code?.ok ? r.applied.find((a) => a.code === priced.code?.code) : undefined
   const answer: CartPrice = {
     // Each line with its product discounts (order discounts are summary rows)
@@ -82,14 +86,22 @@ export async function POST(req: Request): Promise<Response> {
       .filter((l) => !l.gift)
       .map((l) => {
         const own = l.discounts.filter((d) => d.amount > 0 && d.class === 'product')
-        return { discounts: own.map(short), total: l.price * l.quantity - own.reduce((s, d) => s + d.amount, 0) }
+        return {
+          discounts: own.map(short),
+          total: l.price * l.quantity - own.reduce((s, d) => s + d.amount, 0),
+        }
       }),
     gifts,
     rows: r.applied
       .filter((a) => a.amount > 0)
       .map((a) => ({
         id: a.id,
-        label: a.builtin === 'bundle' ? priced.bundleTitle || a.title : a.code ? `Промокод ${a.code}` : a.title,
+        label:
+          a.builtin === 'bundle'
+            ? priced.bundleTitle || a.title
+            : a.code
+              ? `Промокод ${a.code}`
+              : a.title,
         amount: a.amount,
         ...(a.code ? { code: a.code } : {}),
       })),
@@ -99,7 +111,11 @@ export async function POST(req: Request): Promise<Response> {
     freeShipping: r.freeShipping,
     freeShippingFrom: priced.freeShippingFrom,
     code: tooMany
-      ? { code: text(body?.code, 40), ok: false, message: 'Забагато спроб. Спробуйте промокод за 10 хвилин.' }
+      ? {
+          code: text(body?.code, 40),
+          ok: false,
+          message: 'Забагато спроб. Спробуйте промокод за 10 хвилин.',
+        }
       : priced.code
         ? { ...priced.code, ...(codeHit ? { amount: codeHit.amount } : {}) }
         : null,

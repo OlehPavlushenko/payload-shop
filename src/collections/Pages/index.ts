@@ -66,7 +66,17 @@ export const Pages: CollectionConfig = {
   admin: {
     group: 'Контент',
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
-    components: { views: { edit: { history: { Component: '@/components/admin/ChangeHistory#ChangeHistory', path: '/history', tab: { label: 'Історія', href: '/history', order: 250 } } } } },
+    components: {
+      views: {
+        edit: {
+          history: {
+            Component: '@/components/admin/ChangeHistory#ChangeHistory',
+            path: '/history',
+            tab: { label: 'Історія', href: '/history', order: 250 },
+          },
+        },
+      },
+    },
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({
@@ -186,7 +196,8 @@ export const Pages: CollectionConfig = {
         {
           fields: [hero],
           label: 'Банер (необовʼязково)',
-          description: 'Зазвичай не потрібен: банер головної та шапки інформаційних сторінок — це перші блоки на вкладці «Вміст».',
+          description:
+            'Зазвичай не потрібен: банер головної та шапки інформаційних сторінок — це перші блоки на вкладці «Вміст».',
         },
         {
           name: 'meta',

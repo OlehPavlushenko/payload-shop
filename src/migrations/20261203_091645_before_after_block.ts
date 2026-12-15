@@ -22,11 +22,21 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`products\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`products_blocks_before_after_order_idx\` ON \`products_blocks_before_after\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`products_blocks_before_after_parent_id_idx\` ON \`products_blocks_before_after\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`products_blocks_before_after_path_idx\` ON \`products_blocks_before_after\` (\`_path\`);`)
-  await db.run(sql`CREATE INDEX \`products_blocks_before_after_before_idx\` ON \`products_blocks_before_after\` (\`before_id\`);`)
-  await db.run(sql`CREATE INDEX \`products_blocks_before_after_after_idx\` ON \`products_blocks_before_after\` (\`after_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`products_blocks_before_after_order_idx\` ON \`products_blocks_before_after\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`products_blocks_before_after_parent_id_idx\` ON \`products_blocks_before_after\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`products_blocks_before_after_path_idx\` ON \`products_blocks_before_after\` (\`_path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`products_blocks_before_after_before_idx\` ON \`products_blocks_before_after\` (\`before_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`products_blocks_before_after_after_idx\` ON \`products_blocks_before_after\` (\`after_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`_products_v_blocks_before_after\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -46,11 +56,21 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`_products_v\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`_products_v_blocks_before_after_order_idx\` ON \`_products_v_blocks_before_after\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`_products_v_blocks_before_after_parent_id_idx\` ON \`_products_v_blocks_before_after\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_products_v_blocks_before_after_path_idx\` ON \`_products_v_blocks_before_after\` (\`_path\`);`)
-  await db.run(sql`CREATE INDEX \`_products_v_blocks_before_after_before_idx\` ON \`_products_v_blocks_before_after\` (\`before_id\`);`)
-  await db.run(sql`CREATE INDEX \`_products_v_blocks_before_after_after_idx\` ON \`_products_v_blocks_before_after\` (\`after_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_products_v_blocks_before_after_order_idx\` ON \`_products_v_blocks_before_after\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_products_v_blocks_before_after_parent_id_idx\` ON \`_products_v_blocks_before_after\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_products_v_blocks_before_after_path_idx\` ON \`_products_v_blocks_before_after\` (\`_path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_products_v_blocks_before_after_before_idx\` ON \`_products_v_blocks_before_after\` (\`before_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_products_v_blocks_before_after_after_idx\` ON \`_products_v_blocks_before_after\` (\`after_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`categories_blocks_before_after\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -69,11 +89,21 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`categories\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`categories_blocks_before_after_order_idx\` ON \`categories_blocks_before_after\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`categories_blocks_before_after_parent_id_idx\` ON \`categories_blocks_before_after\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`categories_blocks_before_after_path_idx\` ON \`categories_blocks_before_after\` (\`_path\`);`)
-  await db.run(sql`CREATE INDEX \`categories_blocks_before_after_before_idx\` ON \`categories_blocks_before_after\` (\`before_id\`);`)
-  await db.run(sql`CREATE INDEX \`categories_blocks_before_after_after_idx\` ON \`categories_blocks_before_after\` (\`after_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`categories_blocks_before_after_order_idx\` ON \`categories_blocks_before_after\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`categories_blocks_before_after_parent_id_idx\` ON \`categories_blocks_before_after\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`categories_blocks_before_after_path_idx\` ON \`categories_blocks_before_after\` (\`_path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`categories_blocks_before_after_before_idx\` ON \`categories_blocks_before_after\` (\`before_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`categories_blocks_before_after_after_idx\` ON \`categories_blocks_before_after\` (\`after_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`pages_blocks_before_after\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -92,11 +122,21 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`pages\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`pages_blocks_before_after_order_idx\` ON \`pages_blocks_before_after\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_before_after_parent_id_idx\` ON \`pages_blocks_before_after\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_before_after_path_idx\` ON \`pages_blocks_before_after\` (\`_path\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_before_after_before_idx\` ON \`pages_blocks_before_after\` (\`before_id\`);`)
-  await db.run(sql`CREATE INDEX \`pages_blocks_before_after_after_idx\` ON \`pages_blocks_before_after\` (\`after_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_before_after_order_idx\` ON \`pages_blocks_before_after\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_before_after_parent_id_idx\` ON \`pages_blocks_before_after\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_before_after_path_idx\` ON \`pages_blocks_before_after\` (\`_path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_before_after_before_idx\` ON \`pages_blocks_before_after\` (\`before_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`pages_blocks_before_after_after_idx\` ON \`pages_blocks_before_after\` (\`after_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`_pages_v_blocks_before_after\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -116,11 +156,21 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`_pages_v\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_before_after_order_idx\` ON \`_pages_v_blocks_before_after\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_before_after_parent_id_idx\` ON \`_pages_v_blocks_before_after\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_before_after_path_idx\` ON \`_pages_v_blocks_before_after\` (\`_path\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_before_after_before_idx\` ON \`_pages_v_blocks_before_after\` (\`before_id\`);`)
-  await db.run(sql`CREATE INDEX \`_pages_v_blocks_before_after_after_idx\` ON \`_pages_v_blocks_before_after\` (\`after_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_before_after_order_idx\` ON \`_pages_v_blocks_before_after\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_before_after_parent_id_idx\` ON \`_pages_v_blocks_before_after\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_before_after_path_idx\` ON \`_pages_v_blocks_before_after\` (\`_path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_before_after_before_idx\` ON \`_pages_v_blocks_before_after\` (\`before_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_pages_v_blocks_before_after_after_idx\` ON \`_pages_v_blocks_before_after\` (\`after_id\`);`,
+  )
   await db.run(sql`ALTER TABLE \`promo\` ADD \`social_proof_enabled\` integer DEFAULT true;`)
   await db.run(sql`ALTER TABLE \`promo\` ADD \`social_proof_min_week\` numeric DEFAULT 3;`)
   await db.run(sql`ALTER TABLE \`promo\` ADD \`social_proof_min_city\` numeric DEFAULT 2;`)

@@ -51,12 +51,19 @@ export function CartGoals({
           <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
             <Truck aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
             <span>
-              {courier === true ? 'Кур’єрська доставка — за тарифами перевізника. ' : `Кур’єр — ${courier}. `}
+              {courier === true
+                ? 'Кур’єрська доставка — за тарифами перевізника. '
+                : `Кур’єр — ${courier}. `}
               Безкоштовна доставка діє у відділення й поштомат.
             </span>
           </p>
         ) : (
-          <FreeShipping freeByCode={freeByCode} goals={goals} subtotal={subtotal} threshold={threshold} />
+          <FreeShipping
+            freeByCode={freeByCode}
+            goals={goals}
+            subtotal={subtotal}
+            threshold={threshold}
+          />
         ))}
       <CartHints hints={hints} />
     </div>
@@ -64,9 +71,22 @@ export function CartGoals({
 }
 
 /** Promo code and gift card links in one row; whichever opens (or is applied) takes the full width. */
-export function CodesRow({ children, className }: { children: React.ReactNode; className?: string }) {
+export function CodesRow({
+  children,
+  className,
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
   return (
-    <div className={cn('flex flex-wrap items-start gap-x-5 [&>div]:basis-full [&>form]:basis-full', className)}>{children}</div>
+    <div
+      className={cn(
+        'flex flex-wrap items-start gap-x-5 [&>div]:basis-full [&>form]:basis-full',
+        className,
+      )}
+    >
+      {children}
+    </div>
   )
 }
 
@@ -118,18 +138,29 @@ export function OrderTotals({
                 onClick={() => setOpen(!open)}
                 type="button"
               >
-                Знижки{discounts.length > 1 && <span className="tabular-nums"> ({discounts.length})</span>}
-                <ChevronDown aria-hidden className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
+                Знижки
+                {discounts.length > 1 && (
+                  <span className="tabular-nums"> ({discounts.length})</span>
+                )}
+                <ChevronDown
+                  aria-hidden
+                  className={cn('size-3.5 transition-transform', open && 'rotate-180')}
+                />
               </button>
             </dt>
             <dd className="text-right font-medium text-heading tabular-nums">−{formatUAH(off)}</dd>
           </div>
           {open && (
-            <div className="-mt-0.5 flex flex-col gap-1 border-l-2 border-border pl-3 text-xs" id={listId}>
+            <div
+              className="-mt-0.5 flex flex-col gap-1 border-l-2 border-border pl-3 text-xs"
+              id={listId}
+            >
               {discounts.map((r) => (
                 <div className="flex items-baseline justify-between gap-4" key={r.id}>
                   <dt className="text-muted-foreground">{r.label}</dt>
-                  <dd className="shrink-0 text-right text-foreground tabular-nums">−{formatUAH(r.amount)}</dd>
+                  <dd className="shrink-0 text-right text-foreground tabular-nums">
+                    −{formatUAH(r.amount)}
+                  </dd>
                 </div>
               ))}
               {/* «Ви економите» = these discounts + the sale prices: the rest is named so the two sums agree */}
@@ -151,14 +182,28 @@ export function OrderTotals({
       {delivery && <Line label="Доставка">{delivery}</Line>}
       {/* «Разом», then the savings in small type right before the sum, on one line: the row's height is the same
           with or without savings, so nothing moves and no empty line hangs under the sum */}
-      <div className={cn('flex items-baseline justify-between gap-4', above && 'mt-1 border-t border-border pt-3')}>
+      <div
+        className={cn(
+          'flex items-baseline justify-between gap-4',
+          above && 'mt-1 border-t border-border pt-3',
+        )}
+      >
         <dt className="font-semibold text-heading">{totalLabel}</dt>
         <dd className="flex items-baseline gap-2 text-right sm:gap-3">
           {savings > 0 && (
-            <span className="text-xs font-semibold whitespace-nowrap text-sale tabular-nums">Ви економите {formatUAH(savings)}</span>
+            <span className="text-xs font-semibold whitespace-nowrap text-sale tabular-nums">
+              Ви економите {formatUAH(savings)}
+            </span>
           )}
           {/* A notch smaller on narrow phones when the savings stand beside it (at 360 px they pushed it past the edge) */}
-          <span className={cn('font-bold text-heading tabular-nums', savings > 0 ? 'text-xl min-[400px]:text-2xl' : 'text-2xl')}>{formatUAH(total)}</span>
+          <span
+            className={cn(
+              'font-bold text-heading tabular-nums',
+              savings > 0 ? 'text-xl min-[400px]:text-2xl' : 'text-2xl',
+            )}
+          >
+            {formatUAH(total)}
+          </span>
         </dd>
       </div>
       {after}

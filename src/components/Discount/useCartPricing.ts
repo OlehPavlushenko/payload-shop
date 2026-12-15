@@ -17,7 +17,13 @@ import type { CartPrice } from '@/lib/discounts/cartPricing'
 import { useDiscountCode } from '@/lib/useDiscountCode'
 
 export type PricingItem = { product: number; variant: number | null; quantity: number }
-type Input = { items: PricingItem[]; bundles?: unknown; subscribe?: unknown; email?: string; phone?: string }
+type Input = {
+  items: PricingItem[]
+  bundles?: unknown
+  subscribe?: unknown
+  email?: string
+  phone?: string
+}
 
 async function fetchPrice(input: Input, code: string | null): Promise<CartPrice | null> {
   try {
@@ -39,7 +45,9 @@ type Kept = { cart: string; price: CartPrice }
 /** The tab's last answer (module copy + sessionStorage, so a reload keeps it) */
 let kept: Kept | null = (() => {
   try {
-    return typeof window === 'undefined' ? null : (JSON.parse(sessionStorage.getItem(STORE) || 'null') as Kept | null)
+    return typeof window === 'undefined'
+      ? null
+      : (JSON.parse(sessionStorage.getItem(STORE) || 'null') as Kept | null)
   } catch {
     return null
   }
@@ -63,7 +71,14 @@ export function useCartPricing(input: Input) {
   // Bumped by refresh(): the same cart asked again (the order was refused because a price changed)
   const [round, setRound] = useState(0)
 
-  const key = JSON.stringify([input.items, input.bundles ?? null, input.subscribe ?? null, input.email ?? '', input.phone ?? '', code])
+  const key = JSON.stringify([
+    input.items,
+    input.bundles ?? null,
+    input.subscribe ?? null,
+    input.email ?? '',
+    input.phone ?? '',
+    code,
+  ])
   // The same cart and code, whoever is buying (the kept answer's key)
   const cart = JSON.stringify([input.items, input.bundles ?? null, input.subscribe ?? null, code])
   const inputRef = useRef(input)
@@ -106,7 +121,10 @@ export function useCartPricing(input: Input) {
       saveDiscountCode(c)
       return { ok: true, message: verdict.message }
     }
-    return { ok: false, message: verdict?.message ?? 'Такого промокоду немає. Перевірте написання.' }
+    return {
+      ok: false,
+      message: verdict?.message ?? 'Такого промокоду немає. Перевірте написання.',
+    }
   }, [])
 
   const remove = useCallback(() => saveDiscountCode(null), [])
@@ -117,7 +135,16 @@ export function useCartPricing(input: Input) {
   const shown = priced ?? (!empty && kept?.cart === cart ? kept.price : null)
   const fresh = shown && shown.lines.length === input.items.length ? shown : null
   const status = fresh?.code && code && fresh.code.code === normalizeCode(code) ? fresh.code : null
-  return { code, status, priced: fresh, current: pricedKey === key, checking, apply, remove, refresh }
+  return {
+    code,
+    status,
+    priced: fresh,
+    current: pricedKey === key,
+    checking,
+    apply,
+    remove,
+    refresh,
+  }
 }
 
 export type CartPricingState = ReturnType<typeof useCartPricing>

@@ -14,10 +14,28 @@ import { formatUAH } from '@/lib/currency'
 
 import './index.scss'
 
-type Found = { id: number; title: string; priceInUAH?: number | null; enableVariants?: boolean | null }
-type Line = { product: number; title: string; variant: number | null; variants: { id: number; title: string }[]; quantity: number }
+type Found = {
+  id: number
+  title: string
+  priceInUAH?: number | null
+  enableVariants?: boolean | null
+}
+type Line = {
+  product: number
+  title: string
+  variant: number | null
+  variants: { id: number; title: string }[]
+  quantity: number
+}
 type Result = {
-  lines: { title: string; options: string; price: number; quantity: number; total: number; discounts: { title: string; amount: number; mine: boolean }[] }[]
+  lines: {
+    title: string
+    options: string
+    price: number
+    quantity: number
+    total: number
+    discounts: { title: string; amount: number; mine: boolean }[]
+  }[]
   applied: { title: string; amount: number; freeShipping: boolean; mine: boolean }[]
   subtotal: number
   discountTotal: number
@@ -30,7 +48,10 @@ type Result = {
 }
 
 export const CheckPanel: React.FC = () => {
-  const { id, lastUpdateTime } = useDocumentInfo() as { id?: number | string; lastUpdateTime?: number }
+  const { id, lastUpdateTime } = useDocumentInfo() as {
+    id?: number | string
+    lastUpdateTime?: number
+  }
   const [warnings, setWarnings] = useState<string[] | null>(null)
   const [q, setQ] = useState('')
   const [found, setFound] = useState<Found[]>([])
@@ -53,7 +74,10 @@ export const CheckPanel: React.FC = () => {
     const term = q.trim()
     if (term.length < 2) return
     const t = setTimeout(() => {
-      fetch(`/api/products?where[title][like]=${encodeURIComponent(term)}&limit=8&depth=0&select[title]=true&select[priceInUAH]=true&select[enableVariants]=true`, { credentials: 'include' })
+      fetch(
+        `/api/products?where[title][like]=${encodeURIComponent(term)}&limit=8&depth=0&select[title]=true&select[priceInUAH]=true&select[enableVariants]=true`,
+        { credentials: 'include' },
+      )
         .then((r) => r.json())
         .then((d) => setFound(d.docs ?? []))
         .catch(() => setFound([]))
@@ -61,21 +85,34 @@ export const CheckPanel: React.FC = () => {
     return () => clearTimeout(t)
   }, [q])
 
-  if (!id) return <p className="dsc-note">Спершу збережіть знижку — потім її можна перевірити на кошику.</p>
+  if (!id)
+    return (
+      <p className="dsc-note">Спершу збережіть знижку — потім її можна перевірити на кошику.</p>
+    )
 
   async function add(p: Found) {
     let variants: Line['variants'] = []
     if (p.enableVariants) {
-      const d = await fetch(`/api/variants?where[product][equals]=${p.id}&limit=50&depth=0&select[title]=true&select[inventory]=true`, { credentials: 'include' })
+      const d = await fetch(
+        `/api/variants?where[product][equals]=${p.id}&limit=50&depth=0&select[title]=true&select[inventory]=true`,
+        { credentials: 'include' },
+      )
         .then((r) => r.json())
         .catch(() => ({ docs: [] }))
-      variants = (d.docs ?? []).map((v: { id: number; title?: string }) => ({ id: v.id, title: (v.title ?? '').replace(`${p.title} — `, '') }))
+      variants = (d.docs ?? []).map((v: { id: number; title?: string }) => ({
+        id: v.id,
+        title: (v.title ?? '').replace(`${p.title} — `, ''),
+      }))
     }
-    setLines((l) => [...l, { product: p.id, title: p.title, variant: variants[0]?.id ?? null, variants, quantity: 1 }])
+    setLines((l) => [
+      ...l,
+      { product: p.id, title: p.title, variant: variants[0]?.id ?? null, variants, quantity: 1 },
+    ])
     setQ('')
     setFound([])
   }
-  const patch = (i: number, x: Partial<Line>) => setLines((l) => l.map((y, j) => (j === i ? { ...y, ...x } : y)))
+  const patch = (i: number, x: Partial<Line>) =>
+    setLines((l) => l.map((y, j) => (j === i ? { ...y, ...x } : y)))
 
   async function run() {
     setBusy(true)
@@ -85,7 +122,13 @@ export const CheckPanel: React.FC = () => {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: lines.map((l) => ({ product: l.product, variant: l.variant, quantity: l.quantity })) }),
+        body: JSON.stringify({
+          items: lines.map((l) => ({
+            product: l.product,
+            variant: l.variant,
+            quantity: l.quantity,
+          })),
+        }),
       })
       const d = await r.json()
       if (!r.ok) throw new Error(d.message || 'Не вдалося порахувати')
@@ -120,7 +163,10 @@ export const CheckPanel: React.FC = () => {
 
       <section className="dsc-card">
         <h4>Перевірити на кошику</h4>
-        <p className="dsc-note">Рахує збережену версію знижки (навіть якщо вона ще не почалась або вимкнена) разом з усіма автоматичними знижками.</p>
+        <p className="dsc-note">
+          Рахує збережену версію знижки (навіть якщо вона ще не почалась або вимкнена) разом з усіма
+          автоматичними знижками.
+        </p>
         <div className="dsc-search">
           <input onChange={(e) => setQ(e.target.value)} placeholder="Знайти товар…" value={q} />
           {!!found.length && (
@@ -143,7 +189,10 @@ export const CheckPanel: React.FC = () => {
               <li key={`${l.product}-${i}`}>
                 <span className="dsc-cart__title">{l.title}</span>
                 {!!l.variants.length && (
-                  <select onChange={(e) => patch(i, { variant: Number(e.target.value) })} value={l.variant ?? ''}>
+                  <select
+                    onChange={(e) => patch(i, { variant: Number(e.target.value) })}
+                    value={l.variant ?? ''}
+                  >
                     {l.variants.map((v) => (
                       <option key={v.id} value={v.id}>
                         {v.title}
@@ -151,15 +200,31 @@ export const CheckPanel: React.FC = () => {
                     ))}
                   </select>
                 )}
-                <input aria-label="Кількість" max={99} min={1} onChange={(e) => patch(i, { quantity: Math.max(1, Number(e.target.value) || 1) })} type="number" value={l.quantity} />
-                <button aria-label="Прибрати" onClick={() => setLines((x) => x.filter((_, j) => j !== i))} type="button">
+                <input
+                  aria-label="Кількість"
+                  max={99}
+                  min={1}
+                  onChange={(e) => patch(i, { quantity: Math.max(1, Number(e.target.value) || 1) })}
+                  type="number"
+                  value={l.quantity}
+                />
+                <button
+                  aria-label="Прибрати"
+                  onClick={() => setLines((x) => x.filter((_, j) => j !== i))}
+                  type="button"
+                >
                   <Trash2 aria-hidden size={14} />
                 </button>
               </li>
             ))}
           </ul>
         )}
-        <button className="btn btn--style-primary btn--size-small" disabled={busy || !lines.length} onClick={run} type="button">
+        <button
+          className="btn btn--style-primary btn--size-small"
+          disabled={busy || !lines.length}
+          onClick={run}
+          type="button"
+        >
           {busy ? 'Рахуємо…' : 'Розрахувати'}
         </button>
         {error && <p className="dsc-error">{error}</p>}
@@ -211,8 +276,15 @@ export const CheckPanel: React.FC = () => {
               <dd>{formatUAH(result.goods)}</dd>
             </div>
           </dl>
-          {!result.applied.some((a) => a.mine) && <p className="dsc-error">Ця знижка на цьому кошику не діє.</p>}
-          {[...(result.code?.message ? [result.code.message] : []), ...result.notes, ...result.hints, ...result.errors].map((t) => (
+          {!result.applied.some((a) => a.mine) && (
+            <p className="dsc-error">Ця знижка на цьому кошику не діє.</p>
+          )}
+          {[
+            ...(result.code?.message ? [result.code.message] : []),
+            ...result.notes,
+            ...result.hints,
+            ...result.errors,
+          ].map((t) => (
             <p className="dsc-note" key={t}>
               {t}
             </p>

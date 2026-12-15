@@ -30,7 +30,13 @@ test('sitemap.xml and robots.txt', async ({ request }) => {
 
 test('marketplace feeds are valid XML with products', async ({ page, request }) => {
   await page.goto('/robots.txt')
-  for (const [file, item] of [['google', 'item'], ['meta', 'item'], ['rozetka', 'offer'], ['prom', 'offer'], ['hotline', 'item']]) {
+  for (const [file, item] of [
+    ['google', 'item'],
+    ['meta', 'item'],
+    ['rozetka', 'offer'],
+    ['prom', 'offer'],
+    ['hotline', 'item'],
+  ]) {
     const res = await request.get(`/feeds/${file}.xml`)
     expect(res.status(), file).toBe(200)
     const xml = await res.text()
@@ -38,7 +44,9 @@ test('marketplace feeds are valid XML with products', async ({ page, request }) 
     const found = await page.evaluate(
       ([text, tag]) => {
         const doc = new DOMParser().parseFromString(text, 'application/xml')
-        return doc.getElementsByTagName('parsererror').length ? -1 : doc.getElementsByTagName(tag).length
+        return doc.getElementsByTagName('parsererror').length
+          ? -1
+          : doc.getElementsByTagName(tag).length
       },
       [xml, item],
     )

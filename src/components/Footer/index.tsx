@@ -76,14 +76,21 @@ export async function Footer() {
       {/* White, with a line on top: the footer reads as its own part after the page's last section */}
       <div className="border-t bg-card" data-section="footer">
         <HideOnCheckout>
-          <div data-floating-avoid className="container grid grid-cols-1 gap-x-6 pt-12 pb-8 md:grid-cols-2 md:gap-y-10 md:pt-20 md:pb-12 lg:grid-cols-4 lg:gap-8 xl:grid-cols-[1.3fr_0.95fr_0.95fr_0.95fr_1.35fr]">
+          <div
+            data-floating-avoid
+            className="container grid grid-cols-1 gap-x-6 pt-12 pb-8 md:grid-cols-2 md:gap-y-10 md:pt-20 md:pb-12 lg:grid-cols-4 lg:gap-8 xl:grid-cols-[1.3fr_0.95fr_0.95fr_0.95fr_1.35fr]"
+          >
             {/* data-floating-avoid on this grid: the gift button fades out while it would cover any footer link,
                 the newsletter field or the social icons (utilities/useFloatingLift) */}
             <div className="border-b pb-8 md:col-span-2 md:grid md:grid-cols-2 md:gap-x-10 md:border-0 md:pb-0 lg:col-span-4 xl:col-span-1 xl:block xl:pr-4">
               {/* Tablets and small desktops: the logo with the text on the left, the newsletter and socials on the
                   right (stacked, the right half of the row was empty); wide desktops and phones: one column */}
               <div>
-                <Link aria-label={`${siteName} — на головну`} className="footer-logo inline-block" href="/">
+                <Link
+                  aria-label={`${siteName} — на головну`}
+                  className="footer-logo inline-block"
+                  href="/"
+                >
                   {logo?.url && logo.width && logo.height ? (
                     <Image
                       alt={logo.alt || siteName}
@@ -125,11 +132,7 @@ export async function Footer() {
                             style={{ '--brand': `#${icon.hex}` } as React.CSSProperties}
                             target="_blank"
                           >
-                            <svg
-                              aria-hidden
-                              className="size-4.5 fill-current"
-                              viewBox="0 0 24 24"
-                            >
+                            <svg aria-hidden className="size-4.5 fill-current" viewBox="0 0 24 24">
                               <path d={icon.path} />
                             </svg>
                           </a>

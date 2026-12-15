@@ -41,9 +41,28 @@ export const GalleryRowLabel: React.FC = () => {
       <span style={{ position: 'relative', width: 32, height: 32, flexShrink: 0 }}>
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img alt="" src={src} style={{ width: 32, height: 32, objectFit: 'cover', borderRadius: 6, background: 'var(--theme-elevation-100)', display: 'block' }} />
+          <img
+            alt=""
+            src={src}
+            style={{
+              width: 32,
+              height: 32,
+              objectFit: 'cover',
+              borderRadius: 6,
+              background: 'var(--theme-elevation-100)',
+              display: 'block',
+            }}
+          />
         ) : (
-          <span style={{ display: 'block', width: 32, height: 32, borderRadius: 6, background: 'var(--theme-elevation-100)' }} />
+          <span
+            style={{
+              display: 'block',
+              width: 32,
+              height: 32,
+              borderRadius: 6,
+              background: 'var(--theme-elevation-100)',
+            }}
+          />
         )}
         {isVideo && (
           <span
@@ -65,7 +84,11 @@ export const GalleryRowLabel: React.FC = () => {
       </span>
       <span>
         {isVideo ? 'Відео' : 'Фото'} {(rowNumber ?? 0) + 1}
-        {name && <span style={{ color: 'var(--theme-elevation-500)', marginLeft: 8, fontSize: 12 }}>{name}</span>}
+        {name && (
+          <span style={{ color: 'var(--theme-elevation-500)', marginLeft: 8, fontSize: 12 }}>
+            {name}
+          </span>
+        )}
       </span>
     </span>
   )

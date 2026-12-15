@@ -31,7 +31,8 @@ const stop = (msg) => {
 }
 
 // 1. A clean tree: the release is exactly what is committed
-if (git('status', '--porcelain', '--untracked-files=no')) stop('Uncommitted changes: commit or stash them first.')
+if (git('status', '--porcelain', '--untracked-files=no'))
+  stop('Uncommitted changes: commit or stash them first.')
 
 // 2. The new version
 const tags = git('tag', '--list', 'v*', '--sort=-v:refname').split('\n').filter(Boolean)
@@ -41,9 +42,16 @@ let version = pkg.version
 if (last) {
   if (!bump) stop(`Say what kind of release: pnpm release patch | minor | major (last: ${last}).`)
   const [ma, mi, pa] = last.slice(1).split('.').map(Number)
-  version = bump === 'major' ? `${ma + 1}.0.0` : bump === 'minor' ? `${ma}.${mi + 1}.0` : `${ma}.${mi}.${pa + 1}`
+  version =
+    bump === 'major'
+      ? `${ma + 1}.0.0`
+      : bump === 'minor'
+        ? `${ma}.${mi + 1}.0`
+        : `${ma}.${mi}.${pa + 1}`
 } else if (bump) {
-  stop(`No release yet: the first one keeps package.json's version (${version}) — run «pnpm release» without ${bump}.`)
+  stop(
+    `No release yet: the first one keeps package.json's version (${version}) — run «pnpm release» without ${bump}.`,
+  )
 }
 const tag = `v${version}`
 if (tags.includes(tag)) stop(`${tag} already exists.`)
@@ -61,14 +69,24 @@ const range = last ? [`${last}..HEAD`] : []
 const subjects = git('log', ...range, '--no-merges', '--format=%s')
   .split('\n')
   .filter((s) => s && !/^Release v\d/.test(s))
-const migrations = git('log', ...range, '--diff-filter=A', '--name-only', '--format=', '--', 'src/migrations/*.ts')
+const migrations = git(
+  'log',
+  ...range,
+  '--diff-filter=A',
+  '--name-only',
+  '--format=',
+  '--',
+  'src/migrations/*.ts',
+)
   .split('\n')
   .filter((f) => f && !f.endsWith('index.ts'))
 const date = new Date().toISOString().slice(0, 10)
 const entry = [
   `## ${tag} — ${date}`,
   '',
-  last ? `Changes since ${last} (${subjects.length}):` : `First release: everything up to now (${subjects.length} changes; the full list is git log).`,
+  last
+    ? `Changes since ${last} (${subjects.length}):`
+    : `First release: everything up to now (${subjects.length} changes; the full list is git log).`,
   '',
   ...(last ? subjects.map((s) => `- ${s}`) : []),
   ...(last ? [''] : []),
@@ -78,16 +96,29 @@ const entry = [
   '',
 ].join('\n')
 
-const head = '<!-- Releases of the shop core, newest first: written by scripts/release.mjs (pnpm release). -->\n\n# Changelog\n\n'
-const before = existsSync('CHANGELOG.md') ? readFileSync('CHANGELOG.md', 'utf8').replace(/^[\s\S]*?# Changelog\n\n/, '') : ''
+const head =
+  '<!-- Releases of the shop core, newest first: written by scripts/release.mjs (pnpm release). -->\n\n# Changelog\n\n'
+const before = existsSync('CHANGELOG.md')
+  ? readFileSync('CHANGELOG.md', 'utf8').replace(/^[\s\S]*?# Changelog\n\n/, '')
+  : ''
 writeFileSync('CHANGELOG.md', head + entry + '\n' + before)
-writeFileSync('package.json', readFileSync('package.json', 'utf8').replace(/"version":\s*"[^"]*"/, `"version": "${version}"`))
+writeFileSync(
+  'package.json',
+  readFileSync('package.json', 'utf8').replace(/"version":\s*"[^"]*"/, `"version": "${version}"`),
+)
 
 // 5. Commit and tag
 git('add', 'package.json', 'CHANGELOG.md')
-git('commit', '-q', '-m', trailer ? `Release ${tag}
+git(
+  'commit',
+  '-q',
+  '-m',
+  trailer
+    ? `Release ${tag}
 
-${trailer}` : `Release ${tag}`)
+${trailer}`
+    : `Release ${tag}`,
+)
 git('tag', '-a', tag, '-m', `Release ${tag}`)
 console.log(`\n✓ ${tag} made (commit + tag, not pushed).`)
 console.log(`  Push when ready: git push origin HEAD --follow-tags`)

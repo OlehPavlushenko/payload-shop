@@ -21,7 +21,8 @@ const COLORS: [RegExp, string][] = [
 export const guessSwatch = (label: string) => COLORS.find(([re]) => re.test(label))?.[1]
 
 /** A variant type that is a colour (by its name), or a list of options with their own swatches. */
-export const isColourType = (label?: string | null) => /колір|кольор|відтін|color|colour|shade/i.test(label ?? '')
+export const isColourType = (label?: string | null) =>
+  /колір|кольор|відтін|color|colour|shade/i.test(label ?? '')
 
 const COLOUR = /^#[0-9a-f]{3,8}$/i
 
@@ -35,6 +36,7 @@ export function swatchBackground(value?: string | null, label?: string | null): 
     .slice(0, 3)
   if (parts.length === 1) return parts[0]
   if (parts.length === 2) return `linear-gradient(135deg, ${parts[0]} 50%, ${parts[1]} 50%)`
-  if (parts.length === 3) return `conic-gradient(${parts[0]} 0 120deg, ${parts[1]} 0 240deg, ${parts[2]} 0 360deg)`
+  if (parts.length === 3)
+    return `conic-gradient(${parts[0]} 0 120deg, ${parts[1]} 0 240deg, ${parts[2]} 0 360deg)`
   return label ? guessSwatch(label) : undefined
 }

@@ -11,7 +11,15 @@ import React from 'react'
 
 import { removeWithUndo } from './RemovedLine'
 
-export function DeleteItemButton({ item, className, count }: { item: CartItem; className?: string; count?: number }) {
+export function DeleteItemButton({
+  item,
+  className,
+  count,
+}: {
+  item: CartItem
+  className?: string
+  count?: number
+}) {
   const { cart, decrementItem, isLoading, removeItem } = useCart()
   const itemId = item.id
 

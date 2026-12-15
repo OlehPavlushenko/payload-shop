@@ -37,7 +37,10 @@ export const SelfCheck: Block = {
       name: 'result',
       type: 'text',
       label: 'Відповідь, коли вибрано хоча б одне',
-      admin: { description: '{n} — скільки вибрано, {total} — скільки всього. Напр. «{n} з {total} — вам точно варто дочитати».' },
+      admin: {
+        description:
+          '{n} — скільки вибрано, {total} — скільки всього. Напр. «{n} з {total} — вам точно варто дочитати».',
+      },
     },
     {
       type: 'row',

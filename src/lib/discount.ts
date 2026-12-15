@@ -22,7 +22,9 @@ export function saveDiscountCode(code: string | null) {
   } catch {
     // storage blocked: the code lives only for this page view
   }
-  window.dispatchEvent(new CustomEvent(DISCOUNT_EVENT, { detail: code ? normalizeCode(code) : null }))
+  window.dispatchEvent(
+    new CustomEvent(DISCOUNT_EVENT, { detail: code ? normalizeCode(code) : null }),
+  )
 }
 
 export function readDiscountCode(): string | null {

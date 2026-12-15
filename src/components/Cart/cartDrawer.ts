@@ -17,7 +17,16 @@ export const CART_CLOSE_EVENT = 'cart:close'
 export const LINE_ADDED_EVENT = 'cart:line-added'
 
 // categories: for the automatic discount's price in «Додано в кошик» (the cart's own product copy has none)
-export type CartAdded = { productId?: number; variantId?: number; title: string; image?: string | null; options?: string; price: number; quantity: number; categories?: unknown }
+export type CartAdded = {
+  productId?: number
+  variantId?: number
+  title: string
+  image?: string | null
+  options?: string
+  price: number
+  quantity: number
+  categories?: unknown
+}
 
 let drawerOpen = false
 export const setDrawerOpen = (open: boolean) => {
@@ -34,7 +43,17 @@ export function closeCartDrawer() {
 
 export function announceCartAdd(item: CartAdded) {
   if (item.productId) track('cart', item.productId)
-  if (item.productId) adEvent('cart', [{ id: item.productId, variant: item.variantId, title: item.title, options: item.options, price: item.price, quantity: item.quantity }])
+  if (item.productId)
+    adEvent('cart', [
+      {
+        id: item.productId,
+        variant: item.variantId,
+        title: item.title,
+        options: item.options,
+        price: item.price,
+        quantity: item.quantity,
+      },
+    ])
   if (typeof window === 'undefined') return
   // Buying now: the promo popup stays away for this visit (components/Promo/usePopupTrigger)
   try {

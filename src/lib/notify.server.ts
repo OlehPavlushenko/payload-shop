@@ -51,7 +51,12 @@ async function settings(payload: Payload) {
   const n = s.notify ?? {}
   return {
     chats: (Array.isArray(n.telegram) ? n.telegram : []) as Chat[],
-    events: { callback: n.callback !== false, cardDeclined: n.cardDeclined !== false, newOrder: !!n.newOrder, lowStock: n.lowStock !== false },
+    events: {
+      callback: n.callback !== false,
+      cardDeclined: n.cardDeclined !== false,
+      newOrder: !!n.newOrder,
+      lowStock: n.lowStock !== false,
+    },
   }
 }
 
@@ -81,7 +86,11 @@ export async function telegramLink() {
 }
 
 /** After Start: the chat that sent «/start <code>» is kept; null until they press it. */
-export async function linkTelegram(payload: Payload, code: string, user?: number): Promise<Chat | null> {
+export async function linkTelegram(
+  payload: Payload,
+  code: string,
+  user?: number,
+): Promise<Chat | null> {
   if (!BOT() || !/^[a-z0-9]{8,32}$/i.test(code)) return null
   const r = await tg<TgUpdate[]>('getUpdates', { allowed_updates: ['message'], timeout: 0 })
   // Buyers' «Start» in the same batch are linked first, then the old updates are let go
@@ -92,27 +101,40 @@ export async function linkTelegram(payload: Payload, code: string, user?: number
   const chat = u.message.chat
   const who: Chat = {
     id: chat.id,
-    name: [chat.first_name, chat.last_name].filter(Boolean).join(' ') || chat.title || chat.username || String(chat.id),
+    name:
+      [chat.first_name, chat.last_name].filter(Boolean).join(' ') ||
+      chat.title ||
+      chat.username ||
+      String(chat.id),
     ...(user ? { user } : {}),
   }
   const s = await settings(payload)
   // The same chat again (e.g. now from the manager's own profile) replaces the old record
   await saveChats(payload, [...s.chats.filter((c) => c.id !== who.id), who])
-  await tg('sendMessage', { chat_id: who.id, text: '✅ Готово: сюди приходитимуть «Передзвоніть мені», невдалі оплати й замовлення магазину.' })
+  await tg('sendMessage', {
+    chat_id: who.id,
+    text: '✅ Готово: сюди приходитимуть «Передзвоніть мені», невдалі оплати й замовлення магазину.',
+  })
   return who
 }
 
 /** Lets Telegram forget the updates older than 10 minutes (a newer «Start» may still wait to be picked up by a
  * manager's or a buyer's link; confirming an offset drops everything before it, so the fresh ones stay). */
-export async function forgetOldUpdates(updates: { update_id: number; message?: { date?: number } }[]) {
+export async function forgetOldUpdates(
+  updates: { update_id: number; message?: { date?: number } }[],
+) {
   const old = updates.filter((u) => (u.message?.date ?? 0) * 1000 < Date.now() - 10 * 60_000)
-  if (old.length) await tg('getUpdates', { offset: Math.max(...old.map((u) => u.update_id)) + 1, timeout: 0 })
+  if (old.length)
+    await tg('getUpdates', { offset: Math.max(...old.map((u) => u.update_id)) + 1, timeout: 0 })
 }
 
 /** Removes a chat; with user, only that account's own chat. */
 export async function unlinkTelegram(payload: Payload, id: number, user?: number) {
   const s = await settings(payload)
-  await saveChats(payload, s.chats.filter((c) => c.id !== id || (user !== undefined && c.user !== user)))
+  await saveChats(
+    payload,
+    s.chats.filter((c) => c.id !== id || (user !== undefined && c.user !== user)),
+  )
 }
 
 /** A staff member's own chats and the bot (their profile's «Мій Telegram»). */
@@ -127,9 +149,12 @@ export async function testMyTelegram(payload: Payload, user: number) {
   const s = await settings(payload)
   const mine = s.chats.filter((c) => c.user === user)
   if (!mine.length) throw new Error('Telegram ще не підключено')
-  await Promise.all(mine.map((c) => tg('sendMessage', { chat_id: c.id, text: '🔔 Тест: сповіщення магазину приходять сюди.' })))
+  await Promise.all(
+    mine.map((c) =>
+      tg('sendMessage', { chat_id: c.id, text: '🔔 Тест: сповіщення магазину приходять сюди.' }),
+    ),
+  )
 }
-
 
 export type Alert = {
   title: string
@@ -147,11 +172,15 @@ export async function notify(payload: Payload, event: NotifyEvent | null, a: Ale
     const text = [
       `<b>${esc(a.title)}</b>`,
       '',
-      ...a.lines.filter(([, v]) => v != null && v !== '').map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`),
+      ...a.lines
+        .filter(([, v]) => v != null && v !== '')
+        .map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`),
       ...(a.copy ? ['', `${esc(a.copy[0])}:`, `<code>${esc(a.copy[1])}</code>`] : []),
     ].join('\n')
     // Telegram refuses buttons with localhost links
-    const buttons = (a.buttons ?? []).filter(([, url]) => /^https:\/\//.test(url) && !/localhost|127\.0\.0\.1/.test(url))
+    const buttons = (a.buttons ?? []).filter(
+      ([, url]) => /^https:\/\//.test(url) && !/localhost|127\.0\.0\.1/.test(url),
+    )
     await Promise.all(
       s.chats.map((c) =>
         tg('sendMessage', {
@@ -159,7 +188,9 @@ export async function notify(payload: Payload, event: NotifyEvent | null, a: Ale
           text,
           parse_mode: 'HTML',
           link_preview_options: { is_disabled: true },
-          ...(buttons.length ? { reply_markup: { inline_keyboard: [buttons.map(([t, url]) => ({ text: t, url }))] } } : {}),
+          ...(buttons.length
+            ? { reply_markup: { inline_keyboard: [buttons.map(([t, url]) => ({ text: t, url }))] } }
+            : {}),
         }),
       ),
     )

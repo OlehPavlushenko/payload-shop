@@ -6,7 +6,18 @@
 // home) a «Подарунок за повний набір» when both are still empty. Uses the Payload Local API.
 import type { Payload } from 'payload'
 
-type Seed = { slug: string; title: string; short: string; text: string; category?: string; products?: string[]; slots: number; tiers: [number, number][]; repeat?: number; variants?: boolean }
+type Seed = {
+  slug: string
+  title: string
+  short: string
+  text: string
+  category?: string
+  products?: string[]
+  slots: number
+  tiers: [number, number][]
+  repeat?: number
+  variants?: boolean
+}
 
 const SEEDS: Seed[] = [
   {
@@ -71,41 +82,126 @@ const EXTRAS: Record<string, { gift?: string; presets: [string, string[]][] }> =
   detox: {
     gift: 'Пророщені зерна в стіках',
     presets: [
-      ['Легкий старт', ['Norm, очищення кишківника', 'Macrosorb, сорбент', 'Sanclean, підтримка нирок']],
-      ['Зелена енергія', ['Green Formula, суперфуд з водоростями', 'Vegetable Norm, овочевий суперфуд', 'Immune Formula', 'Chitosan+']],
-      ['Глибоке очищення', ['Norm, очищення кишківника', 'Macrosorb, сорбент', 'Germicid, для мікрофлори кишківника', 'Антипаразитарний фітокомплекс', 'Chitosan+']],
+      [
+        'Легкий старт',
+        ['Norm, очищення кишківника', 'Macrosorb, сорбент', 'Sanclean, підтримка нирок'],
+      ],
+      [
+        'Зелена енергія',
+        [
+          'Green Formula, суперфуд з водоростями',
+          'Vegetable Norm, овочевий суперфуд',
+          'Immune Formula',
+          'Chitosan+',
+        ],
+      ],
+      [
+        'Глибоке очищення',
+        [
+          'Norm, очищення кишківника',
+          'Macrosorb, сорбент',
+          'Germicid, для мікрофлори кишківника',
+          'Антипаразитарний фітокомплекс',
+          'Chitosan+',
+        ],
+      ],
     ],
   },
   beauty: {
     gift: 'Рідке еко-мило з оливою й ланоліном',
     presets: [
-      ['Ранок і вечір', ['Денний крем Algae Mix', 'Нічний крем Algae Mix', 'Очищувальний фіто-мус']],
-      ['Душ-SPA', ['Гель для душу Mood Pleasure, ваніль і рожевий перець', 'Гель для душу Mood Creative, базилік і полуниця', 'Медово-цукровий скраб для тіла', 'Цитрусовий соляний скраб для тіла']],
-      ['Anti-age догляд', ['Денний крем Age Control', 'Нічний крем Age Control', 'Денний крем Plant Peptides', 'Нічний крем Plant Peptides', 'Очищувальний фіто-мус']],
+      [
+        'Ранок і вечір',
+        ['Денний крем Algae Mix', 'Нічний крем Algae Mix', 'Очищувальний фіто-мус'],
+      ],
+      [
+        'Душ-SPA',
+        [
+          'Гель для душу Mood Pleasure, ваніль і рожевий перець',
+          'Гель для душу Mood Creative, базилік і полуниця',
+          'Медово-цукровий скраб для тіла',
+          'Цитрусовий соляний скраб для тіла',
+        ],
+      ],
+      [
+        'Anti-age догляд',
+        [
+          'Денний крем Age Control',
+          'Нічний крем Age Control',
+          'Денний крем Plant Peptides',
+          'Нічний крем Plant Peptides',
+          'Очищувальний фіто-мус',
+        ],
+      ],
     ],
   },
   'eco-home': {
     gift: 'Еко-засіб для миття овочів і фруктів',
     presets: [
-      ['Кухня', ['Еко-засіб для посуду', 'Еко-знежирювач і засіб від нагару', 'Еко-засіб для посудомийної машини', 'Універсальний еко-засіб Total Clean']],
-      ['Прання', ['Еко-порошок для білого й кольорового', 'Еко-порошок для дитячого одягу, білого й кольорового', 'Еко-плямовивідник спрей для старих плям', 'Рідке еко-мило з оливою й ланоліном']],
-      ['Весь дім', ['Універсальний еко-засіб Total Clean', 'Еко-засіб для ванної з розпилювачем', 'Еко-засіб від цвілі та грибка', 'Еко-засіб для посуду', 'Еко-порошок для білого й кольорового', 'Рідке еко-мило з оливою й ланоліном']],
+      [
+        'Кухня',
+        [
+          'Еко-засіб для посуду',
+          'Еко-знежирювач і засіб від нагару',
+          'Еко-засіб для посудомийної машини',
+          'Універсальний еко-засіб Total Clean',
+        ],
+      ],
+      [
+        'Прання',
+        [
+          'Еко-порошок для білого й кольорового',
+          'Еко-порошок для дитячого одягу, білого й кольорового',
+          'Еко-плямовивідник спрей для старих плям',
+          'Рідке еко-мило з оливою й ланоліном',
+        ],
+      ],
+      [
+        'Весь дім',
+        [
+          'Універсальний еко-засіб Total Clean',
+          'Еко-засіб для ванної з розпилювачем',
+          'Еко-засіб від цвілі та грибка',
+          'Еко-засіб для посуду',
+          'Еко-порошок для білого й кольорового',
+          'Рідке еко-мило з оливою й ланоліном',
+        ],
+      ],
     ],
   },
   slim: {
     presets: [
-      ['Протеїновий старт', ['Mix Protein Slim, протеїновий коктейль', 'Шейкер Biotech Wave', 'Chitosan+']],
-      ['Клітковина й суперфуди', ['Norm, очищення кишківника', 'Green Formula, суперфуд з водоростями', 'Vegetable Norm, овочевий суперфуд', 'Пророщені зерна в стіках']],
+      [
+        'Протеїновий старт',
+        ['Mix Protein Slim, протеїновий коктейль', 'Шейкер Biotech Wave', 'Chitosan+'],
+      ],
+      [
+        'Клітковина й суперфуди',
+        [
+          'Norm, очищення кишківника',
+          'Green Formula, суперфуд з водоростями',
+          'Vegetable Norm, овочевий суперфуд',
+          'Пророщені зерна в стіках',
+        ],
+      ],
     ],
   },
 }
 
-export async function seedBundles(payload: Payload, context: Record<string, unknown>): Promise<string> {
-  const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as { builders?: Builder[] | null }
+export async function seedBundles(
+  payload: Payload,
+  context: Record<string, unknown>,
+): Promise<string> {
+  const g = (await payload.findGlobal({ slug: 'bundles', depth: 0, overrideAccess: true })) as {
+    builders?: Builder[] | null
+  }
   const builders: Builder[] = [...(g.builders ?? [])]
   const added: string[] = []
   // Short names for the switch between builders (the admin's own stay)
-  const SHORT: Record<string, string> = { detox: 'Детокс', ...Object.fromEntries(SEEDS.map((s) => [s.slug, s.short])) }
+  const SHORT: Record<string, string> = {
+    detox: 'Детокс',
+    ...Object.fromEntries(SEEDS.map((s) => [s.slug, s.short])),
+  }
   let named = 0
   for (const b of builders)
     if (b.slug && SHORT[b.slug] && !b.short) {
@@ -113,7 +209,8 @@ export async function seedBundles(payload: Payload, context: Record<string, unkn
       named++
     }
   // An older demo text of the slimming builder → the current one (the admin's own text stays)
-  const OLD_SLIM = 'Протеїновий коктейль замість вечері, клітковина й суперфуди — складіть свою програму на місяць. Від 2 товарів уже зі знижкою.'
+  const OLD_SLIM =
+    'Протеїновий коктейль замість вечері, клітковина й суперфуди — складіть свою програму на місяць. Від 2 товарів уже зі знижкою.'
   for (const b of builders)
     if (b.slug === 'slim' && b.text === OLD_SLIM) {
       b.text = SEEDS.find((x) => x.slug === 'slim')!.text
@@ -125,9 +222,17 @@ export async function seedBundles(payload: Payload, context: Record<string, unkn
     if (!seed?.repeat || b.repeat != null) continue
     b.repeat = seed.repeat
     b.variants = !!seed.variants
-    const have = ((b.products as (number | { id: number })[] | null) ?? []).map((x) => (typeof x === 'object' ? x.id : x))
+    const have = ((b.products as (number | { id: number })[] | null) ?? []).map((x) =>
+      typeof x === 'object' ? x.id : x,
+    )
     for (const title of seed.products ?? []) {
-      const { docs } = await payload.find({ collection: 'products', where: { title: { equals: title } }, limit: 1, depth: 0, overrideAccess: true })
+      const { docs } = await payload.find({
+        collection: 'products',
+        where: { title: { equals: title } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
       if (docs[0] && !have.includes(docs[0].id)) have.push(docs[0].id)
     }
     b.products = have
@@ -137,12 +242,24 @@ export async function seedBundles(payload: Payload, context: Record<string, unkn
     if (builders.some((b) => b.slug === s.slug)) continue
     let category: number | null = null
     if (s.category) {
-      const { docs } = await payload.find({ collection: 'categories', where: { slug: { equals: s.category } }, limit: 1, depth: 0, overrideAccess: true })
+      const { docs } = await payload.find({
+        collection: 'categories',
+        where: { slug: { equals: s.category } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
       category = docs[0]?.id ?? null
     }
     const products: number[] = []
     for (const title of s.products ?? []) {
-      const { docs } = await payload.find({ collection: 'products', where: { title: { equals: title } }, limit: 1, depth: 0, overrideAccess: true })
+      const { docs } = await payload.find({
+        collection: 'products',
+        where: { title: { equals: title } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
       if (docs[0]) products.push(docs[0].id)
     }
     if (!category && !products.length) continue
@@ -163,10 +280,19 @@ export async function seedBundles(payload: Payload, context: Record<string, unkn
   }
   // Ready sets and the full-set gift (only while the builder has neither)
   const idOf = async (title: string) =>
-    (await payload.find({ collection: 'products', where: { title: { equals: title } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]?.id
+    (
+      await payload.find({
+        collection: 'products',
+        where: { title: { equals: title } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+    ).docs[0]?.id
   for (const b of builders) {
     const x = b.slug ? EXTRAS[b.slug] : undefined
-    if (!x || (b.presets as unknown[] | null)?.length || (b.topGift as unknown[] | null)?.length) continue
+    if (!x || (b.presets as unknown[] | null)?.length || (b.topGift as unknown[] | null)?.length)
+      continue
     const presets = []
     for (const [title, names] of x.presets) {
       const ids = (await Promise.all(names.map(idOf))).filter((id): id is number => !!id)
@@ -177,12 +303,20 @@ export async function seedBundles(payload: Payload, context: Record<string, unkn
     if (gift) b.topGift = [gift]
     named++
   }
-  if (added.length || named) await payload.updateGlobal({ slug: 'bundles', data: { builders } as never, overrideAccess: true, context })
+  if (added.length || named)
+    await payload.updateGlobal({
+      slug: 'bundles',
+      data: { builders } as never,
+      overrideAccess: true,
+      context,
+    })
 
   // «Збери набір» → /bundle as its own header item after «Набори та програми» (a lone link in that dropdown looked
   // empty); an earlier demo put it inside that dropdown — taken out
   const h = (await payload.findGlobal({ slug: 'header', depth: 0, overrideAccess: true })) as {
-    navItems?: { link?: { url?: string | null }; children?: { link?: { url?: string | null } }[] | null }[] | null
+    navItems?:
+      | { link?: { url?: string | null }; children?: { link?: { url?: string | null } }[] | null }[]
+      | null
   }
   const nav = h.navItems ?? []
   let linked = false
@@ -193,9 +327,19 @@ export async function seedBundles(payload: Payload, context: Record<string, unkn
     }
   const at = nav.findIndex((n) => n.link?.url === '/catalog/nabori-ta-programi')
   if (!nav.some((n) => n.link?.url === '/bundle')) {
-    nav.splice(at >= 0 ? at + 1 : nav.length, 0, { link: { type: 'custom', url: '/bundle', label: 'Збери набір' }, autoChildren: false, menuStyle: 'list' } as never)
+    nav.splice(at >= 0 ? at + 1 : nav.length, 0, {
+      link: { type: 'custom', url: '/bundle', label: 'Збери набір' },
+      autoChildren: false,
+      menuStyle: 'list',
+    } as never)
     linked = true
   }
-  if (linked) await payload.updateGlobal({ slug: 'header', data: { navItems: nav } as never, overrideAccess: true, context })
+  if (linked)
+    await payload.updateGlobal({
+      slug: 'header',
+      data: { navItems: nav } as never,
+      overrideAccess: true,
+      context,
+    })
   return `demo bundle builders added: ${added.join(', ') || 'none (all there)'}${linked ? '; header item /bundle set' : ''}`
 }

@@ -16,7 +16,9 @@
     border: 1px dashed var(--theme-elevation-250);
     border-radius: var(--style-radius-m, 6px);
     background: var(--theme-elevation-0);
-    transition: border-color 0.15s, background-color 0.15s;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
 
     &.is-over {
       border-color: var(--theme-success-500);

@@ -14,7 +14,11 @@ if (typeof window !== 'undefined') {
     if (b) lastPress = { rect: b.getBoundingClientRect(), at: Date.now() }
   }
   document.addEventListener('pointerdown', remember, true)
-  document.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && remember(e), true)
+  document.addEventListener(
+    'keydown',
+    (e) => (e.key === 'Enter' || e.key === ' ') && remember(e),
+    true,
+  )
 }
 
 function visibleCartButton(): HTMLElement | null {
@@ -60,7 +64,9 @@ export async function flyToCart(image?: string | null): Promise<void> {
     width: `${size}px`,
     height: `${size}px`,
     borderRadius: '14px',
-    background: image ? `#e7f0e4 center / cover no-repeat url("${image.replace(/"/g, '%22')}")` : 'var(--primary)',
+    background: image
+      ? `#e7f0e4 center / cover no-repeat url("${image.replace(/"/g, '%22')}")`
+      : 'var(--primary)',
     boxShadow: '0 12px 30px -10px rgb(0 0 0 / 0.35)',
     zIndex: '9999',
     pointerEvents: 'none',
@@ -73,7 +79,11 @@ export async function flyToCart(image?: string | null): Promise<void> {
   const flight = el.animate(
     [
       { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 80}px) scale(0.7)`, opacity: 1, offset: 0.5 },
+      {
+        transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 80}px) scale(0.7)`,
+        opacity: 1,
+        offset: 0.5,
+      },
       { transform: `translate(${dx}px, ${dy}px) scale(0.18)`, opacity: 0.6 },
     ],
     { duration: DURATION, easing: 'cubic-bezier(.45,0,.25,1)' },
@@ -84,6 +94,9 @@ export async function flyToCart(image?: string | null): Promise<void> {
     .then(() => {
       el.remove()
       const badge = cart.querySelector<HTMLElement>('[data-cart-badge]') ?? cart
-      badge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' })
+      badge.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.45)' }, { transform: 'scale(1)' }],
+        { duration: 380, easing: 'ease-out' },
+      )
     })
 }

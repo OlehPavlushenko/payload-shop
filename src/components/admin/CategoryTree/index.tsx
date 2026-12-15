@@ -28,7 +28,11 @@ export async function CategoryTree(props: AdminViewServerProps) {
     <AdminPage
       actions={
         <div className="op-row">
-          <Link className="op-btn" href="/admin/collections/categories" title="Звичайна таблиця: імпорт і експорт CSV, масові дії">
+          <Link
+            className="op-btn"
+            href="/admin/collections/categories"
+            title="Звичайна таблиця: імпорт і експорт CSV, масові дії"
+          >
             Таблицею
           </Link>
           {canEdit && (

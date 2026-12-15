@@ -7,7 +7,11 @@ import React from 'react'
 
 export function BoolCell({ cellData }: DefaultCellComponentProps) {
   return cellData ? (
-    <span style={{ color: 'var(--theme-success-500, #2f6a2a)', fontWeight: 600, whiteSpace: 'nowrap' }}>✓ так</span>
+    <span
+      style={{ color: 'var(--theme-success-500, #2f6a2a)', fontWeight: 600, whiteSpace: 'nowrap' }}
+    >
+      ✓ так
+    </span>
   ) : (
     <span style={{ opacity: 0.4 }}>—</span>
   )

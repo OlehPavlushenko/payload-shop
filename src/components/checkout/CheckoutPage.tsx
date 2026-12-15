@@ -116,8 +116,12 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
   const [subMissing, setSubMissing] = useState(false)
   const subLines = subs
     .map((x) => {
-      const l = lines.find((y) => y.product.id === x.product && (y.variant?.id ?? null) === x.variant)
-      return l ? `${l.product.title}${l.variant ? ` (${lineOptions(l.variant)})` : ''}, ${intervalLabel(x.days)}` : ''
+      const l = lines.find(
+        (y) => y.product.id === x.product && (y.variant?.id ?? null) === x.variant,
+      )
+      return l
+        ? `${l.product.title}${l.variant ? ` (${lineOptions(l.variant)})` : ''}, ${intervalLabel(x.days)}`
+        : ''
     })
     .filter(Boolean)
     .join('; ')
@@ -138,8 +142,17 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
       'checkout',
       items.map((i) => {
         const p = i.product as { id: number; title: string; priceInUAH?: number | null }
-        const v = typeof i.variant === 'object' && i.variant ? (i.variant as { id: number; priceInUAH?: number | null }) : null
-        return { id: p.id, variant: v?.id, title: p.title, price: v?.priceInUAH ?? p.priceInUAH ?? 0, quantity: i.quantity }
+        const v =
+          typeof i.variant === 'object' && i.variant
+            ? (i.variant as { id: number; priceInUAH?: number | null })
+            : null
+        return {
+          id: p.id,
+          variant: v?.id,
+          title: p.title,
+          price: v?.priceInUAH ?? p.priceInUAH ?? 0,
+          quantity: i.quantity,
+        }
       }),
     )
     // once when the page opens with goods, not on every quantity change
@@ -410,7 +423,12 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
               quickCities={settings.quickCities}
               state={formState}
             />
-            <PaymentStep cod={cod} estimate={estimate} payments={settings.payments} state={formState} />
+            <PaymentStep
+              cod={cod}
+              estimate={estimate}
+              payments={settings.payments}
+              state={formState}
+            />
           </form>
 
           <SummaryColumn
@@ -430,7 +448,11 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
             setTerms={setTerms}
             terms={terms}
             termsLink={settings.termsLink}
-            subscription={subs.length ? { lines: subLines, checked: subConsent, set: setSubConsent, missing: subMissing } : null}
+            subscription={
+              subs.length
+                ? { lines: subLines, checked: subConsent, set: setSubConsent, missing: subMissing }
+                : null
+            }
             callback={settings.recovery !== false}
             total={total}
             withItems={desktop}
@@ -443,7 +465,13 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           />
         </div>
       </div>
-      {!desktop && <MobilePayBar hidden={!!sending} label={money.toPay < total ? 'До оплати' : 'Разом'} total={money.toPay} />}
+      {!desktop && (
+        <MobilePayBar
+          hidden={!!sending}
+          label={money.toPay < total ? 'До оплати' : 'Разом'}
+          total={money.toPay}
+        />
+      )}
     </section>
   )
 }

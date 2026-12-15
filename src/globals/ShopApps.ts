@@ -39,27 +39,59 @@ export const ShopApps: GlobalConfig = {
       method: 'post',
       handler: async (req) => {
         if (!can(req.user, 'setup')) return fail('Лише для власника чи розробника', 403)
-        const b = await jsonBody<{ key?: string; on?: boolean; setting?: boolean; offer?: boolean }>(req)
-        const current = (await req.payload.findGlobal({ slug: 'shop-apps', overrideAccess: true }).catch(() => null)) as { enabled?: Record<string, boolean>; offered?: Record<string, boolean> } | null
+        const b = await jsonBody<{
+          key?: string
+          on?: boolean
+          setting?: boolean
+          offer?: boolean
+        }>(req)
+        const current = (await req.payload
+          .findGlobal({ slug: 'shop-apps', overrideAccess: true })
+          .catch(() => null)) as {
+          enabled?: Record<string, boolean>
+          offered?: Record<string, boolean>
+        } | null
         // The developer offers an app to this shop (or takes it back: it is off then, its data stays)
         if (typeof b.offer === 'boolean') {
           if (!can(req.user, 'develop')) return fail('Пропонувати додатки може лише розробник', 403)
           if (!b.key || !(b.key in FEATURES)) return fail('Невідомий додаток')
-          const offered = { ...(current?.offered && typeof current.offered === 'object' ? current.offered : {}), [b.key]: b.offer }
-          await req.payload.updateGlobal({ slug: 'shop-apps', data: { offered }, overrideAccess: true, req })
+          const offered = {
+            ...(current?.offered && typeof current.offered === 'object' ? current.offered : {}),
+            [b.key]: b.offer,
+          }
+          await req.payload.updateGlobal({
+            slug: 'shop-apps',
+            data: { offered },
+            overrideAccess: true,
+            req,
+          })
           return Response.json({ ok: true, key: b.key, on: featureOffered(b.key as FeatureKey) })
         }
         // A built-in app: its own setting is the switch (lib/settingApps.server)
         if (b.setting) {
           // These switch money settings (bonuses, gift cards, volume discounts, paid SMS): the owner's call only
           if (!can(req.user, 'owner')) return fail('Ці додатки вмикає лише власник', 403)
-          if (!b.key || !(b.key in SETTING_APPS) || typeof b.on !== 'boolean') return fail('Невідомий додаток')
-          return Response.json({ ok: true, key: b.key, on: await setSettingApp(req, b.key as SettingAppKey, b.on) })
+          if (!b.key || !(b.key in SETTING_APPS) || typeof b.on !== 'boolean')
+            return fail('Невідомий додаток')
+          return Response.json({
+            ok: true,
+            key: b.key,
+            on: await setSettingApp(req, b.key as SettingAppKey, b.on),
+          })
         }
         const key = b.key as FeatureKey
-        if (!key || !(key in FEATURES) || !featureOffered(key) || typeof b.on !== 'boolean') return fail('Невідомий додаток')
-        const enabled = { ...(current?.enabled && typeof current.enabled === 'object' ? current.enabled : {}), [key]: b.on }
-        await req.payload.updateGlobal({ slug: 'shop-apps', data: { enabled }, overrideAccess: true, req })
+        if (!key || !(key in FEATURES) || !featureOffered(key) || typeof b.on !== 'boolean')
+          return fail('Невідомий додаток')
+        const enabled = {
+          ...(current?.enabled && typeof current.enabled === 'object' ? current.enabled : {}),
+          [key]: b.on,
+        }
+        await req.payload.updateGlobal({
+          slug: 'shop-apps',
+          data: { enabled },
+          overrideAccess: true,
+          req,
+        })
         return Response.json({ ok: true, key, on: featureOn(key) })
       },
     },
@@ -71,9 +103,13 @@ export const ShopApps: GlobalConfig = {
 }
 
 /** Load the owner's choices into memory when Payload starts (payload.config onInit). */
-export async function loadAppChoices(payload: { findGlobal: (a: { slug: 'shop-apps'; overrideAccess: true }) => Promise<unknown> }) {
+export async function loadAppChoices(payload: {
+  findGlobal: (a: { slug: 'shop-apps'; overrideAccess: true }) => Promise<unknown>
+}) {
   try {
-    const doc = (await payload.findGlobal({ slug: 'shop-apps', overrideAccess: true })) as { enabled?: unknown }
+    const doc = (await payload.findGlobal({ slug: 'shop-apps', overrideAccess: true })) as {
+      enabled?: unknown
+    }
     setAppChoices(doc?.enabled)
     setOffered((doc as { offered?: unknown })?.offered)
   } catch {

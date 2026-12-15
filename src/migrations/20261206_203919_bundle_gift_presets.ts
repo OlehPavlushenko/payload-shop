@@ -11,8 +11,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`bundles_builders\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`bundles_builders_presets_order_idx\` ON \`bundles_builders_presets\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`bundles_builders_presets_parent_id_idx\` ON \`bundles_builders_presets\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`bundles_builders_presets_order_idx\` ON \`bundles_builders_presets\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`bundles_builders_presets_parent_id_idx\` ON \`bundles_builders_presets\` (\`_parent_id\`);`,
+  )
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {

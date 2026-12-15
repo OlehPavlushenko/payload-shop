@@ -9,10 +9,19 @@ import { getPayload } from 'payload'
 
 import { categoryPath } from '@/lib/categoryPath'
 
-export type RangeSection = { title: string; href: string; products: { title: string; image: string }[] }
+export type RangeSection = {
+  title: string
+  href: string
+  products: { title: string; image: string }[]
+}
 export type RangeData = { sections: RangeSection[]; total: number }
 
-const idOf = (v: unknown) => (typeof v === 'number' ? v : v && typeof v === 'object' && 'id' in v ? Number((v as { id: number }).id) : null)
+const idOf = (v: unknown) =>
+  typeof v === 'number'
+    ? v
+    : v && typeof v === 'object' && 'id' in v
+      ? Number((v as { id: number }).id)
+      : null
 
 async function load(): Promise<RangeData> {
   const payload = await getPayload({ config: configPromise })
@@ -49,9 +58,20 @@ async function load(): Promise<RangeData> {
       .filter((p): p is { id: number; title: string; image: string } => !!p)
       .slice(0, 2)
     products.forEach((p) => used.add(p.id))
-    if (products.length) out.push({ title: s.title, href: categoryPath(s.slug ?? '', 'section'), products: products.map(({ title, image }) => ({ title, image })) })
+    if (products.length)
+      out.push({
+        title: s.title,
+        href: categoryPath(s.slug ?? '', 'section'),
+        products: products.map(({ title, image }) => ({ title, image })),
+      })
   }
-  const total = (await payload.count({ collection: 'products', where: { _status: { equals: 'published' } }, overrideAccess: true })).totalDocs
+  const total = (
+    await payload.count({
+      collection: 'products',
+      where: { _status: { equals: 'published' } },
+      overrideAccess: true,
+    })
+  ).totalDocs
   return { sections: out, total }
 }
 

@@ -21,7 +21,9 @@ export function acquireImportLock(name: string) {
     const [pidText, owner] = readFileSync(LOCK, 'utf8').split('\n')
     const pid = Number(pidText)
     if (pid && pid !== process.pid && alive(pid)) {
-      console.error(`Another import is running (${owner ?? 'unknown'}, pid ${pid}). Wait for it to finish.`)
+      console.error(
+        `Another import is running (${owner ?? 'unknown'}, pid ${pid}). Wait for it to finish.`,
+      )
       process.exit(2)
     }
   }

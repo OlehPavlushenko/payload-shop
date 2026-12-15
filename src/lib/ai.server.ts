@@ -11,7 +11,18 @@ import type { Payload } from 'payload'
 import { AI_MODELS, DEFAULT_LIMIT_USD, DEFAULT_MODEL, costUsd, modelById } from '@/lib/ai/models'
 import { logBlocked, outboundOff } from '@/lib/notify.server'
 
-export type AiTask = 'seo-title' | 'seo-description' | 'faq' | 'intro' | 'article' | 'description' | 'review-reply' | 'chat' | 'search' | 'quiz' | 'test'
+export type AiTask =
+  | 'seo-title'
+  | 'seo-description'
+  | 'faq'
+  | 'intro'
+  | 'article'
+  | 'description'
+  | 'review-reply'
+  | 'chat'
+  | 'search'
+  | 'quiz'
+  | 'test'
 export const TASK_LABELS: Record<AiTask, string> = {
   'seo-title': 'SEO-заголовок',
   'seo-description': 'SEO-опис',
@@ -26,12 +37,20 @@ export const TASK_LABELS: Record<AiTask, string> = {
   test: 'Перевірка звʼязку',
 }
 
-export type AiSettingsState = { enabled: boolean; model: string; chatModel: string | null; limitUsd: number; hasKey: boolean }
+export type AiSettingsState = {
+  enabled: boolean
+  model: string
+  chatModel: string | null
+  limitUsd: number
+  hasKey: boolean
+}
 
 const hasKey = () => Boolean(process.env.ANTHROPIC_API_KEY)
 
 export async function aiSettings(payload: Payload): Promise<AiSettingsState> {
-  const g = (await payload.findGlobal({ slug: 'ai-settings', overrideAccess: true, depth: 0 }).catch(() => null)) as {
+  const g = (await payload
+    .findGlobal({ slug: 'ai-settings', overrideAccess: true, depth: 0 })
+    .catch(() => null)) as {
     enabled?: boolean | null
     model?: string | null
     chatModel?: string | null
@@ -39,13 +58,31 @@ export async function aiSettings(payload: Payload): Promise<AiSettingsState> {
   } | null
   const known = (id: unknown) => AI_MODELS.some((m) => m.id === id)
   const model = known(g?.model) ? (g!.model as string) : DEFAULT_MODEL
-  const limit = typeof g?.monthlyLimitUsd === 'number' && g.monthlyLimitUsd >= 0 ? g.monthlyLimitUsd : DEFAULT_LIMIT_USD
-  return { enabled: Boolean(g?.enabled), model, chatModel: known(g?.chatModel) ? (g!.chatModel as string) : null, limitUsd: limit, hasKey: hasKey() }
+  const limit =
+    typeof g?.monthlyLimitUsd === 'number' && g.monthlyLimitUsd >= 0
+      ? g.monthlyLimitUsd
+      : DEFAULT_LIMIT_USD
+  return {
+    enabled: Boolean(g?.enabled),
+    model,
+    chatModel: known(g?.chatModel) ? (g!.chatModel as string) : null,
+    limitUsd: limit,
+    hasKey: hasKey(),
+  }
 }
 
 const monthStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), 1)
 
-type Row = { task?: string | null; model?: string | null; costUsd?: number | null; ok?: boolean | null; inputTokens?: number | null; outputTokens?: number | null; createdAt: string; error?: string | null }
+type Row = {
+  task?: string | null
+  model?: string | null
+  costUsd?: number | null
+  ok?: boolean | null
+  inputTokens?: number | null
+  outputTokens?: number | null
+  createdAt: string
+  error?: string | null
+}
 
 async function rowsSince(payload: Payload, since: Date): Promise<Row[]> {
   const r = await payload.find({
@@ -54,7 +91,16 @@ async function rowsSince(payload: Payload, since: Date): Promise<Row[]> {
     pagination: false,
     depth: 0,
     overrideAccess: true,
-    select: { task: true, model: true, costUsd: true, ok: true, inputTokens: true, outputTokens: true, error: true, createdAt: true },
+    select: {
+      task: true,
+      model: true,
+      costUsd: true,
+      ok: true,
+      inputTokens: true,
+      outputTokens: true,
+      error: true,
+      createdAt: true,
+    },
     sort: '-createdAt',
   })
   return r.docs as Row[]
@@ -86,7 +132,11 @@ export async function aiSpend(payload: Payload) {
   }
   return {
     settings: await aiSettings(payload),
-    month: { usd: sum(thisMonth), calls: thisMonth.length, failed: thisMonth.filter((r) => !r.ok).length },
+    month: {
+      usd: sum(thisMonth),
+      calls: thisMonth.length,
+      failed: thisMonth.filter((r) => !r.ok).length,
+    },
     prevMonth: (() => {
       const rs = rows.filter((r) => new Date(r.createdAt) < monthStart(now))
       return { usd: sum(rs), calls: rs.length }
@@ -96,7 +146,10 @@ export async function aiSpend(payload: Payload) {
       return { usd: sum(rs), calls: rs.length }
     })(),
     byTask: group('task').map((g) => ({ ...g, label: TASK_LABELS[g.key as AiTask] ?? g.key })),
-    byModel: group('model').map((g) => ({ ...g, label: modelById(g.key).id === g.key ? modelById(g.key).label : g.key })),
+    byModel: group('model').map((g) => ({
+      ...g,
+      label: modelById(g.key).id === g.key ? modelById(g.key).label : g.key,
+    })),
     latest: thisMonth.slice(0, 8).map((r) => ({
       at: r.createdAt,
       task: TASK_LABELS[r.task as AiTask] ?? r.task,
@@ -122,15 +175,18 @@ type Ask = {
   /** Another model than the global one (e.g. the chat's own, «Модель для чату»); unknown ids are ignored. */
   model?: string | null
 }
-export type AiAnswer = { ok: true; text: string; model: string; usd: number } | { ok: false; reason: string }
+export type AiAnswer =
+  { ok: true; text: string; model: string; usd: number } | { ok: false; reason: string }
 
 let client: Anthropic | null = null
 const anthropic = () => (client ??= new Anthropic())
 
 async function log(payload: Payload, data: Record<string, unknown>) {
-  await payload.create({ collection: 'ai-usage', data: data as never, overrideAccess: true }).catch((e) => {
-    payload.logger.error({ err: e }, 'ai-usage log failed')
-  })
+  await payload
+    .create({ collection: 'ai-usage', data: data as never, overrideAccess: true })
+    .catch((e) => {
+      payload.logger.error({ err: e }, 'ai-usage log failed')
+    })
 }
 
 export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
@@ -143,21 +199,36 @@ export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
   }
   const spent = await monthSpend(payload)
   if (spent >= s.limitUsd) {
-    await log(payload, { task: a.task, model: s.model, ok: false, costUsd: 0, error: 'Ліміт на місяць вичерпано', userId: a.userId ?? null })
+    await log(payload, {
+      task: a.task,
+      model: s.model,
+      ok: false,
+      costUsd: 0,
+      error: 'Ліміт на місяць вичерпано',
+      userId: a.userId ?? null,
+    })
     return { ok: false, reason: `Ліміт на місяць ($${s.limitUsd}) вичерпано` }
   }
 
   const chosen = a.model && AI_MODELS.some((m) => m.id === a.model) ? a.model : s.model
   const fallback = chosen !== 'claude-haiku-5-5'
   try {
-    const res = await anthropic().beta.messages.create({
-      model: chosen,
-      max_tokens: a.maxTokens ?? 2000,
-      system: a.system,
-      messages: [{ role: 'user', content: a.prompt }],
-      output_config: { effort: a.effort ?? 'low', ...(a.schema ? { format: { type: 'json_schema' as const, schema: a.schema } } : {}) },
-      ...(fallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
-    }, { timeout: 120_000 })
+    const res = await anthropic().beta.messages.create(
+      {
+        model: chosen,
+        max_tokens: a.maxTokens ?? 2000,
+        system: a.system,
+        messages: [{ role: 'user', content: a.prompt }],
+        output_config: {
+          effort: a.effort ?? 'low',
+          ...(a.schema ? { format: { type: 'json_schema' as const, schema: a.schema } } : {}),
+        },
+        ...(fallback
+          ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
+          : {}),
+      },
+      { timeout: 120_000 },
+    )
     const model = res.model || chosen
     const u = res.usage
     const usdCost = costUsd(model, {
@@ -175,14 +246,19 @@ export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
     await log(payload, {
       task: a.task,
       model,
-      inputTokens: (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0),
+      inputTokens:
+        (u.input_tokens ?? 0) +
+        (u.cache_read_input_tokens ?? 0) +
+        (u.cache_creation_input_tokens ?? 0),
       outputTokens: u.output_tokens ?? 0,
       costUsd: usdCost,
       ok,
       error: refused ? 'Модель відмовилась відповідати' : ok ? null : 'Порожня відповідь',
       userId: a.userId ?? null,
     })
-    return ok ? { ok: true, text, model, usd: usdCost } : { ok: false, reason: refused ? 'Модель відмовилась відповідати' : 'Порожня відповідь' }
+    return ok
+      ? { ok: true, text, model, usd: usdCost }
+      : { ok: false, reason: refused ? 'Модель відмовилась відповідати' : 'Порожня відповідь' }
   } catch (e) {
     const reason =
       e instanceof Anthropic.AuthenticationError
@@ -194,7 +270,14 @@ export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
             : e instanceof Anthropic.APIError
               ? `Помилка Claude API ${e.status ?? ''}: ${e.message}`.trim()
               : `Немає звʼязку з Claude: ${(e as Error).message}`
-    await log(payload, { task: a.task, model: chosen, ok: false, costUsd: 0, error: reason.slice(0, 300), userId: a.userId ?? null })
+    await log(payload, {
+      task: a.task,
+      model: chosen,
+      ok: false,
+      costUsd: 0,
+      error: reason.slice(0, 300),
+      userId: a.userId ?? null,
+    })
     return { ok: false, reason }
   }
 }

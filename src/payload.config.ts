@@ -85,9 +85,15 @@ export default buildConfig({
       // A line above the login form (components/BeforeLogin)
       beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
       // The shop's look: its logo and leaf icon instead of Payload's, Inter for the whole admin (styles: (payload)/custom.scss)
-      graphics: { Logo: '@/components/admin/Graphics#ShopLogo', Icon: '@/components/admin/Graphics#ShopIcon' },
+      graphics: {
+        Logo: '@/components/admin/Graphics#ShopLogo',
+        Icon: '@/components/admin/Graphics#ShopIcon',
+      },
       // Inter for the whole admin; «Зауваження» on admin pages for the team and testers (components/Remarks/Admin)
-      providers: ['@/components/admin/AdminFont#AdminFont', '@/components/Remarks/Admin#AdminRemarks'],
+      providers: [
+        '@/components/admin/AdminFont#AdminFont',
+        '@/components/Remarks/Admin#AdminRemarks',
+      ],
       // The shop's menu by jobs (Головна, Замовлення, Товари, Клієнти, Маркетинг, Контент, Аналітика, Налаштування)
       Nav: '@/components/admin/ShopNav#ShopNav',
       views: {
@@ -99,7 +105,10 @@ export default buildConfig({
         theme: { Component: '@/components/admin/ThemeEditor#ThemeEditor', path: '/theme' },
         customers: { Component: '@/components/admin/Customers#Customers', path: '/customers' },
         recovery: { Component: '@/components/admin/Recovery#Recovery', path: '/recovery' },
-        subscriptions: { Component: '@/components/admin/Subscriptions#Subscriptions', path: '/subscriptions' },
+        subscriptions: {
+          Component: '@/components/admin/Subscriptions#Subscriptions',
+          path: '/subscriptions',
+        },
         newOrder: { Component: '@/components/admin/NewOrder#NewOrder', path: '/orders/new' },
         analytics: { Component: '@/components/admin/Analytics#Analytics', path: '/analytics' },
         // «Довідка»: docs/ADMIN-GUIDE.md as a page
@@ -116,10 +125,37 @@ export default buildConfig({
     dateFormat: 'd MMMM yyyy, HH:mm',
     meta: { titleSuffix: ' · Адмінка магазину' },
   },
-  collections: [Users, Pages, Posts, Categories, Media, Subscribers, Discounts, DiscountCodes, CheckoutDrafts, ProductStats, Reviews, ReviewPhotos, SharedContent, ProductWatches, GiftCards, BonusEntries, ChatThreads, ChatKnowledge, Suppliers, ChangeLog, AiUsage, SmsLog, Remarks, Subscriptions, AbTests, AbStats],
+  collections: [
+    Users,
+    Pages,
+    Posts,
+    Categories,
+    Media,
+    Subscribers,
+    Discounts,
+    DiscountCodes,
+    CheckoutDrafts,
+    ProductStats,
+    Reviews,
+    ReviewPhotos,
+    SharedContent,
+    ProductWatches,
+    GiftCards,
+    BonusEntries,
+    ChatThreads,
+    ChatKnowledge,
+    Suppliers,
+    ChangeLog,
+    AiUsage,
+    SmsLog,
+    Remarks,
+    Subscriptions,
+    AbTests,
+    AbStats,
+  ],
   // Email: the shop's SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM); without it a test Ethereal
   // inbox in development — each email's preview link is printed in the server log (lib/emails.server); in production
-// without SMTP nothing is sent.
+  // without SMTP nothing is sent.
   email: nodemailerAdapter({
     // SMTP_FROM may be «Name <address>»: Payload adds the name itself, so a whole «Name <address>» became
     // «SITE_NAME <Name <address>>» and SendPulse refused it (550 «Sender domain does not match», 2026-12-14)
@@ -191,7 +227,25 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, Promo, SearchPanel, CookieBanner, CheckoutSettings, CatalogFilters, Quiz, Bundles, StoreAccess, SiteTheme, AiSettings, SearchEngines, ShopApps, GoogleMerchant, AdTracking, ShopImport],
+  globals: [
+    Header,
+    Footer,
+    Promo,
+    SearchPanel,
+    CookieBanner,
+    CheckoutSettings,
+    CatalogFilters,
+    Quiz,
+    Bundles,
+    StoreAccess,
+    SiteTheme,
+    AiSettings,
+    SearchEngines,
+    ShopApps,
+    GoogleMerchant,
+    AdTracking,
+    ShopImport,
+  ],
   // The owner's «Додатки» choices into memory (lib/features featureOn is synchronous)
   // The apps' on/off state in memory, the slow SQL log when SQL_SLOW_MS is set, SQLite's planner statistics
   onInit: async (payload) => {

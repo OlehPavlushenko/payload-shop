@@ -11,7 +11,8 @@ import React from 'react'
 import { FEATURE_OPTIONS, FORM_OPTIONS, PURPOSE_OPTIONS } from '@/lib/productFilters'
 
 const muted: React.CSSProperties = { opacity: 0.55 }
-const labelOf = (options: { label: string; value: string }[], v: string) => options.find((o) => o.value === v)?.label ?? v
+const labelOf = (options: { label: string; value: string }[], v: string) =>
+  options.find((o) => o.value === v)?.label ?? v
 const n = (rowNumber?: number) => (rowNumber ?? 0) + 1
 
 /** The weights of every sector of the wheel (the form state), for the chance in % */
@@ -27,7 +28,13 @@ function useWheelWeights(segmentsPath: string): number[] {
 }
 
 export function WheelSegmentRow() {
-  const { data, path, rowNumber } = useRowLabel<{ label?: string; code?: string; weight?: number; empty?: boolean; color?: string }>()
+  const { data, path, rowNumber } = useRowLabel<{
+    label?: string
+    code?: string
+    weight?: number
+    empty?: boolean
+    color?: string
+  }>()
   const weights = useWheelWeights(path.replace(/\.\d+$/, ''))
   const sum = weights.reduce((s, w) => s + (w || 0), 0)
   const chance = sum > 0 ? Math.round(((Number(data?.weight) || 0) / sum) * 1000) / 10 : 0
@@ -35,7 +42,14 @@ export function WheelSegmentRow() {
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
       <span
         aria-hidden
-        style={{ width: 14, height: 14, borderRadius: 999, background: data?.color || '#ccc', border: '1px solid rgb(0 0 0 / 0.15)', flex: 'none' }}
+        style={{
+          width: 14,
+          height: 14,
+          borderRadius: 999,
+          background: data?.color || '#ccc',
+          border: '1px solid rgb(0 0 0 / 0.15)',
+          flex: 'none',
+        }}
       />
       <b style={{ fontWeight: 600 }}>{data?.label || `Сектор ${n(rowNumber)}`}</b>
       <span style={muted}>
@@ -45,23 +59,38 @@ export function WheelSegmentRow() {
   )
 }
 
-export const QUIZ_KINDS: Record<string, string> = { need: 'Потреба', form: 'Формат', budget: 'Бюджет' }
+export const QUIZ_KINDS: Record<string, string> = {
+  need: 'Потреба',
+  form: 'Формат',
+  budget: 'Бюджет',
+}
 
 export function QuizQuestionRow() {
-  const { data, rowNumber } = useRowLabel<{ question?: string; kind?: string; answers?: unknown[] }>()
+  const { data, rowNumber } = useRowLabel<{
+    question?: string
+    kind?: string
+    answers?: unknown[]
+  }>()
   const count = Array.isArray(data?.answers) ? data.answers.length : 0
   return (
     <span>
       <b style={{ fontWeight: 600 }}>{data?.question || `Питання ${n(rowNumber)}`}</b>
       <span style={muted}>
-        {data?.kind && QUIZ_KINDS[data.kind] ? ` · ${QUIZ_KINDS[data.kind]}` : ''} · відповідей: {count}
+        {data?.kind && QUIZ_KINDS[data.kind] ? ` · ${QUIZ_KINDS[data.kind]}` : ''} · відповідей:{' '}
+        {count}
       </span>
     </span>
   )
 }
 
 export function QuizAnswerRow() {
-  const { data, rowNumber } = useRowLabel<{ label?: string; purposes?: string[]; forms?: string[]; features?: string[]; maxPrice?: number }>()
+  const { data, rowNumber } = useRowLabel<{
+    label?: string
+    purposes?: string[]
+    forms?: string[]
+    features?: string[]
+    maxPrice?: number
+  }>()
   const picks = [
     ...(data?.purposes ?? []).map((v) => labelOf(PURPOSE_OPTIONS, v)),
     ...(data?.forms ?? []).map((v) => labelOf(FORM_OPTIONS, v)),
@@ -77,8 +106,15 @@ export function QuizAnswerRow() {
 }
 
 export function BuilderRow() {
-  const { data, rowNumber } = useRowLabel<{ title?: string; slug?: string; enabled?: boolean; tiers?: { count?: number; percent?: number }[] }>()
-  const tiers = (data?.tiers ?? []).filter((t) => t?.count && t?.percent).map((t) => `${t.count} → −${t.percent}%`)
+  const { data, rowNumber } = useRowLabel<{
+    title?: string
+    slug?: string
+    enabled?: boolean
+    tiers?: { count?: number; percent?: number }[]
+  }>()
+  const tiers = (data?.tiers ?? [])
+    .filter((t) => t?.count && t?.percent)
+    .map((t) => `${t.count} → −${t.percent}%`)
   return (
     <span>
       <b style={{ fontWeight: 600 }}>{data?.title || `Набір ${n(rowNumber)}`}</b>
@@ -95,7 +131,11 @@ export function TierRow() {
   // count: the set builders' tiers; quantity: «Більше — вигідніше» (products, checkout settings)
   const { data, rowNumber } = useRowLabel<{ count?: number; quantity?: number; percent?: number }>()
   const count = data?.count ?? data?.quantity
-  return <span>{count && data?.percent ? `від ${count} шт → −${data.percent}%` : `Сходинка ${n(rowNumber)}`}</span>
+  return (
+    <span>
+      {count && data?.percent ? `від ${count} шт → −${data.percent}%` : `Сходинка ${n(rowNumber)}`}
+    </span>
+  )
 }
 
 export function PresetRow() {
@@ -121,7 +161,9 @@ export function LinkRow() {
 
 /** A set builder's page on the site, under its address (the hint used to say «detox → /bundle/detox» on every set) */
 export function BundleLink({ path }: { path?: string }) {
-  const slug = useFormFields(([fields]) => fields[String(path ?? '').replace(/[^.]+$/, 'slug')]?.value)
+  const slug = useFormFields(
+    ([fields]) => fields[String(path ?? '').replace(/[^.]+$/, 'slug')]?.value,
+  )
   if (typeof slug !== 'string' || !/^[a-z0-9-]{2,40}$/.test(slug)) return null
   return (
     <p style={{ margin: '-8px 0 16px', fontSize: 13 }}>

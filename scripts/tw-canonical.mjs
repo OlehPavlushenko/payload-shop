@@ -28,13 +28,21 @@ const options = (twIndex) => ({
     return { path, base: dirname(path), content: readFileSync(path, 'utf8') }
   },
   async loadModule(id, base) {
-    const path = /^[./]/.test(id) ? resolve(base, id) : createRequire(join(root, 'package.json')).resolve(id)
+    const path = /^[./]/.test(id)
+      ? resolve(base, id)
+      : createRequire(join(root, 'package.json')).resolve(id)
     const mod = await import(pathToFileURL(path).href)
     return { path, base: dirname(path), module: mod.default ?? mod }
   },
 })
-const buildLib = createRequire(createRequire(join(root, 'package.json')).resolve('@tailwindcss/postcss')).resolve('tailwindcss').replace(/lib\.js$/, 'lib.mjs')
-const build = await (await import(pathToFileURL(buildLib).href)).__unstable__loadDesignSystem(
+const buildLib = createRequire(
+  createRequire(join(root, 'package.json')).resolve('@tailwindcss/postcss'),
+)
+  .resolve('tailwindcss')
+  .replace(/lib\.js$/, 'lib.mjs')
+const build = await (
+  await import(pathToFileURL(buildLib).href)
+).__unstable__loadDesignSystem(
   readFileSync(entry, 'utf8'),
   options(join(dirname(dirname(buildLib)), 'index.css')),
 )
@@ -46,7 +54,9 @@ const ds = await __unstable__loadDesignSystem(readFileSync(entry, 'utf8'), {
   },
   async loadModule(id, base) {
     // A relative path (the @config file) or a package (a @plugin such as @tailwindcss/typography)
-    const path = /^[./]/.test(id) ? resolve(base, id) : createRequire(join(root, 'package.json')).resolve(id)
+    const path = /^[./]/.test(id)
+      ? resolve(base, id)
+      : createRequire(join(root, 'package.json')).resolve(id)
     const mod = await import(pathToFileURL(path).href)
     return { path, base: dirname(path), module: mod.default ?? mod }
   },
@@ -58,8 +68,15 @@ const step = /^([\d.]+)rem$/.test(spacing ?? '') ? Number(spacing.slice(0, -3)) 
 const cssOf = (c) => {
   const css = build.candidatesToCss([c])[0]
   if (css == null) return null
-  let body = css.replace(/^[^{]*\{/, '{').replace(/\s+/g, ' ').trim()
-  if (step) body = body.replace(/calc\(var\(--spacing\) \* (-?[\d.]+)\)/g, (m, n) => `${+(n * step).toFixed(4)}rem`)
+  let body = css
+    .replace(/^[^{]*\{/, '{')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (step)
+    body = body.replace(
+      /calc\(var\(--spacing\) \* (-?[\d.]+)\)/g,
+      (m, n) => `${+(n * step).toFixed(4)}rem`,
+    )
   body = body.replace(/(-?[\d.]+)px\b/g, (m, n) => `${+(n / 16).toFixed(4)}rem`)
   return body.replace(/(-?)0?\.(\d)/g, '$10.$2')
 }

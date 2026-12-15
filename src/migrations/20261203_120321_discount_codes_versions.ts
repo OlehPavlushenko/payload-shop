@@ -44,12 +44,24 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   `)
   await db.run(sql`CREATE INDEX \`_discounts_v_parent_idx\` ON \`_discounts_v\` (\`parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_version_version_code_idx\` ON \`_discounts_v\` (\`version_code\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_version_version_only_email_idx\` ON \`_discounts_v\` (\`version_only_email\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_version_version_updated_at_idx\` ON \`_discounts_v\` (\`version_updated_at\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_version_version_created_at_idx\` ON \`_discounts_v\` (\`version_created_at\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_created_at_idx\` ON \`_discounts_v\` (\`created_at\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_updated_at_idx\` ON \`_discounts_v\` (\`updated_at\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_version_version_code_idx\` ON \`_discounts_v\` (\`version_code\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_version_version_only_email_idx\` ON \`_discounts_v\` (\`version_only_email\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_version_version_updated_at_idx\` ON \`_discounts_v\` (\`version_updated_at\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_version_version_created_at_idx\` ON \`_discounts_v\` (\`version_created_at\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_created_at_idx\` ON \`_discounts_v\` (\`created_at\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_updated_at_idx\` ON \`_discounts_v\` (\`updated_at\`);`,
+  )
   await db.run(sql`CREATE TABLE \`_discounts_v_rels\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`order\` integer,
@@ -64,12 +76,24 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`variants_id\`) REFERENCES \`variants\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`_discounts_v_rels_order_idx\` ON \`_discounts_v_rels\` (\`order\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_rels_parent_idx\` ON \`_discounts_v_rels\` (\`parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_rels_path_idx\` ON \`_discounts_v_rels\` (\`path\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_rels_products_id_idx\` ON \`_discounts_v_rels\` (\`products_id\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_rels_categories_id_idx\` ON \`_discounts_v_rels\` (\`categories_id\`);`)
-  await db.run(sql`CREATE INDEX \`_discounts_v_rels_variants_id_idx\` ON \`_discounts_v_rels\` (\`variants_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_rels_order_idx\` ON \`_discounts_v_rels\` (\`order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_rels_parent_idx\` ON \`_discounts_v_rels\` (\`parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_rels_path_idx\` ON \`_discounts_v_rels\` (\`path\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_rels_products_id_idx\` ON \`_discounts_v_rels\` (\`products_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_rels_categories_id_idx\` ON \`_discounts_v_rels\` (\`categories_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_discounts_v_rels_variants_id_idx\` ON \`_discounts_v_rels\` (\`variants_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`discount_codes\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`code\` text NOT NULL,
@@ -83,10 +107,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`discount_id\`) REFERENCES \`discounts\`(\`id\`) ON UPDATE no action ON DELETE set null
   );
   `)
-  await db.run(sql`CREATE UNIQUE INDEX \`discount_codes_code_idx\` ON \`discount_codes\` (\`code\`);`)
-  await db.run(sql`CREATE INDEX \`discount_codes_discount_idx\` ON \`discount_codes\` (\`discount_id\`);`)
-  await db.run(sql`CREATE INDEX \`discount_codes_updated_at_idx\` ON \`discount_codes\` (\`updated_at\`);`)
-  await db.run(sql`CREATE INDEX \`discount_codes_created_at_idx\` ON \`discount_codes\` (\`created_at\`);`)
+  await db.run(
+    sql`CREATE UNIQUE INDEX \`discount_codes_code_idx\` ON \`discount_codes\` (\`code\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`discount_codes_discount_idx\` ON \`discount_codes\` (\`discount_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`discount_codes_updated_at_idx\` ON \`discount_codes\` (\`updated_at\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`discount_codes_created_at_idx\` ON \`discount_codes\` (\`created_at\`);`,
+  )
   await db.run(sql`PRAGMA foreign_keys=OFF;`)
   await db.run(sql`CREATE TABLE \`__new_discounts\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
@@ -123,7 +155,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	\`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL
   );
   `)
-  await db.run(sql`INSERT INTO \`__new_discounts\`("id", "priority", "active", "code", "title", "trigger", "applies_to", "skip_sale_items", "type", "percent", "buy_qty", "get_qty", "get_percent", "max_uses", "nth", "amount", "fixed_price", "min_subtotal", "min_quantity", "starts_at", "ends_at", "usage_limit", "times_used", "eligibility", "per_customer_limit", "combines_with_product", "combines_with_order", "combines_with_shipping", "once_per_customer", "only_email", "updated_at", "created_at") SELECT "id", "priority", "active", "code", "title", "trigger", "applies_to", "skip_sale_items", "type", "percent", "buy_qty", "get_qty", "get_percent", "max_uses", "nth", "amount", "fixed_price", "min_subtotal", "min_quantity", "starts_at", "ends_at", "usage_limit", "times_used", "eligibility", "per_customer_limit", "combines_with_product", "combines_with_order", "combines_with_shipping", "once_per_customer", "only_email", "updated_at", "created_at" FROM \`discounts\`;`)
+  await db.run(
+    sql`INSERT INTO \`__new_discounts\`("id", "priority", "active", "code", "title", "trigger", "applies_to", "skip_sale_items", "type", "percent", "buy_qty", "get_qty", "get_percent", "max_uses", "nth", "amount", "fixed_price", "min_subtotal", "min_quantity", "starts_at", "ends_at", "usage_limit", "times_used", "eligibility", "per_customer_limit", "combines_with_product", "combines_with_order", "combines_with_shipping", "once_per_customer", "only_email", "updated_at", "created_at") SELECT "id", "priority", "active", "code", "title", "trigger", "applies_to", "skip_sale_items", "type", "percent", "buy_qty", "get_qty", "get_percent", "max_uses", "nth", "amount", "fixed_price", "min_subtotal", "min_quantity", "starts_at", "ends_at", "usage_limit", "times_used", "eligibility", "per_customer_limit", "combines_with_product", "combines_with_order", "combines_with_shipping", "once_per_customer", "only_email", "updated_at", "created_at" FROM \`discounts\`;`,
+  )
   await db.run(sql`DROP TABLE \`discounts\`;`)
   await db.run(sql`ALTER TABLE \`__new_discounts\` RENAME TO \`discounts\`;`)
   await db.run(sql`PRAGMA foreign_keys=ON;`)
@@ -173,7 +207,9 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   	\`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL
   );
   `)
-  await db.run(sql`INSERT INTO \`__new_discounts\`("id", "code", "title", "trigger", "applies_to", "skip_sale_items", "type", "percent", "buy_qty", "get_qty", "get_percent", "max_uses", "nth", "amount", "fixed_price", "min_subtotal", "min_quantity", "starts_at", "ends_at", "usage_limit", "times_used", "eligibility", "per_customer_limit", "combines_with_product", "combines_with_order", "combines_with_shipping", "priority", "once_per_customer", "only_email", "active", "updated_at", "created_at") SELECT "id", "code", "title", "trigger", "applies_to", "skip_sale_items", "type", "percent", "buy_qty", "get_qty", "get_percent", "max_uses", "nth", "amount", "fixed_price", "min_subtotal", "min_quantity", "starts_at", "ends_at", "usage_limit", "times_used", "eligibility", "per_customer_limit", "combines_with_product", "combines_with_order", "combines_with_shipping", "priority", "once_per_customer", "only_email", "active", "updated_at", "created_at" FROM \`discounts\`;`)
+  await db.run(
+    sql`INSERT INTO \`__new_discounts\`("id", "code", "title", "trigger", "applies_to", "skip_sale_items", "type", "percent", "buy_qty", "get_qty", "get_percent", "max_uses", "nth", "amount", "fixed_price", "min_subtotal", "min_quantity", "starts_at", "ends_at", "usage_limit", "times_used", "eligibility", "per_customer_limit", "combines_with_product", "combines_with_order", "combines_with_shipping", "priority", "once_per_customer", "only_email", "active", "updated_at", "created_at") SELECT "id", "code", "title", "trigger", "applies_to", "skip_sale_items", "type", "percent", "buy_qty", "get_qty", "get_percent", "max_uses", "nth", "amount", "fixed_price", "min_subtotal", "min_quantity", "starts_at", "ends_at", "usage_limit", "times_used", "eligibility", "per_customer_limit", "combines_with_product", "combines_with_order", "combines_with_shipping", "priority", "once_per_customer", "only_email", "active", "updated_at", "created_at" FROM \`discounts\`;`,
+  )
   await db.run(sql`DROP TABLE \`discounts\`;`)
   await db.run(sql`ALTER TABLE \`__new_discounts\` RENAME TO \`discounts\`;`)
   await db.run(sql`PRAGMA foreign_keys=ON;`)

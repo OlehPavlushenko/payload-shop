@@ -8,8 +8,10 @@ import { allocate } from './engine'
 
 type StoredLine = { price: number; quantity: number; total?: number | null; gift?: boolean | null }
 
-const linesOf = (order: Pick<Order, 'lines'>) => ((order.lines ?? []) as StoredLine[]).filter(Boolean)
-const hasSplit = (lines: StoredLine[]) => lines.length > 0 && lines.every((l) => typeof l.total === 'number')
+const linesOf = (order: Pick<Order, 'lines'>) =>
+  ((order.lines ?? []) as StoredLine[]).filter(Boolean)
+const hasSplit = (lines: StoredLine[]) =>
+  lines.length > 0 && lines.every((l) => typeof l.total === 'number')
 
 /** Each line's value after the order's discounts (kopecks; bonuses and gift cards are payments, not counted). */
 export function lineValues(order: Pick<Order, 'lines' | 'totals'>): number[] {
@@ -19,7 +21,10 @@ export function lineValues(order: Pick<Order, 'lines' | 'totals'>): number[] {
   const t = order.totals ?? {}
   const gross = lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const off = Math.min(gross, (t.bundleDiscount ?? 0) + (t.volumeDiscount ?? 0) + (t.discount ?? 0))
-  const shares = allocate(off, lines.map((l) => l.price * l.quantity))
+  const shares = allocate(
+    off,
+    lines.map((l) => l.price * l.quantity),
+  )
   return lines.map((l, i) => l.price * l.quantity - shares[i])
 }
 
@@ -30,7 +35,13 @@ export function receiptOffs(order: Pick<Order, 'lines' | 'totals' | 'amount'>): 
   const gross = lines.map((l) => l.price * l.quantity)
   if (hasSplit(lines)) {
     const values = lines.map((l) => l.total as number)
-    const bonus = allocate(Math.min(order.totals?.bonusSpent ?? 0, values.reduce((s, v) => s + v, 0)), values)
+    const bonus = allocate(
+      Math.min(
+        order.totals?.bonusSpent ?? 0,
+        values.reduce((s, v) => s + v, 0),
+      ),
+      values,
+    )
     return gross.map((g, i) => g - values[i] + bonus[i])
   }
   // Before the engine: everything not paid spread by each line's share
@@ -46,19 +57,38 @@ export type DiscountRow = { label: string; amount: number; code?: string }
  * here (the delivery row says it). */
 export function discountRows(totals: Order['totals'] | null | undefined): DiscountRow[] {
   const t = totals ?? {}
-  const applied = Array.isArray(t.applied) ? (t.applied as { title?: string; code?: string; amount?: number; builtin?: string }[]) : null
+  const applied = Array.isArray(t.applied)
+    ? (t.applied as { title?: string; code?: string; amount?: number; builtin?: string }[])
+    : null
   if (applied) {
     return applied
       .filter((a) => (a.amount ?? 0) > 0)
       .map((a) => ({
-        label: a.builtin === 'bundle' ? t.bundleNote || a.title || 'Знижка за набір' : a.code ? `Промокод ${a.code}` : a.title || 'Знижка',
+        label:
+          a.builtin === 'bundle'
+            ? t.bundleNote || a.title || 'Знижка за набір'
+            : a.code
+              ? `Промокод ${a.code}`
+              : a.title || 'Знижка',
         amount: a.amount ?? 0,
         ...(a.code ? { code: a.code } : {}),
       }))
   }
   return [
-    ...((t.bundleDiscount ?? 0) > 0 ? [{ label: t.bundleNote || 'Знижка за набір', amount: t.bundleDiscount ?? 0 }] : []),
-    ...((t.volumeDiscount ?? 0) > 0 ? [{ label: 'Більше — вигідніше', amount: t.volumeDiscount ?? 0 }] : []),
-    ...((t.discount ?? 0) > 0 ? [{ label: `Промокод ${t.discountCode ?? ''}`.trim(), amount: t.discount ?? 0, ...(t.discountCode ? { code: t.discountCode } : {}) }] : []),
+    ...((t.bundleDiscount ?? 0) > 0
+      ? [{ label: t.bundleNote || 'Знижка за набір', amount: t.bundleDiscount ?? 0 }]
+      : []),
+    ...((t.volumeDiscount ?? 0) > 0
+      ? [{ label: 'Більше — вигідніше', amount: t.volumeDiscount ?? 0 }]
+      : []),
+    ...((t.discount ?? 0) > 0
+      ? [
+          {
+            label: `Промокод ${t.discountCode ?? ''}`.trim(),
+            amount: t.discount ?? 0,
+            ...(t.discountCode ? { code: t.discountCode } : {}),
+          },
+        ]
+      : []),
   ]
 }

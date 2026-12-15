@@ -17,7 +17,8 @@ import { Eyebrow } from '../shared/SectionIntro'
 import { Accent, nbsp } from '@/components/Accent'
 
 export const ImageFeaturesBlock: React.FC<Props> = (props) => {
-  const { eyebrow, heading, text, image, imagePosition, features, buttonLabel, buttonUrl, visual } = props
+  const { eyebrow, heading, text, image, imagePosition, features, buttonLabel, buttonUrl, visual } =
+    props
   const drawn = isInfoVisual(visual) ? visual : null
   const hasImage = drawn || (image && typeof image === 'object')
 
@@ -25,12 +26,19 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
     <section className="container">
       {/* Desktop: the photo is as tall as the text beside it (at least 420 px), not a tall fixed 7:8 box that
           outgrew the screen */}
-      <div className={cn('grid items-center gap-8 lg:items-stretch lg:gap-14', hasImage && 'lg:grid-cols-2')}>
+      <div
+        className={cn(
+          'grid items-center gap-8 lg:items-stretch lg:gap-14',
+          hasImage && 'lg:grid-cols-2',
+        )}
+      >
         <div className={cn('lg:self-center lg:py-4', imagePosition === 'left' && 'lg:order-2')}>
-          {eyebrow && (
-            <Eyebrow className="mb-3">{eyebrow}</Eyebrow>
+          {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
+          {heading && (
+            <h2 className="sec-title text-heading">
+              <Accent text={heading} />
+            </h2>
           )}
-          {heading && <h2 className="sec-title text-heading"><Accent text={heading} /></h2>}
           {text && <p className="mt-4 text-foreground">{nbsp(text)}</p>}
 
           {!!features?.length && (
@@ -44,7 +52,11 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
                     <h3 className="font-sans text-base font-semibold tracking-normal text-heading md:text-[17px]">
                       {nbsp(f.title)}
                     </h3>
-                    {f.text && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{nbsp(f.text)}</p>}
+                    {f.text && (
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                        {nbsp(f.text)}
+                      </p>
+                    )}
                   </div>
                 </li>
               ))}
@@ -71,9 +83,18 @@ export const ImageFeaturesBlock: React.FC<Props> = (props) => {
             )}
           >
             {drawn ? (
-              <InfoVisual kind={drawn} text={typeof text === 'string' ? text : null} title={heading} />
+              <InfoVisual
+                kind={drawn}
+                text={typeof text === 'string' ? text : null}
+                title={heading}
+              />
             ) : (
-              <Media fill imgClassName="object-cover" resource={image ?? undefined} size="(min-width: 1024px) 45vw, 100vw" />
+              <Media
+                fill
+                imgClassName="object-cover"
+                resource={image ?? undefined}
+                size="(min-width: 1024px) 45vw, 100vw"
+              />
             )}
           </div>
         )}

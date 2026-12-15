@@ -9,8 +9,14 @@ import type { Footer, Header, Media } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
 export const siteName = () => process.env.SITE_NAME || 'Магазин'
-export const siteUrl = () => (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
-export const absUrl = (path?: string | null) => (!path ? siteUrl() : /^https?:\/\//.test(path) ? path : `${siteUrl()}${path.startsWith('/') ? '' : '/'}${path}`)
+export const siteUrl = () =>
+  (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+export const absUrl = (path?: string | null) =>
+  !path
+    ? siteUrl()
+    : /^https?:\/\//.test(path)
+      ? path
+      : `${siteUrl()}${path.startsWith('/') ? '' : '/'}${path}`
 
 /**
  * The page title from an SEO field: as is when it already names the shop or the « | shop» suffix would push it past
@@ -27,13 +33,35 @@ export function seoTitle(meta: string | null | undefined, fallback: string): Met
 export const ogBase = () => ({ siteName: siteName(), locale: 'uk_UA', type: 'website' as const })
 
 /** A listing with filters, sorting, a later «load more» page or a search: keep it out of the index, follow links. */
-const LISTING_KEYS = ['form', 'purpose', 'features', 'brand', 'category', 'opt', 'min', 'max', 'stock', 'sale', 'rating', 'sort', 'page', 'q', 'tag', 'tags']
-export function listingRobots(params: Record<string, string | string[] | undefined>): Metadata['robots'] | undefined {
-  const narrowed = Object.entries(params).some(([k, v]) => LISTING_KEYS.includes(k) && (Array.isArray(v) ? v.length > 0 : !!v))
+const LISTING_KEYS = [
+  'form',
+  'purpose',
+  'features',
+  'brand',
+  'category',
+  'opt',
+  'min',
+  'max',
+  'stock',
+  'sale',
+  'rating',
+  'sort',
+  'page',
+  'q',
+  'tag',
+  'tags',
+]
+export function listingRobots(
+  params: Record<string, string | string[] | undefined>,
+): Metadata['robots'] | undefined {
+  const narrowed = Object.entries(params).some(
+    ([k, v]) => LISTING_KEYS.includes(k) && (Array.isArray(v) ? v.length > 0 : !!v),
+  )
   return narrowed ? { index: false, follow: true } : undefined
 }
 
-const mediaUrl = (m: unknown) => (m && typeof m === 'object' && (m as Media).url ? absUrl((m as Media).url!) : undefined)
+const mediaUrl = (m: unknown) =>
+  m && typeof m === 'object' && (m as Media).url ? absUrl((m as Media).url!) : undefined
 
 /** The share image when a page has none of its own: the shop's logo. */
 export async function defaultOgImage() {
@@ -43,7 +71,10 @@ export async function defaultOgImage() {
 }
 
 export async function organizationLd() {
-  const [header, footer] = (await Promise.all([getCachedGlobal('header', 1)(), getCachedGlobal('footer', 0)()])) as [Header, Footer]
+  const [header, footer] = (await Promise.all([
+    getCachedGlobal('header', 1)(),
+    getCachedGlobal('footer', 0)(),
+  ])) as [Header, Footer]
   const c = footer.contacts ?? {}
   return {
     '@context': 'https://schema.org',
@@ -54,11 +85,24 @@ export async function organizationLd() {
     ...(footer.about ? { description: footer.about } : {}),
     ...(c.email ? { email: c.email } : {}),
     ...(c.phone ? { telephone: c.phone } : {}),
-    ...(c.address ? { address: { '@type': 'PostalAddress', streetAddress: c.address, addressCountry: 'UA' } } : {}),
-    ...(c.phone || c.email
-      ? { contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', ...(c.phone ? { telephone: c.phone } : {}), ...(c.email ? { email: c.email } : {}), areaServed: 'UA', availableLanguage: ['uk'] } }
+    ...(c.address
+      ? { address: { '@type': 'PostalAddress', streetAddress: c.address, addressCountry: 'UA' } }
       : {}),
-    ...(footer.socials?.length ? { sameAs: footer.socials.map((s) => s.url).filter((u) => /^https?:\/\//.test(u)) } : {}),
+    ...(c.phone || c.email
+      ? {
+          contactPoint: {
+            '@type': 'ContactPoint',
+            contactType: 'customer service',
+            ...(c.phone ? { telephone: c.phone } : {}),
+            ...(c.email ? { email: c.email } : {}),
+            areaServed: 'UA',
+            availableLanguage: ['uk'],
+          },
+        }
+      : {}),
+    ...(footer.socials?.length
+      ? { sameAs: footer.socials.map((s) => s.url).filter((u) => /^https?:\/\//.test(u)) }
+      : {}),
   }
 }
 
@@ -81,6 +125,11 @@ export function breadcrumbLd(items: { name: string; path?: string | null }[]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: list.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, ...(x.path ? { item: absUrl(x.path) } : {}) })),
+    itemListElement: list.map((x, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: x.name,
+      ...(x.path ? { item: absUrl(x.path) } : {}),
+    })),
   }
 }

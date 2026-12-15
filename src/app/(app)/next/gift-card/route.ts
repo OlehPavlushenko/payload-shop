@@ -17,13 +17,18 @@ import { GIFT_DEFAULTS, giftAmounts } from '@/lib/giftCards'
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const answers = new Map<string, { at: number; body: Record<string, unknown>; status: number }>()
-const str = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max)
+const str = (v: unknown, max: number) =>
+  String(v ?? '')
+    .trim()
+    .slice(0, max)
 
 export async function POST(req: NextRequest): Promise<Response> {
   const origin = originOf(req)
-  if (!sameOrigin(req)) return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
+  if (!sameOrigin(req))
+    return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null
-  if (!b || b.company) return Response.json({ ok: false, message: 'Перевірте дані форми' }, { status: 400 })
+  if (!b || b.company)
+    return Response.json({ ok: false, message: 'Перевірте дані форми' }, { status: 400 })
   const key = typeof b.key === 'string' && /^[\w-]{8,64}$/.test(b.key) ? b.key : null
   const now = Date.now()
   for (const [k, v] of answers) if (now - v.at > 30 * 60_000) answers.delete(k)
@@ -33,16 +38,25 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const payload = await getPayload({ config: configPromise })
-  const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+  const settings = await payload.findGlobal({
+    slug: 'checkout-settings',
+    depth: 0,
+    overrideAccess: true,
+  })
   const gc = settings.giftCards
-  if (gc?.enabled === false) return Response.json({ ok: false, message: 'Сертифікати зараз не продаються.' }, { status: 503 })
+  if (gc?.enabled === false)
+    return Response.json(
+      { ok: false, message: 'Сертифікати зараз не продаються.' },
+      { status: 503 },
+    )
 
   // The sum: one of the offered, or an own one within the limits (whole hryvnias)
   const amount = Math.round(Number(b.amount))
   const min = gc?.min ?? GIFT_DEFAULTS.min
   const max = gc?.max ?? GIFT_DEFAULTS.max
   const errors: Record<string, string> = {}
-  if (!giftAmounts(gc?.amounts).includes(amount) && !(amount >= min && amount <= max)) errors.amount = `Сума від ${min} до ${max} ₴`
+  if (!giftAmounts(gc?.amounts).includes(amount) && !(amount >= min && amount <= max))
+    errors.amount = `Сума від ${min} до ${max} ₴`
   const recipientName = str(b.recipientName, 80)
   const recipientEmail = str(b.recipientEmail, 160).toLowerCase()
   const message = str(b.message, 300)
@@ -53,7 +67,8 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!EMAIL.test(recipientEmail)) errors.recipientEmail = 'Вкажіть email отримувача'
   if (buyerName.length < 2) errors.buyerName = 'Вкажіть ваше імʼя'
   if (!EMAIL.test(buyerEmail)) errors.buyerEmail = 'Вкажіть ваш email — надішлемо підтвердження'
-  if (Object.keys(errors).length) return Response.json({ ok: false, message: 'Перевірте виділені поля', errors }, { status: 400 })
+  if (Object.keys(errors).length)
+    return Response.json({ ok: false, message: 'Перевірте виділені поля', errors }, { status: 400 })
 
   const kop = amount * 100
   const order = await createWithNumber(payload, (orderNumber) => ({
@@ -69,9 +84,24 @@ export async function POST(req: NextRequest): Promise<Response> {
     payment: { type: 'card' },
     totals: { subtotal: kop },
     gift: { recipientName, recipientEmail, message },
-    lines: [{ product: 0, variant: null, title: 'Подарунковий сертифікат', options: `${amount} ₴ · для ${recipientName}`, slug: '', image: null, price: kop, quantity: 1 }],
+    lines: [
+      {
+        product: 0,
+        variant: null,
+        title: 'Подарунковий сертифікат',
+        options: `${amount} ₴ · для ${recipientName}`,
+        slug: '',
+        image: null,
+        price: kop,
+        quantity: 1,
+      },
+    ],
   }))
-  if (!order) return Response.json({ ok: false, message: 'Не вдалося зберегти. Спробуйте ще раз.' }, { status: 503 })
+  if (!order)
+    return Response.json(
+      { ok: false, message: 'Не вдалося зберегти. Спробуйте ще раз.' },
+      { status: 503 },
+    )
   const body = { ok: true, order: order.orderNumber, payment: cardPayment(order, origin) }
   if (key) answers.set(key, { at: now, body, status: 200 })
   return Response.json(body)

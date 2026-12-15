@@ -29,13 +29,25 @@ export function BlockTitle({ label }: { label?: string }) {
   const { docPermissions } = useDocumentInfo()
   return (
     <>
-      <span className="blocks-field__block-number">{String((rowNumber ?? 0) + 1).padStart(2, '0')}</span>
+      <span className="blocks-field__block-number">
+        {String((rowNumber ?? 0) + 1).padStart(2, '0')}
+      </span>
       <Pill className="blocks-field__block-pill" pillStyle="white" size="small">
         {label ?? 'Блок'}
       </Pill>
       <SectionTitle path={`${path}.blockName`} readOnly={!docPermissions?.update} />
       {heading ? (
-        <span style={{ opacity: 0.6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{heading}</span>
+        <span
+          style={{
+            opacity: 0.6,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            minWidth: 0,
+          }}
+        >
+          {heading}
+        </span>
       ) : null}
     </>
   )

@@ -13,18 +13,39 @@ import { featureGate } from '@/lib/features'
 import { ipOf, rateLimit, sameOrigin } from '@/lib/http.server'
 import { act, subByKey, subView, type Action } from '@/lib/subscriptions.server'
 
-const ACTIONS = new Set(['confirm', 'skip', 'move', 'interval', 'quantity', 'payment', 'pause', 'resume', 'cancel'])
+const ACTIONS = new Set([
+  'confirm',
+  'skip',
+  'move',
+  'interval',
+  'quantity',
+  'payment',
+  'pause',
+  'resume',
+  'cancel',
+])
 
 export async function POST(req: NextRequest): Promise<Response> {
   const off = featureGate('subscriptions')
   if (off) return off
-  if (!sameOrigin(req)) return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
-  if (!rateLimit(`subscription:${ipOf(req)}`, 30, 600_000)) return Response.json({ ok: false, message: 'Забагато спроб. Зачекайте кілька хвилин.' }, { status: 429 })
-  const body = (await req.json().catch(() => null)) as (Record<string, unknown> & { key?: unknown; action?: unknown }) | null
-  if (!body || typeof body.action !== 'string' || !ACTIONS.has(body.action)) return Response.json({ ok: false, message: 'Невідома дія' }, { status: 400 })
+  if (!sameOrigin(req))
+    return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
+  if (!rateLimit(`subscription:${ipOf(req)}`, 30, 600_000))
+    return Response.json(
+      { ok: false, message: 'Забагато спроб. Зачекайте кілька хвилин.' },
+      { status: 429 },
+    )
+  const body = (await req.json().catch(() => null)) as
+    (Record<string, unknown> & { key?: unknown; action?: unknown }) | null
+  if (!body || typeof body.action !== 'string' || !ACTIONS.has(body.action))
+    return Response.json({ ok: false, message: 'Невідома дія' }, { status: 400 })
   const payload = await getPayload({ config: configPromise })
   const sub = await subByKey(payload, body.key)
-  if (!sub) return Response.json({ ok: false, message: 'Посилання застаріло або неправильне.' }, { status: 404 })
+  if (!sub)
+    return Response.json(
+      { ok: false, message: 'Посилання застаріло або неправильне.' },
+      { status: 404 },
+    )
   try {
     const r = await act(payload, sub, body as unknown as Action, { origin: originOf(req) })
     if (!r.ok) return Response.json({ ok: false, message: r.message }, { status: r.status ?? 400 })
@@ -37,6 +58,9 @@ export async function POST(req: NextRequest): Promise<Response> {
     })
   } catch (e) {
     payload.logger.error(`subscription ${sub.id}: ${(e as Error).message}`)
-    return Response.json({ ok: false, message: 'Не вдалося. Спробуйте ще раз або напишіть нам.' }, { status: 500 })
+    return Response.json(
+      { ok: false, message: 'Не вдалося. Спробуйте ще раз або напишіть нам.' },
+      { status: 500 },
+    )
   }
 }

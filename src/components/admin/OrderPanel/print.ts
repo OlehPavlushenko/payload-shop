@@ -5,11 +5,14 @@
 // don't stop it). The card texts come from contact.giftNote («листівка: «…»» lines, written by placeOrder).
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c)
+const esc = (s: string) =>
+  s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c)
 
 /** The card texts in a gift note (one per set made a gift with a card). */
 export function cardTexts(giftNote: string | null | undefined): string[] {
-  return [...(giftNote ?? '').matchAll(/листівка: «([\s\S]*?)»(?=\n|$)/g)].map((m) => m[1].trim()).filter(Boolean)
+  return [...(giftNote ?? '').matchAll(/листівка: «([\s\S]*?)»(?=\n|$)/g)]
+    .map((m) => m[1].trim())
+    .filter(Boolean)
 }
 
 const page = (title: string, css: string, body: string) =>
@@ -18,7 +21,8 @@ const page = (title: string, css: string, body: string) =>
 function printHtml(html: string) {
   const frame = document.createElement('iframe')
   frame.setAttribute('aria-hidden', 'true')
-  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'
+  frame.style.cssText =
+    'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'
   document.body.appendChild(frame)
   const doc = frame.contentDocument
   if (!doc) return frame.remove()
@@ -36,7 +40,8 @@ function printHtml(html: string) {
   else frame.addEventListener('load', go, { once: true })
 }
 
-export const printCards = (texts: string[], orderNumber: number | string) => printHtml(cardsPage(texts, orderNumber))
+export const printCards = (texts: string[], orderNumber: number | string) =>
+  printHtml(cardsPage(texts, orderNumber))
 
 /** The cards as a printable page (one A6 page per text). */
 export function cardsPage(texts: string[], orderNumber: number | string) {
@@ -49,7 +54,10 @@ body { margin: 0; font-family: Georgia, 'Times New Roman', serif; color: #1c2a1d
 .orn--end { margin: 9mm 0 0 }
 p { margin: 0; font-size: 17pt; line-height: 1.45; font-style: italic; white-space: pre-line; overflow-wrap: anywhere }`
   const body = texts
-    .map((t) => `<section class="card"><span class="orn"></span><p>${esc(t)}</p><span class="orn orn--end"></span></section>`)
+    .map(
+      (t) =>
+        `<section class="card"><span class="orn"></span><p>${esc(t)}</p><span class="orn orn--end"></span></section>`,
+    )
     .join('')
   return page(`Листівка до замовлення №${orderNumber}`, css, body)
 }
@@ -94,7 +102,13 @@ small { display: block; color: #555 }
         `<tr><td class="box"><span></span></td><td>${esc(l.title)}${l.gift ? '<span class="tag">подарунок</span>' : ''}${l.options ? `<small>${esc(l.options)}</small>` : ''}</td><td class="qty">${l.quantity} шт.</td></tr>`,
     )
     .join('')
-  const when = order.createdAt ? new Date(order.createdAt).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', dateStyle: 'medium', timeStyle: 'short' }) : ''
+  const when = order.createdAt
+    ? new Date(order.createdAt).toLocaleString('uk-UA', {
+        timeZone: 'Europe/Kyiv',
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      })
+    : ''
   const body = `<h1>Пакувальний лист · №${esc(String(order.orderNumber))}</h1>
 <p class="meta">${esc(when)}<br><b>${esc(order.name)}</b>, ${esc(order.phone)}<br>${esc(order.delivery)}${order.waybill ? `<br>ТТН <b>${esc(order.waybill)}</b>` : ''}</p>
 <table><thead><tr><th></th><th>Товар</th><th style="text-align:right">К-сть</th></tr></thead><tbody>${rows}</tbody></table>

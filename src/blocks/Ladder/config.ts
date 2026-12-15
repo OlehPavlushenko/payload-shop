@@ -24,7 +24,12 @@ export const Ladder: Block = {
       label: 'Welcome-програма',
       fields: [
         { name: 'title', type: 'text', label: 'Назва' },
-        { name: 'condition', type: 'text', label: 'Умова', admin: { description: 'Напр. «80 балів 3 місяці поспіль після активації».' } },
+        {
+          name: 'condition',
+          type: 'text',
+          label: 'Умова',
+          admin: { description: 'Напр. «80 балів 3 місяці поспіль після активації».' },
+        },
         { name: 'gift', type: 'text', label: 'Подарунок' },
         { name: 'text', type: 'textarea', label: 'Опис' },
         { name: 'image', type: 'upload', relationTo: 'media', label: 'Фото подарунка' },
@@ -42,13 +47,23 @@ export const Ladder: Block = {
           fields: [
             { name: 'name', type: 'text', label: 'Назва', required: true, admin: { width: '34%' } },
             { name: 'points', type: 'text', label: 'Оборот, балів', admin: { width: '22%' } },
-            { name: 'months', type: 'text', label: 'Утримати', admin: { width: '22%', description: 'Напр. «3 міс.»' } },
+            {
+              name: 'months',
+              type: 'text',
+              label: 'Утримати',
+              admin: { width: '22%', description: 'Напр. «3 міс.»' },
+            },
             { name: 'gift', type: 'text', label: 'Подарунок', admin: { width: '22%' } },
           ],
         },
       ],
     },
-    { name: 'period', type: 'text', label: 'Період програми', admin: { description: 'Напр. «1 березня 2026 — 28 лютого 2027».' } },
+    {
+      name: 'period',
+      type: 'text',
+      label: 'Період програми',
+      admin: { description: 'Напр. «1 березня 2026 — 28 лютого 2027».' },
+    },
     { name: 'note', type: 'text', label: 'Примітка' },
   ],
 }

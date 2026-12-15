@@ -35,10 +35,7 @@ export const AdminBarInner: React.FC<{
   const collection = collectionLabels?.[segments?.[1]] ? segments?.[1] : 'pages'
 
   return (
-    <div
-      data-admin-bar
-      className="bg-black py-2 text-white"
-    >
+    <div data-admin-bar className="bg-black py-2 text-white">
       <div className="container">
         <PayloadAdminBar
           {...adminBarProps}

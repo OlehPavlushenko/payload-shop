@@ -13,11 +13,17 @@ import { AccountHeading } from '@/components/account/AccountHeading'
 export default async function ProfilePage() {
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: await getHeaders() })
-  if (!user) redirect(`/login?redirect=/account/profile&warning=${encodeURIComponent('Увійдіть, щоб відкрити особистий кабінет.')}`)
+  if (!user)
+    redirect(
+      `/login?redirect=/account/profile&warning=${encodeURIComponent('Увійдіть, щоб відкрити особистий кабінет.')}`,
+    )
 
   return (
     <>
-      <AccountHeading text="Ім’я, пошта й пароль. Ім’я та пошта підставляються в оформлення замовлення." title="Профіль" />
+      <AccountHeading
+        text="Ім’я, пошта й пароль. Ім’я та пошта підставляються в оформлення замовлення."
+        title="Профіль"
+      />
       <ProfileForm />
       <PasswordForm />
     </>

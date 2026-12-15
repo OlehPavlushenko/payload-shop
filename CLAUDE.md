@@ -503,7 +503,7 @@ Read this first; it is the hand-off.
 - Code style (2026-12-15, user: «один стиль і підхід, рефакторинг»): THE rules = skill .claude/skills/code-style (frontend,
   backend, helpers to reuse, file size); the read-only agent `code-review` checks a diff against it. Held by tooling:
   `pnpm lint` 0 errors (CI build.yml stops on red; no `any`, ts-comments with a reason, max-lines 400 warn), pre-commit
-  simple-git-hooks + lint-staged (prettier --write with Tailwind class order + eslint on staged files),
+  simple-git-hooks + lint-staged (prettier --write + eslint on staged files; NO prettier-plugin-tailwindcss — it cut spaces in class template strings),
   tests/int/client-imports ('use client' never imports *.server / node:). Research and audit behind it:
   docs/code-style-research.md, docs/code-style-audit.md; refactor steps in the ROADMAP work queue.
 

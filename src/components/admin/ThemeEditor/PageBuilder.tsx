@@ -399,7 +399,7 @@ export function PageBuilder({
               const title = titleOf(b)
               return (
                 <li
-                  className={`page-builder__row${hidden ? 'is-hidden' : ''}${isOpen ? 'is-open' : ''}${drag?.over === i && drag.from !== i ? 'is-over' : ''}`}
+                  className={`page-builder__row${hidden ? ' is-hidden' : ''}${isOpen ? ' is-open' : ''}${drag?.over === i && drag.from !== i ? ' is-over' : ''}`}
                   draggable
                   key={b.id}
                   onDragEnd={() => setDrag(null)}

@@ -16,7 +16,11 @@ import { formatUAH } from '@/lib/currency'
 import { cn } from '@/utilities/cn'
 import { AccountHeading } from '@/components/account/AccountHeading'
 
-const KIND: Record<string, string> = { earned: 'Нараховано', spent: 'Списано', manual: 'Від магазину' }
+const KIND: Record<string, string> = {
+  earned: 'Нараховано',
+  spent: 'Списано',
+  manual: 'Від магазину',
+}
 const STATE: Record<string, [string, string]> = {
   active: ['діє', 'bg-primary/10 text-primary'],
   pending: ['після отримання', 'bg-amber-100 text-amber-800'],
@@ -29,24 +33,47 @@ export default async function BonusesPage() {
   if (!user || user.collection !== 'users') redirect(`/login?redirect=/account/bonuses`)
   const [settings, { docs }] = await Promise.all([
     payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true }),
-    payload.find({ collection: 'bonus-entries', where: { customer: { equals: user.id } }, sort: '-createdAt', limit: 100, depth: 0, overrideAccess: true }),
+    payload.find({
+      collection: 'bonus-entries',
+      where: { customer: { equals: user.id } },
+      sort: '-createdAt',
+      limit: 100,
+      depth: 0,
+      overrideAccess: true,
+    }),
   ])
   const rules = bonusSettingsOf(settings.bonuses)
-  const balance = Math.max(0, docs.filter((e) => e.status === 'active').reduce((s, e) => s + (e.amount ?? 0), 0))
-  const pending = docs.filter((e) => e.status === 'pending').reduce((s, e) => s + (e.amount ?? 0), 0)
+  const balance = Math.max(
+    0,
+    docs.filter((e) => e.status === 'active').reduce((s, e) => s + (e.amount ?? 0), 0),
+  )
+  const pending = docs
+    .filter((e) => e.status === 'pending')
+    .reduce((s, e) => s + (e.amount ?? 0), 0)
 
   return (
     <div className="flex flex-col gap-6">
-      <AccountHeading text="Скільки бонусів є і як ними оплатити частину замовлення." title="Бонуси" />
+      <AccountHeading
+        text="Скільки бонусів є і як ними оплатити частину замовлення."
+        title="Бонуси"
+      />
       <section className="flex flex-col gap-4 rounded-(--radius) bg-[linear-gradient(135deg,var(--brand),var(--brand-ink))] p-6 text-white md:flex-row md:items-end md:justify-between">
         <div>
           <p className="flex items-center gap-2 text-sm opacity-90">
             <Sparkles aria-hidden className="size-4" /> Ваші бонуси
           </p>
-          <p className="font-heading text-[2.6rem] leading-none font-bold tabular-nums">{bonusWord(Math.round(balance / 100))}</p>
-          <p className="mt-2 text-sm opacity-90">= {formatUAH(balance)} знижки на наступні замовлення</p>
+          <p className="font-heading text-[2.6rem] leading-none font-bold tabular-nums">
+            {bonusWord(Math.round(balance / 100))}
+          </p>
+          <p className="mt-2 text-sm opacity-90">
+            = {formatUAH(balance)} знижки на наступні замовлення
+          </p>
         </div>
-        <p className="min-h-5 text-sm opacity-90">{pending > 0 ? `Ще +${bonusWord(Math.round(pending / 100))} — коли отримаєте замовлення` : ''}</p>
+        <p className="min-h-5 text-sm opacity-90">
+          {pending > 0
+            ? `Ще +${bonusWord(Math.round(pending / 100))} — коли отримаєте замовлення`
+            : ''}
+        </p>
       </section>
 
       <p className="text-sm text-muted-foreground">
@@ -56,7 +83,10 @@ export default async function BonusesPage() {
       </p>
 
       {docs.length ? (
-        <section aria-label="Історія бонусів" className="overflow-hidden rounded-(--radius) border bg-card">
+        <section
+          aria-label="Історія бонусів"
+          className="overflow-hidden rounded-(--radius) border bg-card"
+        >
           <ul className="divide-y">
             {docs.map((e) => {
               const [state, tone] = STATE[e.status ?? 'active'] ?? STATE.active
@@ -65,11 +95,18 @@ export default async function BonusesPage() {
                   <span className="grid min-w-0 flex-1 gap-0.5">
                     <b className="text-heading">{KIND[e.kind] ?? e.kind}</b>
                     <span className="text-xs text-muted-foreground">
-                      {new Date(e.createdAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      {new Date(e.createdAt).toLocaleDateString('uk-UA', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })}
                       {e.orderNumber ? (
                         <>
                           {' · '}
-                          <Link className="text-primary underline-offset-4 hover:underline" href="/orders">
+                          <Link
+                            className="text-primary underline-offset-4 hover:underline"
+                            href="/orders"
+                          >
                             замовлення №{e.orderNumber}
                           </Link>
                         </>
@@ -78,8 +115,15 @@ export default async function BonusesPage() {
                       ) : null}
                     </span>
                   </span>
-                  <span className={cn('rounded-full px-2 py-0.5 text-xs whitespace-nowrap', tone)}>{state}</span>
-                  <b className={cn('w-20 text-right whitespace-nowrap tabular-nums', (e.amount ?? 0) < 0 ? 'text-sale' : 'text-primary')}>
+                  <span className={cn('rounded-full px-2 py-0.5 text-xs whitespace-nowrap', tone)}>
+                    {state}
+                  </span>
+                  <b
+                    className={cn(
+                      'w-20 text-right whitespace-nowrap tabular-nums',
+                      (e.amount ?? 0) < 0 ? 'text-sale' : 'text-primary',
+                    )}
+                  >
                     {(e.amount ?? 0) > 0 ? '+' : '−'}
                     {Math.abs(Math.round((e.amount ?? 0) / 100))}
                   </b>
@@ -89,7 +133,13 @@ export default async function BonusesPage() {
           </ul>
         </section>
       ) : (
-        <EmptyState cta="До каталогу" href="/shop" icon={Sparkles} text={`За перше замовлення отримаєте ${rules.percent}% бонусами.`} title="Бонусів поки немає" />
+        <EmptyState
+          cta="До каталогу"
+          href="/shop"
+          icon={Sparkles}
+          text={`За перше замовлення отримаєте ${rules.percent}% бонусами.`}
+          title="Бонусів поки немає"
+        />
       )}
     </div>
   )

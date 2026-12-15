@@ -37,7 +37,9 @@ function useModalHost(): HTMLElement {
   const [host, setHost] = useState<HTMLElement>(() => document.body)
   useEffect(() => {
     const pick = () => {
-      const modals = Array.from(document.querySelectorAll('dialog')).filter((d) => d.matches(':modal'))
+      const modals = Array.from(document.querySelectorAll('dialog')).filter((d) =>
+        d.matches(':modal'),
+      )
       setHost(modals.at(-1) ?? document.body)
     }
     pick()
@@ -46,7 +48,11 @@ function useModalHost(): HTMLElement {
     const watch = new MutationObserver(() => {
       if (!frame) frame = requestAnimationFrame(() => ((frame = 0), pick()))
     })
-    watch.observe(document.documentElement, { attributeFilter: ['open'], childList: true, subtree: true })
+    watch.observe(document.documentElement, {
+      attributeFilter: ['open'],
+      childList: true,
+      subtree: true,
+    })
     return () => (watch.disconnect(), cancelAnimationFrame(frame))
   }, [])
   return host
@@ -135,7 +141,11 @@ function windowName(w: HTMLElement): string {
     w.querySelector('h1, h2, h3')?.textContent ||
     ''
   // «Кошик(2)» → «Кошик»: a count in the heading isn't part of the name
-  return text.trim().replace(/\s+/g, ' ').replace(/\s*\(\d+\)$/, '').slice(0, 60)
+  return text
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/\s*\(\d+\)$/, '')
+    .slice(0, 60)
 }
 
 /** Is a window with this name open now */
@@ -197,7 +207,10 @@ function fieldLabel(el: Element): string {
 }
 
 /** `compactTab`: below 1024 px the tab is a round button in the bottom-left corner (the admin keeps controls on the right edge). */
-export function RemarksLayer({ compactTab = false, guest = false }: { compactTab?: boolean; guest?: boolean } = {}) {
+export function RemarksLayer({
+  compactTab = false,
+  guest = false,
+}: { compactTab?: boolean; guest?: boolean } = {}) {
   // The corner button slides away while the page scrolls down (it would sit over the content) and comes back on the
   // way up or at the end of the page
   const [tucked, setTucked] = useState(false)
@@ -676,16 +689,16 @@ export function RemarksLayer({ compactTab = false, guest = false }: { compactTab
             ))}
           </ol>
           {!guest && (
-          <footer className="border-t border-neutral-200 px-4 py-2.5 text-xs">
-            {/* The admin is another app: a full page load, not client navigation */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a
-              className="font-semibold text-[#1c2a1d] underline underline-offset-2"
-              href="/admin/remarks"
-            >
-              Усі зауваження в адмінці
-            </a>
-          </footer>
+            <footer className="border-t border-neutral-200 px-4 py-2.5 text-xs">
+              {/* The admin is another app: a full page load, not client navigation */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a
+                className="font-semibold text-[#1c2a1d] underline underline-offset-2"
+                href="/admin/remarks"
+              >
+                Усі зауваження в адмінці
+              </a>
+            </footer>
           )}
         </aside>
       )}
@@ -869,8 +882,9 @@ function RemarkCard({
       )}
       {!doc.hasShot && !guest && doc.pin && (
         <p className="rounded-[10px] bg-neutral-100 px-3 py-2 text-xs leading-snug text-neutral-600">
-          Знімка екрана немає: зауваження залишене до 12 грудня, коли знімків ще не було. Якщо місце позначали у
-          відкритому вікні (кошик, спливаюче вікно), рамка на сторінці може стояти не там — орієнтуйтеся на текст.
+          Знімка екрана немає: зауваження залишене до 12 грудня, коли знімків ще не було. Якщо місце
+          позначали у відкритому вікні (кошик, спливаюче вікно), рамка на сторінці може стояти не
+          там — орієнтуйтеся на текст.
         </p>
       )}
       {doc.hasShot && !guest && (
@@ -882,33 +896,40 @@ function RemarkCard({
           title="Відкрити знімок повністю"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- a private team-only picture, not for the optimizer */}
-          <img alt="Знімок екрана, яким його бачив автор" className="block w-full" loading="lazy" src={`/api/remarks/${doc.id}/shot`} />
+          <img
+            alt="Знімок екрана, яким його бачив автор"
+            className="block w-full"
+            loading="lazy"
+            src={`/api/remarks/${doc.id}/shot`}
+          />
         </a>
       )}
       {guest ? (
         <p className="text-xs">
-          <span className={cn('rounded-full px-2.5 py-1 font-semibold', toneOf(doc.status))}>{statusLabel(doc.status)}</span>
+          <span className={cn('rounded-full px-2.5 py-1 font-semibold', toneOf(doc.status))}>
+            {statusLabel(doc.status)}
+          </span>
         </p>
       ) : (
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Стан">
-        {REMARK_STATUSES.map((s) => (
-          <button
-            aria-pressed={doc.status === s.value}
-            className={cn(
-              'rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50',
-              doc.status === s.value
-                ? cn(toneOf(s.value), 'border-transparent')
-                : 'border-neutral-300 text-neutral-600 hover:border-neutral-500',
-            )}
-            disabled={busy}
-            key={s.value}
-            onClick={() => doc.status !== s.value && run({ status: s.value })}
-            type="button"
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Стан">
+          {REMARK_STATUSES.map((s) => (
+            <button
+              aria-pressed={doc.status === s.value}
+              className={cn(
+                'rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors disabled:opacity-50',
+                doc.status === s.value
+                  ? cn(toneOf(s.value), 'border-transparent')
+                  : 'border-neutral-300 text-neutral-600 hover:border-neutral-500',
+              )}
+              disabled={busy}
+              key={s.value}
+              onClick={() => doc.status !== s.value && run({ status: s.value })}
+              type="button"
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
       )}
       {!!doc.replies?.length && (
         <ul className="flex flex-col gap-2 border-t border-neutral-200 pt-3">
@@ -923,29 +944,30 @@ function RemarkCard({
         </ul>
       )}
       {!guest && (
-      <form
-        className="flex gap-2"
-        onSubmit={async (e) => {
-          e.preventDefault()
-          if (!reply.trim()) return
-          if (await run({ replies: [...(doc.replies ?? []), { text: reply.trim() }] })) setReply('')
-        }}
-      >
-        <input
-          aria-label="Відповідь"
-          className="h-9 min-w-0 flex-1 rounded-[10px] border border-neutral-300 px-3 text-base outline-none focus:border-[#1c2a1d] sm:text-sm"
-          onChange={(e) => setReply(e.target.value)}
-          placeholder="Відповісти…"
-          value={reply}
-        />
-        <button
-          className="h-9 rounded-[10px] bg-[#1c2a1d] px-3 text-sm font-semibold text-white disabled:opacity-50"
-          disabled={busy || !reply.trim()}
-          type="submit"
+        <form
+          className="flex gap-2"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            if (!reply.trim()) return
+            if (await run({ replies: [...(doc.replies ?? []), { text: reply.trim() }] }))
+              setReply('')
+          }}
         >
-          Надіслати
-        </button>
-      </form>
+          <input
+            aria-label="Відповідь"
+            className="h-9 min-w-0 flex-1 rounded-[10px] border border-neutral-300 px-3 text-base outline-none focus:border-[#1c2a1d] sm:text-sm"
+            onChange={(e) => setReply(e.target.value)}
+            placeholder="Відповісти…"
+            value={reply}
+          />
+          <button
+            className="h-9 rounded-[10px] bg-[#1c2a1d] px-3 text-sm font-semibold text-white disabled:opacity-50"
+            disabled={busy || !reply.trim()}
+            type="submit"
+          >
+            Надіслати
+          </button>
+        </form>
       )}
     </div>
   )

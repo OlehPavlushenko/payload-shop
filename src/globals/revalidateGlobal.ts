@@ -7,7 +7,11 @@ import { revalidateTag } from '@/lib/revalidate'
 
 import { refreshProductPages } from '@/lib/productPages.server'
 
-export const revalidateGlobal: GlobalAfterChangeHook = ({ doc, global, req: { context, payload } }) => {
+export const revalidateGlobal: GlobalAfterChangeHook = ({
+  doc,
+  global,
+  req: { context, payload },
+}) => {
   if (!context.disableRevalidate) {
     payload.logger.info(`Revalidating global: ${global.slug}`)
     revalidateTag(`global_${global.slug}`, { expire: 0 })

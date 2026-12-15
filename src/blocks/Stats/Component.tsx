@@ -23,7 +23,10 @@ export const StatsBlock: React.FC<Props> = ({ eyebrow, heading, text, items }) =
         )}
       >
         {items.map((s, i) => (
-          <li className="grid content-start gap-1 border-t border-[#d3dfcb] pt-4 dark:border-border" key={s.id ?? i}>
+          <li
+            className="grid content-start gap-1 border-t border-[#d3dfcb] pt-4 dark:border-border"
+            key={s.id ?? i}
+          >
             <p className="font-heading text-[clamp(36px,24px+2.4vw,60px)] leading-[1.1] font-bold tracking-[-0.025em] text-heading">
               {s.value}
             </p>

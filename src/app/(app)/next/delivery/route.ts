@@ -22,7 +22,9 @@ export async function GET(req: NextRequest): Promise<Response> {
   const q = (p.get('q') ?? '').slice(0, 80)
   const price = p.get('list') === 'price'
   if (!rateLimit(`delivery:${price ? 'price' : 'list'}:${ipOf(req)}`, price ? 30 : 120, 60_000)) {
-    return Response.json(price ? null : { error: 'Забагато запитів. Зачекайте хвилину.' }, { status: 429 })
+    return Response.json(price ? null : { error: 'Забагато запитів. Зачекайте хвилину.' }, {
+      status: 429,
+    })
   }
   if (price) {
     if (carrier !== 'np') return Response.json(null)
@@ -43,7 +45,12 @@ export async function GET(req: NextRequest): Promise<Response> {
   try {
     const list =
       p.get('list') === 'points'
-        ? await findPoints(carrier, (p.get('city') ?? '').slice(0, 64), p.get('type') ?? 'branch', q)
+        ? await findPoints(
+            carrier,
+            (p.get('city') ?? '').slice(0, 64),
+            p.get('type') ?? 'branch',
+            q,
+          )
         : await findCities(carrier, q)
     return Response.json(list, { headers: { 'Cache-Control': 'private, max-age=300' } })
   } catch (e) {

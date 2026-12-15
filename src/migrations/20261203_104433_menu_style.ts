@@ -13,11 +13,19 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`checkout_settings\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`CREATE INDEX \`checkout_settings_variant_display_by_type_order_idx\` ON \`checkout_settings_variant_display_by_type\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`checkout_settings_variant_display_by_type_parent_id_idx\` ON \`checkout_settings_variant_display_by_type\` (\`_parent_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_variant_display_by_type_order_idx\` ON \`checkout_settings_variant_display_by_type\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`checkout_settings_variant_display_by_type_parent_id_idx\` ON \`checkout_settings_variant_display_by_type\` (\`_parent_id\`);`,
+  )
   await db.run(sql`ALTER TABLE \`header_nav_items\` ADD \`menu_style\` text DEFAULT 'auto';`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`variant_display_swatch\` text DEFAULT 'colour';`)
-  await db.run(sql`ALTER TABLE \`checkout_settings\` ADD \`variant_display_card_button\` text DEFAULT 'quick';`)
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` ADD \`variant_display_swatch\` text DEFAULT 'colour';`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`checkout_settings\` ADD \`variant_display_card_button\` text DEFAULT 'quick';`,
+  )
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {

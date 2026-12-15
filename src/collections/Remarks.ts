@@ -26,7 +26,8 @@ const nameOf = (user: unknown) => {
 }
 
 const publicOn = () => process.env.REMARKS_PUBLIC === '1'
-const storefront = (path: unknown) => typeof path === 'string' && path.startsWith('/') && !path.startsWith('/admin')
+const storefront = (path: unknown) =>
+  typeof path === 'string' && path.startsWith('/') && !path.startsWith('/admin')
 
 // The team always; on a public demo anyone, storefront pages only
 const readRemarks: Access = ({ req }) =>
@@ -52,15 +53,23 @@ export const Remarks: CollectionConfig = {
       path: '/:id/shot',
       method: 'get',
       handler: async (req) => {
-        if (!can(req.user, 'remarks')) return Response.json({ error: 'Немає доступу' }, { status: 403 })
+        if (!can(req.user, 'remarks'))
+          return Response.json({ error: 'Немає доступу' }, { status: 403 })
         const id = Number(req.routeParams?.id)
         const doc = Number.isInteger(id)
           ? await req.payload
-              .findByID({ collection: 'remarks', id, depth: 0, overrideAccess: true, select: { shot: true } })
+              .findByID({
+                collection: 'remarks',
+                id,
+                depth: 0,
+                overrideAccess: true,
+                select: { shot: true },
+              })
               .catch(() => null)
           : null
         const shot = typeof doc?.shot === 'string' ? doc.shot : ''
-        if (!shot.startsWith('data:image/jpeg;base64,')) return new Response('Немає знімка', { status: 404 })
+        if (!shot.startsWith('data:image/jpeg;base64,'))
+          return new Response('Немає знімка', { status: 404 })
         return new Response(Buffer.from(shot.slice(shot.indexOf(',') + 1), 'base64'), {
           headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400' },
         })
@@ -82,7 +91,8 @@ export const Remarks: CollectionConfig = {
           data.status = 'new'
           // A visitor (public demo) only writes the remark itself
           if (!can(req.user, 'remarks')) data.replies = []
-          const shot = typeof data.shot === 'string' && data.shot.length <= SHOT_MAX && SHOT.test(data.shot)
+          const shot =
+            typeof data.shot === 'string' && data.shot.length <= SHOT_MAX && SHOT.test(data.shot)
           data.shot = shot ? data.shot : null
           data.hasShot = shot
         } else {
@@ -91,14 +101,21 @@ export const Remarks: CollectionConfig = {
           data.hasShot = originalDoc?.hasShot ?? false
         }
         // A new reply gets its author and time here (the browser sends only the text)
-        const before = new Set(((originalDoc?.replies ?? []) as RemarkReply[]).map((r) => r.id).filter(Boolean))
+        const before = new Set(
+          ((originalDoc?.replies ?? []) as RemarkReply[]).map((r) => r.id).filter(Boolean),
+        )
         if (Array.isArray(data.replies)) {
           data.replies = (data.replies as RemarkReply[])
             .filter((r) => r && typeof r.text === 'string' && r.text.trim())
             .map((r) =>
               r.id && before.has(r.id)
                 ? r
-                : { ...r, text: r.text.trim().slice(0, 2000), authorName: nameOf(req.user), at: new Date().toISOString() },
+                : {
+                    ...r,
+                    text: r.text.trim().slice(0, 2000),
+                    authorName: nameOf(req.user),
+                    at: new Date().toISOString(),
+                  },
             )
         }
         return data
@@ -108,7 +125,9 @@ export const Remarks: CollectionConfig = {
       async ({ doc, operation, req }) => {
         if (operation !== 'create') return doc
         await notify(req.payload, null, {
-          title: String(doc.path).startsWith('/admin') ? '📝 Нове зауваження до адмінки' : '📝 Нове зауваження до сайту',
+          title: String(doc.path).startsWith('/admin')
+            ? '📝 Нове зауваження до адмінки'
+            : '📝 Нове зауваження до сайту',
           lines: [
             ['Сторінка', doc.path],
             ['Від', doc.authorName],
@@ -142,18 +161,53 @@ export const Remarks: CollectionConfig = {
       required: true,
       index: true,
       // A page of this site only (the admin links to it): never «//other.site»
-      validate: (v: unknown) => (typeof v === 'string' && /^\/(?!\/)[^\s\\]*$/.test(v) && v.length <= 300) || 'Адреса сторінки сайту чи адмінки, напр. /products/…',
+      validate: (v: unknown) =>
+        (typeof v === 'string' && /^\/(?!\/)[^\s\\]*$/.test(v) && v.length <= 300) ||
+        'Адреса сторінки сайту чи адмінки, напр. /products/…',
       admin: { description: 'Адреса без домену: /products/…' },
     },
     { name: 'url', type: 'text', label: 'Повна адреса', admin: { readOnly: true } },
     { name: 'pin', type: 'json', label: 'Місце на сторінці', admin: { hidden: true } },
-    { name: 'shot', type: 'textarea', label: 'Знімок екрана', maxLength: SHOT_MAX, access: { read: allowField('remarks') }, admin: { hidden: true } },
+    {
+      name: 'shot',
+      type: 'textarea',
+      label: 'Знімок екрана',
+      maxLength: SHOT_MAX,
+      access: { read: allowField('remarks') },
+      admin: { hidden: true },
+    },
     { name: 'hasShot', type: 'checkbox', label: 'Є знімок', admin: { hidden: true } },
-    { name: 'viewportWidth', type: 'number', label: 'Ширина екрана', admin: { readOnly: true, position: 'sidebar' } },
-    { name: 'viewportHeight', type: 'number', label: 'Висота екрана', admin: { readOnly: true, position: 'sidebar' } },
-    { name: 'device', type: 'text', label: 'Пристрій', admin: { readOnly: true, position: 'sidebar' } },
-    { name: 'author', type: 'relationship', relationTo: 'users', label: 'Автор', admin: { readOnly: true, position: 'sidebar' } },
-    { name: 'authorName', type: 'text', label: 'Від кого', admin: { readOnly: true, position: 'sidebar' } },
+    {
+      name: 'viewportWidth',
+      type: 'number',
+      label: 'Ширина екрана',
+      admin: { readOnly: true, position: 'sidebar' },
+    },
+    {
+      name: 'viewportHeight',
+      type: 'number',
+      label: 'Висота екрана',
+      admin: { readOnly: true, position: 'sidebar' },
+    },
+    {
+      name: 'device',
+      type: 'text',
+      label: 'Пристрій',
+      admin: { readOnly: true, position: 'sidebar' },
+    },
+    {
+      name: 'author',
+      type: 'relationship',
+      relationTo: 'users',
+      label: 'Автор',
+      admin: { readOnly: true, position: 'sidebar' },
+    },
+    {
+      name: 'authorName',
+      type: 'text',
+      label: 'Від кого',
+      admin: { readOnly: true, position: 'sidebar' },
+    },
     {
       name: 'replies',
       type: 'array',
@@ -162,7 +216,12 @@ export const Remarks: CollectionConfig = {
       fields: [
         { name: 'text', type: 'textarea', label: 'Текст', required: true },
         { name: 'authorName', type: 'text', label: 'Від кого', admin: { readOnly: true } },
-        { name: 'at', type: 'date', label: 'Коли', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+        {
+          name: 'at',
+          type: 'date',
+          label: 'Коли',
+          admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+        },
       ],
     },
   ],

@@ -19,7 +19,10 @@ async function buyer() {
 export async function GET(): Promise<Response> {
   const { user } = await buyer()
   if (!user) return Response.json({ ok: false }, { status: 401, headers: noStore })
-  return Response.json({ ok: true, items: cleanWishlist((user as { wishlist?: unknown }).wishlist) }, { headers: noStore })
+  return Response.json(
+    { ok: true, items: cleanWishlist((user as { wishlist?: unknown }).wishlist) },
+    { headers: noStore },
+  )
 }
 
 export async function PUT(req: Request): Promise<Response> {
@@ -27,6 +30,12 @@ export async function PUT(req: Request): Promise<Response> {
   if (!user) return Response.json({ ok: false }, { status: 401, headers: noStore })
   const body = (await req.json().catch(() => null)) as { items?: unknown } | null
   const items = cleanWishlist(body?.items)
-  await payload.update({ collection: 'users', id: user.id, data: { wishlist: items }, overrideAccess: true, depth: 0 })
+  await payload.update({
+    collection: 'users',
+    id: user.id,
+    data: { wishlist: items },
+    overrideAccess: true,
+    depth: 0,
+  })
   return Response.json({ ok: true, items }, { headers: noStore })
 }

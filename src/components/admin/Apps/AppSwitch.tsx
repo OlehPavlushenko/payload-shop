@@ -7,7 +7,21 @@
 import { useRouter } from 'next/navigation'
 import React, { useState, useTransition } from 'react'
 
-export function AppSwitch({ app, label, on, setting, mode = 'on', disabled }: { app: string; label: string; on: boolean; setting?: boolean; mode?: 'on' | 'offer'; disabled?: boolean }) {
+export function AppSwitch({
+  app,
+  label,
+  on,
+  setting,
+  mode = 'on',
+  disabled,
+}: {
+  app: string
+  label: string
+  on: boolean
+  setting?: boolean
+  mode?: 'on' | 'offer'
+  disabled?: boolean
+}) {
   const router = useRouter()
   const [state, setState] = useState(on)
   const [saving, setSaving] = useState(false)
@@ -23,7 +37,11 @@ export function AppSwitch({ app, label, on, setting, mode = 'on', disabled }: { 
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(mode === 'offer' ? { key: app, offer: next } : { key: app, on: next, ...(setting ? { setting: true } : {}) }),
+        body: JSON.stringify(
+          mode === 'offer'
+            ? { key: app, offer: next }
+            : { key: app, on: next, ...(setting ? { setting: true } : {}) },
+        ),
       })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j.message || 'Не вдалося зберегти')
@@ -38,10 +56,30 @@ export function AppSwitch({ app, label, on, setting, mode = 'on', disabled }: { 
 
   return (
     <div className="shop-apps__switch" data-mode={mode}>
-      <button aria-checked={state} aria-label={label} className="shop-apps__toggle" disabled={saving || disabled} onClick={flip} role="switch" type="button">
+      <button
+        aria-checked={state}
+        aria-label={label}
+        className="shop-apps__toggle"
+        disabled={saving || disabled}
+        onClick={flip}
+        role="switch"
+        type="button"
+      >
         <span />
       </button>
-      <small data-on={state || undefined}>{saving ? 'Зберігаємо…' : error ? 'Помилка' : mode === 'offer' ? (state ? 'Запропоновано' : 'Не пропонується') : state ? 'Увімкнено' : 'Вимкнено'}</small>
+      <small data-on={state || undefined}>
+        {saving
+          ? 'Зберігаємо…'
+          : error
+            ? 'Помилка'
+            : mode === 'offer'
+              ? state
+                ? 'Запропоновано'
+                : 'Не пропонується'
+              : state
+                ? 'Увімкнено'
+                : 'Вимкнено'}
+      </small>
       {error && <em title={error}>{error}</em>}
     </div>
   )

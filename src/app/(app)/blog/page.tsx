@@ -37,7 +37,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     description: INTRO,
     alternates: { canonical: '/blog' },
     ...(robots ? { robots } : {}),
-    openGraph: mergeOpenGraph({ title: 'Блог', description: INTRO, url: absUrl('/blog'), images: await defaultOgImage() }),
+    openGraph: mergeOpenGraph({
+      title: 'Блог',
+      description: INTRO,
+      url: absUrl('/blog'),
+      images: await defaultOgImage(),
+    }),
   }
 }
 

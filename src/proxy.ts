@@ -16,7 +16,8 @@ let loading: Promise<void> | null = null
 
 // The app itself for the proxy's own reads: the local port on a server (PORT, deploy/), never the request's Host
 // (a forged Host must not make it read — and cache for everyone — another site's redirects or «closed» state)
-const self = (req: NextRequest) => (process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : req.nextUrl.origin)
+const self = (req: NextRequest) =>
+  process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : req.nextUrl.origin
 
 async function load(origin: string) {
   try {
@@ -28,7 +29,13 @@ async function load(origin: string) {
   }
 }
 
-let access: { at: number; closed: boolean; hidden: boolean; version: string; token: string } = { at: 0, closed: false, hidden: false, version: '', token: '' }
+let access: { at: number; closed: boolean; hidden: boolean; version: string; token: string } = {
+  at: 0,
+  closed: false,
+  hidden: false,
+  version: '',
+  token: '',
+}
 let accessLoading: Promise<void> | null = null
 
 async function loadAccess(origin: string) {
@@ -37,7 +44,8 @@ async function loadAccess(origin: string) {
     if (!r.ok) throw new Error(String(r.status))
     const s = (await r.json()) as { closed?: boolean; hideFromSearch?: boolean; version?: string }
     const version = String(s.version ?? '')
-    const token = version === access.version && access.token ? access.token : await previewToken(version)
+    const token =
+      version === access.version && access.token ? access.token : await previewToken(version)
     access = { at: Date.now(), closed: !!s.closed, hidden: !!s.hideFromSearch, version, token }
   } catch {
     // Keep the last known state (open before the first answer) and try again in 30 s
@@ -48,7 +56,11 @@ async function loadAccess(origin: string) {
 export async function proxy(req: NextRequest) {
   // Files (images, scripts, robots.txt…) are never redirected; old shops' page addresses (Prom «/p123-name.html»,
   // OpenCart «index.php») are pages, so they may be
-  if (/\.[a-z0-9]+$/i.test(req.nextUrl.pathname) && !/\.(html?|php|aspx?)$/i.test(req.nextUrl.pathname)) return NextResponse.next()
+  if (
+    /\.[a-z0-9]+$/i.test(req.nextUrl.pathname) &&
+    !/\.(html?|php|aspx?)$/i.test(req.nextUrl.pathname)
+  )
+    return NextResponse.next()
   // «Скоро відкриття»: the page itself is always reachable
   if (req.nextUrl.pathname === '/coming-soon') return NextResponse.next()
   if (Date.now() - access.at > 30_000) {
@@ -62,7 +74,8 @@ export async function proxy(req: NextRequest) {
   }
   // The old /shop?category=<slug> → /catalog/<slug> with the other filters (a brand's page then sends on to
   // /brands/<slug>); a real 308 before rendering, which search engines follow
-  const category = req.nextUrl.pathname === '/shop' ? req.nextUrl.searchParams.get('category') : null
+  const category =
+    req.nextUrl.pathname === '/shop' ? req.nextUrl.searchParams.get('category') : null
   if (category && /^[a-z0-9-]{1,80}$/.test(category)) {
     const to = req.nextUrl.clone()
     to.pathname = `/catalog/${category}`

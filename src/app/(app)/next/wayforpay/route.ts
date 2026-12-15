@@ -24,7 +24,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     const payload = await getPayload({ config: configPromise })
     const { order, status } = await settle(payload, data)
     // An unsigned answer gets no order link (its token must not leak to whoever knows a number)
-    return Response.redirect(order && status !== 'invalid' ? `${origin}${thankYouPath(order)}` : `${origin}/`, 303)
+    return Response.redirect(
+      order && status !== 'invalid' ? `${origin}${thankYouPath(order)}` : `${origin}/`,
+      303,
+    )
   } catch (e) {
     console.error('wayforpay return:', (e as Error).message)
     return Response.redirect(`${origin}/`, 303)

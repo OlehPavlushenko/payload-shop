@@ -17,13 +17,18 @@ export function AccountHello({ initials, greeting, email, crumbs }: Props) {
     <div className={cn('container flex flex-col gap-4 pt-6 lg:pt-8', !overview && 'max-lg:hidden')}>
       {crumbs}
       <div className="flex items-center gap-3 border-b pb-6">
-      <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 font-heading text-base font-bold text-primary">
-        {initials}
-      </span>
-      <div className="min-w-0">
-        <Title className="font-heading text-2xl leading-tight font-bold text-heading">{greeting}</Title>
-        <p className="truncate text-sm text-muted-foreground">{email}</p>
-      </div>
+        <span
+          aria-hidden
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 font-heading text-base font-bold text-primary"
+        >
+          {initials}
+        </span>
+        <div className="min-w-0">
+          <Title className="font-heading text-2xl leading-tight font-bold text-heading">
+            {greeting}
+          </Title>
+          <p className="truncate text-sm text-muted-foreground">{email}</p>
+        </div>
       </div>
     </div>
   )

@@ -16,28 +16,44 @@ export const TOGETHER_TITLE = 'Комплект «Купують разом»'
 
 /** The shop's set discount, percent (0 = off). */
 export async function togetherPercent(payload: Payload): Promise<number> {
-  const s = (await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })) as { together?: { percent?: number | null } | null }
+  const s = (await payload.findGlobal({
+    slug: 'checkout-settings',
+    depth: 0,
+    overrideAccess: true,
+  })) as { together?: { percent?: number | null } | null }
   const p = Number(s.together?.percent ?? 0)
   return p > 0 && p <= 50 ? p : 0
 }
 
 /** Bundle rules for the buyer's «Купують разом» claims (one per main product). */
 export async function togetherDefs(payload: Payload, claims: BundleClaim[]): Promise<BundleDef[]> {
-  const mains = [...new Set(claims.filter((c) => c.slug.startsWith(TOGETHER_PREFIX)).map((c) => Number(c.slug.slice(TOGETHER_PREFIX.length))))].filter(
-    (n) => Number.isInteger(n) && n > 0,
-  )
+  const mains = [
+    ...new Set(
+      claims
+        .filter((c) => c.slug.startsWith(TOGETHER_PREFIX))
+        .map((c) => Number(c.slug.slice(TOGETHER_PREFIX.length))),
+    ),
+  ].filter((n) => Number.isInteger(n) && n > 0)
   if (!mains.length) return []
   const percent = await togetherPercent(payload)
   if (!percent) return []
   const out: BundleDef[] = []
   for (const id of mains.slice(0, 5)) {
-    const main = (await payload.findByID({ collection: 'products', id, depth: 0, overrideAccess: true }).catch(() => null)) as Product | null
+    const main = (await payload
+      .findByID({ collection: 'products', id, depth: 0, overrideAccess: true })
+      .catch(() => null)) as Product | null
     if (!main || main._status !== 'published') continue
     const offered = await boughtTogetherIDs(main)
     const ids = [main.id, ...offered]
     const { docs } = await payload.find({
       collection: 'products',
-      where: { and: [{ id: { in: ids } }, { _status: { equals: 'published' } }, { noSetDiscount: { not_equals: true } }] },
+      where: {
+        and: [
+          { id: { in: ids } },
+          { _status: { equals: 'published' } },
+          { noSetDiscount: { not_equals: true } },
+        ],
+      },
       pagination: false,
       depth: 0,
       overrideAccess: true,
@@ -45,7 +61,16 @@ export async function togetherDefs(payload: Payload, claims: BundleClaim[]): Pro
     })
     const allowed = docs.map((d) => d.id)
     if (allowed.length < 2) continue
-    out.push({ slug: `${TOGETHER_PREFIX}${main.id}`, title: TOGETHER_TITLE, tiers: [{ count: 2, percent }], productIds: allowed, max: 4, repeat: 1, variants: true, must: main.id })
+    out.push({
+      slug: `${TOGETHER_PREFIX}${main.id}`,
+      title: TOGETHER_TITLE,
+      tiers: [{ count: 2, percent }],
+      productIds: allowed,
+      max: 4,
+      repeat: 1,
+      variants: true,
+      must: main.id,
+    })
   }
   return out
 }

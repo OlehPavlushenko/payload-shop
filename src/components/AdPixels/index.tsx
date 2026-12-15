@@ -19,8 +19,12 @@ const publicIds = unstable_cache(
     const t = (v?: string | null) => (v ?? '').trim() || undefined
     const gtm = t(s.serverGtm?.url)
     return {
-      ga4: /^G-[A-Z0-9]+$/.test(t(s.ga4?.measurementId) ?? '') ? t(s.ga4?.measurementId) : undefined,
-      ads: /^AW-\d+$/.test(t(s.googleAds?.conversionId) ?? '') ? t(s.googleAds?.conversionId) : undefined,
+      ga4: /^G-[A-Z0-9]+$/.test(t(s.ga4?.measurementId) ?? '')
+        ? t(s.ga4?.measurementId)
+        : undefined,
+      ads: /^AW-\d+$/.test(t(s.googleAds?.conversionId) ?? '')
+        ? t(s.googleAds?.conversionId)
+        : undefined,
       adsLabel: t(s.googleAds?.purchaseLabel),
       pixel: /^\d{6,20}$/.test(t(s.meta?.pixelId) ?? '') ? t(s.meta?.pixelId) : undefined,
       gtm: gtm && /^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(gtm) ? gtm.replace(/\/$/, '') : undefined,

@@ -71,7 +71,9 @@ export function ForYouRow({
         setShown(false)
         window.setTimeout(() => {
           const ids = new Set(products.map((p) => p.id))
-          setMine([...products, ...fallback.filter((p) => !ids.has(p.id))].slice(0, fallback.length))
+          setMine(
+            [...products, ...fallback.filter((p) => !ids.has(p.id))].slice(0, fallback.length),
+          )
           requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)))
         }, 200)
       })

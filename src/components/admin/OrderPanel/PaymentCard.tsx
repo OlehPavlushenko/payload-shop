@@ -11,13 +11,19 @@ import { paidAction, receiptBlock } from '@/lib/checkout/stageRules'
 
 import { date, Label, payStatus, uah, type Act, type Data } from './shared'
 
-type Props = Pick<Data, 'order' | 'fiscal' | 'codByCarrier'> & { busy: string; act: Act; cancelled: boolean }
+type Props = Pick<Data, 'order' | 'fiscal' | 'codByCarrier'> & {
+  busy: string
+  act: Act
+  cancelled: boolean
+}
 
 export function PaymentCard({ order, fiscal, codByCarrier, busy, act, cancelled }: Props) {
   // A cash order's failed card payment was its prepayment; «Позначити оплаченим» / «Передоплату отримано» by the rule
   const payType = (order.payment?.type ?? 'cod') as PaymentType
   const pay: [string, string] | null =
-    payType === 'cod' && order.paymentStatus === 'failed' ? ['Передоплата не пройшла', 'bad'] : payStatus(order.paymentStatus)
+    payType === 'cod' && order.paymentStatus === 'failed'
+      ? ['Передоплата не пройшла', 'bad']
+      : payStatus(order.paymentStatus)
   const paidBtn = paidAction(order)
   const noReceipt = receiptBlock(order, codByCarrier)
   const refunds = order.refunds ?? []
@@ -31,13 +37,18 @@ export function PaymentCard({ order, fiscal, codByCarrier, busy, act, cancelled 
       </div>
       {payType === 'cod' && (order.payment?.prepay ?? 0) > 0 && (
         <p className="op-note">
-          Передоплата {uah(order.payment?.prepay)} — {order.payment?.prepaid ? 'отримано' : 'ще не оплачена'};{' '}
+          Передоплата {uah(order.payment?.prepay)} —{' '}
+          {order.payment?.prepaid ? 'отримано' : 'ще не оплачена'};{' '}
           {order.paymentStatus === 'paid'
             ? 'решту теж отримано'
             : `на пошті ${uah((order.amount ?? 0) - (order.payment?.prepaid ?? order.payment?.prepay ?? 0))}`}
         </p>
       )}
-      {order.payment?.risk && !cancelled && <p className="op-note op-note--warn">⚠️ Перевірити перед відправкою: {order.payment.risk}</p>}
+      {order.payment?.risk && !cancelled && (
+        <p className="op-note op-note--warn">
+          ⚠️ Перевірити перед відправкою: {order.payment.risk}
+        </p>
+      )}
       <div className="op-row">
         {paidBtn.kind && (
           <button className="op-btn" disabled={!!busy} onClick={() => act('paid')} type="button">
@@ -46,9 +57,16 @@ export function PaymentCard({ order, fiscal, codByCarrier, busy, act, cancelled 
         )}
         {order.payment?.receiptId ? (
           <span className="op-row op-row--tight">
-            <span className="op-badge op-badge--good">Чек{order.payment.receiptFiscalCode ? ` №${order.payment.receiptFiscalCode}` : ''}</span>
+            <span className="op-badge op-badge--good">
+              Чек{order.payment.receiptFiscalCode ? ` №${order.payment.receiptFiscalCode}` : ''}
+            </span>
             {order.payment.receiptUrl && (
-              <a className="op-link" href={order.payment.receiptUrl} rel="noreferrer" target="_blank">
+              <a
+                className="op-link"
+                href={order.payment.receiptUrl}
+                rel="noreferrer"
+                target="_blank"
+              >
                 відкрити
               </a>
             )}
@@ -59,13 +77,24 @@ export function PaymentCard({ order, fiscal, codByCarrier, busy, act, cancelled 
           (noReceipt ? (
             <span className="op-muted">{noReceipt}</span>
           ) : (
-            <button className="op-btn" disabled={!!busy} onClick={() => act('receipt')} type="button">
-              <Label busy={busy === 'receipt'} idle="Видати фіскальний чек" working="Видаємо чек…" />
+            <button
+              className="op-btn"
+              disabled={!!busy}
+              onClick={() => act('receipt')}
+              type="button"
+            >
+              <Label
+                busy={busy === 'receipt'}
+                idle="Видати фіскальний чек"
+                working="Видаємо чек…"
+              />
             </button>
           ))
         )}
       </div>
-      {order.payment?.receiptError && !order.payment.receiptId && <p className="op-note">Чек: {order.payment.receiptError}</p>}
+      {order.payment?.receiptError && !order.payment.receiptId && (
+        <p className="op-note">Чек: {order.payment.receiptError}</p>
+      )}
       {refunds.length > 0 && (
         <ul className="op-refunds">
           {refunds.map((r) => (
@@ -75,7 +104,13 @@ export function PaymentCard({ order, fiscal, codByCarrier, busy, act, cancelled 
                 <small>
                   {date(r.at)}
                   {r.by ? ` · ${r.by}` : ''}
-                  {r.method === 'card' ? ' · на картку' : r.method === 'transfer' ? ' · переказом' : r.method === 'cash' ? ' · готівкою' : ''}
+                  {r.method === 'card'
+                    ? ' · на картку'
+                    : r.method === 'transfer'
+                      ? ' · переказом'
+                      : r.method === 'cash'
+                        ? ' · готівкою'
+                        : ''}
                   {(r.gift ?? 0) > 0 ? ` · ${uah(r.gift)} на сертифікат` : ''}
                   {(r.bonus ?? 0) > 0 ? ` · ${Math.round((r.bonus ?? 0) / 100)} бонусів` : ''}
                 </small>

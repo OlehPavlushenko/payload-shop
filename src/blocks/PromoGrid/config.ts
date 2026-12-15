@@ -56,14 +56,24 @@ export const PromoGrid: Block = {
           type: 'row',
           fields: [
             { name: 'eyebrow', type: 'text', label: 'Надзаголовок', admin: { width: '50%' } },
-            { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '50%', description: ACCENT_HINT } },
+            {
+              name: 'heading',
+              type: 'text',
+              label: 'Заголовок',
+              admin: { width: '50%', description: ACCENT_HINT },
+            },
           ],
         },
         { name: 'text', type: 'text', label: 'Текст' },
         {
           type: 'row',
           fields: [
-            { name: 'buttonLabel', type: 'text', label: 'Текст посилання', admin: { width: '50%' } },
+            {
+              name: 'buttonLabel',
+              type: 'text',
+              label: 'Текст посилання',
+              admin: { width: '50%' },
+            },
             { name: 'url', type: 'text', label: 'Посилання', admin: { width: '50%' } },
           ],
         },

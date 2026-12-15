@@ -4,9 +4,15 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-sqlite'
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`ALTER TABLE \`products_gallery\` ADD \`video_id\` integer REFERENCES media(id);`)
-  await db.run(sql`CREATE INDEX \`products_gallery_video_idx\` ON \`products_gallery\` (\`video_id\`);`)
-  await db.run(sql`ALTER TABLE \`_products_v_version_gallery\` ADD \`video_id\` integer REFERENCES media(id);`)
-  await db.run(sql`CREATE INDEX \`_products_v_version_gallery_video_idx\` ON \`_products_v_version_gallery\` (\`video_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`products_gallery_video_idx\` ON \`products_gallery\` (\`video_id\`);`,
+  )
+  await db.run(
+    sql`ALTER TABLE \`_products_v_version_gallery\` ADD \`video_id\` integer REFERENCES media(id);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_products_v_version_gallery_video_idx\` ON \`_products_v_version_gallery\` (\`video_id\`);`,
+  )
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
@@ -22,14 +28,24 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`products\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`INSERT INTO \`__new_products_gallery\`("_order", "_parent_id", "id", "image_id", "variant_option_id") SELECT "_order", "_parent_id", "id", "image_id", "variant_option_id" FROM \`products_gallery\`;`)
+  await db.run(
+    sql`INSERT INTO \`__new_products_gallery\`("_order", "_parent_id", "id", "image_id", "variant_option_id") SELECT "_order", "_parent_id", "id", "image_id", "variant_option_id" FROM \`products_gallery\`;`,
+  )
   await db.run(sql`DROP TABLE \`products_gallery\`;`)
   await db.run(sql`ALTER TABLE \`__new_products_gallery\` RENAME TO \`products_gallery\`;`)
   await db.run(sql`PRAGMA foreign_keys=ON;`)
-  await db.run(sql`CREATE INDEX \`products_gallery_order_idx\` ON \`products_gallery\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`products_gallery_parent_id_idx\` ON \`products_gallery\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`products_gallery_image_idx\` ON \`products_gallery\` (\`image_id\`);`)
-  await db.run(sql`CREATE INDEX \`products_gallery_variant_option_idx\` ON \`products_gallery\` (\`variant_option_id\`);`)
+  await db.run(
+    sql`CREATE INDEX \`products_gallery_order_idx\` ON \`products_gallery\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`products_gallery_parent_id_idx\` ON \`products_gallery\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`products_gallery_image_idx\` ON \`products_gallery\` (\`image_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`products_gallery_variant_option_idx\` ON \`products_gallery\` (\`variant_option_id\`);`,
+  )
   await db.run(sql`CREATE TABLE \`__new__products_v_version_gallery\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -42,11 +58,23 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   	FOREIGN KEY (\`_parent_id\`) REFERENCES \`_products_v\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
-  await db.run(sql`INSERT INTO \`__new__products_v_version_gallery\`("_order", "_parent_id", "id", "image_id", "variant_option_id", "_uuid") SELECT "_order", "_parent_id", "id", "image_id", "variant_option_id", "_uuid" FROM \`_products_v_version_gallery\`;`)
+  await db.run(
+    sql`INSERT INTO \`__new__products_v_version_gallery\`("_order", "_parent_id", "id", "image_id", "variant_option_id", "_uuid") SELECT "_order", "_parent_id", "id", "image_id", "variant_option_id", "_uuid" FROM \`_products_v_version_gallery\`;`,
+  )
   await db.run(sql`DROP TABLE \`_products_v_version_gallery\`;`)
-  await db.run(sql`ALTER TABLE \`__new__products_v_version_gallery\` RENAME TO \`_products_v_version_gallery\`;`)
-  await db.run(sql`CREATE INDEX \`_products_v_version_gallery_order_idx\` ON \`_products_v_version_gallery\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`_products_v_version_gallery_parent_id_idx\` ON \`_products_v_version_gallery\` (\`_parent_id\`);`)
-  await db.run(sql`CREATE INDEX \`_products_v_version_gallery_image_idx\` ON \`_products_v_version_gallery\` (\`image_id\`);`)
-  await db.run(sql`CREATE INDEX \`_products_v_version_gallery_variant_option_idx\` ON \`_products_v_version_gallery\` (\`variant_option_id\`);`)
+  await db.run(
+    sql`ALTER TABLE \`__new__products_v_version_gallery\` RENAME TO \`_products_v_version_gallery\`;`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_products_v_version_gallery_order_idx\` ON \`_products_v_version_gallery\` (\`_order\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_products_v_version_gallery_parent_id_idx\` ON \`_products_v_version_gallery\` (\`_parent_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_products_v_version_gallery_image_idx\` ON \`_products_v_version_gallery\` (\`image_id\`);`,
+  )
+  await db.run(
+    sql`CREATE INDEX \`_products_v_version_gallery_variant_option_idx\` ON \`_products_v_version_gallery\` (\`variant_option_id\`);`,
+  )
 }

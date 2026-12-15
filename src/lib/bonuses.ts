@@ -4,17 +4,21 @@
 
 export type BonusSettings = { enabled: boolean; percent: number; maxShare: number }
 
-export const bonusSettingsOf = (s?: { enabled?: boolean | null; percent?: number | null; maxShare?: number | null } | null): BonusSettings => ({
+export const bonusSettingsOf = (
+  s?: { enabled?: boolean | null; percent?: number | null; maxShare?: number | null } | null,
+): BonusSettings => ({
   enabled: s?.enabled ?? true,
   percent: Math.max(0, Math.min(50, s?.percent ?? 3)),
   maxShare: Math.max(0, Math.min(100, s?.maxShare ?? 30)),
 })
 
 /** Bonuses (kopecks, whole hryvnias) for paying `kop` for goods. */
-export const bonusEarned = (kop: number, s: BonusSettings) => (s.enabled ? Math.floor((kop * s.percent) / 100 / 100) * 100 : 0)
+export const bonusEarned = (kop: number, s: BonusSettings) =>
+  s.enabled ? Math.floor((kop * s.percent) / 100 / 100) * 100 : 0
 
 /** The most bonuses (kopecks, whole hryvnias) an order with goods for `kop` may take. */
-export const bonusMaxSpend = (kop: number, s: BonusSettings) => (s.enabled ? Math.floor((kop * s.maxShare) / 100 / 100) * 100 : 0)
+export const bonusMaxSpend = (kop: number, s: BonusSettings) =>
+  s.enabled ? Math.floor((kop * s.maxShare) / 100 / 100) * 100 : 0
 
 /** «120 бонусів» with the right Ukrainian ending. */
 export function bonusWord(n: number) {

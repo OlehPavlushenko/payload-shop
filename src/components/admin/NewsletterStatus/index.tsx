@@ -12,7 +12,14 @@ import React, { useCallback, useEffect, useState } from 'react'
 
 import '../ui/controls.scss'
 
-type State = { configured: boolean; ok?: boolean; error?: string; name?: string; total?: number; active?: number }
+type State = {
+  configured: boolean
+  ok?: boolean
+  error?: string
+  name?: string
+  total?: number
+  active?: number
+}
 
 export const NewsletterStatus: React.FC = () => {
   const [s, setS] = useState<State | null>(null)
@@ -29,7 +36,9 @@ export const NewsletterStatus: React.FC = () => {
   async function sync() {
     setBusy(true)
     try {
-      const d = await (await fetch('/api/subscribers/newsletter/sync', { method: 'POST', credentials: 'include' })).json()
+      const d = await (
+        await fetch('/api/subscribers/newsletter/sync', { method: 'POST', credentials: 'include' })
+      ).json()
       if (!d.ok) throw new Error(d.message)
       toast.success(d.sent ? `Надіслано в SendPulse: ${d.sent}` : 'Усі підписники вже в SendPulse')
       load()
@@ -46,13 +55,14 @@ export const NewsletterStatus: React.FC = () => {
       <p className="op-note" style={{ marginBottom: 16 }}>
         {can(user, 'develop') ? (
           <>
-            SendPulse ще не підключено. У SendPulse: «Налаштування акаунта → API», увімкніть REST API; ID та Secret — у
-            змінні сервера SENDPULSE_CLIENT_ID і SENDPULSE_CLIENT_SECRET.
+            SendPulse ще не підключено. У SendPulse: «Налаштування акаунта → API», увімкніть REST
+            API; ID та Secret — у змінні сервера SENDPULSE_CLIENT_ID і SENDPULSE_CLIENT_SECRET.
           </>
         ) : (
           <>SendPulse ще не підключено — напишіть розробнику, він підключить ваш акаунт.</>
         )}{' '}
-        Підписники вже збираються: щойно SendPulse підключать, вони потраплять туди кнопкою «Надіслати всіх».
+        Підписники вже збираються: щойно SendPulse підключать, вони потраплять туди кнопкою
+        «Надіслати всіх».
       </p>
     )
   }
@@ -70,7 +80,12 @@ export const NewsletterStatus: React.FC = () => {
         <button className="op-btn op-btn--primary" disabled={busy} onClick={sync} type="button">
           {busy ? 'Надсилаємо…' : 'Надіслати всіх підписників'}
         </button>
-        <a className="op-btn" href="https://login.sendpulse.com/emailservice/campaigns/" rel="noreferrer" target="_blank">
+        <a
+          className="op-btn"
+          href="https://login.sendpulse.com/emailservice/campaigns/"
+          rel="noreferrer"
+          target="_blank"
+        >
           Створити розсилку в SendPulse
         </a>
       </p>

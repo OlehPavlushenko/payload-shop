@@ -11,7 +11,12 @@ import { cn } from '@/utilities/cn'
 
 import { SectionHeading } from '../shared/SectionHeading'
 
-const ratios: Record<string, string> = { '1': 'aspect-square', '4/3': 'aspect-4/3', '4/5': 'aspect-4/5', '16/9': 'aspect-video' }
+const ratios: Record<string, string> = {
+  '1': 'aspect-square',
+  '4/3': 'aspect-4/3',
+  '4/5': 'aspect-4/5',
+  '16/9': 'aspect-video',
+}
 
 export const PromoGridBlock: React.FC<Props> = ({ heading, cardLayout, ratio, items }) => {
   if (!items?.length) return null
@@ -73,7 +78,9 @@ export const PromoGridBlock: React.FC<Props> = ({ heading, cardLayout, ratio, it
                     </span>
                   )}
                   {item.text && (
-                    <span className={cn('text-sm', overlay ? 'text-white/85' : 'text-muted-foreground')}>
+                    <span
+                      className={cn('text-sm', overlay ? 'text-white/85' : 'text-muted-foreground')}
+                    >
                       {item.text}
                     </span>
                   )}
@@ -85,7 +92,10 @@ export const PromoGridBlock: React.FC<Props> = ({ heading, cardLayout, ratio, it
                       )}
                     >
                       {item.buttonLabel}
-                      <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRight
+                        aria-hidden
+                        className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                      />
                     </span>
                   )}
                 </span>

@@ -17,12 +17,28 @@ import { RenderParams } from '@/components/RenderParams'
 import { featureOn } from '@/lib/features'
 
 const initials = (name?: string | null, email?: string | null) =>
-  ((name ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || (email ?? '?')[0]).toUpperCase()
+  (
+    (name ?? '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join('') || (email ?? '?')[0]
+  ).toUpperCase()
 
 export default async function AccountLayout({ children }: { children: ReactNode }) {
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: await getHeaders() })
-  const orders = user ? (await payload.count({ collection: 'orders', where: { customer: { equals: user.id } }, overrideAccess: true })).totalDocs : 0
+  const orders = user
+    ? (
+        await payload.count({
+          collection: 'orders',
+          where: { customer: { equals: user.id } },
+          overrideAccess: true,
+        })
+      ).totalDocs
+    : 0
   const first = user?.name?.trim().split(/\s+/)[0]
 
   if (!user) {

@@ -17,7 +17,9 @@ export async function optimizeDb(payload: Payload, full = false): Promise<void> 
   try {
     // A database never analysed gets a full ANALYZE (PRAGMA optimize leaves such a database as it is): ~0.2 s at 10k
     // products. Later 0x10002 checks every table, not only the ones this connection has queried, and is quick.
-    const never = !(await db(payload).all(sql`select 1 from sqlite_master where name = 'sqlite_stat1'`)).length
+    const never = !(
+      await db(payload).all(sql`select 1 from sqlite_master where name = 'sqlite_stat1'`)
+    ).length
     await db(payload).run(full || never ? sql`ANALYZE` : sql`PRAGMA optimize=0x10002`)
   } catch (e) {
     payload.logger.warn({ msg: 'SQLite optimize failed', err: e })

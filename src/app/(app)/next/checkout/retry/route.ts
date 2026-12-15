@@ -17,21 +17,39 @@ import { awaitsPrepay, cardPayment, orderByToken } from '@/lib/checkout/placeOrd
 export async function POST(req: NextRequest): Promise<Response> {
   const origin = originOf(req)
   if (!sameOrigin(req)) return Response.json({ ok: false }, { status: 403 })
-  const body = (await req.json().catch(() => ({}))) as { order?: unknown; t?: unknown; action?: unknown }
+  const body = (await req.json().catch(() => ({}))) as {
+    order?: unknown
+    t?: unknown
+    action?: unknown
+  }
 
   const payload = await getPayload({ config: configPromise })
   const order = await orderByToken(payload, body.order, body.t)
-  if (!order) return Response.json({ ok: false, message: 'Замовлення не знайдено' }, { status: 404 })
-  if (order.paymentStatus === 'paid') return Response.json({ ok: false, message: 'Замовлення вже оплачено' }, { status: 409 })
-  if (order.status === 'cancelled') return Response.json({ ok: false, message: 'Замовлення скасовано' }, { status: 409 })
+  if (!order)
+    return Response.json({ ok: false, message: 'Замовлення не знайдено' }, { status: 404 })
+  if (order.paymentStatus === 'paid')
+    return Response.json({ ok: false, message: 'Замовлення вже оплачено' }, { status: 409 })
+  if (order.status === 'cancelled')
+    return Response.json({ ok: false, message: 'Замовлення скасовано' }, { status: 409 })
 
   if (body.action === 'cod') {
     // Only where the shop takes cash on delivery, and never for a gift certificate (paid by card only)
-    const settings = await payload.findGlobal({ slug: 'checkout-settings', depth: 0, overrideAccess: true })
+    const settings = await payload.findGlobal({
+      slug: 'checkout-settings',
+      depth: 0,
+      overrideAccess: true,
+    })
     if (!(settings.payments ?? []).includes('cod') || order.gift?.recipientEmail) {
-      return Response.json({ ok: false, message: 'Оплата при отриманні для цього замовлення недоступна' }, { status: 409 })
+      return Response.json(
+        { ok: false, message: 'Оплата при отриманні для цього замовлення недоступна' },
+        { status: 409 },
+      )
     }
-    if (awaitsPrepay(order)) return Response.json({ ok: false, message: 'Для цього замовлення потрібна передоплата карткою' }, { status: 409 })
+    if (awaitsPrepay(order))
+      return Response.json(
+        { ok: false, message: 'Для цього замовлення потрібна передоплата карткою' },
+        { status: 409 },
+      )
     const cod = await codCheck(payload, settings, order.contact?.phone ?? '', order.amount ?? 0)
     if (!cod.allowed) return Response.json({ ok: false, message: cod.reason }, { status: 409 })
     const updated = await payload.update({
@@ -41,16 +59,33 @@ export async function POST(req: NextRequest): Promise<Response> {
       // A declined card turned into cash on delivery: the shop kept the order («Повернуто магазином»)
       data: {
         paymentStatus: cod.prepay ? 'pending' : 'cod',
-        payment: { ...order.payment, type: 'cod', prepay: cod.prepay || null, prepaid: null, risk: cod.risk.join(' · ') || null },
-        recovery: { ...order.recovery, recovered: order.paymentStatus === 'failed' ? 'cod' : order.recovery?.recovered, handled: true },
+        payment: {
+          ...order.payment,
+          type: 'cod',
+          prepay: cod.prepay || null,
+          prepaid: null,
+          risk: cod.risk.join(' · ') || null,
+        },
+        recovery: {
+          ...order.recovery,
+          recovered: order.paymentStatus === 'failed' ? 'cod' : order.recovery?.recovered,
+          handled: true,
+        },
       },
     })
-    return Response.json(cod.prepay ? { ok: true, payment: cardPayment(updated, origin) } : { ok: true })
+    return Response.json(
+      cod.prepay ? { ok: true, payment: cardPayment(updated, origin) } : { ok: true },
+    )
   }
   if (body.action === 'card') {
     if (awaitsPrepay(order)) return Response.json({ ok: true, payment: cardPayment(order, origin) })
     if (order.payment?.type !== 'card') {
-      await payload.update({ collection: 'orders', id: order.id, overrideAccess: true, data: { paymentStatus: 'pending', payment: { ...order.payment, type: 'card' } } })
+      await payload.update({
+        collection: 'orders',
+        id: order.id,
+        overrideAccess: true,
+        data: { paymentStatus: 'pending', payment: { ...order.payment, type: 'card' } },
+      })
     }
     return Response.json({ ok: true, payment: cardPayment(order, origin) })
   }

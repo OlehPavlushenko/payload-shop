@@ -29,7 +29,8 @@ export function BackgroundVideo({
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+      ?.saveData
     const update = () => setAllowed(!reduce.matches && !saveData)
     update()
     reduce.addEventListener('change', update)

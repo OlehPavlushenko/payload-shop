@@ -29,7 +29,11 @@ import { refreshProductOf } from '@/lib/productPages.server'
 import { formFieldsLabels } from '@/lib/admin/formLabels'
 
 // Products, variants and their option lists: the content job writes (reading stays the plugin's: public / published)
-const catalogWrite = { create: allow('content'), update: allow('content'), delete: allow('content') }
+const catalogWrite = {
+  create: allow('content'),
+  update: allow('content'),
+  delete: allow('content'),
+}
 
 // Import / export files: the orders job (orders, subscribers) or content (products, categories, discounts) — any staff
 // role but the tester; the owner always
@@ -45,7 +49,8 @@ export const plugins: Plugin[] = [
       // The plugin lets any signed-in user (a buyer too) write; only the content job may
       access: { create: allow('content'), update: allow('content'), delete: allow('content') },
       admin: {
-        description: 'Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту): «/old-page» → сторінка, товар чи стаття.',
+        description:
+          'Старі адреси, які мають вести на нові (напр. після переїзду з іншого сайту): «/old-page» → сторінка, товар чи стаття.',
         useAsTitle: 'from',
       },
     },
@@ -131,7 +136,10 @@ export const plugins: Plugin[] = [
           update: allow('orders'),
         },
         // Not in the menu or the admin for roles without the orders job (their list view checks it too)
-        admin: { ...ordersOverride(defaultCollection).admin, hidden: ({ user }) => !can(user, 'orders') },
+        admin: {
+          ...ordersOverride(defaultCollection).admin,
+          hidden: ({ user }) => !can(user, 'orders'),
+        },
         // A user's orders, newest first (the users «orders» join runs on every signed-in request): most orders are
         // guests', so SQLite ignored the customer index and walked every order by date — 200 ms at 30 000 orders
         // (scale test 2026-12-09). With the date in the same index it reads just that buyer's rows.
@@ -172,7 +180,10 @@ export const plugins: Plugin[] = [
       },
       variants: {
         // A colour for the filters' swatches on each option (lib/variantFacets guesses it from the label otherwise)
-        variantTypesCollectionOverride: ({ defaultCollection }) => ({ ...defaultCollection, access: { ...defaultCollection.access, ...catalogWrite } }),
+        variantTypesCollectionOverride: ({ defaultCollection }) => ({
+          ...defaultCollection,
+          access: { ...defaultCollection.access, ...catalogWrite },
+        }),
         variantOptionsCollectionOverride: ({ defaultCollection }) => ({
           ...defaultCollection,
           access: { ...defaultCollection.access, ...catalogWrite },
@@ -199,10 +210,23 @@ export const plugins: Plugin[] = [
           // and every change goes to its product's «Історія» (lib/changeLog.server)
           hooks: {
             ...defaultCollection.hooks,
-            beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), variantHistory.beforeChange],
+            beforeChange: [
+              ...(defaultCollection.hooks?.beforeChange ?? []),
+              variantHistory.beforeChange,
+            ],
             // (and its product's cached page is rendered again: lib/productPages.server)
-            afterChange: [...(defaultCollection.hooks?.afterChange ?? []), variantWatchHook, variantHistory.afterChange, merchantHook, refreshProductOf()],
-            afterDelete: [...(defaultCollection.hooks?.afterDelete ?? []), merchantDeleteHook, refreshProductOf()],
+            afterChange: [
+              ...(defaultCollection.hooks?.afterChange ?? []),
+              variantWatchHook,
+              variantHistory.afterChange,
+              merchantHook,
+              refreshProductOf(),
+            ],
+            afterDelete: [
+              ...(defaultCollection.hooks?.afterDelete ?? []),
+              merchantDeleteHook,
+              refreshProductOf(),
+            ],
           },
         }),
       },
@@ -220,8 +244,14 @@ export const plugins: Plugin[] = [
   importExportPlugin({
     // The saved files hold whole tables (orders, subscribers' e-mails): only the owner and the staff who work with
     // those tables, never a signed-in buyer (the plugin's default is «any user»)
-    overrideExportCollection: ({ collection }) => ({ ...collection, access: { ...collection.access, read: staffFiles, create: staffFiles, delete: staffFiles } }),
-    overrideImportCollection: ({ collection }) => ({ ...collection, access: { ...collection.access, read: staffFiles, create: staffFiles, delete: staffFiles } }),
+    overrideExportCollection: ({ collection }) => ({
+      ...collection,
+      access: { ...collection.access, read: staffFiles, create: staffFiles, delete: staffFiles },
+    }),
+    overrideImportCollection: ({ collection }) => ({
+      ...collection,
+      access: { ...collection.access, read: staffFiles, create: staffFiles, delete: staffFiles },
+    }),
     collections: (['products', 'categories', 'orders', 'subscribers', 'discounts'] as const).map(
       (slug) => ({
         slug,

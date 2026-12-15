@@ -25,15 +25,23 @@ export async function FloatingContact() {
     instagram: social('instagram'),
   }
   const order = cfg?.channels?.length ? cfg.channels : ['telegram', 'viber', 'phone', 'instagram']
-  const channels = order.flatMap((k): Channel[] => (links[k] ? [{ kind: k as Channel['kind'], href: links[k]!, phone: k === 'phone' ? phone : undefined }] : []))
+  const channels = order.flatMap((k): Channel[] =>
+    links[k]
+      ? [{ kind: k as Channel['kind'], href: links[k]!, phone: k === 'phone' ? phone : undefined }]
+      : [],
+  )
   const c = cfg?.chat
   // «AI-помічник» answers only when it's on here, AI is on in «Штучний інтелект» and the server has the key
-  const aiOn = c?.ai === true && Boolean(process.env.ANTHROPIC_API_KEY) && Boolean((await getCachedGlobal('ai-settings', 0)().catch(() => null))?.enabled)
+  const aiOn =
+    c?.ai === true &&
+    Boolean(process.env.ANTHROPIC_API_KEY) &&
+    Boolean((await getCachedGlobal('ai-settings', 0)().catch(() => null))?.enabled)
   const chat: ChatConfig | null =
     c?.enabled === false || !featureOn('chat')
       ? null
       : {
-          greeting: c?.greeting || 'Вітаємо! Напишіть питання — підкажемо з вибором, доставкою чи оплатою.',
+          greeting:
+            c?.greeting || 'Вітаємо! Напишіть питання — підкажемо з вибором, доставкою чи оплатою.',
           replyTime: c?.replyTime || '15 хвилин',
           from: c?.hoursFrom ?? 9,
           to: c?.hoursTo ?? 20,
@@ -42,5 +50,7 @@ export async function FloatingContact() {
           ai: aiOn,
         }
   if (!channels.length && !chat) return null
-  return <FloatingContactClient channels={channels} chat={chat} label={cfg?.label || 'Напишіть нам'} />
+  return (
+    <FloatingContactClient channels={channels} chat={chat} label={cfg?.label || 'Напишіть нам'} />
+  )
 }

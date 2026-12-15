@@ -6,15 +6,38 @@
 // office. No database.
 import { describe, expect, it } from 'vitest'
 
-import { cancelBlock, cashDue, paidAction, receiptBlock, stageBlock, unpaidReason, waybillBlock } from '@/lib/checkout/stageRules'
+import {
+  cancelBlock,
+  cashDue,
+  paidAction,
+  receiptBlock,
+  stageBlock,
+  unpaidReason,
+  waybillBlock,
+} from '@/lib/checkout/stageRules'
 
-const card = { status: 'processing', paymentStatus: 'pending', amount: 129600, payment: { type: 'card' } }
+const card = {
+  status: 'processing',
+  paymentStatus: 'pending',
+  amount: 129600,
+  payment: { type: 'card' },
+}
 const cod = { status: 'processing', paymentStatus: 'cod', amount: 129600, payment: { type: 'cod' } }
-const codPrepay = { status: 'processing', paymentStatus: 'pending', amount: 129600, payment: { type: 'cod', prepay: 15000 } }
+const codPrepay = {
+  status: 'processing',
+  paymentStatus: 'pending',
+  amount: 129600,
+  payment: { type: 'cod', prepay: 15000 },
+}
 
 describe('order stage rules', () => {
   it('an unpaid card / bank / prepay order is not sent', () => {
-    for (const o of [card, { ...card, payment: { type: 'bank' } }, codPrepay, { ...card, paymentStatus: 'failed' }]) {
+    for (const o of [
+      card,
+      { ...card, payment: { type: 'bank' } },
+      codPrepay,
+      { ...card, paymentStatus: 'failed' },
+    ]) {
       expect(unpaidReason(o)).toBeTruthy()
       expect(stageBlock(o, 'shipped')).toBeTruthy()
       expect(stageBlock(o, 'completed')).toBeTruthy()
@@ -23,7 +46,15 @@ describe('order stage rules', () => {
     }
   })
   it('paid and plain cash orders go out', () => {
-    for (const o of [{ ...card, paymentStatus: 'paid' }, cod, { ...codPrepay, paymentStatus: 'cod', payment: { type: 'cod', prepay: 15000, prepaid: 15000 } }]) {
+    for (const o of [
+      { ...card, paymentStatus: 'paid' },
+      cod,
+      {
+        ...codPrepay,
+        paymentStatus: 'cod',
+        payment: { type: 'cod', prepay: 15000, prepaid: 15000 },
+      },
+    ]) {
       expect(stageBlock(o, 'shipped')).toBeNull()
       expect(waybillBlock(o)).toBeNull()
     }
@@ -40,7 +71,9 @@ describe('order stage rules', () => {
   it('cancel', () => {
     expect(cancelBlock(card)).toBeNull()
     expect(cancelBlock({ ...card, paymentStatus: 'paid' })).toMatch(/Повернення/)
-    expect(cancelBlock({ ...cod, payment: { type: 'bank' }, paymentStatus: 'paid' })).toMatch(/Повернення/)
+    expect(cancelBlock({ ...cod, payment: { type: 'bank' }, paymentStatus: 'paid' })).toMatch(
+      /Повернення/,
+    )
     expect(cancelBlock({ ...cod, status: 'completed' })).toBeTruthy()
     const sent = { ...cod, status: 'shipped', delivery: { waybill: '20450000000000' } }
     expect(cancelBlock(sent)).toMatch(/Видалити ТТН/)
@@ -62,7 +95,9 @@ describe('order stage rules', () => {
   it('receipt only for money received', () => {
     expect(receiptBlock(card)).toBeTruthy()
     expect(receiptBlock(cod)).toBeTruthy()
-    expect(receiptBlock({ ...cod, paymentStatus: 'paid', status: 'completed' })).toMatch(/Нова Пошта/)
+    expect(receiptBlock({ ...cod, paymentStatus: 'paid', status: 'completed' })).toMatch(
+      /Нова Пошта/,
+    )
     expect(receiptBlock({ ...cod, paymentStatus: 'paid', status: 'completed' }, false)).toBeNull()
     expect(receiptBlock({ ...card, paymentStatus: 'paid' })).toBeNull()
     expect(receiptBlock({ ...card, paymentStatus: 'paid', status: 'cancelled' })).toBeTruthy()
@@ -71,6 +106,8 @@ describe('order stage rules', () => {
     expect(cashDue(card)).toBe(0)
     expect(cashDue(cod)).toBe(129600)
     expect(cashDue({ ...cod, paymentStatus: 'paid' })).toBe(0)
-    expect(cashDue({ ...cod, payment: { type: 'cod', prepay: 15000, prepaid: 15000 } })).toBe(114600)
+    expect(cashDue({ ...cod, payment: { type: 'cod', prepay: 15000, prepaid: 15000 } })).toBe(
+      114600,
+    )
   })
 })

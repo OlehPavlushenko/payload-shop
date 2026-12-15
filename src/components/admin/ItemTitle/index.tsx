@@ -9,7 +9,8 @@ import React from 'react'
 
 type Data = Record<string, unknown> & { link?: { label?: string | null } | null }
 
-const str = (v: unknown) => (typeof v === 'string' ? v.replace(/\*/g, '').replace(/\s+/g, ' ').trim() : '')
+const str = (v: unknown) =>
+  typeof v === 'string' ? v.replace(/\*/g, '').replace(/\s+/g, ' ').trim() : ''
 const PAIRS: [string, string][] = [
   ['value', 'label'],
   ['year', 'title'],

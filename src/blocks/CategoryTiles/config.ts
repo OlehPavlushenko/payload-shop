@@ -18,12 +18,19 @@ export const CategoryTiles: Block = {
       name: 'eyebrow',
       type: 'text',
       label: 'Надзаголовок',
-      admin: { description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.' },
+      admin: {
+        description: 'Маленький рядок над заголовком, напр. «Бестселери». Порожньо — без нього.',
+      },
     },
     {
       type: 'row',
       fields: [
-        { name: 'heading', type: 'text', label: 'Заголовок', admin: { width: '40%', description: ACCENT_HINT } },
+        {
+          name: 'heading',
+          type: 'text',
+          label: 'Заголовок',
+          admin: { width: '40%', description: ACCENT_HINT },
+        },
         { name: 'linkLabel', type: 'text', label: 'Текст посилання', admin: { width: '30%' } },
         {
           name: 'linkUrl',

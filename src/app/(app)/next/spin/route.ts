@@ -50,7 +50,13 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   // Already spun with this address: the same result again
-  const { docs } = await payload.find({ collection: 'subscribers', where: { email: { equals: email } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'subscribers',
+    where: { email: { equals: email } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   const sub = docs[0]
   if (sub?.wheel?.spunAt) {
     const index = sub.wheel.segment ?? 0
@@ -66,7 +72,15 @@ export async function POST(req: NextRequest): Promise<Response> {
           `Код: <b>${esc(code)}</b>. Він особистий: діє лише з цією поштою при оформленні.`,
         ]).catch((e) => payload.logger.warn(`spin: resend failed: ${(e as Error).message}`))
       }
-      return Response.json({ index, code: '', label, empty: false, already: true, mailed: true, email })
+      return Response.json({
+        index,
+        code: '',
+        label,
+        empty: false,
+        already: true,
+        mailed: true,
+        email,
+      })
     }
     return Response.json({ index, code, label, empty: !code, already: true, email })
   }
@@ -74,7 +88,10 @@ export async function POST(req: NextRequest): Promise<Response> {
   const ipKey = `spin:${ipOf(req)}`
   const now = Date.now()
   if (!rateAllowed(ipKey, PER_IP_DAY, 86400_000)) {
-    return Response.json({ error: 'Колесо можна крутити кілька разів на день. Спробуйте завтра.' }, { status: 429 })
+    return Response.json(
+      { error: 'Колесо можна крутити кілька разів на день. Спробуйте завтра.' },
+      { status: 429 },
+    )
   }
 
   // A number in [0, 1) that depends only on the email (and the server secret, so it can't be precomputed).
@@ -100,7 +117,13 @@ export async function POST(req: NextRequest): Promise<Response> {
     const base = pick.code.toUpperCase()
     code = base
     try {
-      const { docs: tpl } = await payload.find({ collection: 'discounts', where: { code: { equals: base } }, limit: 1, depth: 0, overrideAccess: true })
+      const { docs: tpl } = await payload.find({
+        collection: 'discounts',
+        where: { code: { equals: base } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
       const t = tpl[0]
       if (t) {
         code = `${base}-${suffix()}`
@@ -125,19 +148,45 @@ export async function POST(req: NextRequest): Promise<Response> {
     } catch (e) {
       // The segment's own code is a template kept off: without a personal copy there is nothing to give
       payload.logger.error(`spin: personal code failed for ${base}: ${(e as Error).message}`)
-      return Response.json({ error: 'Не вдалося видати приз. Спробуйте ще раз за хвилину.' }, { status: 500 })
+      return Response.json(
+        { error: 'Не вдалося видати приз. Спробуйте ще раз за хвилину.' },
+        { status: 500 },
+      )
     }
   }
 
   // Remember the spin on the subscriber (new or existing)
-  const wheel = { spunAt: new Date(now).toISOString(), prize: pick.label, code, segment: pick.index }
+  const wheel = {
+    spunAt: new Date(now).toISOString(),
+    prize: pick.label,
+    code,
+    segment: pick.index,
+  }
   try {
-    if (sub) await payload.update({ collection: 'subscribers', id: sub.id, data: { wheel }, overrideAccess: true })
-    else await payload.create({ collection: 'subscribers', data: { email, source: 'wheel', wheel }, overrideAccess: true })
+    if (sub)
+      await payload.update({
+        collection: 'subscribers',
+        id: sub.id,
+        data: { wheel },
+        overrideAccess: true,
+      })
+    else
+      await payload.create({
+        collection: 'subscribers',
+        data: { email, source: 'wheel', wheel },
+        overrideAccess: true,
+      })
   } catch (e) {
     payload.logger.warn(`spin: could not save the subscriber: ${(e as Error).message}`)
   }
   rateHit(ipKey, 86400_000)
 
-  return Response.json({ index: pick.index, code, label: pick.label, empty: !!pick.empty, already: false, email })
+  return Response.json({
+    index: pick.index,
+    code,
+    label: pick.label,
+    empty: !!pick.empty,
+    already: false,
+    email,
+  })
 }

@@ -23,7 +23,15 @@ type Spend = {
   today: { usd: number; calls: number }
   byTask: Group[]
   byModel: Group[]
-  latest: { at: string; task: string; model: string; tokens: number; usd: number; ok: boolean; error: string | null }[]
+  latest: {
+    at: string
+    task: string
+    model: string
+    tokens: number
+    usd: number
+    ok: boolean
+    error: string | null
+  }[]
 }
 
 export const AiSpend: React.FC = () => {
@@ -44,7 +52,9 @@ export const AiSpend: React.FC = () => {
   async function test() {
     setBusy(true)
     try {
-      const d = await (await fetch('/api/globals/ai-settings/test', { method: 'POST', credentials: 'include' })).json()
+      const d = await (
+        await fetch('/api/globals/ai-settings/test', { method: 'POST', credentials: 'include' })
+      ).json()
       if (!d.ok) throw new Error(d.message)
       toast.success(`${modelById(d.model).label}: «${d.text}» (${usd(d.usd)})`)
     } catch (e) {
@@ -57,7 +67,9 @@ export const AiSpend: React.FC = () => {
 
   if (err) return <p className="op-note op-note--bad ai-spend">{err}</p>
   const st = s?.settings
-  const unsaved = st && ((formModel && formModel !== st.model) || (formOn != null && Boolean(formOn) !== st.enabled))
+  const unsaved =
+    st &&
+    ((formModel && formModel !== st.model) || (formOn != null && Boolean(formOn) !== st.enabled))
   const share = s && st ? Math.min(1, st.limitUsd > 0 ? s.month.usd / st.limitUsd : 1) : 0
   const tone = share >= 1 ? 'bad' : share >= 0.8 ? 'warn' : 'good'
 
@@ -74,7 +86,12 @@ export const AiSpend: React.FC = () => {
           <span className="op-badge op-badge--muted">Вимкнено</span>
         )}
         <span className="op-muted">Збережена модель: {st ? modelById(st.model).label : '—'}</span>
-        <button className="op-btn ai-spend__test" disabled={busy || !st?.enabled || !st?.hasKey} onClick={test} type="button">
+        <button
+          className="op-btn ai-spend__test"
+          disabled={busy || !st?.enabled || !st?.hasKey}
+          onClick={test}
+          type="button"
+        >
           <span className="op-swap">
             <span style={{ visibility: busy ? 'hidden' : 'visible' }}>Перевірити звʼязок</span>
             <span style={{ visibility: busy ? 'visible' : 'hidden' }}>Питаємо Claude…</span>
@@ -84,8 +101,8 @@ export const AiSpend: React.FC = () => {
       {unsaved ? <p className="op-note op-note--warn">Зміни діятимуть після «Зберегти».</p> : null}
       {st && !st.hasKey ? (
         <p className="op-note">
-          Додайте ключ у змінну сервера ANTHROPIC_API_KEY (console.anthropic.com → API Keys) і перезапустіть сайт. Ключ
-          ніколи не потрапляє в браузер.
+          Додайте ключ у змінну сервера ANTHROPIC_API_KEY (console.anthropic.com → API Keys) і
+          перезапустіть сайт. Ключ ніколи не потрапляє в браузер.
         </p>
       ) : null}
 
@@ -98,7 +115,9 @@ export const AiSpend: React.FC = () => {
           </div>
           <p className="op-muted">
             {st ? `з ліміту $${st.limitUsd}` : ' '}
-            {s ? ` · ${calls(s.month.calls)}${s.month.failed ? `, ${s.month.failed} без відповіді` : ''}` : ''}
+            {s
+              ? ` · ${calls(s.month.calls)}${s.month.failed ? `, ${s.month.failed} без відповіді` : ''}`
+              : ''}
           </p>
         </div>
         <div className="op-card">
@@ -123,9 +142,16 @@ export const AiSpend: React.FC = () => {
               {s.latest.map((r, i) => (
                 <li key={i}>
                   <span className="ai-spend__task">{r.task}</span>
-                  <span className="ai-spend__num">{r.ok ? usd(r.usd) : <span className="op-badge op-badge--bad">{r.error ?? 'Помилка'}</span>}</span>
+                  <span className="ai-spend__num">
+                    {r.ok ? (
+                      usd(r.usd)
+                    ) : (
+                      <span className="op-badge op-badge--bad">{r.error ?? 'Помилка'}</span>
+                    )}
+                  </span>
                   <span className="op-muted ai-spend__meta">
-                    {kyivTime(r.at)} · {modelById(r.model).id === r.model ? modelById(r.model).label : r.model}
+                    {kyivTime(r.at)} ·{' '}
+                    {modelById(r.model).id === r.model ? modelById(r.model).label : r.model}
                     {r.ok ? ` · ${r.tokens.toLocaleString('uk-UA')} ток.` : ''}
                   </span>
                 </li>

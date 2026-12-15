@@ -30,28 +30,43 @@ const bulk: Endpoint = {
     let done = 0
     const sender = b.action === 'waybill' ? await readSender(req.payload) : null
     for (const id of ids) {
-      const order = await req.payload.findByID({ collection: 'orders', id, depth: 0, overrideAccess: true }).catch(() => null)
+      const order = await req.payload
+        .findByID({ collection: 'orders', id, depth: 0, overrideAccess: true })
+        .catch(() => null)
       if (!order) continue
       try {
         if (b.action === 'confirm') {
           if (order.status !== 'processing') continue
-          await req.payload.update({ collection: 'orders', id, data: { status: 'confirmed' }, overrideAccess: true })
+          await req.payload.update({
+            collection: 'orders',
+            id,
+            data: { status: 'confirmed' },
+            overrideAccess: true,
+          })
         } else if (b.action === 'paid') {
           // Same rule as the order panel: not for cancelled / refunded; a cash order's pending prepayment is recorded
           const a = paidAction(order)
           if (!a.kind) {
-            if (order.paymentStatus !== 'paid') failed.push({ number: order.orderNumber, message: a.why })
+            if (order.paymentStatus !== 'paid')
+              failed.push({ number: order.orderNumber, message: a.why })
             continue
           }
           const data =
             a.kind === 'prepaid'
-              ? { paymentStatus: 'cod' as const, payment: { ...order.payment, prepaid: order.payment?.prepay } }
+              ? {
+                  paymentStatus: 'cod' as const,
+                  payment: { ...order.payment, prepaid: order.payment?.prepay },
+                }
               : { paymentStatus: 'paid' as const }
           await req.payload.update({ collection: 'orders', id, data, overrideAccess: true })
         } else if (b.action === 'waybill') {
-          if (order.delivery?.waybill || !['processing', 'confirmed'].includes(order.status ?? '')) continue
+          if (order.delivery?.waybill || !['processing', 'confirmed'].includes(order.status ?? ''))
+            continue
           if (order.delivery?.carrier !== 'np' || order.delivery?.method === 'courier') {
-            failed.push({ number: order.orderNumber, message: 'не Нова Пошта — впишіть номер ТТН у самому замовленні' })
+            failed.push({
+              number: order.orderNumber,
+              message: 'не Нова Пошта — впишіть номер ТТН у самому замовленні',
+            })
             continue
           }
           const unpaid = waybillBlock(order)
@@ -59,14 +74,21 @@ const bulk: Endpoint = {
             failed.push({ number: order.orderNumber, message: unpaid })
             continue
           }
-          const w = await createWaybill(req.payload, order, { weight: sender?.weight ?? 0.5, seats: 1, cod: cashDue(order) > 0 })
+          const w = await createWaybill(req.payload, order, {
+            weight: sender?.weight ?? 0.5,
+            seats: 1,
+            cod: cashDue(order) > 0,
+          })
           const shipped = await req.payload.update({
             collection: 'orders',
             id,
             overrideAccess: true,
             data: {
               delivery: { ...order.delivery, waybill: w.number, waybillRef: w.ref },
-              status: order.status === 'processing' || order.status === 'confirmed' ? 'shipped' : order.status,
+              status:
+                order.status === 'processing' || order.status === 'confirmed'
+                  ? 'shipped'
+                  : order.status,
             },
           })
           void orderShipped(req.payload, shipped)
@@ -100,7 +122,10 @@ const labels: Endpoint = {
     try {
       const pdf = await labelPdf(numbers)
       return new Response(new Uint8Array(pdf), {
-        headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="ttn-labels.pdf"' },
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': 'inline; filename="ttn-labels.pdf"',
+        },
       })
     } catch (e) {
       return fail((e as Error).message, 502)

@@ -3,7 +3,8 @@
 // (indented lines continue an item), paragraphs (lines joined until an empty one); inline **bold**, `code` and
 // [text](href) links (only site paths and https). HTML comments are skipped. Plain TypeScript, no imports.
 
-export type Inline = { kind: 'text' | 'bold' | 'code'; text: string } | { kind: 'link'; text: string; href: string }
+export type Inline =
+  { kind: 'text' | 'bold' | 'code'; text: string } | { kind: 'link'; text: string; href: string }
 export type GuideBlock =
   | { kind: 'h2'; id: string; text: Inline[] }
   | { kind: 'h3'; text: Inline[] }
@@ -39,7 +40,10 @@ const slug = (s: string, n: number) =>
     .slice(0, 40)}`
 
 export function parseGuide(source: string): { title: string; blocks: GuideBlock[] } {
-  const lines = source.replace(/<!--[\s\S]*?-->/g, '').replace(/\r/g, '').split('\n')
+  const lines = source
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\r/g, '')
+    .split('\n')
   const blocks: GuideBlock[] = []
   let title = ''
   let para: string[] = []

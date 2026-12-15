@@ -16,7 +16,11 @@ const fail = (message: string, status = 400) => Response.json({ ok: false, messa
 async function input(req: PayloadRequest) {
   if (!can(req.user, 'content')) return { error: fail('Немає доступу', 403) }
   const id = routeId(req)
-  const s = id && await req.payload.findByID({ collection: 'suppliers', id, depth: 0, overrideAccess: true }).catch(() => null)
+  const s =
+    id &&
+    (await req.payload
+      .findByID({ collection: 'suppliers', id, depth: 0, overrideAccess: true })
+      .catch(() => null))
   if (!s) return { error: fail('Постачальника не знайдено', 404) }
   let file: { buf: Buffer; name: string } | undefined
   let includeSuspicious = false
@@ -44,7 +48,15 @@ const preview: Endpoint = {
     // The table shows the first 500 changes; the counts are for all of them
     // New products without the raw row (description, photo links): the preview needs only what it shows
     const newProducts = plan.newProducts.map(({ row: _row, ...p }) => p)
-    return Response.json({ ok: true, ...plan, newProducts, changes: plan.changes.slice(0, 500), total: plan.changes.length, notFound: plan.notFound.slice(0, 100), notFoundTotal: plan.notFound.length })
+    return Response.json({
+      ok: true,
+      ...plan,
+      newProducts,
+      changes: plan.changes.slice(0, 500),
+      total: plan.changes.length,
+      notFound: plan.notFound.slice(0, 100),
+      notFoundTotal: plan.notFound.length,
+    })
   },
 }
 
@@ -54,7 +66,11 @@ const apply: Endpoint = {
   handler: async (req) => {
     const i = await input(req)
     if ('error' in i) return i.error!
-    const { summary } = await runSupplier(req.payload, i.s, { mode: 'manual', file: i.file, includeSuspicious: i.includeSuspicious })
+    const { summary } = await runSupplier(req.payload, i.s, {
+      mode: 'manual',
+      file: i.file,
+      includeSuspicious: i.includeSuspicious,
+    })
     if (summary.applied || summary.created) {
       try {
         const { revalidatePath } = await import('next/cache')
@@ -63,14 +79,23 @@ const apply: Endpoint = {
         /* outside a request: pages refresh on their own schedule */
       }
     }
-    return Response.json({ ok: !summary.error || summary.applied > 0, summary, message: summary.error })
+    return Response.json({
+      ok: !summary.error || summary.applied > 0,
+      summary,
+      message: summary.error,
+    })
   },
 }
 
 export const Suppliers: CollectionConfig = {
   slug: 'suppliers',
   labels: { singular: 'Постачальник', plural: 'Постачальники' },
-  access: { create: allow('content'), read: allow('content'), update: allow('content'), delete: allow('content') },
+  access: {
+    create: allow('content'),
+    read: allow('content'),
+    update: allow('content'),
+    delete: allow('content'),
+  },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'sourceUrl', 'autoUpdate', 'updatedAt'],
@@ -87,7 +112,12 @@ export const Suppliers: CollectionConfig = {
           name: 'sourceUrl',
           type: 'text',
           label: 'Посилання на прайс',
-          admin: { width: '60%', placeholder: 'https://supplier.ua/export/prom.xml', description: 'YML (як для Prom / Rozetka), CSV або Excel за посиланням. Без посилання — завантажуйте файл вручну в панелі нижче.' },
+          admin: {
+            width: '60%',
+            placeholder: 'https://supplier.ua/export/prom.xml',
+            description:
+              'YML (як для Prom / Rozetka), CSV або Excel за посиланням. Без посилання — завантажуйте файл вручну в панелі нижче.',
+          },
         },
       ],
     },
@@ -117,7 +147,10 @@ export const Suppliers: CollectionConfig = {
           name: 'columns',
           type: 'group',
           label: 'Назви стовпців (CSV / Excel)',
-          admin: { description: 'Порожньо — знайдемо самі за звичними назвами: «Артикул», «Назва», «Ціна», «Залишок» / «Наявність».' },
+          admin: {
+            description:
+              'Порожньо — знайдемо самі за звичними назвами: «Артикул», «Назва», «Ціна», «Залишок» / «Наявність».',
+          },
           fields: [
             {
               type: 'row',
@@ -126,8 +159,18 @@ export const Suppliers: CollectionConfig = {
                 { name: 'name', type: 'text', label: 'Назва', admin: { width: '25%' } },
                 { name: 'price', type: 'text', label: 'Ціна', admin: { width: '25%' } },
                 { name: 'stock', type: 'text', label: 'Залишок', admin: { width: '25%' } },
-                { name: 'description', type: 'text', label: 'Опис (для нових товарів)', admin: { width: '50%' } },
-                { name: 'image', type: 'text', label: 'Фото (для нових товарів)', admin: { width: '50%' } },
+                {
+                  name: 'description',
+                  type: 'text',
+                  label: 'Опис (для нових товарів)',
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'image',
+                  type: 'text',
+                  label: 'Фото (для нових товарів)',
+                  admin: { width: '50%' },
+                },
               ],
             },
           ],
@@ -186,7 +229,11 @@ export const Suppliers: CollectionConfig = {
           type: 'number',
           label: 'Захист: ціна змінилась більше ніж на, %',
           min: 1,
-          admin: { placeholder: '50', description: 'Такі зміни не записуються самі — у панелі їх треба підтвердити окремо (помилка в прайсі не обнулить вам ціну). Порожньо — 50%.' },
+          admin: {
+            placeholder: '50',
+            description:
+              'Такі зміни не записуються самі — у панелі їх треба підтвердити окремо (помилка в прайсі не обнулить вам ціну). Порожньо — 50%.',
+          },
         },
       ],
     },
@@ -203,7 +250,11 @@ export const Suppliers: CollectionConfig = {
               type: 'number',
               label: 'Якщо в прайсі лише «є в наявності», ставити залишок',
               min: 1,
-              admin: { width: '50%', placeholder: '10', description: 'Коли постачальник не пише кількість. Порожньо — 10 шт.' },
+              admin: {
+                width: '50%',
+                placeholder: '10',
+                description: 'Коли постачальник не пише кількість. Порожньо — 10 шт.',
+              },
             },
             {
               name: 'missing',
@@ -240,7 +291,10 @@ export const Suppliers: CollectionConfig = {
       type: 'checkbox',
       label: 'Оновлювати щодня автоматично (о 05:00, за посиланням)',
       defaultValue: false,
-      admin: { description: 'Підозрілі зміни ціни при цьому чекають вашого підтвердження, а підсумок приходить менеджерам у Telegram.' },
+      admin: {
+        description:
+          'Підозрілі зміни ціни при цьому чекають вашого підтвердження, а підсумок приходить менеджерам у Telegram.',
+      },
     },
     { name: 'lastRun', type: 'json', admin: { hidden: true } },
     { name: 'linked', type: 'json', admin: { hidden: true } },

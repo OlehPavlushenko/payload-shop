@@ -12,5 +12,10 @@ test('search shows results', async ({ page }) => {
 
   await box.press('Enter')
   await expect(page).toHaveURL(/\/search\?q=/)
-  await expect(page.getByRole('main').getByRole('link', { name: /Collagen Active/ }).first()).toBeVisible()
+  await expect(
+    page
+      .getByRole('main')
+      .getByRole('link', { name: /Collagen Active/ })
+      .first(),
+  ).toBeVisible()
 })

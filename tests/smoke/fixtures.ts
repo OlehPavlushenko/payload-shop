@@ -14,7 +14,15 @@ export const test = base.extend<Fixtures>({
     await context.addInitScript(() => {
       try {
         localStorage.setItem('bh-subscribed', '1')
-        localStorage.setItem('bh-cookie-consent', JSON.stringify({ analytics: false, marketing: false, preferences: false, at: Date.now() }))
+        localStorage.setItem(
+          'bh-cookie-consent',
+          JSON.stringify({
+            analytics: false,
+            marketing: false,
+            preferences: false,
+            at: Date.now(),
+          }),
+        )
         sessionStorage.setItem('bh-popup-shown', '1')
       } catch {
         // storage blocked: the dialogs would show, the tests then fail visibly
@@ -46,6 +54,10 @@ export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 76
 
 /** The catalogue's «22 товари» line → 22. */
 export async function productCount(page: Page) {
-  const text = await page.getByRole('main').getByText(/^\d+ товар/).first().innerText()
+  const text = await page
+    .getByRole('main')
+    .getByText(/^\d+ товар/)
+    .first()
+    .innerText()
   return Number(text.replace(/\D.*$/, ''))
 }

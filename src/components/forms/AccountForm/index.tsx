@@ -53,7 +53,10 @@ export function ProfileForm() {
       setUser(doc)
       reset({ name: doc.name ?? '', email: doc.email })
       // A new e-mail is confirmed again (collections/Users): the letter goes to the new address
-      if (doc.email.toLowerCase() !== user.email.toLowerCase()) toast.success(`Збережено. Підтвердіть нову пошту — ми надіслали лист на ${doc.email}; увійти з нею можна після підтвердження.`)
+      if (doc.email.toLowerCase() !== user.email.toLowerCase())
+        toast.success(
+          `Збережено. Підтвердіть нову пошту — ми надіслали лист на ${doc.email}; увійти з нею можна після підтвердження.`,
+        )
       else toast.success('Дані збережено')
     },
     [user, setUser, reset],
@@ -62,16 +65,41 @@ export function ProfileForm() {
   return (
     <form className={card} onSubmit={handleSubmit(onSubmit)}>
       <h2 className="text-lg font-semibold text-heading">Особисті дані</h2>
-      <p className="mt-1 mb-6 text-sm text-muted-foreground">Підставляються в оформлення замовлення, щоб не вводити щоразу.</p>
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">
+        Підставляються в оформлення замовлення, щоб не вводити щоразу.
+      </p>
       <div className="grid gap-x-5 gap-y-1 md:grid-cols-2">
         <FormItem>
-          <FieldLabel htmlFor="name" required>Ім’я та прізвище</FieldLabel>
-          <Input autoComplete="name" aria-invalid={!!errors.name || undefined} aria-required id="name" {...register('name', { required: 'Вкажіть ім’я.' })} />
+          <FieldLabel htmlFor="name" required>
+            Ім’я та прізвище
+          </FieldLabel>
+          <Input
+            autoComplete="name"
+            aria-invalid={!!errors.name || undefined}
+            aria-required
+            id="name"
+            {...register('name', { required: 'Вкажіть ім’я.' })}
+          />
           <FormError message={errors.name?.message} />
         </FormItem>
         <FormItem>
-          <FieldLabel htmlFor="email" required>Електронна пошта</FieldLabel>
-          <Input autoComplete="email" aria-invalid={!!errors.email || undefined} aria-required id="email" type="email" {...register('email', { required: 'Вкажіть електронну пошту.', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Перевірте адресу пошти, напр. name@gmail.com.' } })} />
+          <FieldLabel htmlFor="email" required>
+            Електронна пошта
+          </FieldLabel>
+          <Input
+            autoComplete="email"
+            aria-invalid={!!errors.email || undefined}
+            aria-required
+            id="email"
+            type="email"
+            {...register('email', {
+              required: 'Вкажіть електронну пошту.',
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: 'Перевірте адресу пошти, напр. name@gmail.com.',
+              },
+            })}
+          />
           <FormError message={errors.email?.message} />
         </FormItem>
       </div>
@@ -89,7 +117,9 @@ export function PasswordForm() {
     handleSubmit,
     register,
     reset,
-  } = useForm<{ password: string; passwordConfirm: string }>({ defaultValues: { password: '', passwordConfirm: '' } })
+  } = useForm<{ password: string; passwordConfirm: string }>({
+    defaultValues: { password: '', passwordConfirm: '' },
+  })
 
   const onSubmit = useCallback(
     async (data: { password: string; passwordConfirm: string }) => {
@@ -105,22 +135,35 @@ export function PasswordForm() {
   return (
     <form className={card} onSubmit={handleSubmit(onSubmit)}>
       <h2 className="text-lg font-semibold text-heading">Пароль</h2>
-      <p className="mt-1 mb-6 text-sm text-muted-foreground">Щонайменше 8 символів. Після зміни ви залишитеся в кабінеті.</p>
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">
+        Щонайменше 8 символів. Після зміни ви залишитеся в кабінеті.
+      </p>
       <div className="grid gap-x-5 gap-y-1 md:grid-cols-2">
         <FormItem>
-          <FieldLabel htmlFor="password" required>Новий пароль</FieldLabel>
+          <FieldLabel htmlFor="password" required>
+            Новий пароль
+          </FieldLabel>
           <PasswordInput
             autoComplete="new-password"
-            aria-invalid={!!errors.password || undefined} aria-required id="password"
-            {...register('password', { required: 'Введіть новий пароль.', minLength: { value: 8, message: 'Щонайменше 8 символів.' } })}
+            aria-invalid={!!errors.password || undefined}
+            aria-required
+            id="password"
+            {...register('password', {
+              required: 'Введіть новий пароль.',
+              minLength: { value: 8, message: 'Щонайменше 8 символів.' },
+            })}
           />
           <FormError message={errors.password?.message} />
         </FormItem>
         <FormItem>
-          <FieldLabel htmlFor="passwordConfirm" required>Повторіть пароль</FieldLabel>
+          <FieldLabel htmlFor="passwordConfirm" required>
+            Повторіть пароль
+          </FieldLabel>
           <PasswordInput
             autoComplete="new-password"
-            aria-invalid={!!errors.passwordConfirm || undefined} aria-required id="passwordConfirm"
+            aria-invalid={!!errors.passwordConfirm || undefined}
+            aria-required
+            id="passwordConfirm"
             {...register('passwordConfirm', {
               required: 'Повторіть пароль.',
               validate: (v, values) => v === values.password || 'Паролі не збігаються',

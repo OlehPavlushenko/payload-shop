@@ -9,7 +9,16 @@
 // - «Додатково»: «Більше — вигідніше», «Підписка» (app subscriptions), catalogue filters, similar products, extra page blocks;
 // - sidebar: categories, slug, rating (from reviews; empty while the app «Відгуки» is off), «Не показувати спільні блоки» (collections/SharedContent).
 // Endpoints: the variants table (./variantsEndpoint).
-import { compareAtPriceField, filterFields, landingField, productFaqField, skuField, specsField, subscriptionField, volumeField } from './extraFields'
+import {
+  compareAtPriceField,
+  filterFields,
+  landingField,
+  productFaqField,
+  skuField,
+  specsField,
+  subscriptionField,
+  volumeField,
+} from './extraFields'
 import { noSharedField } from '@/collections/SharedContent'
 import type { CollectionBeforeChangeHook, CollectionBeforeValidateHook } from 'payload'
 import { variantEndpoints } from './variantsEndpoint'
@@ -20,7 +29,9 @@ import type { FieldHook } from 'payload'
 // comes back with the emptied value keeps the stored one, so turning the app on again brings the stars back
 const ratingHooks: { afterRead: FieldHook[]; beforeChange: FieldHook[] } = {
   afterRead: [({ value }) => (featureOn('reviews') ? value : null)],
-  beforeChange: [({ value, previousValue }) => (!featureOn('reviews') && value == null ? previousValue : value)],
+  beforeChange: [
+    ({ value, previousValue }) => (!featureOn('reviews') && value == null ? previousValue : value),
+  ],
 }
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
@@ -72,12 +83,23 @@ function tidy(fields: Field[]): Field[] {
           admin: {
             ...admin,
             condition: undefined,
-            description: 'З варіантами тут найменша ціна («від …») — ставиться сама, коли зберігаєте варіанти.',
-            components: { ...(admin.components as object), Cell: '@/components/admin/PriceCell#PriceCell' },
+            description:
+              'З варіантами тут найменша ціна («від …») — ставиться сама, коли зберігаєте варіанти.',
+            components: {
+              ...(admin.components as object),
+              Cell: '@/components/admin/PriceCell#PriceCell',
+            },
           },
         } as Field
       case 'inventory':
-        return { ...f, label: 'Залишок, шт.', admin: { ...admin, description: 'Для товару без варіантів (у варіантів — свій залишок у таблиці).' } } as Field
+        return {
+          ...f,
+          label: 'Залишок, шт.',
+          admin: {
+            ...admin,
+            description: 'Для товару без варіантів (у варіантів — свій залишок у таблиці).',
+          },
+        } as Field
       default:
         return f
     }
@@ -105,14 +127,27 @@ function priceRow(fields: Field[], extra: { compareAt: Field; sku: Field }): Fie
     })
   const rest = pull(fields)
   const w = (f: Field | undefined, width: string, description?: string) =>
-    f ? ({ ...f, admin: { ...(f as { admin?: object }).admin, width, ...(description !== undefined ? { description } : {}) } } as Field) : null
+    f
+      ? ({
+          ...f,
+          admin: {
+            ...(f as { admin?: object }).admin,
+            width,
+            ...(description !== undefined ? { description } : {}),
+          },
+        } as Field)
+      : null
   const row = [
     w(pulled.priceInUAH, '25%', 'З варіантами — найменша, ставиться сама.'),
     w(extra.compareAt, '25%', 'Вища за ціну — закреслена, з бейджем знижки.'),
     w(extra.sku, '25%'),
     w(pulled.inventory, '25%', 'Без варіантів; у варіантів — свій.'),
   ].filter((f): f is Field => !!f)
-  return [...rest, ...(pulled.priceInUAHEnabled ? [pulled.priceInUAHEnabled] : []), { type: 'row', fields: row }]
+  return [
+    ...rest,
+    ...(pulled.priceInUAHEnabled ? [pulled.priceInUAHEnabled] : []),
+    { type: 'row', fields: row },
+  ]
 }
 
 /**
@@ -126,13 +161,24 @@ const inventoryBaseField: Field = {
   virtual: true,
   admin: { hidden: true, disableBulkEdit: true, disableListColumn: true, disableListFilter: true },
   hooks: {
-    afterRead: [({ req, siblingData }) => (req.user ? ((siblingData?.inventory as number | null | undefined) ?? 0) : undefined)],
+    afterRead: [
+      ({ req, siblingData }) =>
+        req.user ? ((siblingData?.inventory as number | null | undefined) ?? 0) : undefined,
+    ],
   },
 }
 
 /** The product's cached page (and its old address after a slug change) is rendered again on the next visit. */
 type Slugged = { slug?: string | null }
-const refreshOwnPage = ({ doc, previousDoc, req }: { doc: Slugged; previousDoc?: Slugged; req: { context: Record<string, unknown> } }) => {
+const refreshOwnPage = ({
+  doc,
+  previousDoc,
+  req,
+}: {
+  doc: Slugged
+  previousDoc?: Slugged
+  req: { context: Record<string, unknown> }
+}) => {
   if (!req.context.disableRevalidate) refreshProductPages([doc?.slug, previousDoc?.slug])
   return doc
 }
@@ -151,11 +197,23 @@ type SpecRow = { name: string; value?: string | null; unit?: string | null; grou
 const prefillSpecs: CollectionBeforeChangeHook = async ({ data, operation, originalDoc, req }) => {
   if (data.specs?.length) return data
   if (operation === 'update' && originalDoc?.specs?.length) return data
-  const ids = ((data.categories ?? []) as (number | { id: number })[]).map((c) => (typeof c === 'object' ? c.id : c)).filter(Boolean)
+  const ids = ((data.categories ?? []) as (number | { id: number })[])
+    .map((c) => (typeof c === 'object' ? c.id : c))
+    .filter(Boolean)
   if (!ids.length) return data
-  const { docs } = await req.payload.find({ collection: 'categories', where: { id: { in: ids } }, depth: 0, pagination: false, select: { specTemplate: true }, req })
+  const { docs } = await req.payload.find({
+    collection: 'categories',
+    where: { id: { in: ids } },
+    depth: 0,
+    pagination: false,
+    select: { specTemplate: true },
+    req,
+  })
   const rows: SpecRow[] = []
-  for (const c of docs) for (const t of c.specTemplate ?? []) if (!rows.some((r) => r.name === t.name)) rows.push({ name: t.name, value: null, unit: t.unit ?? null, group: t.group ?? null })
+  for (const c of docs)
+    for (const t of c.specTemplate ?? [])
+      if (!rows.some((r) => r.name === t.name))
+        rows.push({ name: t.name, value: null, unit: t.unit ?? null, group: t.group ?? null })
   return rows.length ? { ...data, specs: rows } : data
 }
 
@@ -165,9 +223,20 @@ const readyToPublish: CollectionBeforeValidateHook = ({ data, originalDoc, req }
   if (!req.user || !data || data._status !== 'published') return data
   const v = { ...originalDoc, ...data } as Record<string, unknown>
   const errors: { path: string; message: string; label: string }[] = []
-  if (!v.enableVariants && !(Number(v.priceInUAH) > 0)) errors.push({ path: 'priceInUAH', label: 'Ціна', message: 'Вкажіть ціну (або додайте варіанти) — без ціни товар не можна опублікувати' })
-  if (!Array.isArray(v.categories) || !v.categories.length) errors.push({ path: 'categories', label: 'Категорії', message: 'Оберіть хоча б одну категорію' })
-  if (!Array.isArray(v.gallery) || !v.gallery.length) errors.push({ path: 'gallery', label: 'Фото', message: 'Додайте хоча б одне фото' })
+  if (!v.enableVariants && !(Number(v.priceInUAH) > 0))
+    errors.push({
+      path: 'priceInUAH',
+      label: 'Ціна',
+      message: 'Вкажіть ціну (або додайте варіанти) — без ціни товар не можна опублікувати',
+    })
+  if (!Array.isArray(v.categories) || !v.categories.length)
+    errors.push({
+      path: 'categories',
+      label: 'Категорії',
+      message: 'Оберіть хоча б одну категорію',
+    })
+  if (!Array.isArray(v.gallery) || !v.gallery.length)
+    errors.push({ path: 'gallery', label: 'Фото', message: 'Додайте хоча б одне фото' })
   if (errors.length) throw new ValidationError({ collection: 'products', errors }, req.t)
   return data
 }
@@ -178,20 +247,42 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     singular: 'Товар',
     plural: 'Товари',
   },
-  endpoints: [...(Array.isArray(defaultCollection.endpoints) ? defaultCollection.endpoints : []), ...variantEndpoints],
+  endpoints: [
+    ...(Array.isArray(defaultCollection.endpoints) ? defaultCollection.endpoints : []),
+    ...variantEndpoints,
+  ],
   // «Версії»: every save keeps a full copy (orders' stock changes, reviews' rating recount and imports too), and the
   // plugin's default was 100 per product, kept forever. The last 20 are enough to see and undo recent edits; Payload
   // drops the oldest on each save.
-  versions: { ...(typeof defaultCollection.versions === 'object' ? defaultCollection.versions : {}), maxPerDoc: 20 },
+  versions: {
+    ...(typeof defaultCollection.versions === 'object' ? defaultCollection.versions : {}),
+    maxPerDoc: 20,
+  },
   hooks: {
     ...defaultCollection.hooks,
     beforeValidate: [...(defaultCollection.hooks?.beforeValidate ?? []), readyToPublish],
-    beforeChange: [...(defaultCollection.hooks?.beforeChange ?? []), prefillSpecs, keepSoldStock, productHistory.beforeChange],
+    beforeChange: [
+      ...(defaultCollection.hooks?.beforeChange ?? []),
+      prefillSpecs,
+      keepSoldStock,
+      productHistory.beforeChange,
+    ],
     // «Повідомити в Telegram»: back in stock / cheaper (lib/productWatch.server)
     // … and to Google Merchant Center when that app is connected (lib/merchant)
     // … and its cached page (lib/productPages.server) is rendered again on the next visit
-    afterChange: [...(defaultCollection.hooks?.afterChange ?? []), productWatchHook as never, productHistory.afterChange, indexNowHook, merchantHook, refreshOwnPage],
-    afterDelete: [...(defaultCollection.hooks?.afterDelete ?? []), merchantDeleteHook, refreshOwnPage],
+    afterChange: [
+      ...(defaultCollection.hooks?.afterChange ?? []),
+      productWatchHook as never,
+      productHistory.afterChange,
+      indexNowHook,
+      merchantHook,
+      refreshOwnPage,
+    ],
+    afterDelete: [
+      ...(defaultCollection.hooks?.afterDelete ?? []),
+      merchantDeleteHook,
+      refreshOwnPage,
+    ],
   },
   admin: {
     ...defaultCollection?.admin,
@@ -253,12 +344,18 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         {
           label: 'Основне',
           fields: [
-            { name: 'aiDescription', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiDescription' } } },
+            {
+              name: 'aiDescription',
+              type: 'ui',
+              admin: { components: { Field: '@/components/admin/AiWriters#AiDescription' } },
+            },
             {
               name: 'description',
               type: 'richText',
               label: 'Опис',
-              editor: lexicalEditor({ features: ({ rootFeatures }) => productContentFeatures(rootFeatures) }),
+              editor: lexicalEditor({
+                features: ({ rootFeatures }) => productContentFeatures(rootFeatures),
+              }),
               required: false,
             },
             {
@@ -287,7 +384,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                   required: true,
                   filterOptions: { mimeType: { contains: 'image' } },
                   admin: {
-                    description: 'Для відео — його обкладинка: її видно в картках, кошику й соцмережах.',
+                    description:
+                      'Для відео — його обкладинка: її видно в картках, кошику й соцмережах.',
                   },
                 },
                 {
@@ -307,7 +405,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                   label: 'Показувати для варіанта',
                   relationTo: 'variantOptions',
                   admin: {
-                    description: 'Необов’язково: це фото з’явиться, коли покупець обере цей варіант.',
+                    description:
+                      'Необов’язково: це фото з’явиться, коли покупець обере цей варіант.',
                     condition: (data) => {
                       return data?.enableVariants === true && data?.variantTypes?.length > 0
                     },
@@ -347,7 +446,10 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                 },
               ],
             },
-            ...priceRow(tidy(defaultCollection.fields), { compareAt: compareAtPriceField(), sku: skuField }),
+            ...priceRow(tidy(defaultCollection.fields), {
+              compareAt: compareAtPriceField(),
+              sku: skuField,
+            }),
             inventoryBaseField,
             {
               name: 'variantsEditor',
@@ -367,7 +469,11 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         {
           label: 'Питання',
           fields: [
-            { name: 'aiFaq', type: 'ui', admin: { components: { Field: '@/components/admin/AiWriters#AiFaqButton' } } },
+            {
+              name: 'aiFaq',
+              type: 'ui',
+              admin: { components: { Field: '@/components/admin/AiWriters#AiFaqButton' } },
+            },
             productFaqField,
           ],
         },
@@ -419,7 +525,10 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               name: 'relatedProducts',
               type: 'relationship',
               label: 'Схожі товари',
-              admin: { description: 'Показуються внизу сторінки товару. Порожньо — підбираються з тієї ж категорії.' },
+              admin: {
+                description:
+                  'Показуються внизу сторінки товару. Порожньо — підбираються з тієї ж категорії.',
+              },
               filterOptions: ({ id }) => {
                 if (id) {
                   return {
@@ -444,7 +553,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               type: 'relationship',
               label: 'Купують разом',
               admin: {
-                description: 'Ручна пара для блоку «Часто купують разом» (до 4, порядок — як тут). Порожньо — рахуємо із замовлень.',
+                description:
+                  'Ручна пара для блоку «Часто купують разом» (до 4, порядок — як тут). Порожньо — рахуємо із замовлень.',
               },
               filterOptions: ({ id }) => (id ? { id: { not_in: [id] } } : { id: { exists: true } }),
               hasMany: true,
@@ -491,14 +601,30 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       name: 'isNew',
       type: 'checkbox',
       label: 'Новинка',
-      admin: { position: 'sidebar', description: 'Бейдж «Новинка» на картці. Також ставиться сам для товарів, доданих за останні дні (Оформлення замовлення → «Новинка»).' },
+      admin: {
+        position: 'sidebar',
+        description:
+          'Бейдж «Новинка» на картці. Також ставиться сам для товарів, доданих за останні дні (Оформлення замовлення → «Новинка»).',
+      },
     },
     {
       type: 'row',
       admin: { position: 'sidebar', condition: (data) => (data?.ratingCount ?? 0) > 0 },
       fields: [
-        { name: 'ratingAvg', type: 'number', label: 'Оцінка', hooks: ratingHooks, admin: { readOnly: true, width: '50%', description: 'З відгуків.' } },
-        { name: 'ratingCount', type: 'number', label: 'Відгуків', hooks: ratingHooks, admin: { readOnly: true, width: '50%' } },
+        {
+          name: 'ratingAvg',
+          type: 'number',
+          label: 'Оцінка',
+          hooks: ratingHooks,
+          admin: { readOnly: true, width: '50%', description: 'З відгуків.' },
+        },
+        {
+          name: 'ratingCount',
+          type: 'number',
+          label: 'Відгуків',
+          hooks: ratingHooks,
+          admin: { readOnly: true, width: '50%' },
+        },
       ],
     },
   ],

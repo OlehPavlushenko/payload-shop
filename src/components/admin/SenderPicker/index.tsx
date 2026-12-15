@@ -11,7 +11,17 @@ import '../ui/controls.scss'
 
 type Place = { id: string; name: string; hint?: string }
 
-function Search({ label, url, onPick, placeholder }: { label: string; url: (q: string) => string | null; onPick: (p: Place) => void; placeholder: string }) {
+function Search({
+  label,
+  url,
+  onPick,
+  placeholder,
+}: {
+  label: string
+  url: (q: string) => string | null
+  onPick: (p: Place) => void
+  placeholder: string
+}) {
   const [q, setQ] = useState('')
   const [list, setList] = useState<Place[]>([])
   // Too short to ask: the old matches go (adjusted while rendering, not in an effect)
@@ -33,7 +43,12 @@ function Search({ label, url, onPick, placeholder }: { label: string; url: (q: s
   return (
     <label className="sender-picker__search">
       {label}
-      <input className="op-input" onChange={(e) => setQ(e.target.value)} placeholder={placeholder} value={q} />
+      <input
+        className="op-input"
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={placeholder}
+        value={q}
+      />
       {list.length > 0 && (
         <ul className="sender-picker__list">
           {list.map((p) => (
@@ -64,9 +79,16 @@ export const SenderPicker: React.FC = () => {
   const [editing, setEditing] = useState(false)
   const [pickedCity, setPickedCity] = useState<Place | null>(null)
 
-  const cityUrl = React.useCallback((q: string) => (q.length >= 2 ? `/next/delivery?carrier=np&list=cities&q=${encodeURIComponent(q)}` : null), [])
+  const cityUrl = React.useCallback(
+    (q: string) =>
+      q.length >= 2 ? `/next/delivery?carrier=np&list=cities&q=${encodeURIComponent(q)}` : null,
+    [],
+  )
   const pointUrl = React.useCallback(
-    (q: string) => (pickedCity ? `/next/delivery?carrier=np&list=points&city=${pickedCity.id}&type=branch&q=${encodeURIComponent(q)}` : null),
+    (q: string) =>
+      pickedCity
+        ? `/next/delivery?carrier=np&list=points&city=${pickedCity.id}&type=branch&q=${encodeURIComponent(q)}`
+        : null,
     [pickedCity],
   )
 
@@ -74,13 +96,22 @@ export const SenderPicker: React.FC = () => {
     <div className="sender-picker">
       {!editing ? (
         <p className="op-row">
-          <span>{point.value ? `${city.value}, ${point.value}` : 'Відділення відправлення ще не обрано.'}</span>
+          <span>
+            {point.value
+              ? `${city.value}, ${point.value}`
+              : 'Відділення відправлення ще не обрано.'}
+          </span>
           <button className="op-btn" onClick={() => setEditing(true)} type="button">
             {point.value ? 'Змінити' : 'Обрати відділення'}
           </button>
         </p>
       ) : !pickedCity ? (
-        <Search label="Місто відправлення" onPick={setPickedCity} placeholder="Почніть вводити" url={cityUrl} />
+        <Search
+          label="Місто відправлення"
+          onPick={setPickedCity}
+          placeholder="Почніть вводити"
+          url={cityUrl}
+        />
       ) : (
         <div>
           <p className="op-muted">

@@ -17,25 +17,45 @@ const TOP = [
 ]
 
 const payload = await getPayload({ config })
-const context = { disableRevalidate: true, changeSource: { kind: 'import', note: 'Демо «Підписка»' } }
+const context = {
+  disableRevalidate: true,
+  changeSource: { kind: 'import', note: 'Демо «Підписка»' },
+}
 
-await payload.updateGlobal({ slug: 'checkout-settings', data: { subscriptions: { allProducts: 'marked', packs: 'supply' } } as never, context })
+await payload.updateGlobal({
+  slug: 'checkout-settings',
+  data: { subscriptions: { allProducts: 'marked', packs: 'supply' } } as never,
+  context,
+})
 console.log('shop: only marked products, packs by supply')
 
-const { docs } = await payload.find({ collection: 'products', pagination: false, depth: 0, select: { title: true, subscription: true } })
+const { docs } = await payload.find({
+  collection: 'products',
+  pagination: false,
+  depth: 0,
+  select: { title: true, subscription: true },
+})
 for (const p of docs) {
   const top = TOP.some((t) => p.title.startsWith(t))
   const mode = p.subscription?.mode ?? 'default'
   const want = top ? 'on' : mode === 'off' ? 'off' : 'default'
   if (mode === want) continue
-  await payload.update({ collection: 'products', id: p.id, data: { subscription: { ...p.subscription, mode: want } } as never, context })
+  await payload.update({
+    collection: 'products',
+    id: p.id,
+    data: { subscription: { ...p.subscription, mode: want } } as never,
+    context,
+  })
   console.log(`${p.title}: ${want === 'on' ? 'підписка дозволена' : 'як у магазині'}`)
 }
 
 const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 await fetch(`${serverUrl}/next/revalidate`, {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '' },
+  headers: {
+    'Content-Type': 'application/json',
+    'x-revalidate-secret': process.env.PAYLOAD_SECRET ?? '',
+  },
   body: JSON.stringify({ paths: ['/'] }),
 }).catch(() => {})
 process.exit(0)

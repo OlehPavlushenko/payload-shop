@@ -11,7 +11,12 @@ import type { SubInfo } from '@/lib/orders/composition'
 import type { Order } from '@/payload-types'
 import { kyivTime, uahExact } from '@/lib/admin/format'
 
-export type Track = { status: string; stage: 'new' | 'way' | 'ready' | 'good' | 'bad'; until: string; place: string }
+export type Track = {
+  status: string
+  stage: 'new' | 'way' | 'ready' | 'good' | 'bad'
+  until: string
+  place: string
+}
 export type Data = {
   order: Order
   track: Track | null
@@ -24,19 +29,40 @@ export type Data = {
   subs?: SubInfo[]
 }
 /** Runs a manage action (POST /api/orders/:id/manage); the page reloads after it unless `reload` is false. */
-export type Act = (action: string, body?: Record<string, unknown>, reload?: boolean, done?: string) => Promise<unknown>
+export type Act = (
+  action: string,
+  body?: Record<string, unknown>,
+  reload?: boolean,
+  done?: string,
+) => Promise<unknown>
 
 export const uah = uahExact
 export const stage = (v?: string | null) => ORDER_STAGES.find((s) => s.value === v)
 export const date = (s?: string | null) => kyivTime(s, 'long')
 
-export const STEPS = ORDER_STAGES.filter((s) => !['cancelled', 'refunded', 'partiallyRefunded'].includes(s.value))
+export const STEPS = ORDER_STAGES.filter(
+  (s) => !['cancelled', 'refunded', 'partiallyRefunded'].includes(s.value),
+)
 /** The payment state's label and badge tone (lib/checkout/options). */
 export const payStatus = (v?: string | null): [string, string] => [paymentLabel(v), paymentTone(v)]
-export const TRACK_TONE: Record<Track['stage'], string> = { good: 'good', bad: 'bad', ready: 'warn', way: 'muted', new: 'muted' }
+export const TRACK_TONE: Record<Track['stage'], string> = {
+  good: 'good',
+  bad: 'bad',
+  ready: 'warn',
+  way: 'muted',
+  new: 'muted',
+}
 
 // A button label that keeps its width while busy: both texts share one grid cell, the other one invisible
-export function Label({ busy, idle, working }: { busy: boolean; idle: React.ReactNode; working: string }) {
+export function Label({
+  busy,
+  idle,
+  working,
+}: {
+  busy: boolean
+  idle: React.ReactNode
+  working: string
+}) {
   return (
     <span className="op-swap">
       <span aria-hidden={busy || undefined} style={busy ? { visibility: 'hidden' } : undefined}>

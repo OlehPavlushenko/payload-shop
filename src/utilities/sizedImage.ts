@@ -5,7 +5,10 @@
 // one of Next's image widths (64, 96, 128, 256, 384, 640, 750, 828…). No dependencies.
 const OWN = ['/api/media/file/', '/api/review-photos/file/']
 
-export function sizedImage<T extends string | null | undefined>(src: T, w: 64 | 96 | 128 | 256 | 384 | 640 | 750 | 828): T {
+export function sizedImage<T extends string | null | undefined>(
+  src: T,
+  w: 64 | 96 | 128 | 256 | 384 | 640 | 750 | 828,
+): T {
   if (!src || !OWN.some((p) => src.startsWith(p))) return src
   return `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75` as T
 }

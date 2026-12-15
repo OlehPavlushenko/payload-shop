@@ -25,7 +25,12 @@ const owner =
     }
   }
 
-export type ImportState = { file?: string; readAt?: string; report?: ImportReport; result?: ImportProgress & { at: string; publish: boolean } }
+export type ImportState = {
+  file?: string
+  readAt?: string
+  report?: ImportReport
+  result?: ImportProgress & { at: string; publish: boolean }
+}
 
 const DIR = path.join(process.cwd(), 'data', 'imports')
 const SOURCE = path.join(DIR, 'source.bin')
@@ -34,11 +39,20 @@ const MAX_BYTES = 60 * 1024 * 1024
 let running: ImportProgress | null = null
 
 async function getState(req: PayloadRequest): Promise<ImportState> {
-  const g = (await req.payload.findGlobal({ slug: 'shop-import', depth: 0, overrideAccess: true })) as { state?: ImportState | null }
+  const g = (await req.payload.findGlobal({
+    slug: 'shop-import',
+    depth: 0,
+    overrideAccess: true,
+  })) as { state?: ImportState | null }
   return g.state ?? {}
 }
 const setState = (req: PayloadRequest, state: ImportState) =>
-  req.payload.updateGlobal({ slug: 'shop-import', overrideAccess: true, data: { state } as never, context: { disableRevalidate: true } })
+  req.payload.updateGlobal({
+    slug: 'shop-import',
+    overrideAccess: true,
+    data: { state } as never,
+    context: { disableRevalidate: true },
+  })
 
 async function load(name: string) {
   const { readCatalogue } = await import('@/lib/migration/read.server')
@@ -50,7 +64,8 @@ export const ShopImport: GlobalConfig = {
   label: 'Переїзд з іншої платформи',
   access: { read: allow('setup'), update: allow('setup') },
   admin: {
-    description: 'Товари, фото, варіанти, характеристики й категорії зі старого магазину (Prom, Horoshop, Rozetka, WooCommerce) — і переадресації зі старих адрес, щоб не втратити позиції в Google.',
+    description:
+      'Товари, фото, варіанти, характеристики й категорії зі старого магазину (Prom, Horoshop, Rozetka, WooCommerce) — і переадресації зі старих адрес, щоб не втратити позиції в Google.',
   },
   endpoints: [
     {
@@ -69,7 +84,8 @@ export const ShopImport: GlobalConfig = {
           const form = await req.formData!()
           const file = form.get('file')
           if (!file || typeof file === 'string') return fail('Додайте файл.')
-          if (file.size > MAX_BYTES) return fail('Файл більший за 60 МБ — надішліть посилання на фід.')
+          if (file.size > MAX_BYTES)
+            return fail('Файл більший за 60 МБ — надішліть посилання на фід.')
           buf = Buffer.from(await file.arrayBuffer())
           name = file.name
         } else {
@@ -77,7 +93,11 @@ export const ShopImport: GlobalConfig = {
           if (!url) return fail('Додайте файл або посилання на фід.')
           // Redirects checked hop by hop, the body capped (lib/safeFetch.server)
           const { safeFetch } = await import('@/lib/safeFetch.server')
-          const r = await safeFetch(url, { maxBytes: MAX_BYTES, timeoutMs: 90_000, userAgent: 'ShopMove/1.0' }).catch((e: Error) => e)
+          const r = await safeFetch(url, {
+            maxBytes: MAX_BYTES,
+            timeoutMs: 90_000,
+            userAgent: 'ShopMove/1.0',
+          }).catch((e: Error) => e)
           if (r instanceof Error) return fail(r.message)
           if (r.status >= 400) return fail(`Фід не відкрився: ${r.status}`)
           buf = r.buf
@@ -89,7 +109,12 @@ export const ShopImport: GlobalConfig = {
         if (!cat.products.length) return fail('У файлі не знайдено жодного товару.')
         const { planImport } = await import('@/lib/migration/import.server')
         const report = await planImport(req.payload, cat)
-        const state: ImportState = { ...(await getState(req)), file: name, readAt: new Date().toISOString(), report }
+        const state: ImportState = {
+          ...(await getState(req)),
+          file: name,
+          readAt: new Date().toISOString(),
+          report,
+        }
         await setState(req, state)
         return Response.json({ ok: true, ...state })
       }),
@@ -101,20 +126,42 @@ export const ShopImport: GlobalConfig = {
         if (running) return fail('Перенесення вже триває.', 409)
         const state = await getState(req)
         if (!state.file) return fail('Спершу завантажте файл.')
-        const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { publish?: boolean; redirects?: boolean }
+        const b = ((await req.json?.().catch(() => ({}))) ?? {}) as {
+          publish?: boolean
+          redirects?: boolean
+        }
         const opts = { publish: b.publish !== false, redirects: b.redirects !== false }
         const cat = await load(state.file)
         const { runImport } = await import('@/lib/migration/import.server')
         const payload = req.payload
-        running = { done: 0, total: cat.products.length, created: 0, updated: 0, failed: 0, photos: 0, redirects: 0, errors: [], stage: 'Початок' }
+        running = {
+          done: 0,
+          total: cat.products.length,
+          created: 0,
+          updated: 0,
+          failed: 0,
+          photos: 0,
+          redirects: 0,
+          errors: [],
+          stage: 'Початок',
+        }
         // In the background: the page polls /state
         void runImport(payload, cat, opts, (p) => (running = { ...p, errors: [...p.errors] }))
           .then(async (result) => {
-            const now = (await payload.findGlobal({ slug: 'shop-import', depth: 0, overrideAccess: true })) as { state?: ImportState | null }
+            const now = (await payload.findGlobal({
+              slug: 'shop-import',
+              depth: 0,
+              overrideAccess: true,
+            })) as { state?: ImportState | null }
             await payload.updateGlobal({
               slug: 'shop-import',
               overrideAccess: true,
-              data: { state: { ...(now.state ?? {}), result: { ...result, at: new Date().toISOString(), publish: opts.publish } } } as never,
+              data: {
+                state: {
+                  ...(now.state ?? {}),
+                  result: { ...result, at: new Date().toISOString(), publish: opts.publish },
+                },
+              } as never,
               context: { disableRevalidate: true },
             })
             // The storefront shows the new goods: drop the cached pages
@@ -132,7 +179,11 @@ export const ShopImport: GlobalConfig = {
     },
   ],
   fields: [
-    { name: 'panel', type: 'ui', admin: { components: { Field: '@/components/admin/ShopImportPanel#ShopImportPanel' } } },
+    {
+      name: 'panel',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/ShopImportPanel#ShopImportPanel' } },
+    },
     { name: 'state', type: 'json', admin: { hidden: true } },
   ],
 }

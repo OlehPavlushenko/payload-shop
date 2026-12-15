@@ -25,7 +25,8 @@ export const GoogleMerchant: GlobalConfig = {
   label: 'Google Merchant Center',
   access: { read: allow('setup'), update: allow('setup') },
   admin: {
-    description: 'Товари магазину в Google: безкоштовні покази в Google Покупках і реклама товарів. Зміни ціни й наявності надходять у Google за кілька секунд.',
+    description:
+      'Товари магазину в Google: безкоштовні покази в Google Покупках і реклама товарів. Зміни ціни й наявності надходять у Google за кілька секунд.',
   },
   endpoints: [
     {
@@ -34,7 +35,10 @@ export const GoogleMerchant: GlobalConfig = {
       handler: owner(async (req) => {
         const { serviceEmail } = await import('@/lib/merchant/api.server')
         const { merchantReady } = await import('@/lib/merchant/sync.server')
-        const s = (await req.payload.findGlobal({ slug: 'google-merchant', overrideAccess: true })) as import('@/lib/merchant/sync.server').MerchantDoc
+        const s = (await req.payload.findGlobal({
+          slug: 'google-merchant',
+          overrideAccess: true,
+        })) as import('@/lib/merchant/sync.server').MerchantDoc
         const { siteUrl } = await import('@/lib/seo')
         return Response.json({
           serviceEmail: serviceEmail(),
@@ -54,10 +58,18 @@ export const GoogleMerchant: GlobalConfig = {
       handler: owner(async (req) => {
         const b = await jsonBody<{ merchantId?: string }>(req)
         const merchantId = String(b.merchantId ?? '').replace(/\D/g, '')
-        if (merchantId.length < 6 || merchantId.length > 20) return fail('Ідентифікатор Merchant Center — це число з правого верхнього кута Merchant Center.')
+        if (merchantId.length < 6 || merchantId.length > 20)
+          return fail(
+            'Ідентифікатор Merchant Center — це число з правого верхнього кута Merchant Center.',
+          )
         const { ensureDataSource } = await import('@/lib/merchant/sync.server')
         const dataSource = await ensureDataSource(merchantId)
-        await req.payload.updateGlobal({ slug: 'google-merchant', overrideAccess: true, req, data: { merchantId, dataSource } })
+        await req.payload.updateGlobal({
+          slug: 'google-merchant',
+          overrideAccess: true,
+          req,
+          data: { merchantId, dataSource },
+        })
         return Response.json({ ok: true, dataSource })
       }),
     },
@@ -79,7 +91,11 @@ export const GoogleMerchant: GlobalConfig = {
     },
   ],
   fields: [
-    { name: 'panel', type: 'ui', admin: { components: { Field: '@/components/admin/MerchantPanel' } } },
+    {
+      name: 'panel',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/MerchantPanel' } },
+    },
     { name: 'merchantId', type: 'text', admin: { hidden: true } },
     { name: 'dataSource', type: 'text', admin: { hidden: true } },
     { name: 'sent', type: 'json', admin: { hidden: true } },

@@ -72,11 +72,18 @@ export default async function Page({ params }: Args) {
   // Sections hidden in the theme editor's page builder are left out
   const layout = visibleSections(page.layout, page.hiddenSections)
   // Structured data: the shop itself on the home page, breadcrumbs on the others
-  const ld = slug === 'home' ? <JsonLd data={[await organizationLd(), websiteLd()]} /> : <JsonLd data={breadcrumbLd([{ name: page.title, path: url }])} />
+  const ld =
+    slug === 'home' ? (
+      <JsonLd data={[await organizationLd(), websiteLd()]} />
+    ) : (
+      <JsonLd data={breadcrumbLd([{ name: page.title, path: url }])} />
+    )
   // The home page opens with the hero slider (or the stories strip above it), which set their own top spacing.
   const startsWithSlider =
-    (!hero?.type || hero.type === 'none') && ['heroSlider', 'stories'].includes(layout?.[0]?.blockType ?? '')
-  const startsWithHeader = (!hero?.type || hero.type === 'none') && layout?.[0]?.blockType === 'pageHeader'
+    (!hero?.type || hero.type === 'none') &&
+    ['heroSlider', 'stories'].includes(layout?.[0]?.blockType ?? '')
+  const startsWithHeader =
+    (!hero?.type || hero.type === 'none') && layout?.[0]?.blockType === 'pageHeader'
   const titleBand = hero?.type === 'lowImpact'
 
   if (startsWithHeader || titleBand) {

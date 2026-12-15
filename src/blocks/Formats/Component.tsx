@@ -17,7 +17,13 @@ export function FormatsBlock({ eyebrow, heading, text, cards, buttonLabel, butto
   if (!cards?.length) return null
   return (
     <section className="container">
-      <SectionIntro align="center" className="mb-8 md:mb-12" eyebrow={eyebrow} heading={heading} text={text} />
+      <SectionIntro
+        align="center"
+        className="mb-8 md:mb-12"
+        eyebrow={eyebrow}
+        heading={heading}
+        text={text}
+      />
       <ul
         className={cn(
           'grid gap-4 md:grid-cols-2 lg:gap-5',
@@ -30,7 +36,8 @@ export function FormatsBlock({ eyebrow, heading, text, cards, buttonLabel, butto
           <li
             className={cn(
               'relative row-span-4 grid grid-rows-subgrid gap-y-0 rounded-[calc(var(--radius)*1.6)] border bg-card p-5 md:p-6',
-              c.badge && 'border-primary shadow-[0_18px_40px_-28px_color-mix(in_oklab,var(--brand-ink)_60%,transparent)]',
+              c.badge &&
+                'border-primary shadow-[0_18px_40px_-28px_color-mix(in_oklab,var(--brand-ink)_60%,transparent)]',
             )}
             key={c.id ?? i}
           >
@@ -43,7 +50,9 @@ export function FormatsBlock({ eyebrow, heading, text, cards, buttonLabel, butto
               <BlockIcon className="size-5" name={c.icon} />
             </span>
             <h3 className="mt-4 text-lg font-semibold text-heading">{c.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-foreground/80">{c.text ? nbsp(c.text) : null}</p>
+            <p className="mt-2 text-sm leading-6 text-foreground/80">
+              {c.text ? nbsp(c.text) : null}
+            </p>
             {c.needs || c.gets ? (
               <dl className="mt-5 grid content-start gap-3 border-t pt-4 text-sm leading-5">
                 {c.needs && (

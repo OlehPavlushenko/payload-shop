@@ -6,10 +6,31 @@
 import type { Job } from '@/access/roles'
 import type { FeatureKey } from '@/features/catalog'
 
-export type Counts = { fresh: number; waiting: number; reviews: number; chats: number; remarks: number }
-export type MenuIcon = 'house' | 'orders' | 'products' | 'customers' | 'marketing' | 'content' | 'analytics' | 'remarks'
-export type MenuSub = { href: string; label: string; badge?: keyof Counts; job?: Job; also?: string[]; feature?: FeatureKey }
-export type MenuSection = { href: string; label: string; icon: MenuIcon; badge?: keyof Counts; job?: Job; subs?: MenuSub[] }
+export type Counts = {
+  fresh: number
+  waiting: number
+  reviews: number
+  chats: number
+  remarks: number
+}
+export type MenuIcon =
+  'house' | 'orders' | 'products' | 'customers' | 'marketing' | 'content' | 'analytics' | 'remarks'
+export type MenuSub = {
+  href: string
+  label: string
+  badge?: keyof Counts
+  job?: Job
+  also?: string[]
+  feature?: FeatureKey
+}
+export type MenuSection = {
+  href: string
+  label: string
+  icon: MenuIcon
+  badge?: keyof Counts
+  job?: Job
+  subs?: MenuSub[]
+}
 
 export const C = '/admin/collections'
 export const G = '/admin/globals'
@@ -25,7 +46,12 @@ export const MENU: MenuSection[] = [
     subs: [
       { href: `${C}/orders`, label: 'Усі замовлення', also: ['/admin/orders/new'] },
       { href: '/admin/recovery', label: 'Незавершені', badge: 'waiting', feature: 'recovery' },
-      { href: '/admin/subscriptions', label: 'Підписки', feature: 'subscriptions', also: [`${C}/subscriptions`] },
+      {
+        href: '/admin/subscriptions',
+        label: 'Підписки',
+        feature: 'subscriptions',
+        also: [`${C}/subscriptions`],
+      },
     ],
   },
   {
@@ -36,9 +62,20 @@ export const MENU: MenuSection[] = [
     subs: [
       { href: `${C}/products`, label: 'Усі товари' },
       { href: '/admin/catalog', label: 'Категорії й бренди', also: [`${C}/categories`] },
-      { href: `${C}/reviews`, label: 'Відгуки', badge: 'reviews', job: 'reviews', feature: 'reviews' },
+      {
+        href: `${C}/reviews`,
+        label: 'Відгуки',
+        badge: 'reviews',
+        job: 'reviews',
+        feature: 'reviews',
+      },
       { href: `${C}/suppliers`, label: 'Постачальники', job: 'content' },
-      { href: `${G}/shop-import`, label: 'Переїзд з іншої платформи', job: 'setup', feature: 'migration' },
+      {
+        href: `${G}/shop-import`,
+        label: 'Переїзд з іншої платформи',
+        job: 'setup',
+        feature: 'migration',
+      },
     ],
   },
   {
@@ -49,7 +86,12 @@ export const MENU: MenuSection[] = [
     badge: 'chats',
     subs: [
       { href: `${C}/chat-threads`, label: 'Чати', badge: 'chats', feature: 'chat' },
-      { href: '/admin/assistant', label: 'Навчання помічника', feature: 'chat', also: [`${C}/chat-knowledge`] },
+      {
+        href: '/admin/assistant',
+        label: 'Навчання помічника',
+        feature: 'chat',
+        also: [`${C}/chat-knowledge`],
+      },
       { href: '/admin/customers', label: 'Покупці' },
       { href: `${C}/subscribers`, label: 'Підписники' },
       { href: `${C}/form-submissions`, label: 'Повідомлення з сайту' },
@@ -87,7 +129,13 @@ export const MENU: MenuSection[] = [
   },
   { href: '/admin/analytics', label: 'Аналітика', icon: 'analytics', job: 'analytics' },
   // What testers and the team noted on the site (collections/Remarks, components/Remarks); badge = new ones
-  { href: '/admin/remarks', label: 'Зауваження', icon: 'remarks', job: 'remarks', badge: 'remarks' },
+  {
+    href: '/admin/remarks',
+    label: 'Зауваження',
+    icon: 'remarks',
+    job: 'remarks',
+    badge: 'remarks',
+  },
 ]
 
 /** «Налаштування» (/admin/settings): the cards. */
@@ -146,9 +194,23 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
     text: 'Claude для текстів і SEO: модель, ліміт на місяць і скільки вже витрачено.',
     job: 'owner',
   },
-  { href: `${G}/cookie-banner`, title: 'Cookie-банер', text: 'Повідомлення про cookie: увімкнути, заголовок і текст.', job: 'content' },
-  { href: `${C}/forms`, title: 'Форми сайту', text: '«Напишіть нам» та інші форми: поля, лист після відправки.', job: 'content' },
-  { href: '/admin/account', title: 'Мій профіль', text: 'Ваше ім’я, пошта, пароль, мова й тема адмінки.' },
+  {
+    href: `${G}/cookie-banner`,
+    title: 'Cookie-банер',
+    text: 'Повідомлення про cookie: увімкнути, заголовок і текст.',
+    job: 'content',
+  },
+  {
+    href: `${C}/forms`,
+    title: 'Форми сайту',
+    text: '«Напишіть нам» та інші форми: поля, лист після відправки.',
+    job: 'content',
+  },
+  {
+    href: '/admin/account',
+    title: 'Мій профіль',
+    text: 'Ваше ім’я, пошта, пароль, мова й тема адмінки.',
+  },
 ]
 
 /** «Налаштування → Для розробника»: tables that fill themselves (owner only). */
@@ -171,7 +233,11 @@ export const SETTINGS_TECH: { href: string; title: string }[] = [
 ]
 
 /** Every page that belongs to «Налаштування» (the menu's bottom item lights up there). */
-export const SETTINGS_PAGES = ['/admin/settings', ...SETTINGS_CARDS.map((c) => c.href), ...SETTINGS_TECH.map((t) => t.href)]
+export const SETTINGS_PAGES = [
+  '/admin/settings',
+  ...SETTINGS_CARDS.map((c) => c.href),
+  ...SETTINGS_TECH.map((t) => t.href),
+]
 
 const slugOf = (href: string) => {
   const m = /^\/admin\/(collections|globals)\/([^/?#]+)/.exec(href)
@@ -192,7 +258,8 @@ export function menuGroups() {
   }
   for (const s of MENU) {
     put(s.href, s.label, s.label)
-    for (const x of s.subs ?? []) for (const h of [x.href, ...(x.also ?? [])]) put(h, s.label, x.label)
+    for (const x of s.subs ?? [])
+      for (const h of [x.href, ...(x.also ?? [])]) put(h, s.label, x.label)
   }
   for (const c of SETTINGS_CARDS) put(c.href, 'Налаштування', c.title)
   for (const t of SETTINGS_TECH) put(t.href, 'Службове', t.title)

@@ -20,9 +20,26 @@ type State = {
 }
 
 const API = '/api/globals/ad-tracking'
-const when = (iso?: string) => (iso ? new Date(iso).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '')
+const when = (iso?: string) =>
+  iso
+    ? new Date(iso).toLocaleString('uk-UA', {
+        timeZone: 'Europe/Kyiv',
+        day: 'numeric',
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : ''
 
-function Card({ title, tone, children }: { title: string; tone: 'ok' | 'half' | 'bad' | 'off'; children: React.ReactNode }) {
+function Card({
+  title,
+  tone,
+  children,
+}: {
+  title: string
+  tone: 'ok' | 'half' | 'bad' | 'off'
+  children: React.ReactNode
+}) {
   return (
     <div className="ad-panel__card" data-tone={tone}>
       <b>
@@ -43,7 +60,9 @@ function served(s: Stat) {
         {s.failed ? `, помилок: ${s.failed}` : ''}
         {s.lastAt ? ` · остання ${when(s.lastAt)}` : ''}
       </p>
-      {s.lastError && s.failed > 0 && <p className="ad-panel__err">Остання помилка: {s.lastError}</p>}
+      {s.lastError && s.failed > 0 && (
+        <p className="ad-panel__err">Остання помилка: {s.lastError}</p>
+      )}
     </>
   )
 }
@@ -67,7 +86,11 @@ export function AdTrackingPanel() {
       const r = await fetch(`${API}/test`, { method: 'POST', credentials: 'include' })
       const j = (await r.json()) as { results?: Record<string, string>; message?: string }
       const res = j.results ?? {}
-      setAnswer(res.blocked ? [res.blocked] : [`Meta: ${res.meta ?? '—'}`, `Google Analytics: ${res.ga4 ?? '—'}`])
+      setAnswer(
+        res.blocked
+          ? [res.blocked]
+          : [`Meta: ${res.meta ?? '—'}`, `Google Analytics: ${res.ga4 ?? '—'}`],
+      )
     } catch {
       setAnswer(['Не вдалося надіслати перевірку.'])
     } finally {
@@ -77,19 +100,32 @@ export function AdTrackingPanel() {
 
   if (!state) return <div className="ad-panel ad-panel--loading">Завантаження…</div>
   const tone = (ready: boolean, browser: boolean, s?: Stat): 'ok' | 'half' | 'bad' | 'off' =>
-    s && s.failed > 0 && s.lastError && (!s.lastAt || s.failed >= s.sent) ? 'bad' : ready ? 'ok' : browser ? 'half' : 'off'
+    s && s.failed > 0 && s.lastError && (!s.lastAt || s.failed >= s.sent)
+      ? 'bad'
+      : ready
+        ? 'ok'
+        : browser
+          ? 'half'
+          : 'off'
 
   return (
     <div className="ad-panel">
       <p className="ad-panel__intro">
-        Пікселі вмикаються лише для відвідувачів, які погодились на cookies («Аналітика» — Google Analytics, «Маркетинг» —
-        Google Ads і Meta). Покупку магазин ще й сам надсилає зі свого сервера, тож рекламні кабінети бачать продажі навіть
-        тоді, коли блокувальник реклами чи iOS не дали пікселю спрацювати. Дублів не буде: Google і Meta зводять подію з
-        браузера й сервера за номером замовлення.
+        Пікселі вмикаються лише для відвідувачів, які погодились на cookies («Аналітика» — Google
+        Analytics, «Маркетинг» — Google Ads і Meta). Покупку магазин ще й сам надсилає зі свого
+        сервера, тож рекламні кабінети бачать продажі навіть тоді, коли блокувальник реклами чи iOS
+        не дали пікселю спрацювати. Дублів не буде: Google і Meta зводять подію з браузера й сервера
+        за номером замовлення.
       </p>
       <div className="ad-panel__cards">
         <Card title="Google Analytics 4" tone={tone(state.ga4.ready, state.ga4.browser, state.ga4)}>
-          <p>{state.ga4.ready ? 'Сайт + покупки з сервера.' : state.ga4.browser ? 'Лише на сайті — додайте секрет, щоб покупки йшли й із сервера.' : 'Не підключено.'}</p>
+          <p>
+            {state.ga4.ready
+              ? 'Сайт + покупки з сервера.'
+              : state.ga4.browser
+                ? 'Лише на сайті — додайте секрет, щоб покупки йшли й із сервера.'
+                : 'Не підключено.'}
+          </p>
           {state.ga4.browser && served(state.ga4)}
         </Card>
         <Card title="Google Ads" tone={state.googleAds.ready ? 'ok' : 'off'}>
@@ -99,18 +135,40 @@ export function AdTrackingPanel() {
               : 'Не підключено.'}
           </p>
         </Card>
-        <Card title="Meta (Facebook, Instagram)" tone={tone(state.meta.ready, state.meta.browser, state.meta)}>
-          <p>{state.meta.ready ? 'Піксель + Conversions API.' : state.meta.browser ? 'Лише піксель — додайте маркер Conversions API.' : 'Не підключено.'}</p>
-          {state.meta.test && <p className="ad-panel__err">Увімкнено код тестових подій — покупки йдуть як тестові.</p>}
+        <Card
+          title="Meta (Facebook, Instagram)"
+          tone={tone(state.meta.ready, state.meta.browser, state.meta)}
+        >
+          <p>
+            {state.meta.ready
+              ? 'Піксель + Conversions API.'
+              : state.meta.browser
+                ? 'Лише піксель — додайте маркер Conversions API.'
+                : 'Не підключено.'}
+          </p>
+          {state.meta.test && (
+            <p className="ad-panel__err">
+              Увімкнено код тестових подій — покупки йдуть як тестові.
+            </p>
+          )}
           {state.meta.browser && served(state.meta)}
         </Card>
       </div>
       <p className="ad-panel__intro">
-        Серверний GTM: {state.serverGtm ? <strong>{state.serverGtm}</strong> : 'не підключено (теги завантажуються з Google напряму).'}
+        Серверний GTM:{' '}
+        {state.serverGtm ? (
+          <strong>{state.serverGtm}</strong>
+        ) : (
+          'не підключено (теги завантажуються з Google напряму).'
+        )}
         {!state.on && ' Додаток «Реклама й конверсії» вимкнено в «Налаштування → Додатки».'}
       </p>
       <div className="ad-panel__actions">
-        <button disabled={busy || (!state.ga4.ready && !state.meta.ready)} onClick={test} type="button">
+        <button
+          disabled={busy || (!state.ga4.ready && !state.meta.ready)}
+          onClick={test}
+          type="button"
+        >
           {busy ? 'Перевіряємо…' : 'Перевірити підключення'}
         </button>
       </div>

@@ -17,7 +17,9 @@ const norm = (docs: Record<string, unknown>[]) =>
         form: d.form ?? null,
         purpose: d.purpose ?? [],
         features: d.features ?? [],
-        categories: ((d.categories ?? []) as (number | { id: number })[]).map((c) => (typeof c === 'object' ? c.id : c)),
+        categories: ((d.categories ?? []) as (number | { id: number })[]).map((c) =>
+          typeof c === 'object' ? c.id : c,
+        ),
         price: d.priceInUAH ?? null,
         old: d.compareAtPriceInUAH ?? null,
         rating: d.ratingAvg ?? null,
@@ -26,7 +28,12 @@ const norm = (docs: Record<string, unknown>[]) =>
       }))
       .sort((a, b) => (a.id as number) - (b.id as number)),
   )
-const { docs: cats } = await payload.find({ collection: 'categories', pagination: false, depth: 0, select: { title: true } })
+const { docs: cats } = await payload.find({
+  collection: 'categories',
+  pagination: false,
+  depth: 0,
+  select: { title: true },
+})
 let bad = 0
 let sqlMs = 0
 let apiMs = 0
@@ -39,23 +46,48 @@ for (const id of [undefined, null, ...cats.map((c) => c.id)]) {
   apiMs += performance.now() - t
   if (!fast || norm(fast as never) !== norm(api as never)) {
     bad++
-    if (bad < 4) console.log('DIFF category', id, fast?.length, api.length, (norm((fast ?? []) as never)).slice(0, 300), '\n', norm(api as never).slice(0, 300))
+    if (bad < 4)
+      console.log(
+        'DIFF category',
+        id,
+        fast?.length,
+        api.length,
+        norm((fast ?? []) as never).slice(0, 300),
+        '\n',
+        norm(api as never).slice(0, 300),
+      )
   }
 }
 const t0 = performance.now()
 const counts = await productCounts(payload)
 const countMs = performance.now() - t0
-const { docs: all } = await payload.find({ collection: 'products', pagination: false, depth: 0, overrideAccess: true, select: { categories: true, _status: true } })
+const { docs: all } = await payload.find({
+  collection: 'products',
+  pagination: false,
+  depth: 0,
+  overrideAccess: true,
+  select: { categories: true, _status: true },
+})
 const want = new Map<number, { all: number; live: number }>()
 for (const p of all)
-  for (const id of new Set(((p.categories ?? []) as (number | { id: number })[]).map((c) => (typeof c === 'object' ? c.id : c)))) {
+  for (const id of new Set(
+    ((p.categories ?? []) as (number | { id: number })[]).map((c) =>
+      typeof c === 'object' ? c.id : c,
+    ),
+  )) {
     const c = want.get(id) ?? { all: 0, live: 0 }
     c.all++
     if (p._status === 'published') c.live++
     want.set(id, c)
   }
-const countBad = [...new Set([...want.keys(), ...counts.keys()])].filter((id) => JSON.stringify(want.get(id)) !== JSON.stringify(counts.get(id)))
+const countBad = [...new Set([...want.keys(), ...counts.keys()])].filter(
+  (id) => JSON.stringify(want.get(id)) !== JSON.stringify(counts.get(id)),
+)
 if (countBad.length) bad++
-console.log(`category counts: ${counts.size} categories in ${Math.round(countMs)} ms, different: ${countBad.length}`)
-console.log(`scopes checked: ${cats.length + 2}, different: ${bad}; SQL ${Math.round(sqlMs)} ms, Local API ${Math.round(apiMs)} ms`)
+console.log(
+  `category counts: ${counts.size} categories in ${Math.round(countMs)} ms, different: ${countBad.length}`,
+)
+console.log(
+  `scopes checked: ${cats.length + 2}, different: ${bad}; SQL ${Math.round(sqlMs)} ms, Local API ${Math.round(apiMs)} ms`,
+)
 process.exit(bad ? 1 : 0)

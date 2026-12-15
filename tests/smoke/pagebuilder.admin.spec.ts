@@ -5,7 +5,10 @@
 import { SMOKE_ADMIN } from './env'
 import { expect, test } from './fixtures'
 
-test('page builder: hide a section in the draft, publish, bring it back', async ({ page, browser }) => {
+test('page builder: hide a section in the draft, publish, bring it back', async ({
+  page,
+  browser,
+}) => {
   await page.setViewportSize({ width: 1680, height: 1000 })
   await page.goto('/admin/login')
   await page.getByRole('textbox', { name: /Електронна пошта/ }).fill(SMOKE_ADMIN.email)
@@ -30,7 +33,9 @@ test('page builder: hide a section in the draft, publish, bring it back', async 
   const row = rows.filter({ hasText: 'Смуга переваг' }).first()
   const target = (await row.count()) ? row : rows.nth(2)
   await target.getByRole('button', { name: 'Сховати' }).click()
-  await expect(page.getByText('Чернетку збережено — покупці її ще не бачать')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Чернетку збережено — покупці її ще не бачать')).toBeVisible({
+    timeout: 15_000,
+  })
   await expect(target).toHaveClass(/is-hidden/)
   await expect.poll(() => frame.locator('[data-block]').count(), { timeout: 15_000 }).toBe(live - 1)
   await page.screenshot({ path: 'data/smoke/shots/admin-pagebuilder.png' })
@@ -41,20 +46,28 @@ test('page builder: hide a section in the draft, publish, bring it back', async 
   await page.getByRole('button', { name: 'Опублікувати' }).click()
   await expect(page.getByText(/Опубліковано — покупці вже бачать/)).toBeVisible({ timeout: 15_000 })
   await expect
-    .poll(async () => {
-      await buyer.reload()
-      return buyer.locator('[data-block]').count()
-    }, { timeout: 30_000 })
+    .poll(
+      async () => {
+        await buyer.reload()
+        return buyer.locator('[data-block]').count()
+      },
+      { timeout: 30_000 },
+    )
     .toBe(live - 1)
   await target.getByRole('button', { name: 'Показати' }).click()
-  await expect(page.getByText('Чернетку збережено — покупці її ще не бачать')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Чернетку збережено — покупці її ще не бачать')).toBeVisible({
+    timeout: 15_000,
+  })
   await page.getByRole('button', { name: 'Опублікувати' }).click()
   await expect(page.getByText(/Опубліковано — покупці вже бачать/)).toBeVisible({ timeout: 15_000 })
   await expect
-    .poll(async () => {
-      await buyer.reload()
-      return buyer.locator('[data-block]').count()
-    }, { timeout: 30_000 })
+    .poll(
+      async () => {
+        await buyer.reload()
+        return buyer.locator('[data-block]').count()
+      },
+      { timeout: 30_000 },
+    )
     .toBe(live)
   await buyer.close()
 })

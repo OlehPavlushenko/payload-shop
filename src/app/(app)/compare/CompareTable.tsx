@@ -69,7 +69,9 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
       const el = mark.current
       if (!el) return
       // --sticky-top keeps 16 px of air under the header; the row sits right on it
-      const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top')) || 16) - 16
+      const top =
+        (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top')) ||
+          16) - 16
       const bottom = end.current?.getBoundingClientRect().top ?? Infinity
       // Once the photos are gone (the titles and buttons are the last ~180 px of the cards), until less than about
       // three rows of the table are left under the pinned row (~80 px tall): at the end of the page the last rows
@@ -99,9 +101,17 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
         <span className="flex size-14 items-center justify-center rounded-full bg-muted text-heading">
           <ArrowRightLeft className="size-6" />
         </span>
-        <h2 className="text-xl font-semibold text-heading">{picked.length ? 'Відкриваємо…' : 'Тут поки порожньо'}</h2>
-        <p className="text-muted-foreground">Натисніть «Порівняти» на картці або сторінці товару — до 4 товарів, і вони зʼявляться тут поруч.</p>
-        <Link className="inline-flex h-11 items-center rounded-(--btn-radius) bg-primary px-5 font-medium text-primary-foreground hover:bg-primary-hover" href="/shop">
+        <h2 className="text-xl font-semibold text-heading">
+          {picked.length ? 'Відкриваємо…' : 'Тут поки порожньо'}
+        </h2>
+        <p className="text-muted-foreground">
+          Натисніть «Порівняти» на картці або сторінці товару — до 4 товарів, і вони зʼявляться тут
+          поруч.
+        </p>
+        <Link
+          className="inline-flex h-11 items-center rounded-(--btn-radius) bg-primary px-5 font-medium text-primary-foreground hover:bg-primary-hover"
+          href="/shop"
+        >
           До каталогу
         </Link>
       </div>
@@ -117,7 +127,13 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
     setAdding(c.id)
     try {
       await addItem({ product: c.id })
-      announceCartAdd({ productId: c.id, title: c.title, image: c.image, price: c.price, quantity: 1 })
+      announceCartAdd({
+        productId: c.id,
+        title: c.title,
+        image: c.image,
+        price: c.price,
+        quantity: 1,
+      })
     } catch {
       toast.error('Не вдалося додати товар. Спробуйте ще раз.')
     } finally {
@@ -137,22 +153,43 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
     // Only when some row is the same for all (otherwise it would hide nothing)
     columns.length > 1 && rows.some((r) => !differs(r)) ? (
       <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-heading">
-        <input checked={onlyDiff} className="peer sr-only" onChange={() => setOnlyDiff(!onlyDiff)} role="switch" type="checkbox" />
-        <span aria-hidden className={cn('relative h-6 w-10 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring', onlyDiff ? 'bg-primary' : 'bg-border')}>
-          <span className={cn('absolute top-0.75 left-0.75 size-4.5 rounded-full bg-background shadow transition-transform', onlyDiff && 'translate-x-4')} />
+        <input
+          checked={onlyDiff}
+          className="peer sr-only"
+          onChange={() => setOnlyDiff(!onlyDiff)}
+          role="switch"
+          type="checkbox"
+        />
+        <span
+          aria-hidden
+          className={cn(
+            'relative h-6 w-10 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
+            onlyDiff ? 'bg-primary' : 'bg-border',
+          )}
+        >
+          <span
+            className={cn(
+              'absolute top-0.75 left-0.75 size-4.5 rounded-full bg-background shadow transition-transform',
+              onlyDiff && 'translate-x-4',
+            )}
+          />
         </span>
         Лише відмінності
       </label>
     ) : null
   const empty = (key: string, cls: string) =>
-    Array.from({ length: free }, (_, i) => <div aria-hidden className={cn('border-l max-lg:hidden', cls)} key={`${key}${i}`} />)
+    Array.from({ length: free }, (_, i) => (
+      <div aria-hidden className={cn('border-l max-lg:hidden', cls)} key={`${key}${i}`} />
+    ))
 
   return (
     <div className="grid gap-4">
       {/* Phones: the count and the switch above the table (desktops: in its top-left cell) */}
       {!wide && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">{columns.length} з 4 · можна додати ще з каталогу</p>
+          <p className="text-sm text-muted-foreground">
+            {columns.length} з 4 · можна додати ще з каталогу
+          </p>
           {diffSwitch}
         </div>
       )}
@@ -161,11 +198,17 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
         {/* Desktops: the products in a compact row under the header once their cards have scrolled away (no height
             of its own: nothing moves when it shows) */}
         {wide && (
-          <div aria-hidden={!pinned} className="sticky z-20 h-0" style={{ top: 'calc(var(--sticky-top, 16px) - 16px)' }}>
+          <div
+            aria-hidden={!pinned}
+            className="sticky z-20 h-0"
+            style={{ top: 'calc(var(--sticky-top, 16px) - 16px)' }}
+          >
             <div
               className={cn(
                 'grid border-b bg-background/95 shadow-[0_10px_24px_-18px_rgb(0_0_0/0.35)] backdrop-blur transition-[opacity,translate] duration-200',
-                pinned ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0',
+                pinned
+                  ? 'translate-y-0 opacity-100'
+                  : 'pointer-events-none -translate-y-2 opacity-0',
               )}
               inert={!pinned}
               style={{ gridTemplateColumns: colsDesk }}
@@ -174,15 +217,25 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
                 {columns.length} з 4
               </div>
               {columns.map((c) => (
-                <Link className="flex min-w-0 items-center gap-3 border-l px-4 py-2.5 hover:text-primary" href={`/products/${c.slug}`} key={c.id}>
+                <Link
+                  className="flex min-w-0 items-center gap-3 border-l px-4 py-2.5 hover:text-primary"
+                  href={`/products/${c.slug}`}
+                  key={c.id}
+                >
                   {c.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img alt="" className="hidden size-11 shrink-0 rounded-[calc(var(--radius)*0.7)] bg-secondary object-cover xl:block" src={sizedImage(c.image, 128)} />
+                    <img
+                      alt=""
+                      className="hidden size-11 shrink-0 rounded-[calc(var(--radius)*0.7)] bg-secondary object-cover xl:block"
+                      src={sizedImage(c.image, 128)}
+                    />
                   ) : (
                     <span className="hidden size-11 shrink-0 rounded-[calc(var(--radius)*0.7)] bg-secondary xl:block" />
                   )}
                   <span className="grid min-w-0">
-                    <span className="line-clamp-2 text-sm leading-5 font-semibold text-heading">{c.title.replace(/(\d)-(?=\d)/g, '$1‑')}</span>
+                    <span className="line-clamp-2 text-sm leading-5 font-semibold text-heading">
+                      {c.title.replace(/(\d)-(?=\d)/g, '$1‑')}
+                    </span>
                     <span className="text-sm text-heading tabular-nums">
                       {c.variants ? 'від ' : ''}
                       {formatUAH(c.price)}
@@ -196,44 +249,74 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
             </div>
           </div>
         )}
-        <div className="grid min-w-max lg:min-w-0" role="table" style={{ gridTemplateColumns: wide ? colsDesk : colsPhone }}>
+        <div
+          className="grid min-w-max lg:min-w-0"
+          role="table"
+          style={{ gridTemplateColumns: wide ? colsDesk : colsPhone }}
+        >
           {/* Products; desktops: the count and «Лише відмінності» in the corner cell */}
           <div className={cn(STICKY, 'flex flex-col gap-3 pt-2 pr-3')} role="columnheader">
             {wide && (
               <>
-                <p className="text-sm text-muted-foreground">
-                  Порівнюємо {columns.length} з 4
-                </p>
+                <p className="text-sm text-muted-foreground">Порівнюємо {columns.length} з 4</p>
                 {diffSwitch}
               </>
             )}
           </div>
           {columns.map((c) => (
-            <div className="relative flex flex-col gap-2 border-l px-4 pb-5" key={c.id} role="columnheader">
-              <button aria-label={`Прибрати: ${c.title}`} className="absolute top-2 right-3 z-10 flex size-8 items-center justify-center rounded-full bg-card text-muted-foreground shadow-sm hover:text-heading" onClick={() => remove(c.id)} type="button">
+            <div
+              className="relative flex flex-col gap-2 border-l px-4 pb-5"
+              key={c.id}
+              role="columnheader"
+            >
+              <button
+                aria-label={`Прибрати: ${c.title}`}
+                className="absolute top-2 right-3 z-10 flex size-8 items-center justify-center rounded-full bg-card text-muted-foreground shadow-sm hover:text-heading"
+                onClick={() => remove(c.id)}
+                type="button"
+              >
                 <X className="size-4" />
               </button>
-              <Link className="block aspect-square overflow-hidden rounded-(--radius) bg-secondary" href={`/products/${c.slug}`}>
+              <Link
+                className="block aspect-square overflow-hidden rounded-(--radius) bg-secondary"
+                href={`/products/${c.slug}`}
+              >
                 {c.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img alt={c.title} className="size-full object-cover" src={sizedImage(c.image, 384)} />
+                  <img
+                    alt={c.title}
+                    className="size-full object-cover"
+                    src={sizedImage(c.image, 384)}
+                  />
                 )}
               </Link>
-              <Link className="line-clamp-2 min-h-10 text-[15px] leading-5 font-semibold text-heading hover:text-primary" href={`/products/${c.slug}`}>
+              <Link
+                className="line-clamp-2 min-h-10 text-[15px] leading-5 font-semibold text-heading hover:text-primary"
+                href={`/products/${c.slug}`}
+              >
                 {c.title}
               </Link>
-              <PriceTag compareAt={c.old} prefix={c.variants ? 'від' : undefined} price={c.price} size="md" />
+              <PriceTag
+                compareAt={c.old}
+                prefix={c.variants ? 'від' : undefined}
+                price={c.price}
+                size="md"
+              />
               <span className="flex min-h-5 items-center gap-1.5 text-xs text-muted-foreground">
                 {c.reviews > 0 ? (
                   <>
-                    <Stars size={13} value={c.rating} /> {c.rating.toLocaleString('uk-UA', { maximumFractionDigits: 1 })} · {c.reviews}
+                    <Stars size={13} value={c.rating} />{' '}
+                    {c.rating.toLocaleString('uk-UA', { maximumFractionDigits: 1 })} · {c.reviews}
                   </>
                 ) : (
                   'Ще без відгуків'
                 )}
               </span>
               {c.variants ? (
-                <Link className="inline-flex h-10 items-center justify-center rounded-(--btn-radius) border bg-card px-3 text-sm font-medium text-heading hover:border-primary hover:text-primary" href={`/products/${c.slug}`}>
+                <Link
+                  className="inline-flex h-10 items-center justify-center rounded-(--btn-radius) border bg-card px-3 text-sm font-medium text-heading hover:border-primary hover:text-primary"
+                  href={`/products/${c.slug}`}
+                >
                   Обрати варіант
                 </Link>
               ) : (
@@ -243,8 +326,12 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
                   onClick={() => add(c)}
                   type="button"
                 >
-                  <span className={adding === c.id ? 'invisible' : undefined}>{c.inStock ? 'У кошик' : 'Немає в наявності'}</span>
-                  {adding === c.id && <span className="absolute inset-0 grid place-items-center">Додаємо…</span>}
+                  <span className={adding === c.id ? 'invisible' : undefined}>
+                    {c.inStock ? 'У кошик' : 'Немає в наявності'}
+                  </span>
+                  {adding === c.id && (
+                    <span className="absolute inset-0 grid place-items-center">Додаємо…</span>
+                  )}
                 </button>
               )}
             </div>
@@ -267,7 +354,13 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
           {/* Rows by group */}
           {groups.map((g) => (
             <React.Fragment key={g}>
-              <div className={cn(STICKY, 'border-t pt-6 pb-2 text-[11px] font-semibold tracking-[0.04em] wrap-break-word text-muted-foreground uppercase lg:text-xs lg:tracking-[0.08em]')} role="rowheader">
+              <div
+                className={cn(
+                  STICKY,
+                  'border-t pt-6 pb-2 text-[11px] font-semibold tracking-[0.04em] wrap-break-word text-muted-foreground uppercase lg:text-xs lg:tracking-[0.08em]',
+                )}
+                role="rowheader"
+              >
                 {g}
               </div>
               {columns.map((c) => (
@@ -280,11 +373,21 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
                   const diff = differs(r)
                   return (
                     <React.Fragment key={r.label}>
-                      <div className={cn(STICKY, 'border-t py-3 pr-3 text-sm text-muted-foreground')} role="rowheader">
+                      <div
+                        className={cn(STICKY, 'border-t py-3 pr-3 text-sm text-muted-foreground')}
+                        role="rowheader"
+                      >
                         {r.label}
                       </div>
                       {r.values.map((v, i) => (
-                        <div className={cn('border-t border-l px-4 py-3 text-sm', diff && columns.length > 1 ? 'text-heading' : 'text-foreground')} key={i} role="cell">
+                        <div
+                          className={cn(
+                            'border-t border-l px-4 py-3 text-sm',
+                            diff && columns.length > 1 ? 'text-heading' : 'text-foreground',
+                          )}
+                          key={i}
+                          role="cell"
+                        >
                           {v || <span className="text-muted-foreground">—</span>}
                         </div>
                       ))}
@@ -296,7 +399,9 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
           ))}
           <div aria-hidden className="col-span-full h-0" ref={end} />
           {!shown.length && (
-            <p className="col-span-full border-t py-6 text-center text-sm text-muted-foreground">Ці товари однакові за всіма параметрами.</p>
+            <p className="col-span-full border-t py-6 text-center text-sm text-muted-foreground">
+              Ці товари однакові за всіма параметрами.
+            </p>
           )}
         </div>
       </div>

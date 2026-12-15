@@ -22,7 +22,9 @@ export async function seedDemoSocials(payload: Payload, context: RequestContext)
   const have = new Map((footer.socials ?? []).map((s) => [s.platform as Platform, s.url]))
   const digits = (footer.contacts?.phone ?? '').replace(/\D/g, '')
   const socials = ORDER.flatMap((platform) => {
-    const url = have.get(platform) || (platform === 'viber' ? (digits ? `viber://chat?number=%2B${digits}` : '') : DEMO[platform])
+    const url =
+      have.get(platform) ||
+      (platform === 'viber' ? (digits ? `viber://chat?number=%2B${digits}` : '') : DEMO[platform])
     return url ? [{ platform, url }] : []
   })
   await payload.updateGlobal({ slug: 'footer', data: { socials }, overrideAccess: true, context })

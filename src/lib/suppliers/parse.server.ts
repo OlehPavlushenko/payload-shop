@@ -25,13 +25,24 @@ export type SupplierRow = {
 }
 
 export type Format = 'auto' | 'yml' | 'csv' | 'xlsx'
-export type Columns = { sku?: string | null; name?: string | null; price?: string | null; stock?: string | null; description?: string | null; image?: string | null; vendor?: string | null; category?: string | null }
+export type Columns = {
+  sku?: string | null
+  name?: string | null
+  price?: string | null
+  stock?: string | null
+  description?: string | null
+  image?: string | null
+  vendor?: string | null
+  category?: string | null
+}
 
 /** «1 329,00 грн», "1329.5", 1329 → a number of hryvnias, or null. */
 export function money(v: unknown): number | null {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null
   if (v == null) return null
-  let s = String(v).replace(/[\s ]/g, '').replace(/[^\d.,-]/g, '')
+  let s = String(v)
+    .replace(/[\s ]/g, '')
+    .replace(/[^\d.,-]/g, '')
   if (!s) return null
   // «1.329,50» / «1,329.50»: the last separator is the decimal one
   const lastComma = s.lastIndexOf(',')
@@ -51,8 +62,14 @@ export function stockOf(v: unknown): { stock: number | null; available: boolean 
     const n = Math.max(0, Math.floor(Number(s.replace(/[^\d.,]/g, '').replace(',', '.'))))
     return { stock: n, available: n > 0 }
   }
-  if (/^(\+|так|да|є|есть|yes|true|в наявност|в наличи|в налич|наявн|на склад|in stock|available)/.test(s)) return { stock: null, available: true }
-  if (/^(-|ні|нет|немає|нема|no|false|0|відсутн|отсутств|під замовлення|под заказ|out)/.test(s)) return { stock: null, available: false }
+  if (
+    /^(\+|так|да|є|есть|yes|true|в наявност|в наличи|в налич|наявн|на склад|in stock|available)/.test(
+      s,
+    )
+  )
+    return { stock: null, available: true }
+  if (/^(-|ні|нет|немає|нема|no|false|0|відсутн|отсутств|під замовлення|под заказ|out)/.test(s))
+    return { stock: null, available: false }
   return { stock: null, available: null }
 }
 
@@ -66,7 +83,11 @@ const text = (v: unknown): string | null => {
 }
 
 /** Which format a file is in, from the record's choice, the file name and the first bytes. */
-export function detectFormat(buf: Buffer, fileName: string, chosen: Format = 'auto'): Exclude<Format, 'auto'> {
+export function detectFormat(
+  buf: Buffer,
+  fileName: string,
+  chosen: Format = 'auto',
+): Exclude<Format, 'auto'> {
   if (chosen !== 'auto') return chosen
   if (buf[0] === 0x50 && buf[1] === 0x4b) return 'xlsx' // a zip
   const head = buf.subarray(0, 600).toString('utf8').trimStart()
@@ -77,10 +98,18 @@ export function detectFormat(buf: Buffer, fileName: string, chosen: Format = 'au
 }
 
 function fromYml(buf: Buffer): SupplierRow[] {
-  const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', isArray: (name) => name === 'offer' || name === 'param' || name === 'picture' })
+  const xml = new XMLParser({
+    ignoreAttributes: false,
+    attributeNamePrefix: '@',
+    isArray: (name) => name === 'offer' || name === 'param' || name === 'picture',
+  })
   const doc = xml.parse(buf.toString('utf8')) as Record<string, unknown>
-  const shop = ((doc.yml_catalog as Record<string, unknown> | undefined)?.shop ?? (doc.shop as unknown)) as Record<string, unknown> | undefined
-  const offers = ((shop?.offers as Record<string, unknown> | undefined)?.offer ?? []) as Record<string, unknown>[]
+  const shop = ((doc.yml_catalog as Record<string, unknown> | undefined)?.shop ??
+    (doc.shop as unknown)) as Record<string, unknown> | undefined
+  const offers = ((shop?.offers as Record<string, unknown> | undefined)?.offer ?? []) as Record<
+    string,
+    unknown
+  >[]
   if (!shop) throw new Error('Це не YML: немає <yml_catalog><shop>…</shop>.')
   const cats = ((shop.categories as Record<string, unknown> | undefined)?.category ?? []) as unknown
   const catName = new Map<string, string>()
@@ -102,7 +131,9 @@ function fromYml(buf: Buffer): SupplierRow[] {
       stock: st.stock,
       available: st.stock != null ? st.stock > 0 && available !== false : available,
       description: text(o.description_ua) ?? text(o.description) ?? null,
-      pictures: ((o.picture ?? []) as unknown[]).map((p) => text(p)).filter((u): u is string => !!u && /^https?:\/\//i.test(u)),
+      pictures: ((o.picture ?? []) as unknown[])
+        .map((p) => text(p))
+        .filter((u): u is string => !!u && /^https?:\/\//i.test(u)),
       vendor: text(o.vendor) ?? null,
       category: catName.get(String(text(o.categoryId) ?? '')) ?? null,
     }
@@ -112,12 +143,16 @@ function fromYml(buf: Buffer): SupplierRow[] {
 const ALIASES: Record<keyof Columns, RegExp> = {
   sku: /^(артикул|арт\.?|sku|код( товару| товара)?|vendor ?code|article|модель|model)$/i,
   name: /^(назва|найменування|наименование|название|товар|name|title|product)$/i,
-  price: /^(ціна|цена|роздрібна ціна|розничная цена|ціна роздрібна|цена розничная|ціна, грн|цена, грн|price|retail price|ціна \(грн\)|цена \(грн\))$/i,
-  stock: /^(залишок|остаток|кількість|количество|к-сть|наявність|наличие|склад|stock|qty|quantity|available)$/i,
+  price:
+    /^(ціна|цена|роздрібна ціна|розничная цена|ціна роздрібна|цена розничная|ціна, грн|цена, грн|price|retail price|ціна \(грн\)|цена \(грн\))$/i,
+  stock:
+    /^(залишок|остаток|кількість|количество|к-сть|наявність|наличие|склад|stock|qty|quantity|available)$/i,
   description: /^(опис|описание|опис товару|описание товара|description)$/i,
-  vendor: /^(бренд|виробник|производитель|торгова марка|торговая марка|brand|vendor|manufacturer)$/i,
+  vendor:
+    /^(бренд|виробник|производитель|торгова марка|торговая марка|brand|vendor|manufacturer)$/i,
   category: /^(категорія|категория|розділ|раздел|група|группа|category)$/i,
-  image: /^(фото|зображення|зображення товару|изображение|изображения|картинка|посилання на фото|ссылка на фото|image|images|picture|photo|image url)$/i,
+  image:
+    /^(фото|зображення|зображення товару|изображение|изображения|картинка|посилання на фото|ссылка на фото|image|images|picture|photo|image url)$/i,
 }
 
 function fromTable(rows: unknown[][], columns: Columns): SupplierRow[] {
@@ -130,9 +165,24 @@ function fromTable(rows: unknown[][], columns: Columns): SupplierRow[] {
     if (named) return head.findIndex((h) => h.toLowerCase() === named.toLowerCase())
     return head.findIndex((h) => ALIASES[k].test(h))
   }
-  const at = { sku: find('sku'), name: find('name'), price: find('price'), stock: find('stock'), description: find('description'), image: find('image'), vendor: find('vendor'), category: find('category') }
-  if (at.sku < 0 && at.name < 0) throw new Error(`Не знайдено стовпця з артикулом чи назвою. Заголовки файлу: ${head.filter(Boolean).join(', ')}.`)
-  if (at.price < 0 && at.stock < 0) throw new Error(`Не знайдено стовпців ціни чи залишку. Заголовки файлу: ${head.filter(Boolean).join(', ')}.`)
+  const at = {
+    sku: find('sku'),
+    name: find('name'),
+    price: find('price'),
+    stock: find('stock'),
+    description: find('description'),
+    image: find('image'),
+    vendor: find('vendor'),
+    category: find('category'),
+  }
+  if (at.sku < 0 && at.name < 0)
+    throw new Error(
+      `Не знайдено стовпця з артикулом чи назвою. Заголовки файлу: ${head.filter(Boolean).join(', ')}.`,
+    )
+  if (at.price < 0 && at.stock < 0)
+    throw new Error(
+      `Не знайдено стовпців ціни чи залишку. Заголовки файлу: ${head.filter(Boolean).join(', ')}.`,
+    )
   return rows
     .slice(headAt + 1)
     .filter((r) => r.some((c) => c != null && String(c).trim()))
@@ -148,13 +198,21 @@ function fromTable(rows: unknown[][], columns: Columns): SupplierRow[] {
         vendor: at.vendor >= 0 ? text(r[at.vendor]) : null,
         category: at.category >= 0 ? text(r[at.category]) : null,
         // Several photo links in one cell: separated by commas, semicolons or spaces
-        pictures: at.image >= 0 ? (text(r[at.image]) ?? '').split(/[\s,;]+/).filter((u) => /^https?:\/\//i.test(u)) : [],
+        pictures:
+          at.image >= 0
+            ? (text(r[at.image]) ?? '').split(/[\s,;]+/).filter((u) => /^https?:\/\//i.test(u))
+            : [],
       }
     })
 }
 
 /** The supplier's file → rows. Throws with a message for the manager when the file can't be read. */
-export async function parseSupplierFile(buf: Buffer, fileName: string, format: Format, columns: Columns): Promise<{ format: Exclude<Format, 'auto'>; rows: SupplierRow[] }> {
+export async function parseSupplierFile(
+  buf: Buffer,
+  fileName: string,
+  format: Format,
+  columns: Columns,
+): Promise<{ format: Exclude<Format, 'auto'>; rows: SupplierRow[] }> {
   const f = detectFormat(buf, fileName, format)
   if (f === 'yml') return { format: f, rows: fromYml(buf) }
   if (f === 'xlsx') {
@@ -163,7 +221,15 @@ export async function parseSupplierFile(buf: Buffer, fileName: string, format: F
   }
   const textBody = buf.toString('utf8').replace(/^﻿/, '')
   const firstLine = textBody.split(/\r?\n/, 1)[0] ?? ''
-  const delimiter = [';', '\t', ','].sort((a, b) => firstLine.split(b).length - firstLine.split(a).length)[0]
-  const table = parseCsv(textBody, { delimiter, relax_column_count: true, relax_quotes: true, skip_empty_lines: true, bom: true }) as string[][]
+  const delimiter = [';', '\t', ','].sort(
+    (a, b) => firstLine.split(b).length - firstLine.split(a).length,
+  )[0]
+  const table = parseCsv(textBody, {
+    delimiter,
+    relax_column_count: true,
+    relax_quotes: true,
+    skip_empty_lines: true,
+    bom: true,
+  }) as string[][]
   return { format: f, rows: fromTable(table, columns) }
 }

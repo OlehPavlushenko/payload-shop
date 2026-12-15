@@ -25,12 +25,24 @@ const tryIt: Endpoint = {
   path: '/try',
   method: 'post',
   handler: async (req) => {
-    if (!can(req.user, 'orders')) return Response.json({ ok: false, message: 'Немає доступу' }, { status: 403 })
-    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { question?: unknown; product?: unknown }
-    const question = String(b.question ?? '').trim().slice(0, 1000)
-    if (question.length < 2) return Response.json({ ok: false, message: 'Напишіть питання' }, { status: 400 })
+    if (!can(req.user, 'orders'))
+      return Response.json({ ok: false, message: 'Немає доступу' }, { status: 403 })
+    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as {
+      question?: unknown
+      product?: unknown
+    }
+    const question = String(b.question ?? '')
+      .trim()
+      .slice(0, 1000)
+    if (question.length < 2)
+      return Response.json({ ok: false, message: 'Напишіть питання' }, { status: 400 })
     const { tryAssistant } = await import('@/lib/chat/ai.server')
-    const r = await tryAssistant(req.payload, question, Number(b.product) || null, Number(req.user?.id) || null)
+    const r = await tryAssistant(
+      req.payload,
+      question,
+      Number(b.product) || null,
+      Number(req.user?.id) || null,
+    )
     return Response.json({ ok: true, ...r })
   },
 }
@@ -41,11 +53,17 @@ export const ChatKnowledge: CollectionConfig = {
   admin: {
     useAsTitle: 'question',
     defaultColumns: ['question', 'product', 'active', 'source', 'updatedAt'],
-    description: 'Відповіді магазину, якими AI-помічник у чаті користується в першу чергу. Зручніше — на сторінці «Клієнти → Навчання помічника».',
+    description:
+      'Відповіді магазину, якими AI-помічник у чаті користується в першу чергу. Зручніше — на сторінці «Клієнти → Навчання помічника».',
     listSearchableFields: ['question', 'answer'],
   },
   defaultSort: '-updatedAt',
-  access: { read: allow('orders'), create: allow('orders'), update: allow('orders'), delete: allow('orders') },
+  access: {
+    read: allow('orders'),
+    create: allow('orders'),
+    update: allow('orders'),
+    delete: allow('orders'),
+  },
   endpoints: [tryIt],
   hooks: {
     beforeChange: [
@@ -61,14 +79,19 @@ export const ChatKnowledge: CollectionConfig = {
       type: 'text',
       label: 'Питання покупця',
       required: true,
-      admin: { description: 'Як покупець питає — своїми словами. Схожі питання помічник теж впізнає.' },
+      admin: {
+        description: 'Як покупець питає — своїми словами. Схожі питання помічник теж впізнає.',
+      },
     },
     {
       name: 'answer',
       type: 'textarea',
       label: 'Відповідь магазину',
       required: true,
-      admin: { description: 'Що відповісти: факти, умови, посилання на товар у вигляді [Назва](/products/адреса).' },
+      admin: {
+        description:
+          'Що відповісти: факти, умови, посилання на товар у вигляді [Назва](/products/адреса).',
+      },
     },
     {
       name: 'product',
@@ -77,7 +100,13 @@ export const ChatKnowledge: CollectionConfig = {
       label: 'Про товар',
       admin: { position: 'sidebar', description: 'Порожньо — загальне питання.' },
     },
-    { name: 'active', type: 'checkbox', label: 'Використовувати', defaultValue: true, admin: { position: 'sidebar' } },
+    {
+      name: 'active',
+      type: 'checkbox',
+      label: 'Використовувати',
+      defaultValue: true,
+      admin: { position: 'sidebar' },
+    },
     {
       name: 'source',
       type: 'select',
@@ -86,7 +115,12 @@ export const ChatKnowledge: CollectionConfig = {
       options: KNOWLEDGE_SOURCES,
       admin: { position: 'sidebar', readOnly: true },
     },
-    { name: 'authorName', type: 'text', label: 'Хто додав', admin: { position: 'sidebar', readOnly: true } },
+    {
+      name: 'authorName',
+      type: 'text',
+      label: 'Хто додав',
+      admin: { position: 'sidebar', readOnly: true },
+    },
     // The Telegram message the entry came from («chat:message»), so a «/kb» read twice is saved once
     { name: 'sourceRef', type: 'text', index: true, admin: { hidden: true } },
   ],

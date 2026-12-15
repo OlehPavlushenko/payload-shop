@@ -8,9 +8,13 @@ import type { SubStatus } from '@/lib/subscriptions'
 import { subPath } from '@/lib/subscriptions.server'
 import type { Order } from '@/payload-types'
 
-const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number | null | undefined) ?? null)
+const idOf = (v: unknown) =>
+  v && typeof v === 'object' ? (v as { id: number }).id : ((v as number | null | undefined) ?? null)
 
-export async function orderSubs(payload: Payload, order: Pick<Order, 'orderNumber' | 'subscription'>): Promise<SubInfo[]> {
+export async function orderSubs(
+  payload: Payload,
+  order: Pick<Order, 'orderNumber' | 'subscription'>,
+): Promise<SubInfo[]> {
   const ref = order.subscription?.ref
   const or: Where[] = [
     ...(order.orderNumber ? [{ originOrder: { equals: order.orderNumber } }] : []),
@@ -18,15 +22,30 @@ export async function orderSubs(payload: Payload, order: Pick<Order, 'orderNumbe
   ]
   if (!or.length) return []
   try {
-    const { docs } = await payload.find({ collection: 'subscriptions', where: { or }, depth: 0, limit: 10, pagination: false, overrideAccess: true })
+    const { docs } = await payload.find({
+      collection: 'subscriptions',
+      where: { or },
+      depth: 0,
+      limit: 10,
+      pagination: false,
+      overrideAccess: true,
+    })
     return docs.map((s) => ({
       id: s.id,
       days: s.days ?? 30,
       status: (s.status ?? 'active') as SubStatus,
       href: subPath(s.id),
-      next: s.status === 'active' ? (s.nextDate ?? null) : s.status === 'paused' ? (s.pausedUntil ?? null) : null,
+      next:
+        s.status === 'active'
+          ? (s.nextDate ?? null)
+          : s.status === 'paused'
+            ? (s.pausedUntil ?? null)
+            : null,
       seq: ref === s.id ? (order.subscription?.seq ?? undefined) : 1,
-      items: (s.lines ?? []).map((l) => ({ product: idOf(l.product) as number, variant: idOf(l.variant) })),
+      items: (s.lines ?? []).map((l) => ({
+        product: idOf(l.product) as number,
+        variant: idOf(l.variant),
+      })),
     }))
   } catch {
     return []

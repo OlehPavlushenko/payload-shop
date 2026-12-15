@@ -16,14 +16,20 @@ type Props = { searchParams: Promise<SearchParams> }
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const sp = await searchParams
   const q = sp.q
-  const description = 'Каталог натуральних продуктів для здоров’я, краси й дому з доставкою по Україні.'
+  const description =
+    'Каталог натуральних продуктів для здоров’я, краси й дому з доставкою по Україні.'
   const robots = listingRobots(sp)
   return {
     title: typeof q === 'string' && q ? `Пошук: ${q}` : 'Усі товари',
     description,
     alternates: { canonical: '/shop' },
     ...(robots ? { robots } : {}),
-    openGraph: mergeOpenGraph({ title: 'Усі товари', description, url: absUrl('/shop'), images: await defaultOgImage() }),
+    openGraph: mergeOpenGraph({
+      title: 'Усі товари',
+      description,
+      url: absUrl('/shop'),
+      images: await defaultOgImage(),
+    }),
   }
 }
 

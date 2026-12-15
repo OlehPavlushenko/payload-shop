@@ -11,14 +11,20 @@ export function Thumb({ thumb, size }: { thumb?: MenuThumb; size: number }) {
   return (
     <span
       aria-hidden
-      className={cn('relative shrink-0 overflow-hidden rounded-[calc(var(--radius)*0.7)]', thumb?.contain ? 'border bg-white' : 'bg-muted')}
+      className={cn(
+        'relative shrink-0 overflow-hidden rounded-[calc(var(--radius)*0.7)]',
+        thumb?.contain ? 'border bg-white' : 'bg-muted',
+      )}
       style={{ width: size, height: size }}
     >
       {thumb && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           alt=""
-          className={cn('absolute inset-0 size-full', thumb.contain ? 'object-contain p-1.5' : 'object-cover')}
+          className={cn(
+            'absolute inset-0 size-full',
+            thumb.contain ? 'object-contain p-1.5' : 'object-cover',
+          )}
           decoding="async"
           loading="lazy"
           src={sizedImage(thumb.src, size > 64 ? 256 : 128)}

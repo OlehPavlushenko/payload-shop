@@ -18,7 +18,8 @@ export const StatsPanel: React.FC = () => {
   const { id } = useDocumentInfo()
   const [days, setDays] = useState(90)
   const data = useStats(days)
-  if (!id) return <p className="dsc-note">Результати з’являться після перших замовлень зі знижкою.</p>
+  if (!id)
+    return <p className="dsc-note">Результати з’являться після перших замовлень зі знижкою.</p>
   const s = data?.stats[Number(id)]
   const diff = s && s.aovWithout ? Math.round(((s.aov - s.aovWithout) / s.aovWithout) * 100) : null
 
@@ -26,7 +27,14 @@ export const StatsPanel: React.FC = () => {
     <div className="dsc-panel">
       <div className="dsc-periods" role="tablist">
         {PERIODS.map((p) => (
-          <button aria-selected={days === p} className={days === p ? 'is-on' : ''} key={p} onClick={() => setDays(p)} role="tab" type="button">
+          <button
+            aria-selected={days === p}
+            className={days === p ? 'is-on' : ''}
+            key={p}
+            onClick={() => setDays(p)}
+            role="tab"
+            type="button"
+          >
             {p} днів
           </button>
         ))}
@@ -50,7 +58,13 @@ export const StatsPanel: React.FC = () => {
           {s && data?.aovWithout ? (
             <small>
               без знижок {formatUAH(data.aovWithout)}
-              {diff !== null && <em className={diff >= 0 ? 'is-up' : 'is-down'}> {diff >= 0 ? '+' : ''}{diff}%</em>}
+              {diff !== null && (
+                <em className={diff >= 0 ? 'is-up' : 'is-down'}>
+                  {' '}
+                  {diff >= 0 ? '+' : ''}
+                  {diff}%
+                </em>
+              )}
             </small>
           ) : null}
         </div>
@@ -59,7 +73,10 @@ export const StatsPanel: React.FC = () => {
           <b>{data ? (s ? `${Math.round(s.newShare * 100)}%` : '—') : '…'}</b>
         </div>
       </div>
-      <p className="dsc-note">Без скасованих замовлень; повернення віднімаються з виручки. Безкоштовна доставка рахується як використання без суми.</p>
+      <p className="dsc-note">
+        Без скасованих замовлень; повернення віднімаються з виручки. Безкоштовна доставка рахується
+        як використання без суми.
+      </p>
     </div>
   )
 }

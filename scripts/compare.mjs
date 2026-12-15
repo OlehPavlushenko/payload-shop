@@ -37,7 +37,8 @@ const out = opt('--out', join(tmpdir(), 'payload-shop-compare'))
 mkdirSync(out, { recursive: true })
 
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  executablePath:
+    process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
 })
 
 async function settle(page) {
@@ -69,7 +70,10 @@ const collect = (page, mode) =>
     }
     let els
     if (mode === 'ref') {
-      els = [...document.querySelectorAll('.shopify-section')].map((e) => [e, e.id.split('__').pop() || e.id])
+      els = [...document.querySelectorAll('.shopify-section')].map((e) => [
+        e,
+        e.id.split('__').pop() || e.id,
+      ])
     } else {
       const tagged = [...document.querySelectorAll('[data-section]')].filter(
         (e) => !e.parentElement.closest('[data-section]'),
@@ -77,17 +81,27 @@ const collect = (page, mode) =>
       const main = document.querySelector('main')
       const inMain = tagged.some((e) => main?.contains(e))
       els = []
-      for (const e of tagged) if (!main?.contains(e) && main?.compareDocumentPosition(e) & 2) els.push([e, e.dataset.section])
+      for (const e of tagged)
+        if (!main?.contains(e) && main?.compareDocumentPosition(e) & 2)
+          els.push([e, e.dataset.section])
       if (inMain) {
         for (const e of tagged) if (main.contains(e)) els.push([e, e.dataset.section])
       } else {
         for (const e of main?.children ?? [])
-          els.push([e, e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : '')])
+          els.push([
+            e,
+            e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : ''),
+          ])
       }
-      for (const e of tagged) if (!main?.contains(e) && main?.compareDocumentPosition(e) & 4) els.push([e, e.dataset.section])
+      for (const e of tagged)
+        if (!main?.contains(e) && main?.compareDocumentPosition(e) & 4)
+          els.push([e, e.dataset.section])
     }
     return els
-      .filter(([e]) => e.getBoundingClientRect().height > 4 && e.checkVisibility({ visibilityProperty: true }))
+      .filter(
+        ([e]) =>
+          e.getBoundingClientRect().height > 4 && e.checkVisibility({ visibilityProperty: true }),
+      )
       .map(([e, name], i) => {
         e.setAttribute('data-compare', String(i))
         return { i, name, h: Math.round(e.getBoundingClientRect().height), heading: style(e) }

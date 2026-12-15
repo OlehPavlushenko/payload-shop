@@ -27,7 +27,11 @@ type Channel = 'telegram' | 'sms' | 'email'
 type Line = { product: number; variant?: number | null; quantity: number; title?: string }
 
 const DAY = 86_400_000
-const sig = (n: number) => createHmac('sha256', process.env.PAYLOAD_SECRET ?? '').update(`reorder:${n}`).digest('hex').slice(0, 16)
+const sig = (n: number) =>
+  createHmac('sha256', process.env.PAYLOAD_SECRET ?? '')
+    .update(`reorder:${n}`)
+    .digest('hex')
+    .slice(0, 16)
 
 /** The one-click link for an order (UTM marks it as the reminder's in the order's channels). */
 export const reorderLink = (orderNumber: number, via: Channel) =>
@@ -37,7 +41,13 @@ export const reorderLink = (orderNumber: number, via: Channel) =>
 async function orderOfRef(payload: Payload, ref: string) {
   const m = ref.match(REORDER_REF)
   if (!m || !timingSafeEqualStr(sig(Number(m[1])), m[2])) return null
-  const { docs } = await payload.find({ collection: 'orders', where: { orderNumber: { equals: Number(m[1]) } }, limit: 1, depth: 0, overrideAccess: true })
+  const { docs } = await payload.find({
+    collection: 'orders',
+    where: { orderNumber: { equals: Number(m[1]) } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   return docs[0] ?? null
 }
 
@@ -45,18 +55,38 @@ async function orderOfRef(payload: Payload, ref: string) {
 export async function reorderPayload(payload: Payload, ref: string) {
   const order = await orderOfRef(payload, ref)
   if (!order) return null
-  const lines = ((order.lines ?? []) as Line[]).filter((l) => !(l as { gift?: boolean }).gift && l.product)
+  const lines = ((order.lines ?? []) as Line[]).filter(
+    (l) => !(l as { gift?: boolean }).gift && l.product,
+  )
   const items: { product: number; variant: number | null; quantity: number }[] = []
   for (const l of lines) {
     const p = await payload
-      .findByID({ collection: 'products', id: l.product, depth: 0, overrideAccess: true, select: { _status: true, inventory: true, enableVariants: true } })
+      .findByID({
+        collection: 'products',
+        id: l.product,
+        depth: 0,
+        overrideAccess: true,
+        select: { _status: true, inventory: true, enableVariants: true },
+      })
       .catch(() => null)
     if (!p || p._status !== 'published') continue
     if (l.variant) {
-      const v = await payload.findByID({ collection: 'variants', id: l.variant, depth: 0, overrideAccess: true, select: { inventory: true } }).catch(() => null)
+      const v = await payload
+        .findByID({
+          collection: 'variants',
+          id: l.variant,
+          depth: 0,
+          overrideAccess: true,
+          select: { inventory: true },
+        })
+        .catch(() => null)
       if (!v || (v.inventory ?? 0) <= 0) continue
     } else if (!p.enableVariants && (p.inventory ?? 0) <= 0) continue
-    items.push({ product: l.product, variant: l.variant ?? null, quantity: Math.max(1, l.quantity) })
+    items.push({
+      product: l.product,
+      variant: l.variant ?? null,
+      quantity: Math.max(1, l.quantity),
+    })
   }
   const d = order.delivery ?? {}
   const form: Partial<CheckoutForm> = {
@@ -78,8 +108,18 @@ export async function reorderPayload(payload: Payload, ref: string) {
   return { items, form, code: order.reorder?.code || null }
 }
 
-const mark = (payload: Payload, order: Pick<Order, 'id'>, reorder: { sentAt: string; via: string; code?: string | null }) =>
-  payload.update({ collection: 'orders', id: order.id, overrideAccess: true, data: { reorder }, context: { disableRevalidate: true, moneySkip: true, buyerTelegramSkip: true } })
+const mark = (
+  payload: Payload,
+  order: Pick<Order, 'id'>,
+  reorder: { sentAt: string; via: string; code?: string | null },
+) =>
+  payload.update({
+    collection: 'orders',
+    id: order.id,
+    overrideAccess: true,
+    data: { reorder },
+    context: { disableRevalidate: true, moneySkip: true, buyerTelegramSkip: true },
+  })
 
 /** The daily run: { sent, skipped }. `now` for tests. */
 export async function reorderDaily(payload: Payload, now = new Date()) {
@@ -88,7 +128,9 @@ export async function reorderDaily(payload: Payload, now = new Date()) {
   const done = { sent: 0, skipped: 0, failed: 0 }
   if (!s.enabled) return done
   const lead = Number(s.leadDays) || DEFAULT_LEAD_DAYS
-  const channels: Channel[] = (s.channels?.length ? s.channels : ['telegram', 'sms', 'email']) as Channel[]
+  const channels: Channel[] = (
+    s.channels?.length ? s.channels : ['telegram', 'sms', 'email']
+  ) as Channel[]
   const sms = channels.includes('sms') ? await smsSettings(payload) : null
 
   const where: Where = {
@@ -99,11 +141,22 @@ export async function reorderDaily(payload: Payload, now = new Date()) {
       { 'reorder.sentAt': { exists: false } },
     ],
   }
-  const { docs: orders } = await payload.find({ collection: 'orders', where, sort: 'createdAt', limit: 2000, depth: 0, overrideAccess: true })
+  const { docs: orders } = await payload.find({
+    collection: 'orders',
+    where,
+    sort: 'createdAt',
+    limit: 2000,
+    depth: 0,
+    overrideAccess: true,
+  })
   if (!orders.length) return done
 
   // Pack days of every product in these orders
-  const ids = [...new Set(orders.flatMap((o) => ((o.lines ?? []) as Line[]).map((l) => l.product)).filter(Boolean))]
+  const ids = [
+    ...new Set(
+      orders.flatMap((o) => ((o.lines ?? []) as Line[]).map((l) => l.product)).filter(Boolean),
+    ),
+  ]
   const { docs: products } = await payload.find({
     collection: 'products',
     where: { id: { in: ids } },
@@ -112,13 +165,25 @@ export async function reorderDaily(payload: Payload, now = new Date()) {
     overrideAccess: true,
     select: { title: true, landing: true, subscription: true },
   })
-  const daysOf = new Map(products.map((p) => [p.id, Number(p.subscription?.packDays) || supplyDays(p.landing?.supply)]))
+  const daysOf = new Map(
+    products.map((p) => [p.id, Number(p.subscription?.packDays) || supplyDays(p.landing?.supply)]),
+  )
   const titleOf = new Map(products.map((p) => [p.id, p.title]))
   const reminded = new Set<string>()
 
   for (const o of orders) {
-    const lines = ((o.lines ?? []) as Line[]).filter((l) => l.product && !(l as { gift?: boolean }).gift)
-    const due = reorderDue(o.createdAt, lines.map((l): ReorderLine => ({ product: l.product, quantity: l.quantity, days: daysOf.get(l.product) ?? null })), lead)
+    const lines = ((o.lines ?? []) as Line[]).filter(
+      (l) => l.product && !(l as { gift?: boolean }).gift,
+    )
+    const due = reorderDue(
+      o.createdAt,
+      lines.map((l): ReorderLine => ({
+        product: l.product,
+        quantity: l.quantity,
+        days: daysOf.get(l.product) ?? null,
+      })),
+      lead,
+    )
     if (!due || due.at > now) continue
     const at = now.toISOString()
     // Too late to matter (the job was off, or the order is old): never again
@@ -132,7 +197,13 @@ export async function reorderDaily(payload: Payload, now = new Date()) {
     if (phone) {
       const later = await payload.find({
         collection: 'orders',
-        where: { and: [{ 'contact.phone': { equals: phone } }, { createdAt: { greater_than: o.createdAt } }, { status: { not_equals: 'cancelled' } }] },
+        where: {
+          and: [
+            { 'contact.phone': { equals: phone } },
+            { createdAt: { greater_than: o.createdAt } },
+            { status: { not_equals: 'cancelled' } },
+          ],
+        },
         depth: 0,
         limit: 50,
         overrideAccess: true,
@@ -148,7 +219,15 @@ export async function reorderDaily(payload: Payload, now = new Date()) {
       const recent = await payload.count({
         collection: 'orders',
         overrideAccess: true,
-        where: { and: [{ 'contact.phone': { equals: phone } }, { 'reorder.sentAt': { greater_than: new Date(now.getTime() - 14 * DAY).toISOString() } }, { 'reorder.via': { in: channels } }] },
+        where: {
+          and: [
+            { 'contact.phone': { equals: phone } },
+            {
+              'reorder.sentAt': { greater_than: new Date(now.getTime() - 14 * DAY).toISOString() },
+            },
+            { 'reorder.via': { in: channels } },
+          ],
+        },
       })
       if (reminded.has(phone) || recent.totalDocs) continue
     }
@@ -162,11 +241,15 @@ export async function reorderDaily(payload: Payload, now = new Date()) {
     let via: Channel | null = null
 
     if (!via && channels.includes('telegram') && chat && BOT()) {
-      const ok = await tellBuyer(chat, [
-        `⏳ ${name ? `${esc(name)}, ` : ''}<b>${esc(title)}</b> закінчується приблизно через ${daysWord(left)}.`,
-        'Повторити замовлення — в один клік, кошик і доставка вже заповнені.',
-        ...(code ? [`Код <b>${esc(code)}</b> — знижка на повторне замовлення.`] : []),
-      ], [['Повторити замовлення', reorderLink(n, 'telegram')]])
+      const ok = await tellBuyer(
+        chat,
+        [
+          `⏳ ${name ? `${esc(name)}, ` : ''}<b>${esc(title)}</b> закінчується приблизно через ${daysWord(left)}.`,
+          'Повторити замовлення — в один клік, кошик і доставка вже заповнені.',
+          ...(code ? [`Код <b>${esc(code)}</b> — знижка на повторне замовлення.`] : []),
+        ],
+        [['Повторити замовлення', reorderLink(n, 'telegram')]],
+      )
       if (ok) via = 'telegram'
     }
     if (!via && sms?.enabled && phone) {
@@ -174,7 +257,18 @@ export async function reorderDaily(payload: Payload, now = new Date()) {
       const text = `${title.slice(0, 40)} закінчується за ~${daysWord(left)}. Повторити: ${link}${code ? ` Код ${code}` : ''}`
       // Viber: the link is a button, the text says the rest
       const viberText = `${name ? `${name}, ` : ''}${title} закінчується приблизно через ${daysWord(left)}. Повторити замовлення — в один клік, кошик і доставка вже заповнені.${code ? ` Код ${code} — знижка на повторне замовлення.` : ''}`
-      const r = await sendSms(payload, { phone, text, event: 'reorder', orderNumber: n, button: { caption: 'Повторити замовлення', url: link }, viberText }, sms)
+      const r = await sendSms(
+        payload,
+        {
+          phone,
+          text,
+          event: 'reorder',
+          orderNumber: n,
+          button: { caption: 'Повторити замовлення', url: link },
+          viberText,
+        },
+        sms,
+      )
       if (r.ok) via = 'sms'
     }
     if (!via && channels.includes('email') && o.customerEmail) {

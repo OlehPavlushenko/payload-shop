@@ -12,7 +12,12 @@ import { cashDue, waybillBlock } from '@/lib/checkout/stageRules'
 import { BranchPicker } from './BranchPicker'
 import { copy, Label, TRACK_TONE, uah, type Act, type Data } from './shared'
 
-type Props = Pick<Data, 'order' | 'track' | 'trackUrl' | 'sender'> & { busy: string; act: Act; price: string; cancelled: boolean }
+type Props = Pick<Data, 'order' | 'track' | 'trackUrl' | 'sender'> & {
+  busy: string
+  act: Act
+  price: string
+  cancelled: boolean
+}
 
 export function TtnCard({ order, track, trackUrl, sender, busy, act, price, cancelled }: Props) {
   const [weight, setWeight] = useState('')
@@ -27,7 +32,11 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
   const closed = cancelled || order.status === 'completed'
   // Paid in advance but no money yet: no ТТН (the server refuses it too)
   const unpaid = waybillBlock(order)
-  const parcel = { weight: Number(weight || sender.weight) || 0.5, seats: Number(seats) || 1, cod: cod ?? cashDue(order) > 0 }
+  const parcel = {
+    weight: Number(weight || sender.weight) || 0.5,
+    seats: Number(seats) || 1,
+    cod: cod ?? cashDue(order) > 0,
+  }
 
   return (
     <section className="op-card">
@@ -49,15 +58,30 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
           <div className="op-ttn__head">
             <span className="op-ttn__label">ТТН</span>
             <b className="op-ttn__num">{d.waybill}</b>
-            <button className="op-mini" onClick={() => copy(d.waybill ?? '', 'Номер ТТН скопійовано')} type="button">
+            <button
+              className="op-mini"
+              onClick={() => copy(d.waybill ?? '', 'Номер ТТН скопійовано')}
+              type="button"
+            >
               копіювати
             </button>
-            {track && <span className={`op-badge op-badge--${TRACK_TONE[track.stage]}`}>{track.status}</span>}
+            {track && (
+              <span className={`op-badge op-badge--${TRACK_TONE[track.stage]}`}>
+                {track.status}
+              </span>
+            )}
           </div>
-          {track?.stage === 'ready' && track.until && <p className="op-muted">Зберігається до {track.until}</p>}
+          {track?.stage === 'ready' && track.until && (
+            <p className="op-muted">Зберігається до {track.until}</p>
+          )}
           <div className="op-row">
             {d.carrier === 'np' && (
-              <a className="op-btn" href={`/api/orders/${order.id}/label`} rel="noreferrer" target="_blank">
+              <a
+                className="op-btn"
+                href={`/api/orders/${order.id}/label`}
+                rel="noreferrer"
+                target="_blank"
+              >
                 Наклейка PDF
               </a>
             )}
@@ -67,14 +91,18 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
               </a>
             )}
             {order.status !== 'completed' && (
-            <button
-              className="op-btn op-btn--ghost"
-              disabled={!!busy}
-              onClick={() => window.confirm(d.waybillRef ? 'Видалити ТТН у Новій Пошті?' : 'Прибрати номер ТТН?') && act('deleteWaybill')}
-              type="button"
-            >
-              {d.waybillRef ? 'Видалити ТТН' : 'Прибрати номер'}
-            </button>
+              <button
+                className="op-btn op-btn--ghost"
+                disabled={!!busy}
+                onClick={() =>
+                  window.confirm(
+                    d.waybillRef ? 'Видалити ТТН у Новій Пошті?' : 'Прибрати номер ТТН?',
+                  ) && act('deleteWaybill')
+                }
+                type="button"
+              >
+                {d.waybillRef ? 'Видалити ТТН' : 'Прибрати номер'}
+              </button>
             )}
           </div>
         </div>
@@ -88,49 +116,97 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
             <div className="op-fields">
               <label>
                 Вага, кг
-                <input inputMode="decimal" onChange={(e) => setWeight(e.target.value)} placeholder={String(sender.weight)} value={weight} />
+                <input
+                  inputMode="decimal"
+                  onChange={(e) => setWeight(e.target.value)}
+                  placeholder={String(sender.weight)}
+                  value={weight}
+                />
               </label>
               <label>
                 Місць
-                <input inputMode="numeric" onChange={(e) => setSeats(e.target.value)} value={seats} />
+                <input
+                  inputMode="numeric"
+                  onChange={(e) => setSeats(e.target.value)}
+                  value={seats}
+                />
               </label>
               <label className="op-check">
-                <input checked={parcel.cod} onChange={(e) => setCod(e.target.checked)} type="checkbox" />
+                <input
+                  checked={parcel.cod}
+                  onChange={(e) => setCod(e.target.checked)}
+                  type="checkbox"
+                />
                 Накладений платіж {uah((order.amount ?? 0) - (order.payment?.prepaid ?? 0))}
-                {payType === 'cod' && (order.payment?.prepay ?? 0) > 0 && !order.payment?.prepaid && ' (передоплата ще не надійшла)'}
+                {payType === 'cod' &&
+                  (order.payment?.prepay ?? 0) > 0 &&
+                  !order.payment?.prepaid &&
+                  ' (передоплата ще не надійшла)'}
               </label>
             </div>
             <div className="op-row">
-              <button className="op-btn op-btn--primary" disabled={!!busy || !!unpaid} onClick={() => act('waybill', parcel)} title={unpaid ?? undefined} type="button">
+              <button
+                className="op-btn op-btn--primary"
+                disabled={!!busy || !!unpaid}
+                onClick={() => act('waybill', parcel)}
+                title={unpaid ?? undefined}
+                type="button"
+              >
                 <Label busy={busy === 'waybill'} idle="Створити ТТН" working="Створюємо…" />
               </button>
-              <button className="op-btn op-btn--ghost" disabled={!!busy} onClick={() => act('quote', parcel, false)} type="button">
+              <button
+                className="op-btn op-btn--ghost"
+                disabled={!!busy}
+                onClick={() => act('quote', parcel, false)}
+                type="button"
+              >
                 <Label busy={busy === 'quote'} idle="Розрахувати вартість" working="Рахуємо…" />
               </button>
               <span className="op-price">{price ? `Доставка: ${price}` : ''}</span>
             </div>
             {unpaid && <p className="op-note op-note--warn">{unpaid}</p>}
-            <p className="op-muted">{d?.free ? 'Доставку оплачує магазин (безкоштовна доставка).' : 'Доставку оплачує отримувач.'}</p>
+            <p className="op-muted">
+              {d?.free
+                ? 'Доставку оплачує магазин (безкоштовна доставка).'
+                : 'Доставку оплачує отримувач.'}
+            </p>
           </div>
         ) : (
           <p className="op-note">
             Щоб створювати ТТН тут, оберіть відділення відправлення:{' '}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load on purpose: leaves the order's form for the settings global */}
-          <a className="op-link" href="/admin/globals/checkout-settings">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load on purpose: leaves the order's form for the settings global */}
+            <a className="op-link" href="/admin/globals/checkout-settings">
               Оформлення й доставка → Нова Пошта
             </a>
           </p>
         )
       ) : closed ? (
-        <p className="op-muted">{cancelled ? 'Замовлення скасоване — ТТН не потрібна.' : 'Замовлення отримане без ТТН у системі.'}</p>
+        <p className="op-muted">
+          {cancelled
+            ? 'Замовлення скасоване — ТТН не потрібна.'
+            : 'Замовлення отримане без ТТН у системі.'}
+        </p>
       ) : (
         !cancelled && (
           <div className="op-row">
-            <input aria-label="Номер ТТН" className="op-input" onChange={(e) => setManual(e.target.value)} placeholder="Номер ТТН" value={manual} />
+            <input
+              aria-label="Номер ТТН"
+              className="op-input"
+              onChange={(e) => setManual(e.target.value)}
+              placeholder="Номер ТТН"
+              value={manual}
+            />
             <button
               className="op-btn"
               disabled={!!busy || !manual.trim() || !!unpaid}
-              onClick={() => act('setWaybill', { number: manual }, true, 'ТТН збережено — замовлення тепер «Відправлене»')}
+              onClick={() =>
+                act(
+                  'setWaybill',
+                  { number: manual },
+                  true,
+                  'ТТН збережено — замовлення тепер «Відправлене»',
+                )
+              }
               title={unpaid ?? 'Замовлення стане «Відправлене», покупець отримає лист із номером'}
               type="button"
             >

@@ -9,7 +9,10 @@ import { FALLBACK_FAQ } from '@/lib/sharedContent.server'
 const TITLE = 'Для всіх категорій'
 
 const payload = await getPayload({ config: configPromise })
-const { totalDocs } = await payload.count({ collection: 'shared-content', where: { title: { equals: TITLE } } })
+const { totalDocs } = await payload.count({
+  collection: 'shared-content',
+  where: { title: { equals: TITLE } },
+})
 if (totalDocs) {
   console.log(`«${TITLE}» вже є — нічого не змінено`)
 } else {

@@ -17,7 +17,9 @@ import { ensureDemoAb } from '../../scripts/lib/demo-ab'
 import { SMOKE_ADMIN, SMOKE_CHAT, SMOKE_REORDER, SMOKE_STAFF } from './env'
 
 if (!/data[\/](smoke|scale)[\/]/.test(process.env.DATABASE_URL ?? '')) {
-  console.error(`prepare: refusing DATABASE_URL=${process.env.DATABASE_URL} (only the copies in data/smoke, data/scale)`)
+  console.error(
+    `prepare: refusing DATABASE_URL=${process.env.DATABASE_URL} (only the copies in data/smoke, data/scale)`,
+  )
   process.exit(1)
 }
 
@@ -37,10 +39,25 @@ await payload.updateGlobal({
     codGuard: { prepay: null, prepayFor: null, maxAmount: null, refusals: null, riskFrom: null },
   },
 })
-await payload.updateGlobal({ slug: 'store-access', overrideAccess: true, context, data: { closed: false, hideFromSearch: false } })
-await payload.updateGlobal({ slug: 'shop-apps', overrideAccess: true, context, data: { enabled: Object.fromEntries(Object.keys(FEATURES).map((k) => [k, true])) } })
+await payload.updateGlobal({
+  slug: 'store-access',
+  overrideAccess: true,
+  context,
+  data: { closed: false, hideFromSearch: false },
+})
+await payload.updateGlobal({
+  slug: 'shop-apps',
+  overrideAccess: true,
+  context,
+  data: { enabled: Object.fromEntries(Object.keys(FEATURES).map((k) => [k, true])) },
+})
 
-await payload.delete({ collection: 'users', where: { email: { equals: SMOKE_ADMIN.email } }, overrideAccess: true, context })
+await payload.delete({
+  collection: 'users',
+  where: { email: { equals: SMOKE_ADMIN.email } },
+  overrideAccess: true,
+  context,
+})
 await payload.create({
   collection: 'users',
   overrideAccess: true,
@@ -49,7 +66,12 @@ await payload.create({
   data: { ...SMOKE_ADMIN, name: 'Smoke test', roles: ['admin'], _verified: true } as never,
 })
 for (const [role, who] of Object.entries(SMOKE_STAFF)) {
-  await payload.delete({ collection: 'users', where: { email: { equals: who.email } }, overrideAccess: true, context })
+  await payload.delete({
+    collection: 'users',
+    where: { email: { equals: who.email } },
+    overrideAccess: true,
+    context,
+  })
   await payload.create({
     collection: 'users',
     overrideAccess: true,
@@ -58,7 +80,12 @@ for (const [role, who] of Object.entries(SMOKE_STAFF)) {
     data: { ...who, name: `Smoke ${role}`, roles: [role], _verified: true } as never,
   })
 }
-await payload.delete({ collection: 'chat-threads', where: { key: { equals: SMOKE_CHAT.key } }, overrideAccess: true, context })
+await payload.delete({
+  collection: 'chat-threads',
+  where: { key: { equals: SMOKE_CHAT.key } },
+  overrideAccess: true,
+  context,
+})
 const at = new Date().toISOString()
 await payload.create({
   collection: 'chat-threads',
@@ -85,7 +112,13 @@ await payload.create({
 // (their references in SMOKE_REORDER_FILE)
 const { docs: forReorder } = await payload.find({
   collection: 'products',
-  where: { and: [{ enableVariants: { not_equals: true } }, { inventory: { greater_than: 20 } }, { _status: { equals: 'published' } }] },
+  where: {
+    and: [
+      { enableVariants: { not_equals: true } },
+      { inventory: { greater_than: 20 } },
+      { _status: { equals: 'published' } },
+    ],
+  },
   limit: 1,
   depth: 0,
   overrideAccess: true,
@@ -107,19 +140,47 @@ if (forReorder[0]) {
     items: [{ product: forReorder[0].id, quantity: 1 }],
   })
   if (placed.ok) {
-    await payload.update({ collection: 'orders', id: placed.order.id, overrideAccess: true, context: { ...context, moneySkip: true }, data: { status: 'completed' } })
+    await payload.update({
+      collection: 'orders',
+      id: placed.order.id,
+      overrideAccess: true,
+      context: { ...context, moneySkip: true },
+      data: { status: 'completed' },
+    })
     const ref = new URL(reorderLink(placed.order.orderNumber!, 'email')).searchParams.get('reorder')
     // The same received order's «Як вам покупка?» page (tests/smoke/review-ask.spec)
-    const reviewRef = new URL(reviewLink(placed.order.orderNumber!, 'email')).pathname.split('/').pop()
-    writeFileSync(SMOKE_REORDER.file, JSON.stringify({ ref, reviewRef, title: forReorder[0].title }))
+    const reviewRef = new URL(reviewLink(placed.order.orderNumber!, 'email')).pathname
+      .split('/')
+      .pop()
+    writeFileSync(
+      SMOKE_REORDER.file,
+      JSON.stringify({ ref, reviewRef, title: forReorder[0].title }),
+    )
   }
 }
 // A/B tests: none running, the demo one as a fresh draft without counts (tests/smoke/ab.admin.spec)
-await payload.update({ collection: 'ab-tests', where: { status: { equals: 'running' } }, overrideAccess: true, context, data: { status: 'stopped' } })
-await payload.delete({ collection: 'ab-stats', where: { id: { exists: true } }, overrideAccess: true, context })
+await payload.update({
+  collection: 'ab-tests',
+  where: { status: { equals: 'running' } },
+  overrideAccess: true,
+  context,
+  data: { status: 'stopped' },
+})
+await payload.delete({
+  collection: 'ab-stats',
+  where: { id: { exists: true } },
+  overrideAccess: true,
+  context,
+})
 const demoAb = await ensureDemoAb(payload, context)
 if (demoAb) {
-  await payload.update({ collection: 'ab-tests', id: demoAb.id, overrideAccess: true, context, data: { status: 'draft', startedAt: null, stoppedAt: null, winner: null } })
+  await payload.update({
+    collection: 'ab-tests',
+    id: demoAb.id,
+    overrideAccess: true,
+    context,
+    data: { status: 'draft', startedAt: null, stoppedAt: null, winner: null },
+  })
 }
 payload.logger.info(`smoke: copy prepared, admin ${SMOKE_ADMIN.email} created`)
 process.exit(0)

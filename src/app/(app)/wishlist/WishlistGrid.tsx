@@ -27,10 +27,7 @@ const FIELDS = [
 
 function Skeleton({ count, grid }: { count: number; grid: string }) {
   return (
-    <ul
-      aria-hidden
-      className={grid}
-    >
+    <ul aria-hidden className={grid}>
       {Array.from({ length: count }, (_, i) => (
         <li key={i}>
           <div className="aspect-square animate-pulse rounded-(--radius) bg-muted motion-reduce:animate-none" />

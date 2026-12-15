@@ -21,10 +21,20 @@ const ACTIONS = [
 export async function ContentHome({ payload, name }: { payload: Payload; name?: string | null }) {
   const draft = { _status: { equals: 'draft' } } as const
   const [reviews, low, products, pages, posts] = await Promise.all([
-    payload.count({ collection: 'reviews', overrideAccess: true, where: { status: { equals: 'pending' } } }),
+    payload.count({
+      collection: 'reviews',
+      overrideAccess: true,
+      where: { status: { equals: 'pending' } },
+    }),
     payload.find({
       collection: 'products',
-      where: { and: [{ enableVariants: { not_equals: true } }, { inventory: { less_than_equal: LOW_STOCK } }, { _status: { equals: 'published' } }] },
+      where: {
+        and: [
+          { enableVariants: { not_equals: true } },
+          { inventory: { less_than_equal: LOW_STOCK } },
+          { _status: { equals: 'published' } },
+        ],
+      },
       sort: 'inventory',
       limit: 6,
       depth: 0,
@@ -37,8 +47,18 @@ export async function ContentHome({ payload, name }: { payload: Payload; name?: 
   ])
   const drafts = `where[or][0][and][0][_status][equals]=draft`
   const tasks = [
-    { n: reviews.totalDocs, label: 'Відгуки на перевірці', href: `${C}/reviews?where[or][0][and][0][status][equals]=pending`, tone: 'warn' },
-    { n: products.totalDocs, label: 'Товари-чернетки (не видно на сайті)', href: `${C}/products?${drafts}`, tone: 'muted' },
+    {
+      n: reviews.totalDocs,
+      label: 'Відгуки на перевірці',
+      href: `${C}/reviews?where[or][0][and][0][status][equals]=pending`,
+      tone: 'warn',
+    },
+    {
+      n: products.totalDocs,
+      label: 'Товари-чернетки (не видно на сайті)',
+      href: `${C}/products?${drafts}`,
+      tone: 'muted',
+    },
     { n: pages.totalDocs, label: 'Сторінки-чернетки', href: `${C}/pages?${drafts}`, tone: 'muted' },
     { n: posts.totalDocs, label: 'Статті-чернетки', href: `${C}/posts?${drafts}`, tone: 'muted' },
   ]
@@ -48,18 +68,26 @@ export async function ContentHome({ payload, name }: { payload: Payload; name?: 
       <header className="shop-dash__head">
         <div>
           <h1>Головна</h1>
-          <p className="shop-dash__sub">{name ? `${name}, ` : ''}товари, контент і маркетинг магазину</p>
+          <p className="shop-dash__sub">
+            {name ? `${name}, ` : ''}товари, контент і маркетинг магазину
+          </p>
         </div>
       </header>
 
       <section className="shop-dash__tasks" aria-label="Потребує уваги">
         {tasks.map((t) => (
-          <a className={`shop-dash__task ${t.n ? `is-${t.tone}` : 'is-zero'}`} href={t.href} key={t.label}>
+          <a
+            className={`shop-dash__task ${t.n ? `is-${t.tone}` : 'is-zero'}`}
+            href={t.href}
+            key={t.label}
+          >
             <b>{t.n}</b>
             <span>{t.label}</span>
           </a>
         ))}
-        <div className={`shop-dash__task ${low.docs.length ? 'is-warn' : 'is-zero'} shop-dash__task--stock`}>
+        <div
+          className={`shop-dash__task ${low.docs.length ? 'is-warn' : 'is-zero'} shop-dash__task--stock`}
+        >
           <b>{low.totalDocs}</b>
           <span>
             Закінчуються (≤ {LOW_STOCK} шт.)

@@ -54,7 +54,12 @@ export function HeaderAccount() {
         <span className="relative">
           <UserRound className="size-5" strokeWidth={1.75} />
           {/* Signed in: a small green dot on the icon */}
-          {signedIn && <span aria-hidden className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background" />}
+          {signedIn && (
+            <span
+              aria-hidden
+              className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background"
+            />
+          )}
         </span>
         <span className="hidden xl:inline">{signedIn ? 'Кабінет' : 'Увійти'}</span>
       </Link>

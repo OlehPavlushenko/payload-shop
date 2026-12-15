@@ -22,12 +22,14 @@ function mentions(content: unknown): { ids: number[]; slugs: string[] } {
   const slugs: string[] = []
   const walk = (v: unknown, depth = 0) => {
     if (depth > 30 || !v || typeof v !== 'object') {
-      if (typeof v === 'string') for (const m of v.matchAll(/\/products\/([a-z0-9-]+)/g)) slugs.push(m[1])
+      if (typeof v === 'string')
+        for (const m of v.matchAll(/\/products\/([a-z0-9-]+)/g)) slugs.push(m[1])
       return
     }
     const d = v as Doc
     if (d.blockType === 'articleProducts' && Array.isArray(d.products))
-      for (const p of d.products) ids.push(typeof p === 'object' && p ? (p as { id: number }).id : (p as number))
+      for (const p of d.products)
+        ids.push(typeof p === 'object' && p ? (p as { id: number }).id : (p as number))
     for (const x of Array.isArray(v) ? v : Object.values(d)) walk(x, depth + 1)
   }
   walk(content)
@@ -58,13 +60,25 @@ export const coverOptionsEndpoint: Endpoint = {
   method: 'get',
   handler: async (req) => {
     if (!can(req.user, 'content')) return fail('Немає доступу', 403)
-    const { docs } = await req.payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, depth: 1, limit: 1, overrideAccess: true })
+    const { docs } = await req.payload.find({
+      collection: 'pages',
+      where: { slug: { equals: 'home' } },
+      depth: 1,
+      limit: 1,
+      overrideAccess: true,
+    })
     const tiles = (docs[0]?.layout ?? [])
       .filter((b) => b.blockType === 'categoryTiles')
-      .flatMap((b) => ((b as { tiles?: { title?: string; tint?: string | null }[] }).tiles ?? []))
+      .flatMap((b) => (b as { tiles?: { title?: string; tint?: string | null }[] }).tiles ?? [])
       .filter((t) => t.tint && HEX.test(t.tint))
       .map((t) => ({ tint: t.tint!, label: t.title ?? '' }))
-    const tints = [...tiles, ...EXTRA_TINTS.filter((x) => !tiles.some((t) => t.tint === x)).map((tint) => ({ tint, label: '' }))]
+    const tints = [
+      ...tiles,
+      ...EXTRA_TINTS.filter((x) => !tiles.some((t) => t.tint === x)).map((tint) => ({
+        tint,
+        label: '',
+      })),
+    ]
     return Response.json({ ok: true, tints })
   },
 }
@@ -77,13 +91,18 @@ export const coverEndpoint: Endpoint = {
     const id = routeId(req)
     if (!id) return fail('Спершу збережіть статтю', 400)
     const body = await jsonBody<{ tint?: unknown }>(req)
-    const post = await req.payload.findByID({ collection: 'posts', id, draft: true, depth: 0, overrideAccess: true }).catch(() => null)
+    const post = await req.payload
+      .findByID({ collection: 'posts', id, draft: true, depth: 0, overrideAccess: true })
+      .catch(() => null)
     if (!post) return fail('Статтю не знайдено', 404)
 
     const ids = await productIds(req, post.content)
     const photos = await productPhotos(req.payload, ids)
     if (!photos.length)
-      return fail('У статті немає товарів: додайте блок «Товари» або посилання на товар і збережіть статтю', 400)
+      return fail(
+        'У статті немає товарів: додайте блок «Товари» або посилання на товар і збережіть статтю',
+        400,
+      )
     const auto = await coverParts(req.payload, ids)
     const parts = {
       tint: typeof body.tint === 'string' && HEX.test(body.tint) ? body.tint : auto.tint,
@@ -98,9 +117,18 @@ export const coverEndpoint: Endpoint = {
         overrideAccess: true,
         req,
       })
-    const [wide, card] = await Promise.all([renderCover(photos, parts, 1920, 1080), renderCover(photos, parts, 1440, 1080)])
+    const [wide, card] = await Promise.all([
+      renderCover(photos, parts, 1920, 1080),
+      renderCover(photos, parts, 1440, 1080),
+    ])
     const hero = await save(wide, `${base}.jpg`)
     const cover = await save(card, `${base}-card.jpg`)
-    return Response.json({ ok: true, hero: { id: hero.id, url: hero.url }, cover: { id: cover.id, url: cover.url }, parts, products: ids.length })
+    return Response.json({
+      ok: true,
+      hero: { id: hero.id, url: hero.url },
+      cover: { id: cover.id, url: cover.url },
+      parts,
+      products: ids.length,
+    })
   },
 }

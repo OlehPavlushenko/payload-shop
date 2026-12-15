@@ -24,8 +24,10 @@ const WRITTEN = /(безкоштовн\S*\s+доставк[\s\S]*?від\s*)(\d[
 /** The message with today's free-delivery sum, or null when it promises free delivery the shop no longer gives. */
 export function withFreeShipping(text: string, threshold: number): string | null {
   const sum = formatUAH(threshold)
-  if (TOKEN.test(text)) return threshold > 0 ? text.replace(new RegExp(TOKEN.source, 'gi'), sum) : null
-  if (WRITTEN.test(text)) return threshold > 0 ? text.replace(WRITTEN, (_, lead: string) => `${lead}${sum}`) : null
+  if (TOKEN.test(text))
+    return threshold > 0 ? text.replace(new RegExp(TOKEN.source, 'gi'), sum) : null
+  if (WRITTEN.test(text))
+    return threshold > 0 ? text.replace(WRITTEN, (_, lead: string) => `${lead}${sum}`) : null
   return text
 }
 
@@ -76,11 +78,17 @@ export function AnnouncementBar({ items: all }: Props) {
                 className={cn(
                   'absolute inset-0 flex items-center justify-center transition-opacity',
                   // The old message fades out first, then the new one fades in: never both at once.
-                  i === index ? 'opacity-100 delay-300 duration-300' : 'pointer-events-none opacity-0 duration-200',
+                  i === index
+                    ? 'opacity-100 delay-300 duration-300'
+                    : 'pointer-events-none opacity-0 duration-200',
                 )}
               >
                 {item.url ? (
-                  <Link className="flex min-w-0 hover:underline" href={item.url} tabIndex={i === index ? 0 : -1}>
+                  <Link
+                    className="flex min-w-0 hover:underline"
+                    href={item.url}
+                    tabIndex={i === index ? 0 : -1}
+                  >
                     {content}
                   </Link>
                 ) : (
