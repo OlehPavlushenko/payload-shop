@@ -25,7 +25,7 @@ import React, { useRef, useState } from 'react'
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { PaymentType } from '@/lib/checkout/options'
-import { orderComposition } from '@/lib/orders/composition'
+import { orderComposition, subSummary } from '@/lib/orders/composition'
 
 import { CancelDialog } from './CancelDialog'
 import { EditDialog } from './EditDialog'
@@ -100,7 +100,7 @@ export const OrderPanel: React.FC = () => {
   const phone = order.contact?.phone ?? ''
   const digits = phone.replace(/\D/g, '')
   const lines = (order.lines ?? []) as OrderLine[]
-  const comp = orderComposition(order)
+  const comp = orderComposition(order, { subs: data.subs })
   const t = order.totals ?? {}
   const goods = t.subtotal ?? lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const channel = CHANNELS[(order.source?.channel ?? 'direct') as Channel]
@@ -183,8 +183,29 @@ export const OrderPanel: React.FC = () => {
               </button>
             </h3>
             {comp.groups.map((g, gi) => (
-              <section className={`op-group${g.kind === 'set' ? ' is-set' : ''}`} key={gi}>
-                {(g.kind === 'set' || comp.groups.length > 1) && (
+              <section className={`op-group${g.kind === 'set' ? ' is-set' : g.kind === 'subscription' ? ' is-sub' : ''}`} key={gi}>
+                {g.kind === 'subscription' && (
+                  <header className="op-group__head">
+                    <b>
+                      ↻ {subSummary(g).title}
+                      {subSummary(g).status && <i className={`op-badge ${g.sub?.status === 'cancelled' ? 'is-sale' : 'is-sub'}`}>{subSummary(g).status}</i>}
+                    </b>
+                    <span>
+                      {g.percent ? `−${g.percent}% за підписку` : 'знижка підписки'}
+                      {g.saving > 0 && <em className="is-minus"> −{uah(g.saving)}</em>}
+                    </span>
+                    <small className="op-group__note">
+                      {subSummary(g).note}
+                      {g.sub?.id && (
+                        <>
+                          {' '}
+                          <a href={`/admin/collections/subscriptions/${g.sub.id}`}>Відкрити підписку №{g.sub.id}</a>
+                        </>
+                      )}
+                    </small>
+                  </header>
+                )}
+                {g.kind !== 'subscription' && (g.kind === 'set' || comp.groups.length > 1) && (
                   <header className="op-group__head">
                     <b>{g.title}</b>
                     {g.kind === 'set' && (

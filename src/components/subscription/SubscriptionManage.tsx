@@ -103,7 +103,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
           {SUB_STATUS[status].label}
         </span>
         {overdue && <span className="rounded-full bg-sale/10 px-3 py-1 text-xs font-semibold text-sale">Чекає вашого підтвердження</span>}
-        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <span className="flex w-full items-center gap-1.5 text-sm text-muted-foreground">
           <Repeat aria-hidden className="size-4" />
           {intervalLabel(v.days)} · доставок: {v.count}
         </span>
@@ -128,9 +128,13 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
 
       {/* The next delivery */}
       <section className="rounded-(--radius) border border-border bg-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-sm text-muted-foreground">{status === 'paused' ? 'На паузі до' : 'Наступна доставка'}</p>
+        {/* A cancelled subscription has no next delivery: only what it held */}
+        {status === 'cancelled' ? (
+          <h2 className="text-base font-semibold text-heading">Що було в підписці</h2>
+        ) : (
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+          <div className="min-w-0">
+            <p className="text-sm whitespace-nowrap text-muted-foreground">{status === 'paused' ? 'На паузі до' : 'Наступна доставка'}</p>
             <p className="mt-1 font-heading text-2xl font-bold text-heading">
               {dayUk(status === 'paused' ? v.pausedUntil : v.nextDate)}
               {status === 'active' && (
@@ -141,15 +145,16 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
               )}
             </p>
           </div>
-          <div className="sm:text-right">
+          <div className="text-right">
             <p className="text-sm text-muted-foreground">До сплати</p>
-            <p className="mt-1 flex items-baseline gap-2 sm:justify-end">
+            <p className="mt-1 flex items-baseline justify-end gap-2">
               {v.box.subtotal > v.box.goods && <s className="text-sm text-muted-foreground">{formatUAH(v.box.subtotal)}</s>}
               <span className="font-heading text-2xl font-bold text-heading">{formatUAH(v.box.goods)}</span>
             </p>
             {v.box.percent > 0 && <p className="text-xs font-semibold text-sale">−{v.box.percent}% за підписку</p>}
           </div>
         </div>
+        )}
 
         <ul className="mt-5 divide-y divide-border border-y border-border">
           {v.box.lines.map((l, i) => (
@@ -340,18 +345,20 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
           {(
             <div className="flex flex-col gap-3">
               <h2 className="text-base font-semibold text-heading">Чому скасовуєте?</h2>
+              {/* Reasons are small answer pills; the two decisions below are real buttons, apart from them */}
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(CANCEL_REASONS) as CancelReason[]).map((r) => (
                   <button
                     aria-pressed={r === reason}
                     className={cn(
-                      'h-10 rounded-(--btn-radius) border px-4 text-sm',
-                      r === reason ? 'border-primary bg-primary/10 font-semibold text-primary' : 'border-border text-heading hover:border-primary',
+                      'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px]',
+                      r === reason ? 'border-primary bg-primary/10 font-semibold text-primary' : 'border-border bg-muted text-heading hover:border-primary',
                     )}
                     key={r}
                     onClick={() => setReason(r)}
                     type="button"
                   >
+                    {r === reason && <Check aria-hidden className="size-3.5" />}
                     {CANCEL_REASONS[r]}
                   </button>
                 ))}
@@ -373,13 +380,20 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
                   </Button>
                 </div>
               )}
-              <div className="flex flex-wrap items-center gap-3">
-                <Button disabled={!!busy || !reason} onClick={() => run('cancel', { reason, saved: offered })} variant="outline">
-                  Все одно скасувати
-                </Button>
-                <button className="text-sm text-muted-foreground hover:text-heading" onClick={() => setCancelling(false)} type="button">
+              <div className="mt-1 grid gap-2 border-t border-border pt-4 sm:flex sm:flex-wrap sm:items-center">
+                <Button className="h-11" disabled={!!busy} onClick={() => setCancelling(false)}>
                   Залишити підписку
-                </button>
+                </Button>
+                <Button
+                  className="h-11 border-destructive/40 text-destructive hover:bg-destructive/5 hover:text-destructive"
+                  disabled={!!busy || !reason}
+                  onClick={() => run('cancel', { reason, saved: offered })}
+                  variant="outline"
+                >
+                  {busy === 'cancel' && <Loader2 className="size-4 animate-spin" />}
+                  Скасувати підписку
+                </Button>
+                <p className={cn('text-xs text-muted-foreground sm:basis-full', reason && 'invisible')}>Оберіть причину — так ми зрозуміємо, що покращити.</p>
               </div>
             </div>
           )}

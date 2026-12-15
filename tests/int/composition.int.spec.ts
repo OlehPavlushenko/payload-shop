@@ -4,7 +4,7 @@
 // older order grouped by its «bundle» discount with the packaging read from the gift note. No database.
 import { describe, expect, it } from 'vitest'
 
-import { orderComposition } from '@/lib/orders/composition'
+import { orderComposition, subSummary } from '@/lib/orders/composition'
 
 const line = (title: string, price: number, extra: Record<string, unknown> = {}) => ({ title, price, quantity: 1, slug: title, image: null, ...extra })
 const bundle = (amount: number) => ({ id: 'bundle', title: 'x', class: 'product', amount })
@@ -32,19 +32,22 @@ describe('order composition', () => {
       contact: {},
     } as never)
     expect(c.groups.map((g) => [g.kind, g.title, g.saving, g.lines.length])).toEqual([
+      ['subscription', 'Підписка', 2590, 1],
       ['set', 'Набір «Детокс»', 3000, 2],
       ['set', 'Комплект «Купують разом»', 6000, 2],
-      ['items', 'Інші товари', 0, 2],
+      ['items', 'Інші товари', 0, 1],
     ])
-    expect(c.groups[0].wrap?.title).toBe('Пакет')
-    expect(c.groups[0].card).toBe('Вітаю')
-    const [sub, gift] = c.groups[2].lines
-    expect(sub.badges).toEqual([{ label: 'Підписка', tone: 'sub', amount: 2590 }])
+    expect(c.groups[1].wrap?.title).toBe('Пакет')
+    expect(c.groups[1].card).toBe('Вітаю')
+    // the subscription group says «Підписка»: no pill repeating it; the price after the discount
+    const sub = c.groups[0].lines[0]
+    expect(sub.badges).toEqual([])
     expect(sub.final).toBe(12960 * 3 - 2590)
+    const gift = c.groups[3].lines[0]
     expect(gift.badges).toEqual([{ label: 'Подарунок', tone: 'gift' }])
     expect(gift.final).toBe(100)
     // set lines keep their price: the set card shows the saving
-    expect(c.groups[0].lines[0].final).toBe(10000)
+    expect(c.groups[1].lines[0].final).toBe(10000)
     expect(c.rows).toEqual([
       { label: 'Набір «Детокс»', amount: 3000 },
       { label: 'Комплект «Купують разом»', amount: 6000 },
@@ -65,6 +68,32 @@ describe('order composition', () => {
     expect(c.groups[0].wrap?.title).toBe('Пакет')
     expect(c.groups[1].lines.map((l) => l.title)).toEqual(['B'])
     expect(c.rows).toEqual([{ label: 'Набір «Детокс»', amount: 1000 }])
+  })
+
+  it('a subscription line out of an old set card (order №1006): its set share stays in the set saving', () => {
+    const c = orderComposition(
+      {
+        lines: [
+          line('A', 10000, { product: 1, discounts: [bundle(1000)] }),
+          line('Колаген', 12960, { product: 2, quantity: 3, discounts: [bundle(1000), { id: 'subscription', title: 'Підписка', amount: 2590 }] }),
+        ],
+        totals: { bundleNote: 'Детокс' },
+        contact: {},
+      } as never,
+      { subs: [{ id: 5, days: 30, status: 'cancelled', items: [{ product: 2, variant: null }] }] },
+    )
+    expect(c.groups.map((g) => [g.kind, g.saving, g.lines.map((l) => l.title)])).toEqual([
+      ['subscription', 2590, ['Колаген']],
+      ['set', 2000, ['A']],
+    ])
+    // the subscription line shows its own discount only (the set share stays in the set card, no kopeck split)
+    expect(c.groups[0].lines[0].final).toBe(12960 * 3 - 2590)
+    expect(c.groups[0].lines[0].badges).toEqual([])
+    expect(c.rows[0]).toEqual({ label: 'Набір «Детокс»', amount: 2000 })
+    const sum = subSummary(c.groups[0])
+    expect(sum.title).toBe('Підписка · кожні 30 днів')
+    expect(sum.status).toBe('Скасована')
+    expect(sum.note).toMatch(/разовою покупкою/)
   })
 
   it('a plain order is one list titled «Товари»', () => {

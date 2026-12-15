@@ -306,6 +306,12 @@ export default buildConfig({
           editingLabel_other: 'Змінити разом — {{label}}: {{count}}',
         },
         fields: { addLabel: 'Додати: {{label}}', addNewLabel: 'Створити: {{label}}' },
+        // «Забули пароль?» in the admin: the countdown under the form is only the pause before another letter
+        authentication: {
+          checkYourEmailForPasswordReset:
+            'Якщо така адреса є в магазині, на неї вже йде лист із кнопкою «Створити новий пароль». Посилання діє годину — поспішати не треба. Не бачите листа за кілька хвилин — перевірте «Спам». Новий лист скасовує посилання з попереднього.',
+          resend: 'Надіслати лист ще раз',
+        },
         // The redirects plugin has no Ukrainian
         'plugin-redirects': {
           customUrl: 'Своя адреса',

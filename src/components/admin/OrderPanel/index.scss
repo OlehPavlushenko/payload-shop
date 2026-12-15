@@ -97,6 +97,9 @@ $radius: 14px;
     b { font-size: 14px; } span { color: var(--theme-elevation-600); } em { font-style: normal; font-weight: 600; } }
   &.is-set { padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--shop-green, #4a8a42) 30%, transparent);
     background: color-mix(in srgb, var(--shop-green, #4a8a42) 4%, transparent); }
+  &.is-sub { padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--shop-green, #4a8a42) 30%, transparent); }
+  &__head b .op-badge { margin-left: 8px; vertical-align: 1px; }
+  &__note { flex-basis: 100%; color: var(--theme-elevation-600); font-size: 12px; line-height: 1.45; a { color: var(--shop-green-ink, var(--theme-success-700)); } }
   &__card { font-size: 13px; font-style: italic; color: var(--theme-elevation-650); }
   .is-minus { color: var(--theme-error-600); }
 }

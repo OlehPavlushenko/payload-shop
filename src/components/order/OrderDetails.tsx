@@ -4,14 +4,14 @@
 // discounts struck, badges for Підписка / Подарунок / Більше — вигідніше / a product discount. Then totals (one row
 // per discount), delivery with the ТТН and a tracking link, the recipient, payment with its status, the stage, the
 // buyer's comment. Uses lib/checkout/options, lib/orders/composition, formatUAH, next/image, next/link, lucide icons.
-import { Gift, Layers, Repeat } from 'lucide-react'
+import { ChevronRight, Gift, Layers, Repeat } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
 import { PAYMENTS, stageLabel, type PaymentType } from '@/lib/checkout/options'
 import { formatUAH } from '@/lib/currency'
-import { orderComposition, type Badge, type CompGroup, type CompLine } from '@/lib/orders/composition'
+import { orderComposition, subSummary, type Badge, type CompGroup, type CompLine, type SubInfo } from '@/lib/orders/composition'
 import type { Order } from '@/payload-types'
 
 export const PAY_LABEL: Record<string, string> = {
@@ -28,8 +28,8 @@ export const trackLink = (o: Pick<Order, 'delivery'>) =>
 
 const goodsWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'товар' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'товари' : 'товарів')
 
-export function OrderDetails({ order, title = 'Ваше замовлення' }: { order: Order; title?: string }) {
-  const comp = orderComposition(order)
+export function OrderDetails({ order, title = 'Ваше замовлення', subs }: { order: Order; title?: string; subs?: SubInfo[] }) {
+  const comp = orderComposition(order, { subs })
   const type = (order.payment?.type ?? 'cod') as PaymentType
   const track = trackLink(order)
   // The gift note is drawn inside its set; a gift set without a set discount keeps the plain note
@@ -44,7 +44,9 @@ export function OrderDetails({ order, title = 'Ваше замовлення' }:
       </div>
 
       <div className="flex flex-col gap-4">
-        {comp.groups.map((g, i) => (g.kind === 'set' ? <SetCard group={g} key={i} /> : <Items group={g} key={i} titled={comp.groups.length > 1} />))}
+        {comp.groups.map((g, i) =>
+          g.kind === 'set' ? <SetCard group={g} key={i} /> : g.kind === 'subscription' ? <SubCard group={g} key={i} /> : <Items group={g} key={i} titled={comp.groups.length > 1} />,
+        )}
       </div>
 
       <dl className="mt-5 flex flex-col gap-2 border-t border-border pt-4 text-sm">
@@ -164,6 +166,47 @@ function SetCard({ group }: { group: CompGroup }) {
             {group.card && <span className="block text-muted-foreground italic">Листівка: «{group.card}»</span>}
           </span>
         </footer>
+      )}
+    </section>
+  )
+}
+
+/** A subscription as its own card: how often, its state, what it means for this order, the saving, the link to manage it. */
+function SubCard({ group }: { group: CompGroup }) {
+  const sum = subSummary(group)
+  const gone = group.sub?.status === 'cancelled'
+  return (
+    <section className="overflow-hidden rounded-xl border border-primary/25">
+      <header className="flex items-start gap-3 bg-primary/5 px-4 py-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-primary">
+          <Repeat aria-hidden className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <b className="text-sm leading-snug text-heading">{sum.title}</b>
+            {sum.status && (
+              <span className={`rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold ${gone ? 'bg-sale/10 text-sale' : 'bg-primary/10 text-primary'}`}>{sum.status}</span>
+            )}
+          </span>
+          <span className="mt-0.5 block text-xs leading-relaxed text-pretty text-muted-foreground">{sum.note}</span>
+        </span>
+        {group.saving > 0 && (
+          <span className="shrink-0 text-right">
+            <b className="block text-sm text-sale tabular-nums">−{formatUAH(group.saving)}</b>
+            <span className="text-xs whitespace-nowrap text-muted-foreground">{group.percent ? `−${group.percent}% за підписку` : 'знижка'}</span>
+          </span>
+        )}
+      </header>
+      <ul className="divide-y divide-border px-4">
+        {group.lines.map((l) => (
+          <Line compact key={l.index} line={l} />
+        ))}
+      </ul>
+      {group.sub?.href && (
+        <Link className="flex items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm font-medium text-primary hover:bg-primary/5" href={group.sub.href}>
+          {gone ? 'Деталі підписки' : 'Керувати підпискою: перенести, пропустити, змінити'}
+          <ChevronRight aria-hidden className="size-4 shrink-0" />
+        </Link>
       )}
     </section>
   )

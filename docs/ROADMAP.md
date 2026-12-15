@@ -28,6 +28,10 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
   everywhere; /account/login empty strip; /contact form card gap; «Шукати» button colours; section heading sizes; date
   «р.» and straight apostrophes; product content errors (Collagen Active steps / units, Chlorophyll characteristics);
   8 gallery thumbs cut at 1440; «3 фото 1» pill; «Найвигідніше» badge squeezed; volume tiles on a sold-out product.
+- [x] «Зауваження» 4–10 (2026-12-15): COD prepay text, verify-email note, address save feedback + direct save,
+  contact «sent» card, chat phone / e-mail field, subscription page (crumbs, cancel buttons apart from reasons, no «next
+  delivery» when cancelled); subscription as its own group in the order. Admin «Забули пароль»: link lives an hour,
+  resend after 60 s, the text says so.
 - [ ] Before launch: REMARKS_PUBLIC off (the «Зауваження» tab covers content for every visitor on the demo).
 
 **Admin pass (user 2026-12-13: «фронт уже выглядит солидно; админка сирая и очень сложно читается, особенно маркетинг и тема —

@@ -6,6 +6,7 @@
 // are 16 px on phones (iOS doesn't zoom in). Client component (useState); uses components/ui (button).
 'use client'
 
+import { Check } from 'lucide-react'
 import React, { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -78,9 +79,21 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
     <div className="grid content-start gap-5 rounded-(--radius) bg-muted p-5 sm:p-6 lg:p-8">
       <h2 className="text-xl leading-7 text-heading"><Accent text={heading} /></h2>
       {state === 'sent' ? (
-        <div aria-live="polite" className="grid content-center gap-2" role="status" style={sentHeight ? { minHeight: sentHeight } : undefined}>
-          <p className="font-semibold text-heading">Дякуємо! Повідомлення надіслано.</p>
-          <p className="text-muted-foreground">Ми відповімо в робочий час — зазвичай протягом дня.</p>
+        // A clear «sent» card at the top of the room the form had (no jump below it; a centred line in a tall empty
+        // box read like nothing happened)
+        <div aria-live="polite" className="grid content-start" role="status" style={sentHeight ? { minHeight: Math.min(sentHeight, 360) } : undefined}>
+          <div className="grid justify-items-center gap-3 rounded-(--radius) bg-card px-5 py-8 text-center">
+            <span className="grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
+              <Check aria-hidden className="size-6" strokeWidth={2.25} />
+            </span>
+            <p className="font-heading text-lg font-semibold text-heading">Повідомлення надіслано</p>
+            <p className="max-w-80 text-sm text-balance text-muted-foreground">
+              Дякуємо! Ми відповімо в робочий час — зазвичай протягом дня — на вказаний телефон чи пошту.
+            </p>
+            <button className="mt-1 text-sm font-medium text-primary underline underline-offset-4" onClick={() => setState('idle')} type="button">
+              Написати ще одне
+            </button>
+          </div>
         </div>
       ) : (
         <form className="grid gap-x-4 gap-y-3 sm:grid-cols-2" noValidate onSubmit={onSubmit} ref={formRef}>

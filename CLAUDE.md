@@ -492,6 +492,9 @@ Read this first; it is the hand-off.
   = one card with its saving once, pills (Підписка / Подарунок / Більше — вигідніше / product discount), summary rows.
   placeOrder tags lines[i].set {key, title, percent, wrap, card} from the engine's sets; older orders fall back to the
   «bundle» discount + contact.giftNote. Look and copy rules: .claude/skills/style-guide (use it before visible changes).
+  Subscription lines are their own group first (kind «subscription»; subSummary = heading / state / what it means for
+  this order, shared by all four places); the subscriptions come from lib/orders/orderSubs.server (originOrder or
+  orders.subscription.ref) — pages pass `subs`, manage GET returns them. A set share on such a line stays in the set.
 - Refunds run one at a time per order (refund.server executeRefund re-reads the order); MAX_LINE_QTY = 99 per line
   (lib/discounts/server priceLines refuses more). A/B: while the app is off, B-only sections stay hidden (getAb).
 

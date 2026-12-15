@@ -19,6 +19,7 @@ import Script from 'next/script'
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import type { Product } from '@/payload-types'
+import { formatPhone } from '@/lib/checkout/options'
 import { type ChatHours, workingNow } from '@/lib/chatHours'
 import { cn } from '@/utilities/cn'
 import { useStored, writeStored } from '@/utilities/useBrowser'
@@ -73,6 +74,10 @@ function withLinks(text: string): React.ReactNode {
 const contactOk = (s: string) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim()) ||
   /^(\+?38)?0\d{9}$/.test(s.replace(/[\s()-]/g, ''))
+/** «Телефон або email» decides by the first character: + or a digit = a phone (letters dropped while typing). */
+const isPhoneInput = (s: string) => /^[\s(]*[+\d]/.test(s)
+const contactHint = (s: string) =>
+  isPhoneInput(s) ? 'Телефон: +380 XX XXX XX XX' : s.includes('@') ? 'Пошта: name@mail.com' : 'Телефон або пошта'
 
 declare global {
   interface Window {
@@ -346,7 +351,7 @@ export function ChatWindow({
             </label>
             <label className="grid gap-1 text-sm font-medium text-heading">
               <span className="flex items-baseline justify-between gap-2">
-                <span>
+                <span className="whitespace-nowrap">
                   Телефон або email{' '}
                   <span aria-hidden className="text-destructive">
                     *
@@ -354,7 +359,7 @@ export function ChatWindow({
                 </span>
                 {/* The hint sits on the label line: no reserved empty row under the field */}
                 <span className="text-xs font-normal text-destructive">
-                  {(touched || contactLeft) && !contactOk(form.contact) ? '+380… або email' : ''}
+                  {(touched || contactLeft) && !contactOk(form.contact) ? contactHint(form.contact) : ''}
                 </span>
               </span>
               <input
@@ -363,8 +368,15 @@ export function ChatWindow({
                 className={field}
                 inputMode="email"
                 maxLength={120}
-                onBlur={() => setContactLeft(form.contact.trim().length > 0)}
-                onChange={(e) => setForm({ ...form, contact: e.target.value })}
+                onBlur={() => {
+                  setContactLeft(form.contact.trim().length > 0)
+                  // A whole phone number reads back as «+380 98 733 86 93»
+                  if (isPhoneInput(form.contact) && contactOk(form.contact)) setForm({ ...form, contact: formatPhone(form.contact) })
+                }}
+                onChange={(e) => {
+                  const v = e.target.value
+                  setForm({ ...form, contact: isPhoneInput(v) ? v.replace(/[^\d+\s()-]/g, '').slice(0, 19) : v })
+                }}
                 placeholder="+380… або you@mail.com"
                 required
                 value={form.contact}

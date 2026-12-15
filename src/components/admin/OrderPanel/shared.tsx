@@ -7,6 +7,7 @@ import { toast } from '@payloadcms/ui'
 import React from 'react'
 
 import { ORDER_STAGES, paymentLabel, paymentTone } from '@/lib/checkout/options'
+import type { SubInfo } from '@/lib/orders/composition'
 import type { Order } from '@/payload-types'
 import { kyivTime, uahExact } from '@/lib/admin/format'
 
@@ -19,6 +20,8 @@ export type Data = {
   sender: { ready: boolean; place: string; weight: number }
   fiscal: boolean
   codByCarrier: boolean
+  /** the subscriptions this order started or belongs to (lib/orders/orderSubs.server) */
+  subs?: SubInfo[]
 }
 /** Runs a manage action (POST /api/orders/:id/manage); the page reloads after it unless `reload` is false. */
 export type Act = (action: string, body?: Record<string, unknown>, reload?: boolean, done?: string) => Promise<unknown>

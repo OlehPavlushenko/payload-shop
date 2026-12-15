@@ -14,6 +14,8 @@ import React from 'react'
 
 import { STAGE_TONE } from '@/components/order/OrderCard'
 import { OrderDetails, trackLink } from '@/components/order/OrderDetails'
+import { featureOn } from '@/lib/features'
+import { orderSubs } from '@/lib/orders/orderSubs.server'
 import { RepeatOrderButton } from '@/components/order/RepeatOrderButton'
 import { Button } from '@/components/ui/button'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
@@ -91,7 +93,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           </ol>
         )}
       </div>
-      <OrderDetails order={order} title="Склад замовлення" />
+      <OrderDetails order={order} subs={featureOn('subscriptions') ? await orderSubs(payload, order) : []} title="Склад замовлення" />
     </>
   )
 }

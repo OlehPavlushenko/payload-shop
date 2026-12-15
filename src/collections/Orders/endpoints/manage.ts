@@ -31,6 +31,7 @@ import type { Order } from '@/payload-types'
 import { orderShipped } from '@/lib/emails.server'
 import { checkboxConfigured, issueReceipt } from '@/lib/checkbox.server'
 import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
+import { orderSubs } from '@/lib/orders/orderSubs.server'
 import { executeRefund, planRefund } from '@/lib/checkout/refund.server'
 import { applyEdit, planEdit } from '@/lib/checkout/editOrder.server'
 import { cancelBlock, cashDue, paidAction, prepayToReturn, receiptBlock, stageBlock, waybillBlock } from '@/lib/checkout/stageRules'
@@ -88,6 +89,7 @@ const manageGet: Endpoint = {
       sender: { ready: !!(sender.cityRef && sender.pointRef), place: [sender.city, sender.point].filter(Boolean).join(', '), weight: sender.weight ?? 0.5 },
       fiscal: checkboxConfigured(),
       codByCarrier: await codByCarrierOf(req.payload),
+      subs: await orderSubs(req.payload, order),
     })
   },
 }

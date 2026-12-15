@@ -1,11 +1,12 @@
 // /subscription/<id>.<sig>: the buyer's subscription page (app «subscriptions»), opened from a reminder (Telegram,
 // e-mail, SMS) or «Мої підписки» — the signed key opens it without signing in (lib/subscriptions.server subByKey).
-// Not indexed. Renders components/subscription/SubscriptionManage with lib/subscriptions.server subView.
+// Not indexed. Breadcrumbs back to the cabinet (components/blog/Breadcrumbs). Renders components/subscription/SubscriptionManage with lib/subscriptions.server subView.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 
+import { Breadcrumbs } from '@/components/blog/Breadcrumbs'
 import { SubscriptionManage } from '@/components/subscription/SubscriptionManage'
 import { featureOn } from '@/lib/features'
 import { subByKey, subView } from '@/lib/subscriptions.server'
@@ -24,6 +25,11 @@ export default async function SubscriptionPage({ params }: { params: Promise<{ k
   return (
     <section className="bg-muted pt-8 pb-12 md:pt-10 lg:pb-16">
       <div className="container max-w-3xl">
+        {/* The way back: the cabinet's subscriptions (a guest from a reminder link lands on the sign-in) */}
+        <Breadcrumbs
+          className="mb-4"
+          items={[{ label: 'Мій кабінет', href: '/account' }, { label: 'Підписки', href: '/account/subscriptions' }, { label: 'Ваша підписка' }]}
+        />
         <SubscriptionManage initial={view} />
       </div>
     </section>

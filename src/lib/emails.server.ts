@@ -11,7 +11,7 @@
 // - buyerLetter: a short letter with a button (subscription reminders, lib/subscriptions.server).
 // Inline-styled HTML tables (email clients ignore stylesheets), the shop's green, Ukrainian. Never throws.
 // OUTBOUND_OFF=1 (smoke tests): nothing is sent, the would-be letter is only logged (notify.server outboundOff).
-import { orderComposition, type CompLine } from '@/lib/orders/composition'
+import { orderComposition, subSummary, type CompLine } from '@/lib/orders/composition'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
@@ -63,6 +63,12 @@ function linesTable(order: Order) {
 <td align="right" style="padding:10px 0;border-bottom:1px solid #eee;font-size:14px;white-space:nowrap">${l.final < l.gross ? `<s style="color:${MUTED};font-size:12px">${esc(formatUAH(l.gross))}</s><br>` : ''}${esc(formatUAH(l.final))}</td></tr>`
   const rows = comp.groups
     .map((g) => {
+      if (g.kind === 'subscription') {
+        const sum = subSummary(g)
+        const head = `<tr><td colspan="3" style="padding:14px 0 2px;font-size:14px;font-weight:bold;color:${INK}">↻ ${esc(sum.title)}${g.percent ? ` <span style="font-weight:normal;color:${GREEN}">· −${g.percent}% за підписку</span>` : ''}</td></tr>
+<tr><td colspan="3" style="padding:0 0 4px;font-size:12px;line-height:1.5;color:${MUTED}">${esc(sum.note)}</td></tr>`
+        return head + g.lines.map((l) => line(l)).join('')
+      }
       const head =
         g.kind === 'set' || comp.groups.length > 1
           ? `<tr><td colspan="3" style="padding:14px 0 4px;font-size:14px;font-weight:bold;color:${INK}">${esc(g.title)}${g.kind === 'set' && g.percent ? ` <span style="font-weight:normal;color:${GREEN}">· −${g.percent}% на набір</span>` : ''}</td></tr>`

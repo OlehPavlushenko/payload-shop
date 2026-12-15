@@ -2,7 +2,7 @@
 // (Intellect: a pack lasts 15 days) the «Підписка» switch picks the plan nearest a month — every 30 days, 2 packs —
 // → «У кошик» → the cart line says «Підписка» → the checkout (cash on delivery) asks for the subscription consent
 // and shows the «Підписка» discount → the thank-you page links «Керувати підпискою» → the subscription page →
-// «Підтвердити доставку» places the next order (a new number, «Доставка за підпискою №2»). Uses ./fixtures, ./shop.
+// «Підтвердити доставку» places the next order (a new number, the order's «Підписка» card says «Доставка №2 за підпискою»). Uses ./fixtures, ./shop.
 import { expect, isPhone, STUB_BRANCH, test } from './fixtures'
 
 const SUB = { slug: 'intellect-pidtrymka-mozku', title: 'Intellect' }
@@ -51,5 +51,5 @@ test('subscribe on the product page, confirm the next delivery', async ({ page, 
   await page.waitForURL(/\/checkout\/thank-you\?/)
   const second = (await page.getByText(/Номер замовлення №\d+/).innerText()).match(/№(\d+)/)![1]
   expect(Number(second)).toBeGreaterThan(Number(first))
-  await expect(page.getByText('Доставка за підпискою №2')).toBeVisible()
+  await expect(page.getByText(/Доставка №2 за підпискою/).first()).toBeVisible()
 })

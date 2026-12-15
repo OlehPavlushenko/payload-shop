@@ -109,7 +109,10 @@ export const Users: CollectionConfig = {
     },
     // The reset letter: buyers go to the storefront's /reset-password, admins to the admin's own reset page
     forgotPassword: {
+      // The link lives an hour. A new letter cancels the previous link, so «Надіслати повторно» waits a minute
+      // (Payload's 15 s countdown read like «15 seconds to reset the password»)
       expiration: 3600_000,
+      minRequestInterval: 60_000,
       generateEmailSubject: () => 'Відновлення пароля',
       generateEmailHTML: (args) => {
         const token = args?.token ?? ''
