@@ -101,7 +101,7 @@ disagree, the rule wins and the old code is fixed when you touch it.
 | HTML in e-mails | `esc` — `@/lib/html` |
 | Roles | `can / allow / allowField` — `@/access/roles` |
 
-(Rows are the target of the 2026-12 refactor; if a helper isn't there yet, the refactor step in ROADMAP adds it.)
+(All rows exist since 2026-12-15 except `api() / useJson()` — the next refactor step in ROADMAP adds it.)
 
 ## 6. Comments
 

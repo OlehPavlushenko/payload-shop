@@ -8,14 +8,21 @@
 Order agreed 2026-12-04. Update this list when something is done or the order changes.
 
 **Code style and refactor (user 2026-12-15: «стайл гайд коду для фронта й бека… скіл чи агент… обереш один стиль, рефакторинг»).**
-- [ ] Research: best practices for Next 16 / React 19 (Compiler rules) / Payload 3 / TS / Tailwind 4 → docs/code-style-research.md;
-  audit of how our code differs today (endpoints, errors, Local API, effects, big files, naming) → docs/code-style-audit.md.
-- [ ] Choose ONE style → project skill .claude/skills/code-style (rules + «copy this file» examples; loaded before code
-  changes, keeps context between sessions) + project agent .claude/agents/code-review (read-only, checks a diff / area
-  against the skill). What a machine can check goes into eslint.config.mjs, not prose; `pnpm lint` at 0 errors.
-- [ ] Refactor by area, not big-bang: lint errors → shared helpers (endpoint errors, fetch, formatting) → endpoints →
-  big client components split into hooks + parts → server logic out of hooks. Each step: tsc, test:int, smoke,
-  visual-qa where visible; one commit per area. Money / checkout code last and with extra tests.
+- [x] Research → docs/code-style-research.md; audit of our code → docs/code-style-audit.md (2026-12-15).
+- [x] ONE style = skill .claude/skills/code-style + read-only agent .claude/agents/code-review; lint 0 errors and in
+  CI; pre-commit (simple-git-hooks + lint-staged: prettier + eslint); tests/int/client-imports. Prettier over the whole
+  code (format-only commit in .git-blame-ignore-revs; prettier-plugin-tailwindcss dropped — it cut spaces in classes).
+- [x] Shared helpers instead of copies: lib/sign.server (signed links; throws without PAYLOAD_SECRET), lib/phone,
+  lib/dates KYIV_TZ, lib/plural everywhere, uahWhole in admin panels, lib/db/sqlite.server; fail() in 18 endpoints.
+- [ ] Next steps, in order (each: tsc, lint, test:int, smoke; visual-qa where visible; own commit):
+  1. Local API: explicit overrideAccess / depth in the 57 + 13 calls the audit lists (same behaviour, written out).
+  2. Browser fetch: utilities/api (`api()` + `useJson()` with the stale-answer guard of useCodGuard) → the 10 admin
+     fetch wrappers, then the 36 bare fetch-in-useEffect places.
+  3. Split the big client components with a smoke / visual-qa check each: Remarks/Layer, BundleBuilder,
+     ProductFilters, ThemeEditor/Editor, NewOrderForm (state → hooks, parts → files).
+  4. Server: endpoints out of collection index files into collections/<X>/endpoints.ts; hooks' bodies into lib.
+  5. Money / checkout files (placeOrder, discounts/engine, subscriptions.server, CheckoutSettings) last, with tests first.
+  Later: typed lint for forgotten awaits (no-floating-promises) with suppressions; noUncheckedIndexedAccess in src/lib.
 
 **Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
 - [x] Order composition: lib/orders/composition (sets as one card, pills, clean summary) on the thank-you / account page,
