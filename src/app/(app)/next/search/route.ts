@@ -11,6 +11,7 @@ import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
 
 import {
+  cardPopulate,
   cardSelect,
   caseVariants,
   matchingCategories,
@@ -44,6 +45,7 @@ export async function GET(req: NextRequest): Promise<Response> {
               and: [{ _status: { equals: 'published' } }, { categories: { in: [category.id] } }],
             },
             select: cardSelect,
+            populate: cardPopulate,
           })
         ).docs
       : []
@@ -81,6 +83,7 @@ export async function GET(req: NextRequest): Promise<Response> {
         categories.map((c) => c.id),
       ),
       select: cardSelect,
+      populate: cardPopulate,
     })
     return { categories, docs, totalDocs }
   }

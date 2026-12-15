@@ -6,7 +6,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
 
-import { cardSelect, trimCard } from '@/components/SearchPanel/query'
+import { cardPopulate, cardSelect, trimCard } from '@/components/SearchPanel/query'
 import { forYouIDs } from '@/lib/recommendations.server'
 
 const SHOW = 8
@@ -37,6 +37,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     depth: 1,
     overrideAccess: false,
     select: { ...cardSelect, compareAtPriceInUAH: true },
+    populate: cardPopulate,
   })
   const byId = new Map(docs.map((d) => [d.id, d]))
   const products = order

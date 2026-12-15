@@ -407,6 +407,8 @@ async function queryRelatedProducts(product: Product): Promise<ProductCardData[]
       inventory: true,
       categories: true,
     },
+    // Cards read a category's name / slug / kind (brand line, promo badges), not its texts and blocks
+    populate: { categories: { title: true, slug: true, kind: true } },
     where: {
       and: [
         { id: { not_equals: product.id } },
@@ -512,7 +514,22 @@ const queryProductBySlug = async ({ slug }: { slug: string }) => {
         ...(draft ? [] : [{ _status: { equals: 'published' } }]),
       ],
     },
+    // The product goes to client parts (gallery, buy box, sets) whole, so the documents it links carry only what the
+    // page reads: categories → breadcrumb / brand / promo badges (not their texts, FAQ and blocks — KBs each in the
+    // HTML); linked products → the «Схожі товари» cards (queryRelatedProducts pick); boughtTogether is read as ids.
     populate: {
+      categories: { title: true, slug: true, kind: true },
+      products: {
+        title: true,
+        slug: true,
+        gallery: true,
+        priceInUAH: true,
+        compareAtPriceInUAH: true,
+        enableVariants: true,
+        inventory: true,
+        categories: true,
+        _status: true,
+      },
       variants: {
         title: true,
         priceInUAH: true,

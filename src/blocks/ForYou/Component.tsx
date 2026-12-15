@@ -7,7 +7,7 @@ import { getPayload } from 'payload'
 import React from 'react'
 
 import { type ProductCardData } from '@/components/ProductCard'
-import { cardSelect, trimCard } from '@/components/SearchPanel/query'
+import { cardPopulate, cardSelect, trimCard } from '@/components/SearchPanel/query'
 import { packagingIDs } from '@/lib/recommendations.server'
 import type { ForYouBlock as Props } from '@/payload-types'
 
@@ -37,6 +37,7 @@ export const ForYouBlock: React.FC<Props> = async ({
     depth: 1,
     overrideAccess: false,
     select: { ...cardSelect, compareAtPriceInUAH: true },
+    populate: cardPopulate,
   })
   // Marked «Новинка» first, then the newest
   const fresh = docs

@@ -29,8 +29,11 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      already guarded (useCodGuard, Lookup counter, useBundles alive); convert when touching the file.
   ✓ 2026-12-16 Vercel skills installed (.claude/skills/vercel-*, code-style §9 says where ours win); async-parallel:
      layout, product, search, bundle, thank-you pages read side by side (202edeb); routes log through lib/log.server
-     logError (7eded34). Next Vercel passes: server-serialization (narrow props to client components on the product
-     page), bundle-barrel-imports, rerender-* in the big client components of step 3.
+     logError (7eded34). ✓ server-serialization: populate narrows linked categories / products — RSC data of a
+     product page 350 → 192 KB, /shop 225 → 181 KB, search 126 → 115 KB (cardPopulate in 11 card queries).
+     bundle-barrel-imports: nothing to do (lucide-react / date-fns are optimised by Next itself). Next: rerender-* in
+     the big client components of step 3; the rest of the product page's HTML (~265 KB markup) — look at what the
+     gallery / buy box render twice for phone and desktop.
   3. Split the big client components with a smoke / visual-qa check each: Remarks/Layer, BundleBuilder,
      ProductFilters, ThemeEditor/Editor, NewOrderForm (state → hooks, parts → files).
   4. Server: endpoints out of collection index files into collections/<X>/endpoints.ts; hooks' bodies into lib.

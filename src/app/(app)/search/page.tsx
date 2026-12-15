@@ -22,7 +22,12 @@ import type { FacetProduct } from '@/lib/filters'
 import { CatalogResults } from '@/components/layout/search/CatalogResults'
 import { ProductCard } from '@/themes/active/ProductCard'
 import { PopularNow } from '@/components/Search/PopularNow'
-import { cardSelect, matchingCategories, productWhere } from '@/components/SearchPanel/query'
+import {
+  cardPopulate,
+  cardSelect,
+  matchingCategories,
+  productWhere,
+} from '@/components/SearchPanel/query'
 import { Button } from '@/components/ui/button'
 import { sorting } from '@/lib/constants'
 import { brandLogos } from '@/lib/brandLogos.server'
@@ -95,6 +100,7 @@ async function Results({
       purpose: true,
       features: true,
     },
+    populate: cardPopulate,
   })
 
   const selection = readFilters(params)
@@ -166,6 +172,7 @@ async function Results({
     overrideAccess: false,
     where,
     select: cardSelect,
+    populate: cardPopulate,
   })
   // Without a chosen sort the AI pick keeps its own order (best first; ≤ 12, so one page)
   if (smart && !explicitSort) {

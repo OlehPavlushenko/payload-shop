@@ -10,7 +10,7 @@ import React from 'react'
 
 import { CookieBanner } from '@/components/CookieBanner'
 import type { ProductCardData } from '@/components/ProductCard'
-import { cardSelect, trimCard } from '@/components/SearchPanel/query'
+import { cardPopulate, cardSelect, trimCard } from '@/components/SearchPanel/query'
 import { featureOn } from '@/lib/features'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
@@ -28,6 +28,7 @@ const popupProducts = (ids: number[]) =>
         overrideAccess: false,
         where: { and: [{ id: { in: ids } }, { _status: { equals: 'published' } }] },
         select: cardSelect,
+        populate: cardPopulate,
       })
       // Keep the order chosen in the admin; only what the card reads (populated categories are huge)
       return ids

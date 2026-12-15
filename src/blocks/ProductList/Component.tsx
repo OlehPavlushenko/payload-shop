@@ -21,6 +21,7 @@ import { categoryHref, SectionHeading } from '../shared/SectionHeading'
 import { SliderSection } from '../shared/SliderSection'
 import { ReviewTile, VideoTile } from './BentoTiles'
 import { Accent } from '@/components/Accent'
+import { cardPopulate } from '@/components/SearchPanel/query'
 
 const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 45vw'
 
@@ -68,6 +69,7 @@ export const ProductListBlock: React.FC<Props & { exclude?: number[] }> = async 
       createdAt: true,
       isNew: true,
     },
+    populate: cardPopulate,
   })
   // Sold-out products don't fill a showcase (a product with variants may still have some in stock)
   const shown = layout === 'banner' ? Math.min(limit ?? 4, 4) : (limit ?? 8)

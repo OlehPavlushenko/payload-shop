@@ -54,6 +54,7 @@ import {
   sharedForCategory,
   type TextPiece,
 } from '@/lib/sharedContent.server'
+import { cardPopulate } from '@/components/SearchPanel/query'
 
 const PER_PAGE = 24
 const CARD_SIZES =
@@ -186,6 +187,7 @@ export async function CatalogView({
       pagination: false,
       where: { id: { in: ids } },
       select: cardSelect,
+      populate: cardPopulate,
     })
     return ids
       .map((id) => docs.find((d) => d.id === id))
@@ -216,6 +218,7 @@ export async function CatalogView({
       sort: [sort.sort, tieBreak],
       where,
       select: cardSelect,
+      populate: cardPopulate,
     })
     products = { docs: r.docs, totalDocs: r.totalDocs }
   }

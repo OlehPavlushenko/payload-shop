@@ -234,6 +234,7 @@ export interface Config {
       subscriptionsDaily: TaskSubscriptionsDaily;
       reorderDaily: TaskReorderDaily;
       reviewAskDaily: TaskReviewAskDaily;
+      npTrackingHourly: TaskNpTrackingHourly;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
       inline: {
@@ -3301,7 +3302,7 @@ export interface Discount {
    */
   perCustomerLimit?: number | null;
   /**
-   * Дві знижки діють разом, лише якщо кожна дозволяє клас іншої. На одну одиницю товару — не більше однієї знижки на товари.
+   * Дві знижки діють разом, лише якщо кожна дозволяє клас іншої. На одну одиницю товару — не більше однієї знижки на товари. Знижки на товари — це й «Підписка», «Більше — вигідніше» та набори: зніміть «зі знижками на товари», щоб промокод не додавався до них.
    */
   combinesWith?: {
     product?: boolean | null;
@@ -3918,6 +3919,7 @@ export interface PayloadJob {
           | 'subscriptionsDaily'
           | 'reorderDaily'
           | 'reviewAskDaily'
+          | 'npTrackingHourly'
           | 'createCollectionExport'
           | 'createCollectionImport';
         taskID: string;
@@ -3961,6 +3963,7 @@ export interface PayloadJob {
         | 'subscriptionsDaily'
         | 'reorderDaily'
         | 'reviewAskDaily'
+        | 'npTrackingHourly'
         | 'createCollectionExport'
         | 'createCollectionImport'
       )
@@ -8470,6 +8473,14 @@ export interface TaskReorderDaily {
  * via the `definition` "TaskReviewAskDaily".
  */
 export interface TaskReviewAskDaily {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskNpTrackingHourly".
+ */
+export interface TaskNpTrackingHourly {
   input?: unknown;
   output?: unknown;
 }

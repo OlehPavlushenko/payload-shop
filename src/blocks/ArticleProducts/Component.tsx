@@ -12,7 +12,7 @@ import { ArticleBuyButton } from '@/components/blog/ArticleBuyButton'
 import { ProductCard } from '@/themes/active/ProductCard'
 import { type ProductCardData } from '@/components/ProductCard'
 import { PriceTag } from '@/components/product/PriceTag'
-import { cardSelect, trimCard } from '@/components/SearchPanel/query'
+import { cardPopulate, cardSelect, trimCard } from '@/components/SearchPanel/query'
 import type { Media } from '@/payload-types'
 import { plainText } from '@/components/Accent'
 import { sizedImage } from '@/utilities/sizedImage'
@@ -37,6 +37,7 @@ export async function ArticleProductsBlock({ heading, products }: Props) {
     depth: 1,
     overrideAccess: false,
     select: cardSelect,
+    populate: cardPopulate,
   })
   const list = ids
     .map((id) => docs.find((d) => d.id === id))

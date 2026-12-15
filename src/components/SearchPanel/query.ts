@@ -19,6 +19,10 @@ export const cardSelect = {
   isNew: true,
 } as const
 
+/** With depth 1, the categories a card links carry only what cards read (brand line, «Хіт», promo badges) — not
+ * their texts, FAQ and blocks (KBs each, times every card). Pass with any product query that selects categories. */
+export const cardPopulate = { categories: { title: true, slug: true, kind: true } } as const
+
 /** «колаген» → колаген, Колаген, КОЛАГЕН (and the text as typed). */
 export function caseVariants(q: string): string[] {
   const lower = q.toLocaleLowerCase('uk')
