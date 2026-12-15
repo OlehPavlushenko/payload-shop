@@ -1,15 +1,17 @@
-// One order's details for the buyer (server component), shared by the thank-you page and the account's order page:
-// the lines as ordered (photo, name, options, quantity × price), totals (goods, promo code, delivery, total), then
-// delivery with the ТТН and a tracking link once it's sent, the recipient, payment with its status, the stage, and
-// the buyer's comment. Uses lib/checkout/options, formatUAH, next/image, next/link.
-import { discountRows } from '@/lib/discounts/orderLines'
+// One order's details for the buyer (server component), shared by the thank-you page and the account's order page.
+// The goods come from lib/orders/composition: each set («Збери свій набір», «Купують разом») as one card with its
+// saving once, the gift packaging and card inside it; then the other goods — final price with the price before
+// discounts struck, badges for Підписка / Подарунок / Більше — вигідніше / a product discount. Then totals (one row
+// per discount), delivery with the ТТН and a tracking link, the recipient, payment with its status, the stage, the
+// buyer's comment. Uses lib/checkout/options, lib/orders/composition, formatUAH, next/image, next/link, lucide icons.
+import { Gift, Layers, Repeat } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
 import { PAYMENTS, stageLabel, type PaymentType } from '@/lib/checkout/options'
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import { formatUAH } from '@/lib/currency'
+import { orderComposition, type Badge, type CompGroup, type CompLine } from '@/lib/orders/composition'
 import type { Order } from '@/payload-types'
 
 export const PAY_LABEL: Record<string, string> = {
@@ -24,41 +26,30 @@ export const PAY_LABEL: Record<string, string> = {
 export const trackLink = (o: Pick<Order, 'delivery'>) =>
   o.delivery?.waybill && o.delivery.carrier === 'np' ? `https://novaposhta.ua/tracking/${encodeURIComponent(o.delivery.waybill)}` : null
 
+const goodsWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'товар' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'товари' : 'товарів')
+
 export function OrderDetails({ order, title = 'Ваше замовлення' }: { order: Order; title?: string }) {
-  const lines = (order.lines ?? []) as OrderLine[]
+  const comp = orderComposition(order)
   const type = (order.payment?.type ?? 'cod') as PaymentType
   const track = trackLink(order)
+  // The gift note is drawn inside its set; a gift set without a set discount keeps the plain note
+  const noteShown = comp.groups.some((g) => g.wrap || g.card)
   return (
     <div className="rounded-(--radius) bg-card p-5 shadow-sm md:p-8">
-      <h2 className="mb-4 text-lg font-bold text-heading">{title}</h2>
-      <ul className="divide-y divide-border border-y border-border">
-        {lines.map((l, i) => (
-          <li className="flex items-center gap-4 py-3" key={i}>
-            <span className="relative size-16 shrink-0 overflow-hidden rounded-[10px] bg-secondary">
-              {l.image && <Image alt="" className="object-cover" fill sizes="64px" src={l.image} />}
-            </span>
-            <span className="min-w-0 flex-1 text-sm">
-              <Link className="line-clamp-2 font-medium text-heading hover:text-primary" href={`/products/${l.slug}`}>
-                {l.title}
-              </Link>
-              {l.options && <span className="block text-xs text-muted-foreground">{l.options}</span>}
-              <span className="block text-xs text-muted-foreground tabular-nums">
-                {l.gift ? 'Подарунок · ' : ''}
-                {l.quantity} × {formatUAH(l.price)}
-              </span>
-              {(l.discounts ?? []).filter((d) => d.class === 'product' && d.amount > 0).map((d) => (
-                <span className="block text-xs text-sale" key={d.id}>
-                  {d.title} −{formatUAH(d.amount)}
-                </span>
-              ))}
-            </span>
-            <span className="text-sm font-semibold text-heading tabular-nums">{formatUAH(l.price * l.quantity)}</span>
-          </li>
-        ))}
-      </ul>
-      <dl className="mt-4 flex flex-col gap-2 text-sm">
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h2 className="text-lg font-bold text-heading">{title}</h2>
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {comp.count} {goodsWord(comp.count)}
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-4">
+        {comp.groups.map((g, i) => (g.kind === 'set' ? <SetCard group={g} key={i} /> : <Items group={g} key={i} titled={comp.groups.length > 1} />))}
+      </div>
+
+      <dl className="mt-5 flex flex-col gap-2 border-t border-border pt-4 text-sm">
         <Row label="Товари">{formatUAH(order.totals?.subtotal ?? 0)}</Row>
-        {discountRows(order.totals).map((r, i) => (
+        {comp.rows.map((r, i) => (
           <Row key={i} label={r.label}>
             <span className="font-semibold text-sale">−{formatUAH(r.amount)}</span>
           </Row>
@@ -125,8 +116,122 @@ export function OrderDetails({ order, title = 'Ваше замовлення' }:
         </Info>
       </div>
       {order.contact?.comment && <p className="mt-4 rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">💬 {order.contact.comment}</p>}
-      {order.contact?.giftNote && <p className="mt-4 rounded-lg bg-muted px-4 py-3 text-sm whitespace-pre-line text-muted-foreground">{order.contact.giftNote}</p>}
+      {!noteShown && order.contact?.giftNote && (
+        <p className="mt-4 rounded-lg bg-muted px-4 py-3 text-sm whitespace-pre-line text-muted-foreground">{order.contact.giftNote}</p>
+      )}
     </div>
+  )
+}
+
+/** A set as one card: its name, how many goods and the percent, the saving once; its lines; the gift packaging. */
+function SetCard({ group }: { group: CompGroup }) {
+  const pieces = group.lines.reduce((n, l) => n + l.quantity, 0)
+  return (
+    <section className="overflow-hidden rounded-xl border border-border">
+      <header className="flex items-center gap-3 bg-secondary/60 px-4 py-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-primary">
+          <Layers aria-hidden className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <b className="block text-sm leading-snug text-heading">{group.title}</b>
+          <span className="text-xs text-muted-foreground">
+            {pieces} {goodsWord(pieces)}
+            {group.percent ? ` · −${group.percent}% на набір` : ''}
+          </span>
+        </span>
+        {group.saving > 0 && (
+          <span className="shrink-0 text-right">
+            <b className="block text-sm text-sale tabular-nums">−{formatUAH(group.saving)}</b>
+            <span className="text-xs text-muted-foreground">економія</span>
+          </span>
+        )}
+      </header>
+      <ul className="divide-y divide-border px-4">
+        {group.lines.map((l) => (
+          <Line compact key={l.index} line={l} />
+        ))}
+      </ul>
+      {(group.wrap || group.card) && (
+        <footer className="flex gap-3 border-t border-border bg-secondary/30 px-4 py-3 text-sm">
+          <Gift aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1 leading-relaxed">
+            <b className="text-heading">Подарунком</b>
+            {group.wrap && (
+              <span className="block text-muted-foreground">
+                Пакування: {group.wrap.title} · <span className="tabular-nums">{formatUAH(group.wrap.final)}</span>
+              </span>
+            )}
+            {group.card && <span className="block text-muted-foreground italic">Листівка: «{group.card}»</span>}
+          </span>
+        </footer>
+      )}
+    </section>
+  )
+}
+
+function Items({ group, titled }: { group: CompGroup; titled: boolean }) {
+  return (
+    <section>
+      {titled && <h3 className="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{group.title}</h3>}
+      <ul className="divide-y divide-border border-y border-border">
+        {group.lines.map((l) => (
+          <Line key={l.index} line={l} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Line({ line: l, compact = false }: { line: CompLine; compact?: boolean }) {
+  const name = l.slug ? (
+    <Link className="line-clamp-2 font-medium text-heading hover:text-primary" href={`/products/${l.slug}`}>
+      {l.title}
+    </Link>
+  ) : (
+    <span className="line-clamp-2 font-medium text-heading">{l.title}</span>
+  )
+  return (
+    <li className={`flex items-center gap-3 md:gap-4 ${compact ? 'py-2.5' : 'py-3'}`}>
+      <span className={`relative shrink-0 overflow-hidden rounded-[10px] bg-secondary ${compact ? 'size-12' : 'size-14 md:size-16'}`}>
+        {l.image && <Image alt="" className="object-cover" fill sizes="64px" src={l.image} />}
+      </span>
+      <span className="min-w-0 flex-1 text-sm">
+        {name}
+        {l.options && <span className="block text-xs text-muted-foreground">{l.options}</span>}
+        <span className="block text-xs text-muted-foreground tabular-nums">
+          {l.quantity} × {formatUAH(l.price)}
+        </span>
+        {l.badges.length > 0 && (
+          <span className="mt-1 flex flex-wrap gap-1">
+            {l.badges.map((b, i) => (
+              <BadgePill badge={b} key={i} />
+            ))}
+          </span>
+        )}
+      </span>
+      <span className="shrink-0 text-right text-sm tabular-nums">
+        {l.final < l.gross && <s className="block text-xs text-muted-foreground">{formatUAH(l.gross)}</s>}
+        <b className={`font-semibold ${l.final < l.gross ? 'text-sale' : 'text-heading'}`}>{formatUAH(l.final)}</b>
+      </span>
+    </li>
+  )
+}
+
+const TONES: Record<Badge['tone'], string> = {
+  sub: 'bg-primary/10 text-primary',
+  gift: 'bg-sale/10 text-sale',
+  volume: 'bg-secondary text-heading',
+  sale: 'bg-sale/10 text-sale',
+}
+
+function BadgePill({ badge: b }: { badge: Badge }) {
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] leading-4 font-medium ${TONES[b.tone]}`}>
+      {b.tone === 'sub' && <Repeat aria-hidden className="size-3" />}
+      {b.tone === 'gift' && <Gift aria-hidden className="size-3" />}
+      {b.label}
+      {b.amount ? <span className="tabular-nums">−{formatUAH(b.amount)}</span> : null}
+    </span>
   )
 }
 

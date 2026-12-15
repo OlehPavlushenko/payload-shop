@@ -487,6 +487,14 @@ Read this first; it is the hand-off.
   in the latin-ext files of Inter / Archivo (Archivo has no glyph at all): a 1.4 KB Inter cut public/fonts/hryvnia-inter.woff2
   («BH Hryvnia» in front of the default stacks, globals.css + lib/theme) saves 118 KB of fonts per page. Favicon via sizedImage.
 
+- Order composition (2026-12-15): lib/orders/composition orderComposition(order) is THE way to show an order's goods
+  (thank-you / account components/order/OrderDetails, admin OrderPanel .op-group / .op-badge, e-mails linesTable): a set
+  = one card with its saving once, pills (Підписка / Подарунок / Більше — вигідніше / product discount), summary rows.
+  placeOrder tags lines[i].set {key, title, percent, wrap, card} from the engine's sets; older orders fall back to the
+  «bundle» discount + contact.giftNote. Look and copy rules: .claude/skills/style-guide (use it before visible changes).
+- Refunds run one at a time per order (refund.server executeRefund re-reads the order); MAX_LINE_QTY = 99 per line
+  (lib/discounts/server priceLines refuses more). A/B: while the app is off, B-only sections stay hidden (getAb).
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get

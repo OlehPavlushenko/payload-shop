@@ -209,8 +209,28 @@ async function restock(payload: Payload, order: Order, parts: RefundPart[]) {
 
 export type RefundInput = RefundRequest & { reason?: string; restock?: boolean; method?: string; comment?: string; by?: string }
 
-/** Makes the refund: money (WayForPay or by hand), the return receipt, certificate and bonus parts, stock, the log. */
-export async function executeRefund(payload: Payload, order: Order, input: RefundInput) {
+// One refund at a time per order (two clicks / two managers must not give the money back twice). Not the stock queue
+// (lib/stock.server oneAtATime): restock → returnStock queues itself there and would wait on us.
+const refundLocks = new Map<number | string, Promise<unknown>>()
+
+/** Makes the refund: money (WayForPay or by hand), the return receipt, certificate and bonus parts, stock, the log.
+ * Runs alone per order and plans against the order as saved now, not as the caller loaded it. */
+export function executeRefund(payload: Payload, order: Order, input: RefundInput) {
+  const prev = refundLocks.get(order.id) ?? Promise.resolve()
+  const run = prev
+    .catch(() => {})
+    .then(async () => {
+      const fresh = await payload.findByID({ collection: 'orders', id: order.id, depth: 0, overrideAccess: true })
+      return refundNow(payload, fresh, input)
+    })
+  refundLocks.set(order.id, run)
+  void run.finally(() => {
+    if (refundLocks.get(order.id) === run) refundLocks.delete(order.id)
+  }).catch(() => {})
+  return run
+}
+
+async function refundNow(payload: Payload, order: Order, input: RefundInput) {
   const plan = planRefund(order, input)
   if ('error' in plan) return { ok: false as const, message: plan.error }
   const comment = String(input.comment ?? '').trim().slice(0, 500)
@@ -281,6 +301,10 @@ export async function executeRefund(payload: Payload, order: Order, input: Refun
       paymentStatus: plan.full ? 'refunded' : 'partiallyRefunded',
     },
   })
+  if (plan.full) {
+    const { blockBoughtCard } = await import('@/lib/orderMoney.server')
+    await blockBoughtCard(payload, updated).catch((e) => payload.logger.error(`refund №${order.orderNumber}: certificate: ${(e as Error).message}`))
+  }
   const { orderRefunded } = await import('@/lib/emails.server')
   void orderRefunded(payload, updated, entry)
   return { ok: true as const, order: updated, refund: entry }

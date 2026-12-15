@@ -7,6 +7,29 @@
 
 Order agreed 2026-12-04. Update this list when something is done or the order changes.
 
+**Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
+- [x] Order composition: lib/orders/composition (sets as one card, pills, clean summary) on the thank-you / account page,
+  the admin panel and e-mails; new orders carry lines[i].set. Skill .claude/skills/style-guide.
+- [x] Fixed from the audits: double refund (per-order lock), a fully refunded certificate purchase blocks the certificate,
+  quantity > 99 refused instead of dropped, A/B B-sections hidden while the app is off (home showed «Бестселери» twice),
+  the «Додано» dialog shows the chosen variant's photo, the gift button steps aside from the price / «Зібрати набір»,
+  the COD prepay line says the prepay is part of the total and shows the NP fee separately.
+- [ ] Money audit, still open: subscription discount stacks with promo codes and needs no commitment, a refunded first
+  order doesn't end the subscription (subscriptions.server); no «ціна змінилась» 409 when the server total differs from
+  what the checkout showed; certificate balance writes (giftBack / returnGiftCard) outside a queue; editOrder: no bonus
+  entry when earned goes 0 → >0, amount 0 leaves pending, set / «Купують разом» discounts lost on edit; a gift line can be
+  oversold (engine.ts:406); a hand-made together-<id> claim may skip the main product; the return receipt spreads its
+  discount by gross, not stored values.
+- [ ] Checkout review, open: sticky «Разом · Оплатити» bar on phones; delivery price on the method tabs and an Ukrposhta
+  estimate; one wording for free delivery («у відділення / поштомат НП від 2 500 ₴»); spin wheel not on /products,
+  /bundle, cart, checkout or right after the cookie banner; checkout CLS 0.126 on desktop (footer, lines, totals); reserve
+  room for the e-mail typo hint and the picked branch line; phone placeholder vs error format; default payment = COD?
+- [ ] Visual QA, open: grid prices on one line (title line-clamp-2 + min-h); red CAPS checkout buttons vs green
+  everywhere; /account/login empty strip; /contact form card gap; «Шукати» button colours; section heading sizes; date
+  «р.» and straight apostrophes; product content errors (Collagen Active steps / units, Chlorophyll characteristics);
+  8 gallery thumbs cut at 1440; «3 фото 1» pill; «Найвигідніше» badge squeezed; volume tiles on a sold-out product.
+- [ ] Before launch: REMARKS_PUBLIC off (the «Зауваження» tab covers content for every visitor on the demo).
+
 **Admin pass (user 2026-12-13: «фронт уже выглядит солидно; админка сирая и очень сложно читается, особенно маркетинг и тема —
 пройти по пунктам, посмотреть функционал, протестировать, докрутить, отключить лишнее»).** One section at a time, together:
 I prepare each section first (screenshots at 1680, what every field does, what is unclear / duplicated / unused, test

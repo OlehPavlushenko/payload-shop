@@ -1,7 +1,7 @@
 // Smoke 7 — «Збери свій набір» as a gift (desktop and phone): the /bundle hub → the detox builder, three products (phone: the ready set «Легкий старт»), «Зробити
 // подарунком» → «Подарункова коробка» and a card text → «Додати набір у кошик»; the cart shows the set with
 // «Подарунок» with the card and the box as the set card's last row; checkout with cash on delivery → the
-// thank-you page lists the box and the order's gift note with the card text (contact.giftNote, made on the server).
+// thank-you page shows the set as one card with the box and the card text in its footer (lib/orders/composition).
 // Needs the demo packaging and the Bundles global's gift on (scripts/lib/demo-gift-wrap, `pnpm seed:demo`).
 import { expect, isPhone, STUB_BRANCH, test } from './fixtures'
 
@@ -65,7 +65,8 @@ test('a bundle set as a gift → packaging and card in the order', async ({ page
 
   await page.waitForURL(/\/checkout\/thank-you\?/)
   const done = page.getByRole('main')
-  await expect(done.getByRole('link', { name: 'Подарункова коробка' }).first()).toBeVisible()
-  await expect(done.getByText(`листівка: «${CARD}»`)).toBeVisible()
-  await expect(done.getByText('пакування: Подарункова коробка')).toBeVisible()
+  // The set is one card (lib/orders/composition): its saving once, the packaging and the card text in its footer
+  await expect(done.getByText(/% на набір/).first()).toBeVisible()
+  await expect(done.getByText(/Пакування:\s*Подарункова коробка/).first()).toBeVisible()
+  await expect(done.getByText(`«${CARD}»`).first()).toBeVisible()
 })

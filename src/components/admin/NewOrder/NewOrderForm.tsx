@@ -127,7 +127,7 @@ export function NewOrderForm() {
       return [...ls, { ...o.value, key: o.key, quantity: 1 }]
     })
   }
-  const setQty = (key: string, q: number) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, Math.min(999, q || 1)) } : l)))
+  const setQty = (key: string, q: number) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, Math.min(99, q || 1)) } : l)))
 
   // The server's prices and discounts for these lines (debounced)
   const items = useMemo(() => lines.map((l) => ({ product: l.product, variant: l.variant, quantity: l.quantity })), [lines])

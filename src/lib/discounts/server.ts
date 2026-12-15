@@ -44,12 +44,16 @@ async function categoryAncestors(payload: Payload) {
   return { up, titles, kinds }
 }
 
+/** The most of one product / variant in one order line (cart, manual orders, «Змінити товари»). */
+export const MAX_LINE_QTY = 99
+
 /** The cart's lines priced from the database (published products, the chosen variant), or why not. */
 export async function priceLines(payload: Payload, items: CartLineIn[]) {
-  const wanted = items
+  const all = items
     .map((i) => ({ product: Number(i.product), variant: i.variant ? Number(i.variant) : null, quantity: Math.floor(Number(i.quantity)) }))
-    .filter((i) => Number.isInteger(i.product) && i.quantity > 0 && i.quantity <= 99)
-    .slice(0, 50)
+    .filter((i) => Number.isInteger(i.product) && i.quantity > 0)
+  // More than MAX_LINE_QTY of one item is refused, never dropped quietly: callers match lines by index
+  const wanted = all.filter((i) => i.quantity <= MAX_LINE_QTY).slice(0, 50)
   const [{ docs: products }, { docs: variants }, cats] = await Promise.all([
     payload.find({ collection: 'products', where: { id: { in: [...new Set(wanted.map((i) => i.product))] } }, limit: 100, depth: 1, overrideAccess: true, draft: false }),
     payload.find({ collection: 'variants', where: { id: { in: [...new Set(wanted.map((i) => i.variant).filter(Boolean))] } }, limit: 100, depth: 1, overrideAccess: true, draft: false }),
@@ -57,6 +61,7 @@ export async function priceLines(payload: Payload, items: CartLineIn[]) {
   ])
   const lines: PricedLine[] = []
   const errors: string[] = []
+  if (wanted.length < all.length) errors.push(`Не більше ${MAX_LINE_QTY} шт. одного товару в замовленні.`)
   for (const w of wanted) {
     const p = products.find((d) => d.id === w.product) as Product | undefined
     if (!p || p._status !== 'published') {

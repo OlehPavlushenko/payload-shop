@@ -33,6 +33,7 @@ import { bonusBalance, recordOrderBonuses } from '@/lib/bonuses.server'
 import { spendGiftCard, usableGiftCard } from '@/lib/giftCards.server'
 import { oneAtATime, takeStock } from '@/lib/stock.server'
 import { cleanSubs, subKey, subRulesOf, type SubPick } from '@/lib/subscriptions'
+import type { LineSet } from '@/lib/orders/composition'
 
 export type OrderItemInput = { product: number; variant?: number | null; quantity: number }
 
@@ -51,6 +52,9 @@ export type OrderLine = {
   total?: number
   /** A gift from a «Подарунок» discount (sold at 1 ₴). */
   gift?: boolean
+  /** The «Збери свій набір» / «Купують разом» set this line is in, a gift set's packaging (wrap) and card
+   * (lib/orders/composition reads it to draw the set as one card). */
+  set?: LineSet
 }
 
 export type StockLine = { collection: 'products' | 'variants'; id: number; qty: number }
@@ -142,6 +146,10 @@ export async function splitDiscounts(payload: Payload, lines: OrderLine[], stock
     lines[k].discounts = rl.discounts
     lines[k].total = rl.total
   })
+  // Which set each line is in (the engine's sets; index = the line's place before the gifts)
+  for (const set of r.sets ?? []) {
+    for (const { index } of set.lines) if (lines[index] && !lines[index].gift) lines[index].set = { key: set.claim, title: set.title, percent: set.percent }
+  }
   for (const g of r.lines.filter((l) => l.gift)) {
     // The gift's link and photo for the order page and e-mails
     const gp = await giftInfo(payload, g.product)
@@ -341,6 +349,15 @@ async function placeOrderNow(
     })
     .filter(Boolean)
     .join('\n\n')
+  // A gift set's packaging line and card text join its set (lib/orders/composition draws them in the set's card)
+  priced.claims.forEach((c, k) => {
+    if (!c.gift) return
+    const first = lines.find((l) => l.set?.key === k && !l.set.wrap)
+    if (!first?.set) return
+    const wrapLine = c.gift.wrap ? lines.find((l) => l.product === c.gift!.wrap && !l.gift && !l.set) : undefined
+    if (wrapLine) wrapLine.set = { key: k, title: first.set.title, wrap: true }
+    if (c.gift.card) first.set.card = c.gift.card
+  })
   const free = form.method !== 'courier' && r.freeShipping
 
   // ── The order (a unique number: on a clash with a parallel order, the next one) ──

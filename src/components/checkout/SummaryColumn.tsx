@@ -142,15 +142,14 @@ export function SummaryColumn({
             after={
               <>
                 {/* Cash on delivery: one line on what the post office will ask — with a prepayment, what the card pays now
-                    and the rest at the post office (the goods' rest + Nova Poshta's delivery and fee, both estimates) */}
+                    (it is part of the total) and the rest at the post office, with Nova Poshta's fee and delivery as separate estimates */}
                 {form.payment === 'cod' && prepay > 0 && money.toPay > prepay ? (
                   <p className="text-right text-xs text-balance text-muted-foreground">
-                    Зараз карткою <b className="font-semibold text-heading tabular-nums">{formatUAH(prepay)}</b>, на пошті{' '}
-                    <span className="whitespace-nowrap tabular-nums">
-                      {estimate ? '≈ ' : ''}
-                      {formatUAH(money.toPay - prepay + ((free ? 0 : (estimate?.cost ?? 0)) + (estimate?.codFee ?? 0)) * 100)}
-                    </span>
-                    {estimate ? ' з доставкою й комісією' : ''}
+                    Зараз карткою <b className="font-semibold text-heading tabular-nums">{formatUAH(prepay)}</b> — входить у суму
+                    замовлення. На пошті{' '}
+                    <b className="font-semibold whitespace-nowrap text-heading tabular-nums">{formatUAH(money.toPay - prepay)}</b>
+                    {estimate?.codFee ? <> + ≈&nbsp;{estimate.codFee}&nbsp;₴ комісії Нової Пошти</> : null}
+                    {!free && estimate?.cost ? <> + ≈&nbsp;{estimate.cost}&nbsp;₴ доставка</> : null}
                   </p>
                 ) : form.payment === 'cod' && estimate?.codFee ? (
                   <p className="text-right text-xs text-balance text-muted-foreground">

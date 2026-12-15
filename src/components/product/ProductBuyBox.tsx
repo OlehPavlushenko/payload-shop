@@ -72,7 +72,8 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
+      {/* data-floating-avoid: the corner gift / chat buttons step aside instead of covering the price */}
+      <div className="flex flex-col gap-2" data-floating-avoid>
         <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
           <PriceTag badge compareAt={topCrossed} price={topPrice} size="lg" />
         </div>

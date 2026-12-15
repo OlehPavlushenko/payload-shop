@@ -75,10 +75,14 @@ const loadAb = unstable_cache(
   { tags: [AB_TAG], revalidate: 3600 },
 )
 
-/** The running tests and the section marks (nothing while the app is off). */
+/** The running tests and the section marks. While the app is off nothing runs, and every test's B-only sections
+ * stay hidden (the page shows variant A, never both side by side). */
 export async function getAb(): Promise<{ live: AbLive[]; marks: Marks }> {
-  if (!featureOn('abTests')) return { live: [], marks: {} }
-  return loadAb().catch(() => ({ live: [], marks: {} }))
+  const ab = await loadAb().catch(() => ({ live: [] as AbLive[], marks: {} as Marks }))
+  if (featureOn('abTests')) return ab
+  const marks: Marks = {}
+  for (const [block, m] of Object.entries(ab.marks)) if (m === 'hide' || m.endsWith(':b')) marks[block] = 'hide'
+  return { live: [], marks }
 }
 
 export function refreshAb() {

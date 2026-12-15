@@ -81,6 +81,25 @@ $radius: 14px;
   }
   b { font-variant-numeric: tabular-nums; }
 }
+.op-lines__sum { display: grid; justify-items: end; gap: 1px; s { color: var(--theme-elevation-450); font-size: 12px; } }
+.op-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.op-badge {
+  font-style: normal; font-size: 11px; font-weight: 600; line-height: 1; padding: 4px 8px; border-radius: 999px;
+  background: var(--theme-elevation-100); color: var(--theme-elevation-700);
+  &.is-sub { background: color-mix(in srgb, var(--shop-green, #4a8a42) 12%, transparent); color: var(--shop-green-ink, var(--theme-success-700)); }
+  &.is-gift, &.is-sale { background: color-mix(in srgb, var(--theme-error-500) 10%, transparent); color: var(--theme-error-700); }
+}
+// a set = one framed card with its saving in the header; other goods under a plain heading
+.op-group {
+  display: grid; gap: 8px;
+  & + & { margin-top: 14px; }
+  &__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; font-size: 13px;
+    b { font-size: 14px; } span { color: var(--theme-elevation-600); } em { font-style: normal; font-weight: 600; } }
+  &.is-set { padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--shop-green, #4a8a42) 30%, transparent);
+    background: color-mix(in srgb, var(--shop-green, #4a8a42) 4%, transparent); }
+  &__card { font-size: 13px; font-style: italic; color: var(--theme-elevation-650); }
+  .is-minus { color: var(--theme-error-600); }
+}
 .op-sum {
   margin: 2px 0 0; padding-top: 12px; border-top: 1px dashed var(--theme-elevation-150); display: grid; gap: 6px; font-size: 14px;
   div { display: flex; justify-content: space-between; gap: 12px; }

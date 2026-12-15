@@ -35,6 +35,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
     <div className={paired ? 'mt-auto' : undefined}>
       <Link
         className="inline-flex h-12 items-center gap-2 rounded-(--btn-radius) bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary-hover"
+        data-floating-avoid=""
         href={`/bundle/${b.slug}`}
       >
         {buttonLabel || 'Зібрати набір'} <ArrowRight aria-hidden className="size-4" />

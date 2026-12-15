@@ -11,7 +11,7 @@
 // - buyerLetter: a short letter with a button (subscription reminders, lib/subscriptions.server).
 // Inline-styled HTML tables (email clients ignore stylesheets), the shop's green, Ukrainian. Never throws.
 // OUTBOUND_OFF=1 (smoke tests): nothing is sent, the would-be letter is only logged (notify.server outboundOff).
-import { discountRows } from '@/lib/discounts/orderLines'
+import { orderComposition, type CompLine } from '@/lib/orders/composition'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
@@ -21,7 +21,7 @@ import { formatUAH } from '@/lib/currency'
 
 import { PAYMENTS, type PaymentType } from './checkout/options'
 import { siteUrl } from './checkout/drafts.server'
-import { thankYouPath, type OrderLine } from './checkout/placeOrder.server'
+import { thankYouPath } from './checkout/placeOrder.server'
 import { esc } from './html'
 import { logBlocked, outboundOff } from './notify.server'
 import { cashDue } from '@/lib/checkout/stageRules'
@@ -55,20 +55,28 @@ const button = (href: string, label: string) =>
   `<p style="margin:20px 0 4px"><a href="${esc(href)}" style="display:inline-block;background:${GREEN};color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold;font-size:15px">${esc(label)}</a></p>`
 
 function linesTable(order: Order) {
-  const rows = ((order.lines ?? []) as OrderLine[])
-    .map(
-      (l) => `<tr>
+  const comp = orderComposition(order)
+  const BADGE: Record<string, string> = { sub: `background:#eaf3e8;color:${GREEN}`, gift: 'background:#fbeaea;color:#b03a2e', sale: 'background:#fbeaea;color:#b03a2e', volume: 'background:#f1efe8;color:#5c685a' }
+  const line = (l: CompLine, wrap = false) => `<tr>
 <td style="padding:10px 0;border-bottom:1px solid #eee;width:56px">${l.image ? `<img src="${esc(l.image.startsWith('http') ? l.image : siteUrl() + l.image)}" width="48" height="48" alt="" style="border-radius:8px;display:block;object-fit:cover">` : ''}</td>
-<td style="padding:10px 8px;border-bottom:1px solid #eee;font-size:14px">${esc(l.title)}${l.options ? `<br><span style="color:${MUTED};font-size:12px">${esc(l.options)}</span>` : ''}<br><span style="color:${MUTED};font-size:12px">${l.quantity} × ${esc(formatUAH(l.price))}</span></td>
-<td align="right" style="padding:10px 0;border-bottom:1px solid #eee;font-size:14px;white-space:nowrap">${esc(formatUAH(l.price * l.quantity))}</td></tr>`,
-    )
+<td style="padding:10px 8px;border-bottom:1px solid #eee;font-size:14px">${esc(l.title)}${l.options ? `<br><span style="color:${MUTED};font-size:12px">${esc(l.options)}</span>` : ''}<br><span style="color:${MUTED};font-size:12px">${wrap ? 'Пакування · ' : ''}${l.quantity} × ${esc(formatUAH(l.price))}</span>${l.badges.map((x) => `<br><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;${BADGE[x.tone]}">${esc(x.label)}${x.amount ? ` −${esc(formatUAH(x.amount))}` : ''}</span>`).join('')}</td>
+<td align="right" style="padding:10px 0;border-bottom:1px solid #eee;font-size:14px;white-space:nowrap">${l.final < l.gross ? `<s style="color:${MUTED};font-size:12px">${esc(formatUAH(l.gross))}</s><br>` : ''}${esc(formatUAH(l.final))}</td></tr>`
+  const rows = comp.groups
+    .map((g) => {
+      const head =
+        g.kind === 'set' || comp.groups.length > 1
+          ? `<tr><td colspan="3" style="padding:14px 0 4px;font-size:14px;font-weight:bold;color:${INK}">${esc(g.title)}${g.kind === 'set' && g.percent ? ` <span style="font-weight:normal;color:${GREEN}">· −${g.percent}% на набір</span>` : ''}</td></tr>`
+          : ''
+      const card = g.card ? `<tr><td colspan="3" style="padding:6px 0;font-size:13px;font-style:italic;color:${MUTED}">Листівка: «${esc(g.card)}»</td></tr>` : ''
+      return head + g.lines.map((l) => line(l)).join('') + (g.wrap ? line(g.wrap, true) : '') + card
+    })
     .join('')
   const row = (k: string, v: string, bold = false) =>
     `<tr><td colspan="2" style="padding:6px 0;font-size:${bold ? 16 : 14}px;${bold ? 'font-weight:bold' : `color:${MUTED}`}">${k}</td><td align="right" style="padding:6px 0;font-size:${bold ? 18 : 14}px;${bold ? 'font-weight:bold' : ''};white-space:nowrap">${v}</td></tr>`
   const t = order.totals
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px">${rows}
 ${row('Товари', esc(formatUAH(t?.subtotal ?? 0)))}
-${discountRows(t).map((r) => row(esc(r.label), `−${esc(formatUAH(r.amount))}`)).join('')}
+${comp.rows.map((r) => row(esc(r.label), `−${esc(formatUAH(r.amount))}`)).join('')}
 ${(t?.bonusSpent ?? 0) > 0 ? row('Оплачено бонусами', `−${esc(formatUAH(t!.bonusSpent!))}`) : ''}
 ${(t?.giftCard ?? 0) > 0 ? row(`Подарунковий сертифікат ${esc(t?.giftCardCode)}`, `−${esc(formatUAH(t!.giftCard!))}`) : ''}
 ${row('Доставка', order.delivery?.free ? 'Безкоштовно' : 'За тарифами перевізника')}

@@ -27,7 +27,7 @@ const itemsOf = (v: unknown): (OrderItemInput & { variant: number | null })[] =>
     .map((i) => ({
       product: Number((i as OrderItemInput)?.product),
       variant: (i as OrderItemInput)?.variant ? Number((i as OrderItemInput).variant) : null,
-      quantity: Math.min(999, Math.max(1, Math.round(Number((i as OrderItemInput)?.quantity) || 1))),
+      quantity: Math.min(99, Math.max(1, Math.round(Number((i as OrderItemInput)?.quantity) || 1))),
     }))
     .filter((i) => Number.isInteger(i.product) && i.product > 0)
     .slice(0, 50)

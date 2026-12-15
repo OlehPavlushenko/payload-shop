@@ -4,7 +4,7 @@
 // Uses the ecommerce plugin's useCart, useProductSelection and sonner for errors.
 'use client'
 
-import type { Product } from '@/payload-types'
+import type { Product, Variant } from '@/payload-types'
 
 import { useProductSelection } from '@/components/product/useProductSelection'
 import { Button, type ButtonProps } from '@/components/ui/button'
@@ -16,6 +16,7 @@ import { toast } from '@/lib/toast'
 import { setSub } from '@/lib/subscriptions'
 
 import { announceCartAdd } from './cartDrawer'
+import { lineImage } from './lines'
 
 /** How many of the product (or the chosen variant) the cart already holds, and how many more fit in stock. */
 export function useCartRoom(product: Product) {
@@ -57,12 +58,13 @@ export function AddToCart({ product, quantity = 1, className, size = 'lg', subsc
       const count = Math.min(quantity, room)
       await addItem({ product: product.id, variant: selectedVariant?.id ?? undefined }, count)
       if (subscribeDays !== undefined) setSub(product.id, selectedVariant?.id ?? null, subscribeDays)
-      const photo = product.gallery?.find((g) => typeof g.image === 'object' && g.image?.url)?.image
+      // The chosen variant's own photo (as the cart line shows it), else the first photo
+      const photo = lineImage(product, (selectedVariant as Variant | null) ?? null)
       announceCartAdd({
         productId: product.id,
         variantId: selectedVariant?.id ?? undefined,
         title: product.title,
-        image: typeof photo === 'object' ? photo?.url : null,
+        image: photo?.url ?? null,
         options: optionsLabel || undefined,
         price: price ?? 0,
         quantity: count,

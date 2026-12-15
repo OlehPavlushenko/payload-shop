@@ -499,6 +499,9 @@ export interface Order {
     via?: string | null;
     code?: string | null;
   };
+  /**
+   * Заповнюється само: «Отримано» — коли замовлення стало «Отримане»; через N днів (Оформлення й доставка → «Відгук після отримання») покупцю йде посилання на відгук — «Попросили» і «Як» (telegram / sms / email; reviewed — вже залишив відгук, late — минуло понад 45 днів).
+   */
   reviewAsk?: {
     receivedAt?: string | null;
     sentAt?: string | null;
@@ -2113,6 +2116,9 @@ export interface Form {
       )[]
     | null;
   submitButtonLabel?: string | null;
+  /**
+   * Показати повідомлення на тій самій сторінці або перейти на іншу сторінку.
+   */
   confirmationType?: ('message' | 'redirect') | null;
   confirmationMessage?: {
     root: {
@@ -2132,6 +2138,9 @@ export interface Form {
   redirect?: {
     url: string;
   };
+  /**
+   * Необовʼязково: кому надіслати лист із заявкою. Менеджери й так отримують кожне повідомлення в Telegram. У тексті листа {{name}} — значення поля з технічною назвою name, {{*:table}} — усі поля таблицею.
+   */
   emails?:
     | {
         emailTo?: string | null;

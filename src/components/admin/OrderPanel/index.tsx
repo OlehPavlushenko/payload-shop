@@ -25,7 +25,7 @@ import React, { useRef, useState } from 'react'
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { PaymentType } from '@/lib/checkout/options'
-import { discountRows } from '@/lib/discounts/orderLines'
+import { orderComposition } from '@/lib/orders/composition'
 
 import { CancelDialog } from './CancelDialog'
 import { EditDialog } from './EditDialog'
@@ -100,6 +100,7 @@ export const OrderPanel: React.FC = () => {
   const phone = order.contact?.phone ?? ''
   const digits = phone.replace(/\D/g, '')
   const lines = (order.lines ?? []) as OrderLine[]
+  const comp = orderComposition(order)
   const t = order.totals ?? {}
   const goods = t.subtotal ?? lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const channel = CHANNELS[(order.source?.channel ?? 'direct') as Channel]
@@ -181,39 +182,66 @@ export const OrderPanel: React.FC = () => {
                 Пакувальний лист
               </button>
             </h3>
-            <ul className="op-lines">
-              {lines.map((l, i) => (
-                <li key={`${l.product}-${l.variant ?? 0}-${i}`}>
-                  <span className="op-lines__img">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {l.image ? <img alt="" loading="lazy" src={l.image} /> : null}
-                    {l.quantity > 1 && <em>{l.quantity}</em>}
-                  </span>
-                  <span className="op-lines__name">
-                    <a href={`/admin/collections/products/${l.product}`}>{l.title}</a>
-                    {l.options && <small>{l.options}</small>}
-                    <small>
-                      {l.gift ? 'Подарунок · ' : ''}
-                      {l.quantity} × {uah(l.price)}
-                    </small>
-                    {(l.discounts ?? []).filter((d) => d.class === 'product' && d.amount > 0).map((d) => (
-                      <small className="is-minus" key={d.id}>
-                        {d.title} −{uah(d.amount)}
-                      </small>
-                    ))}
-                  </span>
-                  <b>{uah(l.price * l.quantity)}</b>
-                </li>
-              ))}
-            </ul>
+            {comp.groups.map((g, gi) => (
+              <section className={`op-group${g.kind === 'set' ? ' is-set' : ''}`} key={gi}>
+                {(g.kind === 'set' || comp.groups.length > 1) && (
+                  <header className="op-group__head">
+                    <b>{g.title}</b>
+                    {g.kind === 'set' && (
+                      <span>
+                        {g.percent ? `−${g.percent}% на набір` : 'знижка набору'}
+                        {g.saving > 0 && <em className="is-minus"> −{uah(g.saving)}</em>}
+                      </span>
+                    )}
+                  </header>
+                )}
+                <ul className="op-lines">
+                  {[...g.lines, ...(g.wrap ? [g.wrap] : [])].map((l) => {
+                    const src = lines[l.index]
+                    return (
+                      <li key={l.index}>
+                        <span className="op-lines__img">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          {l.image ? <img alt="" loading="lazy" src={l.image} /> : null}
+                          {l.quantity > 1 && <em>{l.quantity}</em>}
+                        </span>
+                        <span className="op-lines__name">
+                          <a href={`/admin/collections/products/${src?.product}`}>{l.title}</a>
+                          {l.options && <small>{l.options}</small>}
+                          <small>
+                            {l === g.wrap ? 'Пакування · ' : ''}
+                            {l.quantity} × {uah(l.price)}
+                          </small>
+                          {l.badges.length > 0 && (
+                            <span className="op-badges">
+                              {l.badges.map((x, i) => (
+                                <i className={`op-badge is-${x.tone}`} key={i}>
+                                  {x.label}
+                                  {x.amount ? ` −${uah(x.amount)}` : ''}
+                                </i>
+                              ))}
+                            </span>
+                          )}
+                        </span>
+                        <span className="op-lines__sum">
+                          {l.final < l.gross && <s>{uah(l.gross)}</s>}
+                          <b>{uah(l.final)}</b>
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+                {g.card && <p className="op-group__card">Листівка: «{g.card}»</p>}
+              </section>
+            ))}
             <dl className="op-sum">
               <div>
                 <dt>Товари</dt>
                 <dd>{uah(goods)}</dd>
               </div>
-              {discountRows(t).map((r, i) => (
+              {comp.rows.map((r, i) => (
                 <div key={i}>
-                  <dt>{r.code ? <>Промокод <code>{r.code}</code></> : r.label}</dt>
+                  <dt>{r.label}</dt>
                   <dd className="is-minus">−{uah(r.amount)}</dd>
                 </div>
               ))}
