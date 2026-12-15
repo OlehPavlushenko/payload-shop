@@ -60,7 +60,16 @@ export async function np<T = Record<string, unknown>>(
     await wait(1200 * (5 - tries))
     return np<T>(modelName, calledMethod, methodProperties, tries - 1)
   }
-  throw new Error(`Нова Пошта відповіла: ${msg}`)
+  throw new Error(`Нова Пошта відповіла: ${npHuman(msg)}`)
+}
+
+/** NP's common English errors in words a manager acts on (the original stays for anything unknown). */
+function npHuman(msg: string): string {
+  if (/(FirstName|LastName|MiddleName) has invalid characters/i.test(msg))
+    return 'ім’я та прізвище отримувача мають бути українськими літерами — виправте їх у «Покупець і доставка» й натисніть «Зберегти»'
+  if (/Phone.*invalid|invalid.*phone/i.test(msg))
+    return 'телефон отримувача неправильний — перевірте його в «Покупець і доставка»'
+  return msg
 }
 
 type NpSettlements = { Addresses?: { Warehouses: number; DeliveryCity: string; Present: string }[] }

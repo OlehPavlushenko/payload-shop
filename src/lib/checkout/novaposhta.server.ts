@@ -5,6 +5,7 @@
 // free-delivery order); its price beforehand (quote), the label as a PDF, deleting a waybill not yet handed in,
 // and where parcels are (tracking, kept 10 minutes); estimate = the buyer's price at the checkout before the order
 // exists (the shop's usual parcel weight, the cart sum rounded up to 100 ₴, kept 6 hours). Uses carriers.server np() and NOVA_POSHTA_API_KEY.
+import { npName } from './npName'
 import { KYIV_TZ } from '@/lib/dates'
 import type { Payload } from 'payload'
 
@@ -158,11 +159,13 @@ export async function createWaybill(payload: Payload, order: Order, parcel: Parc
   const problem = check(order, sender)
   if (problem) throw new Error(problem)
   const acc = await account()
-  const [first, ...rest] = String(order.contact?.fullName ?? '')
-    .trim()
-    .split(/\s+/)
+  // NP takes Cyrillic names only: a Latin «Oleg Pavlushenko» goes as «Олег Павлушенко» (lib/checkout/npName)
+  const [first, ...rest] = npName(String(order.contact?.fullName ?? '')).split(' ')
   const tel = digits(order.contact?.phone ?? '')
-  if (!first || !rest.length) throw new Error('Потрібні ім’я та прізвище отримувача')
+  if (!first || !rest.length)
+    throw new Error(
+      'Потрібні ім’я та прізвище отримувача українськими літерами — виправте їх у «Покупець і доставка» й натисніть «Зберегти»',
+    )
   if (tel.length !== 12) throw new Error('Потрібен телефон отримувача')
   const [person] = await np<{ Ref: string; ContactPerson?: { data?: { Ref: string }[] } }>(
     'Counterparty',
