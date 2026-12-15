@@ -4,6 +4,7 @@
 // styles ./index.scss.
 'use client'
 
+import { KYIV_TZ } from '@/lib/dates'
 import Link from 'next/link'
 import { useAuth } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useState } from 'react'
@@ -47,7 +48,7 @@ const KEY = {
 }
 const when = (iso: string) =>
   new Date(iso).toLocaleString('uk-UA', {
-    timeZone: 'Europe/Kyiv',
+    timeZone: KYIV_TZ,
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

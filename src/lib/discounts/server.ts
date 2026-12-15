@@ -8,6 +8,7 @@
 // «Перевірити на кошику» (include: a discount as saved, whatever its dates). A typed code is a discount's own code or
 // one of its generated one-off codes (collections/DiscountCodes; a discount with generated codes takes only those).
 // Payload Local API.
+import { KYIV_TZ } from '@/lib/dates'
 import type { Payload, Where } from 'payload'
 
 import { bundleDefs } from '@/lib/bundles.server'
@@ -46,7 +47,7 @@ const dateUk = (iso: string) =>
   new Date(iso).toLocaleDateString('uk-UA', {
     day: 'numeric',
     month: 'long',
-    timeZone: 'Europe/Kyiv',
+    timeZone: KYIV_TZ,
   })
 
 /** Categories with their ancestors (a product in «Фітокомплекси» is in «Здоров’я» too). */

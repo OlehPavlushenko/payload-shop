@@ -5,6 +5,7 @@
 // «Категорії маркетплейсів» (or the nearest parent's): g:google_product_category, Prom portal_category_id, Rozetka rz_id. Served by src/app/(app)/feeds/*/route.ts, cached
 // an hour. Prices are stored in kopecks; URLs are absolute (NEXT_PUBLIC_SERVER_URL). Uses the Payload Local API with
 // public access (drafts stay out). Server only.
+import { KYIV_TZ } from '@/lib/dates'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
@@ -476,7 +477,7 @@ export function hotlineFeed(offers: FeedOffer[], categories: FeedCategory[]): st
       used.add(id)
   const cats = categories.filter((c) => used.has(c.id))
   const firmId = (process.env.HOTLINE_FIRM_ID ?? '').trim()
-  const date = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Kyiv' }).slice(0, 16)
+  const date = new Date().toLocaleString('sv-SE', { timeZone: KYIV_TZ }).slice(0, 16)
   const itemXml = items.map((o) => {
     const tags = [
       `<id>${x(o.id)}</id>`,

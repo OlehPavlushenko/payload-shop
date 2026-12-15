@@ -5,6 +5,7 @@
 // free-delivery order); its price beforehand (quote), the label as a PDF, deleting a waybill not yet handed in,
 // and where parcels are (tracking, kept 10 minutes); estimate = the buyer's price at the checkout before the order
 // exists (the shop's usual parcel weight, the cart sum rounded up to 100 ₴, kept 6 hours). Uses carriers.server np() and NOVA_POSHTA_API_KEY.
+import { KYIV_TZ } from '@/lib/dates'
 import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
@@ -63,7 +64,7 @@ export function account() {
 
 const today = () =>
   new Date().toLocaleDateString('uk-UA', {
-    timeZone: 'Europe/Kyiv',
+    timeZone: KYIV_TZ,
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

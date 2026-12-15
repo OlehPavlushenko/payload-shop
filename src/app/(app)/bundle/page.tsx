@@ -3,6 +3,7 @@
 // products to choose from, «можна подарунком» when the gift is on; the last tier «+ 🎁» when a full set brings a gift) linking to /bundle/<slug>. No builders → 404.
 // Uses lib/bundles.server (bundleDefs, bundleGift), bundlePhotos from the BundleTeaser block, the cached Bundles
 // global, components/Media and the page header band.
+import { pluralUk } from '@/lib/plural'
 import configPromise from '@payload-config'
 import { ArrowRight, Gift, Plus } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -19,12 +20,7 @@ import { bundleDefs, bundleGift } from '@/lib/bundles.server'
 import type { Media as MediaDoc } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
-const items = (n: number) =>
-  n % 10 === 1 && n % 100 !== 11
-    ? 'товар'
-    : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
-      ? 'товари'
-      : 'товарів'
+const items = (n: number) => pluralUk(n, ['товар', 'товари', 'товарів'])
 
 export default async function BundlesPage() {
   const payload = await getPayload({ config: configPromise })

@@ -7,6 +7,8 @@
 // @payloadcms/ui useDocumentInfo, the shared admin controls (../ui/controls.scss) and ./index.scss.
 'use client'
 
+import { uahWhole } from '@/lib/admin/format'
+import { KYIV_TZ } from '@/lib/dates'
 import { useDocumentInfo } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useState } from 'react'
 
@@ -16,13 +18,13 @@ import type { SubView } from '@/lib/subscriptions.server'
 import '../ui/controls.scss'
 import './index.scss'
 
-const uah = (k: number) => `${Math.round(k / 100).toLocaleString('uk-UA')} ₴`
+const uah = uahWhole
 const day = (iso: string | null) =>
   iso
     ? new Date(iso).toLocaleDateString('uk-UA', {
         day: 'numeric',
         month: 'long',
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
       })
     : '—'
 const when = (iso: string) =>
@@ -31,7 +33,7 @@ const when = (iso: string) =>
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'Europe/Kyiv',
+    timeZone: KYIV_TZ,
   })
 const TONE: Record<string, string> = {
   active: 'good',

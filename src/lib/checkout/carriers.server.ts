@@ -3,6 +3,7 @@
 // rate, so a refused call waits and tries again), Meest and Delivery (public lists). Ukrposhta has no open
 // directory: the page asks for its city and branch index as text. Results are kept in memory (one load shared
 // by visitors asking at once; a failed load is dropped). Uses fetch.
+import { pluralUk } from '@/lib/plural'
 import type { Carrier } from './options'
 
 export type Place = { id: string; name: string; hint?: string }
@@ -274,12 +275,7 @@ const meest = () =>
     return (d.result ?? []).filter((b) => !/вантаж/i.test(b.type_public?.ua || ''))
   })
 
-const points = (n: number) =>
-  n % 10 === 1 && n % 100 !== 11
-    ? 'пункт'
-    : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
-      ? 'пункти'
-      : 'пунктів'
+const points = (n: number) => pluralUk(n, ['пункт', 'пункти', 'пунктів'])
 
 async function meestCities(q: string): Promise<Place[]> {
   // Same names for different places (the city Миколаїв and a village): count each one's points, the bigger first

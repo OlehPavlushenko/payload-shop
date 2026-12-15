@@ -12,6 +12,7 @@
 // - manageEndpoint: POST /api/subscriptions/:id/manage for the admin panel (job «orders»).
 // Uses the Payload Local API, lib/subscriptions, lib/discounts/server, lib/checkout/placeOrder.server, lib/notify,
 // lib/buyerTelegram.server, lib/emails.server, lib/sms.server.
+import { KYIV_TZ } from '@/lib/dates'
 import { hmac } from '@/lib/sign.server'
 import type { CollectionAfterChangeHook, Payload, PayloadRequest } from 'payload'
 
@@ -65,7 +66,7 @@ export const dayUk = (date: string | null | undefined) =>
     ? new Date(date).toLocaleDateString('uk-UA', {
         day: 'numeric',
         month: 'long',
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
       })
     : ''
 const inDays = (n: number) =>

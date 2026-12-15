@@ -6,6 +6,8 @@
 // (lib/ab.server). Uses @payloadcms/ui useDocumentInfo, the shared admin controls and ./index.scss.
 'use client'
 
+import { uahWhole } from '@/lib/admin/format'
+import { KYIV_TZ } from '@/lib/dates'
 import { useDocumentInfo } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useState } from 'react'
@@ -16,7 +18,7 @@ import type { AbNumbers, AbView } from '@/lib/ab.server'
 import '../ui/controls.scss'
 import './index.scss'
 
-const uah = (k: number) => `${Math.round(k / 100).toLocaleString('uk-UA')} ₴`
+const uah = uahWhole
 const pct = (x: number, n: number) =>
   n ? `${((x / n) * 100).toLocaleString('uk-UA', { maximumFractionDigits: 1 })}%` : '—'
 const day = (iso: string | null) =>
@@ -24,7 +26,7 @@ const day = (iso: string | null) =>
     ? new Date(iso).toLocaleDateString('uk-UA', {
         day: 'numeric',
         month: 'long',
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
       })
     : '—'
 

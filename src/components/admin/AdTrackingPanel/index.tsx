@@ -5,6 +5,7 @@
 // line. Client component; styles ./index.scss.
 'use client'
 
+import { KYIV_TZ } from '@/lib/dates'
 import React, { useEffect, useState } from 'react'
 
 import './index.scss'
@@ -23,7 +24,7 @@ const API = '/api/globals/ad-tracking'
 const when = (iso?: string) =>
   iso
     ? new Date(iso).toLocaleString('uk-UA', {
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
         day: 'numeric',
         month: 'long',
         hour: '2-digit',

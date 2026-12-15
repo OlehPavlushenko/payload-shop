@@ -8,6 +8,7 @@
 // Cancelled orders don't count. While the shop is closed or in «Режим демо» («Доступ до магазину») a banner on top links to the setting.
 // By role (access/roles): a tester goes to «Зауваження»; a content manager gets ./ContentHome instead (no orders or money); the setup checklist and
 // the «closed» banner are the owner's. The numbers come from ./data.server; this file draws them (lib/checkout/options, next/link; ./index.scss).
+import { KYIV_TZ } from '@/lib/dates'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Payload } from 'payload'
@@ -271,7 +272,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
                     </td>
                     <td className="shop-dash__muted">
                       {new Date(o.createdAt).toLocaleString('uk-UA', {
-                        timeZone: 'Europe/Kyiv',
+                        timeZone: KYIV_TZ,
                         day: 'numeric',
                         month: 'short',
                         hour: '2-digit',

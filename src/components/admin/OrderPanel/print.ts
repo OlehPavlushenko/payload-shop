@@ -3,6 +3,7 @@
 // comment and the «Подарунок» note) — and «Листівка» — the card text of a set made a gift, one A6 card per text,
 // set large and centred (no order number: the card goes to the recipient), to put in the box. Both open a print window (an iframe in the page, so popup blockers
 // don't stop it). The card texts come from contact.giftNote («листівка: «…»» lines, written by placeOrder).
+import { KYIV_TZ } from '@/lib/dates'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 
 const esc = (s: string) =>
@@ -104,7 +105,7 @@ small { display: block; color: #555 }
     .join('')
   const when = order.createdAt
     ? new Date(order.createdAt).toLocaleString('uk-UA', {
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
         dateStyle: 'medium',
         timeStyle: 'short',
       })

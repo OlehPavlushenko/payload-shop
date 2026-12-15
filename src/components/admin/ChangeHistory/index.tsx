@@ -3,6 +3,7 @@
 // product's history includes its variants (named «Чорний / 500 мл»). Orders, the supplier update and imports are
 // marked as such; «Лише працівники» hides them. 30 a page (../Pager). Reads collections/ChangeLog (written by
 // lib/changeLog.server) with the Local API; server component; ./index.scss.
+import { KYIV_TZ } from '@/lib/dates'
 import type { DocumentViewServerProps, Where } from 'payload'
 import React from 'react'
 
@@ -27,11 +28,11 @@ const SOURCE: Record<string, { label: string; tone: string }> = {
 const day = (iso: string) => {
   const d = new Date(iso)
   const dm = d.toLocaleDateString('uk-UA', {
-    timeZone: 'Europe/Kyiv',
+    timeZone: KYIV_TZ,
     day: 'numeric',
     month: 'long',
   })
-  return `${dm} ${d.toLocaleDateString('uk-UA', { timeZone: 'Europe/Kyiv', year: 'numeric' }).replace(/\D/g, '')}`
+  return `${dm} ${d.toLocaleDateString('uk-UA', { timeZone: KYIV_TZ, year: 'numeric' }).replace(/\D/g, '')}`
 }
 
 export async function ChangeHistory(props: DocumentViewServerProps) {

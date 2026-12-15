@@ -4,6 +4,7 @@
 // A UI field of the Discounts collection. Uses @payloadcms/ui useFormFields and lib/currency formatUAH.
 'use client'
 
+import { KYIV_TZ } from '@/lib/dates'
 import { useFormFields } from '@payloadcms/ui'
 import React, { useEffect, useState } from 'react'
 
@@ -47,7 +48,7 @@ const dateUk = (v: unknown) =>
     ? new Date(v).toLocaleDateString('uk-UA', {
         day: 'numeric',
         month: 'long',
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
       })
     : ''
 

@@ -10,6 +10,7 @@
 // Fills its frame (absolute inset-0); everything is sized in em from a font size of the frame's smaller side
 // (container query units), so the drawing scales as one piece from a phone to a wide column. Decorative: one
 // role="img" label. Uses lucide-react icons and the theme's colour tokens.
+import { pluralUk } from '@/lib/plural'
 import {
   ArrowRight,
   BadgeCheck,
@@ -389,13 +390,7 @@ function Partner({ title }: { title?: string | null }) {
 }
 
 const plural = (n: number) => {
-  const d = n % 10
-  const h = n % 100
-  return d === 1 && h !== 11
-    ? 'товар'
-    : d >= 2 && d <= 4 && (h < 12 || h > 14)
-      ? 'товари'
-      : 'товарів'
+  return pluralUk(n, ['товар', 'товари', 'товарів'])
 }
 
 async function Range() {

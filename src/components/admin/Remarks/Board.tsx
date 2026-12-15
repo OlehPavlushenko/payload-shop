@@ -4,6 +4,7 @@
 // then the page reloads its data (router.refresh). Styles: ./index.scss.
 'use client'
 
+import { KYIV_TZ } from '@/lib/dates'
 import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
 
@@ -16,7 +17,7 @@ const when = (iso?: string | null) =>
         month: 'short',
         hour: '2-digit',
         minute: '2-digit',
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
       })
     : ''
 

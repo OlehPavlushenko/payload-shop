@@ -3,6 +3,7 @@
 // Events: visit (store), view / wishlist / cart (a product; also counted once on the store row as «viewed a
 // product» / «added to the cart» by the page), checkout (store). Uses @payloadcms/db-sqlite's sql and the
 // adapter's drizzle instance.
+import { KYIV_TZ } from '@/lib/dates'
 import { sql } from '@payloadcms/db-sqlite'
 import type { Payload } from 'payload'
 
@@ -24,14 +25,14 @@ const STORE_LEVEL = new Set(['visit', 'checkout', 'anyView', 'anyCart'])
 
 // One formatter for every call: toLocaleDateString(…, { timeZone }) builds a new one each time (~80 µs), which
 // made the admin's period pages take seconds over thousands of orders (scale test, docs/scale-test.md).
-const KYIV_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv' })
+const KYIV_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: KYIV_TZ })
 /** «2026-12-09»: the day in Kyiv. */
 export const kyivDay = (d: Date | string | number = Date.now()) => KYIV_DAY.format(new Date(d))
 
 /** Midnight in Kyiv of a «YYYY-MM-DD» day as a Date (+02:00 in winter, +03:00 in summer). */
 export function kyivMidnight(day: string): Date {
   const guess = new Date(`${day}T00:00:00Z`)
-  const kyiv = new Date(guess.toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }))
+  const kyiv = new Date(guess.toLocaleString('en-US', { timeZone: KYIV_TZ }))
   const utc = new Date(guess.toLocaleString('en-US', { timeZone: 'UTC' }))
   return new Date(guess.getTime() - (kyiv.getTime() - utc.getTime()))
 }

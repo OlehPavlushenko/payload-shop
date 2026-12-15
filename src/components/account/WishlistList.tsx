@@ -9,6 +9,7 @@
 // so states swap without moving anything. Uses the ecommerce plugin's useCart, announceCartAdd, PriceTag, next/image.
 'use client'
 
+import { pluralUk } from '@/lib/plural'
 import type { Media } from '@/payload-types'
 import type { ProductCardData } from '@/components/ProductCard'
 
@@ -42,12 +43,7 @@ const photo = (p: ProductCardData) => {
 }
 const simple = (p: ProductCardData) => !p.enableVariants
 const inStock = (p: ProductCardData) => !!p.enableVariants || (p.inventory ?? 0) > 0
-const plural = (n: number) =>
-  n % 10 === 1 && n % 100 !== 11
-    ? 'товар'
-    : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
-      ? 'товари'
-      : 'товарів'
+const plural = (n: number) => pluralUk(n, ['товар', 'товари', 'товарів'])
 
 const ROW =
   'grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4 sm:grid-cols-[80px_minmax(0,1fr)_auto_auto]'

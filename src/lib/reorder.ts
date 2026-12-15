@@ -2,6 +2,7 @@
 // quantity × its pack days («Вистачає на 30 днів» / subscription.packDays, lib/subscriptions supplyDays); the first
 // line to run out decides. The parcel needs ~2 days to arrive; the reminder goes `leadDays` before the end, never
 // sooner than a week after the order. Also the signed one-click link's signature format. Plain TypeScript.
+import { pluralUk } from '@/lib/plural'
 
 export type ReorderLine = { product: number; quantity: number; days: number | null }
 
@@ -30,10 +31,7 @@ export function reorderDue(
 
 /** «1 день» / «3 дні» / «5 днів». */
 export function daysWord(n: number) {
-  const a = Math.abs(n) % 100
-  const b = a % 10
-  const w = a > 10 && a < 20 ? 'днів' : b === 1 ? 'день' : b >= 2 && b <= 4 ? 'дні' : 'днів'
-  return `${n} ${w}`
+  return `${n} ${pluralUk(n, ['день', 'дні', 'днів'])}`
 }
 
 /** The one-click link's reference: «<order number>.<signature>» (lib/reorder.server signs). */

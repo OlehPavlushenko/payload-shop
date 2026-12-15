@@ -14,6 +14,7 @@
 // Also explains itself: why a code didn't apply (exact Ukrainian texts of §5.3), notes when a discount lost to a
 // better one, and progress hints («2+1 на зубні пасти: додайте ще 1 товар з акції — і найдешевший безкоштовно»). Plain TypeScript, no I/O.
 
+import { pluralUk } from '@/lib/plural'
 import { claimItems, lineFits, type BundleClaim } from '../bundles'
 
 export type DClass = 'product' | 'order' | 'shipping'
@@ -187,12 +188,7 @@ const whole = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 0 })
 const cents = new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 export const money = (kop: number) =>
   `${kop % 100 === 0 ? whole.format(kop / 100) : cents.format(kop / 100)} ₴`
-const items = (n: number) =>
-  n % 10 === 1 && n % 100 !== 11
-    ? 'товар'
-    : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
-      ? 'товари'
-      : 'товарів'
+const items = (n: number) => pluralUk(n, ['товар', 'товари', 'товарів'])
 
 /** Spread `total` over `weights` by the largest remainder: the parts are whole kopecks and add up to `total`. */
 export function allocate(total: number, weights: number[]): number[] {

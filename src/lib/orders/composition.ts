@@ -9,6 +9,7 @@
 // New orders carry the set on each line (lines[i].set, written by placeOrder.server splitDiscounts / tagGiftSets);
 // older ones are grouped by their «bundle» discount into one card titled by totals.bundleNote, the packaging and the
 // card read from contact.giftNote. Plain TypeScript.
+import { KYIV_TZ } from '@/lib/dates'
 import type { Order } from '@/payload-types'
 import { SUB_STATUS, intervalLabel, type SubStatus } from '@/lib/subscriptions'
 
@@ -157,7 +158,7 @@ const dayMonth = (iso: string) =>
   new Date(iso).toLocaleDateString('uk-UA', {
     day: 'numeric',
     month: 'long',
-    timeZone: 'Europe/Kyiv',
+    timeZone: KYIV_TZ,
   })
 
 /** What a «Підписка» group says, the same on the order page, in the admin and in e-mails: the heading («Підписка ·

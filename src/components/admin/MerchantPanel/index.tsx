@@ -6,6 +6,7 @@
 // numbers and messages swap in place. Client component; styles ./index.scss.
 'use client'
 
+import { KYIV_TZ } from '@/lib/dates'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import './index.scss'
@@ -43,7 +44,7 @@ const API = '/api/globals/google-merchant'
 const when = (iso?: string | null) =>
   iso
     ? new Date(iso).toLocaleString('uk-UA', {
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
         day: 'numeric',
         month: 'long',
         hour: '2-digit',

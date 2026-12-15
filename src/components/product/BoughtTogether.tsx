@@ -9,6 +9,7 @@
 // plugin's useCart, useProductSelection, PriceTag, openCartDrawer, next/image, sonner.
 'use client'
 
+import { pluralUk } from '@/lib/plural'
 import type { Product } from '@/payload-types'
 
 import { openCartDrawer } from '@/components/Cart/cartDrawer'
@@ -67,8 +68,7 @@ type Row = {
   noDiscount?: boolean
 }
 
-const goods = (n: number) =>
-  n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'товари' : 'товарів'
+const goods = (n: number) => pluralUk(n, ['товар', 'товари', 'товарів'])
 
 export function BoughtTogether({
   product,

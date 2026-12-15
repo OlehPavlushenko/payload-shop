@@ -7,6 +7,7 @@
 // Uses lib/subscriptions (labels), lib/checkout/postToPayment, formatUAH, components/ui/button, lucide icons.
 'use client'
 
+import { KYIV_TZ } from '@/lib/dates'
 import {
   CalendarClock,
   Check,
@@ -42,11 +43,11 @@ const dayUk = (iso: string | null) =>
     ? new Date(iso).toLocaleDateString('uk-UA', {
         day: 'numeric',
         month: 'long',
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
       })
     : '—'
 const weekday = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString('uk-UA', { weekday: 'long', timeZone: 'Europe/Kyiv' }) : ''
+  iso ? new Date(iso).toLocaleDateString('uk-UA', { weekday: 'long', timeZone: KYIV_TZ }) : ''
 const plusDays = (iso: string | null, n: number) =>
   new Date(Date.parse(iso ?? new Date().toISOString()) + n * 86_400_000).toISOString().slice(0, 10)
 const STAGES: Record<string, string> = {

@@ -2,6 +2,7 @@
 // reading time (~200 words a minute, at least 1, like the theme's snippets/reading-time), the h2/h3
 // headings with anchor ids for the table of contents, the date line, Ukrainian plurals and the
 // blog URL with topics (?tag=…, several combine) and search (?q=…); the picture for lists (postPicture).
+import { pluralUk } from '@/lib/plural'
 import type { Media } from '@/payload-types'
 
 import { formatDateTime } from './formatDateTime'
@@ -66,11 +67,7 @@ export function postDate(date: string | null | undefined): string {
 }
 
 export function pluralArticles(n: number): string {
-  const m10 = n % 10
-  const m100 = n % 100
-  if (m10 === 1 && m100 !== 11) return `${n} стаття`
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} статті`
-  return `${n} статей`
+  return `${n} ${pluralUk(n, ['стаття', 'статті', 'статей'])}`
 }
 
 /** /blog with the given topics and search terms (empty ones dropped). */

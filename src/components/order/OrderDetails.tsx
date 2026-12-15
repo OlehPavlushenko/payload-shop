@@ -4,6 +4,7 @@
 // discounts struck, badges for Підписка / Подарунок / Більше — вигідніше / a product discount. Then totals (one row
 // per discount), delivery with the ТТН and a tracking link, the recipient, payment with its status, the stage, the
 // buyer's comment. Uses lib/checkout/options, lib/orders/composition, formatUAH, next/image, next/link, lucide icons.
+import { pluralUk } from '@/lib/plural'
 import { ChevronRight, Gift, Layers, Repeat } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -35,12 +36,7 @@ export const trackLink = (o: Pick<Order, 'delivery'>) =>
     ? `https://novaposhta.ua/tracking/${encodeURIComponent(o.delivery.waybill)}`
     : null
 
-const goodsWord = (n: number) =>
-  n % 10 === 1 && n % 100 !== 11
-    ? 'товар'
-    : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)
-      ? 'товари'
-      : 'товарів'
+const goodsWord = (n: number) => pluralUk(n, ['товар', 'товари', 'товарів'])
 
 export function OrderDetails({
   order,

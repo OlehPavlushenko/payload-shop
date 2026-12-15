@@ -4,6 +4,7 @@
 // badgeFor() matches a product by id and categories (descendants already expanded), honouring exclusions and
 // «not on sale items». promoPrice() is a unit's price after a badge that lowers each unit (percent, a sum per item,
 // a fixed price), so cards and the product page show the price the cart will count. Plain TypeScript.
+import { KYIV_TZ } from '@/lib/dates'
 
 export type PromoBadge = {
   id: number
@@ -78,7 +79,7 @@ const UNTIL_DAY = [
 export function untilText(endsAt: string | null | undefined, now = new Date()): string {
   if (!endsAt) return ''
   const end = new Date(endsAt)
-  const kyiv = (d: Date) => new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }))
+  const kyiv = (d: Date) => new Date(d.toLocaleString('en-US', { timeZone: KYIV_TZ }))
   const e = kyiv(end)
   const n = kyiv(now)
   const days = Math.round(
@@ -88,5 +89,5 @@ export function untilText(endsAt: string | null | undefined, now = new Date()): 
   )
   if (days <= 0) return 'лише сьогодні'
   if (days < 7) return UNTIL_DAY[e.getDay()]
-  return `до ${end.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv' })}`
+  return `до ${end.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', timeZone: KYIV_TZ })}`
 }

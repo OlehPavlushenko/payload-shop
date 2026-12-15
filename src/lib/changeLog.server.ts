@@ -5,6 +5,8 @@
 // staff member, or the source a server path names in req.context.changeSource (an order taking stock, a refund),
 // the supplier update (context.supplierSync), else «Імпорт / скрипт». A save that changes none of the tracked
 // fields writes nothing (a rating recount, a revalidation). Uses the Local API; server only.
+import { pluralUk } from '@/lib/plural'
+import { KYIV_TZ } from '@/lib/dates'
 import type {
   CollectionAfterChangeHook,
   CollectionBeforeChangeHook,
@@ -21,7 +23,7 @@ const kyivDate = (iso: string) => {
   return Number.isNaN(d.getTime())
     ? iso
     : d.toLocaleString('uk-UA', {
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -154,8 +156,7 @@ async function diff(
       if (JSON.stringify(a ?? []) === JSON.stringify(b ?? [])) continue
       const at = types(a)
       const bt = types(b)
-      const n = (k: number) =>
-        `${k} ${k % 10 === 1 && k % 100 !== 11 ? 'блок' : [2, 3, 4].includes(k % 10) && ![12, 13, 14].includes(k % 100) ? 'блоки' : 'блоків'}`
+      const n = (k: number) => `${k} ${pluralUk(k, ['блок', 'блоки', 'блоків'])}`
       rows.push(
         at.join() === bt.join()
           ? { label: f.label, from: n(at.length), to: 'змінено вміст блоків' }

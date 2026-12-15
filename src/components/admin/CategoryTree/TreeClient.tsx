@@ -8,6 +8,7 @@
 // Uses @payloadcms/ui toast, lucide icons, the shared admin styles (ui/controls via OrdersList) and ./index.scss.
 'use client'
 
+import { pluralUk } from '@/lib/plural'
 import { toast } from '@payloadcms/ui'
 import { ArrowDown, ArrowUp, ExternalLink, GripVertical } from 'lucide-react'
 import Link from 'next/link'
@@ -26,17 +27,7 @@ const EDIT = (id: number) => `/admin/collections/categories/${id}`
 const byOrder = (a: CatNode, b: CatNode) =>
   (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || a.title.localeCompare(b.title, 'uk')
 
-const goods = (n: number) => {
-  const m10 = n % 10
-  const m100 = n % 100
-  const word =
-    m10 === 1 && m100 !== 11
-      ? 'товар'
-      : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)
-        ? 'товари'
-        : 'товарів'
-  return `${n} ${word}`
-}
+const goods = (n: number) => `${n} ${pluralUk(n, ['товар', 'товари', 'товарів'])}`
 
 async function post(path: string, body: object) {
   const r = await fetch(`/api/categories/tree/${path}`, {

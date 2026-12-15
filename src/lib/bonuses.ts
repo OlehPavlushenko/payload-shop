@@ -1,6 +1,7 @@
 // Bonuses, the arithmetic shared by the server and the pages (1 бонус = 1 ₴; sums in kopecks): how many a purchase
 // earns (a percent of what is paid for goods, whole hryvnias, rounded down) and how much of an order may be paid with
 // them (a share of the goods after discounts, whole hryvnias). Settings from CheckoutSettings.bonuses.
+import { pluralUk } from '@/lib/plural'
 
 export type BonusSettings = { enabled: boolean; percent: number; maxShare: number }
 
@@ -22,10 +23,5 @@ export const bonusMaxSpend = (kop: number, s: BonusSettings) =>
 
 /** «120 бонусів» with the right Ukrainian ending. */
 export function bonusWord(n: number) {
-  const a = Math.abs(n) % 100
-  const b = a % 10
-  if (a > 10 && a < 20) return `${n} бонусів`
-  if (b === 1) return `${n} бонус`
-  if (b >= 2 && b <= 4) return `${n} бонуси`
-  return `${n} бонусів`
+  return `${n} ${pluralUk(n, ['бонус', 'бонуси', 'бонусів'])}`
 }

@@ -7,6 +7,7 @@
 // lucide icons.
 'use client'
 
+import { KYIV_TZ } from '@/lib/dates'
 import { ArrowRight, KeyRound, Mail } from 'lucide-react'
 import React, { useEffect, useRef, useState } from 'react'
 
@@ -38,7 +39,7 @@ export function Countdown({ to }: { to: string }) {
   const date = new Date(to).toLocaleDateString('uk-UA', {
     day: 'numeric',
     month: 'long',
-    timeZone: 'Europe/Kyiv',
+    timeZone: KYIV_TZ,
   })
 
   return (

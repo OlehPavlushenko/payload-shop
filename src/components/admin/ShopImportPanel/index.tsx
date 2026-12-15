@@ -5,6 +5,9 @@
 // links to the products and the redirects. Client component; styles ./index.scss.
 'use client'
 
+import { uahWhole } from '@/lib/admin/format'
+import { pluralUk } from '@/lib/plural'
+import { KYIV_TZ } from '@/lib/dates'
 import Link from 'next/link'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -15,18 +18,13 @@ import './index.scss'
 
 const API = '/api/globals/shop-import'
 type State = ImportState & { running: ImportProgress | null }
-const uah = (kop: number | null) =>
-  kop == null ? '—' : `${Math.round(kop / 100).toLocaleString('uk-UA')} ₴`
+const uah = (kop: number | null) => (kop == null ? '—' : uahWhole(kop))
 /** 1 товар, 2 товари, 5 товарів */
-const plural = (n: number, one: string, few: string, many: string) => {
-  const t = n % 100,
-    u = n % 10
-  return t >= 11 && t <= 14 ? many : u === 1 ? one : u >= 2 && u <= 4 ? few : many
-}
+const plural = (n: number, one: string, few: string, many: string) => pluralUk(n, [one, few, many])
 const when = (iso?: string) =>
   iso
     ? new Date(iso).toLocaleString('uk-UA', {
-        timeZone: 'Europe/Kyiv',
+        timeZone: KYIV_TZ,
         day: 'numeric',
         month: 'long',
         hour: '2-digit',

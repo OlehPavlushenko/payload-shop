@@ -9,6 +9,7 @@
 // bonuses / a certificate now cover → paid; bonuses to earn appear if the new sum earns them. Runs in the stock queue
 // (lib/stock.server oneAtATime) like the checkout.
 // Uses placeOrder.server (linesFromDb, splitDiscounts, tagSets, heldBy), lib/discounts/server, lib/bonuses, stock.server.
+import { KYIV_TZ } from '@/lib/dates'
 import type { Payload } from 'payload'
 
 import type { Discount, Order } from '@/payload-types'
@@ -252,7 +253,7 @@ export function applyEdit(payload: Payload, orderId: number, items: unknown, who
     const lines = c.plan.lines
     const managerNote = [
       order.managerNote,
-      `${new Date().toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' })} ${who}: змінено товари, сума ${(order.amount ?? 0) / 100} → ${c.plan.amount / 100} ₴`,
+      `${new Date().toLocaleString('uk-UA', { timeZone: KYIV_TZ })} ${who}: змінено товари, сума ${(order.amount ?? 0) / 100} → ${c.plan.amount / 100} ₴`,
     ]
       .filter(Boolean)
       .join('\n')

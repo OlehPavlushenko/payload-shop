@@ -2,6 +2,7 @@
 // The shop dispatches on its working days before the cut-off hour (CheckoutSettings.delivery: cut-off, working
 // days, holidays); the carrier takes `transitDays` (Nova Poshta ~1 day between cities) and doesn't deliver on
 // Sundays. Plain TypeScript, no dependencies; shared by the product page and the cart drawer.
+import { KYIV_TZ } from '@/lib/dates'
 
 export type DeliverySettings = {
   /** «16:00» */
@@ -51,7 +52,7 @@ const MONTHS = [
 function kyiv(now: Date) {
   const p = Object.fromEntries(
     new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Kyiv',
+      timeZone: KYIV_TZ,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',

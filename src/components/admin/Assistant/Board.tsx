@@ -7,6 +7,7 @@
 //   then router.refresh(). Styles: ./index.scss and ../ui/controls.scss.
 'use client'
 
+import { KYIV_TZ } from '@/lib/dates'
 import { useRouter } from 'next/navigation'
 import React, { useMemo, useState } from 'react'
 
@@ -63,7 +64,7 @@ const when = (iso: string) =>
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'Europe/Kyiv',
+    timeZone: KYIV_TZ,
   })
 const cost = (n: number) => (n <= 0 ? '$0' : n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(2)}`)
 

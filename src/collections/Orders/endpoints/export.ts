@@ -1,6 +1,7 @@
 // The orders list as a CSV for Excel (components/admin/OrdersList «Експорт в Excel»):
 //   GET  /api/orders/export.csv?tab=&q= → the list's tab and search, one row per order
 // Uses the Payload Local API and ../listQuery.
+import { KYIV_TZ } from '@/lib/dates'
 import { discountRows } from '@/lib/discounts/orderLines'
 import type { Endpoint } from 'payload'
 
@@ -59,7 +60,7 @@ const exportCsv: Endpoint = {
     ]
     const rows = docs.map((o) => [
       o.orderNumber,
-      new Date(o.createdAt).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }),
+      new Date(o.createdAt).toLocaleString('uk-UA', { timeZone: KYIV_TZ }),
       stageLabel(o.status),
       o.contact?.fullName,
       o.contact?.phone,
