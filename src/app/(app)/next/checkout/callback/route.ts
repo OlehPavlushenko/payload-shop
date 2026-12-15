@@ -11,6 +11,7 @@ import { getPayload } from 'payload'
 
 import { draftTokenOf, requestCallback } from '@/lib/checkout/drafts.server'
 import { ipOf, rateLimit, sameOrigin } from '@/lib/http.server'
+import { logError } from '@/lib/log.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
   const off = featureGate('recovery')
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       ...(cookie ? { headers: { 'Set-Cookie': cookie } } : {}),
     })
   } catch (e) {
-    console.error('callback:', (e as Error).message)
+    logError('callback', e)
     return fail('Не вдалося надіслати. Зателефонуйте нам, будь ласка.', 500)
   }
 }

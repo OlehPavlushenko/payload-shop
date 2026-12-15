@@ -8,6 +8,7 @@ import { getPayload } from 'payload'
 import { originOf } from '@/lib/checkout/origin'
 import { thankYouPath } from '@/lib/checkout/placeOrder.server'
 import { settle } from '@/lib/checkout/settle.server'
+import { logError } from '@/lib/log.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
   const origin = originOf(req)
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       303,
     )
   } catch (e) {
-    console.error('wayforpay return:', (e as Error).message)
+    logError('wayforpay return', e)
     return Response.redirect(`${origin}/`, 303)
   }
 }

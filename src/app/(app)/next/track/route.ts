@@ -9,6 +9,7 @@ import { record, type TrackEvent } from '@/lib/analytics.server'
 import { recordAb, type AbEvent } from '@/lib/ab.server'
 import { featureOn } from '@/lib/features'
 import { sameOrigin } from '@/lib/http.server'
+import { logError } from '@/lib/log.server'
 
 const BOT = /bot|crawl|spider|slurp|preview|lighthouse|headless/i
 
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       if (ab.length && featureOn('abTests')) await recordAb(payload, ab)
     }
   } catch (e) {
-    console.error('track:', (e as Error).message)
+    logError('track', e)
   }
   return new Response(null, { status: 204 })
 }

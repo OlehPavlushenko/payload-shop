@@ -4,6 +4,7 @@
 import type { NextRequest } from 'next/server'
 
 import { checkoutAddons, upsellIDs } from '@/lib/recommendations.server'
+import { logError } from '@/lib/log.server'
 
 export async function GET(req: NextRequest): Promise<Response> {
   const params = req.nextUrl.searchParams
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest): Promise<Response> {
     ])
     return Response.json({ upsell, ...(addons ? { addons } : {}) })
   } catch (e) {
-    console.error('recommend:', (e as Error).message)
+    logError('recommend', e)
     return Response.json({ upsell: [], addons: { enabled: false, items: [] } })
   }
 }

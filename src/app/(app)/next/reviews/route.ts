@@ -9,6 +9,7 @@ import { getPayload } from 'payload'
 import { featureGate } from '@/lib/features'
 import { ipOf, sameOrigin } from '@/lib/http.server'
 import { submitReview, type ReviewFile } from '@/lib/reviews.server'
+import { logError } from '@/lib/log.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
   const off = featureGate('reviews')
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     const r = await submitReview(payload, body, ip, files, account)
     return Response.json(r, { status: r.ok ? 200 : 400 })
   } catch (e) {
-    console.error('review:', (e as Error).message)
+    logError('review', e)
     return fail('Не вдалося надіслати. Спробуйте ще раз.', 500)
   }
 }

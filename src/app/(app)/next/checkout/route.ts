@@ -35,6 +35,7 @@ import { smsOrderPlaced } from '@/lib/smsOrders.server'
 import { adContextOf, sendPurchase } from '@/lib/ads/server'
 import { exposedOf } from '@/lib/ab.server'
 import { featureOn } from '@/lib/features'
+import { logError } from '@/lib/log.server'
 
 type Answer = { status: number; body: Record<string, unknown> }
 const answers = new Map<string, { at: number; promise: Promise<Answer> }>()
@@ -143,9 +144,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         }
       }
       // The unfinished checkout closes; a buyer the shop brought back marks the order recovered; managers hear of it
-      await markOrdered(payload, body.draftKey, order).catch((e) =>
-        console.error('draft close:', e.message),
-      )
+      await markOrdered(payload, body.draftKey, order).catch((e) => logError('draft close', e))
       // Emails: the buyer's confirmation (a card order: once it's paid) and the managers' copy
       // (or already paid: bonuses / a gift certificate covered the whole sum)
       // (a cash order with a prepayment: once the prepayment is paid — lib/checkout/settle.server)
@@ -176,7 +175,7 @@ export async function POST(req: NextRequest): Promise<Response> {
                 source: 'checkout',
               },
             })
-            .catch((e) => console.error('subscribe:', e.message))
+            .catch((e) => logError('subscribe', e))
         }
       }
       void notify(payload, 'newOrder', {
@@ -221,7 +220,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         body: { ok: true, order: order.orderNumber, redirect: thankYouPath(order) },
       }
     } catch (e) {
-      console.error('checkout:', e)
+      logError('checkout', e)
       return {
         status: 500,
         body: {

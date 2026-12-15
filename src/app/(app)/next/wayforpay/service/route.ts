@@ -8,6 +8,7 @@ import { getPayload } from 'payload'
 
 import { settle } from '@/lib/checkout/settle.server'
 import { acceptReply } from '@/lib/checkout/wayforpay.server'
+import { logError } from '@/lib/log.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
   try {
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     if (status === 'invalid') return Response.json({ error: 'invalid' }, { status: 403 })
     return Response.json(acceptReply(String(data.orderReference)))
   } catch (e) {
-    console.error('wayforpay service:', (e as Error).message)
+    logError('wayforpay service', e)
     return Response.json({ error: 'bad request' }, { status: 400 })
   }
 }

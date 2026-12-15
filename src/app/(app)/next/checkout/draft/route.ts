@@ -9,6 +9,7 @@ import { getPayload } from 'payload'
 
 import { draftTokenOf, saveDraft } from '@/lib/checkout/drafts.server'
 import { ipOf, rateLimit, sameOrigin } from '@/lib/http.server'
+import { logError } from '@/lib/log.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
   const off = featureGate('recovery')
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     )
     return Response.json({ ok }, cookie ? { headers: { 'Set-Cookie': cookie } } : undefined)
   } catch (e) {
-    console.error('draft:', (e as Error).message)
+    logError('draft', e)
     return Response.json({ ok: false }, { status: 500 })
   }
 }

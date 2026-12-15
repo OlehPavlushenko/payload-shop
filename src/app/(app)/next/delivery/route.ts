@@ -14,6 +14,7 @@ import { findCities, findPoints } from '@/lib/checkout/carriers.server'
 import { estimate } from '@/lib/checkout/novaposhta.server'
 import { CARRIERS, type Carrier } from '@/lib/checkout/options'
 import { ipOf, rateLimit } from '@/lib/http.server'
+import { logError } from '@/lib/log.server'
 
 export async function GET(req: NextRequest): Promise<Response> {
   const p = req.nextUrl.searchParams
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest): Promise<Response> {
       })
       return Response.json(est, { headers: { 'Cache-Control': 'private, max-age=600' } })
     } catch (e) {
-      console.error('delivery price:', (e as Error).message)
+      logError('delivery price', e)
       return Response.json(null)
     }
   }
@@ -54,7 +55,7 @@ export async function GET(req: NextRequest): Promise<Response> {
         : await findCities(carrier, q)
     return Response.json(list, { headers: { 'Cache-Control': 'private, max-age=300' } })
   } catch (e) {
-    console.error('delivery directory:', (e as Error).message)
+    logError('delivery directory', e)
     return Response.json({ error: 'Довідник перевізника зараз недоступний' }, { status: 502 })
   }
 }
