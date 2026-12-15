@@ -14,7 +14,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { readAttribution } from '@/lib/attribution'
 import { saveDiscountCode } from '@/lib/discount'
 import { REORDER_REF } from '@/lib/reorder'
-import { digits, formatPhone, type CheckoutForm } from '@/lib/checkout/options'
+import { digits, formatPhone } from '@/lib/phone'
+import { type CheckoutForm } from '@/lib/checkout/options'
 
 const STORE = 'bh-checkout-draft'
 const newKey = () => crypto.randomUUID()

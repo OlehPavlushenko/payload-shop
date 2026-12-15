@@ -21,6 +21,7 @@ import { siteUrl } from './checkout/drafts.server'
 import { BOT, logBlocked, outboundOff, tg, type Chat } from './notify.server'
 import { esc } from './html'
 import { rateLimit } from './http.server'
+import { phone380 } from './phone'
 
 export type ChatMessage = {
   id?: string | null
@@ -45,10 +46,8 @@ const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(ru|com|net|xyz|top|io|ua)\b\/?)/
 export function normalizeContact(raw: string): string | null {
   const s = raw.trim()
   if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return s.toLowerCase().slice(0, 120)
-  const d = s.replace(/\D/g, '')
-  if (/^380\d{9}$/.test(d)) return `+${d}`
-  if (/^0\d{9}$/.test(d)) return `+38${d}`
-  return null
+  const phone = phone380(s)
+  return phone ? `+${phone}` : null
 }
 
 // ── Settings (the Footer global's contact button → chat) ──

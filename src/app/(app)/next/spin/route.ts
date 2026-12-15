@@ -10,7 +10,9 @@
 // - The pick is a weighted draw seeded by a hash of the email and PAYLOAD_SECRET (weight = chance).
 // - At most 3 spins a day from one IP address (so people don't try a dozen e-mails).
 // Returns { index, code, label, empty, already }. Uses node:crypto and the Payload Local API.
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
+
+import { secretHash } from '@/lib/sign.server'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
@@ -95,9 +97,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   // A number in [0, 1) that depends only on the email (and the server secret, so it can't be precomputed).
-  const digest = createHash('sha256')
-    .update(`${process.env.PAYLOAD_SECRET ?? ''}:spin:${email}`)
-    .digest()
+  const digest = secretHash(`spin:${email}`).digest()
   const r = digest.readUInt32BE(0) / 2 ** 32
 
   const weighted = segments.map((s, index) => ({ ...s, index })).filter((s) => (s.weight ?? 0) > 0)

@@ -8,7 +8,7 @@ import type { CheckoutSetting } from '@/payload-types'
 
 import { cardReady } from './wayforpay.server'
 import { codVerdict, type CodGuardSettings, type CodHistory, type CodVerdict } from './codGuard'
-import { formatPhone } from './options'
+import { formatPhone } from '@/lib/phone'
 
 export async function codHistory(payload: Payload, phone: string): Promise<CodHistory> {
   const p = formatPhone(phone)

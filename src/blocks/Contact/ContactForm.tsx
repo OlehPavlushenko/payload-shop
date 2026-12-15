@@ -12,7 +12,7 @@ import React, { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utilities/cn'
 import { Accent } from '@/components/Accent'
-import { digits, formatPhone } from '@/lib/checkout/options'
+import { digits, formatPhone } from '@/lib/phone'
 import { capitaliseFirstLetter } from '@/utilities/capitaliseFirstLetter'
 
 export type ContactField = {

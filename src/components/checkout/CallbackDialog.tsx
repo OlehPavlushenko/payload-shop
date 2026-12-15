@@ -11,7 +11,8 @@ import React, { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { readAttribution } from '@/lib/attribution'
-import { digits, formatPhone, type CheckoutForm } from '@/lib/checkout/options'
+import { digits, formatPhone } from '@/lib/phone'
+import { type CheckoutForm } from '@/lib/checkout/options'
 
 type Props = {
   draftKey: string

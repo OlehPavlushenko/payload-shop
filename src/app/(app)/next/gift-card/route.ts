@@ -11,7 +11,7 @@ import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
 import { sameOrigin } from '@/lib/http.server'
-import { formatPhone } from '@/lib/checkout/options'
+import { formatPhone } from '@/lib/phone'
 import { cardPayment, createWithNumber } from '@/lib/checkout/placeOrder.server'
 import { GIFT_DEFAULTS, giftAmounts } from '@/lib/giftCards'
 

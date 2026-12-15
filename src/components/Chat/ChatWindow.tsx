@@ -19,7 +19,7 @@ import Script from 'next/script'
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import type { Product } from '@/payload-types'
-import { formatPhone } from '@/lib/checkout/options'
+import { formatPhone } from '@/lib/phone'
 import { type ChatHours, workingNow } from '@/lib/chatHours'
 import { cn } from '@/utilities/cn'
 import { useStored, writeStored } from '@/utilities/useBrowser'

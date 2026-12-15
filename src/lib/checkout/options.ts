@@ -1,7 +1,8 @@
 // Checkout choices and the form's rules, shared by the checkout page (browser) and the order endpoint
 // (server): carriers (Nova Poshta, Ukrposhta, Meest, Delivery), delivery methods (branch, postomat, courier),
 // payment types (card through WayForPay, cash on delivery, bank transfer), the form's shape and its check.
-// Plain TypeScript, no imports.
+// Plain TypeScript; phone helpers from lib/phone.
+import { digits } from '@/lib/phone'
 
 export const CARRIERS = {
   np: {
@@ -97,22 +98,6 @@ export const EMPTY_FORM: CheckoutForm = {
   apartment: '',
   payment: 'card',
   comment: '',
-}
-
-export const digits = (s: string) => String(s || '').replace(/\D/g, '')
-
-/** «+380 67 123 45 67» from whatever was typed (0671234567, 380…, +38 067…). */
-export function formatPhone(input: string) {
-  let d = digits(input)
-  if (d.startsWith('0')) d = '38' + d
-  else if (d.startsWith('80')) d = '3' + d
-  else if (d && !d.startsWith('380')) d = '380' + d
-  d = d.slice(0, 12)
-  if (!d) return ''
-  const p = [d.slice(0, 3), d.slice(3, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10, 12)].filter(
-    Boolean,
-  )
-  return '+' + p.join(' ')
 }
 
 const NAME = /^[\p{L}'’ʼ.\- ]+$/u

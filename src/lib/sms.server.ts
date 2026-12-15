@@ -14,6 +14,7 @@ import type { Payload } from 'payload'
 import type { Order } from '@/payload-types'
 
 import { formatUAH } from './currency'
+import { phone380 } from './phone'
 import { logBlocked, outboundOff } from './notify.server'
 
 export type SmsProvider = 'turbosms' | 'sendpulse'
@@ -59,14 +60,6 @@ export const providerKeySet = (p: SmsProvider) =>
   p === 'turbosms'
     ? !!process.env.TURBOSMS_TOKEN?.trim()
     : !!(process.env.SENDPULSE_CLIENT_ID && process.env.SENDPULSE_CLIENT_SECRET)
-
-/** «067 123 45 67», «+38 (067) 123-45-67», «80671234567» → «380671234567»; null if it isn't a Ukrainian mobile. */
-export function smsPhone(raw: string | null | undefined): string | null {
-  let d = String(raw ?? '').replace(/\D/g, '')
-  if (d.length === 10 && d.startsWith('0')) d = `38${d}`
-  else if (d.length === 11 && d.startsWith('80')) d = `3${d}`
-  return /^380\d{9}$/.test(d) ? d : null
-}
 
 /** How many SMS a text takes (Cyrillic: 70 characters in one, 67 per part when longer; Latin: 160 / 153). */
 export function smsParts(text: string): number {
@@ -216,7 +209,7 @@ export async function sendSms(
 ): Promise<Sent> {
   const settings = s ?? (await smsSettings(payload))
   const provider = providerOf(settings)
-  const phone = smsPhone(to.phone)
+  const phone = phone380(to.phone)
   const sender = settings.sender?.trim() || ''
   const viber: Viber | null = viberOn(settings)
     ? {

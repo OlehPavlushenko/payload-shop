@@ -10,7 +10,7 @@
 // to a buyer chat already known (subscription reminders).
 // Uses notify.server (tg, BOT), lib/http.server, the Payload Local API. OUTBOUND_OFF=1 (smoke tests): no bot link,
 // and every Telegram call is blocked in notify.server tg.
-import { createHmac } from 'node:crypto'
+import { hmac } from '@/lib/sign.server'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
@@ -27,10 +27,7 @@ import { cashDue } from '@/lib/checkout/stageRules'
 const SKIP = 'buyerTelegramSkip'
 
 const sig = (o: Pick<Order, 'orderNumber' | 'accessToken'>) =>
-  createHmac('sha256', process.env.PAYLOAD_SECRET ?? '')
-    .update(`${o.orderNumber}:${o.accessToken}`)
-    .digest('base64url')
-    .slice(0, 16)
+  hmac(`${o.orderNumber}:${o.accessToken}`, 'base64url').slice(0, 16)
 
 let botName: string | null = null
 async function bot() {

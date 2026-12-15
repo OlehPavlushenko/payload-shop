@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { formatPhone } from '@/lib/checkout/options'
+import { formatPhone } from '@/lib/phone'
 
 export type CodAdvice = { allowed: boolean; reason?: string; prepay: number }
 

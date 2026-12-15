@@ -29,12 +29,8 @@ import { track } from '@/lib/analytics'
 import { adEvent } from '@/lib/ads/browser'
 import { readAttribution } from '@/lib/attribution'
 import { clearClaims } from '@/lib/bundles'
-import {
-  formatPhone,
-  type Carrier,
-  type CheckoutForm,
-  type PaymentType,
-} from '@/lib/checkout/options'
+import { formatPhone } from '@/lib/phone'
+import { type Carrier, type CheckoutForm, type PaymentType } from '@/lib/checkout/options'
 import { postToPayment } from '@/lib/checkout/postToPayment'
 import { saveDiscountCode } from '@/lib/discount'
 import { clearSubs, intervalLabel, subsFor } from '@/lib/subscriptions'

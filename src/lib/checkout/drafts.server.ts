@@ -21,7 +21,8 @@ import { notify } from '@/lib/notify.server'
 import { timingSafeEqualStr } from '@/lib/http.server'
 
 import { cartLinesIn } from './lines'
-import { CARRIERS, digits, formatPhone, METHODS, PAYMENTS, type CheckoutForm } from './options'
+import { digits, formatPhone } from '@/lib/phone'
+import { CARRIERS, METHODS, PAYMENTS, type CheckoutForm } from './options'
 import { cityShort } from '@/lib/admin/format'
 
 const KEY = /^[\w-]{8,64}$/

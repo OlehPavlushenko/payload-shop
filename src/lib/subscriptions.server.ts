@@ -12,7 +12,7 @@
 // - manageEndpoint: POST /api/subscriptions/:id/manage for the admin panel (job «orders»).
 // Uses the Payload Local API, lib/subscriptions, lib/discounts/server, lib/checkout/placeOrder.server, lib/notify,
 // lib/buyerTelegram.server, lib/emails.server, lib/sms.server.
-import { createHmac } from 'node:crypto'
+import { hmac } from '@/lib/sign.server'
 import type { CollectionAfterChangeHook, Payload, PayloadRequest } from 'payload'
 
 import { can } from '@/access/roles'
@@ -77,11 +77,7 @@ export async function subRules(payload: Payload): Promise<SubRules> {
 }
 
 // ── The buyer's link ─────────────────────────────────────────────────────────────────────────────────
-const sig = (id: number) =>
-  createHmac('sha256', process.env.PAYLOAD_SECRET ?? '')
-    .update(`subscription:${id}`)
-    .digest('base64url')
-    .slice(0, 22)
+const sig = (id: number) => hmac(`subscription:${id}`, 'base64url').slice(0, 22)
 export const subPath = (id: number) => `/subscription/${id}.${sig(id)}`
 export const subLink = (id: number) => `${siteUrl()}${subPath(id)}`
 

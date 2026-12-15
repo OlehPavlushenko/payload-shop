@@ -12,6 +12,7 @@ import type { Payload } from 'payload'
 
 import { featureOn } from '@/lib/features'
 import { logBlocked, outboundOff } from '@/lib/notify.server'
+import { digits, phone380 } from '@/lib/phone'
 import type { Order } from '@/payload-types'
 
 export type AdContext = {
@@ -88,12 +89,8 @@ export function adContextOf(
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
 /** Ukrainian numbers as Meta wants them: digits with the country code (380XXXXXXXXX). */
-function phoneDigits(p?: string | null) {
-  const d = (p ?? '').replace(/\D/g, '')
-  if (d.length === 10 && d.startsWith('0')) return `38${d}`
-  if (d.length === 9) return `380${d}`
-  return d
-}
+/** 380XXXXXXXXX for a Ukrainian number, else the digits as typed (a foreign buyer) */
+const phoneDigits = (p?: string | null) => phone380(p) ?? digits(p)
 
 async function settings(payload: Payload): Promise<Settings> {
   return (await payload.findGlobal({

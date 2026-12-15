@@ -5,14 +5,15 @@
 // (the order's buyer chat) → SMS → e-mail, as CheckoutSettings.reorder allows. The order keeps reorder {sentAt, via,
 // code} (via «reordered» / «expired» = skipped for good). The message's link /checkout?reorder=<n>.<sig> refills the
 // cart and the delivery form (reorderPayload for GET /next/reorder). Payload Local API, notify / sms / emails.
-import { createHmac } from 'node:crypto'
+import { hmac } from '@/lib/sign.server'
 import type { Payload, Where } from 'payload'
 
 import type { CheckoutSetting, Order } from '@/payload-types'
 
 import { siteUrl } from './checkout/drafts.server'
 import { issueOneOffCode } from './discounts/oneOffCode.server'
-import { formatPhone, type CheckoutForm } from './checkout/options'
+import { formatPhone } from '@/lib/phone'
+import { type CheckoutForm } from './checkout/options'
 import { buyerLetter } from './emails.server'
 import { esc } from './html'
 import { BOT } from './notify.server'
@@ -27,11 +28,7 @@ type Channel = 'telegram' | 'sms' | 'email'
 type Line = { product: number; variant?: number | null; quantity: number; title?: string }
 
 const DAY = 86_400_000
-const sig = (n: number) =>
-  createHmac('sha256', process.env.PAYLOAD_SECRET ?? '')
-    .update(`reorder:${n}`)
-    .digest('hex')
-    .slice(0, 16)
+const sig = (n: number) => hmac(`reorder:${n}`, 'hex').slice(0, 16)
 
 /** The one-click link for an order (UTM marks it as the reminder's in the order's channels). */
 export const reorderLink = (orderNumber: number, via: Channel) =>

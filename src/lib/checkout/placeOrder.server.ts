@@ -25,12 +25,11 @@ import { bundleDefs } from '@/lib/bundles.server'
 import type { BundleClaim } from '@/lib/bundles'
 import { cartLinesIn, giftInfo } from './lines'
 
+import { digits, formatPhone } from '@/lib/phone'
 import {
   CARRIERS,
   checkForm,
   deliveryLine,
-  digits,
-  formatPhone,
   methodFor,
   PAYMENTS,
   type CheckoutForm,

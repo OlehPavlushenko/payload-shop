@@ -7,7 +7,7 @@
 // notify.server (tg, BOT), lib/currency, the Payload Local API.
 // By e-mail too (stock only): watchByEmail saves { product, kind stock, email } from the product page's form; the
 // announcement then goes as a letter (lib/emails.server buyerLetter) and the row is removed the same way.
-import { createHmac } from 'node:crypto'
+import { hmac } from '@/lib/sign.server'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
 
 import type { Product } from '@/payload-types'
@@ -53,11 +53,7 @@ export async function watchByEmail(payload: Payload, productId: number, email: s
 export type WatchKind = 'stock' | 'price'
 const K: Record<WatchKind, 's' | 'p'> = { stock: 's', price: 'p' }
 
-const sig = (id: number, kind: WatchKind) =>
-  createHmac('sha256', process.env.PAYLOAD_SECRET ?? '')
-    .update(`watch:${id}:${kind}`)
-    .digest('base64url')
-    .slice(0, 12)
+const sig = (id: number, kind: WatchKind) => hmac(`watch:${id}:${kind}`, 'base64url').slice(0, 12)
 
 let botName: string | null = null
 async function bot() {

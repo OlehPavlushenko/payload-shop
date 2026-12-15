@@ -6,14 +6,14 @@
 // per phone in 14 days, never on the day after a «курс закінчується» reminder. Reviews from the link are «Підтверджена
 // покупка» with the order number (lib/reviews.server); approving one with a photo sends the thank-you one-off code
 // (rewardPhotoReview, from the Reviews hook; once per order). Payload Local API, notify / sms / emails, lib/reviewAsk.
-import { createHmac } from 'node:crypto'
+import { hmac } from '@/lib/sign.server'
 import type { CollectionBeforeChangeHook, Payload, Where } from 'payload'
 
 import type { CheckoutSetting, Media, Order } from '@/payload-types'
 
 import { tellBuyer } from './buyerTelegram.server'
 import { siteUrl } from './checkout/drafts.server'
-import { formatPhone } from './checkout/options'
+import { formatPhone } from '@/lib/phone'
 import { issueOneOffCode } from './discounts/oneOffCode.server'
 import { buyerLetter } from './emails.server'
 import { featureOn } from './features'
@@ -34,11 +34,7 @@ type Line = {
 }
 
 const DAY = 86_400_000
-const sig = (n: number) =>
-  createHmac('sha256', process.env.PAYLOAD_SECRET ?? '')
-    .update(`review:${n}`)
-    .digest('hex')
-    .slice(0, 16)
+const sig = (n: number) => hmac(`review:${n}`, 'hex').slice(0, 16)
 
 /** The order's review page (UTM marks the ask's channel). */
 export const reviewLink = (orderNumber: number, via: Channel) =>

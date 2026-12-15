@@ -5,7 +5,8 @@
 // names and phones. Admin side: globals/notifyEndpoints → components/admin/NotifySettings ManagerEmails. Writes go
 // with context.notifyLists (CheckoutSettings keepNotifyLists: the settings form never overwrites these lists).
 // Server only: Payload Local API, node:crypto, lib/emails.server.
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { timingSafeEqual } from 'node:crypto'
+import { hmac } from '@/lib/sign.server'
 import type { Payload } from 'payload'
 
 import { JOBS } from '@/access/roles'
@@ -67,10 +68,7 @@ async function staffAccounts(payload: Payload) {
     .filter((u) => EMAIL.test(u.email))
 }
 
-const sign = (email: string, exp: number) =>
-  createHmac('sha256', process.env.PAYLOAD_SECRET ?? '')
-    .update(`manager-email:${email}:${exp}`)
-    .digest('base64url')
+const sign = (email: string, exp: number) => hmac(`manager-email:${email}:${exp}`, 'base64url')
 
 /** What the admin block shows. */
 export async function managerEmailsState(payload: Payload) {

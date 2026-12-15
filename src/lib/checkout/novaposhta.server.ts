@@ -10,7 +10,7 @@ import type { Payload } from 'payload'
 import type { Order } from '@/payload-types'
 
 import { np } from './carriers.server'
-import { digits } from './options'
+import { digits } from '@/lib/phone'
 import type { OrderLine as Line } from './placeOrder.server'
 
 const kept = new Map<string, { at: number; value: Promise<unknown> }>()

@@ -5,7 +5,7 @@
 // (src/app/indexnow-key.txt/route.ts). Off on localhost, while the shop is closed or in «Режим демо» («Доступ до магазину»), with
 // OUTBOUND_OFF and with INDEXNOW_OFF=1. Google doesn't use IndexNow: it reads the sitemap.
 // Uses node:crypto, lib/categoryPath, lib/notify.server (outboundOff).
-import { createHash } from 'node:crypto'
+import { secretHash } from '@/lib/sign.server'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
 
 import { categoryPath } from '@/lib/categoryPath'
@@ -15,11 +15,7 @@ import { logBlocked, outboundOff } from '@/lib/notify.server'
 const siteUrl = () =>
   (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
 
-export const indexNowKey = () =>
-  createHash('sha256')
-    .update(`${process.env.PAYLOAD_SECRET ?? ''}:indexnow`)
-    .digest('hex')
-    .slice(0, 32)
+export const indexNowKey = () => secretHash('indexnow').digest('hex').slice(0, 32)
 export const KEY_PATH = '/indexnow-key.txt'
 
 /** Real public address (not localhost) — IndexNow only makes sense there. */

@@ -11,7 +11,7 @@ import React from 'react'
 import { Width } from '../Width'
 import { FormItem } from '@/components/forms/FormItem'
 import { FormError } from '@/components/forms/FormError'
-import { digits, formatPhone } from '@/lib/checkout/options'
+import { digits, formatPhone } from '@/lib/phone'
 import { capitaliseFirstLetter } from '@/utilities/capitaliseFirstLetter'
 
 const PHONE = /phone|телефон/i
