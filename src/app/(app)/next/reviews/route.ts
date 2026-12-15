@@ -1,6 +1,7 @@
 // POST /next/reviews — a buyer's review from the product page (lib/reviews.server) → { ok } or { ok: false, message }:
 // JSON { product, rating, name, email?, text, company }, or multipart form data with the same fields and up to 3
 // «photos» files. Same-origin only; «company» is a honeypot.
+import { fail } from '@/lib/api.server'
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   } else {
     body = await req.json().catch(() => null)
   }
-  if (!body) return Response.json({ ok: false, message: 'Порожній запит' }, { status: 400 })
+  if (!body) return fail('Порожній запит', 400)
   const ip = ipOf(req)
   try {
     const payload = await getPayload({ config: configPromise })
@@ -43,9 +44,6 @@ export async function POST(req: NextRequest): Promise<Response> {
     return Response.json(r, { status: r.ok ? 200 : 400 })
   } catch (e) {
     console.error('review:', (e as Error).message)
-    return Response.json(
-      { ok: false, message: 'Не вдалося надіслати. Спробуйте ще раз.' },
-      { status: 500 },
-    )
+    return fail('Не вдалося надіслати. Спробуйте ще раз.', 500)
   }
 }

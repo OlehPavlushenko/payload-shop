@@ -2,6 +2,7 @@
 // the «Підтвердіть пошту» letter again (lib/verifyEmail; a new link if the old one is gone). Always answers ok, so
 // it doesn't reveal which addresses have accounts; at most 3 letters an hour per IP and one a minute per address.
 // Payload Local API (db adapter for the hidden token), node:crypto.
+import { fail } from '@/lib/api.server'
 import configPromise from '@payload-config'
 import { randomBytes } from 'node:crypto'
 import type { NextRequest } from 'next/server'
@@ -13,19 +14,14 @@ import { VERIFY_SUBJECT, verifyEmailHTML } from '@/lib/verifyEmail'
 export async function POST(req: NextRequest): Promise<Response> {
   const ok = Response.json({ ok: true })
   const ipKey = `resend:${ipOf(req)}`
-  if (!rateAllowed(ipKey, 3, 3600_000))
-    return Response.json(
-      { ok: false, message: 'Забагато спроб. Спробуйте за годину.' },
-      { status: 429 },
-    )
+  if (!rateAllowed(ipKey, 3, 3600_000)) return fail('Забагато спроб. Спробуйте за годину.', 429)
 
   const b = (await req.json().catch(() => ({}))) as { email?: string }
   const email = String(b.email ?? '')
     .trim()
     .toLowerCase()
     .slice(0, 200)
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    return Response.json({ ok: false, message: 'Вкажіть пошту.' }, { status: 400 })
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Вкажіть пошту.', 400)
   if (!rateLimit(`resend-email:${email}`, 1, 60_000)) return ok
   rateHit(ipKey, 3600_000)
 

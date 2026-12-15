@@ -5,6 +5,7 @@
 // - POST { action: 'rate', id, token, msg, rating: 'up' | 'down' } → the buyer's mark on an assistant's answer → { thread }
 // - GET ?id=&token= → { thread, unread } (the widget polls it; it also brings managers' Telegram replies in)
 // Same-origin only. Uses the Payload Local API.
+import { fail } from '@/lib/api.server'
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
@@ -44,5 +45,5 @@ export async function POST(req: NextRequest): Promise<Response> {
     await markRead(payload, String(b.id ?? ''), String(b.token ?? ''))
     return Response.json({ ok: true })
   }
-  return Response.json({ ok: false, message: 'Невідома дія' }, { status: 400 })
+  return fail('Невідома дія', 400)
 }

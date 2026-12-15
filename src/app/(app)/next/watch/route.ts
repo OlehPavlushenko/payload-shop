@@ -5,6 +5,7 @@
 // POST /next/watch { product, email, company } — «Повідомити про наявність» by e-mail (lib/productWatch.server
 // watchByEmail): same-origin, «company» is a honeypot, 5 an hour per IP. { ok } or { ok: false, message }.
 // Payload Local API, lib/http.server.
+import { fail } from '@/lib/api.server'
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
@@ -26,15 +27,11 @@ export async function POST(req: NextRequest): Promise<Response> {
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase().slice(0, 200) : ''
   if (!Number.isInteger(product) || product <= 0)
     return Response.json({ ok: false }, { status: 400 })
-  if (!EMAIL.test(email))
-    return Response.json({ ok: false, message: 'Перевірте e-mail' }, { status: 400 })
+  if (!EMAIL.test(email)) return fail('Перевірте e-mail', 400)
   // A bot filled the hidden field: answer as if saved
   if (body?.company) return Response.json({ ok: true })
   if (!rateLimit(`watch:${ipOf(req)}`, 5, 60 * 60 * 1000)) {
-    return Response.json(
-      { ok: false, message: 'Забагато спроб, спробуйте пізніше' },
-      { status: 429 },
-    )
+    return fail('Забагато спроб, спробуйте пізніше', 429)
   }
   const payload = await getPayload({ config: configPromise })
   const ok = await watchByEmail(payload, product, email)

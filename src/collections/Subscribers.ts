@@ -5,6 +5,7 @@
 // form's source — footer / popup / quiz; at most 5 a 10 minutes per IP over REST); the wheel's result and the
 // SendPulse fields are written by the server only (admins in the admin); the owner and managers read, edit or delete (access/roles).
 // The email is unique, so subscribing twice is harmless. Uses lib/http.server, lib/sendpulse.server.
+import { fail } from '@/lib/api.server'
 import { APIError, type CollectionConfig, type Endpoint, type FieldAccess } from 'payload'
 
 import { allow, can } from '@/access/roles'
@@ -44,11 +45,7 @@ const syncAll: Endpoint = {
       depth: 0,
       overrideAccess: true,
     })
-    if (!sendpulseConfigured())
-      return Response.json(
-        { ok: false, message: 'Спершу додайте ключі SendPulse' },
-        { status: 400 },
-      )
+    if (!sendpulseConfigured()) return fail('Спершу додайте ключі SendPulse', 400)
     try {
       await addContacts(
         req.payload,

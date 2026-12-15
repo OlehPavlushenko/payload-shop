@@ -5,7 +5,7 @@
 // storefront reaches its own thread through /next/chat with the thread's secret token. The edit view opens on the
 // conversation panel with a reply box (components/admin/ChatPanel); endpoints reply / close (./below).
 // Payload collection config.
-import { routeId } from '@/lib/api.server'
+import { fail, routeId } from '@/lib/api.server'
 import type { CollectionConfig, Endpoint } from 'payload'
 
 import { allow, can } from '@/access/roles'
@@ -21,7 +21,7 @@ const manage: Endpoint = {
     if (!can(req.user, 'orders')) return Response.json({ ok: false }, { status: 403 })
     const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { action?: string; text?: string }
     const id = routeId(req)
-    if (!id) return Response.json({ ok: false, message: 'Чат не знайдено' }, { status: 404 })
+    if (!id) return fail('Чат не знайдено', 404)
     const { managerReply, setStatus } = await import('@/lib/chat.server')
     if (b.action === 'reply') {
       const name = (req.user as { name?: string | null }).name || 'Менеджер'
@@ -42,7 +42,7 @@ const manage: Endpoint = {
       })
       return Response.json({ ok: true })
     }
-    return Response.json({ ok: false, message: 'Невідома дія' }, { status: 400 })
+    return fail('Невідома дія', 400)
   },
 }
 

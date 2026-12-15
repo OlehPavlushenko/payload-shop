@@ -4,13 +4,11 @@
 // SupplierSync) previews the changes and applies them through the endpoints below; lastRun keeps the last summary,
 // linked the goods matched last time. «Нові товари»: rows that match nothing can become draft products. Products and content managers (job «content») and the owner. Uses
 // lib/suppliers/sync.server.
-import { routeId } from '@/lib/api.server'
+import { fail, routeId } from '@/lib/api.server'
 import type { CollectionConfig, Endpoint, PayloadRequest } from 'payload'
 
 import { allow, can } from '@/access/roles'
 import { runSupplier, type SupplierDoc } from '@/lib/suppliers/sync.server'
-
-const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status })
 
 /** The supplier, the uploaded file (if any) and the «apply suspicious» tick from a multipart request. */
 async function input(req: PayloadRequest) {

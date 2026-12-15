@@ -5,6 +5,7 @@
 // paid, lib/orderMoney.server issues the certificate and e-mails the recipient. Same-origin; «company» is a honeypot;
 // one «key» per purchase (a repeat gets the same answer). Answers { ok, payment: { action, fields } } or an error.
 // Uses the Payload Local API and lib/checkout (placeOrder.server cardPayment / createWithNumber).
+import { fail } from '@/lib/api.server'
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
@@ -24,11 +25,9 @@ const str = (v: unknown, max: number) =>
 
 export async function POST(req: NextRequest): Promise<Response> {
   const origin = originOf(req)
-  if (!sameOrigin(req))
-    return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
+  if (!sameOrigin(req)) return fail('Доступ заборонено', 403)
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null
-  if (!b || b.company)
-    return Response.json({ ok: false, message: 'Перевірте дані форми' }, { status: 400 })
+  if (!b || b.company) return fail('Перевірте дані форми', 400)
   const key = typeof b.key === 'string' && /^[\w-]{8,64}$/.test(b.key) ? b.key : null
   const now = Date.now()
   for (const [k, v] of answers) if (now - v.at > 30 * 60_000) answers.delete(k)
@@ -44,11 +43,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     overrideAccess: true,
   })
   const gc = settings.giftCards
-  if (gc?.enabled === false)
-    return Response.json(
-      { ok: false, message: 'Сертифікати зараз не продаються.' },
-      { status: 503 },
-    )
+  if (gc?.enabled === false) return fail('Сертифікати зараз не продаються.', 503)
 
   // The sum: one of the offered, or an own one within the limits (whole hryvnias)
   const amount = Math.round(Number(b.amount))
@@ -97,11 +92,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       },
     ],
   }))
-  if (!order)
-    return Response.json(
-      { ok: false, message: 'Не вдалося зберегти. Спробуйте ще раз.' },
-      { status: 503 },
-    )
+  if (!order) return fail('Не вдалося зберегти. Спробуйте ще раз.', 503)
   const body = { ok: true, order: order.orderNumber, payment: cardPayment(order, origin) }
   if (key) answers.set(key, { at: now, body, status: 200 })
   return Response.json(body)

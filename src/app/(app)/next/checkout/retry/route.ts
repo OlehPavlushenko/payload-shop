@@ -5,6 +5,7 @@
 // and with a prepayment the answer carries { payment } for it (the order becomes cash with prepay). A cash order
 // waiting for its prepayment retries the prepayment with 'card'.
 // The order is found by its number and secret token (lib/checkout/placeOrder.server); a paid order is left alone.
+import { fail } from '@/lib/api.server'
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
@@ -25,12 +26,9 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const payload = await getPayload({ config: configPromise })
   const order = await orderByToken(payload, body.order, body.t)
-  if (!order)
-    return Response.json({ ok: false, message: 'Замовлення не знайдено' }, { status: 404 })
-  if (order.paymentStatus === 'paid')
-    return Response.json({ ok: false, message: 'Замовлення вже оплачено' }, { status: 409 })
-  if (order.status === 'cancelled')
-    return Response.json({ ok: false, message: 'Замовлення скасовано' }, { status: 409 })
+  if (!order) return fail('Замовлення не знайдено', 404)
+  if (order.paymentStatus === 'paid') return fail('Замовлення вже оплачено', 409)
+  if (order.status === 'cancelled') return fail('Замовлення скасовано', 409)
 
   if (body.action === 'cod') {
     // Only where the shop takes cash on delivery, and never for a gift certificate (paid by card only)
@@ -40,18 +38,11 @@ export async function POST(req: NextRequest): Promise<Response> {
       overrideAccess: true,
     })
     if (!(settings.payments ?? []).includes('cod') || order.gift?.recipientEmail) {
-      return Response.json(
-        { ok: false, message: 'Оплата при отриманні для цього замовлення недоступна' },
-        { status: 409 },
-      )
+      return fail('Оплата при отриманні для цього замовлення недоступна', 409)
     }
-    if (awaitsPrepay(order))
-      return Response.json(
-        { ok: false, message: 'Для цього замовлення потрібна передоплата карткою' },
-        { status: 409 },
-      )
+    if (awaitsPrepay(order)) return fail('Для цього замовлення потрібна передоплата карткою', 409)
     const cod = await codCheck(payload, settings, order.contact?.phone ?? '', order.amount ?? 0)
-    if (!cod.allowed) return Response.json({ ok: false, message: cod.reason }, { status: 409 })
+    if (!cod.allowed) return fail(cod.reason ?? 'Оплата при отриманні недоступна', 409)
     const updated = await payload.update({
       collection: 'orders',
       id: order.id,

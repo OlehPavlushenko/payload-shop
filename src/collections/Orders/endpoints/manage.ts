@@ -175,11 +175,7 @@ const managePost: Endpoint = {
         case 'recoveryContact': {
           // A call's result from «Незавершені»: logged; «Домовились» / «Відмовився» close the row
           const c = readContact((b as { contact?: unknown }).contact)
-          if (!c)
-            return Response.json(
-              { ok: false, message: 'Оберіть результат розмови' },
-              { status: 400 },
-            )
+          if (!c) return fail('Оберіть результат розмови', 400)
           const r = order.recovery ?? {}
           return Response.json({
             ok: true,

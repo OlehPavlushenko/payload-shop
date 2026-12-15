@@ -13,6 +13,7 @@
 // Limits (in memory, per server process): 30 attempts per IP in 10 minutes (wrong promo / certificate codes included),
 // 10 placed orders per IP an hour, 5 per phone a day — so a script can't flood the shop with orders, SMS and letters.
 // Uses lib/checkout/placeOrder.server and the Payload Local API (the signed-in user becomes the order's customer).
+import { fail } from '@/lib/api.server'
 import configPromise from '@payload-config'
 import { headers as getHeaders } from 'next/headers'
 import type { NextRequest } from 'next/server'
@@ -56,8 +57,7 @@ function remember(key: string | null, make: () => Promise<Answer>) {
 
 export async function POST(req: NextRequest): Promise<Response> {
   const origin = originOf(req)
-  if (!sameOrigin(req))
-    return Response.json({ ok: false, message: 'Доступ заборонено' }, { status: 403 })
+  if (!sameOrigin(req)) return fail('Доступ заборонено', 403)
 
   // The order fields placeOrder reads, plus the honeypot, the request key and the unfinished checkout's key
   type Body = Parameters<typeof placeOrder>[1] & {
@@ -66,9 +66,8 @@ export async function POST(req: NextRequest): Promise<Response> {
     draftKey?: unknown
   }
   const body = (await req.json().catch(() => null)) as Body | null
-  if (!body) return Response.json({ ok: false, message: 'Порожній запит' }, { status: 400 })
-  if (body.company)
-    return Response.json({ ok: false, message: 'Перевірте дані форми' }, { status: 400 })
+  if (!body) return fail('Порожній запит', 400)
+  if (body.company) return fail('Перевірте дані форми', 400)
   const key = typeof body.key === 'string' && /^[\w-]{8,64}$/.test(body.key) ? body.key : null
   const ip = ipOf(req)
   const phone = String((body.form as { phone?: unknown } | undefined)?.phone ?? '')

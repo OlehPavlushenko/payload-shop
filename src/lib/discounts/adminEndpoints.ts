@@ -13,7 +13,7 @@
 //                                       іншими автоматичними знижками», «подарунка немає в наявності»
 // Uses the Payload Local API, the adapter's drizzle instance (bulk insert), lib/discounts/server, lib/discounts/orderLines.
 import { drizzleOf } from '@/lib/db/sqlite.server'
-import { routeId } from '@/lib/api.server'
+import { fail, routeId } from '@/lib/api.server'
 import { randomInt } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-sqlite'
@@ -28,7 +28,7 @@ import { priceCartOnServer } from './server'
 import { kyivFull, uahExact } from '@/lib/admin/format'
 
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
-const deny = () => Response.json({ message: 'Лише для адміністраторів' }, { status: 403 })
+const deny = () => fail('Лише для адміністраторів', 403)
 const idParam = (req: PayloadRequest) => routeId(req) ?? 0
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
 const ids = (v: unknown) =>
@@ -50,9 +50,8 @@ const generate: Endpoint = {
   handler: async (req) => {
     if (!can(req.user, 'content')) return deny()
     const d = await discountOf(req)
-    if (!d) return Response.json({ message: 'Знижку не знайдено' }, { status: 404 })
-    if (d.trigger === 'automatic')
-      return Response.json({ message: 'Коди — лише для знижки «промокодом».' }, { status: 400 })
+    if (!d) return fail('Знижку не знайдено', 404)
+    if (d.trigger === 'automatic') return fail('Коди — лише для знижки «промокодом».', 400)
     const body = ((await req.json?.().catch(() => null)) ?? {}) as Record<string, unknown>
     const prefix = String(body.prefix ?? '')
       .toUpperCase()
@@ -61,8 +60,7 @@ const generate: Endpoint = {
     const length = Math.min(12, Math.max(6, Math.floor(Number(body.length) || 8)))
     const count = Math.min(10000, Math.max(1, Math.floor(Number(body.count) || 0)))
     const limit = Math.min(1000, Math.max(1, Math.floor(Number(body.usageLimit) || 1)))
-    if (!Number(body.count))
-      return Response.json({ message: 'Вкажіть, скільки кодів створити.' }, { status: 400 })
+    if (!Number(body.count)) return fail('Вкажіть, скільки кодів створити.', 400)
 
     // Codes already taken (any discount) and the discounts' own codes
     const db = drizzleOf(req.payload)
@@ -405,10 +403,10 @@ const preview: Endpoint = {
   handler: async (req) => {
     if (!can(req.user, 'content')) return deny()
     const d = await discountOf(req)
-    if (!d) return Response.json({ message: 'Спершу збережіть знижку' }, { status: 404 })
+    if (!d) return fail('Спершу збережіть знижку', 404)
     const body = ((await req.json?.().catch(() => null)) ?? {}) as { items?: unknown[] }
     const items = cartLinesIn(body.items, 30)
-    if (!items.length) return Response.json({ message: 'Додайте товари' }, { status: 400 })
+    if (!items.length) return fail('Додайте товари', 400)
     const priced = await priceCartOnServer(req.payload, { items, include: d })
     const r = priced.result
     return Response.json({
