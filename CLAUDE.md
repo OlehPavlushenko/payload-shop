@@ -500,6 +500,13 @@ Read this first; it is the hand-off.
   The checkout sends expectedGoods; placeOrder refuses (409) a higher server total. Sets keep their claim on the first
   line (placeOrder tagSets), so editOrder re-prices them; «Купують разом» defs have `must` = the main product. A/B: while the app is off, B-only sections stay hidden (getAb).
 
+- Code style (2026-12-15, user: «один стиль і підхід, рефакторинг»): THE rules = skill .claude/skills/code-style (frontend,
+  backend, helpers to reuse, file size); the read-only agent `code-review` checks a diff against it. Held by tooling:
+  `pnpm lint` 0 errors (CI build.yml stops on red; no `any`, ts-comments with a reason, max-lines 400 warn), pre-commit
+  simple-git-hooks + lint-staged (prettier --write with Tailwind class order + eslint on staged files),
+  tests/int/client-imports ('use client' never imports *.server / node:). Research and audit behind it:
+  docs/code-style-research.md, docs/code-style-audit.md; refactor steps in the ROADMAP work queue.
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get

@@ -15,3 +15,9 @@ pnpm-lock.yaml
 **/docs/**
 tsconfig.json
 
+data/
+src/themes/active/
+src/app/(payload)/admin/importMap.js
+src/payload-generated-schema.ts
+src/migrations/*.json
+**/*.md

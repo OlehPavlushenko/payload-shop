@@ -6,6 +6,7 @@
 'use client'
 
 import { useDocumentInfo, useFormFields } from '@payloadcms/ui'
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
@@ -25,9 +26,14 @@ function useUsers() {
   return map
 }
 
-export function UsedByCell({ rowData }: { rowData?: { code?: string; onlyEmail?: string | null } }) {
+export function UsedByCell({
+  rowData,
+}: {
+  rowData?: { code?: string; onlyEmail?: string | null }
+}) {
   const map = useUsers()
-  if (rowData?.onlyEmail) return <span style={{ opacity: 0.6 }}>Персональний код: {rowData.onlyEmail}</span>
+  if (rowData?.onlyEmail)
+    return <span style={{ opacity: 0.6 }}>Персональний код: {rowData.onlyEmail}</span>
   const who = map?.[String(rowData?.code ?? '').toUpperCase()]
   if (!who?.length) return <span style={{ opacity: 0.4 }}>—</span>
   return <span style={{ opacity: 0.75 }}>{who.map((w) => w.split(' — ')[0]).join(', ')}</span>
@@ -42,7 +48,8 @@ export function UsedByNote() {
   if (onlyEmail)
     return (
       <p className="op-note" style={{ marginBottom: 16 }}>
-        Персональний одноразовий код для {String(onlyEmail)} — створений автоматично (виграш на колесі). Зазвичай його не змінюють.
+        Персональний одноразовий код для {String(onlyEmail)} — створений автоматично (виграш на
+        колесі). Зазвичай його не змінюють.
       </p>
     )
   const who = map?.[String(code ?? '').toUpperCase()]
@@ -73,12 +80,12 @@ export function ListTabs() {
   })
   return (
     <nav aria-label="Які знижки показати" style={{ display: 'flex', gap: 6, margin: '0 0 12px' }}>
-      <a href="/admin/collections/discounts" style={tab(!personal)}>
+      <Link href="/admin/collections/discounts" style={tab(!personal)}>
         Мої знижки
-      </a>
-      <a href="/admin/collections/discounts?where[onlyEmail][exists]=true" style={tab(personal)}>
+      </Link>
+      <Link href="/admin/collections/discounts?where[onlyEmail][exists]=true" style={tab(personal)}>
         Персональні коди з колеса
-      </a>
+      </Link>
     </nav>
   )
 }

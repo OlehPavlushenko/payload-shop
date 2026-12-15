@@ -1,0 +1,126 @@
+---
+name: code-style
+description: payload-shop's ONE way to write code — frontend (Next 16 / React 19 client and server components, hooks, data loading, Tailwind) and backend (Payload 3 endpoints, hooks, Local API, lib/*.server, errors, logging), shared TypeScript, helpers to reuse instead of copying, file size and naming, tooling (lint, prettier, pre-commit). Use BEFORE writing or changing any .ts / .tsx in payload-shop, before a refactor, and when reviewing code. Visual look and copy are in the style-guide skill.
+---
+
+# payload-shop code style
+
+One style for the whole project. Chosen 2026-12-15 from docs/code-style-research.md (practices with sources) and
+docs/code-style-audit.md (how the code was written). Copy the example files named here; when a rule and old code
+disagree, the rule wins and the old code is fixed when you touch it.
+
+## 0. Before you start (keep context)
+
+- Read CLAUDE.md (project hand-off) and the «Work queue» in docs/ROADMAP.md: the refactor plan and its progress live there.
+- Find the helper before writing one (§5). A second copy of a helper is a bug.
+- Visible change → also the style-guide skill. Done → §8.
+
+## 1. Files
+
+- Every file starts with a comment: what it does, what it uses (all 834 files do — keep it).
+- Named exports. `export default` only where Next / Payload need it (page, layout, route config, payload.config).
+- Names: components PascalCase.tsx (folder/index.tsx for a component with parts), hooks useXxx.ts, the rest camelCase.ts.
+  A client part of a server page: `XxxClient.tsx`.
+- Server-only modules end in `.server.ts` (secrets, Payload, node:*). A `'use client'` file never imports a `.server`
+  module (tests/int/client-imports checks it). Not `import 'server-only'`: these modules load in `payload run` and vitest.
+- Size: aim ≤ 300 lines, lint warns over 400. A long file is split by job (hook / parts / lib), in its own commit,
+  without changing behaviour. Shared types of an area live in one file (e.g. lib/checkout/types.ts), not 20 local copies.
+
+## 2. Frontend (React 19, Next 16)
+
+- Server components by default. `'use client'` on the interactive leaf, and give it only the fields it uses.
+- Logic in hooks (useBuyBox, useCartDrawer, useProductCard, useCodGuard), views stay thin — clients' theme slots
+  reuse the hooks (`@/themes/active/<Slot>`).
+- Effects (React Compiler rules are lint errors):
+  - derived values are computed in render, not copied into state by an effect;
+  - initial state from the URL / props via `useState(() => …)` or `useSearchParams()` (admin) — not setState in an effect;
+  - browser values (framed, media query, storage) via `useSyncExternalStore`;
+  - reset a part with `key`, never reassign module variables in render (move it into a function);
+  - an effect is for subscribing to something outside React (timers, listeners, fetch).
+- Loading data in the browser: `useJson(url)` / `api()` from `@/utilities/api` (one fetch wrapper: JSON, error
+  message, stale answers dropped). Pattern to copy: components/checkout/useCodGuard.ts (debounce, `live` flag, keep
+  the old value until the new answer). Never a bare fetch in useEffect without a stale-answer guard.
+- Product pages are ISR: read ?variant / ?option via useProductParams, never useSearchParams() there.
+- Mutations: route handlers (`app/(app)/next/**/route.ts`) or Payload endpoints. No Server Actions.
+- Tailwind: classes in canonical form (`pnpm tw:canonical`), order by prettier-plugin-tailwindcss, theme variables not
+  hex, buttons `rounded-[var(--btn-radius)]`. Extract a component, not an @apply class. Admin: `op-*` classes
+  (components/admin/ui), not inline `style={{}}` for new code.
+- No layout jumps: states swap inside reserved space.
+
+## 3. Backend (Payload 3)
+
+- Business rules live in `lib/**` (pure rule: `lib/x.ts` shared with the client and tests, like checkout/stageRules;
+  Payload work: `lib/x.server.ts`). Collection hooks and endpoints only call them.
+- Endpoint shape (copy collections/Orders/endpoints/manual.ts):
+  1. role: `can(req.user, job)` else `fail(403, …)`;
+  2. input: `const body = await jsonBody(req)` + readers `int / str / ids` from `@/lib/api.server`;
+  3. call lib;
+  4. answer `Response.json(data)`; errors ONLY `fail(status, 'Українське повідомлення')` → `{ ok: false, message }`.
+  Same for Next route handlers. Status: 400 bad input, 401 no login, 403 no right, 404 none, 409 changed meanwhile,
+  429 rate limit, 500 bug.
+- Endpoints of a collection live in `collections/<X>/endpoints.ts` (or endpoints/<name>.ts), not inline in index.ts
+  and not in lib.
+- Local API: always write `overrideAccess` and `depth` (usually 0); lists get `select` / `limit` / `pagination: false`.
+  Pass `req` to nested calls inside a hook (same transaction), but never `req` together with your own `context`.
+  «May be missing»: `findByID({ …, disableErrors: true })` → null, not `.catch(() => null)`.
+- A view / list that reads with overrideAccess checks the role itself (components/admin/ui/AdminPage → NoAccess).
+- Raw SQL only through `lib/db/sqlite.server` (`sqlite(payload)` → client or null on Postgres, with the Local API as
+  the fallback). Never read every product through the Local API on a request path.
+- Money, stock, certificates, refunds: one queue (`oneAtATime`, giftCards queue, per-order refund lock); SQLite has no
+  real transactions. Order state only through lib/checkout/stageRules. Any rule about money / stock / status gets a
+  vitest in the same commit.
+- Cache from hooks: `@/lib/revalidate` (never `next/cache`); order-driven caches `revalidateTag(tag, 'max')`.
+  Must-happen work (e-mails, payments, receipts) goes to jobs or awaited code, not `after()`.
+- Schema: no `defaultValue` changes, no `admin.condition` on fields; check `PAYLOAD_PUSH=false pnpm -s migrate:create check`.
+- Errors: expected refusals return `{ ok: false, message }`; throw only for bugs. Don't swallow: a `catch` either
+  handles the case or logs with `payload.logger.warn/error({ err, … }, 'what failed')`. No console.log in src
+  (route handlers too: get payload and use its logger).
+
+## 4. Shared TypeScript
+
+- `type` by default; no `any` (lint error); `@ts-expect-error <reason>` only, never `@ts-ignore`.
+- Collection types from `@/payload-types`; narrow with `Pick<>`, don't redeclare.
+- Validate what comes from outside (body, query, files, webhooks) once, at the boundary, with the readers in
+  `lib/api.server`; inside, trust the types.
+- Ukrainian text for people in strings; code, names and comments in English.
+
+## 5. Helpers — use these, never copy them
+
+| Need | Use |
+|---|---|
+| Endpoint error / body / id | `fail`, `jsonBody`, `int`, `str`, `ids`, `routeId` — `@/lib/api.server` |
+| Signed link / token (HMAC of PAYLOAD_SECRET) | `sign(purpose, value, len)` / `signedOk(…)` — `@/lib/sign.server` |
+| Money for people | `formatUAH` (`@/lib/currency`), admin `uahWhole / uahExact` (`@/lib/admin/format`) |
+| Kyiv day / time | `kyivDay` (`@/lib/analytics.server`), `kyivTime` (`@/lib/admin/format`), `KYIV_TZ` — `@/lib/time` |
+| Phone to 380XXXXXXXXX | `normalizePhone` — `@/lib/phone` |
+| Ukrainian plural | `plural(n, [one, few, many])` — `@/lib/plural` |
+| Raw SQLite | `sqlite(payload)` — `@/lib/db/sqlite.server` |
+| Browser fetch | `api()`, `useJson()` — `@/utilities/api` |
+| IP, origin, rate limits | `@/lib/http.server`; site address `@/lib/checkout/origin` |
+| Staff-typed URLs | `safeFetch` — `@/lib/safeFetch.server` |
+| HTML in e-mails | `esc` — `@/lib/html` |
+| Roles | `can / allow / allowField` — `@/access/roles` |
+
+(Rows are the target of the 2026-12 refactor; if a helper isn't there yet, the refactor step in ROADMAP adds it.)
+
+## 6. Comments
+
+- Header comment per file; a comment per non-obvious rule saying WHY (a past bug, a Payload / SQLite quirk).
+- No commented-out code, no «TODO» without a ROADMAP line.
+
+## 7. Tooling (holds the style by itself)
+
+- `pnpm lint` must be 0 errors (CI build stops on red). Pre-commit (simple-git-hooks + lint-staged): prettier --write
+  + eslint on staged files. Don't skip hooks.
+- Prettier: single quotes, no semicolons, width 100, Tailwind class order. Format-only commits go into
+  `.git-blame-ignore-revs`.
+- New lint rule on old code: turn it on as error with `eslint --suppress-rule <rule>` (old places frozen in
+  eslint-suppressions.json), clean them when touched, `--prune-suppressions`.
+
+## 8. Done means checked
+
+1. `pnpm tsc --noEmit`, `pnpm lint`, `pnpm test:int` (a test for new rules / money logic).
+2. Refactor of checkout, cart, orders, admin order panel → `pnpm test:smoke`; visible parts → visual-qa agent.
+3. Bigger change → the `code-review` agent on the diff before the commit.
+4. Commit in Ukrainian (what the user gets; «Рефакторинг: …» for no-behaviour changes), ending with
+   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Push / deploy only when asked.

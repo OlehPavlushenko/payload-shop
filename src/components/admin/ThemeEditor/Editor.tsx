@@ -7,7 +7,7 @@
 // drives the same frame (a page's draft) and the theme draft keeps applying there. Styles in ./index.scss.
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { PresetCards } from '@/components/admin/ThemePresets'
@@ -55,9 +55,21 @@ type Props = {
 /** Where the header / footer texts live (the «Шапка й підвал» section) */
 const CONTENT_LINKS = [
   { href: '/admin/globals/header', label: 'Меню', text: 'пункти меню й випадаючі списки' },
-  { href: '/admin/globals/header', label: 'Оголошення й біжучий рядок', text: 'над шапкою й під меню' },
-  { href: '/admin/globals/search-panel', label: 'Пошук на сайті', text: 'популярні запити й панель пошуку' },
-  { href: '/admin/globals/footer', label: 'Підвал', text: 'колонки посилань, контакти, соцмережі, кнопка звʼязку' },
+  {
+    href: '/admin/globals/header',
+    label: 'Оголошення й біжучий рядок',
+    text: 'над шапкою й під меню',
+  },
+  {
+    href: '/admin/globals/search-panel',
+    label: 'Пошук на сайті',
+    text: 'популярні запити й панель пошуку',
+  },
+  {
+    href: '/admin/globals/footer',
+    label: 'Підвал',
+    text: 'колонки посилань, контакти, соцмережі, кнопка звʼязку',
+  },
 ]
 
 const DEVICES = {
@@ -211,14 +223,18 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages, builder
   const [device, setDevice] = useState<Device>('desktop')
   const [status, setStatus] = useState<{ tone: 'ok' | 'error' | 'busy'; text: string } | null>(null)
   const [frameKey, setFrameKey] = useState(0)
-  const [mode, setMode] = useState<'look' | 'pages'>('look')
+  // /admin/theme?tab=pages (the pointer on a page's edit form) opens the page builder
+  const params = useSearchParams()
+  const [mode, setMode] = useState<'look' | 'pages'>(
+    params.get('tab') === 'pages' ? 'pages' : 'look',
+  )
   // The page builder's frame address (a page's draft); the look tab uses the page tabs above the frame
   const [builderSrc, setBuilderSrc] = useState<string | null>(null)
-  // /admin/theme?tab=pages (the pointer on a page's edit form) opens the page builder
-  useEffect(() => {
-    if (new URLSearchParams(location.search).get('tab') === 'pages') setMode('pages')
-  }, [])
-  const postToFrame = useCallback((msg: Record<string, unknown>) => frame.current?.contentWindow?.postMessage(msg, location.origin), [])
+  const postToFrame = useCallback(
+    (msg: Record<string, unknown>) =>
+      frame.current?.contentWindow?.postMessage(msg, location.origin),
+    [],
+  )
   const frame = useRef<HTMLIFrameElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
@@ -379,310 +395,335 @@ export function Editor({ initial, logo: logo0, favicon: favicon0, pages, builder
   return (
     <div className="theme-editor__layout">
       <div className="theme-editor__panel">
-        <div className="theme-editor__mode theme-editor__segment" role="tablist" aria-label="Що редагуємо">
-          <button aria-selected={mode === 'look'} onClick={() => setMode('look')} role="tab" type="button">
+        <div
+          className="theme-editor__mode theme-editor__segment"
+          role="tablist"
+          aria-label="Що редагуємо"
+        >
+          <button
+            aria-selected={mode === 'look'}
+            onClick={() => setMode('look')}
+            role="tab"
+            type="button"
+          >
             Вигляд
           </button>
-          <button aria-selected={mode === 'pages'} onClick={() => setMode('pages')} role="tab" type="button">
+          <button
+            aria-selected={mode === 'pages'}
+            onClick={() => setMode('pages')}
+            role="tab"
+            type="button"
+          >
             Сторінки
           </button>
         </div>
         {mode === 'pages' ? (
           <PageBuilder data={builder} post={postToFrame} preview={setBuilderSrc} />
         ) : (
-        <>
-        <div className="theme-editor__scroll">
-          <section className="theme-editor__section">
-            <h2>Набір</h2>
-            <p className="theme-editor__hint">
-              Вибір набору скидає свої кольори — їх можна задати знову нижче.
-            </p>
-            <PresetCards
-              onChange={(key) => set({ preset: key, accent: null, colors: {} })}
-              value={draft.preset}
-            />
-          </section>
+          <>
+            <div className="theme-editor__scroll">
+              <section className="theme-editor__section">
+                <h2>Набір</h2>
+                <p className="theme-editor__hint">
+                  Вибір набору скидає свої кольори — їх можна задати знову нижче.
+                </p>
+                <PresetCards
+                  onChange={(key) => set({ preset: key, accent: null, colors: {} })}
+                  value={draft.preset}
+                />
+              </section>
 
-          <section className="theme-editor__section">
-            <h2>Кольори</h2>
-            <ColorRow
-              fallback={presetColor(preset, 'accent')}
-              label="Акцент: кнопки й посилання"
-              onChange={(v) => set({ accent: v })}
-              value={draft.accent}
-            />
-            {COLOR_ROLES.map((r) => (
-              <ColorRow
-                fallback={presetColor(preset, r.key)}
-                key={r.key}
-                label={r.label}
-                onChange={(v) => set({ colors: { ...draft.colors, [r.key]: v } })}
-                value={draft.colors[r.key] ?? null}
-              />
-            ))}
-            <div aria-live="polite" className="theme-editor__warnings">
-              {warnings.length ? (
-                <ul>
-                  {warnings.map((w) => (
-                    <li key={w}>{w}</li>
+              <section className="theme-editor__section">
+                <h2>Кольори</h2>
+                <ColorRow
+                  fallback={presetColor(preset, 'accent')}
+                  label="Акцент: кнопки й посилання"
+                  onChange={(v) => set({ accent: v })}
+                  value={draft.accent}
+                />
+                {COLOR_ROLES.map((r) => (
+                  <ColorRow
+                    fallback={presetColor(preset, r.key)}
+                    key={r.key}
+                    label={r.label}
+                    onChange={(v) => set({ colors: { ...draft.colors, [r.key]: v } })}
+                    value={draft.colors[r.key] ?? null}
+                  />
+                ))}
+                <div aria-live="polite" className="theme-editor__warnings">
+                  {warnings.length ? (
+                    <ul>
+                      {warnings.map((w) => (
+                        <li key={w}>{w}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>Усі написи добре читаються.</p>
+                  )}
+                </div>
+              </section>
+
+              <section className="theme-editor__section">
+                <h2>Шрифти</h2>
+                {fontSelect('heading', 'Заголовки')}
+                {fontSelect('body', 'Текст')}
+                {fontSelect('accent', 'Акцентні слова (*слово* у заголовках)')}
+              </section>
+
+              <section className="theme-editor__section">
+                <h2>Кути, кнопки й фон</h2>
+                <div
+                  className="theme-editor__segment"
+                  role="radiogroup"
+                  aria-label="Заокруглення кутів"
+                >
+                  <button
+                    aria-checked={!draft.radius}
+                    onClick={() => set({ radius: null })}
+                    role="radio"
+                    type="button"
+                  >
+                    Як у наборі
+                  </button>
+                  {(Object.keys(RADII) as RadiusKey[]).map((k) => (
+                    <button
+                      aria-checked={draft.radius === k}
+                      key={k}
+                      onClick={() => set({ radius: k })}
+                      role="radio"
+                      type="button"
+                    >
+                      <i style={{ borderRadius: RADII[k].value }} />
+                      {RADII[k].label}
+                    </button>
+                  ))}
+                </div>
+                <div className="theme-editor__segment" role="radiogroup" aria-label="Форма кнопок">
+                  {(
+                    [
+                      [null, 'Кнопки як кути'],
+                      ['pill', 'Округлі'],
+                      ['square', 'Прямі'],
+                    ] as const
+                  ).map(([v, l]) => (
+                    <button
+                      aria-checked={draft.buttons === v}
+                      key={l}
+                      onClick={() => set({ buttons: v })}
+                      role="radio"
+                      type="button"
+                    >
+                      <i data-shape={v ?? 'radius'} />
+                      {l}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="theme-editor__segment"
+                  role="radiogroup"
+                  aria-label="Папірна текстура фону"
+                >
+                  {(
+                    [
+                      [null, 'Текстура як у наборі'],
+                      ['on', 'Папір'],
+                      ['off', 'Рівний фон'],
+                    ] as const
+                  ).map(([v, l]) => (
+                    <button
+                      aria-checked={draft.grain === v}
+                      key={l}
+                      onClick={() => set({ grain: v })}
+                      role="radio"
+                      type="button"
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="theme-editor__section">
+                <h2>Макет</h2>
+                <p className="theme-editor__hint">
+                  Шапка, картка товару в каталозі, сторінка товару (на телефоні — в одну колонку) і
+                  підвал.
+                </p>
+                <div className="theme-editor__segment" role="radiogroup" aria-label="Шапка">
+                  {(
+                    [
+                      [null, 'Логотип ліворуч'],
+                      ['centered', 'Логотип по центру'],
+                    ] as const
+                  ).map(([v, l]) => (
+                    <button
+                      aria-checked={draft.headerLayout === v}
+                      key={l}
+                      onClick={() => set({ headerLayout: v })}
+                      role="radio"
+                      type="button"
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+                <div className="theme-editor__segment" role="radiogroup" aria-label="Картка товару">
+                  {(
+                    [
+                      [null, 'Картка без рамки'],
+                      ['framed', 'У рамці'],
+                      ['centered', 'Текст по центру'],
+                    ] as const
+                  ).map(([v, l]) => (
+                    <button
+                      aria-checked={draft.cardStyle === v}
+                      key={l}
+                      onClick={() => set({ cardStyle: v })}
+                      role="radio"
+                      type="button"
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="theme-editor__segment"
+                  role="radiogroup"
+                  aria-label="Сторінка товару"
+                >
+                  {(
+                    [
+                      [null, 'Фото ліворуч'],
+                      ['reverse', 'Фото праворуч'],
+                      ['even', 'Рівні колонки'],
+                    ] as const
+                  ).map(([v, l]) => (
+                    <button
+                      aria-checked={draft.productLayout === v}
+                      key={l}
+                      onClick={() => set({ productLayout: v })}
+                      role="radio"
+                      type="button"
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+                <div className="theme-editor__segment" role="radiogroup" aria-label="Підвал">
+                  {(
+                    [
+                      [null, 'Світлий підвал'],
+                      ['dark', 'Темний підвал'],
+                    ] as const
+                  ).map(([v, l]) => (
+                    <button
+                      aria-checked={draft.footerStyle === v}
+                      key={l}
+                      onClick={() => set({ footerStyle: v })}
+                      role="radio"
+                      type="button"
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="theme-editor__section">
+                <h2>Логотип та іконка</h2>
+                <PictureRow
+                  accept="image/png,image/svg+xml,image/webp,image/jpeg"
+                  hint="PNG або SVG з прозорим фоном. Без логотипу — назва магазину."
+                  label="Логотип"
+                  onChange={(p) => setPics((s) => ({ ...s, logo: p }))}
+                  value={pics.logo}
+                />
+                <PictureRow
+                  accept="image/png,image/svg+xml"
+                  hint="Квадратна PNG або SVG від 512×512: вкладка браузера, закладки."
+                  label="Іконка сайту"
+                  onChange={(p) => setPics((s) => ({ ...s, favicon: p }))}
+                  value={pics.favicon}
+                />
+              </section>
+
+              {/* Menus, announcements and the footer are content, edited in their own forms (admin pass 2026-12-14) */}
+              <section className="theme-editor__section">
+                <h2>Шапка й підвал</h2>
+                <p className="theme-editor__hint">
+                  Тексти й посилання редагуються окремо; зміни видно тут після збереження.
+                </p>
+                <ul className="theme-editor__links">
+                  {CONTENT_LINKS.map((l) => (
+                    <li key={l.label}>
+                      <a href={l.href}>{l.label} →</a>
+                      <span>{l.text}</span>
+                    </li>
                   ))}
                 </ul>
-              ) : (
-                <p>Усі написи добре читаються.</p>
-              )}
+              </section>
             </div>
-          </section>
 
-          <section className="theme-editor__section">
-            <h2>Шрифти</h2>
-            {fontSelect('heading', 'Заголовки')}
-            {fontSelect('body', 'Текст')}
-            {fontSelect('accent', 'Акцентні слова (*слово* у заголовках)')}
-          </section>
-
-          <section className="theme-editor__section">
-            <h2>Кути, кнопки й фон</h2>
-            <div
-              className="theme-editor__segment"
-              role="radiogroup"
-              aria-label="Заокруглення кутів"
-            >
-              <button
-                aria-checked={!draft.radius}
-                onClick={() => set({ radius: null })}
-                role="radio"
-                type="button"
+            <div className="theme-editor__bar">
+              <span
+                className="theme-editor__status"
+                data-tone={status?.tone ?? (dirty ? 'dirty' : undefined)}
               >
-                Як у наборі
-              </button>
-              {(Object.keys(RADII) as RadiusKey[]).map((k) => (
+                {status?.text ?? (dirty ? 'Є незбережені зміни' : 'Усе збережено')}
+              </span>
+              <div>
+                {own && (
+                  <button
+                    className="theme-editor__link"
+                    onClick={() =>
+                      set({
+                        accent: null,
+                        radius: null,
+                        grain: null,
+                        ...Object.fromEntries(LOOK_KEYS.map((k) => [k, null])),
+                        colors: {},
+                        fonts: { heading: null, body: null, accent: null },
+                      })
+                    }
+                    type="button"
+                  >
+                    Лише набір
+                  </button>
+                )}
                 <button
-                  aria-checked={draft.radius === k}
-                  key={k}
-                  onClick={() => set({ radius: k })}
-                  role="radio"
+                  className="theme-editor__btn"
+                  disabled={!dirty || status?.tone === 'busy'}
+                  onClick={() => {
+                    setDraft(saved)
+                    setPics(savedPics)
+                    setStatus(null)
+                  }}
                   type="button"
                 >
-                  <i style={{ borderRadius: RADII[k].value }} />
-                  {RADII[k].label}
+                  Скасувати
                 </button>
-              ))}
-            </div>
-            <div className="theme-editor__segment" role="radiogroup" aria-label="Форма кнопок">
-              {(
-                [
-                  [null, 'Кнопки як кути'],
-                  ['pill', 'Округлі'],
-                  ['square', 'Прямі'],
-                ] as const
-              ).map(([v, l]) => (
                 <button
-                  aria-checked={draft.buttons === v}
-                  key={l}
-                  onClick={() => set({ buttons: v })}
-                  role="radio"
+                  className="theme-editor__btn theme-editor__btn--main"
+                  disabled={!dirty || status?.tone === 'busy'}
+                  onClick={save}
                   type="button"
                 >
-                  <i data-shape={v ?? 'radius'} />
-                  {l}
+                  Зберегти
                 </button>
-              ))}
+              </div>
             </div>
-            <div
-              className="theme-editor__segment"
-              role="radiogroup"
-              aria-label="Папірна текстура фону"
-            >
-              {(
-                [
-                  [null, 'Текстура як у наборі'],
-                  ['on', 'Папір'],
-                  ['off', 'Рівний фон'],
-                ] as const
-              ).map(([v, l]) => (
-                <button
-                  aria-checked={draft.grain === v}
-                  key={l}
-                  onClick={() => set({ grain: v })}
-                  role="radio"
-                  type="button"
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="theme-editor__section">
-            <h2>Макет</h2>
-            <p className="theme-editor__hint">
-              Шапка, картка товару в каталозі, сторінка товару (на телефоні — в одну колонку) і
-              підвал.
-            </p>
-            <div className="theme-editor__segment" role="radiogroup" aria-label="Шапка">
-              {(
-                [
-                  [null, 'Логотип ліворуч'],
-                  ['centered', 'Логотип по центру'],
-                ] as const
-              ).map(([v, l]) => (
-                <button
-                  aria-checked={draft.headerLayout === v}
-                  key={l}
-                  onClick={() => set({ headerLayout: v })}
-                  role="radio"
-                  type="button"
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-            <div className="theme-editor__segment" role="radiogroup" aria-label="Картка товару">
-              {(
-                [
-                  [null, 'Картка без рамки'],
-                  ['framed', 'У рамці'],
-                  ['centered', 'Текст по центру'],
-                ] as const
-              ).map(([v, l]) => (
-                <button
-                  aria-checked={draft.cardStyle === v}
-                  key={l}
-                  onClick={() => set({ cardStyle: v })}
-                  role="radio"
-                  type="button"
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-            <div className="theme-editor__segment" role="radiogroup" aria-label="Сторінка товару">
-              {(
-                [
-                  [null, 'Фото ліворуч'],
-                  ['reverse', 'Фото праворуч'],
-                  ['even', 'Рівні колонки'],
-                ] as const
-              ).map(([v, l]) => (
-                <button
-                  aria-checked={draft.productLayout === v}
-                  key={l}
-                  onClick={() => set({ productLayout: v })}
-                  role="radio"
-                  type="button"
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-            <div className="theme-editor__segment" role="radiogroup" aria-label="Підвал">
-              {(
-                [
-                  [null, 'Світлий підвал'],
-                  ['dark', 'Темний підвал'],
-                ] as const
-              ).map(([v, l]) => (
-                <button
-                  aria-checked={draft.footerStyle === v}
-                  key={l}
-                  onClick={() => set({ footerStyle: v })}
-                  role="radio"
-                  type="button"
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="theme-editor__section">
-            <h2>Логотип та іконка</h2>
-            <PictureRow
-              accept="image/png,image/svg+xml,image/webp,image/jpeg"
-              hint="PNG або SVG з прозорим фоном. Без логотипу — назва магазину."
-              label="Логотип"
-              onChange={(p) => setPics((s) => ({ ...s, logo: p }))}
-              value={pics.logo}
-            />
-            <PictureRow
-              accept="image/png,image/svg+xml"
-              hint="Квадратна PNG або SVG від 512×512: вкладка браузера, закладки."
-              label="Іконка сайту"
-              onChange={(p) => setPics((s) => ({ ...s, favicon: p }))}
-              value={pics.favicon}
-            />
-          </section>
-
-          {/* Menus, announcements and the footer are content, edited in their own forms (admin pass 2026-12-14) */}
-          <section className="theme-editor__section">
-            <h2>Шапка й підвал</h2>
-            <p className="theme-editor__hint">Тексти й посилання редагуються окремо; зміни видно тут після збереження.</p>
-            <ul className="theme-editor__links">
-              {CONTENT_LINKS.map((l) => (
-                <li key={l.label}>
-                  <a href={l.href}>{l.label} →</a>
-                  <span>{l.text}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        <div className="theme-editor__bar">
-          <span
-            className="theme-editor__status"
-            data-tone={status?.tone ?? (dirty ? 'dirty' : undefined)}
-          >
-            {status?.text ?? (dirty ? 'Є незбережені зміни' : 'Усе збережено')}
-          </span>
-          <div>
-            {own && (
-              <button
-                className="theme-editor__link"
-                onClick={() =>
-                  set({
-                    accent: null,
-                    radius: null,
-                    grain: null,
-                    ...Object.fromEntries(LOOK_KEYS.map((k) => [k, null])),
-                    colors: {},
-                    fonts: { heading: null, body: null, accent: null },
-                  })
-                }
-                type="button"
-              >
-                Лише набір
-              </button>
-            )}
-            <button
-              className="theme-editor__btn"
-              disabled={!dirty || status?.tone === 'busy'}
-              onClick={() => {
-                setDraft(saved)
-                setPics(savedPics)
-                setStatus(null)
-              }}
-              type="button"
-            >
-              Скасувати
-            </button>
-            <button
-              className="theme-editor__btn theme-editor__btn--main"
-              disabled={!dirty || status?.tone === 'busy'}
-              onClick={save}
-              type="button"
-            >
-              Зберегти
-            </button>
-          </div>
-        </div>
-        </>
+          </>
         )}
       </div>
 
       <div className="theme-editor__preview">
         <div className="theme-editor__toolbar">
-          <div className="theme-editor__segment" role="tablist" aria-label="Сторінка" hidden={mode === 'pages'}>
+          <div
+            className="theme-editor__segment"
+            role="tablist"
+            aria-label="Сторінка"
+            hidden={mode === 'pages'}
+          >
             {pages.map((p) => (
               <button
                 aria-selected={page === p.path}

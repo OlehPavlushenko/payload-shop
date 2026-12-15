@@ -7,6 +7,16 @@
 
 Order agreed 2026-12-04. Update this list when something is done or the order changes.
 
+**Code style and refactor (user 2026-12-15: «стайл гайд коду для фронта й бека… скіл чи агент… обереш один стиль, рефакторинг»).**
+- [ ] Research: best practices for Next 16 / React 19 (Compiler rules) / Payload 3 / TS / Tailwind 4 → docs/code-style-research.md;
+  audit of how our code differs today (endpoints, errors, Local API, effects, big files, naming) → docs/code-style-audit.md.
+- [ ] Choose ONE style → project skill .claude/skills/code-style (rules + «copy this file» examples; loaded before code
+  changes, keeps context between sessions) + project agent .claude/agents/code-review (read-only, checks a diff / area
+  against the skill). What a machine can check goes into eslint.config.mjs, not prose; `pnpm lint` at 0 errors.
+- [ ] Refactor by area, not big-bang: lint errors → shared helpers (endpoint errors, fetch, formatting) → endpoints →
+  big client components split into hooks + parts → server logic out of hooks. Each step: tsc, test:int, smoke,
+  visual-qa where visible; one commit per area. Money / checkout code last and with extra tests.
+
 **Project check 2026-12-15 (user: «попрацювати над візуальною частиною замовлення… скіл стайл гайду… перевірити весь проєкт»).**
 - [x] Order composition: lib/orders/composition (sets as one card, pills, clean summary) on the thank-you / account page,
   the admin panel and e-mails; new orders carry lines[i].set. Skill .claude/skills/style-guide.

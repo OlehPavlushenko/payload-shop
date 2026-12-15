@@ -56,6 +56,10 @@ jobs:
             turbo-${{ env.CLIENT }}-${{ github.ref_name }}-
             turbo-${{ env.CLIENT }}-
 
+      # The code style a machine can check (eslint.config.mjs): a red lint stops the build
+      - name: Lint
+        run: pnpm lint
+
       - name: Compile
         run: pnpm build --experimental-build-mode=compile
 

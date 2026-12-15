@@ -96,7 +96,7 @@ export function CartModal() {
           e.preventDefault()
           ;(e.currentTarget as HTMLElement | null)?.focus()
         }}
-        className="top-2 right-2 bottom-2 h-auto outline-none focus-visible:outline-none w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5"
+        className="top-2 right-2 bottom-2 h-auto w-[calc(100%-1rem)] gap-0 overflow-visible rounded-2xl border-0 bg-transparent shadow-none outline-none focus-visible:outline-none sm:top-4 sm:right-4 sm:bottom-4 sm:max-w-[420px] [&>button:last-child]:top-5 [&>button:last-child]:right-5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-full [&>button:last-child]:opacity-100 [&>button:last-child]:hover:bg-muted [&>button:last-child>svg]:size-5"
       >
         {/* The drawer's own panel (the content box is transparent so the side panel can stand outside it) */}
         <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-background shadow-lg">
@@ -291,6 +291,18 @@ let lastGoals: Goal[] | undefined = (() => {
   }
 })()
 
+/** Keeps the goals the engine sent (also in the browser); while they load (undefined) gives the last ones back */
+function rememberGoals(goals: Goal[] | undefined): Goal[] | undefined {
+  if (!goals) return lastGoals
+  if (JSON.stringify(goals) !== JSON.stringify(lastGoals)) {
+    lastGoals = goals
+    try {
+      localStorage.setItem('bh-goals', JSON.stringify(goals))
+    } catch {}
+  }
+  return goals
+}
+
 export function FreeShipping({
   subtotal,
   freeByCode = false,
@@ -308,14 +320,7 @@ export function FreeShipping({
   const threshold = own && own > 0 ? own : shop
   // While prices load (goals undefined: the drawer closing, the first checkout render) keep the last goals the
   // engine sent, so the bar doesn't swap to the plain delivery bar and back (a different height).
-  if (goals) {
-    if (JSON.stringify(goals) !== JSON.stringify(lastGoals)) {
-      lastGoals = goals
-      try {
-        localStorage.setItem('bh-goals', JSON.stringify(goals))
-      } catch {}
-    }
-  } else goals = lastGoals
+  goals = rememberGoals(goals)
   if (goals?.length)
     return (
       <GoalsBar
