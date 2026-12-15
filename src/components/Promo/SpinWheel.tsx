@@ -24,7 +24,7 @@ import type { Promo } from '@/payload-types'
 import { useMounted, useStored, writeStored } from '@/utilities/useBrowser'
 
 import { Launcher } from './Launcher'
-import { BLOCKED_PATHS, store, usePopupTrigger, WHEEL_CODE_KEY } from './usePopupTrigger'
+import { AUTO_BLOCKED, store, usePopupTrigger, WHEEL_CODE_KEY } from './usePopupTrigger'
 import { desktop, still, type WheelResult } from './wheelMedia'
 import { WheelPanel } from './WheelPanel'
 import './wheel.css'
@@ -130,13 +130,13 @@ export function SpinWheel({ settings }: Props) {
 
   if (!enabled) return null
 
-  // The gift button: not on checkout pages, not after a miss, not while hidden, and with a prize only while its code is in the cart
+  // The gift button: not on checkout, product or set builder pages, not after a miss, not while hidden, and with a prize only while its code is in the cart
   const prizeLive = !!result && !result.empty && !!result.code && cartCode === result.code.toUpperCase()
   const showLauncher =
     mounted &&
     settings.launcher !== false &&
     !present &&
-    !BLOCKED_PATHS.some((p) => pathname.startsWith(p)) &&
+    !AUTO_BLOCKED.some((p) => pathname.startsWith(p)) &&
     now - hiddenAt > HIDE_DAYS * 864e5 &&
     (won ? prizeLive : true)
 

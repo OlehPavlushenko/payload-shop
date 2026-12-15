@@ -274,7 +274,8 @@ export function DeliveryStep({ state, carriers, quickCities }: Props) {
           ) : (
             <Field
               error={errors.point}
-              hint={form.pointRef && form.point.includes(': ') ? form.point.split(': ').slice(1).join(': ') : undefined}
+              // The picked branch's address; before that a tip in the same line (nothing moves when the address comes)
+              hint={form.pointRef && form.point.includes(': ') ? form.point.split(': ').slice(1).join(': ') : 'Введіть номер або вулицю — і оберіть зі списку'}
               id="co-point"
               label={`${pointLabel} *`}
             >

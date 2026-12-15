@@ -211,6 +211,7 @@ export function SummaryColumn({
             size="lg"
             disabled={!!sending}
             form="checkout-form"
+            id="co-submit"
             type="submit"
           >
             {sending ? (

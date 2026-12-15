@@ -24,10 +24,14 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
   Decided, not changed: a subscription discount stacks with a promo code only when that code allows «зі знижками на
   товари» (the owner's choice per code; the hint says so); cancelling a subscription stays possible at any time (the
   order card says it stays a one-off purchase with the discount; a lock-in would scare buyers more than it saves).
-- [ ] Checkout review, open: sticky «Разом · Оплатити» bar on phones; delivery price on the method tabs and an Ukrposhta
-  estimate; one wording for free delivery («у відділення / поштомат НП від 2 500 ₴»); spin wheel not on /products,
-  /bundle, cart, checkout or right after the cookie banner; checkout CLS 0.126 on desktop (footer, lines, totals); reserve
-  room for the e-mail typo hint and the picked branch line; phone placeholder vs error format; default payment = COD?
+- [x] Checkout review (2026-12-15): phones get a bar fixed at the bottom «Разом · Оформити» (checkout/MobilePayBar →
+  the order button #co-submit; hidden while it is on screen or a field is focused); free delivery reads «У відділення й
+  поштомат» under the product's delivery line too (the cart already said so); the popup / wheel never open by themselves
+  on /products or /bundle and wait 15 s after the cookie banner, the wheel's side button is gone from those pages; desktop
+  CLS measured 0.037 (the footer seen while the cart loads — the placeholder now fills the screen); the e-mail and
+  branch fields keep a hint line, so «Можливо, …?» and the branch address appear in place.
+- [ ] Left from the checkout review: delivery price on the method tabs (needs an estimate per method: 3 requests, a
+  second line in each pill) and an Ukrposhta estimate; default payment = COD? (the user decides).
 - [ ] Visual QA, open: grid prices on one line (title line-clamp-2 + min-h); red CAPS checkout buttons vs green
   everywhere; /account/login empty strip; /contact form card gap; «Шукати» button colours; section heading sizes; date
   «р.» and straight apostrophes; product content errors (Collagen Active steps / units, Chlorophyll characteristics);

@@ -44,7 +44,7 @@ import { useBuyBox } from './useBuyBox'
 import { PurchaseOptions, useSubscribeChoice } from './PurchaseOptions'
 
 export function ProductBuyBox({ product }: { product: Product }) {
-  const { price, optionsLabel, thumb, room, inventory, breaks, promo, promoted, shown, crossed, barImage, quantity, setQuantity, freeLine, max } =
+  const { price, optionsLabel, thumb, room, inventory, breaks, promo, promoted, shown, crossed, barImage, quantity, setQuantity, freeLine, freeWhere, max } =
     useBuyBox(product)
   const sub = useSubscribeChoice(product)
   // «Курс прийому» for consumables with «Вистачає на …» unless the shop shows pieces; the guarantee line
@@ -172,7 +172,8 @@ export function ProductBuyBox({ product }: { product: Product }) {
           icon={<Gift className="size-4.5" strokeWidth={1.75} />}
           title={freeLine}
         >
-          Оплата при отриманні або карткою онлайн
+          {/* The same rule as the cart and checkout: a courier is never free */}
+          {freeWhere && <>{freeWhere} · </>}Оплата при отриманні або карткою онлайн
         </InfoRow>
         <InfoRow icon={<ShieldCheck className="size-4.5" strokeWidth={1.75} />} title="Оригінал від CHOICE">
           Офіційний представник ·{' '}

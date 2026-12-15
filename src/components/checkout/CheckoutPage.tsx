@@ -3,7 +3,7 @@
 // Desktop: one sticky card on the right (./SummaryColumn: lines, goals, add-ons, codes, totals, the offer checkbox and
 // the confirm button). Phones and tablets (below 1024 px): the order on top as a collapsible bar with photos and the
 // sum (./MobileOrderBar: the lines when opened), the steps, then «Підсумок» at the end (the same card without lines:
-// «N товарів · Змінити» opens the bar). One layout is rendered at a time (utilities/useBrowser useMediaQuery). The shop's notice («Демо-магазин…») is a small grey line by the title.
+// «N товарів · Змінити» opens the bar); a bar fixed at the bottom («Разом · Оформити», ./MobilePayBar) leads there. One layout is rendered at a time (utilities/useBrowser useMediaQuery). The shop's notice («Демо-магазин…») is a small grey line by the title.
 // The form's state is ./useCheckoutForm (kept on this device, a signed-in buyer's name and email fill in; errors
 // beside each label, nothing moves). On «Підтвердити» the order goes to POST /next/checkout; card → the page posts
 // WayForPay's fields to its payment page; else → the thank-you page. The cart and the used promo code are cleared
@@ -44,6 +44,7 @@ import { useMediaQuery } from '@/utilities/useBrowser'
 
 import { DeliveryStep } from './DeliveryStep'
 import { MobileOrderBar } from './MobileOrderBar'
+import { MobilePayBar } from './MobilePayBar'
 import { useMoney } from './MoneyFields'
 import { PaymentStep } from './PaymentStep'
 import { useCodGuard } from './useCodGuard'
@@ -263,7 +264,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
     return <EmptyCart />
   }
   if (!sending && !items.length && (isLoading || cart === undefined)) {
-    return <div className="min-h-[70vh]" />
+    return <div className="min-h-svh" />
   }
 
   return (
@@ -361,7 +362,10 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                           Виправити
                         </button>
                       </>
-                    ) : undefined
+                    ) : (
+                      // The same line holds «Можливо, …?» later: nothing below moves when it appears
+                      'Сюди прийде підтвердження й номер ТТН'
+                    )
                   }
                   id="co-email"
                   label="Email (необов’язково)"
@@ -372,7 +376,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
                     className="h-12 bg-card"
                     id="co-email"
                     onChange={(e) => set('email', e.target.value)}
-                    placeholder="Надішлемо підтвердження"
+                    placeholder="name@gmail.com"
                     type="email"
                     value={form.email}
                   />
@@ -437,6 +441,7 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           />
         </div>
       </div>
+      {!desktop && <MobilePayBar hidden={!!sending} label={money.toPay < total ? 'До оплати' : 'Разом'} total={money.toPay} />}
     </section>
   )
 }

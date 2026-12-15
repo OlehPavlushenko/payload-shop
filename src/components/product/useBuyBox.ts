@@ -48,6 +48,8 @@ export function useBuyBox(product: Product) {
         : inCartSum > 0
           ? `Ще ${formatUAH(freeFrom - inCartSum)} до безкоштовної доставки`
           : `Безкоштовна доставка від ${formatUAH(freeFrom)}`
+  // Where free delivery works (one wording with the cart and checkout: a courier always pays)
+  const freeWhere = freeFrom ? 'У відділення й поштомат' : ''
 
   // A new variant starts from 1 again; never ask for more than fits in stock.
   const variantId = selectedVariant?.id
@@ -65,5 +67,5 @@ export function useBuyBox(product: Product) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.id])
 
-  return { price, compareAt, optionsLabel, selectedVariant, thumb, room, inventory, breaks, promo, promoted, shown, crossed, barImage, quantity, setQuantity, freeLine, max }
+  return { price, compareAt, optionsLabel, selectedVariant, thumb, room, inventory, breaks, promo, promoted, shown, crossed, barImage, quantity, setQuantity, freeLine, freeWhere, max }
 }

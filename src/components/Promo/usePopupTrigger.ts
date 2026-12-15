@@ -3,8 +3,10 @@
 //   whichever comes first;
 // - one popup per visit (sessionStorage `bh-popup-shown`): promo and wheel alternate between visits;
 // - not again for `days` after it was closed, never after the email was given (`bh-subscribed`) or a prize won;
-// - never on cart/checkout/account pages (BLOCKED_PATHS, also used by the wheel's side button), nor while another
-//   dialog (cart drawer, menu, the wheel's side panel) is open; while the cookie banner waits for an answer, while the visitor
+// - never on cart/checkout/account pages (BLOCKED_PATHS, also used by the wheel's side button), never opens by itself
+//   on a product or set builder page (AUTO_BLOCKED: the buyer is choosing there), nor while another
+//   dialog (cart drawer, menu, the wheel's side panel) is open; while the cookie banner waits for an answer (and 15 s
+//   after it was answered: not one overlay right after another), while the visitor
 //   types (a field is focused) or the search panel is open it waits and tries again a few seconds later;
 // - never once something went to the cart this visit (Cart/cartDrawer announceCartAdd sets sessionStorage `bh-carted`), and not while the
 //   visitor is choosing on a product page (a click in the buy box within the last 20 s: it waits);
@@ -44,6 +46,8 @@ export const SUBSCRIBED_KEY = 'bh-subscribed'
 export const WHEEL_CODE_KEY = 'bh-wheel-code'
 
 export const BLOCKED_PATHS = ['/checkout', '/cart', '/account', '/orders', '/login', '/create-account']
+/** Pages where it never opens by itself and the wheel's side button stays away: choosing a product or a set. */
+export const AUTO_BLOCKED = [...BLOCKED_PATHS, '/products', '/bundle']
 
 const CARTED_KEY = 'bh-carted'
 let lastChoice = 0
@@ -58,14 +62,21 @@ if (typeof window !== 'undefined') {
   )
 }
 
+// When the cookie banner was last seen on screen
+let bannerAt = 0
+
 const otherDialogOpen = () =>
   !!document.querySelector('dialog[open], [role="dialog"][data-state="open"]')
 
 // Typing somewhere or looking through the search panel: a popup now would take the focus away
 const visitorBusy = () => {
   const a = document.activeElement as HTMLElement | null
-  // The cookie banner still waits for an answer: two overlays at once would hide each other
-  if (document.querySelector('[data-section="cookie-banner"]')) return true
+  // The cookie banner still waits for an answer (two overlays at once would hide each other), or was just answered
+  if (document.querySelector('[data-section="cookie-banner"]')) {
+    bannerAt = Date.now()
+    return true
+  }
+  if (Date.now() - bannerAt < 15_000) return true
   return 'searchOpen' in document.documentElement.dataset || !!a?.closest('input, textarea, select, [contenteditable="true"]')
 }
 
@@ -90,7 +101,7 @@ export function usePopupTrigger(
       const t = window.setTimeout(() => setOpen(true), 300)
       return () => window.clearTimeout(t)
     }
-    if (BLOCKED_PATHS.some((p) => pathname.startsWith(p))) return
+    if (AUTO_BLOCKED.some((p) => pathname.startsWith(p))) return
     const days = Number(triggers.days ?? 7)
     const closedAt = Number(store.get(closedKey) || 0)
     if (
