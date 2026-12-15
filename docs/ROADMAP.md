@@ -17,10 +17,8 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
 - [ ] Try it for a few tasks: a rule should load by itself when its files are opened; `/doctor` shows the setup.
 
 **Nova Poshta statuses (user 2026-12-15: «де позначати, що відправив, чи воно саме оновить статус?»).**
-- [ ] Proposed, waits for the user's yes: an hourly job reads NP tracking for «Відправлене» orders with a ТТН and moves
-  them to «Отримане» when NP says received (codes 9 / 10 / 11; for cash on delivery the money is then with NP), alerts
-  the managers in Telegram on a refusal / return (102 / 103 / 108), and shows «Ще не здали у відділення» on the list
-  after 1 day with NP code 1. Today «Створити ТТН» already sets «Відправлене»; «Отримане» is a manual click.
+- [x] Hourly «Отримане» from NP tracking + Telegram alert on refusal / return (lib/checkout/npAutoStatus.server; user: «так»).
+- [ ] Maybe: mark orders on the list whose parcel NP still hasn't received a day after the ТТН (NP code 1).
 
 **Code style and refactor (user 2026-12-15: «стайл гайд коду для фронта й бека… скіл чи агент… обереш один стиль, рефакторинг»).**
 - [ ] Next steps, in order (each: tsc, lint, test:int, smoke; visual-qa where visible; own commit):

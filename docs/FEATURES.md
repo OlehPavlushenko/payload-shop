@@ -470,6 +470,11 @@
   tests/int/client-imports ('use client' never imports *.server / node:). Research and audit behind it:
   docs/code-style-research.md, docs/code-style-audit.md; refactor steps in the ROADMAP work queue.
 
+- «Отримане» from Nova Poshta (2026-12-15): job npTrackingHourly (:05, payload.config) → lib/checkout/npAutoStatus.server
+  npTrackingRun: shipped NP orders with a ТТН → trackParcels; received (codes 9 / 10 / 11 / 106) → «Отримане» via the
+  normal update (stageRules, hooks); refused / returned → one Telegram alert; each step = a line in managerNote (also the
+  alert's dedupe). Latin names → Cyrillic for the waybill (lib/checkout/npName). Tests: tests/int/npAutoStatus, npName.
+
 ## The first plan (history) (user's words: "только главное", check it works and how it looks; all local)
 
 1. **Ukrainian shop basics.**

@@ -335,6 +335,20 @@ export default buildConfig({
           return { output: {} }
         },
       },
+      {
+        // «Отримане» from Nova Poshta tracking; refusals / returns → a Telegram alert (lib/checkout/npAutoStatus.server)
+        slug: 'npTrackingHourly',
+        label: 'Статуси Нової Пошти',
+        retries: 0,
+        schedule: [{ cron: '5 * * * *', queue: 'nightly' }],
+        handler: async ({ req }) => {
+          const { npTrackingRun } = await import('@/lib/checkout/npAutoStatus.server')
+          const done = await npTrackingRun(req.payload)
+          if (done.received || done.refused)
+            req.payload.logger.info(`[np tracking] ${JSON.stringify(done)}`)
+          return { output: {} }
+        },
+      },
     ],
     autoRun: [{ cron: '*/15 * * * *', queue: 'nightly' }],
     shouldAutoRun: () => process.env.JOBS_OFF !== '1',
