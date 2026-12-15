@@ -22,9 +22,15 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
 
 **Code style and refactor (user 2026-12-15: «стайл гайд коду для фронта й бека… скіл чи агент… обереш один стиль, рефакторинг»).**
 - [ ] Next steps, in order (each: tsc, lint, test:int, smoke; visual-qa where visible; own commit):
-  1. Local API: explicit overrideAccess / depth in the 57 + 13 calls the audit lists (same behaviour, written out).
-  2. Browser fetch: utilities/api (`api()` + `useJson()` with the stale-answer guard of useCodGuard) → the 10 admin
-     fetch wrappers, then the 36 bare fetch-in-useEffect places.
+  1. ✓ 2026-12-16 Local API: explicit overrideAccess / depth in 60 calls (same behaviour, written out; 60b2e66).
+  2. Browser fetch: ✓ utilities/api (`api`, `tryApi`, `useJson` with AbortController) + `useDebounced`; 9 admin
+     wrappers replaced (0332e86); useJson in Discounts Summary, SearchStatus, VariantTypeSelect, BranchPicker,
+     SenderPicker. Left: NewOrderForm getJson (reads Payload `errors` itself), ~25 fetch-in-effect places — many
+     already guarded (useCodGuard, Lookup counter, useBundles alive); convert when touching the file.
+  ✓ 2026-12-16 Vercel skills installed (.claude/skills/vercel-*, code-style §9 says where ours win); async-parallel:
+     layout, product, search, bundle, thank-you pages read side by side (202edeb); routes log through lib/log.server
+     logError (7eded34). Next Vercel passes: server-serialization (narrow props to client components on the product
+     page), bundle-barrel-imports, rerender-* in the big client components of step 3.
   3. Split the big client components with a smoke / visual-qa check each: Remarks/Layer, BundleBuilder,
      ProductFilters, ThemeEditor/Editor, NewOrderForm (state → hooks, parts → files).
   4. Server: endpoints out of collection index files into collections/<X>/endpoints.ts; hooks' bodies into lib.

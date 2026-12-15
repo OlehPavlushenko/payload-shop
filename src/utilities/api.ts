@@ -68,9 +68,9 @@ export function tryApi<T extends object = Record<string, unknown>>(
 
 /**
  * GET `url` in a component; null = don't ask (yet). `data` is the last good answer (kept while a new one loads),
- * `error` the last failure's message, `loading` while a request is out.
+ * `error` the last failure's message (`fallback` when the answer carries none), `loading` while a request is out.
  */
-export function useJson<T>(url: string | null) {
+export function useJson<T>(url: string | null, fallback?: string) {
   const [state, setState] = useState<{ data: T | null; error: string | null; at: string | null }>({
     data: null,
     error: null,
@@ -82,7 +82,7 @@ export function useJson<T>(url: string | null) {
   useEffect(() => {
     if (!url) return
     const stop = new AbortController()
-    api<T>(url, undefined, { signal: stop.signal }).then(
+    api<T>(url, undefined, { signal: stop.signal, cache: 'no-store', fallback }).then(
       (data) => setState({ data, error: null, at: `${url}#${round}` }),
       (e: Error) => {
         if (e.name !== 'AbortError')
@@ -90,7 +90,7 @@ export function useJson<T>(url: string | null) {
       },
     )
     return () => stop.abort()
-  }, [url, round])
+  }, [url, round, fallback])
 
   return {
     data: url ? state.data : null,

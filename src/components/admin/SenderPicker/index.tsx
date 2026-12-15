@@ -1,11 +1,15 @@
 // «Звідки відправляємо» in the admin (a UI field in the CheckoutSettings global's novaPoshta group): pick the
 // shop's Nova Poshta city, then its branch, from the carrier directory (/next/delivery); the choice is written
 // into the group's city / point / cityRef / pointRef fields, saved with the global. Also shows the API key's
-// sender account. Uses @payloadcms/ui useField and the shared admin controls (ui/controls.scss).
+// sender account. Uses @payloadcms/ui useField, utilities/api useJson, useDebounced and the shared admin controls
+// (ui/controls.scss).
 'use client'
 
 import { useField } from '@payloadcms/ui'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
+
+import { useJson } from '@/utilities/api'
+import { useDebounced } from '@/utilities/useDebounced'
 
 import '../ui/controls.scss'
 
@@ -23,23 +27,10 @@ function Search({
   placeholder: string
 }) {
   const [q, setQ] = useState('')
-  const [list, setList] = useState<Place[]>([])
-  // Too short to ask: the old matches go (adjusted while rendering, not in an effect)
-  if (!url(q.trim()) && list.length) setList([])
-  useEffect(() => {
-    const target = url(q.trim())
-    if (!target) return
-    const t = setTimeout(async () => {
-      try {
-        const r = await fetch(target)
-        const d = await r.json()
-        setList(Array.isArray(d) ? d.slice(0, 12) : [])
-      } catch {
-        setList([])
-      }
-    }, 250)
-    return () => clearTimeout(t)
-  }, [q, url])
+  // Too short to ask: no matches; a failed search shows none
+  const target = url(q.trim())
+  const { data, error } = useJson<Place[]>(useDebounced(target, 250))
+  const list = target && !error && Array.isArray(data) ? data.slice(0, 12) : []
   return (
     <label className="sender-picker__search">
       {label}
@@ -57,7 +48,6 @@ function Search({
                 onClick={() => {
                   onPick(p)
                   setQ('')
-                  setList([])
                 }}
                 type="button"
               >

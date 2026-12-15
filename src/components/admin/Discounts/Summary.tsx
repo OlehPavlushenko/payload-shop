@@ -1,14 +1,15 @@
 // The live summary of a discount in the form's sidebar (docs/DISCOUNTS.md §6.1): one line as the buyer and the
 // manager would say it — «−10% на «Biox» · автоматично · поєднується з усіма · до 6 грудня» — rebuilt as the form
 // changes; category, product and gift names are fetched by id (REST /api/categories, /api/products). Off → «вимкнена».
-// A UI field of the Discounts collection. Uses @payloadcms/ui useFormFields and lib/currency formatUAH.
+// A UI field of the Discounts collection. Uses @payloadcms/ui useFormFields, lib/currency formatUAH, utilities/api useJson.
 'use client'
 
 import { KYIV_TZ } from '@/lib/dates'
 import { useFormFields } from '@payloadcms/ui'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 
 import { formatUAH } from '@/lib/currency'
+import { useJson } from '@/utilities/api'
 
 import './index.scss'
 
@@ -22,25 +23,13 @@ const ids = (v: unknown): number[] =>
     )
     .filter((x): x is number => typeof x === 'number')
 
+/** Names of the chosen ids; nothing chosen → none (the last names stay while new ones load). */
 function useTitles(collection: 'categories' | 'products', list: number[]) {
-  const [titles, setTitles] = useState<string[]>([])
-  const key = list.join(',')
-  // Nothing chosen: no names (adjusted while rendering, not in an effect)
-  if (!key && titles.length) setTitles([])
-  useEffect(() => {
-    if (!key) return
-    const q = key
-      .split(',')
-      .map((id, i) => `where[id][in][${i}]=${id}`)
-      .join('&')
-    fetch(`/api/${collection}?${q}&depth=0&limit=20&select[title]=true`, { credentials: 'include' })
-      .then((r) => r.json())
-      .then((d: { docs?: { title?: string }[] }) =>
-        setTitles((d.docs ?? []).map((x) => x.title ?? '').filter(Boolean)),
-      )
-      .catch(() => setTitles([]))
-  }, [collection, key])
-  return titles
+  const q = list.map((id, i) => `where[id][in][${i}]=${id}`).join('&')
+  const { data } = useJson<{ docs?: { title?: string }[] }>(
+    q ? `/api/${collection}?${q}&depth=0&limit=20&select[title]=true` : null,
+  )
+  return (data?.docs ?? []).map((x) => x.title ?? '').filter(Boolean)
 }
 
 const dateUk = (v: unknown) =>

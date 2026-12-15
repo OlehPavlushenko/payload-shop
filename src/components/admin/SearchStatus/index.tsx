@@ -1,23 +1,20 @@
 // The status panel on top of «Пошукові системи й ШІ» (a UI field): whether IndexNow pings Bing on publish (only on
 // the shop's real domain), and links to the files search engines and AI assistants read: robots.txt, sitemap.xml,
-// llms.txt and the IndexNow key. Reads /api/globals/search-engines/status (server facts: site address, live or not).
+// llms.txt and the IndexNow key. Reads /api/globals/search-engines/status (server facts: site address, live or not)
+// through utilities/api useJson.
 // Uses the shared admin controls (ui/controls.scss).
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React from 'react'
+
+import { useJson } from '@/utilities/api'
 
 import '../ui/controls.scss'
 
 type State = { site: string; indexNow: boolean; closed: boolean }
 
 export const SearchStatus: React.FC = () => {
-  const [s, setS] = useState<State | null>(null)
-  useEffect(() => {
-    fetch('/api/globals/search-engines/status', { credentials: 'include' })
-      .then((r) => r.json())
-      .then((d) => d.ok && setS(d))
-      .catch(() => {})
-  }, [])
+  const { data: s } = useJson<State>('/api/globals/search-engines/status')
 
   const files = [
     ['robots.txt', '/robots.txt'],

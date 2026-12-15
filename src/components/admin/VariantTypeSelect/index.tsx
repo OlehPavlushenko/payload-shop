@@ -1,29 +1,21 @@
 // «Тип варіанта» in «Фільтри каталогу» (a group with the «Варіант товару» parameter): a select of the shop's
 // variant types (Колір, Розмір, Обʼєм…) loaded from /api/variantTypes, storing the type's name. Client field on
-// Payload's useField and FieldLabel.
+// Payload's useField and FieldLabel, utilities/api useJson.
 'use client'
 
 import { FieldLabel, useField } from '@payloadcms/ui'
 import type { TextFieldClientComponent } from 'payload'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
+
+import { useJson } from '@/utilities/api'
 
 export const VariantTypeSelect: TextFieldClientComponent = ({ field, path }) => {
   const { value, setValue } = useField<string>({ path })
-  const [types, setTypes] = useState<{ name: string; label: string }[] | null>(null)
-
-  useEffect(() => {
-    fetch('/api/variantTypes?limit=100&depth=0', { credentials: 'include' })
-      .then((r) => r.json())
-      .then((d) =>
-        setTypes(
-          (d.docs ?? []).map((t: { name: string; label: string }) => ({
-            name: t.name,
-            label: t.label,
-          })),
-        ),
-      )
-      .catch(() => setTypes([]))
-  }, [])
+  const { data, error } = useJson<{ docs?: { name: string; label: string }[] }>(
+    '/api/variantTypes?limit=100&depth=0',
+  )
+  // null while loading; a failed load leaves an empty (usable) list
+  const types = data ? (data.docs ?? []) : error ? [] : null
 
   return (
     <div className="field-type text" style={{ marginBottom: 'var(--base)' }}>

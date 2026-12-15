@@ -89,19 +89,20 @@ disagree, the rule wins and the old code is fixed when you touch it.
 | Need | Use |
 |---|---|
 | Endpoint error / body / id | `fail`, `jsonBody`, `int`, `str`, `ids`, `routeId` — `@/lib/api.server` |
-| Signed link / token (HMAC of PAYLOAD_SECRET) | `sign(purpose, value, len)` — `@/lib/sign.server` (throws without the secret) |
+| Signed link / token (HMAC of PAYLOAD_SECRET) | `hmac(data, enc)`, `secretHash(purpose)`, `shopSecret()` — `@/lib/sign.server` (throw without the secret) |
 | Money for people | `formatUAH` (`@/lib/currency`), admin `uahWhole / uahExact` (`@/lib/admin/format`) |
-| Kyiv day / time | `KYIV_TZ`, `kyivDate` — `@/lib/dates`; `kyivDay` (`@/lib/analytics.server`), `kyivTime` (`@/lib/admin/format`) |
-| Phone | `phoneDigits`, `phone380`, `formatPhone` — `@/lib/phone` |
-| Ukrainian plural | `plural(n, [one, few, many])` — `@/lib/plural` |
-| Raw SQLite | `sqlite(payload)` — `@/lib/db/sqlite.server` |
-| Browser fetch | `api()`, `useJson()` — `@/utilities/api` |
+| Kyiv day / time | `KYIV_TZ` — `@/lib/dates`; `kyivDay` (`@/lib/analytics.server`), `kyivTime` (`@/lib/admin/format`) |
+| Phone | `digits`, `phone380`, `formatPhone` — `@/lib/phone` |
+| Ukrainian plural | `pluralUk(n, [one, few, many])` — `@/lib/plural` |
+| Raw SQLite | `sqliteOf(payload)` (null off SQLite), `drizzleOf`, `isSqlite` — `@/lib/db/sqlite.server` |
+| Browser fetch | `api()` (throws a Ukrainian message), `tryApi()` (`{ ok: false, message }`), `useJson(url)` — `@/utilities/api`; search boxes `useDebounced` — `@/utilities/useDebounced` |
+| Server error log | `logError(topic, e)`, `.catch(logTo(topic))` — `@/lib/log.server` (never `console.error` in routes) |
 | IP, origin, rate limits | `@/lib/http.server`; site address `@/lib/checkout/origin` |
 | Staff-typed URLs | `safeFetch` — `@/lib/safeFetch.server` |
 | HTML in e-mails | `esc` — `@/lib/html` |
 | Roles | `can / allow / allowField` — `@/access/roles` |
 
-(All rows exist since 2026-12-15 except `api() / useJson()` — the next refactor step in ROADMAP adds it.)
+(Every row checked against the exports 2026-12-16.)
 
 ## 6. Comments
 

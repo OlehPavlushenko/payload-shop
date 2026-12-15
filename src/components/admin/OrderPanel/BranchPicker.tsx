@@ -1,10 +1,13 @@
 // The order panel's Nova Poshta branch picker: shown in «Доставка» when the order's address isn't from the carrier's
 // directory (typed by hand, an old or a phone order), so a ТТН can't be made. City search → branch (or postomat)
 // search through the checkout's directory API (GET /next/delivery), then «Зберегти відділення» → the manage action
-// setBranch (collections/Orders/endpoints/manage). Uses ./shared Label.
+// setBranch (collections/Orders/endpoints/manage). Uses ./shared Label, utilities/api useJson, useDebounced.
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
+
+import { useJson } from '@/utilities/api'
+import { useDebounced } from '@/utilities/useDebounced'
 
 import { Label, type Act } from './shared'
 
@@ -12,25 +15,8 @@ type Item = { id: string; name: string; hint?: string }
 
 /** Directory lookups, debounced; [] while the query is short. */
 function useLookup(url: string | null) {
-  const [list, setList] = useState<Item[]>([])
-  const [error, setError] = useState('')
-  useEffect(() => {
-    if (!url) return
-    const t = window.setTimeout(async () => {
-      try {
-        const r = await fetch(url, { cache: 'no-store' })
-        const d = await r.json()
-        if (Array.isArray(d)) {
-          setList(d.slice(0, 8))
-          setError('')
-        } else setError(d?.error ?? 'Нова Пошта не відповіла')
-      } catch {
-        setError('Нова Пошта не відповіла')
-      }
-    }, 300)
-    return () => window.clearTimeout(t)
-  }, [url])
-  return { list: url ? list : [], error }
+  const { data, error } = useJson<Item[]>(useDebounced(url, 300), 'Нова Пошта не відповіла')
+  return { list: url && Array.isArray(data) ? data.slice(0, 8) : [], error: error ?? '' }
 }
 
 export function BranchPicker({
