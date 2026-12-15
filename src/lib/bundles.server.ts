@@ -67,6 +67,7 @@ export async function bundleDefs(payload: Payload): Promise<BundleDef[]> {
             title: gp.title,
             image: gimg && typeof gimg === 'object' ? ((gimg as { url?: string | null }).url ?? null) : null,
             available: (gp.inventory ?? 0) > 0,
+            left: gp.inventory ?? 0,
           }
         : undefined
     out.push({

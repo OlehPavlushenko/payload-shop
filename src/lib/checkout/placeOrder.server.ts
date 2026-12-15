@@ -22,6 +22,7 @@ import { sourceOf, type Channel } from '@/lib/attribution'
 import type { LineDiscount } from '@/lib/discounts/engine'
 import { priceCartOnServer } from '@/lib/discounts/server'
 import { bundleDefs } from '@/lib/bundles.server'
+import type { BundleClaim } from '@/lib/bundles'
 import { cartLinesIn, giftInfo } from './lines'
 
 import { CARRIERS, checkForm, deliveryLine, digits, formatPhone, methodFor, PAYMENTS, type CheckoutForm, type FormErrors } from './options'
@@ -33,6 +34,7 @@ import { bonusBalance, recordOrderBonuses } from '@/lib/bonuses.server'
 import { spendGiftCard, usableGiftCard } from '@/lib/giftCards.server'
 import { oneAtATime, takeStock } from '@/lib/stock.server'
 import { cleanSubs, subKey, subRulesOf, type SubPick } from '@/lib/subscriptions'
+import { formatUAH } from '@/lib/currency'
 import type { LineSet } from '@/lib/orders/composition'
 
 export type OrderItemInput = { product: number; variant?: number | null; quantity: number }
@@ -135,6 +137,20 @@ export async function linesFromDb(
 }
 
 type Priced = Awaited<ReturnType<typeof priceCartOnServer>>['result']
+
+/** Each set's claim on its first line (editOrder prices the set again from it); a gift set's packaging line and
+ * card text join its set (lib/orders/composition draws them in the set's card). */
+export function tagSets(lines: OrderLine[], claims: BundleClaim[]) {
+  claims.forEach((c, k) => {
+    const first = lines.find((l) => l.set?.key === k && !l.set.wrap)
+    if (!first?.set) return
+    first.set.claim = { slug: c.slug, products: c.products, ...(c.variants ? { variants: c.variants } : {}) }
+    if (!c.gift) return
+    const wrapLine = c.gift.wrap ? lines.find((l) => l.product === c.gift!.wrap && !l.gift && !l.set) : undefined
+    if (wrapLine) wrapLine.set = { key: k, title: first.set.title, wrap: true }
+    if (c.gift.card) first.set.card = c.gift.card
+  })
+}
 
 /** The engine's split onto the lines (discounts, total); a gift line appended, onto stock while one is left. */
 export async function splitDiscounts(payload: Payload, lines: OrderLine[], stock: StockLine[], r: Priced, held: Map<string, number> = new Map()) {
@@ -252,6 +268,8 @@ async function placeOrderNow(
     /** Lines the buyer subscribes to (lib/subscriptions SubPick[]), and the ticked consent. */
     subscribe?: unknown
     subscribeConsent?: unknown
+    /** The goods total (kopecks) the checkout showed when the buyer pressed the button. */
+    expectedGoods?: unknown
   },
   userId?: number | null,
   /** An order a manager takes in the admin (phone, Instagram, Viber…; collections/Orders/endpoints/manual). Never
@@ -287,6 +305,11 @@ async function placeOrderNow(
   // A code that doesn't work stops the order (the buyer sees why); one that lost to a better discount doesn't
   if (priced.code && !priced.code.ok && !priced.code.info) return fail(409, `${priced.code.message} Приберіть код або введіть інший.`)
   const r = priced.result
+  // The total went UP since the page priced it (a price changed, a discount ended): the buyer confirms the new sum
+  // first. A lower total goes through; managers' and renewal orders don't send it.
+  const expected = typeof body.expectedGoods === 'number' && Number.isFinite(body.expectedGoods) ? body.expectedGoods : null
+  if (expected !== null && r.goods > expected)
+    return fail(409, `Сума змінилась: тепер ${formatUAH(r.goods)} замість ${formatUAH(expected)} — ціна або знижка оновилась. Перевірте замовлення й натисніть ще раз.`)
   // «Підписка»: the lines that got it (a product that doesn't allow it is simply bought once); a new subscription needs
   // the ticked consent and a card or cash on delivery (as the shop allows)
   const subscribed = !renewal && !staff ? cleanSubs(body.subscribe).filter((x) => priced.subscribed.includes(subKey(x.product, x.variant))) : []
@@ -349,15 +372,7 @@ async function placeOrderNow(
     })
     .filter(Boolean)
     .join('\n\n')
-  // A gift set's packaging line and card text join its set (lib/orders/composition draws them in the set's card)
-  priced.claims.forEach((c, k) => {
-    if (!c.gift) return
-    const first = lines.find((l) => l.set?.key === k && !l.set.wrap)
-    if (!first?.set) return
-    const wrapLine = c.gift.wrap ? lines.find((l) => l.product === c.gift!.wrap && !l.gift && !l.set) : undefined
-    if (wrapLine) wrapLine.set = { key: k, title: first.set.title, wrap: true }
-    if (c.gift.card) first.set.card = c.gift.card
-  })
+  tagSets(lines, priced.claims)
   const free = form.method !== 'courier' && r.freeShipping
 
   // ── The order (a unique number: on a clash with a parallel order, the next one) ──

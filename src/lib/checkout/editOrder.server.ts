@@ -4,9 +4,11 @@
 // promo code stays applied whatever its limits say now (the order already used it: lib/discounts/server `include`).
 // Bonuses and certificate money already spent stay as they were; bonuses to earn follow the new sum. Stock follows
 // the difference (pieces the order already holds count as available). Only while nothing irreversible happened:
-// not cancelled / shipped / received, no ТТН, not paid, no receipt, no refund. A set discount («Збери свій набір»)
-// isn't rebuilt — the preview warns. Runs in the stock queue (lib/stock.server oneAtATime) like the checkout.
-// Uses placeOrder.server (linesFromDb, splitDiscounts, heldBy), lib/discounts/server, lib/bonuses, stock.server.
+// not cancelled / shipped / received, no ТТН, not paid, no receipt, no refund. Sets are priced again from the claims
+// placeOrder keeps on their first line (tagSets; older orders: the preview warns the set discount goes). A sum
+// bonuses / a certificate now cover → paid; bonuses to earn appear if the new sum earns them. Runs in the stock queue
+// (lib/stock.server oneAtATime) like the checkout.
+// Uses placeOrder.server (linesFromDb, splitDiscounts, tagSets, heldBy), lib/discounts/server, lib/bonuses, stock.server.
 import type { Payload } from 'payload'
 
 import type { Discount, Order } from '@/payload-types'
@@ -14,7 +16,8 @@ import { bonusEarned, bonusSettingsOf } from '@/lib/bonuses'
 import { priceCartOnServer } from '@/lib/discounts/server'
 import { oneAtATime, putBackStock, takeStock, type StockItem } from '@/lib/stock.server'
 
-import { heldBy, linesFromDb, splitDiscounts, type OrderItemInput, type OrderLine } from './placeOrder.server'
+import { heldBy, linesFromDb, splitDiscounts, tagSets, type OrderItemInput, type OrderLine } from './placeOrder.server'
+import type { BundleClaim } from '@/lib/bundles'
 
 export type EditPlan = {
   lines: OrderLine[]
@@ -71,19 +74,32 @@ async function compute(payload: Payload, order: Order, rawItems: unknown): Promi
   const t = order.totals ?? {}
   const include = await codeDiscount(payload, t.discountCode)
   // «Підписка»: the lines that had the subscription discount keep it (days don't matter for the price)
-  const subbed = ((order.lines ?? []) as OrderLine[]).filter((l) => !l.gift && (l.discounts ?? []).some((d) => d.id === 'subscription'))
+  const old = (order.lines ?? []) as OrderLine[]
+  const subbed = old.filter((l) => !l.gift && (l.discounts ?? []).some((d) => d.id === 'subscription'))
+  // The sets the buyer put together (their claims on the set's first line, orders since 2026-12-15): priced again by
+  // the builders' rules, so a set that still holds keeps its discount, its packaging and card
+  const claims: BundleClaim[] = []
+  for (const l of old) {
+    const s = l.set
+    if (!s?.claim || s.wrap) continue
+    const wrap = old.find((x) => x.set?.key === s.key && x.set.wrap)?.product ?? null
+    claims.push({ ...s.claim, ...(wrap || s.card ? { gift: { wrap, card: s.card ?? '' } } : {}) })
+  }
   const priced = await priceCartOnServer(payload, {
     items: lines.map((l) => ({ product: l.product, variant: l.variant, quantity: l.quantity })),
+    bundles: claims,
     subscribe: subbed.map((l) => ({ product: l.product, variant: l.variant ?? null, days: 30 })),
     customer: { userId: typeof order.customer === 'object' ? order.customer?.id : order.customer, email: order.customerEmail, phone: order.contact?.phone },
     include,
   })
   const r = priced.result
   await splitDiscounts(payload, lines, stock, r, held)
+  tagSets(lines, priced.claims)
   const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0)
   const sumOf = (pick: (a: (typeof r.applied)[number]) => boolean) => r.applied.filter(pick).reduce((s, a) => s + a.amount, 0)
   const volume = sumOf((a) => a.builtin === 'volume')
-  const discount = r.discountTotal - volume - sumOf((a) => a.builtin === 'subscription')
+  const bundle = sumOf((a) => a.builtin === 'bundle')
+  const discount = r.discountTotal - volume - bundle - sumOf((a) => a.builtin === 'subscription')
   const goods = Math.max(0, r.goods)
   const spent = (t.bonusSpent ?? 0) + (t.giftCard ?? 0)
   if (goods < spent) return { ok: false, message: 'Сума товарів стала меншою за вже оплачене бонусами чи сертифікатом. Приберіть менше або скасуйте замовлення.' }
@@ -91,7 +107,8 @@ async function compute(payload: Payload, order: Order, rawItems: unknown): Promi
   const earned = order.customer ? bonusEarned(goods - (t.bonusSpent ?? 0), bonusSettingsOf(settings.bonuses)) : 0
   const amount = goods - spent
   const warnings: string[] = []
-  if ((t.bundleDiscount ?? 0) > 0) warnings.push('Знижка набору («Збери свій набір») не перераховується: товари рахуються окремо.')
+  if ((t.bundleDiscount ?? 0) > 0 && !claims.length) warnings.push('Знижка набору не перераховується (замовлення до 15.12.2026): товари рахуються окремо.')
+  else if ((t.bundleDiscount ?? 0) > bundle) warnings.push(bundle ? 'Набір складається не повністю — його знижка менша.' : 'Набір більше не складається — його знижку знято.')
   if (t.discountCode && include && !r.applied.some((a) => a.code || (a.id && a.id === `d${include.id}`)))
     warnings.push(`Промокод ${t.discountCode} на ці товари не діє.`)
   // Stock: the difference against what the order holds now
@@ -125,8 +142,8 @@ async function compute(payload: Payload, order: Order, rawItems: unknown): Promi
       volumeDiscount: volume,
       discountCode: r.applied.some((a) => a.code || (include && a.id === `d${include.id}`)) ? (t.discountCode ?? '') : '',
       discount,
-      bundleDiscount: 0,
-      bundleNote: '',
+      bundleDiscount: bundle,
+      bundleNote: bundle ? priced.bundleTitle : '',
       applied: r.applied,
       discountTotal: r.discountTotal,
       bonusEarned: earned,
@@ -164,6 +181,8 @@ export function applyEdit(payload: Payload, orderId: number, items: unknown, who
         lines,
         items: lines.filter((l) => !l.gift).map((l) => ({ product: l.product, variant: l.variant ?? undefined, quantity: l.quantity })),
         amount: c.plan.amount,
+        // Bonuses / a certificate now cover all of it: nothing left to pay (as placeOrder does for such an order)
+        ...(c.plan.amount === 0 && order.paymentStatus !== 'paid' ? { paymentStatus: 'paid' } : {}),
         totals: c.totals,
         managerNote,
       } as never,
@@ -179,6 +198,13 @@ export function applyEdit(payload: Payload, orderId: number, items: unknown, who
       })
       const e = pending.docs[0]
       if (e && e.amount !== c.earned) await payload.update({ collection: 'bonus-entries', id: e.id, overrideAccess: true, data: c.earned > 0 ? { amount: c.earned } : { status: 'void' } })
+      // Nothing was to be earned before (too small a sum): the entry is made now
+      if (!e && c.earned > 0)
+        await payload.create({
+          collection: 'bonus-entries',
+          overrideAccess: true,
+          data: { customer: (typeof order.customer === 'object' ? order.customer!.id : order.customer)!, orderNumber: order.orderNumber!, kind: 'earned', amount: c.earned, status: 'pending', note: `За замовлення №${order.orderNumber}` },
+        })
     }
     return { ok: true as const, order: updated, plan: c.plan }
   })

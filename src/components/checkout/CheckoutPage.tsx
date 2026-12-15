@@ -217,12 +217,16 @@ export function CheckoutPage({ settings }: { settings: CheckoutSettingsProps }) 
           bundles: bundleClaims,
           subscribe: subs,
           subscribeConsent: subs.length ? subConsent : undefined,
+          // What the page showed: the server refuses (409) when its total is higher
+          expectedGoods: p ? p.goods : undefined,
           draftKey: draft.draftKey.current,
         }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.ok) {
         if (data.errors) setErrors(data.errors)
+        // A refused order may mean the prices moved: the summary shows the server's numbers again
+        if (res.status === 409) pricing.refresh()
         setMessage(data.message || 'Не вдалося оформити замовлення. Спробуйте ще раз.')
         setSending(false)
         return

@@ -45,7 +45,7 @@ export async function togetherDefs(payload: Payload, claims: BundleClaim[]): Pro
     })
     const allowed = docs.map((d) => d.id)
     if (allowed.length < 2) continue
-    out.push({ slug: `${TOGETHER_PREFIX}${main.id}`, title: TOGETHER_TITLE, tiers: [{ count: 2, percent }], productIds: allowed, max: 4, repeat: 1, variants: true })
+    out.push({ slug: `${TOGETHER_PREFIX}${main.id}`, title: TOGETHER_TITLE, tiers: [{ count: 2, percent }], productIds: allowed, max: 4, repeat: 1, variants: true, must: main.id })
   }
   return out
 }

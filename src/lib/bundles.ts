@@ -20,8 +20,10 @@ export type BundleDef = {
   max: number
   repeat?: number
   variants?: boolean
+  /** A product the cart must hold for the set to count («Купують разом»: the product whose page offers it). */
+  must?: number
   /** «Подарунок за повний набір»: given at 1 ₴ with each set at the last tier (the engine adds the line). */
-  gift?: { product: number; price: number; title: string; image: string | null; available: boolean }
+  gift?: { product: number; price: number; title: string; image: string | null; available: boolean; left?: number }
 }
 /** A set the buyer made a gift of: the chosen packaging (a product of the shop, sold as a cart line) and the card text. */
 export type BundleGift = { wrap?: number | null; card?: string }
@@ -103,7 +105,9 @@ export function applyBundles(defs: BundleDef[], claims: BundleClaim[], lines: Bu
       take[i]--
       picked.push(i)
     }
-    const percent = bundlePercent(def.tiers, picked.length)
+    // «Купують разом» without its main product is no set (a hand-made claim of two offered products)
+    const holds = !def.must || lines.some((l) => l.product === def.must && l.quantity > 0)
+    const percent = holds ? bundlePercent(def.tiers, picked.length) : 0
     if (!percent) {
       const next = nextTier(def.tiers, picked.length)
       if (picked.length && next) partial.push({ slug: def.slug, title: def.title, claim: k, count: picked.length, need: next.count - picked.length, percent: next.percent, ...(c.gift ? { gift: true } : {}) })

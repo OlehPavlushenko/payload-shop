@@ -56,7 +56,7 @@ export type Benefit =
         max: number
         repeat?: number
         /** A gift line (1 ₴) for each set that reaches the last tier; `available` = in stock. */
-        gift?: { product: number; price: number; title: string; available: boolean }
+        gift?: { product: number; price: number; title: string; available: boolean; left?: number }
       }[]
       claims: BundleClaim[]
     }
@@ -399,11 +399,17 @@ function evaluate(set: EngineDiscount[], lines: EngineLine[], threshold: number)
   }
   // «Збери свій набір»: a set at its builder's last tier brings the builder's gift (one per such set)
   const bundle = set.find((d) => d.benefit.type === 'bundle' && totals.has(d.id))
+  // One gift per such set while the stock lasts (units of the same product bought in the cart count against it)
+  const givenTop = new Map<number, number>()
   if (bundle && bundle.benefit.type === 'bundle')
     for (const s of sets) {
       const def = bundle.benefit.defs.find((x) => x.slug === s.slug)
       const top = def?.tiers[def.tiers.length - 1]
       if (!def?.gift?.available || !top || s.percent < top.percent) continue
+      const given = givenTop.get(def.gift.product) ?? 0
+      const bought = lines.filter((l) => l.product === def.gift!.product).reduce((n, l) => n + l.quantity, 0)
+      if (def.gift.left !== undefined && given + bought >= def.gift.left) continue
+      givenTop.set(def.gift.product, given + 1)
       const amount = Math.max(0, def.gift.price - GIFT_PRICE)
       gifts.push({
         index: lines.length + gifts.length,

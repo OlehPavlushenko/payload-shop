@@ -1,7 +1,9 @@
 // Gift certificates on the server: find a certificate that works now (active, not expired, money left), take a sum
 // off it for an order (the use is logged), give sums back when that order is cancelled, and issue certificates for a
 // paid purchase (the order's gift group: one certificate for its sum) with the recipient's letter
-// (lib/emails.server giftCardLetter). Uses the Payload Local API and lib/giftCards.
+// (lib/emails.server giftCardLetter). Every balance write goes through one queue (onGiftCards: read → write without
+// another write in between), so a checkout and a refund at the same moment can't lose a sum. Uses the Payload Local
+// API and lib/giftCards.
 import type { Payload } from 'payload'
 
 import type { GiftCard, Order } from '@/payload-types'
@@ -20,8 +22,19 @@ export async function usableGiftCard(payload: Payload, input: string): Promise<{
   return { ok: true, card }
 }
 
+// One balance change at a time in this process (its own queue: spendGiftCard runs inside the stock queue)
+let queue: Promise<unknown> = Promise.resolve()
+function onGiftCards<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(fn)
+  queue = run.catch(() => {})
+  return run
+}
+
 /** Takes `amount` off the certificate for an order (re-read first: never more than is left). Returns what was taken. */
-export async function spendGiftCard(payload: Payload, cardId: number, orderNumber: number, amount: number) {
+export const spendGiftCard = (payload: Payload, cardId: number, orderNumber: number, amount: number) =>
+  onGiftCards(() => spendNow(payload, cardId, orderNumber, amount))
+
+async function spendNow(payload: Payload, cardId: number, orderNumber: number, amount: number) {
   const card = await payload.findByID({ collection: 'gift-cards', id: cardId, depth: 0, overrideAccess: true })
   const take = Math.max(0, Math.min(amount, card.balance ?? 0))
   if (!take) return 0
@@ -35,7 +48,9 @@ export async function spendGiftCard(payload: Payload, cardId: number, orderNumbe
 }
 
 /** A cancelled order's certificate money goes back (each use once). */
-export async function returnGiftCard(payload: Payload, order: Pick<Order, 'orderNumber' | 'totals'>) {
+export const returnGiftCard = (payload: Payload, order: Pick<Order, 'orderNumber' | 'totals'>) => onGiftCards(() => returnNow(payload, order))
+
+async function returnNow(payload: Payload, order: Pick<Order, 'orderNumber' | 'totals'>) {
   const code = order.totals?.giftCardCode
   if (!code || !order.orderNumber) return
   const { docs } = await payload.find({ collection: 'gift-cards', where: { code: { equals: code } }, limit: 1, depth: 0, overrideAccess: true })
@@ -50,6 +65,28 @@ export async function returnGiftCard(payload: Payload, order: Pick<Order, 'order
   if (!back) return
   await payload.update({ collection: 'gift-cards', id: card.id, overrideAccess: true, data: { balance: (card.balance ?? 0) + back, uses } })
 }
+
+/** A refund: `amount` of the order's certificate money goes back (its uses shrink, so a later cancellation returns
+ * only the rest); never more than the order took from it. */
+export const refundGiftCard = (payload: Payload, order: Pick<Order, 'orderNumber' | 'totals'>, amount: number) =>
+  onGiftCards(async () => {
+    const code = order.totals?.giftCardCode
+    if (!amount || !code) return
+    const { docs } = await payload.find({ collection: 'gift-cards', where: { code: { equals: code } }, limit: 1, depth: 0, overrideAccess: true })
+    const card = docs[0]
+    if (!card) return
+    let rest = amount
+    const uses = (card.uses ?? []).map((u) => {
+      if (u.orderNumber !== order.orderNumber || u.returned || !rest) return u
+      const take = Math.min(rest, u.amount ?? 0)
+      rest -= take
+      const left = (u.amount ?? 0) - take
+      return { ...u, amount: left, returned: left === 0 }
+    })
+    const back = amount - rest
+    if (!back) return
+    await payload.update({ collection: 'gift-cards', id: card.id, overrideAccess: true, data: { balance: (card.balance ?? 0) + back, uses } })
+  })
 
 /** A paid certificate purchase: the certificate (once), its letter, its code kept on the order. */
 export async function issueGiftCards(payload: Payload, order: Order) {

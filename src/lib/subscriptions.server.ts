@@ -8,7 +8,7 @@
 // - subscriptionsDaily (the nightly job, payload.config): ends pauses, sends the reminder N days before (Telegram of
 //   the first order's chat, e-mail, SMS when the shop's SMS are on and there is no Telegram), a second one on the day,
 //   and two days after the date, by the setting, skips the delivery or asks a manager to call (Telegram alert);
-// - subscriptionOrderHook (orders afterChange): the first order paid → the subscription starts; cancelled → it ends;
+// - subscriptionOrderHook (orders afterChange): the first order paid → the subscription starts; cancelled / refunded → it ends;
 // - manageEndpoint: POST /api/subscriptions/:id/manage for the admin panel (job «orders»).
 // Uses the Payload Local API, lib/subscriptions, lib/discounts/server, lib/checkout/placeOrder.server, lib/notify,
 // lib/buyerTelegram.server, lib/emails.server, lib/sms.server.
@@ -485,12 +485,15 @@ export async function subscriptionsDaily(payload: Payload) {
 }
 
 // ── Orders hook ──────────────────────────────────────────────────────────────────────────────────────
-/** Orders afterChange: the first order paid → its subscriptions start; cancelled → they end (a delivery: noted). */
+/** Orders afterChange: the first order paid → its subscriptions start; cancelled or fully refunded → they end (a delivery: noted). */
 export const subscriptionOrderHook: CollectionAfterChangeHook<Order> = ({ doc, previousDoc, operation, req }) => {
   const ref = doc.subscription?.ref
   if (operation !== 'update' || !ref || !previousDoc) return doc
   const paid = doc.paymentStatus === 'paid' && previousDoc.paymentStatus !== 'paid'
-  const cancelled = doc.status === 'cancelled' && previousDoc.status !== 'cancelled'
+  // A cancelled order and a fully refunded one end the same way: the buyer kept nothing from it
+  const closed = (s?: string | null) => s === 'cancelled' || s === 'refunded'
+  const cancelled = closed(doc.status) && !closed(previousDoc.status)
+  const how = doc.status === 'refunded' ? 'повернене' : 'скасоване'
   if (!paid && !cancelled) return doc
   void (async () => {
     const payload = req.payload
@@ -506,10 +509,10 @@ export const subscriptionOrderHook: CollectionAfterChangeHook<Order> = ({ doc, p
           collection: 'subscriptions',
           id: sub.id,
           overrideAccess: true,
-          data: { status: 'cancelled', cancel: { reason: 'other', note: `Замовлення №${doc.orderNumber} скасоване`, at: new Date().toISOString() }, timeline: event(sub, 'cancel', `Замовлення №${doc.orderNumber} скасоване — підписку закрито`, 'Магазин') },
+          data: { status: 'cancelled', cancel: { reason: 'other', note: `Замовлення №${doc.orderNumber} ${how}`, at: new Date().toISOString() }, timeline: event(sub, 'cancel', `Замовлення №${doc.orderNumber} ${how} — підписку закрито`, 'Магазин') },
         })
       } else if (cancelled) {
-        await payload.update({ collection: 'subscriptions', id: sub.id, overrideAccess: true, data: { timeline: event(sub, 'order-cancel', `Замовлення №${doc.orderNumber} скасоване`, 'Магазин') } })
+        await payload.update({ collection: 'subscriptions', id: sub.id, overrideAccess: true, data: { timeline: event(sub, 'order-cancel', `Замовлення №${doc.orderNumber} ${how}`, 'Магазин') } })
       }
     }
   })().catch((e) => req.payload.logger.error(`subscription hook №${doc.orderNumber}: ${(e as Error).message}`))

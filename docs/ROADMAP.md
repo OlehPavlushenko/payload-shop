@@ -14,12 +14,16 @@ Order agreed 2026-12-04. Update this list when something is done or the order ch
   quantity > 99 refused instead of dropped, A/B B-sections hidden while the app is off (home showed «Бестселери» twice),
   the «Додано» dialog shows the chosen variant's photo, the gift button steps aside from the price / «Зібрати набір»,
   the COD prepay line says the prepay is part of the total and shows the NP fee separately.
-- [ ] Money audit, still open: subscription discount stacks with promo codes and needs no commitment, a refunded first
-  order doesn't end the subscription (subscriptions.server); no «ціна змінилась» 409 when the server total differs from
-  what the checkout showed; certificate balance writes (giftBack / returnGiftCard) outside a queue; editOrder: no bonus
-  entry when earned goes 0 → >0, amount 0 leaves pending, set / «Купують разом» discounts lost on edit; a gift line can be
-  oversold (engine.ts:406); a hand-made together-<id> claim may skip the main product; the return receipt spreads its
-  discount by gross, not stored values.
+- [x] Money audit (2026-12-15): a fully refunded first order ends its subscriptions like a cancelled one; the checkout
+  sends the total it showed (expectedGoods) and the server answers 409 «Сума змінилась…» when its total is higher (the
+  summary re-prices); certificate balance writes in one queue (giftCards.server onGiftCards: spend / return / refund, a
+  refund never credits more than the order took); «Змінити товари» prices sets again from the claim placeOrder keeps on
+  the set's first line (tagSets), makes a 0-sum order paid, creates the bonus entry when the new sum earns one; a set's
+  1 ₴ gift only while stock lasts per order (gift.left); «Купують разом» counts only with its main product in the cart
+  (BundleDef.must); the Checkbox return receipt takes each line's discount from its stored total.
+  Decided, not changed: a subscription discount stacks with a promo code only when that code allows «зі знижками на
+  товари» (the owner's choice per code; the hint says so); cancelling a subscription stays possible at any time (the
+  order card says it stays a one-off purchase with the discount; a lock-in would scare buyers more than it saves).
 - [ ] Checkout review, open: sticky «Разом · Оплатити» bar on phones; delivery price on the method tabs and an Ukrposhta
   estimate; one wording for free delivery («у відділення / поштомат НП від 2 500 ₴»); spin wheel not on /products,
   /bundle, cart, checkout or right after the cookie banner; checkout CLS 0.126 on desktop (footer, lines, totals); reserve

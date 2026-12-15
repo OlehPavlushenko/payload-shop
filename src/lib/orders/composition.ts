@@ -13,7 +13,8 @@ import type { Order } from '@/payload-types'
 import { SUB_STATUS, intervalLabel, type SubStatus } from '@/lib/subscriptions'
 
 /** Which set a line belongs to (orders.lines[i].set). */
-export type LineSet = { key: number; title: string; percent?: number; wrap?: boolean; card?: string }
+/** `claim` (on the set's first line) = what the buyer put together, so «Змінити товари» can price the set again. */
+export type LineSet = { key: number; title: string; percent?: number; wrap?: boolean; card?: string; claim?: { slug: string; products: number[]; variants?: (number | null)[] } }
 
 type StoredLine = {
   product?: number

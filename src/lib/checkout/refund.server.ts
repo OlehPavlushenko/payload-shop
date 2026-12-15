@@ -13,6 +13,7 @@
 // and payment «Частково повернуто» / «Гроші повернуто», a letter to the buyer (the Telegram status hook tells a
 // subscribed buyer). Uses the Payload Local API, node:crypto, lib/checkbox.server and lib/checkout/wayforpay.server.
 import { returnStock, type StockItem } from '@/lib/stock.server'
+import { refundGiftCard } from '@/lib/giftCards.server'
 import { lineValues } from '@/lib/discounts/orderLines'
 import { createHmac, randomUUID } from 'node:crypto'
 import type { Payload } from 'payload'
@@ -158,24 +159,6 @@ async function wfpRefund(order: Order, amount: number, comment: string) {
 }
 
 // ── Certificate and bonus parts back ──
-async function giftBack(payload: Payload, order: Order, amount: number) {
-  const code = order.totals?.giftCardCode
-  if (!amount || !code) return
-  const { docs } = await payload.find({ collection: 'gift-cards', where: { code: { equals: code } }, limit: 1, depth: 0, overrideAccess: true })
-  const card = docs[0]
-  if (!card) return
-  let rest = amount
-  // The order's use shrinks by what came back (a later cancellation then returns only the rest)
-  const uses = (card.uses ?? []).map((u) => {
-    if (u.orderNumber !== order.orderNumber || u.returned || !rest) return u
-    const take = Math.min(rest, u.amount ?? 0)
-    rest -= take
-    const left = (u.amount ?? 0) - take
-    return { ...u, amount: left, returned: left === 0 }
-  })
-  await payload.update({ collection: 'gift-cards', id: card.id, overrideAccess: true, data: { balance: (card.balance ?? 0) + amount, uses } })
-}
-
 async function bonusBack(payload: Payload, order: Order, back: number, voidEarned: number) {
   const n = order.orderNumber
   if (!n || (!back && !voidEarned)) return
@@ -263,7 +246,7 @@ async function refundNow(payload: Payload, order: Order, input: RefundInput) {
   }
 
   // 3. Certificate and bonus parts, stock
-  await giftBack(payload, order, plan.gift)
+  await refundGiftCard(payload, order, plan.gift)
   await bonusBack(payload, order, plan.bonus, plan.bonusVoid)
   if (input.restock) await restock(payload, order, plan.lines)
 

@@ -496,7 +496,9 @@ Read this first; it is the hand-off.
   this order, shared by all four places); the subscriptions come from lib/orders/orderSubs.server (originOrder or
   orders.subscription.ref) — pages pass `subs`, manage GET returns them. A set share on such a line stays in the set.
 - Refunds run one at a time per order (refund.server executeRefund re-reads the order); MAX_LINE_QTY = 99 per line
-  (lib/discounts/server priceLines refuses more). A/B: while the app is off, B-only sections stay hidden (getAb).
+  (lib/discounts/server priceLines refuses more). Certificate balances change only through giftCards.server (one queue).
+  The checkout sends expectedGoods; placeOrder refuses (409) a higher server total. Sets keep their claim on the first
+  line (placeOrder tagSets), so editOrder re-prices them; «Купують разом» defs have `must` = the main product. A/B: while the app is off, B-only sections stay hidden (getAb).
 
 ## Database migrations (since 2026-12-03)
 

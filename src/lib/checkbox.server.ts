@@ -160,13 +160,29 @@ export async function refundReceipt(
     const lines = (order.lines ?? []) as OrderLine[]
     const gross = plan.lines.reduce((s, l) => s + l.price * l.quantity, 0)
     const back = plan.money + plan.gift
-    let left = Math.max(0, gross - back)
-    const off = left
-    const goods = plan.lines.map((p, i) => {
+    const off = Math.max(0, gross - back)
+    // Each line's discount as the sale counted it (its stored total for these pieces), so the return matches the sale
+    // receipt; older lines without a total: the discount spread by price
+    const stored = plan.lines.map((p) => {
       const l = lines[p.index]
       const sum = p.price * p.quantity
-      const d = i === plan.lines.length - 1 ? left : Math.min(left, Math.round((off * sum) / Math.max(1, gross)))
-      left -= d
+      return l && typeof l.total === 'number' && l.quantity ? Math.max(0, sum - Math.min(sum, Math.round((l.total * p.quantity) / l.quantity))) : null
+    })
+    const off1 = stored.every((d) => d !== null)
+      ? (stored as number[])
+      : plan.lines.map((p) => Math.round((off * p.price * p.quantity) / Math.max(1, gross)))
+    // The rounding rest (or a sum that differs from what is returned) goes onto the lines that have room, last first
+    let rest = off - off1.reduce((n, d) => n + d, 0)
+    const disc = off1.slice()
+    for (let i = disc.length - 1; i >= 0 && rest !== 0; i--) {
+      const sum = plan.lines[i].price * plan.lines[i].quantity
+      const d = Math.max(0, Math.min(sum, disc[i] + rest))
+      rest -= d - disc[i]
+      disc[i] = d
+    }
+    const goods = plan.lines.map((p, i) => {
+      const l = lines[p.index]
+      const d = disc[i]
       return {
         good: { code: `${l?.product ?? p.index}${l?.variant ? `-${l.variant}` : ''}`, name: p.title.slice(0, 256), price: p.price },
         quantity: p.quantity * 1000,

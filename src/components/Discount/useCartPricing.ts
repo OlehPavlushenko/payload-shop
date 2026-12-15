@@ -60,6 +60,8 @@ export function useCartPricing(input: Input) {
   // The last request that finished (answered or not): while it isn't this cart's, the price is being checked
   const [doneKey, setDoneKey] = useState<string | null>(null)
   const latest = useRef(0)
+  // Bumped by refresh(): the same cart asked again (the order was refused because a price changed)
+  const [round, setRound] = useState(0)
 
   const key = JSON.stringify([input.items, input.bundles ?? null, input.subscribe ?? null, input.email ?? '', input.phone ?? '', code])
   // The same cart and code, whoever is buying (the kept answer's key)
@@ -92,7 +94,7 @@ export function useCartPricing(input: Input) {
     }, 250)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` already holds the items, the contacts and the code
-  }, [key])
+  }, [key, round])
 
   const apply = useCallback(async (value: string): Promise<{ ok: boolean; message?: string }> => {
     const c = normalizeCode(value)
@@ -108,13 +110,14 @@ export function useCartPricing(input: Input) {
   }, [])
 
   const remove = useCallback(() => saveDiscountCode(null), [])
+  const refresh = useCallback(() => setRound((n) => n + 1), [])
 
   // The answer for the cart as it is now (lines match), else null: callers fall back to their own sums
   // (before the first answer: the tab's kept one for this very cart)
   const shown = priced ?? (!empty && kept?.cart === cart ? kept.price : null)
   const fresh = shown && shown.lines.length === input.items.length ? shown : null
   const status = fresh?.code && code && fresh.code.code === normalizeCode(code) ? fresh.code : null
-  return { code, status, priced: fresh, current: pricedKey === key, checking, apply, remove }
+  return { code, status, priced: fresh, current: pricedKey === key, checking, apply, remove, refresh }
 }
 
 export type CartPricingState = ReturnType<typeof useCartPricing>
