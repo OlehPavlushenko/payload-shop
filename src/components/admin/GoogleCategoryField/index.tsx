@@ -7,6 +7,7 @@
 import { FieldLabel, useField } from '@payloadcms/ui'
 import type { NumberFieldClientComponent } from 'payload'
 import React, { useEffect, useState } from 'react'
+import { api } from '@/utilities/api'
 
 type Hit = { id: number; path: string }
 type Cat = {
@@ -17,8 +18,8 @@ type Cat = {
 }
 
 const muted: React.CSSProperties = { color: 'var(--theme-elevation-500)', fontSize: 13 }
-const getJson = (url: string) =>
-  fetch(url, { credentials: 'include' }).then((r) => (r.ok ? r.json() : null))
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- taxonomy / category answers of different shapes
+const getJson = (url: string) => api<any>(url).catch(() => null)
 const pathOf = async (id: number): Promise<string | null> =>
   (await getJson(`/api/categories/google-taxonomy?id=${id}`))?.path ?? null
 

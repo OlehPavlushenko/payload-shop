@@ -16,18 +16,9 @@ import React, { useState } from 'react'
 
 import '../ui/controls.scss'
 import './index.scss'
+import { api } from '@/utilities/api'
 
-async function call<T>(path: string, data: object): Promise<T> {
-  const r = await fetch(`/api/globals/ai-settings/${path}`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  const d = await r.json().catch(() => ({ ok: false, message: 'Немає звʼязку із сервером' }))
-  if (!d.ok) throw new Error(d.message || 'Не вдалося')
-  return d as T
-}
+const call = <T,>(path: string, data: object) => api<T>(`/api/globals/ai-settings/${path}`, data)
 
 function Busy({ busy, idle, working }: { busy: boolean; idle: string; working: string }) {
   return (

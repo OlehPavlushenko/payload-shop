@@ -10,20 +10,12 @@ import { FieldLabel, toast } from '@payloadcms/ui'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import '../ui/controls.scss'
+import { api } from '@/utilities/api'
 
 type State = { bot: string | null; hasToken: boolean; chats: { id: number; name: string }[] }
 const API = '/api/globals/checkout-settings/notify'
-const call = async (path: string, data?: object) => {
-  const r = await fetch(API + path.replace(/^mine/, '/mine'), {
-    method: data ? 'POST' : 'GET',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    ...(data ? { body: JSON.stringify(data) } : {}),
-  })
-  const d = await r.json()
-  if (!d.ok) throw new Error(d.message)
-  return d
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- each action answers its own shape
+const call = (path: string, data?: object) => api<any>(API + path.replace(/^mine/, '/mine'), data)
 
 export const NotifySettings: React.FC<{ mine?: boolean }> = ({ mine = false }) => {
   const base = mine ? 'mine' : ''

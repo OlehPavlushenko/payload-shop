@@ -11,6 +11,7 @@ import React, { useEffect, useState } from 'react'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
 import { uahExact as uah } from '@/lib/admin/format'
+import { tryApi } from '@/utilities/api'
 
 type Item = {
   product: number
@@ -38,15 +39,8 @@ type Plan = {
   warnings: string[]
 }
 
-const call = async (id: number, action: string, body: object) => {
-  const r = await fetch(`/api/orders/${id}/manage`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, ...body }),
-  })
-  return (await r.json().catch(() => ({}))) as { ok?: boolean; message?: string; plan?: Plan }
-}
+const call = (id: number, action: string, body: object) =>
+  tryApi<{ plan?: Plan }>(`/api/orders/${id}/manage`, { action, ...body })
 
 export function EditDialog({
   dialog,

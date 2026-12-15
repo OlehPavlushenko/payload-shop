@@ -10,6 +10,7 @@ import { KYIV_TZ } from '@/lib/dates'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import './index.scss'
+import { api } from '@/utilities/api'
 
 type Status = {
   checkedAt: string
@@ -52,17 +53,8 @@ const when = (iso?: string | null) =>
       })
     : '—'
 
-async function call(path: string, body?: unknown) {
-  const r = await fetch(`${API}${path}`, {
-    method: body === undefined ? 'GET' : 'POST',
-    credentials: 'include',
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(j.message || 'Помилка')
-  return j
-}
+const call = <T = Record<string, unknown>,>(path: string, body?: unknown) =>
+  api<T>(`${API}${path}`, body, { fallback: 'Помилка' })
 
 export default function MerchantPanel() {
   const [state, setState] = useState<State | null>(null)

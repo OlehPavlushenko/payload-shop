@@ -14,6 +14,7 @@ import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { BlockInfo, QuickField } from '@/lib/admin/sections.server'
+import { api } from '@/utilities/api'
 
 export type BuilderTarget = {
   kind: 'pages' | 'categories'
@@ -71,24 +72,8 @@ function titleOf(b: Record<string, unknown>, depth = 0): string {
   return ''
 }
 
-async function api(url: string, init?: RequestInit) {
-  const r = await fetch(url, {
-    credentials: 'include',
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-  })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok) {
-    const e = j.errors?.[0]
-    const fields = (e?.data?.errors ?? []) as { label?: string; message?: string; path?: string }[]
-    throw new Error(
-      fields.length
-        ? `${e.message}: ${fields.map((f) => f.label || f.path).join(', ')}`
-        : e?.message || 'Не вдалося зберегти',
-    )
-  }
-  return j
-}
+/** Saving a Payload document: PATCH, Payload's field errors become «…: Назва, Опис». */
+const SAVE = { method: 'PATCH', fallback: 'Не вдалося зберегти' }
 
 function docOf(raw: { layout?: unknown; hiddenSections?: unknown }): Doc {
   const layout = (Array.isArray(raw.layout) ? raw.layout : []) as Block[]
@@ -231,10 +216,7 @@ export function PageBuilder({
     async (d: Doc) => {
       setStatus({ tone: 'busy', text: 'Зберігаємо чернетку…' })
       try {
-        await api(`${url}?draft=true&depth=0`, {
-          method: 'PATCH',
-          body: JSON.stringify({ layout: d.layout, hiddenSections: d.hidden }),
-        })
+        await api(`${url}?draft=true&depth=0`, { layout: d.layout, hiddenSections: d.hidden }, SAVE)
         setStatus({ tone: 'dirty', text: 'Чернетку збережено — покупці її ще не бачать' })
         post({ type: 'theme-preview-refresh' })
       } catch (e) {
@@ -262,14 +244,15 @@ export function PageBuilder({
     if (timer.current) window.clearTimeout(timer.current)
     setStatus({ tone: 'busy', text: isPage ? 'Публікуємо…' : 'Зберігаємо…' })
     try {
-      await api(`${url}?depth=0`, {
-        method: 'PATCH',
-        body: JSON.stringify({
+      await api(
+        `${url}?depth=0`,
+        {
           layout: doc.layout,
           hiddenSections: doc.hidden,
           ...(isPage ? { _status: 'published' } : {}),
-        }),
-      })
+        },
+        SAVE,
+      )
       setBase(doc)
       setStatus({
         tone: 'ok',
@@ -288,10 +271,11 @@ export function PageBuilder({
     if (isPage) {
       setStatus({ tone: 'busy', text: 'Повертаємо опубліковану версію…' })
       try {
-        await api(`${url}?draft=true&depth=0`, {
-          method: 'PATCH',
-          body: JSON.stringify({ layout: base.layout, hiddenSections: base.hidden }),
-        })
+        await api(
+          `${url}?draft=true&depth=0`,
+          { layout: base.layout, hiddenSections: base.hidden },
+          SAVE,
+        )
         post({ type: 'theme-preview-refresh' })
       } catch (e) {
         setStatus({ tone: 'error', text: (e as Error).message })

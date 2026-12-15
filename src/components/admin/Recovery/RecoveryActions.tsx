@@ -22,6 +22,7 @@ import {
   type ContactOutcome,
 } from '@/lib/checkout/contactLog'
 import { kyivTime } from '@/lib/admin/format'
+import { tryApi } from '@/utilities/api'
 
 type Props = {
   kind: 'draft' | 'order'
@@ -68,18 +69,11 @@ function Qr({ text }: { text: string }) {
   )
 }
 
-async function post(kind: Props['kind'], docId: number, body: object) {
-  const r = await fetch(
+const post = (kind: Props['kind'], docId: number, body: object) =>
+  tryApi(
     kind === 'draft' ? `/api/checkout-drafts/${docId}/handle` : `/api/orders/${docId}/manage`,
-    {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    },
+    body,
   )
-  return (await r.json().catch(() => ({}))) as { ok?: boolean; message?: string }
-}
 
 export function RecoveryActions(p: Props) {
   const router = useRouter()

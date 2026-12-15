@@ -15,6 +15,7 @@ import Link from 'next/link'
 import React, { useMemo, useState } from 'react'
 
 import type { CatNode } from '@/lib/categories/tree.server'
+import { api } from '@/utilities/api'
 
 export type Tab = 'catalog' | 'brands' | 'collections'
 
@@ -29,17 +30,10 @@ const byOrder = (a: CatNode, b: CatNode) =>
 
 const goods = (n: number) => `${n} ${pluralUk(n, ['товар', 'товари', 'товарів'])}`
 
-async function post(path: string, body: object) {
-  const r = await fetch(`/api/categories/tree/${path}`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+const post = (path: string, body: object) =>
+  api<{ ok: true; message?: string; [k: string]: unknown }>(`/api/categories/tree/${path}`, body, {
+    fallback: 'Не вдалося зберегти',
   })
-  const d = await r.json().catch(() => ({ ok: false, message: 'Сервер не відповів' }))
-  if (!d.ok) throw new Error(d.message || 'Не вдалося зберегти')
-  return d
-}
 
 function Thumb({ n, logo = false }: { n: CatNode; logo?: boolean }) {
   return n.image ? (
