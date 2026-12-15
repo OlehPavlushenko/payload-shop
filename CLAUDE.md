@@ -14,7 +14,10 @@ BioHarmony (CHOICE products) on https://bioharmony.com.ua (demo mode, test WayFo
   closed items move to docs/roadmap-done.md. Real keys, client domain / VPS, Postgres / S3 wait for «є клієнт».
 - **Rules by area: .claude/rules/** (load themselves when a matching file is opened): schema (migrations, drizzle
   push traps), orders-money, cache-pages, admin, sqlite-scale, css. Read the matching one before a change there.
-- **Skills:** code-style (before any .ts / .tsx), style-guide (before visible text / UI), new-collection, and the
+- **Next 16 docs for our exact version: node_modules/next/dist/docs** (Next writes AGENTS.md pointing there) — read the
+  guide before using a Next API you are unsure of; it may differ from training data.
+- **Skills:** code-style (before any .ts / .tsx; it names the vendored vercel-react-best-practices and
+  vercel-composition-patterns rules and where ours win), style-guide (before visible text / UI), new-collection, and the
   routines /check (before commit / push / deploy), /deploy, /release, /handoff (end of a session).
 - **Agents (.claude/agents):** visual-qa (after visible changes), checkout-review (buy path), code-review (diffs),
   catalog-qa (catalogue / feeds), launch-check (before a client goes live), market-analyst, automation-analyst.

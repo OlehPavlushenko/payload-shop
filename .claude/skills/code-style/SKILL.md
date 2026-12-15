@@ -125,6 +125,23 @@ disagree, the rule wins and the old code is fixed when you touch it.
 4. Commit in Ukrainian (what the user gets; «Рефакторинг: …» for no-behaviour changes), ending with
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Push / deploy only when asked.
 
+## 9. Vercel skills and where this project differs
+
+General React / Next rules come from the vendored Vercel skills — read the matching rule file before writing or
+refactoring React code: `vercel-react-best-practices` (70 performance rules: waterfalls, bundle, server, re-renders)
+and `vercel-composition-patterns` (component APIs: compound components, no boolean-prop piles, React 19 `use()`).
+Next 16 itself: its docs for OUR version are in `node_modules/next/dist/docs` (AGENTS.md) — read the guide there
+before using an API you're unsure of; training data may be older. Where Vercel's rules and ours differ, ours win:
+
+- `client-swr-dedup`: no SWR — browser loading goes through `api()` / `useJson()` (`@/utilities/api`).
+- `server-after-nonblocking`: `after()` only for logs / analytics; e-mails, payments, receipts are awaited or jobs.
+- `async-dependencies` (better-all): no new dependency — `Promise.all` with the dependent call chained inside.
+- `server-auth-actions`: we don't use Server Actions (route handlers / Payload endpoints, §2).
+- `bundle-dynamic-imports`: server-side next/dynamic doesn't split client code with Turbopack — split in client files.
+- `server-cache-lru`: cross-request caches use Next tags (`revalidateTag(tag, 'max')` via `@/lib/revalidate`) so a
+  save drops them; an in-memory Map only for data that can't go stale (e.g. NP tracking 10 min).
+- `js-*` micro rules: only on hot paths (catalogue, filters, pricing engine), never at the cost of readability.
+
 ## Gotchas
 
 - prettier-plugin-tailwindcss 0.6 cut the leading space in `${on ? ' is-x' : ''}` and broke classes (2026-12-15) — no class-sorting plugin.
