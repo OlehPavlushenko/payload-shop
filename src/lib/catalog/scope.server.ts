@@ -6,6 +6,7 @@
 // don't reread the products each time.
 // At 10k products the products are read with plain SQL on SQLite (scopeFromSql), else the Local API.
 // Uses the Payload Local API, lib/variantFacets.server, lib/categoryTree, discounts/promoBadges.server.
+import { sqliteOf } from '@/lib/db/sqlite.server'
 import type { Payload, Where } from 'payload'
 import { sql } from '@payloadcms/db-sqlite'
 
@@ -51,8 +52,6 @@ type ScopeDoc = {
   inventory?: number | null
 }
 
-type Drizzle = { all: (q: unknown) => Promise<Record<string, unknown>[]> }
-
 /**
  * The scope's products straight from SQLite: four plain queries, ~30 ms at 10k products where the Local API took
  * ~2 s (it reads every array of the product and walks the whole field tree per row; scale test 2026-12-09). Only
@@ -65,8 +64,8 @@ export async function scopeFromSql(
   categoryId: number | null | undefined,
   q?: string,
 ): Promise<ScopeDoc[] | null> {
-  if (q || (payload.db as { name?: string }).name !== 'sqlite') return null
-  const db = (payload.db as unknown as { drizzle: Drizzle }).drizzle
+  const db = q ? null : sqliteOf(payload)
+  if (!db) return null
   const inCat =
     categoryId !== undefined
       ? sql` and p.id in (select parent_id from products_rels where path = 'categories' and categories_id = ${categoryId ?? -1})`

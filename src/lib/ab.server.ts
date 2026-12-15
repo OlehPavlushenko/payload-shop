@@ -10,6 +10,7 @@
 //   is a difference and no other running test on the same page; «apply» removes the losing sections from the page
 //   (or sets the theme option) and finishes the test.
 // Uses next/cache, Payload Local API, @payloadcms/db-sqlite sql, lib/analytics.server kyivDay, lib/categoryPath.
+import { drizzleOf, sqliteOf } from '@/lib/db/sqlite.server'
 import configPromise from '@payload-config'
 import { sql } from '@payloadcms/db-sqlite'
 import { revalidatePath, revalidateTag, unstable_cache } from '@/lib/revalidate'
@@ -111,8 +112,7 @@ const STEP_COLUMN = { view: 'visitors', cart: 'carts', checkout: 'checkouts' } a
 
 export async function recordAb(payload: Payload, events: AbEvent[]) {
   const day = kyivDay()
-  const db = (payload.db as unknown as { drizzle: { run: (q: unknown) => Promise<unknown> } })
-    .drizzle
+  const db = drizzleOf(payload)
   for (const e of events.slice(0, 20)) {
     const col = STEP_COLUMN[e.step]
     const test = Math.floor(Number(e.test))
@@ -186,13 +186,9 @@ async function ordersOf(payload: Payload, test: number, since: string) {
       }
     }
   }
-  if ((payload.db as { name?: string }).name === 'sqlite') {
+  const db = sqliteOf(payload)
+  if (db) {
     try {
-      const db = (
-        payload.db as unknown as {
-          drizzle: { all: (q: unknown) => Promise<Record<string, unknown>[]> }
-        }
-      ).drizzle
       const rows = await db.all(
         sql`select o.amount, o.status, o.ab from orders o where o.ab is not null and o.created_at >= ${since}`,
       )

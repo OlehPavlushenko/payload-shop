@@ -6,10 +6,9 @@
 // comparing against the start of longer words too («колог» → «колаген»). Frequent words win ties.
 // The vocabulary is read once and cached for 10 minutes (plain SQL on SQLite: one query over the titles; the
 // Local API elsewhere). Used by /next/search and the /search page. Server only; uses next/cache and the Local API.
+import { sqliteOf } from '@/lib/db/sqlite.server'
 import { unstable_cache } from 'next/cache'
 import type { Payload } from 'payload'
-
-type Drizzle = { all: (q: unknown) => Promise<Record<string, unknown>[]> }
 
 /** Lowercase, «ё» → «е», every apostrophe as ’. */
 export const normalizeWord = (w: string) =>
@@ -79,10 +78,10 @@ const loadVocabulary = unstable_cache(
 )
 
 async function shopTitles(payload: Payload): Promise<string[]> {
-  if ((payload.db as { name?: string }).name === 'sqlite') {
+  const db = sqliteOf(payload)
+  if (db) {
     try {
       const { sql } = await import('@payloadcms/db-sqlite')
-      const db = (payload.db as unknown as { drizzle: Drizzle }).drizzle
       const rows = await db.all(
         sql`select title from products where _status = 'published' and deleted_at is null union all select title from categories`,
       )

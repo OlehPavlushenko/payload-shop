@@ -12,6 +12,7 @@
 //   GET  /api/discounts/:id/warnings   → { warnings: string[] }: «може зробити товар безкоштовним», «поєднується з N
 //                                       іншими автоматичними знижками», «подарунка немає в наявності»
 // Uses the Payload Local API, the adapter's drizzle instance (bulk insert), lib/discounts/server, lib/discounts/orderLines.
+import { drizzleOf } from '@/lib/db/sqlite.server'
 import { routeId } from '@/lib/api.server'
 import { randomInt } from 'node:crypto'
 
@@ -64,11 +65,7 @@ const generate: Endpoint = {
       return Response.json({ message: 'Вкажіть, скільки кодів створити.' }, { status: 400 })
 
     // Codes already taken (any discount) and the discounts' own codes
-    const db = (
-      req.payload.db as unknown as {
-        drizzle: { run: (q: unknown) => Promise<unknown>; all: (q: unknown) => Promise<unknown[]> }
-      }
-    ).drizzle
+    const db = drizzleOf(req.payload)
     const taken = new Set<string>()
     for (const row of (await db.all(
       sql`SELECT code FROM discount_codes WHERE code LIKE ${prefix + '%'}`,

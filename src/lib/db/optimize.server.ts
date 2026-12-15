@@ -4,12 +4,11 @@
 // gathers what is missing or stale (cheap when nothing changed). Run at start (payload.config onInit), every night
 // (job pruneOldData) and after a big import (lib/migration runImport, ANALYZE right away). Postgres keeps its own
 // statistics (autovacuum), so this does nothing there. Uses the Payload database adapter's drizzle instance.
+import { drizzleOf, isSqlite } from './sqlite.server'
 import type { Payload } from 'payload'
 import { sql } from '@payloadcms/db-sqlite'
 
-const isSqlite = (payload: Payload) => (payload.db as { name?: string }).name === 'sqlite'
-type Drizzle = { run: (q: unknown) => Promise<unknown>; all: (q: unknown) => Promise<unknown[]> }
-const db = (payload: Payload) => (payload.db as unknown as { drizzle: Drizzle }).drizzle
+const db = drizzleOf
 
 /** Statistics where missing or stale; `full` = ANALYZE every table now (after a big import). Never throws. */
 export async function optimizeDb(payload: Payload, full = false): Promise<void> {

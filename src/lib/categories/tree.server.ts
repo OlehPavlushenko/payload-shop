@@ -6,6 +6,7 @@
 // the tree: under a section's top item its categories in the tree's order, missing ones added, other links kept
 // after them — only for menu items that keep their own dropdown (the rest follow the tree by themselves,
 // lib/menuFromTree.server). Uses the Payload Local API (product counts: one SQL query on SQLite), lib/categoryPath.
+import { sqliteOf } from '@/lib/db/sqlite.server'
 import type { Payload } from 'payload'
 import { sql } from '@payloadcms/db-sqlite'
 
@@ -78,14 +79,10 @@ type Counts = Map<number, { all: number; live: number }>
  */
 export async function productCounts(payload: Payload): Promise<Counts> {
   const count: Counts = new Map()
-  if ((payload.db as { name?: string }).name === 'sqlite') {
+  const db = sqliteOf(payload)
+  if (db) {
     try {
-      const db = (
-        payload.db as unknown as {
-          drizzle: { all: (q: unknown) => Promise<{ id: number; total: number; live: number }[]> }
-        }
-      ).drizzle
-      const rows = await db.all(
+      const rows = await db.all<{ id: number; total: number; live: number }>(
         sql`select r.categories_id as id, count(distinct p.id) as total, count(distinct case when p._status = 'published' then p.id end) as live from products_rels r join products p on p.id = r.parent_id where r.path = 'categories' and r.categories_id is not null and p.deleted_at is null group by r.categories_id`,
       )
       for (const r of rows) count.set(Number(r.id), { all: Number(r.total), live: Number(r.live) })

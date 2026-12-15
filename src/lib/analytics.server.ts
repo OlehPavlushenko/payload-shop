@@ -3,6 +3,7 @@
 // Events: visit (store), view / wishlist / cart (a product; also counted once on the store row as «viewed a
 // product» / «added to the cart» by the page), checkout (store). Uses @payloadcms/db-sqlite's sql and the
 // adapter's drizzle instance.
+import { drizzleOf } from '@/lib/db/sqlite.server'
 import { KYIV_TZ } from '@/lib/dates'
 import { sql } from '@payloadcms/db-sqlite'
 import type { Payload } from 'payload'
@@ -39,8 +40,7 @@ export function kyivMidnight(day: string): Date {
 
 export async function record(payload: Payload, events: TrackEvent[]) {
   const day = kyivDay()
-  const db = (payload.db as unknown as { drizzle: { run: (q: unknown) => Promise<unknown> } })
-    .drizzle
+  const db = drizzleOf(payload)
   for (const e of events.slice(0, 20)) {
     const col = COLUMN[e.type]
     if (!col) continue

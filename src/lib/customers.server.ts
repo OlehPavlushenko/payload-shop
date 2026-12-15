@@ -6,6 +6,7 @@
 // or the e-mail. Values reach the SQL only as bound parameters; the sort is one of two fixed strings.
 // Uses @payloadcms/db-sqlite's sql and the adapter's drizzle instance (SQLite; the Postgres option will need a
 // look, like lib/analytics.server).
+import { drizzleOf } from '@/lib/db/sqlite.server'
 import { sql } from '@payloadcms/db-sqlite'
 
 type SQL = ReturnType<typeof sql>
@@ -26,8 +27,6 @@ export type BuyerRow = {
 }
 
 export type BuyerTotals = { buyers: number; repeat: number; orders: number; spent: number }
-
-type Db = { all: (q: SQL) => Promise<unknown[]> }
 
 // One row per order with its buyer key
 const ORDERS = sql`
@@ -66,7 +65,7 @@ export async function loadBuyers(
   payload: Payload,
   opts: { q?: string; sort: 'spent' | 'recent'; page: number; perPage: number },
 ): Promise<{ rows: BuyerRow[]; total: number; totals: BuyerTotals }> {
-  const db = (payload.db as unknown as { drizzle: Db }).drizzle
+  const db = drizzleOf(payload)
   const match = matchSql(opts.q ?? '')
   const where = match ? sql`WHERE ${match}` : sql``
   const order = opts.sort === 'recent' ? sql`g.last DESC, g.k` : sql`g.spent DESC, g.last DESC, g.k`

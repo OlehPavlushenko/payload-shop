@@ -3,6 +3,7 @@
 // On SQLite one plain query (the Local API took ~1 s for 8 000 orders: it walks every field and array of each
 // order; scale test 2026-12-09, docs/scale-test.md); elsewhere, or if the query fails after a schema change, the
 // Local API with a select. Server only; uses @payloadcms/db-sqlite's sql and the Payload Local API.
+import { sqliteOf } from '@/lib/db/sqlite.server'
 import { sql } from '@payloadcms/db-sqlite'
 import type { Payload, Where } from 'payload'
 
@@ -25,7 +26,6 @@ export type PeriodOrder = {
   refunds: { money: number }[]
 }
 
-type Drizzle = { all: (q: unknown) => Promise<Record<string, unknown>[]> }
 const SKIPPED = ['cancelled', 'refunded'] as const
 
 /** Orders created at or after `fromIso`, newest first; `counted` leaves out cancelled and refunded ones. */
@@ -34,9 +34,9 @@ export async function ordersSince(
   fromIso: string,
   { counted = false } = {},
 ): Promise<PeriodOrder[]> {
-  if ((payload.db as { name?: string }).name === 'sqlite') {
+  const db = sqliteOf(payload)
+  if (db) {
     try {
-      const db = (payload.db as unknown as { drizzle: Drizzle }).drizzle
       const skip = counted ? sql` and o.status not in ('cancelled', 'refunded')` : sql``
       const rows =
         await db.all(sql`select o.id, o.amount, o.status, o.cancel_reason as cr, o.payment_status as ps, o.created_at as at, o.lines,
