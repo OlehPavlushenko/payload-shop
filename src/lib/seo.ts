@@ -1,12 +1,14 @@
 // SEO helpers shared by the storefront pages: the shop's name and absolute URLs (SITE_NAME, NEXT_PUBLIC_SERVER_URL),
 // robots for listing pages (filters, sorting, «load more» pages and searches: noindex, follow — their content repeats
-// the clean page, which stays canonical), the default share image (the Header global's logo) and schema.org JSON-LD
+// the clean page, which stays canonical), the default share image (a card with the page title, lib/ogCard) and schema.org JSON-LD
 // builders: Organization (name, logo, contacts, socials from the Footer global), WebSite with the search action,
 // BreadcrumbList. Server only (reads cached globals); rendered with components/JsonLd.
 import type { Metadata } from 'next'
 
 import type { Footer, Header, Media } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+
+import { OG_SIZE, ogCardPath } from './ogCard'
 
 export const siteName = () => process.env.SITE_NAME || 'Магазин'
 export const siteUrl = () =>
@@ -47,7 +49,7 @@ export async function staticPageMeta(
       title,
       description,
       url: absUrl(path),
-      images: await defaultOgImage(),
+      images: await defaultOgImage(title),
     },
   }
 }
@@ -83,11 +85,10 @@ export function listingRobots(
 const mediaUrl = (m: unknown) =>
   m && typeof m === 'object' && (m as Media).url ? absUrl((m as Media).url!) : undefined
 
-/** The share image when a page has none of its own: the shop's logo. */
-export async function defaultOgImage() {
-  const header = (await getCachedGlobal('header', 1)()) as Header
-  const url = mediaUrl(header.logo)
-  return url ? [{ url, alt: siteName() }] : undefined
+/** The share image when a page has none of its own: the shop's card with the page title (lib/ogCard, app/og). */
+export async function defaultOgImage(title?: string) {
+  const t = title?.trim() || siteName()
+  return [{ url: absUrl(ogCardPath(t)), ...OG_SIZE, alt: t }]
 }
 
 export async function organizationLd() {

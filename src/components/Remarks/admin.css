@@ -8,6 +8,8 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 @source './Layer.tsx';
+@source './RemarkCard.tsx';
+@source './layerKit.ts';
 
 [data-remarks-ui] {
   font-size: 16px;

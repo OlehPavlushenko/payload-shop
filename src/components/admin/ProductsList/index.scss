@@ -1,0 +1,355 @@
+// The products list (ProductsList, ProductsTable, QuickInput, BulkDialog) on top of the shared list frame
+// (../OrdersList/index.scss: card, tabs, search, bulk bar, phone cards): fixed column widths (<colgroup>, the same on
+// every tab, search and empty tab; the name takes the rest), the photo + name cell, the row's price and stock boxes
+// with their fixed-height state line (no jump while saving or on an error), stock tones, the row's hover / ticked
+// background, «Стара ціна» and «Оновлено» hidden ≤ 1024 px, and the phone card (name across, price and stock under it).
+.orders-list.products-list {
+  .products-list__table {
+    table-layout: fixed;
+    min-width: 900px;
+    td {
+      vertical-align: middle;
+    }
+    td b.is-bad {
+      color: var(--theme-error-600);
+    }
+    td b.is-warn,
+    td small.is-warn {
+      color: var(--theme-warning-650, var(--theme-warning-600));
+    }
+    td small.is-bad {
+      color: var(--theme-error-600);
+    }
+    // The row is one surface: hovered or ticked, never per-cell rectangles
+    tbody tr:hover td {
+      background: none;
+    }
+    tbody tr:hover {
+      background: var(--theme-elevation-50);
+    }
+    tbody tr.is-picked {
+      background: color-mix(in srgb, var(--shop-green, #4a8a42) 9%, var(--theme-elevation-0));
+    }
+    tbody tr.is-picked:hover {
+      background: color-mix(in srgb, var(--shop-green, #4a8a42) 14%, var(--theme-elevation-0));
+    }
+  }
+
+  // Column widths (the name column takes what is left)
+  .products-list__c-tick {
+    width: 52px;
+  }
+  .products-list__c-price {
+    width: 156px;
+  }
+  .products-list__c-old {
+    width: 116px;
+  }
+  .products-list__c-stock {
+    width: 132px;
+  }
+  .products-list__c-status {
+    width: 176px;
+  }
+  .products-list__c-time {
+    width: 140px;
+  }
+  .is-readonly .products-list__c-price {
+    width: 128px;
+  }
+  .is-readonly .products-list__c-stock {
+    width: 120px;
+  }
+
+  // The tick box: a 40 × 40 tap target around a 16 px box
+  th.products-list__pick,
+  td.products-list__pick {
+    padding: 0 0 0 6px;
+    vertical-align: middle;
+  }
+  .products-list__tick {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+  }
+
+  // The shared frame sizes the first column for a tick box; without ticks (read-only) it is the name
+  .products-list__table th:not(.products-list__pick),
+  .products-list__table td:not(.products-list__pick) {
+    width: auto;
+    padding-right: 12px;
+  }
+
+  .products-list__status small {
+    white-space: normal;
+  }
+  // Brand · SKU stays on one line inside the name column («…» when it is narrow)
+  td.products-list__name small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Tablets: narrower number and status columns, the name gets the room
+  @media (max-width: 1024px) {
+    .products-list__c-price {
+      width: 140px;
+    }
+    .products-list__c-stock {
+      width: 118px;
+    }
+    .products-list__c-status {
+      width: 128px;
+    }
+  }
+}
+
+.products-list {
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  &__text {
+    min-width: 0;
+  }
+  &__thumb {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--theme-elevation-100);
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  // Long names wrap (two lines at most) inside the name column
+  &__title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  // «арт. SKU-00096» never breaks at its hyphen
+  &__sku {
+    white-space: nowrap;
+  }
+
+  // The price box is 96 px + «₴»; the stock box 96 px; the state line under the box is exactly as wide as the box
+  &__quick {
+    display: inline-grid;
+    grid-template-columns: 96px 12px;
+    align-items: center;
+    gap: 2px 6px;
+    justify-items: end;
+    text-align: right;
+    vertical-align: middle;
+    cursor: default;
+    &.is-stock {
+      grid-template-columns: 96px;
+    }
+    > span {
+      justify-self: start;
+    }
+    .op-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 8px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      &[aria-invalid] {
+        border-color: var(--theme-error-500);
+      }
+      &.is-bad {
+        color: var(--theme-error-600);
+        font-weight: 600;
+      }
+      &.is-warn {
+        color: var(--theme-warning-650, var(--theme-warning-600));
+        font-weight: 600;
+      }
+    }
+  }
+  // «Зберігаємо…» / «Збережено» / an error: one line of the same height, cut with «…» (whole text in its title)
+  &__state {
+    grid-column: 1;
+    justify-self: stretch;
+    min-width: 0;
+    min-height: 16px;
+    line-height: 16px;
+    font-size: 11.5px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap !important;
+    &.is-saved {
+      color: var(--theme-success-600) !important;
+    }
+    &.is-error {
+      color: var(--theme-error-600) !important;
+    }
+  }
+
+  &__old {
+    color: var(--theme-elevation-500);
+  }
+  &__none {
+    color: var(--theme-elevation-400);
+  }
+  // The old price beside the price: phones only (the desktop has its own column)
+  &__phone,
+  &__short {
+    display: none;
+  }
+  &__summary {
+    margin: 0;
+    font-size: 16px;
+  }
+  // The confirm button's two labels keep its width
+  &__swap > span:last-child,
+  &__swap.is-busy > span:first-child {
+    visibility: hidden;
+  }
+  &__swap.is-busy > span:last-child {
+    visibility: visible;
+  }
+
+  // Tablets: no «Стара ціна» and «Оновлено», the rest fits without sideways scrolling
+  @media (max-width: 1024px) {
+    &__wide {
+      display: none !important;
+    }
+    &.orders-list .products-list__table {
+      min-width: 620px;
+    }
+  }
+
+  // Phones: tabs in one row that scrolls sideways, short bulk labels
+  @media (max-width: 640px) {
+    // The page's grid column must not grow to the tabs' one-row width
+    &.orders-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    &.orders-list .orders-list__tabs {
+      flex: 0 0 calc(100% + 24px);
+      min-width: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: -12px;
+      padding: 2px 12px;
+      a {
+        flex: none;
+      }
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+    &__long {
+      display: none;
+    }
+    &__short {
+      display: inline;
+    }
+    &.orders-list .orders-list__bulk .op-btn {
+      padding: 0 12px;
+    }
+  }
+}
+
+// Phones: each row a card — [tick] photo + name across the card, price and stock under it, the status below
+@media (max-width: 700px) {
+  .orders-list.products-list .products-list__table {
+    table-layout: auto;
+    min-width: 0;
+    colgroup {
+      display: none;
+    }
+    tr {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        'name name'
+        'price stock'
+        'status status';
+      gap: 8px 12px;
+      padding: 12px 14px;
+    }
+    &.orders-list__cards--orders tr {
+      grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        'tick name name'
+        '. price stock'
+        '. status status';
+    }
+    td.products-list__pick {
+      grid-area: tick;
+      padding: 0;
+    }
+    .products-list__tick {
+      margin: -10px 0 0 -12px;
+    }
+    td.products-list__name {
+      grid-area: name;
+    }
+    td.products-list__price,
+    td.products-list__stock {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      justify-items: start;
+      gap: 2px 8px;
+      text-align: left;
+      &::before {
+        grid-column: 1;
+      }
+      > :not(.products-list__phone) {
+        grid-column: 1 / -1;
+      }
+    }
+    td.products-list__price {
+      grid-area: price;
+    }
+    td.products-list__stock {
+      grid-area: stock;
+    }
+    .products-list__phone {
+      display: inline;
+      grid-column: 2;
+      grid-row: 1;
+      overflow: hidden;
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    td.products-list__status {
+      grid-area: status;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      .op-badge {
+        margin-top: 0;
+        display: inline-flex;
+      }
+      small {
+        font-size: 12px;
+      }
+    }
+    .products-list__item {
+      align-items: flex-start;
+    }
+    .products-list__quick {
+      grid-template-columns: 88px 12px;
+      &.is-stock {
+        grid-template-columns: 88px;
+      }
+    }
+  }
+}

@@ -1,11 +1,22 @@
 // Smoke 8 — pages (desktop): 404 for a missing address, /sitemap.xml, /robots.txt and /llms.txt answer, the five marketplace feeds are
-// well-formed XML with offers, /blog lists posts.
+// well-formed XML with offers, /blog lists posts, a page without its own picture shares the drawn card (/og).
 import { expect, test } from './fixtures'
 
 test('missing page answers 404', async ({ page }) => {
   const res = await page.goto('/no-such-page-smoke')
   expect(res?.status()).toBe(404)
   await expect(page.getByRole('heading', { name: 'Такої сторінки немає' })).toBeVisible()
+})
+
+test('a page without its own picture shares the shop card', async ({ request }) => {
+  const html = await (await request.get('/blog')).text()
+  const url = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1]?.replace(/&amp;/g, '&')
+  expect(url).toContain('/og?t=')
+  const card = await request.get(new URL(url!).pathname + new URL(url!).search)
+  expect(card.status()).toBe(200)
+  expect(card.headers()['content-type']).toBe('image/png')
+  // Somebody else's text is not drawn
+  expect((await request.get('/og?t=Hack&h=0000000000000000')).status()).toBe(404)
 })
 
 test('sitemap.xml and robots.txt', async ({ request }) => {

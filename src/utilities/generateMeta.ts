@@ -1,5 +1,5 @@
 // Builds Next metadata for a page, post or product from its SEO fields: title, description, canonical (the page's
-// own path), Open Graph (absolute URL, site name, uk_UA, the SEO image or the shop logo); without its own description
+// own path), Open Graph (absolute URL, site name, uk_UA, the SEO image or the shop's card with the title); without its own description
 // the shop's «about» text. The home page gets the
 // shop name as its whole title. Uses lib/seo.
 import type { Metadata } from 'next'
@@ -38,7 +38,7 @@ export const generateMeta = async (args: {
       ...(path ? { url: absUrl(path) } : {}),
       images: image?.url
         ? [{ url: absUrl(image.url), alt: image.alt || title }]
-        : await defaultOgImage(),
+        : await defaultOgImage(home ? undefined : doc?.title || title),
     }),
   }
 }

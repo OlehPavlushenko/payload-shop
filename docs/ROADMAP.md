@@ -96,6 +96,11 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   the page form, phone subtitle; remarks button off the content on phones; order form: no «1001» duplicate, review-ask
   text for developers only. Bugs: the builder's preview first shows the wrong theme (regression); «Скасувати зміни»
   writes a new draft; every builder click is a version (home hit maxPerDoc 50).
+  - [x] B1 products list (tabs with counts, search title / SKU / variant SKU, price and stock in the row, bulk ±% /
+    publish / drafts, manager read-only) and B3 Ctrl+K (orders by number / phone / ТТН / name, products, customers,
+    sections, actions) — 2026-12-16, visual-qa + fixes. Also: Payload patch — the list picker's search keeps focus
+    (patches/@payloadcms__ui: the drawer list swaps in a transition); share cards /og for pages without a picture;
+    /thank-you leftover page deleted on live (service pages noindex: lib/noindexPages).
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;

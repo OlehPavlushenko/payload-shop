@@ -137,6 +137,35 @@ export function themeAttrs(
 const HRYVNIA_SANS = '"BH Hryvnia", '
 const HRYVNIA_HEADING = '"BH Hryvnia Heading", '
 
+// Colours by role: each sets its CSS variables (themes/presets COLOR_ROLES)
+function roleTokensOf(choice: ThemeChoice | null | undefined): Tokens {
+  const out: Tokens = {}
+  for (const r of COLOR_ROLES) {
+    const v = choice?.colors?.[r.key]
+    if (v && isHex(v)) for (const t of r.tokens) out[t] = v.trim()
+  }
+  return out
+}
+
+/** The light mode's main colours as plain hex (the share cards, app/og): background, text, heading, accent. A value
+ * the theme writes as a CSS mix falls back to the preset's own. */
+export function themeColors(choice: ThemeChoice | null | undefined) {
+  const { preset } = presetOf(choice)
+  const accent = choice?.accent && isHex(choice.accent) ? choice.accent.trim() : null
+  const t: Tokens = {
+    ...preset.light,
+    ...(accent ? { primary: accent } : {}),
+    ...roleTokensOf(choice),
+  }
+  const hex = (k: string, fallback: string) => (t[k] && isHex(t[k]) ? t[k].trim() : fallback)
+  return {
+    background: hex('background', '#ffffff'),
+    foreground: hex('foreground', '#333333'),
+    heading: hex('heading', hex('foreground', '#222222')),
+    primary: hex('primary', '#2f6b3a'),
+  }
+}
+
 export function themeCss(choice: ThemeChoice | null | undefined): string {
   const { preset } = presetOf(choice)
   const accent = choice?.accent && isHex(choice.accent) ? choice.accent.trim() : null
@@ -156,12 +185,7 @@ export function themeCss(choice: ThemeChoice | null | undefined): string {
     fonts.sans !== BASE_FONTS.sans ||
     fonts.heading !== BASE_FONTS.heading ||
     fonts.accent !== BASE_FONTS.accent
-  // Colours by role: each sets its CSS variables (themes/presets COLOR_ROLES)
-  const roleTokens: Tokens = {}
-  for (const r of COLOR_ROLES) {
-    const v = choice?.colors?.[r.key]
-    if (v && isHex(v)) for (const t of r.tokens) roleTokens[t] = v.trim()
-  }
+  const roleTokens = roleTokensOf(choice)
   const light: Tokens = {
     ...withSidebar({
       ...preset.light,

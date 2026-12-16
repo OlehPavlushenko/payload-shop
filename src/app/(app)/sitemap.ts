@@ -5,6 +5,7 @@
 import { getStoreAccess } from '@/lib/storeAccess.server'
 import { bundleDefs } from '@/lib/bundles.server'
 import { categoryPath } from '@/lib/categoryPath'
+import { NOINDEX_PAGES } from '@/lib/noindexPages'
 import { featureOn } from '@/lib/features'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import configPromise from '@payload-config'
@@ -76,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .slice(0, 5)
       .map((u) => `${base}${u}`)
   // Pages that are service screens or already listed above
-  const skip = new Set(['home', 'thank-you', 'wishlist', 'compare', 'brands', 'categories'])
+  const skip = new Set(['home', ...NOINDEX_PAGES, 'wishlist', 'compare', 'brands', 'categories'])
   const home = pages.find((p) => p.slug === 'home')
   return [
     at('/', home?.updatedAt, 1),

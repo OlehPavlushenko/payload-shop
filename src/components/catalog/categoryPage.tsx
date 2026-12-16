@@ -49,7 +49,7 @@ export async function categoryMetadata({
       url: absUrl(path),
       images: image
         ? [{ url: absUrl(image.url), alt: image.alt || category.title }]
-        : await defaultOgImage(),
+        : await defaultOgImage(category.title),
     }),
   }
 }

@@ -44,6 +44,7 @@ import { BlockTitle as BlockTitle_82a50a6e1c3a9c23a002e576ad0d5b3a } from '@/com
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { BulkStatusGuard as BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390 } from '@/components/admin/BulkStatusGuard'
 import { ChangeHistory as ChangeHistory_296a9adfae9bc07457f745570a9212d5 } from '@/components/admin/ChangeHistory'
+import { ProductsList as ProductsList_507cda23124e6e3639b9450d63661a4f } from '@/components/admin/ProductsList'
 import { RelationCell as RelationCell_17dc1e72df05f1c97d20bb947809e028 } from '@/components/admin/RelationCell'
 import { AiIntroButton as AiIntroButton_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { default as default_3ebaf9d54d8072ccd8bf40ec6fc6c51d } from '@/components/admin/GoogleCategoryField'
@@ -120,6 +121,7 @@ import { ShopLogo as ShopLogo_e60daefd9ca0ae7722c67ce9a39e1dd6 } from '@/compone
 import { BeforeLogin as BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/components/BeforeLogin'
 import { AdminFont as AdminFont_8c2ae8316e2b1a15612c42f7db38a5a9 } from '@/components/admin/AdminFont'
 import { AdminRemarks as AdminRemarks_3dea2d7a0c99bcb5f70fc46a61cad282 } from '@/components/Remarks/Admin'
+import { CommandPalette as CommandPalette_91df6f43fc326ad9edebd353cd6378ae } from '@/components/admin/CommandPalette'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Dashboard as Dashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/components/admin/Dashboard'
 import { Settings as Settings_ef6c48feef0568882d1e5bb58fd7e1e7 } from '@/components/admin/Settings'
@@ -184,6 +186,7 @@ export const importMap = {
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@/components/admin/BulkStatusGuard#BulkStatusGuard": BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390,
   "@/components/admin/ChangeHistory#ChangeHistory": ChangeHistory_296a9adfae9bc07457f745570a9212d5,
+  "@/components/admin/ProductsList#ProductsList": ProductsList_507cda23124e6e3639b9450d63661a4f,
   "@/components/admin/RelationCell#RelationCell": RelationCell_17dc1e72df05f1c97d20bb947809e028,
   "@/components/admin/AiWriters#AiIntroButton": AiIntroButton_7742595e8a3e507b4ef892fc5b8710d5,
   "@/components/admin/GoogleCategoryField#default": default_3ebaf9d54d8072ccd8bf40ec6fc6c51d,
@@ -260,6 +263,7 @@ export const importMap = {
   "@/components/BeforeLogin#BeforeLogin": BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e,
   "@/components/admin/AdminFont#AdminFont": AdminFont_8c2ae8316e2b1a15612c42f7db38a5a9,
   "@/components/Remarks/Admin#AdminRemarks": AdminRemarks_3dea2d7a0c99bcb5f70fc46a61cad282,
+  "@/components/admin/CommandPalette#CommandPalette": CommandPalette_91df6f43fc326ad9edebd353cd6378ae,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
   "@/components/admin/Dashboard#Dashboard": Dashboard_0e7b23c75ea046975e1784ba01f82886,
   "@/components/admin/Settings#Settings": Settings_ef6c48feef0568882d1e5bb58fd7e1e7,

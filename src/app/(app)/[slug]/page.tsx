@@ -12,6 +12,7 @@ import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbLd, organizationLd, websiteLd } from '@/lib/seo'
+import { NOINDEX_PAGES } from '@/lib/noindexPages'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
@@ -122,7 +123,9 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     slug,
   })
 
-  return generateMeta({ doc: page, path: slug === 'home' ? '/' : `/${slug}` })
+  const meta = await generateMeta({ doc: page, path: slug === 'home' ? '/' : `/${slug}` })
+  // Service pages (lib/noindexPages): reachable, but not for search
+  return NOINDEX_PAGES.includes(slug) ? { ...meta, robots: { index: false, follow: true } } : meta
 }
 
 const queryPageBySlug = async ({ slug }: { slug: string }) => {

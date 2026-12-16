@@ -4,13 +4,16 @@
 // Налаштування at the bottom (/admin/settings, where the technical tables live too). Counts for the badges: new
 // orders, buyers waiting in «Незавершені» (lib/checkout/drafts.server), reviews to moderate. Payload's own
 // NavWrapper and hamburger keep the collapsing and the phone drawer; a «Вийти» link (/admin/logout). The links follow the
-// user's role (access/roles JOBS); counts are read only for the places they see.
+// user's role (access/roles JOBS); counts are read only for the places they see. On top «Пошук… Ctrl K» opens the
+// quick search (components/admin/CommandPalette).
 import { NavHamburger, NavWrapper } from '@payloadcms/next/client'
 import type { Payload } from 'payload'
 import React from 'react'
 
 import { JOBS, can, type Job } from '@/access/roles'
 import { recoveryCount } from '@/lib/checkout/drafts.server'
+
+import { PaletteButton } from '@/components/admin/CommandPalette/PaletteButton'
 
 import { ShopNavClient } from './ShopNavClient'
 import './index.scss'
@@ -63,6 +66,8 @@ export async function ShopNav({ payload, user }: { payload: Payload; user?: unkn
   return (
     <NavWrapper baseClass="nav">
       <nav className="nav__wrap shop-nav">
+        {/* The quick search (components/admin/CommandPalette, also Ctrl+K / ⌘K) */}
+        <PaletteButton />
         <ShopNavClient
           counts={{ fresh, waiting, reviews, chats, remarks }}
           jobs={jobs}

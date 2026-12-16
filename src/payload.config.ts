@@ -89,10 +89,12 @@ export default buildConfig({
         Logo: '@/components/admin/Graphics#ShopLogo',
         Icon: '@/components/admin/Graphics#ShopIcon',
       },
-      // Inter for the whole admin; «Зауваження» on admin pages for the team and testers (components/Remarks/Admin)
+      // Inter for the whole admin; «Зауваження» on admin pages for the team and testers (components/Remarks/Admin);
+      // the quick search on Ctrl+K / ⌘K (components/admin/CommandPalette)
       providers: [
         '@/components/admin/AdminFont#AdminFont',
         '@/components/Remarks/Admin#AdminRemarks',
+        '@/components/admin/CommandPalette#CommandPalette',
       ],
       // The shop's menu by jobs (Головна, Замовлення, Товари, Клієнти, Маркетинг, Контент, Аналітика, Налаштування)
       Nav: '@/components/admin/ShopNav#ShopNav',
@@ -374,6 +376,8 @@ export default buildConfig({
           editingLabel_one: 'Змінити разом — {{label}}: {{count}}',
           editingLabel_many: 'Змінити разом — {{label}}: {{count}}',
           editingLabel_other: 'Змінити разом — {{label}}: {{count}}',
+          // The eye button and the arrow button both said «Попередній перегляд»: name what each one does
+          livePreview: 'Перегляд поруч із формою',
         },
         fields: {
           addLabel: 'Додати: {{label}}',
@@ -390,6 +394,7 @@ export default buildConfig({
         // The list's status «Чернетка (має опубліковану версію)» took two lines in the products table
         version: {
           draftHasPublishedVersion: 'Є неопубліковані зміни',
+          preview: 'Відкрити сторінку в новій вкладці',
         },
         // The redirects plugin has no Ukrainian
         'plugin-redirects': {

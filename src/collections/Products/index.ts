@@ -8,7 +8,9 @@
 //   category's «Типові характеристики» — prefillSpecs, lib/productHooks.server), «Питання» (FAQ), «SEO»;
 // - «Додатково»: «Більше — вигідніше», «Підписка» (app subscriptions), catalogue filters, similar products, extra page blocks;
 // - sidebar: categories, slug, rating (from reviews; empty while the app «Відгуки» is off), «Не показувати спільні блоки» (collections/SharedContent).
-// The list: 50 rows, search by name or SKU. Endpoints: the variants table (./variantsEndpoint).
+// The list: the manager's work table (components/admin/ProductsList: tabs by stock / drafts / photos, search by name or
+// SKU, price and stock edited in the row, bulk price ±% and publish). Endpoints: the variants table (./variantsEndpoint),
+// the list's quick changes (./endpoints).
 import {
   compareAtPriceField,
   filterFields,
@@ -21,6 +23,7 @@ import {
 } from './extraFields'
 import { noSharedField } from '@/collections/SharedContent'
 import { variantEndpoints } from './variantsEndpoint'
+import { productEndpoints } from './endpoints'
 import { featureOn } from '@/lib/features'
 import type { FieldHook } from 'payload'
 
@@ -181,6 +184,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
   },
   endpoints: [
     ...(Array.isArray(defaultCollection.endpoints) ? defaultCollection.endpoints : []),
+    ...productEndpoints,
     ...variantEndpoints,
   ],
   // «Версії»: every save keeps a full copy (orders' stock changes, reviews' rating recount and imports too), and the
@@ -225,6 +229,9 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     components: {
       ...defaultCollection?.admin?.components,
       views: {
+        ...defaultCollection?.admin?.components?.views,
+        // The manager's work table instead of the default list (like the orders' OrdersList)
+        list: { Component: '@/components/admin/ProductsList#ProductsList' },
         edit: {
           // «Історія» beside «Версії»: who changed what on the shop (components/admin/ChangeHistory)
           history: {

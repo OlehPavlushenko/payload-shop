@@ -41,7 +41,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       title: 'Блог',
       description: INTRO,
       url: absUrl('/blog'),
-      images: await defaultOgImage(),
+      images: await defaultOgImage('Блог'),
     }),
   }
 }

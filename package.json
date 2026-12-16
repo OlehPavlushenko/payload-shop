@@ -154,7 +154,8 @@
     ],
     "patchedDependencies": {
       "@payloadcms/plugin-seo@3.95.0": "patches/@payloadcms__plugin-seo@3.95.0.patch",
-      "@payloadcms/richtext-lexical@3.95.0": "patches/@payloadcms__richtext-lexical@3.95.0.patch"
+      "@payloadcms/richtext-lexical@3.95.0": "patches/@payloadcms__richtext-lexical@3.95.0.patch",
+      "@payloadcms/ui@3.95.0": "patches/@payloadcms__ui@3.95.0.patch"
     }
   }
 }

@@ -1,0 +1,172 @@
+// The products list in the admin, a manager's work table on the orders list's frame (replaces the collection's
+// default list view; server component): tabs with counts — Усі, В наявності, Закінчуються, Немає в наявності,
+// Чернетки, Без фото — a search by name or SKU (a variant's too) in one row with the tabs, 50 products a page
+// (admin/Pager), each row with the main photo, name, brand and SKU, price, old price, stock (a variant product: the
+// sum of its variants and «N варіантів»), status and when it changed. ProductsTable edits a simple product's price and
+// stock in the row and changes ticked rows at once (price ±%, publish / to drafts); «+ Додати товар» opens a new one.
+// Tabs, search and rows: lib/products/adminList.server. Every staff role sees the list; editing needs the «content»
+// job (access/roles). Styles: ../OrdersList/index.scss (shared list frame) + ./index.scss.
+import type { ListViewServerProps } from 'payload'
+import Link from 'next/link'
+import React from 'react'
+
+import { can } from '@/access/roles'
+import { firstParam } from '@/lib/admin/format'
+import {
+  findProductTab,
+  loadProductRows,
+  PRODUCT_TABS,
+  productListQuery,
+} from '@/lib/products/adminList.server'
+import { LOW_STOCK } from '@/lib/stock'
+import { Pager } from '@/components/admin/Pager'
+
+import { ProductsTable } from './ProductsTable'
+import '../OrdersList/index.scss'
+import './index.scss'
+
+const PER_PAGE = 50
+const BASE = '/admin/collections/products'
+
+export async function ProductsList(props: ListViewServerProps) {
+  const { payload, searchParams } = props
+  // Reads drafts with overrideAccess: staff only (a signed-in buyer may read published products)
+  if (!can(props.user, 'staff')) {
+    return (
+      <div className="gutter--left gutter--right" style={{ paddingTop: 48 }}>
+        <h1>Немає доступу</h1>
+        <p>Товари бачать працівники магазину.</p>
+      </div>
+    )
+  }
+  const canEdit = can(props.user, 'content')
+  const tab = findProductTab(firstParam(searchParams?.tab))
+  const q = (firstParam(searchParams?.q) ?? '').trim().slice(0, 80)
+  const page = Math.max(1, Number(firstParam(searchParams?.page)) || 1)
+
+  const { where, stock } = await productListQuery(payload, q)
+  const [counts, result] = await Promise.all([
+    Promise.all(
+      PRODUCT_TABS.map((t) =>
+        payload.count({ collection: 'products', where: where(t), overrideAccess: true }),
+      ),
+    ),
+    payload.find({
+      collection: 'products',
+      where: where(tab),
+      sort: '-updatedAt',
+      limit: PER_PAGE,
+      page,
+      depth: 0,
+      overrideAccess: true,
+      select: {
+        title: true,
+        sku: true,
+        priceInUAH: true,
+        compareAtPriceInUAH: true,
+        inventory: true,
+        enableVariants: true,
+        _status: true,
+        updatedAt: true,
+        gallery: true,
+        categories: true,
+      },
+    }),
+  ])
+  const rows = await loadProductRows(payload, result.docs, stock)
+
+  const link = (changes: Record<string, string | number | null>) => {
+    const p = new URLSearchParams()
+    const next = { tab: tab.key, q, page: 1, ...changes }
+    for (const [k, v] of Object.entries(next))
+      if (v && !(k === 'tab' && v === 'all') && !(k === 'page' && v === 1)) p.set(k, String(v))
+    const s = p.toString()
+    return `${BASE}${s ? `?${s}` : ''}`
+  }
+
+  const empty = q
+    ? {
+        title: `Нічого не знайшли за «${q}»`,
+        text: 'Перевірте назву чи артикул або шукайте в «Усі».',
+      }
+    : tab.key === 'all'
+      ? { title: 'Товарів ще немає', text: 'Додайте перший товар — кнопка «+ Додати товар» вгорі.' }
+      : tab.key === 'low'
+        ? {
+            title: 'Нічого не закінчується',
+            text: `Тут товари, яких лишилось ${LOW_STOCK} шт. або менше.`,
+          }
+        : { title: `«${tab.label}» — порожньо`, text: 'Тут нічого не чекає на вас.' }
+
+  return (
+    <div className="orders-list products-list">
+      <header className="orders-list__head orders-list__head--row">
+        <div>
+          <h1>Товари</h1>
+          <p>
+            {canEdit
+              ? 'Ціну й залишок простого товару міняйте просто в рядку: Enter — зберегти. Натисніть на назву, щоб відкрити товар.'
+              : 'Натисніть на назву, щоб відкрити товар.'}
+          </p>
+        </div>
+        {canEdit && (
+          <Link className="op-btn op-btn--primary" href={`${BASE}/create`}>
+            + Додати товар
+          </Link>
+        )}
+      </header>
+
+      <div className="orders-list__bar">
+        <nav aria-label="Добірки товарів" className="orders-list__tabs">
+          {PRODUCT_TABS.map((t, i) => (
+            <a
+              aria-current={t.key === tab.key ? 'page' : undefined}
+              href={link({ tab: t.key })}
+              key={t.key}
+            >
+              {t.label} <span>{counts[i].totalDocs}</span>
+            </a>
+          ))}
+        </nav>
+
+        <form action={BASE} className="orders-list__search" method="get" role="search">
+          {tab.key !== 'all' && <input name="tab" type="hidden" value={tab.key} />}
+          <svg
+            aria-hidden
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            width="16"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            aria-label="Пошук товарів"
+            defaultValue={q}
+            name="q"
+            placeholder="Назва або артикул"
+            type="search"
+          />
+          {q && (
+            <a aria-label="Скинути пошук" className="orders-list__clear" href={link({ q: null })}>
+              ×
+            </a>
+          )}
+        </form>
+      </div>
+
+      <ProductsTable canEdit={canEdit} empty={empty} rows={rows} />
+
+      <Pager
+        empty="" // the table's own empty state already says it
+        href={(p) => link({ page: p })}
+        page={page}
+        perPage={PER_PAGE}
+        total={result.totalDocs}
+      />
+    </div>
+  )
+}

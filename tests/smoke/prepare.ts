@@ -109,7 +109,7 @@ await payload.create({
   },
 })
 // A received order whose «курс закінчується» link the reorder test opens and whose review page review-ask.spec opens
-// (their references in SMOKE_REORDER_FILE)
+// (their references in SMOKE_REORDER_FILE); command-palette.admin.spec finds it by its number
 const { docs: forReorder } = await payload.find({
   collection: 'products',
   where: {
@@ -154,7 +154,12 @@ if (forReorder[0]) {
       .pop()
     writeFileSync(
       SMOKE_REORDER.file,
-      JSON.stringify({ ref, reviewRef, title: forReorder[0].title }),
+      JSON.stringify({
+        ref,
+        reviewRef,
+        title: forReorder[0].title,
+        number: placed.order.orderNumber,
+      }),
     )
   }
 }

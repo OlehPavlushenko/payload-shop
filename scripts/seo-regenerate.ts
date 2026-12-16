@@ -18,6 +18,7 @@ import config from '@payload-config'
 import { createLocalReq, getPayload } from 'payload'
 
 import { askAI } from '@/lib/ai.server'
+import { NOINDEX_PAGES } from '@/lib/noindexPages'
 import {
   DESCRIPTION,
   generateDescription,
@@ -177,6 +178,8 @@ for (const collection of COLLECTIONS) {
     if (t) seen.set(t, (seen.get(t) ?? 0) + 1)
   }
   const weak = docs.filter((d) => {
+    // Service pages are noindex: no Google text needed
+    if (collection === 'pages' && NOINDEX_PAGES.includes(d.slug ?? '')) return false
     const t = valueOf(d)
     return SPEC.weak(t) || (seen.get(t) ?? 0) > 1
   })

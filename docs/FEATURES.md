@@ -84,6 +84,20 @@
   global names) read it — a new collection / global / view = one line there. Payload folds the menu at ≤1440 px wide — shoot the admin at 1680.
   Orders list = components/admin/OrdersList (tabs, search, ТТН status, bulk confirm/ТТН/paid/labels via
   /api/orders/bulk and /api/orders/labels/pdf); /admin/customers = components/admin/Customers (buyers by phone).
+- Products list as a work table (2026-12-16, B1): views.list = components/admin/ProductsList (tabs Усі / В наявності /
+  Закінчуються ≤ LOW_STOCK / Немає / Чернетки / Без фото with counts, search title / SKU / variant SKU, 50 a page,
+  -updatedAt). Queries lib/products/adminList.server (variant stock sums and «без фото» ids via SQL with a Local API
+  fallback, then plain Payload `where` + payload.count; stock tabs = published only). Row edit QuickInput → POST
+  /api/products/:id/quick; bulk (price ±% whole UAH, publish, to drafts) → POST /api/products/bulk
+  (collections/Products/endpoints, job content) → lib/products/quickEdit.server (normal payload.update: hooks drop the
+  page; products with a draft over the published version are skipped). Rules lib/products/quickPrice. Check:
+  tests/int/quickPrice, tests/smoke/products-list.admin.spec.
+- Quick search Ctrl+K / ⌘K (2026-12-16, B3): provider components/admin/CommandPalette (+ «Пошук… Ctrl K» button in
+  ShopNav, `shop:palette` event; Ctrl+K inside Lexical stays its link key) → GET /next/admin-search (staff; no q = the
+  role's links from lib/admin/menu + «create» actions; ?q = 5 orders by number / phone any form / name / e-mail / ТТН
+  via SQL, 5 products by title / SKU, 5 buyers via lib/customers.server — orders and buyers need job orders).
+  Rules lib/admin/search (parseQuery, searchLinks), server lib/admin/search.server. Check: tests/int/adminSearch,
+  tests/smoke/command-palette.admin.spec.
 - «Нове замовлення» (2026-12-06): /admin/orders/new = components/admin/NewOrder (phone / messenger orders; «+ Нове
   замовлення» on the orders list). Endpoints collections/Orders/endpoints/manual (products search, buyer by phone,
   preview = priceCartOnServer, create = placeOrder with the 4th `staff` param — channel from MANUAL_CHANNELS
@@ -109,6 +123,12 @@
   /gift-card, /quiz (the last two in the sitemap when on); noindex meta on login / create-account / forgot-password /
   logout; (app)/[slug]/[...rest] → the shop's 404 for deep unknown paths; home sr-only h1 = its SEO title; «Пошукові
   системи й ШІ» aiBots allow / search (search bots yes, training bots no) / block. Check: curl the page, robots.txt.
+- Share cards (2026-12-16): a page without its own picture shares /og?t=<title>&h=<HMAC> (src/app/og/route.tsx, next/og,
+  src/fonts/Inter-Bold.ttf): logo, title, host in the theme's colours (lib/theme themeColors); the home card shows the
+  footer «about». lib/seo defaultOgImage(title) → lib/ogCard. Order: own SEO image → product photo / category image /
+  post cover → the card. Check: curl the page's og:image, open it (bad signature → 404).
+- Service content pages out of search (lib/noindexPages: thank-you): noindex,follow in (app)/[slug], skipped by the
+  sitemap and scripts/seo-regenerate. Check: curl -s /thank-you | grep robots.
 - SEO pack: /sitemap.xml (src/app/(app)/sitemap.ts), /robots.txt (src/app/robots.ts — must be at the app root),
   Shopify paths → ours in redirects.ts; admin «Переадресації» (plugin-redirects) applied by src/proxy.ts (Next 16
   middleware; matcher/config changes need a restart). Import/export CSV: plugin-import-export (last in plugins,
