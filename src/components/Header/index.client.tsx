@@ -3,9 +3,10 @@
 // menu row with dropdowns. The main row and menu are a StickyHeader (hides on scroll down, back on scroll up); the
 // announcement bar scrolls away. The running line of benefits is shown on the home page only. The checkout and
 // thank-you pages get the short ./CheckoutHeader instead (logo, «Безпечне оформлення», phone).
-// Data: the Header global; the phone from the Footer global (./index).
+// Data: the Header global; the phone from the Footer global (./index). Uses lucide for the phone icons' placeholders.
 'use client'
 
+import { MenuIcon, SearchIcon, type LucideIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -59,6 +60,16 @@ function Logo({ logo, siteName }: { logo: Header['logo']; siteName: string }) {
   return <span className="font-heading text-2xl font-bold text-heading">{siteName}</span>
 }
 
+// The ☰ / search icon as the server draws it: both buttons read the address (useSearchParams), so a cached page
+// renders their Suspense fallback first — the same icon, not an empty square, so nothing blinks on hydration
+function IconSlot({ icon: Icon, size }: { icon: LucideIcon; size: string }) {
+  return (
+    <div aria-hidden className="grid size-11 place-items-center text-heading">
+      <Icon className={size} strokeWidth={1.75} />
+    </div>
+  )
+}
+
 export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Props) {
   const path = usePathname()
   if (path === '/checkout' || path.startsWith('/checkout/')) {
@@ -82,7 +93,7 @@ export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Pro
           <div className="header-row container grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2.5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8 md:py-4">
             <div className="header-start flex items-center gap-2">
               <div className="md:hidden">
-                <Suspense fallback={<div className="size-11" />}>
+                <Suspense fallback={<IconSlot icon={MenuIcon} size="size-6" />}>
                   <MobileMenu
                     help={help}
                     logo={<Logo logo={header.logo} siteName={siteName} />}
@@ -92,7 +103,7 @@ export function HeaderClient({ header, help, phone, siteName, thumbs = {} }: Pro
                 </Suspense>
               </div>
               <div className="md:hidden">
-                <Suspense fallback={<div className="size-11" />}>
+                <Suspense fallback={<IconSlot icon={SearchIcon} size="size-5" />}>
                   <Search mode="sheet" terms={terms} thumbs={thumbs} trigger="icon" />
                 </Suspense>
               </div>
