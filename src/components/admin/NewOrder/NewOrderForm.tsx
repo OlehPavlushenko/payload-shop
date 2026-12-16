@@ -5,369 +5,61 @@
 // «Підтверджене»). The right column keeps the sums priced by the server with the shop's discounts (POST
 // /api/orders/manual/preview, debounced), so the manager says the same total the site would. «Створити» → POST
 // /api/orders/manual/create; then the order's number, its page for the buyer (card payment, tracking) to copy, and
-// «Відкрити замовлення». Uses lib/checkout/options, lib/attribution, lib/admin/format; styles ./index.scss.
+// «Відкрити замовлення». Parts: useNewOrder (state, pricing, submit), newOrderKit (shapes, requests, Field),
+// OrderCreated, OrderSums (the right column). Uses lib/checkout/options, lib/attribution, lib/admin/format; styles ./index.scss.
 'use client'
 
-import Link from 'next/link'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { Gift } from 'lucide-react'
+import React from 'react'
 
 import { uahExact } from '@/lib/admin/format'
-import { MANUAL_CHANNELS, type Channel } from '@/lib/attribution'
+import { MANUAL_CHANNELS } from '@/lib/attribution'
 import { pluralUk } from '@/lib/plural'
-import {
-  CARRIERS,
-  METHODS,
-  PAYMENTS,
-  type Carrier,
-  type Method,
-  type PaymentType,
-} from '@/lib/checkout/options'
+import { CARRIERS, METHODS, PAYMENTS, type Carrier, type PaymentType } from '@/lib/checkout/options'
 
-import { Lookup, type Option } from './Lookup'
+import { Lookup } from './Lookup'
 
-type Line = {
-  key: string
-  product: number
-  variant: number | null
-  title: string
-  options: string
-  image: string | null
-  price: number
-  inventory: number
-  quantity: number
-}
-type Found = {
-  id: number
-  title: string
-  sku: string
-  price: number
-  inventory: number
-  image: string | null
-  variants: { id: number; label: string; price: number; inventory: number }[]
-}
-type Preview = {
-  lines: {
-    product: number
-    variant: number | null
-    title: string
-    options: string
-    price: number
-    quantity: number
-    total: number
-    gift: boolean
-  }[]
-  subtotal: number
-  discountTotal: number
-  goods: number
-  applied: { title: string; amount: number; code: string | null }[]
-  freeShipping: boolean
-  code: { ok: boolean; info?: boolean; message?: string } | null
-  errors: string[]
-}
-type Delivery = {
-  carrier: Carrier
-  method: Method
-  city: string
-  cityRef: string
-  point: string
-  pointRef: string
-  zip: string
-  street: string
-  house: string
-  apartment: string
-}
-type Errors = Partial<Record<string, string>>
-
-const EMPTY_DELIVERY: Delivery = {
-  carrier: 'np',
-  method: 'warehouse',
-  city: '',
-  cityRef: '',
-  point: '',
-  pointRef: '',
-  zip: '',
-  street: '',
-  house: '',
-  apartment: '',
-}
-
-const methodsOf = (c: Carrier): Method[] => [
-  'warehouse',
-  ...(CARRIERS[c].postomat ? (['postomat'] as Method[]) : []),
-  ...(CARRIERS[c].courier ? (['courier'] as Method[]) : []),
-]
-
-async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(url, { credentials: 'include', ...init })
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok && !(j && typeof j === 'object' && 'errors' in j))
-    throw new Error(
-      (j as { message?: string; error?: string }).message ??
-        (j as { error?: string }).error ??
-        'Помилка',
-    )
-  return j as T
-}
-const post = <T,>(url: string, body: unknown) =>
-  getJson<T>(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-
-function Field({
-  label,
-  error,
-  children,
-  wide,
-}: {
-  label: string
-  error?: string
-  children: React.ReactNode
-  wide?: boolean
-}) {
-  return (
-    <label className={`no-field${wide ? ' no-field--wide' : ''}`}>
-      <span>{label}</span>
-      {children}
-      <small className="no-field__error" role={error ? 'alert' : undefined}>
-        {error ?? ''}
-      </small>
-    </label>
-  )
-}
+import { type Line, EMPTY_DELIVERY, methodsOf, Field } from './newOrderKit'
+import { OrderCreated } from './OrderCreated'
+import { OrderSums } from './OrderSums'
+import { useNewOrder } from './useNewOrder'
 
 export function NewOrderForm() {
-  const [phone, setPhone] = useState('')
-  const [fullName, setFullName] = useState('')
-  const [email, setEmail] = useState('')
-  const [channel, setChannel] = useState<Channel>('phone')
-  const [known, setKnown] = useState<{ orders: number; lastNumber: number } | null>(null)
-  const [lines, setLines] = useState<Line[]>([])
-  const [search, setSearch] = useState('')
-  const [code, setCode] = useState('')
-  const [preview, setPreview] = useState<Preview | null>(null)
-  const [pricing, setPricing] = useState(false)
-  const [d, setD] = useState<Delivery>(EMPTY_DELIVERY)
-  const [payment, setPayment] = useState<PaymentType>('cod')
-  const [comment, setComment] = useState('')
-  const [confirmed, setConfirmed] = useState(true)
-  const [errors, setErrors] = useState<Errors>({})
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [done, setDone] = useState<{ id: number; number: number; link: string } | null>(null)
-  const [copied, setCopied] = useState(false)
+  const form = useNewOrder()
+  const {
+    addLine,
+    channel,
+    cities,
+    comment,
+    confirmed,
+    d,
+    done,
+    email,
+    errors,
+    fullName,
+    known,
+    lines,
+    loadProducts,
+    lookupBuyer,
+    payment,
+    phone,
+    points,
+    preview,
+    search,
+    setChannel,
+    setComment,
+    setD,
+    setDel,
+    setEmail,
+    setFullName,
+    setLines,
+    setPayment,
+    setPhone,
+    setQty,
+    setSearch,
+  } = form
 
-  const setDel = (patch: Partial<Delivery>) => setD((x) => ({ ...x, ...patch }))
-
-  // A known phone: the name, e-mail and the last delivery from the previous order (only into empty fields)
-  const lookupBuyer = async () => {
-    const digitsOnly = phone.replace(/\D/g, '')
-    if (digitsOnly.length < 10) return setKnown(null)
-    const r = await getJson<{
-      found: boolean
-      orders?: number
-      lastNumber?: number
-      fullName?: string
-      email?: string
-      delivery?: Partial<Delivery> | null
-    }>(`/api/orders/manual/buyer?phone=${encodeURIComponent(phone)}`).catch(() => null)
-    if (!r?.found) return setKnown(null)
-    setKnown({ orders: r.orders ?? 1, lastNumber: r.lastNumber ?? 0 })
-    if (!fullName && r.fullName) setFullName(r.fullName)
-    if (!email && r.email) setEmail(r.email)
-    const del = r.delivery
-    if (del?.carrier && del.carrier in CARRIERS && !d.city) {
-      setD({
-        ...EMPTY_DELIVERY,
-        ...Object.fromEntries(
-          Object.entries(del).filter(([k, v]) => k in EMPTY_DELIVERY && typeof v === 'string'),
-        ),
-      } as Delivery)
-    }
-  }
-
-  // Product search: a product with variants gives one row per variant
-  const loadProducts = useCallback(
-    async (q: string): Promise<Option<Omit<Line, 'key' | 'quantity'>>[]> => {
-      const r = await getJson<{ products: Found[] }>(
-        `/api/orders/manual/products?q=${encodeURIComponent(q)}`,
-      )
-      return r.products.flatMap((p): Option<Omit<Line, 'key' | 'quantity'>>[] =>
-        p.variants.length
-          ? p.variants.map((v) => ({
-              key: `${p.id}:${v.id}`,
-              label: `${p.title} — ${v.label}`,
-              hint: `${uahExact(v.price)} · ${v.inventory > 0 ? `є ${v.inventory} шт.` : 'немає'}`,
-              value: {
-                product: p.id,
-                variant: v.id,
-                title: p.title,
-                options: v.label,
-                image: p.image,
-                price: v.price,
-                inventory: v.inventory,
-              },
-            }))
-          : [
-              {
-                key: `${p.id}`,
-                label: p.title,
-                hint: `${uahExact(p.price)} · ${p.inventory > 0 ? `є ${p.inventory} шт.` : 'немає'}${p.sku ? ` · ${p.sku}` : ''}`,
-                value: {
-                  product: p.id,
-                  variant: null,
-                  title: p.title,
-                  options: '',
-                  image: p.image,
-                  price: p.price,
-                  inventory: p.inventory,
-                },
-              },
-            ],
-      )
-    },
-    [],
-  )
-
-  const addLine = (o: Option<Omit<Line, 'key' | 'quantity'>>) => {
-    setSearch('')
-    setLines((ls) => {
-      const have = ls.find((l) => l.key === o.key)
-      if (have) return ls.map((l) => (l.key === o.key ? { ...l, quantity: l.quantity + 1 } : l))
-      return [...ls, { ...o.value, key: o.key, quantity: 1 }]
-    })
-  }
-  const setQty = (key: string, q: number) =>
-    setLines((ls) =>
-      ls.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, Math.min(99, q || 1)) } : l)),
-    )
-
-  // The server's prices and discounts for these lines (debounced)
-  const items = useMemo(
-    () => lines.map((l) => ({ product: l.product, variant: l.variant, quantity: l.quantity })),
-    [lines],
-  )
-  useEffect(() => {
-    if (!items.length) return
-    let live = true
-    const t = setTimeout(() => {
-      setPricing(true)
-      post<Preview>('/api/orders/manual/preview', { items, code, phone, email })
-        .then((p) => live && setPreview(p))
-        .catch(() => live && setPreview(null))
-        .finally(() => live && setPricing(false))
-    }, 350)
-    return () => {
-      live = false
-      clearTimeout(t)
-    }
-  }, [items, code, phone, email])
-
-  const cities = useCallback(
-    async (q: string) =>
-      (
-        await getJson<{ id: string; name: string; hint?: string }[]>(
-          `/next/delivery?carrier=${d.carrier}&list=cities&q=${encodeURIComponent(q)}`,
-        )
-      ).map((c) => ({ key: c.id, label: c.name, hint: c.hint, value: c })),
-    [d.carrier],
-  )
-  const points = useCallback(
-    async (q: string) =>
-      (
-        await getJson<{ id: string; name: string }[]>(
-          `/next/delivery?carrier=${d.carrier}&list=points&city=${encodeURIComponent(d.cityRef)}&type=${d.method === 'postomat' ? 'postomat' : 'branch'}&q=${encodeURIComponent(q)}`,
-        )
-      ).map((p) => ({ key: p.id, label: p.name, value: p })),
-    [d.carrier, d.cityRef, d.method],
-  )
-
-  const submit = async () => {
-    setMessage('')
-    setErrors({})
-    if (!lines.length) return setMessage('Додайте хоча б один товар.')
-    setBusy(true)
-    try {
-      const r = await post<{
-        ok: boolean
-        id?: number
-        number?: number
-        link?: string
-        message?: string
-        errors?: Errors
-      }>('/api/orders/manual/create', {
-        form: { fullName, phone, email, ...d, payment, comment, dontCall: false, subscribe: false },
-        items,
-        code,
-        channel,
-        confirmed,
-      })
-      if (!r.ok) {
-        setErrors(r.errors ?? {})
-        setMessage(r.message ?? 'Не вдалося створити замовлення.')
-        return
-      }
-      setDone({ id: r.id!, number: r.number!, link: r.link! })
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    } catch (e) {
-      setMessage((e as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (done) {
-    return (
-      <div className="op-card new-order__done">
-        <b className="op-big">Замовлення №{done.number} створено</b>
-        <p className="op-muted">
-          {confirmed
-            ? 'Воно вже «Підтверджене» — можна збирати й створювати ТТН.'
-            : 'Воно в «Нових» — підтвердьте після дзвінка.'}
-          {payment === 'card'
-            ? ' Надішліть покупцю посилання — там кнопка оплати карткою.'
-            : ' Посилання на сторінку замовлення можна надіслати покупцю: там статус і ТТН.'}
-        </p>
-        <div className="op-row">
-          <input
-            aria-label="Посилання для покупця"
-            className="op-input new-order__link"
-            readOnly
-            value={done.link}
-          />
-          <button
-            className="op-btn"
-            onClick={() => {
-              void navigator.clipboard?.writeText(done.link)
-              setCopied(true)
-            }}
-            type="button"
-          >
-            <span className="op-swap">
-              <span style={{ visibility: copied ? 'hidden' : undefined }}>Копіювати</span>
-              <span style={{ visibility: copied ? undefined : 'hidden' }}>Скопійовано</span>
-            </span>
-          </button>
-        </div>
-        <div className="op-row">
-          <Link
-            className="op-btn op-btn--primary op-btn--lg"
-            href={`/admin/collections/orders/${done.id}`}
-          >
-            Відкрити замовлення
-          </Link>
-          <button
-            className="op-btn op-btn--lg"
-            onClick={() => window.location.reload()}
-            type="button"
-          >
-            Ще одне замовлення
-          </button>
-        </div>
-      </div>
-    )
-  }
+  if (done) return <OrderCreated confirmed={confirmed} done={done} payment={payment} />
 
   // No goods: no sums (an old answer isn't shown)
   const pv = lines.length ? preview : null
@@ -509,7 +201,10 @@ export function NewOrderForm() {
                 .filter((x) => x.gift)
                 .map((g) => (
                   <li className="is-gift" key={`gift-${g.product}`}>
-                    <i aria-hidden />
+                    {/* The preview has no photo of the gift: a gift mark instead of an empty square */}
+                    <i aria-hidden>
+                      <Gift size={20} strokeWidth={1.75} />
+                    </i>
                     <span className="no-lines__name">
                       <b>{g.title}</b>
                       <small>Подарунок за знижкою</small>
@@ -680,72 +375,7 @@ export function NewOrderForm() {
         </section>
       </div>
 
-      <aside className="new-order__side">
-        <section className="op-card no-summary">
-          <h2>Разом</h2>
-          <dl>
-            <div>
-              <dt>Товари</dt>
-              <dd>
-                {uahExact(pv?.subtotal ?? lines.reduce((s, l) => s + l.price * l.quantity, 0))}
-              </dd>
-            </div>
-            {(pv?.applied ?? []).map((a, i) => (
-              <div className="is-off" key={i}>
-                <dt>{a.code ? `Промокод ${a.code}` : a.title}</dt>
-                <dd>−{uahExact(a.amount)}</dd>
-              </div>
-            ))}
-            <div>
-              <dt>Доставка</dt>
-              <dd>
-                {pv?.freeShipping && d.method !== 'courier'
-                  ? 'безкоштовно'
-                  : 'за тарифом перевізника'}
-              </dd>
-            </div>
-            <div className="no-summary__total">
-              <dt>До сплати</dt>
-              <dd aria-busy={pricing && lines.length > 0}>{uahExact(totalWithDelivery)}</dd>
-            </div>
-          </dl>
-          <label className="no-field">
-            <span>Промокод</span>
-            <input
-              className="op-input op-input--wide"
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              value={code}
-            />
-            <small
-              className={`no-code ${pv?.code && !pv.code.ok && !pv.code.info ? 'no-bad' : 'op-muted'}`}
-            >
-              {code && pv?.code?.message ? pv.code.message : ''}
-            </small>
-          </label>
-          <label className="no-confirm">
-            <input
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-              type="checkbox"
-            />
-            <span>Уже узгоджено з покупцем — одразу «Підтверджене»</span>
-          </label>
-          <button
-            className="op-btn op-btn--primary op-btn--lg no-submit"
-            disabled={busy || !lines.length}
-            onClick={() => void submit()}
-            type="button"
-          >
-            <span className="op-swap">
-              <span style={{ visibility: busy ? 'hidden' : undefined }}>Створити замовлення</span>
-              <span style={{ visibility: busy ? undefined : 'hidden' }}>Створюємо…</span>
-            </span>
-          </button>
-          <p className="no-message no-bad" role={message ? 'alert' : undefined}>
-            {message || ' '}
-          </p>
-        </section>
-      </aside>
+      <OrderSums form={form} pv={pv} totalWithDelivery={totalWithDelivery} />
     </div>
   )
 }
