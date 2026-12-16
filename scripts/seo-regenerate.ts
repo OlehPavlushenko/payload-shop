@@ -2,7 +2,8 @@
 // brands and pages (SEO_COLLECTIONS=categories,… to narrow) with the shop's own SEO generator (lib/seo/generate.server —
 // Claude when «Штучний інтелект» is on and outside calls are allowed, else its templates). Weak description = empty, cut
 // with «…», shorter than 70 or longer than 160 characters, or the same as another document's; weak title = empty,
-// shorter than 30 or longer than 65, or a repeat. Published products and pages only (drafts are left alone).
+// shorter than 30 or longer than 65, or a repeat. Published products and pages only; one with a pending unpublished
+// draft is skipped on save (saving over it would turn the document into a draft).
 // Two steps, so saving never runs with outside calls on (the saves' hooks may notify Telegram / Merchant / IndexNow):
 //   1. generate (no saves, only the AI calls) → a JSON file of { collection, id, slug, was, next }:
 //        SEO_OUT=data/seo-new.json JOBS_OFF=1 PAYLOAD_PUSH=false pnpm payload run scripts/seo-regenerate.ts
@@ -85,6 +86,23 @@ if (applyFile) {
     if (!d || valueOf(d, f) !== c.was) {
       console.log(`skip ${c.collection}/${c.slug ?? c.id}: changed meanwhile`)
       continue
+    }
+    // A pending (unpublished) draft: saving would make the document a draft (2026-12-16 the home page) → by hand
+    if (c.collection !== 'categories') {
+      const latest = (await payload.findByID({
+        collection: c.collection,
+        id: c.id,
+        overrideAccess: true,
+        depth: 0,
+        draft: true,
+        disableErrors: true,
+      })) as { _status?: string } | null
+      if (latest?._status === 'draft') {
+        console.log(
+          `skip ${c.collection}/${c.slug ?? c.id}: has an unpublished draft — set it in the admin`,
+        )
+        continue
+      }
     }
     await payload.update({
       collection: c.collection,
