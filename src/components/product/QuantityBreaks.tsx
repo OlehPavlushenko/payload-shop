@@ -37,10 +37,10 @@ type Props = {
 }
 
 export const TILE =
-  'relative flex cursor-pointer flex-col justify-center gap-0.5 rounded-(--radius) border border-border bg-card px-2 py-2 lg:px-2.5 min-h-15 transition-colors hover:border-primary/60 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50'
+  'relative flex cursor-pointer flex-col justify-center gap-0.5 rounded-lg border border-border bg-card px-2 py-2 lg:px-2.5 min-h-15 transition-colors hover:border-primary/60 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50'
 export const TILE_ON = 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--primary)]'
 export const ROW =
-  'relative flex h-14 cursor-pointer items-center gap-3 rounded-(--radius) border border-border bg-card pr-3.5 pl-3 transition-colors hover:border-primary/60 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50'
+  'relative flex h-14 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card pr-3.5 pl-3 transition-colors hover:border-primary/60 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50'
 /** Height of n course rows with their gaps (PurchaseOptions keeps both states this tall). */
 export const rowsHeight = (n: number) => `calc(${n} * 3.5rem + ${Math.max(0, n - 1)} * 0.5rem)`
 

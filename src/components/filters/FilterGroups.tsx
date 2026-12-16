@@ -154,7 +154,7 @@ export function ListGroupView({
   return (
     <Group collapsed={cfg.collapsed && !chosenCount} count={chosenCount} title={cfg.label}>
       {searchable && (
-        <label className="mb-2 flex h-9 items-center gap-2 rounded-(--radius) border bg-background px-2.5 text-sm focus-within:border-primary">
+        <label className="mb-2 flex h-9 items-center gap-2 rounded-lg border bg-background px-2.5 text-sm focus-within:border-primary">
           <Search aria-hidden className="size-3.5 text-muted-foreground" />
           <input
             aria-label={`Знайти: ${cfg.label}`}

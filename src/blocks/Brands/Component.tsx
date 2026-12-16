@@ -32,7 +32,7 @@ export const BrandsBlock: React.FC<Props> = ({
           'relative flex items-center justify-center transition-colors',
           strip
             ? 'h-24 bg-background px-5 group-hover:bg-muted md:h-28 md:px-7'
-            : 'aspect-3/2 flex-col gap-2 rounded-(--radius) bg-muted p-4 lg:aspect-[2/1] lg:gap-3 group-hover:bg-[color-mix(in_srgb,var(--muted)_80%,var(--foreground)_6%)] in-[.sec--band]:bg-card in-[.sec--band]:group-hover:bg-card in-[.sec--band]:group-hover:shadow-[0_8px_24px_-14px_rgb(0_0_0/0.25)]',
+            : 'aspect-3/2 flex-col gap-2 rounded-lg bg-muted p-4 lg:aspect-[2/1] lg:gap-3 group-hover:bg-[color-mix(in_srgb,var(--muted)_80%,var(--foreground)_6%)] in-[.sec--band]:bg-card in-[.sec--band]:group-hover:bg-card in-[.sec--band]:group-hover:shadow-[0_8px_24px_-14px_rgb(0_0_0/0.25)]',
         )}
       >
         {item.logo && typeof item.logo === 'object' ? (

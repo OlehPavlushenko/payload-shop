@@ -60,7 +60,7 @@ export async function ArticleProductsBlock({ heading, products }: Props) {
         )}
         <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[112px_minmax(0,1fr)_auto]">
           <Link
-            className="relative block aspect-square overflow-hidden rounded-(--radius) bg-muted"
+            className="relative block aspect-square overflow-hidden rounded-lg bg-muted"
             href={`/products/${p.slug}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

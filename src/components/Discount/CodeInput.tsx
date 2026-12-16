@@ -67,7 +67,7 @@ export function CodeInput({
           autoComplete="off"
           autoFocus
           className={cn(
-            'h-11 w-full rounded-(--radius) border bg-card pr-29 pl-10 font-medium tracking-wide text-heading uppercase transition-colors placeholder:font-normal placeholder:tracking-normal placeholder:normal-case placeholder:text-muted-foreground focus:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-0',
+            'h-11 w-full rounded-lg border bg-card pr-29 pl-10 font-medium tracking-wide text-heading uppercase transition-colors placeholder:font-normal placeholder:tracking-normal placeholder:normal-case placeholder:text-muted-foreground focus:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-0',
             error
               ? 'border-destructive focus-visible:ring-destructive/15'
               : 'border-input focus:border-primary focus-visible:ring-primary/15',

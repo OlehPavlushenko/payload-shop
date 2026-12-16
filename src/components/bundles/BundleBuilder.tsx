@@ -440,7 +440,7 @@ export function BundleBuilder({
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-5">
         {editing && (
-          <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-(--radius) border border-primary/40 bg-primary/5 px-4 py-3 text-sm text-heading">
+          <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-primary/40 bg-primary/5 px-4 py-3 text-sm text-heading">
             <span>
               <b>Ви змінюєте набір із кошика.</b> Додані товари підуть у кошик, прибрані — з нього.
             </span>
@@ -454,7 +454,7 @@ export function BundleBuilder({
           </p>
         )}
         {/* The rules first on phones (desktops see them in the panel beside) */}
-        <div className="rounded-(--radius) border bg-card p-4 lg:hidden">
+        <div className="rounded-lg border bg-card p-4 lg:hidden">
           <p className="mb-3 text-sm text-muted-foreground">
             Знижка росте з кожним новим товаром у наборі:
           </p>
@@ -485,7 +485,7 @@ export function BundleBuilder({
                     <button
                       aria-pressed={on}
                       className={cn(
-                        'grid h-full w-full gap-2 rounded-(--radius) border bg-card p-3 text-left transition-colors',
+                        'grid h-full w-full gap-2 rounded-lg border bg-card p-3 text-left transition-colors',
                         on ? 'border-primary ring-1 ring-primary' : 'hover:border-heading/40',
                       )}
                       onClick={() => change(() => list)}
@@ -670,7 +670,7 @@ export function BundleBuilder({
             </button>
             {done ? (
               <button
-                className="h-11 w-28 shrink-0 rounded-(--radius) border border-primary text-sm font-semibold text-primary"
+                className="h-11 w-28 shrink-0 rounded-lg border border-primary text-sm font-semibold text-primary"
                 onClick={openCartDrawer}
                 type="button"
               >
@@ -678,7 +678,7 @@ export function BundleBuilder({
               </button>
             ) : (
               <button
-                className="h-11 w-28 shrink-0 rounded-(--radius) bg-primary text-sm font-semibold text-primary-foreground transition-colors disabled:opacity-60 [@media(hover:hover)]:hover:bg-primary-hover [@media(hover:hover)]:disabled:hover:bg-primary"
+                className="h-11 w-28 shrink-0 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-colors disabled:opacity-60 [@media(hover:hover)]:hover:bg-primary-hover [@media(hover:hover)]:disabled:hover:bg-primary"
                 disabled={ctaOff}
                 onClick={add}
                 type="button"
@@ -797,7 +797,7 @@ function TierLadder({
         return (
           <li
             className={cn(
-              'relative flex flex-col items-center rounded-(--radius) border px-1 py-1.5 text-center transition-colors',
+              'relative flex flex-col items-center rounded-lg border px-1 py-1.5 text-center transition-colors',
               // Reached: filled; the next goal: a dashed outline (a solid one read as «chosen» with nothing picked)
               reached
                 ? 'border-primary bg-primary text-primary-foreground'
@@ -930,7 +930,7 @@ function SetSummary(props: {
               {p ? (
                 <button
                   aria-label={`Прибрати «${p.title}»`}
-                  className="group relative block size-full overflow-hidden rounded-(--radius) bg-muted ring-1 ring-primary"
+                  className="group relative block size-full overflow-hidden rounded-lg bg-muted ring-1 ring-primary"
                   onClick={() => props.onRemove(i)}
                   title={p.title}
                   type="button"
@@ -946,7 +946,7 @@ function SetSummary(props: {
               ) : (
                 <span
                   aria-hidden
-                  className="grid size-full place-items-center rounded-(--radius) border-2 border-dashed border-muted-foreground/35 text-xs text-muted-foreground tabular-nums"
+                  className="grid size-full place-items-center rounded-lg border-2 border-dashed border-muted-foreground/35 text-xs text-muted-foreground tabular-nums"
                 >
                   {i + 1}
                 </span>
@@ -1036,7 +1036,7 @@ function SetSummary(props: {
       {/* One h-12 button in every state, so the panel keeps its height */}
       {done ? (
         <button
-          className="flex h-12 items-center justify-center gap-2 rounded-(--radius) border-2 border-primary font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          className="flex h-12 items-center justify-center gap-2 rounded-lg border-2 border-primary font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           onClick={openCartDrawer}
           type="button"
         >
@@ -1081,7 +1081,7 @@ function GiftRow({
   return (
     <button
       className={cn(
-        'flex h-12 w-full min-w-0 items-center gap-3 rounded-(--radius) border px-3 text-left transition-colors',
+        'flex h-12 w-full min-w-0 items-center gap-3 rounded-lg border px-3 text-left transition-colors',
         on
           ? 'border-primary/50 bg-primary/5 hover:bg-primary/10'
           : 'border-dashed border-muted-foreground/40 hover:border-primary hover:bg-primary/5',
@@ -1140,7 +1140,7 @@ function ProductTile({
     >
       <button
         aria-label={`Швидкий перегляд: ${p.title}`}
-        className="group relative block aspect-square overflow-hidden rounded-(--radius) bg-muted"
+        className="group relative block aspect-square overflow-hidden rounded-lg bg-muted"
         onClick={onLook}
         type="button"
       >
@@ -1213,7 +1213,7 @@ function TileControls({
       {product.variants.length > 0 && (
         <select
           aria-label={`Варіант: ${product.title}`}
-          className="h-9 w-full max-w-full min-w-0 truncate rounded-(--radius) border bg-card pr-1 pl-2 text-xs text-heading sm:text-sm"
+          className="h-9 w-full max-w-full min-w-0 truncate rounded-lg border bg-card pr-1 pl-2 text-xs text-heading sm:text-sm"
           onChange={(e) => onVariant(Number(e.target.value))}
           value={variant ?? ''}
         >
@@ -1230,7 +1230,7 @@ function TileControls({
         <button
           aria-pressed={units > 0}
           className={cn(
-            'flex h-10 w-full items-center justify-center gap-1.5 rounded-(--radius) text-sm font-semibold transition-colors',
+            'flex h-10 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors',
             units > 0
               ? 'bg-primary text-primary-foreground [@media(hover:hover)]:hover:bg-primary-hover'
               : !canAdd
@@ -1255,7 +1255,7 @@ function TileControls({
         </button>
       ) : units > 0 ? (
         // − N +: «+» adds the chosen variant, «−» takes the last added unit of this product out
-        <div className="flex h-10 items-center justify-between gap-1 rounded-(--radius) bg-primary text-primary-foreground">
+        <div className="flex h-10 items-center justify-between gap-1 rounded-lg bg-primary text-primary-foreground">
           <button
             aria-label={`Прибрати одну: ${product.title}`}
             className="grid h-full w-9 shrink-0 place-items-center rounded-l-(--radius) hover:bg-primary-hover sm:w-10"
@@ -1286,7 +1286,7 @@ function TileControls({
       ) : (
         <button
           className={cn(
-            'flex h-10 w-full items-center justify-center gap-1.5 rounded-(--radius) text-sm font-semibold transition-colors',
+            'flex h-10 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors',
             canAdd
               ? 'border border-primary text-primary hover:bg-primary hover:text-primary-foreground'
               : 'cursor-not-allowed bg-muted text-muted-foreground',

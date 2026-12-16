@@ -37,7 +37,7 @@ export const PromoGridBlock: React.FC<Props> = ({ heading, cardLayout, ratio, it
             <>
               <span
                 className={cn(
-                  'relative block overflow-hidden rounded-(--radius) bg-muted',
+                  'relative block overflow-hidden rounded-lg bg-muted',
                   ratios[ratio ?? '4/3'] ?? 'aspect-4/3',
                 )}
               >

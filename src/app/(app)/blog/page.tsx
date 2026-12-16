@@ -223,7 +223,7 @@ export default async function BlogPage({ searchParams }: Props) {
         )}
 
         {found.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-(--radius) border border-dashed px-6 py-16 text-center">
+          <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed px-6 py-16 text-center">
             {isSearch ? (
               <>
                 <svg
@@ -285,7 +285,7 @@ export default async function BlogPage({ searchParams }: Props) {
             {hasMore && (
               <li
                 className={cn(
-                  'col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-(--radius) border border-dashed px-3 py-6',
+                  'col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-lg border border-dashed px-3 py-6',
                   SPAN_SM[cards % 2],
                   SPAN_MD[cards % 3],
                 )}

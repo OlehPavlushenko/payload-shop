@@ -60,7 +60,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <ChevronLeft className="size-4" /> Усі замовлення
         </Link>
       )}
-      <div className="rounded-(--radius) border border-border bg-card p-5 md:p-8">
+      <div className="rounded-lg border border-border bg-card p-5 md:p-8">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-3">

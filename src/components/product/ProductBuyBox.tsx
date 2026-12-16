@@ -206,7 +206,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
         </div>
       </div>
 
-      <ul className="rounded-(--radius) border border-border bg-card px-4">
+      <ul className="rounded-lg border border-border bg-card px-4">
         <InfoRow
           icon={<Truck className="size-4.5" strokeWidth={1.75} />}
           title="Відправимо за 1 робочий день"

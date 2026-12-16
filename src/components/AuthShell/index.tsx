@@ -86,7 +86,7 @@ export function AuthShell({ title, text, tab, query = '', note = 'find-order', c
                 </li>
               ))}
             </ul>
-            <p className="mt-auto flex gap-3 rounded-(--radius) bg-card/70 p-4 text-sm text-muted-foreground">
+            <p className="mt-auto flex gap-3 rounded-lg bg-card/70 p-4 text-sm text-muted-foreground">
               <ShieldCheck
                 aria-hidden
                 className="size-5 shrink-0 text-primary"

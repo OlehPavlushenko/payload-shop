@@ -110,7 +110,7 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
             promo && (
               <Link
                 className={cn(
-                  'group/promo relative block overflow-hidden rounded-(--radius) bg-muted',
+                  'group/promo relative block overflow-hidden rounded-lg bg-muted',
                   cls,
                 )}
                 href={promo.url || '#'}
@@ -149,7 +149,7 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
               <li key={child.id ?? j}>
                 <Link
                   className={cn(
-                    'flex items-center gap-3 rounded-(--radius) p-2 text-sm font-medium text-heading transition-colors hover:bg-secondary',
+                    'flex items-center gap-3 rounded-lg p-2 text-sm font-medium text-heading transition-colors hover:bg-secondary',
                     isActive(childHref, pathname, query) && 'bg-secondary',
                   )}
                   href={childHref || '#'}
@@ -236,7 +236,7 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
                           <li key={child.id ?? j}>
                             <Link
                               className={cn(
-                                'grid h-24 place-items-center gap-1 rounded-(--radius) border bg-white px-3 py-2 text-center transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-[0_8px_20px_-14px_rgb(30_60_30/0.4)]',
+                                'grid h-24 place-items-center gap-1 rounded-lg border bg-white px-3 py-2 text-center transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-[0_8px_20px_-14px_rgb(30_60_30/0.4)]',
                                 isActive(childHref, pathname, query) && 'border-primary',
                               )}
                               href={childHref || '#'}
@@ -270,7 +270,7 @@ export function DesktopNav({ items, mega = false, thumbs = {}, end }: Props) {
 
               {style === 'list' && children.length > 0 && (
                 <div className={cn(panel, 'left-0 pt-2')} data-menu-panel="">
-                  <ul className="min-w-56 rounded-(--radius) border bg-card p-2 shadow-lg">
+                  <ul className="min-w-56 rounded-lg border bg-card p-2 shadow-lg">
                     {children.map((child, j) => {
                       const childHref = cmsLinkHref(child.link)
                       return (

@@ -78,7 +78,7 @@ export function OverviewTiles({
           key={href}
         >
           <Link
-            className="group flex h-full min-h-32 flex-col gap-2 rounded-(--radius) border bg-card p-4 transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-[0_8px_24px_-16px_rgb(30_60_30/0.35)]"
+            className="group flex h-full min-h-32 flex-col gap-2 rounded-lg border bg-card p-4 transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-[0_8px_24px_-16px_rgb(30_60_30/0.35)]"
             href={href}
           >
             <span className="flex items-center justify-between">

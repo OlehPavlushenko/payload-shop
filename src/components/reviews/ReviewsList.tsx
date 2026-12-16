@@ -86,7 +86,7 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
               <li className="shrink-0" key={p.url}>
                 <button
                   aria-label={`Відкрити фото від ${p.by}`}
-                  className="block size-20 overflow-hidden rounded-(--radius) bg-muted transition-shadow hover:ring-2 hover:ring-primary/40 md:size-24"
+                  className="block size-20 overflow-hidden rounded-lg bg-muted transition-shadow hover:ring-2 hover:ring-primary/40 md:size-24"
                   onClick={() => open(p.url)}
                   type="button"
                 >
@@ -131,7 +131,7 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
                 {r.photos.map((p) => (
                   <button
                     aria-label="Відкрити фото"
-                    className="size-16 overflow-hidden rounded-(--radius) bg-muted transition-shadow hover:ring-2 hover:ring-primary/40"
+                    className="size-16 overflow-hidden rounded-lg bg-muted transition-shadow hover:ring-2 hover:ring-primary/40"
                     key={p.url}
                     onClick={() => open(p.url)}
                     type="button"
@@ -148,7 +148,7 @@ export function ReviewsList({ reviews }: { reviews: ReviewItem[] }) {
               </div>
             )}
             {r.reply && (
-              <div className="mt-1 rounded-(--radius) bg-muted px-4 py-3 text-sm">
+              <div className="mt-1 rounded-lg bg-muted px-4 py-3 text-sm">
                 <b className="mb-1 block text-heading">Відповідь магазину</b>
                 <span className="whitespace-pre-line text-muted-foreground">{r.reply}</span>
               </div>

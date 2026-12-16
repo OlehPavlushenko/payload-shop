@@ -54,7 +54,7 @@ export const CreateAddressModal: React.FC<Props> = ({
         {tile ? (
           <button
             className={cn(
-              'flex min-h-44 flex-col items-center justify-center gap-2 rounded-(--radius) border border-dashed border-border bg-card p-5 text-center transition-colors hover:border-primary',
+              'flex min-h-44 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-card p-5 text-center transition-colors hover:border-primary',
               className,
             )}
             type="button"

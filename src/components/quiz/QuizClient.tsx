@@ -375,7 +375,7 @@ function Result({
               className="group flex h-full min-h-29.5 gap-3 rounded-[calc(var(--radius)*1.2)] border bg-background p-3 transition-colors hover:border-primary/60"
               href={`/products/${p.slug}`}
             >
-              <span className="relative size-20 shrink-0 overflow-hidden rounded-(--radius) bg-muted">
+              <span className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
                 {p.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -465,7 +465,7 @@ function EmailPromo({ code, text }: { code: string; text: string }) {
               aria-label="Email"
               aria-required
               autoComplete="email"
-              className="h-12 w-full rounded-(--radius) sm:flex-1 border border-input bg-card px-4 text-base focus:border-primary focus:outline-none aria-invalid:border-sale aria-invalid:focus-visible:ring-sale/40"
+              className="h-12 w-full rounded-lg sm:flex-1 border border-input bg-card px-4 text-base focus:border-primary focus:outline-none aria-invalid:border-sale aria-invalid:focus-visible:ring-sale/40"
               inputMode="email"
               onChange={(e) => (setEmail(e.target.value), setState('idle'))}
               placeholder="Ваш email"

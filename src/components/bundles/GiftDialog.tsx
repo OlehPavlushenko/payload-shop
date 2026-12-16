@@ -78,7 +78,7 @@ function GiftForm({ offer, gift, onSave }: Omit<Props, 'open' | 'onOpenChange'>)
             return (
               <label
                 className={cn(
-                  'flex min-h-16 cursor-pointer items-center gap-3 rounded-(--radius) border p-2.5 transition-colors has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
+                  'flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border p-2.5 transition-colors has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
                   on
                     ? 'border-primary bg-primary/5 shadow-[inset_0_0_0_1px_var(--color-primary)]'
                     : 'hover:border-primary/50',
@@ -164,14 +164,14 @@ function GiftForm({ offer, gift, onSave }: Omit<Props, 'open' | 'onOpenChange'>)
 
       <div className="grid grid-cols-2 gap-2">
         <button
-          className="h-12 rounded-(--radius) border font-medium text-heading transition-colors hover:border-heading/50"
+          className="h-12 rounded-lg border font-medium text-heading transition-colors hover:border-heading/50"
           onClick={() => onSave(null)}
           type="button"
         >
           {gift ? 'Не дарувати' : 'Скасувати'}
         </button>
         <button
-          className="h-12 rounded-(--radius) bg-primary font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+          className="h-12 rounded-lg bg-primary font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           onClick={() => onSave({ wrap, card: cleanCard(card) })}
           type="button"
         >

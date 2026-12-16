@@ -127,7 +127,7 @@ export function ProductCard({ product, priority, sizes, className, feature, plai
         <Link
           aria-label={product.title}
           className={cn(
-            'relative block aspect-square overflow-hidden rounded-(--radius) bg-muted',
+            'relative block aspect-square overflow-hidden rounded-lg bg-muted',
             feature && 'sm:aspect-[16/10] md:aspect-auto md:min-h-[320px] md:flex-1',
           )}
           href={href}

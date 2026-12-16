@@ -278,7 +278,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
                 <X className="size-4" />
               </button>
               <Link
-                className="block aspect-square overflow-hidden rounded-(--radius) bg-secondary"
+                className="block aspect-square overflow-hidden rounded-lg bg-secondary"
                 href={`/products/${c.slug}`}
               >
                 {c.image && (
@@ -339,7 +339,7 @@ export function CompareTable({ columns, rows }: { columns: CompareColumn[]; rows
           {Array.from({ length: free }, (_, i) => (
             <div className="border-l px-4 pb-5 max-lg:hidden" key={`add${i}`}>
               <Link
-                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-(--radius) border-2 border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary"
                 href="/shop"
               >
                 <span className="grid size-10 place-items-center rounded-full bg-muted">

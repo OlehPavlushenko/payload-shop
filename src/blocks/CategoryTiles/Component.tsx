@@ -125,7 +125,7 @@ export const CategoryTilesBlock: React.FC<Props> = async ({
           return (
             <li key={tile.id ?? i}>
               <Link
-                className="group flex h-full items-center gap-3 overflow-hidden rounded-(--radius) border bg-card p-2 transition-shadow hover:shadow-[0_8px_30px_rgb(0_0_0/0.07)] md:flex-col md:items-stretch md:gap-0 md:p-0"
+                className="group flex h-full items-center gap-3 overflow-hidden rounded-lg border bg-card p-2 transition-shadow hover:shadow-[0_8px_30px_rgb(0_0_0/0.07)] md:flex-col md:items-stretch md:gap-0 md:p-0"
                 href={categoryHref(tile.category)}
               >
                 <span
@@ -287,7 +287,7 @@ function BentoTile({
       {/* The name on a small frosted plate in the corner: readable on any photo, covers little of it */}
       <span
         className={cn(
-          'absolute bottom-0 left-0 flex max-w-[calc(100%-0.75rem)] items-center md:max-w-[calc(100%-1.5rem)] gap-3 rounded-(--radius) bg-card/88 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)] backdrop-blur-md',
+          'absolute bottom-0 left-0 flex max-w-[calc(100%-0.75rem)] items-center md:max-w-[calc(100%-1.5rem)] gap-3 rounded-lg bg-card/88 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.3)] backdrop-blur-md',
           big
             ? 'm-3 py-3 pr-3 pl-4 md:m-5 md:py-3.5 md:pr-3.5 md:pl-5'
             : 'm-1.5 px-2 py-1.5 md:m-3 md:py-2.5 md:pr-2.5 md:pl-4',

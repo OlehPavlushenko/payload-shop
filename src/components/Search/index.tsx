@@ -304,7 +304,7 @@ function SheetSearch({
         <button
           aria-haspopup="dialog"
           aria-label="Пошук"
-          className="grid size-11 place-items-center rounded-(--radius) text-heading transition-colors hover:bg-muted"
+          className="grid size-11 place-items-center rounded-lg text-heading transition-colors hover:bg-muted"
           onClick={() => setOpen(true)}
           type="button"
         >

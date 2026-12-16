@@ -83,7 +83,7 @@ export const PostsListBlock: React.FC<Props> = async ({
                   className="group flex items-center gap-4 py-4 md:gap-5 md:py-5"
                   href={`/blog/${post.slug}`}
                 >
-                  <span className="relative aspect-4/3 w-24 shrink-0 overflow-hidden rounded-(--radius) bg-secondary md:w-36">
+                  <span className="relative aspect-4/3 w-24 shrink-0 overflow-hidden rounded-lg bg-secondary md:w-36">
                     {postPicture(post) && (
                       <Media
                         fill
@@ -120,7 +120,7 @@ export const PostsListBlock: React.FC<Props> = async ({
         {posts.map((post) => (
           <li className="w-[78%] shrink-0 snap-start md:w-auto" key={post.id}>
             <Link className="group block" href={`/blog/${post.slug}`}>
-              <div className="relative mb-4 aspect-4/3 overflow-hidden rounded-(--radius) bg-secondary">
+              <div className="relative mb-4 aspect-4/3 overflow-hidden rounded-lg bg-secondary">
                 {postPicture(post) && (
                   <Media
                     fill

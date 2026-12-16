@@ -62,7 +62,7 @@ export const BundleTeaserBlock: React.FC<Props & { paired?: boolean }> = async (
         >
           {tiers.map((t) => (
             <li
-              className="flex flex-col items-center rounded-(--radius) bg-secondary px-2 py-1.5 text-sm whitespace-nowrap text-heading sm:block sm:rounded-full sm:px-3"
+              className="flex flex-col items-center rounded-lg bg-secondary px-2 py-1.5 text-sm whitespace-nowrap text-heading sm:block sm:rounded-full sm:px-3"
               key={t.count}
             >
               {t.count} шт. <b className="text-primary">−{t.percent}%</b>

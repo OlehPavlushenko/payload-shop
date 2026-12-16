@@ -92,7 +92,7 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
       aria-label={label}
       aria-pressed={density === d}
       className={cn(
-        'grid h-7.5 w-8 cursor-pointer place-items-center rounded-(--radius) transition-colors',
+        'grid h-7.5 w-8 cursor-pointer place-items-center rounded-lg transition-colors',
         density === d
           ? 'bg-primary text-primary-foreground'
           : 'text-muted-foreground hover:text-heading',
@@ -152,7 +152,7 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
             {showDensity && (
               <div
                 aria-label="Вигляд сітки"
-                className="hidden gap-0.5 rounded-(--radius) border p-0.5 md:inline-flex"
+                className="hidden gap-0.5 rounded-lg border p-0.5 md:inline-flex"
                 role="group"
               >
                 {button('few', 'Більші картки', <Bars n={3} tablet={2} />)}

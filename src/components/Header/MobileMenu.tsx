@@ -67,7 +67,7 @@ export function MobileMenu(props: Props) {
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label="Меню"
-        className="flex size-11 items-center justify-center rounded-(--radius) text-heading transition-colors hover:bg-muted"
+        className="flex size-11 items-center justify-center rounded-lg text-heading transition-colors hover:bg-muted"
         onClick={() => {
           setUsed(true)
           setIsOpen(true)

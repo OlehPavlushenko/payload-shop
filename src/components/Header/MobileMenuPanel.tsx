@@ -153,7 +153,7 @@ export function MobileMenuPanel({
   }
 
   const rowClass =
-    'flex min-h-14 w-full items-center gap-3.5 rounded-(--radius) px-2 text-left text-[16px] font-semibold text-heading transition-colors active:bg-muted'
+    'flex min-h-14 w-full items-center gap-3.5 rounded-lg px-2 text-left text-[16px] font-semibold text-heading transition-colors active:bg-muted'
 
   const sectionHref = section ? cmsLinkHref(section.link) || '#' : '#'
   const promo = section?.promo?.[0]
@@ -296,7 +296,7 @@ export function MobileMenuPanel({
                     ].map(({ href, label, icon: Icon, count }) => (
                       <li key={href}>
                         <Link
-                          className="flex h-12 items-center gap-2.5 rounded-(--radius) bg-card px-3 text-sm font-medium text-heading transition-colors active:bg-muted"
+                          className="flex h-12 items-center gap-2.5 rounded-lg bg-card px-3 text-sm font-medium text-heading transition-colors active:bg-muted"
                           href={href}
                         >
                           <Icon aria-hidden className="size-4.5 text-primary" strokeWidth={1.75} />
@@ -325,13 +325,13 @@ export function MobileMenuPanel({
                   </p>
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     <Link
-                      className="flex h-11 items-center justify-center rounded-(--radius) bg-primary text-sm font-semibold text-primary-foreground"
+                      className="flex h-11 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
                       href="/login"
                     >
                       Увійти
                     </Link>
                     <Link
-                      className="flex h-11 items-center justify-center rounded-(--radius) border border-heading/15 bg-card text-sm font-semibold text-heading"
+                      className="flex h-11 items-center justify-center rounded-lg border border-heading/15 bg-card text-sm font-semibold text-heading"
                       href="/create-account"
                     >
                       Реєстрація
@@ -414,7 +414,7 @@ export function MobileMenuPanel({
                   {section.link.label}
                 </h2>
                 <Link
-                  className="mt-4 flex h-12 items-center justify-between rounded-(--radius) border border-heading/15 px-4 text-sm font-semibold text-heading transition-colors active:bg-muted"
+                  className="mt-4 flex h-12 items-center justify-between rounded-lg border border-heading/15 px-4 text-sm font-semibold text-heading transition-colors active:bg-muted"
                   href={sectionHref}
                 >
                   Усе в розділі «{section.link.label}»
@@ -429,7 +429,7 @@ export function MobileMenuPanel({
                         <Link className="group block" href={href}>
                           <span
                             className={cn(
-                              'relative block aspect-4/3 overflow-hidden rounded-(--radius)',
+                              'relative block aspect-4/3 overflow-hidden rounded-lg',
                               thumb?.contain ? 'border bg-white' : 'bg-secondary',
                             )}
                           >

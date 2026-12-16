@@ -48,7 +48,7 @@ export function LoadMore({
   // As many pages as one page may hold: the count and a hint; phones can still open their hidden half
   if (capped) {
     return (
-      <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-(--radius) border border-dashed px-3 py-6 text-center">
+      <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-lg border border-dashed px-3 py-6 text-center">
         <p className="text-sm text-muted-foreground">
           Показано <span className={cn(!open && 'max-md:hidden')}>{shown}</span>
           {!open && <span className="md:hidden">{phoneShown}</span>} з {total}
@@ -80,7 +80,7 @@ export function LoadMore({
   if (!href) {
     if (open) return null
     return (
-      <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-(--radius) border border-dashed px-3 py-6 md:hidden">
+      <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-lg border border-dashed px-3 py-6 md:hidden">
         <p className="text-sm text-muted-foreground">
           Показано {phoneShown} з {total}
         </p>
@@ -97,7 +97,7 @@ export function LoadMore({
   }
 
   return (
-    <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-(--radius) border border-dashed px-3 py-6">
+    <li className="col-span-full grid min-h-40 place-content-center justify-items-center gap-3 rounded-lg border border-dashed px-3 py-6">
       <p className="text-sm text-muted-foreground">
         Показано <span className={cn(!open && 'max-md:hidden')}>{shown}</span>
         {!open && <span className="md:hidden">{phoneShown}</span>} з {total}

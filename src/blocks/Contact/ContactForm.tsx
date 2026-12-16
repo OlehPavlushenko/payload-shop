@@ -31,7 +31,7 @@ type Props = {
 }
 
 const control =
-  'w-full rounded-(--radius) border border-input bg-background px-4 text-base text-heading sm:text-[15px] placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-destructive'
+  'w-full rounded-lg border border-input bg-background px-4 text-base text-heading sm:text-[15px] placeholder:text-muted-foreground focus:border-primary focus:outline-none aria-invalid:border-destructive'
 
 export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -85,7 +85,7 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
   }
 
   return (
-    <div className="grid content-start gap-5 rounded-(--radius) bg-muted p-5 sm:p-6 lg:p-8">
+    <div className="grid content-start gap-5 rounded-lg bg-muted p-5 sm:p-6 lg:p-8">
       <h2 className="text-xl leading-7 text-heading">
         <Accent text={heading} />
       </h2>
@@ -98,7 +98,7 @@ export function ContactForm({ formId, heading, submitLabel, fields }: Props) {
           role="status"
           style={sentHeight ? { minHeight: Math.min(sentHeight, 360) } : undefined}
         >
-          <div className="grid justify-items-center gap-3 rounded-(--radius) bg-card px-5 py-8 text-center">
+          <div className="grid justify-items-center gap-3 rounded-lg bg-card px-5 py-8 text-center">
             <span className="grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
               <Check aria-hidden className="size-6" strokeWidth={2.25} />
             </span>

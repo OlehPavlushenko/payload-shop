@@ -176,7 +176,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
       <p
         aria-live="polite"
         className={cn(
-          'pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-50 mx-auto max-w-md rounded-(--radius) px-4 py-3 text-center text-sm font-medium shadow-lg transition-opacity',
+          'pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-50 mx-auto max-w-md rounded-lg px-4 py-3 text-center text-sm font-medium shadow-lg transition-opacity',
           msg ? 'opacity-100' : 'opacity-0',
           msg?.ok === false ? 'bg-destructive text-white' : 'bg-heading text-background',
         )}
@@ -197,7 +197,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
       )}
 
       {/* The next delivery */}
-      <section className="rounded-(--radius) border border-border bg-card p-5 sm:p-6">
+      <section className="rounded-lg border border-border bg-card p-5 sm:p-6">
         {/* A cancelled subscription has no next delivery: only what it held */}
         {status === 'cancelled' ? (
           <h2 className="text-base font-semibold text-heading">Що було в підписці</h2>
@@ -399,7 +399,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
 
       {/* How often, how to pay, pause */}
       {live && (
-        <section className="grid gap-4 rounded-(--radius) border border-border bg-card p-5 sm:p-6">
+        <section className="grid gap-4 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div>
             <h2 className="text-sm font-semibold text-heading">Привозити кожні</h2>
             <div
@@ -500,7 +500,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
         </button>
       )}
       {status !== 'cancelled' && cancelling && (
-        <section className="rounded-(--radius) border border-border bg-card p-5 sm:p-6">
+        <section className="rounded-lg border border-border bg-card p-5 sm:p-6">
           {
             <div className="flex flex-col gap-3">
               <h2 className="text-base font-semibold text-heading">Чому скасовуєте?</h2>
@@ -571,7 +571,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
       )}
 
       {v.orders.length > 0 && (
-        <section className="rounded-(--radius) border border-border bg-card p-5 sm:p-6">
+        <section className="rounded-lg border border-border bg-card p-5 sm:p-6">
           <h2 className="text-base font-semibold text-heading">Замовлення за підпискою</h2>
           <ul className="mt-3 divide-y divide-border">
             {v.orders.map((o) => (
@@ -598,7 +598,7 @@ export function SubscriptionManage({ initial }: { initial: SubView }) {
 
 function Note({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-(--radius) border border-border bg-card px-4 py-3 text-sm text-heading">
+    <p className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-heading">
       {children}
     </p>
   )

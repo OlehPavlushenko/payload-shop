@@ -278,7 +278,7 @@ export function ChatWindow({
 
   const bad = (ok: boolean) => touched && !ok
   const field =
-    'h-11 w-full rounded-(--radius) border bg-background px-3 text-[16px] text-heading outline-none placeholder:text-muted-foreground focus:border-primary aria-invalid:border-destructive'
+    'h-11 w-full rounded-lg border bg-background px-3 text-[16px] text-heading outline-none placeholder:text-muted-foreground focus:border-primary aria-invalid:border-destructive'
 
   return (
     <div
@@ -323,9 +323,7 @@ export function ChatWindow({
         <form className="flex min-h-0 flex-1 flex-col" noValidate onSubmit={start}>
           {/* Fields scroll; the error line and «Почати чат» stay pinned below them (a short window hid the button) */}
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 pb-2 *:shrink-0">
-            <p className="rounded-(--radius) bg-muted px-3 py-2 text-sm text-heading">
-              {config.greeting}
-            </p>
+            <p className="rounded-lg bg-muted px-3 py-2 text-sm text-heading">{config.greeting}</p>
             {/* Honeypot: people never see or fill it */}
             <input
               aria-hidden
@@ -427,7 +425,7 @@ export function ChatWindow({
               {error}
             </p>
             <button
-              className="relative h-11 w-full rounded-(--radius) bg-primary font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
+              className="relative h-11 w-full rounded-lg bg-primary font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
               disabled={busy}
               type="submit"
             >
@@ -524,7 +522,7 @@ export function ChatWindow({
             <div className="flex items-end gap-2">
               <textarea
                 aria-label="Повідомлення"
-                className="max-h-28 min-h-11 flex-1 resize-none rounded-(--radius) border bg-background px-3 py-2.5 text-[16px] text-heading outline-none focus:border-primary"
+                className="max-h-28 min-h-11 flex-1 resize-none rounded-lg border bg-background px-3 py-2.5 text-[16px] text-heading outline-none focus:border-primary"
                 maxLength={1000}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {

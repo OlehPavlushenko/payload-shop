@@ -20,7 +20,7 @@ export function EmptyState({
   cta: string
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-(--radius) border border-dashed border-border bg-card px-6 py-14 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card px-6 py-14 text-center">
       <span className="grid size-16 place-items-center rounded-full bg-secondary text-primary">
         <Icon aria-hidden className="size-7" strokeWidth={1.6} />
       </span>

@@ -270,7 +270,7 @@ export function QuickView({
         <div className="min-w-0">
           <div
             ref={track}
-            className="flex aspect-square snap-x snap-mandatory overflow-x-auto rounded-(--radius) bg-secondary scrollbar-none"
+            className="flex aspect-square snap-x snap-mandatory overflow-x-auto rounded-lg bg-secondary scrollbar-none"
             onScroll={(e) =>
               setSlide(
                 Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)),
@@ -450,7 +450,7 @@ export function QuickView({
                 )
               })}
               {tiers.length > 0 && (
-                <p className="rounded-(--radius) bg-muted px-3 py-2 text-sm text-heading">
+                <p className="rounded-lg bg-muted px-3 py-2 text-sm text-heading">
                   Більше — вигідніше:{' '}
                   {tiers.map((t) => `від ${t.quantity} шт. −${t.percent}%`).join(', ')}
                 </p>
@@ -476,7 +476,7 @@ export function QuickView({
               </div>
               <div className="mt-auto grid gap-3">
                 <div className="flex gap-2">
-                  <div className="flex h-12 shrink-0 items-center rounded-(--radius) border bg-card">
+                  <div className="flex h-12 shrink-0 items-center rounded-lg border bg-card">
                     <button
                       aria-label="Менше"
                       className="grid h-full w-10 place-items-center text-heading transition-colors hover:text-primary disabled:opacity-40"

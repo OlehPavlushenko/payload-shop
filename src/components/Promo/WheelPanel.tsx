@@ -251,7 +251,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
           <div className="flex flex-col gap-2 sm:flex-row">
             {!result.empty && !result.mailed && (
               <button
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-(--radius) bg-(--cream) px-5 font-semibold text-(--ink) transition-colors hover:bg-white sm:flex-1"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-(--cream) px-5 font-semibold text-(--ink) transition-colors hover:bg-white sm:flex-1"
                 onClick={() => {
                   onClose()
                   openCartDrawer()
@@ -279,7 +279,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
             aria-label="Email"
             aria-required
             autoComplete="email"
-            className="h-12 rounded-(--radius) border border-white/15 bg-white px-4 text-(--ink) placeholder:text-[#5c685a] focus:border-[#e2b33d] focus:ring-2 focus:ring-[#e2b33d]/50 focus:outline-none aria-invalid:border-[#e07a7c]"
+            className="h-12 rounded-lg border border-white/15 bg-white px-4 text-(--ink) placeholder:text-[#5c685a] focus:border-[#e2b33d] focus:ring-2 focus:ring-[#e2b33d]/50 focus:outline-none aria-invalid:border-[#e07a7c]"
             disabled={spinning}
             inputMode="email"
             name="email"
@@ -294,7 +294,7 @@ export const WheelPanel = React.forwardRef<HTMLDivElement, PanelProps>(function 
           )}
           <button
             aria-busy={spinning}
-            className="h-13 rounded-(--radius) bg-gradient-to-r from-[#e07a3a] to-[#bc4749] px-6 font-bold tracking-[0.05em] text-white uppercase shadow-[0_12px_28px_-8px_rgb(188_71_73/0.6)] transition-[filter] hover:brightness-110 disabled:opacity-80"
+            className="h-13 rounded-lg bg-gradient-to-r from-[#e07a3a] to-[#bc4749] px-6 font-bold tracking-[0.05em] text-white uppercase shadow-[0_12px_28px_-8px_rgb(188_71_73/0.6)] transition-[filter] hover:brightness-110 disabled:opacity-80"
             disabled={spinning}
             type="submit"
           >

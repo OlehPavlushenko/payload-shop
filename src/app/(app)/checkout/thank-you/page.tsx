@@ -185,7 +185,7 @@ export default async function ThankYou({ searchParams }: Props) {
       )}
       <section className="bg-muted pt-10 pb-14 md:pt-14">
         <div className="container flex max-w-3xl flex-col gap-6">
-          <div className="flex flex-col items-center gap-3 rounded-(--radius) bg-card px-5 py-10 text-center shadow-sm md:px-10">
+          <div className="flex flex-col items-center gap-3 rounded-lg bg-card px-5 py-10 text-center shadow-sm md:px-10">
             <span
               className={cn(
                 'flex size-16 items-center justify-center rounded-full text-white',

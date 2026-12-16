@@ -196,7 +196,7 @@ export function BoughtTogether({
       >
         {discountable ? 'Разом вигідніше' : 'Часто купують разом'}
       </h2>
-      <div className="rounded-(--radius) border border-border bg-card p-4 sm:p-5">
+      <div className="rounded-lg border border-border bg-card p-4 sm:p-5">
         {/* The set at a glance: photos joined by «+», an unchecked one faded */}
         <div aria-hidden className="mb-4 flex items-center justify-center gap-1.5 sm:gap-2">
           {rows.map((r, i) => (

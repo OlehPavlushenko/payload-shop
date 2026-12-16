@@ -13,7 +13,7 @@ import React, { useEffect, useRef, useState } from 'react'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const field =
-  'h-12 w-full rounded-(--radius) border bg-card pr-4 pl-10 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-sale'
+  'h-12 w-full rounded-lg border bg-card pr-4 pl-10 text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-sale'
 const button =
   'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-(--btn-radius) bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-70'
 
@@ -49,7 +49,7 @@ export function Countdown({ to }: { to: string }) {
       </p>
       <div aria-live="off" className="mt-3 grid grid-cols-4 gap-2 sm:gap-3" role="timer">
         {parts.map((p) => (
-          <div className="rounded-(--radius) border bg-card px-1 py-3 sm:py-4" key={p.label}>
+          <div className="rounded-lg border bg-card px-1 py-3 sm:py-4" key={p.label}>
             <div className="font-heading text-3xl font-bold text-heading tabular-nums sm:text-4xl">
               {p.v === null ? <span className="opacity-0">00</span> : String(p.v).padStart(2, '0')}
             </div>

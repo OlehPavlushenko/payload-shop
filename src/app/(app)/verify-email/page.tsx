@@ -65,7 +65,7 @@ export default async function VerifyEmailPage({
         title="Не вдалося підтвердити"
       >
         <div className="grid gap-5">
-          <p className="flex items-start gap-3 rounded-(--radius) bg-muted px-4 py-3 text-sm text-heading">
+          <p className="flex items-start gap-3 rounded-lg bg-muted px-4 py-3 text-sm text-heading">
             <CircleAlert
               aria-hidden
               className="mt-px size-5 shrink-0 text-muted-foreground"
@@ -92,7 +92,7 @@ export default async function VerifyEmailPage({
     >
       <div className="grid gap-5">
         {/* The check sits with its message in one note (a lone icon read like something was missing next to it) */}
-        <p className="flex items-start gap-3 rounded-(--radius) bg-primary/10 px-4 py-3 text-sm text-heading">
+        <p className="flex items-start gap-3 rounded-lg bg-primary/10 px-4 py-3 text-sm text-heading">
           <CircleCheck aria-hidden className="mt-px size-5 shrink-0 text-primary" strokeWidth={2} />
           <span>
             Адресу підтверджено.

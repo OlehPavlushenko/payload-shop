@@ -85,7 +85,7 @@ export function ShareCard({ link, shareText, note, onBand }: Props) {
         </label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
-            className="h-11 w-full min-w-0 rounded-(--radius) border sm:w-auto sm:flex-1 bg-muted/50 px-3 text-sm text-foreground"
+            className="h-11 w-full min-w-0 rounded-lg border sm:w-auto sm:flex-1 bg-muted/50 px-3 text-sm text-foreground"
             id="invite-link"
             onFocus={(e) => e.currentTarget.select()}
             readOnly
@@ -132,7 +132,7 @@ export function ShareCard({ link, shareText, note, onBand }: Props) {
       <div className="flex items-center gap-4 rounded-[calc(var(--radius)*1.4)] bg-secondary/70 p-4">
         <span
           aria-label="QR-код посилання"
-          className="grid size-24 shrink-0 place-items-center rounded-(--radius) bg-white p-2 [&_svg]:size-full"
+          className="grid size-24 shrink-0 place-items-center rounded-lg bg-white p-2 [&_svg]:size-full"
           dangerouslySetInnerHTML={qr ? { __html: qr } : undefined}
           role="img"
         />

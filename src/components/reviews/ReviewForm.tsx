@@ -247,7 +247,7 @@ export function ReviewForm({
               <label className="flex flex-col gap-1.5 text-sm">
                 Відгук *
                 <textarea
-                  className="min-h-28 rounded-(--radius) border border-input bg-card px-3 py-2 text-base outline-none placeholder:text-muted-foreground/70 sm:text-sm focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="min-h-28 rounded-lg border border-input bg-card px-3 py-2 text-base outline-none placeholder:text-muted-foreground/70 sm:text-sm focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   maxLength={2000}
                   name="text"
                   placeholder="Що сподобалось, як допомогло, кому радите"
@@ -259,7 +259,7 @@ export function ReviewForm({
                 <div className="flex gap-2">
                   {photos.map((p, i) => (
                     <span
-                      className="relative size-16 overflow-hidden rounded-(--radius) bg-muted"
+                      className="relative size-16 overflow-hidden rounded-lg bg-muted"
                       key={p.url}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -279,7 +279,7 @@ export function ReviewForm({
                   ))}
                   {photos.length < 3 && (
                     <button
-                      className="flex size-16 flex-col items-center justify-center gap-0.5 rounded-(--radius) border border-dashed border-input text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                      className="flex size-16 flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-input text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
                       onClick={() => fileInput.current?.click()}
                       type="button"
                     >

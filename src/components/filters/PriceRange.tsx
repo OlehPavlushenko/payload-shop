@@ -88,7 +88,7 @@ export function PriceRange({
         <input
           aria-label={which === 'lo' ? 'Ціна від, гривень' : 'Ціна до, гривень'}
           autoComplete="off"
-          className="h-10 w-full rounded-(--radius) border border-input bg-background pr-7 pl-9 text-sm text-heading tabular-nums placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+          className="h-10 w-full rounded-lg border border-input bg-background pr-7 pl-9 text-sm text-heading tabular-nums placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
           inputMode="numeric"
           onBlur={() => commit()}
           onChange={(e) => (which === 'lo' ? setLo : setHi)(digits(e.target.value))}

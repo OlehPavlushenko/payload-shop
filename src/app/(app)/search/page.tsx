@@ -224,14 +224,14 @@ async function Results({
   if (!all.length) {
     popular = true
     body = (
-      <div className="flex flex-col items-center rounded-(--radius) bg-muted px-6 py-12 text-center">
+      <div className="flex flex-col items-center rounded-lg bg-muted px-6 py-12 text-center">
         <SearchIcon aria-hidden className="size-7 text-heading" strokeWidth={1.6} />
         <p className="mt-4 max-w-md text-lg font-bold text-balance text-heading">
           Нічого не знайшли за запитом «{q.replace(/(\d) (?=грн|₴)/g, '$1\u00a0')}».
           {!pick?.note && ' Перевірте написання або спробуйте інше слово.'}
         </p>
         {pick?.note && (
-          <p className="mt-3 flex max-w-md items-start gap-2.5 rounded-(--radius) border border-primary/25 bg-primary/5 px-4 py-3 text-left text-[15px] text-heading">
+          <p className="mt-3 flex max-w-md items-start gap-2.5 rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-left text-[15px] text-heading">
             <Sparkles
               aria-hidden
               className="mt-0.5 size-4 shrink-0 text-primary"
@@ -263,7 +263,7 @@ async function Results({
                           aria-current={n === products.page ? 'page' : undefined}
                           aria-label={`Сторінка ${n}`}
                           className={cn(
-                            'flex size-10 items-center justify-center rounded-(--radius) border text-sm font-semibold transition-colors',
+                            'flex size-10 items-center justify-center rounded-lg border text-sm font-semibold transition-colors',
                             n === products.page
                               ? 'border-primary bg-primary text-primary-foreground'
                               : 'bg-card text-heading hover:border-primary hover:text-primary',
@@ -290,7 +290,7 @@ async function Results({
               )),
               products.docs.length === 0 && (
                 <li
-                  className="col-span-full rounded-(--radius) bg-muted px-6 py-12 text-center"
+                  className="col-span-full rounded-lg bg-muted px-6 py-12 text-center"
                   key="empty"
                 >
                   <p className="font-semibold text-heading">
@@ -328,7 +328,7 @@ async function Results({
 /** The line above an AI pick: what was chosen, and that AI did it. */
 function SmartNote({ note }: { note: string }) {
   return (
-    <p className="mb-5 flex items-start gap-2.5 rounded-(--radius) max-lg:mt-5 border border-primary/25 bg-primary/5 px-3.5 py-2.5 text-[14px] leading-snug text-pretty text-heading sm:px-4 sm:py-3 sm:text-[15px]">
+    <p className="mb-5 flex items-start gap-2.5 rounded-lg max-lg:mt-5 border border-primary/25 bg-primary/5 px-3.5 py-2.5 text-[14px] leading-snug text-pretty text-heading sm:px-4 sm:py-3 sm:text-[15px]">
       <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.8} />
       <span>
         {note || 'Підібрано за змістом запиту'}
@@ -346,7 +346,7 @@ function SmartWait() {
     <div className="container min-h-[60vh] py-10 md:py-14" data-section="search-results">
       <p
         aria-live="polite"
-        className="flex items-center gap-2.5 rounded-(--radius) border border-primary/25 bg-primary/5 px-4 py-3 text-[15px] text-heading"
+        className="flex items-center gap-2.5 rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-[15px] text-heading"
       >
         <Sparkles
           aria-hidden
@@ -357,7 +357,7 @@ function SmartWait() {
       </p>
       <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <li className="aspect-3/4 animate-pulse rounded-(--radius) bg-muted" key={i} />
+          <li className="aspect-3/4 animate-pulse rounded-lg bg-muted" key={i} />
         ))}
       </ul>
     </div>
@@ -376,7 +376,7 @@ export default async function SearchPage({ searchParams }: Props) {
     results = (
       <>
         <div className="container py-10 md:py-14" data-section="search-results">
-          <div className="flex flex-col items-center rounded-(--radius) bg-muted px-6 py-12 text-center">
+          <div className="flex flex-col items-center rounded-lg bg-muted px-6 py-12 text-center">
             <SearchIcon aria-hidden className="size-7 text-heading" strokeWidth={1.6} />
             <p className="mt-4 text-lg font-bold text-heading">Що ви шукаєте?</p>
             <p className="mt-2 text-muted-foreground">
@@ -460,7 +460,7 @@ export default async function SearchPage({ searchParams }: Props) {
               />
               <input
                 autoComplete="off"
-                className="h-11 w-full rounded-(--radius) border border-input bg-card pr-4 pl-10 text-[15px] text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                className="h-11 w-full rounded-lg border border-input bg-card pr-4 pl-10 text-[15px] text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                 defaultValue={q}
                 key={q}
                 name="q"

@@ -122,7 +122,7 @@ export default async function PostPage({ params }: Args) {
 
       {cover && (
         <div className="container mb-12">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-(--radius) bg-muted">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-muted">
             <Media
               htmlElement={null}
               fill

@@ -85,7 +85,7 @@ export const QuizTeaserBlock: React.FC<Props & { paired?: boolean }> = async ({
             <p className="font-semibold text-heading">{quiz.questions[0]?.question}</p>
             {chips.map((c, i) => (
               <span
-                className={`rounded-(--radius) border px-4 py-3 text-sm ${i === 1 ? 'border-primary bg-primary/10 font-medium text-heading' : 'bg-background'}`}
+                className={`rounded-lg border px-4 py-3 text-sm ${i === 1 ? 'border-primary bg-primary/10 font-medium text-heading' : 'bg-background'}`}
                 key={c}
               >
                 {c}

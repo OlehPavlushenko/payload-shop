@@ -255,7 +255,7 @@ export default async function ProductPage({ params }: Args) {
             first screen. Desktop: photos left (sticky, with thumbnails), the buy column right. */}
         <div className="product-main grid grid-cols-[minmax(0,1fr)] gap-x-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-10 xl:gap-x-14">
           <div className="product-gallery mb-5 md:mb-0">
-            <div className="md:sticky md:top-[var(--sticky-top,24px)] md:transition-[top] md:duration-300">
+            <div className="md:sticky md:top-(--sticky-top,24px) md:transition-[top] md:duration-300">
               <Gallery
                 badge={<SaleBadge product={product} />}
                 product={product}

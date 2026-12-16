@@ -61,7 +61,7 @@ export const CategoryListBlock: React.FC<Props> = async ({
           const category = item.category as Category
           return (
             <Link
-              className="group relative flex aspect-4/5 flex-col justify-end overflow-hidden rounded-(--radius) bg-secondary"
+              className="group relative flex aspect-4/5 flex-col justify-end overflow-hidden rounded-lg bg-secondary"
               href={categoryHref(category)}
               key={item.id ?? category.id}
             >

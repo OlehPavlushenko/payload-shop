@@ -104,7 +104,7 @@ export function AccountSidebar({
             aria-expanded={open}
             className={cn(
               'flex h-14 w-full items-center gap-3 border bg-card px-4 text-left text-[15px] transition-colors lg:hidden',
-              open ? 'rounded-t-(--radius) border-b-0' : 'rounded-(--radius)',
+              open ? 'rounded-t-(--radius) border-b-0' : 'rounded-lg',
             )}
             onClick={() => setOpenAt(open ? null : path)}
             type="button"
@@ -125,7 +125,7 @@ export function AccountSidebar({
         )}
         <ul
           className={cn(
-            'flex flex-col overflow-hidden rounded-(--radius) border bg-card lg:gap-1 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent',
+            'flex flex-col overflow-hidden rounded-lg border bg-card lg:gap-1 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent',
             !overview && 'max-lg:rounded-t-none',
             folded && 'max-lg:hidden',
           )}

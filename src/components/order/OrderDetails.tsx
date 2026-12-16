@@ -53,7 +53,7 @@ export function OrderDetails({
   // The gift note is drawn inside its set; a gift set without a set discount keeps the plain note
   const noteShown = comp.groups.some((g) => g.wrap || g.card)
   return (
-    <div className="rounded-(--radius) bg-card p-5 shadow-sm md:p-8">
+    <div className="rounded-lg bg-card p-5 shadow-sm md:p-8">
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-bold text-heading">{title}</h2>
         <span className="text-sm text-muted-foreground tabular-nums">

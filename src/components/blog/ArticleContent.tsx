@@ -47,7 +47,7 @@ export function ArticleContent({ data, headings, id, className }: Props) {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           alt={m.alt ?? ''}
-          className="h-auto w-full rounded-(--radius)"
+          className="h-auto w-full rounded-lg"
           height={m.height ?? undefined}
           loading="lazy"
           src={sizedImage(m.url, 828)}

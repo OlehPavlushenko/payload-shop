@@ -41,7 +41,7 @@ function Card({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex gap-4 rounded-(--radius) bg-card p-5 shadow-sm">
+    <div className="flex gap-4 rounded-lg bg-card p-5 shadow-sm">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
         {icon}
       </span>

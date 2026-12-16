@@ -30,7 +30,7 @@ function Skeleton({ count, grid }: { count: number; grid: string }) {
     <ul aria-hidden className={grid}>
       {Array.from({ length: count }, (_, i) => (
         <li key={i}>
-          <div className="aspect-square animate-pulse rounded-(--radius) bg-muted motion-reduce:animate-none" />
+          <div className="aspect-square animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
           <div className="mt-3 h-4 w-4/5 rounded bg-muted" />
           <div className="mt-2 h-4 w-1/3 rounded bg-muted" />
         </li>
@@ -71,7 +71,7 @@ export function WishlistGrid({ compact = false }: { compact?: boolean }) {
 
   if (!items.length || !shown.length) {
     return (
-      <div className="mx-auto flex min-h-80 max-w-xl flex-col items-center justify-center rounded-(--radius) bg-muted px-6 py-12 text-center">
+      <div className="mx-auto flex min-h-80 max-w-xl flex-col items-center justify-center rounded-lg bg-muted px-6 py-12 text-center">
         <span className="flex size-16 items-center justify-center rounded-full bg-background text-primary">
           <Heart aria-hidden className="size-6" strokeWidth={1.8} />
         </span>

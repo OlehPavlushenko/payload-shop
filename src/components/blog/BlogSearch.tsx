@@ -126,7 +126,7 @@ export function BlogSearch({ initial = '', posts }: { initial?: string; posts: S
       <ul
         aria-label="Підказки"
         className={cn(
-          'absolute inset-x-0 top-[calc(100%+0.25rem)] z-30 grid gap-0.5 rounded-(--radius) border bg-background p-2 shadow-lg',
+          'absolute inset-x-0 top-[calc(100%+0.25rem)] z-30 grid gap-0.5 rounded-lg border bg-background p-2 shadow-lg',
           !showList && 'hidden',
         )}
         id={listId}

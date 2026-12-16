@@ -74,7 +74,7 @@ function Card({ r, 'data-more': more }: { r: WallReview; 'data-more'?: string })
         </div>
         {r.product && (
           <Link
-            className="flex items-center gap-2.5 rounded-(--radius) bg-secondary/70 p-1.5 pr-3 text-xs text-heading transition-colors hover:bg-secondary"
+            className="flex items-center gap-2.5 rounded-lg bg-secondary/70 p-1.5 pr-3 text-xs text-heading transition-colors hover:bg-secondary"
             href={`/products/${r.product.slug}#reviews`}
           >
             <span className="relative size-9 shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-muted">
