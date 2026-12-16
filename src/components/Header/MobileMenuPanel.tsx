@@ -1,7 +1,7 @@
 // The phone menu's sheet (from the left, two panels), loaded on demand by ./MobileMenu (the ☰ button, which keeps
 // whether it is open and closes it on a page change or at ≥768 px).
-// - Main panel: the logo and a round close button; a search field (opens the phone search sheet,
-//   components/Search via the `search:open` event); the Header global's sections as rows with a round photo
+// - Main panel: the logo and a round close button (search is the header's magnifier, not repeated here); the
+//   Header global's sections as rows with a round photo
 //   (./MenuThumb pictures, an icon by the section's name when there is none) and a chevron; the cabinet as a
 //   card (a guest: what an account gives + «Увійти» / «Реєстрація»; a buyer: greeting and tiles Замовлення ·
 //   Обране (count) · Адреси · Профіль, «Вийти»); help at the bottom: the phone, working hours, Telegram / Viber.
@@ -24,7 +24,6 @@ import {
   Package,
   Percent,
   Phone,
-  Search,
   Send,
   Sparkles,
   Tag,
@@ -146,12 +145,6 @@ export function MobileMenuPanel({
     if (id) requestAnimationFrame(() => rowRefs.current[id]?.focus({ preventScroll: true }))
   }
 
-  const openSearch = () => {
-    setIsOpen(false)
-    // after the sheet's close animation has started, so the two dialogs don't fight over the focus
-    setTimeout(() => window.dispatchEvent(new Event('search:open')), 150)
-  }
-
   const rowClass =
     'flex min-h-14 w-full items-center gap-3.5 rounded-lg px-2 text-left text-[16px] font-semibold text-heading transition-colors active:bg-muted'
 
@@ -214,18 +207,8 @@ export function MobileMenuPanel({
               </SheetClose>
             </div>
 
-            <div className="px-5 pt-2">
-              <button
-                className="flex h-12 w-full items-center gap-3 rounded-full bg-muted px-4 text-left text-[15px] text-muted-foreground transition-colors active:bg-secondary"
-                onClick={openSearch}
-                type="button"
-              >
-                <Search aria-hidden className="size-4.5 text-heading" strokeWidth={1.75} />
-                Знайти продукт
-              </button>
-            </div>
-
-            <nav aria-label="Розділи" className="px-3 pt-4">
+            {/* No search field here: the header's magnifier is one tap away on every page (it was twice on screen) */}
+            <nav aria-label="Розділи" className="px-3 pt-2">
               <ul className="grid gap-0.5">
                 {(menu ?? []).map((item, i) => {
                   const id = item.id ?? String(i)
