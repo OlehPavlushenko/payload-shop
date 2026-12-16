@@ -4,6 +4,8 @@
 // a DB write) — for the given seconds. Prints requests per second, p50 / p95 / p99 per kind, errors and the slowest
 // URLs; the result goes to data/scale/load-<users>.json.
 // Run: node scripts/scale/load.mjs <base> [users=20] [seconds=60] [--even] (or `pnpm scale load 20 60`). Uses node:sqlite + fetch.
+// A live shop: --db=payload-shop.db (slugs and ids from a copy of its catalogue), --no-writes (no analytics beacons,
+// so the shop's numbers stay clean), --tag=live (result file name); scripts/scale/ramp.mjs runs it step by step.
 import { writeFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -14,7 +16,10 @@ const SECONDS = Number(secondsArg || 60)
 // most views, as in a real shop (the first ~5 % of a shuffled list get about half)
 const EVEN = process.argv.includes('--even')
 
-const db = new DatabaseSync('data/scale/shop.db', { readOnly: true })
+const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1]
+const NO_WRITES = process.argv.includes('--no-writes')
+const TAG = arg('tag') ?? ''
+const db = new DatabaseSync(arg('db') ?? 'data/scale/shop.db', { readOnly: true })
 const products = db.prepare("SELECT id, slug FROM products WHERE _status = 'published'").all()
 const cats = db
   .prepare("SELECT slug, kind FROM categories WHERE kind IN ('section', 'category')")
@@ -111,6 +116,11 @@ const MIX = [
     ],
   ],
 ]
+if (NO_WRITES)
+  MIX.splice(
+    MIX.findIndex((m) => m[0] === 'Аналітика (запис)'),
+    1,
+  )
 const totalWeight = MIX.reduce((a, m) => a + m[1], 0)
 const pickKind = () => {
   let r = rnd() * totalWeight
@@ -121,6 +131,7 @@ const pickKind = () => {
 const stats = new Map() // kind → { ms: [], errors, bytes }
 const slow = []
 let done = 0
+let notFound = 0
 const stopAt = Date.now() + SECONDS * 1000
 
 async function shopper() {
@@ -145,6 +156,7 @@ async function shopper() {
     const st = stats.get(kind) ?? { ms: [], errors: 0, bytes: 0 }
     st.ms.push(ms)
     st.bytes += bytes
+    if (status === 404) notFound++
     if (status === 0 || status >= 500 || (status >= 400 && status !== 404)) st.errors++
     stats.set(kind, st)
     slow.push([ms, status, url])
@@ -207,6 +219,7 @@ const summary = {
   p95: Math.round(pct(all, 95)),
   p99: Math.round(pct(all, 99)),
   errors,
+  notFound,
 }
 console.log(
   `\nУсього: ${done} запитів за ${summary.seconds} с = ${summary.perSecond}/с · p50 ${summary.p50} мс · p95 ${summary.p95} мс · p99 ${summary.p99} мс · помилок ${errors}`,
@@ -219,6 +232,6 @@ console.log('Найповільніші:')
 for (const x of slowest)
   console.log(`  ${String(x.ms).padStart(6)} мс  ${x.status}  ${x.url.slice(0, 110)}`)
 writeFileSync(
-  `data/scale/load-${USERS}${EVEN ? '-even' : ''}.json`,
+  `data/scale/load-${TAG ? `${TAG}-` : ''}${USERS}${EVEN ? '-even' : ''}.json`,
   JSON.stringify({ summary, rows, slowest, at: new Date().toISOString() }, null, 2),
 )
