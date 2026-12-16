@@ -85,7 +85,7 @@ export function OfferHeroBlock({
             </ul>
           )}
           {(primaryLabel || secondaryLabel) && (
-            <div className="mt-1 flex flex-wrap gap-3">
+            <div className="mt-1 flex flex-wrap gap-3" data-floating-avoid="">
               {primaryLabel && primaryUrl && (
                 <Button asChild className="max-sm:flex-1" size="lg">
                   <Link href={primaryUrl}>

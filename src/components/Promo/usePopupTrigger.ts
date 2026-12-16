@@ -63,7 +63,9 @@ if (typeof window !== 'undefined') {
   document.addEventListener(
     'click',
     (e) => {
-      if ((e.target as Element | null)?.closest?.('.product-main')) lastChoice = Date.now()
+      // Choosing on a product page or with the catalogue's filters (column, sheet, chips): the popup waits
+      if ((e.target as Element | null)?.closest?.('.product-main, [data-filter-ui]'))
+        lastChoice = Date.now()
     },
     true,
   )

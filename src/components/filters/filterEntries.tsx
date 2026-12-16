@@ -40,8 +40,8 @@ export function chipsOf(s: Sel, data: FiltersData): Chip[] {
               s.min != null && s.max != null
                 ? `${s.min}–${s.max} ₴`
                 : s.min != null
-                  ? `від ${s.min} ₴`
-                  : `до ${s.max} ₴`,
+                  ? `Від ${s.min} ₴`
+                  : `До ${s.max} ₴`,
             next: { ...s, min: undefined, max: undefined },
           },
         ]
@@ -94,7 +94,7 @@ export function ChipList({
         <li className="shrink-0" key={c.key}>
           <button
             aria-label={`Прибрати фільтр «${c.label}»`}
-            className="inline-flex h-8 items-center gap-1 rounded-full border bg-card pr-2 pl-3 text-[13px] text-heading transition-colors hover:border-heading"
+            className="inline-flex h-10 items-center gap-1 rounded-full border bg-card pr-2.5 pl-3 text-[13px] lg:h-8 lg:pr-2 text-heading transition-colors hover:border-heading"
             onClick={() => onPick(c.next)}
             type="button"
           >
@@ -105,7 +105,7 @@ export function ChipList({
       ))}
       <li className="shrink-0">
         <button
-          className="h-8 px-1.5 text-[13px] font-medium text-primary underline-offset-4 hover:underline"
+          className="h-10 px-1.5 text-[13px] font-medium text-primary lg:h-8 underline-offset-4 hover:underline"
           onClick={onReset}
           type="button"
         >
@@ -152,14 +152,15 @@ export type Entry =
 export function useEntries(s: Sel, set: (s: Sel) => void, data: FiltersData, keep?: Sel): Entry[] {
   const c = useCounts(data, s)
   const k = useCounts(data, keep ?? s)
-  // Options shown now or when the sheet opened, with the current counts
+  // With `keep` (the sheet: its selection when opened; the desktop column: nothing chosen) the options are the ones
+  // shown then, plus the chosen ones, with the current counts (0 = greyed): picking never inserts or drops a line
+  // under the pointer — an option that appears only after a pick (it covers every product left) stays out
   const union = (now: Opt[], then: Opt[], options: { value: string }[]) => {
     if (!keep) return now
-    const seen = new Set([...now, ...then].map((o) => o.value))
     const byNow = new Map(now.map((o) => [o.value, o]))
     const byThen = new Map(then.map((o) => [o.value, o]))
     return options
-      .filter((o) => seen.has(o.value))
+      .filter((o) => byThen.has(o.value) || byNow.get(o.value)?.chosen)
       .map((o) => byNow.get(o.value) ?? { ...byThen.get(o.value)!, count: 0, chosen: false })
   }
   const config = data.config ?? DEFAULT_FILTERS

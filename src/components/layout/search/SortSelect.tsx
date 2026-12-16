@@ -1,11 +1,13 @@
 // Shop sort control: «Сортувати» + a native select of ./sortOptions (the label hides on phones: the value
-// says what it is). Changing it updates ?sort= and goes back to the first page, keeping the other params.
-// Uses next/navigation.
+// says what it is). Changing it updates ?sort= and goes back to the first page, keeping the other params; inside
+// the catalogue's filters it goes through their transition (filters/filtersState push). Uses next/navigation.
 'use client'
 
 import { ChevronDown } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import React from 'react'
+
+import { useFilters } from '@/components/filters/filtersState'
 
 import { sortOptions } from './sortOptions'
 
@@ -14,6 +16,8 @@ export function SortSelect() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const current = searchParams.get('sort') ?? ''
+  // In a filtered catalogue the sort goes through the filters' transition (the grid dims, nothing jumps)
+  const filters = useFilters()
 
   function onChange(e: React.ChangeEvent<HTMLSelectElement>) {
     const params = new URLSearchParams(searchParams.toString())
@@ -21,7 +25,9 @@ export function SortSelect() {
     else params.delete('sort')
     params.delete('page')
     const qs = params.toString()
-    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+    const url = qs ? `${pathname}?${qs}` : pathname
+    if (filters) filters.push(url)
+    else router.push(url, { scroll: false })
   }
 
   return (

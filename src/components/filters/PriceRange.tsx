@@ -74,6 +74,10 @@ export function PriceRange({
     let x = a != null && a > floor ? a : undefined
     let y = b != null && b < ceil ? b : undefined
     if (x != null && y != null && x > y) [x, y] = [y, x]
+    // A price outside the range means «no limit»: the field shows that (the range's edge as the placeholder)
+    // instead of keeping a number that silently did nothing
+    setLo(x)
+    setHi(y)
     if (x === min && y === max) return
     onCommit(x, y)
   }
@@ -137,11 +141,14 @@ export function PriceRange({
   for (const p of prices)
     bins[Math.min(BARS - 1, Math.max(0, Math.floor(((p - floor) / span) * BARS)))]++
   const tallest = Math.max(1, ...bins)
+  // Once shown, the chart keeps its place when a narrow choice leaves few prices (the column moved 44 px)
+  const [chart, setChart] = useState(prices.length > 3)
+  if (!chart && prices.length > 3) setChart(true)
   const presets = withPresets ? pricePresets(prices) : []
 
   return (
     <div className="grid gap-4">
-      {prices.length > 3 && (
+      {chart && (
         <div aria-hidden className="-mb-3 flex h-10 items-end gap-0.5 px-2.25">
           {bins.map((n, i) => {
             const from = floor + (span * i) / BARS

@@ -50,11 +50,18 @@ export const ImageTextBlock: React.FC<Props> = (props) => {
   const vid = doc(video)
   const right = imagePosition === 'right'
   const col = columns[imageWidth ?? 'medium'] ?? columns.medium
+  // No photo, video or drawing (not chosen yet): the text alone, not beside an empty column
+  const hasMedia = !!(img || vid || drawn)
 
   return (
     <section className="container">
-      <div className={cn('grid items-center gap-8 md:gap-12', right ? col.right : col.left)}>
-        {(img || vid || drawn) && (
+      <div
+        className={cn(
+          'grid items-center gap-8 md:gap-12',
+          hasMedia && (right ? col.right : col.left),
+        )}
+      >
+        {hasMedia && (
           <div
             className={cn(
               'relative -mx-[clamp(1rem,4vw,3rem)] max-h-[max(400px,82svh)] overflow-hidden bg-muted sm:mx-0 sm:rounded-[var(--radius)]',

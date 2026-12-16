@@ -104,7 +104,7 @@ export function ListGroupView({
           <Search aria-hidden className="size-3.5 text-muted-foreground" />
           <input
             aria-label={`Знайти: ${cfg.label}`}
-            className="min-w-0 flex-1 bg-transparent text-heading placeholder:text-muted-foreground focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+            className="min-w-0 flex-1 bg-transparent text-heading placeholder:text-muted-foreground focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 [&::-webkit-search-cancel-button]:appearance-none"
             onChange={(e) => setQ(e.target.value)}
             placeholder="Пошук у списку"
             type="search"

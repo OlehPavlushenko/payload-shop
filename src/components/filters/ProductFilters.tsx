@@ -6,15 +6,16 @@
 //   list from the server; a big catalogue sends the counts instead and the rest come from /next/catalog/facets), each group against all the other chosen filters (so the groups are linked): an option
 //   shows how many products it would leave; options that would leave nothing, or change nothing (every product
 //   shown already has it, e.g. «В наявності» when all are in stock), hide, and a group with nothing left hides.
-// - FilterSidebar (desktop, left column): every change applies at once; «Ви обрали» chips with × and «Скинути
-//   все» on top, so the grid never moves; groups fold, long lists show 6 + «Показати ще».
+// - FilterSidebar (desktop, left column): every change applies at once and the column never rebuilds under the
+//   cursor (the chosen filters show above the grid); groups fold, long lists show 6 + «Показати ще».
 // - FilterButton (phones and tablets): «Фільтри (N)» opens a bottom sheet with the same groups on a draft, a
 //   sticky footer «Скинути» + «Показати N товарів».
 // - FilterBar (desktop, layout «рядок зверху» in the setup): the same groups as buttons with dropdowns above a
 //   full-width grid, switches as pills; useFilterLayout() tells the results which layout to draw.
-// - ActiveChips: the applied filters above the grid on phones (on desktop they are in the sidebar).
 // - QuickChips: the popular values of the groups marked «у швидких чіпах» (price ranges, «Зі знижкою», top
-//   «Для чого»…) as one row above the grid, a one-tap filter on every screen.
+//   «Для чого»…) as one row above the grid, a one-tap filter on every screen; the other chosen filters (×) and
+//   «Скинути все» lead the same row, so a choice never adds a row above the grid.
+// - ActiveChips: the applied filters as a row of their own above the grid — only when there is no quick row.
 // Which groups show, in what order and how (checkboxes, chips, tiles, switches, stars, the price slider with a
 // histogram) comes from the manager's setup (lib/filterConfig; drawn by ./FilterGroups). The matching, the URL and
 // the counts are lib/filters. Parts: filtersState (context, provider), useCounts, filterEntries (groups, chips,
@@ -41,15 +42,25 @@ import { chipsOf, ChipList, OPTIONS, isList, Panel } from './filterEntries'
 export { FiltersProvider, useFiltersPending, type FiltersData } from './filtersState'
 export { FilterBar, useFilterLayout } from './FilterBar'
 
-/** One row of one-tap filters above the grid: the popular values of the groups marked «у швидких чіпах». */
-export function QuickChips({ className }: { className?: string }) {
+/** A one-tap chip; `chip` is its key among the «Ви обрали» chips (filterEntries chipsOf) while it is on. */
+type Q = { key: string; label: string; on: boolean; next: Sel; chip: string }
+const CHIP_PREFIX: Record<string, string> = {
+  brand: 'b',
+  category: 'c',
+  form: 'f',
+  purpose: 'p',
+  features: 'x',
+}
+
+/** The quick chips for the selection. Which chips and in what order comes from the page with nothing chosen, so a
+ * tap never reorders or swaps the row under the finger; the selection only marks them (any other chosen filter is
+ * appended at the row's end by QuickChips). */
+function useQuickChips(s: Sel): Q[] {
   const ctx = useFilters()
-  const s = ctx?.live ?? EMPTY
-  const c = useCounts(ctx?.data ?? NO_DATA, s)
-  if (!ctx) return null
-  const { data, go } = ctx
+  const c = useCounts(ctx?.data ?? NO_DATA, EMPTY)
+  if (!ctx) return []
+  const { data } = ctx
   const config = data.config ?? DEFAULT_FILTERS
-  type Q = { key: string; label: string; on: boolean; next: Sel }
   const chips: Q[] = []
   for (const g of config.groups) {
     if (!g.quick) continue
@@ -60,6 +71,7 @@ export function QuickChips({ className }: { className?: string }) {
           key: 'p-' + p.label,
           label: p.label,
           on,
+          chip: 'price',
           next: on ? { ...s, min: undefined, max: undefined } : { ...s, min: p.min, max: p.max },
         })
       }
@@ -71,6 +83,7 @@ export function QuickChips({ className }: { className?: string }) {
           key: g.source,
           label: g.label,
           on,
+          chip: g.source,
           next: g.source === 'stock' ? { ...s, inStock: !on } : { ...s, sale: !on },
         })
     } else if (g.source === 'rating') {
@@ -79,39 +92,99 @@ export function QuickChips({ className }: { className?: string }) {
           key: 'r',
           label: '4★ і вище',
           on: s.rating === 4,
+          chip: 'rating',
           next: { ...s, rating: s.rating === 4 ? undefined : 4 },
         })
     } else if (isList(g.source)) {
       const src = g.source
       const options = OPTIONS[src](data) ?? []
-      // The chosen ones and the three most common that still narrow the list
-      const top = options
+      // The three most common values of the page (they narrow it)
+      const ranked = options
         .map((o) => ({ ...o, n: c[src].get(o.value) ?? 0, on: s[src].includes(o.value) }))
-        .filter((o) => o.on || (o.n > 0 && o.n < c.total))
-        .sort((a, b) => Number(b.on) - Number(a.on) || b.n - a.n)
-        .slice(0, Math.max(3, s[src].length))
-      for (const o of top) {
+        .filter((o) => o.n > 0 && o.n < c.total)
+        .sort((a, b) => b.n - a.n)
+      for (const o of ranked.slice(0, 3)) {
         chips.push({
           key: src + '-' + o.value,
           label: o.label,
           on: o.on,
+          chip: `${CHIP_PREFIX[src]}-${o.value}`,
           next: { ...s, [src]: o.on ? s[src].filter((x) => x !== o.value) : [...s[src], o.value] },
         })
       }
     }
   }
-  if (!chips.length) return null
+  return chips
+}
+
+/** One row of one-tap filters above the grid: the other chosen filters (with ×) and «Скинути все» first, then the
+ * popular values of the groups marked «у швидких чіпах» — one row, so choosing a filter never adds a row that pushes
+ * the grid down. */
+export function QuickChips({ className }: { className?: string }) {
+  const ctx = useFilters()
+  const chips = useQuickChips(ctx?.live ?? EMPTY)
+  const on = new Set(chips.filter((q) => q.on).map((q) => q.chip))
+  const extra = ctx && chips.length ? chipsOf(ctx.live, ctx.data).filter((c) => !on.has(c.key)) : []
+  // A chip just chosen scrolls into view inside the row (the row itself never reorders)
+  const row = useRef<HTMLUListElement>(null)
+  const onKeys = chips
+    .filter((q) => q.on)
+    .map((q) => q.key)
+    .join(',')
+  useEffect(() => {
+    if (!onKeys) return
+    row.current
+      ?.querySelector('[aria-pressed=true]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+  }, [onKeys])
+  // Filters chosen in the sheet lead the row: back to its start so they show (they hid past the right edge)
+  const extraKeys = extra.map((c) => c.key).join(',')
+  useEffect(() => {
+    if (extraKeys) row.current?.scrollTo({ left: 0, behavior: 'smooth' })
+  }, [extraKeys])
+  if (!ctx || !chips.length) return null
+  const { go } = ctx
   return (
     <ul
+      data-filter-ui=""
+      ref={row}
       aria-label="Швидкі фільтри"
-      className={cn('-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none', className)}
+      className={cn(
+        // Phones scroll the row sideways; desktops wrap it (a mouse can't swipe)
+        '-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none lg:flex-wrap lg:overflow-visible',
+        className,
+      )}
     >
+      {extra.map((c) => (
+        <li className="shrink-0" key={c.key}>
+          <button
+            aria-label={`Прибрати фільтр «${c.label}»`}
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-heading bg-heading px-3.5 text-sm whitespace-nowrap text-background lg:h-9"
+            onClick={() => go(c.next)}
+            type="button"
+          >
+            {c.label}
+            <X aria-hidden className="size-3.5" />
+          </button>
+        </li>
+      ))}
+      {activeFilterCount(ctx.live) > 1 && (
+        <li className="shrink-0">
+          <button
+            className="h-10 px-1.5 text-sm font-medium whitespace-nowrap text-primary underline-offset-4 hover:underline lg:h-9"
+            onClick={() => go({ ...EMPTY })}
+            type="button"
+          >
+            Скинути все
+          </button>
+        </li>
+      )}
       {chips.map((q) => (
         <li className="shrink-0" key={q.key}>
           <button
             aria-pressed={q.on}
             className={cn(
-              'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors',
+              'inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors lg:h-9',
               q.on
                 ? 'border-heading bg-heading text-background'
                 : 'bg-card text-heading hover:border-heading',
@@ -159,13 +232,15 @@ export function FilterSidebar() {
   }, [])
   if (!ctx) return null
   const { live, go, data } = ctx
-  const chips = chipsOf(live, data)
   return (
     <aside
       aria-label="Фільтри"
       // The floating gift button (bottom-left) steps aside instead of covering the filters (utilities/useFloatingLift)
       data-floating-avoid=""
-      className="hidden transition-[top] duration-300 motion-reduce:transition-none lg:sticky lg:block"
+      data-filter-ui=""
+      data-filter-column=""
+      // No animated `top`: the column changing height slid it under the pointer for 300 ms after a click
+      className="hidden lg:sticky lg:block"
       ref={box}
       style={{ top }}
     >
@@ -173,13 +248,9 @@ export function FilterSidebar() {
         <SlidersHorizontal aria-hidden className="size-4" />
         Фільтри
       </div>
-      {chips.length > 0 && (
-        <div className="border-b pt-1 pb-4">
-          <p className="mb-2 text-xs text-muted-foreground">Ви обрали</p>
-          <ChipList chips={chips} onPick={go} onReset={() => go({ ...EMPTY })} />
-        </div>
-      )}
-      <Panel data={data} s={live} set={go} />
+      {/* The groups and options of the page with nothing chosen stay put (zeros greyed) until «Скинути все»; the
+          chosen filters are chips above the grid (ActiveChips), so a click never moves the column under the pointer */}
+      <Panel data={data} keep={EMPTY} s={live} set={go} />
     </aside>
   )
 }
@@ -202,7 +273,7 @@ export function FilterButton() {
     <Sheet onOpenChange={onOpenChange} open={open}>
       <button
         className={cn(
-          'inline-flex h-9 items-center gap-2 rounded-(--btn-radius) border bg-card px-3.5 text-sm font-medium text-heading hover:border-primary hover:text-primary lg:hidden',
+          'inline-flex h-10 items-center gap-2 rounded-(--btn-radius) border bg-card px-3.5 text-sm font-medium text-heading hover:border-primary hover:text-primary lg:hidden',
           n > 0 && 'border-primary',
         )}
         onClick={() => onOpenChange(true)}
@@ -220,7 +291,7 @@ export function FilterButton() {
         </span>
       </button>
       {/* A fixed height: groups that stop mattering after a tap hide, and a shrinking sheet slid the list under the finger */}
-      <SheetContent className="h-[88dvh] gap-0 rounded-t-2xl p-0" side="bottom">
+      <SheetContent className="h-[88dvh] gap-0 rounded-t-2xl p-0" data-filter-ui="" side="bottom">
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-border" aria-hidden />
         <div className="flex items-center gap-2 border-b px-5 pt-2 pb-3 pr-12">
           <SheetTitle className="text-base font-semibold text-heading">Фільтри</SheetTitle>
@@ -273,19 +344,18 @@ export function FilterButton() {
   )
 }
 
-/** The applied filters above the grid (phones and tablets; the desktop shows them in the sidebar or the bar). */
+/** The applied filters above the grid, every width (the desktop column keeps its groups still and shows no chips). */
 export function ActiveChips() {
   const ctx = useFilters()
-  if (!ctx) return null
-  const chips = chipsOf(ctx.applied, ctx.data)
+  // With a quick row the chosen filters live in it (QuickChips): no second row
+  const quick = useQuickChips(ctx?.live ?? EMPTY).length > 0
+  if (!ctx || quick) return null
+  const chips = chipsOf(ctx.live, ctx.data)
   if (!chips.length) return null
   return (
-    <ChipList
-      chips={chips}
-      className="mb-4 lg:hidden"
-      onPick={ctx.go}
-      onReset={() => ctx.go({ ...EMPTY })}
-    />
+    <div className="mb-4" data-filter-ui="">
+      <ChipList chips={chips} onPick={ctx.go} onReset={() => ctx.go({ ...EMPTY })} />
+    </div>
   )
 }
 

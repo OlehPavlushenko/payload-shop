@@ -340,7 +340,9 @@ export function HeroSliderClient({
                     )}
                     {slide.buttonLabel && slide.buttonUrl && (
                       <Button asChild className="mt-7 h-12 px-8 text-base">
-                        <Link href={slide.buttonUrl}>{slide.buttonLabel}</Link>
+                        <Link data-floating-avoid="" href={slide.buttonUrl}>
+                          {slide.buttonLabel}
+                        </Link>
                       </Button>
                     )}
                   </div>
@@ -382,7 +384,9 @@ export function HeroSliderClient({
                     )}
                     {slide.buttonLabel && slide.buttonUrl && (
                       <Button asChild className="mt-6 max-lg:h-12 max-lg:px-8 max-lg:text-base">
-                        <Link href={slide.buttonUrl}>{slide.buttonLabel}</Link>
+                        <Link data-floating-avoid="" href={slide.buttonUrl}>
+                          {slide.buttonLabel}
+                        </Link>
                       </Button>
                     )}
                   </div>

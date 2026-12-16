@@ -121,15 +121,17 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
   return (
     <div
       className={cn(
-        'grid gap-x-10 lg:items-start',
+        // No scroll anchoring: Chrome followed a card that moved when the list changed and threw the page 600–800 px
+        'grid gap-x-10 [overflow-anchor:none] lg:items-start',
         filterable && !top && 'lg:grid-cols-[248px_minmax(0,1fr)]',
       )}
     >
       {filterable && !top && <FilterSidebar />}
-      <div className="min-w-0">
+      <div className="min-w-0" data-filter-results="">
         <div
           className={cn(
-            'sticky top-0 z-3 -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2',
+            // Under the header while it shows (it came back over the bar and took the tap on «Фільтри»)
+            'sticky top-[calc(var(--sticky-top,16px)-16px)] z-3 -mx-[clamp(1rem,4vw,3rem)] mb-4 flex items-center gap-x-3 bg-background px-[clamp(1rem,4vw,3rem)] py-2 transition-[top] duration-300 motion-reduce:transition-none lg:static lg:mx-0 lg:min-h-8 lg:bg-transparent lg:px-0 lg:py-0 lg:pb-2',
             // The bar on a row of its own (full width), the count and the sort under it
             top && 'lg:flex-wrap lg:gap-y-3',
           )}
@@ -142,7 +144,7 @@ function Results({ filters, total, showDensity, children, more, footer, plain }:
           )}
           <p
             aria-live="polite"
-            className="hidden text-sm text-muted-foreground tabular-nums sm:block"
+            className="min-w-0 truncate text-sm whitespace-nowrap text-muted-foreground tabular-nums"
           >
             {live} {pluralUk(live, noun)}
           </p>

@@ -3,7 +3,7 @@
 // bar, compare, bundle, article contents), counted only while position: fixed and visible — and above elements in the
 // page marked [data-floating-dodge] while they are on screen (the footer bottom bar) from 1280 px: the buttons rise
 // over it at the page end. Narrower, rising would cover the footer menu, so `atEnd` tells them to step aside (fade out)
-// while that bar is on screen. Elements marked [data-floating-avoid] (the footer's social icons, the story circles under the hero, the product price, variant options and quantity / plan tiles, the «Зібрати набір» buttons, the catalogue filter column, the quiz answers) are never covered:
+// while that bar is on screen. Elements marked [data-floating-avoid] (the footer's social icons, the hero buttons, the story circles under the hero, the product price, variant options and quantity / plan tiles, the «Зібрати набір» buttons, the catalogue filter column, the quiz answers) are never covered:
 // while one is under a button, `atEnd` fades that button out too. Returns how many px
 // such a bar reaches up from the screen's bottom (0 when none) and whether the cookie banner is open (the buttons
 // hide under it). Re-measured on scroll, resize, a change of the page's height, every 500 ms and on a new page (`key`). React hook.

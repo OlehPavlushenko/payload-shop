@@ -4,7 +4,15 @@
 'use client'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import React, { createContext, useContext, useMemo, useState, useTransition } from 'react'
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from 'react'
 
 import { selectionFrom, toQuery, type FacetCounts, type FacetProduct } from '@/lib/filters'
 import { type FilterSelection, type Option } from '@/lib/productFilters'
@@ -44,6 +52,8 @@ export type Ctx = {
   /** The sidebar's selection: the applied one, ahead of the URL while it loads. */
   live: Sel
   go: (s: Sel) => void
+  /** Another catalogue address (the sort) through the same transition: the grid dims while it loads. */
+  push: (url: string) => void
   pending: boolean
 }
 export const FiltersContext = createContext<Ctx | null>(null)
@@ -51,6 +61,48 @@ export const useFilters = () => useContext(FiltersContext)
 
 /** Whether the grid is waiting for a filter change (to dim it). */
 export const useFiltersPending = () => useFilters()?.pending ?? false
+
+const headOf = () =>
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top')) || 24
+
+/** Phones and tablets (the filters are a sheet or a chip row): a change made deep in the grid goes back to the top
+ * of the results, under the header — the new list starts there. Desktops keep the page still (the buyer ticks
+ * several boxes in the column under the cursor); `afterLoad` only steps back when the shorter list left nothing
+ * of it on the screen. */
+function toResults() {
+  if (window.matchMedia('(min-width: 1024px)').matches) return
+  const el = document.querySelector('[data-filter-results]')
+  if (!el) return
+  const top = el.getBoundingClientRect().top
+  if (top < 0) window.scrollTo({ top: window.scrollY + top - headOf(), behavior: 'smooth' })
+}
+
+const results = () => document.querySelector<HTMLElement>('[data-filter-results]')
+
+/** Desktops: while the pointer is in the filter column the results keep their height, so a shorter list doesn't
+ * shorten the page and slide the column (and the next box to tick) away under the cursor. */
+function holdHeight() {
+  if (!window.matchMedia('(min-width: 1024px)').matches) return
+  const el = results()
+  if (el && !el.style.minHeight) el.style.minHeight = `${el.offsetHeight}px`
+}
+
+/** The pointer left the column (or never was there): the results take their real height, and when the shorter
+ * list ended above the screen the page steps back to its top. */
+function release() {
+  const el = results()
+  if (!el || !window.matchMedia('(min-width: 1024px)').matches) return
+  el.style.minHeight = ''
+  const box = el.getBoundingClientRect()
+  if (box.bottom < window.innerHeight * 0.25)
+    window.scrollTo({ top: window.scrollY + box.top - headOf(), behavior: 'smooth' })
+}
+
+function afterLoad() {
+  const column = document.querySelector('[data-filter-column]')
+  if (column?.matches(':hover')) column.addEventListener('mouseleave', release, { once: true })
+  else release()
+}
 
 export function FiltersProvider({
   data,
@@ -76,15 +128,27 @@ export function FiltersProvider({
     setLive(applied)
   }
   const [pending, startTransition] = useTransition()
+  // A filter's list has loaded (the URL changed): step back if the page is past it (desktops)
+  const loaded = useRef(key)
+  useEffect(() => {
+    if (loaded.current === key) return
+    loaded.current = key
+    afterLoad()
+  }, [key])
 
+  const push = (url: string) => {
+    toResults()
+    holdHeight()
+    startTransition(() => router.push(url, { scroll: false }))
+  }
   const go = (s: Sel) => {
     setLive(s)
     const qs = toQuery(new URLSearchParams(key), s)
-    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }))
+    push(qs ? `${pathname}?${qs}` : pathname)
   }
 
   return (
-    <FiltersContext.Provider value={{ data, applied, live, go, pending }}>
+    <FiltersContext.Provider value={{ data, applied, live, go, push, pending }}>
       {children}
     </FiltersContext.Provider>
   )
