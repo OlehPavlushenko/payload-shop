@@ -25,7 +25,7 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
   1. ✓ 2026-12-16 Local API: explicit overrideAccess / depth in 60 calls (same behaviour, written out; 60b2e66).
   2. Browser fetch: ✓ utilities/api (`api`, `tryApi`, `useJson` with AbortController) + `useDebounced`; 9 admin
      wrappers replaced (0332e86); useJson in Discounts Summary, SearchStatus, VariantTypeSelect, BranchPicker,
-     SenderPicker. Left: NewOrderForm getJson (reads Payload `errors` itself), ~25 fetch-in-effect places — many
+     SenderPicker, EditDialog product search, GoogleCategoryField search (smoke types in the search). Left: NewOrderForm getJson (reads Payload `errors` itself), ~25 fetch-in-effect places — many
      already guarded (useCodGuard, Lookup counter, useBundles alive); convert when touching the file.
   ✓ 2026-12-16 Vercel skills installed (.claude/skills/vercel-*, code-style §9 says where ours win); async-parallel:
      layout, product, search, bundle, thank-you pages read side by side (202edeb); routes log through lib/log.server

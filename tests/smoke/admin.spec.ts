@@ -1,7 +1,8 @@
 // Smoke 7 — admin (after the desktop checkout): the test admin (exists only in the DB copy, tests/smoke/prepare.ts)
 // logs in, finds that order in «Замовлення», opens it: stage «Нове», the Nova Poshta card with «Створити ТТН»
 // (not pressed: no real waybills), «Пакувальний лист» prints; «Підтвердити замовлення» moves it to «Підтверджене»;
-// «Змінити товари» adds one more piece of the first line: the sum grows and the goods count follows.
+// «Змінити товари» finds a product by name, then adds one more piece of the first line: the sum grows and the goods
+// count follows.
 import { readFileSync } from 'node:fs'
 
 import { SMOKE_ADMIN } from './env'
@@ -49,6 +50,13 @@ test('admin: the order is listed, opens and is confirmed', async ({ page }) => {
   await page.getByRole('button', { name: 'Змінити товари' }).click()
   const edit = page.getByRole('dialog', { name: 'Змінити товари' })
   await expect(edit.getByText('До сплати')).toBeVisible()
+  // Product search answers for what is typed now (useJson + useDebounced), «Нічого не знайшли» for nonsense
+  const search = edit.getByRole('searchbox', { name: 'Додати товар' })
+  await search.fill('олаген')
+  await expect(edit.locator('.op-edit__found .op-refund__title').first()).toContainText(/олаген/i)
+  await search.fill('жжжжж')
+  await expect(edit.getByText('Нічого не знайшли')).toBeVisible()
+  await search.fill('')
   await edit.getByRole('button', { name: 'Більше' }).first().click()
   await expect(edit.getByText(/^\+/)).toBeVisible()
   const saved = page.waitForEvent('load')

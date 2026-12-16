@@ -7,7 +7,8 @@
 import { FieldLabel, useField } from '@payloadcms/ui'
 import type { NumberFieldClientComponent } from 'payload'
 import React, { useEffect, useState } from 'react'
-import { api } from '@/utilities/api'
+import { api, useJson } from '@/utilities/api'
+import { useDebounced } from '@/utilities/useDebounced'
 
 type Hit = { id: number; path: string }
 type Cat = {
@@ -52,7 +53,6 @@ const GoogleCategoryField: NumberFieldClientComponent = ({ field, path, readOnly
   const fromParent = !value && parentId && parentInfo?.parent === parentId ? parentInfo.found : null
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
-  const [hits, setHits] = useState<Hit[] | null>(null)
 
   useEffect(() => {
     if (!value || known?.id === value) return
@@ -74,22 +74,22 @@ const GoogleCategoryField: NumberFieldClientComponent = ({ field, path, readOnly
     }
   }, [value, parentId, parentInfo])
 
-  useEffect(() => {
-    if (!open || q.trim().length < 2) return
-    const t = setTimeout(() => {
-      getJson(`/api/categories/google-taxonomy?q=${encodeURIComponent(q.trim())}`)
-        .then((r) => setHits(r?.results ?? []))
-        .catch(() => setHits([]))
-    }, 250)
-    return () => clearTimeout(t)
-  }, [q, open])
+  // Search once the typing pauses; «Шукаємо…» until the answer is for what is typed now
+  const term = q.trim()
+  const url =
+    open && term.length >= 2
+      ? `/api/categories/google-taxonomy?q=${encodeURIComponent(term)}`
+      : null
+  const settled = useDebounced(url, 250)
+  const search = useJson<{ results?: Hit[] }>(settled)
+  const hits =
+    settled !== url ? null : search.data ? (search.data.results ?? []) : search.error ? [] : null
 
   const pick = (h: Hit) => {
     setValue(h.id)
     setKnown(h)
     setOpen(false)
     setQ('')
-    setHits(null)
   }
 
   return (

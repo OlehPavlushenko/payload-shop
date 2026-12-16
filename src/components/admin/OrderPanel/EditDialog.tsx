@@ -11,7 +11,8 @@ import React, { useEffect, useState } from 'react'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
 import type { Order } from '@/payload-types'
 import { uahExact as uah } from '@/lib/admin/format'
-import { tryApi } from '@/utilities/api'
+import { tryApi, useJson } from '@/utilities/api'
+import { useDebounced } from '@/utilities/useDebounced'
 
 type Item = {
   product: number
@@ -62,7 +63,6 @@ export function EditDialog({
       })),
   )
   const [q, setQ] = useState('')
-  const [found, setFound] = useState<Found[] | null>(null)
   const [plan, setPlan] = useState<Plan | null>(null)
   const [planError, setPlanError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -89,23 +89,13 @@ export function EditDialog({
     }
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Search: at least 2 letters
-  useEffect(() => {
-    if (q.trim().length < 2) return
-    let live = true
-    const t = setTimeout(async () => {
-      const r = await fetch(`/api/orders/manual/products?q=${encodeURIComponent(q.trim())}`, {
-        credentials: 'include',
-      })
-        .then((x) => x.json())
-        .catch(() => ({}))
-      if (live) setFound((r.products ?? []) as Found[])
-    }, 250)
-    return () => {
-      live = false
-      clearTimeout(t)
-    }
-  }, [q])
+  // Search: at least 2 letters, asked once the typing pauses; «Шукаємо…» until the answer is for what is typed now
+  const term = q.trim()
+  const url = term.length >= 2 ? `/api/orders/manual/products?q=${encodeURIComponent(term)}` : null
+  const settled = useDebounced(url, 250)
+  const search = useJson<{ products?: Found[] }>(settled)
+  const found =
+    settled !== url ? null : search.data ? (search.data.products ?? []) : search.error ? [] : null
 
   const add = (p: Found, v?: Found['variants'][number]) => {
     setItems((list) => {
@@ -124,7 +114,6 @@ export function EditDialog({
       ]
     })
     setQ('')
-    setFound(null)
   }
   const setQty = (k: number, n: number) =>
     setItems((list) =>
