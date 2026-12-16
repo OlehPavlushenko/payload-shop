@@ -3,26 +3,15 @@
 // admin, the API and /next/* (payment answers, tracking) keep working. Visitors with the preview password, or a
 // signed-in admin, get a signed cookie (lib/storeAccess) and see the shop. The password is never public (field read
 // admin-only). Optional: an opening date with a countdown and the «Повідомити про відкриття» form (Subscribers,
-// source «coming-soon»). «Режим демо» (hideFromSearch, last): open site, noindex everywhere (src/proxy.ts). Saving drops the cached copy and the sitemap/robots (revalidateGlobal + revalidatePath).
-import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
-import { revalidatePath } from '@/lib/revalidate'
+// source «coming-soon»). «Режим демо» (hideFromSearch, last): open site, noindex everywhere (src/proxy.ts). Saving
+// drops the cached copy and the sitemap/robots (revalidateGlobal + lib/settingsHooks.server revalidateSeoFiles).
+import type { GlobalConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
+import { revalidateSeoFiles } from '@/lib/settingsHooks.server'
 
 import { revalidateGlobal } from './revalidateGlobal'
-
-const revalidateSeo: GlobalAfterChangeHook = ({ doc, req: { context } }) => {
-  if (!context.disableRevalidate) {
-    try {
-      revalidatePath('/sitemap.xml')
-      revalidatePath('/robots.txt')
-    } catch {
-      // outside a Next request (scripts): they call /next/revalidate
-    }
-  }
-  return doc
-}
 
 export const StoreAccess: GlobalConfig = {
   slug: 'store-access',
@@ -32,7 +21,7 @@ export const StoreAccess: GlobalConfig = {
     description:
       'Закрийте магазин до запуску: покупці бачать сторінку «Скоро відкриття», а ви й ті, кому дали пароль, — увесь сайт. Або залиште його відкритим, але сховайте від пошукових систем — «Режим демо» внизу. Адмінка, оплати й доставка працюють як завжди. Зміна діє до 30 секунд.',
   },
-  hooks: { afterChange: [revalidateGlobal, revalidateSeo] },
+  hooks: { afterChange: [revalidateGlobal, revalidateSeoFiles] },
   fields: [
     {
       name: 'closed',

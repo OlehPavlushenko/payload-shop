@@ -4,18 +4,24 @@
 // New accounts confirm their e-mail (auth.verify): the letter leads to the storefront's /verify-email, which also
 // moves the buyer's guest orders into the cabinet (lib/linkGuestOrders.server). Unverified accounts can't log in.
 // Nobody but the owner (or the server itself) sets «verified»; a buyer who changes their e-mail confirms the new one
-// again (a fresh letter), so nobody can claim someone else's address and its guest orders.
-import { randomBytes } from 'node:crypto'
+// again (a fresh letter), so nobody can claim someone else's address and its guest orders (hooks: lib/userHooks.server).
 import type { CollectionConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { publicAccess } from '@/access/publicAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
-import { allowField, can, isStaff, ROLE_OPTIONS, STAFF_ROLES } from '@/access/roles'
+import { allowField, can, isStaff, ROLE_OPTIONS } from '@/access/roles'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
 import { getServerSideURL } from '@/utilities/getURL'
+import {
+  keepVerifiedServerOnly,
+  reverifyNewEmail,
+  sendNewEmailLetter,
+  staffWithoutLetter,
+  verifyStaffByOwner,
+} from '@/lib/userHooks.server'
 import { VERIFY_SUBJECT, verifyEmailHTML } from '@/lib/verifyEmail'
 import { esc } from '@/lib/html'
 
@@ -44,72 +50,10 @@ export const Users: CollectionConfig = {
     // A staff account made by the owner in the admin needs no confirmation letter: the owner vouches for the address,
     // and a mail server that is down must not leave a half-made account («Something went wrong»). «Покупець» is
     // dropped when a staff role is picked.
-    beforeOperation: [
-      // «Verified» and its token come only from the confirmation link, the owner or the server's own calls
-      ({ args, req }) => {
-        const data = (args as { data?: Record<string, unknown> }).data
-        if (data && req.payloadAPI !== 'local' && !can(req.user, 'owner')) {
-          delete data._verified
-          delete data._verificationToken
-        }
-        return args
-      },
-      ({ args, operation, req }) => {
-        const data = (args as { data?: { roles?: string[] } }).data
-        if (
-          operation !== 'create' ||
-          !can(req.user, 'owner') ||
-          !data?.roles?.some((r) => STAFF_ROLES.includes(r as never))
-        )
-          return args
-        data.roles = data.roles.filter((r) => r !== 'customer')
-        return { ...args, disableVerificationEmail: true }
-      },
-    ],
+    beforeOperation: [keepVerifiedServerOnly, staffWithoutLetter],
     // A new e-mail typed by the buyer (account page, REST): unconfirmed until the letter's link is opened
-    beforeChange: [
-      ({ data, originalDoc, operation, req }) => {
-        const before = String(originalDoc?.email ?? '').toLowerCase()
-        const after = typeof data.email === 'string' ? data.email.toLowerCase() : before
-        if (
-          operation !== 'update' ||
-          after === before ||
-          req.payloadAPI === 'local' ||
-          can(req.user, 'owner')
-        )
-          return data
-        data._verified = false
-        data._verificationToken = randomBytes(20).toString('hex')
-        req.context.verifyNewEmail = data._verificationToken
-        return data
-      },
-    ],
-    afterChange: [
-      async ({ doc, req }) => {
-        const token = req.context.verifyNewEmail
-        if (typeof token !== 'string') return doc
-        delete req.context.verifyNewEmail
-        await req.payload
-          .sendEmail({ to: doc.email, subject: VERIFY_SUBJECT, html: verifyEmailHTML(token, doc) })
-          .catch((e: unknown) =>
-            req.payload.logger.error({ err: e }, 'verify letter for a new e-mail failed'),
-          )
-        return doc
-      },
-      async ({ doc, operation, req }) => {
-        const staff = (doc.roles ?? []).some((r: string) => STAFF_ROLES.includes(r as never))
-        if (operation === 'create' && staff && !doc._verified && can(req.user, 'owner')) {
-          await req.payload.update({
-            collection: 'users',
-            id: doc.id,
-            data: { _verified: true },
-            overrideAccess: true,
-            req,
-          })
-        }
-        return doc
-      },
-    ],
+    beforeChange: [reverifyNewEmail],
+    afterChange: [sendNewEmailLetter, verifyStaffByOwner],
   },
   admin: {
     group: 'Користувачі',

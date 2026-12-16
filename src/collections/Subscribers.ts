@@ -4,21 +4,17 @@
 // SendPulse state and send everyone not yet there (Subscribers.endpoints.ts). Anyone can subscribe (create: email, name, phone and a site
 // form's source — footer / popup / quiz; at most 5 a 10 minutes per IP over REST); the wheel's result and the
 // SendPulse fields are written by the server only (admins in the admin); the owner and managers read, edit or delete (access/roles).
-// The email is unique, so subscribing twice is harmless. Uses lib/http.server, lib/sendpulse.server.
-import { APIError, type CollectionConfig, type FieldAccess } from 'payload'
+// The email is unique, so subscribing twice is harmless. Hooks (rate limit, SendPulse): lib/subscriberHooks.server.
+import type { CollectionConfig, FieldAccess } from 'payload'
 
 import { allow } from '@/access/roles'
-import { addContacts } from '@/lib/sendpulse.server'
-
-import { ipOf, rateLimit } from '@/lib/http.server'
+import { limitPublicSubscribe, sendNewSubscriber } from '@/lib/subscriberHooks.server'
 
 import { isAdmin, state, syncAll } from './Subscribers.endpoints'
 
 // Fields the public may not set: the wheel's prize and code, the SendPulse state (server code uses overrideAccess)
 const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user)
 const adminOnlyWrite = { create: adminField, update: adminField }
-// The sources a site form may send (wheel / checkout come from the server, «admin» from the admin)
-const PUBLIC_SOURCES = ['footer', 'popup', 'quiz', 'coming-soon']
 
 export const Subscribers: CollectionConfig = {
   slug: 'subscribers',
@@ -42,46 +38,9 @@ export const Subscribers: CollectionConfig = {
   endpoints: [state, syncAll],
   hooks: {
     // A visitor's subscription over REST: limited per IP, and only a site form's source
-    beforeChange: [
-      ({ data, operation, req }) => {
-        if (operation !== 'create' || isAdmin(req.user) || req.payloadAPI === 'local') return data
-        if (!rateLimit(`subscribe:${ipOf(req)}`, 5, 10 * 60_000))
-          throw new APIError('Забагато спроб. Спробуйте за кілька хвилин.', 429, null, true)
-        return {
-          ...data,
-          source: PUBLIC_SOURCES.includes(String(data.source)) ? data.source : 'footer',
-        }
-      },
-    ],
+    beforeChange: [limitPublicSubscribe],
     // A new subscriber goes to SendPulse at once (never blocks the visitor)
-    afterChange: [
-      ({ doc, operation, req }) => {
-        if (operation !== 'create') return doc
-        void addContacts(req.payload, [
-          { email: doc.email, name: doc.name, phone: doc.phone, source: doc.source },
-        ])
-          .then(async (sent) => {
-            if (sent)
-              await req.payload.update({
-                collection: 'subscribers',
-                id: doc.id,
-                data: { syncedAt: new Date().toISOString(), syncError: '' },
-                overrideAccess: true,
-              })
-          })
-          .catch((e) =>
-            req.payload
-              .update({
-                collection: 'subscribers',
-                id: doc.id,
-                data: { syncError: String(e.message).slice(0, 200) },
-                overrideAccess: true,
-              })
-              .catch(() => {}),
-          )
-        return doc
-      },
-    ],
+    afterChange: [sendNewSubscriber],
   },
   fields: [
     {

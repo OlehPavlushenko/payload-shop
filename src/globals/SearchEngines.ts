@@ -5,11 +5,12 @@
 // - «Опис для ШІ»: the intro of /llms.txt (src/app/llms.txt), a short map of the shop for AI assistants.
 // - The status panel (components/admin/SearchStatus): IndexNow (lib/indexNow.server) on / off and the shop's files
 //   (GET /status, SearchEngines.endpoints.ts).
-// No schema defaults (empty = allow / no codes / the footer's «Про магазин»). Saving drops the cached copy.
+// No schema defaults (empty = allow / no codes / the footer's «Про магазин»). Saving drops the cached copy and
+// /robots.txt, /llms.txt (lib/settingsHooks.server revalidateBotFiles).
 import type { GlobalConfig } from 'payload'
-import { revalidatePath } from '@/lib/revalidate'
 
 import { allow } from '@/access/roles'
+import { revalidateBotFiles } from '@/lib/settingsHooks.server'
 
 import { revalidateGlobal } from './revalidateGlobal'
 import { searchEngineEndpoints } from './SearchEngines.endpoints'
@@ -24,20 +25,7 @@ export const SearchEngines: GlobalConfig = {
   },
   endpoints: searchEngineEndpoints,
   hooks: {
-    afterChange: [
-      revalidateGlobal,
-      ({ doc, req: { context } }) => {
-        if (!context.disableRevalidate) {
-          try {
-            revalidatePath('/robots.txt')
-            revalidatePath('/llms.txt')
-          } catch {
-            // outside a Next request (scripts)
-          }
-        }
-        return doc
-      },
-    ],
+    afterChange: [revalidateGlobal, revalidateBotFiles],
   },
   fields: [
     {

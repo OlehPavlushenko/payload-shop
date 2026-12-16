@@ -2,13 +2,14 @@
 // category landing: each section is shown to both, only A or only B; components/admin/AbSections) or one theme option
 // site-wide — the share of visitors in B and the goal. Started, paused, finished and applied from the panel on top
 // (components/admin/AbPanel → POST /api/ab-tests/:id/manage, lib/ab.server), which also shows the results. One running
-// test per page (and one theme test) at a time. Endpoints: AbTests.endpoints.ts. Every change refreshes the storefront's list (tag ab-tests). Uses
+// test per page (and one theme test) at a time. Endpoints: AbTests.endpoints.ts; the save check (a page / category,
+// or B's theme option) is lib/abHooks.server. Every change refreshes the storefront's list (tag ab-tests). Uses
 // access/roles, lib/ab, lib/ab.server.
 import type { CollectionConfig } from 'payload'
-import { ValidationError } from 'payload'
 
 import { allow } from '@/access/roles'
 import { AB_GOALS, AB_STATUS, AB_THEME_OPTIONS } from '@/lib/ab'
+import { abTestBeforeChange } from '@/lib/abHooks.server'
 
 import { abTestEndpoints } from './AbTests.endpoints'
 
@@ -30,31 +31,7 @@ export const AbTests: CollectionConfig = {
   },
   endpoints: abTestEndpoints,
   hooks: {
-    beforeChange: [
-      async ({ data, req, originalDoc }) => {
-        const kind = data.kind ?? originalDoc?.kind
-        if (kind === 'sections' && !data.page && !data.category) {
-          throw new ValidationError(
-            {
-              errors: [
-                {
-                  path: 'page',
-                  message: 'Оберіть сторінку або категорію, на якій перевіряєте секції.',
-                },
-              ],
-            },
-            req.t,
-          )
-        }
-        if (kind === 'theme' && !data.themeB) {
-          throw new ValidationError(
-            { errors: [{ path: 'themeB', message: 'Оберіть, що змінює варіант B.' }] },
-            req.t,
-          )
-        }
-        return data
-      },
-    ],
+    beforeChange: [abTestBeforeChange],
     afterChange: [
       async ({ req }) => {
         if (req.context?.disableRevalidate) return

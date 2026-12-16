@@ -6,101 +6,18 @@
 // (components/admin/ReviewModeration) and reply; only the owner may change the buyer's own words. Up to 3
 // buyer photos (ReviewPhotos), public exactly while the review is published. The e-mail field is read by admins only.
 // Reviews from the «Відгук після отримання» link keep the order number; approving one with a photo sends the buyer
-// a thank-you code (lib/reviewAsk.server rewardPhotoReview).
-import type {
-  Access,
-  CollectionAfterChangeHook,
-  CollectionAfterDeleteHook,
-  CollectionConfig,
-  Payload,
-} from 'payload'
-
-import { revalidateTag } from '@/lib/revalidate'
+// a thank-you code (lib/reviewAsk.server rewardPhotoReview). The recount, photos and these: lib/reviewHooks.server.
+import type { Access, CollectionConfig } from 'payload'
 
 import { allowField, can } from '@/access/roles'
-import { REVIEWS_WALL_TAG } from '@/lib/reviewsWall.server'
 import { refreshProductOf } from '@/lib/productPages.server'
-import { rewardPhotoReview } from '@/lib/reviewAsk.server'
+import { reviewAfterChange, reviewAfterDelete } from '@/lib/reviewHooks.server'
 
 // The buyer's rating, name, e-mail and words: the owner may correct them (a typo, personal data), a manager doesn't
 const buyerWords = allowField('owner')
 
 const readApprovedOrAll: Access = ({ req: { user } }) =>
   can(user, 'reviews') ? true : { status: { equals: 'approved' } }
-
-export async function recountRating(payload: Payload, productId: number) {
-  const { docs } = await payload.find({
-    collection: 'reviews',
-    where: { and: [{ product: { equals: productId } }, { status: { equals: 'approved' } }] },
-    pagination: false,
-    depth: 0,
-    overrideAccess: true,
-    select: { rating: true },
-  })
-  const count = docs.length
-  const avg = count
-    ? Math.round((docs.reduce((s, r) => s + (r.rating ?? 0), 0) / count) * 10) / 10
-    : 0
-  // Straight to the products row: a full update re-saved the product's relations and a version each time, and
-  // under the review hooks that left duplicate category relations behind. Two numbers need none of that.
-  await payload.db.updateOne({
-    collection: 'products',
-    id: productId,
-    data: { ratingAvg: avg, ratingCount: count },
-  })
-}
-
-const productOf = (doc: { product?: unknown }) =>
-  typeof doc.product === 'object' && doc.product
-    ? (doc.product as { id: number }).id
-    : (doc.product as number)
-
-// The review's photos are visible exactly when the review is published (ReviewPhotos «public»)
-async function syncPhotos(
-  payload: Payload,
-  doc: { status?: string | null; photos?: { photo?: unknown }[] | null },
-) {
-  const ids = (doc.photos ?? [])
-    .map((p) =>
-      typeof p.photo === 'object' && p.photo ? (p.photo as { id: number }).id : (p.photo as number),
-    )
-    .filter(Boolean)
-  if (!ids.length) return
-  await payload.update({
-    collection: 'review-photos',
-    where: { id: { in: ids } },
-    data: { public: doc.status === 'approved' },
-    overrideAccess: true,
-  })
-}
-
-// The home page's «Відгуки покупців» reads a cached list: drop it (not from scripts, which run outside Next)
-function refreshWall(context: Record<string, unknown>) {
-  if (context.disableRevalidate) return
-  try {
-    revalidateTag(REVIEWS_WALL_TAG, { expire: 0 })
-  } catch {
-    /* outside a Next request (a script): nothing cached to drop */
-  }
-}
-
-const afterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, req, context }) => {
-  refreshWall(context)
-  // Approved with a photo, from a «Відгук після отримання» link: the buyer gets the thank-you code (once)
-  if (doc.status === 'approved' && previousDoc?.status !== 'approved' && !context.rewardSkip)
-    void rewardPhotoReview(req.payload, doc.id)
-  await syncPhotos(req.payload, doc)
-  const now = productOf(doc)
-  const before = previousDoc ? productOf(previousDoc) : null
-  await recountRating(req.payload, now)
-  if (before && before !== now) await recountRating(req.payload, before)
-  return doc
-}
-const afterDelete: CollectionAfterDeleteHook = async ({ doc, req, context }) => {
-  refreshWall(context)
-  await recountRating(req.payload, productOf(doc))
-  return doc
-}
 
 export const Reviews: CollectionConfig = {
   slug: 'reviews',
@@ -120,8 +37,8 @@ export const Reviews: CollectionConfig = {
   },
   // The product's cached page shows the reviews and the rating (lib/productPages.server)
   hooks: {
-    afterChange: [afterChange, refreshProductOf()],
-    afterDelete: [afterDelete, refreshProductOf()],
+    afterChange: [reviewAfterChange, refreshProductOf()],
+    afterDelete: [reviewAfterDelete, refreshProductOf()],
   },
   fields: [
     // «Опублікувати» / «Відхилити» in one click (components/admin/ReviewModeration)

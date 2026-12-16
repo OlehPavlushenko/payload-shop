@@ -58,7 +58,9 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      (demo only, off at launch).
   4. Server: ✓ 2026-12-16 endpoints out of 15 config files into <X>.endpoints.ts (AbTests, Categories, ChatKnowledge,
      ChatThreads, CheckoutDrafts, Remarks, Subscribers, Subscriptions, Suppliers; globals AdTracking, AiSettings,
-     GoogleMerchant, SearchEngines, ShopApps, ShopImport; smoke 45/45). Left: hooks' bodies into lib.
+     GoogleMerchant, SearchEngines, ShopApps, ShopImport; smoke 45/45). ✓ Hooks' bodies of 12 configs → 10 lib files
+     (abHooks, remarkHooks, subscriberHooks, userHooks, productHooks, reviewHooks, blog/hooks, mediaHooks, categoryHooks,
+     settingsHooks).
      ✓ Agent seo-check (.claude/agents/seo-check.md): what is indexed, meta, JSON-LD, sitemap, AI bots.
   5. Money / checkout files (placeOrder, discounts/engine, subscriptions.server, CheckoutSettings) last, with tests first.
   Later: typed lint for forgotten awaits (no-floating-promises) with suppressions; noUncheckedIndexedAccess in src/lib.
@@ -79,6 +81,31 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
   chips / «Скинути все» h-8, «Фільтри» h-9 (< 40 px); no «N товарів» on 360–402; double focus ring in the list
   search; chip case «до 500 ₴» vs «Від 4★».
 - [ ] Before launch: REMARKS_PUBLIC off (the «Зауваження» tab covers content for every visitor on the demo).
+
+**Admin UX and page builder (user 2026-12-16: «юі експіріенс адмінки печальний… готові рішення… білдер окремо»).**
+Audit docs/admin-pass/9-ux-audit.md (top 10, builder, 14 quick wins), research docs/admin-ux-research.md (Payload 3
+features we don't use, Puck / Builder.io / Plasmic compared, Shopify / Medusa / WooCommerce practices, Payload 4 risk).
+Decision: keep our PageBuilder and grow it (Puck stores its own JSON — 45 blocks, A/B, hidden sections, cache would be
+rewritten, 3–5 weeks, high risk; Builder.io / Plasmic are paid clouds). Our own screens keep our classes (Payload 4
+drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and config only.
+- [ ] A. Quick wins (~1 day, the audit's list of 14): dashboard counts real jobs (unfinished checkouts grey, not
+  «справи»; «▲100%» vs 0 → «—»; dates «10 груд.»), readiness checklist folds; lists 50 rows, product search title +
+  SKU, «Адреса» instead of SLUG, home first; «Створити» primary; labels («Нова знижка»); price «912 ₴», old price 0
+  empty; builder: confirm «Скасувати зміни», no template duplicates in the block chooser, «Сховано в конструкторі» in
+  the page form, phone subtitle; remarks button off the content on phones; order form: no «1001» duplicate, review-ask
+  text for developers only. Bugs: the builder's preview first shows the wrong theme (regression); «Скасувати зміни»
+  writes a new draft; every builder click is a version (home hit maxPerDoc 50).
+- [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
+  чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
+  stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;
+  one save bar; Payload trash + Media folders + saved list filters (migrations by the schema rule); order timeline;
+  menu «Вигляд сайту» (Конструктор · Тема · Шапка · Підвал); phone pass of orders / dashboard.
+- [ ] C. Page builder (~2–3 weeks): click a section in the preview → its fields; real fields in the side panel
+  (slides / cards arrays, photos from Media, links, products, rich text), the preview refreshes only the changed
+  section and loads light (no reels / chat / analytics in the frame), undo / redo, one draft per session (versions
+  only on «Опублікувати»), width switch 360 / 768 / 1440, grouped block chooser with «+» between sections, section
+  templates and copy between pages, one save model for landings.
+- Later: Payload 4 (beta now) migration, dashboard widgets, a Puck pilot only for a separate «Лендінги» collection.
 
 **Admin pass (user 2026-12-13: «фронт уже выглядит солидно; админка сирая и очень сложно читается, особенно маркетинг и тема —
 пройти по пунктам, посмотреть функционал, протестировать, докрутить, отключить лишнее»).** One section at a time, together:

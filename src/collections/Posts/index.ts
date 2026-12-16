@@ -1,12 +1,9 @@
 // Posts collection (the shop blog): title, main picture and list cover (both can be drawn from the article's products,
-// components/admin/BlogCover + ./coverEndpoint), excerpt, rich text, author and date, SEO tab, drafts with autosave. Revalidates /blog and the post page on change.
+// components/admin/BlogCover + ./coverEndpoint), excerpt, rich text, author and date, SEO tab, drafts with autosave. Revalidates /blog and the post page on change
+// (lib/blog/hooks.server).
 // The rich text features are shared with scripts/import-shopify.ts (postContentFeatures) so imported
 // HTML only produces nodes this editor knows.
-import type {
-  CollectionAfterChangeHook,
-  CollectionAfterDeleteHook,
-  CollectionConfig,
-} from 'payload'
+import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 
 import {
@@ -24,11 +21,10 @@ import {
   OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
-import { revalidatePath } from '@/lib/revalidate'
+import { revalidatePost, revalidatePostDelete } from '@/lib/blog/hooks.server'
 
 import { allow } from '@/access/roles'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
-import type { Post } from '@/payload-types'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { postContentFeatures } from './features'
 import { ArticleProducts } from '@/blocks/ArticleProducts/config'
@@ -36,28 +32,6 @@ import { shopSlugify } from '@/lib/slug'
 import { postHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { coverEndpoint, coverOptionsEndpoint } from './coverEndpoint'
-
-const revalidatePost: CollectionAfterChangeHook<Post> = ({
-  doc,
-  previousDoc,
-  req: { context },
-}) => {
-  if (context.disableRevalidate) return doc
-  if (doc._status === 'published' || previousDoc?._status === 'published') {
-    revalidatePath('/blog')
-    revalidatePath(`/blog/${doc.slug}`)
-    if (previousDoc?.slug && previousDoc.slug !== doc.slug)
-      revalidatePath(`/blog/${previousDoc.slug}`)
-  }
-  return doc
-}
-
-const revalidatePostDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { context } }) => {
-  if (context.disableRevalidate) return doc
-  revalidatePath('/blog')
-  if (doc?.slug) revalidatePath(`/blog/${doc.slug}`)
-  return doc
-}
 
 export const Posts: CollectionConfig = {
   slug: 'posts',

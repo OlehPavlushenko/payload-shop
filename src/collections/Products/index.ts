@@ -5,7 +5,7 @@
 //   and «Варіанти» (components/admin/VariantsEditor: options + a table of combinations; the plugin's own variant
 //   fields stay in the data but are hidden from the form);
 // - «Опис для сторінки» (the landing), «Характеристики» (name / value rows, prefilled for a new product from its
-//   category's «Типові характеристики» — prefillSpecs), «Питання» (FAQ), «SEO»;
+//   category's «Типові характеристики» — prefillSpecs, lib/productHooks.server), «Питання» (FAQ), «SEO»;
 // - «Додатково»: «Більше — вигідніше», «Підписка» (app subscriptions), catalogue filters, similar products, extra page blocks;
 // - sidebar: categories, slug, rating (from reviews; empty while the app «Відгуки» is off), «Не показувати спільні блоки» (collections/SharedContent).
 // Endpoints: the variants table (./variantsEndpoint).
@@ -20,7 +20,6 @@ import {
   volumeField,
 } from './extraFields'
 import { noSharedField } from '@/collections/SharedContent'
-import type { CollectionBeforeChangeHook, CollectionBeforeValidateHook } from 'payload'
 import { variantEndpoints } from './variantsEndpoint'
 import { featureOn } from '@/lib/features'
 import type { FieldHook } from 'payload'
@@ -36,7 +35,7 @@ const ratingHooks: { afterRead: FieldHook[]; beforeChange: FieldHook[] } = {
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
-import { slugField, ValidationError, type Field } from 'payload'
+import { slugField, type Field } from 'payload'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { CollectionOverride } from '@payloadcms/plugin-ecommerce/types'
 import {
@@ -51,13 +50,17 @@ import { DefaultDocumentIDType, Where } from 'payload'
 import { productWatchHook } from '@/lib/productWatch.server'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
 import { shopSlugify } from '@/lib/slug'
-import { mergeStock } from '@/lib/stock'
 
 import { productContentFeatures } from './features'
 import { productHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { merchantDeleteHook, merchantHook } from '@/lib/merchant/sync.server'
-import { refreshProductPages } from '@/lib/productPages.server'
+import {
+  keepSoldStock,
+  prefillSpecs,
+  readyToPublish,
+  refreshOwnPage,
+} from '@/lib/productHooks.server'
 import { withBlockTitles } from '@/lib/admin/blockTitles'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
@@ -151,9 +154,9 @@ function priceRow(fields: Field[], extra: { compareAt: Field; sku: Field }): Fie
 }
 
 /**
- * «Залишок» saved from the form counts as a change to what the form showed (lib/stock mergeStock): an order placed
- * while the product was open is not undone by «Зберегти». inventoryBase is a virtual hidden field — the stock as the
- * form loaded it (filled on read for signed-in staff, never stored).
+ * «Залишок» saved from the form counts as a change to what the form showed (lib/productHooks.server
+ * keepSoldStock): an order placed while the product was open is not undone by «Зберегти». inventoryBase is a
+ * virtual hidden field — the stock as the form loaded it (filled on read for signed-in staff, never stored).
  */
 const inventoryBaseField: Field = {
   name: 'inventoryBase',
@@ -166,80 +169,6 @@ const inventoryBaseField: Field = {
         req.user ? ((siblingData?.inventory as number | null | undefined) ?? 0) : undefined,
     ],
   },
-}
-
-/** The product's cached page (and its old address after a slug change) is rendered again on the next visit. */
-type Slugged = { slug?: string | null }
-const refreshOwnPage = ({
-  doc,
-  previousDoc,
-  req,
-}: {
-  doc: Slugged
-  previousDoc?: Slugged
-  req: { context: Record<string, unknown> }
-}) => {
-  if (!req.context.disableRevalidate) refreshProductPages([doc?.slug, previousDoc?.slug])
-  return doc
-}
-
-const keepSoldStock: CollectionBeforeChangeHook = ({ data, operation, originalDoc }) => {
-  const base = data.inventoryBase
-  delete data.inventoryBase
-  if (operation !== 'update' || typeof data.inventory !== 'number' || !originalDoc) return data
-  data.inventory = mergeStock(originalDoc.inventory ?? 0, data.inventory, base)
-  return data
-}
-
-type SpecRow = { name: string; value?: string | null; unit?: string | null; group?: string | null }
-
-/** A new product (or one whose categories change while it has no specs) gets the names from its categories' «Типові характеристики». */
-const prefillSpecs: CollectionBeforeChangeHook = async ({ data, operation, originalDoc, req }) => {
-  if (data.specs?.length) return data
-  if (operation === 'update' && originalDoc?.specs?.length) return data
-  const ids = ((data.categories ?? []) as (number | { id: number })[])
-    .map((c) => (typeof c === 'object' ? c.id : c))
-    .filter(Boolean)
-  if (!ids.length) return data
-  const { docs } = await req.payload.find({
-    collection: 'categories',
-    overrideAccess: true,
-    where: { id: { in: ids } },
-    depth: 0,
-    pagination: false,
-    select: { specTemplate: true },
-    req,
-  })
-  const rows: SpecRow[] = []
-  for (const c of docs)
-    for (const t of c.specTemplate ?? [])
-      if (!rows.some((r) => r.name === t.name))
-        rows.push({ name: t.name, value: null, unit: t.unit ?? null, group: t.group ?? null })
-  return rows.length ? { ...data, specs: rows } : data
-}
-
-// Publishing from the admin needs a price (or variants), a category and a photo — a product went live at 0 ₴ with
-// none of them. Drafts save as they are; scripts (no signed-in user: imports) aren't checked.
-const readyToPublish: CollectionBeforeValidateHook = ({ data, originalDoc, req }) => {
-  if (!req.user || !data || data._status !== 'published') return data
-  const v = { ...originalDoc, ...data } as Record<string, unknown>
-  const errors: { path: string; message: string; label: string }[] = []
-  if (!v.enableVariants && !(Number(v.priceInUAH) > 0))
-    errors.push({
-      path: 'priceInUAH',
-      label: 'Ціна',
-      message: 'Вкажіть ціну (або додайте варіанти) — без ціни товар не можна опублікувати',
-    })
-  if (!Array.isArray(v.categories) || !v.categories.length)
-    errors.push({
-      path: 'categories',
-      label: 'Категорії',
-      message: 'Оберіть хоча б одну категорію',
-    })
-  if (!Array.isArray(v.gallery) || !v.gallery.length)
-    errors.push({ path: 'gallery', label: 'Фото', message: 'Додайте хоча б одне фото' })
-  if (errors.length) throw new ValidationError({ collection: 'products', errors }, req.t)
-  return data
 }
 
 export const ProductsCollection: CollectionOverride = ({ defaultCollection }) => ({

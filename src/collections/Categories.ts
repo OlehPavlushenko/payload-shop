@@ -5,9 +5,8 @@
 // category start with) and «Не показувати спільні блоки» (only its own FAQ / texts, no «Спільні блоки»);
 // «Категорії маркетплейсів» (Google / Prom / Rozetka category of the feeds, inherited by sub-categories; feature
 // «feeds»; picker search GET /api/categories/google-taxonomy, lib/feeds/googleTaxonomy.server; endpoints in
-// Categories.endpoints.ts).
+// Categories.endpoints.ts). A change rebuilds the header menu (lib/categoryHooks.server) and the product pages.
 // Admin labels in Ukrainian.
-import { revalidateTag } from '@/lib/revalidate'
 import {
   MetaDescriptionField,
   MetaTitleField,
@@ -41,22 +40,13 @@ import { Ladder } from '@/blocks/Ladder/config'
 import { Mentor } from '@/blocks/Mentor/config'
 import { FitCheck } from '@/blocks/FitCheck/config'
 import { shopSlugify } from '@/lib/slug'
+import { dropMenuCache } from '@/lib/categoryHooks.server'
 import { categoryHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { withBlockTitles } from '@/lib/admin/blockTitles'
 import { refreshAllProductPages } from '@/lib/productPages.server'
 
 import { categoryEndpoints } from './Categories.endpoints'
-
-/** A category changed: the menu (and its cached pictures) is built again on the next page (scripts skip it). */
-function dropMenuCache({ req }: { req: { context: Record<string, unknown> } }) {
-  if (req.context.disableRevalidate) return
-  try {
-    revalidateTag('global_header', { expire: 0 })
-  } catch {
-    // Outside Next (scripts): nothing cached to drop
-  }
-}
 
 export const CATEGORY_KINDS = [
   { value: 'section', label: 'Розділ (верхнє меню)' },

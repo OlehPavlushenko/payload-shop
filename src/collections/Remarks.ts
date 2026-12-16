@@ -2,30 +2,21 @@
 // the text, the page, the place
 // (lib/remarks RemarkPin), the screen and device, who wrote it, the status (Нове → В роботі → Виправлено / Не баг)
 // and a thread of replies. Written from the layer (components/Remarks: storefront, ./Admin in the admin) over the REST API, followed on
-// /admin/remarks (components/admin/Remarks). The author and reply names are set here from the signed-in user; a new
-// remark sends a Telegram alert to the shop's connected chats (lib/notify.server). Job «remarks» (access/roles).
+// /admin/remarks (components/admin/Remarks). The author and reply names are set from the signed-in user and a new
+// remark sends a Telegram alert to the shop's connected chats (hooks: lib/remarkHooks.server). Job «remarks» (access/roles).
 // REMARKS_PUBLIC=1 (a demo, until it goes live): visitors may also read storefront remarks and add one to a storefront
 // page (10 an hour per IP, «Відвідувач сайту»); changing them stays with the team.
 // `shot`: the screenshot the layer takes on «Надіслати» (components/Remarks/shot, a JPEG data URL ≤ 400 KB, checked
-// here, never changed later); only the team reads it, as a picture at GET /api/remarks/:id/shot
+// in lib/remarkHooks.server, never changed later); only the team reads it, as a picture at GET /api/remarks/:id/shot
 // (Remarks.endpoints.ts; `hasShot` marks it), so lists never carry it.
 import type { Access, CollectionConfig } from 'payload'
 
 import { allow, allowField, can } from '@/access/roles'
 import { ipOf, rateLimit } from '@/lib/http.server'
-import { notify } from '@/lib/notify.server'
-import { REMARK_STATUSES, remarkLink, type RemarkReply } from '@/lib/remarks'
-import { getServerSideURL } from '@/utilities/getURL'
+import { REMARK_STATUSES } from '@/lib/remarks'
+import { remarkAfterChange, remarkBeforeChange, SHOT_MAX } from '@/lib/remarkHooks.server'
 
 import { remarkEndpoints } from './Remarks.endpoints'
-
-const SHOT = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/
-const SHOT_MAX = 400_000
-
-const nameOf = (user: unknown) => {
-  const u = user as { name?: string | null; email?: string | null } | null
-  return u ? u.name || u.email || 'Хтось із команди' : 'Відвідувач сайту'
-}
 
 const publicOn = () => process.env.REMARKS_PUBLIC === '1'
 const storefront = (path: unknown) =>
@@ -57,65 +48,8 @@ export const Remarks: CollectionConfig = {
     delete: allow('owner'),
   },
   hooks: {
-    beforeChange: [
-      ({ data, operation, originalDoc, req }) => {
-        if (operation === 'create') {
-          data.author = req.user?.id ?? null
-          data.authorName = nameOf(req.user)
-          data.status = 'new'
-          // A visitor (public demo) only writes the remark itself
-          if (!can(req.user, 'remarks')) data.replies = []
-          const shot =
-            typeof data.shot === 'string' && data.shot.length <= SHOT_MAX && SHOT.test(data.shot)
-          data.shot = shot ? data.shot : null
-          data.hasShot = shot
-        } else {
-          // The screenshot is what the author saw: kept as it was
-          data.shot = originalDoc?.shot ?? null
-          data.hasShot = originalDoc?.hasShot ?? false
-        }
-        // A new reply gets its author and time here (the browser sends only the text)
-        const before = new Set(
-          ((originalDoc?.replies ?? []) as RemarkReply[]).map((r) => r.id).filter(Boolean),
-        )
-        if (Array.isArray(data.replies)) {
-          data.replies = (data.replies as RemarkReply[])
-            .filter((r) => r && typeof r.text === 'string' && r.text.trim())
-            .map((r) =>
-              r.id && before.has(r.id)
-                ? r
-                : {
-                    ...r,
-                    text: r.text.trim().slice(0, 2000),
-                    authorName: nameOf(req.user),
-                    at: new Date().toISOString(),
-                  },
-            )
-        }
-        return data
-      },
-    ],
-    afterChange: [
-      async ({ doc, operation, req }) => {
-        if (operation !== 'create') return doc
-        await notify(req.payload, null, {
-          title: String(doc.path).startsWith('/admin')
-            ? '📝 Нове зауваження до адмінки'
-            : '📝 Нове зауваження до сайту',
-          lines: [
-            ['Сторінка', doc.path],
-            ['Від', doc.authorName],
-            ['Пристрій', doc.device],
-            ['Текст', String(doc.text ?? '').slice(0, 500)],
-          ],
-          buttons: [
-            ['Показати на сторінці', `${getServerSideURL()}${remarkLink(doc)}`],
-            ['Усі зауваження', `${getServerSideURL()}/admin/remarks`],
-          ],
-        })
-        return doc
-      },
-    ],
+    beforeChange: [remarkBeforeChange],
+    afterChange: [remarkAfterChange],
   },
   fields: [
     { name: 'text', type: 'textarea', label: 'Зауваження', required: true, maxLength: 2000 },
