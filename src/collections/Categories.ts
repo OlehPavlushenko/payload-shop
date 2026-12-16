@@ -4,7 +4,8 @@
 // page: story with video, promo photos, other brands); «Типові характеристики» (spec names new products of the
 // category start with) and «Не показувати спільні блоки» (only its own FAQ / texts, no «Спільні блоки»);
 // «Категорії маркетплейсів» (Google / Prom / Rozetka category of the feeds, inherited by sub-categories; feature
-// «feeds»; picker search GET /api/categories/google-taxonomy, lib/feeds/googleTaxonomy.server).
+// «feeds»; picker search GET /api/categories/google-taxonomy, lib/feeds/googleTaxonomy.server; endpoints in
+// Categories.endpoints.ts).
 // Admin labels in Ukrainian.
 import { revalidateTag } from '@/lib/revalidate'
 import {
@@ -16,10 +17,7 @@ import {
 import { slugField } from 'payload'
 import type { CollectionConfig, Where } from 'payload'
 
-import { allow, can } from '@/access/roles'
-import { fail, jsonBody } from '@/lib/api.server'
-import { saveOrder, syncMenu } from '@/lib/categories/tree.server'
-import { searchTaxonomy, taxonomyPath } from '@/lib/feeds/googleTaxonomy.server'
+import { allow } from '@/access/roles'
 import { Brands } from '@/blocks/Brands/config'
 import { CatalogGrid } from '@/blocks/CatalogGrid/config'
 import { ImageText } from '@/blocks/ImageText/config'
@@ -47,6 +45,8 @@ import { categoryHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { withBlockTitles } from '@/lib/admin/blockTitles'
 import { refreshAllProductPages } from '@/lib/productPages.server'
+
+import { categoryEndpoints } from './Categories.endpoints'
 
 /** A category changed: the menu (and its cached pictures) is built again on the next page (scripts skip it). */
 function dropMenuCache({ req }: { req: { context: Record<string, unknown> } }) {
@@ -105,50 +105,8 @@ export const Categories: CollectionConfig = {
     afterDelete: [dropMenuCache, refreshAllProductPages],
   },
   // The «Категорії й бренди» page (components/admin/CategoryTree): order by drag, the header menu after the tree
-  endpoints: [
-    {
-      path: '/tree/order',
-      method: 'post',
-      handler: async (req) => {
-        if (!can(req.user, 'content')) return fail('Лише для контент-менеджера чи власника', 403)
-        const b = await jsonBody<{ parent: number | null; ids: number[] }>(req)
-        const ids = Array.isArray(b.ids)
-          ? b.ids
-              .map(Number)
-              .filter((n) => Number.isInteger(n) && n > 0)
-              .slice(0, 500)
-          : []
-        const parent = b.parent == null ? null : Number(b.parent)
-        try {
-          return Response.json({ ok: true, ...(await saveOrder(req.payload, parent, ids)) })
-        } catch (e) {
-          return fail((e as Error).message)
-        }
-      },
-    },
-    {
-      path: '/tree/sync-menu',
-      method: 'post',
-      handler: async (req) => {
-        if (!can(req.user, 'content')) return fail('Лише для контент-менеджера чи власника', 403)
-        return Response.json({ ok: true, ...(await syncMenu(req.payload)) })
-      },
-    },
-    {
-      // The Google category picker: ?q=words (or an id) → matches; ?id=N → that entry's path
-      path: '/google-taxonomy',
-      method: 'get',
-      handler: async (req) => {
-        if (!can(req.user, 'content')) return fail('Лише для контент-менеджера чи власника', 403)
-        const url = new URL(req.url ?? '', 'http://x')
-        const id = Number(url.searchParams.get('id'))
-        if (id) return Response.json({ path: taxonomyPath(id) })
-        return Response.json({
-          results: searchTaxonomy((url.searchParams.get('q') ?? '').slice(0, 80)),
-        })
-      },
-    },
-  ],
+  // (Categories.endpoints.ts)
+  endpoints: categoryEndpoints,
   fields: [
     {
       name: 'title',

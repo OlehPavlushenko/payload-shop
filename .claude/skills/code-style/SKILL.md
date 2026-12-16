@@ -58,8 +58,8 @@ disagree, the rule wins and the old code is fixed when you touch it.
   4. answer `Response.json(data)`; errors ONLY `fail('Українське повідомлення', status)` → `{ ok: false, message }`.
   Same for Next route handlers. Status: 400 bad input, 401 no login, 403 no right, 404 none, 409 changed meanwhile,
   429 rate limit, 500 bug.
-- Endpoints of a collection live in `collections/<X>/endpoints.ts` (or endpoints/<name>.ts), not inline in index.ts
-  and not in lib.
+- Endpoints of a collection live in `collections/<X>/endpoints.ts` (or endpoints/<name>.ts); a flat collection /
+  global file gets a sibling `<X>.endpoints.ts` (e.g. globals/AiSettings.endpoints.ts). Not inline in the config, not in lib.
 - Local API: always write `overrideAccess` and `depth` (usually 0); lists get `select` / `limit` / `pagination: false`.
   Pass `req` to nested calls inside a hook (same transaction), but never `req` together with your own `context`.
   «May be missing»: `findByID({ …, disableErrors: true })` → null, not `.catch(() => null)`.

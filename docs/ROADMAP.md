@@ -56,7 +56,10 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      row (no extra row), stable quick chips, price chart keeps its place. Open: /search (no quick chips) still adds
      a 56 px row of chosen filters; the phone count «3 тов…» truncates; REMARKS_PUBLIC tab overlaps cards at 402
      (demo only, off at launch).
-  4. Server: endpoints out of collection index files into collections/<X>/endpoints.ts; hooks' bodies into lib.
+  4. Server: ✓ 2026-12-16 endpoints out of 15 config files into <X>.endpoints.ts (AbTests, Categories, ChatKnowledge,
+     ChatThreads, CheckoutDrafts, Remarks, Subscribers, Subscriptions, Suppliers; globals AdTracking, AiSettings,
+     GoogleMerchant, SearchEngines, ShopApps, ShopImport; smoke 45/45). Left: hooks' bodies into lib.
+     ✓ Agent seo-check (.claude/agents/seo-check.md): what is indexed, meta, JSON-LD, sitemap, AI bots.
   5. Money / checkout files (placeOrder, discounts/engine, subscriptions.server, CheckoutSettings) last, with tests first.
   Later: typed lint for forgotten awaits (no-floating-promises) with suppressions; noUncheckedIndexedAccess in src/lib.
 

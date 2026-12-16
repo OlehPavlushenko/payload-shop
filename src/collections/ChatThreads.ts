@@ -3,48 +3,17 @@
 // in the admin — or the system), whether a buyer message waits for an answer, and the Telegram messages the bot
 // posted for this thread (a manager's reply to any of them lands here: lib/chat.server). Admins only; the
 // storefront reaches its own thread through /next/chat with the thread's secret token. The edit view opens on the
-// conversation panel with a reply box (components/admin/ChatPanel); endpoints reply / close (./below).
+// conversation panel with a reply box (components/admin/ChatPanel); endpoints reply / close (ChatThreads.endpoints.ts).
 // Payload collection config.
-import { fail, routeId } from '@/lib/api.server'
-import type { CollectionConfig, Endpoint } from 'payload'
+import type { CollectionConfig } from 'payload'
 
-import { allow, can } from '@/access/roles'
+import { allow } from '@/access/roles'
+
+import { manage } from './ChatThreads.endpoints'
 
 // Written only by the chat itself (lib/chat.server, overrideAccess): the admin form's «Зберегти» must not overwrite
 // the conversation with the copy it loaded earlier
 const systemOnly = { update: () => false, create: () => false }
-
-const manage: Endpoint = {
-  path: '/:id/manage',
-  method: 'post',
-  handler: async (req) => {
-    if (!can(req.user, 'orders')) return Response.json({ ok: false }, { status: 403 })
-    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as { action?: string; text?: string }
-    const id = routeId(req)
-    if (!id) return fail('Чат не знайдено', 404)
-    const { managerReply, setStatus } = await import('@/lib/chat.server')
-    if (b.action === 'reply') {
-      const name = (req.user as { name?: string | null }).name || 'Менеджер'
-      const r = await managerReply(req.payload, id, String(b.text ?? ''), name)
-      return Response.json(r, { status: r.ok ? 200 : 400 })
-    }
-    if (b.action === 'close' || b.action === 'reopen') {
-      await setStatus(req.payload, id, b.action === 'close' ? 'closed' : 'open')
-      return Response.json({ ok: true })
-    }
-    if (b.action === 'seen') {
-      await req.payload.update({
-        collection: 'chat-threads',
-        id,
-        data: { needsReply: false },
-        overrideAccess: true,
-        context: { chatSkip: true },
-      })
-      return Response.json({ ok: true })
-    }
-    return fail('Невідома дія', 400)
-  },
-}
 
 export const ChatThreads: CollectionConfig = {
   slug: 'chat-threads',

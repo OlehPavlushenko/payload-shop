@@ -1,70 +1,24 @@
 // Subscribers collection: the newsletter list — emails from the footer form, the −10% popup, the spin wheel and
 // buyers who ticked «Хочу отримувати знижки» at checkout, with name, phone and where they came from. Each new one
 // is sent to SendPulse (lib/sendpulse.server; syncedAt / syncError show how it went); admin endpoints give the
-// SendPulse state and send everyone not yet there. Anyone can subscribe (create: email, name, phone and a site
+// SendPulse state and send everyone not yet there (Subscribers.endpoints.ts). Anyone can subscribe (create: email, name, phone and a site
 // form's source — footer / popup / quiz; at most 5 a 10 minutes per IP over REST); the wheel's result and the
 // SendPulse fields are written by the server only (admins in the admin); the owner and managers read, edit or delete (access/roles).
 // The email is unique, so subscribing twice is harmless. Uses lib/http.server, lib/sendpulse.server.
-import { fail } from '@/lib/api.server'
-import { APIError, type CollectionConfig, type Endpoint, type FieldAccess } from 'payload'
+import { APIError, type CollectionConfig, type FieldAccess } from 'payload'
 
-import { allow, can } from '@/access/roles'
-import { addContacts, newsletterState, sendpulseConfigured } from '@/lib/sendpulse.server'
+import { allow } from '@/access/roles'
+import { addContacts } from '@/lib/sendpulse.server'
 
 import { ipOf, rateLimit } from '@/lib/http.server'
 
-// Buyers' contacts: the orders job (owner, manager)
-const isAdmin = (u: unknown) => can(u, 'orders')
+import { isAdmin, state, syncAll } from './Subscribers.endpoints'
 
 // Fields the public may not set: the wheel's prize and code, the SendPulse state (server code uses overrideAccess)
 const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user)
 const adminOnlyWrite = { create: adminField, update: adminField }
 // The sources a site form may send (wheel / checkout come from the server, «admin» from the admin)
 const PUBLIC_SOURCES = ['footer', 'popup', 'quiz', 'coming-soon']
-
-// GET /api/subscribers/newsletter — SendPulse: connected?, the book, how many contacts (admins)
-const state: Endpoint = {
-  path: '/newsletter',
-  method: 'get',
-  handler: async (req) =>
-    isAdmin(req.user)
-      ? Response.json(await newsletterState(req.payload))
-      : Response.json({}, { status: 403 }),
-}
-
-// POST /api/subscribers/newsletter/sync — every subscriber not yet in SendPulse is sent there (admins)
-const syncAll: Endpoint = {
-  path: '/newsletter/sync',
-  method: 'post',
-  handler: async (req) => {
-    if (!isAdmin(req.user)) return Response.json({}, { status: 403 })
-    const { docs } = await req.payload.find({
-      collection: 'subscribers',
-      where: { syncedAt: { exists: false } },
-      pagination: false,
-      depth: 0,
-      overrideAccess: true,
-    })
-    if (!sendpulseConfigured()) return fail('Спершу додайте ключі SendPulse', 400)
-    try {
-      await addContacts(
-        req.payload,
-        docs.map((d) => ({ email: d.email, name: d.name, phone: d.phone, source: d.source })),
-      )
-      const now = new Date().toISOString()
-      for (const d of docs)
-        await req.payload.update({
-          collection: 'subscribers',
-          id: d.id,
-          data: { syncedAt: now, syncError: '' },
-          overrideAccess: true,
-        })
-      return Response.json({ ok: true, sent: docs.length })
-    } catch (e) {
-      return Response.json({ ok: false, message: (e as Error).message }, { status: 502 })
-    }
-  },
-}
 
 export const Subscribers: CollectionConfig = {
   slug: 'subscribers',

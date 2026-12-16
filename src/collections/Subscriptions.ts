@@ -4,11 +4,13 @@
 // order (orders.subscription), or skips / moves / pauses / cancels. What the order form held is kept in `form` so a
 // delivery is placed the same way (address, payment). Never created through the API; the managers (job «orders») see
 // and act on it in «Замовлення → Підписки» (components/admin/Subscriptions) and on its page (SubscriptionPanel over
-// POST /api/subscriptions/:id/manage). Uses access/roles, lib/subscriptions.
+// POST /api/subscriptions/:id/manage, Subscriptions.endpoints.ts). Uses access/roles, lib/subscriptions.
 import type { CollectionConfig } from 'payload'
 
 import { allow, allowField } from '@/access/roles'
 import { CANCEL_REASONS, SUB_STATUS, intervalLabel } from '@/lib/subscriptions'
+
+import { subscriptionEndpoints } from './Subscriptions.endpoints'
 
 const options = (o: Record<string, string | { label: string }>) =>
   Object.entries(o).map(([value, v]) => ({ value, label: typeof v === 'string' ? v : v.label }))
@@ -30,13 +32,7 @@ export const Subscriptions: CollectionConfig = {
     update: allow('orders'),
     delete: allow('owner'),
   },
-  endpoints: [
-    {
-      path: '/:id/manage',
-      method: 'post',
-      handler: async (req) => (await import('@/lib/subscriptions.server')).manageEndpoint(req),
-    },
-  ],
+  endpoints: subscriptionEndpoints,
   hooks: {
     beforeChange: [
       ({ data }) => {

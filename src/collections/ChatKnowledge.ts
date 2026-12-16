@@ -4,11 +4,12 @@
 // «Навчання помічника» (/admin/assistant, components/admin/Assistant: write one, «Виправити» a test answer), from
 // «У базу знань» on a chat message (components/admin/ChatPanel) and from Telegram (a manager answers «/kb» to a
 // chat message: lib/chat.server). Endpoint POST /api/chat-knowledge/try { question, product? } — a test answer that
-// is not sent to anybody. Job «orders» (managers answer chats). Payload collection config.
-import { fail } from '@/lib/api.server'
-import type { CollectionConfig, Endpoint } from 'payload'
+// is not sent to anybody (ChatKnowledge.endpoints.ts). Job «orders» (managers answer chats). Payload collection config.
+import type { CollectionConfig } from 'payload'
 
-import { allow, can } from '@/access/roles'
+import { allow } from '@/access/roles'
+
+import { tryIt } from './ChatKnowledge.endpoints'
 
 export const KNOWLEDGE_SOURCES = [
   { value: 'manual', label: 'Вручну' },
@@ -20,30 +21,6 @@ export const KNOWLEDGE_SOURCES = [
 const nameOf = (user: unknown) => {
   const u = user as { name?: string | null; email?: string | null } | null
   return u?.name || u?.email || 'Менеджер'
-}
-
-const tryIt: Endpoint = {
-  path: '/try',
-  method: 'post',
-  handler: async (req) => {
-    if (!can(req.user, 'orders')) return fail('Немає доступу', 403)
-    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as {
-      question?: unknown
-      product?: unknown
-    }
-    const question = String(b.question ?? '')
-      .trim()
-      .slice(0, 1000)
-    if (question.length < 2) return fail('Напишіть питання', 400)
-    const { tryAssistant } = await import('@/lib/chat/ai.server')
-    const r = await tryAssistant(
-      req.payload,
-      question,
-      Number(b.product) || null,
-      Number(req.user?.id) || null,
-    )
-    return Response.json({ ok: true, ...r })
-  },
 }
 
 export const ChatKnowledge: CollectionConfig = {

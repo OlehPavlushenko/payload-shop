@@ -3,15 +3,16 @@
 //   «Заборонити» closes the shop to them. Google's AI answers come from Googlebot itself and aren't affected.
 // - Site verification codes for Google Search Console and Bing Webmaster Tools (meta tags in the storefront layout).
 // - «Опис для ШІ»: the intro of /llms.txt (src/app/llms.txt), a short map of the shop for AI assistants.
-// - The status panel (components/admin/SearchStatus): IndexNow (lib/indexNow.server) on / off and the shop's files.
+// - The status panel (components/admin/SearchStatus): IndexNow (lib/indexNow.server) on / off and the shop's files
+//   (GET /status, SearchEngines.endpoints.ts).
 // No schema defaults (empty = allow / no codes / the footer's «Про магазин»). Saving drops the cached copy.
 import type { GlobalConfig } from 'payload'
 import { revalidatePath } from '@/lib/revalidate'
 
-import { allow, can } from '@/access/roles'
-import { indexNowLive } from '@/lib/indexNow.server'
+import { allow } from '@/access/roles'
 
 import { revalidateGlobal } from './revalidateGlobal'
+import { searchEngineEndpoints } from './SearchEngines.endpoints'
 
 export const SearchEngines: GlobalConfig = {
   slug: 'search-engines',
@@ -21,24 +22,7 @@ export const SearchEngines: GlobalConfig = {
     description:
       'Як магазин бачать Google, Bing і ШІ-асистенти (ChatGPT, Gemini, Perplexity, Claude): дозволи для ботів, коди підтвердження сайту, опис для ШІ.',
   },
-  endpoints: [
-    {
-      path: '/status',
-      method: 'get',
-      handler: async (req) => {
-        if (!can(req.user, 'content')) return Response.json({ ok: false }, { status: 403 })
-        const access = (await req.payload
-          .findGlobal({ slug: 'store-access', depth: 0, overrideAccess: true })
-          .catch(() => null)) as { closed?: boolean } | null
-        return Response.json({
-          ok: true,
-          site: process.env.NEXT_PUBLIC_SERVER_URL ?? '',
-          indexNow: indexNowLive(),
-          closed: Boolean(access?.closed),
-        })
-      },
-    },
-  ],
+  endpoints: searchEngineEndpoints,
   hooks: {
     afterChange: [
       revalidateGlobal,

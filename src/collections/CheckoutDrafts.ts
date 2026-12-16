@@ -3,14 +3,17 @@
 // POST /next/checkout/draft); «Передзвоніть мені» marks one as a callback; the order marks it «ordered». The
 // manager works with them in «Незавершені» (/admin/recovery): call, send the resume link (/checkout?resume=…,
 // the same cart and form), mark handled with the outcome. key = the page's id for this checkout, token = the
-// secret of the resume link. Admins only. Uses lib/attribution channels.
-import { fail, routeId } from '@/lib/api.server'
-import type { CollectionConfig, Endpoint } from 'payload'
+// secret of the resume link. Admins only. The «Опрацьовано» endpoint and the outcome options:
+// CheckoutDrafts.endpoints.ts. Uses lib/attribution channels.
+import type { CollectionConfig } from 'payload'
 
-import { allow, can } from '@/access/roles'
+import { allow } from '@/access/roles'
 
 import { CHANNELS } from '@/lib/attribution'
-import { asLog, closes, readContact } from '@/lib/checkout/contactLog'
+
+import { handle, OUTCOMES } from './CheckoutDrafts.endpoints'
+
+export { OUTCOMES }
 
 export const DRAFT_REASONS = [
   { value: 'callback', label: 'Просить передзвонити' },
@@ -21,77 +24,6 @@ export const DRAFT_STATES = [
   { value: 'handled', label: 'Опрацьовано' },
   { value: 'ordered', label: 'Оформив замовлення' },
 ]
-export const OUTCOMES = [
-  { value: 'no_answer', label: 'Не відповідає' },
-  { value: 'later', label: 'Оформить пізніше' },
-  { value: 'sent_link', label: 'Надіслали посилання' },
-  { value: 'refused', label: 'Відмовився' },
-  { value: 'by_phone', label: 'Оформили по телефону' },
-  { value: 'other', label: 'Інше' },
-]
-
-// POST /api/checkout-drafts/:id/handle { outcome, note, reopen? } — «Опрацьовано» in «Незавершені» (admins only);
-// { contact: { outcome, note, until } } — a call's result from the call window (lib/checkout/contactLog): logged;
-// «Передзвонити пізніше» hides the row till `until`; «Домовились» / «Відмовився» close it.
-const handle: Endpoint = {
-  path: '/:id/handle',
-  method: 'post',
-  handler: async (req) => {
-    if (!can(req.user, 'orders')) return Response.json({ ok: false }, { status: 403 })
-    const b = ((await req.json?.().catch(() => ({}))) ?? {}) as {
-      outcome?: string
-      note?: string
-      reopen?: boolean
-      contact?: unknown
-    }
-    const id = routeId(req)
-    if (!id) return fail('Чернетку не знайдено', 404)
-    const contact = b.contact ? readContact(b.contact) : null
-    if (b.contact) {
-      if (!contact) return fail('Оберіть результат розмови', 400)
-      const cur = await req.payload.findByID({
-        collection: 'checkout-drafts',
-        id,
-        depth: 0,
-        overrideAccess: true,
-      })
-      const log = [...asLog(cur.contactLog), contact]
-      const doc = await req.payload.update({
-        collection: 'checkout-drafts',
-        id,
-        overrideAccess: true,
-        data: {
-          contactLog: log,
-          callAgainAt: contact.until ?? null,
-          ...(closes(contact.outcome)
-            ? {
-                state: 'handled' as const,
-                outcome: (contact.outcome === 'agreed' ? 'by_phone' : 'refused') as never,
-                handledAt: contact.at,
-                ...(contact.note ? { note: contact.note } : {}),
-              }
-            : {}),
-        },
-      })
-      return Response.json({ ok: true, doc })
-    }
-    const outcome = OUTCOMES.some((o) => o.value === b.outcome) ? b.outcome : 'other'
-    const doc = await req.payload.update({
-      collection: 'checkout-drafts',
-      id,
-      overrideAccess: true,
-      data: b.reopen
-        ? { state: 'open', handledAt: null }
-        : {
-            state: 'handled',
-            outcome: outcome as never,
-            handledAt: new Date().toISOString(),
-            ...(b.note ? { note: String(b.note).slice(0, 1000) } : {}),
-          },
-    })
-    return Response.json({ ok: true, doc })
-  },
-}
 
 export const CheckoutDrafts: CollectionConfig = {
   endpoints: [handle],

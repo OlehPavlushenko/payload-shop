@@ -2,13 +2,15 @@
 // category landing: each section is shown to both, only A or only B; components/admin/AbSections) or one theme option
 // site-wide — the share of visitors in B and the goal. Started, paused, finished and applied from the panel on top
 // (components/admin/AbPanel → POST /api/ab-tests/:id/manage, lib/ab.server), which also shows the results. One running
-// test per page (and one theme test) at a time. Every change refreshes the storefront's list (tag ab-tests). Uses
+// test per page (and one theme test) at a time. Endpoints: AbTests.endpoints.ts. Every change refreshes the storefront's list (tag ab-tests). Uses
 // access/roles, lib/ab, lib/ab.server.
 import type { CollectionConfig } from 'payload'
 import { ValidationError } from 'payload'
 
 import { allow } from '@/access/roles'
 import { AB_GOALS, AB_STATUS, AB_THEME_OPTIONS } from '@/lib/ab'
+
+import { abTestEndpoints } from './AbTests.endpoints'
 
 export const AbTests: CollectionConfig = {
   slug: 'ab-tests',
@@ -26,34 +28,7 @@ export const AbTests: CollectionConfig = {
     update: allow('analytics'),
     delete: allow('analytics'),
   },
-  endpoints: [
-    {
-      // The page's / landing's sections for the picker (components/admin/AbSections)
-      path: '/sections',
-      method: 'get',
-      handler: async (req) => {
-        const { can } = await import('@/access/roles')
-        if (!can(req.user, 'analytics')) return Response.json({ ok: false }, { status: 403 })
-        const page = Number(req.searchParams.get('page'))
-        const category = Number(req.searchParams.get('category'))
-        const owner =
-          Number.isInteger(page) && page > 0
-            ? { collection: 'pages' as const, id: page }
-            : Number.isInteger(category) && category > 0
-              ? { collection: 'categories' as const, id: category }
-              : null
-        if (!owner) return Response.json({ ok: true, sections: [] })
-        const { sectionsOf } = await import('@/lib/admin/sections.server')
-        const sections = await sectionsOf(req.payload, owner).catch(() => [])
-        return Response.json({ ok: true, sections })
-      },
-    },
-    {
-      path: '/:id/manage',
-      method: 'post',
-      handler: async (req) => (await import('@/lib/ab.server')).manageEndpoint(req),
-    },
-  ],
+  endpoints: abTestEndpoints,
   hooks: {
     beforeChange: [
       async ({ data, req, originalDoc }) => {

@@ -7,8 +7,8 @@
 // REMARKS_PUBLIC=1 (a demo, until it goes live): visitors may also read storefront remarks and add one to a storefront
 // page (10 an hour per IP, «Відвідувач сайту»); changing them stays with the team.
 // `shot`: the screenshot the layer takes on «Надіслати» (components/Remarks/shot, a JPEG data URL ≤ 400 KB, checked
-// here, never changed later); only the team reads it, as a picture at GET /api/remarks/:id/shot (`hasShot` marks it),
-// so lists never carry it.
+// here, never changed later); only the team reads it, as a picture at GET /api/remarks/:id/shot
+// (Remarks.endpoints.ts; `hasShot` marks it), so lists never carry it.
 import type { Access, CollectionConfig } from 'payload'
 
 import { allow, allowField, can } from '@/access/roles'
@@ -16,6 +16,8 @@ import { ipOf, rateLimit } from '@/lib/http.server'
 import { notify } from '@/lib/notify.server'
 import { REMARK_STATUSES, remarkLink, type RemarkReply } from '@/lib/remarks'
 import { getServerSideURL } from '@/utilities/getURL'
+
+import { remarkEndpoints } from './Remarks.endpoints'
 
 const SHOT = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/
 const SHOT_MAX = 400_000
@@ -47,35 +49,7 @@ export const Remarks: CollectionConfig = {
     defaultColumns: ['text', 'status', 'path', 'authorName', 'createdAt'],
   },
   defaultSort: '-createdAt',
-  endpoints: [
-    {
-      // The screenshot as a picture, for the team (the admin card, the layer)
-      path: '/:id/shot',
-      method: 'get',
-      handler: async (req) => {
-        if (!can(req.user, 'remarks'))
-          return Response.json({ error: 'Немає доступу' }, { status: 403 })
-        const id = Number(req.routeParams?.id)
-        const doc = Number.isInteger(id)
-          ? await req.payload
-              .findByID({
-                collection: 'remarks',
-                id,
-                depth: 0,
-                overrideAccess: true,
-                select: { shot: true },
-              })
-              .catch(() => null)
-          : null
-        const shot = typeof doc?.shot === 'string' ? doc.shot : ''
-        if (!shot.startsWith('data:image/jpeg;base64,'))
-          return new Response('Немає знімка', { status: 404 })
-        return new Response(Buffer.from(shot.slice(shot.indexOf(',') + 1), 'base64'), {
-          headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400' },
-        })
-      },
-    },
-  ],
+  endpoints: remarkEndpoints,
   access: {
     read: readRemarks,
     create: createRemark,

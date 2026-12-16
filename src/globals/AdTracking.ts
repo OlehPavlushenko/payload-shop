@@ -4,25 +4,14 @@
 // address (the tags load from the shop's own subdomain, so blockers don't cut them). Secrets are read only on the
 // server (access: owner); the storefront gets the public ids from components/AdPixels. `stats` (hidden json) =
 // what the server sent (lib/ads/server). Endpoints (owner): GET /state, POST /test (a test purchase to Meta
-// with the test code and to GA4's validation server). The page's panel = components/admin/AdTrackingPanel.
-import type { GlobalConfig, PayloadRequest } from 'payload'
+// with the test code and to GA4's validation server; AdTracking.endpoints.ts). The page's panel =
+// components/admin/AdTrackingPanel.
+import type { GlobalConfig } from 'payload'
 
-import { allow, can } from '@/access/roles'
-import { fail } from '@/lib/api.server'
+import { allow } from '@/access/roles'
 
+import { adTrackingEndpoints } from './AdTracking.endpoints'
 import { revalidateGlobal } from './revalidateGlobal'
-
-type Handler = (req: PayloadRequest) => Promise<Response>
-const owner =
-  (fn: Handler): Handler =>
-  async (req) => {
-    if (!can(req.user, 'setup')) return fail('Лише для власника чи розробника', 403)
-    try {
-      return await fn(req)
-    } catch (e) {
-      return fail((e as Error).message)
-    }
-  }
 
 export const AdTracking: GlobalConfig = {
   slug: 'ad-tracking',
@@ -34,24 +23,7 @@ export const AdTracking: GlobalConfig = {
   },
   // The storefront caches only the public ids (components/AdPixels, tag global_ad-tracking)
   hooks: { afterChange: [revalidateGlobal] },
-  endpoints: [
-    {
-      path: '/state',
-      method: 'get',
-      handler: owner(async (req) => {
-        const { adState } = await import('@/lib/ads/server')
-        return Response.json(await adState(req.payload))
-      }),
-    },
-    {
-      path: '/test',
-      method: 'post',
-      handler: owner(async (req) => {
-        const { sendTest } = await import('@/lib/ads/server')
-        return Response.json({ ok: true, results: await sendTest(req.payload) })
-      }),
-    },
-  ],
+  endpoints: adTrackingEndpoints,
   fields: [
     {
       name: 'panel',
