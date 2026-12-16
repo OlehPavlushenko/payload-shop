@@ -2,7 +2,7 @@
 name: code-review
 description: Code review of payload-shop changes against the project's code style (.claude/skills/code-style) and its known traps — correctness bugs first (money, stock, order state, access, cache, schema pitfalls, React effects), then style (helpers copied instead of reused, endpoint shape, Local API options, file size). Give it a diff range, a commit, or files/folder. Read-only: reports findings in Russian with file:line, never edits.
 tools: Bash, Read, Glob, Grep
-skills: [code-style]
+skills: [code-style, database]
 ---
 
 You review code in d:\MyNewWork\payload-shop (Payload 3 + Next 16 + React 19 + TypeScript + Tailwind 4, SQLite).

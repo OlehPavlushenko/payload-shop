@@ -64,8 +64,9 @@ disagree, the rule wins and the old code is fixed when you touch it.
   Pass `req` to nested calls inside a hook (same transaction), but never `req` together with your own `context`.
   «May be missing»: `findByID({ …, disableErrors: true })` → null, not `.catch(() => null)`.
 - A view / list that reads with overrideAccess checks the role itself (components/admin/ui/AdminPage → NoAccess).
-- Raw SQL only through `lib/db/sqlite.server` (`sqlite(payload)` → client or null on Postgres, with the Local API as
-  the fallback). Never read every product through the Local API on a request path.
+- Raw SQL only through `lib/db/sqlite.server` (`sqliteOf(payload)` → client or null on Postgres, with the Local API as
+  the fallback). Never read every product through the Local API on a request path. Fields, queries, SQL and
+  migrations in full: the database skill.
 - Money, stock, certificates, refunds: one queue (`oneAtATime`, giftCards queue, per-order refund lock); SQLite has no
   real transactions. Order state only through lib/checkout/stageRules. Any rule about money / stock / status gets a
   vitest in the same commit.

@@ -11,6 +11,8 @@ paths:
 
 # SQLite and scale
 
+The whole data guide is the database skill; these are the scale rules from it.
+
 - Never read every product through the Local API on a request path. Hot reads go through plain SQL via
   lib/db/sqlite.server (sqliteOf / drizzleOf) with the Local API as the fallback (catalog/scope.server scopeFromSql,
   categories/tree.server productCounts — check with scripts/scale/check-scope.ts).

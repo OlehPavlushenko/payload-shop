@@ -10,6 +10,8 @@ paths:
 
 <!-- Schema rules: migrations and the SQLite / drizzle dev-push traps. Loaded when a collection, global, block config or migration is opened. -->
 
+How to design fields, read, write and migrate in full: the database skill. Below: the traps.
+
 ## Database migrations (since 2026-12-03)
 
 - Locally the dev server still pushes the schema. Production never pushes (NODE_ENV=production): clients' shops get
