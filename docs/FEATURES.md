@@ -105,6 +105,10 @@
   managers (notify.emails). SMTP_HOST/PORT/USER/PASS/FROM in .env; without them a test Ethereal inbox and a copy
   in data/emails/*.html. TELEGRAM_BOT_TOKEN is set (@bioharmony_alerts_bot, shared with the BioHarmony API: both
   read getUpdates when a manager connects).
+- SEO fixes (2026-12-16, agent seo-check): lib/seo staticPageMeta (canonical + OG url) on /bundle, /bundle/<slug>,
+  /gift-card, /quiz (the last two in the sitemap when on); noindex meta on login / create-account / forgot-password /
+  logout; (app)/[slug]/[...rest] → the shop's 404 for deep unknown paths; home sr-only h1 = its SEO title; «Пошукові
+  системи й ШІ» aiBots allow / search (search bots yes, training bots no) / block. Check: curl the page, robots.txt.
 - SEO pack: /sitemap.xml (src/app/(app)/sitemap.ts), /robots.txt (src/app/robots.ts — must be at the app root),
   Shopify paths → ours in redirects.ts; admin «Переадресації» (plugin-redirects) applied by src/proxy.ts (Next 16
   middleware; matcher/config changes need a restart). Import/export CSV: plugin-import-export (last in plugins,

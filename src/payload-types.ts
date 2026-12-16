@@ -7507,9 +7507,9 @@ export interface AiSetting {
 export interface SearchEngine {
   id: number;
   /**
-   * Відповіді ШІ в самому Google («Огляд від ШІ») беруться з звичайного індексу Google і від цього не залежать.
+   * Пошукові боти (ChatGPT Search, Perplexity, Claude) приводять покупців з відповідей ШІ; боти навчання (GPTBot, Gemini, Common Crawl) відвідувачів не дають. Відповіді ШІ в самому Google («Огляд від ШІ») беруться з звичайного індексу Google і від цього не залежать.
    */
-  aiBots?: ('allow' | 'block') | null;
+  aiBots?: ('allow' | 'search' | 'block') | null;
   /**
    * Search Console → Додати ресурс → «Тег HTML»: значення content="…".
    */

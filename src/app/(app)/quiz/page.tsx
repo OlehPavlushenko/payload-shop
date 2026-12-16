@@ -3,6 +3,8 @@
 // `ai` = the AI pick is on (lib/ai/quiz.server). A switched-off quiz (or the «quiz» feature off, lib/features) is a 404. Uses the Payload Local API and the cached global.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
+
+import { staticPageMeta } from '@/lib/seo'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -97,7 +99,9 @@ export default async function QuizPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Підбір за 30 секунд',
-  description: 'Дайте відповідь на кілька питань — і отримайте добірку продуктів під ваші цілі.',
-}
+export const generateMetadata = (): Promise<Metadata> =>
+  staticPageMeta(
+    '/quiz',
+    'Підбір за 30 секунд',
+    'Дайте відповідь на кілька питань — і отримайте добірку продуктів під ваші цілі.',
+  )

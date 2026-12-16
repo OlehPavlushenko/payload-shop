@@ -104,8 +104,11 @@ export default async function Page({ params }: Args) {
   return (
     <article className={startsWithSlider ? 'pb-12' : 'pt-16 pb-24'}>
       {ld}
-      {/* The home page's slides use h2; give the page one h1 (the shop name) for screen readers and SEO. */}
-      {slug === 'home' && <h1 className="sr-only">{process.env.SITE_NAME || page.title}</h1>}
+      {/* The home page's slides use h2; give the page one h1 for screen readers and SEO: its SEO title (what the
+          shop is about, «Сторінки → home → SEO»), else the shop name. */}
+      {slug === 'home' && (
+        <h1 className="sr-only">{page.meta?.title || process.env.SITE_NAME || page.title}</h1>
+      )}
       <RenderHero {...hero} />
       <RenderBlocks blocks={layout} pageTitle={page.title} />
     </article>

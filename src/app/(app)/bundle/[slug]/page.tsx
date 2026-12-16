@@ -9,6 +9,8 @@
 // missing or switched-off builder is a 404. /bundle/together-<product id> (a «Купують разом» set) → its product page #together. Payload Local API.
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
+
+import { staticPageMeta } from '@/lib/seo'
 import { notFound, redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -278,8 +280,9 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { slug } = await params
   const g = await getCachedGlobal('bundles', 0)()
   const b = (g.builders ?? []).find((x) => x.slug === slug)
-  return {
-    title: b?.title ?? 'Збери свій набір',
-    description: b?.text ?? 'Складіть свій набір — і отримайте знижку, що росте з кожним товаром.',
-  }
+  return staticPageMeta(
+    `/bundle/${slug}`,
+    b?.title ?? 'Збери свій набір',
+    b?.text ?? 'Складіть свій набір — і отримайте знижку, що росте з кожним товаром.',
+  )
 }

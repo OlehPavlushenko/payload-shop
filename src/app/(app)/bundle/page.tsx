@@ -7,6 +7,8 @@ import { pluralUk } from '@/lib/plural'
 import configPromise from '@payload-config'
 import { ArrowRight, Gift, Plus } from 'lucide-react'
 import type { Metadata } from 'next'
+
+import { staticPageMeta } from '@/lib/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
@@ -160,8 +162,9 @@ export default async function BundlesPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Збери свій набір',
-  description:
+export const generateMetadata = (): Promise<Metadata> =>
+  staticPageMeta(
+    '/bundle',
+    'Збери свій набір',
     'Набори-конструктори: складіть свій набір косметики, засобів для дому чи програму для схуднення — знижка росте з кожним товаром.',
-}
+  )

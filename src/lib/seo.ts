@@ -32,6 +32,26 @@ export function seoTitle(meta: string | null | undefined, fallback: string): Met
 /** Open Graph fields every page shares (Next replaces a parent's openGraph as a whole, so pages spread this in). */
 export const ogBase = () => ({ siteName: siteName(), locale: 'uk_UA', type: 'website' as const })
 
+/** Metadata of a page without SEO fields of its own (quiz, gift card, bundles): canonical, Open Graph with its URL. */
+export async function staticPageMeta(
+  path: string,
+  title: string,
+  description: string,
+): Promise<Metadata> {
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      ...ogBase(),
+      title,
+      description,
+      url: absUrl(path),
+      images: await defaultOgImage(),
+    },
+  }
+}
+
 /** A listing with filters, sorting, a later «load more» page or a search: keep it out of the index, follow links. */
 const LISTING_KEYS = [
   'form',

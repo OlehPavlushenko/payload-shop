@@ -19,6 +19,7 @@ export default async function ForgotPasswordPage() {
 }
 
 export const metadata: Metadata = {
+  robots: { index: false },
   description: 'Вкажіть електронну пошту, щоб відновити пароль.',
   openGraph: mergeOpenGraph({
     title: 'Відновлення пароля',

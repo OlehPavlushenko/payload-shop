@@ -3,6 +3,8 @@
 // (components/giftCard/GiftCardForm → POST /next/gift-card → WayForPay). Switched off in the settings → 404.
 // Uses the cached CheckoutSettings global and lib/giftCards.
 import type { Metadata } from 'next'
+
+import { staticPageMeta } from '@/lib/seo'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
@@ -29,8 +31,9 @@ export default async function GiftCardPage() {
   )
 }
 
-export const metadata: Metadata = {
-  title: 'Подарунковий сертифікат',
-  description:
+export const generateMetadata = (): Promise<Metadata> =>
+  staticPageMeta(
+    '/gift-card',
+    'Подарунковий сертифікат',
     'Електронний сертифікат на будь-яку суму: надішлемо на email одержувача одразу після оплати.',
-}
+  )

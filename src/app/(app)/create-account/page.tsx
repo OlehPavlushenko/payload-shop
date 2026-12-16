@@ -42,6 +42,7 @@ export default async function CreateAccount({ searchParams }: { searchParams: SP
 }
 
 export const metadata: Metadata = {
+  robots: { index: false },
   description: 'Створіть акаунт або увійдіть до наявного.',
   openGraph: mergeOpenGraph({
     title: 'Реєстрація',

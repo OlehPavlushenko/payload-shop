@@ -41,6 +41,7 @@ export default async function Login({ searchParams }: { searchParams: SP }) {
 }
 
 export const metadata: Metadata = {
+  robots: { index: false },
   description: 'Увійдіть або створіть акаунт.',
   openGraph: {
     title: 'Вхід',

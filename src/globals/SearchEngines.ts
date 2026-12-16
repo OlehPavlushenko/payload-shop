@@ -51,12 +51,13 @@ export const SearchEngines: GlobalConfig = {
       label: 'ШІ-асистенти (ChatGPT, Perplexity, Claude, Gemini)',
       options: [
         { label: 'Дозволити — зможуть радити ваші товари', value: 'allow' },
+        { label: 'Тільки пошук — радити так, вчитися на ваших текстах ні', value: 'search' },
         { label: 'Заборонити', value: 'block' },
       ],
       admin: {
         layout: 'vertical',
         description:
-          'Відповіді ШІ в самому Google («Огляд від ШІ») беруться з звичайного індексу Google і від цього не залежать.',
+          'Пошукові боти (ChatGPT Search, Perplexity, Claude) приводять покупців з відповідей ШІ; боти навчання (GPTBot, Gemini, Common Crawl) відвідувачів не дають. Відповіді ШІ в самому Google («Огляд від ШІ») беруться з звичайного індексу Google і від цього не залежать.',
       },
       // Empty means «allow» (robots.txt): show it chosen, so the form reads what is in effect
       hooks: { afterRead: [({ value }) => value || 'allow'] },

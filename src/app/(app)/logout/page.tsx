@@ -11,6 +11,7 @@ export default async function Logout() {
 }
 
 export const metadata: Metadata = {
+  robots: { index: false },
   description: 'Ви вийшли з акаунта.',
   openGraph: mergeOpenGraph({
     title: 'Вихід',

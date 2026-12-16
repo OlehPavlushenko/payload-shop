@@ -1,10 +1,12 @@
 // /sitemap.xml for search engines: the home page, catalogue, brands and categories lists, every published product
-// (with its photos), category, info page, blog post and the «Збери свій набір» pages (/bundle, /bundle/<slug>) with its last change — once each; service pages (thank-you,
+// (with its photos), category, info page, blog post and the «Збери свій набір» pages (/bundle, /bundle/<slug>), the gift card and the quiz when they are on, with its last change — once each; service pages (thank-you,
 // wishlist, compare) stay out. The site address is NEXT_PUBLIC_SERVER_URL. Rebuilt at most once an hour. Uses the
 // Payload Local API. Empty while the shop is closed or in «Режим демо» («Доступ до магазину»; its save drops this cache).
 import { getStoreAccess } from '@/lib/storeAccess.server'
 import { bundleDefs } from '@/lib/bundles.server'
 import { categoryPath } from '@/lib/categoryPath'
+import { featureOn } from '@/lib/features'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import configPromise from '@payload-config'
 import type { MetadataRoute } from 'next'
 import { getPayload } from 'payload'
@@ -41,13 +43,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           }[],
       )
       .catch(() => [])
-  const [products, categories, pages, posts, bundles] = await Promise.all([
+  const [products, categories, pages, posts, bundles, quiz, checkout] = await Promise.all([
     find('products'),
     find('categories', false),
     find('pages'),
     find('posts'),
     bundleDefs(payload).catch(() => []),
+    getCachedGlobal('quiz', 0)().catch(() => null),
+    getCachedGlobal('checkout-settings', 0)().catch(() => null),
   ])
+  // Same conditions as the pages themselves (a switched-off quiz / gift card is a 404 there)
+  const quizOn = featureOn('quiz') && !!quiz?.enabled && !!quiz.questions?.length
+  const giftOn = !!checkout && checkout.giftCards?.enabled !== false
 
   const at = (
     p: string,
@@ -77,6 +84,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     at('/brands', undefined, 0.6),
     at('/categories', undefined, 0.6),
     at('/blog', undefined, 0.6),
+    ...(giftOn ? [at('/gift-card', undefined, 0.5)] : []),
+    ...(quizOn ? [at('/quiz', undefined, 0.5)] : []),
     ...(bundles.length
       ? [
           at('/bundle', undefined, 0.7),
