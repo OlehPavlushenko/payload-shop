@@ -45,7 +45,9 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      the big client components of step 3.
   3. Split the big client components with a smoke / visual-qa check each (state → hooks, parts → files):
      ✓ 2026-12-16 BundleBuilder 1307 lines → BundleBuilder 403 + useBundleBuilder, SetSummary, ProductTile,
-     PresetList, bundleView (same markup). Next: ProductFilters (900 + FilterGroups 613), Remarks/Layer (974),
+     PresetList, bundleView (same markup). ✓ 2026-12-16 ProductFilters 900 → 315 + filtersState, useCounts,
+     filterEntries, FilterBar; FilterGroups 613 → 285 + FilterOptions, FilterPieces (HTML byte-equal to live,
+     visual-qa; the «рядок зверху» bar not shown on this shop, unchecked). Next: Remarks/Layer (974),
      ThemeEditor/Editor (770), NewOrderForm. Tailwind canonical classes everywhere (rounded-lg = var(--radius)).
   4. Server: endpoints out of collection index files into collections/<X>/endpoints.ts; hooks' bodies into lib.
   5. Money / checkout files (placeOrder, discounts/engine, subscriptions.server, CheckoutSettings) last, with tests first.
@@ -62,6 +64,10 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
   Bundle builder (visual-qa 2026-12-16, older than the split): 1440 the chat button touches the panel's CTA; 1280×800
   the panel's button below the first screen; 768 tiles reserve 3 title lines (2 from sm:); 768 sheet × at the screen
   edge, not the content column; 360–402 the chat covers a right tile's button at the bottom.
+  Filters (visual-qa 2026-12-16, older than the split): search «Категорія» list jumps when hidden options appear after
+  a pick; phones: a chosen quick chip runs off the edge and duplicates «Ви обрали»; 360 «Для чого» tiles cramped;
+  chips / «Скинути все» h-8, «Фільтри» h-9 (< 40 px); no «N товарів» on 360–402; double focus ring in the list
+  search; chip case «до 500 ₴» vs «Від 4★».
 - [ ] Before launch: REMARKS_PUBLIC off (the «Зауваження» tab covers content for every visitor on the demo).
 
 **Admin pass (user 2026-12-13: «фронт уже выглядит солидно; админка сирая и очень сложно читается, особенно маркетинг и тема —
