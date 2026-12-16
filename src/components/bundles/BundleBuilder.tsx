@@ -232,7 +232,7 @@ export function BundleBuilder({
       <aside
         aria-label="Ваш набір"
         data-floating-avoid
-        className="sticky top-(--sticky-top,24px) hidden rounded-[calc(var(--radius)*1.6)] border bg-card p-5 transition-[top] duration-300 lg:block"
+        className="sticky top-(--sticky-top,24px) hidden rounded-[calc(var(--radius)*1.6)] border bg-card p-5 transition-[top] duration-300 lg:block [@media(max-height:900px)]:p-4 [@media(max-height:900px)]:[&>div]:gap-3"
       >
         {summary}
       </aside>
@@ -328,7 +328,7 @@ export function BundleBuilder({
 
       <Sheet onOpenChange={setSheet} open={sheet}>
         <SheetContent
-          className="max-h-[88dvh] overflow-y-auto rounded-t-[calc(var(--radius)*1.6)] px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))]"
+          className="max-h-[88dvh] overflow-y-auto rounded-t-[calc(var(--radius)*1.6)] px-4 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-xl"
           side="bottom"
         >
           <SheetTitle className="sr-only">Ваш набір</SheetTitle>

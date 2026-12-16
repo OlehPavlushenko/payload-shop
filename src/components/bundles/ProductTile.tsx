@@ -71,7 +71,7 @@ export function ProductTile({
           Детальніше
         </span>
       </button>
-      <span className="line-clamp-3 min-h-15 text-sm leading-5 font-medium text-heading">
+      <span className="line-clamp-3 min-h-15 text-sm leading-5 font-medium text-heading sm:line-clamp-2 sm:min-h-10">
         {p.title}
       </span>
       {/* The offered variant's price (variant products), else the product's */}
