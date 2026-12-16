@@ -375,6 +375,16 @@
   &__toolbar &__segment + &__segment {
     margin-top: 0;
   }
+  /* Five corner sizes: the sample over the label, five narrow columns in one row */
+  &__segment--stack button {
+    flex: 1 1 0;
+    flex-direction: column;
+    /* Labels on one baseline: «Як у наборі» has no sample above it */
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 6px 4px;
+    font-size: 12px;
+  }
   /* The device switch and the page tabs: compact, not stretched */
   &__toolbar &__segment button {
     flex: none;

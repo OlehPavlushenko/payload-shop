@@ -149,7 +149,7 @@ export function Editor({ initial, logo, favicon, pages, builder }: Props) {
               <section className="theme-editor__section">
                 <h2>Кути, кнопки й фон</h2>
                 <div
-                  className="theme-editor__segment"
+                  className="theme-editor__segment theme-editor__segment--stack"
                   role="radiogroup"
                   aria-label="Заокруглення кутів"
                 >
