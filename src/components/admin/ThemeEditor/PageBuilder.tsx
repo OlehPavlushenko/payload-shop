@@ -8,134 +8,15 @@
 // in Next draft mode (/next/preview) — refreshes in place (components/ThemePreview «refresh»); «Опублікувати» makes it
 // live, «Скасувати зміни» puts the published version back. Category landings have no drafts: «Зберегти» saves them
 // and the preview shows the result after it. Uses the Payload REST API; styles in ./index.scss (.page-builder).
+// Parts: usePageBuilder (state and actions), builderKit (shapes, helpers, Field).
 'use client'
 
-import { useSearchParams } from 'next/navigation'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React from 'react'
 
-import type { BlockInfo, QuickField } from '@/lib/admin/sections.server'
-import { api } from '@/utilities/api'
+import { type BuilderData, titleOf, Field } from './builderKit'
+import { usePageBuilder } from './usePageBuilder'
 
-export type BuilderTarget = {
-  kind: 'pages' | 'categories'
-  id: number
-  label: string
-  path: string
-}
-/** A section that is a variant of an A/B test (ab-tests.sections): the row says so — a B copy looked like a duplicate */
-export type AbMark = { variant: 'a' | 'b'; test: string; live: boolean }
-export type BuilderData = {
-  targets: BuilderTarget[]
-  blocks: { pages: BlockInfo[]; categories: BlockInfo[] }
-  secret: string
-  ab: Record<string, AbMark>
-}
-
-type Block = Record<string, unknown> & { id: string; blockType: string }
-type Doc = { layout: Block[]; hidden: string[] }
-
-const newId = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) =>
-    b.toString(16).padStart(2, '0'),
-  ).join('')
-const snap = (d: Doc | null) => JSON.stringify(d)
-
-/** A copy without the ids of its rows (arrays inside get new ones from Payload), with a new id of its own. */
-function copyBlock(b: Block): Block {
-  const strip = (v: unknown): unknown =>
-    Array.isArray(v)
-      ? v.map(strip)
-      : v && typeof v === 'object'
-        ? Object.fromEntries(
-            Object.entries(v as Record<string, unknown>)
-              .filter(([k]) => k !== 'id')
-              .map(([k, x]) => [k, strip(x)]),
-          )
-        : v
-  return { ...(strip(b) as Block), id: newId() }
-}
-
-const TITLE_KEYS = ['blockName', 'heading', 'title', 'label', 'eyebrow', 'text']
-function titleOf(b: Record<string, unknown>, depth = 0): string {
-  for (const k of TITLE_KEYS) {
-    const v = b[k]
-    if (typeof v === 'string' && v.trim()) return v.replace(/\*/g, '').replace(/\s+/g, ' ').trim()
-  }
-  if (depth < 1) {
-    for (const v of Object.values(b)) {
-      if (Array.isArray(v) && v[0] && typeof v[0] === 'object') {
-        const t = titleOf(v[0] as Record<string, unknown>, depth + 1)
-        if (t) return t
-      }
-    }
-  }
-  return ''
-}
-
-/** Saving a Payload document: PATCH, Payload's field errors become «…: Назва, Опис». */
-const SAVE = { method: 'PATCH', fallback: 'Не вдалося зберегти' }
-const LOAD = { fallback: 'Не вдалося завантажити сторінку' }
-
-function docOf(raw: { layout?: unknown; hiddenSections?: unknown }): Doc {
-  const layout = (Array.isArray(raw.layout) ? raw.layout : []) as Block[]
-  const ids = new Set(layout.map((b) => b.id))
-  const hidden = Array.isArray(raw.hiddenSections)
-    ? (raw.hiddenSections as unknown[]).filter(
-        (x): x is string => typeof x === 'string' && ids.has(x),
-      )
-    : []
-  return { layout, hidden }
-}
-
-function Field({
-  f,
-  value,
-  onChange,
-}: {
-  f: QuickField
-  value: unknown
-  onChange: (v: unknown) => void
-}) {
-  if (f.type === 'checkbox')
-    return (
-      <label className="page-builder__check">
-        <input checked={!!value} onChange={(e) => onChange(e.target.checked)} type="checkbox" />
-        <span>{f.label}</span>
-      </label>
-    )
-  return (
-    <label className="page-builder__field">
-      <span>{f.label}</span>
-      {f.type === 'textarea' ? (
-        <textarea onChange={(e) => onChange(e.target.value)} rows={3} value={String(value ?? '')} />
-      ) : f.type === 'select' ? (
-        <select onChange={(e) => onChange(e.target.value || null)} value={String(value ?? '')}>
-          <option value="">—</option>
-          {f.options?.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <input
-          inputMode={f.type === 'number' ? 'decimal' : undefined}
-          onChange={(e) =>
-            onChange(
-              f.type === 'number'
-                ? e.target.value === ''
-                  ? null
-                  : Number(e.target.value)
-                : e.target.value,
-            )
-          }
-          type={f.type === 'number' ? 'number' : 'text'}
-          value={value == null ? '' : String(value)}
-        />
-      )}
-    </label>
-  )
-}
+export type { AbMark, BuilderData, BuilderTarget } from './builderKit'
 
 export function PageBuilder({
   data,
@@ -148,201 +29,36 @@ export function PageBuilder({
   /** A message to the storefront in the frame (components/ThemePreview) */
   post: (msg: Record<string, unknown>) => void
 }) {
-  // ?page=<id> (from a page's edit form) starts on that page
-  const want = useSearchParams().get('page')
-  const [at, setAt] = useState(() => {
-    const i = want ? data.targets.findIndex((t) => t.kind === 'pages' && String(t.id) === want) : -1
-    return Math.max(i, 0)
-  })
-  const target = data.targets[at]
-  const catalog = target ? data.blocks[target.kind] : []
-  const info = (type: string) => catalog.find((b) => b.slug === type)
-  const [docState, setDoc] = useState<Doc | null>(null)
-  // Which page the loaded state belongs to (a new choice shows the loading state until its answer comes)
-  const [loadedKey, setLoadedKey] = useState('')
-  const [reloads, setReloads] = useState(0)
-  // Pages: the published version (what «Скасувати зміни» brings back); landings: what was loaded / last saved
-  const [base, setBase] = useState<Doc | null>(null)
-  const [status, setStatus] = useState<{
-    tone: 'ok' | 'error' | 'busy' | 'dirty'
-    text: string
-  } | null>(null)
-  const [open, setOpen] = useState<string | null>(null)
-  const [choose, setChoose] = useState(false)
-  const [drag, setDrag] = useState<{ from: number; over: number } | null>(null)
-  const timer = useRef<number | null>(null)
-  const isPage = target?.kind === 'pages'
-  const url = target ? `/api/${target.kind}/${target.id}` : ''
-  const key = target ? `${target.kind}:${target.id}:${reloads}` : ''
-  const doc = loadedKey === key ? docState : null
-
-  // The frame: a page in draft mode; a landing as it is live — once the list is in (the frame's images would
-  // otherwise hold up the list's requests for many seconds)
-  const ready = !!url && loadedKey === key
-  useEffect(() => {
-    if (!target || !ready) return
-    const path = `${target.path}${target.path.includes('?') ? '&' : '?'}theme-preview=1`
-    preview(
-      isPage ? `/next/preview?${new URLSearchParams({ path, previewSecret: data.secret })}` : path,
-    )
-  }, [target, ready, isPage, data.secret, preview])
-
-  useEffect(() => {
-    if (!url) return
-    let on = true
-    ;(async () => {
-      try {
-        const fresh = docOf(
-          await api(`${url}?depth=0${isPage ? '&draft=true' : ''}`, undefined, LOAD),
-        )
-        const live = isPage
-          ? docOf(await api(`${url}?depth=0&draft=false`, undefined, LOAD))
-          : fresh
-        if (!on) return
-        setDoc(fresh)
-        setBase(live)
-        setLoadedKey(key)
-      } catch (e) {
-        if (on) setStatus({ tone: 'error', text: (e as Error).message })
-      }
-    })()
-    return () => {
-      on = false
-    }
-  }, [url, isPage, key])
-  const reload = () => {
-    setOpen(null)
-    setStatus(null)
-    setReloads((n) => n + 1)
-  }
-
-  // Pages: every change goes to the draft a moment later, then the preview renders it again
-  const saveDraft = useCallback(
-    async (d: Doc) => {
-      setStatus({ tone: 'busy', text: 'Зберігаємо чернетку…' })
-      try {
-        await api(`${url}?draft=true&depth=0`, { layout: d.layout, hiddenSections: d.hidden }, SAVE)
-        setStatus({ tone: 'dirty', text: 'Чернетку збережено — покупці її ще не бачать' })
-        post({ type: 'theme-preview-refresh' })
-      } catch (e) {
-        setStatus({ tone: 'error', text: (e as Error).message })
-      }
-    },
-    [url, post],
-  )
-  const change = (next: Doc) => {
-    setDoc(next)
-    if (!isPage) {
-      setStatus({
-        tone: 'dirty',
-        text: 'Є незбережені зміни — у перегляді вони з’являться після «Зберегти»',
-      })
-      return
-    }
-    if (timer.current) window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => void saveDraft(next), 700)
-  }
-  useEffect(() => () => void (timer.current && window.clearTimeout(timer.current)), [])
-
-  const publish = async () => {
-    if (!doc) return
-    if (timer.current) window.clearTimeout(timer.current)
-    setStatus({ tone: 'busy', text: isPage ? 'Публікуємо…' : 'Зберігаємо…' })
-    try {
-      await api(
-        `${url}?depth=0`,
-        {
-          layout: doc.layout,
-          hiddenSections: doc.hidden,
-          ...(isPage ? { _status: 'published' } : {}),
-        },
-        SAVE,
-      )
-      setBase(doc)
-      setStatus({
-        tone: 'ok',
-        text: isPage
-          ? 'Опубліковано — покупці вже бачать сторінку'
-          : 'Збережено — покупці вже бачать сторінку',
-      })
-      post({ type: 'theme-preview-refresh' })
-    } catch (e) {
-      setStatus({ tone: 'error', text: `${(e as Error).message}. Заповніть ці поля в «Усі поля».` })
-    }
-  }
-  const discard = async () => {
-    if (!base) return
-    if (timer.current) window.clearTimeout(timer.current)
-    if (isPage) {
-      setStatus({ tone: 'busy', text: 'Повертаємо опубліковану версію…' })
-      try {
-        await api(
-          `${url}?draft=true&depth=0`,
-          { layout: base.layout, hiddenSections: base.hidden },
-          SAVE,
-        )
-        post({ type: 'theme-preview-refresh' })
-      } catch (e) {
-        setStatus({ tone: 'error', text: (e as Error).message })
-        return
-      }
-    }
-    setDoc(base)
-    setStatus(null)
-  }
+  const {
+    add,
+    at,
+    catalog,
+    choose,
+    dirty,
+    discard,
+    doc,
+    drag,
+    duplicate,
+    info,
+    isPage,
+    layout,
+    move,
+    open,
+    publish,
+    reload,
+    remove,
+    setAt,
+    setChoose,
+    setDrag,
+    setField,
+    setOpen,
+    setStatus,
+    status,
+    target,
+    toggle,
+  } = usePageBuilder({ data, preview, post })
 
   if (!target) return <p className="page-builder__empty">Немає сторінок із секціями.</p>
-
-  const dirty = snap(doc) !== snap(base)
-  const layout = doc?.layout ?? []
-  const move = (from: number, to: number) => {
-    if (!doc || from === to || to < 0 || to >= layout.length) return
-    const next = [...layout]
-    const [b] = next.splice(from, 1)
-    next.splice(to, 0, b)
-    change({ ...doc, layout: next })
-  }
-  const toggle = (id: string) =>
-    doc &&
-    change({
-      ...doc,
-      hidden: doc.hidden.includes(id) ? doc.hidden.filter((x) => x !== id) : [...doc.hidden, id],
-    })
-  const remove = (i: number) => {
-    if (!doc) return
-    const b = layout[i]
-    if (
-      !window.confirm(
-        `Видалити секцію «${titleOf(b) || info(b.blockType)?.label || b.blockType}»? Сховати (око) можна без видалення.`,
-      )
-    )
-      return
-    change({
-      layout: layout.filter((_, k) => k !== i),
-      hidden: doc.hidden.filter((x) => x !== b.id),
-    })
-  }
-  const duplicate = (i: number) => {
-    if (!doc) return
-    const copy = copyBlock(layout[i])
-    const next = [...layout]
-    next.splice(i + 1, 0, copy)
-    change({ ...doc, layout: next })
-    setOpen(copy.id)
-  }
-  const add = (type: string) => {
-    if (!doc) return
-    const b: Block = { id: newId(), blockType: type }
-    // After the opened section, else at the end (before the landing's own footer blocks is the owner's call)
-    const i = open ? layout.findIndex((x) => x.id === open) + 1 : layout.length
-    const next = [...layout]
-    next.splice(i || layout.length, 0, b)
-    change({ ...doc, layout: next })
-    setChoose(false)
-    setOpen(b.id)
-  }
-  const setField = (id: string, name: string, v: unknown) =>
-    doc && change({ ...doc, layout: layout.map((b) => (b.id === id ? { ...b, [name]: v } : b)) })
 
   return (
     <div className="page-builder">
@@ -420,9 +136,9 @@ export function PageBuilder({
                       type="button"
                     >
                       <b>{meta?.label ?? b.blockType}</b>
-                      <span>
-                        {hidden ? 'Сховано' : title && title !== meta?.label ? title : ' '}
-                      </span>
+                      {(hidden || (title && title !== meta?.label)) && (
+                        <span>{hidden ? 'Сховано' : title}</span>
+                      )}
                       {data.ab[b.id] ? (
                         <small
                           className="page-builder__ab"
@@ -531,6 +247,9 @@ export function PageBuilder({
             })}
           </ol>
         )}
+        {doc && !layout.length && (
+          <p className="page-builder__none">Секцій ще немає — додайте першу.</p>
+        )}
         {doc && (
           <button className="page-builder__add" onClick={() => setChoose(true)} type="button">
             + Додати секцію{open ? ' після відкритої' : ''}
@@ -558,8 +277,8 @@ export function PageBuilder({
           <div className="page-builder__grid">
             {catalog.map((c) => (
               <button key={c.slug} onClick={() => add(c.slug)} type="button">
-                {/* eslint-disable-next-line @next/next/no-img-element -- small static previews in the admin */}
                 <span className="page-builder__pic">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- small static previews in the admin */}
                   {c.image ? <img alt="" src={c.image} /> : null}
                 </span>
                 <span>{c.label}</span>

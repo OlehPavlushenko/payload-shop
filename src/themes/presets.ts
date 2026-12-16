@@ -113,7 +113,7 @@ export const PRESETS = {
 export type PresetKey = keyof typeof PRESETS
 
 export const RADII = {
-  none: { label: 'Прямі кути', value: '0rem' },
+  none: { label: 'Прямі', value: '0rem' },
   small: { label: 'Малі', value: '0.375rem' },
   medium: { label: 'Середні', value: '0.75rem' },
   large: { label: 'Великі', value: '1.25rem' },
@@ -171,7 +171,7 @@ export const COLOR_ROLES = [
   },
   { key: 'muted', label: 'Другорядний текст', tokens: ['muted-foreground'] },
   { key: 'border', label: 'Лінії й рамки', tokens: ['border', 'input'] },
-  { key: 'cta', label: 'Кнопка оформлення замовлення', tokens: ['cta'] },
+  { key: 'cta', label: 'Кнопка оформлення', tokens: ['cta'] },
   { key: 'sale', label: 'Знижка й стара ціна', tokens: ['sale'] },
   { key: 'ink', label: 'Темні панелі', tokens: ['ink'] },
 ] as const
