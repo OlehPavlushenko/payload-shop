@@ -47,8 +47,15 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      ✓ 2026-12-16 BundleBuilder 1307 lines → BundleBuilder 403 + useBundleBuilder, SetSummary, ProductTile,
      PresetList, bundleView (same markup). ✓ 2026-12-16 ProductFilters 900 → 315 + filtersState, useCounts,
      filterEntries, FilterBar; FilterGroups 613 → 285 + FilterOptions, FilterPieces (HTML byte-equal to live,
-     visual-qa; the «рядок зверху» bar not shown on this shop, unchecked). Next: Remarks/Layer (974),
-     ThemeEditor/Editor (770), NewOrderForm. Tailwind canonical classes everywhere (rounded-lg = var(--radius)).
+     visual-qa; the «рядок зверху» bar not shown on this shop, unchecked). ✓ Remarks/Layer 974 → 394 + layerKit,
+     useLayer, RemarkCard; ThemeEditor/Editor 770 → 396 + editorParts (Segment), useThemeDraft; PageBuilder 607 → 322
+     + builderKit, usePageBuilder; NewOrderForm 751 → 377 + useNewOrder, OrderSums, OrderCreated, newOrderKit (+ smoke
+     new-order.admin). Step 3 done (2026-12-16, live e8ffcc3). Tailwind canonical classes everywhere.
+     ✓ Filter UX pass (user: «все пригает скакає»), 3 rounds of measuring live vs new: no scroll jump, the column
+     still under the cursor (results hold their height while the pointer is in it), chosen filters lead the quick
+     row (no extra row), stable quick chips, price chart keeps its place. Open: /search (no quick chips) still adds
+     a 56 px row of chosen filters; the phone count «3 тов…» truncates; REMARKS_PUBLIC tab overlaps cards at 402
+     (demo only, off at launch).
   4. Server: endpoints out of collection index files into collections/<X>/endpoints.ts; hooks' bodies into lib.
   5. Money / checkout files (placeOrder, discounts/engine, subscriptions.server, CheckoutSettings) last, with tests first.
   Later: typed lint for forgotten awaits (no-floating-promises) with suppressions; noUncheckedIndexedAccess in src/lib.
