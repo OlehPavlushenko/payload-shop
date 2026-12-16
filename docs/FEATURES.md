@@ -194,6 +194,8 @@
   direction; hot reads of ALL products go through plain SQL on SQLite with the Local API as fallback
   (catalog/scope.server scopeFromSql, categories/tree.server productCounts — check with scripts/scale/check-scope.ts);
   SQL_SLOW_MS=<ms> logs slow statements. Never read every product through the Local API on a request path.
+  Live load test (2026-12-16): scripts/scale/ramp.mjs <base> <ssh host> [steps] [s] — load.mjs steps with --db / --no-writes
+  / --tag=live, server load after each step, stops at p95 > 5 s or > 2 % errors → data/scale/ramp-<date>.json.
   Round 2 (`pnpm scale orders|load`, scripts/scale/browse.mjs): a period's orders for the admin / co-purchases / social
   proof go through lib/orders/periodOrders.server ordersSince (SQL on SQLite); Kyiv days via lib/analytics.server kyivDay
   (one shared Intl formatter — never toLocaleDateString({ timeZone }) in a loop); order-driven caches are marked stale

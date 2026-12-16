@@ -20,12 +20,19 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
 - [x] Hourly «Отримане» from NP tracking + Telegram alert on refusal / return (lib/checkout/npAutoStatus.server; user: «так»).
 - [ ] Maybe: mark orders on the list whose parcel NP still hasn't received a day after the ТТН (NP code 1).
 
+**Load test of the live shop (user 2026-12-16: «чи витримає 100 / 1000 відвідувачів? клієнту одразу 2 ядра?»).**
+- [ ] Night 2026-12-17 03:00: `node scripts/scale/ramp.mjs https://bioharmony.com.ua root@173.242.56.171 10,20,50,100 60`
+  (no analytics writes; stops at p95 > 5 s or > 2 % errors) → data/scale/ramp-2026-12-17.json + ramp-night.log. Then:
+  the ceiling of 1 core in pages / s → visitors (a person clicks every 10–30 s), write it to docs/scale-test.md and
+  the hosting advice for clients (1 vs 2 cores) in deploy/README.md.
+
 **Code style and refactor (user 2026-12-15: «стайл гайд коду для фронта й бека… скіл чи агент… обереш один стиль, рефакторинг»).**
 - [ ] Next steps, in order (each: tsc, lint, test:int, smoke; visual-qa where visible; own commit):
   1. ✓ 2026-12-16 Local API: explicit overrideAccess / depth in 60 calls (same behaviour, written out; 60b2e66).
   2. Browser fetch: ✓ utilities/api (`api`, `tryApi`, `useJson` with AbortController) + `useDebounced`; 9 admin
      wrappers replaced (0332e86); useJson in Discounts Summary, SearchStatus, VariantTypeSelect, BranchPicker,
-     SenderPicker, EditDialog product search, GoogleCategoryField search (smoke types in the search). Left: NewOrderForm getJson (reads Payload `errors` itself), ~25 fetch-in-effect places — many
+     SenderPicker, EditDialog product search, GoogleCategoryField search (smoke types in the search). Left:
+     NewOrderForm getJson (reads Payload `errors` itself), ~25 fetch-in-effect places — many
      already guarded (useCodGuard, Lookup counter, useBundles alive); convert when touching the file.
   ✓ 2026-12-16 Vercel skills installed (.claude/skills/vercel-*, code-style §9 says where ours win); async-parallel:
      layout, product, search, bundle, thank-you pages read side by side (202edeb); routes log through lib/log.server
@@ -36,8 +43,10 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
      phone / desktop double render, nothing to cut cheaply. ✓ database skill (fields, Local API, SQL, migrations,
      Postgres readiness) + vendored supabase-postgres-best-practices for Postgres work. Next: rerender-* in
      the big client components of step 3.
-  3. Split the big client components with a smoke / visual-qa check each: Remarks/Layer, BundleBuilder,
-     ProductFilters, ThemeEditor/Editor, NewOrderForm (state → hooks, parts → files).
+  3. Split the big client components with a smoke / visual-qa check each (state → hooks, parts → files):
+     ✓ 2026-12-16 BundleBuilder 1307 lines → BundleBuilder 403 + useBundleBuilder, SetSummary, ProductTile,
+     PresetList, bundleView (same markup). Next: ProductFilters (900 + FilterGroups 613), Remarks/Layer (974),
+     ThemeEditor/Editor (770), NewOrderForm. Tailwind canonical classes everywhere (rounded-lg = var(--radius)).
   4. Server: endpoints out of collection index files into collections/<X>/endpoints.ts; hooks' bodies into lib.
   5. Money / checkout files (placeOrder, discounts/engine, subscriptions.server, CheckoutSettings) last, with tests first.
   Later: typed lint for forgotten awaits (no-floating-promises) with suppressions; noUncheckedIndexedAccess in src/lib.
@@ -50,6 +59,9 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
   «р.» and straight apostrophes; product content errors (Collagen Active steps / units, Chlorophyll characteristics);
   8 gallery thumbs cut at 1440; «3 фото 1» pill; «Найвигідніше» badge squeezed; volume tiles on a sold-out product.
   Product 402: the chat button covers the price in «Разом вигідніше» while scrolling (visual-qa 2026-12-15).
+  Bundle builder (visual-qa 2026-12-16, older than the split): 1440 the chat button touches the panel's CTA; 1280×800
+  the panel's button below the first screen; 768 tiles reserve 3 title lines (2 from sm:); 768 sheet × at the screen
+  edge, not the content column; 360–402 the chat covers a right tile's button at the bottom.
 - [ ] Before launch: REMARKS_PUBLIC off (the «Зауваження» tab covers content for every visitor on the demo).
 
 **Admin pass (user 2026-12-13: «фронт уже выглядит солидно; админка сирая и очень сложно читается, особенно маркетинг и тема —

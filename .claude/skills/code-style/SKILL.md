@@ -148,6 +148,10 @@ before using an API you're unsure of; training data may be older. Where Vercel's
 
 - prettier-plugin-tailwindcss 0.6 cut the leading space in `${on ? ' is-x' : ''}` and broke classes (2026-12-15) — no class-sorting plugin.
 - The hook after-edit runs prettier on every Edit: re-read a file before a second Edit if the first one changed its wrapping.
+- Splitting a client component (2026-12-16, BundleBuilder): the main file lost `'use client'` and the server page
+  rendered it as a server component → 500 (React #441) on every /bundle/<slug>; typecheck and lint stay green. Every
+  split file that calls hooks starts with `'use client'` after its header comment — check with
+  `grep -L "use client" <folder>/*.tsx` before the smoke.
 - Adding `'Europe/Kyiv'`, a money format, a plural or a phone rule by hand = a copy; the helpers in §5 exist.
 - `jsonBody` returns {} for an empty body — a route that must answer «Порожній запит» keeps its own check.
 - Never `import 'server-only'` in *.server.ts: payload run, scripts and vitest load these modules and it throws there.
