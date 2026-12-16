@@ -24,6 +24,7 @@ export const Media: CollectionConfig = {
     group: 'Контент',
     // The list's search finds a photo by its description too, not only by the file name
     listSearchableFields: ['alt', 'filename'],
+    pagination: { defaultLimit: 50, limits: [25, 50, 100] },
   },
   slug: 'media',
   // A photo inside another document (a product's gallery, a block, a menu promo) carries only what is drawn: without

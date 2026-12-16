@@ -83,8 +83,11 @@ const sidebar: Field[] = [
     admin: {
       position: 'sidebar',
       readOnly: true,
-      description:
-        'Заповнюється само: «Отримано» — коли замовлення стало «Отримане»; через N днів (Оформлення й доставка → «Відгук після отримання») покупцю йде посилання на відгук — «Попросили» і «Як» (telegram / sms / email; reviewed — вже залишив відгук, late — минуло понад 45 днів).',
+      // Human lines («Попросили 16 груд. у Telegram») instead of the raw fields and their service words. Filled by
+      // itself: «Отримано» when the order became «Отримане»; N days later (Оформлення й доставка → «Відгук після
+      // отримання») the buyer gets the review link — sentAt + via (telegram / sms / email; reviewed — already left
+      // a review, late — over 45 days passed)
+      components: { Field: '@/components/admin/ReviewAskField#ReviewAskField' },
       condition: (data) => !!data?.reviewAsk?.receivedAt,
     },
     fields: [

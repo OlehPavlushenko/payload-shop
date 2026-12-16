@@ -28,7 +28,7 @@ import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { postContentFeatures } from './features'
 import { ArticleProducts } from '@/blocks/ArticleProducts/config'
-import { shopSlugify } from '@/lib/slug'
+import { shopSlugify, slugAddressLabel } from '@/lib/slug'
 import { postHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { coverEndpoint, coverOptionsEndpoint } from './coverEndpoint'
@@ -67,6 +67,7 @@ export const Posts: CollectionConfig = {
     preview: (data, { req }) =>
       generatePreviewPath({ slug: data?.slug as string, collection: 'posts', req }),
     useAsTitle: 'title',
+    pagination: { defaultLimit: 50, limits: [25, 50, 100] },
   },
   defaultSort: '-publishedAt',
   fields: [
@@ -170,7 +171,8 @@ export const Posts: CollectionConfig = {
       type: 'date',
       label: 'Дата публікації',
       admin: {
-        date: { pickerAppearance: 'dayAndTime' },
+        // «2 груд. 2026, 09:26», not Payload's «груд. 2, 2026 9:26 ДП»
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMM yyyy, HH:mm' },
         position: 'sidebar',
       },
       hooks: {
@@ -193,7 +195,7 @@ export const Posts: CollectionConfig = {
       label: 'Автор',
       admin: { position: 'sidebar' },
     },
-    slugField({ slugify: shopSlugify('posts') }),
+    slugField({ slugify: shopSlugify('posts'), overrides: slugAddressLabel }),
   ],
   hooks: {
     beforeChange: [postHistory.beforeChange],

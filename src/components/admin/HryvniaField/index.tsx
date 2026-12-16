@@ -1,17 +1,23 @@
-// A money field typed in hryvnias for a number stored in kopecks (gift certificates, bonus entries): the manager
-// writes «1000» or «49,90», the document keeps 100000 / 4990 — no schema change and no «коп.» on screen. Signed
-// sums («−50») work for the bonus journal. Client component for a number field's admin Field; @payloadcms/ui
-// useField and FieldLabel, Payload's own input styles.
+// A money field typed in hryvnias for a number stored in kopecks (gift certificates, bonus entries, a product's and a
+// variant's price and old price): the manager writes «1000» or «49,90», the document keeps 100000 / 4990 — no schema
+// change, no «коп.» and no «.00» on screen («912», not the plugin's «₴ 912.00»). Signed sums («−50») work for the
+// bonus journal. clientProps.zeroEmpty shows a stored 0 as an empty field (an old price of 0 means «no sale»).
+// Client component for a number field's admin Field; @payloadcms/ui useField and FieldLabel, Payload's own input styles.
 'use client'
 
 import { FieldDescription, FieldLabel, useField } from '@payloadcms/ui'
-import type { NumberFieldClientComponent } from 'payload'
+import type { NumberFieldClientProps } from 'payload'
 import React, { useState } from 'react'
 
-const toText = (kop?: number | null) =>
-  typeof kop === 'number' ? String(kop / 100).replace('.', ',') : ''
+const toText = (kop: number | null | undefined, zeroEmpty?: boolean) =>
+  typeof kop === 'number' && !(zeroEmpty && kop === 0) ? String(kop / 100).replace('.', ',') : ''
 
-export const HryvniaField: NumberFieldClientComponent = ({ field, path, readOnly }) => {
+export function HryvniaField({
+  field,
+  path,
+  readOnly,
+  zeroEmpty,
+}: NumberFieldClientProps & { zeroEmpty?: boolean }) {
   const { value, setValue, showError, errorMessage } = useField<number>({
     path: path ?? field.name,
   })
@@ -38,7 +44,7 @@ export const HryvniaField: NumberFieldClientComponent = ({ field, path, readOnly
           }}
           style={{ paddingRight: 36 }}
           type="text"
-          value={draft ?? toText(value)}
+          value={draft ?? toText(value, zeroEmpty)}
         />
         <span
           aria-hidden

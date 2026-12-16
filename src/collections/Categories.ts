@@ -39,7 +39,7 @@ import { Formats } from '@/blocks/Formats/config'
 import { Ladder } from '@/blocks/Ladder/config'
 import { Mentor } from '@/blocks/Mentor/config'
 import { FitCheck } from '@/blocks/FitCheck/config'
-import { shopSlugify } from '@/lib/slug'
+import { shopSlugify, slugAddressLabel } from '@/lib/slug'
 import { dropMenuCache } from '@/lib/categoryHooks.server'
 import { categoryHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
@@ -107,6 +107,7 @@ export const Categories: CollectionConfig = {
     slugField({
       position: undefined,
       slugify: shopSlugify('categories'),
+      overrides: slugAddressLabel,
     }),
     // «Переїзд» (lib/migration): the old shop's id of this category or brand, so a second import finds it
     { name: 'importKey', type: 'text', index: true, admin: { hidden: true } },

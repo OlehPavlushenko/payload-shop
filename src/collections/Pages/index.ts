@@ -1,4 +1,5 @@
 // Pages collection: CMS pages with hero, layout blocks, SEO, drafts and live preview (admin labels in Ukrainian).
+// The list: 50 rows, the home page pinned above the table (components/admin/PinnedHome), the slug column «Адреса».
 import type { CollectionConfig } from 'payload'
 
 import { Banner } from '@/blocks/Banner/config'
@@ -46,7 +47,7 @@ import {
 } from '@payloadcms/plugin-seo/fields'
 import { revalidatePage, revalidateDelete } from './hooks/revalidatePage'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
-import { shopSlugify } from '@/lib/slug'
+import { shopSlugify, slugAddressLabel } from '@/lib/slug'
 import { pageHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { withBlockTitles } from '@/lib/admin/blockTitles'
@@ -66,7 +67,10 @@ export const Pages: CollectionConfig = {
   admin: {
     group: 'Контент',
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
+    pagination: { defaultLimit: 50, limits: [25, 50, 100] },
     components: {
+      // The home page pinned above the table, with «Відкрити в конструкторі» (it was on page 3 of the list)
+      beforeListTable: ['@/components/admin/PinnedHome#PinnedHome'],
       views: {
         edit: {
           history: {
@@ -105,9 +109,8 @@ export const Pages: CollectionConfig = {
       type: 'date',
       label: 'Дата публікації',
       admin: {
-        date: {
-          pickerAppearance: 'dayAndTime',
-        },
+        // «2 груд. 2026, 09:26» (date-fns in the admin's Ukrainian), not Payload's «груд. 2, 2026 9:26 ДП»
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMM yyyy, HH:mm' },
         position: 'sidebar',
       },
       hooks: {
@@ -230,7 +233,7 @@ export const Pages: CollectionConfig = {
         },
       ],
     },
-    slugField({ slugify: shopSlugify('pages') }),
+    slugField({ slugify: shopSlugify('pages'), overrides: slugAddressLabel }),
   ],
   hooks: {
     beforeChange: [pageHistory.beforeChange],

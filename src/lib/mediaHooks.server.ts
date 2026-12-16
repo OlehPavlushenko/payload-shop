@@ -23,7 +23,7 @@ export const limitVideoSize: CollectionBeforeOperationHook = ({ operation, req }
     file.size > VIDEO_MAX
   )
     throw new APIError(
-      'Відео завелике: до 50 МБ. Стисніть його або вкоротіть до 30 с.',
+      'Відео завелике: до 50 МБ. Стисніть його або вкоротіть до 30\u00a0с.',
       400,
       null,
       true,

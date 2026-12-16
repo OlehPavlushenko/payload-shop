@@ -1,6 +1,12 @@
 // The page builder's state: the chosen page and its doc (draft and published), loading it, saving drafts debounced,
 // publish / revert / save, reorder, hide, copy, delete and add sections, the open section and the preview address.
-// Uses utilities/api (Payload REST), ./builderKit.
+// Drafts are saved as Payload autosaves (?autosave=true): the page's latest autosave version is updated in place, so
+// a builder session is one version, not one per click (the home page hit versions.maxPerDoc 50). «Скасувати зміни»
+// (after a confirm) restores the latest published version (REST POST /versions/:id) — the page is published again,
+// no new draft. A change that brings the sections back to the published ones (hide → show) drops the server draft the
+// same way, by itself, when nothing else in it differs (no stray drafts, the page form stops saying «Змінено»); a draft
+// that differs only outside the sections («Усі поля») keeps both buttons on (`pending`). Each restore adds one
+// published version (Payload's REST can't delete a version). Uses utilities/api (Payload REST), ./builderKit.
 'use client'
 
 import { useSearchParams } from 'next/navigation'
@@ -55,6 +61,13 @@ export function usePageBuilder({
   const [choose, setChoose] = useState(false)
   const [drag, setDrag] = useState<{ from: number; over: number } | null>(null)
   const timer = useRef<number | null>(null)
+  // Pages: the server holds a draft newer than the published version (state for the buttons, ref for the timers)
+  const [hasDraft, setHasDraft] = useState(false)
+  const draftRef = useRef(false)
+  const markDraft = (v: boolean) => {
+    draftRef.current = v
+    setHasDraft(v)
+  }
   const isPage = target?.kind === 'pages'
   const url = target ? `/api/${target.kind}/${target.id}` : ''
   const key = target ? `${target.kind}:${target.id}:${reloads}` : ''
@@ -76,15 +89,21 @@ export function usePageBuilder({
     let on = true
     ;(async () => {
       try {
-        const fresh = docOf(
-          await api(`${url}?depth=0${isPage ? '&draft=true' : ''}`, undefined, LOAD),
+        const rawFresh = await api<Raw>(
+          `${url}?depth=0${isPage ? '&draft=true' : ''}`,
+          undefined,
+          LOAD,
         )
-        const live = isPage
-          ? docOf(await api(`${url}?depth=0&draft=false`, undefined, LOAD))
-          : fresh
+        const rawLive = isPage
+          ? await api<Raw>(`${url}?depth=0&draft=false`, undefined, LOAD)
+          : rawFresh
         if (!on) return
-        setDoc(fresh)
-        setBase(live)
+        setDoc(docOf(rawFresh))
+        setBase(docOf(rawLive))
+        // A draft on top of a published page (a never published page has nothing to go back to)
+        const draft = isPage && rawFresh._status === 'draft' && rawLive._status === 'published'
+        draftRef.current = draft
+        setHasDraft(draft)
         setLoadedKey(key)
       } catch (e) {
         if (on) setStatus({ tone: 'error', text: (e as Error).message })
@@ -102,17 +121,42 @@ export function usePageBuilder({
 
   // Pages: every change goes to the draft a moment later, then the preview renders it again
   const saveDraft = useCallback(
-    async (d: Doc) => {
+    async (d: Doc, same: boolean) => {
+      // Back to the published sections: no draft needed — drop the one on the server if nothing else differs in it
+      if (same && !draftRef.current) {
+        setStatus(null)
+        return
+      }
+      if (same && target && (await onlySections(url))) {
+        setStatus({ tone: 'busy', text: 'Повертаємо опубліковану версію…' })
+        try {
+          await restorePublished(target.id)
+          draftRef.current = false
+          setHasDraft(false)
+          setStatus(null)
+          post({ type: 'theme-preview-refresh' })
+        } catch (e) {
+          setStatus({ tone: 'error', text: (e as Error).message })
+        }
+        return
+      }
       setStatus({ tone: 'busy', text: 'Зберігаємо чернетку…' })
       try {
-        await api(`${url}?draft=true&depth=0`, { layout: d.layout, hiddenSections: d.hidden }, SAVE)
+        // autosave: update the latest autosave version instead of adding a version per change
+        await api(
+          `${url}?draft=true&autosave=true&depth=0`,
+          { layout: d.layout, hiddenSections: d.hidden },
+          SAVE,
+        )
+        draftRef.current = true
+        setHasDraft(true)
         setStatus({ tone: 'dirty', text: 'Чернетку збережено — покупці її ще не бачать' })
         post({ type: 'theme-preview-refresh' })
       } catch (e) {
         setStatus({ tone: 'error', text: (e as Error).message })
       }
     },
-    [url, post],
+    [url, post, target],
   )
   const change = (next: Doc) => {
     setDoc(next)
@@ -124,7 +168,8 @@ export function usePageBuilder({
       return
     }
     if (timer.current) window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => void saveDraft(next), 700)
+    const same = snap(next) === snap(base)
+    timer.current = window.setTimeout(() => void saveDraft(next, same), 700)
   }
   useEffect(() => () => void (timer.current && window.clearTimeout(timer.current)), [])
 
@@ -143,6 +188,7 @@ export function usePageBuilder({
         SAVE,
       )
       setBase(doc)
+      markDraft(false)
       setStatus({
         tone: 'ok',
         text: isPage
@@ -155,16 +201,21 @@ export function usePageBuilder({
     }
   }
   const discard = async () => {
-    if (!base) return
+    if (!base || !target) return
+    if (
+      !window.confirm(
+        isPage
+          ? 'Скасувати всі зміни чернетки? Повернеться опублікована сторінка — і зміни, зроблені в «Усі поля», теж.'
+          : 'Скасувати незбережені зміни лендингу?',
+      )
+    )
+      return
     if (timer.current) window.clearTimeout(timer.current)
     if (isPage) {
       setStatus({ tone: 'busy', text: 'Повертаємо опубліковану версію…' })
       try {
-        await api(
-          `${url}?draft=true&depth=0`,
-          { layout: base.layout, hiddenSections: base.hidden },
-          SAVE,
-        )
+        await restorePublished(target.id)
+        markDraft(false)
         post({ type: 'theme-preview-refresh' })
       } catch (e) {
         setStatus({ tone: 'error', text: (e as Error).message })
@@ -176,6 +227,8 @@ export function usePageBuilder({
   }
 
   const dirty = snap(doc) !== snap(base)
+  // Something to publish or cancel: changed sections, or a server draft (e.g. edits in «Усі поля»)
+  const pending = dirty || (isPage && hasDraft)
   const layout = doc?.layout ?? []
   const move = (from: number, to: number) => {
     if (!doc || from === to || to < 0 || to >= layout.length) return
@@ -241,6 +294,7 @@ export function usePageBuilder({
     layout,
     move,
     open,
+    pending,
     publish,
     reload,
     remove,
@@ -254,4 +308,62 @@ export function usePageBuilder({
     target,
     toggle,
   }
+}
+
+type Raw = { layout?: unknown; hiddenSections?: unknown; _status?: string | null }
+
+/** Keys sorted at every level, so two copies of a doc compare by content */
+const stable = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(stable)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, stable((v as Record<string, unknown>)[k])]),
+        )
+      : v
+
+const SECTIONS_AND_META = new Set(['layout', 'hiddenSections', 'updatedAt', 'createdAt', '_status'])
+
+/** Whether the page's draft differs from its published version only in the sections (layout, hidden ones) */
+async function onlySections(url: string) {
+  try {
+    const [draft, live] = await Promise.all(
+      ['true', 'false'].map((d) =>
+        api<Record<string, unknown>>(`${url}?depth=0&draft=${d}`, undefined, LOAD),
+      ),
+    )
+    const rest = (d: Record<string, unknown>) =>
+      JSON.stringify(
+        stable(Object.fromEntries(Object.entries(d).filter(([k]) => !SECTIONS_AND_META.has(k)))),
+      )
+    return rest(draft) === rest(live)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The page back to its latest published version: Payload's restore of that version (the page is published again and
+ * the draft is gone). A page never published has nothing to go back to: the message says so.
+ */
+async function restorePublished(id: number) {
+  const q = new URLSearchParams({
+    'where[parent][equals]': String(id),
+    'where[version._status][equals]': 'published',
+    sort: '-updatedAt',
+    limit: '1',
+    depth: '0',
+  })
+  const { docs } = await api<{ docs: { id: number | string }[] }>(
+    `/api/pages/versions?${q}`,
+    undefined,
+    LOAD,
+  )
+  if (!docs[0]) throw new Error('Сторінку ще не публікували — немає до чого повертатися')
+  await api(`/api/pages/versions/${docs[0].id}?depth=0`, undefined, {
+    method: 'POST',
+    fallback: 'Не вдалося повернути опубліковану версію',
+  })
 }

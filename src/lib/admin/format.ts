@@ -1,6 +1,6 @@
 // Formatting shared by the admin's views and endpoints (Dashboard, Orders list and panel, Customers, Recovery,
 // Analytics, chats, discounts' stats): hryvnias from kopecks — whole in numbers and tiles, exact in tables and
-// orders — dates and times in Kyiv time, a city without «м.» / «с.» / «смт», the first value of a search param.
+// orders — dates («10 груд.») and times in Kyiv time, a city without «м.» / «с.» / «смт», the first value of a search param.
 // The sign follows a no-break space, so a sum never wraps. Order stage and payment labels with their badge tones live in lib/checkout/options. Plain TypeScript (KYIV_TZ from lib/dates).
 import { KYIV_TZ } from '@/lib/dates'
 
@@ -23,6 +23,14 @@ export const kyivTime = (iso?: string | null, month: 'short' | 'long' = 'short')
         minute: '2-digit',
       })
     : ''
+
+/** «10 груд.» (short) / «10 грудня» (long) in Kyiv time, from an ISO time or a Kyiv day key «2026-12-10». */
+export const kyivDate = (iso?: string | null, month: 'short' | 'long' = 'short') => {
+  if (!iso) return ''
+  // A bare day key is that Kyiv day: noon UTC falls on the same date in Kyiv
+  const at = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00Z` : iso
+  return new Date(at).toLocaleDateString('uk-UA', { timeZone: KYIV_TZ, day: 'numeric', month })
+}
 
 /** «05.12.2026, 14:32:10» in Kyiv time (exports). */
 export const kyivFull = (iso?: string | null) =>

@@ -88,7 +88,8 @@ features we don't use, Puck / Builder.io / Plasmic compared, Shopify / Medusa / 
 Decision: keep our PageBuilder and grow it (Puck stores its own JSON — 45 blocks, A/B, hidden sections, cache would be
 rewritten, 3–5 weeks, high risk; Builder.io / Plasmic are paid clouds). Our own screens keep our classes (Payload 4
 drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and config only.
-- [ ] A. Quick wins (~1 day, the audit's list of 14): dashboard counts real jobs (unfinished checkouts grey, not
+- [x] A. Quick wins (done 2026-12-16, 3 rounds of visual-qa, smoke 45/45; left: a builder hide→unhide slower than
+  0.7 s still costs 2 versions — Payload REST can't delete one; the remarks phone tab's hit area is 32 px). The list of 14: dashboard counts real jobs (unfinished checkouts grey, not
   «справи»; «▲100%» vs 0 → «—»; dates «10 груд.»), readiness checklist folds; lists 50 rows, product search title +
   SKU, «Адреса» instead of SLUG, home first; «Створити» primary; labels («Нова знижка»); price «912 ₴», old price 0
   empty; builder: confirm «Скасувати зміни», no template duplicates in the block chooser, «Сховано в конструкторі» in

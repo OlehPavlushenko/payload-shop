@@ -1,0 +1,40 @@
+// The pinned home page above the pages table (./index): one card line — «★ Головна · /» (and the draft badge) on the
+// left, the two buttons on the right; on a phone the buttons wrap under the name. Doubled class: wins over .op-card's
+// grid whatever order the stylesheets load in.
+.op-card.pinned-home {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+}
+.pinned-home__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  a {
+    color: var(--theme-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+}
+.pinned-home__pin {
+  color: var(--theme-warning-500);
+}
+.pinned-home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+  // Phones: the buttons wrap under the name, from the card's left edge
+  @media (max-width: 640px) {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}

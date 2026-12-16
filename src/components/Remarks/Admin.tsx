@@ -2,7 +2,7 @@
 // on the right edge, «Позначити місце», pins, replies) for a staff member with the job «remarks» — anyone of the team,
 // and a tester who was also given another role to check that part of the admin. The remark keeps the admin page's
 // address (/admin/…), so its link in «Зауваження» opens that admin page with the pin. Below 1024 px the tab is a
-// round button in the bottom-left corner (compactTab: the admin has controls on the right edge). Not inside frames (live
+// slim translucent tab on the left edge, in the side margin (compactTab: the admin has controls on the right edge). Not inside frames (live
 // preview, the theme editor). Styles: ./admin.css (only the utilities the layer uses). Uses Payload's useAuth.
 'use client'
 

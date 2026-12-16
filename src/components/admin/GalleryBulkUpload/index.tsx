@@ -171,8 +171,8 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
           </button>
         </span>
         <small>
-          Відео: MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30 с — обкладинку зробимо з
-          першого кадру.
+          Відео: MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30{'\u00a0'}с — обкладинку
+          зробимо з першого кадру.
         </small>
         <input
           accept="image/*,video/mp4,video/webm"

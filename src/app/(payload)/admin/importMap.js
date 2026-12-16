@@ -2,6 +2,7 @@ import { OrderPanel as OrderPanel_ff21353c6c93cb395424e12e88bfdb0f } from '@/com
 import { BoolCell as BoolCell_756a156f383a82d42f9a498b007f9a61 } from '@/components/admin/BoolCell'
 import { PriceCell as PriceCell_e27bf7b8cc50640dcdd584767b8eac3c } from '@payloadcms/plugin-ecommerce/client'
 import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
+import { ReviewAskField as ReviewAskField_43dd468e4ee6b4301a7fc57866bd0cf3 } from '@/components/admin/ReviewAskField'
 import { ExportListMenuItem as ExportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ImportListMenuItem as ImportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { OrdersList as OrdersList_ab9012c7c6eb591a74e039186dfd9e80 } from '@/components/admin/OrdersList'
@@ -26,6 +27,7 @@ import { GalleryCell as GalleryCell_cb697cbc2c1405c0240d8a81e9a16c30 } from '@/c
 import { GalleryBulkUpload as GalleryBulkUpload_818d924bdfec9a739d05a208490e79eb } from '@/components/admin/GalleryBulkUpload'
 import { GalleryRowLabel as GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb } from '@/components/admin/GalleryRowLabel'
 import { PriceCell as PriceCell_5f4598cde5ccff61871e267c42cb1c7e } from '@/components/admin/PriceCell'
+import { HryvniaField as HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f } from '@/components/admin/HryvniaField'
 import { VariantsEditor as VariantsEditor_deac095a89e820fd5ac57f550c009afa } from '@/components/admin/VariantsEditor'
 import { RowTitle as RowTitle_136e5c8465f570da2e9445e764ffffc4 } from '@/components/admin/RowTitle'
 import { SpecRowLabel as SpecRowLabel_2401ad8df3caa00d9f06ed00043d2244 } from '@/components/admin/SpecRowLabel'
@@ -54,7 +56,6 @@ import { ReviewTabs as ReviewTabs_406fa177e7be225c6bab16a6b2c19f99 } from '@/com
 import { SupplierSync as SupplierSync_832369cebb01c70165aac1a99eee8448 } from '@/components/admin/SupplierSync'
 import { ChatPanel as ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65 } from '@/components/admin/ChatPanel'
 import { NewsletterStatus as NewsletterStatus_c8d6edd260148b51b62872c7a26be006 } from '@/components/admin/NewsletterStatus'
-import { HryvniaField as HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f } from '@/components/admin/HryvniaField'
 import { Summary as Summary_d54cc599a7f356facbd1526f4e6854be } from '@/components/admin/Discounts/Summary'
 import { UsedByNote as UsedByNote_4d4c0d1aaccf1904128e4da7018c7e52 } from '@/components/admin/Discounts/UsedBy'
 import { UsedByCell as UsedByCell_4d4c0d1aaccf1904128e4da7018c7e52 } from '@/components/admin/Discounts/UsedBy'
@@ -70,6 +71,7 @@ import { AbSectionsTarget as AbSectionsTarget_11a363ea8d0392a1101573b7053e21ef }
 import { AbSections as AbSections_405dc3b1579707d4028a9dfdccf45dda } from '@/components/admin/AbSections'
 import { AbThemeB as AbThemeB_11a363ea8d0392a1101573b7053e21ef } from '@/components/admin/AbFields'
 import { AdminLink as AdminLink_000f9492bf81636abff052e0f1e79a9c } from '@/components/admin/AdminLink'
+import { PinnedHome as PinnedHome_c5c221dc3dae1a6ee48e714cdf242ac0 } from '@/components/admin/PinnedHome'
 import { AiArticle as AiArticle_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { BlogCover as BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5 } from '@/components/admin/BlogCover'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -140,6 +142,7 @@ export const importMap = {
   "@/components/admin/BoolCell#BoolCell": BoolCell_756a156f383a82d42f9a498b007f9a61,
   "@payloadcms/plugin-ecommerce/client#PriceCell": PriceCell_e27bf7b8cc50640dcdd584767b8eac3c,
   "@payloadcms/plugin-ecommerce/rsc#PriceInput": PriceInput_b91672ccd6e8b071c11142ab941fedfb,
+  "@/components/admin/ReviewAskField#ReviewAskField": ReviewAskField_43dd468e4ee6b4301a7fc57866bd0cf3,
   "@payloadcms/plugin-import-export/rsc#ExportListMenuItem": ExportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ImportListMenuItem": ImportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "@/components/admin/OrdersList#OrdersList": OrdersList_ab9012c7c6eb591a74e039186dfd9e80,
@@ -164,6 +167,7 @@ export const importMap = {
   "@/components/admin/GalleryBulkUpload#GalleryBulkUpload": GalleryBulkUpload_818d924bdfec9a739d05a208490e79eb,
   "@/components/admin/GalleryRowLabel#GalleryRowLabel": GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb,
   "@/components/admin/PriceCell#PriceCell": PriceCell_5f4598cde5ccff61871e267c42cb1c7e,
+  "@/components/admin/HryvniaField#HryvniaField": HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f,
   "@/components/admin/VariantsEditor#VariantsEditor": VariantsEditor_deac095a89e820fd5ac57f550c009afa,
   "@/components/admin/RowTitle#RowTitle": RowTitle_136e5c8465f570da2e9445e764ffffc4,
   "@/components/admin/SpecRowLabel#SpecRowLabel": SpecRowLabel_2401ad8df3caa00d9f06ed00043d2244,
@@ -192,7 +196,6 @@ export const importMap = {
   "@/components/admin/SupplierSync#SupplierSync": SupplierSync_832369cebb01c70165aac1a99eee8448,
   "@/components/admin/ChatPanel#ChatPanel": ChatPanel_df6fe829fcfb5f67460f13b2a8a1fe65,
   "@/components/admin/NewsletterStatus#NewsletterStatus": NewsletterStatus_c8d6edd260148b51b62872c7a26be006,
-  "@/components/admin/HryvniaField#HryvniaField": HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f,
   "@/components/admin/Discounts/Summary#Summary": Summary_d54cc599a7f356facbd1526f4e6854be,
   "@/components/admin/Discounts/UsedBy#UsedByNote": UsedByNote_4d4c0d1aaccf1904128e4da7018c7e52,
   "@/components/admin/Discounts/UsedBy#UsedByCell": UsedByCell_4d4c0d1aaccf1904128e4da7018c7e52,
@@ -208,6 +211,7 @@ export const importMap = {
   "@/components/admin/AbSections#AbSections": AbSections_405dc3b1579707d4028a9dfdccf45dda,
   "@/components/admin/AbFields#AbThemeB": AbThemeB_11a363ea8d0392a1101573b7053e21ef,
   "@/components/admin/AdminLink#AdminLink": AdminLink_000f9492bf81636abff052e0f1e79a9c,
+  "@/components/admin/PinnedHome#PinnedHome": PinnedHome_c5c221dc3dae1a6ee48e714cdf242ac0,
   "@/components/admin/AiWriters#AiArticle": AiArticle_7742595e8a3e507b4ef892fc5b8710d5,
   "@/components/admin/BlogCover#BlogCover": BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,

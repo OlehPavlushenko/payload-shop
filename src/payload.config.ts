@@ -367,18 +367,29 @@ export default buildConfig({
           all: 'Усі',
           trash: 'Видалені',
           createNewLabel: 'Створити: {{label}}',
+          // A new document's status line: «Створення нового Знижка» mixed genders; one form fits every collection
+          creatingNewLabel: 'Новий запис: {{label}}',
           payloadSettings: 'Мова й тема',
           // Bulk edit drawer title («Редагування 1 Товар»)
           editingLabel_one: 'Змінити разом — {{label}}: {{count}}',
           editingLabel_many: 'Змінити разом — {{label}}: {{count}}',
           editingLabel_other: 'Змінити разом — {{label}}: {{count}}',
         },
-        fields: { addLabel: 'Додати: {{label}}', addNewLabel: 'Створити: {{label}}' },
+        fields: {
+          addLabel: 'Додати: {{label}}',
+          addNewLabel: 'Створити: {{label}}',
+          // «Новий Сторінка» in relationship pickers: the same gender-free form as «Створити»
+          newLabel: 'Створити: {{label}}',
+        },
         // «Забули пароль?» in the admin: the countdown under the form is only the pause before another letter
         authentication: {
           checkYourEmailForPasswordReset:
             'Якщо така адреса є в магазині, на неї вже йде лист із кнопкою «Створити новий пароль». Посилання діє годину — поспішати не треба. Не бачите листа за кілька хвилин — перевірте «Спам». Новий лист скасовує посилання з попереднього.',
           resend: 'Надіслати лист ще раз',
+        },
+        // The list's status «Чернетка (має опубліковану версію)» took two lines in the products table
+        version: {
+          draftHasPublishedVersion: 'Є неопубліковані зміни',
         },
         // The redirects plugin has no Ukrainian
         'plugin-redirects': {

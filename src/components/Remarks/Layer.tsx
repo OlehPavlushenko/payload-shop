@@ -26,7 +26,8 @@ import { UI, useModalHost, toneOf, when, type Place, pinPoint, type Draft } from
 import { Composer, RemarkCard } from './RemarkCard'
 import { useKeepFocus, usePicker, useRemarkList, useTucked } from './useLayer'
 
-/** `compactTab`: below 1024 px the tab is a round button in the bottom-left corner (the admin keeps controls on the right edge). */
+/** `compactTab`: below 1024 px the tab is a slim translucent tab on the left edge, in the page's side margin (the admin
+ * keeps controls on the right edge; a round corner button covered first-screen content on phones). */
 export function RemarksLayer({
   compactTab = false,
   guest = false,
@@ -153,15 +154,16 @@ export function RemarksLayer({
         <button
           aria-label={`Зауваження${openCount ? ` (відкритих: ${openCount})` : ''}`}
           className={cn(
-            'fixed bottom-3 left-3 z-75 grid size-11 place-items-center rounded-full bg-[#1c2a1d] text-white shadow-lg transition-transform duration-200 hover:bg-black lg:hidden',
-            tucked && 'translate-y-[calc(100%+1rem)]',
+            // 20 px to see, a 32 × 56 px place to tap (::before, in the side margin); a light edge, lighter in the dark theme
+            "fixed top-[58%] left-0 z-75 grid h-12 w-5 place-items-center rounded-r-[10px] border border-l-0 border-white/40 bg-[#1c2a1d]/75 text-white shadow-md transition-transform duration-200 before:absolute before:-inset-y-1 before:left-0 before:-right-3 before:content-[''] hover:bg-black lg:hidden [[data-theme=dark]_&]:bg-[#5b7a5d]/90",
+            tucked && '-translate-x-full',
           )}
           onClick={() => setOpen(true)}
           type="button"
         >
-          <MessageSquarePlus aria-hidden className="size-5" />
+          <MessageSquarePlus aria-hidden className="size-3.5" />
           {openCount ? (
-            <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-[#d4351c] px-1 text-[11px] leading-5 font-bold">
+            <span className="absolute -top-2 -right-2 grid min-w-4 place-items-center rounded-full bg-[#d4351c] px-1 text-[10px] leading-4 font-bold">
               {openCount}
             </span>
           ) : null}

@@ -1,9 +1,10 @@
 // Addresses (slugs) from Ukrainian and Russian titles: the official Ukrainian transliteration (КМУ 2010, the
 // passport one: «Олії для тіла» → «olii-dlia-tila», «Щастя» → «shchastia») and Russian letters (ы, э, ъ), lower
 // case, words joined with «-». Payload's own slugify drops Cyrillic (a title became «---»), so the collections'
-// slugField() uses shopSlugify, which also keeps the address unique in its collection («…-2», «…-3»).
+// slugField() uses shopSlugify, which also keeps the address unique in its collection («…-2», «…-3»), and
+// slugAddressLabel (the field and its list column read «Адреса», not «Slug»; a label, not a schema change).
 // Plain TypeScript; the slugify hook uses Payload's Local API through req.
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug, RowField } from 'payload'
 import type { Slugify } from 'payload/shared'
 
 const MAP: Record<string, string> = {
@@ -91,3 +92,11 @@ export const shopSlugify =
     }
     return `${base}-${Date.now().toString(36)}`
   }
+
+/** slugField's overrides: the address field is labelled «Адреса» in the form and in list columns. */
+export const slugAddressLabel = (row: RowField): RowField => ({
+  ...row,
+  fields: row.fields.map((f) =>
+    'name' in f && f.name === 'slug' && f.type === 'text' ? { ...f, label: 'Адреса' } : f,
+  ),
+})

@@ -2,7 +2,9 @@
 // page builder): block id, type, the block's Ukrainian name from its config (labels.singular) and a short title from
 // its own fields (blockName, heading, title…; «*accent*» marks dropped). Reads the latest draft of a page.
 // blockCatalog: the blocks a layout can take (name, preview picture, and the simple fields the page builder edits in
-// place — text, textarea, number, checkbox, select at the block's top level or in its rows, never conditional ones).
+// place — text, textarea, number, checkbox, select at the block's top level or in its rows, never conditional ones),
+// and `legacy` for the website template's blocks our own ones replace (the chooser hides them; pages using them keep
+// working and their rows keep their names).
 // Uses the Payload Local API and the collections' field configs.
 import type { Block, Field, Payload } from 'payload'
 
@@ -51,7 +53,27 @@ export type QuickField = {
   type: 'text' | 'textarea' | 'number' | 'checkbox' | 'select'
   options?: { value: string; label: string }[]
 }
-export type BlockInfo = { slug: string; label: string; image: string | null; fields: QuickField[] }
+export type BlockInfo = {
+  slug: string
+  label: string
+  image: string | null
+  fields: QuickField[]
+  /** A template block our own one replaces: not offered for new sections */
+  legacy?: boolean
+}
+
+// The Payload website template's blocks, twins of ours (UX audit 2026-12-16): «Текстовий блок» = «Текст»,
+// «Медіаблок» = «Фото / відео з текстом», the second «Список товарів» (archive) = productList, «Карусель» /
+// «Сітка з трьох товарів» = «Список товарів», «Банер» = «Заклик до дії» / the hero, «Форма» = «Контакти»
+const LEGACY_BLOCKS = new Set([
+  'content',
+  'mediaBlock',
+  'archive',
+  'carousel',
+  'threeItemGrid',
+  'banner',
+  'formBlock',
+])
 
 function quickFields(fields: Field[], out: QuickField[] = []): QuickField[] {
   for (const f of fields) {
@@ -100,6 +122,7 @@ export function blockCatalog(payload: Payload, collection: 'pages' | 'categories
             label: labelOf(b.labels?.singular, b.slug),
             image: b.imageURL ?? null,
             fields: quickFields(b.fields),
+            ...(LEGACY_BLOCKS.has(b.slug) ? { legacy: true } : {}),
           })
         }
       }

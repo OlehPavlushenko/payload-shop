@@ -19,6 +19,13 @@ export const compareAtPriceField = (): Field =>
       label: 'Стара ціна (закреслена)',
       admin: {
         description: 'Якщо вища за ціну — показується закресленою, з бейджем знижки.',
+        // Typed in hryvnias like the price; a stored 0 («no sale») shows as an empty field, not «₴ 0.00»
+        components: {
+          Field: {
+            path: '@/components/admin/HryvniaField#HryvniaField',
+            clientProps: { zeroEmpty: true },
+          },
+        },
       },
     },
   })

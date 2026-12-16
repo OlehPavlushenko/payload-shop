@@ -4,7 +4,7 @@
 //   every Payload part and every custom view on the theme tokens (Головна, Замовлення, Аналітика…) turns green.
 //   Light: a paper page (like Shopify's grey) with white cards and fields; dark: its own deeper steps.
 // - Type: Inter (loaded by components/admin/AdminFont through next/font, no outside requests), tighter headings.
-// - Parts: rounded buttons (primary = green), fields with a green focus ring, list tables as one white card with
+// - Parts: rounded buttons (primary = green, also a list's «Створити»), fields with a green focus ring, list tables as one white card with
 //   a sticky-looking header and row hover, tabs with a green underline, array rows as soft cards, the breadcrumbs,
 //   the login page as a centred card with the shop logo (components/admin/Graphics).
 
@@ -149,6 +149,26 @@ html[data-theme='dark'] .btn--style-primary {
 }
 .btn--style-pill {
   border-radius: 999px;
+}
+// «Створити» in a standard list header (Payload draws a small grey pill): the page's main action looks like our
+// «+ Нове замовлення» — green, white text (UX audit 2026-12-16). Only colours and weight, the size stays Payload's.
+.list-create-new-doc__create-new-button.btn {
+  background-color: var(--shop-green);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(30 60 30 / 0.2);
+  &:hover,
+  &:focus-visible {
+    background-color: var(--shop-green-ink);
+    color: #fff;
+  }
+}
+html[data-theme='dark'] .list-create-new-doc__create-new-button.btn {
+  color: #10200e;
+  &:hover,
+  &:focus-visible {
+    color: #10200e;
+  }
 }
 
 // ── Fields ──────────────────────────────────────────────────────────────────────────────────────────
@@ -468,6 +488,69 @@ html[data-theme='dark'] .template-minimal__wrap {
 .upload-relationship-details__thumbnail .thumbnail img,
 .upload-relationship-details__thumbnail .thumbnail > img {
   object-fit: contain;
+}
+
+/* The list tabs «Усі Товари | Видалені»: Payload joins «Усі» with the plural label (capitalised for the menu), so the
+   tab reads «Усі товари» in sentence case (only the ecommerce collections have these tabs; no abbreviations there) */
+.default-list-view-tabs__button .btn__label {
+  display: inline-block;
+  text-transform: lowercase;
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+/* An order: Payload's title «1001» stood above the panel's own «Замовлення №1001» (components/admin/OrderPanel) */
+/* (.doc-header is a sibling of the edit view, not inside it: matched through the page wrapper) */
+.template-default__wrap:has(.collection-edit--orders) .doc-header__title {
+  display: none;
+}
+
+/* Phones: Payload keeps an empty fixed strip (page background) for the bulk-selection bar at the bottom of a list,
+   over the last row; it shows only once rows are selected. The products' «Фото» column stays thumbnail-narrow, the
+   table card lines up with the filters, dates stay on one line. */
+@media (max-width: 768px) {
+  .collection-list__list-selection:not(:has(.list-selection)) {
+    display: none;
+  }
+  .collection-list td.cell-gallery,
+  .collection-list th#heading-gallery {
+    width: 1%;
+    min-width: 0;
+    padding-right: 4px;
+  }
+  // The table card in line with the filters and cards above it (Payload stretches it over the side margins; the
+  // card scrolls sideways inside instead)
+  .collection-list .table {
+    width: 100%;
+    left: 0;
+    padding-left: 0;
+    &::after {
+      display: none;
+    }
+  }
+  // Dates on one line: rows keep one height
+  .collection-list
+    :is(td.cell-updatedAt, td.cell-createdAt, td.cell-publishedOn, td.cell-publishedAt) {
+    white-space: nowrap;
+  }
+  .collection-list th#heading-gallery .sort-column__buttons,
+  .gallery-cell__more {
+    display: none;
+  }
+}
+
+/* Phones and tablets: the sidebar fields stack under the main ones; Payload kept the whole page-end space between
+   them (~80 px of nothing before e.g. an order's «Прохання про відгук») */
+@media (max-width: 1024px) {
+  .document-fields--has-sidebar .document-fields__edit {
+    padding-bottom: 0;
+  }
+}
+
+/* List status «Є неопубліковані зміни» in one line (a lone «зміни» made its row taller) */
+.table td.cell-_status {
+  white-space: nowrap;
 }
 
 /* Messages from the site are written by the storefront forms, never by hand: no «Створити» on their list */

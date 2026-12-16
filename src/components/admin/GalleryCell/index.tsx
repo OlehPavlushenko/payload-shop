@@ -1,5 +1,5 @@
 // The «Фото» column of the products list: the main photo as a small square thumbnail (and «+N» for the rest)
-// instead of Payload's «2 Фото». A populated image with its URL shows at once; a bare id or an image without its URL
+// instead of Payload's «2 Фото» («+N» is hidden on phones: (payload)/custom.scss). A populated image with its URL shows at once; a bare id or an image without its URL
 // (the list selects only some fields) is looked up once (REST); until then a grey square of the same size (no jump). Client component for Payload's list Cell; utilities/sizedImage.
 'use client'
 
@@ -64,7 +64,10 @@ export function GalleryCell({ cellData }: DefaultCellComponentProps) {
         )}
       </span>
       {rows.length > 1 && (
-        <span style={{ color: 'var(--theme-elevation-500)', fontSize: 12 }}>
+        <span
+          className="gallery-cell__more"
+          style={{ color: 'var(--theme-elevation-500)', fontSize: 12 }}
+        >
           +{rows.length - 1}
         </span>
       )}

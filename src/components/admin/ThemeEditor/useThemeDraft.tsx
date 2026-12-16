@@ -1,10 +1,18 @@
 // The theme editor's state: the draft and what was saved, the preview frame (CSS posted on every change and on its
 // «ready»), the device width and scale, readable-colour warnings (lib/theme contrast), «Зберегти» (site-theme, then
-// the header's logo / favicon) and the leave-page warning while unsaved. Uses next/navigation, lib/theme.
+// the header's logo / favicon) and the leave-page warning while unsaved. Below 768 px the preview starts as «Телефон»
+// (a scaled-down desktop can't be read on a phone) until a device is picked. Uses next/navigation, lib/theme.
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 
 import { contrast, isHex, presetOf, themeAttrs, themeCss, type ThemeChoice } from '@/lib/theme'
 import { BASE_FONTS, FONT_CHOICES, presetColor, type ColorRole } from '@/themes/presets'
@@ -13,6 +21,14 @@ import '@/components/admin/ThemePresets/index.scss'
 
 import { type Draft, LOOK_KEYS, type Props, DEVICES, type Device, fontLabel } from './editorParts'
 
+const NARROW = '(max-width: 767px)'
+const isNarrow = () => window.matchMedia(NARROW).matches
+function subscribeNarrow(onChange: () => void) {
+  const mq = window.matchMedia(NARROW)
+  mq.addEventListener('change', onChange)
+  return () => mq.removeEventListener('change', onChange)
+}
+
 export function useThemeDraft({ initial, logo: logo0, favicon: favicon0, pages }: Props) {
   const router = useRouter()
   const [saved, setSaved] = useState(initial)
@@ -20,7 +36,10 @@ export function useThemeDraft({ initial, logo: logo0, favicon: favicon0, pages }
   const [pics, setPics] = useState({ logo: logo0, favicon: favicon0 })
   const [savedPics, setSavedPics] = useState({ logo: logo0, favicon: favicon0 })
   const [page, setPage] = useState(pages[0].path)
-  const [device, setDevice] = useState<Device>('desktop')
+  // The picked device; until then the screen's width decides
+  const [picked, setDevice] = useState<Device | null>(null)
+  const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false)
+  const device: Device = picked ?? (narrow ? 'phone' : 'desktop')
   const [status, setStatus] = useState<{ tone: 'ok' | 'error' | 'busy'; text: string } | null>(null)
   const [frameKey, setFrameKey] = useState(0)
   // /admin/theme?tab=pages (the pointer on a page's edit form) opens the page builder
@@ -56,19 +75,29 @@ export function useThemeDraft({ initial, logo: logo0, favicon: favicon0, pages }
       ),
     [css, attrs],
   )
+  // The page builder's frame: the first document after /next/preview could be the page's prerendered copy (another
+  // theme, header and bar — UX audit 2026-12-16, «Теракота» until the first edit), while every later render is the
+  // draft-mode one. So on its first «ready» the frame is asked to render again (router.refresh, the same call an edit
+  // makes), once per loaded address.
+  const refreshed = useRef<string | null>(null)
   useEffect(() => {
     send()
     const onMessage = (e: MessageEvent) => {
       if (
-        e.origin === location.origin &&
-        e.source === frame.current?.contentWindow &&
-        e.data?.type === 'theme-preview-ready'
+        e.origin !== location.origin ||
+        e.source !== frame.current?.contentWindow ||
+        e.data?.type !== 'theme-preview-ready'
       )
-        send()
+        return
+      send()
+      if (mode === 'pages' && builderSrc && refreshed.current !== builderSrc) {
+        refreshed.current = builderSrc
+        postToFrame({ type: 'theme-preview-refresh' })
+      }
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [send])
+  }, [send, mode, builderSrc, postToFrame])
 
   useEffect(() => {
     if (!dirty) return

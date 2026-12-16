@@ -1,5 +1,6 @@
 // The admin bar itself (@payloadcms/admin-bar): edit / preview links for the current page. Loaded only for signed-in
-// staff by ./index.tsx (its own chunk), so buyers neither download it nor ask /api/users/me for it.
+// staff by ./index.tsx (its own chunk), so buyers neither download it nor ask /api/users/me for it. The package writes
+// «Logout» with no option to change it: its text is hidden and «Вийти» drawn in its place (::after, aria-label).
 'use client'
 
 import type { PayloadAdminBarProps } from '@payloadcms/admin-bar'
@@ -43,8 +44,10 @@ export const AdminBarInner: React.FC<{
           classNames={{
             controls: 'font-medium text-white',
             logo: 'text-white',
+            logout: "text-white *:hidden after:content-['Вийти']",
             user: 'text-white',
           }}
+          logoutProps={{ 'aria-label': 'Вийти' }}
           cmsURL={process.env.NEXT_PUBLIC_SERVER_URL}
           collectionLabels={{
             // eslint-disable-next-line @typescript-eslint/ban-ts-comment

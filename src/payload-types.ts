@@ -500,9 +500,6 @@ export interface Order {
     via?: string | null;
     code?: string | null;
   };
-  /**
-   * Заповнюється само: «Отримано» — коли замовлення стало «Отримане»; через N днів (Оформлення й доставка → «Відгук після отримання») покупцю йде посилання на відгук — «Попросили» і «Як» (telegram / sms / email; reviewed — вже залишив відгук, late — минуло понад 45 днів).
-   */
   reviewAsk?: {
     receivedAt?: string | null;
     sentAt?: string | null;
@@ -567,7 +564,7 @@ export interface Product {
          */
         image: number | Media;
         /**
-         * MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30 с. На сторінці товару грає без звуку по колу (звук — кнопкою); у картках і кошику — обкладинка.
+         * MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30 с. На сторінці товару грає без звуку по колу (звук — кнопкою); у картках і кошику — обкладинка.
          */
         video?: (number | null) | Media;
         /**
@@ -595,7 +592,7 @@ export interface Product {
   compareAtPriceInUAH?: number | null;
   sku?: string | null;
   /**
-   * Без варіантів; у варіантів — свій.
+   * Без варіантів; у варіантів — свій.
    */
   inventory?: number | null;
   inventoryBase?: number | null;
@@ -1134,7 +1131,7 @@ export interface StoriesBlock {
    */
   heading?: string | null;
   /**
-   * Вертикальне відео (MP4 / WebM, до 30 с) або фото — фото показується з повільним наближенням.
+   * Вертикальне відео (MP4 / WebM, до 30 с) або фото — фото показується з повільним наближенням.
    */
   items?:
     | {

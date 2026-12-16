@@ -3,7 +3,8 @@
 // deleting it (the doc's `hiddenSections`, utilities/visibleSections), «Дублювати» copies it (the usual start of an A/B
 // test), «Видалити», a click opens the section's simple fields in place (lib/admin/sections.server blockCatalog: texts,
 // numbers, switches, choices) and scrolls the preview to it; «Усі поля» opens the full editor in a new tab;
-// «+ Додати секцію» picks a block from pictures. A section of an A/B test is marked «A/B · варіант B» (data.ab).
+// «+ Додати секцію» picks a block from pictures (the template's twin blocks are not offered, a block without a
+// picture gets a neutral sketch). A section of an A/B test is marked «A/B · варіант B» (data.ab).
 // Pages have drafts: every change is saved as a draft (REST PATCH ?draft=true, debounced) and the preview — the page
 // in Next draft mode (/next/preview) — refreshes in place (components/ThemePreview «refresh»); «Опублікувати» makes it
 // live, «Скасувати зміни» puts the published version back. Category landings have no drafts: «Зберегти» saves them
@@ -35,6 +36,7 @@ export function PageBuilder({
     catalog,
     choose,
     dirty,
+    pending,
     discard,
     doc,
     drag,
@@ -92,209 +94,237 @@ export function PageBuilder({
         </p>
       </div>
 
-      <div className="page-builder__list theme-editor__scroll">
-        {!doc ? (
-          <div aria-busy className="page-builder__loading" />
-        ) : (
-          <ol>
-            {layout.map((b, i) => {
-              const meta = info(b.blockType)
-              const hidden = doc.hidden.includes(b.id)
-              const isOpen = open === b.id
-              const title = titleOf(b)
-              return (
-                <li
-                  className={`page-builder__row${hidden ? ' is-hidden' : ''}${isOpen ? ' is-open' : ''}${drag?.over === i && drag.from !== i ? ' is-over' : ''}`}
-                  draggable
-                  key={b.id}
-                  onDragEnd={() => setDrag(null)}
-                  onDragOver={(e) => {
-                    e.preventDefault()
-                    if (drag && drag.over !== i) setDrag({ ...drag, over: i })
-                  }}
-                  onDragStart={(e) => {
-                    e.dataTransfer.effectAllowed = 'move'
-                    setDrag({ from: i, over: i })
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault()
-                    if (drag) move(drag.from, i)
-                    setDrag(null)
-                  }}
-                >
-                  <div className="page-builder__head">
-                    <span aria-hidden className="page-builder__grip" title="Перетягніть">
-                      ⋮⋮
-                    </span>
-                    <button
-                      aria-expanded={isOpen}
-                      className="page-builder__name"
-                      onClick={() => {
-                        setOpen(isOpen ? null : b.id)
-                        if (!isOpen && !hidden) post({ type: 'theme-preview-focus', id: b.id })
-                      }}
-                      type="button"
-                    >
-                      <b>{meta?.label ?? b.blockType}</b>
-                      {(hidden || (title && title !== meta?.label)) && (
-                        <span>{hidden ? 'Сховано' : title}</span>
-                      )}
-                      {data.ab[b.id] ? (
-                        <small
-                          className="page-builder__ab"
-                          title={`Експеримент «${data.ab[b.id]!.test}»`}
-                        >
-                          {`A/B · варіант ${data.ab[b.id]!.variant.toUpperCase()}`}
-                          {data.ab[b.id]!.variant === 'b' && !data.ab[b.id]!.live
-                            ? ' · на сайті не видно, поки тест не запущено'
-                            : ''}
-                        </small>
-                      ) : null}
-                    </button>
-                    <span className="page-builder__tools">
+      {/* The list and, over it, the block chooser: the chooser ends where the list does, above the status and buttons */}
+      <div className="page-builder__main">
+        <div className="page-builder__list theme-editor__scroll">
+          {!doc ? (
+            <div aria-busy className="page-builder__loading" />
+          ) : (
+            <ol>
+              {layout.map((b, i) => {
+                const meta = info(b.blockType)
+                const hidden = doc.hidden.includes(b.id)
+                const isOpen = open === b.id
+                const title = titleOf(b)
+                return (
+                  <li
+                    className={`page-builder__row${hidden ? ' is-hidden' : ''}${isOpen ? ' is-open' : ''}${drag?.over === i && drag.from !== i ? ' is-over' : ''}`}
+                    draggable
+                    key={b.id}
+                    onDragEnd={() => setDrag(null)}
+                    onDragOver={(e) => {
+                      e.preventDefault()
+                      if (drag && drag.over !== i) setDrag({ ...drag, over: i })
+                    }}
+                    onDragStart={(e) => {
+                      e.dataTransfer.effectAllowed = 'move'
+                      setDrag({ from: i, over: i })
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault()
+                      if (drag) move(drag.from, i)
+                      setDrag(null)
+                    }}
+                  >
+                    <div className="page-builder__head">
+                      <span aria-hidden className="page-builder__grip" title="Перетягніть">
+                        ⋮⋮
+                      </span>
                       <button
-                        aria-label="Вище"
-                        disabled={i === 0}
-                        onClick={() => move(i, i - 1)}
-                        title="Вище"
+                        aria-expanded={isOpen}
+                        className="page-builder__name"
+                        onClick={() => {
+                          setOpen(isOpen ? null : b.id)
+                          if (!isOpen && !hidden) post({ type: 'theme-preview-focus', id: b.id })
+                        }}
                         type="button"
                       >
-                        ↑
+                        <b>{meta?.label ?? b.blockType}</b>
+                        {(hidden || (title && title !== meta?.label)) && (
+                          <span>{hidden ? 'Сховано' : title}</span>
+                        )}
+                        {data.ab[b.id] ? (
+                          <small
+                            className="page-builder__ab"
+                            title={`Експеримент «${data.ab[b.id]!.test}»`}
+                          >
+                            {`A/B · варіант ${data.ab[b.id]!.variant.toUpperCase()}`}
+                            {data.ab[b.id]!.variant === 'b' && !data.ab[b.id]!.live
+                              ? ' · на сайті не видно, поки тест не запущено'
+                              : ''}
+                          </small>
+                        ) : null}
                       </button>
-                      <button
-                        aria-label="Нижче"
-                        disabled={i === layout.length - 1}
-                        onClick={() => move(i, i + 1)}
-                        title="Нижче"
-                        type="button"
-                      >
-                        ↓
-                      </button>
-                      <button
-                        aria-label={hidden ? 'Показати' : 'Сховати'}
-                        aria-pressed={hidden}
-                        onClick={() => toggle(b.id)}
-                        title={hidden ? 'Показати' : 'Сховати'}
-                        type="button"
-                      >
-                        <svg aria-hidden height="16" viewBox="0 0 24 24" width="16">
-                          <path
-                            d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                          />
-                          <circle
-                            cx="12"
-                            cy="12"
-                            fill="none"
-                            r="3"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                          />
-                          {hidden && (
-                            <path d="M4 20 20 4" stroke="currentColor" strokeWidth="1.8" />
-                          )}
-                        </svg>
-                      </button>
-                    </span>
-                  </div>
-                  {isOpen && (
-                    <div className="page-builder__body">
-                      {meta?.fields.length ? (
-                        meta.fields.map((f) => (
-                          <Field
-                            f={f}
-                            key={f.name}
-                            onChange={(v) => setField(b.id, f.name, v)}
-                            value={b[f.name]}
-                          />
-                        ))
-                      ) : (
-                        <p className="theme-editor__hint">
-                          Швидких полів немає — фото, списки й тексти секції змінюються в «Усі
-                          поля».
-                        </p>
-                      )}
-                      <div className="page-builder__actions">
-                        <a
-                          className="theme-editor__link"
-                          href={`/admin/collections/${target.kind}/${target.id}`}
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          Усі поля ↗
-                        </a>
+                      <span className="page-builder__tools">
                         <button
-                          className="theme-editor__link"
-                          onClick={() => duplicate(i)}
+                          aria-label="Вище"
+                          disabled={i === 0}
+                          onClick={() => move(i, i - 1)}
+                          title="Вище"
                           type="button"
                         >
-                          Дублювати
+                          ↑
                         </button>
                         <button
-                          className="theme-editor__link page-builder__danger"
-                          onClick={() => remove(i)}
+                          aria-label="Нижче"
+                          disabled={i === layout.length - 1}
+                          onClick={() => move(i, i + 1)}
+                          title="Нижче"
                           type="button"
                         >
-                          Видалити
+                          ↓
                         </button>
-                      </div>
+                        <button
+                          aria-label={hidden ? 'Показати' : 'Сховати'}
+                          aria-pressed={hidden}
+                          onClick={() => toggle(b.id)}
+                          title={hidden ? 'Показати' : 'Сховати'}
+                          type="button"
+                        >
+                          <svg aria-hidden height="16" viewBox="0 0 24 24" width="16">
+                            <path
+                              d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                            />
+                            <circle
+                              cx="12"
+                              cy="12"
+                              fill="none"
+                              r="3"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                            />
+                            {hidden && (
+                              <path d="M4 20 20 4" stroke="currentColor" strokeWidth="1.8" />
+                            )}
+                          </svg>
+                        </button>
+                      </span>
                     </div>
-                  )}
-                </li>
-              )
-            })}
-          </ol>
-        )}
-        {doc && !layout.length && (
-          <p className="page-builder__none">Секцій ще немає — додайте першу.</p>
-        )}
-        {doc && (
-          <button className="page-builder__add" onClick={() => setChoose(true)} type="button">
-            + Додати секцію{open ? ' після відкритої' : ''}
-          </button>
-        )}
-        {doc && (
-          <button
-            className="theme-editor__link page-builder__reload"
-            onClick={reload}
-            type="button"
-          >
-            Оновити з адмінки (після змін в «Усі поля»)
-          </button>
+                    {isOpen && (
+                      <div className="page-builder__body">
+                        {meta?.fields.length ? (
+                          meta.fields.map((f) => (
+                            <Field
+                              f={f}
+                              key={f.name}
+                              onChange={(v) => setField(b.id, f.name, v)}
+                              value={b[f.name]}
+                            />
+                          ))
+                        ) : (
+                          <p className="theme-editor__hint">
+                            Швидких полів немає — фото, списки й тексти секції змінюються в «Усі
+                            поля».
+                          </p>
+                        )}
+                        <div className="page-builder__actions">
+                          <a
+                            className="theme-editor__link"
+                            // The form's block row has the id «layout-row-N»: the browser scrolls to it
+                            href={`/admin/collections/${target.kind}/${target.id}#layout-row-${i}`}
+                            rel="noreferrer"
+                            target="_blank"
+                          >
+                            Усі поля ↗
+                          </a>
+                          <button
+                            className="theme-editor__link"
+                            onClick={() => duplicate(i)}
+                            type="button"
+                          >
+                            Дублювати
+                          </button>
+                          <button
+                            className="theme-editor__link page-builder__danger"
+                            onClick={() => remove(i)}
+                            type="button"
+                          >
+                            Видалити
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+          {doc && !layout.length && (
+            <p className="page-builder__none">Секцій ще немає — додайте першу.</p>
+          )}
+          {doc && (
+            <button className="page-builder__add" onClick={() => setChoose(true)} type="button">
+              + Додати секцію{open ? ' після відкритої' : ''}
+            </button>
+          )}
+          {doc && (
+            <button
+              className="theme-editor__link page-builder__reload"
+              onClick={reload}
+              type="button"
+            >
+              Оновити з адмінки (після змін в «Усі поля»)
+            </button>
+          )}
+        </div>
+
+        {choose && (
+          <div aria-label="Нова секція" className="page-builder__chooser" role="dialog">
+            <div className="page-builder__chooser-head">
+              <b>Нова секція</b>
+              <button className="theme-editor__link" onClick={() => setChoose(false)} type="button">
+                Закрити
+              </button>
+            </div>
+            <div className="page-builder__grid">
+              {catalog
+                .filter((c) => !c.legacy)
+                .map((c) => (
+                  <button key={c.slug} onClick={() => add(c.slug)} type="button">
+                    <span className={`page-builder__pic${c.image ? '' : ' is-blank'}`}>
+                      {c.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- small static previews in the admin
+                        <img alt="" src={c.image} />
+                      ) : (
+                        // No picture yet: a neutral «section» sketch instead of an empty grey box
+                        <svg aria-hidden height="28" viewBox="0 0 24 24" width="28">
+                          <rect
+                            fill="none"
+                            height="16"
+                            rx="2"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            width="18"
+                            x="3"
+                            y="4"
+                          />
+                          <path
+                            d="M6 9h12M6 13h8M6 17h5"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeWidth="1.5"
+                          />
+                        </svg>
+                      )}
+                    </span>
+                    <span>{c.label}</span>
+                  </button>
+                ))}
+            </div>
+          </div>
         )}
       </div>
-
-      {choose && (
-        <div aria-label="Нова секція" className="page-builder__chooser" role="dialog">
-          <div className="page-builder__chooser-head">
-            <b>Нова секція</b>
-            <button className="theme-editor__link" onClick={() => setChoose(false)} type="button">
-              Закрити
-            </button>
-          </div>
-          <div className="page-builder__grid">
-            {catalog.map((c) => (
-              <button key={c.slug} onClick={() => add(c.slug)} type="button">
-                <span className="page-builder__pic">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- small static previews in the admin */}
-                  {c.image ? <img alt="" src={c.image} /> : null}
-                </span>
-                <span>{c.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="theme-editor__bar">
         <span
           className="theme-editor__status"
-          data-tone={status?.tone ?? (dirty ? 'dirty' : undefined)}
+          data-tone={status?.tone ?? (pending ? 'dirty' : undefined)}
         >
           {status?.text ??
-            (dirty
+            (pending
               ? isPage
                 ? 'Чернетка відрізняється від опублікованої'
                 : 'Є незбережені зміни'
@@ -305,7 +335,7 @@ export function PageBuilder({
         <div>
           <button
             className="theme-editor__btn"
-            disabled={!dirty || status?.tone === 'busy'}
+            disabled={!pending || status?.tone === 'busy'}
             onClick={() => void discard()}
             type="button"
           >
@@ -313,7 +343,7 @@ export function PageBuilder({
           </button>
           <button
             className="theme-editor__btn theme-editor__btn--main"
-            disabled={!dirty || status?.tone === 'busy'}
+            disabled={!pending || status?.tone === 'busy'}
             onClick={() => void publish()}
             type="button"
           >

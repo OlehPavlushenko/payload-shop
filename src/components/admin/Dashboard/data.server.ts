@@ -172,12 +172,6 @@ export async function loadDashboard(payload: Payload, periodKey: string) {
 
   const tasks = [
     {
-      n: waiting,
-      label: 'Незавершені: почали оформлення й не закінчили',
-      href: '/admin/recovery',
-      tone: 'bad',
-    },
-    {
       n: isNew,
       label: 'Нові — подзвонити й підтвердити',
       href: ordersLink('new'),
@@ -213,7 +207,15 @@ export async function loadDashboard(payload: Payload, periodKey: string) {
       href: ordersLink('shipped'),
       tone: 'muted',
     },
+    // Unfinished checkouts are information (the buyer may come back), not a manager's job: neutral, not counted
+    {
+      n: waiting,
+      label: 'Незавершені оформлення',
+      href: '/admin/recovery',
+      tone: 'muted',
+    },
   ]
+  // «N справ чекають на вас» counts only jobs (tone warn / bad), not «У дорозі» or unfinished checkouts
   const urgent = tasks.filter((t) => t.tone !== 'muted').reduce((s, t) => s + t.n, 0)
 
   return {

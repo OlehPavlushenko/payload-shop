@@ -100,7 +100,7 @@ export async function ThemeEditor(props: AdminViewServerProps) {
       className="theme-editor"
       job="content"
       props={props}
-      subtitle="Набір, кольори, шрифти, кути, логотип. Праворуч — ваш сайт із незбереженими змінами; покупці побачать їх після «Зберегти»."
+      subtitle="Вигляд сайту (набір, кольори, шрифти, кути, логотип) і секції сторінок. У перегляді — ваш сайт зі змінами, яких покупці ще не бачать."
       title="Тема сайту"
     >
       <Editor

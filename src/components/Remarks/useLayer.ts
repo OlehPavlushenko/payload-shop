@@ -1,6 +1,6 @@
 // Hooks of the «Зауваження» layer: usePicker — choosing a place on the page (the element under the pointer is
 // outlined; a click marks the element, a drag outlines an area; Esc stops) and building its RemarkPin; useTucked —
-// the phone's corner button slides away while the page scrolls down; useRemarkList — this page's remarks and their
+// the admin's compact edge tab slides away while the page scrolls down; useRemarkList — this page's remarks and their
 // changes (PATCH /api/remarks/:id); useKeepFocus — Radix's focus trap doesn't pull focus back from the layer. Uses ./layerKit DOM helpers.
 'use client'
 
@@ -21,8 +21,7 @@ import {
 } from './layerKit'
 
 export function useTucked(compactTab: boolean) {
-  // The corner button slides away while the page scrolls down (it would sit over the content) and comes back on the
-  // way up or at the end of the page
+  // The compact edge tab slides away while the page scrolls down and comes back on the way up or at the end of the page
   const [tucked, setTucked] = useState(false)
   useEffect(() => {
     if (!compactTab) return

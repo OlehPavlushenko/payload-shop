@@ -2,9 +2,23 @@
 // sells for real, each with where to fix it — real WayForPay keys (not the public test merchant), the Nova Poshta
 // key and the branch it sends from, an SMTP mailbox for the buyers' emails, Telegram for the managers, real bank
 // details, the shop's phone and email, the public offer page, and the «demo» notice above the checkout form.
-// Shown only while something is missing. Reads env vars (never prints them) and the globals.
+// Shown only while something is missing; folds (./SetupFold; its cookie is read here, next/headers, so the state is
+// right from the first byte). Reads env vars (never prints them) and the globals.
+import { cookies } from 'next/headers'
 import type { Payload } from 'payload'
 import React from 'react'
+
+import { SetupFold } from './SetupFold'
+
+const SETUP_FOLD_COOKIE = 'bh-setup-fold'
+
+/** Open or folded from the cookie «<seen>.<1|0>»: never seen → folded; changed since → open; else as left */
+async function setupFoldOpen(sig: string) {
+  const raw = (await cookies()).get(SETUP_FOLD_COOKIE)?.value
+  if (!raw) return false
+  const [seen, open] = raw.split('.')
+  return seen !== sig ? true : open === '1'
+}
 
 type Item = { ok: boolean; label: string; hint: string; href?: string }
 
@@ -96,18 +110,17 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
   ]
   const done = items.filter((i) => i.ok).length
   if (done === items.length) return null
+  const sig = items.map((i) => (i.ok ? '1' : '0')).join('')
+  const open = await setupFoldOpen(sig)
 
   return (
-    <section className="shop-dash__card shop-dash__setup">
-      <h2>
-        Готовність до продажів{' '}
-        <span>
-          · {done} з {items.length}
-        </span>
-      </h2>
-      <div className="shop-dash__progress" aria-hidden>
-        <i style={{ width: `${(done / items.length) * 100}%` }} />
-      </div>
+    <SetupFold
+      cookie={SETUP_FOLD_COOKIE}
+      done={done}
+      initialOpen={open}
+      sig={sig}
+      total={items.length}
+    >
       <ul>
         {items.map((i) => (
           <li className={i.ok ? 'is-ok' : ''} key={i.label}>
@@ -119,6 +132,6 @@ export async function SetupChecklist({ payload }: { payload: Payload }) {
           </li>
         ))}
       </ul>
-    </section>
+    </SetupFold>
   )
 }

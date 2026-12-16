@@ -1,14 +1,15 @@
 // The admin home («Головна», admin.components.views.dashboard, server component): what a shop manager needs every morning, from the orders
 // and products in the database — first, while anything is missing, «Готовність до продажів» (SetupChecklist);
 // - «Потребує уваги»: new orders to call and confirm, declined card payments, bank transfers not received,
-//   confirmed orders without a waybill, parcels waiting at the branch, products running out; each opens the list;
+//   confirmed orders without a waybill, parcels waiting at the branch, products running out; each opens the list
+//   (parcels on the way and unfinished checkouts are grey and not counted in «N справ чекають на вас»);
 // - the period (сьогодні / 7 / 30 / 90 днів, ?period=): revenue, orders, average order, paid share, each against
-//   the period before, and revenue by day (bars; the period before as a faint line);
+//   the period before («—» when that period had nothing), and revenue by day (bars; the period before as a faint
+//   line; dates «10 груд.» via lib/admin/format);
 // - the latest orders, best sellers, payment types and cities, and channels (where buyers came from, lib/attribution).
 // Cancelled orders don't count. While the shop is closed or in «Режим демо» («Доступ до магазину») a banner on top links to the setting.
 // By role (access/roles): a tester goes to «Зауваження»; a content manager gets ./ContentHome instead (no orders or money); the setup checklist and
 // the «closed» banner are the owner's. The numbers come from ./data.server; this file draws them (lib/checkout/options, next/link; ./index.scss).
-import { KYIV_TZ } from '@/lib/dates'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Payload } from 'payload'
@@ -32,11 +33,12 @@ import { ContentHome } from './ContentHome'
 import { loadDashboard, PERIODS } from './data.server'
 import { SetupChecklist } from './SetupChecklist'
 import './index.scss'
-import { uahWhole } from '@/lib/admin/format'
+import { kyivDate, kyivTime, uahWhole } from '@/lib/admin/format'
 import { LOW_STOCK } from '@/lib/stock'
 
 const uah = uahWhole
-const pct = (a: number, b: number) => (b ? Math.round(((a - b) / b) * 100) : a ? 100 : 0)
+// Change against the period before; null when that period had nothing (a percentage of zero means nothing → «—»)
+const pct = (a: number, b: number) => (b ? Math.round(((a - b) / b) * 100) : a ? null : 0)
 
 type Props = {
   payload: Payload
@@ -211,7 +213,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
                   x={i * 10 + 1.5}
                   y={100 - (v / max) * 92}
                 >
-                  <title>{`${days[i]}: ${uah(v)}`}</title>
+                  <title>{`${kyivDate(days[i])}: ${uah(v)}`}</title>
                 </rect>
               ))}
               <polyline
@@ -224,8 +226,8 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
           )}
           {period.days > 1 && (
             <div className="shop-dash__axis">
-              <span>{days[0]}</span>
-              <span>{days[days.length - 1]}</span>
+              <span>{kyivDate(days[0])}</span>
+              <span>{kyivDate(days[days.length - 1])}</span>
             </div>
           )}
         </section>
@@ -270,15 +272,7 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
                         {stageLabel(o.status)}
                       </span>
                     </td>
-                    <td className="shop-dash__muted">
-                      {new Date(o.createdAt).toLocaleString('uk-UA', {
-                        timeZone: KYIV_TZ,
-                        day: 'numeric',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </td>
+                    <td className="shop-dash__muted">{kyivTime(o.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -313,7 +307,11 @@ export async function Dashboard({ payload, searchParams, user }: Props) {
 
       <section className="shop-dash__card">
         <h2>
-          Канали <span>· звідки приходять покупці (UTM, реклама, переходи)</span>
+          Канали{' '}
+          <span>
+            · звідки приходять покупці
+            <span className="shop-dash__wide"> (UTM, реклама, переходи)</span>
+          </span>
         </h2>
         {channelList.length ? (
           <ul className="shop-dash__channels">
@@ -348,7 +346,7 @@ function Kpi({
 }: {
   label: string
   value: string
-  delta?: number
+  delta?: number | null
   hint?: string
 }) {
   return (
@@ -356,7 +354,12 @@ function Kpi({
       <span>{label}</span>
       <b>{value}</b>
       {hint && delta === undefined && <small>{hint}</small>}
-      {delta !== undefined && (
+      {delta === null && (
+        <small title="У попередньому періоді було 0 — відсоток не має сенсу">
+          — до попереднього
+        </small>
+      )}
+      {delta !== undefined && delta !== null && (
         <small className={delta > 0 ? 'is-up' : delta < 0 ? 'is-down' : ''}>
           {delta > 0 ? '▲' : delta < 0 ? '▼' : '•'} {Math.abs(delta)}% до попереднього
         </small>

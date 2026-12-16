@@ -1,14 +1,14 @@
 // Products collection override for plugin-ecommerce, laid out for a shop manager (admin labels in Ukrainian):
 // - «Основне»: description, photos (compact rows with thumbnails, GalleryRowLabel; «Завантажити кілька» —
 //   GalleryBulkUpload; a row may carry a video, its image is then the cover), one row of price, old price, SKU
-//   and stock (priceRow)
+//   and stock (priceRow; prices typed in hryvnias — components/admin/HryvniaField)
 //   and «Варіанти» (components/admin/VariantsEditor: options + a table of combinations; the plugin's own variant
 //   fields stay in the data but are hidden from the form);
 // - «Опис для сторінки» (the landing), «Характеристики» (name / value rows, prefilled for a new product from its
 //   category's «Типові характеристики» — prefillSpecs, lib/productHooks.server), «Питання» (FAQ), «SEO»;
 // - «Додатково»: «Більше — вигідніше», «Підписка» (app subscriptions), catalogue filters, similar products, extra page blocks;
 // - sidebar: categories, slug, rating (from reviews; empty while the app «Відгуки» is off), «Не показувати спільні блоки» (collections/SharedContent).
-// Endpoints: the variants table (./variantsEndpoint).
+// The list: 50 rows, search by name or SKU. Endpoints: the variants table (./variantsEndpoint).
 import {
   compareAtPriceField,
   filterFields,
@@ -49,7 +49,7 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { DefaultDocumentIDType, Where } from 'payload'
 import { productWatchHook } from '@/lib/productWatch.server'
 import { BeforeAfter } from '@/blocks/BeforeAfter/config'
-import { shopSlugify } from '@/lib/slug'
+import { shopSlugify, slugAddressLabel } from '@/lib/slug'
 
 import { productContentFeatures } from './features'
 import { productHistory } from '@/lib/changeLog.server'
@@ -91,6 +91,8 @@ function tidy(fields: Field[]): Field[] {
             components: {
               ...(admin.components as object),
               Cell: '@/components/admin/PriceCell#PriceCell',
+              // «912» with ₴, not the plugin's «₴ 912.00»
+              Field: '@/components/admin/HryvniaField#HryvniaField',
             },
           },
         } as Field
@@ -144,7 +146,7 @@ function priceRow(fields: Field[], extra: { compareAt: Field; sku: Field }): Fie
     w(pulled.priceInUAH, '25%', 'З варіантами — найменша, ставиться сама.'),
     w(extra.compareAt, '25%', 'Вища за ціну — закреслена, з бейджем знижки.'),
     w(extra.sku, '25%'),
-    w(pulled.inventory, '25%', 'Без варіантів; у варіантів — свій.'),
+    w(pulled.inventory, '25%', 'Без варіантів; у\u00a0варіантів\u00a0—\u00a0свій.'),
   ].filter((f): f is Field => !!f)
   return [
     ...rest,
@@ -217,6 +219,9 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
   admin: {
     ...defaultCollection?.admin,
     defaultColumns: ['gallery', 'title', 'priceInUAH', 'inventory', 'categories', '_status'],
+    // 50 rows a page (67 products were 7 pages of 10); the search finds a product by its name or SKU
+    pagination: { defaultLimit: 50, limits: [25, 50, 100] },
+    listSearchableFields: ['title', 'sku'],
     components: {
       ...defaultCollection?.admin?.components,
       views: {
@@ -326,7 +331,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                   filterOptions: { mimeType: { contains: 'video' } },
                   admin: {
                     description:
-                      'MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30 с. На сторінці товару грає без звуку по колу (звук — кнопкою); у картках і кошику — обкладинка.',
+                      'MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30\u00a0с. На сторінці товару грає без звуку по колу (звук — кнопкою); у картках і кошику — обкладинка.',
                   },
                 },
                 {
@@ -523,7 +528,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       hasMany: true,
       relationTo: 'categories',
     },
-    slugField({ slugify: shopSlugify('products') }),
+    slugField({ slugify: shopSlugify('products'), overrides: slugAddressLabel }),
     noSharedField,
     // «Переїзд» (lib/migration): the old shop's id of this product, so a second import updates instead of duplicating
     { name: 'importKey', type: 'text', index: true, admin: { hidden: true } },

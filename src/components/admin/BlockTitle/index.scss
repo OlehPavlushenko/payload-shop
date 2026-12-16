@@ -1,0 +1,54 @@
+// A block header in the admin forms (./index): the type pill and the name share a column of a fixed least width, so
+// the grey headings after it start at one x (numbers in equal-width digits; phones: the heading on a second line); an empty «Назва блоку» takes little room and hides Payload's
+// «Без назви» placeholder until focused; the «Сховано в конструкторі» mark is a quiet warning pill.
+.block-title__lead {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7.5px;
+  min-width: 250px;
+  max-width: 60%;
+  @media (max-width: 768px) {
+    min-width: 0;
+  }
+}
+.block-title__name {
+  display: inline-flex;
+  min-width: 0;
+  &.is-empty .section-title {
+    min-width: 24px;
+  }
+  &.is-empty .section-title__input:not(:focus)::placeholder {
+    color: transparent;
+  }
+}
+.block-title__hidden {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--theme-warning-100);
+  color: var(--theme-warning-750);
+  white-space: nowrap;
+}
+// «01» … «14» in equal-width digits: the column after the number starts at one x for every block
+.blocks-field__block-header .blocks-field__block-number {
+  font-variant-numeric: tabular-nums;
+}
+.block-title__heading {
+  min-width: 0;
+  opacity: 0.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  .blocks-field__block-header:has(.block-title__heading) {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .block-title__heading {
+    flex-basis: 100%;
+  }
+}

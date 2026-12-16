@@ -147,6 +147,7 @@
   updatedAt; 45 days max). Link /review/<n>.<sig> → page app/(app)/review/[ref] (components/reviews/OrderReview → ReviewForm
   with orderRef): POST /next/reviews `order` = verified + reviews.orderNumber. Approving one with a photo → rewardPhotoReview
   (one-off code, lib/discounts/oneOffCode.server — shared with reorder). Check: scripts/review-ask-check.ts on a DB copy.
+  Order sidebar shows it in words: components/admin/ReviewAskField (the group's admin Field).
 - Fiscal receipts: lib/checkbox.server (Checkbox API: cashier signin, shift, /receipts/sell; discounts spread per line so
   lines = payment). Auto on card paid (settle.server, CheckoutSettings.fiscal.cardAuto), «Видати фіскальний чек» in
   OrderPanel (manage action receipt). Test cash register connected (CHECKBOX_LICENSE_KEY + CHECKBOX_PIN, signinPinCode); a test receipt for №1014 worked.
@@ -443,6 +444,12 @@
   sections = pages / categories `hiddenSections` json (utilities/visibleSections, no per-block field); sections carry
   data-block=<id> (ThemePreview «focus» scrolls to it, «refresh» = router.refresh). Quick fields and the block chooser
   come from lib/admin/sections.server blockCatalog (simple top-level fields, never conditional ones).
+  2026-12-16 (admin UX A): drafts saved with ?autosave=true (one autosave version per session, not one per click);
+  «Скасувати зміни» confirms and restores the latest published version (POST /api/pages/versions/:id; sections back to
+  the published ones — hide → show — restore it by themselves when nothing else differs, no stray draft); template twin
+  blocks (`legacy` in blockCatalog) hidden from the chooser; «Усі поля ↗» → #layout-row-N; the frame is refreshed once
+  on its first «ready» (useThemeDraft — the first document showed another theme); phones start on «Телефон». The page
+  form marks hidden sections «Сховано в конструкторі» (components/admin/BlockTitle). Pages list: PinnedHome above it.
 
 - Cache refresh from Payload hooks (2026-12-10): import revalidatePath / revalidateTag from `@/lib/revalidate`, never
   `next/cache` — Payload runs afterChange BEFORE its transaction commits, so a visit in between cached the old page; the

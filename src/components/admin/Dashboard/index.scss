@@ -94,6 +94,42 @@
       color: var(--theme-elevation-500);
     }
   }
+  // The checklist header is a fold button (./SetupFold); the hint on the right says what a click does
+  &__fold {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+    font-weight: 600;
+    &:focus-visible {
+      outline: 2px solid var(--theme-success-500);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+  &__chevron {
+    flex-shrink: 0;
+    color: var(--theme-elevation-500);
+    transition: transform 0.15s;
+    &.is-open {
+      transform: rotate(90deg);
+    }
+  }
+  &__setup h2 span {
+    margin-right: 0;
+  }
+  &__setup h2 em {
+    margin-left: auto;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--theme-elevation-500);
+  }
   &__progress {
     height: 6px;
     border-radius: 3px;
@@ -191,6 +227,17 @@
     &.is-zero {
       opacity: 0.6;
     }
+    // Information, not a job (parcels on the way, unfinished checkouts): grey like a zero card, after the jobs
+    &.is-muted {
+      order: 1;
+      box-shadow: none;
+      background: var(--theme-bg);
+      color: var(--theme-elevation-600);
+      b {
+        font-weight: 500;
+        color: var(--theme-elevation-600);
+      }
+    }
     &--stock {
       grid-column: span 2;
       @media (max-width: 700px) {
@@ -225,6 +272,7 @@
   &__kpi {
     display: grid;
     gap: 4px;
+    align-content: start;
     padding: 14px 16px;
     border-radius: 12px;
     background: var(--theme-elevation-0);
@@ -236,6 +284,7 @@
     }
     b {
       font-size: 24px;
+      line-height: 1.2;
     }
     small {
       font-size: 12px;
@@ -286,6 +335,7 @@
     h2 span {
       font-weight: 400;
       font-size: 12px;
+      line-height: 1.35;
       color: var(--theme-elevation-500);
       margin-right: auto;
     }
@@ -411,6 +461,57 @@
   &__recent {
     overflow-x: auto;
   }
+  // Phones: a row in two lines — № · сума · статус / імʼя · дата (the carrier is dropped), nothing past the card
+  @media (max-width: 700px) {
+    &__recent table,
+    &__recent tbody {
+      display: block;
+    }
+    &__recent tr {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'num sum stage'
+        'name name date';
+      gap: 2px 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-top: 1px solid var(--theme-elevation-100);
+    }
+    &__recent tr:first-child {
+      border-top: 0;
+    }
+    &__recent table td {
+      padding: 0;
+      border: 0;
+    }
+    &__recent table td:nth-child(1) {
+      grid-area: num;
+    }
+    &__recent table td:nth-child(2) {
+      grid-area: name;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    &__recent table td:nth-child(3) {
+      display: none;
+    }
+    &__recent table td:nth-child(4) {
+      grid-area: sum;
+      text-align: left;
+    }
+    &__recent table td:nth-child(5) {
+      grid-area: stage;
+      justify-self: end;
+    }
+    &__recent table td:nth-child(6) {
+      grid-area: date;
+      justify-self: end;
+      font-size: 12px;
+    }
+  }
   &__num {
     text-align: right;
     font-weight: 600;
@@ -425,9 +526,17 @@
   }
 }
 
-// Phones: only the tasks that have something (zeros would push the numbers down)
+// Phones (two tiles in a row): an odd last tile takes the whole row instead of half of it
+@media (max-width: 560px) {
+  .shop-dash__kpi:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+// Phones: only the tasks that have something (zeros would push the numbers down); subtitles lose their asides
 @media (max-width: 700px) {
-  .shop-dash__task.is-zero {
+  .shop-dash__task.is-zero,
+  .shop-dash__card h2 .shop-dash__wide {
     display: none;
   }
 }
