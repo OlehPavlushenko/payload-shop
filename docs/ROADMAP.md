@@ -121,7 +121,8 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     «додайте: фото, ціну, категорію».
   - [x] B2 step 7 (2026-12-17): read-only staff see the variants table as text (GET variant-matrix for staff); with
     variants the top «Ціна» / «Стара ціна» are grey and take no typing; a draft has «Показати на сайті» by «Статус».
-  - [ ] B2 left: the list re-sorts after ±% (sort -updatedAt moves the changed rows up).
+  - [x] B2 step 8 (2026-12-17): the products list is by name by default (±% and row edits no longer move rows);
+    «Порядок»: Назва А–Я / Нещодавно змінені / Спершу дешевші / Спершу дорожчі (?sort=, lib/products/sorts).
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;

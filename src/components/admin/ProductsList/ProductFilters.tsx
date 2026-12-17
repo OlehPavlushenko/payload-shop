@@ -1,15 +1,21 @@
 'use client'
-// The products list's «Бренд» and «Категорія» filters (client component): two selects under the tabs; a choice
-// opens the list with ?brand= / ?cat= (tab and search kept, back to page 1), «Скинути фільтри» clears both (on a
-// phone a «×» square beside «Категорія», always in its place). On load the chosen tab is scrolled into view (the tabs
+// The products list's «Бренд» and «Категорія» filters and its «Порядок» (client component): selects under the tabs;
+// a choice opens the list with ?brand= / ?cat= / ?sort= (tab and search kept, back to page 1), «Скинути фільтри» clears
+// brand and category (on a phone a «×» square beside «Категорія», always in its place; the order stays). On load the chosen tab is scrolled into view (the tabs
 // are one scrolling row on phones).
 // The choices come from lib/products/adminList.server productFilters. Styles: ./index.scss (.products-list__filters).
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useTransition } from 'react'
 
 import type { FilterOption, ProductFilterOptions } from '@/lib/products/adminList.server'
+import { PRODUCT_SORTS } from '@/lib/products/sorts'
 
-type Props = ProductFilterOptions & { brand: number | null; category: number | null }
+type Props = ProductFilterOptions & {
+  brand: number | null
+  category: number | null
+  /** The ?sort= key ('' = by name) */
+  sort: string
+}
 
 const option = (o: FilterOption) => (
   <option key={o.id} value={o.id}>
@@ -29,7 +35,7 @@ const groups = (options: FilterOption[]) => {
   return out
 }
 
-export function ProductFilters({ brands, categories, brand, category }: Props) {
+export function ProductFilters({ brands, categories, brand, category, sort }: Props) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const row = useRef<HTMLDivElement>(null)
@@ -42,7 +48,7 @@ export function ProductFilters({ brands, categories, brand, category }: Props) {
       tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2
   }, [])
 
-  const go = (changes: Record<string, number | null>) => {
+  const go = (changes: Record<string, number | string | null>) => {
     const p = new URLSearchParams(window.location.search)
     p.delete('page')
     for (const [k, v] of Object.entries(changes)) {
@@ -99,6 +105,20 @@ export function ProductFilters({ brands, categories, brand, category }: Props) {
           ×
         </span>
       </button>
+      <label className="products-list__filter products-list__sort">
+        <span>Порядок</span>
+        <select
+          defaultValue={sort}
+          key={sort}
+          onChange={(e) => go({ sort: e.target.value || null })}
+        >
+          {PRODUCT_SORTS.map((o) => (
+            <option key={o.key} value={o.key}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   )
 }

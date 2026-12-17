@@ -3,7 +3,8 @@
 // every tab, search and empty tab; the name takes the rest), the photo + name cell, the row's price and stock boxes
 // with their fixed-height state line (no jump while saving or on an error), stock tones, the row's hover / ticked
 // background, «Стара ціна» and «Оновлено» hidden ≤ 1024 px, the phone card (name across, price and stock under it),
-// and the «Бренд» / «Категорія» filters row (ProductFilters; a chosen filter is outlined in the accent).
+// and the «Бренд» / «Категорія» filters row (ProductFilters; a chosen filter is outlined in the accent) with
+// «Порядок» at its right end (on a phone the last row; never outlined: an order is not a filter).
 .orders-list.products-list {
   // «Новий товар» dialog: the label above a full-width name field
   .new-product__field {
@@ -53,6 +54,12 @@
       background: color-mix(in srgb, var(--shop-green, #4a8a42) 8%, var(--theme-elevation-0));
     }
   }
+  // At the right end on wide screens; on a tablet it wraps to its own row, from the left like the filters
+  @media (min-width: 1025px) {
+    .products-list__sort {
+      margin-left: auto;
+    }
+  }
   [data-theme='dark'] & .products-list__filter.is-on select {
     background: color-mix(in srgb, var(--shop-green, #4a8a42) 18%, var(--theme-elevation-0));
   }
@@ -74,7 +81,7 @@
       grid-template-columns: minmax(0, 1fr) 36px;
       gap: 8px;
     }
-    // Both selects in the first column: their right edges line up, the «×» sits in the second
+    // The selects in the first column: their right edges line up, the «×» sits in the second
     .products-list__filter {
       grid-column: 1;
       span {
@@ -341,7 +348,17 @@
     }
   }
 
-  // Phones: tabs in one row that scrolls sideways, short bulk labels
+  // Short bulk labels where the three full ones and the hint would wrap (tablets and phones)
+  @media (max-width: 900px) {
+    &__long {
+      display: none;
+    }
+    &__short {
+      display: inline;
+    }
+  }
+
+  // Phones: tabs in one row that scrolls sideways
   @media (max-width: 640px) {
     // The page's grid column must not grow to the tabs' one-row width
     &.orders-list {
@@ -361,12 +378,6 @@
       &::-webkit-scrollbar {
         display: none;
       }
-    }
-    &__long {
-      display: none;
-    }
-    &__short {
-      display: inline;
     }
     &.orders-list .orders-list__bulk .op-btn {
       padding: 0 12px;
