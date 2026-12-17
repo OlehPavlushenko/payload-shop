@@ -2,6 +2,7 @@
 // The list: 50 rows, the home page pinned above the table (components/admin/PinnedHome), the slug column «Адреса».
 import type { CollectionConfig } from 'payload'
 
+import { mirrorUnpublishedDraft } from '@/lib/drafts.server'
 import { Banner } from '@/blocks/Banner/config'
 import { Brands } from '@/blocks/Brands/config'
 import { CategoryIndex } from '@/blocks/CategoryIndex/config'
@@ -237,7 +238,7 @@ export const Pages: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [pageHistory.beforeChange],
-    afterChange: [revalidatePage, pageHistory.afterChange, indexNowHook],
+    afterChange: [revalidatePage, pageHistory.afterChange, indexNowHook, mirrorUnpublishedDraft],
     afterDelete: [revalidateDelete],
   },
   versions: {

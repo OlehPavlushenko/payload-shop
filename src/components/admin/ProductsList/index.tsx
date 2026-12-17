@@ -1,7 +1,7 @@
 // The products list in the admin, a manager's work table on the orders list's frame (replaces the collection's
 // default list view; server component): tabs with counts — Усі, В наявності, Закінчуються, Немає в наявності,
 // Чернетки, Без фото — a search by name or SKU (a variant's too) in one row with the tabs, 50 products a page
-// (admin/Pager), each row with the main photo, name, brand and SKU, price, old price, stock (a variant product: the
+// (admin/Pager), «Бренд» / «Категорія» filters under the tabs (ProductFilters, ?brand= / ?cat=), each row with the main photo, name, brand and SKU, price, old price, stock (a variant product: the
 // sum of its variants and «N варіантів»), status and when it changed. ProductsTable edits a simple product's price and
 // stock in the row and changes ticked rows at once (price ±%, publish / to drafts); «+ Додати товар» opens a new one.
 // Tabs, search and rows: lib/products/adminList.server. Every staff role sees the list; editing needs the «content»
@@ -16,11 +16,13 @@ import {
   findProductTab,
   loadProductRows,
   PRODUCT_TABS,
+  productFilters,
   productListQuery,
 } from '@/lib/products/adminList.server'
 import { LOW_STOCK } from '@/lib/stock'
 import { Pager } from '@/components/admin/Pager'
 
+import { ProductFilters } from './ProductFilters'
 import { ProductsTable } from './ProductsTable'
 import '../OrdersList/index.scss'
 import './index.scss'
@@ -43,8 +45,13 @@ export async function ProductsList(props: ListViewServerProps) {
   const tab = findProductTab(firstParam(searchParams?.tab))
   const q = (firstParam(searchParams?.q) ?? '').trim().slice(0, 80)
   const page = Math.max(1, Number(firstParam(searchParams?.page)) || 1)
+  const brand = Number(firstParam(searchParams?.brand)) || null
+  const category = Number(firstParam(searchParams?.cat)) || null
 
-  const { where, stock } = await productListQuery(payload, q)
+  const [{ where, stock }, filters] = await Promise.all([
+    productListQuery(payload, q, { brand, category }),
+    productFilters(payload),
+  ])
   const [counts, result] = await Promise.all([
     Promise.all(
       PRODUCT_TABS.map((t) =>
@@ -77,26 +84,37 @@ export async function ProductsList(props: ListViewServerProps) {
 
   const link = (changes: Record<string, string | number | null>) => {
     const p = new URLSearchParams()
-    const next = { tab: tab.key, q, page: 1, ...changes }
+    const next = { tab: tab.key, q, brand, cat: category, page: 1, ...changes }
     for (const [k, v] of Object.entries(next))
       if (v && !(k === 'tab' && v === 'all') && !(k === 'page' && v === 1)) p.set(k, String(v))
     const s = p.toString()
     return `${BASE}${s ? `?${s}` : ''}`
   }
 
+  const filtered = brand || category
   const empty = q
     ? {
         title: `Нічого не знайшли за «${q}»`,
-        text: 'Перевірте назву чи артикул або шукайте в «Усі».',
+        text: filtered
+          ? 'Перевірте назву чи артикул або скиньте фільтри.'
+          : 'Перевірте назву чи артикул або шукайте в «Усі».',
       }
-    : tab.key === 'all'
-      ? { title: 'Товарів ще немає', text: 'Додайте перший товар — кнопка «+ Додати товар» вгорі.' }
-      : tab.key === 'low'
+    : filtered
+      ? {
+          title: 'Таких товарів немає',
+          text: 'Оберіть інший бренд чи категорію або скиньте фільтри.',
+        }
+      : tab.key === 'all'
         ? {
-            title: 'Нічого не закінчується',
-            text: `Тут товари, яких лишилось ${LOW_STOCK} шт. або менше.`,
+            title: 'Товарів ще немає',
+            text: 'Додайте перший товар — кнопка «+ Додати товар» вгорі.',
           }
-        : { title: `«${tab.label}» — порожньо`, text: 'Тут нічого не чекає на вас.' }
+        : tab.key === 'low'
+          ? {
+              title: 'Нічого не закінчується',
+              text: `Тут товари, яких лишилось ${LOW_STOCK} шт. або менше.`,
+            }
+          : { title: `«${tab.label}» — порожньо`, text: 'Тут нічого не чекає на вас.' }
 
   return (
     <div className="orders-list products-list">
@@ -131,6 +149,8 @@ export async function ProductsList(props: ListViewServerProps) {
 
         <form action={BASE} className="orders-list__search" method="get" role="search">
           {tab.key !== 'all' && <input name="tab" type="hidden" value={tab.key} />}
+          {brand && <input name="brand" type="hidden" value={brand} />}
+          {category && <input name="cat" type="hidden" value={category} />}
           <svg
             aria-hidden
             fill="none"
@@ -157,6 +177,13 @@ export async function ProductsList(props: ListViewServerProps) {
           )}
         </form>
       </div>
+
+      <ProductFilters
+        brand={brand}
+        brands={filters.brands}
+        categories={filters.categories}
+        category={category}
+      />
 
       <ProductsTable canEdit={canEdit} empty={empty} rows={rows} />
 

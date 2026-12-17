@@ -6,7 +6,7 @@
 // - ProductStats: 13 months of daily rows (one row per product per day, so it grows with the catalogue, not with
 //   visitors; 13 months keep «this month vs the same month last year»).
 // - Empty drafts: opening «Створити» on products, posts or pages saves a draft at once (autosave); one never given a
-//   title and untouched for a day is removed.
+//   title and untouched for a day is removed (its latest version is checked too: lib/drafts.server).
 // - Never deleted: orders, transactions, reviews, subscribers, customers, discounts, gift cards. Orders whose card
 //   payment never came are CANCELLED after 3 days (stock back: lib/checkout/staleOrders.server), not deleted.
 // Run nightly by the Payload job «pruneOldData» (payload.config jobs) and by `pnpm prune`. Deletes in batches by
@@ -15,6 +15,7 @@ import type { CollectionSlug, Payload, Where } from 'payload'
 
 import { optimizeDb } from '@/lib/db/optimize.server'
 import { cancelStaleOrders } from '@/lib/checkout/staleOrders.server'
+import { latestDraftTitles } from '@/lib/drafts.server'
 
 const DAY = 86_400_000
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString()
@@ -32,7 +33,7 @@ export const RETENTION_DAYS = {
   stockEmails: 365,
 } as const
 
-type Rule = { collection: CollectionSlug; where: () => Where; label: string }
+type Rule = { collection: CollectionSlug; where: () => Where; label: string; drafts?: boolean }
 
 const RULES: Rule[] = [
   {
@@ -94,6 +95,7 @@ const RULES: Rule[] = [
   ...(['products', 'posts', 'pages'] as const).map((collection): Rule => ({
     collection,
     label: `порожні чернетки (${collection})`,
+    drafts: true,
     where: (): Where => ({
       and: [
         { _status: { equals: 'draft' } },
@@ -115,10 +117,11 @@ export async function pruneOldData(payload: Payload): Promise<Record<string, num
   for (const rule of RULES) {
     if (!payload.collections[rule.collection]) continue
     let n = 0
+    const kept: (number | string)[] = []
     for (;;) {
       const { docs } = await payload.find({
         collection: rule.collection,
-        where: rule.where(),
+        where: kept.length ? { and: [rule.where(), { id: { not_in: kept } }] } : rule.where(),
         limit: 200,
         depth: 0,
         pagination: false,
@@ -126,13 +129,24 @@ export async function pruneOldData(payload: Payload): Promise<Record<string, num
         overrideAccess: true,
       })
       if (!docs.length) break
-      await payload.delete({
-        collection: rule.collection,
-        where: { id: { in: docs.map((d) => d.id) } },
-        overrideAccess: true,
-        context: { disableRevalidate: true },
-      })
-      n += docs.length
+      // An «empty» draft whose latest version has a title is being worked on: keep it
+      const titled = rule.drafts
+        ? await latestDraftTitles(
+            payload,
+            rule.collection,
+            docs.map((d) => d.id),
+          )
+        : new Set<number | string>()
+      kept.push(...titled)
+      const ids = docs.map((d) => d.id).filter((id) => !titled.has(id))
+      if (ids.length)
+        await payload.delete({
+          collection: rule.collection,
+          where: { id: { in: ids } },
+          overrideAccess: true,
+          context: { disableRevalidate: true },
+        })
+      n += ids.length
       if (docs.length < 200) break
     }
     removed[rule.label] = n

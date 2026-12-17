@@ -2,8 +2,96 @@
 // (../OrdersList/index.scss: card, tabs, search, bulk bar, phone cards): fixed column widths (<colgroup>, the same on
 // every tab, search and empty tab; the name takes the rest), the photo + name cell, the row's price and stock boxes
 // with their fixed-height state line (no jump while saving or on an error), stock tones, the row's hover / ticked
-// background, «Стара ціна» and «Оновлено» hidden ≤ 1024 px, and the phone card (name across, price and stock under it).
+// background, «Стара ціна» and «Оновлено» hidden ≤ 1024 px, the phone card (name across, price and stock under it),
+// and the «Бренд» / «Категорія» filters row (ProductFilters; a chosen filter is outlined in the accent).
 .orders-list.products-list {
+  .products-list__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    &[aria-busy='true'] {
+      opacity: 0.7;
+    }
+  }
+  .products-list__filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    span {
+      font-size: 13px;
+      color: var(--theme-elevation-500);
+    }
+    select {
+      height: 36px;
+      max-width: 360px;
+      min-width: 0;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--theme-elevation-150);
+      background: var(--theme-input-bg, var(--theme-elevation-0));
+      color: var(--theme-text);
+      font: inherit;
+      font-size: 14px;
+      &:focus-visible {
+        outline: none;
+        border-color: var(--shop-green, var(--theme-success-500));
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop-green, #4a8a42) 20%, transparent);
+      }
+    }
+    &.is-on select {
+      border-color: var(--shop-green, var(--theme-success-500));
+      background: color-mix(in srgb, var(--shop-green, #4a8a42) 8%, var(--theme-elevation-0));
+    }
+  }
+  [data-theme='dark'] & .products-list__filter.is-on select {
+    background: color-mix(in srgb, var(--shop-green, #4a8a42) 18%, var(--theme-elevation-0));
+  }
+  .products-list__reset-x {
+    display: none;
+  }
+  // Keeps its place while hidden: choosing a filter never moves the row
+  .products-list__reset:disabled {
+    visibility: hidden;
+  }
+  // Phone: one filter per row, the reset a «×» square beside «Категорія» (its place kept while hidden);
+  // the search as wide as the filters
+  @media (max-width: 640px) {
+    .orders-list__search {
+      flex: 1 1 100%;
+    }
+    .products-list__filters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 36px;
+      gap: 8px;
+    }
+    // Both selects in the first column: their right edges line up, the «×» sits in the second
+    .products-list__filter {
+      grid-column: 1;
+      span {
+        width: 76px;
+        flex: none;
+      }
+      select {
+        flex: 1;
+        max-width: none;
+      }
+    }
+    .products-list__reset {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .products-list__reset-text {
+      display: none;
+    }
+    .products-list__reset-x {
+      display: inline;
+    }
+  }
   .products-list__table {
     table-layout: fixed;
     min-width: 900px;

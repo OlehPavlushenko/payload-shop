@@ -5,7 +5,10 @@
 // Ids that Payload's `where` can't express (variant sums, products without photos) come from one SQL query on
 // SQLite (lib/db/sqlite.server) with the Local API as the fallback; then every tab is a plain Payload condition, so
 // counts and pages are payload.count / find (never every product read). loadProductRows turns one page into table rows
-// (main photo, brand, variants, «є неопубліковані зміни») with one query per kind. Uses the Payload Local API.
+// (main photo, brand, variants, «є неопубліковані зміни») with one query per kind. productFilters lists the brands
+// and categories for the «Бренд» / «Категорія» filters (the products' `categories`, by the category's kind).
+// A product not on the site yet is read from its main row: lib/drafts.server copies its latest draft there.
+// Uses the Payload Local API.
 import { sql } from '@payloadcms/db-sqlite'
 import type { Payload, Where } from 'payload'
 
@@ -115,12 +118,97 @@ async function searchWhere(payload: Payload, q: string): Promise<Where | null> {
   }
 }
 
-/** The list's conditions for one search: `where(tab)` for any tab, plus the variant stock map it used. */
-export async function productListQuery(payload: Payload, q: string) {
-  const [stock, noPhoto, search] = await Promise.all([
+export type FilterOption = { id: number; label: string; group?: string }
+export type ProductFilterOptions = { brands: FilterOption[]; categories: FilterOption[] }
+
+/** The filters' choices: brands; categories grouped by section (the section itself first, «Усе в розділі»), then
+ * categories without a section and «Добірки» (`group` = the select's optgroup: a short label fits a phone). */
+export async function productFilters(payload: Payload): Promise<ProductFilterOptions> {
+  const { docs } = await payload.find({
+    collection: 'categories',
+    limit: 1000,
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    sort: 'title',
+    select: { title: true, kind: true, parent: true },
+  })
+  const kindOf = (c: (typeof docs)[number]) => c.kind ?? 'category'
+  const byTitle = (a: { title?: string | null }, b: { title?: string | null }) =>
+    (a.title ?? '').localeCompare(b.title ?? '', 'uk')
+  const brands = docs
+    .filter((c) => kindOf(c) === 'brand')
+    .map((c) => ({ id: c.id, label: c.title ?? '' }))
+  const sections = docs.filter((c) => kindOf(c) === 'section').sort(byTitle)
+  const cats = docs.filter((c) => kindOf(c) === 'category').sort(byTitle)
+  const sectionIds = new Set(sections.map((c) => c.id))
+  const grouped = sections.flatMap((sec) => {
+    const group = sec.title ?? ''
+    return [
+      { id: sec.id, label: `Усе в розділі «${group}»`, group },
+      ...cats
+        .filter((c) => idOf(c.parent) === sec.id)
+        .map((c) => ({ id: c.id, label: c.title ?? '', group })),
+    ]
+  })
+  const loose = cats
+    .filter((c) => !sectionIds.has(idOf(c.parent) as number))
+    .map((c) => ({ id: c.id, label: c.title ?? '', group: 'Інші категорії' }))
+  const picks = docs
+    .filter((c) => kindOf(c) === 'collection')
+    .sort(byTitle)
+    .map((c) => ({ id: c.id, label: c.title ?? '', group: 'Добірки' }))
+  return { brands, categories: [...grouped, ...loose, ...picks] }
+}
+
+/** Products in a category (a section also counts its categories): ids from SQL on SQLite, the Local API elsewhere.
+ * Two filters can't both be `categories in […]`: the adapter puts them on the same relation row (always empty). */
+async function inCategoryIds(payload: Payload, id: number): Promise<number[]> {
+  const children = await payload.find({
+    collection: 'categories',
+    where: { parent: { equals: id } },
+    limit: 500,
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    select: {},
+  })
+  const cats = [id, ...children.docs.map((c) => c.id)]
+  const db = sqliteOf(payload)
+  if (db) {
+    const rows = await db.all<{ id: number }>(sql`
+      select distinct r.parent_id as id from products_rels r
+      where r.path = 'categories' and r.categories_id in (${sql.join(
+        cats.map((c) => sql`${c}`),
+        sql`, `,
+      )})`)
+    return rows.map((r) => Number(r.id))
+  }
+  const { docs } = await payload.find({
+    collection: 'products',
+    where: { categories: { in: cats } },
+    limit: 0,
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: {},
+  })
+  return docs.map((d) => d.id)
+}
+
+/** The list's conditions for one search: `where(tab)` for any tab, plus the variant stock map it used.
+ * `brand` / `category` are category ids (the filters); both narrow every tab and its count. */
+export async function productListQuery(
+  payload: Payload,
+  q: string,
+  filters: { brand?: number | null; category?: number | null } = {},
+) {
+  const picked = [filters.brand, filters.category].filter((id): id is number => !!id)
+  const [stock, noPhoto, search, ...inCats] = await Promise.all([
     variantStock(payload),
     noPhotoWhere(payload),
     searchWhere(payload, q),
+    ...picked.map((id) => inCategoryIds(payload, id)),
   ])
   const inStock: number[] = []
   const low: number[] = []
@@ -179,8 +267,9 @@ export async function productListQuery(payload: Payload, q: string) {
     drafts: { _status: { equals: 'draft' } },
     nophoto: noPhoto,
   }
+  const byCategory = inCats.map((ids) => idsIn(ids))
   const where = (tab: ProductTab): Where => ({
-    and: [tabs[tab.key] ?? null, search].filter(Boolean) as Where[],
+    and: [tabs[tab.key] ?? null, search, ...byCategory].filter(Boolean) as Where[],
   })
   return { where, stock }
 }

@@ -92,6 +92,14 @@
   (collections/Products/endpoints, job content) → lib/products/quickEdit.server (normal payload.update: hooks drop the
   page; products with a draft over the published version are skipped). Rules lib/products/quickPrice. Check:
   tests/int/quickPrice, tests/smoke/products-list.admin.spec.
+  Filters «Бренд» / «Категорія» (2026-12-17, B2): ProductFilters (client, ?brand= / ?cat=, kept by tabs and search)
+  over productFilters (categories by kind, in optgroups per section; a section counts its categories); productListQuery adds
+  `categories in [id]` to every tab and count.
+- Unpublished drafts in the main row (2026-12-17): lib/drafts.server mirrorUnpublishedDraft (afterChange of products,
+  posts, pages) copies the latest draft version to the main row while the document is not published (Payload writes
+  draft saves to versions only, so the list showed «без фото · ₴», search missed it, and the nightly «порожні
+  чернетки» rule could delete a titled draft — it now also checks the latest version: latestDraftTitles). Check:
+  smoke «an unpublished draft is listed by its name, found and filtered by brand».
 - Quick search Ctrl+K / ⌘K (2026-12-16, B3): provider components/admin/CommandPalette (+ «Пошук… Ctrl K» button in
   ShopNav, `shop:palette` event; Ctrl+K inside Lexical stays its link key) → GET /next/admin-search (staff; no q = the
   role's links from lib/admin/menu + «create» actions; ?q = 5 orders by number / phone any form / name / e-mail / ТТН

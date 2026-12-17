@@ -21,6 +21,7 @@ import {
   OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
+import { mirrorUnpublishedDraft } from '@/lib/drafts.server'
 import { revalidatePost, revalidatePostDelete } from '@/lib/blog/hooks.server'
 
 import { allow } from '@/access/roles'
@@ -199,7 +200,7 @@ export const Posts: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [postHistory.beforeChange],
-    afterChange: [revalidatePost, postHistory.afterChange, indexNowHook],
+    afterChange: [revalidatePost, postHistory.afterChange, indexNowHook, mirrorUnpublishedDraft],
     afterDelete: [revalidatePostDelete],
   },
   versions: {

@@ -82,14 +82,16 @@ async function shopFacts(payload: Payload): Promise<string> {
 type ProductRef = { id?: number | null; title?: string | null }
 
 async function findProduct(payload: Payload, ref: ProductRef): Promise<Doc | null> {
-  if (ref.id)
-    return (await payload
-      .findByID({ collection: 'products', id: ref.id, depth: 0, overrideAccess: true })
-      .catch(() => null)) as unknown as Doc | null
-  if (!ref.title) return null
+  if (!ref.id && !ref.title) return null
+  // Published only: a product not on the site yet keeps its draft in the main row (lib/drafts.server)
   const { docs } = await payload.find({
     collection: 'products',
-    where: { title: { equals: ref.title } },
+    where: {
+      and: [
+        { _status: { equals: 'published' } },
+        ref.id ? { id: { equals: ref.id } } : { title: { equals: ref.title } },
+      ],
+    },
     limit: 1,
     depth: 0,
     overrideAccess: true,

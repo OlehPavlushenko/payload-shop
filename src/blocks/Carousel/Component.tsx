@@ -31,15 +31,13 @@ export const CarouselBlock: React.FC<
       collection: 'products',
       depth: 1,
       limit: limit || undefined,
-      ...(flattenedCategories && flattenedCategories.length > 0
-        ? {
-            where: {
-              categories: {
-                in: flattenedCategories,
-              },
-            },
-          }
-        : {}),
+      // Buyers see published products only (a draft not on the site lives in the main row: lib/drafts.server)
+      where: {
+        and: [
+          { _status: { equals: 'published' } },
+          ...(flattenedCategories?.length ? [{ categories: { in: flattenedCategories } }] : []),
+        ],
+      },
     })
 
     products = fetchedProducts.docs

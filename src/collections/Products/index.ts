@@ -65,6 +65,7 @@ import {
   refreshOwnPage,
 } from '@/lib/productHooks.server'
 import { withBlockTitles } from '@/lib/admin/blockTitles'
+import { mirrorUnpublishedDraft } from '@/lib/drafts.server'
 
 /** The plugin's fields, made plain: the price always on, the variant plumbing hidden (VariantsEditor does it). */
 function tidy(fields: Field[]): Field[] {
@@ -213,6 +214,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       indexNowHook,
       merchantHook,
       refreshOwnPage,
+      // A draft of a product not on the site yet lands in the main row too (the list, search, clean-up read it)
+      mirrorUnpublishedDraft,
     ],
     afterDelete: [
       ...(defaultCollection.hooks?.afterDelete ?? []),

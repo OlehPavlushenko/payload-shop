@@ -72,3 +72,57 @@ test('admin: the products list filters, finds by SKU and saves a price typed in 
     page.locator('tbody tr').filter({ hasText: title }).first().getByText('Збережено'),
   ).toBeVisible()
 })
+
+// A product typed in but never published (autosave writes only a version; lib/drafts.server copies it to the main
+// row): the list shows its name, the search finds it, the «Бренд» and «Категорія» filters (alone and together) narrow to it. Removed at the end.
+test('admin: an unpublished draft is listed by its name, found and filtered by brand', async ({
+  page,
+}) => {
+  await page.goto('/admin/login')
+  await page.getByRole('textbox', { name: /Електронна пошта/ }).fill(SMOKE_ADMIN.email)
+  await page.getByRole('textbox', { name: 'Пароль' }).fill(SMOKE_ADMIN.password)
+  await page.getByRole('button', { name: 'Увійти' }).click()
+  await page.waitForURL((u) => u.pathname.replace(/\/$/, '') === '/admin')
+
+  const api = page.request
+  const brands = await (
+    await api.get('/api/categories?where[kind][equals]=brand&limit=1&depth=0&sort=title')
+  ).json()
+  const brand = brands.docs[0] as { id: number; title: string }
+  expect(brand).toBeTruthy()
+  const cats = await (
+    await api.get('/api/categories?where[kind][equals]=category&limit=1&depth=0&sort=title')
+  ).json()
+  const cat = cats.docs[0] as { id: number }
+  expect(cat).toBeTruthy()
+  // «+ Додати товар» as Payload does it: an empty draft at once, then autosaves
+  const created = await (
+    await api.post('/api/products?draft=true&depth=0', { data: { _status: 'draft' } })
+  ).json()
+  const id = created.doc.id as number
+  const title = `Смоук чернетка ${Date.now()}`
+  try {
+    const saved = await api.patch(`/api/products/${id}?draft=true&autosave=true&depth=0`, {
+      data: { title, priceInUAH: 12300, categories: [brand.id, cat.id], _status: 'draft' },
+    })
+    expect(saved.ok()).toBe(true)
+
+    await page.goto(`/admin/collections/products?tab=drafts&q=${encodeURIComponent(title)}`)
+    const row = page.locator('tbody tr').filter({ hasText: title })
+    await expect(row).toHaveCount(1)
+    await expect(row).toContainText(brand.title)
+
+    // The brand filter keeps the search and narrows to the brand
+    await page.getByRole('combobox', { name: /^Бренд/ }).selectOption(String(brand.id))
+    await page.waitForURL(new RegExp(`brand=${brand.id}`))
+    await expect(page.locator('tbody tr').filter({ hasText: title })).toHaveCount(1)
+    // Brand and category together (two filters on the same relation) still find it
+    await page.getByRole('combobox', { name: /^Категорія/ }).selectOption(String(cat.id))
+    await page.waitForURL(new RegExp(`cat=${cat.id}`))
+    await expect(page.locator('tbody tr').filter({ hasText: title })).toHaveCount(1)
+    await page.getByRole('button', { name: 'Скинути фільтри' }).click()
+    await page.waitForURL((u) => !u.search.includes('brand='))
+  } finally {
+    await api.delete(`/api/products/${id}`)
+  }
+})

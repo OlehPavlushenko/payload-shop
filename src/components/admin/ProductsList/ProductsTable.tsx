@@ -79,7 +79,8 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
 
   return (
     <div className="orders-list__card">
-      {canEdit && (
+      {/* Nothing to tick in an empty list: no bulk bar */}
+      {canEdit && rows.length > 0 && (
         <div className={`orders-list__bulk ${picked.size ? 'is-on' : ''}`} aria-live="polite">
           <span>
             {picked.size ? (
@@ -205,7 +206,7 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
                           href={`/admin/collections/products/${r.id}`}
                           onClick={(e) => e.stopPropagation()}
                         >
-                          {r.title}
+                          {r.title || 'Без назви'}
                         </a>
                         <small>
                           {r.brand}
