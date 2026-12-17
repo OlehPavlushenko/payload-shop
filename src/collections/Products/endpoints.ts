@@ -1,7 +1,7 @@
 // The products list's quick changes (components/admin/ProductsList), staff with the «content» job (access/roles —
 // who edits products):
 //   POST /api/products/bulk       { ids, action: price | publish | draft, percent? } → { ok, done, failed: [{ title, message }] }
-//   POST /api/products/:id/quick  { price?, stock?, stockBase? } → { ok, price, stock } — a simple product's row
+//   POST /api/products/:id/quick  { price?, compareAt?, stock?, stockBase? } → { ok, price, compareAt, stock } — a simple product's row
 //        (price in kopecks; stockBase = the stock the row showed); 409 for variants or a draft saved over the product
 // The work is in lib/products/quickEdit.server (normal saves: hooks, history, the product page dropped). The fixed
 // path goes first so it wins over «/:id/…». Uses lib/api.server and lib/products/quickPrice.
@@ -47,10 +47,20 @@ const quick: Endpoint = {
     const body = await jsonBody(req)
     const price = body.price === undefined ? undefined : int(body.price, 1, MAX_PRICE)
     const stock = body.stock === undefined ? undefined : int(body.stock, 0, 99_999)
+    // old price: 0 / null clears it
+    const compareAt =
+      body.compareAt === undefined
+        ? undefined
+        : body.compareAt === null || body.compareAt === 0
+          ? null
+          : int(body.compareAt, 1, MAX_PRICE)
+    if (compareAt === null && body.compareAt !== null && body.compareAt !== 0)
+      return fail('Стара ціна — число більше 0 ₴')
     if (price === null) return fail('Вкажіть ціну більше 0 ₴')
     if (stock === null) return fail('Залишок — ціле число від 0')
     const r = await quickEdit(req, id, {
       price,
+      compareAt,
       stock,
       stockBase: int(body.stockBase, 0, 1_000_000),
     }).catch((e: unknown) => {
@@ -58,7 +68,7 @@ const quick: Endpoint = {
       return { ok: false as const, status: 500, message: 'Не вдалося зберегти — спробуйте ще раз' }
     })
     if (!r.ok) return fail(r.message, r.status)
-    return Response.json({ ok: true, price: r.price, stock: r.stock })
+    return Response.json({ ok: true, price: r.price, compareAt: r.compareAt, stock: r.stock })
   },
 }
 

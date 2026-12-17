@@ -1,6 +1,6 @@
 // Price rules of the products list's quick edits (components/admin/ProductsList, lib/products/quickEdit.server):
 // a price typed in hryvnias («912», «912,50», «1 250») read into kopecks, and «Змінити ціну на ±%» rounded to whole
-// hryvnias (never below 1 ₴). Plain TypeScript, safe in the browser; tests in tests/int/quickPrice.int.spec.ts.
+// hryvnias (never below 1 ₴); an old (crossed-out) price must be above the price. Plain TypeScript, safe in the browser; tests in tests/int/quickPrice.int.spec.ts.
 
 /** Highest price the list accepts: 1 000 000 ₴ in kopecks (a typo guard, not a business rule). */
 export const MAX_PRICE = 100_000_000
@@ -42,4 +42,11 @@ export function changeByPercent(kop: number, percent: number): number {
   if (!(kop > 0)) return kop
   const next = Math.round((kop * (100 + percent)) / 100 / 100) * 100
   return Math.min(MAX_PRICE, Math.max(100, next))
+}
+
+export const OLD_PRICE_MESSAGE = 'Стара ціна має бути більшою за ціну'
+
+/** Why this old price can't be saved next to this price (kopecks; null = no old price), or null when it can. */
+export function oldPriceError(compareAt: number | null, price: number): string | null {
+  return compareAt !== null && compareAt <= price ? OLD_PRICE_MESSAGE : null
 }

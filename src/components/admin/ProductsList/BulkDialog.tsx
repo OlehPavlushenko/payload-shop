@@ -1,13 +1,15 @@
 // The confirm window of the products list's bulk actions (ProductsTable): it states exactly what will happen to the
 // ticked products («12 товарів: ціна +10%», «3 товари: опублікувати») before anything is saved; the price action
-// takes the percent here (whole, −90…+300; prices round to whole hryvnias, the old price stays). A native <dialog>
+// takes the percent here (whole, −90…+300; prices round to whole hryvnias, the old price stays) and shows it on the
+// first ticked product («Крем: 912 ₴ → 1 003 ₴»). A native <dialog>
 // opened by the table through its ref (the op-dialog look). Uses lib/plural, lib/products/quickPrice.
 'use client'
 
 import React, { useState } from 'react'
 
+import { uahWhole } from '@/lib/admin/format'
 import { pluralUk } from '@/lib/plural'
-import { parsePercent } from '@/lib/products/quickPrice'
+import { changeByPercent, parsePercent } from '@/lib/products/quickPrice'
 
 export type BulkAction = 'price' | 'publish' | 'draft'
 
@@ -18,12 +20,14 @@ type Props = {
   /** Ticked products with variants (their every variant changes). */
   withVariants: number
   busy: boolean
+  /** The first ticked product with a price: the example under the percent. */
+  sample?: { title: string; price: number }
   onRun: (action: BulkAction, percent?: number) => void
 }
 
 const goods = (n: number) => `${n} ${pluralUk(n, ['товар', 'товари', 'товарів'])}`
 
-export function BulkDialog({ dialog, action, count, withVariants, busy, onRun }: Props) {
+export function BulkDialog({ dialog, action, count, withVariants, busy, sample, onRun }: Props) {
   const [percent, setPercent] = useState('')
   const p = parsePercent(percent)
   const close = () => dialog.current?.close()
@@ -71,6 +75,21 @@ export function BulkDialog({ dialog, action, count, withVariants, busy, onRun }:
               placeholder="10 або −5"
               value={percent}
             />
+            {/* one reserved line: empty → the example appears without moving the buttons */}
+            <span className="op-dialog__hint products-list__example">
+              {sample ? (
+                <>
+                  <span>Напр. «{sample.title}»</span>
+                  <span>
+                    {p != null
+                      ? `: ${uahWhole(sample.price)} → ${uahWhole(changeByPercent(sample.price, p))}`
+                      : ` зараз ${uahWhole(sample.price)}`}
+                  </span>
+                </>
+              ) : (
+                '\u00a0'
+              )}
+            </span>
           </label>
         )}
         <p className="op-note">

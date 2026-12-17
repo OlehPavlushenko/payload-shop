@@ -1,9 +1,9 @@
 // The products list in the admin, a manager's work table on the orders list's frame (replaces the collection's
 // default list view; server component): tabs with counts — Усі, В наявності, Закінчуються, Немає в наявності,
-// Чернетки, Без фото — a search by name or SKU (a variant's too) in one row with the tabs, 50 products a page
+// Чернетки, Без фото — a search by name or SKU (a variant's too; the list follows the typing, SearchBox) in one row with the tabs, 50 products a page
 // (admin/Pager), «Бренд» / «Категорія» filters under the tabs (ProductFilters, ?brand= / ?cat=), each row with the main photo, name, brand and SKU, price, old price, stock (a variant product: the
-// sum of its variants and «N варіантів»), status and when it changed. ProductsTable edits a simple product's price and
-// stock in the row and changes ticked rows at once (price ±%, publish / to drafts); «+ Додати товар» asks for the name first (NewProduct).
+// sum of its variants and «N варіантів»), status and when it changed. ProductsTable edits a simple product's price, old
+// price and stock in the row and changes ticked rows at once (price ±%, publish / to drafts); «+ Додати товар» asks for the name first (NewProduct).
 // Tabs, search and rows: lib/products/adminList.server. Every staff role sees the list; editing needs the «content»
 // job (access/roles). Styles: ../OrdersList/index.scss (shared list frame) + ./index.scss.
 import type { ListViewServerProps } from 'payload'
@@ -24,6 +24,7 @@ import { Pager } from '@/components/admin/Pager'
 import { NewProduct } from './NewProduct'
 import { ProductFilters } from './ProductFilters'
 import { ProductsTable } from './ProductsTable'
+import { SearchBox } from './SearchBox'
 import '../OrdersList/index.scss'
 import './index.scss'
 
@@ -97,7 +98,9 @@ export async function ProductsList(props: ListViewServerProps) {
         title: `Нічого не знайшли за «${q}»`,
         text: filtered
           ? 'Перевірте назву чи артикул або скиньте фільтри.'
-          : 'Перевірте назву чи артикул або шукайте в «Усі».',
+          : tab.key === 'all'
+            ? 'Перевірте назву чи артикул.'
+            : 'Перевірте назву чи артикул або шукайте в «Усі».',
       }
     : filtered
       ? {
@@ -121,9 +124,9 @@ export async function ProductsList(props: ListViewServerProps) {
       <header className="orders-list__head orders-list__head--row">
         <div>
           <h1>Товари</h1>
-          <p>
+          <p className="products-list__lead">
             {canEdit
-              ? 'Ціну й залишок простого товару міняйте просто в рядку: Enter — зберегти. Натисніть на назву, щоб відкрити товар.'
+              ? 'Ціну, стару ціну й залишок простого товару міняйте просто в рядку: Enter\u00a0— зберегти. Натисніть на назву, щоб відкрити товар.'
               : 'Натисніть на назву, щоб відкрити товар.'}
           </p>
         </div>
@@ -159,13 +162,7 @@ export async function ProductsList(props: ListViewServerProps) {
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <input
-            aria-label="Пошук товарів"
-            defaultValue={q}
-            name="q"
-            placeholder="Назва або артикул"
-            type="search"
-          />
+          <SearchBox defaultValue={q} />
           {q && (
             <a aria-label="Скинути пошук" className="orders-list__clear" href={link({ q: null })}>
               ×

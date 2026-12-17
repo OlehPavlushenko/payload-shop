@@ -1,5 +1,6 @@
 // Quick changes from the products list (components/admin/ProductsList through collections/Products/endpoints):
-// - quickEdit: one simple product's price and / or stock typed in its row;
+// - quickEdit: one simple product's price, old (crossed-out) price and / or stock typed in its row (an old price
+//   must be above the price; empty clears it);
 // - bulkPrice: «Змінити ціну на ±%» for ticked products (simple ones and every variant; the product's own price then
 //   follows its lowest published variant, like the variants table does), whole hryvnias (lib/products/quickPrice);
 // - bulkStatus: «Опублікувати» / «В чернетки» for ticked products, the way the form's buttons do it.
@@ -11,19 +12,25 @@
 import type { PayloadRequest } from 'payload'
 
 import { pendingDrafts } from '@/lib/products/adminList.server'
-import { changeByPercent } from '@/lib/products/quickPrice'
+import { changeByPercent, oldPriceError } from '@/lib/products/quickPrice'
 
 export const PENDING_MESSAGE =
   'Є неопубліковані зміни — відкрийте товар і опублікуйте або скасуйте їх'
 
 type Result<T> = ({ ok: true } & T) | { ok: false; status: number; message: string }
 
-/** One simple product: price (kopecks) and / or stock; `stockBase` = the stock the row showed. */
+/** One simple product: price / old price (kopecks; old price null = none) and / or stock; `stockBase` = the stock
+ * the row showed. */
 export async function quickEdit(
   req: PayloadRequest,
   id: number,
-  input: { price?: number | null; stock?: number | null; stockBase?: number | null },
-): Promise<Result<{ price: number; stock: number }>> {
+  input: {
+    price?: number | null
+    compareAt?: number | null
+    stock?: number | null
+    stockBase?: number | null
+  },
+): Promise<Result<{ price: number; compareAt: number | null; stock: number }>> {
   const { payload } = req
   const product = await payload.findByID({
     collection: 'products',
@@ -31,7 +38,7 @@ export async function quickEdit(
     depth: 0,
     overrideAccess: true,
     disableErrors: true,
-    select: { enableVariants: true },
+    select: { enableVariants: true, priceInUAH: true },
   })
   if (!product) return { ok: false, status: 404, message: 'Товар не знайдено' }
   if (product.enableVariants)
@@ -44,6 +51,12 @@ export async function quickEdit(
     return { ok: false, status: 409, message: PENDING_MESSAGE }
   const data: Record<string, unknown> = {}
   if (typeof input.price === 'number') data.priceInUAH = input.price
+  if (input.compareAt !== undefined) {
+    const price = typeof input.price === 'number' ? input.price : (product.priceInUAH ?? 0)
+    const wrong = oldPriceError(input.compareAt, price)
+    if (wrong) return { ok: false, status: 400, message: wrong }
+    data.compareAtPriceInUAH = input.compareAt
+  }
   if (typeof input.stock === 'number') {
     data.inventory = input.stock
     data.inventoryBase = input.stockBase ?? null
@@ -57,7 +70,12 @@ export async function quickEdit(
     overrideAccess: true,
     req,
   })
-  return { ok: true, price: saved.priceInUAH ?? 0, stock: saved.inventory ?? 0 }
+  return {
+    ok: true,
+    price: saved.priceInUAH ?? 0,
+    compareAt: saved.compareAtPriceInUAH ?? null,
+    stock: saved.inventory ?? 0,
+  }
 }
 
 type Outcome = { done: number; failed: { title: string; message: string }[] }

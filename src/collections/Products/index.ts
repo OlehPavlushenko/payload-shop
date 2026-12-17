@@ -328,7 +328,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               minRows: 1,
               admin: {
                 initCollapsed: true,
-                description: 'Перше фото — головне. Перетягніть рядки, щоб змінити порядок.',
+                description: 'Перше фото — головне. Перетягуйте плитки, щоб змінити порядок.',
                 components: {
                   // The list column: the main photo as a thumbnail
                   Cell: '@/components/admin/GalleryCell#GalleryCell',

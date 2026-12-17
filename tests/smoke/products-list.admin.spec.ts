@@ -42,11 +42,11 @@ test('admin: the products list filters, finds by SKU and saves a price typed in 
   expect(sku).toBeTruthy()
   const title = (await row.locator('.products-list__title').innerText()).trim()
 
-  // Search by SKU: the product is in the list
+  // Search by SKU: the list follows the typing (no Enter), the box keeps its focus
   const search = page.getByRole('searchbox', { name: 'Пошук товарів' })
   await search.fill(sku!)
-  await search.press('Enter')
   await page.waitForURL(/[?&]q=/)
+  await expect(search).toBeFocused()
   const found = page.locator('tbody tr').filter({ hasText: title }).first()
   await expect(found).toBeVisible()
 
@@ -68,8 +68,25 @@ test('admin: the products list filters, finds by SKU and saves a price typed in 
   // The old price back
   await again.fill(before)
   await again.press('Enter')
+  const back = page.locator('tbody tr').filter({ hasText: title }).first()
+  await expect(back.getByText('Збережено')).toBeVisible()
+
+  // The crossed-out price in the row: not above the price → a message; above → saved; empty → none again
+  const old = back.getByRole('textbox', { name: /^Стара ціна «/ })
+  const oldBefore = await old.inputValue()
+  await old.fill(String(Math.floor(money(before))))
+  await old.press('Enter')
+  // the narrow box says it in short; the whole rule is in its title
+  await expect(back.getByTitle('Стара ціна має бути більшою за ціну')).toHaveText('Не вище ціни')
+  await old.fill(String(Math.floor(money(before)) + 100))
+  await old.press('Enter')
   await expect(
-    page.locator('tbody tr').filter({ hasText: title }).first().getByText('Збережено'),
+    back.locator('.products-list__quick.is-compareAt').getByText('Збережено'),
+  ).toBeVisible()
+  await old.fill(oldBefore)
+  await old.press('Enter')
+  await expect(
+    back.locator('.products-list__quick.is-compareAt').getByText('Збережено'),
   ).toBeVisible()
 })
 

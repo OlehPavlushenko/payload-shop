@@ -46,6 +46,8 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
       return n
     })
   const withVariants = rows.filter((r) => picked.has(r.id) && r.variants > 0).length
+  // «±%» shows what it does on the first ticked product with a price
+  const sample = rows.find((r) => picked.has(r.id) && r.price > 0)
 
   const ask = (a: BulkAction) => {
     setAction(a)
@@ -79,9 +81,14 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
 
   return (
     <div className="orders-list__card">
-      {/* Nothing to tick in an empty list: no bulk bar */}
-      {canEdit && rows.length > 0 && (
-        <div className={`orders-list__bulk ${picked.size ? 'is-on' : ''}`} aria-live="polite">
+      {/* Nothing to tick in an empty list: the bar keeps its place but is invisible (a search typed letter by
+          letter may pass through «nothing found» — the table must not jump) */}
+      {canEdit && (
+        <div
+          aria-hidden={rows.length ? undefined : true}
+          aria-live="polite"
+          className={`orders-list__bulk ${picked.size ? 'is-on' : ''}${rows.length ? '' : ' is-idle'}`}
+        >
           <span>
             {picked.size ? (
               <>
@@ -235,7 +242,15 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
                     )}
                   </td>
                   <td className="is-num products-list__wide">
-                    {old ? (
+                    {quick ? (
+                      <QuickInput
+                        id={r.id}
+                        key={`c${r.compareAt ?? 0}`}
+                        kind="compareAt"
+                        label={`Стара ціна «${r.title}», ₴`}
+                        value={r.compareAt ?? 0}
+                      />
+                    ) : old ? (
                       <s className="products-list__old">{old}</s>
                     ) : (
                       <span className="products-list__none">—</span>
@@ -300,6 +315,7 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
           count={picked.size}
           dialog={dialog}
           onRun={run}
+          sample={sample ? { title: sample.title, price: sample.price } : undefined}
           withVariants={withVariants}
         />
       )}

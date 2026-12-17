@@ -114,6 +114,11 @@
     closer tabs ≤ 900 px, a scroll-driven fade). Read-only staff: no AI writer buttons (AiWriters), no photo drop
     zone (GalleryBulkUpload), no address lock (html.product-readonly), grey «Без бренду / Без категорії / Не в
     підбірках» selects (CategoryPicker). Check: smoke products-list.admin.spec (toast, red marks, no publish request).
+  - Photo tiles (2026-12-17): GalleryBulkUpload/GalleryTiles over the same `gallery` array — grid, «Головне», drag /
+    ← → (moveFieldRow), × (removeFieldRow), a click opens that Payload row (SET_ROW_COLLAPSED + a <style> hiding the
+    others, rows with errors stay), «з медіатеки» = an empty row opened. List: SearchBox (the list follows typing),
+    old price in the row (QuickInput compareAt → /quick; lib/products/quickPrice oldPriceError), ±% example on the
+    first ticked product (BulkDialog). Check: smoke products-list.admin.spec, int quickPrice.
 - Unpublished drafts in the main row (2026-12-17): lib/drafts.server mirrorUnpublishedDraft (afterChange of products,
   posts, pages) copies the latest draft version to the main row while the document is not published (Payload writes
   draft saves to versions only, so the list showed «без фото · ₴», search missed it, and the nightly «порожні

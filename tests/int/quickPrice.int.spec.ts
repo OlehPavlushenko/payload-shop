@@ -1,8 +1,14 @@
 // Price rules of the products list's quick edits (lib/products/quickPrice): typed hryvnias → kopecks, typed stock,
-// the percent box and «Змінити ціну на ±%» rounded to whole hryvnias. Vitest.
+// the percent box, «Змінити ціну на ±%» rounded to whole hryvnias and the old price rule. Vitest.
 import { describe, expect, it } from 'vitest'
 
-import { changeByPercent, parseHryvnias, parsePercent, parseStock } from '@/lib/products/quickPrice'
+import {
+  changeByPercent,
+  oldPriceError,
+  parseHryvnias,
+  parsePercent,
+  parseStock,
+} from '@/lib/products/quickPrice'
 
 describe('parseHryvnias', () => {
   it('reads whole and decimal hryvnias into kopecks', () => {
@@ -48,5 +54,16 @@ describe('changeByPercent', () => {
   it('never goes below 1 ₴ and leaves an empty price alone', () => {
     expect(changeByPercent(100, -90)).toBe(100)
     expect(changeByPercent(0, 10)).toBe(0)
+  })
+})
+
+describe('oldPriceError', () => {
+  it('accepts no old price and one above the price', () => {
+    expect(oldPriceError(null, 91200)).toBeNull()
+    expect(oldPriceError(91201, 91200)).toBeNull()
+  })
+  it('refuses an old price equal to or below the price', () => {
+    expect(oldPriceError(91200, 91200)).toBe('Стара ціна має бути більшою за ціну')
+    expect(oldPriceError(50000, 91200)).toBe('Стара ціна має бути більшою за ціну')
   })
 })

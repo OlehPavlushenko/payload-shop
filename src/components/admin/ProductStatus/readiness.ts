@@ -20,7 +20,11 @@ export function useReadiness(): Check[] {
   const v = useFormFields(([fields]) => ({
     price: Number(fields.priceInUAH?.value) || 0,
     variants: !!fields.enableVariants?.value,
-    photos: Number(fields.gallery?.value) || 0,
+    // rows with a chosen picture (an empty row from «з медіатеки» is not a photo yet)
+    photos: Array.from(
+      { length: Number(fields.gallery?.value) || 0 },
+      (_, i) => fields[`gallery.${i}.image`]?.value,
+    ).filter((v) => v != null && v !== '').length,
     categories: Array.isArray(fields.categories?.value) ? fields.categories.value.length : 0,
     description: hasText(fields.description?.value),
   }))

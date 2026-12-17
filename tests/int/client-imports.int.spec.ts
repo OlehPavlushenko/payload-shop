@@ -23,5 +23,6 @@ describe('client files', () => {
       for (const m of text.matchAll(SERVER_IMPORT)) bad.push(`${file}: ${m[1]}`)
     }
     expect(bad).toEqual([])
-  })
+    // reads every file under src: on a busy disk (a smoke build beside it) it outgrew vitest's 5 s
+  }, 30_000)
 })

@@ -111,8 +111,9 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     the fields outlined, the first in view; «Коротко під назвою» + «Обʼєм» on top of «Основне»; tabs «Блоки
     сторінки» / «Google і соцмережі» / «Знижки й рекомендації»; description placeholder; variants as cards on phone;
     the side preview no longer opens by itself.
-  - [ ] B2 next: photo tiles, rare tabs under «Більше про товар»; list: search without Enter, old price in the row, ±% example. Check the description doubling (Lexical
-    vs autosave, smoke product 69). admin-ux report: docs/admin-pass/admin-ux-2026-12-17.md; run admin-ux again after.
+  - [x] B2 step 4 (2026-12-17): photo tiles; list search without Enter, old price in the row, ±% example.
+  - [ ] B2 next: rare tabs under «Більше про товар»; check the description doubling (Lexical vs autosave, smoke
+    product 69); admin-ux report: docs/admin-pass/admin-ux-2026-12-17.md — run admin-ux again on adding a product.
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;

@@ -1,4 +1,5 @@
-// Styles of the product gallery's «Завантажити кілька» (./index.tsx): a dashed drop zone and a progress row per file;
+// Styles of the product gallery (./index.tsx, ./GalleryTiles): the tiles grid inside a dashed drop zone, a progress row
+// per file;
 // Payload admin theme variables.
 .gallery-bulk {
   margin-bottom: 12px;
@@ -105,4 +106,207 @@
 .gallery-bulk__drop span,
 .gallery-bulk__drop small {
   text-wrap: pretty;
+}
+
+// ── Tiles (./GalleryTiles): square thumbnails, the first «Головне», tools on the tile ─────────────────────
+.gallery-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.gallery-tiles__tile,
+.gallery-tiles__add {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.gallery-tiles__open {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 10px;
+  background: var(--theme-elevation-50);
+  cursor: pointer;
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+.gallery-tiles__tile.is-open .gallery-tiles__open {
+  border-color: var(--shop-green, var(--theme-success-500));
+  box-shadow: 0 0 0 2px var(--shop-green, var(--theme-success-500));
+}
+.gallery-tiles__tile.is-dragging {
+  opacity: 0.4;
+}
+.gallery-tiles__tile.is-drop .gallery-tiles__open {
+  border-color: var(--theme-success-500);
+  border-style: dashed;
+}
+.gallery-tiles__empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 8px;
+  font-size: 12px;
+  color: var(--theme-elevation-500);
+}
+.gallery-tiles__main {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--shop-green, var(--theme-success-500));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.gallery-tiles__video {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 22px;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+// ← → × on the tile's top edge: on hover / focus with a mouse, always on touch screens
+.gallery-tiles__tools {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  left: 4px;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+  button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: rgb(0 0 0 / 0.6);
+    color: #fff;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+    &:disabled {
+      visibility: hidden;
+    }
+  }
+  .gallery-tiles__remove {
+    margin-left: auto;
+  }
+}
+.gallery-tiles__tile:hover .gallery-tiles__tools,
+.gallery-tiles__tile:focus-within .gallery-tiles__tools {
+  opacity: 1;
+}
+// Touch screens: the tools are a row under the photo (← → ×, each a 40 px target), not on top of it
+@media (pointer: coarse) {
+  .gallery-tiles__tools {
+    position: static;
+    opacity: 1;
+    gap: 2px;
+    button {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+      height: 40px;
+      background: var(--theme-elevation-100);
+      color: var(--theme-text);
+    }
+    .gallery-tiles__remove {
+      margin-left: 0;
+    }
+  }
+}
+// The «+» tile: upload new files; «з медіатеки» under it picks one already uploaded
+.gallery-tiles__add {
+  button:first-child {
+    aspect-ratio: 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2px;
+    border: 1px dashed var(--theme-elevation-300);
+    border-radius: 10px;
+    background: var(--theme-elevation-0);
+    color: var(--theme-text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    span {
+      font-size: 24px;
+      line-height: 1;
+      color: var(--shop-green, var(--theme-success-500));
+    }
+    &:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+  }
+}
+.gallery-tiles__library {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--theme-success-600);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .gallery-tiles__library {
+    min-height: 40px;
+  }
+}
+
+// The hint says what works here: drag with a mouse, arrows on a touch screen
+.gallery-bulk__touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .gallery-bulk__mouse {
+    display: none;
+  }
+  .gallery-bulk__touch {
+    display: inline;
+  }
+}
+// Phone: a slimmer frame, so three tiles fit in a row
+@media (max-width: 640px) {
+  .gallery-bulk__drop {
+    padding: 10px 8px;
+  }
+}
+// Read-only staff: an opened photo row has no drag handle (nothing can be moved)
+.product-readonly #field-gallery .collapsible__drag {
+  display: none;
+}
+// An opened photo row scrolls in below the sticky document bar
+#field-gallery [id^='gallery-row-'] {
+  scroll-margin-top: 120px;
 }

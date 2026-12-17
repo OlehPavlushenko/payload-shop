@@ -1,4 +1,4 @@
-// A price or stock box in a products list row (ProductsTable): the value as typed text, saved on Enter or when the
+// A price, old price or stock box in a products list row (ProductsTable; an empty old price clears it): the value as typed text, saved on Enter or when the
 // box loses focus through POST /api/products/:id/quick (collections/Products/endpoints); Esc puts the old value back.
 // «Зберігаємо…» / «Збережено» / the error show in a line of fixed height and the box's width under it (no layout jump;
 // a long server error is cut with «…», whole in its title and a toast). Stock 0 / low is tinted red / amber. Stock is sent with the number the row showed (stockBase), so an order placed meanwhile is not undone;
@@ -8,22 +8,33 @@
 import { toast } from '@payloadcms/ui'
 import React, { useRef, useState } from 'react'
 
-import { parseHryvnias, parseStock } from '@/lib/products/quickPrice'
+import { OLD_PRICE_MESSAGE, parseHryvnias, parseStock } from '@/lib/products/quickPrice'
 import { LOW_STOCK } from '@/lib/stock'
 import { api } from '@/utilities/api'
 
-type Props = { id: number; kind: 'price' | 'stock'; value: number; label: string }
+type Kind = 'price' | 'compareAt' | 'stock'
+type Props = { id: number; kind: Kind; value: number; label: string }
 type State = 'idle' | 'saving' | 'saved' | 'error'
 
 /** Kopecks as the box shows them: «912», «912,50». */
 const priceText = (kop: number) =>
   kop % 100 ? (kop / 100).toFixed(2).replace('.', ',') : String(kop / 100)
 
-const textOf = (kind: Props['kind'], v: number) => (kind === 'price' ? priceText(v) : String(v))
+const textOf = (kind: Kind, v: number) =>
+  kind === 'stock' ? String(v) : kind === 'compareAt' && !v ? '' : priceText(v)
+
+/** The typed text as the value to send (kopecks / pieces; an empty old price = 0, none), null when wrong. */
+const parse = (kind: Kind, text: string) =>
+  kind === 'stock'
+    ? parseStock(text)
+    : kind === 'compareAt' && !text.trim()
+      ? 0
+      : parseHryvnias(text)
 
 /** A wrong value: a short line under the box (it is as wide as the box), the full hint in its title. */
 const INVALID = {
   price: { short: 'Напр. 912', full: 'Ціна в гривнях, напр. 912 або 912,50' },
+  compareAt: { short: 'Напр. 1200', full: 'Стара ціна в гривнях або порожньо — без старої ціни' },
   stock: { short: 'Ціле, від 0', full: 'Залишок — ціле число від 0' },
 }
 
@@ -40,7 +51,7 @@ export function QuickInput({ id, kind, value, label }: Props) {
       cancelled.current = false
       return
     }
-    const next = kind === 'price' ? parseHryvnias(text) : parseStock(text)
+    const next = parse(kind, text)
     if (next === saved) {
       setText(textOf(kind, saved))
       return
@@ -52,11 +63,15 @@ export function QuickInput({ id, kind, value, label }: Props) {
     }
     setState('saving')
     try {
-      const r = await api<{ price: number; stock: number }>(
+      const r = await api<{ price: number; compareAt: number | null; stock: number }>(
         `/api/products/${id}/quick`,
-        kind === 'price' ? { price: next } : { stock: next, stockBase: saved },
+        kind === 'price'
+          ? { price: next }
+          : kind === 'compareAt'
+            ? { compareAt: next }
+            : { stock: next, stockBase: saved },
       )
-      const v = kind === 'price' ? r.price : r.stock
+      const v = kind === 'price' ? r.price : kind === 'compareAt' ? (r.compareAt ?? 0) : r.stock
       setSaved(v)
       setText(textOf(kind, v))
       setState('saved')
@@ -64,7 +79,8 @@ export function QuickInput({ id, kind, value, label }: Props) {
     } catch (e) {
       const m = (e as Error).message || 'Не вдалося зберегти'
       setState('error')
-      setMessage({ short: m, full: m })
+      // the old price box is narrow: its rule in two words under it, whole in the title and the toast
+      setMessage({ short: m === OLD_PRICE_MESSAGE ? 'Не вище ціни' : m, full: m })
       toast.error(m)
     }
   }
@@ -78,7 +94,7 @@ export function QuickInput({ id, kind, value, label }: Props) {
         aria-label={label}
         className={`op-input${tone}`}
         disabled={state === 'saving'}
-        inputMode={kind === 'price' ? 'decimal' : 'numeric'}
+        inputMode={kind === 'stock' ? 'numeric' : 'decimal'}
         onBlur={save}
         onChange={(e) => {
           setText(e.target.value)
@@ -93,9 +109,10 @@ export function QuickInput({ id, kind, value, label }: Props) {
             e.currentTarget.blur()
           }
         }}
+        placeholder={kind === 'compareAt' ? '—' : undefined}
         value={text}
       />
-      {kind === 'price' && <span aria-hidden>₴</span>}
+      {kind !== 'stock' && <span aria-hidden>₴</span>}
       <small
         aria-live="polite"
         className={`products-list__state is-${state}`}

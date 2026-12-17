@@ -1,14 +1,15 @@
-// The product «Фото» array's description with «Завантажити кілька»: drop (or pick) many photos and videos at once —
+// The product «Фото» array's description: the photos as tiles (./GalleryTiles) and «Завантажити кілька»: drop (or pick) many photos and videos at once —
 // each is uploaded to Media one by one (in the chosen order, a progress bar per file) and appended as a gallery row.
 // A video gets its cover made in the browser (the first frame → JPEG) and becomes a row { image: cover, video }.
 // Alt texts are «<назва товару> — фото N». Videos over 50 MB are refused before uploading. Client component:
-// Read-only staff (a manager) see only «Перше фото — головне.», no drop zone. Client component:
+// Read-only staff (a manager) see the tiles only, no upload. Client component:
 // @payloadcms/ui useForm (addFieldRow), useFormFields, useDocumentInfo; REST POST /api/media with the admin session (XHR for progress).
 'use client'
 
 import { useDocumentInfo, useForm, useFormFields } from '@payloadcms/ui'
 import React, { useRef, useState } from 'react'
 
+import { GalleryTiles } from './GalleryTiles'
 import './index.scss'
 
 type Job = {
@@ -143,44 +144,44 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
     }
   }
 
+  const pick = () => input.current?.click()
   if (!canEdit)
     return (
       <div className="gallery-bulk">
-        <p className="gallery-bulk__hint">Перше фото — головне.</p>
+        <GalleryTiles busy={false} canEdit={false} onPick={pick} path={path} />
       </div>
     )
+  // Files dropped anywhere on the tiles are uploaded (a tile dragged inside the grid only moves)
+  const withFiles = (e: React.DragEvent) => e.dataTransfer.types.includes('Files')
   return (
     <div className="gallery-bulk">
-      <p className="gallery-bulk__hint">
-        Перше фото — головне. Перетягніть рядки, щоб змінити порядок.
-      </p>
       <div
         className={`gallery-bulk__drop${over ? ' is-over' : ''}`}
         onDragLeave={() => setOver(false)}
         onDragOver={(e) => {
+          if (!withFiles(e)) return
           e.preventDefault()
           setOver(true)
         }}
         onDrop={(e) => {
+          if (!withFiles(e)) return
           e.preventDefault()
           setOver(false)
           void run(Array.from(e.dataTransfer.files))
         }}
       >
-        <span>
-          Перетягніть сюди кілька фото й відео або{' '}
-          <button
-            className="gallery-bulk__pick"
-            disabled={busy}
-            onClick={() => input.current?.click()}
-            type="button"
-          >
-            виберіть файли
-          </button>
-        </span>
+        <GalleryTiles busy={busy} canEdit onPick={pick} path={path} />
         <small>
-          Відео: MP4 або WebM до 50 МБ, вертикальне або квадратне, до{'\u00a0'}30{'\u00a0'}с —
-          обкладинку зробимо з першого кадру.
+          Перше фото — головне.{' '}
+          <span className="gallery-bulk__mouse">
+            Перетягуйте плитки (або ← →), щоб змінити порядок; клік — відео чи варіант для фото.
+            Файли можна кинути прямо сюди.
+          </span>
+          <span className="gallery-bulk__touch">
+            Порядок — кнопками ← → під плиткою; дотик — відео чи варіант для фото.
+          </span>{' '}
+          Відео: MP4 або WebM до 50{'\u00a0'}МБ, вертикальне або квадратне, до{'\u00a0'}30{'\u00a0'}
+          с — обкладинку зробимо з першого кадру.
         </small>
         <input
           accept="image/*,video/mp4,video/webm"
