@@ -2,10 +2,13 @@
 // variant's price and old price): the manager writes «1000» or «49,90», the document keeps 100000 / 4990 — no schema
 // change, no «коп.» and no «.00» on screen («912», not the plugin's «₴ 912.00»). Signed sums («−50») work for the
 // bonus journal. clientProps.zeroEmpty shows a stored 0 as an empty field (an old price of 0 means «no sale»).
+// clientProps.lockWithVariants (a product's price / old price): read-only while the form's enableVariants is on —
+// 'always' (the price is the cheapest variant's, set on save) or 'whenEmpty' (an old price left from before the variants
+// can still be cleared, then it locks).
 // Client component for a number field's admin Field; @payloadcms/ui useField and FieldLabel, Payload's own input styles.
 'use client'
 
-import { FieldDescription, FieldLabel, useField } from '@payloadcms/ui'
+import { FieldDescription, FieldLabel, useField, useFormFields } from '@payloadcms/ui'
 import type { NumberFieldClientProps } from 'payload'
 import React, { useState } from 'react'
 
@@ -17,10 +20,13 @@ export function HryvniaField({
   path,
   readOnly,
   zeroEmpty,
-}: NumberFieldClientProps & { zeroEmpty?: boolean }) {
+  lockWithVariants,
+}: NumberFieldClientProps & { zeroEmpty?: boolean; lockWithVariants?: 'always' | 'whenEmpty' }) {
   const { value, setValue, showError, errorMessage } = useField<number>({
     path: path ?? field.name,
   })
+  const variants = useFormFields(([f]) => !!f.enableVariants?.value)
+  const locked = !!lockWithVariants && variants && (lockWithVariants === 'always' || !value)
   // What the manager is typing (kept while the field has focus, so «49,» doesn't jump)
   const [draft, setDraft] = useState<string | null>(null)
   const label = typeof field.label === 'string' ? field.label : field.name
@@ -32,7 +38,7 @@ export function HryvniaField({
       <FieldLabel htmlFor={`field-${path}`} label={label} required={field.required} />
       <div className="field-type__wrap" style={{ position: 'relative' }}>
         <input
-          disabled={readOnly || field.admin?.readOnly}
+          disabled={readOnly || field.admin?.readOnly || locked}
           id={`field-${path}`}
           inputMode="decimal"
           onBlur={() => setDraft(null)}

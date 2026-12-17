@@ -9,14 +9,17 @@
 'use client'
 
 import { toast, useDocumentInfo, useForm } from '@payloadcms/ui'
+import { usePathname } from 'next/navigation'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
+import { api } from '@/utilities/api'
+
 import { variantsBridge, type ProductFromVariants } from './bridge'
+import { keyOf, VariantsReadOnly, type Cell } from './ReadOnly'
 import '../ui/controls.scss'
 import './index.scss'
 
 type Option = { name: string; values: string[] }
-type Cell = { price: string; compareAt: string; inventory: string; sku: string; active: boolean }
 type Variant = {
   values: string[]
   price: number
@@ -26,7 +29,6 @@ type Variant = {
   active: boolean
 }
 
-const keyOf = (values: string[]) => values.map((v) => v.trim().toLowerCase()).join(' / ')
 const toUah = (kop?: number | null) => (kop ? String(kop / 100).replace('.', ',') : '')
 const toKop = (s: string) =>
   Math.round(
@@ -45,8 +47,9 @@ function combos(options: Option[]): string[][] {
 
 export const VariantsEditor: React.FC = () => {
   const { id, docPermissions } = useDocumentInfo()
-  // The table's route is for staff who edit products: read-only staff don't call it (no 403 in the console)
-  const canEdit = !!docPermissions?.update
+  // Read-only staff and a deleted product (/trash/:id) see the table as text (the route reads for any staff)
+  const trashed = (usePathname() ?? '').includes('/trash/')
+  const canEdit = !!docPermissions?.update && !trashed
   const { setModified } = useForm()
   // One save at a time: a second click (the button or «Опублікувати») waits for the running one
   const inFlight = useRef<Promise<ProductFromVariants | null> | null>(null)
@@ -56,6 +59,7 @@ export const VariantsEditor: React.FC = () => {
   // A product that already sells variants: a new combination starts switched off (no surprise variants on save)
   const [hadVariants, setHadVariants] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [drafts, setDrafts] = useState<Record<number, string>>({})
   const [fill, setFill] = useState({ price: '', inventory: '' })
@@ -65,10 +69,14 @@ export const VariantsEditor: React.FC = () => {
   const [snap, setSnap] = useState('')
 
   useEffect(() => {
-    if (!id || !canEdit) return
-    fetch(`/api/products/${id}/variant-matrix`, { credentials: 'include' })
-      .then((r) => r.json())
-      .then((d: { options: Option[]; variants: Variant[]; basePrice: number }) => {
+    if (!id) return
+    const stop = new AbortController()
+    api<{ options: Option[]; variants: Variant[]; basePrice: number }>(
+      `/api/products/${id}/variant-matrix`,
+      undefined,
+      { signal: stop.signal, cache: 'no-store', fallback: 'Не вдалося завантажити варіанти' },
+    )
+      .then((d) => {
         setOptions(d.options ?? [])
         setBasePrice(d.basePrice ?? 0)
         const c: Record<string, Cell> = {}
@@ -89,8 +97,13 @@ export const VariantsEditor: React.FC = () => {
         setHadVariants((d.variants ?? []).length > 0)
         setLoaded(true)
       })
-      .catch(() => setLoaded(true))
-  }, [id, canEdit])
+      .catch((e: Error) => {
+        if (e.name === 'AbortError') return
+        setLoadError(e.message)
+        setLoaded(true)
+      })
+    return () => stop.abort()
+  }, [id])
 
   const rows = useMemo(() => combos(options), [options])
   const cell = (values: string[]): Cell =>
@@ -220,12 +233,6 @@ export const VariantsEditor: React.FC = () => {
         Збережіть товар — тоді тут можна додати варіанти (розмір, колір, об’єм…).
       </p>
     )
-  if (!canEdit)
-    return (
-      <p className="op-muted">
-        Варіанти (ціни й залишки) змінює контент-менеджер; на сайті їх видно на сторінці товару.
-      </p>
-    )
   // While loading, the editor's frame at its empty size holds the place (the fields below don't jump)
   if (!loaded) {
     return (
@@ -234,6 +241,9 @@ export const VariantsEditor: React.FC = () => {
       </div>
     )
   }
+
+  if (loadError) return <p className="op-note">{loadError}</p>
+  if (!canEdit) return <VariantsReadOnly cell={cell} rows={rows} />
 
   return (
     <div className="variants-editor">

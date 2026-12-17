@@ -1,4 +1,4 @@
-// The product's variants as one table for the admin editor (components/admin/VariantsEditor), admins only:
+// The product's variants as one table for the admin editor (components/admin/VariantsEditor): GET for any staff (a deleted product's too), POST for `content`:
 //   GET  /api/products/:id/variant-matrix → { options: [{ name, values: [label] }], variants: [{ id, values: [label],
 //        price, compareAt, inventory, sku, active }] } — prices in kopecks
 //   POST /api/products/:id/variant-matrix { options, rows: [{ values, price, compareAt, inventory, sku, active }] }
@@ -31,9 +31,10 @@ const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number })
 
 const MAX_ROWS = 200
 
-const exists = (payload: Payload, id: number) =>
+// trash: a deleted product (opened read-only under /trash/:id) still has its variants — only GET reads it
+const exists = (payload: Payload, id: number, trash = false) =>
   payload
-    .count({ collection: 'products', where: { id: { equals: id } }, overrideAccess: true })
+    .count({ collection: 'products', where: { id: { equals: id } }, overrideAccess: true, trash })
     .then((r) => r.totalDocs > 0)
 
 export type Option = { name: string; values: string[] }
@@ -48,13 +49,14 @@ export type Row = {
   active: boolean
 }
 
-async function read(payload: Payload, productId: number) {
+async function read(payload: Payload, productId: number, trash = false) {
   const product = await payload.findByID({
     collection: 'products',
     id: productId,
     depth: 0,
     overrideAccess: true,
     draft: true,
+    trash,
   })
   const typeIds = ((product.variantTypes ?? []) as unknown[]).map(idOf)
   const [{ docs: types }, { docs: opts }, { docs: variants }] = await Promise.all([
@@ -265,10 +267,11 @@ const getMatrix: Endpoint = {
   path: '/:id/variant-matrix',
   method: 'get',
   handler: async (req) => {
-    if (!can(req.user, 'content')) return fail('Немає доступу до товарів', 403)
+    // reading: any staff member (read-only staff see the variants' prices and stock); saving needs `content`
+    if (!can(req.user, 'staff')) return fail('Немає доступу до товарів', 403)
     const id = routeId(req)
-    if (!id || !(await exists(req.payload, id))) return fail('Товар не знайдено', 404)
-    const { options, variants, product } = await read(req.payload, id)
+    if (!id || !(await exists(req.payload, id, true))) return fail('Товар не знайдено', 404)
+    const { options, variants, product } = await read(req.payload, id, true)
     return Response.json({ ok: true, options, variants, basePrice: product.priceInUAH ?? 0 })
   },
 }

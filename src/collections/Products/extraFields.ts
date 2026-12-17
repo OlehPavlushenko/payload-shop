@@ -23,7 +23,7 @@ export const compareAtPriceField = (): Field =>
         components: {
           Field: {
             path: '@/components/admin/HryvniaField#HryvniaField',
-            clientProps: { zeroEmpty: true },
+            clientProps: { zeroEmpty: true, lockWithVariants: 'whenEmpty' },
           },
         },
       },

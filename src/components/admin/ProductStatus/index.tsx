@@ -5,7 +5,8 @@
 // «Готовність»: what publishing needs (photo, price or variants, a category, brand or «Підбірка» — packaging lives in a
 // «Підбірка» only; the same rules as readyToPublish in lib/productHooks.server) and what is worth adding (description), each a link that
 // scrolls to its field and focuses it. Up to 1024 px the sidebar comes after the whole form, so a short state line is also
-// put on top of the form (a portal). Read-only staff see the state without the button. «Перегляд поруч із формою»
+// put on top of the form (a portal); a draft gets «Показати на сайті» (clicks «Опублікувати»). Read-only staff see the
+// state without the buttons. «Перегляд поруч із формою»
 // (Payload's live preview) is remembered per collection and squeezed every next product: it starts closed here.
 // The checklist and the jumps: ./readiness. Client component: @payloadcms/ui useDocumentInfo / toast; ./index.scss.
 import { toast, useDocumentInfo, useLivePreviewContext, usePreferences } from '@payloadcms/ui'
@@ -178,12 +179,23 @@ export function ProductStatus() {
 
         {canEdit && live && (
           <button
-            className="op-btn op-btn--ghost product-status__hide"
+            className="op-btn op-btn--ghost product-status__act"
             disabled={busy}
             onClick={hide}
             type="button"
           >
             {busy ? 'Ховаємо…' : 'Сховати з сайту'}
+          </button>
+        )}
+        {/* a draft: the same step as «Опублікувати» on top (its check of what is missing included), said the way
+            «Сховати з сайту» says it */}
+        {canEdit && !live && (
+          <button
+            className="op-btn op-btn--ghost product-status__act"
+            onClick={() => document.querySelector<HTMLButtonElement>('#action-save')?.click()}
+            type="button"
+          >
+            Показати на сайті
           </button>
         )}
       </section>

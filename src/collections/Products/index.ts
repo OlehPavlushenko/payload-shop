@@ -95,8 +95,11 @@ function tidy(fields: Field[]): Field[] {
             components: {
               ...(admin.components as object),
               Cell: '@/components/admin/PriceCell#PriceCell',
-              // «912» with ₴, not the plugin's «₴ 912.00»
-              Field: '@/components/admin/HryvniaField#HryvniaField',
+              // «912» with ₴, not the plugin's «₴ 912.00»; read-only with variants (the cheapest one's)
+              Field: {
+                path: '@/components/admin/HryvniaField#HryvniaField',
+                clientProps: { lockWithVariants: 'always' },
+              },
             },
           },
         } as Field
@@ -148,7 +151,7 @@ function priceRow(fields: Field[], extra: { compareAt: Field; sku: Field }): Fie
       : null
   const row = [
     w(pulled.priceInUAH, '25%', 'З варіантами — найменша, ставиться сама.'),
-    w(extra.compareAt, '25%', 'Вища за ціну — закреслена, з бейджем знижки.'),
+    w(extra.compareAt, '25%', 'Вища за ціну — закреслена. З варіантами — у таблиці варіантів.'),
     w(extra.sku, '25%'),
     w(pulled.inventory, '25%', 'У\u00a0варіантів\u00a0—\u00a0свій.'),
   ].filter((f): f is Field => !!f)

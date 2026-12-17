@@ -119,9 +119,9 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     the products list (own page, uk wording), phone «Усі» + old price on cards + 40px touch fields, ±% warns when the
     new price reaches the old one, «Сховати з сайту» everywhere, «Головне» badge on the photo, «Збережено.», toast
     «додайте: фото, ціну, категорію».
-  - [ ] B2 left from that report: read-only manager can't see variant prices (GET variant-matrix needs `content`);
-    top price / old price / SKU still editable when variants exist; «Показати на сайті» button for a draft; list
-    re-sort after ±%.
+  - [x] B2 step 7 (2026-12-17): read-only staff see the variants table as text (GET variant-matrix for staff); with
+    variants the top «Ціна» / «Стара ціна» are grey and take no typing; a draft has «Показати на сайті» by «Статус».
+  - [ ] B2 left: the list re-sorts after ±% (sort -updatedAt moves the changed rows up).
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;
