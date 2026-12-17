@@ -2,7 +2,7 @@
 // a parent category (breadcrumbs: Головна / Здоров’я / Фітокомплекси, brands under «Бренди»), image, short description, SEO text, Google title and description (meta, «Згенерувати»), an FAQ
 // shown on the category page and an optional own layout (blocks around the product grid, e.g. a brand
 // page: story with video, promo photos, other brands); «Типові характеристики» (spec names new products of the
-// category start with) and «Не показувати спільні блоки» (only its own FAQ / texts, no «Спільні блоки»);
+// category start with) and «Без загальних текстів магазину» (only its own FAQ / texts, no «Спільні блоки»);
 // «Категорії маркетплейсів» (Google / Prom / Rozetka category of the feeds, inherited by sub-categories; feature
 // «feeds»; picker search GET /api/categories/google-taxonomy, lib/feeds/googleTaxonomy.server; endpoints in
 // Categories.endpoints.ts). A change rebuilds the header menu (lib/categoryHooks.server) and the product pages.

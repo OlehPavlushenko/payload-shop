@@ -7,6 +7,7 @@ import { ExportListMenuItem as ExportListMenuItem_cdf7e044479f899a31f804427d568b
 import { ImportListMenuItem as ImportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { OrdersList as OrdersList_ab9012c7c6eb591a74e039186dfd9e80 } from '@/components/admin/OrdersList'
 import { SubscriptionPanel as SubscriptionPanel_14967623f9e31d3d95297fa5ba5eb136 } from '@/components/admin/SubscriptionPanel'
+import { ProductFacts as ProductFacts_c129b0cdc8a9ddf80a59d5fddf1b464c } from '@/components/admin/ProductFacts'
 import { AiDescription as AiDescription_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -152,6 +153,7 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ImportListMenuItem": ImportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "@/components/admin/OrdersList#OrdersList": OrdersList_ab9012c7c6eb591a74e039186dfd9e80,
   "@/components/admin/SubscriptionPanel#SubscriptionPanel": SubscriptionPanel_14967623f9e31d3d95297fa5ba5eb136,
+  "@/components/admin/ProductFacts#ProductFacts": ProductFacts_c129b0cdc8a9ddf80a59d5fddf1b464c,
   "@/components/admin/AiWriters#AiDescription": AiDescription_7742595e8a3e507b4ef892fc5b8710d5,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,

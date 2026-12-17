@@ -99,3 +99,10 @@
     color: var(--theme-elevation-600);
   }
 }
+
+// No lone last word in the hints
+.gallery-bulk__hint,
+.gallery-bulk__drop span,
+.gallery-bulk__drop small {
+  text-wrap: pretty;
+}

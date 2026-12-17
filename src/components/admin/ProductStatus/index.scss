@@ -158,3 +158,23 @@
     background: var(--theme-elevation-400);
   }
 }
+
+// A field «Опублікувати» found missing (./readiness markMissing): red label and frame until it is filled
+.product-field-missing {
+  .field-label,
+  .array-field__title,
+  > label {
+    color: var(--theme-error-500);
+  }
+  input.op-input,
+  input:not([type='checkbox']):not([type='file']),
+  select,
+  .gallery-bulk__drop {
+    border-color: var(--theme-error-500) !important;
+  }
+}
+
+// Read-only staff (a manager; ./index.tsx sets the class): no «Розблокувати» / «Згенерувати» on the address
+.product-readonly .slug-field-component__actions {
+  display: none;
+}

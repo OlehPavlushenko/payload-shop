@@ -328,6 +328,11 @@ html[data-theme='dark'] .list-create-new-doc__create-new-button.btn {
   border-radius: 999px;
 }
 
+// Field hints: no lone last word on its own line
+.field-description {
+  text-wrap: pretty;
+}
+
 // ── Tabs inside a document: a green underline under the current one ────────────────────────────────
 .tabs-field__tab-button {
   font-weight: 500;
@@ -338,6 +343,33 @@ html[data-theme='dark'] .list-create-new-doc__create-new-button.btn {
   &.tabs-field__tab-button--active::after,
   &[aria-selected='true']::after {
     background: var(--shop-green) !important;
+  }
+}
+// Tablet / phone: closer tabs (all six of a product fit at 768) and, while the row scrolls, its right edge fades
+// out so a cut-off tab reads as «more to the right» (scroll-driven; no overflow = no fade)
+@property --tabs-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes tabs-fade {
+  0%,
+  92% {
+    --tabs-fade: 40px;
+  }
+  100% {
+    --tabs-fade: 0px;
+  }
+}
+@media (max-width: 900px) {
+  .tabs-field__tab-button {
+    margin-inline-end: 8px;
+    font-size: 15px;
+  }
+  .tabs-field__tabs-wrap {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--tabs-fade)), transparent);
+    animation: tabs-fade linear both;
+    animation-timeline: scroll(self inline);
   }
 }
 

@@ -1,6 +1,6 @@
 // Admin tables offer only columns that make sense in a table. Payload lists every field in «Стовпці», so the
 // products list offered form widgets («Variants Editor» showed «<Variants Editor: порожньо>» in every row), every
-// sub-field of the long tabs («Опис для сторінки товару > Склад» …), rich text, JSON, block lists. Runs after all
+// sub-field of the long tabs («Блоки сторінки товару > Склад» …), rich text, JSON, block lists. Runs after all
 // other plugins (the ecommerce and form-builder collections are there too) and sets admin.disableListColumn on:
 // - ui fields (also no filter: they hold no data) and fields hidden in the form (admin.hidden: the ecommerce
 //   plugin's «Увімкнути варіанти», «Типи варіантів» behind our own editor);

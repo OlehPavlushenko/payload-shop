@@ -2,8 +2,8 @@
 // metaobjects + templates — an FAQ (questions and answers) or a text (an SEO / info paragraph with an optional
 // heading). Each piece says where it shows: all categories, all brand pages, chosen categories or brands (with
 // their sub-categories if asked), all products, products of chosen categories, or chosen products; before or
-// after the page's own content; in what order; on / off. A category or a product with «Не показувати спільні
-// блоки» shows only its own content. Resolved for a page by lib/sharedContent.server; the storefront cache of
+// after the page's own content; in what order; on / off. A category or a product with «Без загальних текстів
+// магазину» shows only its own content. Resolved for a page by lib/sharedContent.server; the storefront cache of
 // those pages is per request, so changes show at once. Admin-only edits.
 import type { CollectionConfig } from 'payload'
 
@@ -161,11 +161,11 @@ export const SharedContent: CollectionConfig = {
   ]),
 }
 
-/** «Не показувати спільні блоки» for a category or a product (sidebar). */
+/** «Без загальних текстів магазину» for a category or a product (sidebar). */
 export const noSharedField = {
   name: 'noShared',
   type: 'checkbox' as const,
-  label: 'Не показувати спільні блоки',
+  label: 'Без загальних текстів (доставка, оплата)',
   admin: {
     position: 'sidebar' as const,
     description: 'Лише власні питання й тексти, без «Спільних блоків».',

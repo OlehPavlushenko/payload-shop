@@ -1,13 +1,13 @@
 // Products collection override for plugin-ecommerce, laid out for a shop manager (admin labels in Ukrainian):
-// - «Основне»: description, photos (compact rows with thumbnails, GalleryRowLabel; «Завантажити кілька» —
+// - «Основне»: «Коротко під назвою» + «Обʼєм / фасування» (components/admin/ProductFacts over landing.*), description, photos (compact rows with thumbnails, GalleryRowLabel; «Завантажити кілька» —
 //   GalleryBulkUpload; a row may carry a video, its image is then the cover), one row of price, old price, SKU
 //   and stock (priceRow; prices typed in hryvnias — components/admin/HryvniaField)
 //   and «Варіанти» (components/admin/VariantsEditor: options + a table of combinations; the plugin's own variant
 //   fields stay in the data but are hidden from the form);
-// - «Опис для сторінки» (the landing), «Характеристики» (name / value rows, prefilled for a new product from its
-//   category's «Типові характеристики» — prefillSpecs, lib/productHooks.server), «Питання» (FAQ), «SEO»;
-// - «Додатково»: «Більше — вигідніше», «Підписка» (app subscriptions), catalogue filters, similar products, extra page blocks;
-// - sidebar: «Статус» with «Готовність» (components/admin/ProductStatus), «Бренд» / «Категорії» / «Підбірки» (components/admin/CategoryPicker over `categories`), slug, rating (from reviews; empty while the app «Відгуки» is off), «Не показувати спільні блоки» (collections/SharedContent).
+// - «Блоки сторінки» (the landing), «Характеристики» (name / value rows, prefilled for a new product from its
+//   category's «Типові характеристики» — prefillSpecs, lib/productHooks.server), «Питання» (FAQ), «Google і соцмережі» (SEO);
+// - «Знижки й рекомендації»: «Більше — вигідніше», «Підписка» (app subscriptions), catalogue filters, similar products, extra page blocks;
+// - sidebar: «Статус» with «Готовність» (components/admin/ProductStatus), «Бренд» / «Категорії» / «Підбірки» (components/admin/CategoryPicker over `categories`), slug, rating (from reviews; empty while the app «Відгуки» is off), «Без загальних текстів магазину» (collections/SharedContent).
 // The list: the manager's work table (components/admin/ProductsList: tabs by stock / drafts / photos, search by name or
 // SKU, price and stock edited in the row, bulk price ±% and publish). Endpoints: the variants table (./variantsEndpoint),
 // the list's quick changes (./endpoints).
@@ -151,7 +151,7 @@ function priceRow(fields: Field[], extra: { compareAt: Field; sku: Field }): Fie
     w(pulled.priceInUAH, '25%', 'З варіантами — найменша, ставиться сама.'),
     w(extra.compareAt, '25%', 'Вища за ціну — закреслена, з бейджем знижки.'),
     w(extra.sku, '25%'),
-    w(pulled.inventory, '25%', 'Без варіантів; у\u00a0варіантів\u00a0—\u00a0свій.'),
+    w(pulled.inventory, '25%', 'У\u00a0варіантів\u00a0—\u00a0свій.'),
   ].filter((f): f is Field => !!f)
   return [
     ...rest,
@@ -297,6 +297,12 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         {
           label: 'Основне',
           fields: [
+            // «Коротко під назвою» + «Обʼєм / фасування»: landing.subtitle / landing.volume shown here too
+            {
+              name: 'productFacts',
+              type: 'ui',
+              admin: { components: { Field: '@/components/admin/ProductFacts#ProductFacts' } },
+            },
             {
               name: 'aiDescription',
               type: 'ui',
@@ -309,6 +315,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               // «Готовність» finds the editor by this class (components/admin/ProductStatus)
               admin: { className: 'product-description-field' },
               editor: lexicalEditor({
+                admin: { placeholder: 'Опишіть товар: що це, кому, чим корисний…' },
                 features: ({ rootFeatures }) => productContentFeatures(rootFeatures),
               }),
               required: false,
@@ -414,7 +421,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
           ],
         },
         {
-          label: 'Опис для сторінки',
+          label: 'Блоки сторінки',
           fields: [landingField],
         },
         {
@@ -434,7 +441,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         },
         {
           name: 'meta',
-          label: 'SEO',
+          label: 'Google і соцмережі',
           fields: [
             OverviewField({
               titlePath: 'meta.title',
@@ -471,7 +478,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
           ],
         },
         {
-          label: 'Додатково',
+          label: 'Знижки й рекомендації',
           fields: [
             volumeField,
             subscriptionField,

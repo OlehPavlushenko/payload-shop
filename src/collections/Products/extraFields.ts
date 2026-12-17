@@ -55,7 +55,7 @@ const lines = (name: string, label: string, description?: string): ArrayField =>
 export const landingField: GroupField = {
   name: 'landing',
   type: 'group',
-  label: 'Опис для сторінки товару',
+  label: 'Блоки сторінки товару',
   admin: {
     description:
       'Блоки під товаром: «Чому обирають», «Як приймати», «Що всередині», склад тощо. Порожні — не показуються.',
@@ -64,7 +64,7 @@ export const landingField: GroupField = {
     {
       type: 'row',
       fields: [
-        { name: 'subtitle', type: 'text', label: 'Підзаголовок', admin: { width: '50%' } },
+        { name: 'subtitle', type: 'text', label: 'Коротко під назвою', admin: { width: '50%' } },
         { name: 'volume', type: 'text', label: 'Обʼєм / фасування', admin: { width: '25%' } },
         {
           name: 'supply',

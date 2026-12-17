@@ -235,6 +235,11 @@ $radius: 14px;
     opacity: 0.55;
     cursor: default;
   }
+  // the dark theme's bright text stayed loud at 55 %: a muted colour too
+  [data-theme='dark'] &:disabled {
+    color: var(--theme-elevation-500);
+    opacity: 0.6;
+  }
   &--lg {
     height: 40px;
     padding: 0 18px;

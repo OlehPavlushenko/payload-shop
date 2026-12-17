@@ -154,14 +154,14 @@ export function RemarksLayer({
         <button
           aria-label={`Зауваження${openCount ? ` (відкритих: ${openCount})` : ''}`}
           className={cn(
-            // 20 px to see, a 32 × 56 px place to tap (::before, in the side margin); a light edge, lighter in the dark theme
-            "fixed top-[58%] left-0 z-75 grid h-12 w-5 place-items-center rounded-r-[10px] border border-l-0 border-white/40 bg-[#1c2a1d]/75 text-white shadow-md transition-transform duration-200 before:absolute before:-inset-y-1 before:left-0 before:-right-3 before:content-[''] hover:bg-black lg:hidden [[data-theme=dark]_&]:bg-[#5b7a5d]/90",
+            // 14 px to see (inside the admin's 16 px gutter), a 32 × 56 px place to tap (::before, in the side margin); a light edge, lighter in the dark theme
+            "fixed top-[58%] left-0 z-75 grid h-12 w-3.5 place-items-center rounded-r-[10px] border border-l-0 border-white/40 bg-[#1c2a1d]/75 text-white shadow-md transition-transform duration-200 before:absolute before:-inset-y-1 before:left-0 before:-right-4.5 before:content-[''] hover:bg-black lg:hidden [[data-theme=dark]_&]:bg-[#5b7a5d]/90",
             tucked && '-translate-x-full',
           )}
           onClick={() => setOpen(true)}
           type="button"
         >
-          <MessageSquarePlus aria-hidden className="size-3.5" />
+          <MessageSquarePlus aria-hidden className="size-3" />
           {openCount ? (
             <span className="absolute -top-2 -right-2 grid min-w-4 place-items-center rounded-full bg-[#d4351c] px-1 text-[10px] leading-4 font-bold">
               {openCount}

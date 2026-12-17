@@ -107,9 +107,11 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     «Усе вже на сайті», «Статус» + «Готовність» + «Сховати з сайту» in the sidebar, Бренд / Категорії / Підбірки,
     variants saved by «Опублікувати» (history names the staff member; no silent publish of a pending draft), a
     deleted product's variants go too.
-  - [ ] B2 next: one publish-error toast with highlighted fields (Payload shows it twice), photo tiles, variants as
-    cards on phone, short description / volume in «Основне», rare tabs under «Більше про товар», «Наживо» off by
-    default; list: search without Enter, old price in the row, ±% example. Check the description doubling (Lexical
+  - [x] B2 step 3 (2026-12-17): «Опублікувати» on an unready product = one message «Щоб опублікувати, додайте: …»,
+    the fields outlined, the first in view; «Коротко під назвою» + «Обʼєм» on top of «Основне»; tabs «Блоки
+    сторінки» / «Google і соцмережі» / «Знижки й рекомендації»; description placeholder; variants as cards on phone;
+    the side preview no longer opens by itself.
+  - [ ] B2 next: photo tiles, rare tabs under «Більше про товар»; list: search without Enter, old price in the row, ±% example. Check the description doubling (Lexical
     vs autosave, smoke product 69). admin-ux report: docs/admin-pass/admin-ux-2026-12-17.md; run admin-ux again after.
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,

@@ -37,7 +37,15 @@ export const GalleryRowLabel: React.FC = () => {
   const src = image?.sizes?.thumbnail?.url || image?.url
   const name = (isVideo ? video?.filename : null) ?? image?.filename
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 10,
+        minWidth: 0,
+        maxWidth: '100%',
+      }}
+    >
       <span style={{ position: 'relative', width: 32, height: 32, flexShrink: 0 }}>
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -82,7 +90,16 @@ export const GalleryRowLabel: React.FC = () => {
           </span>
         )}
       </span>
-      <span>
+      {/* one line: a long file name ends with «…» instead of breaking mid-word */}
+      <span
+        style={{
+          minWidth: 0,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          fontVariantNumeric: 'tabular-nums',
+        }}
+      >
         {isVideo ? 'Відео' : 'Фото'} {(rowNumber ?? 0) + 1}
         {name && (
           <span style={{ color: 'var(--theme-elevation-500)', marginLeft: 8, fontSize: 12 }}>

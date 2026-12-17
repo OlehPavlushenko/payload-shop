@@ -1,6 +1,6 @@
 // Row titles for the Header / Footer arrays instead of «Пункт меню 01»: a link's text (and its address, muted), a
 // column's heading, an announcement's or a running line's text, a search term, a social network with its address; a menu item that
-// takes its dropdown from the category tree says so. Also the product's «Опис для сторінки» lines, actives (name) and FAQ
+// takes its dropdown from the category tree says so. Also the product's «Блоки сторінки» lines, actives (name) and FAQ
 // (question), cut to one line. Client component on Payload's useRowLabel.
 'use client'
 

@@ -2,10 +2,11 @@
 // each is uploaded to Media one by one (in the chosen order, a progress bar per file) and appended as a gallery row.
 // A video gets its cover made in the browser (the first frame → JPEG) and becomes a row { image: cover, video }.
 // Alt texts are «<назва товару> — фото N». Videos over 50 MB are refused before uploading. Client component:
-// @payloadcms/ui useForm (addFieldRow), useFormFields; REST POST /api/media with the admin session (XHR for progress).
+// Read-only staff (a manager) see only «Перше фото — головне.», no drop zone. Client component:
+// @payloadcms/ui useForm (addFieldRow), useFormFields, useDocumentInfo; REST POST /api/media with the admin session (XHR for progress).
 'use client'
 
-import { useForm, useFormFields } from '@payloadcms/ui'
+import { useDocumentInfo, useForm, useFormFields } from '@payloadcms/ui'
 import React, { useRef, useState } from 'react'
 
 import './index.scss'
@@ -87,6 +88,7 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
   const [over, setOver] = useState(false)
   const busy = jobs.some((j) => j.state === 'wait' || j.state === 'up')
   const input = useRef<HTMLInputElement>(null)
+  const canEdit = !!useDocumentInfo().docPermissions?.update
 
   const patch = (key: string, p: Partial<Job>) =>
     setJobs((all) => all.map((j) => (j.key === key ? { ...j, ...p } : j)))
@@ -141,6 +143,12 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
     }
   }
 
+  if (!canEdit)
+    return (
+      <div className="gallery-bulk">
+        <p className="gallery-bulk__hint">Перше фото — головне.</p>
+      </div>
+    )
   return (
     <div className="gallery-bulk">
       <p className="gallery-bulk__hint">
@@ -171,8 +179,8 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
           </button>
         </span>
         <small>
-          Відео: MP4 або WebM до 50 МБ, вертикальне або квадратне, до 30{'\u00a0'}с — обкладинку
-          зробимо з першого кадру.
+          Відео: MP4 або WebM до 50 МБ, вертикальне або квадратне, до{'\u00a0'}30{'\u00a0'}с —
+          обкладинку зробимо з першого кадру.
         </small>
         <input
           accept="image/*,video/mp4,video/webm"

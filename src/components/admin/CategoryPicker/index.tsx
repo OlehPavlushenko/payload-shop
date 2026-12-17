@@ -5,7 +5,7 @@
 // section («Усе в розділі» = the section itself) and shown as «Розділ › Категорія»; «Підбірки» are the hits /
 // landing sets. Every list loads whole (./categories: one read per page, shared with «Готовність»), not 10 at a time.
 // Ids of an unknown kind stay. The «Підбірки» block holds its place while loading (no jump below). Read-only staff
-// see «—» in the selects. Client component for the field's admin Field; @payloadcms/ui useField / FieldLabel; ./index.scss.
+// see «Без бренду» / «Без категорії» / «Не в підбірках» in grey selects. Client component for the field's admin Field; @payloadcms/ui useField / FieldLabel; ./index.scss.
 
 import { FieldLabel, useField } from '@payloadcms/ui'
 import type { RelationshipFieldClientProps } from 'payload'
@@ -81,37 +81,40 @@ export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClien
     placeholder: string,
     groups: [string, Cat[]][],
     taken: number[],
-  ) => (
-    <select
-      aria-label={label}
-      className="cat-picker__select"
-      disabled={locked || !cats}
-      onChange={(e) => {
-        const id = Number(e.target.value)
-        if (id) set([...ids, id])
-        e.target.value = ''
-      }}
-      value=""
-    >
-      <option value="">{!cats ? 'Завантажуємо…' : locked ? '—' : placeholder}</option>
-      {groups.map(([group, list]) => {
-        const options = list
-          .filter((c) => !taken.includes(c.id))
-          .map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))
-        return group ? (
-          <optgroup key={group} label={group}>
-            {options}
-          </optgroup>
-        ) : (
-          options
-        )
-      })}
-    </select>
-  )
+    none: string,
+  ) =>
+    // read-only with chips shown: no empty «—» list under them
+    locked && taken.length > 0 ? null : (
+      <select
+        aria-label={label}
+        className="cat-picker__select"
+        disabled={locked || !cats}
+        onChange={(e) => {
+          const id = Number(e.target.value)
+          if (id) set([...ids, id])
+          e.target.value = ''
+        }}
+        value=""
+      >
+        <option value="">{!cats ? 'Завантажуємо…' : locked ? none : placeholder}</option>
+        {groups.map(([group, list]) => {
+          const options = list
+            .filter((c) => !taken.includes(c.id))
+            .map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))
+          return group ? (
+            <optgroup key={group} label={group}>
+              {options}
+            </optgroup>
+          ) : (
+            options
+          )
+        })}
+      </select>
+    )
 
   const menuGroups: [string, Cat[]][] = [
     ...sections.map((s): [string, Cat[]] => [
@@ -139,7 +142,7 @@ export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClien
           }}
           value={brand ?? ''}
         >
-          <option value="">{!cats ? 'Завантажуємо…' : locked ? '—' : 'Без бренду'}</option>
+          <option value="">{!cats ? 'Завантажуємо…' : 'Без бренду'}</option>
           {brands.map((b) => (
             <option key={b.id} value={b.id}>
               {b.title}
@@ -157,6 +160,7 @@ export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClien
           inMenu.length ? '+ Ще категорія' : 'Оберіть категорію',
           menuGroups,
           inMenu,
+          'Без категорії',
         )}
         <p className="cat-picker__hint">
           Де товар у меню магазину. Можна кілька. Для публікації потрібна категорія, бренд або
@@ -168,7 +172,13 @@ export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClien
         <div className="cat-picker__block">
           <FieldLabel label="Підбірки" />
           {chips(inPicks, 'Обрані підбірки')}
-          {adder('Додати до підбірки', '+ Додати до підбірки', [['', picks]], inPicks)}
+          {adder(
+            'Додати до підбірки',
+            '+ Додати до підбірки',
+            [['', picks]],
+            inPicks,
+            'Не в підбірках',
+          )}
           <p className="cat-picker__hint">Хіти, набори для лендингів — для блоків на головній.</p>
         </div>
       )}

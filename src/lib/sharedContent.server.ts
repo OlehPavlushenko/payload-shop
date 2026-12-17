@@ -1,6 +1,6 @@
 // Which «Спільні блоки» (collections/SharedContent) a page shows, and the page's FAQ and texts put together: the
 // page's own content first-class, shared pieces before or after it by their «position» and «order». A category
-// or product with «Не показувати спільні блоки» gets only its own. Targets: all categories (not brands), all
+// or product with «Без загальних текстів магазину» gets only its own. Targets: all categories (not brands), all
 // brand pages, chosen categories / brands (+ their sub-categories), all products, products of chosen categories
 // (+ sub-categories), chosen products. If the shop has no shared blocks at all, categories fall back to
 // FALLBACK_FAQ (the theme's collection FAQ) so a fresh shop isn't empty. Server only; Payload Local API and the

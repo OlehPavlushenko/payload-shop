@@ -176,6 +176,10 @@ export const VariantsEditor: React.FC = () => {
   // so the publish button is live even when nothing else changed
   useEffect(() => {
     variantsBridge.dirty = dirty
+    variantsBridge.priced = rows.some((v) => {
+      const c = cell(v)
+      return c.active && Number(c.price.replace(',', '.')) > 0
+    })
     variantsBridge.save = () => save(false)
   })
   useEffect(() => {
@@ -184,6 +188,7 @@ export const VariantsEditor: React.FC = () => {
   useEffect(
     () => () => {
       variantsBridge.dirty = false
+      variantsBridge.priced = false
       variantsBridge.save = null
     },
     [],
@@ -346,25 +351,32 @@ export const VariantsEditor: React.FC = () => {
                   const c = cell(values)
                   return (
                     <tr className={c.active ? '' : 'is-off'} key={keyOf(values)}>
-                      <td>
-                        <input
-                          aria-label="Продається"
-                          checked={c.active}
-                          onChange={(e) => setCell(values, { active: e.target.checked })}
-                          type="checkbox"
-                        />
+                      <td data-label="Продається">
+                        <label className="variants-editor__sold">
+                          <input
+                            aria-label="Продається"
+                            checked={c.active}
+                            onChange={(e) => setCell(values, { active: e.target.checked })}
+                            type="checkbox"
+                          />
+                          <span>Продається</span>
+                        </label>
                       </td>
-                      <td className="variants-editor__label">{values.join(' / ')}</td>
-                      <td>
+                      <td className="variants-editor__label" data-label="Варіант">
+                        {values.join(' / ')}
+                      </td>
+                      <td data-label="Ціна, ₴">
                         <input
+                          aria-label="Ціна, ₴"
                           className="op-input"
                           inputMode="decimal"
                           onChange={(e) => setCell(values, { price: e.target.value })}
                           value={c.price}
                         />
                       </td>
-                      <td>
+                      <td data-label="Стара ціна, ₴">
                         <input
+                          aria-label="Стара ціна, ₴"
                           className="op-input"
                           inputMode="decimal"
                           onChange={(e) => setCell(values, { compareAt: e.target.value })}
@@ -372,16 +384,18 @@ export const VariantsEditor: React.FC = () => {
                           value={c.compareAt}
                         />
                       </td>
-                      <td>
+                      <td data-label="Залишок">
                         <input
+                          aria-label="Залишок"
                           className="op-input"
                           inputMode="numeric"
                           onChange={(e) => setCell(values, { inventory: e.target.value })}
                           value={c.inventory}
                         />
                       </td>
-                      <td>
+                      <td data-label="Артикул">
                         <input
+                          aria-label="Артикул"
                           className="op-input"
                           onChange={(e) => setCell(values, { sku: e.target.value })}
                           value={c.sku}

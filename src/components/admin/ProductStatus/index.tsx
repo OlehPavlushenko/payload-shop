@@ -5,57 +5,66 @@
 // «Готовність»: what publishing needs (photo, price or variants, a category, brand or «Підбірка» — packaging lives in a
 // «Підбірка» only; the same rules as readyToPublish in lib/productHooks.server) and what is worth adding (description), each a link that
 // scrolls to its field and focuses it. Up to 1024 px the sidebar comes after the whole form, so a short state line is also
-// put on top of the form (a portal). Read-only staff see the state without the button.
-// Client component: @payloadcms/ui useDocumentInfo / useFormFields / toast; ./index.scss.
-import { toast, useDocumentInfo, useFormFields } from '@payloadcms/ui'
+// put on top of the form (a portal). Read-only staff see the state without the button. «Перегляд поруч із формою»
+// (Payload's live preview) is remembered per collection and squeezed every next product: it starts closed here.
+// The checklist and the jumps: ./readiness. Client component: @payloadcms/ui useDocumentInfo / toast; ./index.scss.
+import { toast, useDocumentInfo, useLivePreviewContext, usePreferences } from '@payloadcms/ui'
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { goTo, useReadiness } from './readiness'
 import './index.scss'
-
-type Lexical = { root?: { children?: { children?: { text?: string }[] }[] } }
-
-/** Whether the rich text has any typed text. */
-const hasText = (v: unknown) =>
-  !!(v as Lexical)?.root?.children?.some((p) => p.children?.some((t) => (t.text ?? '').trim()))
-
-// Where each «Готовність» link goes: the field's box and what to focus in it
-const TARGETS: Record<string, { box: string; focus: string }> = {
-  gallery: { box: '#field-gallery', focus: 'button, a[href], label' },
-  priceInUAH: { box: '#field-priceInUAH', focus: 'input' },
-  categories: { box: '#field-categories', focus: 'select' },
-  description: { box: '.product-description-field', focus: '[contenteditable="true"]' },
-}
-
-/** Scrolls to a field and focuses it; on another tab, opens «Основне» once and tries again. */
-function goTo(key: string, retried = false) {
-  const t = TARGETS[key]
-  const box = t && document.querySelector<HTMLElement>(t.box)
-  if (!box) {
-    if (retried) return
-    document.querySelector<HTMLElement>('.tabs-field__tab-button')?.click()
-    setTimeout(() => goTo(key, true), 120)
-    return
-  }
-  box.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  const target = box.matches(t.focus) ? box : box.querySelector<HTMLElement>(t.focus)
-  target?.focus({ preventScroll: true })
-}
 
 export function ProductStatus() {
   const { id, hasPublishedDoc, unpublishedVersionCount, docPermissions } = useDocumentInfo()
-  const v = useFormFields(([fields]) => ({
-    price: Number(fields.priceInUAH?.value) || 0,
-    variants: !!fields.enableVariants?.value,
-    photos: Number(fields.gallery?.value) || 0,
-    categories: Array.isArray(fields.categories?.value)
-      ? (fields.categories.value as unknown[])
-      : [],
-    description: hasText(fields.description?.value),
-  }))
+  const checks = useReadiness()
   const [busy, setBusy] = useState(false)
   const [top, setTop] = useState<HTMLElement | null>(null)
+  const { isLivePreviewing, setIsLivePreviewing } = useLivePreviewContext()
+
+  const { setPreference } = usePreferences()
+
+  // The side preview opens on the eye button for this product only, never by itself from the last one: leaving the
+  // product puts the saved view back to the plain form (so the next one renders without the preview — no jump), and
+  // opening one with a preview left over from a closed tab closes it
+  useEffect(() => {
+    if (isLivePreviewing) setIsLivePreviewing(false)
+    return () => void setPreference('collection-products', { editViewType: 'default' }, true)
+    // only on opening / leaving the product
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const canEdit = !!docPermissions?.update
+
+  // A scrolling tab row (phone): the active tab is kept in view clear of the 40 px fade — when Payload reopens the
+  // last tab (it marks it after its own layout, so the class change is watched) and when another one is tapped
+  useEffect(() => {
+    const FADE = 40
+    const reveal = () => {
+      const tab = document.querySelector<HTMLElement>('.tabs-field__tab-button--active')
+      const wrap = tab?.closest<HTMLElement>('.tabs-field__tabs-wrap')
+      if (!tab || !wrap || wrap.scrollWidth <= wrap.clientWidth) return
+      const t = tab.getBoundingClientRect()
+      const w = wrap.getBoundingClientRect()
+      if (t.right > w.right - FADE) wrap.scrollLeft += t.right - (w.right - FADE)
+      else if (t.left < w.left) wrap.scrollLeft -= w.left - t.left
+    }
+    const watch = new MutationObserver((records) => {
+      if (records.some((r) => (r.target as Element).classList?.contains('tabs-field__tab-button')))
+        reveal()
+    })
+    watch.observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true })
+    const timers = [0, 150, 500].map((ms) => window.setTimeout(reveal, ms))
+    return () => {
+      watch.disconnect()
+      timers.forEach((t) => window.clearTimeout(t))
+    }
+  }, [])
+
+  // Read-only staff: CSS hides the edit-only controls Payload still draws (the address lock)
+  useEffect(() => {
+    document.documentElement.classList.toggle('product-readonly', !canEdit)
+    return () => document.documentElement.classList.remove('product-readonly')
+  }, [canEdit])
 
   // The phone's short state line: a slot on top of the form's main column
   useEffect(() => {
@@ -79,18 +88,6 @@ export function ProductStatus() {
       ? { tone: 'pending', label: 'На сайті · є неопубліковані зміни' }
       : { tone: 'live', label: 'На сайті' }
 
-  const menuCount = v.categories.length
-  const checks = [
-    { key: 'gallery', label: 'фото', ok: v.photos > 0, need: true },
-    {
-      key: 'priceInUAH',
-      label: v.variants ? 'ціна — у варіантах' : 'ціна',
-      ok: v.variants || v.price > 0,
-      need: true,
-    },
-    { key: 'categories', label: 'категорія', ok: menuCount > 0, need: true },
-    { key: 'description', label: 'опис', ok: v.description, need: false },
-  ]
   const missing = checks.filter((c) => c.need && !c.ok).length
 
   const hide = async () => {

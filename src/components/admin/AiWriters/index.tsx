@@ -8,7 +8,7 @@
 //   product's draft, then the page reloads with it (the site changes only on «Опублікувати»).
 // - AiReviewReply (reviews, above «Відповідь магазину»): a draft reply put into that field for a person to read.
 // Talks to /api/globals/ai-settings/faq | intro | article | description | review-reply (globals/AiSettings → lib/ai/writers.server). Uses
-// @payloadcms/ui (useDocumentInfo, useForm, useField, toast) and the shared admin controls (ui/controls.scss).
+// Hidden for read-only staff (a manager can't save the text). @payloadcms/ui (useDocumentInfo, useForm, useField, toast) and the shared admin controls (ui/controls.scss).
 'use client'
 
 import { toast, useDocumentInfo, useField, useForm, useFormModified } from '@payloadcms/ui'
@@ -30,7 +30,7 @@ function Busy({ busy, idle, working }: { busy: boolean; idle: string; working: s
 }
 
 export const AiFaqButton: React.FC<{ path?: string }> = ({ path }) => {
-  const { id, collectionSlug } = useDocumentInfo()
+  const { id, collectionSlug, docPermissions } = useDocumentInfo()
   const { addFieldRow } = useForm()
   const [busy, setBusy] = useState(false)
   // The array sits next to this UI field: «…aiFaq» → «…faq»
@@ -63,6 +63,8 @@ export const AiFaqButton: React.FC<{ path?: string }> = ({ path }) => {
     }
   }
 
+  // Read-only staff (a manager) can't save what Claude writes: no button
+  if (!docPermissions?.update) return null
   return (
     <div className={`ai-writer ai-writer--faq ai-writer--${collectionSlug}`}>
       <button className="op-btn" disabled={busy || !id} onClick={run} type="button">
@@ -78,7 +80,7 @@ export const AiFaqButton: React.FC<{ path?: string }> = ({ path }) => {
 }
 
 export const AiIntroButton: React.FC = () => {
-  const { id } = useDocumentInfo()
+  const { id, docPermissions } = useDocumentInfo()
   const { setValue } = useField<string>({ path: 'description' })
   const [busy, setBusy] = useState(false)
 
@@ -95,6 +97,7 @@ export const AiIntroButton: React.FC = () => {
     }
   }
 
+  if (!docPermissions?.update) return null
   return (
     <div className="ai-writer">
       <button className="op-btn" disabled={busy || !id} onClick={run} type="button">
@@ -108,7 +111,7 @@ export const AiIntroButton: React.FC = () => {
 }
 
 export const AiArticle: React.FC = () => {
-  const { id } = useDocumentInfo()
+  const { id, docPermissions } = useDocumentInfo()
   const [topic, setTopic] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -124,6 +127,7 @@ export const AiArticle: React.FC = () => {
     }
   }
 
+  if (!docPermissions?.update) return null
   return (
     <div className="ai-writer ai-writer--article op-card">
       <h3>✨ Чернетка статті з ШІ</h3>
@@ -155,7 +159,7 @@ export const AiArticle: React.FC = () => {
 }
 
 export const AiDescription: React.FC = () => {
-  const { id } = useDocumentInfo()
+  const { id, docPermissions } = useDocumentInfo()
   const modified = useFormModified()
   const [busy, setBusy] = useState(false)
 
@@ -178,6 +182,7 @@ export const AiDescription: React.FC = () => {
     }
   }
 
+  if (!docPermissions?.update) return null
   return (
     <div className="ai-writer">
       <button className="op-btn" disabled={busy || !id} onClick={run} type="button">
@@ -193,7 +198,7 @@ export const AiDescription: React.FC = () => {
 }
 
 export const AiReviewReply: React.FC = () => {
-  const { id } = useDocumentInfo()
+  const { id, docPermissions } = useDocumentInfo()
   const { value, setValue } = useField<string>({ path: 'reply' })
   const [busy, setBusy] = useState(false)
 
@@ -211,6 +216,7 @@ export const AiReviewReply: React.FC = () => {
     }
   }
 
+  if (!docPermissions?.update) return null
   return (
     <div className="ai-writer">
       <button className="op-btn" disabled={busy || !id} onClick={run} type="button">

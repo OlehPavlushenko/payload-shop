@@ -105,6 +105,15 @@
   the variant fields to the draft and the live row (whole row: a partial db.updateOne empties arrays). Deleting a
   product deletes its variants first (dropOwnVariants beforeDelete; an ordered one stays as a draft); «Історія»
   shows rows from the document's own life (SQLite reuses ids). Check: smoke products-list.admin.spec.
+  - Publish check (2026-12-17): ProductStatus/readiness (useReadiness — the same checks as the sidebar and
+    readyToPublish; goTo, markMissing) → ProductPublish stops an unready publish with one toast, red outlines and
+    the first field in view (an unsaved variants table with a priced row counts as the price). components/admin/
+    ProductFacts (UI field: landing.subtitle / landing.volume on top of «Основне»). VariantsEditor rows are cards
+    ≤ 640 px (td data-label). ProductStatus resets the saved view to the plain form on leaving (no live preview
+    carried to the next product) and keeps the active document tab in view on a scrolling tab row (custom.scss:
+    closer tabs ≤ 900 px, a scroll-driven fade). Read-only staff: no AI writer buttons (AiWriters), no photo drop
+    zone (GalleryBulkUpload), no address lock (html.product-readonly), grey «Без бренду / Без категорії / Не в
+    підбірках» selects (CategoryPicker). Check: smoke products-list.admin.spec (toast, red marks, no publish request).
 - Unpublished drafts in the main row (2026-12-17): lib/drafts.server mirrorUnpublishedDraft (afterChange of products,
   posts, pages) copies the latest draft version to the main row while the document is not published (Payload writes
   draft saves to versions only, so the list showed «без фото · ₴», search missed it, and the nightly «порожні

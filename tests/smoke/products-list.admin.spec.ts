@@ -111,6 +111,16 @@ test('admin: an unpublished draft is listed by its name, found and filtered by b
   await expect(status).toContainText('Чернетка — покупці не бачать')
   await expect(status).toContainText('бракує: 3')
   await expect(page.locator('#action-save')).toHaveText('Опублікувати')
+  // Publishing an unready product: one toast names what is missing, the fields get the red outline, nothing is sent
+  let patched = false
+  page.on('request', (r) => {
+    const publish = r.method() === 'PATCH' && r.url().includes(`/api/products/${id}`)
+    if (publish && (r.postData() ?? '').includes('published')) patched = true
+  })
+  await page.locator('#action-save').click()
+  await expect(page.getByText('Щоб опублікувати, додайте: фото, ціна, категорія.')).toBeVisible()
+  await expect(page.locator('.product-field-missing').first()).toBeVisible()
+  expect(patched).toBe(false)
   // Then autosaves (a draft never published): the list must read them
   const title = `Смоук чернетка ${Date.now()}`
   try {

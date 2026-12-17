@@ -1,0 +1,22 @@
+// «Коротко під назвою» + «Обʼєм / фасування» side by side on top of the product's «Основне» tab (./index.tsx);
+// on a narrow form they wrap one under the other.
+.product-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base);
+  margin-bottom: var(--base);
+}
+.product-facts__field {
+  flex: 1 1 30%;
+  min-width: 0;
+}
+.product-facts__field--wide {
+  flex-basis: 60%;
+}
+// Phone: one under the other, each hint on one or two lines
+@media (max-width: 640px) {
+  .product-facts__field,
+  .product-facts__field--wide {
+    flex-basis: 100%;
+  }
+}

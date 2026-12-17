@@ -3,12 +3,15 @@
 // PublishButton with an honest label — «Опублікувати» for a product not on the site yet, «Опублікувати зміни» when
 // there is something new, «Усе вже на сайті» when nothing is left to publish — and the variants table saved first:
 // with unsaved rows (components/admin/VariantsEditor/bridge) a click saves them, takes the product fields the save
-// changed into the form (so publishing doesn't write the old ones back) and then publishes.
-// Client component: @payloadcms/ui PublishButton, useDocumentInfo, useForm, useFormModified.
-import { PublishButton, useDocumentInfo, useForm, useFormModified } from '@payloadcms/ui'
-import React, { useRef } from 'react'
+// changed into the form (so publishing doesn't write the old ones back) and then publishes. A product that misses what
+// publishing needs (ProductStatus/readiness: photo, price, category) is not sent: one message «Щоб опублікувати,
+// додайте: …», the fields outlined and the first one in view (instead of Payload's «Наступні поля невірні»).
+// Client component: @payloadcms/ui PublishButton, toast, useDocumentInfo, useForm, useFormModified.
+import { PublishButton, toast, useDocumentInfo, useForm, useFormModified } from '@payloadcms/ui'
+import React, { useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 
+import { goTo, markMissing, unmarkFilled, useReadiness } from '../ProductStatus/readiness'
 import { variantsBridge } from '../VariantsEditor/bridge'
 
 export function ProductPublish() {
@@ -18,6 +21,9 @@ export function ProductPublish() {
   const box = useRef<HTMLDivElement>(null)
   const resuming = useRef(false)
   const busy = useRef(false)
+  const checks = useReadiness()
+  // A field marked red after «Опублікувати» loses the mark as soon as it is filled
+  useEffect(() => unmarkFilled(checks), [checks])
 
   const label = !hasPublishedDoc
     ? 'Опублікувати'
@@ -33,6 +39,19 @@ export function ProductPublish() {
     if (busy.current) {
       e.preventDefault()
       e.stopPropagation()
+      return
+    }
+    // Not ready (an unsaved table with a priced row counts as the price): say what to add, show where
+    const pricedTable = variantsBridge.dirty && variantsBridge.priced
+    const missing = checks.filter(
+      (c) => c.need && !c.ok && !(c.key === 'priceInUAH' && pricedTable),
+    )
+    if (missing.length) {
+      e.preventDefault()
+      e.stopPropagation()
+      toast.error(`Щоб опублікувати, додайте: ${missing.map((c) => c.label).join(', ')}.`)
+      // on another tab goTo opens «Основне» first, then the outlines land on fields that exist
+      goTo(missing[0].key, () => markMissing(missing.map((c) => c.key)))
       return
     }
     if (!variantsBridge.dirty || !variantsBridge.save) return

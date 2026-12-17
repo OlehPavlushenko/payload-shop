@@ -91,3 +91,10 @@
     border-color: var(--theme-error-500);
   }
 }
+
+// Read-only (a manager): the selects look like Payload's read-only fields, not like live lists
+.cat-picker__select:disabled {
+  background: var(--theme-elevation-50);
+  color: var(--theme-elevation-500);
+  cursor: default;
+}
