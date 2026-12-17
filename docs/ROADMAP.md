@@ -128,6 +128,13 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     keeps admin.width (the price row is one line of four again; gift cards' 50% / 25% rows too).
   - [x] B2 step 10 (2026-12-17): the form's «Оцінка» / «Відгуків» grey boxes → one line «★ 4,8 · 4 відгуки» linking to
     the product's reviews (ProductRating, a ui field).
+  - [x] B2 step 11 (2026-12-17, admin-ux pass c: docs/admin-pass/admin-ux-2026-12-17-c.md): toasts «Опубліковано — товар
+    на сайті.» / «Товар сховано з сайту — …»; «Додайте фото / ціну / категорію»; AI description asks before replacing a
+    written one, a readable OUTBOUND_OFF reason; variants «Поставити ціну / залишок» (real buttons), «N у продажу із
+    залишком 0», a hint instead of «0 з 0»; «Ціна» without a second ₴; «Збереження…».
+  - [ ] B2 next from pass c: Google tab (grey hints, no English, preview with the title, social picture from the
+    product's photos); phone: status / readiness on top, tabs that show they scroll; fields order (photos → price →
+    variants → description); the strip «Статус / Востаннє змінено / Створено» over the form; a hidden product = «Сховано».
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;

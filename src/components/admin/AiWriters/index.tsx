@@ -11,7 +11,14 @@
 // Hidden for read-only staff (a manager can't save the text). @payloadcms/ui (useDocumentInfo, useForm, useField, toast) and the shared admin controls (ui/controls.scss).
 'use client'
 
-import { toast, useDocumentInfo, useField, useForm, useFormModified } from '@payloadcms/ui'
+import {
+  toast,
+  useDocumentInfo,
+  useField,
+  useForm,
+  useFormFields,
+  useFormModified,
+} from '@payloadcms/ui'
 import React, { useState } from 'react'
 
 import '../ui/controls.scss'
@@ -158,10 +165,18 @@ export const AiArticle: React.FC = () => {
   )
 }
 
+type Lexical = { root?: { children?: { children?: { text?: string }[] }[] } }
+
 export const AiDescription: React.FC = () => {
   const { id, docPermissions } = useDocumentInfo()
   const modified = useFormModified()
   const [busy, setBusy] = useState(false)
+  // A typed description is replaced: ask first
+  const written = useFormFields(([f]) =>
+    (f.description?.value as Lexical | undefined)?.root?.children?.some((p) =>
+      p.children?.some((t) => (t.text ?? '').trim()),
+    ),
+  )
 
   async function run() {
     if (
@@ -169,6 +184,12 @@ export const AiDescription: React.FC = () => {
       !window.confirm(
         'Є незбережені зміни — вони пропадуть. Спершу збережіть товар. Писати опис зараз?',
       )
+    )
+      return
+    if (
+      !modified &&
+      written &&
+      !window.confirm('Замінити поточний опис новим? Старий лишиться в «Версіях».')
     )
       return
     setBusy(true)
@@ -190,7 +211,7 @@ export const AiDescription: React.FC = () => {
       </button>
       <p className="op-muted">
         {id
-          ? 'З даних збереженої картки (склад, як приймати, характеристики); теперішній опис замінюється в чернетці — на сайті зміниться після «Опублікувати».'
+          ? 'Пише з того, що вже є в картці: склад, як приймати, характеристики. Старий опис заміниться, на сайті — після «Опублікувати».'
           : 'Спершу збережіть товар.'}
       </p>
     </div>

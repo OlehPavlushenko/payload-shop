@@ -5,7 +5,8 @@
 // with unsaved rows (components/admin/VariantsEditor/bridge) a click saves them, takes the product fields the save
 // changed into the form (so publishing doesn't write the old ones back) and then publishes. A product that misses what
 // publishing needs (ProductStatus/readiness: photo, price, category) is not sent: one message «Щоб опублікувати,
-// додайте: …», the fields outlined and the first one in view (instead of Payload's «Наступні поля невірні»).
+// додайте: …», the fields outlined and the first one in view (instead of Payload's «Наступні поля невірні»). After a
+// publish the generic «Збережено.» toast becomes «Опубліковано — товар на сайті.» (the save's lastUpdateTime change).
 // Client component: @payloadcms/ui PublishButton, toast, useDocumentInfo, useForm, useFormModified.
 import { PublishButton, toast, useDocumentInfo, useForm, useFormModified } from '@payloadcms/ui'
 import React, { useEffect, useRef } from 'react'
@@ -15,15 +16,23 @@ import { ADD_WORD, goTo, markMissing, unmarkFilled, useReadiness } from '../Prod
 import { variantsBridge } from '../VariantsEditor/bridge'
 
 export function ProductPublish() {
-  const { hasPublishedDoc, unpublishedVersionCount } = useDocumentInfo()
+  const { hasPublishedDoc, lastUpdateTime, unpublishedVersionCount } = useDocumentInfo()
   const modified = useFormModified()
   const { dispatchFields } = useForm()
   const box = useRef<HTMLDivElement>(null)
   const resuming = useRef(false)
   const busy = useRef(false)
+  // When a publish was sent (ms): the next save of this document says «Опубліковано» instead of «Збережено.»
+  const publishing = useRef(0)
   const checks = useReadiness()
   // A field marked red after «Опублікувати» loses the mark as soon as it is filled
   useEffect(() => unmarkFilled(checks), [checks])
+  useEffect(() => {
+    if (!publishing.current || Date.now() - publishing.current > 60_000) return
+    publishing.current = 0
+    toast.dismiss()
+    toast.success('Опубліковано — товар на сайті.')
+  }, [lastUpdateTime])
 
   const label = !hasPublishedDoc
     ? 'Опублікувати'
@@ -56,6 +65,7 @@ export function ProductPublish() {
       goTo(missing[0].key, () => markMissing(missing.map((c) => c.key)))
       return
     }
+    publishing.current = Date.now()
     if (!variantsBridge.dirty || !variantsBridge.save) return
     e.preventDefault()
     e.stopPropagation()

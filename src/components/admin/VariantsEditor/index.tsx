@@ -1,6 +1,7 @@
 // «Варіанти» in the product form, the Shopify way (a UI field of products): up to three options with their values
 // as chips (Об’єм: 250 мл · 500 мл; Колір: Білий · Чорний), and a table of every combination — on sale or not,
-// price, old (crossed-out) price, stock and SKU — with «Ціна для всіх» / «Залишок для всіх» to fill the column.
+// price, old (crossed-out) price, stock and SKU — with «Для всіх: Поставити ціну / залишок» to fill the column; the line under the table counts rows on sale
+// with 0 in stock.
 // «Зберегти варіанти» stores it all at once through /api/products/:id/variant-matrix (collections/Products/
 // variantsEndpoint: the plugin's variant types, options and variants behind) and reloads the form. The stock column
 // counts as a change to what was loaded (an order placed meanwhile isn't undone). Unsaved changes are flagged (a note,
@@ -143,6 +144,8 @@ export const VariantsEditor: React.FC = () => {
   })
   const dirty = loaded && JSON.stringify({ options, cells }) !== snap
   const incomplete = options.some((o) => !o.name.trim() || !o.values.length)
+  // On sale but nothing in stock: the site says «Немає в наявності» for these
+  const emptyOnSale = rows.filter((v) => cell(v).active && !(Number(cell(v).inventory) > 0)).length
 
   /** Saves the table; `reload` = the button (the page reloads), else «Опублікувати» goes on with the returned fields. */
   function save(reload = true): Promise<ProductFromVariants | null> {
@@ -317,31 +320,40 @@ export const VariantsEditor: React.FC = () => {
             <span className="op-muted">Для всіх:</span>
             <input
               className="op-input"
+              id="variants-fill-price"
               onChange={(e) => setFill((f) => ({ ...f, price: e.target.value }))}
               placeholder="ціна, ₴"
               value={fill.price}
             />
+            {/* Always a button (a pale disabled one read as an empty box): empty → the cursor goes to its field */}
             <button
-              className="op-btn op-btn--ghost"
-              disabled={!fill.price}
-              onClick={() => rows.forEach((v) => setCell(v, { price: fill.price }))}
+              className="op-btn"
+              onClick={() =>
+                fill.price
+                  ? rows.forEach((v) => setCell(v, { price: fill.price }))
+                  : document.getElementById('variants-fill-price')?.focus()
+              }
               type="button"
             >
-              Ціна для всіх
+              Поставити ціну
             </button>
             <input
               className="op-input"
+              id="variants-fill-stock"
               onChange={(e) => setFill((f) => ({ ...f, inventory: e.target.value }))}
               placeholder="залишок, шт."
               value={fill.inventory}
             />
             <button
-              className="op-btn op-btn--ghost"
-              disabled={!fill.inventory}
-              onClick={() => rows.forEach((v) => setCell(v, { inventory: fill.inventory }))}
+              className="op-btn"
+              onClick={() =>
+                fill.inventory
+                  ? rows.forEach((v) => setCell(v, { inventory: fill.inventory }))
+                  : document.getElementById('variants-fill-stock')?.focus()
+              }
               type="button"
             >
-              Залишок для всіх
+              Поставити залишок
             </button>
           </div>
           <div className="variants-editor__scroll">
@@ -431,7 +443,11 @@ export const VariantsEditor: React.FC = () => {
             {saving ? 'Зберігаємо…' : 'Зберегти варіанти'}
           </button>
           <span className={dirty ? 'variants-editor__unsaved' : 'op-muted'}>
-            {rows.filter((v) => cell(v).active).length} з {rows.length} комбінацій у продажу.{' '}
+            {rows.length === 0
+              ? 'Впишіть значення опції (напр. «500 мл») — з них складуться варіанти. '
+              : `${rows.filter((v) => cell(v).active).length} з ${rows.length} комбінацій у продажу. `}
+            {emptyOnSale > 0 &&
+              `${emptyOnSale} у продажу із залишком 0 — на сайті «Немає в наявності». `}
             {dirty
               ? 'Є незбережені зміни — збережіться цією кнопкою або разом з «Опублікувати».'
               : 'Ціни й залишки варіантів діють на сайті одразу після збереження.'}

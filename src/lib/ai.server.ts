@@ -195,7 +195,10 @@ export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
   if (!s.hasKey) return { ok: false, reason: 'Немає ключа ANTHROPIC_API_KEY на сервері' }
   if (outboundOff()) {
     logBlocked(`Claude ${s.model}: ${a.task}`)
-    return { ok: false, reason: 'Зовнішні виклики вимкнено (OUTBOUND_OFF)' }
+    return {
+      ok: false,
+      reason: 'ШІ зараз не працює: зовнішні запити вимкнені (тестовий режим, OUTBOUND_OFF)',
+    }
   }
   const spent = await monthSpend(payload)
   if (spent >= s.limitUsd) {

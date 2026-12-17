@@ -1,7 +1,8 @@
 'use client'
 // «Статус» on top of the product form's sidebar (a UI field, no data): where the product is — «На сайті», «Чернетка —
 // покупці не бачать», «На сайті · є неопубліковані зміни» — with the autosave line, a visible «Сховати з сайту»
-// (POST /api/products/bulk { action: 'draft' }, the list's own route; the page reloads with the new state) and
+// (POST /api/products/bulk { action: 'draft' }, the list's own route; the page reloads with the new state and says
+// «Товар сховано з сайту») and
 // «Готовність»: what publishing needs (photo, price or variants, a category, brand or «Підбірка» — packaging lives in a
 // «Підбірка» only; the same rules as readyToPublish in lib/productHooks.server) and what is worth adding (description), each a link that
 // scrolls to its field and focuses it. Up to 1024 px the sidebar comes after the whole form, so a short state line is also
@@ -14,8 +15,11 @@ import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { goTo, useReadiness } from './readiness'
+import { ADD_WORD, goTo, useReadiness } from './readiness'
 import './index.scss'
+
+/** sessionStorage key: «Сховати з сайту» reloads the page, the reloaded form says it worked */
+const HIDDEN_NOTE = 'product-hidden'
 
 export function ProductStatus() {
   const { id, hasPublishedDoc, unpublishedVersionCount, docPermissions } = useDocumentInfo()
@@ -64,6 +68,18 @@ export function ProductStatus() {
     }
   }, [])
 
+  // After «Сховати з сайту» (the page reloaded): say it, once
+  useEffect(() => {
+    if (!id || sessionStorage.getItem(HIDDEN_NOTE) !== String(id)) return
+    // after Payload's toaster has mounted (a toast sent during the first render is lost); the note is cleared
+    // when shown, so a re-run effect (React dev) still shows it once
+    const t = window.setTimeout(() => {
+      sessionStorage.removeItem(HIDDEN_NOTE)
+      toast.success('Товар сховано з сайту — покупці його не бачать.')
+    }, 600)
+    return () => window.clearTimeout(t)
+  }, [id])
+
   // Read-only staff: CSS hides the edit-only controls Payload still draws (the address lock)
   useEffect(() => {
     document.documentElement.classList.toggle('product-readonly', !canEdit)
@@ -108,6 +124,7 @@ export function ProductStatus() {
       })
       const data = (await res.json().catch(() => null)) as { done?: number } | null
       if (!res.ok || !data?.done) throw new Error()
+      sessionStorage.setItem(HIDDEN_NOTE, String(id))
       window.location.reload()
     } catch {
       toast.error('Не вдалося сховати товар. Спробуйте ще раз.')
@@ -169,7 +186,7 @@ export function ProductStatus() {
                   <span>{c.label.charAt(0).toUpperCase() + c.label.slice(1)}</span>
                 ) : (
                   <button onClick={() => goTo(c.key)} type="button">
-                    {c.need ? `Додайте: ${c.label}` : `Варто додати: ${c.label}`}
+                    {`${c.need ? 'Додайте' : 'Варто додати'} ${ADD_WORD[c.key] ?? c.label}`}
                   </button>
                 )}
               </li>

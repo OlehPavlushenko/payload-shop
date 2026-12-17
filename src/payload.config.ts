@@ -363,6 +363,7 @@ export default buildConfig({
       uk: {
         general: {
           searchBy: 'Пошук: {{label}}',
+          saving: 'Збереження…',
           // An empty cell in admin tables: a quiet dash (Payload's «<Без Розділ>» read like an error)
           noLabel: '—',
           // The list header's «Все Товари» / «Сміття» (the trash of deleted products)

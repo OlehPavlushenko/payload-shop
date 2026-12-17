@@ -86,7 +86,7 @@ function tidy(fields: Field[]): Field[] {
           // Indexed (with the title) for the catalogue's sorts (components/layout/search/sortOptions): at 10k products
           // a page of cards took 170–220 ms while SQLite sorted every row in a temp table (scale test 2026-12-09)
           index: true,
-          label: 'Ціна, ₴',
+          label: 'Ціна',
           admin: {
             ...admin,
             condition: undefined,
