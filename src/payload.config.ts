@@ -361,6 +361,23 @@ export default buildConfig({
     // Payload's Ukrainian templates that read badly with our labels («Шукати по Назва», «Створити новий Повідомлення»)
     translations: {
       uk: {
+        // The SEO plugin's length hints, calm and in the manager's words: grey (custom.scss) instead of red
+        // «Відсутнє», the link to Google's English article hidden (custom.scss); shared by products, categories, pages, posts
+        'plugin-seo': {
+          missing: 'Порожньо — підставимо самі',
+          noImage: 'Порожньо — підставимо самі',
+          good: 'Добре',
+          almostThere: 'Майже',
+          tooShort: 'Коротко',
+          tooLong: 'Задовго',
+          bestPractices: 'поради Google',
+          lengthTipTitle: 'Google показує приблизно {{minLength}}–{{maxLength}} знаків заголовка',
+          lengthTipDescription: 'Google показує приблизно {{minLength}}–{{maxLength}} знаків опису',
+          characterCount: '{{current}} знаків',
+          charactersToGo: ', можна ще {{characters}}',
+          charactersTooMany: ', на {{characters}} задовго',
+          charactersLeftOver: ', у межах',
+        },
         general: {
           searchBy: 'Пошук: {{label}}',
           saving: 'Збереження…',

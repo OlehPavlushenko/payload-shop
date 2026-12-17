@@ -41,12 +41,7 @@ import { MediaBlock } from '@/blocks/MediaBlock/config'
 import { slugField, type Field } from 'payload'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { CollectionOverride } from '@payloadcms/plugin-ecommerce/types'
-import {
-  MetaDescriptionField,
-  MetaImageField,
-  MetaTitleField,
-  PreviewField,
-} from '@payloadcms/plugin-seo/fields'
+import { MetaDescriptionField, MetaImageField, MetaTitleField } from '@payloadcms/plugin-seo/fields'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { DefaultDocumentIDType, Where } from 'payload'
 import { productWatchHook } from '@/lib/productWatch.server'
@@ -501,14 +496,12 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                   'Для фіда Google Merchant і Meta: бренд + що це + головна властивість + обʼєм, до 150 символів, без «знижка» й «безкоштовна доставка». Порожнє — зберемо автоматично з бренду, назви, підзаголовка й обʼєму.',
               },
             },
-            PreviewField({
-              // if the `generateUrl` function is configured
-              hasGenerateFn: true,
-
-              // field paths to match the target field for data
-              titlePath: 'meta.title',
-              descriptionPath: 'meta.description',
-            }),
+            // the title / description the page really sends, fallbacks included (not the plugin's address-only box)
+            {
+              name: 'seoPreview',
+              type: 'ui',
+              admin: { components: { Field: '@/components/admin/SeoPreview#SeoPreview' } },
+            },
           ],
         },
         {

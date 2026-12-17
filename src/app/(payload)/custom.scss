@@ -596,3 +596,18 @@ html[data-theme='dark'] .template-minimal__wrap {
 .user-roles .multi-value-label {
   max-width: none;
 }
+
+// The SEO plugin's length pills (plugin-seo ui/Pill: an inline red / orange / green background) are calm grey hints:
+// an empty optional field is not an error (texts in payload.config translations uk['plugin-seo'])
+.field-type div[style*='background-color: red'],
+.field-type div[style*='background-color: orangered'],
+.field-type div[style*='background-color: orange'],
+.field-type div[style*='background-color: green'] {
+  background-color: var(--theme-elevation-100) !important;
+  color: var(--theme-elevation-700) !important;
+  border-radius: 6px !important;
+}
+// Its tip links an English Google article: the tip says the length, the link goes
+.field-type a[href^='https://developers.google.com/search/docs'] {
+  display: none;
+}

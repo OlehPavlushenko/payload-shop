@@ -132,8 +132,10 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     на сайті.» / «Товар сховано з сайту — …»; «Додайте фото / ціну / категорію»; AI description asks before replacing a
     written one, a readable OUTBOUND_OFF reason; variants «Поставити ціну / залишок» (real buttons), «N у продажу із
     залишком 0», a hint instead of «0 з 0»; «Ціна» without a second ₴; «Збереження…».
-  - [ ] B2 next from pass c: Google tab (grey hints, no English, preview with the title, social picture from the
-    product's photos); phone: status / readiness on top, tabs that show they scroll; fields order (photos → price →
+  - [x] B2 step 12 (2026-12-17): Google tab — grey length hints in Ukrainian (plugin-seo uk overrides + custom.scss),
+    no English article link, «Як це виглядатиме в Google» with the real fallbacks (SeoPreview); the top hint fixed
+    (an empty description takes «Для чого (вступ)», not the description).
+  - [ ] B2 next from pass c: social picture from the product's photos; phone: status / readiness on top, tabs that show they scroll; fields order (photos → price →
     variants → description); the strip «Статус / Востаннє змінено / Створено» over the form; a hidden product = «Сховано».
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,

@@ -1,0 +1,53 @@
+// The product's Google preview (SeoPreview): a small grey label, a card like a search result (address, blue title,
+// grey text, each cut to two lines like Google does), a grey note on where empty fields come from.
+.seo-preview {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  margin-bottom: var(--base);
+  &__label {
+    font-size: 13px;
+    color: var(--theme-elevation-500);
+  }
+  &__card {
+    display: grid;
+    gap: 4px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--theme-elevation-100);
+    background: var(--theme-elevation-0);
+  }
+  &__url {
+    font-size: 13px;
+    color: var(--theme-elevation-600);
+    overflow-wrap: anywhere;
+  }
+  &__title {
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: #1a0dab;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  &__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--theme-elevation-700);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  &__note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--theme-elevation-500);
+  }
+}
+[data-theme='dark'] .seo-preview__title {
+  color: #8ab4f8;
+}
