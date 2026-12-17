@@ -142,6 +142,31 @@ In the browser (scripts/scale/browse.mjs, Chrome, quiet server):
 - Typos: «кром» → «крем», «rhtv» → «крем», «сироватька» → «сироватка», «шампуьн» → «шампунь», «гель для дущу» →
   «гель для душу», «ніацинамидом» → «ніацинамідом» — each ≈100 ms on 10 063 products; «телевізор» stays empty.
 
+## Round 4 (2026-12-17, 03:00 Kyiv): the live demo VPS, 1 core
+
+`scripts/scale/ramp` against https://bioharmony.com.ua (adm.tools «VPS 4G»: 1 core, 4 GB, 53 products, SQLite), run
+from a laptop over the internet, so every time includes ~50–80 ms of network. 10 → 20 → 50 shoppers, 60 s each,
+every request right after the last (no reading pauses). Raw: data/scale/ramp-2026-12-17.json, ramp-night.log.
+
+| Shoppers | Requests / s | p50 | p95 | p99 | Errors | Server RAM (shop) |
+|---|---|---|---|---|---|---|
+| 1 (2026-12-16) | 9.9 | 85 ms | 243 ms | 369 ms | 0 | — |
+| 10 | 13.9 | 644 ms | 1.4 s | 2.9 s | 0 | 860 MB |
+| 20 | 15.6 | 1.1 s | 2.3 s | 3.2 s | 0 | 860 MB |
+| 50 | 14.9 | 2.6 s | 5.7 s | 11.8 s | 0 | 830 MB |
+
+- **The ceiling is ~15 requests a second**, reached already at 10 shoppers: past that, more shoppers only queue
+  (load average ≈ 1.0 = the one core busy). Nothing failed, memory stayed flat (1.2 of 3.9 GB used on the box).
+- Slowest: catalogue / category / brand pages with filters and the search page (rendered per request, ~5 s p50 at 50),
+  and the cart price check behind them in the same queue (p95 12.7 s at 50). Product pages (cached) stay the fastest.
+- What it means: 15 requests a second ≈ 50 000 an hour. A real visitor makes a request every 10–30 s, so one core
+  serves ~150–400 people browsing at the same time — far above a small shop's traffic. An ad burst (a post, a
+  mailing) of a few hundred people in the same minute is where pages start to take seconds.
+- **2 cores do not double this**: the shop is one Node process and renders on one thread. A second core takes the
+  rest (image resizing, Caddy, SQLite, backups, the nightly jobs, the build on update) off that thread — a modest gain
+  under load and a faster update. The lever for throughput is caching the catalogue pages like the product page
+  (docs/ROADMAP.md), not cores.
+
 ## What is left (in docs/ROADMAP.md)
 
 - **The AI tools see at most 300 products** (`lib/ai/catalogue.server`): chat, smart search and the quiz pick. A big

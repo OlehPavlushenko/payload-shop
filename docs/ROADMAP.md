@@ -21,10 +21,9 @@ Closed items move to docs/roadmap-done.md (/handoff). Keep this queue short: ope
 - [ ] Maybe: mark orders on the list whose parcel NP still hasn't received a day after the ТТН (NP code 1).
 
 **Load test of the live shop (user 2026-12-16: «чи витримає 100 / 1000 відвідувачів? клієнту одразу 2 ядра?»).**
-- [ ] Night 2026-12-17 03:00: `node scripts/scale/ramp.mjs https://bioharmony.com.ua root@173.242.56.171 10,20,50,100 60`
-  (no analytics writes; stops at p95 > 5 s or > 2 % errors) → data/scale/ramp-2026-12-17.json + ramp-night.log. Then:
-  the ceiling of 1 core in pages / s → visitors (a person clicks every 10–30 s), write it to docs/scale-test.md and
-  the hosting advice for clients (1 vs 2 cores) in deploy/README.md.
+- [x] Night 2026-12-17: 1 core holds ~15 requests / s with 0 errors (≈150–400 people browsing at once), stops at 50
+  shoppers by p95 5.7 s; results in docs/scale-test.md «Round 4», advice «1 core is enough, 2 for ad bursts / faster
+  updates» in deploy/README.md. Next lever: cache catalogue / category pages like the product page.
 
 **Code style and refactor (user 2026-12-15: «стайл гайд коду для фронта й бека… скіл чи агент… обереш один стиль, рефакторинг»).**
 - [ ] Next steps, in order (each: tsc, lint, test:int, smoke; visual-qa where visible; own commit):
