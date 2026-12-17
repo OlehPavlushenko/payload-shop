@@ -120,7 +120,8 @@ function tidy(fields: Field[]): Field[] {
 
 /**
  * Price, old price, SKU and stock side by side in one row «Ціна й залишок» (instead of four blocks one under
- * another). The plugin keeps the price in an unnamed (presentational) group and the stock at the top level, so
+ * another). A simple product's hints say nothing about variants; with variants the price / old price get their own
+ * (HryvniaField variantsDescription) and the top SKU hides (SkuField; each variant has its own). The plugin keeps the price in an unnamed (presentational) group and the stock at the top level, so
  * moving them into a row changes only the form, not the stored data.
  */
 function priceRow(fields: Field[], extra: { compareAt: Field; sku: Field }): Field[] {
@@ -138,22 +139,41 @@ function priceRow(fields: Field[], extra: { compareAt: Field; sku: Field }): Fie
       return [f]
     })
   const rest = pull(fields)
-  const w = (f: Field | undefined, width: string, description?: string) =>
-    f
-      ? ({
-          ...f,
-          admin: {
-            ...(f as { admin?: object }).admin,
-            width,
-            ...(description !== undefined ? { description } : {}),
-          },
-        } as Field)
-      : null
+  type FieldComponent = { path: string; clientProps?: object } | string
+  type Admin = Record<string, unknown> & { components?: { Field?: FieldComponent } }
+  const w = (f: Field | undefined, width: string, description?: string, withVariants?: string) => {
+    if (!f) return null
+    const admin = ((f as { admin?: Admin }).admin ?? {}) as Admin
+    const field = admin.components?.Field
+    const components =
+      withVariants && field && typeof field === 'object'
+        ? {
+            ...admin.components,
+            Field: {
+              ...field,
+              clientProps: { ...field.clientProps, variantsDescription: withVariants },
+            },
+          }
+        : admin.components
+    return {
+      ...f,
+      admin: {
+        ...admin,
+        width,
+        ...(components ? { components } : {}),
+        ...(description !== undefined ? { description } : {}),
+      },
+    } as Field
+  }
+  const sku = {
+    ...extra.sku,
+    admin: { components: { Field: '@/components/admin/SkuField#SkuField' } },
+  }
   const row = [
-    w(pulled.priceInUAH, '25%', 'З варіантами — найменша, ставиться сама.'),
-    w(extra.compareAt, '25%', 'Вища за ціну — закреслена. З варіантами — у таблиці варіантів.'),
-    w(extra.sku, '25%'),
-    w(pulled.inventory, '25%', 'У\u00a0варіантів\u00a0—\u00a0свій.'),
+    w(pulled.priceInUAH, '25%', '', 'Найменша з варіантів.'),
+    w(extra.compareAt, '25%', 'Вища за ціну — закреслена.', 'Своя — у таблиці варіантів.'),
+    w(sku as Field, '25%'),
+    w(pulled.inventory, '25%', ''),
   ].filter((f): f is Field => !!f)
   return [
     ...rest,

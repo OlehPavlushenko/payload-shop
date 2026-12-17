@@ -29,6 +29,7 @@ import { GalleryBulkUpload as GalleryBulkUpload_818d924bdfec9a739d05a208490e79eb
 import { GalleryRowLabel as GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb } from '@/components/admin/GalleryRowLabel'
 import { PriceCell as PriceCell_5f4598cde5ccff61871e267c42cb1c7e } from '@/components/admin/PriceCell'
 import { HryvniaField as HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f } from '@/components/admin/HryvniaField'
+import { SkuField as SkuField_13947b1629011dbe3cc8b0e8a553b5ff } from '@/components/admin/SkuField'
 import { VariantsEditor as VariantsEditor_deac095a89e820fd5ac57f550c009afa } from '@/components/admin/VariantsEditor'
 import { RowTitle as RowTitle_136e5c8465f570da2e9445e764ffffc4 } from '@/components/admin/RowTitle'
 import { SpecRowLabel as SpecRowLabel_2401ad8df3caa00d9f06ed00043d2244 } from '@/components/admin/SpecRowLabel'
@@ -176,6 +177,7 @@ export const importMap = {
   "@/components/admin/GalleryRowLabel#GalleryRowLabel": GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb,
   "@/components/admin/PriceCell#PriceCell": PriceCell_5f4598cde5ccff61871e267c42cb1c7e,
   "@/components/admin/HryvniaField#HryvniaField": HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f,
+  "@/components/admin/SkuField#SkuField": SkuField_13947b1629011dbe3cc8b0e8a553b5ff,
   "@/components/admin/VariantsEditor#VariantsEditor": VariantsEditor_deac095a89e820fd5ac57f550c009afa,
   "@/components/admin/RowTitle#RowTitle": RowTitle_136e5c8465f570da2e9445e764ffffc4,
   "@/components/admin/SpecRowLabel#SpecRowLabel": SpecRowLabel_2401ad8df3caa00d9f06ed00043d2244,

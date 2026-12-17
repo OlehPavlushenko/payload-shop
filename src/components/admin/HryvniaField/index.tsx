@@ -4,11 +4,14 @@
 // bonus journal. clientProps.zeroEmpty shows a stored 0 as an empty field (an old price of 0 means «no sale»).
 // clientProps.lockWithVariants (a product's price / old price): read-only while the form's enableVariants is on —
 // 'always' (the price is the cheapest variant's, set on save) or 'whenEmpty' (an old price left from before the variants
-// can still be cleared, then it locks).
-// Client component for a number field's admin Field; @payloadcms/ui useField and FieldLabel, Payload's own input styles.
+// can still be cleared, then it locks). clientProps.variantsDescription replaces the field's description while
+// enableVariants is on (a simple product's hint says nothing about variants).
+// Client component for a number field's admin Field; @payloadcms/ui useField and FieldLabel, Payload's own input styles
+// and width (mergeFieldStyles: admin.width in a row, like Payload's own fields).
 'use client'
 
 import { FieldDescription, FieldLabel, useField, useFormFields } from '@payloadcms/ui'
+import { mergeFieldStyles } from '@payloadcms/ui/shared'
 import type { NumberFieldClientProps } from 'payload'
 import React, { useState } from 'react'
 
@@ -21,7 +24,12 @@ export function HryvniaField({
   readOnly,
   zeroEmpty,
   lockWithVariants,
-}: NumberFieldClientProps & { zeroEmpty?: boolean; lockWithVariants?: 'always' | 'whenEmpty' }) {
+  variantsDescription,
+}: NumberFieldClientProps & {
+  zeroEmpty?: boolean
+  lockWithVariants?: 'always' | 'whenEmpty'
+  variantsDescription?: string
+}) {
   const { value, setValue, showError, errorMessage } = useField<number>({
     path: path ?? field.name,
   })
@@ -31,10 +39,17 @@ export function HryvniaField({
   const [draft, setDraft] = useState<string | null>(null)
   const label = typeof field.label === 'string' ? field.label : field.name
   const description =
-    typeof field.admin?.description === 'string' ? field.admin.description : undefined
+    variants && variantsDescription
+      ? variantsDescription
+      : typeof field.admin?.description === 'string' && field.admin.description
+        ? field.admin.description
+        : undefined
 
   return (
-    <div className={`field-type number${showError ? ' error' : ''}`} style={{ flex: '1 1 auto' }}>
+    <div
+      className={`field-type number${showError ? ' error' : ''}`}
+      style={mergeFieldStyles(field)}
+    >
       <FieldLabel htmlFor={`field-${path}`} label={label} required={field.required} />
       <div className="field-type__wrap" style={{ position: 'relative' }}>
         <input

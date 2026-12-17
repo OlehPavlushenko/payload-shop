@@ -123,6 +123,9 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     variants the top «Ціна» / «Стара ціна» are grey and take no typing; a draft has «Показати на сайті» by «Статус».
   - [x] B2 step 8 (2026-12-17): the products list is by name by default (±% and row edits no longer move rows);
     «Порядок»: Назва А–Я / Нещодавно змінені / Спершу дешевші / Спершу дорожчі (?sort=, lib/products/sorts).
+  - [x] B2 step 9 (2026-12-17): price-row hints follow the product: a simple one says nothing about variants; with
+    variants the price / old price explain themselves and the top «Артикул» hides (SkuField); HryvniaField
+    keeps admin.width (the price row is one line of four again; gift cards' 50% / 25% rows too).
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;
