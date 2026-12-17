@@ -46,6 +46,7 @@ import { BlockTitle as BlockTitle_82a50a6e1c3a9c23a002e576ad0d5b3a } from '@/com
 import { ProductStatus as ProductStatus_f97a10fcd399e2be29da9387d618137d } from '@/components/admin/ProductStatus'
 import { CategoryPicker as CategoryPicker_288217cf888e1ddc1c170472d09ea164 } from '@/components/admin/CategoryPicker'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { ProductRating as ProductRating_5f23fcacd4dd07142235d7141bbcd156 } from '@/components/admin/ProductRating'
 import { BulkStatusGuard as BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390 } from '@/components/admin/BulkStatusGuard'
 import { ProductPublish as ProductPublish_e9714149083312762758ba06a9bae526 } from '@/components/admin/ProductPublish'
 import { ChangeHistory as ChangeHistory_296a9adfae9bc07457f745570a9212d5 } from '@/components/admin/ChangeHistory'
@@ -194,6 +195,7 @@ export const importMap = {
   "@/components/admin/ProductStatus#ProductStatus": ProductStatus_f97a10fcd399e2be29da9387d618137d,
   "@/components/admin/CategoryPicker#CategoryPicker": CategoryPicker_288217cf888e1ddc1c170472d09ea164,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
+  "@/components/admin/ProductRating#ProductRating": ProductRating_5f23fcacd4dd07142235d7141bbcd156,
   "@/components/admin/BulkStatusGuard#BulkStatusGuard": BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390,
   "@/components/admin/ProductPublish#ProductPublish": ProductPublish_e9714149083312762758ba06a9bae526,
   "@/components/admin/ChangeHistory#ChangeHistory": ChangeHistory_296a9adfae9bc07457f745570a9212d5,

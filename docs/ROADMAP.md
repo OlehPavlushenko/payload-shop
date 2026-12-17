@@ -126,6 +126,8 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   - [x] B2 step 9 (2026-12-17): price-row hints follow the product: a simple one says nothing about variants; with
     variants the price / old price explain themselves and the top «Артикул» hides (SkuField); HryvniaField
     keeps admin.width (the price row is one line of four again; gift cards' 50% / 25% rows too).
+  - [x] B2 step 10 (2026-12-17): the form's «Оцінка» / «Відгуків» grey boxes → one line «★ 4,8 · 4 відгуки» linking to
+    the product's reviews (ProductRating, a ui field).
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;

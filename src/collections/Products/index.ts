@@ -622,14 +622,20 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
           type: 'number',
           label: 'Оцінка',
           hooks: ratingHooks,
-          admin: { readOnly: true, width: '50%', description: 'З відгуків.' },
+          admin: { readOnly: true, hidden: true },
         },
         {
           name: 'ratingCount',
           type: 'number',
           label: 'Відгуків',
           hooks: ratingHooks,
-          admin: { readOnly: true, width: '50%' },
+          admin: { readOnly: true, hidden: true },
+        },
+        // «★ 4,8 · 4 відгуки» linking to the product's reviews (no column: a ui field)
+        {
+          name: 'ratingLine',
+          type: 'ui',
+          admin: { components: { Field: '@/components/admin/ProductRating#ProductRating' } },
         },
       ],
     },
