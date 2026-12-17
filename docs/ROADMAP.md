@@ -112,8 +112,11 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     сторінки» / «Google і соцмережі» / «Знижки й рекомендації»; description placeholder; variants as cards on phone;
     the side preview no longer opens by itself.
   - [x] B2 step 4 (2026-12-17): photo tiles; list search without Enter, old price in the row, ±% example.
-  - [ ] B2 next: rare tabs under «Більше про товар»; check the description doubling (Lexical vs autosave, smoke
-    product 69); admin-ux report: docs/admin-pass/admin-ux-2026-12-17.md — run admin-ux again on adding a product.
+  - [x] B2 step 5 (2026-12-17): «Без загальних текстів» in «Блоки сторінки»; the Google tab opens with a plain line
+    (what empty fields mean) instead of red «Відсутнє». Description doubling: not reproduced by typing across
+    autosaves / other fields (smoke product 69 came from the test's API PATCH while the form was open — two writers).
+  - [ ] B2 next: run admin-ux again on adding a product (report docs/admin-pass/admin-ux-2026-12-17.md) and fix what
+    it finds.
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;

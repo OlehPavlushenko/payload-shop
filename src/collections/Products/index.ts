@@ -4,10 +4,10 @@
 //   and stock (priceRow; prices typed in hryvnias — components/admin/HryvniaField)
 //   and «Варіанти» (components/admin/VariantsEditor: options + a table of combinations; the plugin's own variant
 //   fields stay in the data but are hidden from the form);
-// - «Блоки сторінки» (the landing), «Характеристики» (name / value rows, prefilled for a new product from its
-//   category's «Типові характеристики» — prefillSpecs, lib/productHooks.server), «Питання» (FAQ), «Google і соцмережі» (SEO);
+// - «Блоки сторінки» (the landing + «Без загальних текстів», collections/SharedContent), «Характеристики» (name / value rows, prefilled for a new product from its
+//   category's «Типові характеристики» — prefillSpecs, lib/productHooks.server), «Питання» (FAQ), «Google і соцмережі» (SEO; SeoHint on top says what empty fields mean);
 // - «Знижки й рекомендації»: «Більше — вигідніше», «Підписка» (app subscriptions), catalogue filters, similar products, extra page blocks;
-// - sidebar: «Статус» with «Готовність» (components/admin/ProductStatus), «Бренд» / «Категорії» / «Підбірки» (components/admin/CategoryPicker over `categories`), slug, rating (from reviews; empty while the app «Відгуки» is off), «Без загальних текстів магазину» (collections/SharedContent).
+// - sidebar: «Статус» with «Готовність» (components/admin/ProductStatus), «Бренд» / «Категорії» / «Підбірки» (components/admin/CategoryPicker over `categories`), slug, rating (from reviews; empty while the app «Відгуки» is off).
 // The list: the manager's work table (components/admin/ProductsList: tabs by stock / drafts / photos, search by name or
 // SKU, price and stock edited in the row, bulk price ±% and publish). Endpoints: the variants table (./variantsEndpoint),
 // the list's quick changes (./endpoints).
@@ -45,7 +45,6 @@ import {
   MetaDescriptionField,
   MetaImageField,
   MetaTitleField,
-  OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -422,7 +421,18 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         },
         {
           label: 'Блоки сторінки',
-          fields: [landingField],
+          // «Без загальних текстів» belongs with the page's blocks (the same top-level column, only shown here)
+          fields: [
+            landingField,
+            {
+              ...noSharedField,
+              admin: {
+                description: noSharedField.admin.description,
+                // the last field of the tab: room before the sidebar that follows it on a phone
+                className: 'product-no-shared',
+              },
+            },
+          ],
         },
         {
           label: 'Характеристики',
@@ -443,11 +453,12 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
           name: 'meta',
           label: 'Google і соцмережі',
           fields: [
-            OverviewField({
-              titlePath: 'meta.title',
-              descriptionPath: 'meta.description',
-              imagePath: 'meta.image',
-            }),
+            // what empty fields mean (instead of the plugin's overview with red «Відсутнє»)
+            {
+              name: 'seoHint',
+              type: 'ui',
+              admin: { components: { Field: '@/components/admin/SeoHint#SeoHint' } },
+            },
             MetaTitleField({
               hasGenerateFn: true,
               overrides: { label: 'Заголовок для Google' },
@@ -567,7 +578,6 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       relationTo: 'categories',
     },
     slugField({ slugify: shopSlugify('products'), overrides: slugAddressLabel }),
-    noSharedField,
     // «Переїзд» (lib/migration): the old shop's id of this product, so a second import updates instead of duplicating
     { name: 'importKey', type: 'text', index: true, admin: { hidden: true } },
     {

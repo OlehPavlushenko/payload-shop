@@ -33,7 +33,7 @@ import { VariantsEditor as VariantsEditor_deac095a89e820fd5ac57f550c009afa } fro
 import { RowTitle as RowTitle_136e5c8465f570da2e9445e764ffffc4 } from '@/components/admin/RowTitle'
 import { SpecRowLabel as SpecRowLabel_2401ad8df3caa00d9f06ed00043d2244 } from '@/components/admin/SpecRowLabel'
 import { AiFaqButton as AiFaqButton_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
-import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { SeoHint as SeoHint_80dcbf618864be40f18e82c251a5de2b } from '@/components/admin/SeoHint'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -51,6 +51,7 @@ import { ChangeHistory as ChangeHistory_296a9adfae9bc07457f745570a9212d5 } from 
 import { ProductsList as ProductsList_507cda23124e6e3639b9450d63661a4f } from '@/components/admin/ProductsList'
 import { RelationCell as RelationCell_17dc1e72df05f1c97d20bb947809e028 } from '@/components/admin/RelationCell'
 import { AiIntroButton as AiIntroButton_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
+import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { default as default_3ebaf9d54d8072ccd8bf40ec6fc6c51d } from '@/components/admin/GoogleCategoryField'
 import { CategoryViewSwitch as CategoryViewSwitch_d40cbaa7ca2f5426d6499fa231575a42 } from '@/components/admin/CategoryViewSwitch'
 import { ReviewModeration as ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6 } from '@/components/admin/ReviewModeration'
@@ -179,7 +180,7 @@ export const importMap = {
   "@/components/admin/RowTitle#RowTitle": RowTitle_136e5c8465f570da2e9445e764ffffc4,
   "@/components/admin/SpecRowLabel#SpecRowLabel": SpecRowLabel_2401ad8df3caa00d9f06ed00043d2244,
   "@/components/admin/AiWriters#AiFaqButton": AiFaqButton_7742595e8a3e507b4ef892fc5b8710d5,
-  "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@/components/admin/SeoHint#SeoHint": SeoHint_80dcbf618864be40f18e82c251a5de2b,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
@@ -197,6 +198,7 @@ export const importMap = {
   "@/components/admin/ProductsList#ProductsList": ProductsList_507cda23124e6e3639b9450d63661a4f,
   "@/components/admin/RelationCell#RelationCell": RelationCell_17dc1e72df05f1c97d20bb947809e028,
   "@/components/admin/AiWriters#AiIntroButton": AiIntroButton_7742595e8a3e507b4ef892fc5b8710d5,
+  "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@/components/admin/GoogleCategoryField#default": default_3ebaf9d54d8072ccd8bf40ec6fc6c51d,
   "@/components/admin/CategoryViewSwitch#CategoryViewSwitch": CategoryViewSwitch_d40cbaa7ca2f5426d6499fa231575a42,
   "@/components/admin/ReviewModeration#ReviewModeration": ReviewModeration_0062f8d83e0030cade2d67e3c1cd74f6,

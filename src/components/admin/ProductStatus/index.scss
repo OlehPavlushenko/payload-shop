@@ -178,3 +178,9 @@
 .product-readonly .slug-field-component__actions {
   display: none;
 }
+
+// «Без загальних текстів» ends the «Блоки сторінки» tab (collections/Products): on a phone the sidebar comes right
+// after it, so it keeps a gap
+.product-no-shared {
+  margin-bottom: calc(var(--base) * 2);
+}
