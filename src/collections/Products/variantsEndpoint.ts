@@ -6,12 +6,18 @@
 //        Білий» is shared between products), the product's variantTypes and enableVariants, one variant per active
 //        row (created or updated, published); a row switched off stays as a draft variant (same id), a row gone from
 //        the matrix is deleted unless an order has it. At most 200 rows.
+//        → { ok, saved, product: { enableVariants, variantTypes, priceInUAH } } — the form takes these over, so a
+//        «Опублікувати» right after doesn't write the old values back (components/admin/ProductPublish).
+// The product's own changes (enableVariants, variant types, «від …» price): with a draft pending over the published
+// product they go into that draft AND into the live row's columns (the variants are live at once; a plain save would
+// publish the rest of the draft silently); the staff member is passed on (req), so «Історія» names them.
 // Plain names in, the plugin's collections (variantTypes, variantOptions, variants) behind. Uses the Local API.
-import type { Endpoint, Payload } from 'payload'
+import type { Endpoint, Payload, PayloadRequest } from 'payload'
 
 import { can } from '@/access/roles'
 import { fail, routeId } from '@/lib/api.server'
 import { mergeStock } from '@/lib/stock'
+import { pendingDrafts } from '@/lib/products/adminList.server'
 
 const slug = (s: string) =>
   s
@@ -122,7 +128,39 @@ export async function saveVariantMatrix(
   productId: number,
   options: Option[],
   rows: Row[],
+  req?: PayloadRequest,
 ) {
+  // Who saves (for «Історія») and, with a draft pending over the published product, into that draft
+  const by = req ? { req } : {}
+  const pending = (await pendingDrafts(p, [productId])).has(productId)
+  // The product's variant fields. The variants themselves go live at once, so the live product must follow too: with a
+  // draft pending, the draft gets them (a normal save, «Історія») and the live row the same columns directly — never
+  // a publish of the rest of that draft.
+  const setProduct = async (data: Record<string, unknown>) => {
+    await p.update({
+      collection: 'products',
+      id: productId,
+      overrideAccess: true,
+      data,
+      ...by,
+      ...(pending ? { draft: true } : {}),
+    })
+    if (!pending) return
+    // The adapter rewrites arrays missing from `data` as empty (the gallery would go): write the whole live row back
+    const liveRow = await p.db.findOne<{ id: number } & Record<string, unknown>>({
+      collection: 'products',
+      where: { id: { equals: productId } },
+      ...by,
+    })
+    if (liveRow)
+      await p.db.updateOne({
+        collection: 'products',
+        id: productId,
+        data: { ...liveRow, ...data },
+        returning: false,
+        ...by,
+      })
+  }
   // Types and their options by name (shared across products)
   const typeIds: number[] = []
   const optionId = new Map<string, number>() // «type index / value» → option id
@@ -161,12 +199,7 @@ export async function saveVariantMatrix(
       optionId.set(`${i}/${v.toLowerCase()}`, opt.id)
     }
   }
-  await p.update({
-    collection: 'products',
-    id: productId,
-    overrideAccess: true,
-    data: { enableVariants: options.length > 0, variantTypes: typeIds },
-  })
+  await setProduct({ enableVariants: options.length > 0, variantTypes: typeIds })
 
   // Variants: active rows published, switched-off rows kept as drafts (same id: orders and carts still point to
   // them, and switching back on brings the same variant back); rows gone from the matrix are deleted unless an
@@ -198,8 +231,8 @@ export async function saveVariantMatrix(
       was ? r.inventoryBase : null,
     )
     const saved = was
-      ? await p.update({ collection: 'variants', id: was.id, data, overrideAccess: true })
-      : await p.create({ collection: 'variants', data, overrideAccess: true })
+      ? await p.update({ collection: 'variants', id: was.id, data, overrideAccess: true, ...by })
+      : await p.create({ collection: 'variants', data, overrideAccess: true, ...by })
     keep.add(saved.id)
   }
   for (const v of current.variants) {
@@ -215,8 +248,9 @@ export async function saveVariantMatrix(
         id: v.id,
         data: { _status: 'draft' },
         overrideAccess: true,
+        ...by,
       })
-    else await p.delete({ collection: 'variants', id: v.id, overrideAccess: true })
+    else await p.delete({ collection: 'variants', id: v.id, overrideAccess: true, ...by })
   }
 
   // The product's own price = the lowest variant price («від …» in the catalogue)
@@ -224,13 +258,7 @@ export async function saveVariantMatrix(
     .filter((r) => r.active)
     .map((r) => Math.round(Number(r.price) || 0))
     .filter((x) => x > 0)
-  if (prices.length)
-    await p.update({
-      collection: 'products',
-      id: productId,
-      overrideAccess: true,
-      data: { priceInUAHEnabled: true, priceInUAH: Math.min(...prices) },
-    })
+  if (prices.length) await setProduct({ priceInUAHEnabled: true, priceInUAH: Math.min(...prices) })
 }
 
 const getMatrix: Endpoint = {
@@ -268,8 +296,25 @@ const saveMatrix: Endpoint = {
       .filter((r) => Array.isArray(r.values) && r.values.length === options.length)
       .slice(0, MAX_ROWS)
     try {
-      await saveVariantMatrix(req.payload, productId, options, rows)
-      return Response.json({ ok: true, saved: rows.filter((r) => r.active).length })
+      await saveVariantMatrix(req.payload, productId, options, rows, req)
+      // What the form must take over (the latest version: the draft when one is pending)
+      const product = await req.payload.findByID({
+        collection: 'products',
+        id: productId,
+        draft: true,
+        depth: 0,
+        overrideAccess: true,
+        select: { enableVariants: true, variantTypes: true, priceInUAH: true },
+      })
+      return Response.json({
+        ok: true,
+        saved: rows.filter((r) => r.active).length,
+        product: {
+          enableVariants: !!product.enableVariants,
+          variantTypes: (product.variantTypes ?? []).map((t) => (typeof t === 'object' ? t.id : t)),
+          priceInUAH: product.priceInUAH ?? null,
+        },
+      })
     } catch (e) {
       return fail((e as Error).message, 500)
     }

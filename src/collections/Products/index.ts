@@ -7,7 +7,7 @@
 // - «Опис для сторінки» (the landing), «Характеристики» (name / value rows, prefilled for a new product from its
 //   category's «Типові характеристики» — prefillSpecs, lib/productHooks.server), «Питання» (FAQ), «SEO»;
 // - «Додатково»: «Більше — вигідніше», «Підписка» (app subscriptions), catalogue filters, similar products, extra page blocks;
-// - sidebar: categories, slug, rating (from reviews; empty while the app «Відгуки» is off), «Не показувати спільні блоки» (collections/SharedContent).
+// - sidebar: «Статус» with «Готовність» (components/admin/ProductStatus), «Бренд» / «Категорії» / «Підбірки» (components/admin/CategoryPicker over `categories`), slug, rating (from reviews; empty while the app «Відгуки» is off), «Не показувати спільні блоки» (collections/SharedContent).
 // The list: the manager's work table (components/admin/ProductsList: tabs by stock / drafts / photos, search by name or
 // SKU, price and stock edited in the row, bulk price ±% and publish). Endpoints: the variants table (./variantsEndpoint),
 // the list's quick changes (./endpoints).
@@ -59,6 +59,7 @@ import { productHistory } from '@/lib/changeLog.server'
 import { indexNowHook } from '@/lib/indexNow.server'
 import { merchantDeleteHook, merchantHook } from '@/lib/merchant/sync.server'
 import {
+  dropOwnVariants,
   keepSoldStock,
   prefillSpecs,
   readyToPublish,
@@ -222,6 +223,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       merchantDeleteHook,
       refreshOwnPage,
     ],
+    // Its variants go first (the database would only cut their link to it)
+    beforeDelete: [...(defaultCollection.hooks?.beforeDelete ?? []), dropOwnVariants],
   },
   admin: {
     ...defaultCollection?.admin,
@@ -243,6 +246,11 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             tab: { label: 'Історія', href: '/history', order: 250 },
           },
         },
+      },
+      // «Опублікувати» / «Опублікувати зміни» / «Усе вже на сайті»; saves the variants table first
+      edit: {
+        ...defaultCollection?.admin?.components?.edit,
+        PublishButton: '@/components/admin/ProductPublish#ProductPublish',
       },
     },
     livePreview: {
@@ -298,6 +306,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               name: 'description',
               type: 'richText',
               label: 'Опис',
+              // «Готовність» finds the editor by this class (components/admin/ProductStatus)
+              admin: { className: 'product-description-field' },
               editor: lexicalEditor({
                 features: ({ rootFeatures }) => productContentFeatures(rootFeatures),
               }),
@@ -527,6 +537,15 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         },
       ],
     },
+    // «Статус»: on the site or a draft, autosave line, «Сховати з сайту», «Готовність» (no data; components/admin/ProductStatus)
+    {
+      name: 'productStatus',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '@/components/admin/ProductStatus#ProductStatus' },
+      },
+    },
     {
       name: 'categories',
       type: 'relationship',
@@ -534,6 +553,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       admin: {
         position: 'sidebar',
         sortOptions: 'title',
+        // «Бренд» / «Категорії» / «Підбірки»: three pickers over this one list, by the category's kind
+        components: { Field: '@/components/admin/CategoryPicker#CategoryPicker' },
       },
       hasMany: true,
       relationTo: 'categories',

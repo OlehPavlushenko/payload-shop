@@ -210,7 +210,7 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
           ))}
           {!busy && jobs.some((j) => j.state === 'done') && (
             <li className="gallery-bulk__save">
-              Не забудьте натиснути «Опублікувати зміни» (або «Зберегти чернетку»).
+              Фото збережено в чернетці. На сайті вони зʼявляться після «Опублікувати».
             </li>
           )}
         </ul>

@@ -3,9 +3,14 @@
 // - prefillSpecs (beforeChange): a product without specs gets the names from its categories' «Типові характеристики»;
 // - keepSoldStock (beforeChange): «Залишок» from the form is a change to what the form showed (lib/stock mergeStock,
 //   the virtual inventoryBase), so an order placed while the product was open is not undone;
-// - refreshOwnPage (afterChange / afterDelete): the product's cached page (and its old address) renders again.
+// - refreshOwnPage (afterChange / afterDelete): the product's cached page (and its old address) renders again;
+// - dropOwnVariants (beforeDelete): a deleted product's variants go too (one an order has stays, as a draft).
 // Uses lib/stock, lib/productPages.server, Payload's ValidationError and Local API.
-import type { CollectionBeforeChangeHook, CollectionBeforeValidateHook } from 'payload'
+import type {
+  CollectionBeforeDeleteHook,
+  CollectionBeforeChangeHook,
+  CollectionBeforeValidateHook,
+} from 'payload'
 import { ValidationError } from 'payload'
 
 import { refreshProductPages } from '@/lib/productPages.server'
@@ -88,4 +93,47 @@ export const readyToPublish: CollectionBeforeValidateHook = ({ data, originalDoc
     errors.push({ path: 'gallery', label: 'Фото', message: 'Додайте хоча б одне фото' })
   if (errors.length) throw new ValidationError({ collection: 'products', errors }, req.t)
   return data
+}
+
+/** A deleted product's variants are deleted too; one an order points to stays as a draft (the order keeps its line).
+ * Before the delete: the database sets a variant's product to null when the product row goes (ON DELETE SET NULL). */
+export const dropOwnVariants: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  const { docs } = await req.payload.find({
+    collection: 'variants',
+    where: { product: { equals: id } },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    select: {},
+    req,
+  })
+  if (!docs.length) return
+  const ids = docs.map((v) => v.id)
+  const ordered = await req.payload.find({
+    collection: 'orders',
+    where: { 'items.variant': { in: ids } },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    select: { items: true },
+    req,
+  })
+  const keep = new Set<number>()
+  for (const o of ordered.docs)
+    for (const it of (o as { items?: { variant?: unknown }[] }).items ?? []) {
+      const v = it.variant
+      const vid = typeof v === 'object' && v ? (v as { id?: number }).id : (v as number | undefined)
+      if (vid) keep.add(vid)
+    }
+  for (const vid of ids) {
+    if (keep.has(vid))
+      await req.payload.update({
+        collection: 'variants',
+        id: vid,
+        data: { _status: 'draft' },
+        overrideAccess: true,
+        req,
+      })
+    else await req.payload.delete({ collection: 'variants', id: vid, overrideAccess: true, req })
+  }
 }

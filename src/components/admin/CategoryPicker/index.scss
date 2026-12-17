@@ -1,0 +1,93 @@
+// The product's «Бренд» / «Категорії» / «Підбірки» pickers (CategoryPicker) in the form's sidebar: one block per kind,
+// chosen ones as removable chips (.op-chip from components/admin/ui/controls.scss), a full-width native select under
+// them, a short hint. Payload's tokens, light and dark.
+.cat-picker {
+  display: grid;
+  gap: 18px;
+
+  &__block {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  &__select {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: var(--style-radius-s, 6px);
+    border: 1px solid var(--theme-elevation-150);
+    background: var(--theme-input-bg, var(--theme-elevation-0));
+    color: var(--theme-text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    &:focus-visible {
+      outline: none;
+      border-color: var(--shop-green, var(--theme-success-500));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop-green, #4a8a42) 20%, transparent);
+    }
+    &:disabled {
+      opacity: 0.7;
+    }
+  }
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    .op-chip {
+      height: auto;
+      min-height: 30px;
+      max-width: 100%;
+      gap: 4px;
+      padding: 4px 4px 4px 12px;
+      cursor: default;
+      span {
+        overflow-wrap: anywhere;
+      }
+      // Read-only: no «×», the text keeps its right padding
+      &:not(:has(button)) {
+        padding-right: 12px;
+      }
+      button {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: inherit;
+        font-size: 16px;
+        cursor: pointer;
+        &:hover {
+          background: color-mix(in srgb, currentColor 14%, transparent);
+        }
+        // A finger-sized target around the small «×»
+        @media (pointer: coarse) {
+          position: relative;
+          &::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+          }
+        }
+      }
+    }
+  }
+  &__hint,
+  &__note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--theme-elevation-500);
+  }
+  &__note {
+    color: var(--theme-error-600);
+  }
+  &.error .cat-picker__select {
+    border-color: var(--theme-error-500);
+  }
+}

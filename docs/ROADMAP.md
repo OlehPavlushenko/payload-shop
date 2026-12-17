@@ -103,11 +103,14 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   - [x] B2 step 1 (2026-12-17): unpublished drafts show their name / price / photo in the list and are found
     (lib/drafts.server copies the draft to the main row; the nightly clean-up no longer deletes a titled draft of a
     product / post / page); «Бренд» / «Категорія» filters in the products list.
-  - [ ] B2 next: product form — «Назва → Створити» dialog, publish button by state + visible «Сховати з сайту», one
-    error toast with highlighted fields, separate Бренд / Категорії / Підбірки fields (over `categories` by kind), two
-    columns with «Готовність», photo tiles, variants saved with publish (cards on phone), rare tabs under «Більше про
-    товар»; list: search without Enter, old price in the row, ±% example. Check the description doubling (Lexical vs
-    autosave, smoke product 69). admin-ux report: docs/admin-pass/admin-ux-2026-12-17.md.
+  - [x] B2 step 2 (2026-12-17): «Новий товар» dialog (no empty products), publish button «Опублікувати» / «…зміни» /
+    «Усе вже на сайті», «Статус» + «Готовність» + «Сховати з сайту» in the sidebar, Бренд / Категорії / Підбірки,
+    variants saved by «Опублікувати» (history names the staff member; no silent publish of a pending draft), a
+    deleted product's variants go too.
+  - [ ] B2 next: one publish-error toast with highlighted fields (Payload shows it twice), photo tiles, variants as
+    cards on phone, short description / volume in «Основне», rare tabs under «Більше про товар», «Наживо» off by
+    default; list: search without Enter, old price in the row, ±% example. Check the description doubling (Lexical
+    vs autosave, smoke product 69). admin-ux report: docs/admin-pass/admin-ux-2026-12-17.md; run admin-ux again after.
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;

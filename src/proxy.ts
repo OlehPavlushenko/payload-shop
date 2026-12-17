@@ -6,6 +6,8 @@
 // stays) unless the browser has the signed `bh-preview` cookie (lib/storeAccess); the state comes from
 // /next/store-access and is kept for 30 s. /admin, /api, /next/* (payment answers, tracking) and files stay open.
 // «Режим демо» (hideFromSearch, same state): every storefront page answers with X-Robots-Tag: noindex, nofollow.
+// The admin's /admin/collections/products/create (Payload saves an empty draft the moment it opens) goes to the
+// products list's «Новий товар» dialog (?new=1, components/admin/ProductsList/NewProduct).
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { PREVIEW_COOKIE, previewToken, sameToken } from '@/lib/storeAccess'
@@ -54,6 +56,8 @@ async function loadAccess(origin: string) {
 }
 
 export async function proxy(req: NextRequest) {
+  if (req.nextUrl.pathname === '/admin/collections/products/create')
+    return NextResponse.redirect(new URL('/admin/collections/products?new=1', req.url))
   // Files (images, scripts, robots.txt…) are never redirected; old shops' page addresses (Prom «/p123-name.html»,
   // OpenCart «index.php») are pages, so they may be
   if (
@@ -95,5 +99,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!admin|api|next|_next).*)'],
+  matcher: ['/((?!admin|api|next|_next).*)', '/admin/collections/products/create'],
 }

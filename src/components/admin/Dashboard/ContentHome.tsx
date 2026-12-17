@@ -10,7 +10,7 @@ import { LOW_STOCK } from '@/lib/stock'
 const C = '/admin/collections'
 
 const ACTIONS = [
-  { href: `${C}/products/create`, label: 'Додати товар' },
+  { href: `${C}/products?new=1`, label: 'Додати товар' },
   { href: `${C}/posts/create`, label: 'Нова стаття в блог' },
   { href: `${C}/media`, label: 'Медіа' },
   { href: `${C}/discounts`, label: 'Знижки й промокоди' },

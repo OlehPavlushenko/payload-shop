@@ -127,3 +127,8 @@
   min-height: 132px;
   align-content: center;
 }
+
+.variants-editor__unsaved {
+  color: var(--theme-warning-650, var(--theme-warning-600));
+  font-weight: 600;
+}

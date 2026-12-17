@@ -53,7 +53,13 @@ export async function ChangeHistory(props: DocumentViewServerProps) {
     collection === 'products'
       ? { and: [{ product: { equals: id } }, { collection: { in: ['products', 'variants'] } }] }
       : { and: [{ collection: { equals: collection } }, { docId: { equals: id } }] }
-  const where: Where = people ? { and: [own, { source: { equals: 'admin' } }] } : own
+  // SQLite may give a new document the id of a deleted one: only rows from this document's life count
+  const born = (doc as { createdAt?: string } | undefined)?.createdAt
+  const since: Where | null = born
+    ? { createdAt: { greater_than_equal: new Date(Date.parse(born) - 5000).toISOString() } }
+    : null
+  const mine: Where = since ? { and: [own, since] } : own
+  const where: Where = people ? { and: [mine, { source: { equals: 'admin' } }] } : mine
   const { docs, totalDocs } = await req.payload.find({
     collection: 'change-log',
     where,

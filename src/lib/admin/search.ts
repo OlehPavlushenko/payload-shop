@@ -61,7 +61,7 @@ export type SearchLink = {
 /** «Create» actions: the job each one needs. */
 export const ACTIONS: (SearchLink & { job: Job })[] = [
   { href: '/admin/orders/new', label: 'Нове замовлення', job: 'orders' },
-  { href: `${C}/products/create`, label: 'Додати товар', job: 'content' },
+  { href: `${C}/products?new=1`, label: 'Додати товар', job: 'content' },
   { href: `${C}/discounts/create`, label: 'Новий промокод', job: 'content' },
   { href: `${C}/pages/create`, label: 'Нова сторінка', job: 'content' },
   { href: `${C}/posts/create`, label: 'Новий запис у блозі', job: 'content' },

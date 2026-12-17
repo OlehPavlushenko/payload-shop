@@ -3,13 +3,15 @@
 // price, old (crossed-out) price, stock and SKU — with «Ціна для всіх» / «Залишок для всіх» to fill the column.
 // «Зберегти варіанти» stores it all at once through /api/products/:id/variant-matrix (collections/Products/
 // variantsEndpoint: the plugin's variant types, options and variants behind) and reloads the form. The stock column
-// counts as a change to what was loaded (an order placed meanwhile isn't undone). A new product
-// must be saved first. Uses @payloadcms/ui (useDocumentInfo, toast) and the shared admin controls (ui/controls.scss).
+// counts as a change to what was loaded (an order placed meanwhile isn't undone). Unsaved changes are flagged (a note,
+// «leave the page?» on reload and on admin links) and saved by «Опублікувати» too: ./bridge lets components/admin/ProductPublish
+// save the table first. Uses @payloadcms/ui (useDocumentInfo, toast) and the shared admin controls (ui/controls.scss).
 'use client'
 
-import { toast, useDocumentInfo } from '@payloadcms/ui'
-import React, { useEffect, useMemo, useState } from 'react'
+import { toast, useDocumentInfo, useForm } from '@payloadcms/ui'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 
+import { variantsBridge, type ProductFromVariants } from './bridge'
 import '../ui/controls.scss'
 import './index.scss'
 
@@ -42,7 +44,12 @@ function combos(options: Option[]): string[][] {
 }
 
 export const VariantsEditor: React.FC = () => {
-  const { id } = useDocumentInfo()
+  const { id, docPermissions } = useDocumentInfo()
+  // The table's route is for staff who edit products: read-only staff don't call it (no 403 in the console)
+  const canEdit = !!docPermissions?.update
+  const { setModified } = useForm()
+  // One save at a time: a second click (the button or «Опублікувати») waits for the running one
+  const inFlight = useRef<Promise<ProductFromVariants | null> | null>(null)
   const [options, setOptions] = useState<Option[]>([])
   const [cells, setCells] = useState<Record<string, Cell>>({})
   const [basePrice, setBasePrice] = useState(0)
@@ -54,9 +61,11 @@ export const VariantsEditor: React.FC = () => {
   const [fill, setFill] = useState({ price: '', inventory: '' })
   // The stock each row showed when loaded: sent back, so the server applies the typed number as a change to it
   const [bases, setBases] = useState<Record<string, number>>({})
+  // The options and cells as loaded / last saved: the table is «dirty» when they differ
+  const [snap, setSnap] = useState('')
 
   useEffect(() => {
-    if (!id) return
+    if (!id || !canEdit) return
     fetch(`/api/products/${id}/variant-matrix`, { credentials: 'include' })
       .then((r) => r.json())
       .then((d: { options: Option[]; variants: Variant[]; basePrice: number }) => {
@@ -73,6 +82,7 @@ export const VariantsEditor: React.FC = () => {
           }
         }
         setCells(c)
+        setSnap(JSON.stringify({ options: d.options ?? [], cells: c }))
         setBases(
           Object.fromEntries((d.variants ?? []).map((v) => [keyOf(v.values), v.inventory ?? 0])),
         )
@@ -80,7 +90,7 @@ export const VariantsEditor: React.FC = () => {
         setLoaded(true)
       })
       .catch(() => setLoaded(true))
-  }, [id])
+  }, [id, canEdit])
 
   const rows = useMemo(() => combos(options), [options])
   const cell = (values: string[]): Cell =>
@@ -103,44 +113,112 @@ export const VariantsEditor: React.FC = () => {
     setDrafts((d) => ({ ...d, [i]: '' }))
   }
 
-  async function save() {
+  const body = () => ({
+    options,
+    rows: rows.map((values) => {
+      const c = cell(values)
+      return {
+        values,
+        price: toKop(c.price),
+        compareAt: c.compareAt ? toKop(c.compareAt) : null,
+        inventory: Number(c.inventory) || 0,
+        inventoryBase: bases[keyOf(values)] ?? null,
+        sku: c.sku,
+        active: c.active,
+      }
+    }),
+  })
+  const dirty = loaded && JSON.stringify({ options, cells }) !== snap
+  const incomplete = options.some((o) => !o.name.trim() || !o.values.length)
+
+  /** Saves the table; `reload` = the button (the page reloads), else «Опублікувати» goes on with the returned fields. */
+  function save(reload = true): Promise<ProductFromVariants | null> {
+    inFlight.current ??= send(reload).finally(() => {
+      inFlight.current = null
+    })
+    return inFlight.current
+  }
+
+  async function send(reload: boolean): Promise<ProductFromVariants | null> {
+    if (incomplete) {
+      toast.error('Варіанти: у кожної опції має бути назва й хоча б одне значення.')
+      return null
+    }
     setSaving(true)
     try {
-      const body = {
-        options,
-        rows: rows.map((values) => {
-          const c = cell(values)
-          return {
-            values,
-            price: toKop(c.price),
-            compareAt: c.compareAt ? toKop(c.compareAt) : null,
-            inventory: Number(c.inventory) || 0,
-            inventoryBase: bases[keyOf(values)] ?? null,
-            sku: c.sku,
-            active: c.active,
-          }
-        }),
-      }
+      const sent = body()
       const r = await fetch(`/api/products/${id}/variant-matrix`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify(sent),
       })
       const d = await r.json()
       if (!d.ok) throw new Error(d.message)
       toast.success(`Варіанти збережено: ${d.saved}`)
-      window.location.reload()
+      if (reload) {
+        window.location.reload()
+        return d.product
+      }
+      // The typed stock is now what the server has: the next save counts from it
+      setBases(Object.fromEntries(sent.rows.map((x) => [keyOf(x.values), x.inventory])))
+      setSnap(JSON.stringify({ options, cells }))
+      setSaving(false)
+      return d.product as ProductFromVariants
     } catch (e) {
       toast.error((e as Error).message || 'Не вдалося зберегти')
       setSaving(false)
+      return null
     }
   }
+
+  // «Опублікувати» saves the table first (components/admin/ProductPublish); an edited table also marks the form changed,
+  // so the publish button is live even when nothing else changed
+  useEffect(() => {
+    variantsBridge.dirty = dirty
+    variantsBridge.save = () => save(false)
+  })
+  useEffect(() => {
+    if (dirty) setModified(true)
+  }, [dirty, setModified])
+  useEffect(
+    () => () => {
+      variantsBridge.dirty = false
+      variantsBridge.save = null
+    },
+    [],
+  )
+  // Leaving with an unsaved table: the browser asks on reload / close; a link inside the admin (the menu, breadcrumbs —
+  // client-side moves the browser doesn't see) asks here first
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    const onLink = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null
+      if (!a || a.target === '_blank' || a.origin !== window.location.origin) return
+      if (a.pathname === window.location.pathname) return
+      if (window.confirm('Зміни у варіантах не збережено. Піти без збереження?')) return
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    window.addEventListener('beforeunload', warn)
+    document.addEventListener('click', onLink, true)
+    return () => {
+      window.removeEventListener('beforeunload', warn)
+      document.removeEventListener('click', onLink, true)
+    }
+  }, [dirty])
 
   if (!id)
     return (
       <p className="op-note">
         Збережіть товар — тоді тут можна додати варіанти (розмір, колір, об’єм…).
+      </p>
+    )
+  if (!canEdit)
+    return (
+      <p className="op-muted">
+        Варіанти (ціни й залишки) змінює контент-менеджер; на сайті їх видно на сторінці товару.
       </p>
     )
   // While loading, the editor's frame at its empty size holds the place (the fields below don't jump)
@@ -322,15 +400,17 @@ export const VariantsEditor: React.FC = () => {
         <p className="op-row">
           <button
             className="op-btn op-btn--primary"
-            disabled={saving || options.some((o) => !o.name.trim() || !o.values.length)}
-            onClick={save}
+            disabled={saving || incomplete}
+            onClick={() => void save()}
             type="button"
           >
             {saving ? 'Зберігаємо…' : 'Зберегти варіанти'}
           </button>
-          <span className="op-muted">
-            {rows.filter((v) => cell(v).active).length} з {rows.length} комбінацій у продажу.
-            Зберігаються одразу, окремо від кнопки «Опублікувати».
+          <span className={dirty ? 'variants-editor__unsaved' : 'op-muted'}>
+            {rows.filter((v) => cell(v).active).length} з {rows.length} комбінацій у продажу.{' '}
+            {dirty
+              ? 'Є незбережені зміни — збережіться цією кнопкою або разом з «Опублікувати».'
+              : 'Ціни й залишки варіантів діють на сайті одразу після збереження.'}
           </span>
         </p>
       )}

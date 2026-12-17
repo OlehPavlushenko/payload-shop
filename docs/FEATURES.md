@@ -95,6 +95,16 @@
   Filters «Бренд» / «Категорія» (2026-12-17, B2): ProductFilters (client, ?brand= / ?cat=, kept by tabs and search)
   over productFilters (categories by kind, in optgroups per section; a section counts its categories); productListQuery adds
   `categories in [id]` to every tab and count.
+- Product form, B2 (2026-12-17): «+ Додати товар» = components/admin/ProductsList/NewProduct (dialog «Назва →
+  Створити», POST /api/products?draft=true; ?new=1 opens it; src/proxy.ts sends /admin/collections/products/create
+  there). Sidebar: components/admin/ProductStatus (UI field: state, autosave line, «Сховати з сайту» via the bulk
+  route, «Готовність» links to fields; ≤ 1024 px a short state line on top of the form) and CategoryPicker (Бренд /
+  Категорії / Підбірки over `categories` by kind; ./categories loader). Publish button ProductPublish (label by
+  state; saves an unsaved variants table first — VariantsEditor/bridge; the table marks the form changed and asks
+  before leaving). variantsEndpoint passes req («Історія» names the staff member) and, with a draft pending, writes
+  the variant fields to the draft and the live row (whole row: a partial db.updateOne empties arrays). Deleting a
+  product deletes its variants first (dropOwnVariants beforeDelete; an ordered one stays as a draft); «Історія»
+  shows rows from the document's own life (SQLite reuses ids). Check: smoke products-list.admin.spec.
 - Unpublished drafts in the main row (2026-12-17): lib/drafts.server mirrorUnpublishedDraft (afterChange of products,
   posts, pages) copies the latest draft version to the main row while the document is not published (Payload writes
   draft saves to versions only, so the list showed «без фото · ₴», search missed it, and the nightly «порожні

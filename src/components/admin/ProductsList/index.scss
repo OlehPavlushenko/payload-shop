@@ -5,6 +5,14 @@
 // background, «Стара ціна» and «Оновлено» hidden ≤ 1024 px, the phone card (name across, price and stock under it),
 // and the «Бренд» / «Категорія» filters row (ProductFilters; a chosen filter is outlined in the accent).
 .orders-list.products-list {
+  // «Новий товар» dialog: the label above a full-width name field
+  .new-product__field {
+    display: grid;
+    gap: 6px;
+    .op-input {
+      width: 100%;
+    }
+  }
   .products-list__filters {
     display: flex;
     flex-wrap: wrap;

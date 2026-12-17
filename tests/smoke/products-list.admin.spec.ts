@@ -18,7 +18,7 @@ test('admin: the products list filters, finds by SKU and saves a price typed in 
 
   await page.goto('/admin/collections/products')
   await expect(page.getByRole('heading', { level: 1, name: 'Товари' })).toBeVisible()
-  await expect(page.getByRole('link', { name: /\+ Додати товар/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /\+ Додати товар/ })).toBeVisible()
 
   // A tab: the address and the marked tab follow
   const tabs = page.getByRole('navigation', { name: 'Добірки товарів' })
@@ -95,11 +95,23 @@ test('admin: an unpublished draft is listed by its name, found and filtered by b
   ).json()
   const cat = cats.docs[0] as { id: number }
   expect(cat).toBeTruthy()
-  // «+ Додати товар» as Payload does it: an empty draft at once, then autosaves
-  const created = await (
-    await api.post('/api/products?draft=true&depth=0', { data: { _status: 'draft' } })
-  ).json()
-  const id = created.doc.id as number
+  // The old create address opens the «Новий товар» dialog; «Створити» saves the name and opens the form
+  await page.goto('/admin/collections/products/create')
+  await page.waitForURL(/\/admin\/collections\/products(\?|$)/)
+  const dialog = page.getByRole('dialog', { name: 'Новий товар' })
+  await expect(dialog).toBeVisible()
+  const first = `Смоук новий ${Date.now()}`
+  await dialog.getByRole('textbox', { name: 'Назва товару' }).fill(first)
+  await dialog.getByRole('button', { name: 'Створити' }).click()
+  await page.waitForURL(/\/admin\/collections\/products\/\d+/)
+  const id = Number(page.url().match(/products\/(\d+)/)?.[1])
+  expect(id).toBeGreaterThan(0)
+  // The form: a draft, an honest publish label, «Готовність» says what is missing
+  const status = page.getByRole('region', { name: 'Статус товару' })
+  await expect(status).toContainText('Чернетка — покупці не бачать')
+  await expect(status).toContainText('бракує: 3')
+  await expect(page.locator('#action-save')).toHaveText('Опублікувати')
+  // Then autosaves (a draft never published): the list must read them
   const title = `Смоук чернетка ${Date.now()}`
   try {
     const saved = await api.patch(`/api/products/${id}?draft=true&autosave=true&depth=0`, {

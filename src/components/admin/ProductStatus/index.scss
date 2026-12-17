@@ -1,0 +1,160 @@
+// The product form's «Статус» block (ProductStatus) on top of the sidebar: the state with a coloured dot (live green,
+// pending amber, draft grey), the autosave line, «Готовність» as a checklist (✓ done, ✗ needed to publish — a link
+// to the field, ○ worth adding) and «Сховати з сайту»; the phone's short state line on top of the form
+// (.product-status-top, shown ≤ 1024 px, where Payload puts the sidebar under the form). Payload's tokens and the shop accent, light and dark.
+.product-status {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border: 1px solid var(--theme-elevation-100);
+  border-radius: 12px;
+  background: var(--theme-elevation-0);
+
+  &__state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  &__dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--theme-elevation-400);
+  }
+  &__state.is-live &__dot {
+    background: var(--shop-green, var(--theme-success-500));
+  }
+  &__state.is-pending &__dot {
+    background: var(--theme-warning-500);
+  }
+  &__note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--theme-elevation-550);
+  }
+
+  &__ready {
+    display: grid;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--theme-elevation-100);
+    h4 {
+      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--theme-elevation-550);
+      span {
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 500;
+      }
+    }
+    ul {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13px;
+      > span:first-child {
+        flex: none;
+        width: 14px;
+        font-weight: 700;
+        text-align: center;
+      }
+      button {
+        min-height: 24px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+      }
+    }
+    li.is-ok > span:first-child {
+      color: var(--shop-green, var(--theme-success-500));
+    }
+    li.is-bad {
+      color: var(--theme-error-600);
+    }
+    li.is-soft {
+      color: var(--theme-elevation-550);
+    }
+  }
+  &__hide {
+    justify-self: start;
+  }
+}
+
+.product-status .nowrap {
+  white-space: nowrap;
+}
+
+// Phone: finger-sized links in «Готовність»
+@media (pointer: coarse) {
+  .product-status__ready li button,
+  .product-status__hide {
+    min-height: 40px;
+  }
+}
+
+// The short state line on top of the form, up to 1024 px (the sidebar is then below the form), in the fields' gutter
+.product-status-top {
+  display: none;
+}
+@media (max-width: 1024px) {
+  .product-status-top-slot {
+    padding: 0 var(--gutter-h, 16px);
+  }
+  .product-status-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border: 1px solid var(--theme-elevation-100);
+    border-radius: 12px;
+    background: var(--theme-elevation-0);
+    font-size: 14px;
+    a {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      color: var(--theme-error-600);
+      font-weight: 600;
+    }
+  }
+  .product-status-top.is-live .product-status__dot {
+    background: var(--shop-green, var(--theme-success-500));
+  }
+  .product-status-top.is-pending .product-status__dot {
+    background: var(--theme-warning-500);
+  }
+  .product-status-top .product-status__dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--theme-elevation-400);
+  }
+}

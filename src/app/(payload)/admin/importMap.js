@@ -41,8 +41,11 @@ import { TierRow as TierRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/component
 import { LinkUrlField as LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14 } from '@/components/admin/LinkUrlField'
 import { ItemTitle as ItemTitle_46a348fe2c4474f1818e30ca9ee2d492 } from '@/components/admin/ItemTitle'
 import { BlockTitle as BlockTitle_82a50a6e1c3a9c23a002e576ad0d5b3a } from '@/components/admin/BlockTitle'
+import { ProductStatus as ProductStatus_f97a10fcd399e2be29da9387d618137d } from '@/components/admin/ProductStatus'
+import { CategoryPicker as CategoryPicker_288217cf888e1ddc1c170472d09ea164 } from '@/components/admin/CategoryPicker'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { BulkStatusGuard as BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390 } from '@/components/admin/BulkStatusGuard'
+import { ProductPublish as ProductPublish_e9714149083312762758ba06a9bae526 } from '@/components/admin/ProductPublish'
 import { ChangeHistory as ChangeHistory_296a9adfae9bc07457f745570a9212d5 } from '@/components/admin/ChangeHistory'
 import { ProductsList as ProductsList_507cda23124e6e3639b9450d63661a4f } from '@/components/admin/ProductsList'
 import { RelationCell as RelationCell_17dc1e72df05f1c97d20bb947809e028 } from '@/components/admin/RelationCell'
@@ -183,8 +186,11 @@ export const importMap = {
   "@/components/admin/LinkUrlField#LinkUrlField": LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14,
   "@/components/admin/ItemTitle#ItemTitle": ItemTitle_46a348fe2c4474f1818e30ca9ee2d492,
   "@/components/admin/BlockTitle#BlockTitle": BlockTitle_82a50a6e1c3a9c23a002e576ad0d5b3a,
+  "@/components/admin/ProductStatus#ProductStatus": ProductStatus_f97a10fcd399e2be29da9387d618137d,
+  "@/components/admin/CategoryPicker#CategoryPicker": CategoryPicker_288217cf888e1ddc1c170472d09ea164,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@/components/admin/BulkStatusGuard#BulkStatusGuard": BulkStatusGuard_b7c6449dd010f13ff792fb6f02d91390,
+  "@/components/admin/ProductPublish#ProductPublish": ProductPublish_e9714149083312762758ba06a9bae526,
   "@/components/admin/ChangeHistory#ChangeHistory": ChangeHistory_296a9adfae9bc07457f745570a9212d5,
   "@/components/admin/ProductsList#ProductsList": ProductsList_507cda23124e6e3639b9450d63661a4f,
   "@/components/admin/RelationCell#RelationCell": RelationCell_17dc1e72df05f1c97d20bb947809e028,

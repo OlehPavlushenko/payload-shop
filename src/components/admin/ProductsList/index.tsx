@@ -3,11 +3,10 @@
 // Чернетки, Без фото — a search by name or SKU (a variant's too) in one row with the tabs, 50 products a page
 // (admin/Pager), «Бренд» / «Категорія» filters under the tabs (ProductFilters, ?brand= / ?cat=), each row with the main photo, name, brand and SKU, price, old price, stock (a variant product: the
 // sum of its variants and «N варіантів»), status and when it changed. ProductsTable edits a simple product's price and
-// stock in the row and changes ticked rows at once (price ±%, publish / to drafts); «+ Додати товар» opens a new one.
+// stock in the row and changes ticked rows at once (price ±%, publish / to drafts); «+ Додати товар» asks for the name first (NewProduct).
 // Tabs, search and rows: lib/products/adminList.server. Every staff role sees the list; editing needs the «content»
 // job (access/roles). Styles: ../OrdersList/index.scss (shared list frame) + ./index.scss.
 import type { ListViewServerProps } from 'payload'
-import Link from 'next/link'
 import React from 'react'
 
 import { can } from '@/access/roles'
@@ -22,6 +21,7 @@ import {
 import { LOW_STOCK } from '@/lib/stock'
 import { Pager } from '@/components/admin/Pager'
 
+import { NewProduct } from './NewProduct'
 import { ProductFilters } from './ProductFilters'
 import { ProductsTable } from './ProductsTable'
 import '../OrdersList/index.scss'
@@ -127,11 +127,7 @@ export async function ProductsList(props: ListViewServerProps) {
               : 'Натисніть на назву, щоб відкрити товар.'}
           </p>
         </div>
-        {canEdit && (
-          <Link className="op-btn op-btn--primary" href={`${BASE}/create`}>
-            + Додати товар
-          </Link>
-        )}
+        {canEdit && <NewProduct />}
       </header>
 
       <div className="orders-list__bar">
