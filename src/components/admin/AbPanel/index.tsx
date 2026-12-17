@@ -17,6 +17,7 @@ import type { AbNumbers, AbView } from '@/lib/ab.server'
 
 import '../ui/controls.scss'
 import './index.scss'
+import { askConfirm } from '@/components/admin/ui/askConfirm'
 
 const pct = (x: number, n: number) =>
   n ? `${((x / n) * 100).toLocaleString('uk-UA', { maximumFractionDigits: 1 })}%` : '—'
@@ -129,8 +130,9 @@ export const AbPanel: React.FC = () => {
     <button
       className={`op-btn op-btn--${kind}`}
       disabled={!!busy}
-      onClick={() => {
-        if (confirmText && !window.confirm(confirmText)) return
+      onClick={async () => {
+        if (confirmText && !(await askConfirm({ title: label, text: confirmText, ok: label })))
+          return
         void call(action, extra)
       }}
       type="button"

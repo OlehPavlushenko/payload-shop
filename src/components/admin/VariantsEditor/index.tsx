@@ -13,6 +13,8 @@ import { toast, useDocumentInfo, useForm } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
+import { askConfirm } from '@/components/admin/ui/askConfirm'
+import { leaving, useLeaveQuietly } from '@/components/admin/ui/useLeaveQuietly'
 import { api } from '@/utilities/api'
 
 import { variantsBridge, type ProductFromVariants } from './bridge'
@@ -54,6 +56,8 @@ export const VariantsEditor: React.FC = () => {
   const { setModified } = useForm()
   // One save at a time: a second click (the button or «Опублікувати») waits for the running one
   const inFlight = useRef<Promise<ProductFromVariants | null> | null>(null)
+  // A saved table reloads, «Піти» in our window leaves: without the browser's «leave the page?» (ui/useLeaveQuietly)
+  const leaveTo = useLeaveQuietly()
   const [options, setOptions] = useState<Option[]>([])
   const [cells, setCells] = useState<Record<string, Cell>>({})
   const [basePrice, setBasePrice] = useState(0)
@@ -173,7 +177,7 @@ export const VariantsEditor: React.FC = () => {
       if (!d.ok) throw new Error(d.message)
       toast.success(`Варіанти збережено: ${d.saved}`)
       if (reload) {
-        window.location.reload()
+        leaveTo(null)
         return d.product
       }
       // The typed stock is now what the server has: the next save counts from it
@@ -213,14 +217,22 @@ export const VariantsEditor: React.FC = () => {
   // client-side moves the browser doesn't see) asks here first
   useEffect(() => {
     if (!dirty) return
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    const warn = (e: BeforeUnloadEvent) => {
+      if (!leaving.now) e.preventDefault()
+    }
     const onLink = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null
       if (!a || a.target === '_blank' || a.origin !== window.location.origin) return
       if (a.pathname === window.location.pathname) return
-      if (window.confirm('Зміни у варіантах не збережено. Піти без збереження?')) return
       e.preventDefault()
       e.stopPropagation()
+      void askConfirm({
+        title: 'Піти без збереження?',
+        text: 'Зміни у варіантах не збережено — вони пропадуть.',
+        ok: 'Піти',
+        cancel: 'Лишитися',
+        danger: true,
+      }).then((ok) => ok && leaveTo(a.href))
     }
     window.addEventListener('beforeunload', warn)
     document.addEventListener('click', onLink, true)

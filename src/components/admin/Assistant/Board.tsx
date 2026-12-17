@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation'
 import React, { useMemo, useState } from 'react'
 
 import '../ui/controls.scss'
+import { askConfirm } from '@/components/admin/ui/askConfirm'
 
 export type Entry = {
   id: number
@@ -395,7 +396,16 @@ function Knowledge({ entries, edit }: { entries: Entry[]; edit: (d: Draft) => vo
   }, [entries, q])
 
   async function call(id: number, method: 'PATCH' | 'DELETE', body?: object) {
-    if (method === 'DELETE' && !window.confirm('Видалити цю відповідь із бази знань?')) return
+    if (
+      method === 'DELETE' &&
+      !(await askConfirm({
+        title: 'Видалити відповідь?',
+        text: 'Її більше не буде в базі знань чату.',
+        ok: 'Видалити',
+        danger: true,
+      }))
+    )
+      return
     setBusy(id)
     await fetch(`/api/chat-knowledge/${id}`, {
       method,

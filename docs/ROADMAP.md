@@ -135,7 +135,12 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   - [x] B2 step 12 (2026-12-17): Google tab — grey length hints in Ukrainian (plugin-seo uk overrides + custom.scss),
     no English article link, «Як це виглядатиме в Google» with the real fallbacks (SeoPreview); the top hint fixed
     (an empty description takes «Для чого (вступ)», not the description).
-  - [ ] B2 next from pass c: social picture from the product's photos; phone: status / readiness on top, tabs that show they scroll; fields order (photos → price →
+  - [x] B2 step 13 (2026-12-17): up to 1024 px the whole «Статус / Готовність / Сховати» card is on top of the form.
+  - [x] B2 step 14 (2026-12-17, user: «що це за вікно, страшне»): no browser windows in the admin — every
+    window.confirm → our askConfirm (orders, ТТН, theme / page builder, categories menu, AI, assistant, A/B); after
+    «Зберегти варіанти», «Сховати з сайту» and the AI writers the page reloads without «Уйти со страницы?»
+    (ui/useLeaveQuietly); leaving an unsaved variants table asks in our window.
+  - [ ] B2 next from pass c: social picture from the product's photos; phone: tabs that show they scroll; fields order (photos → price →
     variants → description); the strip «Статус / Востаннє змінено / Створено» over the form; a hidden product = «Сховано».
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,

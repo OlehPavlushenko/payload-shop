@@ -39,6 +39,7 @@ import { StageBar } from './StageBar'
 import { TtnCard } from './TtnCard'
 import { useOrderManage } from './useOrderManage'
 import './index.scss'
+import { askConfirm } from '@/components/admin/ui/askConfirm'
 
 const NEXT: Record<string, { status: string; label: string } | undefined> = {
   processing: { status: 'confirmed', label: 'Підтвердити замовлення' },
@@ -75,11 +76,15 @@ export const OrderPanel: React.FC = () => {
 
   const { order, others } = data
   // A stage change, with a question before «Відправлене» without a ТТН
-  const toStage = (status: string) => {
+  const toStage = async (status: string) => {
     if (
       status === 'shipped' &&
       !order.delivery?.waybill &&
-      !window.confirm('ТТН ще немає. Позначити замовлення відправленим без ТТН?')
+      !(await askConfirm({
+        title: 'Відправлено без ТТН?',
+        text: 'ТТН ще немає. Позначити замовлення відправленим без неї?',
+        ok: 'Позначити відправленим',
+      }))
     )
       return
     // Nova Poshta doesn't show the parcel as received yet
@@ -87,7 +92,11 @@ export const OrderPanel: React.FC = () => {
       status === 'completed' &&
       data.track &&
       data.track.stage !== 'good' &&
-      !window.confirm(`Нова Пошта показує: «${data.track.status}». Позначити, що покупець отримав?`)
+      !(await askConfirm({
+        title: 'Покупець отримав?',
+        text: `Нова Пошта показує: «${data.track.status}». Позначити, що покупець отримав?`,
+        ok: 'Позначити отриманим',
+      }))
     )
       return
     void act('stage', { status }, true, `Етап: ${stage(status)?.label ?? status}`)

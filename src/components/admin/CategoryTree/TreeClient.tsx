@@ -16,6 +16,7 @@ import React, { useMemo, useState } from 'react'
 
 import type { CatNode } from '@/lib/categories/tree.server'
 import { api } from '@/utilities/api'
+import { askConfirm } from '@/components/admin/ui/askConfirm'
 
 export type Tab = 'catalog' | 'brands' | 'collections'
 
@@ -259,9 +260,11 @@ export function TreeClient({
 
   async function syncMenu() {
     if (
-      !window.confirm(
-        'Підпункти верхнього меню стануть у тому ж порядку, що й категорії тут; відсутні категорії додадуться. Інші посилання меню залишаться після них. Продовжити?',
-      )
+      !(await askConfirm({
+        title: 'Оновити меню за категоріями?',
+        text: 'Підпункти верхнього меню стануть у тому ж порядку, що й категорії тут; відсутні категорії додадуться. Інші посилання меню залишаться після них.',
+        ok: 'Оновити меню',
+      }))
     )
       return
     setSyncing(true)

@@ -19,4 +19,7 @@ paths:
   Payload folds the menu at ≤ 1440 px — shoot the admin at 1680.
 - Order data changes only through OrderPanel (form fields read-only). ValidationError with `req.t` and labels → Ukrainian.
 - Shared: lib/api.server (fail, jsonBody, routeId), lib/admin/format (uahWhole / uahExact, kyivTime), op-* classes.
+- No browser windows (window.confirm / alert / prompt — the user: «страшне»): ask with components/admin/ui/askConfirm
+  (the op-dialog look). Reloading or leaving an edit form on purpose goes through ui/useLeaveQuietly (else the
+  browser's «leave the page?» shows: our beforeunload guards and Payload's «modified» flag).
 - Keep docs/ADMIN-GUIDE.md (rendered at /admin/help) in step when the admin changes.

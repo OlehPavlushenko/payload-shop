@@ -26,6 +26,7 @@ import {
   LOAD,
   docOf,
 } from './builderKit'
+import { askConfirm } from '@/components/admin/ui/askConfirm'
 
 export function usePageBuilder({
   data,
@@ -203,11 +204,15 @@ export function usePageBuilder({
   const discard = async () => {
     if (!base || !target) return
     if (
-      !window.confirm(
-        isPage
-          ? 'Скасувати всі зміни чернетки? Повернеться опублікована сторінка — і зміни, зроблені в «Усі поля», теж.'
-          : 'Скасувати незбережені зміни лендингу?',
-      )
+      !(await askConfirm({
+        title: 'Скасувати зміни?',
+        text: isPage
+          ? 'Повернеться опублікована сторінка — і зміни, зроблені в «Усі поля», теж.'
+          : 'Незбережені зміни лендингу пропадуть.',
+        ok: 'Скасувати зміни',
+        cancel: 'Лишити',
+        danger: true,
+      }))
     )
       return
     if (timer.current) window.clearTimeout(timer.current)
@@ -243,13 +248,16 @@ export function usePageBuilder({
       ...doc,
       hidden: doc.hidden.includes(id) ? doc.hidden.filter((x) => x !== id) : [...doc.hidden, id],
     })
-  const remove = (i: number) => {
+  const remove = async (i: number) => {
     if (!doc) return
     const b = layout[i]
     if (
-      !window.confirm(
-        `Видалити секцію «${titleOf(b) || info(b.blockType)?.label || b.blockType}»? Сховати (око) можна без видалення.`,
-      )
+      !(await askConfirm({
+        title: `Видалити секцію «${titleOf(b) || info(b.blockType)?.label || b.blockType}»?`,
+        text: 'Сховати (око) можна без видалення.',
+        ok: 'Видалити',
+        danger: true,
+      }))
     )
       return
     change({

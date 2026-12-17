@@ -16,6 +16,7 @@ import React from 'react'
 
 import { type BuilderData, titleOf, Field } from './builderKit'
 import { usePageBuilder } from './usePageBuilder'
+import { askConfirm } from '@/components/admin/ui/askConfirm'
 
 export type { AbMark, BuilderData, BuilderTarget } from './builderKit'
 
@@ -68,16 +69,22 @@ export function PageBuilder({
         <label className="theme-editor__field">
           <span>Сторінка</span>
           <select
-            onChange={(e) => {
+            onChange={async (e) => {
+              const next = Number(e.target.value)
               if (
                 dirty &&
                 !isPage &&
-                !window.confirm('Зміни лендингу не збережено. Перейти без збереження?')
+                !(await askConfirm({
+                  title: 'Перейти без збереження?',
+                  text: 'Зміни лендингу не збережено — вони пропадуть.',
+                  ok: 'Перейти',
+                  danger: true,
+                }))
               )
                 return
               setOpen(null)
               setStatus(null)
-              setAt(Number(e.target.value))
+              setAt(next)
             }}
             value={at}
           >

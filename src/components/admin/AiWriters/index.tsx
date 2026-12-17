@@ -24,6 +24,8 @@ import React, { useState } from 'react'
 import '../ui/controls.scss'
 import './index.scss'
 import { api } from '@/utilities/api'
+import { askConfirm } from '@/components/admin/ui/askConfirm'
+import { useLeaveQuietly } from '@/components/admin/ui/useLeaveQuietly'
 
 const call = <T,>(path: string, data: object) => api<T>(`/api/globals/ai-settings/${path}`, data)
 
@@ -121,13 +123,14 @@ export const AiArticle: React.FC = () => {
   const { id, docPermissions } = useDocumentInfo()
   const [topic, setTopic] = useState('')
   const [busy, setBusy] = useState(false)
+  const reload = useLeaveQuietly()
 
   async function run() {
     setBusy(true)
     try {
       await call<{ title: string }>('article', { id, topic })
       toast.success('Чернетку написано — відкриваємо')
-      window.location.reload()
+      reload()
     } catch (e) {
       toast.error((e as Error).message)
       setBusy(false)
@@ -171,6 +174,7 @@ export const AiDescription: React.FC = () => {
   const { id, docPermissions } = useDocumentInfo()
   const modified = useFormModified()
   const [busy, setBusy] = useState(false)
+  const reload = useLeaveQuietly()
   // A typed description is replaced: ask first
   const written = useFormFields(([f]) =>
     (f.description?.value as Lexical | undefined)?.root?.children?.some((p) =>
@@ -181,22 +185,29 @@ export const AiDescription: React.FC = () => {
   async function run() {
     if (
       modified &&
-      !window.confirm(
-        'Є незбережені зміни — вони пропадуть. Спершу збережіть товар. Писати опис зараз?',
-      )
+      !(await askConfirm({
+        title: 'Писати опис зараз?',
+        text: 'Є незбережені зміни — вони пропадуть. Краще спершу збережіть товар.',
+        ok: 'Писати',
+        danger: true,
+      }))
     )
       return
     if (
       !modified &&
       written &&
-      !window.confirm('Замінити поточний опис новим? Старий лишиться в «Версіях».')
+      !(await askConfirm({
+        title: 'Замінити опис?',
+        text: 'ШІ напише новий опис замість поточного. Старий лишиться в «Версіях».',
+        ok: 'Замінити',
+      }))
     )
       return
     setBusy(true)
     try {
       await call('description', { id })
       toast.success('Опис написано в чернетку — відкриваємо')
-      window.location.reload()
+      reload()
     } catch (e) {
       toast.error((e as Error).message)
       setBusy(false)
@@ -224,7 +235,15 @@ export const AiReviewReply: React.FC = () => {
   const [busy, setBusy] = useState(false)
 
   async function run() {
-    if (value?.trim() && !window.confirm('Замінити теперішню відповідь чернеткою від ШІ?')) return
+    if (
+      value?.trim() &&
+      !(await askConfirm({
+        title: 'Замінити відповідь?',
+        text: 'Теперішню відповідь замінить чернетка від ШІ.',
+        ok: 'Замінити',
+      }))
+    )
+      return
     setBusy(true)
     try {
       const { text } = await call<{ text: string }>('review-reply', { id })

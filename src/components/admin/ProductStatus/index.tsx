@@ -5,18 +5,27 @@
 // «Товар сховано з сайту») and
 // «Готовність»: what publishing needs (photo, price or variants, a category, brand or «Підбірка» — packaging lives in a
 // «Підбірка» only; the same rules as readyToPublish in lib/productHooks.server) and what is worth adding (description), each a link that
-// scrolls to its field and focuses it. Up to 1024 px the sidebar comes after the whole form, so a short state line is also
-// put on top of the form (a portal); a draft gets «Показати на сайті» (clicks «Опублікувати»). Read-only staff see the
+// scrolls to its field and focuses it. Up to 1024 px the sidebar comes after the whole form, so there the whole card
+// (state, checklist, button) moves on top of the form (a portal); a draft gets «Показати на сайті» (clicks «Опублікувати»). Read-only staff see the
 // state without the buttons. «Перегляд поруч із формою»
 // (Payload's live preview) is remembered per collection and squeezed every next product: it starts closed here.
 // The checklist and the jumps: ./readiness. Client component: @payloadcms/ui useDocumentInfo / toast; ./index.scss.
 import { toast, useDocumentInfo, useLivePreviewContext, usePreferences } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
+
+import { useLeaveQuietly } from '../ui/useLeaveQuietly'
 
 import { ADD_WORD, goTo, useReadiness } from './readiness'
 import './index.scss'
+
+const NARROW = '(max-width: 1024px)'
+const onNarrow = (cb: () => void) => {
+  const m = window.matchMedia(NARROW)
+  m.addEventListener('change', cb)
+  return () => m.removeEventListener('change', cb)
+}
 
 /** sessionStorage key: «Сховати з сайту» reloads the page, the reloaded form says it worked */
 const HIDDEN_NOTE = 'product-hidden'
@@ -110,7 +119,13 @@ export function ProductStatus() {
         ? { tone: 'pending', label: 'На сайті · є неопубліковані зміни' }
         : { tone: 'live', label: 'На сайті' }
 
+  const reload = useLeaveQuietly()
   const missing = checks.filter((c) => c.need && !c.ok).length
+  const narrow = useSyncExternalStore(
+    onNarrow,
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  )
 
   const hide = async () => {
     if (!id || busy) return
@@ -125,7 +140,7 @@ export function ProductStatus() {
       const data = (await res.json().catch(() => null)) as { done?: number } | null
       if (!res.ok || !data?.done) throw new Error()
       sessionStorage.setItem(HIDDEN_NOTE, String(id))
-      window.location.reload()
+      reload()
     } catch {
       toast.error('Не вдалося сховати товар. Спробуйте ще раз.')
       setBusy(false)
@@ -134,88 +149,78 @@ export function ProductStatus() {
 
   if (!id) return null
   const dot = <span aria-hidden className="product-status__dot" />
-  return (
-    <>
-      {top &&
-        createPortal(
-          <div className={`product-status-top is-${state.tone}`}>
-            {dot}
-            <b>{state.label}</b>
-            {missing > 0 && canEdit && <a href="#product-status">Бракує: {missing}</a>}
-          </div>,
-          top,
-        )}
-      <section aria-label="Статус товару" className="product-status" id="product-status">
-        <div className={`product-status__state is-${state.tone}`}>
-          {dot}
-          <b>{state.label}</b>
-        </div>
-        <p className="product-status__note">
-          {canEdit ? (
-            live ? (
-              'Зміни зберігаються самі. Покупці побачать їх після «Опублікувати зміни».'
-            ) : (
-              'Зміни зберігаються самі. Щоб товар з’явився на сайті — «Опублікувати».'
-            )
+  const card = (
+    <section aria-label="Статус товару" className="product-status" id="product-status">
+      <div className={`product-status__state is-${state.tone}`}>
+        {dot}
+        <b>{state.label}</b>
+      </div>
+      <p className="product-status__note">
+        {canEdit ? (
+          live ? (
+            'Зміни зберігаються самі. Покупці побачать їх після «Опублікувати зміни».'
           ) : (
-            <>
-              {trashed ? (
-                'Товар видалено: щоб змінювати, натисніть «Відновити» вгорі.'
+            'Зміни зберігаються самі. Щоб товар з’явився на сайті — «Опублікувати».'
+          )
+        ) : (
+          <>
+            {trashed ? (
+              'Товар видалено: щоб змінювати, натисніть «Відновити» вгорі.'
+            ) : (
+              <>
+                Тут лише перегляд — товари змінює <span className="nowrap">контент-менеджер</span>.
+              </>
+            )}
+          </>
+        )}
+      </p>
+
+      <div className="product-status__ready">
+        <h4>
+          Готовність
+          <span>
+            {missing ? `бракує: ${missing}` : live ? 'усе на місці' : 'можна публікувати'}
+          </span>
+        </h4>
+        <ul>
+          {checks.map((c) => (
+            <li className={c.ok ? 'is-ok' : c.need ? 'is-bad' : 'is-soft'} key={c.key}>
+              <span aria-hidden>{c.ok ? '✓' : c.need ? '✗' : '○'}</span>
+              {c.ok || !canEdit ? (
+                <span>{c.label.charAt(0).toUpperCase() + c.label.slice(1)}</span>
               ) : (
-                <>
-                  Тут лише перегляд — товари змінює <span className="nowrap">контент-менеджер</span>
-                  .
-                </>
+                <button onClick={() => goTo(c.key)} type="button">
+                  {`${c.need ? 'Додайте' : 'Варто додати'} ${ADD_WORD[c.key] ?? c.label}`}
+                </button>
               )}
-            </>
-          )}
-        </p>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-        <div className="product-status__ready">
-          <h4>
-            Готовність
-            <span>
-              {missing ? `бракує: ${missing}` : live ? 'усе на місці' : 'можна публікувати'}
-            </span>
-          </h4>
-          <ul>
-            {checks.map((c) => (
-              <li className={c.ok ? 'is-ok' : c.need ? 'is-bad' : 'is-soft'} key={c.key}>
-                <span aria-hidden>{c.ok ? '✓' : c.need ? '✗' : '○'}</span>
-                {c.ok || !canEdit ? (
-                  <span>{c.label.charAt(0).toUpperCase() + c.label.slice(1)}</span>
-                ) : (
-                  <button onClick={() => goTo(c.key)} type="button">
-                    {`${c.need ? 'Додайте' : 'Варто додати'} ${ADD_WORD[c.key] ?? c.label}`}
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {canEdit && live && (
-          <button
-            className="op-btn op-btn--ghost product-status__act"
-            disabled={busy}
-            onClick={hide}
-            type="button"
-          >
-            {busy ? 'Ховаємо…' : 'Сховати з сайту'}
-          </button>
-        )}
-        {/* a draft: the same step as «Опублікувати» on top (its check of what is missing included), said the way
+      {canEdit && live && (
+        <button
+          className="op-btn op-btn--ghost product-status__act"
+          disabled={busy}
+          onClick={hide}
+          type="button"
+        >
+          {busy ? 'Ховаємо…' : 'Сховати з сайту'}
+        </button>
+      )}
+      {/* a draft: the same step as «Опублікувати» on top (its check of what is missing included), said the way
             «Сховати з сайту» says it */}
-        {canEdit && !live && (
-          <button
-            className="op-btn op-btn--ghost product-status__act"
-            onClick={() => document.querySelector<HTMLButtonElement>('#action-save')?.click()}
-            type="button"
-          >
-            Показати на сайті
-          </button>
-        )}
-      </section>
-    </>
+      {canEdit && !live && (
+        <button
+          className="op-btn op-btn--ghost product-status__act"
+          onClick={() => document.querySelector<HTMLButtonElement>('#action-save')?.click()}
+          type="button"
+        >
+          Показати на сайті
+        </button>
+      )}
+    </section>
   )
+  // Phones and tablets: the card on top of the form (the sidebar would put it after everything)
+  return narrow && top ? createPortal(card, top) : card
 }

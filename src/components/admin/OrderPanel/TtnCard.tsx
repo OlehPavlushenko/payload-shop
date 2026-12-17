@@ -11,6 +11,7 @@ import { cashDue, waybillBlock } from '@/lib/checkout/stageRules'
 
 import { BranchPicker } from './BranchPicker'
 import { copy, Label, TRACK_TONE, uah, type Act, type Data } from './shared'
+import { askConfirm } from '@/components/admin/ui/askConfirm'
 
 type Props = Pick<Data, 'order' | 'track' | 'trackUrl' | 'sender'> & {
   busy: string
@@ -94,10 +95,17 @@ export function TtnCard({ order, track, trackUrl, sender, busy, act, price, canc
               <button
                 className="op-btn op-btn--ghost"
                 disabled={!!busy}
-                onClick={() =>
-                  window.confirm(
-                    d.waybillRef ? 'Видалити ТТН у Новій Пошті?' : 'Прибрати номер ТТН?',
-                  ) && act('deleteWaybill')
+                onClick={async () =>
+                  (await askConfirm(
+                    d.waybillRef
+                      ? {
+                          title: 'Видалити ТТН у Новій Пошті?',
+                          text: 'Накладну буде скасовано в кабінеті Нової Пошти.',
+                          ok: 'Видалити ТТН',
+                          danger: true,
+                        }
+                      : { title: 'Прибрати номер ТТН?', ok: 'Прибрати', danger: true },
+                  )) && act('deleteWaybill')
                 }
                 type="button"
               >
