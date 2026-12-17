@@ -368,6 +368,20 @@ export default buildConfig({
           // The list header's «Все Товари» / «Сміття» (the trash of deleted products)
           all: 'Усі',
           trash: 'Видалені',
+          // The trash is «Видалені» everywhere (Payload mixed «смітник» and «кошик», with straight quotes)
+          aboutToTrash: 'Перемістити <1>{{title}}</1> у «Видалені»? Звідти його можна повернути.',
+          aboutToTrashCount:
+            'Перемістити у «Видалені» {{label}}: {{count}}? Звідти їх можна повернути.',
+          aboutToPermanentlyDeleteTrash:
+            'Видалити назавжди <0>{{count}}</0> <1>{{label}}</1> із «Видалених»? Повернути вже не вийде.',
+          deletePermanently: 'Видалити назавжди, оминаючи «Видалені»',
+          emptyTrash: 'Очистити «Видалені»',
+          emptyTrashLabel: 'Очистити «Видалені»: {{label}}',
+          noTrashResults: 'У «Видалених» порожньо.',
+          titleTrashed: '«{{title}}» переміщено у «Видалені».',
+          trashedCountSuccessfully: '{{label}}: {{count}} переміщено у «Видалені».',
+          // After «Зберегти» / «Опублікувати»: one plain word (was «Успішно відредаговано.»)
+          updatedSuccessfully: 'Збережено.',
           createNewLabel: 'Створити: {{label}}',
           // A new document's status line: «Створення нового Знижка» mixed genders; one form fits every collection
           creatingNewLabel: 'Новий запис: {{label}}',

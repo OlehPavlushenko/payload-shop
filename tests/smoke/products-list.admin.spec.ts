@@ -135,7 +135,7 @@ test('admin: an unpublished draft is listed by its name, found and filtered by b
     if (publish && (r.postData() ?? '').includes('published')) patched = true
   })
   await page.locator('#action-save').click()
-  await expect(page.getByText('Щоб опублікувати, додайте: фото, ціна, категорія.')).toBeVisible()
+  await expect(page.getByText('Щоб опублікувати, додайте: фото, ціну, категорію.')).toBeVisible()
   await expect(page.locator('.product-field-missing').first()).toBeVisible()
   expect(patched).toBe(false)
   // Then autosaves (a draft never published): the list must read them

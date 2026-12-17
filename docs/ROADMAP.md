@@ -115,8 +115,13 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   - [x] B2 step 5 (2026-12-17): «Без загальних текстів» in «Блоки сторінки»; the Google tab opens with a plain line
     (what empty fields mean) instead of red «Відсутнє». Description doubling: not reproduced by typing across
     autosaves / other fields (smoke product 69 came from the test's API PATCH while the form was open — two writers).
-  - [ ] B2 next: run admin-ux again on adding a product (report docs/admin-pass/admin-ux-2026-12-17.md) and fix what
-    it finds.
+  - [x] B2 step 6 (2026-12-17): admin-ux re-run (docs/admin-pass/admin-ux-2026-12-17-b.md) fixed: «Видалені (N)» in
+    the products list (own page, uk wording), phone «Усі» + old price on cards + 40px touch fields, ±% warns when the
+    new price reaches the old one, «Сховати з сайту» everywhere, «Головне» badge on the photo, «Збережено.», toast
+    «додайте: фото, ціну, категорію».
+  - [ ] B2 left from that report: read-only manager can't see variant prices (GET variant-matrix needs `content`);
+    top price / old price / SKU still editable when variants exist; «Показати на сайті» button for a draft; list
+    re-sort after ±%.
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;

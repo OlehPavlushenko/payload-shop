@@ -5,7 +5,8 @@
 // sum of its variants and «N варіантів»), status and when it changed. ProductsTable edits a simple product's price, old
 // price and stock in the row and changes ticked rows at once (price ±%, publish / to drafts); «+ Додати товар» asks for the name first (NewProduct).
 // Tabs, search and rows: lib/products/adminList.server. Every staff role sees the list; editing needs the «content»
-// job (access/roles). Styles: ../OrdersList/index.scss (shared list frame) + ./index.scss.
+// job (access/roles). The trash route renders ./Trash («Видалені товари»; a «Видалені (N)» link over the list).
+// Styles: ../OrdersList/index.scss (shared list frame) + ./index.scss.
 import type { ListViewServerProps } from 'payload'
 import React from 'react'
 
@@ -25,6 +26,7 @@ import { NewProduct } from './NewProduct'
 import { ProductFilters } from './ProductFilters'
 import { ProductsTable } from './ProductsTable'
 import { SearchBox } from './SearchBox'
+import { ProductsTrash, trashCount } from './Trash'
 import '../OrdersList/index.scss'
 import './index.scss'
 
@@ -42,16 +44,20 @@ export async function ProductsList(props: ListViewServerProps) {
       </div>
     )
   }
+  // Payload opens the trash (/products/trash) with this same list view: our «Видалені товари» there
   const canEdit = can(props.user, 'content')
+  if (props.viewType === 'trash')
+    return <ProductsTrash base={BASE} canEdit={canEdit} payload={payload} />
   const tab = findProductTab(firstParam(searchParams?.tab))
   const q = (firstParam(searchParams?.q) ?? '').trim().slice(0, 80)
   const page = Math.max(1, Number(firstParam(searchParams?.page)) || 1)
   const brand = Number(firstParam(searchParams?.brand)) || null
   const category = Number(firstParam(searchParams?.cat)) || null
 
-  const [{ where, stock }, filters] = await Promise.all([
+  const [{ where, stock }, filters, deleted] = await Promise.all([
     productListQuery(payload, q, { brand, category }),
     productFilters(payload),
+    trashCount(payload),
   ])
   const [counts, result] = await Promise.all([
     Promise.all(
@@ -130,7 +136,14 @@ export async function ProductsList(props: ListViewServerProps) {
               : 'Натисніть на назву, щоб відкрити товар.'}
           </p>
         </div>
-        {canEdit && <NewProduct />}
+        <div className="products-list__head-actions">
+          {deleted > 0 && (
+            <a className="op-muted products-list__trash" href={`${BASE}/trash`}>
+              Видалені ({deleted})
+            </a>
+          )}
+          {canEdit && <NewProduct />}
+        </div>
       </header>
 
       <div className="orders-list__bar">

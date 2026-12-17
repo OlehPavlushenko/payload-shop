@@ -11,7 +11,7 @@ import { PublishButton, toast, useDocumentInfo, useForm, useFormModified } from 
 import React, { useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 
-import { goTo, markMissing, unmarkFilled, useReadiness } from '../ProductStatus/readiness'
+import { ADD_WORD, goTo, markMissing, unmarkFilled, useReadiness } from '../ProductStatus/readiness'
 import { variantsBridge } from '../VariantsEditor/bridge'
 
 export function ProductPublish() {
@@ -49,7 +49,9 @@ export function ProductPublish() {
     if (missing.length) {
       e.preventDefault()
       e.stopPropagation()
-      toast.error(`Щоб опублікувати, додайте: ${missing.map((c) => c.label).join(', ')}.`)
+      toast.error(
+        `Щоб опублікувати, додайте: ${missing.map((c) => ADD_WORD[c.key] ?? c.label).join(', ')}.`,
+      )
       // on another tab goTo opens «Основне» first, then the outlines land on fields that exist
       goTo(missing[0].key, () => markMissing(missing.map((c) => c.key)))
       return

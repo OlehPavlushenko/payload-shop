@@ -2,7 +2,7 @@
 // and stock are edited right in the row (QuickInput); a product with variants shows «від …» and «N варіантів» and opens
 // the product instead; a product with a draft saved over it shows «Є неопубліковані зміни» and is edited in the form
 // (a quick save would publish that draft). Ticked rows get one action for all — «Змінити ціну ±%», «Опублікувати»,
-// «В чернетки» — confirmed in BulkDialog, sent to POST /api/products/bulk, then the page re-reads. A click on a row
+// «Сховати з сайту» (plus «Усі» on phones) — confirmed in BulkDialog, sent to POST /api/products/bulk, then the page re-reads. A click on a row
 // opens the product. Staff without the «content» job see the same table without inputs and ticks. The bulk bar keeps
 // its height whether rows are ticked or not; the columns have fixed widths (<colgroup>), so nothing moves between tabs,
 // a search or an empty tab; on phones each row is a card (name across, price and stock under it). Uses lib/admin/format, lib/stock, utilities/sizedImage, @payloadcms/ui toast.
@@ -48,6 +48,10 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
   const withVariants = rows.filter((r) => picked.has(r.id) && r.variants > 0).length
   // «±%» shows what it does on the first ticked product with a price
   const sample = rows.find((r) => picked.has(r.id) && r.price > 0)
+  // ticked simple products with an old price: the dialog warns when a raise would reach it
+  const withOld = rows
+    .filter((r) => picked.has(r.id) && !r.variants && r.compareAt && r.price > 0)
+    .map((r) => ({ price: r.price, compareAt: r.compareAt as number }))
 
   const ask = (a: BulkAction) => {
     setAction(a)
@@ -89,6 +93,15 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
           aria-live="polite"
           className={`orders-list__bulk ${picked.size ? 'is-on' : ''}${rows.length ? '' : ' is-idle'}`}
         >
+          {/* phones have no header row with its «all» box: the bar offers it */}
+          <button
+            className="op-btn op-btn--ghost products-list__all"
+            disabled={!rows.length || busy}
+            onClick={() => setPicked(all ? new Set() : new Set(rows.map((r) => r.id)))}
+            type="button"
+          >
+            {all ? 'Зняти всі' : 'Усі'}
+          </button>
           <span>
             {picked.size ? (
               <>
@@ -120,11 +133,11 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
             className="op-btn"
             disabled={!picked.size || busy}
             onClick={() => ask('draft')}
-            aria-label="В чернетки"
-            title="В чернетки"
+            aria-label="Сховати з сайту"
+            title="Сховати з сайту"
             type="button"
           >
-            <BulkLabel long="В чернетки" short="Сховати" />
+            <BulkLabel long="Сховати з сайту" short="Сховати" />
           </button>
         </div>
       )}
@@ -225,7 +238,9 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
                     </span>
                   </td>
                   <td className="is-num products-list__price" data-label="Ціна">
-                    {old && <s className="products-list__old products-list__phone">{old}</s>}
+                    {old && !quick && (
+                      <s className="products-list__old products-list__phone">{old}</s>
+                    )}
                     {quick ? (
                       <QuickInput
                         id={r.id}
@@ -241,7 +256,10 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
                       </b>
                     )}
                   </td>
-                  <td className="is-num products-list__wide">
+                  <td
+                    className={`is-num products-list__wide products-list__oldcell${quick ? ' has-quick' : ''}`}
+                    data-label="Стара ціна"
+                  >
                     {quick ? (
                       <QuickInput
                         id={r.id}
@@ -316,6 +334,7 @@ export function ProductsTable({ rows, canEdit, empty }: Props) {
           dialog={dialog}
           onRun={run}
           sample={sample ? { title: sample.title, price: sample.price } : undefined}
+          withOld={withOld}
           withVariants={withVariants}
         />
       )}

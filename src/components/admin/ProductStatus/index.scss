@@ -174,8 +174,10 @@
   }
 }
 
-// Read-only staff (a manager; ./index.tsx sets the class): no «Розблокувати» / «Згенерувати» on the address
-.product-readonly .slug-field-component__actions {
+// Read-only (a manager, or a deleted product under /trash/; ./index.tsx sets the class): no «Розблокувати» /
+// «Згенерувати» on the address, no AI writers
+.product-readonly .slug-field-component__actions,
+.product-readonly .ai-writer {
   display: none;
 }
 

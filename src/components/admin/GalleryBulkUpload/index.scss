@@ -126,6 +126,7 @@
   min-width: 0;
 }
 .gallery-tiles__open {
+  position: relative; // «Головне» and ▶ sit on the photo, never on the tools row under it
   display: block;
   width: 100%;
   aspect-ratio: 1;
@@ -266,7 +267,10 @@
     }
   }
 }
+// under the «+ Додати» tile, centred at every width
 .gallery-tiles__library {
+  justify-self: center;
+  margin-inline: auto;
   min-height: 28px;
   padding: 0;
   border: 0;

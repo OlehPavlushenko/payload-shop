@@ -15,6 +15,14 @@ const hasText = (v: unknown) =>
 
 export type Check = { key: string; label: string; ok: boolean; need: boolean }
 
+/** What to add, as the publish message says it («додайте: фото, ціну, категорію»). */
+export const ADD_WORD: Record<string, string> = {
+  gallery: 'фото',
+  priceInUAH: 'ціну',
+  categories: 'категорію',
+  description: 'опис',
+}
+
 /** The checklist, live from the form. */
 export function useReadiness(): Check[] {
   const v = useFormFields(([fields]) => ({

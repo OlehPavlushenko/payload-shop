@@ -22,27 +22,45 @@ type Props = {
   busy: boolean
   /** The first ticked product with a price: the example under the percent. */
   sample?: { title: string; price: number }
+  /** Ticked simple products with an old (crossed-out) price: a raise that reaches it is warned about. */
+  withOld?: { price: number; compareAt: number }[]
   onRun: (action: BulkAction, percent?: number) => void
 }
 
-const goods = (n: number) => `${n} ${pluralUk(n, ['товар', 'товари', 'товарів'])}`
+const goods = (n: number) => `${n}\u00a0${pluralUk(n, ['товар', 'товари', 'товарів'])}`
+/** «у 2 товарів», «у 21 товару» (genitive after «у»). */
+const ofGoods = (n: number) => `${n}\u00a0${n % 10 === 1 && n % 100 !== 11 ? 'товару' : 'товарів'}`
 
-export function BulkDialog({ dialog, action, count, withVariants, busy, sample, onRun }: Props) {
+export function BulkDialog({
+  dialog,
+  action,
+  count,
+  withVariants,
+  busy,
+  sample,
+  withOld = [],
+  onRun,
+}: Props) {
   const [percent, setPercent] = useState('')
   const p = parsePercent(percent)
   const close = () => dialog.current?.close()
+  // how many would stop showing their crossed-out price (the new price reaches the old one)
+  const reachOld =
+    p != null && p > 0
+      ? withOld.filter((r) => changeByPercent(r.price, p) >= r.compareAt).length
+      : 0
   const title =
     action === 'price'
       ? 'Змінити ціну'
       : action === 'publish'
         ? 'Опублікувати товари'
-        : 'Зняти з публікації'
+        : 'Сховати з сайту'
   const summary =
     action === 'price'
       ? `${goods(count)}: ціна ${p == null ? '±…%' : `${p > 0 ? '+' : '−'}${Math.abs(p)}%`}`
       : action === 'publish'
         ? `${goods(count)}: опублікувати`
-        : `${goods(count)}: в чернетки`
+        : `${goods(count)}: сховати з сайту`
   return (
     <dialog
       aria-label={title}
@@ -61,7 +79,7 @@ export function BulkDialog({ dialog, action, count, withVariants, busy, sample, 
         {action === 'price' && (
           <label>
             <span className="op-dialog__hint">
-              На скільки відсотків: 10 — дорожче, −5 — дешевше
+              На скільки відсотків: 10 — дорожче, −5 — дешевше
             </span>
             <input
               aria-label="Відсоток"
@@ -79,11 +97,11 @@ export function BulkDialog({ dialog, action, count, withVariants, busy, sample, 
             <span className="op-dialog__hint products-list__example">
               {sample ? (
                 <>
-                  <span>Напр. «{sample.title}»</span>
+                  <span>Напр. «{sample.title}</span>
                   <span>
                     {p != null
-                      ? `: ${uahWhole(sample.price)} → ${uahWhole(changeByPercent(sample.price, p))}`
-                      : ` зараз ${uahWhole(sample.price)}`}
+                      ? `»: ${uahWhole(sample.price)} → ${uahWhole(changeByPercent(sample.price, p))}`
+                      : `» зараз ${uahWhole(sample.price)}`}
                   </span>
                 </>
               ) : (
@@ -93,6 +111,12 @@ export function BulkDialog({ dialog, action, count, withVariants, busy, sample, 
           </label>
         )}
         <p className="op-note">
+          {action === 'price' && reachOld > 0 && (
+            <span className="products-list__warn">
+              Увага: у {ofGoods(reachOld)} нова ціна стане не нижчою за стару (закреслену) — знижку
+              на сайті більше не покажуть.
+            </span>
+          )}
           {action === 'price'
             ? `Нова ціна округлиться до цілих гривень; стара (закреслена) ціна не зміниться.${withVariants ? ` У товарів з варіантами зміниться ціна кожного варіанта (${goods(withVariants)}).` : ''} Товари з неопублікованими змінами пропустимо.`
             : action === 'publish'

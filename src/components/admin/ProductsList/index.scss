@@ -396,7 +396,22 @@
       grid-template-areas:
         'tick name name'
         '. price stock'
-        '. status status';
+        '. old status';
+    }
+    // the old price box of a simple product (on a phone too); a product with variants shows it as text by the price
+    td.products-list__oldcell.has-quick {
+      grid-area: old;
+      display: grid !important; // beats the tablet rule that hides .products-list__wide
+      grid-template-columns: auto minmax(0, 1fr);
+      justify-items: start;
+      gap: 2px 8px;
+      text-align: left;
+      > * {
+        grid-column: 1 / -1;
+      }
+    }
+    td.products-list__status {
+      align-self: end;
     }
     td.products-list__pick {
       grid-area: tick;
@@ -462,6 +477,27 @@
       }
     }
   }
+  .orders-list.products-list .orders-list__bulk .products-list__all {
+    display: inline-flex;
+  }
+}
+// «Усі» in the bulk bar: phones only (the table's header box does it elsewhere); .op-btn sets its own display
+.orders-list__bulk .products-list__all {
+  display: none;
+}
+// Touch screens: row boxes, ticks and the bulk bar's buttons big enough for a finger (Payload's checkbox and .op-btn
+// set their own sizes, hence the longer selectors)
+@media (pointer: coarse) {
+  .products-list__quick .op-input {
+    height: 40px !important;
+  }
+  .orders-list.products-list .products-list__tick input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+  }
+  .orders-list.products-list .orders-list__bulk .op-btn {
+    min-height: 40px;
+  }
 }
 
 // «±%» example under the percent: one line that never widens the dialog (contain), a long name cut with «…», the
@@ -481,11 +517,60 @@
     flex-shrink: 0;
   }
 }
-// The lead line under «Товари»: no lone last word
-.products-list__lead {
+// The lead line under «Товари» and the dialog's notes: no lone last word (not the one-line example: text-wrap would
+// undo its nowrap)
+.products-list__lead,
+.products-list .op-dialog__hint:not(.products-list__example),
+.products-list .op-note {
   text-wrap: pretty;
+}
+// «Увага: …» in the ±% dialog: its own line in the warning colour
+.products-list__warn {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--theme-warning-650, #b45309);
+  font-weight: 600;
 }
 // An empty list: the bulk bar keeps its height, unseen
 .orders-list__bulk.is-idle {
   visibility: hidden;
+}
+
+// «Видалені (N)» beside «+ Додати товар»; the trash page's rows (./Trash)
+.products-list__head-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.products-list__trash {
+  white-space: nowrap;
+}
+// phones and tablets: the main button first, the trash link after it with a finger-sized target
+@media (max-width: 768px) {
+  .products-list__trash {
+    order: 1;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}
+.products-trash {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--theme-elevation-100);
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+  a {
+    font-weight: 600;
+  }
 }

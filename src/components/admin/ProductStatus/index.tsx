@@ -9,6 +9,7 @@
 // (Payload's live preview) is remembered per collection and squeezed every next product: it starts closed here.
 // The checklist and the jumps: ./readiness. Client component: @payloadcms/ui useDocumentInfo / toast; ./index.scss.
 import { toast, useDocumentInfo, useLivePreviewContext, usePreferences } from '@payloadcms/ui'
+import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -33,7 +34,9 @@ export function ProductStatus() {
     // only on opening / leaving the product
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const canEdit = !!docPermissions?.update
+  // a deleted product opens read-only under /trash/:id: «Видалено», no edit controls until it is restored
+  const trashed = (usePathname() ?? '').includes('/trash/')
+  const canEdit = !!docPermissions?.update && !trashed
 
   // A scrolling tab row (phone): the active tab is kept in view clear of the 40 px fade — when Payload reopens the
   // last tab (it marks it after its own layout, so the class change is watched) and when another one is tapped
@@ -82,11 +85,13 @@ export function ProductStatus() {
 
   const live = !!hasPublishedDoc
   const pending = live && (unpublishedVersionCount ?? 0) > 0
-  const state = !live
-    ? { tone: 'draft', label: 'Чернетка — покупці не бачать' }
-    : pending
-      ? { tone: 'pending', label: 'На сайті · є неопубліковані зміни' }
-      : { tone: 'live', label: 'На сайті' }
+  const state = trashed
+    ? { tone: 'draft', label: 'Видалено — відновіть, щоб змінювати' }
+    : !live
+      ? { tone: 'draft', label: 'Чернетка — покупці не бачать' }
+      : pending
+        ? { tone: 'pending', label: 'На сайті · є неопубліковані зміни' }
+        : { tone: 'live', label: 'На сайті' }
 
   const missing = checks.filter((c) => c.need && !c.ok).length
 
@@ -136,7 +141,14 @@ export function ProductStatus() {
             )
           ) : (
             <>
-              Тут лише перегляд — товари змінює <span className="nowrap">контент-менеджер</span>.
+              {trashed ? (
+                'Товар видалено: щоб змінювати, натисніть «Відновити» вгорі.'
+              ) : (
+                <>
+                  Тут лише перегляд — товари змінює <span className="nowrap">контент-менеджер</span>
+                  .
+                </>
+              )}
             </>
           )}
         </p>

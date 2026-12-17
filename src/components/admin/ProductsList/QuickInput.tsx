@@ -79,9 +79,10 @@ export function QuickInput({ id, kind, value, label }: Props) {
     } catch (e) {
       const m = (e as Error).message || 'Не вдалося зберегти'
       setState('error')
-      // the old price box is narrow: its rule in two words under it, whole in the title and the toast
+      // the old price box is narrow: its rule in two words under it, whole in the title
       setMessage({ short: m === OLD_PRICE_MESSAGE ? 'Не вище ціни' : m, full: m })
-      toast.error(m)
+      // the old price rule is said under the box already (whole in its title): no second message
+      if (m !== OLD_PRICE_MESSAGE) toast.error(m)
     }
   }
 

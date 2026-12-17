@@ -412,6 +412,7 @@ html[data-theme='dark'] .collapsible {
 // Toasts
 .payload-toast-container .payload-toast-item {
   border-radius: var(--style-radius-m);
+  text-wrap: balance;
 }
 
 // ── Login and the other minimal pages: a centred white card with the shop logo ──────────────────────

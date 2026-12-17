@@ -95,6 +95,10 @@
   Filters «Бренд» / «Категорія» (2026-12-17, B2): ProductFilters (client, ?brand= / ?cat=, kept by tabs and search)
   over productFilters (categories by kind, in optgroups per section; a section counts its categories); productListQuery adds
   `categories in [id]` to every tab and count.
+  Deleted products (2026-12-17, B2 step 6): «Видалені (N)» link in the list header → /admin/collections/products/trash,
+  where ProductsList renders ProductsList/Trash (viewType 'trash'; payload.find trash: true, newest first, links to
+  the restore page); uk wording in payload.config translations. Phone: «Усі» select-all in the bulk bar, old price
+  editable on cards; ±% dialog warns when a new price reaches the old one.
 - Product form, B2 (2026-12-17): «+ Додати товар» = components/admin/ProductsList/NewProduct (dialog «Назва →
   Створити», POST /api/products?draft=true; ?new=1 opens it; src/proxy.ts sends /admin/collections/products/create
   there). Sidebar: components/admin/ProductStatus (UI field: state, autosave line, «Сховати з сайту» via the bulk
