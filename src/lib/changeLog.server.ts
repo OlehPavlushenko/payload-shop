@@ -33,7 +33,18 @@ const kyivDate = (iso: string) => {
 }
 
 export type ChangeSource = { kind: 'order' | 'supplier' | 'system' | 'admin'; note?: string }
-export type ChangeRow = { label: string; from: string; to: string }
+export type ChangeRow = {
+  label: string
+  from: string
+  to: string
+  /** Set on a field «Повернути як було» can put back (lib/changeLogRevert.server): its path and the raw values. */
+  path?: string
+  was?: unknown
+  now?: unknown
+}
+
+// Plain values that can be put back as they were (a price, stock, a name, an SEO text); not the address (links)
+const REVERTIBLE = new Set<Kind>(['text', 'money', 'int', 'number', 'bool'])
 
 type Kind =
   | 'text'
@@ -209,7 +220,9 @@ async function diff(
       if (kind === 'status') return x === 'published' ? 'опубліковано' : 'чернетка'
       return short(String(x))
     }
-    rows.push({ label: f.label, from: show(norm(a)), to: show(norm(b)) })
+    const raw =
+      REVERTIBLE.has(kind) && f.path !== 'slug' ? { path: f.path, was: norm(a), now: norm(b) } : {}
+    rows.push({ label: f.label, from: show(norm(a)), to: show(norm(b)), ...raw })
   }
   return rows
 }

@@ -21,6 +21,25 @@
     line-height: 1.5;
   }
 
+  &__revert {
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--theme-success-600);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+
   &__versions {
     color: var(--theme-success-600);
     font-weight: 600;

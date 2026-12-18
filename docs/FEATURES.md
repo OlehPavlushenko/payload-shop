@@ -333,6 +333,11 @@
   leaving), «Знижка −N %» under the old price (HryvniaField + lib/sale discountPercent), AI buttons greyed out with the
   reason (GET /api/globals/ai-settings/status → lib/ai.server aiBlocked; AiWriters). Check: product → stock 0 →
   «Варто додати залишок»; old price 259 / price 205 → «Знижка −21 %».
+- «Повернути як було» (2026-12-18): a product's «Історія змін» row → our dialog → POST /api/change-log/:id/revert
+  (collections/ChangeLog → lib/changeLogRevert.server). lib/changeLog.server stores path + raw was / now for plain fields
+  (ChangeRow.path); stock goes back by the change (mergeStock); orders' rows and products with a pending draft refused.
+  UI: components/admin/ChangeHistory/RevertButton. Check: list quick edit price 229 / stock 50 → history → «Повернути»
+  → 189 ₴ on the site.
 - richtext-lexical is patched too (patches/@payloadcms__richtext-lexical@<version>.patch): the table feature had English
   hard-coded («Table», «Insert row above», «Delete table»…) — Ukrainian strings in dist/exports/client/index.js (the
   bundle the import map loads) and labels for the «Нова таблиця» fields. Re-check it when updating Payload: `pnpm patch <pkg>@<new> --edit-dir data/patch-x`, apply the old patch (`patch -p1`, LF; the minified client bundle by exact string replacements), `pnpm patch-commit`, then `pnpm install` and grep the installed files (3.94.2 → 3.95.0 on 2026-12-10).

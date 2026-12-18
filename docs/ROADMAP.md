@@ -147,8 +147,9 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   - [x] B2 step 18 (admin-ux pass d, docs/admin-pass/admin-ux-2026-12-18-d.md): one toast on publish, upload lines go
     after publishing, the form opens on «Основне», «залишок 0» in «Готовність», AI greyed out with the reason, «−21 %»
     under the old price, «Адреса сторінки · Змінити», ad title wording, solid sticky bar, 3-line Google preview on phones.
-  - [ ] B2 next from pass d: rollback from «Історія змін» (a «Повернути як було» button per entry, our dialog; stock
-    too); phone: brand / category right after the price, photos not 2.5 screens; variants: one save model.
+  - [x] B2 step 19: «Повернути як було» on a product's history rows (price, old price, stock by the change, SKU, name,
+    SEO texts; not for orders' changes or a product with unpublished edits). Rows written before 2026-12-18 have no button.
+  - [ ] B2 next from pass d: phone: brand / category right after the price, photos not 2.5 screens; variants: one save model.
     Left small: parent + child category pills, a «Товар: … ×» chip on reviews opened from the rating.
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,

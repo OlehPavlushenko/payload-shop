@@ -2,7 +2,7 @@
 // newest first, grouped by day — «14:32 · Оля (Менеджер) · Ціна: 398 ₴ → 358 ₴ · Залишок: 12 шт. → 20 шт.». A
 // product's history includes its variants (named «Чорний / 500 мл»). Orders, the supplier update and imports are
 // marked as such; «Лише працівники» hides them. 30 a page (../Pager). Reads collections/ChangeLog (written by
-// lib/changeLog.server) with the Local API; server component; ./index.scss.
+// lib/changeLog.server) with the Local API; a product's rows get «Повернути як було» (./RevertButton); server component; ./index.scss.
 import { KYIV_TZ } from '@/lib/dates'
 import type { DocumentViewServerProps, Where } from 'payload'
 import React from 'react'
@@ -11,11 +11,12 @@ import { can } from '@/access/roles'
 import { Pager } from '@/components/admin/Pager'
 import { firstParam, kyivTime } from '@/lib/admin/format'
 
+import { RevertButton } from './RevertButton'
 import './index.scss'
 
 const PER_PAGE = 30
 
-type Row = { label: string; from: string; to: string }
+type Row = { label: string; from: string; to: string; path?: string }
 
 const SOURCE: Record<string, { label: string; tone: string }> = {
   admin: { label: 'Працівник', tone: 'person' },
@@ -95,12 +96,15 @@ export async function ChangeHistory(props: DocumentViewServerProps) {
           показуються.{' '}
           {/* a product has no «Версії» tab (collections/Products): its restore list opens from here */}
           {collection === 'products' ? (
-            <a
-              className="change-history__versions"
-              href={`/admin/collections/products/${id}/versions`}
-            >
-              Повернути попередній стан →
-            </a>
+            <>
+              Ціну, залишок чи назву повертає «Повернути як було» біля зміни;{' '}
+              <a
+                className="change-history__versions"
+                href={`/admin/collections/products/${id}/versions`}
+              >
+                повні копії товару →
+              </a>
+            </>
           ) : (
             'Щоб повернути старий стан — вкладка «Версії».'
           )}
@@ -128,6 +132,11 @@ export async function ChangeHistory(props: DocumentViewServerProps) {
               {g.rows.map((r) => {
                 const src = SOURCE[r.source ?? 'system'] ?? SOURCE.system
                 const rows = (Array.isArray(r.changes) ? r.changes : []) as Row[]
+                // A product's own change (not an order's) with a price, stock or text to put back
+                const back =
+                  collection === 'products' && r.source !== 'order'
+                    ? rows.filter((c) => c.path).map((c) => `${c.label}: ${c.to} → ${c.from}`)
+                    : []
                 return (
                   <li className="change-history__item" key={r.id}>
                     <span className="change-history__time">{kyivTime(r.createdAt).slice(-5)}</span>
@@ -157,6 +166,7 @@ export async function ChangeHistory(props: DocumentViewServerProps) {
                           </li>
                         ))}
                       </ul>
+                      {back.length > 0 && <RevertButton id={r.id} lines={back} />}
                     </div>
                   </li>
                 )

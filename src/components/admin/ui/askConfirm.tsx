@@ -50,7 +50,12 @@ function ConfirmBox({ o, done }: { o: AskOptions; done: (ok: boolean) => void })
             ×
           </button>
         </header>
-        {o.text && <p className="op-note">{o.text}</p>}
+        {/* line breaks in the text are kept (a list of what changes) */}
+        {o.text && (
+          <p className="op-note" style={{ whiteSpace: 'pre-line' }}>
+            {o.text}
+          </p>
+        )}
         <div className="op-row op-dialog__foot">
           <button className="op-btn op-btn--ghost" onClick={() => done(false)} type="button">
             {o.cancel ?? 'Скасувати'}
