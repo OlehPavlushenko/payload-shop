@@ -44,9 +44,17 @@ export function useThemeDraft({ initial, logo: logo0, favicon: favicon0, pages }
   const [frameKey, setFrameKey] = useState(0)
   // /admin/theme?tab=pages (the pointer on a page's edit form) opens the page builder
   const params = useSearchParams()
-  const [mode, setMode] = useState<'look' | 'pages'>(
+  const [mode, setModeState] = useState<'look' | 'pages'>(
     params.get('tab') === 'pages' ? 'pages' : 'look',
   )
+  // The tab goes into the address (the menu «Вигляд сайту» marks «Конструктор» or «Тема» by it; reload keeps it)
+  const setMode = useCallback((next: 'look' | 'pages') => {
+    setModeState(next)
+    const url = new URL(location.href)
+    if (next === 'pages') url.searchParams.set('tab', 'pages')
+    else url.searchParams.delete('tab')
+    history.replaceState(null, '', url)
+  }, [])
   // The page builder's frame address (a page's draft); the look tab uses the page tabs above the frame
   const [builderSrc, setBuilderSrc] = useState<string | null>(null)
   const postToFrame = useCallback(

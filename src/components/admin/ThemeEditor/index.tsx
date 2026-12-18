@@ -100,8 +100,8 @@ export async function ThemeEditor(props: AdminViewServerProps) {
       className="theme-editor"
       job="content"
       props={props}
-      subtitle="Вигляд сайту (набір, кольори, шрифти, кути, логотип) і секції сторінок. У перегляді — ваш сайт зі змінами, яких покупці ще не бачать."
-      title="Тема сайту"
+      subtitle="«Вигляд» — набір, кольори, шрифти, кути, логотип; «Сторінки» — секції сторінок. У перегляді — ваш сайт зі змінами, яких покупці ще не бачать."
+      title="Вигляд сайту"
     >
       <Editor
         favicon={picture(header.favicon)}

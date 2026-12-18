@@ -13,6 +13,7 @@ import {
   MessageSquareWarning,
   House,
   Megaphone,
+  Palette,
   Settings,
   ShoppingBag,
   Tag,
@@ -20,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useStepNav } from '@payloadcms/ui'
 import React, { useEffect } from 'react'
 
@@ -49,6 +50,7 @@ const ICONS: Record<MenuIcon, LucideIcon> = {
   customers: Users,
   marketing: Megaphone,
   content: FileText,
+  look: Palette,
   analytics: BarChart3,
   remarks: MessageSquareWarning,
 }
@@ -76,8 +78,14 @@ function forJobs(list: Section[], jobs: Job[], off: string[]): Section[] {
 
 const SETTINGS = SETTINGS_PAGES
 
-const under = (path: string, href: string) =>
-  href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`)
+// A link's path covers this page and the pages under it; a link's query (?tab=pages) must match the address too
+const under = (path: string, href: string, search?: URLSearchParams | null) => {
+  const [base, query] = href.split('?')
+  const inPath =
+    base === '/admin' ? path === '/admin' : path === base || path.startsWith(`${base}/`)
+  if (!inPath || !query || !search) return inPath
+  return [...new URLSearchParams(query)].every(([k, v]) => search.get(k) === v)
+}
 
 function Badge({ n, quiet }: { n?: number; quiet?: boolean }) {
   if (!n) return null
@@ -91,7 +99,7 @@ const OWN_CRUMBS: Record<string, { label: string; url?: string }[]> = {
   '/admin/customers': [{ label: 'Клієнти' }, { label: 'Покупці' }],
   '/admin/analytics': [{ label: 'Аналітика' }],
   '/admin/settings': [{ label: 'Налаштування' }],
-  '/admin/theme': [{ label: 'Налаштування', url: '/admin/settings' }, { label: 'Тема сайту' }],
+  '/admin/theme': [{ label: 'Вигляд сайту' }],
   '/admin/apps': [{ label: 'Налаштування', url: '/admin/settings' }, { label: 'Додатки' }],
   '/admin/orders/new': [{ label: 'Замовлення', url: `${C}/orders` }, { label: 'Нове замовлення' }],
   '/admin/help': [{ label: 'Довідка' }],
@@ -134,6 +142,7 @@ export function ShopNavClient({
   off: string[]
 }) {
   const path = usePathname()
+  const search = useSearchParams()
   const list = forJobs(sections(counts), jobs, off)
   const settingsOn = SETTINGS.some((h) => under(path, h))
 
@@ -167,7 +176,7 @@ export function ShopNavClient({
         // The deepest sub that matches is the current one
         const current = open
           ? (s.subs ?? [])
-              .filter((x) => [x.href, ...(x.also ?? [])].some((h) => under(path, h)))
+              .filter((x) => [x.href, ...(x.also ?? [])].some((h) => under(path, h, search)))
               .sort((a, b) => b.href.length - a.href.length)[0]
           : undefined
         return (

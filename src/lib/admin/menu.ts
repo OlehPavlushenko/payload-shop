@@ -3,6 +3,7 @@
 // group each collection / global gets in Payload (plugins/adminLayout: search, the default nav, the order). A new
 // collection or global = one line here, in the section a manager would look for it. `job` = who sees it
 // (access/roles); `badge` names a counter ShopNav reads; `also` = other pages that belong to the link; `feature` = shown only while that feature is on (lib/features).
+// A link may carry a query (`/admin/theme?tab=pages`): it is current only while the address has the same values.
 import type { Job } from '@/access/roles'
 import type { FeatureKey } from '@/features/catalog'
 
@@ -14,7 +15,15 @@ export type Counts = {
   remarks: number
 }
 export type MenuIcon =
-  'house' | 'orders' | 'products' | 'customers' | 'marketing' | 'content' | 'analytics' | 'remarks'
+  | 'house'
+  | 'orders'
+  | 'products'
+  | 'customers'
+  | 'marketing'
+  | 'content'
+  | 'look'
+  | 'analytics'
+  | 'remarks'
 export type MenuSub = {
   href: string
   label: string
@@ -122,9 +131,20 @@ export const MENU: MenuSection[] = [
       { href: `${C}/posts`, label: 'Блог' },
       { href: `${C}/shared-content`, label: 'Спільні блоки' },
       { href: `${C}/media`, label: 'Медіа' },
+    ],
+  },
+  // How the storefront looks: the page builder and the theme (one view, ThemeEditor, ?tab=pages), header, footer
+  {
+    href: '/admin/theme?tab=pages',
+    label: 'Вигляд сайту',
+    icon: 'look',
+    job: 'content',
+    subs: [
+      { href: '/admin/theme?tab=pages', label: 'Конструктор сторінок' },
+      { href: '/admin/theme', label: 'Тема й логотип' },
       { href: `${G}/header`, label: 'Шапка й меню' },
-      { href: `${G}/search-panel`, label: 'Пошук на сайті' },
       { href: `${G}/footer`, label: 'Підвал' },
+      { href: `${G}/search-panel`, label: 'Пошук на сайті' },
     ],
   },
   { href: '/admin/analytics', label: 'Аналітика', icon: 'analytics', job: 'analytics' },
@@ -156,12 +176,6 @@ export const SETTINGS_CARDS: { href: string; title: string; text: string; job?: 
     href: `${G}/catalog-filters`,
     title: 'Фільтри каталогу',
     text: 'Які фільтри бачать покупці, в якому порядку і як: чекбокси, плитки, перемикачі, швидкі чіпи над товарами.',
-    job: 'content',
-  },
-  {
-    href: '/admin/theme',
-    title: 'Тема сайту',
-    text: 'Вигляд вітрини з живим переглядом: готовий набір, свої кольори, шрифти, кути, логотип та іконка.',
     job: 'content',
   },
   {

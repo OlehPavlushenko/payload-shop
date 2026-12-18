@@ -77,7 +77,9 @@
   «Пошук на сайті» (header.searchTerms hidden, no longer read); ui pointers via components/admin/AdminLink.
 - Admin menu (admin.components.Nav = components/admin/ShopNav, Shopify-like, chosen by the user as «variant A»):
   Головна · Замовлення (Усі, Незавершені) · Товари (Категорії й бренди, Відгуки) · Клієнти (Покупці, Підписники, Повідомлення) ·
-  Маркетинг · Контент · Аналітика, Налаштування at the bottom (/admin/settings = components/admin/Settings, also the
+  Маркетинг · Контент (Сторінки, Блог, Спільні блоки, Медіа) · Вигляд сайту (2026-12-18: Конструктор сторінок =
+  /admin/theme?tab=pages, Тема = /admin/theme, Шапка й меню, Підвал, Пошук на сайті; a link with a query is current
+  only while the address has it, ThemeEditor writes ?tab into the address) · Аналітика, Налаштування at the bottom (/admin/settings = components/admin/Settings, also the
   technical tables under «Для розробника»). Home = views.dashboard (components/admin/Dashboard, no collection cards).
   «Повернення» was renamed «Незавершені» (/admin/recovery). The menu is ONE list, lib/admin/menu (sections, settings
   cards, «Для розробника» tables): ShopNav, components/admin/Settings and plugins/adminLayout (Payload groups, order,

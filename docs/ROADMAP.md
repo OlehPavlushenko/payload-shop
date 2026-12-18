@@ -159,7 +159,8 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;
   one save bar; Payload trash + Media folders + saved list filters (migrations by the schema rule); order timeline;
-  menu «Вигляд сайту» (Конструктор · Тема · Шапка · Підвал); phone pass of orders / dashboard.
+  phone pass of orders / dashboard. Done: B1, B3, B2 (steps 1–22), menu «Вигляд сайту» (Конструктор сторінок · Тема ·
+  Шапка й меню · Підвал · Пошук на сайті; 2026-12-18).
 - [ ] C. Page builder (~2–3 weeks): click a section in the preview → its fields; real fields in the side panel
   (slides / cards arrays, photos from Media, links, products, rich text), the preview refreshes only the changed
   section and loads light (no reels / chat / analytics in the frame), undo / redo, one draft per session (versions
