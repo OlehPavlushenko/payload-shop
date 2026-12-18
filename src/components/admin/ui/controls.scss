@@ -351,6 +351,11 @@ $radius: 14px;
     transform: none;
   }
 }
+// A note whose text keeps its line breaks (askConfirm: a list of what changes)
+.op-note--lines {
+  white-space: pre-line;
+}
+
 .op-note--warn {
   color: var(--theme-warning-700, #a86500);
 }

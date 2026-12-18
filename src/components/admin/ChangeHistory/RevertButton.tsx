@@ -1,12 +1,14 @@
 // «Повернути як було» beside a row of a product's «Історія змін» (./index.tsx): asks in our dialog what will change
 // («Ціна: 205 ₴ → 199 ₴»), posts to /api/change-log/:id/revert (lib/changeLogRevert.server), says what the site shows
 // now and reloads the history (the rollback is a new row on top). Client component: ui/askConfirm, ui/soleToast,
-// @payloadcms/ui toast, next/navigation router.refresh.
+// utilities/api tryApi, @payloadcms/ui toast, next/navigation router.refresh.
 'use client'
 
 import { toast } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
+
+import { tryApi } from '@/utilities/api'
 
 import { askConfirm } from '../ui/askConfirm'
 import { soleToast } from '../ui/soleToast'
@@ -23,20 +25,17 @@ export function RevertButton({ id, lines }: { id: number; lines: string[] }) {
     })
     if (!ok) return
     setBusy(true)
-    try {
-      const res = await fetch(`/api/change-log/${id}/revert`, {
-        method: 'POST',
-        credentials: 'include',
-      })
-      const data = (await res.json().catch(() => null)) as { message?: string } | null
-      if (!res.ok) throw new Error(data?.message || 'Не вдалося повернути. Спробуйте ще раз.')
-      soleToast(data?.message || 'Повернуто.')
-      router.refresh()
-    } catch (e) {
-      toast.error((e as Error).message)
-    } finally {
-      setBusy(false)
-    }
+    const r = await tryApi(
+      `/api/change-log/${id}/revert`,
+      {},
+      {
+        fallback: 'Не вдалося повернути. Спробуйте ще раз.',
+      },
+    )
+    setBusy(false)
+    if (r.ok === false) return void toast.error(r.message)
+    soleToast(r.message || 'Повернуто.')
+    router.refresh()
   }
 
   return (

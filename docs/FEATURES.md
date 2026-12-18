@@ -334,7 +334,8 @@
   reason (GET /api/globals/ai-settings/status → lib/ai.server aiBlocked; AiWriters). Check: product → stock 0 →
   «Варто додати залишок»; old price 259 / price 205 → «Знижка −21 %».
 - «Повернути як було» (2026-12-18): a product's «Історія змін» row → our dialog → POST /api/change-log/:id/revert
-  (collections/ChangeLog → lib/changeLogRevert.server). lib/changeLog.server stores path + raw was / now for plain fields
+  (collections/ChangeLog.endpoints → lib/changeLogRevert.server; the rules in lib/changeLogRevert planRevert, tested in
+  tests/int/changeLogRevert.int.spec.ts: once per row — `revertedAt`, refused when the field changed again, stock queue). lib/changeLog.server stores path + raw was / now for plain fields
   (ChangeRow.path); stock goes back by the change (mergeStock); orders' rows and products with a pending draft refused.
   UI: components/admin/ChangeHistory/RevertButton. Check: list quick edit price 229 / stock 50 → history → «Повернути»
   → 189 ₴ on the site.

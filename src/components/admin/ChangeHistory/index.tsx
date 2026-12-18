@@ -16,7 +16,7 @@ import './index.scss'
 
 const PER_PAGE = 30
 
-type Row = { label: string; from: string; to: string; path?: string }
+type Row = { label: string; from: string; to: string; path?: string; revertedAt?: string }
 
 const SOURCE: Record<string, { label: string; tone: string }> = {
   admin: { label: 'Працівник', tone: 'person' },
@@ -135,8 +135,11 @@ export async function ChangeHistory(props: DocumentViewServerProps) {
                 // A product's own change (not an order's) with a price, stock or text to put back
                 const back =
                   collection === 'products' && r.source !== 'order'
-                    ? rows.filter((c) => c.path).map((c) => `${c.label}: ${c.to} → ${c.from}`)
+                    ? rows
+                        .filter((c) => c.path && !c.revertedAt)
+                        .map((c) => `${c.label}: ${c.to} → ${c.from}`)
                     : []
+                const reverted = rows.some((c) => c.revertedAt)
                 return (
                   <li className="change-history__item" key={r.id}>
                     <span className="change-history__time">{kyivTime(r.createdAt).slice(-5)}</span>
@@ -166,7 +169,11 @@ export async function ChangeHistory(props: DocumentViewServerProps) {
                           </li>
                         ))}
                       </ul>
-                      {back.length > 0 && <RevertButton id={r.id} lines={back} />}
+                      {back.length > 0 ? (
+                        <RevertButton id={r.id} lines={back} />
+                      ) : (
+                        reverted && <span className="change-history__reverted">Повернуто</span>
+                      )}
                     </div>
                   </li>
                 )

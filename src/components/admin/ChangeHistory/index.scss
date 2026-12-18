@@ -40,6 +40,13 @@
     }
   }
 
+  &__reverted {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--theme-elevation-500);
+  }
+
   &__versions {
     color: var(--theme-success-600);
     font-weight: 600;
