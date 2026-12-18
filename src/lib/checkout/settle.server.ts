@@ -17,6 +17,7 @@ import { notify } from '@/lib/notify.server'
 import { orderPlaced } from '@/lib/emails.server'
 import { sendPurchase } from '@/lib/ads/server'
 import { issueReceipt } from '@/lib/checkbox.server'
+import { SOURCES } from '@/lib/orders/orderHistory.server'
 
 import { siteUrl } from './drafts.server'
 import { thankYouPath } from './placeOrder.server'
@@ -97,6 +98,7 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
       collection: 'orders',
       id: order.id,
       overrideAccess: true,
+      context: { changeSource: SOURCES.wayforpay },
       data: {
         payment: {
           ...order.payment,
@@ -139,6 +141,7 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
         collection: 'orders',
         id: order.id,
         overrideAccess: true,
+        context: { changeSource: SOURCES.wayforpay },
         data: {
           payment: {
             ...order.payment,
@@ -178,6 +181,7 @@ async function settleOnce(payload: Payload, data: WfpAnswer): Promise<Settled> {
     collection: 'orders',
     id: order.id,
     overrideAccess: true,
+    context: { changeSource: SOURCES.wayforpay },
     data: {
       paymentStatus,
       payment: prepayOrder

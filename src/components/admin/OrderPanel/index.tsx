@@ -10,7 +10,8 @@
 //   beforehand and «Створити ТТН»; a number typed by hand for other carriers;
 // - right: the buyer (call, copy, Viber / Telegram / WhatsApp, e-mail, «Статус у Telegram», «не телефонувати»,
 //   comment, other orders of this phone), the payment (sum, method, status, «Позначити оплаченим», the Checkbox
-//   receipt, «Повернення коштів» (./RefundDialog) and the refunds made), the manager's note (saved here). A paid
+//   receipt, «Повернення коштів» (./RefundDialog) and the refunds made), the manager's note (saved here), and
+//   «Хронологія» (./Timeline: what happened, when, who). A paid
 //   card order can't be just cancelled: the cancel window sends to the refund first.
 // Parts: ./useOrderManage (data and actions through /api/orders/:id/manage, collections/Orders/endpoints; after an
 // action the page reloads so the form below shows the same data), ./StageBar, ./TtnCard, ./PaymentCard,
@@ -28,6 +29,7 @@ import type { PaymentType } from '@/lib/checkout/options'
 import { orderComposition, subSummary } from '@/lib/orders/composition'
 
 import { CancelDialog } from './CancelDialog'
+import { Timeline } from './Timeline'
 import { EditDialog } from './EditDialog'
 import { PaymentCard } from './PaymentCard'
 import { RefundDialog } from './RefundDialog'
@@ -105,7 +107,6 @@ export const OrderPanel: React.FC = () => {
   const nextBlocked = next ? stageBlock(order, next.status) : null
   // Cancel is shown while it can happen for some reason («Не забрав посилку» for a parcel on its way) or a refund leads on
   const closedCancel = order.paymentStatus !== 'paid' && !!cancelBlock(order, 'refused')
-  const payType = (order.payment?.type ?? 'cod') as PaymentType
   const d = order.delivery
   const cancelled = order.status === 'cancelled' || order.status === 'refunded'
   const partly = order.status === 'partiallyRefunded'
@@ -510,6 +511,8 @@ export const OrderPanel: React.FC = () => {
               </button>
             </div>
           </section>
+
+          <Timeline events={data.timeline ?? []} />
         </div>
       </div>
 

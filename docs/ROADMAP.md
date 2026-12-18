@@ -158,9 +158,13 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;
-  one save bar; Payload trash + Media folders + saved list filters (migrations by the schema rule); order timeline;
+  one save bar; Payload trash + Media folders + saved list filters (migrations by the schema rule);
   phone pass of orders / dashboard. Done: B1, B3, B2 (steps 1–22), menu «Вигляд сайту» (Конструктор сторінок · Тема ·
-  Шапка й меню · Підвал · Пошук на сайті; 2026-12-18).
+  Шапка й меню · Підвал · Пошук на сайті; 2026-12-18), order «Хронологія» (who / when for stage, payment, ТТН, note;
+  WayForPay, refunds, calls, SMS; 2026-12-18).
+  - [ ] Follow-ups from the timeline review: a «стерти дані покупця» job must also clear the order's change-log rows
+    (they keep name / phone / note for a year); split the files over 400 lines that grew here — collections/Orders/
+    checkoutFields.ts, components/admin/OrderPanel/index.tsx, Orders/endpoints/manage.ts, lib/changeLog.server.ts.
 - [ ] C. Page builder (~2–3 weeks): click a section in the preview → its fields; real fields in the side panel
   (slides / cards arrays, photos from Media, links, products, rich text), the preview refreshes only the changed
   section and loads light (no reels / chat / analytics in the frame), undo / redo, one draft per session (versions

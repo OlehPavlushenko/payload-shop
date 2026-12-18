@@ -3,8 +3,9 @@
 // autosaves (every few seconds while typing, ?draft=true) are skipped, and a publish is compared with the last
 // PUBLISHED state (read before the save), so the row says what the buyers' page changed from. Who: a signed-in
 // staff member, or the source a server path names in req.context.changeSource (an order taking stock, a refund),
-// the supplier update (context.supplierSync), else «Імпорт / скрипт». A save that changes none of the tracked
+// the supplier update (context.supplierSync), a buyer's own account («Покупець»), else «Імпорт / скрипт». A save that changes none of the tracked
 // fields writes nothing (a rating recount, a revalidation). Uses the Local API; server only.
+import { isStaff } from '@/access/roles'
 import { pluralUk } from '@/lib/plural'
 import { KYIV_TZ } from '@/lib/dates'
 import type {
@@ -32,7 +33,13 @@ const kyivDate = (iso: string) => {
       })
 }
 
-export type ChangeSource = { kind: 'order' | 'supplier' | 'system' | 'admin'; note?: string }
+/** `who` / `user`: a staff member named by a server path that saves without req (the order panel's actions). */
+export type ChangeSource = {
+  kind: 'order' | 'supplier' | 'system' | 'admin'
+  note?: string
+  who?: string
+  user?: number
+}
 export type ChangeRow = {
   label: string
   from: string
@@ -232,7 +239,12 @@ function sourceOf(
   context: Record<string, unknown>,
 ): { source: ChangeSource; user?: number; who: string } {
   const named = context.changeSource as ChangeSource | undefined
-  if (named) return { source: named, who: named.note ?? '' }
+  if (named)
+    return {
+      source: { kind: named.kind, note: named.note },
+      user: named.user,
+      who: named.who ?? named.note ?? '',
+    }
   if (context.supplierSync)
     return {
       source: { kind: 'supplier', note: 'Оновлення від постачальника' },
@@ -242,6 +254,8 @@ function sourceOf(
     | { id: number; name?: string | null; email?: string | null; collection?: string }
     | null
     | undefined
+  if (u && u.collection === 'users' && !isStaff(u))
+    return { source: { kind: 'system', note: 'Покупець' }, who: u.name || 'Покупець' }
   if (u && u.collection === 'users')
     return { source: { kind: 'admin' }, user: u.id, who: u.name || u.email || 'Працівник' }
   return { source: { kind: 'system', note: 'Імпорт або скрипт' }, who: 'Система' }
@@ -250,6 +264,7 @@ function sourceOf(
 /**
  * The two hooks for a collection. `drafts`: the collection has drafts (compare with the published state);
  * `title` and `product`: how to name the row and which product it belongs to (variants → their product).
+ * `created: false`: no «Створено» row (orders: their creation is the order's own date).
  */
 export function trackChanges(opts: {
   collection: CollectionSlug
@@ -257,6 +272,7 @@ export function trackChanges(opts: {
   drafts?: boolean
   title: (doc: Record<string, unknown>) => string
   product?: (doc: Record<string, unknown>) => number | null
+  created?: boolean
 }): { beforeChange: CollectionBeforeChangeHook; afterChange: CollectionAfterChangeHook } {
   const draftSave = (req: PayloadRequest) =>
     String((req.query as Record<string, unknown> | undefined)?.draft) === 'true'
@@ -290,6 +306,7 @@ export function trackChanges(opts: {
 
   const afterChange: CollectionAfterChangeHook = async ({ doc, operation, req, context }) => {
     if (context.skipChangeLog || draftSave(req)) return doc
+    if (operation === 'create' && opts.created === false) return doc
     try {
       const before = (context as Record<string, unknown>)[BEFORE]
       delete (context as Record<string, unknown>)[BEFORE]

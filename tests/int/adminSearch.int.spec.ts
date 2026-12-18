@@ -82,7 +82,7 @@ describe('searchLinks: by role', () => {
   it('matchLinks: every word in the label or its place; top places when empty', () => {
     const { sections } = searchLinks(['owner', 'orders', 'content', 'staff'], [])
     expect(matchLinks(sections, 'промокод').map((l) => l.label)).toContain('Знижки й промокоди')
-    expect(matchLinks(sections, 'налашт тема').map((l) => l.label)).toEqual(['Тема сайту'])
+    expect(matchLinks(sections, 'тема сайту').map((l) => l.label)).toEqual(['Тема й логотип'])
     expect(matchLinks(sections, '').every((l) => l.top)).toBe(true)
   })
 })

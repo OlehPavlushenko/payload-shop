@@ -261,7 +261,7 @@ export function applyEdit(payload: Payload, orderId: number, items: unknown, who
       collection: 'orders',
       id: order.id,
       overrideAccess: true,
-      context: { moneySkip: true },
+      context: { moneySkip: true, changeSource: { kind: 'admin', who } },
       data: {
         lines,
         items: lines

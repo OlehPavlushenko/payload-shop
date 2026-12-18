@@ -9,6 +9,7 @@ import type { Payload } from 'payload'
 import { KYIV_TZ } from '@/lib/dates'
 import { notify } from '@/lib/notify.server'
 import type { Order } from '@/payload-types'
+import { SOURCES } from '@/lib/orders/orderHistory.server'
 
 import { siteUrl } from './drafts.server'
 import { trackParcels } from './novaposhta.server'
@@ -90,5 +91,5 @@ const save = (payload: Payload, order: Order, data: Partial<Order>) =>
     data,
     overrideAccess: true,
     depth: 0,
-    context: { changeSource: { kind: 'np', note: 'Трекінг Нової Пошти' } },
+    context: { changeSource: SOURCES.np },
   })

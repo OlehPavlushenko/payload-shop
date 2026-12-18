@@ -1,6 +1,8 @@
 // The order's manager panel (components/admin/OrderPanel), staff with the «orders» job:
-//   GET  /api/orders/:id/manage   → { order, track, others, sender, trackUrl }: the order, where its parcel is
-//                                    (Nova Poshta), the buyer's other orders (same phone), the sender's branch
+//   GET  /api/orders/:id/manage   → { order, track, others, sender, trackUrl, timeline }: the order, where its parcel
+//                                    is (Nova Poshta), the buyer's other orders (same phone), the sender's branch,
+//                                    «Хронологія» (lib/orders/timeline.server); every save here names the staff member
+//                                    for it (staffSource → the order's change-log rows)
 //   POST /api/orders/:id/manage   { action, … } → { ok, order? , quote? , message? }:
 //        stage { status }            new → confirmed → shipped → completed (or back); an unpaid prepaid order isn't
 //                                    sent, «Отримане» follows «Відправлене» (lib/checkout/stageRules)
@@ -54,6 +56,8 @@ import {
 } from '@/lib/checkout/stageRules'
 import { formatUAH } from '@/lib/currency'
 import { deliveryLine } from '@/lib/checkout/options'
+import { staffSource } from '@/lib/orders/orderHistory.server'
+import { orderTimeline } from '@/lib/orders/timeline.server'
 
 /** Cash on delivery fiscalised by the carrier (CheckoutSettings.fiscal.codByCarrier, on unless switched off). */
 const codByCarrierOf = async (payload: PayloadRequest['payload']) =>
@@ -106,6 +110,11 @@ const manageGet: Endpoint = {
           })
         : Promise.resolve({ docs: [] }),
     ])
+    const [codByCarrier, subs, timeline] = await Promise.all([
+      codByCarrierOf(req.payload),
+      orderSubs(req.payload, order),
+      orderTimeline(req.payload, order),
+    ])
     return Response.json({
       ok: true,
       order,
@@ -118,8 +127,9 @@ const manageGet: Endpoint = {
         weight: sender.weight ?? 0.5,
       },
       fiscal: checkboxConfigured(),
-      codByCarrier: await codByCarrierOf(req.payload),
-      subs: await orderSubs(req.payload, order),
+      codByCarrier,
+      subs,
+      timeline,
     })
   },
 }
@@ -139,6 +149,7 @@ const managePost: Endpoint = {
         data,
         overrideAccess: true,
         depth: 0,
+        context: { changeSource: staffSource(req) },
       })
 
     try {
@@ -160,7 +171,7 @@ const managePost: Endpoint = {
           // receipt isn't automated yet)
           const noReceipt = receiptBlock(order, await codByCarrierOf(req.payload))
           if (noReceipt) return fail(noReceipt, 409)
-          const r = await issueReceipt(req.payload, order)
+          const r = await issueReceipt(req.payload, order, staffSource(req))
           if (!r.ok) return fail(r.message, 502)
           return Response.json({
             ok: true,

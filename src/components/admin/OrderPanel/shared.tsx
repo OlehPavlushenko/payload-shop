@@ -10,6 +10,7 @@ import { ORDER_STAGES, paymentLabel, paymentTone } from '@/lib/checkout/options'
 import type { SubInfo } from '@/lib/orders/composition'
 import type { Order } from '@/payload-types'
 import { kyivTime, uahExact } from '@/lib/admin/format'
+import type { TimelineEvent } from '@/lib/orders/timeline'
 
 export type Track = {
   status: string
@@ -27,6 +28,8 @@ export type Data = {
   codByCarrier: boolean
   /** the subscriptions this order started or belongs to (lib/orders/orderSubs.server) */
   subs?: SubInfo[]
+  /** «Хронологія», newest first (lib/orders/timeline.server) */
+  timeline?: TimelineEvent[]
 }
 /** Runs a manage action (POST /api/orders/:id/manage); the page reloads after it unless `reload` is false. */
 export type Act = (

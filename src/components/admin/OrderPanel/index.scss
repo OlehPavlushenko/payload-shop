@@ -780,3 +780,60 @@ $radius: 14px;
     color: var(--theme-elevation-500);
   }
 }
+
+// «Хронологія» (./Timeline): the time above what happened and who (the right column is narrow), a dot by the tone
+.order-timeline {
+  ol {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+    display: grid;
+  }
+  li {
+    display: grid;
+    gap: 2px;
+    padding: 8px 0 8px 14px;
+    position: relative;
+    border-top: 1px solid var(--theme-elevation-100);
+    font-size: 13px;
+    &:first-child {
+      border-top: 0;
+    }
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 14px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--theme-elevation-300);
+    }
+    &.is-good::before {
+      background: var(--theme-success-500);
+    }
+    &.is-warn::before {
+      background: var(--theme-warning-500);
+    }
+    &.is-bad::before {
+      background: var(--theme-error-500);
+    }
+  }
+  time {
+    color: var(--theme-elevation-600);
+    white-space: nowrap;
+  }
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  &__title {
+    font-weight: 500;
+  }
+  &__line {
+    color: var(--theme-elevation-750);
+  }
+  &__who {
+    font-size: 12px;
+  }
+}

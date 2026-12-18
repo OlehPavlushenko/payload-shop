@@ -1,10 +1,11 @@
 // «Історія змін»: one row per change that reached the shop — who (a staff member, an order, a supplier update, an
 // import), when, and what was → what became, field by field in words («Ціна: 398 ₴ → 358 ₴»). Written by
-// lib/changeLog.server (hooks on products, variants, categories); shown on a document's «Історія» tab
+// lib/changeLog.server (hooks on products, variants, categories; orders — lib/orders/orderHistory.server, the order
+// panel's «Хронологія»; their rows hold the buyer's name / phone / notes, so only the «orders» job reads them); shown on a document's «Історія» tab
 // (components/admin/ChangeHistory; its «Повернути як було» posts to /api/change-log/:id/revert, ./ChangeLog.endpoints). Not edited by hand; old rows go after a year (lib/retention.server).
 import type { CollectionConfig } from 'payload'
 
-import { allow } from '@/access/roles'
+import { allow, can } from '@/access/roles'
 
 import { changeLogEndpoints } from './ChangeLog.endpoints'
 
@@ -14,7 +15,15 @@ export const ChangeLog: CollectionConfig = {
   admin: { hidden: true, useAsTitle: 'docTitle' },
   endpoints: changeLogEndpoints,
   access: {
-    read: allow('content'),
+    // Content staff read the catalogue's rows, order staff the orders' rows (buyers' data), the owner all
+    read: ({ req: { user } }) => {
+      const content = can(user, 'content')
+      const orders = can(user, 'orders')
+      if (content && orders) return true
+      if (content) return { collection: { not_equals: 'orders' } }
+      if (orders) return { collection: { equals: 'orders' } }
+      return false
+    },
     create: () => false,
     update: () => false,
     delete: allow('owner'),

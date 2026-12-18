@@ -28,6 +28,7 @@ import { reviewReceivedHook } from '@/lib/reviewAsk.server'
 import { SOCIAL_PROOF_TAG } from '@/lib/socialProof.server'
 import { RECOMMENDATIONS_TAG } from '@/lib/recommendations.server'
 import { revalidateTag } from '@/lib/revalidate'
+import { orderHistory } from '@/lib/orders/orderHistory.server'
 
 import { orderEndpoints } from './endpoints'
 
@@ -820,9 +821,15 @@ export function ordersOverride(c: CollectionConfig): CollectionConfig {
     // usable (lib/orderMoney.server)
     hooks: {
       ...c.hooks,
-      beforeChange: [...(c.hooks?.beforeChange ?? []), reviewReceivedHook as never],
+      beforeChange: [
+        ...(c.hooks?.beforeChange ?? []),
+        reviewReceivedHook as never,
+        orderHistory.beforeChange as never,
+      ],
       afterChange: [
         ...(c.hooks?.afterChange ?? []),
+        // «Хронологія» of the order panel: what changed, who, when (lib/orders/orderHistory.server)
+        orderHistory.afterChange as never,
         orderMoneyHook as never,
         orderTelegramHook as never,
         orderSmsHook as never,

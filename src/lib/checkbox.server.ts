@@ -13,6 +13,7 @@ import { randomUUID } from 'node:crypto'
 import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
+import type { ChangeSource } from '@/lib/changeLog.server'
 
 import type { OrderLine } from './checkout/placeOrder.server'
 import { logBlocked, outboundOff } from './notify.server'
@@ -150,7 +151,8 @@ export function receiptPayload(order: Order) {
 type Receipt = { id: string; status: string; fiscal_code?: string | null; tax_url?: string | null }
 
 /** Makes the order's fiscal receipt (once) and keeps it on the order; the error is kept too, never thrown. */
-export async function issueReceipt(payload: Payload, order: Order) {
+/** `source`: who asked (the order panel's staff member) for the order's «Хронологія». */
+export async function issueReceipt(payload: Payload, order: Order, source?: ChangeSource) {
   if (!checkboxConfigured()) return { ok: false as const, message: 'Checkbox не підключено' }
   if (order.payment?.receiptId) return { ok: true as const, receiptId: order.payment.receiptId }
   try {
@@ -164,6 +166,7 @@ export async function issueReceipt(payload: Payload, order: Order) {
       collection: 'orders',
       id: order.id,
       overrideAccess: true,
+      context: source ? { changeSource: source } : undefined,
       data: {
         payment: {
           ...order.payment,

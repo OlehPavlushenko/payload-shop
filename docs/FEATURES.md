@@ -398,6 +398,12 @@
   Stock: lib/stock.server (oneAtATime queue for checkout / cancel / refund / supplier sync, takeStock / returnStock,
   low-stock alert). A stock typed in the admin is a change to what the form loaded (lib/stock mergeStock; products'
   virtual hidden field inventoryBase, the variants table sends inventoryBase per row), so a sale isn't undone by «Зберегти».
+- Order «Хронологія» (2026-12-18): orders' change-log hooks lib/orders/orderHistory.server (stage, payment, prepay,
+  cancel reason, ТТН, delivery, receipt, sum, buyer name / phone, note; no row on create); the panel's / bulk saves
+  pass context.changeSource = staffSource(req), NP / stale / WayForPay pass SOURCES; lib/orders/timeline.server merges
+  them with createdAt, payment.log, refunds[], recovery.log, reviewAsk, reorder and sms-log (by number) → GET
+  /api/orders/:id/manage `timeline` → components/admin/OrderPanel/Timeline. Order rows are read only by the «orders»
+  job (ChangeLog read access). Check: tests/int/orderTimeline.int.spec.ts; an order's panel.
 - «Історія змін» (2026-12-06): collection ChangeLog, written by lib/changeLog.server trackChanges hooks (products, variants,
   categories, pages, posts, discounts; add a collection = one trackChanges call + the «Історія» edit view). Draft autosaves (?draft=true) are
   skipped, a publish is compared with the published state; the source comes from req.context.changeSource ({kind,

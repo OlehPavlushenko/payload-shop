@@ -347,7 +347,7 @@ async function refundNow(payload: Payload, order: Order, input: RefundInput) {
     overrideAccess: true,
     depth: 0,
     // The money parts were settled here: the order money hook must not return them a second time
-    context: { moneySkip: true },
+    context: { moneySkip: true, changeSource: { kind: 'admin', who: input.by || 'Працівник' } },
     data: {
       refunds: [...(order.refunds ?? []), entry],
       status: plan.full ? 'refunded' : 'partiallyRefunded',

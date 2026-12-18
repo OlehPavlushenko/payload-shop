@@ -10,6 +10,7 @@ import { fail } from '@/lib/api.server'
 import { createWaybill, labelPdf, readSender } from '@/lib/checkout/novaposhta.server'
 import { orderShipped } from '@/lib/emails.server'
 import { cashDue, paidAction, waybillBlock } from '@/lib/checkout/stageRules'
+import { staffSource } from '@/lib/orders/orderHistory.server'
 
 // ── Many orders at once (the orders list's ticked rows) ──
 const idsOf = (v: unknown) =>
@@ -42,6 +43,7 @@ const bulk: Endpoint = {
             id,
             data: { status: 'confirmed' },
             overrideAccess: true,
+            context: { changeSource: staffSource(req) },
           })
         } else if (b.action === 'paid') {
           // Same rule as the order panel: not for cancelled / refunded; a cash order's pending prepayment is recorded
@@ -58,7 +60,13 @@ const bulk: Endpoint = {
                   payment: { ...order.payment, prepaid: order.payment?.prepay },
                 }
               : { paymentStatus: 'paid' as const }
-          await req.payload.update({ collection: 'orders', id, data, overrideAccess: true })
+          await req.payload.update({
+            collection: 'orders',
+            id,
+            data,
+            overrideAccess: true,
+            context: { changeSource: staffSource(req) },
+          })
         } else if (b.action === 'waybill') {
           if (order.delivery?.waybill || !['processing', 'confirmed'].includes(order.status ?? ''))
             continue
@@ -83,6 +91,7 @@ const bulk: Endpoint = {
             collection: 'orders',
             id,
             overrideAccess: true,
+            context: { changeSource: staffSource(req) },
             data: {
               delivery: { ...order.delivery, waybill: w.number, waybillRef: w.ref },
               status:

@@ -6,6 +6,7 @@
 import type { Payload } from 'payload'
 
 import { returnStock } from '@/lib/stock.server'
+import { SOURCES } from '@/lib/orders/orderHistory.server'
 
 import type { OrderLine } from './placeOrder.server'
 
@@ -48,6 +49,7 @@ export async function cancelStaleOrders(payload: Payload): Promise<number> {
       id: o.id,
       overrideAccess: true,
       depth: 0,
+      context: { changeSource: SOURCES.stale },
       data: {
         status: 'cancelled',
         cancelReason: 'declined',
