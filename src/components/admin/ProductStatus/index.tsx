@@ -15,6 +15,8 @@ import { usePathname } from 'next/navigation'
 import React, { useEffect, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 
+import { api } from '@/utilities/api'
+
 import { useLeaveQuietly } from '../ui/useLeaveQuietly'
 
 import { ADD_WORD, goTo, useReadiness } from './readiness'
@@ -89,6 +91,13 @@ export function ProductStatus() {
     return () => window.clearTimeout(t)
   }, [id])
 
+  // The product form: Payload's line «Статус · Востаннє змінено · Створено» over the form repeats this card (and takes
+  // 3–4 lines on a phone) — hidden by ./index.scss under this class
+  useEffect(() => {
+    document.documentElement.classList.add('product-form')
+    return () => document.documentElement.classList.remove('product-form')
+  }, [])
+
   // Read-only staff: CSS hides the edit-only controls Payload still draws (the address lock)
   useEffect(() => {
     document.documentElement.classList.toggle('product-readonly', !canEdit)
@@ -111,10 +120,28 @@ export function ProductStatus() {
 
   const live = !!hasPublishedDoc
   const pending = live && (unpublishedVersionCount ?? 0) > 0
+  // A draft that was on the site before (a published version exists) is «Сховано», not a new «Чернетка»
+  const [wasLive, setWasLive] = useState(false)
+  useEffect(() => {
+    if (!id || live) return
+    const stop = new AbortController()
+    api<{ totalDocs?: number }>(
+      `/api/products/versions?where[parent][equals]=${id}&where[version._status][equals]=published&limit=1&depth=0`,
+      undefined,
+      { signal: stop.signal, cache: 'no-store' },
+    )
+      .then((d) => setWasLive((d.totalDocs ?? 0) > 0))
+      .catch(() => {})
+    return () => stop.abort()
+  }, [id, live])
+
   const state = trashed
     ? { tone: 'draft', label: 'Видалено — відновіть, щоб змінювати' }
     : !live
-      ? { tone: 'draft', label: 'Чернетка — покупці не бачать' }
+      ? {
+          tone: 'draft',
+          label: wasLive ? 'Сховано з сайту — покупці не бачать' : 'Чернетка — покупці не бачать',
+        }
       : pending
         ? { tone: 'pending', label: 'На сайті · є неопубліковані зміни' }
         : { tone: 'live', label: 'На сайті' }

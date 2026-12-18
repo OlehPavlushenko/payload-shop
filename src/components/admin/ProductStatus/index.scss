@@ -116,6 +116,11 @@
   }
 }
 
+// Payload's «Статус · Востаннє змінено · Створено» over a product form: this card says it (the publish button stays)
+.product-form .doc-controls__meta {
+  display: none;
+}
+
 // Up to 1024 px the whole card sits on top of the form (a portal into this slot; the sidebar is then below the form),
 // in the fields' gutter
 @media (max-width: 1024px) {

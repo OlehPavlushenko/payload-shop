@@ -140,8 +140,9 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     window.confirm → our askConfirm (orders, ТТН, theme / page builder, categories menu, AI, assistant, A/B); after
     «Зберегти варіанти», «Сховати з сайту» and the AI writers the page reloads without «Уйти со страницы?»
     (ui/useLeaveQuietly); leaving an unsaved variants table asks in our window.
-  - [ ] B2 next from pass c: social picture from the product's photos; phone: tabs that show they scroll; fields order (photos → price →
-    variants → description); the strip «Статус / Востаннє змінено / Створено» over the form; a hidden product = «Сховано».
+  - [x] B2 step 15 (2026-12-18): «Основне» = Фото → Ціна → Варіанти → Опис; no «Статус · Востаннє змінено · Створено»
+    line over a product form; phone tabs wrap as pills (all in sight); a hidden product says «Сховано з сайту».
+  - [ ] B2 next from pass c: social picture from the product's photos.
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;

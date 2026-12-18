@@ -321,23 +321,6 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               admin: { components: { Field: '@/components/admin/ProductFacts#ProductFacts' } },
             },
             {
-              name: 'aiDescription',
-              type: 'ui',
-              admin: { components: { Field: '@/components/admin/AiWriters#AiDescription' } },
-            },
-            {
-              name: 'description',
-              type: 'richText',
-              label: 'Опис',
-              // «Готовність» finds the editor by this class (components/admin/ProductStatus)
-              admin: { className: 'product-description-field' },
-              editor: lexicalEditor({
-                admin: { placeholder: 'Опишіть товар: що це, кому, чим корисний…' },
-                features: ({ rootFeatures }) => productContentFeatures(rootFeatures),
-              }),
-              required: false,
-            },
-            {
               name: 'gallery',
               type: 'array',
               label: 'Фото',
@@ -434,6 +417,24 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               name: 'variantsEditor',
               type: 'ui',
               admin: { components: { Field: '@/components/admin/VariantsEditor#VariantsEditor' } },
+            },
+            // The text last: photos, price and variants first (a long editor no longer pushes the price screens down)
+            {
+              name: 'aiDescription',
+              type: 'ui',
+              admin: { components: { Field: '@/components/admin/AiWriters#AiDescription' } },
+            },
+            {
+              name: 'description',
+              type: 'richText',
+              label: 'Опис',
+              // «Готовність» finds the editor by this class (components/admin/ProductStatus)
+              admin: { className: 'product-description-field' },
+              editor: lexicalEditor({
+                admin: { placeholder: 'Опишіть товар: що це, кому, чим корисний…' },
+                features: ({ rootFeatures }) => productContentFeatures(rootFeatures),
+              }),
+              required: false,
             },
           ],
         },

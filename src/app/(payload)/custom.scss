@@ -372,6 +372,44 @@ html[data-theme='dark'] .list-create-new-doc__create-new-button.btn {
     animation-timeline: scroll(self inline);
   }
 }
+// Phones: every tab in sight — pills that wrap into 2–3 rows (like the lists' tabs) instead of a row cut at both
+// ends that nobody guessed scrolls (admin-ux pass 2026-12-17 c)
+@media (max-width: 640px) {
+  .tabs-field__tabs-wrap {
+    mask-image: none;
+    animation: none;
+    overflow: visible;
+  }
+  .tabs-field__tabs {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 var(--gutter-h) 4px;
+    // Payload's spacers (::before / ::after) only indent the first row once tabs wrap.
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+  .tabs-field__tab-button {
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--theme-elevation-150);
+    background: var(--theme-elevation-0);
+    font-size: 15px;
+    line-height: 1.2;
+    white-space: nowrap;
+    &::after {
+      display: none;
+    }
+    &.tabs-field__tab-button--active,
+    &[aria-selected='true'] {
+      background: var(--theme-text);
+      border-color: var(--theme-text);
+      color: var(--theme-bg);
+    }
+  }
+}
 
 // ── Array and group rows: soft cards ────────────────────────────────────────────────────────────────
 .collapsible {
