@@ -106,7 +106,7 @@
   route, «Готовність» links to fields; ≤ 1024 px a short state line on top of the form) and CategoryPicker (Бренд /
   Категорії / Підбірки over `categories` by kind; ./categories loader). Publish button ProductPublish (label by
   state; saves an unsaved variants table first — VariantsEditor/bridge; the table marks the form changed and asks
-  before leaving). variantsEndpoint passes req («Історія» names the staff member) and, with a draft pending, writes
+  before leaving; a live product has no «Зберегти варіанти» — the top button is the one save, a draft keeps it). variantsEndpoint passes req («Історія» names the staff member) and, with a draft pending, writes
   the variant fields to the draft and the live row (whole row: a partial db.updateOne empties arrays). Deleting a
   product deletes its variants first (dropOwnVariants beforeDelete; an ordered one stays as a draft); «Історія»
   shows rows from the document's own life (SQLite reuses ids). Check: smoke products-list.admin.spec.

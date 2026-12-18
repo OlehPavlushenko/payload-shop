@@ -151,8 +151,8 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     SEO texts; not for orders' changes or a product with unpublished edits). Rows written before 2026-12-18 have no button.
   - [x] B2 step 20: phone / tablet — «Бренд / Категорії / Підбірки» right after the price (CategoryPicker/slot portal);
     photos 4 in a row, the tapped one gets «← Раніше / Пізніше → / Прибрати» under the grid.
-  - [ ] B2 next from pass d: variants — one save model (editing a variant lights «Опублікувати зміни», the site gets it
-    on «Зберегти варіанти»).
+  - [x] B2 step 21: variants — one save model: a live product has no «Зберегти варіанти», a variant edit lights
+    «Опублікувати зміни», one toast «Опубліковано — товар і варіанти на сайті.»; a draft keeps «Зберегти варіанти».
     Left small: parent + child category pills, a «Товар: … ×» chip on reviews opened from the rating.
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,

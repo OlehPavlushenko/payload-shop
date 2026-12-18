@@ -2,7 +2,9 @@
 // as chips (Об’єм: 250 мл · 500 мл; Колір: Білий · Чорний), and a table of every combination — on sale or not,
 // price, old (crossed-out) price, stock and SKU — with «Для всіх: Поставити ціну / залишок» to fill the column; the line under the table counts rows on sale
 // with 0 in stock.
-// «Зберегти варіанти» stores it all at once through /api/products/:id/variant-matrix (collections/Products/
+// One way to save (admin-ux pass d): a product on the site has no button of its own here — «Опублікувати зміни» on top
+// saves the table and then the product (one toast); a draft keeps «Зберегти варіанти» (publishing a draft just to
+// save its table would put it on the site). Saving stores it all at once through /api/products/:id/variant-matrix (collections/Products/
 // variantsEndpoint: the plugin's variant types, options and variants behind) and reloads the form. The stock column
 // counts as a change to what was loaded (an order placed meanwhile isn't undone). Unsaved changes are flagged (a note,
 // «leave the page?» on reload and on admin links) and saved by «Опублікувати» too: ./bridge lets components/admin/ProductPublish
@@ -49,7 +51,7 @@ function combos(options: Option[]): string[][] {
 }
 
 export const VariantsEditor: React.FC = () => {
-  const { id, docPermissions } = useDocumentInfo()
+  const { id, docPermissions, hasPublishedDoc } = useDocumentInfo()
   // Read-only staff and a deleted product (/trash/:id) see the table as text (the route reads for any staff)
   const trashed = (usePathname() ?? '').includes('/trash/')
   const canEdit = !!docPermissions?.update && !trashed
@@ -175,7 +177,8 @@ export const VariantsEditor: React.FC = () => {
       })
       const d = await r.json()
       if (!d.ok) throw new Error(d.message)
-      toast.success(`Варіанти збережено: ${d.saved}`)
+      // «Опублікувати» says it once for the table and the product (ProductPublish)
+      if (reload) toast.success(`Варіанти збережено: ${d.saved}`)
       if (reload) {
         leaveTo(null)
         return d.product
@@ -446,23 +449,29 @@ export const VariantsEditor: React.FC = () => {
 
       {(options.length > 0 || rows.length > 0) && (
         <p className="op-row">
-          <button
-            className="op-btn op-btn--primary"
-            disabled={saving || incomplete}
-            onClick={() => void save()}
-            type="button"
-          >
-            {saving ? 'Зберігаємо…' : 'Зберегти варіанти'}
-          </button>
+          {!hasPublishedDoc && (
+            <button
+              className="op-btn op-btn--primary"
+              disabled={saving || incomplete}
+              onClick={() => void save()}
+              type="button"
+            >
+              {saving ? 'Зберігаємо…' : 'Зберегти варіанти'}
+            </button>
+          )}
           <span className={dirty ? 'variants-editor__unsaved' : 'op-muted'}>
             {rows.length === 0
               ? 'Впишіть значення опції (напр. «500 мл») — з них складуться варіанти. '
               : `${rows.filter((v) => cell(v).active).length} з ${rows.length} комбінацій у продажу. `}
             {emptyOnSale > 0 &&
               `${emptyOnSale} у продажу із залишком 0 — на сайті «Немає в наявності». `}
-            {dirty
-              ? 'Є незбережені зміни — збережіться цією кнопкою або разом з «Опублікувати».'
-              : 'Ціни й залишки варіантів діють на сайті одразу після збереження.'}
+            {hasPublishedDoc
+              ? dirty
+                ? 'Є зміни у варіантах — «Опублікувати зміни» вгорі збереже їх і покаже на сайті.'
+                : 'Ціни й залишки варіантів — такі, як на сайті.'
+              : dirty
+                ? 'Є незбережені зміни — «Зберегти варіанти». Покупці побачать товар після «Опублікувати».'
+                : 'Товар ще не на сайті — покупці побачать варіанти після «Опублікувати».'}
           </span>
         </p>
       )}

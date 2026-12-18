@@ -25,13 +25,20 @@ export function ProductPublish() {
   const busy = useRef(false)
   // When a publish was sent (ms): the next save of this document says «Опубліковано» instead of «Збережено.»
   const publishing = useRef(0)
+  // This publish saved the variants table first: the toast says both
+  const withVariants = useRef(false)
   const checks = useReadiness()
   // A field marked red after «Опублікувати» loses the mark as soon as it is filled
   useEffect(() => unmarkFilled(checks), [checks])
   useEffect(() => {
     if (!publishing.current || Date.now() - publishing.current > 60_000) return
     publishing.current = 0
-    soleToast('Опубліковано — товар на сайті.')
+    soleToast(
+      withVariants.current
+        ? 'Опубліковано — товар і варіанти на сайті.'
+        : 'Опубліковано — товар на сайті.',
+    )
+    withVariants.current = false
   }, [lastUpdateTime])
 
   const label = !hasPublishedDoc
@@ -73,6 +80,7 @@ export function ProductPublish() {
     try {
       const product = await variantsBridge.save()
       if (!product) return
+      withVariants.current = true
       // The form takes the saved fields now (flushSync: the publish below reads them), then publishes
       flushSync(() => {
         dispatchFields({ type: 'UPDATE', path: 'enableVariants', value: product.enableVariants })
