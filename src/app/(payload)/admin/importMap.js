@@ -14,6 +14,7 @@ import { GalleryRowLabel as GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb } f
 import { PriceCell as PriceCell_5f4598cde5ccff61871e267c42cb1c7e } from '@/components/admin/PriceCell'
 import { HryvniaField as HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f } from '@/components/admin/HryvniaField'
 import { SkuField as SkuField_13947b1629011dbe3cc8b0e8a553b5ff } from '@/components/admin/SkuField'
+import { CategorySlot as CategorySlot_24f165e925f069b9899dd88ea2199dcb } from '@/components/admin/CategoryPicker/slot'
 import { VariantsEditor as VariantsEditor_deac095a89e820fd5ac57f550c009afa } from '@/components/admin/VariantsEditor'
 import { AiDescription as AiDescription_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -165,6 +166,7 @@ export const importMap = {
   "@/components/admin/PriceCell#PriceCell": PriceCell_5f4598cde5ccff61871e267c42cb1c7e,
   "@/components/admin/HryvniaField#HryvniaField": HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f,
   "@/components/admin/SkuField#SkuField": SkuField_13947b1629011dbe3cc8b0e8a553b5ff,
+  "@/components/admin/CategoryPicker/slot#CategorySlot": CategorySlot_24f165e925f069b9899dd88ea2199dcb,
   "@/components/admin/VariantsEditor#VariantsEditor": VariantsEditor_deac095a89e820fd5ac57f550c009afa,
   "@/components/admin/AiWriters#AiDescription": AiDescription_7742595e8a3e507b4ef892fc5b8710d5,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,

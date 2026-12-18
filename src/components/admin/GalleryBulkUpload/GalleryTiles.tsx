@@ -1,6 +1,6 @@
 // The product «Фото» as tiles (inside ./index.tsx, over the same `gallery` array — no schema change): a grid of
 // square thumbnails, the first marked «Головне»; drag a tile to change the order (on touch screens and from the
-// keyboard: the ← → buttons on it), «×» removes it, a click opens that photo's own row under the grid (video cover,
+// keyboard: the ← → buttons on it; on touch screens one bar under the grid for the tapped photo), «×» removes it, a click opens that photo's own row under the grid (video cover,
 // «Показувати для варіанта»). Payload's own rows stay the editor: CSS hides all but the opened one (and rows with
 // errors), its «Згорнути все» and «Додати» (the «+» tile and «з медіатеки» do that). Read-only staff see the tiles
 // and open a row read-only. Client component: @payloadcms/ui useForm (moveFieldRow, removeFieldRow, addFieldRow, dispatchFields,
@@ -213,6 +213,35 @@ export function GalleryTiles({ path, canEdit, busy, onPick }: Props) {
           </li>
         )}
       </ul>
+      {/* touch screens: the tapped photo's tools in one bar (CSS shows it only there; tiles carry none) */}
+      {canEdit && openIndex >= 0 && (
+        <div aria-label={`Фото ${openIndex + 1}`} className="gallery-tiles__bar" role="group">
+          <button
+            disabled={openIndex === 0}
+            onClick={() => move(openIndex, openIndex - 1)}
+            type="button"
+          >
+            ← Раніше
+          </button>
+          <button
+            disabled={openIndex === items.length - 1}
+            onClick={() => move(openIndex, openIndex + 1)}
+            type="button"
+          >
+            Пізніше →
+          </button>
+          <button
+            className="gallery-tiles__bar-remove"
+            onClick={() => {
+              removeFieldRow({ path, rowIndex: openIndex })
+              setOpen(null)
+            }}
+            type="button"
+          >
+            Прибрати
+          </button>
+        </div>
+      )}
     </>
   )
 }

@@ -339,6 +339,10 @@
   (ChangeRow.path); stock goes back by the change (mergeStock); orders' rows and products with a pending draft refused.
   UI: components/admin/ChangeHistory/RevertButton. Check: list quick edit price 229 / stock 50 → history → «Повернути»
   → 189 ₴ on the site.
+- Product form on phones / tablets (2026-12-18): «Бренд / Категорії / Підбірки» after the price — CategoryPicker
+  portals into components/admin/CategoryPicker/slot (ui field «categoriesHere») at ≤1024 px; gallery 4 in a row with
+  one «← Раніше / Пізніше → / Прибрати» bar for the tapped photo (GalleryTiles, pointer: coarse). Check: 402 px → the
+  brand select sits under «Залишок».
 - richtext-lexical is patched too (patches/@payloadcms__richtext-lexical@<version>.patch): the table feature had English
   hard-coded («Table», «Insert row above», «Delete table»…) — Ukrainian strings in dist/exports/client/index.js (the
   bundle the import map loads) and labels for the «Нова таблиця» fields. Re-check it when updating Payload: `pnpm patch <pkg>@<new> --edit-dir data/patch-x`, apply the old patch (`patch -p1`, LF; the minified client bundle by exact string replacements), `pnpm patch-commit`, then `pnpm install` and grep the installed files (3.94.2 → 3.95.0 on 2026-12-10).

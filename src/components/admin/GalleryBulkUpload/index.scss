@@ -221,22 +221,38 @@
 .gallery-tiles__tile:focus-within .gallery-tiles__tools {
   opacity: 1;
 }
-// Touch screens: the tools are a row under the photo (← → ×, each a 40 px target), not on top of it
+// Touch screens: no tools on the tiles (a row under every tile made 13 photos 2.5 screens tall on a phone); the
+// tapped photo gets one bar under the grid instead — «← Раніше», «Пізніше →», «Прибрати», 40 px targets
+.gallery-tiles__bar {
+  display: none;
+}
 @media (pointer: coarse) {
   .gallery-tiles__tools {
-    position: static;
-    opacity: 1;
-    gap: 2px;
+    display: none;
+  }
+  .gallery-tiles__bar {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 8px;
     button {
       flex: 1 1 0;
-      width: auto;
       min-width: 0;
       height: 40px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 8px;
       background: var(--theme-elevation-100);
       color: var(--theme-text);
+      font: inherit;
+      font-size: 14px;
+      white-space: nowrap;
+      cursor: pointer;
+      &:disabled {
+        opacity: 0.4;
+      }
     }
-    .gallery-tiles__remove {
-      margin-left: 0;
+    .gallery-tiles__bar-remove {
+      color: var(--theme-error-600, #b42318);
     }
   }
 }
@@ -300,10 +316,14 @@
     display: inline;
   }
 }
-// Phone: a slimmer frame, so three tiles fit in a row
+// Phone: a slimmer frame and four tiles in a row
 @media (max-width: 640px) {
   .gallery-bulk__drop {
     padding: 10px 8px;
+  }
+  .gallery-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 8px;
   }
 }
 // Read-only staff: an opened photo row has no drag handle (nothing can be moved)

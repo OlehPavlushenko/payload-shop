@@ -415,6 +415,14 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               sku: skuField,
             }),
             inventoryBaseField,
+            // Phones and tablets: «Бренд / Категорії / Підбірки» show here, right after the price (CategoryPicker/slot)
+            {
+              name: 'categoriesHere',
+              type: 'ui',
+              admin: {
+                components: { Field: '@/components/admin/CategoryPicker/slot#CategorySlot' },
+              },
+            },
             {
               name: 'variantsEditor',
               type: 'ui',

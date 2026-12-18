@@ -57,7 +57,8 @@ export function useReadiness(): Check[] {
 const TARGETS: Record<string, { box: string; focus: string }> = {
   gallery: { box: '#field-gallery', focus: 'button, a[href], label' },
   priceInUAH: { box: '#field-priceInUAH', focus: 'input' },
-  categories: { box: '#field-categories', focus: 'select' },
+  // the picker itself: on phones it sits after the price (CategoryPicker/slot), not in its sidebar box
+  categories: { box: '.cat-picker', focus: 'select' },
   description: { box: '.product-description-field', focus: '[contenteditable="true"]' },
   inventory: { box: '#field-inventory', focus: 'input' },
 }

@@ -5,13 +5,16 @@
 // section («Усе в розділі» = the section itself) and shown as «Розділ › Категорія»; «Підбірки» are the hits /
 // landing sets. Every list loads whole (./categories: one read per page, shared with «Готовність»), not 10 at a time.
 // Ids of an unknown kind stay. The «Підбірки» block holds its place while loading (no jump below). Read-only staff
-// see «Без бренду» / «Без категорії» / «Не в підбірках» in grey selects. Client component for the field's admin Field; @payloadcms/ui useField / FieldLabel; ./index.scss.
+// see «Без бренду» / «Без категорії» / «Не в підбірках» in grey selects. Up to 1024 px it shows right after the price
+// (a portal into ./slot). Client component for the field's admin Field; @payloadcms/ui useField / FieldLabel; ./index.scss.
 
 import { FieldLabel, useField } from '@payloadcms/ui'
 import type { RelationshipFieldClientProps } from 'payload'
 import React, { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { type Cat, idOf, loadCategories, MENU_KINDS } from './categories'
+import { useCategorySlot } from './slot'
 import './index.scss'
 
 export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClientProps) {
@@ -19,6 +22,8 @@ export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClien
   const [cats, setCats] = useState<Cat[] | null>(null)
   const [failed, setFailed] = useState(false)
   const locked = readOnly || field.admin?.readOnly
+  // Phones and tablets: right after the price (./slot), not after the whole form
+  const slot = useCategorySlot()
 
   useEffect(() => {
     let live = true
@@ -124,7 +129,7 @@ export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClien
     ...(loose.length ? [['Інші категорії', loose] as [string, Cat[]]] : []),
   ]
 
-  return (
+  const ui = (
     <div className={`cat-picker field-type${showError ? ' error' : ''}`}>
       {failed && (
         <p className="cat-picker__note">Не вдалося завантажити список. Оновіть сторінку.</p>
@@ -184,4 +189,5 @@ export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClien
       )}
     </div>
   )
+  return slot ? createPortal(ui, slot) : ui
 }

@@ -98,3 +98,11 @@
   color: var(--theme-elevation-500);
   cursor: default;
 }
+
+// The phone / tablet place after the price (./slot): nothing until the picker moves in
+.cat-picker-slot:empty {
+  display: none;
+}
+.cat-picker-slot {
+  margin-bottom: var(--base);
+}
