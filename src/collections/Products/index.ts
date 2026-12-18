@@ -484,7 +484,13 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             }),
             MetaImageField({
               relationTo: 'media',
-              overrides: { label: 'Картинка для соцмереж' },
+              // The product's photos as tiles instead of the plugin's file table (components/admin/SocialImage)
+              overrides: {
+                label: 'Картинка для соцмереж',
+                admin: {
+                  components: { Field: '@/components/admin/SocialImage#SocialImage' },
+                },
+              },
             }),
 
             MetaDescriptionField({ hasGenerateFn: true, overrides: { label: 'Опис для Google' } }),

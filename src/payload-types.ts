@@ -539,23 +539,8 @@ export interface Order {
 export interface Product {
   id: number;
   title: string;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
   /**
-   * Перше фото — головне. Перетягніть рядки, щоб змінити порядок.
+   * Перше фото — головне. Перетягуйте плитки, щоб змінити порядок.
    */
   gallery?:
     | {
@@ -582,20 +567,29 @@ export interface Product {
     totalDocs?: number;
   };
   priceInUAHEnabled?: boolean | null;
-  /**
-   * З варіантами — найменша, ставиться сама.
-   */
   priceInUAH?: number | null;
   /**
-   * Вища за ціну — закреслена, з бейджем знижки.
+   * Вища за ціну — закреслена.
    */
   compareAtPriceInUAH?: number | null;
   sku?: string | null;
-  /**
-   * Без варіантів; у варіантів — свій.
-   */
   inventory?: number | null;
   inventoryBase?: number | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   /**
    * Блоки під товаром: «Чому обирають», «Як приймати», «Що всередині», склад тощо. Порожні — не показуються.
    */
@@ -668,6 +662,10 @@ export interface Product {
     source?: string | null;
   };
   /**
+   * Лише власні питання й тексти, без «Спільних блоків».
+   */
+  noShared?: boolean | null;
+  /**
    * Таблиця «Характеристики» на сторінці товару. Порожні значення не показуються. Для нового товару назви підставляються з «Типових характеристик» його категорії.
    */
   specs?:
@@ -688,9 +686,6 @@ export interface Product {
     | null;
   meta?: {
     title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
     image?: (number | null) | Media;
     description?: string | null;
     /**
@@ -795,18 +790,11 @@ export interface Product {
    */
   generateSlug?: boolean | null;
   slug: string;
-  /**
-   * Лише власні питання й тексти, без «Спільних блоків».
-   */
-  noShared?: boolean | null;
   importKey?: string | null;
   /**
    * Бейдж «Новинка» на картці. Також ставиться сам для товарів, доданих за останні дні (Оформлення замовлення → «Новинка»).
    */
   isNew?: boolean | null;
-  /**
-   * З відгуків.
-   */
   ratingAvg?: number | null;
   ratingCount?: number | null;
   updatedAt: string;
@@ -4419,7 +4407,6 @@ export interface SubscriptionsSelect<T extends boolean = true> {
  */
 export interface ProductsSelect<T extends boolean = true> {
   title?: T;
-  description?: T;
   gallery?:
     | T
     | {
@@ -4437,6 +4424,7 @@ export interface ProductsSelect<T extends boolean = true> {
   sku?: T;
   inventory?: T;
   inventoryBase?: T;
+  description?: T;
   landing?:
     | T
     | {
@@ -4501,6 +4489,7 @@ export interface ProductsSelect<T extends boolean = true> {
             };
         source?: T;
       };
+  noShared?: T;
   specs?:
     | T
     | {
@@ -4563,7 +4552,6 @@ export interface ProductsSelect<T extends boolean = true> {
   categories?: T;
   generateSlug?: T;
   slug?: T;
-  noShared?: T;
   importKey?: T;
   isNew?: T;
   ratingAvg?: T;

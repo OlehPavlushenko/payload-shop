@@ -8,6 +8,13 @@ import { ImportListMenuItem as ImportListMenuItem_cdf7e044479f899a31f804427d568b
 import { OrdersList as OrdersList_ab9012c7c6eb591a74e039186dfd9e80 } from '@/components/admin/OrdersList'
 import { SubscriptionPanel as SubscriptionPanel_14967623f9e31d3d95297fa5ba5eb136 } from '@/components/admin/SubscriptionPanel'
 import { ProductFacts as ProductFacts_c129b0cdc8a9ddf80a59d5fddf1b464c } from '@/components/admin/ProductFacts'
+import { GalleryCell as GalleryCell_cb697cbc2c1405c0240d8a81e9a16c30 } from '@/components/admin/GalleryCell'
+import { GalleryBulkUpload as GalleryBulkUpload_818d924bdfec9a739d05a208490e79eb } from '@/components/admin/GalleryBulkUpload'
+import { GalleryRowLabel as GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb } from '@/components/admin/GalleryRowLabel'
+import { PriceCell as PriceCell_5f4598cde5ccff61871e267c42cb1c7e } from '@/components/admin/PriceCell'
+import { HryvniaField as HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f } from '@/components/admin/HryvniaField'
+import { SkuField as SkuField_13947b1629011dbe3cc8b0e8a553b5ff } from '@/components/admin/SkuField'
+import { VariantsEditor as VariantsEditor_deac095a89e820fd5ac57f550c009afa } from '@/components/admin/VariantsEditor'
 import { AiDescription as AiDescription_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -24,19 +31,12 @@ import { UnorderedListFeatureClient as UnorderedListFeatureClient_e70f5e05f09f93
 import { LinkFeatureClient as LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { IndentFeatureClient as IndentFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { GalleryCell as GalleryCell_cb697cbc2c1405c0240d8a81e9a16c30 } from '@/components/admin/GalleryCell'
-import { GalleryBulkUpload as GalleryBulkUpload_818d924bdfec9a739d05a208490e79eb } from '@/components/admin/GalleryBulkUpload'
-import { GalleryRowLabel as GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb } from '@/components/admin/GalleryRowLabel'
-import { PriceCell as PriceCell_5f4598cde5ccff61871e267c42cb1c7e } from '@/components/admin/PriceCell'
-import { HryvniaField as HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f } from '@/components/admin/HryvniaField'
-import { SkuField as SkuField_13947b1629011dbe3cc8b0e8a553b5ff } from '@/components/admin/SkuField'
-import { VariantsEditor as VariantsEditor_deac095a89e820fd5ac57f550c009afa } from '@/components/admin/VariantsEditor'
 import { RowTitle as RowTitle_136e5c8465f570da2e9445e764ffffc4 } from '@/components/admin/RowTitle'
 import { SpecRowLabel as SpecRowLabel_2401ad8df3caa00d9f06ed00043d2244 } from '@/components/admin/SpecRowLabel'
 import { AiFaqButton as AiFaqButton_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { SeoHint as SeoHint_80dcbf618864be40f18e82c251a5de2b } from '@/components/admin/SeoHint'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
-import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { SocialImage as SocialImage_255ab07cd00cc0586f2a9bbd4c065aaf } from '@/components/admin/SocialImage'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { SeoPreview as SeoPreview_4c7afb572ddc29943378234c0fe6a0ae } from '@/components/admin/SeoPreview'
 import { TierRow as TierRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
@@ -80,6 +80,7 @@ import { AbSectionsTarget as AbSectionsTarget_11a363ea8d0392a1101573b7053e21ef }
 import { AbSections as AbSections_405dc3b1579707d4028a9dfdccf45dda } from '@/components/admin/AbSections'
 import { AbThemeB as AbThemeB_11a363ea8d0392a1101573b7053e21ef } from '@/components/admin/AbFields'
 import { AdminLink as AdminLink_000f9492bf81636abff052e0f1e79a9c } from '@/components/admin/AdminLink'
+import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PinnedHome as PinnedHome_c5c221dc3dae1a6ee48e714cdf242ac0 } from '@/components/admin/PinnedHome'
 import { AiArticle as AiArticle_7742595e8a3e507b4ef892fc5b8710d5 } from '@/components/admin/AiWriters'
 import { BlogCover as BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5 } from '@/components/admin/BlogCover'
@@ -158,6 +159,13 @@ export const importMap = {
   "@/components/admin/OrdersList#OrdersList": OrdersList_ab9012c7c6eb591a74e039186dfd9e80,
   "@/components/admin/SubscriptionPanel#SubscriptionPanel": SubscriptionPanel_14967623f9e31d3d95297fa5ba5eb136,
   "@/components/admin/ProductFacts#ProductFacts": ProductFacts_c129b0cdc8a9ddf80a59d5fddf1b464c,
+  "@/components/admin/GalleryCell#GalleryCell": GalleryCell_cb697cbc2c1405c0240d8a81e9a16c30,
+  "@/components/admin/GalleryBulkUpload#GalleryBulkUpload": GalleryBulkUpload_818d924bdfec9a739d05a208490e79eb,
+  "@/components/admin/GalleryRowLabel#GalleryRowLabel": GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb,
+  "@/components/admin/PriceCell#PriceCell": PriceCell_5f4598cde5ccff61871e267c42cb1c7e,
+  "@/components/admin/HryvniaField#HryvniaField": HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f,
+  "@/components/admin/SkuField#SkuField": SkuField_13947b1629011dbe3cc8b0e8a553b5ff,
+  "@/components/admin/VariantsEditor#VariantsEditor": VariantsEditor_deac095a89e820fd5ac57f550c009afa,
   "@/components/admin/AiWriters#AiDescription": AiDescription_7742595e8a3e507b4ef892fc5b8710d5,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -174,19 +182,12 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#LinkFeatureClient": LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#IndentFeatureClient": IndentFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "@/components/admin/GalleryCell#GalleryCell": GalleryCell_cb697cbc2c1405c0240d8a81e9a16c30,
-  "@/components/admin/GalleryBulkUpload#GalleryBulkUpload": GalleryBulkUpload_818d924bdfec9a739d05a208490e79eb,
-  "@/components/admin/GalleryRowLabel#GalleryRowLabel": GalleryRowLabel_5cf1cb0f7e7cf5eb55870b11725b14fb,
-  "@/components/admin/PriceCell#PriceCell": PriceCell_5f4598cde5ccff61871e267c42cb1c7e,
-  "@/components/admin/HryvniaField#HryvniaField": HryvniaField_3810ffc05e3ac4a9dfa1347b7509656f,
-  "@/components/admin/SkuField#SkuField": SkuField_13947b1629011dbe3cc8b0e8a553b5ff,
-  "@/components/admin/VariantsEditor#VariantsEditor": VariantsEditor_deac095a89e820fd5ac57f550c009afa,
   "@/components/admin/RowTitle#RowTitle": RowTitle_136e5c8465f570da2e9445e764ffffc4,
   "@/components/admin/SpecRowLabel#SpecRowLabel": SpecRowLabel_2401ad8df3caa00d9f06ed00043d2244,
   "@/components/admin/AiWriters#AiFaqButton": AiFaqButton_7742595e8a3e507b4ef892fc5b8710d5,
   "@/components/admin/SeoHint#SeoHint": SeoHint_80dcbf618864be40f18e82c251a5de2b,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
-  "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@/components/admin/SocialImage#SocialImage": SocialImage_255ab07cd00cc0586f2a9bbd4c065aaf,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@/components/admin/SeoPreview#SeoPreview": SeoPreview_4c7afb572ddc29943378234c0fe6a0ae,
   "@/components/admin/MarketingRows#TierRow": TierRow_d74e38a05ba7a23f364fbc3c56081090,
@@ -230,6 +231,7 @@ export const importMap = {
   "@/components/admin/AbSections#AbSections": AbSections_405dc3b1579707d4028a9dfdccf45dda,
   "@/components/admin/AbFields#AbThemeB": AbThemeB_11a363ea8d0392a1101573b7053e21ef,
   "@/components/admin/AdminLink#AdminLink": AdminLink_000f9492bf81636abff052e0f1e79a9c,
+  "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@/components/admin/PinnedHome#PinnedHome": PinnedHome_c5c221dc3dae1a6ee48e714cdf242ac0,
   "@/components/admin/AiWriters#AiArticle": AiArticle_7742595e8a3e507b4ef892fc5b8710d5,
   "@/components/admin/BlogCover#BlogCover": BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5,

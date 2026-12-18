@@ -1,0 +1,98 @@
+// «Картинка для соцмереж» (./index.tsx): a grey hint, a row of square photo tiles (the chosen one with a green frame
+// and a ✓), a grey «Зараз: …» line with text links. Payload admin theme variables.
+.social-image {
+  margin-bottom: var(--base);
+
+  &__hint,
+  &__now {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--theme-elevation-500);
+  }
+
+  &__now {
+    margin: 10px 0 0;
+  }
+
+  &__tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__tile {
+    position: relative;
+    display: block;
+    width: 88px;
+    height: 88px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 10px;
+    background: var(--theme-elevation-50);
+    cursor: pointer;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--theme-elevation-400);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--theme-success-500);
+      outline-offset: 2px;
+    }
+
+    &.is-on {
+      border-color: var(--theme-success-500);
+      box-shadow: inset 0 0 0 2px var(--theme-success-500);
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  &__empty {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-size: 12px;
+    color: var(--theme-elevation-500);
+  }
+
+  &__check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--theme-success-500);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  &__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--theme-success-600);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+}

@@ -323,6 +323,11 @@
 - plugin-seo is patched (patches/@payloadcms__plugin-seo@<version>.patch): its snippet preview stringified the form state,
   whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
   Re-check the patch when updating Payload.
+- Product «Google і соцмережі» tab (2026-12-17/18): grey length pills (payload.config uk['plugin-seo'], custom.scss), «Як це
+  виглядатиме в Google» (components/admin/SeoPreview), «Картинка для соцмереж» = tiles of the product's own photos
+  (components/admin/SocialImage, the Field of meta.image; empty = the main photo, as products/[slug] generateMetadata;
+  «Інша з медіатеки» = Payload's list drawer). Thumbnails: components/admin/ui/useMediaThumbs (also the gallery tiles).
+  Check: a product → «Google і соцмережі» → click «Фото 2», reload → it stays chosen.
 - richtext-lexical is patched too (patches/@payloadcms__richtext-lexical@<version>.patch): the table feature had English
   hard-coded («Table», «Insert row above», «Delete table»…) — Ukrainian strings in dist/exports/client/index.js (the
   bundle the import map loads) and labels for the «Нова таблиця» fields. Re-check it when updating Payload: `pnpm patch <pkg>@<new> --edit-dir data/patch-x`, apply the old patch (`patch -p1`, LF; the minified client bundle by exact string replacements), `pnpm patch-commit`, then `pnpm install` and grep the installed files (3.94.2 → 3.95.0 on 2026-12-10).

@@ -4,26 +4,16 @@
 // «Показувати для варіанта»). Payload's own rows stay the editor: CSS hides all but the opened one (and rows with
 // errors), its «Згорнути все» and «Додати» (the «+» tile and «з медіатеки» do that). Read-only staff see the tiles
 // and open a row read-only. Client component: @payloadcms/ui useForm (moveFieldRow, removeFieldRow, addFieldRow, dispatchFields,
-// getField), useFormFields; thumbnails from /api/media (one request for the missing ids).
+// getField), useFormFields; thumbnails via ../ui/useMediaThumbs.
 'use client'
 
 import { useForm, useFormFields } from '@payloadcms/ui'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
-type Media = {
-  id: number
-  /** the request for it failed: the tile says so instead of waiting forever */
-  failed?: boolean
-  url?: string
-  filename?: string
-  mimeType?: string
-  sizes?: { thumbnail?: { url?: string } }
-}
+import { mediaIdOf, thumbSrc, useMediaThumbs } from '../ui/useMediaThumbs'
+
 type Item = { id: string; image: number | null; video: number | null }
 type Props = { path: string; canEdit: boolean; busy: boolean; onPick: () => void }
-
-const idOf = (v: unknown): number | null =>
-  typeof v === 'number' ? v : typeof v === 'object' && v ? ((v as Media).id ?? null) : null
 
 const DRAG = 'application/x-gallery-tile'
 
@@ -35,54 +25,20 @@ export function GalleryTiles({ path, canEdit, busy, onPick }: Props) {
     return JSON.stringify(
       rows.map((r, i) => ({
         id: r.id,
-        image: idOf(f[`${path}.${i}.image`]?.value),
-        video: idOf(f[`${path}.${i}.video`]?.value),
+        image: mediaIdOf(f[`${path}.${i}.image`]?.value),
+        video: mediaIdOf(f[`${path}.${i}.video`]?.value),
       })),
     )
   })
   const items = useMemo(() => JSON.parse(key) as Item[], [key])
-  const [media, setMedia] = useState<Record<number, Media>>({})
   const [open, setOpen] = useState<string | null>(null)
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const [dropAt, setDropAt] = useState<number | null>(null)
   // «з медіатеки»: the row count at the click — the new row is opened once there are more rows
   const openNew = useRef<number | null>(null)
 
-  // Thumbnails for the ids not loaded yet
-  const missing = items
-    .flatMap((it) => [it.image, it.video])
-    .filter((id): id is number => id != null && !media[id])
-  const missingKey = [...new Set(missing)].join(',')
-  useEffect(() => {
-    if (!missingKey) return
-    let live = true
-    const ids = missingKey.split(',').map(Number)
-    fetch(
-      `/api/media?depth=0&limit=100&where[id][in]=${missingKey}&select[url]=true&select[filename]=true&select[mimeType]=true&select[sizes][thumbnail][url]=true`,
-      { credentials: 'include' },
-    )
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d: { docs?: Media[] }) => {
-        if (!live) return
-        setMedia((m) => {
-          const next = { ...m }
-          for (const id of ids) next[id] = { id, failed: true }
-          for (const doc of d.docs ?? []) next[doc.id] = doc
-          return next
-        })
-      })
-      .catch(() => {
-        if (!live) return
-        setMedia((m) => {
-          const next = { ...m }
-          for (const id of ids) next[id] = { id, failed: true }
-          return next
-        })
-      })
-    return () => {
-      live = false
-    }
-  }, [missingKey])
+  // Thumbnails (one request for the ids not loaded yet)
+  const media = useMediaThumbs(items.flatMap((it) => [it.image, it.video]))
 
   /** Opens one row under the grid (Payload's row, expanded), or closes it. */
   const show = (rowId: string | null) => {
@@ -139,7 +95,7 @@ export function GalleryTiles({ path, canEdit, busy, onPick }: Props) {
       <ul aria-label="Фото товару" className="gallery-tiles">
         {items.map((it, i) => {
           const img = it.image != null ? media[it.image] : undefined
-          const src = img?.sizes?.thumbnail?.url || img?.url
+          const src = thumbSrc(img)
           const name = (it.video != null ? media[it.video]?.filename : null) ?? img?.filename
           return (
             <li
