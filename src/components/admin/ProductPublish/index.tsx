@@ -13,6 +13,7 @@ import React, { useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 
 import { ADD_WORD, goTo, markMissing, unmarkFilled, useReadiness } from '../ProductStatus/readiness'
+import { soleToast } from '../ui/soleToast'
 import { variantsBridge } from '../VariantsEditor/bridge'
 
 export function ProductPublish() {
@@ -30,8 +31,7 @@ export function ProductPublish() {
   useEffect(() => {
     if (!publishing.current || Date.now() - publishing.current > 60_000) return
     publishing.current = 0
-    toast.dismiss()
-    toast.success('Опубліковано — товар на сайті.')
+    soleToast('Опубліковано — товар на сайті.')
   }, [lastUpdateTime])
 
   const label = !hasPublishedDoc

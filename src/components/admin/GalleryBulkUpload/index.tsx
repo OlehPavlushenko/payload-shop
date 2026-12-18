@@ -6,7 +6,7 @@
 // @payloadcms/ui useForm (addFieldRow), useFormFields, useDocumentInfo; REST POST /api/media with the admin session (XHR for progress).
 'use client'
 
-import { useDocumentInfo, useForm, useFormFields } from '@payloadcms/ui'
+import { useDocumentInfo, useForm, useFormFields, useFormModified } from '@payloadcms/ui'
 import React, { useRef, useState } from 'react'
 
 import { GalleryTiles } from './GalleryTiles'
@@ -89,7 +89,12 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
   const [over, setOver] = useState(false)
   const busy = jobs.some((j) => j.state === 'wait' || j.state === 'up')
   const input = useRef<HTMLInputElement>(null)
-  const canEdit = !!useDocumentInfo().docPermissions?.update
+  const { docPermissions, hasPublishedDoc, unpublishedVersionCount } = useDocumentInfo()
+  const canEdit = !!docPermissions?.update
+  // Everything is on the site (published, nothing new): the finished uploads and «…після «Опублікувати»» go away
+  const modified = useFormModified()
+  const allLive = !!hasPublishedDoc && !unpublishedVersionCount && !modified
+  const shown = allLive ? jobs.filter((j) => j.state !== 'done') : jobs
 
   const patch = (key: string, p: Partial<Job>) =>
     setJobs((all) => all.map((j) => (j.key === key ? { ...j, ...p } : j)))
@@ -195,9 +200,9 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
           type="file"
         />
       </div>
-      {jobs.length > 0 && (
+      {shown.length > 0 && (
         <ul className="gallery-bulk__jobs">
-          {jobs.map((j) => (
+          {shown.map((j) => (
             <li className={`is-${j.state}`} key={j.key}>
               <span className="gallery-bulk__name">
                 {j.kind === 'video' ? '▶ ' : ''}
@@ -217,7 +222,7 @@ export const GalleryBulkUpload: React.FC<{ path?: string }> = ({ path = 'gallery
               </span>
             </li>
           ))}
-          {!busy && jobs.some((j) => j.state === 'done') && (
+          {!busy && shown.some((j) => j.state === 'done') && (
             <li className="gallery-bulk__save">
               Фото збережено в чернетці. На сайті вони зʼявляться після «Опублікувати».
             </li>

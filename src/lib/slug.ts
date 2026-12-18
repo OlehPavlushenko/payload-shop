@@ -97,6 +97,6 @@ export const shopSlugify =
 export const slugAddressLabel = (row: RowField): RowField => ({
   ...row,
   fields: row.fields.map((f) =>
-    'name' in f && f.name === 'slug' && f.type === 'text' ? { ...f, label: 'Адреса' } : f,
+    'name' in f && f.name === 'slug' && f.type === 'text' ? { ...f, label: 'Адреса сторінки' } : f,
   ),
 })

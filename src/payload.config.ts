@@ -381,6 +381,10 @@ export default buildConfig({
         general: {
           searchBy: 'Пошук: {{label}}',
           saving: 'Збереження…',
+          submitting: 'Збереження…',
+          // the address (slug) field's lock button: «Розблокувати» read as «unlock what?»
+          unlock: 'Змінити',
+          lock: 'Готово',
           // An empty cell in admin tables: a quiet dash (Payload's «<Без Розділ>» read like an error)
           noLabel: '—',
           // The list header's «Все Товари» / «Сміття» (the trash of deleted products)

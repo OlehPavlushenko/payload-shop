@@ -548,6 +548,12 @@ html[data-theme='dark'] .template-minimal__wrap {
   }
 }
 
+// The sticky bar with the save / publish buttons: Payload's see-through blur let the scrolled fields show through it as
+// a smudge under the buttons (admin pass 2026-12-18) — a solid background instead
+.doc-controls::before {
+  opacity: 1;
+}
+
 // A document with one view only (settings pages like «Попапи й колесо», «Підбір за 30 секунд»): Payload still drew
 // its lone «Редагувати» tab, which looked like a button to unlock the form (admin pass 2026-12-14). Hidden when alone.
 .doc-tabs:not(:has(.doc-tabs__tabs > :nth-child(2))) {

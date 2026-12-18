@@ -189,6 +189,18 @@ async function log(payload: Payload, data: Record<string, unknown>) {
     })
 }
 
+/** Why the AI buttons can't work now, in a manager's words (null = they can): the admin greys them out with it
+ * (GET /api/globals/ai-settings/status, components/admin/AiWriters). The same gates as askAI below. */
+export async function aiBlocked(payload: Payload): Promise<string | null> {
+  const s = await aiSettings(payload)
+  if (!s.enabled)
+    return 'ШІ вимкнено в цьому магазині — увімкнути може власник: Налаштування → Штучний інтелект.'
+  if (!s.hasKey) return 'ШІ ще не підключено до магазину.'
+  if (outboundOff()) return 'ШІ вимкнено на цій копії сайту (тестовий режим).'
+  if ((await monthSpend(payload)) >= s.limitUsd) return 'Ліміт ШІ на цей місяць вичерпано.'
+  return null
+}
+
 export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
   const s = await aiSettings(payload)
   if (!s.enabled) return { ok: false, reason: 'ШІ вимкнено в «Налаштування → Штучний інтелект»' }
@@ -197,7 +209,7 @@ export async function askAI(payload: Payload, a: Ask): Promise<AiAnswer> {
     logBlocked(`Claude ${s.model}: ${a.task}`)
     return {
       ok: false,
-      reason: 'ШІ зараз не працює: зовнішні запити вимкнені (тестовий режим, OUTBOUND_OFF)',
+      reason: 'ШІ вимкнено на цій копії сайту (тестовий режим)',
     }
   }
   const spent = await monthSpend(payload)

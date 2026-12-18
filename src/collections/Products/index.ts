@@ -499,10 +499,10 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             {
               name: 'shoppingTitle',
               type: 'text',
-              label: 'Назва для Google Shopping',
+              label: 'Назва для реклами в Google і Facebook',
               admin: {
                 description:
-                  'Для фіда Google Merchant і Meta: бренд + що це + головна властивість + обʼєм, до 150 символів, без «знижка» й «безкоштовна доставка». Порожнє — зберемо автоматично з бренду, назви, підзаголовка й обʼєму.',
+                  'Так товар підпишуть у рекламі й «Покупках» Google та в каталозі Facebook: бренд + що це + головна властивість + обʼєм, до 150 знаків, без «знижка» й «безкоштовна доставка». Порожньо — зберемо самі з бренду, назви й обʼєму.',
               },
             },
             // the title / description the page really sends, fallbacks included (not the plugin's address-only box)

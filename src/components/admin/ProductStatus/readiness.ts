@@ -2,7 +2,7 @@
 // What a product needs before «Опублікувати», read live from the form — shared by the sidebar's «Готовність»
 // (./index.tsx) and the publish button (components/admin/ProductPublish), so both say the same: a photo, a price (or
 // variants), a category / brand / «Підбірка» (packaging lives in a «Підбірка» only) — the rules of readyToPublish in
-// lib/productHooks.server — and, worth adding, a description. goTo scrolls to a field and focuses it; markMissing
+// lib/productHooks.server — and, worth adding, a description and (a simple product) stock above 0. goTo scrolls to a field and focuses it; markMissing
 // marks the missing fields red until filled (unmarkFilled; .product-field-missing in ./index.scss).
 // Client hooks: @payloadcms/ui useFormFields.
 import { useFormFields } from '@payloadcms/ui'
@@ -21,6 +21,7 @@ export const ADD_WORD: Record<string, string> = {
   priceInUAH: 'ціну',
   categories: 'категорію',
   description: 'опис',
+  inventory: 'залишок — зараз на сайті «Немає в наявності»',
 }
 
 /** The checklist, live from the form. */
@@ -35,6 +36,7 @@ export function useReadiness(): Check[] {
     ).filter((v) => v != null && v !== '').length,
     categories: Array.isArray(fields.categories?.value) ? fields.categories.value.length : 0,
     description: hasText(fields.description?.value),
+    stock: Number(fields.inventory?.value) || 0,
   }))
   return [
     { key: 'gallery', label: 'фото', ok: v.photos > 0, need: true },
@@ -46,6 +48,8 @@ export function useReadiness(): Check[] {
     },
     { key: 'categories', label: 'категорія', ok: v.categories > 0, need: true },
     { key: 'description', label: 'опис', ok: v.description, need: false },
+    // a simple product with 0 in stock is shown as «Немає в наявності» (variants have their own line in the table)
+    ...(v.variants ? [] : [{ key: 'inventory', label: 'залишок', ok: v.stock > 0, need: false }]),
   ]
 }
 
@@ -55,6 +59,7 @@ const TARGETS: Record<string, { box: string; focus: string }> = {
   priceInUAH: { box: '#field-priceInUAH', focus: 'input' },
   categories: { box: '#field-categories', focus: 'select' },
   description: { box: '.product-description-field', focus: '[contenteditable="true"]' },
+  inventory: { box: '#field-inventory', focus: 'input' },
 }
 
 const boxOf = (key: string) => {

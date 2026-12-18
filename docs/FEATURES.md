@@ -328,6 +328,11 @@
   (components/admin/SocialImage, the Field of meta.image; empty = the main photo, as products/[slug] generateMetadata;
   «Інша з медіатеки» = Payload's list drawer). Thumbnails: components/admin/ui/useMediaThumbs (also the gallery tiles).
   Check: a product → «Google і соцмережі» → click «Фото 2», reload → it stays chosen.
+- Product form polish (2026-12-18, admin-ux pass d): one toast per action (components/admin/ui/soleToast), «залишок»
+  in «Готовність» (ProductStatus/readiness), the form reopens on «Основне» (ProductStatus resets the remembered tab on
+  leaving), «Знижка −N %» under the old price (HryvniaField + lib/sale discountPercent), AI buttons greyed out with the
+  reason (GET /api/globals/ai-settings/status → lib/ai.server aiBlocked; AiWriters). Check: product → stock 0 →
+  «Варто додати залишок»; old price 259 / price 205 → «Знижка −21 %».
 - richtext-lexical is patched too (patches/@payloadcms__richtext-lexical@<version>.patch): the table feature had English
   hard-coded («Table», «Insert row above», «Delete table»…) — Ukrainian strings in dist/exports/client/index.js (the
   bundle the import map loads) and labels for the «Нова таблиця» fields. Re-check it when updating Payload: `pnpm patch <pkg>@<new> --edit-dir data/patch-x`, apply the old patch (`patch -p1`, LF; the minified client bundle by exact string replacements), `pnpm patch-commit`, then `pnpm install` and grep the installed files (3.94.2 → 3.95.0 on 2026-12-10).

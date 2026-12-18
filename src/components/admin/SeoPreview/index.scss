@@ -48,6 +48,12 @@
     color: var(--theme-elevation-500);
   }
 }
+// A phone's Google shows up to three lines of the description (two cut a short text right after its last word)
+@media (max-width: 640px) {
+  .seo-preview__text {
+    -webkit-line-clamp: 3;
+  }
+}
 [data-theme='dark'] .seo-preview__title {
   color: #8ab4f8;
 }

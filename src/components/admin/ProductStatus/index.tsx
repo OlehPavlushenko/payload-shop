@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom'
 
 import { api } from '@/utilities/api'
 
+import { soleToast } from '../ui/soleToast'
 import { useLeaveQuietly } from '../ui/useLeaveQuietly'
 
 import { ADD_WORD, goTo, useReadiness } from './readiness'
@@ -33,13 +34,40 @@ const onNarrow = (cb: () => void) => {
 const HIDDEN_NOTE = 'product-hidden'
 
 export function ProductStatus() {
-  const { id, hasPublishedDoc, unpublishedVersionCount, docPermissions } = useDocumentInfo()
+  const { id, hasPublishedDoc, unpublishedVersionCount, docPermissions, preferencesKey } =
+    useDocumentInfo()
   const checks = useReadiness()
   const [busy, setBusy] = useState(false)
   const [top, setTop] = useState<HTMLElement | null>(null)
   const { isLivePreviewing, setIsLivePreviewing } = useLivePreviewContext()
 
-  const { setPreference } = usePreferences()
+  const { getPreference, setPreference } = usePreferences()
+
+  // A product always opens on «Основне» (the price on the first screen): Payload remembers the last tab per document,
+  // so leaving the form puts the remembered tab back to the first one (switching tabs while here works as before)
+  useEffect(() => {
+    if (!preferencesKey) return
+    const reset = async () => {
+      const prefs = (await getPreference(preferencesKey)) as {
+        fields?: Record<string, { tabIndex?: number }>
+      } | null
+      if (!prefs?.fields) return
+      const fields = { ...prefs.fields }
+      let changed = false
+      for (const [k, v] of Object.entries(fields))
+        if (v?.tabIndex) {
+          fields[k] = { ...v, tabIndex: 0 }
+          changed = true
+        }
+      if (changed) void setPreference(preferencesKey, { ...prefs, fields })
+    }
+    const onHide = () => void reset()
+    window.addEventListener('pagehide', onHide)
+    return () => {
+      window.removeEventListener('pagehide', onHide)
+      void reset()
+    }
+  }, [preferencesKey, getPreference, setPreference])
 
   // The side preview opens on the eye button for this product only, never by itself from the last one: leaving the
   // product puts the saved view back to the plain form (so the next one renders without the preview — no jump), and
@@ -86,7 +114,7 @@ export function ProductStatus() {
     // when shown, so a re-run effect (React dev) still shows it once
     const t = window.setTimeout(() => {
       sessionStorage.removeItem(HIDDEN_NOTE)
-      toast.success('Товар сховано з сайту — покупці його не бачать.')
+      soleToast('Товар сховано з сайту — покупці його не бачать.')
     }, 600)
     return () => window.clearTimeout(t)
   }, [id])

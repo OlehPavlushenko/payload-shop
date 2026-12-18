@@ -81,7 +81,7 @@ export function NewProduct() {
               className="op-input op-input--wide"
               maxLength={200}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Напр.: Крем для обличчя зволожувальний, 50 мл"
+              placeholder="Напр.: Крем для обличчя"
               ref={input}
               required
               value={title}

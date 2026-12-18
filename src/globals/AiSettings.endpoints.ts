@@ -1,5 +1,5 @@
-// Endpoints of «Штучний інтелект» (globals/AiSettings) under /api/globals/ai-settings: GET /spend (owner, lib/ai.server
-// aiSpend), POST /test (owner, a one-line call with the chosen model); the writers for search for content editors
+// Endpoints of «Штучний інтелект» (globals/AiSettings) under /api/globals/ai-settings: GET /status (why the AI buttons
+// are off, lib/ai.server aiBlocked; content / reviews staff), GET /spend (owner, lib/ai.server aiSpend), POST /test (owner, a one-line call with the chosen model); the writers for search for content editors
 // (lib/ai/writers.server, components/admin/AiWriters): POST /faq, /intro, /article, /description, and /review-reply
 // for whoever answers reviews. Each answers { ok: true, ... } or { ok: false, message }. Uses access/roles.
 import type { Endpoint, PayloadRequest } from 'payload'
@@ -92,6 +92,17 @@ export const aiSettingsEndpoints: Endpoint[] = [
       }),
       'reviews',
     ),
+  },
+  // Whether the writers can work now (the buttons are greyed out with the reason) — for whoever sees them
+  {
+    path: '/status',
+    method: 'get',
+    handler: async (req) => {
+      if (!can(req.user, 'content') && !can(req.user, 'reviews'))
+        return Response.json({ ok: false, message: 'Немає доступу' }, { status: 403 })
+      const { aiBlocked } = await import('@/lib/ai.server')
+      return Response.json({ ok: true, blocked: await aiBlocked(req.payload) })
+    },
   },
   {
     path: '/spend',
