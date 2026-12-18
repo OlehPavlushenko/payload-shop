@@ -256,12 +256,14 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         // The manager's work table instead of the default list (like the orders' OrdersList)
         list: { Component: '@/components/admin/ProductsList#ProductsList' },
         edit: {
-          // «Історія» beside «Версії»: who changed what on the shop (components/admin/ChangeHistory)
+          // One «Історія змін» tab: who changed what (components/admin/ChangeHistory) and from there «Повернути
+          // попередній стан →» to Payload's versions view, whose own tab is hidden (the route stays)
           history: {
             Component: '@/components/admin/ChangeHistory#ChangeHistory',
             path: '/history',
-            tab: { label: 'Історія', href: '/history', order: 250 },
+            tab: { label: 'Історія змін', href: '/history', order: 250 },
           },
+          versions: { tab: { condition: () => false } },
         },
       },
       // «Опублікувати» / «Опублікувати зміни» / «Усе вже на сайті»; saves the variants table first

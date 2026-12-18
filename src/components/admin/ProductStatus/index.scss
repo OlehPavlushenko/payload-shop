@@ -1,6 +1,6 @@
 // The product form's «Статус» block (ProductStatus) on top of the sidebar: the state with a coloured dot (live green,
 // pending amber, draft grey), the autosave line, «Готовність» as a checklist (✓ done, ✗ needed to publish — a link
-// to the field, ○ worth adding) and «Сховати з сайту» / «Показати на сайті»; up to 1024 px (Payload puts the sidebar under the form) the
+// to the field, ○ worth adding) and «Сховати з сайту»; up to 1024 px (Payload puts the sidebar under the form) the
 // same card on top of the form (.product-status-top-slot). Payload's tokens and the shop accent, light and dark.
 .product-status {
   display: grid;
@@ -119,6 +119,16 @@
 // Payload's «Статус · Востаннє змінено · Створено» over a product form: this card says it (the publish button stays)
 .product-form .doc-controls__meta {
   display: none;
+}
+// Up to 1024 px Payload puts that strip in its own row above the buttons and lets it scroll away (a negative sticky
+// top): without it the row would stay as an empty band, so it goes and the buttons stick at the very top
+@media (max-width: 1024px) {
+  .product-form .doc-controls__content {
+    display: none;
+  }
+  .product-form .doc-controls.gutter {
+    top: 0;
+  }
 }
 
 // Up to 1024 px the whole card sits on top of the form (a portal into this slot; the sidebar is then below the form),

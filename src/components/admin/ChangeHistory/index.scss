@@ -21,6 +21,12 @@
     line-height: 1.5;
   }
 
+  &__versions {
+    color: var(--theme-success-600);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
   &__tabs {
     display: flex;
     gap: 4px;
