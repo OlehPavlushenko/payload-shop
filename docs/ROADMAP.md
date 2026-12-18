@@ -162,6 +162,11 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
   Done: phone pass of orders (one-row tabs, bulk bar at the bottom, order cards order; 2026-12-18), B1, B3, B2 (steps 1–22), menu «Вигляд сайту» (Конструктор сторінок · Тема ·
   Шапка й меню · Підвал · Пошук на сайті; 2026-12-18), order «Хронологія» (who / when for stage, payment, ТТН, note;
   WayForPay, refunds, calls, SMS; 2026-12-18).
+  - [ ] Media folders (probed 2026-12-18): `folders: true` on Media → migrate:create gives a clean migration (tables
+    payload_folders + payload_folders_folder_type, `ALTER TABLE media ADD folder_id` + index, locked_documents_rels
+    column; no table rebuild). Blocker is local only: the dev server's push may rebuild `media` (schema rule) and the
+    smoke copy takes the dev DB's schema. Plan: the user stops `pnpm dev` → `pnpm payload migrate` on the dev DB →
+    commit config + migration → start dev. Waits for the user's word.
   - [ ] Follow-ups from the timeline review: a «стерти дані покупця» job must also clear the order's change-log rows
     (they keep name / phone / note for a year); split the files over 400 lines that grew here — collections/Orders/
     checkoutFields.ts, components/admin/OrderPanel/index.tsx, Orders/endpoints/manage.ts, lib/changeLog.server.ts.
