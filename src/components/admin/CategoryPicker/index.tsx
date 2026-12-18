@@ -2,7 +2,8 @@
 // A product's «Бренд», «Категорії» and «Підбірки» — three pickers over the ONE `categories` relationship (hasMany),
 // split by the category's kind (collections/Categories: brand / section + category / collection). Same data, no
 // schema change: the field's value stays the list of category ids. «Бренд» is one choice; «Категорії» are grouped by
-// section («Усе в розділі» = the section itself) and shown as «Розділ › Категорія»; «Підбірки» are the hits /
+// section («Усе в розділі» = the section itself) and shown as «Розділ › Категорія» (a chosen section with a chosen
+// category of it shows no chip of its own); «Підбірки» are the hits /
 // landing sets. Every list loads whole (./categories: one read per page, shared with «Готовність»), not 10 at a time.
 // Ids of an unknown kind stay. The «Підбірки» block holds its place while loading (no jump below). Read-only staff
 // see «Без бренду» / «Без категорії» / «Не в підбірках» in grey selects. Up to 1024 px it shows right after the price
@@ -58,6 +59,16 @@ export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClien
 
   const brand = ids.find((id) => kindOf(id) === 'brand') ?? null
   const inMenu = ids.filter((id) => MENU_KINDS.includes(kindOf(id) ?? ''))
+  // A section with one of its categories chosen too: only «Розділ › Категорія» is shown (the value keeps both)
+  const shownParents = new Set(inMenu.map((id) => byId.get(id)?.parent).filter((x) => x != null))
+  const menuChips = inMenu.filter((id) => !(kindOf(id) === 'section' && shownParents.has(id)))
+  // × on «Розділ › Категорія»: the hidden section goes too when no other category of it stays
+  const remove = (id: number) => {
+    const parent = kindOf(id) === 'category' ? byId.get(id)?.parent : null
+    const rest = ids.filter((x) => x !== id)
+    const keepsParent = rest.some((x) => x !== parent && byId.get(x)?.parent === parent)
+    set(parent != null && !keepsParent ? rest.filter((x) => x !== parent) : rest)
+  }
   const inPicks = ids.filter((id) => kindOf(id) === 'collection')
 
   const chips = (list: number[], label: string) =>
@@ -69,7 +80,7 @@ export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClien
             {!locked && (
               <button
                 aria-label={`Прибрати «${nameOf(id)}»`}
-                onClick={() => set(ids.filter((x) => x !== id))}
+                onClick={() => remove(id)}
                 type="button"
               >
                 ×
@@ -159,7 +170,7 @@ export function CategoryPicker({ field, path, readOnly }: RelationshipFieldClien
       {/* «Готовність» links here (components/admin/ProductStatus) */}
       <div className="cat-picker__block" id={`field-${path ?? field.name}`}>
         <FieldLabel label="Категорії" />
-        {chips(inMenu, 'Обрані категорії')}
+        {chips(menuChips, 'Обрані категорії')}
         {adder(
           'Додати категорію',
           inMenu.length ? '+ Ще категорія' : 'Оберіть категорію',

@@ -104,7 +104,8 @@
   Створити», POST /api/products?draft=true; ?new=1 opens it; src/proxy.ts sends /admin/collections/products/create
   there). Sidebar: components/admin/ProductStatus (UI field: state, autosave line, «Сховати з сайту» via the bulk
   route, «Готовність» links to fields; ≤ 1024 px a short state line on top of the form) and CategoryPicker (Бренд /
-  Категорії / Підбірки over `categories` by kind; ./categories loader). Publish button ProductPublish (label by
+  Категорії / Підбірки over `categories` by kind; ./categories loader; a section with a chosen category of it has no
+  chip of its own, × on the category drops it too). Publish button ProductPublish (label by
   state; saves an unsaved variants table first — VariantsEditor/bridge; the table marks the form changed and asks
   before leaving; a live product has no «Зберегти варіанти» — the top button is the one save, a draft keeps it). variantsEndpoint passes req («Історія» names the staff member) and, with a draft pending, writes
   the variant fields to the draft and the live row (whole row: a partial db.updateOne empties arrays). Deleting a
@@ -188,6 +189,7 @@
 - Reviews: collection Reviews (pending → approved, reply, verified by an order with the email), POST /next/reviews
   (lib/reviews.server, 5/hour per IP, Telegram alert); products.ratingAvg/ratingCount recounted by hooks;
   components/reviews (Stars, ProductReviews #reviews, ReviewForm); stars on ProductCard and under the product title.
+  Admin list: components/admin/ReviewList (tabs; ?where[product][equals] → chip «Товар: … ×», tabs keep the product).
 - Cash on delivery guardrails (2026-12-10): CheckoutSettings.codGuard (prepay ₴ for new / all, maxAmount, refusals, riskFrom;
   empty = off) → lib/checkout/codGuard codVerdict (shared) + codGuard.server (history by phone: completed / cancelled
   «refused»). placeOrder enforces (staff / renewals pass, risk notes still written to payment.risk); a cash order with

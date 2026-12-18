@@ -153,7 +153,8 @@ drops @payloadcms/ui Sass), Payload screens are tuned through CSS variables and 
     photos 4 in a row, the tapped one gets «← Раніше / Пізніше → / Прибрати» under the grid.
   - [x] B2 step 21: variants — one save model: a live product has no «Зберегти варіанти», a variant edit lights
     «Опублікувати зміни», one toast «Опубліковано — товар і варіанти на сайті.»; a draft keeps «Зберегти варіанти».
-    Left small: parent + child category pills, a «Товар: … ×» chip on reviews opened from the rating.
+  - [x] B2 step 22: a section with its category chosen shows one chip «Розділ › Категорія» (× removes both); reviews
+    opened from a product's rating show «Товар: … ×». Admin-ux pass d is closed.
 - [ ] B. Medium (~2 weeks): products list on the OrdersList frame (tabs: в наявності / закінчуються / немає /
   чернетки / без фото; price and stock edited in the row; bulk «ціна ±%»); product form two columns (status, price,
   stock, categories on the right); Ctrl+K (orders by number / phone / ТТН, products, settings) on lib/admin/menu;
