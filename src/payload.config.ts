@@ -1,5 +1,5 @@
 // Payload config: SQLite, Lexical editor, collections and globals, admin in Ukrainian (English as fallback), the
-// nightly data clean-up job (lib/retention.server).
+// nightly data clean-up job (lib/retention.server), folders for the media library.
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { en } from '@payloadcms/translations/languages/en'
 import { uk } from '@payloadcms/translations/languages/uk'
@@ -15,7 +15,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildConfig, type SanitizedConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from '@/collections/Categories'
@@ -79,6 +79,23 @@ const fromParts = (() => {
   return m ? { name: m[1].trim(), address: m[2] } : { name: '', address: raw }
 })()
 
+// Payload adds the folder field to Media (and to the folders themselves) labelled «Folder» in plain text, with no
+// translation key, and its Media column moves a photo for anyone who sees the list; the sanitized config is still read
+// when the admin is drawn, so both are set here: the label «Папка», and in Media the column's Cell that only the content
+// staff can click (components/admin/MediaFolders)
+const folderFieldsInUkrainian = (config: SanitizedConfig): SanitizedConfig => {
+  for (const collection of config.collections) {
+    for (const field of [...collection.fields, ...collection.flattenedFields]) {
+      if (!('name' in field) || field.name !== 'folder' || field.type !== 'relationship') continue
+      field.label = 'Папка'
+      if (collection.slug === 'media' && field.admin?.components) {
+        field.admin.components.Cell = '@/components/admin/MediaFolders/FolderCell#MediaFolderCell'
+      }
+    }
+  }
+  return config
+}
+
 export default buildConfig({
   admin: {
     components: {
@@ -90,11 +107,12 @@ export default buildConfig({
         Icon: '@/components/admin/Graphics#ShopIcon',
       },
       // Inter for the whole admin; «Зауваження» on admin pages for the team and testers (components/Remarks/Admin);
-      // the quick search on Ctrl+K / ⌘K (components/admin/CommandPalette)
+      // the quick search on Ctrl+K / ⌘K (components/admin/CommandPalette); <html data-media-edit> for media folders
       providers: [
         '@/components/admin/AdminFont#AdminFont',
         '@/components/Remarks/Admin#AdminRemarks',
         '@/components/admin/CommandPalette#CommandPalette',
+        '@/components/admin/MediaFolders/Rights#MediaEditFlag',
       ],
       // The shop's menu by jobs (Головна, Замовлення, Товари, Клієнти, Маркетинг, Контент, Аналітика, Налаштування)
       Nav: '@/components/admin/ShopNav#ShopNav',
@@ -126,6 +144,26 @@ export default buildConfig({
     // Dates in lists and document headers: «5 грудня 2026, 15:21» (date-fns format)
     dateFormat: 'd MMMM yyyy, HH:mm',
     meta: { titleSuffix: ' · Адмінка магазину' },
+  },
+  // Folders for the media library only (collections/Media `folders: true`): one kind of folder (no «which
+  // collections» choice), made and changed by the content staff, read by every staff member who picks photos
+  folders: {
+    collectionSpecific: false,
+    collectionOverrides: [
+      ({ collection }) => ({
+        ...collection,
+        labels: { singular: 'Папка', plural: 'Папки' },
+        fields: collection.fields.map((field) =>
+          'name' in field && field.name === 'name' ? { ...field, label: 'Назва папки' } : field,
+        ),
+        access: {
+          read: ({ req: { user } }) => can(user, 'staff'),
+          create: ({ req: { user } }) => can(user, 'content'),
+          update: ({ req: { user } }) => can(user, 'content'),
+          delete: ({ req: { user } }) => can(user, 'content'),
+        },
+      }),
+    ],
   },
   collections: [
     Users,
@@ -379,6 +417,12 @@ export default buildConfig({
           charactersLeftOver: ', у межах',
         },
         general: {
+          // Payload's «Ви бажаєте видалити {{label}} …» needs the label in the accusative; this form fits any label
+          aboutToDelete: '{{label}} «<1>{{title}}</1>» буде видалено. Продовжити?',
+          // the media folder view's «Створити документ» (only media live in folders here)
+          document: 'Файл',
+          // «Редагувати Папка» in a folder's ⋮ menu
+          editLabel: 'Редагувати: {{label}}',
           searchBy: 'Пошук: {{label}}',
           saving: 'Збереження…',
           submitting: 'Збереження…',
@@ -416,12 +460,19 @@ export default buildConfig({
           livePreview: 'Перегляд поруч із формою',
         },
         fields: {
+          editLabel: 'Редагувати: {{label}}',
           addLabel: 'Додати: {{label}}',
           addNewLabel: 'Створити: {{label}}',
           // «Новий Сторінка» in relationship pickers: the same gender-free form as «Створити»
           newLabel: 'Створити: {{label}}',
         },
         // «Забули пароль?» in the admin: the countdown under the form is only the pause before another letter
+        // Media folders: a photo moved to a folder (toast and the question before it)
+        folder: {
+          itemHasBeenMoved: '{{title}} — тепер у папці {{folderName}}',
+          itemsMovedToFolder: '{{title}} — тепер у папці {{folderName}}',
+          moveItemToFolderConfirmation: 'Перемістити <1>{{title}}</1> у папку <2>{{toFolder}}</2>?',
+        },
         authentication: {
           checkYourEmailForPasswordReset:
             'Якщо така адреса є в магазині, на неї вже йде лист із кнопкою «Створити новий пароль». Посилання діє годину — поспішати не треба. Не бачите листа за кілька хвилин — перевірте «Спам». Новий лист скасовує посилання з попереднього.',
@@ -453,4 +504,4 @@ export default buildConfig({
   // if you want to resize images, crop, set focal point, etc.
   // make sure to install it and pass it to the config.
   // sharp,
-})
+}).then(folderFieldsInUkrainian)

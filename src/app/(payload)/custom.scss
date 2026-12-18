@@ -319,6 +319,7 @@ html[data-theme='dark'] .list-create-new-doc__create-new-button.btn {
   padding: 40px 24px;
   border-radius: var(--style-radius-l);
   text-align: center;
+  align-items: center; // Payload puts the heading and buttons at the start: all centred, one edge
   background: var(--theme-elevation-0);
   border: 1px dashed var(--theme-elevation-200);
 }
@@ -654,4 +655,71 @@ html[data-theme='dark'] .template-minimal__wrap {
 // Its tip links an English Google article: the tip says the length, the link goes
 .field-type a[href^='https://developers.google.com/search/docs'] {
   display: none;
+}
+
+/* Media folders (Payload folders on Media, 2026-12-18; components/admin/MediaFolders) */
+// Who may not change photos and folders (<html data-media-edit="0">): Payload still offers these and the server says 403
+html[data-media-edit='0'] {
+  .current-folder-actions,
+  .move-folder-drawer__add-folder-button,
+  .move-folder-drawer__create-folder-button,
+  .doc-controls .move-doc-to-folder {
+    display: none;
+  }
+}
+.media-folder-name {
+  color: var(--theme-elevation-600);
+}
+// An empty folder offers «Створити: Папка» and «Створити: Файл»: one green button, the second a quiet one
+.no-results__actions > .btn + .btn {
+  background: transparent;
+  color: var(--theme-text);
+  box-shadow: inset 0 0 0 1px var(--theme-elevation-250);
+}
+// The date in the media list stays on one line («18 грудня 2026, 23:15»)
+.collection-list--media .cell-updatedAt,
+.collection-list--media .cell-createdAt {
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  // The list header: the «Усі медіа | За папкою» tabs on their own row, words never split, pills big enough for a finger
+  // (Payload makes the header a grid of two columns here; the tabs got the narrow right one and were cut)
+  .list-header__content:has(.default-list-view-tabs) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .list-header__actions:has(.default-list-view-tabs) {
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+  .default-list-view-tabs__button,
+  .list-header .btn__label {
+    white-space: nowrap;
+  }
+  .list-header__title-actions .btn {
+    align-self: center;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+  // «Виберіть папку для <файл>»: the buttons under the title, a long file name breaks anywhere
+  .drawer-action-header__content {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .drawer-action-header__title {
+    flex: 1 1 100%;
+    min-width: 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .drawer-action-header__actions {
+    margin-left: 0;
+    padding-left: 0;
+  }
+  // Files inside a folder: two cards a row, not one photo a screen
+  .item-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

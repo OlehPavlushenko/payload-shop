@@ -88,6 +88,8 @@ import { BlogCover as BlogCover_1b66f622bd67dcac4a74bfe0106a9aa5 } from '@/compo
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MediaAltLabel as MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46 } from '@/components/admin/MediaAltLabel'
+import { MediaFolderCell as MediaFolderCell_1498f9595361d5e216235306e5a5ff4a } from '@/components/admin/MediaFolders/FolderCell'
+import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { MyTelegram as MyTelegram_87cb3c362681a08cf4f7e1e1af280292 } from '@/components/admin/NotifySettings'
 import { UserTabs as UserTabs_93fd824c71b3dc32129187e93a7552ef } from '@/components/admin/UserTabs'
 import { VariantOptionsSelector as VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
@@ -132,6 +134,7 @@ import { BeforeLogin as BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/c
 import { AdminFont as AdminFont_8c2ae8316e2b1a15612c42f7db38a5a9 } from '@/components/admin/AdminFont'
 import { AdminRemarks as AdminRemarks_3dea2d7a0c99bcb5f70fc46a61cad282 } from '@/components/Remarks/Admin'
 import { CommandPalette as CommandPalette_91df6f43fc326ad9edebd353cd6378ae } from '@/components/admin/CommandPalette'
+import { MediaEditFlag as MediaEditFlag_a39bc4a4d82e0e45daaaee0b912a80bd } from '@/components/admin/MediaFolders/Rights'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Dashboard as Dashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/components/admin/Dashboard'
 import { Settings as Settings_ef6c48feef0568882d1e5bb58fd7e1e7 } from '@/components/admin/Settings'
@@ -240,6 +243,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/MediaAltLabel#MediaAltLabel": MediaAltLabel_3c19fd9e3c9b4b6599f1dab0ca84ad46,
+  "@/components/admin/MediaFolders/FolderCell#MediaFolderCell": MediaFolderCell_1498f9595361d5e216235306e5a5ff4a,
+  "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@/components/admin/NotifySettings#MyTelegram": MyTelegram_87cb3c362681a08cf4f7e1e1af280292,
   "@/components/admin/UserTabs#UserTabs": UserTabs_93fd824c71b3dc32129187e93a7552ef,
   "@payloadcms/plugin-ecommerce/rsc#VariantOptionsSelector": VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb,
@@ -284,6 +289,7 @@ export const importMap = {
   "@/components/admin/AdminFont#AdminFont": AdminFont_8c2ae8316e2b1a15612c42f7db38a5a9,
   "@/components/Remarks/Admin#AdminRemarks": AdminRemarks_3dea2d7a0c99bcb5f70fc46a61cad282,
   "@/components/admin/CommandPalette#CommandPalette": CommandPalette_91df6f43fc326ad9edebd353cd6378ae,
+  "@/components/admin/MediaFolders/Rights#MediaEditFlag": MediaEditFlag_a39bc4a4d82e0e45daaaee0b912a80bd,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
   "@/components/admin/Dashboard#Dashboard": Dashboard_0e7b23c75ea046975e1784ba01f82886,
   "@/components/admin/Settings#Settings": Settings_ef6c48feef0568882d1e5bb58fd7e1e7,

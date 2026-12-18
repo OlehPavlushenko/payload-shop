@@ -3,6 +3,8 @@
 // empty: it is filled from the file name (the product form's «Завантажити кілька» sends «<товар> — фото N» itself). The column stays NOT NULL, so the field keeps
 // `required` for the schema, with a validator that lets it through and a label without the asterisk (MediaAltLabel).
 // When populated into other documents it brings only alt, caption, file name, type, size in pixels and url (defaultPopulate).
+// Folders (2026-12-18, payload.config `folders`): a photo may sit in a folder («Товари», «Банери»…); the list can be
+// browsed by folder.
 import type { CollectionConfig } from 'payload'
 
 import {
@@ -20,6 +22,7 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export const Media: CollectionConfig = {
+  folders: true,
   admin: {
     group: 'Контент',
     // The list's search finds a photo by its description too, not only by the file name

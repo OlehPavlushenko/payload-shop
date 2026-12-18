@@ -333,6 +333,15 @@
 - plugin-seo is patched (patches/@payloadcms__plugin-seo@<version>.patch): its snippet preview stringified the form state,
   whose array RowLabels carry React's dev-only owner with the Payload instance («Converting circular structure»).
   Re-check the patch when updating Payload.
+- Media folders (2026-12-18): Payload `folders` (payload.config: one kind of folder, read staff / change content;
+  «Папка», «Назва папки»; uk texts «Редагувати: {{label}}», «{{label}} «…» буде видалено», folder move toasts;
+  folderFieldsInUkrainian after buildConfig: the field label Payload hard-codes as «Folder» + Media's «Папка» Cell),
+  collections/Media `folders: true`, migration 20261218_203147_media_folders (ALTERs with ON DELETE set null / cascade,
+  so the dev push doesn't rebuild `media`), patches/@payloadcms__ui («Folders / Documents» → «Папки / Файли»,
+  «Створити папка» → «Створити: Папка»), components/admin/MediaFolders (non-content staff: folder name as text,
+  <html data-media-edit=0> hides ⋮ / «Додати: Папка»; Payload offered them and the server said 403 behind a green toast),
+  custom.scss «Media folders» (phone header, dialog, two cards a row). Check: Медіа → «За папкою» → «Створити: Папка»
+  → in «Усі медіа» click a photo's «Немає папки» → move it; as a manager the column is plain text.
 - Product «Google і соцмережі» tab (2026-12-17/18): grey length pills (payload.config uk['plugin-seo'], custom.scss), «Як це
   виглядатиме в Google» (components/admin/SeoPreview), «Картинка для соцмереж» = tiles of the product's own photos
   (components/admin/SocialImage, the Field of meta.image; empty = the main photo, as products/[slug] generateMetadata;

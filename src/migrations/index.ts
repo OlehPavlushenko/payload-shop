@@ -84,6 +84,7 @@ import * as migration_20261214_095324_quiz_question_kind from './20261214_095324
 import * as migration_20261214_100103_search_panel_cookie_banner from './20261214_100103_search_panel_cookie_banner'
 import * as migration_20261214_100500_discount_once_per_customer from './20261214_100500_discount_once_per_customer'
 import * as migration_20261214_103525_search_terms from './20261214_103525_search_terms'
+import * as migration_20261218_203147_media_folders from './20261218_203147_media_folders'
 
 export const migrations = [
   {
@@ -515,5 +516,10 @@ export const migrations = [
     up: migration_20261214_103525_search_terms.up,
     down: migration_20261214_103525_search_terms.down,
     name: '20261214_103525_search_terms',
+  },
+  {
+    up: migration_20261218_203147_media_folders.up,
+    down: migration_20261218_203147_media_folders.down,
+    name: '20261218_203147_media_folders',
   },
 ]
