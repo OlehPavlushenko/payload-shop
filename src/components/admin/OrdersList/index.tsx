@@ -9,6 +9,7 @@
 import type { ListViewServerProps } from 'payload'
 import Link from 'next/link'
 import React from 'react'
+import { ChosenTab } from '@/components/admin/ui/ChosenTab'
 
 import { can } from '@/access/roles'
 import { CHANNELS, type Channel } from '@/lib/attribution'
@@ -133,6 +134,7 @@ export async function OrdersList(props: ListViewServerProps) {
             </a>
           ))}
         </nav>
+        <ChosenTab />
 
         <form
           action="/admin/collections/orders"

@@ -2,7 +2,8 @@
 // for all — «Підтвердити», «Створити ТТН» (Nova Poshta, the default weight), «Оплачено», «Наклейки PDF» (one
 // file for all) — through POST /api/orders/bulk and GET /api/orders/labels/pdf; the page re-reads afterwards.
 // A click on a row opens the order. New orders carry an amber mark on the left; the bulk bar keeps its height
-// whether rows are ticked or not; an empty tab shows what it would hold. Uses @payloadcms/ui toast and
+// whether rows are ticked or not (up to 900 px it shows only while rows are ticked, floating at the bottom; a ticked
+// card is shaded); an empty tab shows what it would hold. Uses @payloadcms/ui toast and
 // next/navigation.
 'use client'
 
@@ -95,7 +96,10 @@ export function OrdersTable({
 
   return (
     <div className="orders-list__card">
-      <div className={`orders-list__bulk ${picked.size ? 'is-on' : ''}`} aria-live="polite">
+      <div
+        aria-live="polite"
+        className={`orders-list__bulk orders-list__bulk--float ${picked.size ? 'is-on' : ''}`}
+      >
         <span>
           {picked.size ? (
             <>
@@ -186,13 +190,16 @@ export function OrdersTable({
                     : [paymentLabel(r.paymentStatus), paymentTone(r.paymentStatus)]
               return (
                 <tr
-                  className={
+                  className={[
                     r.status === 'cancelled'
                       ? 'is-cancelled'
                       : r.status === 'processing'
                         ? 'is-new'
-                        : ''
-                  }
+                        : '',
+                    picked.has(r.id) ? 'is-picked' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                   key={r.id}
                   onClick={() => open(r.id)}
                 >

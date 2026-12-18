@@ -84,6 +84,12 @@
   «Повернення» was renamed «Незавершені» (/admin/recovery). The menu is ONE list, lib/admin/menu (sections, settings
   cards, «Для розробника» tables): ShopNav, components/admin/Settings and plugins/adminLayout (Payload groups, order,
   global names) read it — a new collection / global / view = one line there. Payload folds the menu at ≤1440 px wide — shoot the admin at 1680.
+  Phones / tablets (2026-12-18, one breakpoint 900 px): the .orders-list tabs are one sideways row, 40 px high
+  (orders, products, recovery; ui/ChosenTab scrolls to the chosen one); .orders-list__cards rows are cards (a ticked
+  one shaded whole, tr.is-picked); the orders' bulk bar shows only while rows are ticked, fixed at the bottom, 2×2
+  (.orders-list__bulk--float); an order's cards go buyer → payment → note → goods → delivery → «Хронологія» under
+  1100 px (the timeline sits under the delivery in the left column); Payload's «Востаннє змінено» strip is hidden on
+  orders (html.order-form).
   Orders list = components/admin/OrdersList (tabs, search, ТТН status, bulk confirm/ТТН/paid/labels via
   /api/orders/bulk and /api/orders/labels/pdf); /admin/customers = components/admin/Customers (buyers by phone).
 - Products list as a work table (2026-12-16, B1): views.list = components/admin/ProductsList (tabs Усі / В наявності /

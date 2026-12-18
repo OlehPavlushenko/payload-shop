@@ -10,6 +10,7 @@
 // Styles: ../OrdersList/index.scss (shared list frame) + ./index.scss.
 import type { ListViewServerProps } from 'payload'
 import React from 'react'
+import { ChosenTab } from '@/components/admin/ui/ChosenTab'
 
 import { can } from '@/access/roles'
 import { firstParam } from '@/lib/admin/format'
@@ -161,6 +162,7 @@ export async function ProductsList(props: ListViewServerProps) {
             </a>
           ))}
         </nav>
+        <ChosenTab />
 
         <form action={BASE} className="orders-list__search" method="get" role="search">
           {tab.key !== 'all' && <input name="tab" type="hidden" value={tab.key} />}

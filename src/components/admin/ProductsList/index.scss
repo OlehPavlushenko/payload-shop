@@ -358,27 +358,8 @@
     }
   }
 
-  // Phones: tabs in one row that scrolls sideways
+  // Phones (the tabs' one sideways row is the shared frame's, ../OrdersList/index.scss)
   @media (max-width: 640px) {
-    // The page's grid column must not grow to the tabs' one-row width
-    &.orders-list {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    &.orders-list .orders-list__tabs {
-      flex: 0 0 calc(100% + 24px);
-      min-width: 0;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-inline: -12px;
-      padding: 2px 12px;
-      a {
-        flex: none;
-      }
-      &::-webkit-scrollbar {
-        display: none;
-      }
-    }
     &.orders-list .orders-list__bulk .op-btn {
       padding: 0 12px;
     }

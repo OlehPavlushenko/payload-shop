@@ -1,11 +1,11 @@
 'use client'
 // The products list's «Бренд» and «Категорія» filters and its «Порядок» (client component): selects under the tabs;
 // a choice opens the list with ?brand= / ?cat= / ?sort= (tab and search kept, back to page 1), «Скинути фільтри» clears
-// brand and category (on a phone a «×» square beside «Категорія», always in its place; the order stays). On load the chosen tab is scrolled into view (the tabs
-// are one scrolling row on phones).
+// brand and category (on a phone a «×» square beside «Категорія», always in its place; the order stays). The chosen
+// tab is scrolled into view by ui/ChosenTab.
 // The choices come from lib/products/adminList.server productFilters. Styles: ./index.scss (.products-list__filters).
 import { useRouter } from 'next/navigation'
-import React, { useEffect, useRef, useTransition } from 'react'
+import React, { useTransition } from 'react'
 
 import type { FilterOption, ProductFilterOptions } from '@/lib/products/adminList.server'
 import { PRODUCT_SORTS } from '@/lib/products/sorts'
@@ -38,15 +38,6 @@ const groups = (options: FilterOption[]) => {
 export function ProductFilters({ brands, categories, brand, category, sort }: Props) {
   const router = useRouter()
   const [pending, start] = useTransition()
-  const row = useRef<HTMLDivElement>(null)
-
-  // The tabs row scrolls sideways on phones: show the chosen tab (the page itself never scrolls)
-  useEffect(() => {
-    const tabs = row.current?.parentElement?.querySelector<HTMLElement>('.orders-list__tabs')
-    const on = tabs?.querySelector<HTMLElement>('[aria-current]')
-    if (tabs && on && tabs.scrollWidth > tabs.clientWidth)
-      tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2
-  }, [])
 
   const go = (changes: Record<string, number | string | null>) => {
     const p = new URLSearchParams(window.location.search)
@@ -89,7 +80,7 @@ export function ProductFilters({ brands, categories, brand, category, sort }: Pr
   )
 
   return (
-    <div aria-busy={pending} className="products-list__filters" ref={row}>
+    <div aria-busy={pending} className="products-list__filters">
       {brands.length > 0 && select('Бренд', 'brand', brand, brands, 'Усі бренди')}
       {categories.length > 0 && select('Категорія', 'cat', category, categories, 'Усі категорії')}
       {/* Reserved space: the button only fades in, the row never shifts */}

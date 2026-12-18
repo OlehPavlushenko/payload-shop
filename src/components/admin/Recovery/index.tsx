@@ -17,6 +17,7 @@ import { featureOn } from '@/lib/features'
 import { AdminPage } from '@/components/admin/ui/AdminPage'
 import { Pager } from '@/components/admin/Pager'
 import React from 'react'
+import { ChosenTab } from '@/components/admin/ui/ChosenTab'
 
 import { OUTCOMES } from '@/collections/CheckoutDrafts'
 import { asLog, CONTACT_OUTCOMES, type ContactEntry } from '@/lib/checkout/contactLog'
@@ -264,6 +265,7 @@ export async function Recovery(props: AdminViewServerProps) {
           </a>
         ))}
       </nav>
+      <ChosenTab />
 
       <div className="orders-list__card">
         <div className="orders-list__scroll">

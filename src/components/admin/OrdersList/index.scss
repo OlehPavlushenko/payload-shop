@@ -313,9 +313,81 @@
     }
   }
 
-  // Phones: each row a card — the main cells stacked on the left, sums on the right, actions across the bottom
+  // Phones and tablets (one breakpoint with the cards below): the tabs in one row that scrolls sideways, finger-high
+  // (orders, products, «Незавершені»; ui/ChosenTab scrolls the chosen one into view); on phones the row runs to the
+  // screen's edges
+  @media (max-width: 900px) {
+    // The page's grid column must not grow to the tabs' one-row width
+    grid-template-columns: minmax(0, 1fr);
+    .orders-list__tabs {
+      flex: 0 0 100%;
+      min-width: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-block: 2px;
+      a {
+        flex: none;
+        min-height: 40px;
+      }
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  }
+  @media (max-width: 700px) {
+    .orders-list__tabs {
+      flex-basis: calc(100% + 24px);
+      margin-inline: -12px;
+      padding-inline: 12px;
+    }
+  }
+  // Phones and tablets, orders: the bulk bar only while orders are ticked, floating at the bottom of the screen (over
+  // the page's own bottom space, so nothing above moves), its buttons two by two; untouched, the first order is right
+  // under the search
+  @media (max-width: 900px) {
+    .orders-list__bulk--float {
+      display: none;
+      &.is-on {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        > span {
+          grid-column: 1 / -1;
+        }
+        .op-btn {
+          width: 100%;
+        }
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        border-top: 1px solid var(--theme-elevation-150);
+        box-shadow: 0 -6px 20px rgb(0 0 0 / 0.08);
+        background: color-mix(in srgb, var(--shop-green, #4a8a42) 9%, var(--theme-elevation-0));
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      }
+    }
+    &:has(.orders-list__bulk--float.is-on) {
+      padding-bottom: 150px;
+    }
+  }
+
   @media (max-width: 700px) {
     padding-inline: 12px;
+  }
+  // Phones and tablets: each row a card — the main cells stacked on the left, sums on the right, actions across the
+  // bottom; the whole card is shaded on hover / when ticked (not cell by cell)
+  @media (max-width: 900px) {
+    table.orders-list__cards tbody tr:hover td {
+      background: none;
+    }
+    table.orders-list__cards tbody tr:hover {
+      background: var(--theme-elevation-50);
+    }
+    table.orders-list__cards tbody tr.is-picked {
+      background: color-mix(in srgb, var(--shop-green, #4a8a42) 7%, var(--theme-elevation-0));
+    }
     table.orders-list__cards {
       min-width: 0;
       thead {

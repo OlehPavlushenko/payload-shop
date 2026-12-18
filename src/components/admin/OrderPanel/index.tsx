@@ -10,8 +10,8 @@
 //   beforehand and «Створити ТТН»; a number typed by hand for other carriers;
 // - right: the buyer (call, copy, Viber / Telegram / WhatsApp, e-mail, «Статус у Telegram», «не телефонувати»,
 //   comment, other orders of this phone), the payment (sum, method, status, «Позначити оплаченим», the Checkbox
-//   receipt, «Повернення коштів» (./RefundDialog) and the refunds made), the manager's note (saved here), and
-//   «Хронологія» (./Timeline: what happened, when, who). A paid
+//   receipt, «Повернення коштів» (./RefundDialog) and the refunds made), the manager's note (saved here);
+// - left, under the delivery: «Хронологія» (./Timeline: what happened, when, who) — the left column is the shorter one. A paid
 //   card order can't be just cancelled: the cancel window sends to the refund first.
 // Parts: ./useOrderManage (data and actions through /api/orders/:id/manage, collections/Orders/endpoints; after an
 // action the page reloads so the form below shows the same data), ./StageBar, ./TtnCard, ./PaymentCard,
@@ -21,7 +21,7 @@
 'use client'
 
 import { useDocumentInfo } from '@payloadcms/ui'
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import type { OrderLine } from '@/lib/checkout/placeOrder.server'
@@ -56,6 +56,11 @@ export const OrderPanel: React.FC = () => {
   const cancelDialog = useRef<HTMLDialogElement>(null)
   const refundDialog = useRef<HTMLDialogElement>(null)
   const editDialog = useRef<HTMLDialogElement>(null)
+  // The page is an order's form: Payload's «Востаннє змінено» strip goes (./index.scss .order-form)
+  useEffect(() => {
+    document.documentElement.classList.add('order-form')
+    return () => document.documentElement.classList.remove('order-form')
+  }, [])
 
   if (!id) return null
   if (!data) {
@@ -379,6 +384,8 @@ export const OrderPanel: React.FC = () => {
             track={data.track}
             trackUrl={data.trackUrl}
           />
+
+          <Timeline events={data.timeline ?? []} />
         </div>
 
         {/* ── Right: buyer, payment, note ── */}
@@ -511,8 +518,6 @@ export const OrderPanel: React.FC = () => {
               </button>
             </div>
           </section>
-
-          <Timeline events={data.timeline ?? []} />
         </div>
       </div>
 
