@@ -19,7 +19,7 @@ import configPromise from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload } from 'payload'
 
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 import { ordersSince } from '@/lib/orders/periodOrders.server'
 import type { Media, Product } from '@/payload-types'
 

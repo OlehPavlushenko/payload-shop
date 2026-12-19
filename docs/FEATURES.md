@@ -150,7 +150,7 @@
   (lib/attribution), confirmed, manager in source.utmMedium; never from the body, the public checkout can't set it).
   Cyrillic LIKE in SQLite is case-sensitive: search with the typed / lower / Capitalised / UPPER forms.
   «Змінити товари» (2026-12-07): OrderPanel/EditDialog → manage actions editPlan / edit → lib/checkout/editOrder.server
-  (shares linesFromDb / splitDiscounts / heldBy with placeOrder; stock by the difference inside oneAtATime with
+  (shares orderLines.server linesFromDb / splitDiscounts and orderLines heldBy with placeOrder; stock by the difference inside oneAtATime with
   takeStock / putBackStock — never returnStock there, it queues itself). Blocked once paid / ТТН / receipt / refund.
 - Recovery: the checkout autosaves to CheckoutDrafts once a phone/email is valid (useCheckoutDraft →
   /next/checkout/draft), «Передзвоніть мені» → /next/checkout/callback, resume link /checkout?resume=<key>.<token>;
@@ -204,7 +204,7 @@
 - Cash on delivery guardrails (2026-12-10): CheckoutSettings.codGuard (prepay ₴ for new / all, maxAmount, refusals, riskFrom;
   empty = off) → lib/checkout/codGuard codVerdict (shared) + codGuard.server (history by phone: completed / cancelled
   «refused»). placeOrder enforces (staff / renewals pass, risk notes still written to payment.risk); a cash order with
-  payment.prepay waits «pending» (placeOrder awaitsPrepay / cardDue) → cardPayment pays the prepay only → settle sets
+  payment.prepay waits «pending» (orderPay.server awaitsPrepay / cardDue) → cardPayment pays the prepay only → settle sets
   «cod» + payment.prepaid; novaposhta codUAH = amount − prepaid. Checkout: useCodGuard → GET /next/checkout/cod.
   Check: scripts/cod-guard-check.ts on a DB copy. Smoke prepare turns the rules off.
 - «Курс закінчується» (2026-12-10): CheckoutSettings.reorder (enabled, leadDays, discountCode, channels) → job reorderDaily
@@ -633,7 +633,7 @@
 - Refunds run one at a time per order (refund.server executeRefund re-reads the order); MAX_LINE_QTY = 99 per line
   (lib/discounts/server priceLines refuses more). Certificate balances change only through giftCards.server (one queue).
   The checkout sends expectedGoods; placeOrder refuses (409) a higher server total. Sets keep their claim on the first
-  line (placeOrder tagSets), so editOrder re-prices them; «Купують разом» defs have `must` = the main product. A/B: while the app is off, B-only sections stay hidden (getAb).
+  line (orderLines tagSets), so editOrder re-prices them; «Купують разом» defs have `must` = the main product. A/B: while the app is off, B-only sections stay hidden (getAb).
 
 - Code style (2026-12-15, user: «один стиль і підхід, рефакторинг»): THE rules = skill .claude/skills/code-style (frontend,
   backend, helpers to reuse, file size); the read-only agent `code-review` checks a diff against it. Held by tooling:

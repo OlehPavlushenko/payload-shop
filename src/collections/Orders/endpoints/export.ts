@@ -2,7 +2,7 @@
 //   GET  /api/orders/export.csv?tab=&q=&carrier=&pay=&channel=&period= → the list's tab, search and filters, one row per order
 // Uses the Payload Local API and ../listQuery.
 import { KYIV_TZ } from '@/lib/dates'
-import { discountRows } from '@/lib/discounts/orderLines'
+import { discountRows } from '@/lib/discounts/lineValues'
 import type { Endpoint } from 'payload'
 
 import { can } from '@/access/roles'
@@ -11,7 +11,7 @@ import { CHANNELS, type Channel } from '@/lib/attribution'
 import { PAYMENTS, paymentLabel, stageLabel, type PaymentType } from '@/lib/checkout/options'
 
 import { findTab, orderWhere, readOrderFilters } from '../listQuery'
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 
 /**
  * GET /api/orders/export.csv?tab=&q=&… → the orders list's tab, search and filters as a CSV for Excel: «;» between columns and

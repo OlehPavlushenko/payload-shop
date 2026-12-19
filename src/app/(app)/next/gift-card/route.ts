@@ -4,7 +4,7 @@
 // on delivery), with one line «Подарунковий сертифікат N ₴» and the recipient in orders.gift. Once WayForPay says
 // paid, lib/orderMoney.server issues the certificate and e-mails the recipient. Same-origin; «company» is a honeypot;
 // one «key» per purchase (a repeat gets the same answer). Answers { ok, payment: { action, fields } } or an error.
-// Uses the Payload Local API and lib/checkout (placeOrder.server cardPayment / createWithNumber).
+// Uses the Payload Local API and lib/checkout (orderPay.server cardPayment, orderCreate.server createWithNumber).
 import { fail } from '@/lib/api.server'
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
@@ -13,7 +13,8 @@ import { getPayload } from 'payload'
 import { originOf } from '@/lib/checkout/origin'
 import { sameOrigin } from '@/lib/http.server'
 import { formatPhone } from '@/lib/phone'
-import { cardPayment, createWithNumber } from '@/lib/checkout/placeOrder.server'
+import { cardPayment } from '@/lib/checkout/orderPay.server'
+import { createWithNumber } from '@/lib/checkout/orderCreate.server'
 import { GIFT_DEFAULTS, giftAmounts } from '@/lib/giftCards'
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/

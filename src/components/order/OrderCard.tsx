@@ -9,7 +9,7 @@ import React from 'react'
 
 import { Button } from '@/components/ui/button'
 import { stageLabel } from '@/lib/checkout/options'
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 import { formatUAH } from '@/lib/currency'
 import type { Order } from '@/payload-types'
 import { cn } from '@/utilities/cn'

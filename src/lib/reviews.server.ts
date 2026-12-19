@@ -8,7 +8,7 @@
 // once per product of that order. Uses the Payload Local API and lib/notify.server.
 import type { Payload } from 'payload'
 
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 import { rateAllowed, rateHit } from '@/lib/http.server'
 import { notify } from '@/lib/notify.server'
 

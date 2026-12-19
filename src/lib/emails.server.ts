@@ -21,7 +21,7 @@ import { formatUAH } from '@/lib/currency'
 
 import { PAYMENTS, type PaymentType } from './checkout/options'
 import { siteUrl } from './checkout/drafts.server'
-import { thankYouPath } from './checkout/placeOrder.server'
+import { thankYouPath } from './checkout/orderPay.server'
 import { esc } from './html'
 import { logBlocked, outboundOff } from './notify.server'
 import { cashDue } from '@/lib/checkout/stageRules'

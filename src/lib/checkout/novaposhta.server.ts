@@ -13,7 +13,7 @@ import type { Order } from '@/payload-types'
 
 import { np } from './carriers.server'
 import { digits } from '@/lib/phone'
-import type { OrderLine as Line } from './placeOrder.server'
+import type { OrderLine as Line } from './orderLines'
 
 const kept = new Map<string, { at: number; value: Promise<unknown> }>()
 function keep<T>(key: string, ms: number, load: () => Promise<T>): Promise<T> {

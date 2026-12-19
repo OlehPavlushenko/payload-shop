@@ -1,7 +1,7 @@
 // Scenario tests of the discounts engine (docs/DISCOUNTS.md §4 and §7.3): the worked examples П1–П11 with exact
 // kopecks per line, the combinations and best-for-buyer rules, BXGY / gift / thresholds, the stored per-line split
 // read by refunds and receipts, and randomised carts (the lines always add up, nothing goes below 0).
-// Also the set claims' gift cleaning (lib/bundles cleanClaims). Run: `pnpm test:discounts` (node:test + tsx). Uses src/lib/discounts/engine and src/lib/discounts/orderLines.
+// Also the set claims' gift cleaning (lib/bundles cleanClaims). Run: `pnpm test:discounts` (node:test + tsx). Uses src/lib/discounts/engine and src/lib/discounts/lineValues.
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
@@ -12,7 +12,7 @@ import {
   type EngineLine,
   type Scope,
 } from '../../src/lib/discounts/engine'
-import { lineValues, receiptOffs } from '../../src/lib/discounts/orderLines'
+import { lineValues, receiptOffs } from '../../src/lib/discounts/lineValues'
 import { CARD_MAX, cleanCard, cleanClaims } from '../../src/lib/bundles'
 
 // ── Catalogue of the examples (prices in kopecks) ──
@@ -126,9 +126,9 @@ describe('Examples П1–П11', () => {
       benefit: { type: 'fixedPerOrder', amount: 10000 },
     })
     const r = run([line(P.pasteBiox, 2), line(P.collagen, 1)], [biox10, code], 'c100')
-    assert.deepEqual(per(r), [4180 + 2206, 7794])
-    assert.deepEqual(totals(r), [35414, 125106])
-    assert.equal(sum(totals(r)), 160520)
+    assert.deepEqual(per(r), [4200 + 2205, 7795])
+    assert.deepEqual(totals(r), [35395, 125105])
+    assert.equal(sum(totals(r)), 160500)
     assert.deepEqual(r.code, { ok: true })
   })
 
@@ -169,7 +169,7 @@ describe('Examples П1–П11', () => {
   it('П3: «second −50%» beats «Більше — вигідніше» on the same units', () => {
     const nth = d({ id: 'nth', benefit: { type: 'nthItem', nth: 2, percent: 50 } })
     const r = run([line(P.omega, 2)], [nth, volume(P.omega.product)])
-    assert.equal(sum(totals(r)), 92850)
+    assert.equal(sum(totals(r)), 92800)
     assert.deepEqual(
       r.applied.map((a) => a.id),
       ['nth'],
@@ -213,11 +213,11 @@ describe('Examples П1–П11', () => {
       benefit: { type: 'percent', percent: 10 },
     })
     const a = run([line(P.detoxBox, 1), line(P.melanin, 1)], [fs, code], 'c10')
-    assert.deepEqual(per(a), [15390, 9490])
-    assert.equal(a.goods, 223920)
+    assert.deepEqual(per(a), [15402, 9498])
+    assert.equal(a.goods, 223900)
     assert.equal(a.freeShipping, true)
     const b = run([line(P.detoxBox, 1), line(P.omega, 1)], [fs, code], 'c10')
-    assert.equal(b.goods, 194220)
+    assert.equal(b.goods, 194200)
     assert.equal(b.freeShipping, false)
   })
 
@@ -231,7 +231,7 @@ describe('Examples П1–П11', () => {
       benefit: { type: 'percent', percent: 15 },
     })
     const r = run([line(P.collagen, 3)], [volume(P.collagen.product), code], 'spring')
-    assert.equal(sum(totals(r)), 338895)
+    assert.equal(sum(totals(r)), 338900)
     assert.deepEqual(r.notes, ['«Більше — вигідніше» не діє разом із кодом SPRING15.'])
   })
 
@@ -289,8 +289,8 @@ describe('Examples П1–П11', () => {
       [beauty],
       'beauty',
     )
-    assert.deepEqual(per(r), [9885, 8985, 0, 0])
-    assert.equal(sum(totals(r)), 268730)
+    assert.deepEqual(per(r), [9900, 9000, 0, 0])
+    assert.equal(sum(totals(r)), 268700)
     const less = run([line(P.nightAlgae, 1), line(P.collagen, 1)], [beauty], 'beauty')
     assert.equal(less.code?.ok, false)
     assert.equal(
@@ -322,7 +322,7 @@ describe('Examples П1–П11', () => {
       benefit: { type: 'percent', percent: 10 },
     })
     const r = run([line(P.omega, 1)], [first], 'first')
-    assert.equal(sum(totals(r)), 55710)
+    assert.equal(sum(totals(r)), 55700)
   })
 
   it('П11: a fixed −300 ₴ on «Для дому» without sale items is capped by what is eligible', () => {
@@ -425,7 +425,7 @@ describe('Rules', () => {
       benefit: { type: 'percent', percent: 10 },
     })
     const r = run([line(P.collagen, 2)], [c], 'c', 250000)
-    assert.equal(r.goods, 239220)
+    assert.equal(r.goods, 239200)
     assert.equal(r.freeShipping, false)
   })
 
@@ -453,8 +453,8 @@ describe('Rules', () => {
       benefit: { type: 'volume', tiers: { 6: [{ quantity: 2, percent: 5 }] } },
     })
     const r = run([line(P.omega, 3), line(P.collagen, 1)], [bundle, vol])
-    // Set: Omega 619 + Collagen 1329 −10% = 194.80 → 195 ₴ (whole hryvnias); the other 2 Omega −5% = 61.90
-    assert.equal(r.productDiscount, 19500 + 6190)
+    // Set: Omega 619 + Collagen 1329 −10% = 194.80 → 195 ₴ (whole hryvnias); the other 2 Omega −5% = 61.90 → 62 ₴
+    assert.equal(r.productDiscount, 19500 + 6200)
   })
 })
 

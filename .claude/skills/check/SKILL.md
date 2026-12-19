@@ -11,7 +11,7 @@ Run in order; stop at the first red step, fix it, start again from that step.
 
 1. `pnpm -s typecheck`
 2. `pnpm -s lint` — 0 errors (warnings are the max-lines list, fine).
-3. `pnpm -s test:int`
+3. `pnpm -s test:int` and `pnpm -s test:discounts` (the engine's worked examples, node:test, ~1 s)
 4. `pnpm test:smoke` (~5 min, production build in .next/smoke beside `pnpm dev`; run it in the background and don't
    edit src until its build has finished). `SMOKE_SKIP_BUILD=1` only when src didn't change since the last build.
    A single failure: read the error and the screenshot in data/smoke/results; re-run once to tell flaky from real.

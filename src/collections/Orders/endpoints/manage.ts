@@ -29,7 +29,7 @@ import { can } from '@/access/roles'
 import { fail } from '@/lib/api.server'
 
 import { createWaybill, deleteWaybill, forgetTrack, quote } from '@/lib/checkout/novaposhta.server'
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 import type { Order } from '@/payload-types'
 import { orderShipped } from '@/lib/emails.server'
 import { issueReceipt } from '@/lib/checkbox.server'

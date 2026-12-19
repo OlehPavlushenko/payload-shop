@@ -21,7 +21,7 @@ import React from 'react'
 
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import { kyivDay, kyivMidnight } from '@/lib/dates'
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 import type { Media } from '@/payload-types'
 
 import { KpiPanel, ProductsTable, type Kpi, type ProductRow } from './Interactive'

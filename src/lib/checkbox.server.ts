@@ -2,20 +2,20 @@
 // signs in (CHECKBOX_PIN with the licence key, or CHECKBOX_LOGIN / CHECKBOX_PASSWORD; the token is kept until refused), a shift is opened when none is open
 // (X-License-Key: CHECKBOX_LICENSE_KEY), and a sell receipt is made from the order — its lines (price in kopecks per
 // 1 pc, quantity ×1000; a gift goes as its own 1 ₴ line), each line's discount as stored by the discounts engine
-// (lib/discounts/orderLines: the line's own discounts plus its share of the bonuses) so the lines add up to what
+// (lib/discounts/lineValues: the line's own discounts plus its share of the bonuses) so the lines add up to what
 // was paid, one cashless payment of the total, the buyer's email to receive the receipt.
 // The receipt id, fiscal number and the tax service link go onto the order. A test cash register (Checkbox cabinet)
 // makes test receipts with the same calls. CHECKBOX_API_URL changes the server (default https://api.checkbox.ua).
 // refundReceipt: the return receipt for a refund (lib/checkout/refund.server) — the refunded goods with is_return,
 // related to the original receipt, the money and certificate parts paid back as the original's payment kinds.
-import { receiptOffs } from '@/lib/discounts/orderLines'
+import { receiptOffs } from '@/lib/discounts/lineValues'
 import { randomUUID } from 'node:crypto'
 import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
 import type { ChangeSource } from '@/lib/changeLog.server'
 
-import type { OrderLine } from './checkout/placeOrder.server'
+import type { OrderLine } from './checkout/orderLines'
 import { logBlocked, outboundOff } from './notify.server'
 
 const API = () => (process.env.CHECKBOX_API_URL || 'https://api.checkbox.ua').replace(/\/$/, '')

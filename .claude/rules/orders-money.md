@@ -21,15 +21,16 @@ paths:
 
 - Order state = lib/checkout/stageRules (THE rules, shared by OrderPanel, manage / bulk endpoints and tests). Orders'
   status / paymentStatus / amount have access.update false: change them only in server code that checks those rules.
-- Prices, stock and promo codes are computed on the server (placeOrder.server / priceCartOnServer); the checkout sends
-  expectedGoods and placeOrder answers 409 «Сума змінилась…» when its total is higher. MAX_LINE_QTY = 99 per line.
+- Prices, stock and promo codes are computed on the server (lib/checkout/placeOrder.server; its lines in orderLines /
+  orderLines.server, the number in orderCreate.server, the card in orderPay.server; priceCartOnServer); the checkout
+  sends expectedGoods and placeOrder answers 409 «Сума змінилась…» when its total is higher. MAX_LINE_QTY = 99 per line.
 - SQLite has no real transactions: stock goes through lib/stock.server oneAtATime (takeStock / putBackStock inside
   editOrder; never returnStock there, it queues itself); certificate balances only through giftCards.server (one queue);
   refunds one at a time per order (refund.server executeRefund re-reads the order).
 - A stock typed in the admin is a change to what the form loaded (lib/stock mergeStock, inventoryBase), so a sale
   isn't undone by «Зберегти».
-- Sets keep their claim on the first line (placeOrder tagSets) so editOrder re-prices them; «Купують разом» defs have
-  `must` = the main product. Order goods are shown only through lib/orders/composition orderComposition.
+- Sets keep their claim on the first line (lib/checkout/orderLines tagSets) so editOrder re-prices them; «Купують
+  разом» defs have `must` = the main product. Order goods are shown only through lib/orders/composition orderComposition.
 - Cash on delivery guard: lib/checkout/codGuard (shared verdict) + codGuard.server; a prepay order waits «pending».
 - Card payments: a live shop without WAYFORPAY_SECRET_KEY offers no card (the public test secret would let anyone
   sign «Approved»), unless WAYFORPAY_TEST=1 (demo only).

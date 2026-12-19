@@ -1,7 +1,7 @@
 // «Повернення коштів» (server only): the refund of a whole order or of chosen lines, decided here, never in the browser.
 // Rule for the sums (docs/REFUNDS.md):
 // - a line's value is what the discounts engine stored on it (lines[i].total: price × quantity minus that line's own
-//   discounts, lib/discounts/orderLines; older orders: the discounts spread by each line's share of the goods, like
+//   discounts, lib/discounts/lineValues; older orders: the discounts spread by each line's share of the goods, like
 //   the fiscal receipt); a refund of q pcs takes q/qty of it;
 // - that value is given back by the means the order was paid with, in the same proportions: the money part (card →
 //   WayForPay REFUND; cash on delivery / transfer → «повернуто вручну» with how), the certificate part (back onto the
@@ -14,14 +14,14 @@
 // subscribed buyer). Uses the Payload Local API, node:crypto, lib/checkbox.server and lib/checkout/wayforpay.server.
 import { returnStock, type StockItem } from '@/lib/stock.server'
 import { refundGiftCard } from '@/lib/giftCards.server'
-import { lineValues } from '@/lib/discounts/orderLines'
+import { lineValues } from '@/lib/discounts/lineValues'
 import { createHmac, randomUUID } from 'node:crypto'
 import type { Payload } from 'payload'
 
 import { checkboxConfigured, refundReceipt } from '@/lib/checkbox.server'
 import type { Order } from '@/payload-types'
 
-import type { OrderLine } from './placeOrder.server'
+import type { OrderLine } from './orderLines'
 import { isTestMerchant, wfpCreds } from './wayforpay.server'
 
 export type RefundRequest = { all?: boolean; lines?: { index: number; quantity: number }[] }

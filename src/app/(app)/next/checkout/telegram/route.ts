@@ -6,7 +6,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 import { buyerTelegramLink, linkBuyersThrottled } from '@/lib/buyerTelegram.server'
-import { orderByToken } from '@/lib/checkout/placeOrder.server'
+import { orderByToken } from '@/lib/checkout/orderPay.server'
 
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams

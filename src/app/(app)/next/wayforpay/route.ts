@@ -6,7 +6,7 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
-import { thankYouPath } from '@/lib/checkout/placeOrder.server'
+import { thankYouPath } from '@/lib/checkout/orderPay.server'
 import { settle } from '@/lib/checkout/settle.server'
 import { logError } from '@/lib/log.server'
 

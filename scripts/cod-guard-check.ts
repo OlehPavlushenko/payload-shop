@@ -9,7 +9,8 @@ import { createHmac } from 'node:crypto'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { cardPayment, placeOrder } from '@/lib/checkout/placeOrder.server'
+import { cardPayment } from '@/lib/checkout/orderPay.server'
+import { placeOrder } from '@/lib/checkout/placeOrder.server'
 import { codUAH } from '@/lib/checkout/novaposhta.server'
 import { settle } from '@/lib/checkout/settle.server'
 

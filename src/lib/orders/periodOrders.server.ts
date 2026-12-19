@@ -7,7 +7,7 @@ import { sqliteOf } from '@/lib/db/sqlite.server'
 import { sql } from '@payloadcms/db-sqlite'
 import type { Payload, Where } from 'payload'
 
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 import type { Order } from '@/payload-types'
 
 export type PeriodOrder = {

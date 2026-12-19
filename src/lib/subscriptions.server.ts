@@ -27,7 +27,9 @@ import { esc } from './html'
 import { timingSafeEqualStr } from './http.server'
 import { pluralUk } from './plural'
 import { siteUrl } from './checkout/drafts.server'
-import { cardPayment, placeOrder, type OrderLine } from './checkout/placeOrder.server'
+import { cardPayment } from './checkout/orderPay.server'
+import { placeOrder } from './checkout/placeOrder.server'
+import type { OrderLine } from './checkout/orderLines'
 import type { CheckoutForm } from './checkout/options'
 import { priceCartOnServer } from './discounts/server'
 import { notify } from './notify.server'
@@ -937,7 +939,7 @@ export async function subView(payload: Payload, sub: Subscription): Promise<SubV
       },
     }),
   ])
-  const { thankYouPath } = await import('./checkout/placeOrder.server')
+  const { thankYouPath } = await import('./checkout/orderPay.server')
   const form = (sub.form ?? {}) as Partial<CheckoutForm>
   const { deliveryLine } = await import('./checkout/options')
   return {

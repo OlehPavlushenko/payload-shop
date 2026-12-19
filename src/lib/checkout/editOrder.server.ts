@@ -8,7 +8,8 @@
 // placeOrder keeps on their first line (tagSets; older orders: the preview warns the set discount goes). A sum
 // bonuses / a certificate now cover → paid; bonuses to earn appear if the new sum earns them. Runs in the stock queue
 // (lib/stock.server oneAtATime) like the checkout.
-// Uses placeOrder.server (linesFromDb, splitDiscounts, tagSets, heldBy), lib/discounts/server, lib/bonuses, stock.server.
+// Uses lib/checkout/orderLines (heldBy, tagSets) and orderLines.server (linesFromDb, splitDiscounts), lib/discounts/
+// server, lib/bonuses, stock.server.
 import { KYIV_TZ } from '@/lib/dates'
 import type { Payload } from 'payload'
 
@@ -17,14 +18,8 @@ import { bonusEarned, bonusSettingsOf } from '@/lib/bonuses'
 import { priceCartOnServer } from '@/lib/discounts/server'
 import { oneAtATime, putBackStock, takeStock, type StockItem } from '@/lib/stock.server'
 
-import {
-  heldBy,
-  linesFromDb,
-  splitDiscounts,
-  tagSets,
-  type OrderItemInput,
-  type OrderLine,
-} from './placeOrder.server'
+import { heldBy, tagSets, type OrderItemInput, type OrderLine } from './orderLines'
+import { linesFromDb, splitDiscounts } from './orderLines.server'
 import type { BundleClaim } from '@/lib/bundles'
 
 export type EditPlan = {

@@ -8,7 +8,7 @@ import type { Payload } from 'payload'
 import { returnStock } from '@/lib/stock.server'
 import { SOURCES } from '@/lib/orders/orderHistory.server'
 
-import type { OrderLine } from './placeOrder.server'
+import type { OrderLine } from './orderLines'
 
 export const STALE_DAYS = 3
 

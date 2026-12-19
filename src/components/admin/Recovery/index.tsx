@@ -7,7 +7,7 @@
 // (RecoveryActions: the call window — QR to dial, messengers, a ready message, the call's result — the link
 // for the buyer, «Опрацьовано»). Below: «Повернуто магазином» — orders the shop
 // brought back in 30 days (after a call, by the link, cash on delivery instead of the card). Uses the Payload
-// Local API, ui/AdminPage, ../Pager (25 a page), lib/attribution, lib/checkout (drafts.server, placeOrder.server); styles in ./index.scss.
+// Local API, ui/AdminPage, ../Pager (25 a page), lib/attribution, lib/checkout (drafts.server, orderPay.server, orderLines); styles in ./index.scss.
 import type { AdminViewServerProps } from 'payload'
 
 import { can } from '@/access/roles'
@@ -23,7 +23,8 @@ import { OUTCOMES } from '@/collections/CheckoutDrafts'
 import { asLog, CONTACT_OUTCOMES, type ContactEntry } from '@/lib/checkout/contactLog'
 import { CHANNELS, type Channel } from '@/lib/attribution'
 import { resumeUrl, siteUrl, type DraftLine } from '@/lib/checkout/drafts.server'
-import { thankYouPath, type OrderLine } from '@/lib/checkout/placeOrder.server'
+import { thankYouPath } from '@/lib/checkout/orderPay.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 
 import { RecoveryActions } from './RecoveryActions'
 import '../OrdersList/index.scss'

@@ -20,7 +20,7 @@ import { issueReceipt } from '@/lib/checkbox.server'
 import { SOURCES } from '@/lib/orders/orderHistory.server'
 
 import { siteUrl } from './drafts.server'
-import { thankYouPath } from './placeOrder.server'
+import { thankYouPath } from './orderPay.server'
 import { answerSigned, PENDING, wfpCreds, type WfpAnswer } from './wayforpay.server'
 import { smsOrderPlaced } from '@/lib/smsOrders.server'
 

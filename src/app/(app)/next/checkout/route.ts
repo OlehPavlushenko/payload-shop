@@ -21,12 +21,8 @@ import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
 import { ipOf, rateAllowed, rateHit, rateLimit, sameOrigin } from '@/lib/http.server'
-import {
-  awaitsPrepay,
-  cardPayment,
-  placeOrder,
-  thankYouPath,
-} from '@/lib/checkout/placeOrder.server'
+import { awaitsPrepay, cardPayment, thankYouPath } from '@/lib/checkout/orderPay.server'
+import { placeOrder } from '@/lib/checkout/placeOrder.server'
 import { markOrdered, siteUrl } from '@/lib/checkout/drafts.server'
 import { formatUAH } from '@/lib/currency'
 import { notify } from '@/lib/notify.server'
@@ -97,7 +93,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       // «Підписка»: the subscribed lines become subscriptions (lib/subscriptions.server)
       if (r.subscribed?.length && featureOn('subscriptions')) {
         const { startSubscriptions } = await import('@/lib/subscriptions.server')
-        const { cleanForm } = await import('@/lib/checkout/placeOrder.server')
+        const { cleanForm } = await import('@/lib/checkout/orderCreate.server')
         await startSubscriptions(payload, order, r.subscribed, cleanForm(body.form), ip)
         order = await payload.findByID({
           collection: 'orders',

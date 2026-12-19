@@ -6,7 +6,7 @@
 // cart line, the cheapest (a unit counts in one set only), products not allowed or not in the cart drop out, and a set below the first tier gets
 // nothing (such a set is reported as partial, for «ще N — і −X%»). Units in a set leave «Більше — вигідніше» (lib/quantityBreaks), so nothing is discounted twice.
 // A set can be a gift (claim.gift): the packaging is an ordinary product line in the cart (its own price and stock), the
-// card text goes with the order to the manager (lib/checkout/placeOrder.server giftNote).
+// card text goes with the order to the manager (lib/checkout/orderLines giftNoteOf).
 // The same pure functions price the cart drawer, the checkout and the order on the server. Amounts in kopecks.
 
 export type BundleTier = { count: number; percent: number }

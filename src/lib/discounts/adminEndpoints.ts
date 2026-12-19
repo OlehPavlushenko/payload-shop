@@ -11,7 +11,7 @@
 //                                       discount as saved (lib/discounts/server include) + warnings
 //   GET  /api/discounts/:id/warnings   → { warnings: string[] }: «може зробити товар безкоштовним», «поєднується з N
 //                                       іншими автоматичними знижками», «подарунка немає в наявності»
-// Uses the Payload Local API, the adapter's drizzle instance (bulk insert), lib/discounts/server, lib/discounts/orderLines.
+// Uses the Payload Local API, the adapter's drizzle instance (bulk insert), lib/discounts/server, lib/discounts/lineValues.
 import { drizzleOf } from '@/lib/db/sqlite.server'
 import { fail, routeId } from '@/lib/api.server'
 import { randomInt } from 'node:crypto'
@@ -23,7 +23,7 @@ import { can } from '@/access/roles'
 import { cartLinesIn } from '@/lib/checkout/lines'
 import type { Discount, Order } from '@/payload-types'
 
-import { lineValues } from './orderLines'
+import { lineValues } from './lineValues'
 import { priceCartOnServer } from './server'
 import { kyivFull, uahExact } from '@/lib/admin/format'
 

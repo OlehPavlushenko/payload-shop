@@ -6,7 +6,7 @@
 
 import React from 'react'
 
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 import { orderComposition, subSummary } from '@/lib/orders/composition'
 import type { Order } from '@/payload-types'
 

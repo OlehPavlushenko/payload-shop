@@ -437,7 +437,7 @@ Collagen Active 1 329 × 3 = 3 987,00:
 
 Файли:
 - рушій: `src/lib/discounts/engine.ts` (чиста функція), тести `pnpm test:discounts` (`tests/discounts`: П1–П11 до копійки, повернення, розкладка в чеку, 1 000 випадкових кошиків);
-- сервер: `lib/discounts/server.ts` (ціни з бази, кандидати, перевірки коду, вбудовані знижки), `lib/discounts/orderLines.ts` (збережена розкладка для повернень, чеків і підсумків);
+- сервер: `lib/discounts/server.ts` (ціни з бази, кандидати, перевірки коду, вбудовані знижки), `lib/discounts/lineValues.ts` (збережена розкладка для повернень, чеків і підсумків);
 - вітрина: `POST /next/cart/price` → `components/Discount/useCartPricing` (кошик і оформлення), бейджі — `lib/discounts/promoBadges(.server)`;
 - адмінка: `collections/Discounts.ts` (шаблони, вкладки «Коди», «Перевірка», «Результати», версії), `collections/DiscountCodes.ts`, `lib/discounts/adminEndpoints.ts`, `components/admin/Discounts/*`;
 - демо: `scripts/lib/demo-discounts.ts` (у `pnpm seed:demo`).

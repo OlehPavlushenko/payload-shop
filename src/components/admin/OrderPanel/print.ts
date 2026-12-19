@@ -4,7 +4,7 @@
 // set large and centred (no order number: the card goes to the recipient), to put in the box. Both open a print window (an iframe in the page, so popup blockers
 // don't stop it). The card texts come from contact.giftNote («листівка: «…»» lines, written by placeOrder).
 import { KYIV_TZ } from '@/lib/dates'
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 
 const esc = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c)

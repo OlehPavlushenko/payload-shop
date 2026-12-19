@@ -4,7 +4,7 @@
 // Cash on delivery follows the shop's guardrails (lib/checkout/codGuard): refused above the limit / after refusals,
 // and with a prepayment the answer carries { payment } for it (the order becomes cash with prepay). A cash order
 // waiting for its prepayment retries the prepayment with 'card'.
-// The order is found by its number and secret token (lib/checkout/placeOrder.server); a paid order is left alone.
+// The order is found by its number and secret token (lib/checkout/orderPay.server); a paid order is left alone.
 import { fail } from '@/lib/api.server'
 import configPromise from '@payload-config'
 import type { NextRequest } from 'next/server'
@@ -13,7 +13,7 @@ import { getPayload } from 'payload'
 import { originOf } from '@/lib/checkout/origin'
 import { sameOrigin } from '@/lib/http.server'
 import { codCheck } from '@/lib/checkout/codGuard.server'
-import { awaitsPrepay, cardPayment, orderByToken } from '@/lib/checkout/placeOrder.server'
+import { awaitsPrepay, cardPayment, orderByToken } from '@/lib/checkout/orderPay.server'
 
 export async function POST(req: NextRequest): Promise<Response> {
   const origin = originOf(req)

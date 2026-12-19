@@ -9,7 +9,7 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import { originOf } from '@/lib/checkout/origin'
-import { thankYouPath } from '@/lib/checkout/placeOrder.server'
+import { thankYouPath } from '@/lib/checkout/orderPay.server'
 import { featureGate } from '@/lib/features'
 import { ipOf, rateLimit, sameOrigin } from '@/lib/http.server'
 import { act, subByKey, subView, type Action } from '@/lib/subscriptions.server'

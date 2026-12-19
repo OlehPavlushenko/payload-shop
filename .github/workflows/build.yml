@@ -60,6 +60,10 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # The discounts engine's worked examples (node:test, ~1 s): money maths must stay as documented
+      - name: Discounts engine
+        run: pnpm test:discounts
+
       - name: Compile
         run: pnpm build --experimental-build-mode=compile
 

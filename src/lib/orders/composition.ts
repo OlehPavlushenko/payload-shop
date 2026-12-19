@@ -6,7 +6,7 @@
 //   - each line: final price with the price before discounts struck, and badges for what is particular to it
 //     (Підписка, Подарунок, Більше — вигідніше, a product discount) — the set's own discount is on the set, not on lines;
 //   - summary rows: each set's saving, then the other discounts (one row each), never the per-line kopeck split.
-// New orders carry the set on each line (lines[i].set, written by placeOrder.server splitDiscounts / tagGiftSets);
+// New orders carry the set on each line (lines[i].set, written by lib/checkout/orderLines.server splitDiscounts / orderLines tagSets);
 // older ones are grouped by their «bundle» discount into one card titled by totals.bundleNote, the packaging and the
 // card read from contact.giftNote. Plain TypeScript.
 import { KYIV_TZ } from '@/lib/dates'

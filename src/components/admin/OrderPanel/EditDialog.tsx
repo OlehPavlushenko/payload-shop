@@ -8,7 +8,7 @@
 
 import React, { useEffect, useState } from 'react'
 
-import type { OrderLine } from '@/lib/checkout/placeOrder.server'
+import type { OrderLine } from '@/lib/checkout/orderLines'
 import type { Order } from '@/payload-types'
 import { uahExact as uah } from '@/lib/admin/format'
 import { tryApi, useJson } from '@/utilities/api'
