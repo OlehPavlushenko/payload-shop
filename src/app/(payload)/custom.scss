@@ -642,15 +642,50 @@ html[data-theme='dark'] .template-minimal__wrap {
   max-width: none;
 }
 
-// The SEO plugin's length pills (plugin-seo ui/Pill: an inline red / orange / green background) are calm grey hints:
-// an empty optional field is not an error (texts in payload.config translations uk['plugin-seo'])
-.field-type div[style*='background-color: red'],
-.field-type div[style*='background-color: orangered'],
-.field-type div[style*='background-color: orange'],
+// The SEO plugin's length pills and bars (plugin-seo ui/LengthIndicator: inline red / orangered / orange / green) in
+// soft tints by meaning: «Добре» green, «Майже» / «Коротко» amber, «Задовго» red, and an empty field grey — it is
+// optional, «підставимо самі». The plugin paints empty and too long the same red: empty is the one whose bar is 0%.
+// Texts: payload.config translations uk['plugin-seo'].
+.field-type div[style*='padding: 4px 6px'][style*='background-color'] {
+  border-radius: 6px !important;
+  font-weight: 600;
+}
 .field-type div[style*='background-color: green'] {
+  background-color: var(--theme-success-100) !important;
+  color: var(--theme-success-750) !important;
+}
+.field-type div[style*='background-color: orange'],
+.field-type div[style*='background-color: orangered'] {
+  background-color: var(--theme-warning-100) !important;
+  color: var(--theme-warning-800) !important;
+}
+.field-type div[style*='background-color: red'] {
+  background-color: var(--theme-error-100) !important;
+  color: var(--theme-error-750) !important;
+}
+// the bars under them: the full colour of the same meaning
+.field-type div[style*='height: 100%'][style*='background-color: green'] {
+  background-color: var(--theme-success-500) !important;
+}
+.field-type div[style*='height: 100%'][style*='background-color: orange'] {
+  background-color: var(--theme-warning-500) !important;
+}
+.field-type div[style*='height: 100%'][style*='background-color: red'] {
+  background-color: var(--theme-error-500) !important;
+}
+// empty: grey, without «0 знаків, можна ще 50» next to «Порожньо — підставимо самі»
+.field-type
+  div:has(div[style*='height: 100%'][style*='width: 0%'])
+  > div[style*='background-color: red'] {
   background-color: var(--theme-elevation-100) !important;
   color: var(--theme-elevation-700) !important;
-  border-radius: 6px !important;
+}
+.field-type div:has(> div > div[style*='height: 100%'][style*='width: 0%']) > div:nth-child(2) {
+  display: none;
+}
+// the bar's track: the plugin paints it #F3F3F3, a bright line in the dark theme
+.field-type div[style*='height: 2px'][style*='position: relative'] {
+  background-color: var(--theme-elevation-100) !important;
 }
 // Its tip links an English Google article: the tip says the length, the link goes
 .field-type a[href^='https://developers.google.com/search/docs'] {

@@ -341,12 +341,16 @@ export async function answerWithAI(
   thread: ChatThread,
 ): Promise<{ text: string; handoff: boolean } | null> {
   const msgs = thread.messages ?? []
-  const last = msgs[msgs.length - 1]
+  // The last word that isn't the shop's own note: at night the first message is followed by «Зараз ми не на звʼязку…»,
+  // and the assistant must still answer it (it used to stay silent exactly when nobody else could reply)
+  const last = msgs.filter((m) => m.from !== 'system').at(-1)
   if (!last || last.from !== 'buyer') return null
   // A person has taken over, or the assistant has said enough here
   if (msgs.some((m) => m.from === 'manager' && m.by !== AI_NAME)) return null
   if (msgs.filter((m) => m.by === AI_NAME).length >= MAX_ANSWERS) return null
   const r = await reply(payload, msgs, { title: thread.productTitle }, null)
+  // Why it kept silent (AI off, no key, the month's limit…) goes to the log, not nowhere
+  if (!r.ok) payload.logger.warn(`chat AI did not answer thread ${thread.id}: ${r.reason}`)
   return r.ok ? { text: r.text, handoff: r.handoff } : null
 }
 

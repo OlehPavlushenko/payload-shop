@@ -1,0 +1,30 @@
+// «Назва для реклами» (./index.tsx): the label with «— Згенерувати» right after it as a quiet underlined link, kept
+// together on a narrow screen (like the SEO fields'); the length line is drawn the SEO plugin's way and tinted in
+// custom.scss; then the hint.
+.shopping-title {
+  margin-bottom: 20px;
+  &__label {
+    margin-bottom: 5px;
+    .field-label {
+      display: inline !important;
+    }
+  }
+  &__generate {
+    white-space: pre;
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+      font: inherit;
+      color: currentColor;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+  &__hint {
+    margin: 8px 0 0;
+    color: var(--theme-elevation-500);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}

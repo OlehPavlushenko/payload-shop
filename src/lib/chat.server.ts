@@ -32,7 +32,7 @@ export type ChatMessage = {
   rating?: 'up' | 'down' | null
 }
 export type ChatView = { id: string; status: 'open' | 'closed'; messages: ChatMessage[] }
-type TgRef = { c: number; m: number }
+export type TgRef = { c: number; m: number }
 
 const MAX_TEXT = 1000
 /** Same as lib/chat/ai.server AI_NAME (not imported: that module loads the Claude SDK only when the assistant is on). */
@@ -120,7 +120,12 @@ async function managers(payload: Payload): Promise<Chat[]> {
 }
 
 /** Posts to every manager chat, as a reply to this thread's first message there; returns the new message refs. */
-async function postToManagers(payload: Payload, t: ChatThread, html: string): Promise<TgRef[]> {
+/** Posts to every managers' chat, as a reply to the thread's first message there (lib/chatRemind.server uses it too). */
+export async function postToManagers(
+  payload: Payload,
+  t: ChatThread,
+  html: string,
+): Promise<TgRef[]> {
   if (!BOT()) return []
   const refs = (Array.isArray(t.tgMessages) ? t.tgMessages : []) as TgRef[]
   const out: TgRef[] = []

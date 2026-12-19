@@ -509,6 +509,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               type: 'text',
               label: 'Назва для реклами в Google і Facebook',
               admin: {
+                // «Згенерувати» + a length badge (components/admin/ShoppingTitle, lib/shoppingTitle)
+                components: { Field: '@/components/admin/ShoppingTitle#ShoppingTitle' },
                 description:
                   'Так товар підпишуть у рекламі й «Покупках» Google та в каталозі Facebook: бренд + що це + головна властивість + обʼєм, до 150 знаків, без «знижка» й «безкоштовна доставка». Порожньо — зберемо самі з бренду, назви й обʼєму.',
               },

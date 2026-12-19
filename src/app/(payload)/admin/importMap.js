@@ -40,6 +40,7 @@ import { SeoHint as SeoHint_80dcbf618864be40f18e82c251a5de2b } from '@/component
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { SocialImage as SocialImage_255ab07cd00cc0586f2a9bbd4c065aaf } from '@/components/admin/SocialImage'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { ShoppingTitle as ShoppingTitle_bbf79ae828ed7d3e00f041a9cfdca001 } from '@/components/admin/ShoppingTitle'
 import { SeoPreview as SeoPreview_4c7afb572ddc29943378234c0fe6a0ae } from '@/components/admin/SeoPreview'
 import { TierRow as TierRow_d74e38a05ba7a23f364fbc3c56081090 } from '@/components/admin/MarketingRows'
 import { LinkUrlField as LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14 } from '@/components/admin/LinkUrlField'
@@ -196,6 +197,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@/components/admin/SocialImage#SocialImage": SocialImage_255ab07cd00cc0586f2a9bbd4c065aaf,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@/components/admin/ShoppingTitle#ShoppingTitle": ShoppingTitle_bbf79ae828ed7d3e00f041a9cfdca001,
   "@/components/admin/SeoPreview#SeoPreview": SeoPreview_4c7afb572ddc29943378234c0fe6a0ae,
   "@/components/admin/MarketingRows#TierRow": TierRow_d74e38a05ba7a23f364fbc3c56081090,
   "@/components/admin/LinkUrlField#LinkUrlField": LinkUrlField_a7a1f97700e3e6740ae2c8973e074c14,

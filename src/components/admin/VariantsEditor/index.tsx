@@ -1,7 +1,10 @@
 // «Варіанти» in the product form, the Shopify way (a UI field of products): up to three options with their values
 // as chips (Об’єм: 250 мл · 500 мл; Колір: Білий · Чорний), and a table of every combination — on sale or not,
-// price, old (crossed-out) price, stock and SKU — with «Для всіх: Поставити ціну / залишок» to fill the column; the line under the table counts rows on sale
-// with 0 in stock.
+// price, old (crossed-out) price, stock and SKU — with «Для всіх: ціна · стара ціна · залишок → Застосувати до всіх»
+// (only the typed ones fill their column), «прибрати стару ціну в усіх» (a sale ends) and «Заповнити артикули» (empty
+// SKUs get base + value codes, lib/variantSku). An old price not above the price is marked (the site crosses out only
+// a higher one), a SKU used twice is marked red and the server refuses it. The line under the table counts rows on
+// sale with 0 in stock.
 // One way to save (admin-ux pass d): a product on the site has no button of its own here — «Опублікувати зміни» on top
 // saves the table and then the product (one toast); a draft keeps «Зберегти варіанти» (publishing a draft just to
 // save its table would put it on the site). Saving stores it all at once through /api/products/:id/variant-matrix (collections/Products/
@@ -11,13 +14,14 @@
 // save the table first. Uses @payloadcms/ui (useDocumentInfo, toast) and the shared admin controls (ui/controls.scss).
 'use client'
 
-import { toast, useDocumentInfo, useForm } from '@payloadcms/ui'
+import { toast, useDocumentInfo, useForm, useFormFields } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { askConfirm } from '@/components/admin/ui/askConfirm'
 import { leaving, useLeaveQuietly } from '@/components/admin/ui/useLeaveQuietly'
 import { api } from '@/utilities/api'
+import { duplicateSkus, isDuplicateSku, optionCodes, skuBase, suggestSku } from '@/lib/variantSku'
 
 import { variantsBridge, type ProductFromVariants } from './bridge'
 import { keyOf, VariantsReadOnly, type Cell } from './ReadOnly'
@@ -69,7 +73,9 @@ export const VariantsEditor: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [drafts, setDrafts] = useState<Record<number, string>>({})
-  const [fill, setFill] = useState({ price: '', inventory: '' })
+  const [fill, setFill] = useState({ price: '', compareAt: '', inventory: '' })
+  const productSku = useFormFields(([f]) => f.sku?.value as string | undefined)
+  const productSlug = useFormFields(([f]) => f.slug?.value as string | undefined)
   // The stock each row showed when loaded: sent back, so the server applies the typed number as a change to it
   const [bases, setBases] = useState<Record<string, number>>({})
   // The options and cells as loaded / last saved: the table is «dirty» when they differ
@@ -152,6 +158,31 @@ export const VariantsEditor: React.FC = () => {
   const incomplete = options.some((o) => !o.name.trim() || !o.values.length)
   // On sale but nothing in stock: the site says «Немає в наявності» for these
   const emptyOnSale = rows.filter((v) => cell(v).active && !(Number(cell(v).inventory) > 0)).length
+  // An old price at or under the price: the site shows no crossed-out price for it
+  const oldNotHigher = (c: Cell) => !!c.compareAt && toKop(c.compareAt) <= toKop(c.price)
+  const lowOld = rows.filter((v) => cell(v).active && oldNotHigher(cell(v))).length
+  const dups = duplicateSkus(rows.map((v) => cell(v).sku))
+  const anyOld = rows.some((v) => !!cell(v).compareAt)
+  const emptySku = rows.some((v) => !cell(v).sku.trim())
+
+  /** «Застосувати до всіх»: each typed field fills its column; nothing typed → the cursor goes to the price */
+  const applyFill = () => {
+    const patch: Partial<Cell> = {
+      ...(fill.price && { price: fill.price }),
+      ...(fill.compareAt && { compareAt: fill.compareAt }),
+      ...(fill.inventory && { inventory: fill.inventory }),
+    }
+    if (!Object.keys(patch).length) return document.getElementById('variants-fill-price')?.focus()
+    rows.forEach((v) => setCell(v, patch))
+  }
+  /** «Заповнити артикули»: empty SKUs only — a typed one stays */
+  const fillSkus = () => {
+    const base = skuBase(productSku, productSlug)
+    const codes = optionCodes(options)
+    rows.forEach((v) => {
+      if (!cell(v).sku.trim()) setCell(v, { sku: suggestSku(base, codes, v) })
+    })
+  }
 
   /** Saves the table; `reload` = the button (the page reloads), else «Опублікувати» goes on with the returned fields. */
   function save(reload = true): Promise<ProductFromVariants | null> {
@@ -334,41 +365,53 @@ export const VariantsEditor: React.FC = () => {
           <div className="variants-editor__fill">
             <span className="op-muted">Для всіх:</span>
             <input
+              aria-label="Ціна для всіх, ₴"
               className="op-input"
               id="variants-fill-price"
+              inputMode="decimal"
               onChange={(e) => setFill((f) => ({ ...f, price: e.target.value }))}
               placeholder="ціна, ₴"
               value={fill.price}
             />
-            {/* Always a button (a pale disabled one read as an empty box): empty → the cursor goes to its field */}
-            <button
-              className="op-btn"
-              onClick={() =>
-                fill.price
-                  ? rows.forEach((v) => setCell(v, { price: fill.price }))
-                  : document.getElementById('variants-fill-price')?.focus()
-              }
-              type="button"
-            >
-              Поставити ціну
-            </button>
             <input
+              aria-label="Стара ціна для всіх, ₴"
               className="op-input"
-              id="variants-fill-stock"
+              inputMode="decimal"
+              onChange={(e) => setFill((f) => ({ ...f, compareAt: e.target.value }))}
+              placeholder="стара ціна, ₴"
+              value={fill.compareAt}
+            />
+            <input
+              aria-label="Залишок для всіх"
+              className="op-input"
+              inputMode="numeric"
               onChange={(e) => setFill((f) => ({ ...f, inventory: e.target.value }))}
               placeholder="залишок, шт."
               value={fill.inventory}
             />
+            {/* Always a live button (a pale disabled one read as an empty box): nothing typed → the cursor goes to the price */}
+            <button className="op-btn" onClick={applyFill} type="button">
+              Застосувати до всіх
+            </button>
+          </div>
+          {/* Always in place (hidden, not removed): the table doesn't jump when a link is used and goes */}
+          <div className="variants-editor__tools">
             <button
-              className="op-btn"
-              onClick={() =>
-                fill.inventory
-                  ? rows.forEach((v) => setCell(v, { inventory: fill.inventory }))
-                  : document.getElementById('variants-fill-stock')?.focus()
-              }
+              className="op-link"
+              hidden={!anyOld}
+              onClick={() => rows.forEach((v) => setCell(v, { compareAt: '' }))}
               type="button"
             >
-              Поставити залишок
+              прибрати стару ціну в усіх
+            </button>
+            <button
+              className="op-link"
+              hidden={!emptySku}
+              onClick={fillSkus}
+              title="Порожні артикули отримають код: товар + значення (напр. STAR-BOX-1M-MINI). Вписані лишаються."
+              type="button"
+            >
+              заповнити порожні артикули
             </button>
           </div>
           <div className="variants-editor__scroll">
@@ -414,10 +457,15 @@ export const VariantsEditor: React.FC = () => {
                       <td data-label="Стара ціна, ₴">
                         <input
                           aria-label="Стара ціна, ₴"
-                          className="op-input"
+                          className={`op-input${oldNotHigher(c) ? ' is-warn' : ''}`}
                           inputMode="decimal"
                           onChange={(e) => setCell(values, { compareAt: e.target.value })}
                           placeholder="—"
+                          title={
+                            oldNotHigher(c)
+                              ? 'Не більша за ціну — на сайті не покажеться закресленою'
+                              : undefined
+                          }
                           value={c.compareAt}
                         />
                       </td>
@@ -433,8 +481,13 @@ export const VariantsEditor: React.FC = () => {
                       <td data-label="Артикул">
                         <input
                           aria-label="Артикул"
-                          className="op-input"
+                          className={`op-input${isDuplicateSku(dups, c.sku) ? ' is-error' : ''}`}
                           onChange={(e) => setCell(values, { sku: e.target.value })}
+                          title={
+                            isDuplicateSku(dups, c.sku)
+                              ? 'Такий артикул уже є в іншого варіанта'
+                              : undefined
+                          }
                           value={c.sku}
                         />
                       </td>
@@ -465,6 +518,13 @@ export const VariantsEditor: React.FC = () => {
               : `${rows.filter((v) => cell(v).active).length} з ${rows.length} комбінацій у продажу. `}
             {emptyOnSale > 0 &&
               `${emptyOnSale} у продажу із залишком 0 — на сайті «Немає в наявності». `}
+            {lowOld > 0 &&
+              `${lowOld} зі старою ціною не вищою за ціну — закресленої ціни там не буде. `}
+            {dups.size > 0 && (
+              <b className="variants-editor__error">
+                Однакові артикули ({[...dups].join(', ')}) — зробіть їх різними.{' '}
+              </b>
+            )}
             {hasPublishedDoc
               ? dirty
                 ? 'Є зміни у варіантах — «Опублікувати зміни» вгорі збереже їх і покаже на сайті.'

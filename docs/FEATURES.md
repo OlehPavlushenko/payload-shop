@@ -341,6 +341,19 @@
   ≤ 12, a used name asks «Замінити?», name via ui/askConfirm askText; the query from checked values, lib/admin/viewQuery).
   Tests: tests/int/orderFilters, tests/smoke/saved-views.admin. Check: Замовлення → «Оплата: Накладений платіж» →
   «+ Зберегти вигляд» → «Усі» → click the chip.
+- Variants fill row + SKUs (2026-12-19): «Для всіх: ціна · стара ціна · залишок → Застосувати до всіх», «прибрати стару
+  ціну в усіх», «заповнити порожні артикули» (lib/variantSku: base from the product SKU or address + value codes),
+  duplicate SKUs red and refused by POST variant-matrix (400), an old price not above the price amber
+  (components/admin/VariantsEditor). Tests: tests/int/variantSku. Check: a product with variants → clear the SKUs →
+  «заповнити порожні артикули».
+- Ad title «Згенерувати» (2026-12-19): meta.shoppingTitle Field components/admin/ShoppingTitle — the feeds' formula
+  (lib/shoppingTitle, brand = the product's category of kind «brand») + a length badge (70 visible / 150 max). The SEO
+  length pills tinted by meaning (custom.scss: green / amber / red, empty grey by its 0% bar).
+- Chat: the AI answers at night too (lib/chat/ai.server skips the «не на звʼязку» note when looking for the buyer's last
+  word; a refusal reason is logged); «Чат без відповіді» reminders (2026-12-19): job chatReminders every 15 min
+  (lib/chatRemind.server: 15 min of working-hours waiting, night messages from the opening hour, then hourly; posted as a
+  reply in the thread's Telegram line; chat-threads.remindedAt, migration 20261219_120528_chat_reminded_at). Tests:
+  tests/int/chatRemind.
 - One save bar (2026-12-19): any edit form with unsaved changes shows a bottom bar «Незбережені зміни» with
   «Скасувати» (askConfirm → reload via useLeaveQuietly) and the header's own save buttons (clicks #action-save-draft /
   #action-save); hidden while a drawer / dialog is open; not in orders and not in autosaved drafts (products, pages,

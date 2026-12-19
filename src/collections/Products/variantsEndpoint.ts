@@ -5,7 +5,7 @@
 //        → saves it the ecommerce plugin's way: variant types and options found or made by their names (so «Колір:
 //        Білий» is shared between products), the product's variantTypes and enableVariants, one variant per active
 //        row (created or updated, published); a row switched off stays as a draft variant (same id), a row gone from
-//        the matrix is deleted unless an order has it. At most 200 rows.
+//        the matrix is deleted unless an order has it. At most 200 rows; two rows with one SKU → 400 (lib/variantSku).
 //        → { ok, saved, product: { enableVariants, variantTypes, priceInUAH } } — the form takes these over, so a
 //        «Опублікувати» right after doesn't write the old values back (components/admin/ProductPublish).
 // The product's own changes (enableVariants, variant types, «від …» price): with a draft pending over the published
@@ -17,6 +17,7 @@ import type { Endpoint, Payload, PayloadRequest } from 'payload'
 import { can } from '@/access/roles'
 import { fail, routeId } from '@/lib/api.server'
 import { mergeStock } from '@/lib/stock'
+import { duplicateSkus } from '@/lib/variantSku'
 import { pendingDrafts } from '@/lib/products/adminList.server'
 
 const slug = (s: string) =>
@@ -298,6 +299,13 @@ const saveMatrix: Endpoint = {
     const rows = (b.rows ?? [])
       .filter((r) => Array.isArray(r.values) && r.values.length === options.length)
       .slice(0, MAX_ROWS)
+    // One SKU per variant: the feeds send it to Google / Rozetka / Prom (lib/variantSku)
+    const twice = duplicateSkus(rows.map((r) => String(r.sku ?? '')))
+    if (twice.size)
+      return fail(
+        `Однаковий артикул у кількох варіантів: ${[...twice].join(', ')}. Зробіть їх різними.`,
+        400,
+      )
     try {
       await saveVariantMatrix(req.payload, productId, options, rows, req)
       // What the form must take over (the latest version: the draft when one is pending)
